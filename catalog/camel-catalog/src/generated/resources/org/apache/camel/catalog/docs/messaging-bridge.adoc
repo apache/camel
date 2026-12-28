@@ -16,6 +16,7 @@ and bridge the endpoints together in a xref:manual::routes.adoc[Route].
 
 Another alternative is to bridge systems using xref:change-data-capture.adoc[Change Data Capture].
 
+[summary="A one-route bridge from an MQ queue to a JMS queue, in Java, XML and YAML",summary-hash=0587691b]
 == Example
 
 A basic bridge between two messaging systems (such as WebsphereMQ and xref:ROOT:jms-component.adoc[JMS] broker)

@@ -69,6 +69,7 @@ for this component.
 </dependency>
 ----
 
+[summary="debezium-mongodb:name; options and headers tables; links to Debezium properties; CamelDebeziumBefore needs captureModePreImage",summary-hash=270e0847]
 == URI format
 
 ----
@@ -91,8 +92,10 @@ pre-images, that is with `captureModePreImage` set to `when_available` or `requi
 pre-images enabled on the collection). With the default `off`, the header is `null`.
 
 
+[summary="The message body of change events: JSON String, update descriptions, ExtractNewDocumentState flattening",summary-hash=e3b0c442]
 == Usage
 
+[summary="Body is JSON String or null for tombstones; captureModePostImage, CamelDebeziumUpdateDescription; ExtractNewDocumentState and the op header",summary-hash=05f554ea]
 === Message body
 
 If the message body is not `null` (in case of tombstones), it contains the state of the row after the event occurred. It is in `String` JSON format, and you can unmarshal using Camel JSON Data Format.
@@ -110,6 +113,7 @@ then set only when the transformation adds the operation, with `additionalProper
 See below for more details.
 
 
+[summary="offsetStorage FileOffsetBackingStore with offsetStorageFileName folder rules; KafkaOffsetBackingStore with topic and SASL properties",summary-hash=8af688a2]
 == Where the position is saved
 
 Debezium saves how far the connector got, so that after a restart it goes on from there. With the default
@@ -126,8 +130,10 @@ The Kafka clients of the offset store take their other settings from `additional
 `additionalProperties.sasl.jaas.config=...` for a broker that requires authentication. The options of the
 xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not apply to Debezium.
 
+[summary="Consuming MongoDB change events and unmarshalling them to JSON",summary-hash=e3b0c442]
 == Examples
 
+[summary="debezium-mongodb route logging CamelDebeziumOperation, SourceMetadata and Key, unmarshal JSON for c, u, r; d gives null; Java, XML, YAML",summary-hash=d22fa84c]
 === Consuming events
 
 Here is a basic route that you can use to listen to Debezium events from MongoDB connector:

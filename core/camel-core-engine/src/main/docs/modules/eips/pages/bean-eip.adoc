@@ -14,6 +14,7 @@ which also is used for invoking beans, but in the form as a Camel component.
 
 To choose between a bean and a processor, see xref:manual::processor.adoc#_processor_or_bean[Processor or bean?].
 
+[summary="bean:beanID[?options], where beanID is the name used to look up the bean in the Registry",summary-hash=001d956c]
 == URI Format
 
 ----
@@ -23,18 +24,21 @@ bean:beanID[?options]
 Where *beanID* can be any string used to look up the bean in
 the xref:manual::registry.adoc[Registry].
 
+[summary="The table of options of the Bean EIP",summary-hash=a2c40cd3]
 == EIP options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Bean EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="singleton (default, thread-safe), request (one bean per exchange; ref vs beanType lookup) and prototype scope, delegated to the registry",summary-hash=f982f9e7]
 === Bean scope
 
 When using `singleton` scope (default) the bean is created or looked up only once and reused for the lifetime of the endpoint.
@@ -55,6 +59,7 @@ When using `prototype` scope, then the bean will be looked up or created per cal
 to the bean registry such as Spring or CDI (if in use), which depends on their configuration can act as either singleton or prototype scope.
 However, when using `prototype` then behaviour is dependent on the delegated registry (such as Spring, Quarkus or CDI).
 
+[summary="Calling a bean by ref with or without method, by bean instance, or by beanType class, in Java, XML and YAML (beans declared in Spring XML or YAML)",summary-hash=979b03d8]
 == Example
 
 The Bean EIP can be used directly in the routes as shown below:
@@ -184,6 +189,7 @@ YAML::
 ----
 ====
 
+[summary="The return value becomes the body, void leaves it; keep the body by calling the bean with the method language in setHeader or setVariable",summary-hash=4e7ad7d1]
 == Keeping the message body
 
 The Bean EIP sets the value that the method returns as the new message body.
@@ -245,6 +251,7 @@ YAML::
 ----
 ====
 
+[summary="The bean EIP is a processor, not an endpoint: mockEndpoints, interceptSendToEndpoint and weaveByToUri miss it; use to bean:myBean?method=",summary-hash=0d6f1bf9]
 == Bean EIP or bean endpoint
 
 The Bean EIP (`bean`) is a processor in the route, not an endpoint.
@@ -255,6 +262,7 @@ xref:manual::advice-with.adoc[Advice With].
 When you need an endpoint, call the bean with the xref:ROOT:bean-component.adoc[Bean] component instead,
 for example `to("bean:myBean?method=myMethod")`.
 
+[summary="Method selection without the method parameter and parameter values from the message follow the Bean Binding mechanism",summary-hash=4a2700e8]
 == Bean binding
 
 How bean methods to be invoked are chosen (if they are not specified

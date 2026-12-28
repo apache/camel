@@ -11,6 +11,7 @@ Camel provides a default strategy in the
 `org.apache.camel.impl.engine.DefaultShutdownStrategy` which is capable of
 doing that.
 
+[summary="DefaultShutdownStrategy: reverse start order, waits for inflight exchanges, 45 second timeout; setTimeout, camel.main.shutdownTimeout; progress log",summary-hash=98a144b4]
 == Default Shutdown Strategy
 
 The default strategy (`DefaultShutdownStrategy`) will gracefully shut down routes:
@@ -63,6 +64,7 @@ When shutting down the strategy will output to log the progress:
 Notice how the strategy waits while there are inflight exchanges still being
 processed before it shut down the routes and after that Camel itself.
 
+[summary="Forced shutdown does not stop a running step; interrupts, shutdownAwaitTermination, RouteStoppingException; suppressLoggingOnTimeout",summary-hash=3a5bc89d]
 === Suppressing logging due to timeout not allowing all inflight messages to complete
 
 If a graceful shutdown could not shutdown cleanly within the given
@@ -113,6 +115,7 @@ camel.main.shutdownSuppressLoggingOnTimeout = true
 Notice that suppression is _a best effort_ attempt and there may still be some
 logging from 3rd party libraries, which Camel cannot control.
 
+[summary="InflightExchange listing on timeout, inflightRepositoryBrowseEnabled, dev profile behavior; shutdownLogInflightExchangesOnTimeout=false",summary-hash=3da54170]
 === Logging inflight exchange information on timeout
 
 If a graceful shutdown could not shutdown cleanly within the given
@@ -126,24 +129,25 @@ still in the route slow at the "delay1" node (line 8 of `slow.camel.yaml`). The 
 long at the current node (eg delay1) and duration is total time in
 mills.
 
-The exchanges are listed while Camel waits for them, and again when the timeout happens. The listing needs browsing
-of the inflight repository (`camel.main.inflightRepositoryBrowseEnabled = true`); without it, Camel logs only the
-number of inflight exchanges per route.
+While Camel waits, it logs one line every second with the number of inflight exchanges per route, and where they
+are. The exchanges are listed when the timeout happens (and at DEBUG level of
+`org.apache.camel.impl.engine.DefaultShutdownStrategy` while Camel waits). Where they are, and the listing, need
+browsing of the inflight repository (`camel.main.inflightRepositoryBrowseEnabled = true`); without it, Camel logs only
+the number of inflight exchanges per route.
 
 [source,log]
 ---------------------------------
-INFO DefaultShutdownStrategy : Waiting as there are still 1 inflight and pending exchanges to complete, timeout in 2 seconds. Inflights per route: [slow = 1]
-INFO DefaultShutdownStrategy : There are 1 inflight exchanges:
-	InflightExchange: [exchangeId=54D185096414D47-0000000000000000, fromRouteId=slow, atRouteId=slow, nodeId=delay1, nodeSource=slow.camel.yaml:8, elapsed=2016, duration=2020]
+INFO DefaultShutdownStrategy : Waiting as there are still 1 inflight and pending exchanges to complete, timeout in 2 seconds. Inflights per route: [slow = 1]. Waiting at: slow/delay1 (slow.camel.yaml:8)
 WARN DefaultShutdownStrategy : Timeout occurred during graceful shutdown. Forcing the routes to be shutdown now. Notice: some resources may still be running as graceful shutdown did not complete successfully.
 INFO DefaultShutdownStrategy : There are 1 inflight exchanges:
 	InflightExchange: [exchangeId=54D185096414D47-0000000000000000, fromRouteId=slow, atRouteId=slow, nodeId=delay1, nodeSource=slow.camel.yaml:8, elapsed=4020, duration=4024]
 ---------------------------------
 
-The `dev` profile (the default with the Camel CLI) turns this listing off, and turns inflight browsing on: then the
-waiting line itself says where the exchanges are, such as `Waiting at: slow/delay1 (slow.camel.yaml:8)`, as in the
-log at the top of this page. When the listing is off, it is logged at DEBUG level of
-`org.apache.camel.impl.engine.DefaultShutdownStrategy`.
+An exchange that is in more than one route (one route calls another) counts once in the total, and in each of its
+routes in the list per route.
+
+The `dev` profile (the default with the Camel CLI) turns the listing at the timeout off, and turns inflight browsing
+on. When the listing is off, it is logged at DEBUG level.
 
 If you do not want to see these logs, you can turn this off by setting
 the option `shutdownLogInflightExchangesOnTimeout` to false.
@@ -168,6 +172,7 @@ camel.main.shutdownLogInflightExchangesOnTimeout = false
 ----
 ====
 
+[summary="Timeout does not bound a consumer suspend or stop; WARN with the waiting thread; client timeouts; JMS and Spring RabbitMQ bounds",summary-hash=423cc7b7]
 === A consumer whose suspend or stop does not return
 
 The timeout is when Camel stops waiting for the inflight exchanges and switches to the forced shutdown: it does not
@@ -195,6 +200,7 @@ That bound is per consumer: with several routes that consume from a broker that 
 waits for them one after the other until its own timeout elapses. Then the shutdown interrupts the suspend in
 progress, and the consumers that it suspends after that wait for their listener container at most 100 milliseconds.
 
+[summary="Web server shuts down first: server.shutdown=graceful, spring.lifecycle.timeout-per-shutdown-phase; then camel.main.shutdown-timeout",summary-hash=78111ae3]
 === Graceful shutdown on Spring Boot
 
 On Spring Boot, the embedded web server shuts down before Camel. With the graceful shutdown of the web server
@@ -202,6 +208,7 @@ On Spring Boot, the embedded web server shuts down before Camel. With the gracef
 to complete (at most `spring.lifecycle.timeout-per-shutdown-phase`, 30 seconds by default).
 Then Camel shuts down its routes, with its own timeout (`camel.main.shutdown-timeout`, 45 seconds by default).
 
+[summary="ShutdownStrategy can be managed and adjusted at runtime over JMX; timeouts also on the CamelContextMBean",summary-hash=e58bf235]
 === JMX managed
 
 The `ShutdownStrategy` is JMX aware, so you can manage it from a
@@ -209,6 +216,7 @@ JMX console. This allows to adjust the strategy at runtime.
 
 TIP: The timeout settings can also be changed on the `CamelContextMBean`.
 
+[summary="Routes shut down in their startup order; link to Configuring route startup ordering and autostartup",summary-hash=d467ff04]
 == Controlling ordering of routes
 
 You can configure the order in which routes should be started, and thus
@@ -217,6 +225,7 @@ also the same order they are being shutdown.
 xref:configuring-route-startup-ordering-and-autostartup.adoc[Configuring
 route startup ordering and autostartup].
 
+[summary="ShutdownRoute and ShutdownRunningTask, set on context or route level; the route level takes precedence",summary-hash=c49b181f]
 == Fine grained configuration
 
 You can control two areas that influence graceful shutdown in the Camel
@@ -229,6 +238,7 @@ These options can be configured on two levels: _context_ and _route_.
 The route level take precedence over context, meaning that if not
 explicit configured on the route level, then the context level is used.
 
+[summary="ShutdownRoute values Default and Defer; defer internal routes that other routes depend on, not public ones",summary-hash=dc3cdf6e]
 === ShutdownRoute
 
 This option can control how a given route should act during graceful
@@ -243,6 +253,7 @@ routes should shut down as quickly as possible otherwise it will just
 keep intake new messages which will delay the shutdown processor. Or
 even have it timeout if a lot of new messages keep coming in.
 
+[summary="For batch consumers: CompleteCurrentTaskOnly (default) or CompleteAllTasks, such as a File consumer finishing picked-up files",summary-hash=93e465a8]
 === ShutdownRunningTask
 
 This option control how a given route consumer acts during shutdown.
@@ -257,6 +268,7 @@ consumer to complete all the tasks (messages) before shutting down. For
 example a xref:components::file-component.adoc[File] consumer will process all the pending
 files it has picked up before shutting down.
 
+[summary="getRouteController().stopRoute(routeId) graceful stop; stopping its own route from the message thread waits; Control Bus action=stop",summary-hash=a8c64fbf]
 == Stop individual routes
 
 It is possible to stop (will do a gracefully shut down) an individual route using
@@ -277,6 +289,7 @@ TIP: Routes can also be stopped via JMX or external tools such as https://hawt.i
 To stop the application when its work is done, such as after a number of messages or when it is idle, see "Running
 until the work is done" in xref:components:others:main.adoc[Camel Main].
 
+[summary="stopRoute(routeId, cause) marks the route failed, Health Check reports DOWN; manual stop reports UNKNOWN",summary-hash=e04683a3]
 === Stopping and marking routes as failed due to an exception
 
 It is possible to stop and fail (will do a gracefully shut down) an individual route using
@@ -296,17 +309,20 @@ and the xref:health-check.adoc[Health Check] will report the status as UNKNOWN.
 
 TIP: Routes can also be stopped and failed via JMX or external tools such as https://hawt.io/[Hawtio].
 
+[summary="Custom ShutdownStrategy via setShutdownStrategy, and the ShutdownAware interface for consumers",summary-hash=f1f73cc9]
 == Implementing custom component or ShutdownStrategy
 
 If you develop your own Camel component or want to implement your own
 shutdown strategy then read this section for details.
 
+[summary="Implement org.apache.camel.spi.ShutdownStrategy and set it with CamelContext setShutdownStrategy",summary-hash=12e90bea]
 === ShutdownStrategy
 
 You can implement your own strategy to control the shutdown by
 implementing the `org.apache.camel.spi.ShutdownStrategy` and the set it
 on the `CamelContext` using the `setShutdownStrategy` method.
 
+[summary="ShutdownAware for in-memory consumers such as SEDA: getPendingExchangesSize, deferShutdown; batch consumers like GenericFileConsumer",summary-hash=eebf5993]
 === ShutdownAware
 
 The interface `org.apache.camel.spi.ShutdownAware` is an optional

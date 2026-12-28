@@ -66,7 +66,7 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
 
     @Metadata(security = "insecure:dev",
               description = "Whether to enable developer console (not intended for production use). Dev console must also be"
-                            + " enabled on CamelContext. For example by setting camel.context.dev-console=true in"
+                            + " enabled on CamelContext. For example by setting camel.main.devConsoleEnabled=true in"
                             + " application.properties, or via code camelContext.setDevConsole(true);. If enabled then you can"
                             + " access a basic developer console on context-path: /q/dev.")
     private boolean devConsoleEnabled;
@@ -284,7 +284,7 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
 
     /**
      * Whether to enable developer console (not intended for production use). Dev console must also be enabled on
-     * CamelContext. For example by setting camel.context.dev-console=true in application.properties, or via code
+     * CamelContext. For example by setting camel.main.devConsoleEnabled=true in application.properties, or via code
      * camelContext.setDevConsole(true);. If enabled then you can access a basic developer console on context-path:
      * /q/dev.
      */
@@ -619,7 +619,7 @@ public class HttpManagementServerConfigurationProperties implements BootstrapClo
 
     /**
      * Whether to enable developer console (not intended for production use). Dev console must also be enabled on
-     * CamelContext. For example by setting camel.context.dev-console=true in application.properties, or via code
+     * CamelContext. For example by setting camel.main.devConsoleEnabled=true in application.properties, or via code
      * camelContext.setDevConsole(true);. If enabled then you can access a basic developer console on context-path:
      * /q/dev.
      */

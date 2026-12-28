@@ -14,12 +14,14 @@ The Ref Expression Language is really just a way to lookup a custom
 
 This is particular useable in XML DSLs.
 
+[summary="The table of options of the Ref language",summary-hash=2817f056]
 == Ref Language options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="Splitter using a custom Expression looked up by id myExpression in the Registry with ref, in Java, XML and YAML",summary-hash=4507d130]
 == Example usage
 
 The Splitter EIP can utilize a custom
@@ -73,6 +75,7 @@ endpoint will be split using a custom
 `Expression` which has the id `myExpression` in the
 xref:manual:ROOT:registry.adoc[Registry].
 
+[summary="The Ref language is part of camel-core; no extra dependency",summary-hash=f9387744]
 == Dependencies
 
 The Ref language is part of *camel-core*.

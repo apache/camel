@@ -28,6 +28,7 @@ for this component:
 </dependency>
 ----
 
+[summary="solr:host[:port][/basePath] URI; host default, port 8983; /solr/collection/requestHandler paths set collection and requestHandler; options table",summary-hash=4c288b21]
 == URI format
 
 ----
@@ -54,8 +55,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Solr operations and bodies, the JSON data type transformer, HTTPS and HTTP basic authentication",summary-hash=e3b0c442]
 == Usage
 
+[summary="INSERT, DELETE, SEARCH, PING via CamelSolrOperation or operation; body types per operation, CamelSolrField., deleteByQuery, InvalidPayloadException",summary-hash=4a3b7951]
 === Message Operations
 
 The following Solr operations are currently supported. Set the operation with the `CamelSolrOperation` header, or
@@ -103,6 +106,7 @@ After each operation the message body is the response of Solr as a Map (a `Simpl
 `responseHeader`, and for a search the documents under `response` as a `SolrDocumentList`. Convert it to a
 `QueryResponse` to read it with SolrJ.
 
+[summary="solr:application-json converts SolrDocument, SolrDocumentList, QueryResponse and SEARCH results to JSON; field value mapping; YAML example",summary-hash=3a87ec06]
 === JSON data type transformer
 
 The `solr:application-json` data type transformer converts Solr search results to JSON strings. It accepts:
@@ -160,6 +164,7 @@ For example, the search `id:1234` with `fl=*,score` produces:
 {"numFound":1,"start":0,"maxScore":1.0,"numFoundExact":true,"docs":[{"id":"1234","title":"Apache Camel in Action","price":39.95,"inStock":true,"categories":["integration","java"],"created":"2026-01-15T10:30:00Z"}]}
 ----
 
+[summary="enableSSL=true with sslContextParameters or certificatePath (classpath:, file:, https:); fails at startup without enableSSL; not for solrClient",summary-hash=17c8de30]
 === Connecting with HTTPS
 
 The client that Camel creates connects to Solr with plain HTTP unless the `enableSSL` option is enabled. Set
@@ -182,6 +187,7 @@ from("direct:search")
     .to("solr:solr.example.com:8983?enableSSL=true&certificatePath=file:/etc/solr/ca.crt&operation=SEARCH");
 ----
 
+[summary="username and password options sent as HTTP basic credentials; both required or startup fails; not applied to a solrClient",summary-hash=2e3c1348]
 === HTTP basic authentication
 
 The client that Camel creates sends the `username` and `password` options (of the endpoint, or else of the component)
@@ -189,6 +195,7 @@ as the credentials of HTTP basic authentication. Set both options: when only one
 startup, as the client would send no credentials. These options do not apply to a client that is set with the
 `solrClient` option.
 
+[summary="INSERT, DELETE and SEARCH routes with CamelSolrOperation and CamelSolrField.id in Java, XML, YAML; CamelSolrParam.commit via ProducerTemplate",summary-hash=66774c08]
 == Example
 
 Below is a simple `INSERT`, `DELETE` and `SEARCH` example

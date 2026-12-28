@@ -33,8 +33,10 @@ Take the following `Consumer` as example:
 wordpress:post?criteria.perPage=10&criteria.orderBy=author&criteria.categories=camel,dozer,json
 ----
 
+[summary="Configuring the WordPress component with WordpressConfiguration in Java or in application.properties",summary-hash=e3b0c442]
 == Usage
 
+[summary="WordpressConfiguration with setUrl and setApiVersion in Java, or camel.component.wordpress.url and api-version properties",summary-hash=b54ece4d]
 === Configuring WordPress component
 
 The `WordpressConfiguration` class can be used to set initial properties configuration to the component instead of passing it as query parameter. The following listing shows how to set the component to be used in your routes.
@@ -64,8 +66,10 @@ camel.component.wordpress.api-version = 2
 ----
 
 
+[summary="Consumer and producer examples for posts, and Basic Authentication for write operations",summary-hash=e3b0c442]
 == Examples
 
+[summary="wordpress:post polls posts (10 by default), wordpress:post?id=1 a specific post; YAML route",summary-hash=f5bdc030]
 === Consumer Example
 
 Consumer polls from the API from time to time domain objects from WordPress. Following, an example using the `Post` operation:
@@ -87,6 +91,7 @@ The following route polls the post with the id 1:
             message: "${body}"
 ----
 
+[summary="Create, update with id and delete posts from a Post body; JSON text or a Map converted with Jackson; InvalidPayloadException",summary-hash=1b370635]
 === Producer Example
 
 Producer performs write operations on WordPress like adding a new user or update a post.
@@ -101,6 +106,7 @@ as the `Post` or `User` that WordPress answers (for example `first_name` for a u
 It is converted to the `Post` or `User` class with Jackson.
 Any other body fails with an `InvalidPayloadException`.
 
+[summary="Write operations need an authenticated user; only Basic Authentication with the Basic-Auth plugin, user and password options; use TLS",summary-hash=4bd3c360]
 === Authentication
 
 Producers that perform write operations, e.g., creating a new post,

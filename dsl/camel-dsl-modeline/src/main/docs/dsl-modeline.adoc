@@ -16,6 +16,7 @@ WARNING: Modeline is deprecated, and will be removed in a future release. Declar
 integration in `application.properties` with `camel.jbang.dependencies=groupId:artifactId:version` (several separated
 by comma), or with `camel run --dep`, instead of `//DEPS` lines in the route files.
 
+[summary="camel run reads //DEPS comment lines of route files and downloads them; @pom skipped; camel.jbang.dependencies; --modeline option",summary-hash=ae3e1770]
 == Camel CLI
 
 The Camel CLI reads https://www.jbang.dev/documentation/guide/latest/dependencies.html[JBang dependencies] in the

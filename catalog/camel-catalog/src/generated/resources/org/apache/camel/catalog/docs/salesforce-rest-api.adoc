@@ -45,6 +45,7 @@ The operations that send a request body (such as `createSObject`, `updateSObject
 a `Map` or another object as JSON, and JSON text, bytes, a stream or a file as is.
 
 [[getVersions]]
+[summary="getVersions: lists the available Salesforce REST API versions with label and root link, as List of Version",summary-hash=b054d704]
 == Versions
 
 `getVersions`
@@ -56,6 +57,7 @@ Lists summary information about each Salesforce version currently available, inc
 Type:  `List<Version>`
 
 [[getResources]]
+[summary="getResources: Map of resource names to URIs available for the current API version",summary-hash=3045a7e5]
 == Resources by Version
 
 `getResources`
@@ -67,6 +69,7 @@ Lists available resources for the current API version, including resource name a
 Type: `Map<String, String>`
 
 [[limits]]
+[summary="limits: org maximum and remaining allocations as a Limits DTO; example with choice and SpEL keeping 10% of dailyApiRequests (Java, XML, YAML)",summary-hash=61c57289]
 == Limits
 
 `limits`
@@ -156,6 +159,7 @@ YAML::
 ====
 
 [[recent]]
+[summary="recent: List of RecentItem (Id, Name, Attributes) viewed by the current user; limit parameter, 200 default; split example in Java, XML, YAML",summary-hash=8cf44a77]
 == Recently Viewed Items
 
 `recent`
@@ -227,6 +231,7 @@ YAML::
 ====
 
 [[getGlobalObjects]]
+[summary="getGlobalObjects: all available objects and metadata, org encoding and maximum query batch size, as GlobalObjects",summary-hash=ea2fd183]
 == Describe Global
 
 `getGlobalObjects`
@@ -239,6 +244,7 @@ as well as the maximum batch size permitted in queries.
 Type: `GlobalObjects`
 
 [[getBasicInfo]]
+[summary="getBasicInfo: basic metadata of one object type given by sObjectName or body; returns SObjectBasicInfo",summary-hash=ae855648]
 == sObject Basic Information
 
 `getBasicInfo`
@@ -256,6 +262,7 @@ Describes the individual metadata for the specified object.
 Type: `SObjectBasicInfo`
 
 [[getDescription]]
+[summary="getDescription: full metadata of an object type (fields, URLs, child relationships) by sObjectName; returns SObjectDescription",summary-hash=0f894f9c]
 == sObject Describe
 
 `getDescription`
@@ -273,6 +280,7 @@ Completely describes the individual metadata at all levels for the specified obj
 Type: `SObjectDescription`
 
 [[getSObject]]
+[summary="getSObject: record by sObjectName and sObjectId, optional sObjectFields, or an SObject body; requires the packages option",summary-hash=e04bacda]
 == Retrieve SObject
 
 `getSObject`
@@ -294,6 +302,7 @@ overrides `sObjectName` and `sObjectId` parameters.  | |
 Type: Subclass of `AbstractSObjectBase`
 
 [[getSObjectWithId]]
+[summary="getSObjectWithId: record by sObjectIdName and sObjectIdValue External ID and sObjectName; requires the packages option",summary-hash=ebe50ab8]
 == Retrieve SObject by External Id
 
 `getSObjectWithId`
@@ -315,6 +324,7 @@ overrides `sObjectName` and `sObjectIdValue` parameters.  | |
 Type: Subclass of `AbstractSObjectBase`
 
 [[getBlobField]]
+[summary="getBlobField: InputStream of a blob field (sObjectBlobFieldName) of a record, by sObjectName and sObjectId or an SObject body",summary-hash=3e9a36c1]
 == sObject Blob Retrieve
 
 `getBlobField`
@@ -337,6 +347,7 @@ and `sObjectName` are not supplied
 Type: `InputStream`
 
 [[createSObject]]
+[summary="createSObject: creates a record from an SObject or String body, sObjectName; CreateSObjectResult; multipart for binary fields",summary-hash=6a7fa971]
 == Create SObject
 
 `createSObject`
@@ -359,6 +370,7 @@ Type: `CreateSObjectResult`
 When creating records with blob/binary fields, you can use the automatic https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_sobject_insert_update_blob.htm[multipart encoding] feature by populating binary fields in your DTO. See <<BinaryFields,Binary Fields and Multipart Requests>> for details.
 
 [[updateSObject]]
+[summary="updateSObject: updates a record from an SObject or String body, sObjectName and sObjectId; multipart for binary blob fields",summary-hash=e4e8a25d]
 == Update SObject
 
 `updateSObject`
@@ -378,6 +390,7 @@ Updates a record in salesforce.
 When updating records with blob/binary fields, you can use the automatic https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_sobject_insert_update_blob.htm[multipart encoding] feature by populating binary fields in your DTO. See <<BinaryFields,Binary Fields and Multipart Requests>> for details.
 
 [[upsertSObject]]
+[summary="upsertSObject: upserts a record by External ID; sObjectIdName, sObjectIdValue, sObjectName; returns UpsertSObjectResult",summary-hash=b30d24fa]
 == Upsert SObject
 
 `upsertSObject`
@@ -398,6 +411,7 @@ Upserts a record by External ID.
 Type: `UpsertSObjectResult`
 
 [[deleteSObject]]
+[summary="deleteSObject: deletes a record from an AbstractSObjectBase body, or by sObjectName and sObjectId",summary-hash=9b5f918b]
 == Delete SObject
 
 `deleteSObject`
@@ -413,6 +427,7 @@ Deletes a record in salesforce.
 |===
 
 [[deleteSObjectWithId]]
+[summary="deleteSObjectWithId: deletes a record by sObjectIdName and sObjectIdValue External ID and sObjectName, or an SObject body",summary-hash=33af91fa]
 == Delete SObject by External Id
 
 `deleteSObjectWithId`
@@ -429,6 +444,7 @@ Deletes a record in salesforce by External ID.
 |===
 
 [[query]]
+[summary="query: SOQL in body or sObjectQuery; sObjectClass, sObjectName, streamQueryResult, CamelSalesforceQueryResultTotalSize; RAW or UTC for + in datetimes",summary-hash=71b2b3c4]
 == Query
 
 `query`
@@ -456,6 +472,7 @@ becomes a space, and a `&` ends the value. This breaks a datetime with an offset
 instead of the endpoint URI.
 
 [[queryMore]]
+[summary="queryMore: next page of query or queryAll results using the nextRecordsUrl value in body or sObjectQuery; sObjectClass, sObjectName",summary-hash=cdf964cd]
 == Query More
 
 `queryMore`
@@ -478,6 +495,7 @@ operations. If neither `sObjectClass` nor `sObjectName` are set, Camel will atte
 Type: Instance of class supplied in `sObjectClass`
 
 [[queryAll]]
+[summary="queryAll: SOQL query that also returns merged, deleted and archived task and event records; streamQueryResult, sObjectClass, sObjectName",summary-hash=12d19c8f]
 == Query All
 
 `queryAll`
@@ -501,6 +519,7 @@ response.
 Type: Instance of class supplied in `sObjectClass`, or `Iterator<SomeSObject>` if `streamQueryResult` is true.
 
 [[sosl_search]]
+[summary="search: runs a SOSL search given in body or sObjectSearch; returns SearchResult2",summary-hash=3f1bb12b]
 == Search
 
 `search`
@@ -518,6 +537,7 @@ Runs a Salesforce SOSL search
 Type: `SearchResult2`
 
 [[approval]]
+[summary="approval: ApprovalRequest body, approval.-prefixed headers or endpoint template; precedence body, header, template; Java, XML, YAML examples",summary-hash=73ecbd7e]
 == Submit Approval
 
 `approval`
@@ -622,6 +642,7 @@ final ApprovalResult result = template.requestBody("direct:example1", body, Appr
 ----
 
 [[approvals]]
+[summary="approvals: returns the list of all approval processes as Approvals",summary-hash=13556e3e]
 == Get Approvals
 
 `approvals`
@@ -633,6 +654,7 @@ Returns a list of all approval processes.
 Type: `Approvals`
 
 [[composite]]
+[summary="composite: up to 25 chained JSON requests via SObjectComposite and reference ids; rawPayload, compositeMethod; composite/graph via the raw operation",summary-hash=5dab0937]
 == Composite
 
 `composite`
@@ -748,6 +770,7 @@ from("direct:graph")
 The response is an `InputStream` with the JSON reply of Salesforce.
 
 [[composite-tree]]
+[summary="composite-tree: up to 200 records with parent-child relationships (5 levels) via SObjectTree; Id or errors set per SObjectNode; Java example",summary-hash=bfe8dee0]
 == Composite Tree
 
 `composite-tree`
@@ -806,6 +829,7 @@ final String firstId = succeeded.get(0).getId();
 ----
 
 [[composite-batch]]
+[summary="composite-batch: up to 25 sub-requests in one SObjectBatch; ordered SObjectBatchResponse, hasErrors, results as Map; Java example",summary-hash=0955cb42]
 == Composite Batch
 
 `composite-batch`
@@ -878,6 +902,7 @@ final Object updateResultData = deleteResult.getResult(); // probably null
 ----
 
 [[compositeRetrieveSObjectCollections]]
+[summary="compositeRetrieveSObjectCollections: records of one type by sObjectIds and sObjectFields; sObjectName or sObjectClass for the DTO",summary-hash=e518e660]
 == Retrieve Multiple Records with Fewer Round-Trips
 
 `compositeRetrieveSObjectCollections`
@@ -899,6 +924,7 @@ Type: `List` of class determined by `sObjectName` or `sObjectClass` header
 
 
 [[compositeCreateSObjectCollections]]
+[summary="compositeCreateSObjectCollections: creates up to 200 records of mixed types from a List body; allOrNone; List of SaveSObjectResult",summary-hash=5f862fe3]
 == Create SObject Collections
 
 `compositeCreateSObjectCollections`
@@ -916,6 +942,7 @@ Add up to 200 records. Mixed SObject types is supported.
 Type: `List<SaveSObjectResult>`
 
 [[compositeUpdateSObjectCollections]]
+[summary="compositeUpdateSObjectCollections: updates up to 200 records of mixed types from a List body; allOrNone rollback option",summary-hash=adbc0ed0]
 == Update SObject Collections
 
 `compositeUpdateSObjectCollections`
@@ -933,6 +960,7 @@ Update up to 200 records. Mixed SObject types is supported.
 Type: `List<SaveSObjectResult>`
 
 [[compositeUpsertSObjectCollections]]
+[summary="compositeUpsertSObjectCollections: upserts up to 200 records of one type by External ID; sObjectName, sObjectIdName, allOrNone",summary-hash=eb31e25a]
 == Upsert SObject Collections
 
 `compositeUpsertSObjectCollections`
@@ -952,6 +980,7 @@ Create or update (upsert) up to 200 records based on an external ID field. Mixed
 Type: `List<UpsertSObjectResult>`
 
 [[compositeDeleteSObjectCollections]]
+[summary="compositeDeleteSObjectCollections: deletes up to 200 records by sObjectIds or body list; allOrNone; List of DeleteSObjectResult",summary-hash=a134d804]
 == Delete SObject Collections
 
 `compositeDeleteSObjectCollections`
@@ -971,6 +1000,7 @@ Type: `List<DeleteSObjectResult>`
 
 
 [[getEventSchema]]
+[summary="getEventSchema: JSON schema of a Platform or Change Data Capture event by eventName or eventSchemaId; eventSchemaFormat EXPANDED or COMPACT",summary-hash=11b5048f]
 == Get Event Schema
 
 `getEventSchema`
@@ -990,10 +1020,12 @@ Gets the definition of a Platform Event in JSON format. Other types of events su
 Type: `InputStream`
 
 [[BinaryFields]]
+[summary="Blob fields sent without manual base64 encoding for createSObject and updateSObject: naming, multipart detection, DTOs, priority",summary-hash=18bde238]
 == Binary Fields and Multipart Requests
 
 The Salesforce component provides automatic support for handling binary fields (blob fields) in SObjects without requiring manual base64 encoding. This feature works with both `createSObject` and `updateSObject` operations.
 
+[summary="Binary fields named after the blob field plus Binary: VersionDataBinary, BodyBinary, ContentDataBinary",summary-hash=76ffd71b]
 == Binary Field Pattern
 
 For any SObject with blob fields, you can use binary fields that follow the naming pattern `pass:[***]Binary`, where `pass:[***]` is the original field name. For example:
@@ -1002,10 +1034,12 @@ For any SObject with blob fields, you can use binary fields that follow the nami
 * `Body` field -> `BodyBinary` field
 * `ContentData` field -> `ContentDataBinary` field
 
+[summary="An InputStream in a Binary field switches the request to multipart encoding and streams data without base64",summary-hash=fb237718]
 == Automatic Multipart Detection
 
 When you populate a `pass:[***]Binary` field with an `InputStream`, the component automatically detects this and switches to multipart encoding for the request. This means that the binary data is sent directly as a stream, avoiding the overhead of base64 encoding.:
 
+[summary="Java examples: ContentVersion setVersionDataBinary with createSObject, Document setBodyBinary with updateSObject",summary-hash=988f5a34]
 == Usage Examples
 
 *Creating a ContentVersion with binary data:*
@@ -1044,6 +1078,7 @@ doc.setBodyBinary(content);  // Automatically triggers multipart request
 template.requestBody("salesforce:updateSObject", doc);
 ----
 
+[summary="The Camel Salesforce Maven Plugin generates an InputStream Binary field (JsonIgnore) next to the base64 String field, e.g. ContentVersion",summary-hash=06857d31]
 == DTO Generation
 
 When using the xref:ROOT:salesforce-component.adoc#MavenPlugin[Camel Salesforce Maven Plugin], binary fields are automatically generated for blob fields:
@@ -1065,6 +1100,7 @@ public class ContentVersion extends AbstractSObjectBase {
 }
 ----
 
+[summary="When both are set the Binary field wins and a multipart request is made; the base64 field is ignored, Binary names removed from JSON",summary-hash=ce6d7d33]
 == Field Priority
 
 When both the standard field and binary field are populated:
@@ -1073,6 +1109,7 @@ When both the standard field and binary field are populated:
 * **Standard field is ignored** - The base64 string field is not sent in the multipart request
 * **Automatic cleanup** - Binary field names are automatically removed from the JSON payload
 
+[summary="No base64 encoding, direct streaming, less memory; multipart limits 2 GB for ContentVersion and 500 MB others vs 50 MB base64 text",summary-hash=ca27daad]
 == Performance Benefits
 
 Using binary fields provides significant performance improvements:
@@ -1083,6 +1120,7 @@ Using binary fields provides significant performance improvements:
 * **Faster upload times** especially for large documents
 * **Higher salesforce limits** for multipart requests compared to base64 strings. Salesforce limits base64 strings to 50 MB of text data or 37.5 MB of base64-encoded data. Multipart uploads can handle 2 GB for ContentVersion records, and 500 MB for all other objects.
 
+[summary="The base64 String field approach (setVersionData) still works with a standard JSON request; Binary fields recommended for performance",summary-hash=925d25c2]
 == Backward Compatibility
 
 The existing base64 string approach continues to work:

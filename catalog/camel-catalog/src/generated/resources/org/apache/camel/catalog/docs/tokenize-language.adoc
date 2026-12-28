@@ -21,6 +21,7 @@ language is recommended as it offers a faster, more efficient
 tokenization specifically for XML documents.
 
 
+[summary="The table of options of the Tokenize language",summary-hash=2817f056]
 == Tokenize Options
 
 // language options: START
@@ -28,6 +29,7 @@ include::partial$language-options.adoc[]
 // language options: END
 
 
+[summary="Split by new line with tokenize; token in XML and YAML; literal token vs regex=true; escapes for new line, carriage return, tab, in Java, XML and YAML",summary-hash=b9ea681f]
 == Example
 
 The following example shows how to take a request from the direct:a endpoint
@@ -85,6 +87,7 @@ YAML::
 ----
 ====
 
+[summary="Stream or file bodies are tokenized as a stream so Split with streaming handles large files; a token that never matches loads the whole body",summary-hash=ce2f150e]
 == Large bodies
 
 When the body is a stream or a file, the tokenizer reads it as a stream, with a literal token and with `regex=true`.
@@ -92,6 +95,7 @@ It holds the text up to the next token in memory, so the xref:eips:split-eip.ado
 split a large file. A token that never matches, such as a regular expression that does not match the end of the
 records, makes the whole body one piece, which is then read into memory.
 
+[summary="The CamelCharsetName exchange property or the JVM default charset; MalformedInputException; set the property before the split, in Java, XML and YAML",summary-hash=166d9360]
 == Charset of a stream or file body
 
 When the body is a stream or a file, the tokenizer reads it as text in the charset of the `CamelCharsetName`
@@ -152,10 +156,12 @@ YAML::
 ----
 ====
 
+[summary="Points to the Split EIP page for more examples",summary-hash=cbd219b6]
 == See Also
 
 For more examples see xref:eips:split-eip.adoc[Split] EIP.
 
+[summary="The Tokenize language is part of camel-core",summary-hash=66af87b2]
 == Dependencies
 
 The Tokenize language is part of *camel-core*.

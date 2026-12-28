@@ -38,6 +38,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="Syslog over UDP port 514; listener with the Mina or Netty component and SyslogDataFormat (formerly Rfc3164SyslogDataFormat)",summary-hash=3dccfcce]
 == RFC3164 Syslog protocol
 
 Syslog uses the user datagram protocol (UDP)
@@ -50,12 +51,14 @@ where we just use the `Rfc3164SyslogDataFormat` to marshal and unmarshal
 messages. Notice that from *Camel 2.14* onwards the syslog dataformat is
 renamed to `SyslogDataFormat`.
 
+[summary="The table of options of the Syslog data format",summary-hash=6a8a9705]
 == Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="RFC5424 support since Camel 2.14: SyslogDataFormat with Mina or Netty to marshal and unmarshal; listener and sender examples",summary-hash=9f13d446]
 == RFC5424 Syslog protocol
 
 *Since Camel 2.14*
@@ -65,6 +68,7 @@ existing xref:ROOT:mina-component.adoc[Mina Component]
 or xref:ROOT:netty-component.adoc[Netty Component] where we just use
 the `SyslogDataFormat` to marshal and unmarshal messages
 
+[summary="Unmarshal UDP syslog on port 10514 with netty (sync=false, allowDefaultCodec=false) or mina, in Java, XML and YAML",summary-hash=6ae7182e]
 === Exposing a Syslog listener
 
 In our Spring XML file, we configure an endpoint to listen for udp
@@ -168,6 +172,7 @@ YAML::
 ----
 ====
 
+[summary="Marshal with SyslogDataFormat and send to mina:udp on a remote host, in Java, XML and YAML",summary-hash=38fe84cc]
 === Sending syslog messages to a remote destination
 
 [tabs]

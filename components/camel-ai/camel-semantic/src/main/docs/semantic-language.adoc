@@ -15,6 +15,7 @@ Boolean evaluations produce decisions, choice evaluations produce category strin
 evaluations produce numbers, and classification evaluations produce sets of labels. Calls are synchronous and may block while
 inference runs. Provider errors propagate through normal Camel error handling.
 
+[summary="camel-semantic plus a provider such as camel-semantic-typesafe-ai; an expert is a SemanticAdapter registry bean named by expert; default-state",summary-hash=f59d9408]
 == Dependencies and providers
 
 Add `org.apache.camel:camel-semantic` and a provider, such as
@@ -38,6 +39,7 @@ The catalog describes the generic `language` expression model; it does not provi
 semantic Spring Boot configuration class. Configure the language bean explicitly in Spring Boot
 until generic-language starter configuration is available.
 
+[summary="@SemanticExpert operations and contracts; YAML semantic block with expert, operation or type, state, parameters; numeric placeholders, validation",summary-hash=33b58606]
 == Expert-owned evaluations
 
 An expert is a registry bean implementing `SemanticAdapter`, annotated with `@SemanticExpert`.
@@ -128,6 +130,7 @@ resource replacements also validate before publication, retaining previous decla
 The low-level `SemanticEvaluations.replace(String, Map)` API also validates new and changed
 unused declarations before publishing them on a started context.
 
+[summary="semantic Simple function or ref:name expression; typed value, CamelSemanticResult property; no caching; Switch, Choice and classification Set examples",summary-hash=f7db7c07]
 === Calling an evaluation
 
 Use the Simple function `${semantic('evaluationName')}` or a semantic-language expression
@@ -169,6 +172,7 @@ when no labels apply. Use collections in predicates, for example
 The category and the meaning of a Boolean verdict must come from the selected expert's contract.
 A negative detection does not establish general safety or grant authorization.
 
+[summary="Expert modalities; image Content-Type on the body, data:image URLs, $semanticInput envelope and SemanticInput helpers; audio and video rejected",summary-hash=0bb3b505]
 === Text and image input
 
 Experts declare supported modalities in their operation contract. `IMAGE` allows explicit image
@@ -211,6 +215,7 @@ Image capture remains opt-in and subject to the existing redactor and size budge
 image exceeds the budget, a bounded descriptor may retain its MIME type and
 `dataOmitted=snapshot_limit` instead of the image bytes. Such input cannot be replayed.
 
+[summary="A moderation expert taking a map of prompt, response and documents unchanged; YAML example with a nested policy parameter",summary-hash=a196363e]
 === Structured input and specialised experts
 
 A specialised moderation expert can accept a map containing a user prompt, an assistant response,
@@ -242,6 +247,7 @@ and any threshold filtering. The body might be a map with `prompt`, `response` a
 A missing required response fails before inference; malformed provider output and operational
 failures follow normal Camel error handling, rather than becoming benign decisions.
 
+[summary="semanticEvaluations Java builder and the XML semantic element with typed string, number, boolean, null, list and map parameter values",summary-hash=8ded4c20]
 === Equivalent Java and XML declarations
 
 Java uses the same declaration model and validation path:
@@ -279,6 +285,7 @@ parameter to request the expert's omission behaviour.
 </semantic>
 ----
 
+[summary="Shorthand fields and Java methods for the boolean, choice and score operations; TypeSafe AI implements them and requires instructions",summary-hash=3794eaf5]
 == Instruction-driven shorthand
 
 The shorthand fields and Java convenience methods below target instruction-driven operations
@@ -287,6 +294,7 @@ the selected expert. TypeSafe AI implements these operations and requires nonbla
 All operations use the same `evaluation` declaration syntax; specialised operations supply their
 expert-owned `parameters` as shown above.
 
+[summary="YAML declarations next to routes used with ref:name; context-wide names, reload replaces and validates declarations; expert bean resolved at compile",summary-hash=afad74b4]
 == Named evaluations
 
 The xref:others:yaml-dsl.adoc[YAML DSL] supports declarations alongside routes, including declarations after their use:
@@ -368,6 +376,7 @@ expression is compiled. Rebinding that name does not update already compiled exp
 After replacing the bean, recreate the consuming routes or expressions, or reload their
 evaluation declarations so the expressions compile against the replacement bean.
 
+[summary="YAML and XML declarations register after beans are prepared and before routes are built, at startup and on reload; Java at register()",summary-hash=f4bf8194]
 === YAML reload and expert bean preparation
 
 YAML declarations are registered after all resources in the load operation have prepared their
@@ -376,6 +385,7 @@ bean and its evaluations can be introduced together, including in separate resou
 load operation. XML declaration loading follows the same preparation order; Java helpers validate
 when `register()` is called.
 
+[summary="semanticEvaluations(this) helper: expert, type, state, instructions, criterion, threshold, level, register(); one group per resource",summary-hash=6f468629]
 === Java declarations
 
 Use the fluent helper from `camel-semantic` inside an ordinary `RouteBuilder`:
@@ -421,6 +431,7 @@ its declarations. Embedded builders without a resource receive distinct generate
 The helper reserves `"java:" + resource.getLocation()` as the resource source key; passing that
 key and an empty map to `replace` removes the resource's evaluations.
 
+[summary="XML semantic block in routes files or a standalone evaluations.xml with camel-xml-io-dsl; supported namespaces; level elements; threshold placeholders",summary-hash=2384ed37]
 === XML declarations
 
 The XML extension belongs to `camel-semantic`. Include `camel-semantic` and
@@ -502,6 +513,7 @@ Java and XML declarations use the same context-wide registry, validation, defaul
 as YAML. They do not require `camel-yaml-dsl`. Their evaluations can also be selected together
 using `refs:name1,name2`, as described below.
 
+[summary="Declarations are not in route dumps or model exports such as dumpRoutes=yaml; the MCP route conversion rejects inputs with semantic declarations",summary-hash=01f6eb0a]
 === Exporting routes
 
 Evaluation declarations live outside Camel's core route model. Generic model exports and runtime
@@ -513,6 +525,7 @@ because a generic route export would lose those declarations. Convert the routes
 Extended XML documents must also be separated into declarations and ordinary routes before
 using the generic converter.
 
+[summary="state Simple selector overrides camel.language.semantic.default-state; string, map or list only; bodyAs(String) for bytes; YAML needs camel-yaml-dsl",summary-hash=7e443045]
 === Selected state
 
 A evaluation's optional `state` Simple expression overrides
@@ -532,6 +545,7 @@ YAML declarations are provided by `camel-semantic` through the YAML deserializer
 Include both `camel-semantic` and `camel-yaml-dsl` when using them. The YAML DSL does not pull
 in semantic evaluation, and Java applications using `camel-semantic` do not pull in the YAML DSL.
 
+[summary="Only boolean evaluations are predicates; expert-owned threshold and uncertainty policy, fail or non-match; probability, confidence, errors separate",summary-hash=83960b36]
 == Results and policy
 
 Only boolean evaluations can be predicates. A category string is never implicitly a boolean.
@@ -552,6 +566,7 @@ do not imply equivalent quality or calibration when switching providers. Timeout
 answers and unsupported capabilities are errors, distinct from valid negative decisions or
 unmatched Choice results.
 
+[summary="refs:name1,name2 returns a map of results; CamelSemanticResults; same state selector required; evaluateBatch grouping per expert; Java and YAML",summary-hash=032fb4e1]
 == Batching named evaluations
 
 Use `refs:name1,name2` to evaluate independent evaluations against the same selected state.
@@ -643,6 +658,7 @@ TypeSafe AI sends its group in one HTTP request using the component's existing t
 concurrency limits. A batch spanning experts can make multiple inference requests. No results
 are cached or combined across exchanges.
 
+[summary="Table of using ref:name in Choice, Filter, Validate, Set Header, Aggregate, Recipient List, Routing Slip, Enrich, Loop, Sort and retryWhile",summary-hash=086a455d]
 == EIP integration
 
 Use `language("semantic", "ref:name")` wherever an expression or boolean predicate is accepted.
@@ -670,6 +686,7 @@ known labels rather than supply unrestricted endpoint URIs. Expressions reevalua
 invocation. There is no implicit exchange-wide inference cache. Store results explicitly
 when reuse is intended, and reevaluate after relevant input changes.
 
+[summary="Java filter and validate with ref:actionable; store the category with setHeader or setProperty before Choice to avoid repeated calls",summary-hash=a5fc232a]
 === Predicates and explicit reuse
 
 [source,java]
@@ -697,6 +714,7 @@ on each iteration. Nested decisions can use separate properties to retain their 
 Boolean evaluations can also be used directly as ordinary when predicates. These patterns use
 the existing EIP model and work with the Java, XML and YAML DSLs.
 
+[summary="LanguageExpression as an aggregate correlation key, completion predicate; Java example mapping a stored label to recipientList, routingSlip and enrich",summary-hash=75fc7f74]
 === Aggregation and destinations
 
 For xref:eips:aggregate-eip.adoc[Aggregate] and other Java APIs accepting an `Expression`, use
@@ -736,6 +754,7 @@ from("direct:dispatch")
     });
 ----
 
+[summary="Bound a loopDoWhile with CamelLoopIndex; score each item once and sort with a comparator on the stored score",summary-hash=069eb5ee]
 === Changed state and sorting
 
 A loop must have a finite budget in addition to its semantic predicate. Combine the predicate
@@ -749,6 +768,7 @@ its score. Use `.sort(body(), Comparator.comparingDouble(ScoredItem::score))` wi
 score. The comparator must not call the provider: sorting can compare an item multiple times
 and in an implementation-dependent order.
 
+[summary="retryWhile with a boolean evaluation and a redelivery budget; onExceptionOccurred prepares retryState; evaluation failures count as false",summary-hash=529ecce3]
 === Bounded semantic retry
 
 A boolean evaluation can supply the xref:manual::exception-advanced.adoc[retryWhile predicate]
@@ -797,6 +817,7 @@ evaluation failure attached as a suppressed exception. To tell an evaluation fai
 negative decision in the escalation route, check `getSuppressed()` of the
 `Exchange.EXCEPTION_CAUGHT` exception. Bound provider timeouts as well as the retry count.
 
+[summary="Validate with a withinScope boolean evaluation after permission checks; treat the proposed action as untrusted, prompt injection; YAML and Java",summary-hash=22e18e34]
 === Contextual action validation
 
 Use a semantic evaluation for an additional check such as "Does this proposed action serve
@@ -844,6 +865,7 @@ the action. The example's threshold is a decision policy, not an accuracy guaran
 This pattern uses Validate and existing authorization services. It does not add a semantic
 `AuthorizationPolicy` implementation or replace a component's internal guardrail interfaces.
 
+[summary="SemanticCapabilities.from, @SemanticExpert and @SemanticOperation example; result types, scoreLevelsParameter, expert-owned policy and uncertainty",summary-hash=a47b5603]
 == Static operation contracts
 
 Read `SemanticCapabilities.from(MyExpert.class)` to inspect a contract without constructing an
@@ -908,6 +930,7 @@ support that vocabulary.
 Generated expert descriptors, expert-specific offline validation and Catalog API extensions are
 separate work. This contract does not add a new Camel Catalog model.
 
+[summary="SemanticAdapter validate, validateInput, validateState and evaluate; thread safety and lifecycle; TypeSafe AI mapping; the table of language options",summary-hash=fa2e1bb6]
 == Implementing an adapter
 
 Implement `org.apache.camel.semantic.SemanticAdapter`, annotate the class with `@SemanticExpert`,
@@ -937,6 +960,7 @@ include::partial$language-options.adoc[]
 // language options: END
 
 
+[summary="camel semantic CLI; semantic-metadata and semantic-evaluate consoles; HTTP console exposure, 50000 ms timeout, two concurrent evaluations",summary-hash=958a572d]
 == Developer consoles
 
 Use `camel semantic` to inspect definitions and `camel semantic eval` to evaluate them from the
@@ -963,6 +987,7 @@ timeouts too. The CLI connector runs evaluations independently of its action and
 responses remain associated with the originating request.
 
 
+[summary="semantic audit block: enabled, per-expert overrides, sinks, reader, capacity, queueCapacity in YAML, Java and XML; restart needed to change",summary-hash=8c7f58f7]
 == Auditing semantic evaluations
 
 The semantic DSL can enable an audit trail independently of telemetry and independently
@@ -1048,6 +1073,7 @@ XML declarations use an `audit` child of `semantic`:
 </semantic>
 ----
 
+[summary="Audit records capture the returned result and execution with no extra processor; version-1 decision records stay readable as legacy data",summary-hash=b191e277]
 === Automatic evaluation capture
 
 Audit records describe the expert's returned result and how its evaluation ran. Enabling
@@ -1055,6 +1081,7 @@ audit capture requires no processor, decision bean or application metadata. A ro
 responsible for its normal routing behavior; a Boolean result does not imply allow or block.
 Previously stored version-1 decision records remain readable and exportable as legacy data.
 
+[summary="SemanticAuditSink and SemanticAuditReader SPI, memory and log backends, capacity; single dispatcher worker, queueCapacity, drops, no retries",summary-hash=a3d35a38]
 === Backends and delivery
 
 `SemanticAuditSink` accepts immutable `SemanticAuditRecord` objects. Register custom
@@ -1097,6 +1124,7 @@ Backend-specific retries must retain the event ID. This mode does not guarantee 
 record before a protected side effect. Persistent implementations can reconstruct the
 versioned immutable snapshot with `SemanticAuditRecord.fromMap`.
 
+[summary="Version-1 record fields: IDs, timestamps, expert, model and revision, batch IDs, routeId and executingRouteId, breadcrumbId; size limits",summary-hash=b3a8e97d]
 === Records and observations
 
 Version 1 records contain UTC occurrence timestamps, unique event and invocation IDs,
@@ -1145,6 +1173,7 @@ Result and metadata strings are limited to
 256 code points, and their collections to 100 entries. An oversized result is represented by
 `resultOmitted: snapshot_limit` without changing the evaluation outcome.
 
+[summary="Per-expert input capture: input.enabled, maxChars, redactor with SemanticAuditInputRedactor; inputOmitted reasons, memory sizing, log sink exposure",summary-hash=466234a2]
 ==== Storing evaluation input
 
 Enable input capture explicitly for each expert whose submitted state should be retained:
@@ -1255,6 +1284,7 @@ It displays an omission reason when available, or
 *not captured* for records without input. The CLI prints it with
 `camel semantic audit my-app --event-id=<event-id>`; add `--json` for the stored structure.
 
+[summary="SemanticObserver start and completion hooks independent of audit; register before startup; must not block; observer owns tracing, no OpenTelemetry",summary-hash=952c1440]
 ==== Observation hooks
 
 Register `SemanticObserver` beans to consume start/completion hooks independently of auditing.
@@ -1273,6 +1303,7 @@ trace sampling must not determine whether audit records are stored. This SPI sup
 hooks and does not install an OpenTelemetry exporter or bind Camel to draft guardrail
 semantic-convention names.
 
+[summary="SemanticEvent and SemanticExchangeEvent AI events, setIgnoreAiEvents; captured interpretation and its limits; SemanticFinding entries",summary-hash=8fda3b16]
 ==== Typed events and historical interpretation
 
 `SemanticEvent` implements Camel's `AiEvent`. The semantic runtime emits typed evaluation starts,
@@ -1337,6 +1368,7 @@ The route chooses how to handle that assessment. A fixed classifier declares its
 operation contract; an instruction-driven expert declares which criteria parameter supplies label meanings.
 Arbitrary instructions remain outside audit interpretation capture.
 
+[summary="camel semantic audit filters such as expert, definition, since, until, resultType, scoreMin; cases, exports, maxRecords; TUI Audit view; tui_get_audit",summary-hash=f950bc1a]
 === Browsing history
 
 Use `camel semantic audit my-app` for retained evaluations and request outcomes, `--json` for raw data,
@@ -1421,6 +1453,7 @@ captured input from Audit summaries and the selected-record snapshot, even while
 Explicit detail/export responses label captured input as untrusted data. The OpenTelemetry indicator describes
 the context tracer, not whether a semantic observer or exporter has been installed.
 
+[summary="SemanticMetricSource snapshots, SemanticResultMetrics collector, expert or definition aggregation; camel semantic monitoring; cache limits; JMX",summary-hash=5369697a]
 === Producer-owned monitoring
 
 Monitoring is independent of audit retention. A `SemanticMetricSource` supplies local, cached
@@ -1520,6 +1553,7 @@ Each exposes only a JSON `Snapshot` attribute backed by the same cache.
 There are no per-event MBeans, inference/backend reads, reset, reference-update or detector controls in JMX.
 Facades are removed at context shutdown. Monitoring also works with JMX disabled and without a connected TUI.
 
+[summary="camel-semantic-micrometer exports counts, durations and result distributions to Micrometer; camel-semantic has no Micrometer dependency",summary-hash=e2dfb945]
 === Optional Micrometer instrumentation
 
 Add xref:others:semantic-micrometer.adoc[Semantic Micrometer] (`camel-semantic-micrometer`) to export

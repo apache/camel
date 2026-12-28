@@ -9,6 +9,7 @@ NOTE: This feature is not supported when using Camel Quarkus, as you should be u
 the hot-reloading functionality that comes with Quarkus instead. This functionality
 can also reload Java source code changes and much more.
 
+[summary="Watch a file system folder, not the classpath: RouteWatcherReloadStrategy in Java, or camel.main.routes-reload-enabled, -directory, -pattern",summary-hash=42dff264]
 == Using route reloading
 
 You cannot watch for file changes in the Java classpath. It is only possible to watch
@@ -47,6 +48,7 @@ camel.main.routes-reload-pattern = *.xml
 ----
 ====
 
+[summary="routesReloadDirectory, routesReloadDirectoryRecursive, routesReloadEnabled, routesReloadInterval, routesReloadPattern, routesReloadRemoveAllRoutes",summary-hash=d8f36b78]
 === Route Reload Options
 
 You can configure the `RouteWatcherReloadStrategy` using the following options:
@@ -64,6 +66,7 @@ You can configure the `RouteWatcherReloadStrategy` using the following options:
 |=======================================================================
 
 
+[summary="Assign route ids so Camel knows which routes to stop and update on reload, and new ids add new routes",summary-hash=5eef0d39]
 === Must use route id's
 
 When using route reload, then it is recommended to assign id's to your routes, so Camel
@@ -72,6 +75,7 @@ This is necessary because Apache Camel must stop the existing routes from runnin
 
 And adding new routes is therefore possible as they would have a new unique route id specified.
 
+[summary="The reload summary log marks routes (changed) by checksum or (new); the route revision counts the changes in this run",summary-hash=d36fcc66]
 === Which routes changed
 
 The summary that is logged after a reload says how many of the reloaded routes changed, and marks each one: a route
@@ -88,6 +92,7 @@ Routes reloaded summary (total:3 started:3 changed:2)
 
 The revision of a route counts the times a reload changed it in this run.
 
+[summary="A failing file goes back to its last loaded content in memory and the previous routes keep running with a WARN; a new file stays off",summary-hash=93b91d10]
 === When a reload fails
 
 When a saved file has a mistake, the reload fails and the routes that ran before keep running: the other files are
@@ -100,6 +105,7 @@ is fixed.
 
 This applies when `routesReloadRemoveAllRoutes` is `true`, which is the default.
 
+[summary="routesReloadEnabled turns off contentCache on resource components such as xslt, unless contentCache=true is set explicitly",summary-hash=69abba12]
 === Live reload of resource files
 
 In addition to reloading routes, when `routesReloadEnabled=true` Camel also disables the
@@ -110,6 +116,7 @@ route.
 User properties (e.g. `camel.component.xslt.contentCache=true`) and explicit endpoint/URI settings
 are always respected: set `contentCache=true` to keep caching even when route reload is enabled.
 
+[summary="Link to Context Reload, and the main-xml and main-yaml standalone examples with live reloading",summary-hash=ca8c4797]
 == See Also
 
 See related xref:context-reload.adoc[].

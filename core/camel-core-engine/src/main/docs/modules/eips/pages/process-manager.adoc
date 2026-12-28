@@ -16,6 +16,7 @@ With Camel, this pattern is implemented by using the xref:dynamicRouter-eip.adoc
 Camel's implementation of the dynamic router maintains the state of the sequence, and allows
 to determine the next processing step based dynamically.
 
+[summary="Routing Slip assumes steps known up-front and linear; when steps depend on intermediate results or run in parallel, use the Dynamic Router",summary-hash=a4e5d178]
 == Routing Slip vs. Dynamic Router
 
 On the other hand, the xref:routingSlip-eip.adoc[Routing Slip] EIP demonstrates how a message can be routed

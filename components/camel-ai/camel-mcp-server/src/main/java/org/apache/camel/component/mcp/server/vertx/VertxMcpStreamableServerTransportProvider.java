@@ -115,6 +115,7 @@ public class VertxMcpStreamableServerTransportProvider implements McpStreamableS
     private final CamelContext camelContext;
     private final OAuthHttpSecuritySupport oauthSecurity;
     private final List<String> requiredScopes;
+    private final List<String> advertisedScopes;
     private final McpOAuthProtectedResourceMetadata protectedResourceMetadata;
     // Both security handlers run before the request body handler.
     private final SecurityPolicyHandler originHandler = this::checkOrigin;
@@ -200,19 +201,45 @@ public class VertxMcpStreamableServerTransportProvider implements McpStreamableS
                                                      String authorizationServerIssuer,
                                                      boolean allowInsecureAuthorizationServer,
                                                      List<String> allowedHosts) {
+        this(jsonMapper, path, sessionKeepAliveIntervalMs, sessionIdleTtlMs, allowedOrigins, camelContext,
+             oauthSecurity, requiredScopes, resourceUri, authorizationServerIssuer, allowInsecureAuthorizationServer,
+             allowedHosts, null);
+    }
+
+    /**
+     * Creates the transport with advertised scopes.
+     *
+     * @param advertisedScopes the comma-separated OAuth scopes advertised in the RFC 9728 metadata and the
+     *                         {@code WWW-Authenticate} challenges; {@code null} to advertise the required scopes
+     */
+    public VertxMcpStreamableServerTransportProvider(
+                                                     McpJsonMapper jsonMapper,
+                                                     String path,
+                                                     long sessionKeepAliveIntervalMs,
+                                                     long sessionIdleTtlMs,
+                                                     List<String> allowedOrigins,
+                                                     CamelContext camelContext,
+                                                     OAuthHttpSecuritySupport oauthSecurity,
+                                                     String requiredScopes,
+                                                     String resourceUri,
+                                                     String authorizationServerIssuer,
+                                                     boolean allowInsecureAuthorizationServer,
+                                                     List<String> allowedHosts,
+                                                     String advertisedScopes) {
         this.jsonMapper = jsonMapper;
         this.path = path;
         this.sessionKeepAliveIntervalMs = sessionKeepAliveIntervalMs;
         this.sessionIdleTtlMs = sessionIdleTtlMs;
         this.camelContext = camelContext;
         this.oauthSecurity = oauthSecurity;
-        List<String> configuredScopes = parseRequiredScopes(requiredScopes);
+        this.requiredScopes = parseScopes(requiredScopes, "required");
+        List<String> configuredAdvertisedScopes = parseScopes(advertisedScopes, "advertised");
+        this.advertisedScopes = configuredAdvertisedScopes.isEmpty() ? this.requiredScopes : configuredAdvertisedScopes;
         this.protectedResourceMetadata = oauthSecurity != null
                 ? McpOAuthProtectedResourceMetadata.create(
-                        resourceUri, path, authorizationServerIssuer, configuredScopes,
+                        resourceUri, path, authorizationServerIssuer, this.advertisedScopes,
                         allowInsecureAuthorizationServer)
                 : null;
-        this.requiredScopes = configuredScopes;
         this.originValidator = DefaultServerTransportSecurityValidator.builder()
                 .allowedOrigins(allowedOrigins != null
                         ? allowedOrigins.stream().map(McpServerOrigins::normalizeAllowedOrigin).toList()
@@ -422,7 +449,7 @@ public class VertxMcpStreamableServerTransportProvider implements McpStreamableS
                         if (protectedResourceMetadata != null) {
                             challenge = protectedResourceMetadata.addToWwwAuthenticate(challenge);
                         } else {
-                            challenge += ", scope=\"" + String.join(" ", requiredScopes) + "\"";
+                            challenge += ", scope=\"" + String.join(" ", advertisedScopes) + "\"";
                         }
                         ctx.response()
                                 .setStatusCode(403)
@@ -462,7 +489,7 @@ public class VertxMcpStreamableServerTransportProvider implements McpStreamableS
      * Parses the comma-separated OAuth scope configuration and validates each scope-token before it is ever written
      * into a WWW-Authenticate response header.
      */
-    private static List<String> parseRequiredScopes(String configured) {
+    private static List<String> parseScopes(String configured, String kind) {
         if (configured == null || configured.isBlank()) {
             return List.of();
         }
@@ -474,7 +501,7 @@ public class VertxMcpStreamableServerTransportProvider implements McpStreamableS
                 continue;
             }
             if (!isValidScopeToken(scope)) {
-                throw new IllegalArgumentException("Invalid character in MCP required OAuth scope configuration");
+                throw new IllegalArgumentException("Invalid character in MCP " + kind + " OAuth scope configuration");
             }
             scopes.add(scope);
         }

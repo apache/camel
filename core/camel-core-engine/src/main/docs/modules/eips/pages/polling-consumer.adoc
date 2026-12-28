@@ -27,6 +27,7 @@ method.
 
 - Use the xref:manual::consumertemplate.adoc[ConsumerTemplate] to poll on demand.
 
+[summary="Which way to poll: Poll Enrich EIP inside a route, ConsumerTemplate programmatically, or a PollingConsumer instance from the low-level API",summary-hash=51205aef]
 == Using Polling Consumer
 
 If you need to use Polling Consumer from within a route, then the xref:pollEnrich-eip.adoc[Poll Enrich] EIP can be used.
@@ -36,6 +37,7 @@ then using xref:manual::consumertemplate.adoc[ConsumerTemplate] is a good choice
 
 And if you want to use the lower level Camel APIs, then you can create the `PollingConsumer` instance to be used.
 
+[summary="Create a PollingConsumer with endpoint.createPollingConsumer(), start it and call receive() to get an Exchange",summary-hash=762a97d6]
 === Using Polling Consumer from Java
 
 You can programmatically create an instance of `PollingConsumer` from any endpoint as shown below:
@@ -48,6 +50,7 @@ consumer.start();
 Exchange exchange = consumer.receive();
 ----
 
+[summary="The three polling methods: receive() blocks until a message, receive(long) waits up to a timeout, receiveNoWait() returns null at once",summary-hash=869d1e4e]
 === PollingConsumer API
 
 There are three main polling methods on
@@ -66,6 +69,7 @@ https://github.com/apache/camel/blob/main/core/camel-api/src/main/java/org/apach
 |Attempts to receive a message exchange immediately without waiting and returning null if a message exchange is not available yet
 |=======================================================================
 
+[summary="Custom implementations vs the default EventDrivenPollingConsumer; pollingConsumerQueueSize, BlockWhenFull, BlockTimeout URI options",summary-hash=7dc82dba]
 === Two kinds of Polling Consumer implementations
 
 In Camel there are two kinds of `PollingConsumer` implementations:

@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="hwcloud-frs:operation; options and headers tables; use RAW() for imageBase64 and videoBase64 values",summary-hash=ea6f6e21]
 == URI format
 
 [source,text]
@@ -47,8 +48,10 @@ include::partial$component-endpoint-headers.adoc[]
 When using imageBase64 or videoBase64 option, we suggest you use RAW(base64_value) to avoid encoding issue.
 ====
 
+[summary="Exchange properties read by the producer, the three operations, and route examples for each operation",summary-hash=e3b0c442]
 == Usage
 
+[summary="CamelHwCloudFrsImageBase64, ImageUrl, ImageFilePath, AnotherImage*, VideoBase64, VideoUrl, VideoFilePath, VideoActions, VideoActionTimes",summary-hash=9d4b08d8]
 === Message properties evaluated by the Face Recognition Service producer
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -79,14 +82,17 @@ When using imageBase64 or videoBase64 option, we suggest you use RAW(base64_valu
 
 |=======================================================================
 
+[summary="faceDetection finds faces and attributes; faceVerification compares two faces; faceLiveDetection checks liveness in a video",summary-hash=f5210a70]
 === List of Supported Operations
 
 - faceDetection - detect, locate, and analyze the face in an input image, and output the key facial points and attributes.
 - faceVerification - compare two faces to verify whether they belong to the same person and return the confidence level
 - faceLiveDetection - determine whether a person in a video is alive by checking whether the person's actions in the video are consistent with those in the input action list
 
+[summary="Route examples for faceDetection, faceVerification and faceLiveDetection with accessKey, secretKey, projectId and region",summary-hash=e3b0c442]
 === Inline Configuration of route
 
+[summary="faceDetection with the CamelHwCloudFrsImageUrl property and accessKey, secretKey, projectId, region; Java, XML, YAML",summary-hash=e1cd2316]
 ==== faceDetection
 
 [tabs]
@@ -136,6 +142,7 @@ YAML::
 ----
 ====
 
+[summary="faceVerification with CamelHwCloudFrsImageBase64 and CamelHwCloudFrsAnotherImageBase64 properties; Java, XML, YAML",summary-hash=ca4f1368]
 ==== faceVerification
 
 [tabs]
@@ -194,6 +201,7 @@ YAML::
 ----
 ====
 
+[summary="faceLiveDetection with CamelHwCloudFrsVideoFilePath and CamelHwCloudFrsVideoActions 1,3,2 properties; Java, XML, YAML",summary-hash=e6427a9b]
 ==== faceLiveDetection
 
 [tabs]

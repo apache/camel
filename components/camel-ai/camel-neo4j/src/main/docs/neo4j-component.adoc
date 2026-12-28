@@ -26,6 +26,7 @@ The Neo4j component provides support for Neo4j graph database.
 </dependency>
 ----
 
+[summary="neo4j:name URI with the database name; operation option or CamelNeo4jOperation header, header wins; the tables of options and headers",summary-hash=0d534401]
 == URI format
 
 ----
@@ -45,8 +46,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Node operations without Cypher: CREATE_NODE, RETRIEVE_NODES, DELETE_NODE, detachRelationship, and their use in a route",summary-hash=e3b0c442]
 == Graph database usage - simple operations
 
+[summary="CREATE_NODE with a JSON string body and the label and alias options; InvalidPayloadException without a body; Java ProducerTemplate example",summary-hash=be30fdc8]
 === Create a Node
 
 To create a node in a database named `test`, define the body as a string containing the JSON body. Use the operation `CREATE_NODE`.
@@ -66,6 +69,7 @@ Exchange result = fluentTemplate.to("neo4j:test?alias=u1&label=User")
         .request(Exchange.class);
 ----
 
+[summary="CREATE_NODE with a Map body of properties, label and alias options; Java ProducerTemplate example",summary-hash=9f5bf764]
 === Create a Node with properties
 
 To create a node in a database named `test` with properties, define the body as a Map containing the properties and values. Use the operation `CREATE_NODE`.
@@ -88,6 +92,7 @@ Exchange result = fluentTemplate.to("neo4j:test?alias=u2&label=User")
 ----
 
 
+[summary="RETRIEVE_NODES with CamelNeo4jMatchProperties as a JSON object, or all nodes of a label without it; returns a List of Map",summary-hash=fdf18edf]
 === Retrieve Node
 
 To retrieve a node in a database named `test`. Define the header `CamelNeo4jMatchProperties` as a JSON object with the properties to match. Use the operation `RETRIEVE_NODES`.
@@ -117,6 +122,7 @@ Exchange result = fluentTemplate.to("neo4j:test?alias=u&label=User")
         .request(Exchange.class);
 ----
 
+[summary="DELETE_NODE with CamelNeo4jMatchProperties JSON to match, label and alias options; Java example",summary-hash=6584a406]
 === Delete Node
 
 To delete a node in a database named `test`. Define the header `CamelNeo4jMatchProperties` as a JSON object with the properties to match. Use the operation `DELETE_NODE`.
@@ -133,6 +139,7 @@ Exchange result = fluentTemplate.to("neo4j:test?alias=u&label=User")
         .request(Exchange.class);
 ----
 
+[summary="detachRelationship=true deletes a node that has relationships; Java example",summary-hash=c08a286a]
 === Delete Node with relationships
 
 If a node has relationships, it won't be deleted unless we either delete the relationships or delete it with detached relationships.
@@ -149,6 +156,7 @@ Exchange result = fluentTemplate.to("neo4j:test?alias=u&label=User&detachRelatio
         .request(Exchange.class);
 ----
 
+[summary="YAML routes setting CamelNeo4jOperation to CREATE_NODE and RETRIEVE_NODES, CamelNeo4jMatchProperties from the body with Simple",summary-hash=e8ac6ef3]
 === The operations in a route
 
 In a route, the `operation` option or the `CamelNeo4jOperation` header selects the operation. The first route below creates a node from a JSON body, and the second finds the nodes whose `name` is the message body:
@@ -192,8 +200,10 @@ In a route, the `operation` option or the `CamelNeo4jOperation` header selects t
             message: "Found: ${body}"
 ----
 
+[summary="Cypher query operations: ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY and RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY",summary-hash=e3b0c442]
 == Graph database usage - use Cypher Queries
 
+[summary="ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY with the Cypher query in the body, also for several nodes and relationships; CREATE and DELETE examples",summary-hash=8370907b]
 === Create / Delete Nodes with a Cypher query
 
 To create or delete nodes with a Cypher query in a database named `test`, set the Cypher query in the body. Use the operation `ADD_OR_DELETE_NODE_WITH_CYPHER_QUERY`.
@@ -223,6 +233,7 @@ Exchange result = fluentTemplate.to("neo4j:test")
         .request(Exchange.class);
 ----
 
+[summary="RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY returns a List of Map of node properties or record columns; CamelNeo4jQueryResultListNeo4jNodes",summary-hash=d56d5882]
 === Retrieve / Update nodes with a Cypher query
 To retrieve or update nodes with Cypher Query in a database named `test`, set the Cypher query in the body. Use the operation `RETRIEVE_NODES_AND_UPDATE_WITH_CYPHER_QUERY`.
 
@@ -248,8 +259,10 @@ Exchange result = fluentTemplate.to("neo4j:test")
         .request(Exchange.class);
 ----
 
+[summary="Neo4j as a vector database: create and drop a vector index, create a vector, similarity search",summary-hash=e3b0c442]
 == Vector database embeddings usage
 
+[summary="CREATE_VECTOR_INDEX with vectorIndexName, label, alias and dimension options; Java example",summary-hash=b6ffb8a1]
 === Create a vector index
 To use Neo4j as a Vector database, we must create first a vector index for a label.
 
@@ -266,6 +279,7 @@ Exchange result = fluentTemplate.to("neo4j:test?vectorIndexName=movieIdx&alias=m
         .request(Exchange.class);
 ----
 
+[summary="DROP_VECTOR_INDEX with the vectorIndexName option; Java example",summary-hash=11cc1500]
 === Drop a vector index
 To drop a vector index in a database named `test`, use the operation `DROP_VECTOR_INDEX`.
 The URI endpoint should contain also specify the vector index name.
@@ -280,6 +294,7 @@ Exchange result = fluentTemplate.to("neo4j:test?vectorIndexName=movieIdx")
         .request(Exchange.class);
 ----
 
+[summary="CREATE_VECTOR: vector in CamelLangChain4jEmbeddingsVector, text in the body, CamelNeo4jVectorEmbeddingId; stored as embedding, text, id",summary-hash=04f5a2be]
 === Create a vector
 To create a vector in a database named `test`, use the operation `CREATE_VECTOR`.
 The URI endpoint should also specify the label, the alias and the vector index name.
@@ -302,6 +317,7 @@ Exchange result = fluentTemplate.to("neo4j:test?vectorIndexName=myIndex&label=Te
         .request(Exchange.class);
 ----
 
+[summary="VECTOR_SIMILARITY_SEARCH with a Neo4jEmbedding, float[] or List of numbers body; result maps with a score key; InvalidPayloadException",summary-hash=76cdf558]
 === Similarity search
 
 To perform a similarity search using vectors in a database named `test`, use the operation `VECTOR_SIMILARITY_SEARCH`.
@@ -324,6 +340,7 @@ Exchange result = fluentTemplate.to("neo4j:test?vectorIndexName=myIndex&label=Te
         .request(Exchange.class);
 ----
 
+[summary="neo4j:embeddings DataType turns langchain4j-embeddings output into CREATE_VECTOR input; label option, default Embedding; Java and YAML",summary-hash=69f5112e]
 == Generate Embeddings with Langchain4j-embeddings
 You can generate embeddings with an Embedding Models using the camel Lancghain4j Embeddings components. Camel Neo4j introduces a DataType `neo4j:embeddings` that automates the transformations of the Lancghain4j embeddings to Neo4j vectors.
 
@@ -370,6 +387,7 @@ YAML::
 ----
 ====
 
+[summary="neo4j:embeddings then VECTOR_SIMILARITY_SEARCH and the neo4j:rag DataType giving a List of text for LangChain4jRagAggregatorStrategy",summary-hash=cdfc07ee]
 == Similarity Search for LangChain4j RAG
 You can enhance the Camel LangChain4j chat RAG experience by integrating Neo4j similarity search with Camel Neo4j DataTypes.
 

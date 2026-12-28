@@ -14,18 +14,21 @@ on all possible destinations while maintaining its efficiency.
 
 image::eip/DynamicRouter.gif[image]
 
+[summary="The table of options of the Dynamic Router EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties set by the Dynamic Router EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="Like the Routing Slip but the slip is evaluated on-the-fly after each step; Exchange.SLIP_ENDPOINT holds the current slip",summary-hash=4194304a]
 == Dynamic Router
 
 The Dynamic Router is similar to the xref:routingSlip-eip.adoc[Routing Slip] EIP,
@@ -35,6 +38,7 @@ on the other hand evaluates the slip only once in the beginning.
 The Dynamic Router sets the exchange property (`Exchange.SLIP_ENDPOINT`)
 with the current slip. This allows you to know how far we have processed in the overall slip.
 
+[summary="dynamicRouter with a bean method in Java, XML and YAML; the slip bean returns endpoints per call and must return null to end",summary-hash=de92152f]
 == Example
 
 You can use the `dynamicRouter` as shown below:
@@ -114,6 +118,7 @@ You must ensure the expression used for the `dynamicRouter` such as a
 bean, will return `null` to indicate the end. Otherwise, the
 `dynamicRouter` will keep repeating endlessly.
 
+[summary="Keep the slip state in exchange properties via @ExchangeProperties for thread safety, not in bean fields or headers",summary-hash=480652f5]
 === Thread safety beans
 
 Mind that this example is only for show and tell. The current
@@ -163,6 +168,7 @@ You could also store state as message headers, but they are not
 guaranteed to be preserved during routing, whereas properties on the
 Exchange are.
 
+[summary="A failing step stops the router; redelivery with errorHandler or onException retries only that step; doTry steps skip the error handler",summary-hash=160ba0e4]
 === When a step fails
 
 When a step fails with an exception, the Dynamic Router stops.
@@ -178,6 +184,7 @@ so a failing step is not redelivered and the exception goes to the `doCatch`.
 
 A step that is a route of its own, such as `direct:foo`, can also have its own error handling.
 
+[summary="@DynamicRouter with @Consume on a bean method returning the next endpoint URIs (comma-separated) or null; Bean Parameter Binding",summary-hash=4e969814]
 == @DynamicRouter annotation
 
 You can also use xref:manual::bean-integration.adoc[Bean Integration] with the `@DynamicRouter` annotation,

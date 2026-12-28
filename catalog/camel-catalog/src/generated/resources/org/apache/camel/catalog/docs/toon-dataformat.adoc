@@ -22,12 +22,14 @@ The implementation uses the official Java library
 https://github.com/toon-format/toon-java[JToon]. Camel does not implement a
 TOON parser or encoder of its own.
 
+[summary="The table of options of the TOON data format",summary-hash=6a8a9705]
 == TOON Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Map, List, POJO to TOON with JToon encode; String, byte[], InputStream and File as JSON text; plain strings fail; Content-Type text/toon",summary-hash=8e19ec97]
 == Marshal behavior
 
 Marshalling converts a JSON-compatible message body to TOON text:
@@ -51,6 +53,7 @@ The output charset follows Camel's exchange charset
 enabled (the default), marshalling sets the `Content-Type` header to
 `text/toon`. That media type is provisional in the TOON specification.
 
+[summary="JToon decode to Map, List, String, Long, Double, Boolean or null; whole numbers as Long; malformed TOON throws the JToon exception",summary-hash=0ddd9c7a]
 == Unmarshal behavior
 
 Unmarshalling decodes TOON text with JToon `decode` and returns a Java
@@ -63,8 +66,10 @@ JSON-compatible object graph. Typical results are:
 JToon may decode whole numbers as `Long` rather than `Integer`. Malformed TOON
 fails with the exception thrown by JToon; Camel does not swallow parse errors.
 
+[summary="Examples: marshal and unmarshal in Java, XML and YAML, a JSON string to TOON, TOON to a Java object graph",summary-hash=e3b0c442]
 == Usage
 
+[summary="marshal().toon() of a Java object in Java, XML and YAML",summary-hash=98492548]
 === Marshalling (Java object to TOON)
 
 [tabs]
@@ -106,6 +111,7 @@ YAML::
 ----
 ====
 
+[summary="unmarshal().toon() of TOON text in Java, XML and YAML",summary-hash=2033b90e]
 === Unmarshalling (TOON to Java object)
 
 [tabs]
@@ -147,6 +153,7 @@ YAML::
 ----
 ====
 
+[summary="A String body with JSON is parsed and marshalled to TOON object syntax; a non-JSON String fails; Java example",summary-hash=7a702e90]
 === JSON document to TOON
 
 A `String` body that contains JSON is parsed as JSON and encoded as TOON:
@@ -162,6 +169,7 @@ object syntax rather than being encoded as a quoted TOON string scalar.
 A `String` body that is not valid JSON fails rather than becoming a TOON
 scalar.
 
+[summary="Java example: unmarshal().toon() then a processor reading the body as a Map, List or JSON scalar",summary-hash=622baa8e]
 === TOON to Java object
 
 [source,java]
@@ -174,6 +182,7 @@ from("direct:toonToObject")
     });
 ----
 
+[summary="Maven dependency on camel-toon, with the same version as Camel core",summary-hash=d95ede0f]
 == Dependencies
 
 Maven users need to add the following dependency:

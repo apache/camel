@@ -11,6 +11,7 @@
 
 The SWIFT MX data format is used to encode and decode SWIFT MX messages. The data format leverages the library https://github.com/prowide/prowide-iso20022[Prowide ISO 20022] to encode and decode SWIFT MX messages.
 
+[summary="The table of options; a swiftMx data format with writeInJson in Spring XML used by reference, or inline marshal swiftMx, in Java, XML and YAML",summary-hash=55491319]
 == Options
 
 // dataformat options: START
@@ -115,6 +116,7 @@ YAML::
 ----
 ====
 
+[summary="Marshal Prowide MX objects such as MxPacs00800108 to a file in Java, XML and YAML; MX text in the body is not converted and fails",summary-hash=c4faa6a2]
 == Marshal
 
 In this example, we marshal the messages read from a JMS queue in SWIFT format before storing the result into a file.
@@ -160,6 +162,7 @@ YAML::
 ----
 ====
 
+[summary="Unmarshal to the best matching AbstractMX subclass; example from a file to a newOrder processor in Java, XML and YAML",summary-hash=c21bc7dd]
 == Unmarshal
 
 The unmarshaller converts the input data into the concrete class of type `com.prowidesoftware.swift.model.mx.AbstractMX` that best matches with the content of the message.
@@ -206,6 +209,7 @@ YAML::
 ----
 ====
 
+[summary="No MT to MX translation or validation (CBPR+, SEPA); unmarshal MT, map to e.g. MxPacs00800108 in your own bean, marshal with SWIFT MX",summary-hash=4f1109e3]
 == Translating between MT and MX
 
 The SWIFT MX and xref:swiftMt-dataformat.adoc[SWIFT MT] data formats read and write messages, but they do not translate
@@ -217,6 +221,7 @@ The other direction works the same way, starting with SWIFT MX.
 
 Translation that follows the official SWIFT mapping rules is outside the scope of Camel. Use a dedicated translation product or service for that.
 
+[summary="Maven dependency on camel-swift, which implements the SWIFT MX data format",summary-hash=386617c9]
 == Dependencies
 
 To use SWIFT MX in your Camel routes, you need to add a dependency on

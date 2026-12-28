@@ -14,6 +14,7 @@ And some more alternative methods:
 - Using Maven Archetypes
 - Cloning an existing example to modify
 
+[summary="Install the Camel CLI with install.sh or install.ps1 (Java 21+), then camel init hello.yaml, camel run, --dev live coding, --example, camel tui",summary-hash=851f19e8]
 == Getting Started from the command line (CLI)
 
 The Camel CLI is the quickest way to try Camel: no project, no build file and no IDE are needed.
@@ -96,6 +97,7 @@ xref:camel-jbang.adoc[Camel CLI] documentation for more details on the powers of
 information how you can _export_ what you have built with the Camel CLI into a vanilla Camel Spring Boot or Camel
 Quarkus project.
 
+[summary="Let an AI assistant check, run and test routes with the Camel CLI; llms.txt prompt, camel doc --json, the MCP server, camel explain and ask",summary-hash=cb829f28]
 == Getting Started with an AI coding assistant
 
 Any AI coding assistant can build Camel integrations with you, and a local model works too. Install the Camel CLI
@@ -121,6 +123,7 @@ The assistant needs nothing else. More ways to work with AI:
 - The xref:camel-jbang-ai.adoc[AI Tools] of the Camel CLI explain a route (`camel explain`) and answer questions
   about a running integration (`camel ask`), and so does the xref:camel-jbang-tui-ai.adoc[AI panel] of the Camel TUI.
 
+[summary="Spring Initializr (start.spring.io), with limited control over components, and Code with Quarkus (code.quarkus.io)",summary-hash=73f8b08a]
 == Using online Project generators
 
 You can use https://start.spring.io/[Spring Initializr] which is the Spring Boot
@@ -129,8 +132,10 @@ generator that also has Camel support. However, this generator does not allow us
 And there is https://code.quarkus.io/[Code with Quarkus], the Quarkus
 generator, which has great support with Camel.
 
+[summary="Other ways to start: add Camel to an existing project, IDE wizards, visual designers, Maven archetypes, cloning examples",summary-hash=e3b0c442]
 == Alternative ways of getting started with Camel
 
+[summary="Import camel-bom and declare Camel dependencies without a version; mixed versions fail with NoSuchMethodError; camel-spring-boot-bom",summary-hash=d3a8578f]
 === Adding Camel to an existing project
 
 You can add Camel to any Java project, such as adding the necessary Camel dependencies
@@ -180,11 +185,13 @@ With Spring Boot, import `org.apache.camel.springboot:camel-spring-boot-bom` ins
 without a `<version>`. The xref:camel-jbang-projects.adoc[camel export] command and the
 xref:camel-maven-archetypes.adoc[Camel Maven Archetypes] create projects that already import the BOM.
 
+[summary="IDE new-project wizards that support Camel via Spring Initializr or Code with Quarkus",summary-hash=b4bfe543]
 === Using IDE tooling wizards
 
 Some IDEs have wizards for creating new projects, of which, some have support for
 Apache Camel via Spring Initializr or Code with Quarkus.
 
+[summary="Open source visual designers Apache Camel Karavan and Kaoto, with online UI designers and Visual Studio Code extensions",summary-hash=f0530ff3]
 === Using UI tooling with visual designers
 
 There are a number of UI designers for Apache Camel that can help you get familiar with Camel,
@@ -197,18 +204,22 @@ Among others the following are open source and provide support for official Apac
 
 Both Camel Karavan and Kaoto can be installed as extensions in Visual Studio Code.
 
+[summary="Create a new Camel project from the Camel Maven Archetypes; the Your First Maven Project guide",summary-hash=534d5996]
 === Using Maven Archetypes
 
 Apache Camel comes with a set of xref:camel-maven-archetypes.adoc[Camel Maven Archetypes],
 you can use to create a new Camel project.
+xref:first-maven-project.adoc[Your First Maven Project] is a guide that creates one, runs it, and explains its code.
 
+[summary="Clone and modify Camel examples from GitHub, such as the Camel Spring Boot examples repository",summary-hash=8e3bd231]
 === Cloning an existing example to modify
 
 There are tons of Camel examples hosted on GitHub that you can clone and modify,
 such as https://github.com/apache/camel-spring-boot-examples[Camel Spring Boot examples].
 
+[summary="Links to Your First Maven Project and Core Concepts",summary-hash=fa122486]
 == See Also
 
-To get familiar and learn the basic concepts of Apache Camel, then its recommend to check out xref:architecture.adoc[Architecture]
-and follow the links from that page.
+* xref:first-maven-project.adoc[Your First Maven Project]: a longer guide, which explains the concepts from the code.
+* xref:architecture.adoc[Core Concepts]: the main concepts of Camel, and how they fit together.
 

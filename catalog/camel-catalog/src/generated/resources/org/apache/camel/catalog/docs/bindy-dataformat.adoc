@@ -56,13 +56,16 @@ the Class or field.
 As you configure bindy using class names, instead of package names,
 you can put multiple models in the same package.
 
+[summary="The table of the Bindy data format options, included from the catalog",summary-hash=09a624a7]
 == Options
 
 :shortName: bindyCsv
 include::partial$dataformat-options.adoc[]
 
+[summary="Bindy annotations (CsvRecord, DataField, FixedLengthRecord, Message, ...), parse failures, datatypes, locale, routes in Java, XML, YAML",summary-hash=e3b0c442]
 == Usage
 
+[summary="Overview of the annotations: record type, Link, DataField, KeyValuePairField, Section, OneToMany, BindyConverter, FormatFactories",summary-hash=4caeda60]
 === Annotations
 
 The annotations created allow mapping different concept of your model to
@@ -81,6 +84,7 @@ financial messages),
 
 This section will describe them.
 
+[summary="@CsvRecord options table; separator cases (comma, semicolon, escaped pipe, quotes), skipFirstLine, generateHeaderColumns, crlf, isOrdered",summary-hash=9d816568]
 === 1. CsvRecord
 
 The CsvRecord annotation is used to identify the root class of the
@@ -423,6 +427,7 @@ public Class Order {
 to generate the CSV.
 ====
 
+[summary="@Link for one-to-one linked classes; linked type must be a concrete class with no-arg constructor; Content-Based Router for several layouts",summary-hash=b7db3f3f]
 === 2. Link
 
 The link annotation will allow linking objects together.
@@ -490,6 +495,7 @@ linked object. Unmarshalling with a model that has an interface or an abstract c
 fails with an `IllegalArgumentException` that names the field. Marshal reads the linked object that the model
 already has, so such a model can be marshalled.
 
+[summary="@DataField options table; pos and gaps with skipField, pattern, precision, position, required, trim, defaultValue, empty field values, columnName",summary-hash=2ac60153]
 === 3. DataField
 
 The DataField annotation defines the property of the field. Each
@@ -863,6 +869,7 @@ read: set `skipFirstLine = true` to skip that line. `columnName` is only used to
 read the columns by their name, use the xref:csv-dataformat.adoc[CSV] data format with `useMaps`, which gives each row
 as a `Map` keyed by the names of the header line.
 
+[summary="@FixedLengthRecord options; length, paddingChar, align, delimiter, lengthPos, header and footer via CamelBindyFixedLengthHeader, ignoreTrailingChars",summary-hash=2b20aa77]
 === 4. FixedLengthRecord
 
 The FixedLengthRecord annotation is used to identify the root class of
@@ -1350,6 +1357,7 @@ public static class Order {
 }
 ----
 
+[summary="@Message for key-value pair (FIX) messages: keyValuePairSeparator, pairSeparator, type, version, isOrdered; the \u0001 separator example",summary-hash=b8b97046]
 === 5. Message
 
 The Message annotation is used to identify the class of your model who
@@ -1443,6 +1451,7 @@ message looks like (https://github.com/apache/camel/blob/main/components/camel-b
 Header classes
 (https://github.com/apache/camel/blob/main/components/camel-bindy/src/test/java/org/apache/camel/dataformat/bindy/model/fix/simple/Order.java[src/test/java/org/apache/camel/dataformat/bindy/model/fix/simple/Order.java]).
 
+[summary="@KeyValuePairField options: tag (numeric keys only, NumberFormatException on named keys), position for output order, pattern, precision",summary-hash=8f46f91b]
 === 6. KeyValuePairField
 
 The KeyValuePairField annotation defines the property of a key value
@@ -1557,6 +1566,7 @@ public class Order {
 }
 ----
 
+[summary="@Section(number) marks the header (1), body (2) and footer (3) classes of a FIX message model",summary-hash=ab8a4d96]
 === 7. Section
 
 In _FIX message_ of fixed length records, it is common to have different
@@ -1646,6 +1656,7 @@ public class Trailer {
     }
 ----
 
+[summary="@OneToMany with mappedTo for List fields; restrictions; generating CSV with repetitive data and reading FIX repeating tag groups",summary-hash=3c1d71a5]
 === 8. OneToMany
 
 The purpose of the annotation `@OneToMany` is to allow working with a
@@ -1791,6 +1802,7 @@ public class Security {
 }
 ----
 
+[summary="@BindyConverter sets a field-level converter class that implements the Format interface (format and parse)",summary-hash=7630d065]
 === 9. BindyConverter
 
 The purpose of the annotation `@BindyConverter` is to define a converter
@@ -1820,6 +1832,7 @@ public static class CustomConverter implements Format<String> {
 }
 ----
 
+[summary="@FormatFactories registers record-level converters implementing FormatFactoryInterface, e.g. extending AbstractFormatFactory",summary-hash=247eeda6]
 === 10. FormatFactories
 
 The purpose of the annotation `@FormatFactories` is to define a set of converters
@@ -1872,6 +1885,7 @@ public static class OrderNumberFormatFactory extends AbstractFormatFactory {
 }
 ----
 
+[summary="Default fail-fast on a bad field versus opt-in tolerant mode that replaces it with a fallback value and keeps the row",summary-hash=9f181d9c]
 === Handling parse failures
 
 By default, when Bindy can't parse a field — say a malformed date, or `"abc"` in an `int` column — it
@@ -1879,6 +1893,7 @@ throws and the whole unmarshal aborts, even if the rest of the row would have pa
 opt into a tolerant mode where the bad field is replaced with a fallback value and the row is delivered
 intact.
 
+[summary="continueParseOnFailure on @CsvRecord, @FixedLengthRecord, @Message and the ContinueOnFailure tri-state (INHERIT, TRUE, FALSE) per field",summary-hash=ad86fa7f]
 ==== Turning it on
 
 There are two annotation elements, on different levels:
@@ -1899,6 +1914,7 @@ The tri-state lets a single strict field live inside an otherwise-tolerant recor
 | `false` | `TRUE` | Tolerant (the field overrides the record)
 |===
 
+[summary="Fallback order: defaultValue parsed with the same Format, else null, empty string, false or MIN_VALUE for numeric primitives",summary-hash=3fe0c6ec]
 ==== What the tolerant path substitutes
 
 When a parse fails and the field is tolerant, Bindy picks a substitute value in this order:
@@ -1919,6 +1935,7 @@ The `MIN_VALUE` sentinel for numeric primitives is Bindy's existing convention f
 explicit `defaultValue = "0"` on the field.
 ====
 
+[summary="A @CsvRecord with continueParseOnFailure=true: bad int to MIN_VALUE, bad date to defaultValue, a strict BigDecimal field that still throws",summary-hash=f7fe1fb2]
 ==== Example
 
 ._Java-only: Java annotation model class_
@@ -1941,12 +1958,14 @@ A row like `1,2026-01-15,42.50` parses normally. A row like `xyz,not-a-date,42.5
 with `id = Integer.MIN_VALUE`, `orderDate = 1970-01-01`, and `amount = 42.50`. A row with a bad
 `amount` (e.g. `1,2026-01-15,xyz`) still throws, because that field is annotated strict.
 
+[summary="@KeyValuePairField has no defaultValue, so key-value fields fall back only to null, empty string, false or MIN_VALUE",summary-hash=074131ce]
 ==== KVP caveat
 
 `@KeyValuePairField` does not currently have a `defaultValue` element, so KVP fields can only fall
 back to the type-appropriate default (`null`, `""`, `false`, or `MIN_VALUE`). Everything else works
 the same as CSV and fixed-length.
 
+[summary="Types formatted by DefaultFormatFactory (BigDecimal, Date, Enums, LocalDate, ZonedDateTime, ...); override with a FactoryRegistry bean",summary-hash=1e7f75af]
 === Supported Datatypes
 
 The DefaultFormatFactory makes formatting of the following datatype available by
@@ -1974,6 +1993,7 @@ FormattingOptions:
 The DefaultFormatFactory can be overridden by providing an instance of
 FactoryRegistry in the registry in use (e.g., Spring or JNDI).
 
+[summary="Creating a BindyCsvDataFormat with the model class in the Java DSL",summary-hash=eb40eab9]
 === Using the Java DSL
 
 The next step instantiates the DataFormat _bindy_ class
@@ -1990,6 +2010,7 @@ configured in this package.
 DataFormat bindy = new BindyCsvDataFormat(com.acme.model.MyModel.class);
 ----
 
+[summary="setLocale on the Bindy data format, a locale such as us or default for the platform locale",summary-hash=534e99d0]
 === Setting locale
 
 Bindy supports configuring the locale on the dataformat, such as
@@ -2013,6 +2034,7 @@ BindyCsvDataFormat bindy = new BindyCsvDataFormat(com.acme.model.MyModel.class);
 bindy.setLocale("default");
 ----
 
+[summary="Unmarshal from a file route; body is a List or one object (unwrapSingleInstance); split per record; CHARSET_NAME double conversion",summary-hash=5cc7c724]
 === Unmarshaling
 
 ._Java-only: Java annotation model class_
@@ -2074,6 +2096,7 @@ from("file://inbox?charset=Cp922")
   .to("direct:handleOrders");
 ----
 
+[summary="Streaming split of the file into lines before unmarshal, skipFirst instead of skipFirstLine, error handling per line; Java, XML, YAML",summary-hash=f2c92e68]
 ==== Large files
 
 Unmarshal reads the lines of the file one at a time, but it keeps the objects
@@ -2156,6 +2179,7 @@ not moved as done). To skip such lines, handle the error per line: wrap the
 on the split. For a field that may be malformed, `continueParseOnFailure` (see
 "Handling parse failures" above) keeps the line with a fallback value.
 
+[summary="Marshal a model object, a List of them or a Map of class names to objects to CSV; other bodies give InvalidPayloadException",summary-hash=ed4e9bfc]
 === Marshaling
 
 To generate CSV records from a collection of model objects, you create
@@ -2173,6 +2197,7 @@ The body to marshal is an object of the model class (`classType`), a `List` of t
 or a `Map` of the model class names to the objects (one record). Any other body,
 such as a `Map` of field values or a `String`, fails with an `InvalidPayloadException`.
 
+[summary="Spring XML example with a bindy data format in dataFormats, an unmarshal route to a queue and a marshal route to a file",summary-hash=d433630b]
 === Using Spring XML
 
 This is really easy to use Spring as your favorite DSL language to
@@ -2230,6 +2255,7 @@ Please verify that your model classes implement serializable otherwise
 the queue manager will raise an error.
 ====
 
+[summary="YAML bindy with type Csv, Fixed or KeyValue and classType; split the list, set locale when marshaling, dataFormats with an id",summary-hash=731d2755]
 === Using the YAML DSL
 
 In the YAML DSL, the data format is `bindy`, and its `type` is `Csv`, `Fixed` or `KeyValue`.
@@ -2318,6 +2344,7 @@ As in the Spring XML example, you can define the data format once in `dataFormat
             uri: direct:handleFixOrder
 ----
 
+[summary="Maven dependency camel-bindy for the Bindy data format",summary-hash=58053024]
 == Dependencies
 
 To use Bindy in your camel routes, you need to add a dependency on

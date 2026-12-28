@@ -32,6 +32,7 @@ Maven users will need to add the following dependency to their `pom.xml`:
 </dependency>
 ----
 
+[summary="duckdb:databasePath as :memory: or a file path; table option, jdbcUrl override or an autowired DataSource; tables of options and headers",summary-hash=bfcbf02e]
 == URI format
 
 ----
@@ -49,6 +50,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="execute, query (List of Map or resultFormat=JSON), insert of Map rows, copy, ping; name quoting; SQL from CamelDuckDbQuery, query or body",summary-hash=892014da]
 == Operations
 
 The producer supports:
@@ -78,6 +80,7 @@ A statement that returns rows fails with `execute`, and a statement that returns
 The endpoint reuses one JDBC connection for its configured `databasePath` / `jdbcUrl` and serializes access for
 thread safety. Prefer a shared `DataSource` when you need concurrent producers.
 
+[summary="format=auto by file extension; local single file by default; allowUrlCopySource, allowGlobCopySource, copyBaseDirectory; Java and YAML example",summary-hash=03948761]
 == Copy sources
 
 With `format=auto` (the default), the format of a `copy` is inferred from the file name: `.csv` and `.csv.gz` are read
@@ -128,6 +131,7 @@ These options apply to `copy` only. The SQL of `execute` and `query` can call th
 DuckDB restrict file and network access for every statement, configure the DuckDB settings
 `enable_external_access`, `allowed_directories` and `autoinstall_known_extensions` (see the DuckDB documentation).
 
+[summary="CamelDuckDbOperation, CamelDuckDbQuery, CamelDuckDbTable; CamelDuckDbDatabasePath needs allowDatabasePathFromHeader; removeHeaders for untrusted input",summary-hash=cca797f3]
 == Headers that override the endpoint
 
 These headers take the place of an endpoint option for one message:
@@ -145,6 +149,7 @@ the `databasePath`, `jdbcUrl` or `DataSource` of the endpoint, and DuckDB create
 When the messages come from an untrusted producer through a consumer that does not filter out `Camel*` headers,
 remove these headers with `removeHeaders("CamelDuckDb*")` before the `duckdb` endpoint.
 
+[summary="insert with batchSize, copy of CSV files from a file consumer, a timer query with resultFormat=JSON; JSON value types; Java and YAML",summary-hash=2647690d]
 == Example
 
 [tabs]

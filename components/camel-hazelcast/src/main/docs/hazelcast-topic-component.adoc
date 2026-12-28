@@ -17,6 +17,7 @@
 The http://www.hazelcast.com/[Hazelcast] Topic component is one of Camel Hazelcast Components which allows you to access Hazelcast distributed topic.
 
 
+[summary="The tables of component options, endpoint options and message headers",summary-hash=2bbd05c3]
 == Options
 
 // component options: START
@@ -26,10 +27,12 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="The topic producer has a single operation, publish",summary-hash=bc0fd6bc]
 == Topic producer – to(“hazelcast-topic:foo”)
 
 The topic producer provides only one operation (publish).
 
+[summary="publish with the CamelHazelcastOperationType header set to publish, in Java, XML and YAML",summary-hash=e1f6b635]
 === Example for *publish*:
 
 [tabs]
@@ -72,6 +75,7 @@ YAML::
 ----
 ====
 
+[summary="Many consumers per topic, CamelHazelcastListenerAction received; reliable=true ringbuffer, lost messages logged at WARN; Java, XML, YAML",summary-hash=112f3816]
 == Topic consumer – from(“hazelcast-topic:foo”)
 
 The topic consumer provides only one operation (received). This

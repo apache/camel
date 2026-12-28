@@ -6,6 +6,7 @@ file that the TUI plays, so it is repeatable, and an AI agent can write and run 
 
 See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages.
 
+[summary="Overview list: screenshots as SVG, text and ANSI, presenting with captions, live and scripted .tape recording, converting to GIF",summary-hash=428a6e8f]
 == Key Features
 
 * <<_screenshots,*Screenshots*>> -- save the screen as SVG, plain text and ANSI art
@@ -15,9 +16,10 @@ See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages
   captions, highlights and tabs
 * <<_converting_to_gif,*Converting to GIF*>> -- turn the recording into an animated GIF
 
+[summary="F2 Screen... Take Screenshot saves camel-tui-screenshot as .svg, .txt and .ans; Screenshot tape command; tui_action screenshot",summary-hash=01a3c400]
 == Screenshots
 
-Open the *F2* actions menu and choose *Screen...* > *Take Screenshot*. The screen is saved in the current directory in
+Open the `F2` actions menu and choose _Screen..._ > _Take Screenshot_. The screen is saved in the current directory in
 three formats, named `camel-tui-screenshot-<timestamp>`:
 
 [cols="1,4",options="header"]
@@ -38,9 +40,10 @@ browser or a tool such as `rsvg-convert` where SVG is not accepted.
 A message at the bottom of the screen names the saved file. A tape takes a screenshot with the `Screenshot`
 command, and an AI agent with the `tui_action` tool (`screenshot`).
 
+[summary="F2 Screen menu: Caption, Show Keystrokes, Themes; AI agents present with tui_show_caption, tui_locate, tui_draw_shape, tui_navigate",summary-hash=ec7fb6fb]
 == Presenting
 
-The *Screen...* menu of the *F2* actions menu has what helps when you show the TUI to others, in a meeting or a screen
+The _Screen..._ menu of the `F2` actions menu has what helps when you show the TUI to others, in a meeting or a screen
 share:
 
 * *Caption...* -- shows a message in the middle of the screen with a typewriter animation, to say what comes next
@@ -51,18 +54,19 @@ An AI agent connected over MCP can present too: it shows captions (`tui_show_cap
 about (`tui_locate` and `tui_draw_shape`), and switches tabs (`tui_navigate`). See
 xref:camel-jbang-tui-ai-agents.adoc[Camel TUI and AI Agents].
 
+[summary="Start and Stop Tape Recording to camel-tui-tape-<timestamp>.tape with keys and mouse; --record-size; tui_tape_start; confirm dialogs skipped",summary-hash=f84101f9]
 == Live Recording
 
-Open the *F2* actions menu and choose *Screen...* > *Start Tape Recording* to start recording your session as a
-`.tape` file, and *Stop Tape Recording* to stop. The tape is saved in the current directory as
+Open the `F2` actions menu and choose _Screen..._ > _Start Tape Recording_ to start recording your session as a
+`.tape` file, and _Stop Tape Recording_ to stop. The tape is saved in the current directory as
 `camel-tui-tape-<timestamp>.tape`. It captures your keystrokes with their timing: a script that can be played back with
-`--record` (see below), edited, and turned into an animated GIF. *Tape Recording Guide* in the same menu sums up how.
+`--record` (see below), edited, and turned into an animated GIF. _Tape Recording Guide_ in the same menu sums up how.
 
 The mouse is recorded too, as the <<_mouse_commands,mouse commands>>: a click is a `Click`
 (or `RightClick`, `MiddleClick`), a press that moves before its release is a `Drag`, such as
 dragging the border of a panel, and the wheel is a `ScrollUp` or `ScrollDown` with a count.
 Moving the mouse without a button held only hovers, and is not recorded. A click on a key hint
-in the footer, such as *F2*, is recorded as the key, which plays the same at any screen size.
+in the footer, such as `F2`, is recorded as the key, which plays the same at any screen size.
 The positions of the other clicks are cells of the screen, so a comment at the top of the tape
 says the size of the terminal they were recorded in: play the tape with that `--record-size`.
 
@@ -73,6 +77,7 @@ an integration, a file an AI writes, a tool an ACP agent runs, deleting or conve
 does everything itself, and the keys a tape plays, like those an MCP client sends, never answer a dialog that asks the
 user to confirm. Leaving the editor with unsaved changes still asks, so save before leaving it.
 
+[summary="camel tui --record=demo.tape writes a headless .cast; Tape: warnings; --record-size (default 200x50), --record-fps, --record-duration; not with --web",summary-hash=82669620]
 == Scripted Recording
 
 Use the `--record` flag to play a `.tape` file in the TUI and record what happens on screen:
@@ -110,6 +115,7 @@ playing, so give a long tape enough time.
 the recording configuration applies to the whole process, so every browser session would be
 recorded into the same `.cast` file. Camel rejects the combination with an error instead.
 
+[summary="Tape syntax and commands: keys, Ctrl+ and Alt+, Type, Sleep, Wait /regex/, Wait+Screen, Screenshot, Source, Caption, Highlight, Tab, Action, Theme",summary-hash=420aac3f]
 === Tape commands
 
 A tape has one command per line. Lines starting with `#` are comments. Durations are written
@@ -130,7 +136,7 @@ key name or a single character: `Ctrl+t`, `Shift+F8`, `Shift+Tab`.
 
 | `Type "text"`
 | Types the text, one character at a time, 50ms apart. `Type@100ms "text"` types slower.
-A `\n` in the text presses *Enter*, and `\t` presses *Tab*. A single letter
+A `\n` in the text presses `Enter`, and `\t` presses `Tab`. A single letter
 key such as `q` is typed with `Type "q"`.
 
 | `Sleep <duration>`
@@ -143,7 +149,7 @@ lines separated by new lines, instead of each line. Use a `Wait` after a key tha
 slow, rather than guessing a `Sleep`.
 
 | `Screenshot`
-| Saves a screenshot of the screen, as the *F2* actions menu does.
+| Saves a screenshot of the screen, as the `F2` actions menu does.
 
 | `Source other.tape`
 | Plays the commands of another tape, relative to this one. Useful for a common opening.
@@ -163,13 +169,13 @@ the screen at the same time.
 
 | `Tab "name"`
 | Switches to the tab, such as `Tab "Log"` or `Tab "Diagram"`, without pressing its number key.
-`Tab` alone, or with a count such as `Tab 2`, presses the *Tab* key.
+`Tab` alone, or with a count such as `Tab 2`, presses the `Tab` key.
 
 | `Integration "name"`
 | Selects the integration by its name or PID.
 
 | `Action "name"`
-| Runs an entry of the *F2* actions menu by its name, such as `show-keystrokes`, `reset-stats`
+| Runs an entry of the `F2` actions menu by its name, such as `show-keystrokes`, `reset-stats`
 or `next-theme`, or by its menu label.
 
 | `Theme "name"`
@@ -183,6 +189,7 @@ The `Set`, `Output` and `Require` commands of VHS are skipped: the recording tak
 file from the `--record` options. `Hide` and `Show` are not supported, as everything the TUI
 shows is recorded.
 
+[summary="TamboUI mouse commands with screen cells: Click, RightClick, MouseDown, MouseUp, MouseMove, Drag, ScrollUp and ScrollDown; play at --record-size",summary-hash=0ef73a04]
 === Mouse commands
 
 The mouse commands are those of the tape player of https://github.com/tamboui/tamboui[TamboUI],
@@ -217,6 +224,7 @@ A position depends on the size of the screen, so play a tape with clicks at the 
 written for with `--record-size`: the default size, 200x50, is seldom the size of your terminal.
 Where a key does the same, prefer the key: it plays the same at any size.
 
+[summary="Example tape with Wait, Caption, Highlight, Tab Diagram and the AI panel; tips; --theme and --panel-theme per demo; AI agents writing tapes",summary-hash=6a2c451a]
 === Writing a tape
 
 The tape below opens the Diagram tab of the `orders` integration, explains the screen with
@@ -274,6 +282,7 @@ xref:camel-jbang-tui-ai-agents.adoc[MCP tools] of the TUI (`tui_show_caption`, `
 `tui_draw_shape`, `tui_navigate`, `tui_action` and `tui_set_theme`), and `tui_get_screen` tells what
 text to `Wait` for. Run the tape, read the `Tape:` warnings, fix the tape, and run it again.
 
+[summary="Convert .cast to GIF with agg: --speed, --font-size, --idle-time-limit; vhs demo.tape for tapes with only VHS commands",summary-hash=665dd03b]
 == Converting to GIF
 
 Convert the `.cast` recording with https://github.com/asciinema/agg[agg]:

@@ -19,18 +19,21 @@ Use a special kind of Message Router, a Message Filter, to eliminate undesired m
 The message filter implemented in Camel is similar to `if (predicate) { block }`
 in Java. The filter will *include* the message if the predicate evaluated to `true`.
 
+[summary="The table of options of the Filter EIP",summary-hash=a2c40cd3]
 == EIP options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties set by the Filter EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="filter with a Simple header predicate, XPath, and a bean method returning boolean (isGoldCustomer), in Java, XML and YAML",summary-hash=b72646e6]
 == Example
 
 The Camel xref:languages:simple-language.adoc[Simple] language
@@ -193,6 +196,7 @@ public static class MyBean {
 }
 ----
 
+[summary="statusPropertyName stores the boolean filter result as an exchange property; Java, XML and YAML",summary-hash=dfa6725d]
 === Filtering with status property
 
 To know whether an `Exchange` was filtered or not, then you can choose to specify a name of a property
@@ -250,6 +254,7 @@ YAML::
 In the example above then Camel will store an exchange property with key `gold` with the result of the filtering,
 whether it was `true` or `false`.
 
+[summary="The filter applies only to its children; add the Stop EIP inside the filter to end routing after the block; Java, XML and YAML",summary-hash=944b07b3]
 === Filtering and stopping
 
 When using the Message Filter EIP, then it only applies to its children.

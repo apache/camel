@@ -71,7 +71,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "Where to send: an endpoint URI, or a pattern matched against the endpoints the routes consume from and then against the route ids (a text without a colon matches as a prefix). The endpoint of the first route when not given"
+      "description": "Where to send: an endpoint URI, or a pattern matched against the endpoints the routes consume from and then against the route ids (a text without a colon matches as a prefix). The endpoint of the first route when not given. A route of the Rest DSL is called with an HTTP request to the HTTP server of the integration"
     },
     "exchangePattern": {
       "index": 4,

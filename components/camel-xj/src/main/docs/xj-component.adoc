@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="xj:templateName, transformDirection XML2JSON or JSON2XML required; identity stylesheet; XSLT options that differ: allowStAX, useJsonBody, output=DOM",summary-hash=818fd05f]
 == URI format
 
 ----
@@ -65,8 +66,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Converting JSON to XML and XML to JSON, with the identity transform or a stylesheet, and the xj:type hints",summary-hash=e3b0c442]
 == Usage
 
+[summary="Identity JSON2XML output with xj:name and xj:type attributes on object elements; stylesheets that flatten or keep the structure; Java, XML, YAML",summary-hash=77a98de9]
 === Converting JSON to XML
 
 The following route does an "identity" transform of the message because no xslt stylesheet is given. In the context of
@@ -315,6 +318,7 @@ With the same input, this gives:
 ----
 
 
+[summary="Identity XML2JSON rules: root object, element names as keys, repeated elements as arrays; a stylesheet adding xj:type and xj:name hints for typed JSON",summary-hash=c150f115]
 === Converting XML to JSON
 
 Based on the explanations above, an _identity_ transform will be performed when no stylesheet is given:
@@ -617,6 +621,7 @@ As seen in the example above:
 
 This is required when you want to generate key names that contain chars that aren't allowed in XML element names.
 
+[summary="Table of xj:type values: object, array, string, int, float, boolean and null",summary-hash=a4db9a66]
 === Available type hints
 
 [width="100%",cols="2,4",options="header"]

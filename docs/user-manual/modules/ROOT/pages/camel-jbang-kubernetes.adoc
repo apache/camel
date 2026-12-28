@@ -36,6 +36,7 @@ camel kubernetes delete --name=my-app -n staging --kube-config=$HOME/.kube/stagi
 TIP: Run `camel kubernetes --help` to see all subcommands, and see the
 xref:jbang-commands/camel-jbang-kubernetes.adoc[camel kubernetes] command reference.
 
+[summary="camel kubernetes run with --runtime (quarkus default, spring-boot, main); WAR for Tomcat; --cluster-type, --image-registry; --wait, --logs",summary-hash=d6a6f465]
 == Run on Kubernetes in one step
 
 Given the routes of your application in the current folder:
@@ -54,9 +55,8 @@ Spring Boot 4.x targets Tomcat 11. Spring Boot 3.x targets Tomcat 10.1 and
 requires the latest compatible Camel Spring Boot 4.18.x BOM, selected explicitly
 with `--camel-spring-boot-version`.
 
-The WAR is assembled as `ROOT.war` in the Tomcat image's `webapps` directory.
-The WAR-based image assembly supports the `jib` and `docker` image builders;
-S2I is not supported.
+The WAR is assembled as `ROOT.war` in the Tomcat image's `webapps` directory, with the `jib` or the `docker` image
+builder, as any other image.
 
 [source,bash]
 ----
@@ -113,6 +113,7 @@ Useful options of `run`:
 | Show the output of the Maven build and the deployment.
 |===
 
+[summary="--dev rebuilds and redeploys on each route file change; the deployment is removed on Ctrl+C unless --cleanup=false",summary-hash=a67da640]
 === Develop against the cluster with `--dev`
 
 Watch the route files and rebuild and redeploy on every change:
@@ -127,6 +128,7 @@ Stop the command (`Ctrl+C`) to end dev mode: the deployment is removed when the 
 
 NOTE: On macOS, the file watch mechanism is slower due to limited native file operations for Java processes.
 
+[summary="camel kubernetes export writes a Maven project with Eclipse JKube; mvnw package k8s:deploy; WAR packaging, --base-image; jkube.yaml fragments",summary-hash=cf353b9a]
 == Export a Maven project
 
 For a real deployment pipeline you want the project in source control.
@@ -178,6 +180,7 @@ TIP: Run `camel kubernetes export --help` for all options, including the options
 (Camel and Spring Boot versions, `--gav`, `--dep`, and so on).
 See xref:camel-jbang-projects.adoc[Export to Maven] for those.
 
+[summary="Jib by default from eclipse-temurin; --image-registry, --image-group, --image, --image-builder, --base-image, --image-platform, --image-push",summary-hash=f7566592]
 == Container image
 
 By default the image is built with https://github.com/GoogleContainerTools/jib[Jib], which needs no Docker daemon,
@@ -216,6 +219,7 @@ from the `eclipse-temurin` base image of your Java version (`mirror.gcr.io/libra
 | A registry mirror to pull the base image from.
 |===
 
+[summary="application.properties is exported with the routes; --property key=value or file:, --profile for application-profile.properties",summary-hash=63d53d39]
 == Configuration
 
 Your `application.properties` is exported with the routes.
@@ -234,6 +238,7 @@ Use a xref:camel-jbang-running.adoc#_using_profiles[profile] to pick `applicatio
 camel kubernetes run * --profile=prod
 ----
 
+[summary="--config configmap: or secret: mounts keys as properties files under /etc/camel/conf.d for property placeholders",summary-hash=d69c5a0b]
 === Properties from ConfigMaps and Secrets
 
 Keep cluster-specific configuration and credentials in the cluster.
@@ -249,6 +254,7 @@ camel kubernetes run * --config secret:my-credentials
 Each key becomes a file, mounted under `/etc/camel/conf.d/_configmaps/<name>/<key>`
 (or `/etc/camel/conf.d/_secrets/<name>/<key>`).
 
+[summary="--resource mounts any file from a ConfigMap or Secret, syntax configmap or secret:name/key@path, default under /etc/camel/resources.d",summary-hash=88f4d741]
 === Other files
 
 `--resource` mounts any file (text or binary) from a ConfigMap or Secret, without reading it as properties.
@@ -262,6 +268,7 @@ camel kubernetes run * --resource configmap:my-data/config.xml@/etc/my-config.xm
 
 The default location is `/etc/camel/resources.d/_configmaps/<name>/<key>` (or `_secrets`); `@path` overrides it.
 
+[summary="Examples of --env NAME=value and --volume pvc:/container/path",summary-hash=310a3486]
 === Environment variables and volumes
 
 [source,bash]
@@ -270,6 +277,7 @@ camel kubernetes run * --env MY_ENV=foo --env OTHER_ENV=bar
 camel kubernetes run * --volume my-pvc:/container/path
 ----
 
+[summary="camel-observability-services on management port 9876; liveness and readiness probe paths for Spring Boot and Quarkus; /observe/metrics, PodMonitor",summary-hash=e4f93595]
 == Health probes
 
 The application includes `camel-observability-services`, which serves the health checks on the management port
@@ -282,6 +290,7 @@ The metrics are at `/observe/metrics`. With the Prometheus Operator in the clust
 creates a `PodMonitor` for them (see
 xref:camel-jbang-kubernetes-advanced.adoc#_prometheus_trait[Kubernetes Plugin Advanced Options]).
 
+[summary="Service on port 80 for container port 8080; --trait service.type=LoadBalancer or ingress.enabled and ingress.host; Route on OpenShift",summary-hash=27e46d40]
 == Exposing HTTP endpoints
 
 When your routes consume HTTP (such as `platform-http` or the REST DSL), a Service is generated for the container port (`8080`)
@@ -297,6 +306,7 @@ On OpenShift, use a Route instead (see <<_deploy_to_openshift>>).
 All Service, Ingress and Route settings are listed in
 xref:camel-jbang-kubernetes-advanced.adoc[Kubernetes Plugin Advanced Options].
 
+[summary="Container resource requests and limits with --trait container.request-memory, limit-memory and request-cpu",summary-hash=6cf0c1c0]
 == CPU and memory
 
 Set the resource requests and limits of the container:
@@ -306,6 +316,7 @@ Set the resource requests and limits of the container:
 camel kubernetes run * --trait container.request-memory=256Mi --trait container.limit-memory=512Mi --trait container.request-cpu=0.5
 ----
 
+[summary="The app.kubernetes.io/name label; adding --label and --annotation",summary-hash=0b327eb4]
 == Labels and annotations
 
 Resources get the label `app.kubernetes.io/name` with the application name. Add your own:
@@ -315,6 +326,7 @@ Resources get the label `app.kubernetes.io/name` with the application name. Add 
 camel kubernetes run * --label env=staging --annotation project.team=camel-experts
 ----
 
+[summary="--service-account runs the application with a given service account, such as one allowed to read Secrets",summary-hash=c440e2c0]
 == Service account
 
 Run the application with a specific service account, for instance one allowed to read Secrets:
@@ -324,6 +336,7 @@ Run the application with a specific service account, for instance one allowed to
 camel kubernetes run * --service-account=my-app
 ----
 
+[summary="camel kubernetes logs by --name or file, pod found by app.kubernetes.io/name; --label, --container, --tail",summary-hash=443db76d]
 == Show logs
 
 Stream the logs of a deployed application:
@@ -339,6 +352,7 @@ The pod is found by the label `app.kubernetes.io/name=<name>`; the name is deriv
 instead of `--name`. `--label` selects the pod by another label (`key=value`), `--container` reads the log of another
 container of the pod, and `--tail` shows only the last lines.
 
+[summary="camel kubernetes delete --name removes the application and all its resources",summary-hash=d325ef17]
 == Delete deployments
 
 Remove the application and all its resources:
@@ -348,6 +362,7 @@ Remove the application and all its resources:
 camel kubernetes delete --name=my-app
 ----
 
+[summary="--cluster-type=openshift: JKube OpenShift plugin, in-cluster docker build, internal registry; mvnw package oc:deploy; --image-group as project",summary-hash=65864488]
 == Deploy to OpenShift
 
 Use `--cluster-type=openshift` (detected automatically by `run`) to build and deploy with the JKube OpenShift plugin.
@@ -361,13 +376,14 @@ camel kubernetes export * --runtime=spring-boot --cluster-type=openshift
 
 Deploy the exported project with `./mvnw package oc:deploy`.
 
-NOTE: On OpenShift the plugin always uses the `docker` image builder: another `--image-builder`, such as `jib` or
-`s2i`, is replaced (the command prints `OpenShift forcing --image-builder=docker`).
+NOTE: On OpenShift the plugin always uses the `docker` image builder: `--image-builder=jib` is replaced (the command
+prints `OpenShift forcing --image-builder=docker`).
 
 TIP: Set `--image-group` to your OpenShift project (namespace), since it is part of the image coordinates:
 `image-registry.openshift-image-registry.svc:5000/<project>/<name>:<tag>`. `run` uses the current namespace when it
 detects OpenShift.
 
+[summary="Minikube quick start with the registry addon and docker-env; image built into the Minikube Docker daemon without push; detection hint",summary-hash=56201ad2]
 == Minikube
 
 Quick start for local development with Minikube:
@@ -384,6 +400,7 @@ On Minikube the image is built with Docker straight into the Minikube Docker dae
 Minikube is only detected when its Docker environment is active (`eval $(minikube docker-env)`);
 with `--cluster-type=minikube`, `run` prints a hint when it is not.
 
+[summary="--verbose output, the exported project in .camel-jbang-run, --disable-auto for local clusters, multi-platform builds for --image-platform",summary-hash=f096ed6a]
 == Troubleshooting
 
 * Add `--verbose` to `camel kubernetes run` to see the Maven build and deployment output.
@@ -392,10 +409,11 @@ with `--cluster-type=minikube`, `run` prints a hint when it is not.
 * Building for several platforms (`--image-platform`) needs Docker set up for
   https://docs.docker.com/build/building/multi-platform/#build-multi-platform-images[multi-platform builds].
 
+[summary="camel kubernetes traits lists traits and their options; the advanced page covers Service, Ingress, Route, CronJob, Knative, Jolokia, Prometheus",summary-hash=accbbe0e]
 == Advanced options
 
 `camel kubernetes traits` lists the traits, and `camel kubernetes traits <trait>` the options of one trait.
 
-xref:camel-jbang-kubernetes-advanced.adoc[Kubernetes Plugin Advanced Options] covers the trait options inherited from Camel K:
+xref:camel-jbang-kubernetes-advanced.adoc[Kubernetes Plugin Advanced Options] covers the trait options:
 the full container, Service, Ingress and OpenShift Route settings, running as a CronJob, Knative serving and eventing,
 the Jolokia port, Prometheus metrics, mounts, and OpenAPI specs from ConfigMaps.

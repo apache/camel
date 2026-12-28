@@ -1,0 +1,37 @@
+= Reference
+:page-aliases: camel-core:reference:index.adoc
+:description: Reference documentation of Apache Camel: components, data formats, languages, EIP and AI patterns, the CLI commands, and the API documentation.
+
+The reference pages list every option of every part of Camel. Most of them are generated from the source code, for each
+Camel version.
+
+[cols="1,2",options="header"]
+|===
+| Reference | What it has
+
+| xref:components::index.adoc[Components]
+| The connectors to other systems, with their options, message headers and examples.
+
+| xref:components:dataformats:index.adoc[Data Formats]
+| The formats to marshal and unmarshal message bodies, such as JSON, XML, CSV and Avro.
+
+| xref:components:languages:index.adoc[Languages]
+| The languages for expressions and predicates, such as Simple, JSONPath and XPath.
+
+| xref:components:eips:enterprise-integration-patterns.adoc[EIP Patterns]
+| The Enterprise Integration Patterns you use as steps of a route.
+
+| xref:next@components:eips:ai-patterns.adoc[AI Patterns]
+| Which EIPs and components to use for the patterns known from AI applications.
+
+| xref:components:others:main.adoc[Camel Main options]
+| The `camel.main.*` options and the other options of `application.properties`.
+
+| xref:jbang-commands/camel-jbang-commands.adoc[Camel CLI Command Reference]
+| Every `camel` command with its options.
+
+| https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/index.html[API Documentation]
+| The Javadoc of the latest version of `camel-api`.
+|===
+
+TIP: On the command line, `camel doc <name>` shows the same reference for a component, data format, language or EIP.

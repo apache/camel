@@ -733,7 +733,7 @@ public class ManagementHttpServer extends ServiceSupport implements CamelContext
                 }
 
                 if (!up) {
-                    // we need to fail with a http status so lets use 500
+                    // we need to fail with a http status so lets use 503 (service unavailable)
                     ctx.response().setStatusCode(503);
                 }
                 ctx.end(root.toJson());
@@ -1259,7 +1259,8 @@ public class ManagementHttpServer extends ServiceSupport implements CamelContext
                 ctx.response().putHeader("content-type", "text/plain;charset=utf-8");
 
                 if (!camelContext.isDevConsole()) {
-                    ctx.end("Developer Console is not enabled on CamelContext. Set camel.context.dev-console=true in application.properties");
+                    ctx.end("Developer Console is not enabled on CamelContext. Set camel.main.devConsoleEnabled=true in application.properties");
+                    return;
                 }
                 DevConsoleRegistry dcr = camelContext.getCamelContextExtension().getContextPlugin(DevConsoleRegistry.class);
                 if (dcr == null) {

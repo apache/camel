@@ -30,6 +30,7 @@ The Git component allows you to work with a generic Git repository.
 git://localRepositoryPath[?options]
 ----
 
+[summary="The producer does operations on a repository, the consumer consumes commits, tags and branches; tables of options and headers",summary-hash=576b1bb1]
 == URI Options
 
 The producer allows doing operations on a specific repository.
@@ -43,8 +44,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer, consumer, shallow clone and custom .gitconfig examples",summary-hash=e3b0c442]
 == Examples
 
+[summary="add, commit, push, createTag and pushTag with CamelGitFilename and CamelGitCommitMessage; add does not write the body; allowEmpty=false",summary-hash=3f174dc0]
 === Producer Example
 
 Below is an example route of a producer that adds a file test.java to a
@@ -70,6 +73,7 @@ first, for example with `.setHeader("CamelFileName", constant("test.java")).to("
 and `commit` it. As `allowEmpty` is `true` by default, a `commit` with nothing staged still creates an empty commit:
 set `allowEmpty=false` to have the commit fail instead.
 
+[summary="Consuming commits with type=commit; polling with delay, marked consumed only on success, redelivery order, greedy and backoff on failures",summary-hash=1c637aaa]
 === Consumer Example
 
 Below is an example route of a consumer that consumes commit:
@@ -124,6 +128,7 @@ not poll again at once and `sendEmptyMessageWhenIdle` sends no empty message, wh
 item keeps failing, handle the failure in the route, for example with a dead letter channel or a handled
 `onException`, so that the item is marked consumed.
 
+[summary="operation=clone with depth=1 to fetch only the latest commits; 0 or omitted is a full clone; Java, XML and YAML",summary-hash=6af58019]
 === Shallow Clone
 
 Use the `depth` option to perform a shallow clone, fetching only a limited number of commits. This reduces clone time and disk usage for large repositories when full history is not needed.
@@ -167,6 +172,7 @@ YAML::
 
 A `depth` of 1 fetches only the latest commit. The value must be a positive integer. When set to 0 or omitted, a full clone is performed.
 
+[summary="gitConfigFile loads a .gitconfig from file:, classpath: or http instead of the user home folder",summary-hash=09816e5a]
 === Custom config file
 
 By default, camel-git will load ``.gitconfig`` file from user home folder.

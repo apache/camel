@@ -26,6 +26,7 @@ for this component:
     </dependency>
 ----
 
+[summary="consul://domain URI; the tables of component options, endpoint options and headers",summary-hash=57379f83]
 == URI format
 
 ----
@@ -38,8 +39,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Which Consul APIs the apiEndpoint addresses and how the aclToken is sent",summary-hash=e3b0c442]
 == Usage
 
+[summary="Table of apiEndpoint values (kv, event, agent, coordinates, health, status, preparedQuery, catalog, session) and their producer and consumer classes",summary-hash=d816bfda]
 === Api Endpoint
 
 The `apiEndpoint` denotes the type of https://www.consul.io/api-docs[consul api] which should be addressed.
@@ -58,6 +61,7 @@ The `apiEndpoint` denotes the type of https://www.consul.io/api-docs[consul api]
 | session | ConsulSessionProducer | -
 |===
 
+[summary="aclToken goes in the X-Consul-Token header; with your own consulClient set the token on it, withTokenAuth vs withAclToken (token query parameter)",summary-hash=202ea7ef]
 === ACL token
 
 The client that the endpoint creates sends the `aclToken` in the `X-Consul-Token` header of each request, never in
@@ -67,8 +71,10 @@ When you set your own `consulClient`, the `aclToken` option is not used: configu
 example with `Consul.builder().withTokenAuth(token)`. The `withAclToken(token)` method of the Consul client adds the
 token to the URL of each request as the `token` query parameter.
 
+[summary="Producer examples with the agent API and reading, writing and watching the key-value store",summary-hash=e3b0c442]
 == Examples
 
+[summary="Register a service with ConsulAgentProducer: CamelConsulAction header REGISTER, ImmutableRegistration body (Java), or action=REGISTER on the endpoint",summary-hash=39a34006]
 === Producer Examples
 
 As an example, we will show how to use the `ConsulAgentProducer` to register a service by means of the Consul agent api.
@@ -105,6 +111,7 @@ It is also possible to set a default action on the consul endpoint and do withou
 consul:agent?action=REGISTER
 ----
 
+[summary="kv PUT and GET_VALUE with key or CamelConsulKey, valueAsString; watch consumer with blockSeconds; CamelConsulReceivedKey property; url option; YAML",summary-hash=9ef14973]
 === Key-value store
 
 The `kv` endpoint reads and writes the key-value store of Consul.
@@ -174,6 +181,7 @@ property (which the consumers set to the received key) before the producer, such
 The client connects to the Consul agent at `http://localhost:8500`, unless you set the `url` option,
 for example with `camel.component.consul.url` in `application.properties`.
 
+[summary="ServiceRegistrationRoutePolicy registers routes as Consul services, with SERVICE_META_ID and SERVICE_META_NAME route properties (Java)",summary-hash=d7d9044d]
 == Registering Camel Routes with Consul
 
 You can employ a `ServiceRegistrationRoutePolicy` to register Camel routes as services with Consul automatically.

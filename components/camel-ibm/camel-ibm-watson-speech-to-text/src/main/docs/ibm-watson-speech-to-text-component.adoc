@@ -22,6 +22,7 @@ Prerequisites
 You must have a valid IBM Cloud account and an instance of the Watson Speech to Text service.
 More information is available at https://cloud.ibm.com/catalog/services/speech-to-text[IBM Watson Speech to Text].
 
+[summary="ibm-watson-speech-to-text:label URI; the tables of options and headers; apiKey required, optional serviceUrl for dedicated or private instances",summary-hash=a99524e2]
 == URI Format
 
 ----
@@ -43,8 +44,10 @@ Required Watson Speech to Text component options
 You must provide the `apiKey` to access IBM Watson Speech to Text.
 Optionally, you can specify a custom `serviceUrl` if you're using a dedicated or private instance.
 
+[summary="The producer operations, the health check and how the recognize operation reads its audio input",summary-hash=e3b0c442]
 == Usage
 
+[summary="Operations recognize, listModels, getModel, listCustomModels and getCustomModel, set with the operation parameter",summary-hash=4bb8b7f0]
 === Watson Speech to Text Producer operations
 
 The IBM Watson Speech to Text component provides the following operations:
@@ -57,6 +60,7 @@ The IBM Watson Speech to Text component provides the following operations:
 
 If you don't specify an operation explicitly, you must set it via the `operation` parameter.
 
+[summary="Producer health check that lists models; needs camel.health.producersEnabled=true; turned off by healthCheckProducerEnabled",summary-hash=a9a34844]
 === Health check
 
 The producer registers a health check that lists the models of the service, so it is down when Speech to Text cannot
@@ -64,6 +68,7 @@ be reached or rejects the request. Like the other producer health checks of Came
 health checks are enabled, for example with `camel.health.producersEnabled=true`, and the
 `healthCheckProducerEnabled` option of the component turns it off.
 
+[summary="recognize reads audio from the CamelIBMWatsonSTTAudioFile header or the body (InputStream, bytes, File, Path); which streams the producer closes",summary-hash=f9fc22ac]
 === Audio input
 
 The `recognize` operation reads the audio from the file of the `CamelIBMWatsonSTTAudioFile` header, or from the
@@ -71,8 +76,10 @@ message body: an `InputStream`, bytes, a `File`, a `Path` or the file of a file 
 streams it opens, for the header file and for a body it has to open, such as a file. An `InputStream` body belongs
 to the caller, and the producer does not close it.
 
+[summary="Examples of recognize options, models, audio formats, languages, speaker labels, custom models, authentication and regional endpoints",summary-hash=e3b0c442]
 == Examples
 
+[summary="Transcribe WAV files from a file consumer with operation=recognize and contentType=audio/wav, CamelIBMWatsonSTTTranscript; Java, XML, YAML",summary-hash=424c7c81]
 === Recognize Audio to Text
 
 Transcribe a WAV audio file to text:
@@ -122,6 +129,7 @@ YAML::
 
 This will transcribe the audio file and extract the text.
 
+[summary="CamelIBMWatsonSTTTimestamps=true with CamelIBMWatsonSTTAudioFile; reading word timestamps from SpeechRecognitionResults in Java",summary-hash=76ac7ac6]
 === Recognize with Timestamps
 
 Transcribe audio and get word-level timestamps:
@@ -148,6 +156,7 @@ from("direct:start")
   });
 ----
 
+[summary="CamelIBMWatsonSTTWordConfidence=true and CamelIBMWatsonSTTContentType audio/mp3; reading word confidence scores in Java",summary-hash=9f080096]
 === Recognize with Word Confidence
 
 Get confidence scores for each transcribed word:
@@ -174,6 +183,7 @@ from("direct:start")
   });
 ----
 
+[summary="Common model names: en-US and en-GB broadband and narrowband, Spanish, French, German, Japanese, Korean, Portuguese, Chinese, Italian, Arabic",summary-hash=90a93807]
 === Available Language Models
 
 Some commonly used models include:
@@ -207,6 +217,7 @@ Some commonly used models include:
 - it-IT_BroadbandModel - Italian
 - ar-MS_BroadbandModel - Modern Standard Arabic
 
+[summary="operation=listModels returning a List of SpeechModel with name, language and description; Java",summary-hash=1916a31d]
 === List Available Models
 
 Get a list of all available language models:
@@ -227,6 +238,7 @@ from("direct:listModels")
   });
 ----
 
+[summary="operation=getModel with the CamelIBMWatsonSTTModelName header returning a SpeechModel; Java",summary-hash=553f0d27]
 === Get Model Information
 
 Get detailed information about a specific model:
@@ -244,6 +256,7 @@ from("direct:getModel")
   });
 ----
 
+[summary="contentType values audio/wav (default), audio/mp3, audio/flac, audio/ogg, audio/webm; MP3 transcription example in Java, XML, YAML",summary-hash=a66c9644]
 === Audio Format Options
 
 The component supports various audio formats via the `contentType` parameter:
@@ -299,6 +312,7 @@ YAML::
 ----
 ====
 
+[summary="Choosing the language model with the CamelIBMWatsonSTTModel header or the model option, Spanish and French examples; Java",summary-hash=983be252]
 === Recognize Different Languages
 
 Transcribe audio in different languages by specifying the appropriate model:
@@ -321,6 +335,7 @@ from("direct:french")
   .log("French transcript: ${header.CamelIBMWatsonSTTTranscript}");
 ----
 
+[summary="CamelIBMWatsonSTTSpeakerLabels=true with timestamps; reading speaker labels from SpeechRecognitionResults; Java",summary-hash=ce491a40]
 === Speaker Identification
 
 Identify different speakers in multi-speaker audio:
@@ -344,6 +359,7 @@ from("direct:speakers")
   });
 ----
 
+[summary="Recognize with a custom model by setting its GUID in the CamelIBMWatsonSTTModel header; Java, XML, YAML",summary-hash=b796557d]
 === Using Custom Language Models
 
 If you have created a custom language model, you can use it for recognition:
@@ -395,6 +411,7 @@ YAML::
 ----
 ====
 
+[summary="operation=listCustomModels returning LanguageModel objects with customization id, name, language and status; Java",summary-hash=5ac0d5b4]
 === List Custom Models
 
 List all your custom language models:
@@ -416,6 +433,7 @@ from("direct:listCustomModels")
   });
 ----
 
+[summary="operation=getCustomModel with the CamelIBMWatsonSTTCustomizationId header returning a LanguageModel; Java",summary-hash=f161e580]
 === Get Custom Model Details
 
 Get detailed information about a custom model:
@@ -435,6 +453,7 @@ from("direct:getCustomModel")
   });
 ----
 
+[summary="IBM Cloud IAM authentication with an API key; steps to create one in the IBM Cloud console",summary-hash=88b5bf4d]
 === Watson Speech to Text Authentication
 
 IBM Watson Speech to Text uses IBM Cloud IAM (Identity and Access Management) for authentication.
@@ -448,6 +467,7 @@ You can create API keys in the IBM Cloud console:
 For more information about authentication, see the
 https://cloud.ibm.com/docs/speech-to-text?topic=speech-to-text-getting-started[IBM Watson STT documentation].
 
+[summary="serviceUrl for dedicated or regional instances; regional URLs for Dallas, Washington DC, Frankfurt, London, Tokyo, Sydney",summary-hash=31fc5071]
 === Watson Speech to Text Endpoints
 
 If you have a dedicated or regional instance, you can specify a custom service URL:
@@ -470,10 +490,12 @@ Common regional endpoints:
 - Tokyo: https://api.jp-tok.speech-to-text.watson.cloud.ibm.com
 - Sydney: https://api.au-syd.speech-to-text.watson.cloud.ibm.com
 
+[summary="Integration tests against the real Watson service, disabled by default; prerequisites, running, coverage, generated files, output",summary-hash=c5b89b83]
 == Integration Tests
 
 This component includes comprehensive integration tests that validate the functionality against the actual IBM Watson Speech to Text service. These tests are disabled by default to prevent accidental API calls during regular builds.
 
+[summary="IBM Cloud account, a Speech to Text instance, and the API key and service URL from Manage, Credentials",summary-hash=a0a64fea]
 === Prerequisites for Running Integration Tests
 
 1. **IBM Cloud Account**: You need a valid IBM Cloud account
@@ -487,6 +509,7 @@ To get your credentials:
 3. Go to "Manage" → "Credentials"
 4. Copy your **API Key** and **Service URL**
 
+[summary="mvn verify with camel.ibm.watson.stt.apiKey and camel.ibm.watson.stt.serviceUrl system properties, or from environment variables",summary-hash=8cbef594]
 === Running Integration Tests
 
 Integration tests are executed with the `verify` goal and require system properties:
@@ -510,6 +533,7 @@ mvn verify \
   -Dcamel.ibm.watson.stt.serviceUrl=${CAMEL_IBM_WATSON_STT_SERVICE_URL}
 ----
 
+[summary="Tests of recognition (timestamps, confidence, formats, languages), model, audio file, custom model and file output operations",summary-hash=753742b2]
 === Integration Test Coverage
 
 The integration tests cover all major operations:
@@ -545,6 +569,7 @@ The integration tests cover all major operations:
 - Saving results with word confidence scores to text files
 - Processing multiple audio files and saving transcripts
 
+[summary="Synthesized WAV files the tests generate in target/audio-input: test-audio, timestamps and confidence variants",summary-hash=d7a62fc4]
 === Generated Audio Test Files
 
 Integration tests automatically generate sample audio files in `target/audio-input/`:
@@ -555,6 +580,7 @@ Integration tests automatically generate sample audio files in `target/audio-inp
 
 These files are simple synthesized audio with known text for validation purposes.
 
+[summary="Transcripts written to target/transcription-output: basic, with timestamps, detailed, and multiple file results",summary-hash=60717ba3]
 === Generated Transcription Output Files
 
 When integration tests run successfully, transcription files are created in `target/transcription-output/`:
@@ -566,6 +592,7 @@ When integration tests run successfully, transcription files are created in `tar
 
 These files can be reviewed to verify transcription accuracy and examine the detailed recognition results including timestamps and confidence scores.
 
+[summary="Real API calls may incur charges; skipped by mvn test; files cleaned by mvn clean; accuracy checked against known text",summary-hash=4d5e1de0]
 === Important Notes
 
 - Integration tests make **real API calls** to IBM Watson and may incur charges
@@ -574,6 +601,7 @@ These files can be reviewed to verify transcription accuracy and examine the det
 - Tests verify transcription accuracy by comparing against known text
 - All tests include proper resource cleanup
 
+[summary="Sample console output of a WatsonSpeechToTextIT run: transcription, models, timestamps, confidence, saved files",summary-hash=e7ab71e4]
 === Example Output
 
 [source]
@@ -600,6 +628,7 @@ Successfully transcribed and saved 3 audio files
 [INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
 ----
 
+[summary="The camel-ibm-watson-speech-to-text Maven dependency",summary-hash=9a8d75ef]
 == Dependencies
 
 Maven users will need to add the following dependency to their `pom.xml`.

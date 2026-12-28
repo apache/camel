@@ -31,6 +31,7 @@ for this component:
 </dependency>
 ----
 
+[summary="geocoder:address:name and geocoder:latlng:lat,lng; operation and value as options or from CamelGeoCoderAddress/Latlng headers; options tables",summary-hash=31fd9e06]
 == URI format
 
 ----
@@ -78,11 +79,13 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="The body and headers set per server; not all headers are set, depending on the data and the address or latlng mode",summary-hash=5128c7cf]
 == Exchange data format
 
 Notice not all headers may be provided depending on available data and
 mode in use (`address` vs. `latlng`).
 
+[summary="Body is the Nominatim jsonv2 response String; CamelGeoCoderStatus ZERO_RESULTS when no place is found, ERROR on an error",summary-hash=c6fb26e8]
 === Body using a Nominatim Server
 
 Camel will deliver the body as a String with the JSON response of Nominatim (the `jsonv2` format):
@@ -90,6 +93,7 @@ an array with one place for an address, and an object for a latitude and longitu
 When Nominatim finds no place (an empty array for an address, or `{"error":"Unable to geocode"}` for a latitude and longitude),
 the `CamelGeoCoderStatus` header is `ZERO_RESULTS`, and when it answers with an error, the header is `ERROR`.
 
+[summary="Body is an array of GeocodingResult; address current for geolocation; CamelGeoCoderStatus on denial or ZERO_RESULTS; headersOnly=true",summary-hash=dc7e656a]
 === Body using a Google Server
 
 Camel will deliver the body as an array of
@@ -104,6 +108,7 @@ If the option `headersOnly` is set to `true` then the message body is
 left as-is, and only headers will be added to the
 Exchange.
 
+[summary="proxyHost and proxyPort for Google only; proxyAuthMethod=Basic with proxyAuthUsername and proxyAuthPassword; Digest fails at startup",summary-hash=f27abd9b]
 == Using a proxy
 
 The requests to Google can go through an HTTP proxy, set with `proxyHost` and `proxyPort`. The proxy is not used for
@@ -114,6 +119,7 @@ Only Basic authentication is supported: the user name and password are sent Base
 `Proxy-Authorization` header, so use a proxy you reach over a network you trust. Another `proxyAuthMethod`, such as
 `Digest`, fails when the producer starts.
 
+[summary="Lookup of Paris via Nominatim, CamelGeoCoderAddress header override, latlng reverse lookup, address current; Java, XML and YAML",summary-hash=0f449077]
 == Examples
 
 In the example below, we get the latitude and longitude for Paris, France

@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="stream:in, out, err, header, file with fileName, http with httpUrl; stream:header needs an OutputStream header or NoSuchHeaderException",summary-hash=af740701]
 == URI format
 
 -----------------------
@@ -54,8 +55,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="What the producer writes for each body type, and stream:header for custom output streams",summary-hash=e3b0c442]
 == Usage
 
+[summary="Text in the encoding, bytes, streams and files, with appendNewLine; null body writes nothing; other types via toString; stream header",summary-hash=c5d44a26]
 === Message content
 
 The Stream component writes text, bytes, a stream or a file: text in the
@@ -68,6 +71,7 @@ add a `java.io.OutputStream` object to `message.in.header` in the key
 `stream`. +
  See samples for an example.
 
+[summary="stream:out, tail a file with scanStream and scanStreamDelay, reload with fileWatcher and retry; read failures; Java, XML and YAML",summary-hash=4c5f9760]
 == Examples
 
 In the following sample we route messages from the `direct:in` endpoint
@@ -198,6 +202,7 @@ When a scanned stream cannot be opened or read (such as a `stream:http` server t
 the first failure in a row goes to the exception handler and the next ones are logged at DEBUG until data is read
 again, and with `retry` the stream is opened again, at least one second after the failure.
 
+[summary="Read newline-separated chunks from a remote HTTP server with stream:http, httpUrl and scanStream; Java, XML and YAML",summary-hash=59ce6d94]
 === Reading HTTP server side streaming
 
 The camel-stream component has basic support for connecting to a remote HTTP server and read streaming data

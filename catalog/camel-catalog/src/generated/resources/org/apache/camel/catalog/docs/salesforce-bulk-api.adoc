@@ -4,6 +4,7 @@
 xref:ROOT:salesforce-component.adoc[Back to Salesforce Component]
 
 [[Bulk2API]]
+[summary="Bulk 2.0 ingest and query operations (bulk2CreateJob ... bulk2GetAllQueryJobs); CSV data, automatic PK chunking, v41.0 and v47.0 minimums",summary-hash=e1ccb46a]
 == Bulk 2.0 API
 
 The Bulk 2.0 API has a simplified model over the original Bulk API. Use it to quickly load a large
@@ -30,6 +31,7 @@ is v41.0. The minimum API version for Bulk Queries is v47.0. DTO classes mention
 * <<bulk2GetAllQueryJobs,bulk2GetAllQueryJobs>> - Gets all query jobs.
 
 [[bulk2CreateJob]]
+[summary="bulk2CreateJob: creates a Bulk 2.0 ingest job from a Job body; returns Job",summary-hash=224e84ad]
 == Create a Job
 
 `bulk2CreateJob`
@@ -46,6 +48,7 @@ Creates a bulk ingest job.
 Type: `Job`
 
 [[bulk2CreateBatch]]
+[summary="bulk2CreateBatch: adds CSV data (InputStream or String, first row headers) to an ingest job given by jobId",summary-hash=11bd753a]
 == Upload a Batch of Job Data
 
 `bulk2CreateBatch`
@@ -60,6 +63,7 @@ Adds a batch of data to an ingest job.
 |===
 
 [[bulk2CloseJob]]
+[summary="bulk2CloseJob by jobId; a Bulk 2.0 ingest job must be closed before it is processed, aborted or deleted; returns Job",summary-hash=378fc402]
 == Close a Job
 
 `bulk2CloseJob`
@@ -78,6 +82,7 @@ aborted/deleted.
 Type: `Job`
 
 [[bulk2AbortJob]]
+[summary="bulk2AbortJob: aborts a Bulk 2.0 ingest job given by jobId; returns Job",summary-hash=3f27f5fa]
 == Abort a Job
 
 `bulk2AbortJob`
@@ -95,6 +100,7 @@ Aborts an ingest job.
 Type: `Job`
 
 [[bulk2DeleteJob]]
+[summary="bulk2DeleteJob: deletes a Bulk 2.0 ingest job given by jobId",summary-hash=da9b37f5]
 == Delete a Job
 
 `bulk2DeleteJob`
@@ -108,6 +114,7 @@ Deletes an ingest job.
 |===
 
 [[bulk2GetSuccessfulResults]]
+[summary="bulk2GetSuccessfulResults: CSV InputStream of the successfully processed records of an ingest job, by jobId",summary-hash=d4e79216]
 == Get Job Successful Record Results
 
 `bulk2GetSuccessfulResults`
@@ -126,6 +133,7 @@ Type: `InputStream` +
 Contents: CSV data
 
 [[bulk2GetFailedResults]]
+[summary="bulk2GetFailedResults: CSV InputStream of the failed records of a Bulk 2.0 ingest job, by jobId",summary-hash=464f1e71]
 == Get Job Failed Record Results
 
 `bulk2GetFailedResults`
@@ -144,6 +152,7 @@ Type: `InputStream` +
 Contents: CSV data
 
 [[bulk2GetUnprocessedRecords]]
+[summary="bulk2GetUnprocessedRecords: CSV InputStream of the records not processed by a Bulk 2.0 ingest job, by jobId",summary-hash=18a4760b]
 == Get Job Unprocessed Record Results
 
 `bulk2GetUnprocessedRecords`
@@ -162,6 +171,7 @@ Type: `InputStream`
 Contents: CSV data
 
 [[bulk2GetJob]]
+[summary="bulk2GetJob: gets a Bulk 2.0 ingest Job by jobId or by the Id of a Job in the body",summary-hash=48aac820]
 == Get Job Info
 
 `bulk2GetJob`
@@ -180,6 +190,7 @@ Gets an ingest Job.
 Type: `Job`
 
 [[bulk2GetAllJobs]]
+[summary="bulk2GetAllJobs: returns Jobs; paging with done, nextRecordsUrl and the queryLocator parameter",summary-hash=e6a5459d]
 == Get All Jobs
 
 `bulk2GetAllJobs`
@@ -201,6 +212,7 @@ is false, there are additional pages to fetch, and the `nextRecordsUrl` property
 to be set in the `queryLocator` parameter on subsequent calls.
 
 [[bulk2CreateQueryJob]]
+[summary="bulk2CreateQueryJob: creates a Bulk 2.0 query job from a QueryJob body; returns QueryJob",summary-hash=29444ea1]
 == Create a Query Job
 
 `bulk2CreateQueryJob`
@@ -218,6 +230,7 @@ Gets a query job.
 Type: `QueryJob`
 
 [[bulk2GetQueryJobResults]]
+[summary="bulk2GetQueryJobResults: CSV InputStream by jobId; maxRecords to avoid timeouts, locator paging, Sforce-Locator and Sforce-NumberOfRecords headers",summary-hash=5e4272f6]
 == Get Results for a Query Job
 
 `bulk2GetQueryJobResults`
@@ -244,6 +257,7 @@ Response message headers include `Sforce-NumberOfRecords` and
 `locator` parameter.
 
 [[bulk2AbortQueryJob]]
+[summary="bulk2AbortQueryJob: aborts a Bulk 2.0 query job given by jobId; returns QueryJob",summary-hash=56d1db00]
 == Abort a Query Job
 
 `bulk2AbortQueryJob`
@@ -261,6 +275,7 @@ Aborts a query job.
 Type: `QueryJob`
 
 [[bulk2DeleteQueryJob]]
+[summary="bulk2DeleteQueryJob: deletes a Bulk 2.0 query job given by jobId",summary-hash=6fca4dee]
 == Delete a Query Job
 
 `bulk2DeleteQueryJob`
@@ -274,6 +289,7 @@ Deletes a query job.
 |===
 
 [[bulk2GetQueryJob]]
+[summary="bulk2GetQueryJob: gets a Bulk 2.0 query job by jobId; returns QueryJob",summary-hash=03599a0c]
 == Get Information About a Query Job
 
 `bulk2GetQueryJob`
@@ -291,6 +307,7 @@ Gets a query job.
 Type: `QueryJob`
 
 [[bulk2GetAllQueryJobs]]
+[summary="bulk2GetAllQueryJobs: returns QueryJobs; paging with done, nextRecordsUrl and the queryLocator parameter",summary-hash=c02071e9]
 == Get Information About All Query Jobs
 
 `bulk2GetAllQueryJobs`
@@ -312,6 +329,7 @@ is false, there are additional pages to fetch, and the `nextRecordsUrl` property
 to be set in the `queryLocator` parameter on subsequent calls.
 
 [[BulkAPI]]
+[summary="Original Bulk API producer operations (createJob, createBatch, getResults, createBatchQuery, getQueryResult); xml, csv, zip/xml, zip/csv job data",summary-hash=5413d1bd]
 == Bulk (original) API
 
 Producer endpoints can use the following APIs. All Job data formats,
@@ -337,6 +355,7 @@ The following operations are supported:
 * <<getQueryResult,getQueryResult>> - Gets results for a Result Id
 
 [[createJob]]
+[summary="createJob: creates a Bulk Job from a JobInfo body; PK chunking with pkChunking, pkChunkingChunkSize, pkChunkingStartRow, pkChunkingParent",summary-hash=63484aee]
 == Create a Job
 
 `createJob`
@@ -360,6 +379,7 @@ is supported via the pkChunking* options. See an explanation https://developer.s
 Type: `JobInfo`
 
 [[getJob]]
+[summary="getJob: gets a Bulk Job by jobId or from a JobInfo body; returns JobInfo",summary-hash=79bf11cf]
 == Get Job Details
 
 `getJob`
@@ -378,6 +398,7 @@ Gets a Job
 Type: `JobInfo`
 
 [[closeJob]]
+[summary="closeJob: closes a Bulk Job by jobId or from a JobInfo body; returns JobInfo",summary-hash=af5cdd5b]
 == Close a Job
 
 `closeJob`
@@ -396,6 +417,7 @@ Closes a Job
 Type: `JobInfo`
 
 [[abortJob]]
+[summary="abortJob: aborts a Bulk Job by jobId or from a JobInfo body; returns JobInfo",summary-hash=dd8128f2]
 == Abort a Job
 
 `abortJob`
@@ -414,6 +436,7 @@ Aborts a Job
 Type: `JobInfo`
 
 [[createBatch]]
+[summary="createBatch: submits batch data (InputStream or String) to a job; jobId and contentType XML, CSV, ZIP_XML or ZIP_CSV; returns BatchInfo",summary-hash=cdef22cf]
 == Add a Batch to a Job
 
 `createBatch`
@@ -433,6 +456,7 @@ Submits a Batch within a Bulk Job
 Type: `BatchInfo`
 
 [[getBatch]]
+[summary="getBatch: gets a BatchInfo by jobId and batchId headers, or from a BatchInfo body",summary-hash=62342787]
 == Get Information for a Batch
 
 `getBatch`
@@ -452,6 +476,7 @@ Get a Batch
 Type: `BatchInfo`
 
 [[getAllBatches]]
+[summary="getAllBatches: lists all batches of a Bulk Job by jobId or from a JobInfo body",summary-hash=5b23d618]
 == Get Information for All Batches in a Job
 
 `getAllBatches`
@@ -470,6 +495,7 @@ Gets all Batches for a Bulk Job Id
 Type: `List<JobInfo>`
 
 [[getRequest]]
+[summary="getRequest: returns the XML or CSV request data of a batch as InputStream, by jobId and batchId or a BatchInfo body",summary-hash=c19e1c27]
 == Get a Batch Request
 
 `getRequest`
@@ -490,6 +516,7 @@ Type: `InputStream`
 
 
 [[getResults]]
+[summary="getResults: InputStream with the results of a completed batch, by jobId and batchId or a BatchInfo body",summary-hash=180199bb]
 == Get Batch Results
 
 `getResults`
@@ -509,6 +536,7 @@ Gets the results of the Batch when it's complete
 Type: `InputStream`
 
 [[createBatchQuery]]
+[summary="createBatchQuery: creates a batch from an SOQL query; jobId, contentType, sObjectQuery, or a JobInfo or String body; returns BatchInfo",summary-hash=8e3bc6d2]
 == Create Bulk Query Batch
 
 `createBatchQuery`
@@ -529,6 +557,7 @@ Creates a Batch from an SOQL query
 Type: `BatchInfo`
 
 [[getQueryResultIds]]
+[summary="getQueryResultIds: list of result Ids of a batch query, by jobId and batchId or a BatchInfo body",summary-hash=f8f871ea]
 == Get Batch Results
 
 `getQueryResultIds`
@@ -549,6 +578,7 @@ Type: `List<String>`
 
 
 [[getQueryResult]]
+[summary="getQueryResult: InputStream for a resultId; example of salesforce:createBatch with jobId and contentType headers, SalesforceException on error",summary-hash=b8a73572]
 == Get Bulk Query Results
 
 `getQueryResult`

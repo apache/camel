@@ -12,6 +12,7 @@ rb -> rb.from("timer:foo").log("Hello Lambda");
 Instances of `LambdaRouteBuilder` are discovered and transformed into `RouteBuilder` instances
 which are added to the CamelContext.
 
+[summary="A method returning LambdaRouteBuilder, annotated @BindToRegistry (camel-main), @Bean (Spring Boot) or @Produces (Quarkus); Kafka to JMS example",summary-hash=e6548dd2]
 == Usage
 
 To use `LambdaRouteBuilder` you need to create a method that returns `LambdaRouteBuilder` which then
@@ -34,6 +35,7 @@ public class MyConfiguration {
 }
 ----
 
+[summary="Type-safe Endpoint DSL lambda from camel-endpointdsl, not discovered in the registry; add with EndpointRouteBuilder.addEndpointRoutes; rb prefix",summary-hash=e31be73e]
 == LambdaEndpointRouteBuilder
 
 The xref:Endpoint-dsl.adoc[Endpoint DSL] can also be used as a lambda route builder with the

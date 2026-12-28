@@ -29,6 +29,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
+[summary="CLI mode (default) needs pip install docling; API mode needs a running docling-serve, via pip or the Docker image on port 5001",summary-hash=fa70e569]
 == Prerequisites
 
 This component supports two modes of operation:
@@ -58,6 +59,7 @@ Or using Docker:
 docker run -p 5001:5001 ghcr.io/docling-project/docling-serve:latest
 ----
 
+[summary="The docling:operation URI, where the path is the processing operation; the tables of options and headers",summary-hash=6dab234a]
 == URI format
 
 ----
@@ -66,6 +68,7 @@ docling:operation[?options]
 
 Where `operation` represents the document processing operation to perform.
 
+[summary="Operations: CONVERT_TO_MARKDOWN (default), CONVERT_TO_HTML, CONVERT_TO_JSON, EXTRACT_TEXT, EXTRACT_METADATA, async conversion, CHUNK_HYBRID",summary-hash=93bac57c]
 === Supported Operations
 
 The component supports the following operations:
@@ -113,8 +116,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Accepted body types, opt-in for URL and file path String bodies with base directories, and contentInBody output behavior",summary-hash=e3b0c442]
 == Usage
 
+[summary="Body types: String content, byte[], File, InputStream written to a temp file; maxFileSize limit; path lists for batch operations",summary-hash=2c34fee5]
 === Input Types
 
 The component accepts the following input types in the message body:
@@ -132,6 +137,7 @@ For the batch operations the body may also be a `List<String>` or `String[]` of 
 or `File[]`, or a single directory path `String`.
 
 [#_input_sources]
+[summary="allowUrlSource, allowFilePathSource, inputBaseDirectory and outputBaseDirectory; CamelDoclingInputFilePath and CamelDoclingOutputFilePath checks",summary-hash=36e2d053]
 === Input Sources
 
 A `String` body is ambiguous: it could be the document itself, a URL to fetch, or a path to read. By default
@@ -191,6 +197,7 @@ from("direct:paths")
     .to("docling:convert?operation=CONVERT_TO_MARKDOWN&allowFilePathSource=true&inputBaseDirectory=/var/docs");
 ----
 
+[summary="contentInBody=true puts the content in the body and deletes the file; false returns the output file path, fails for temp inputs",summary-hash=5f9cb683]
 === Output Behavior
 
 The component behavior depends on the `contentInBody` configuration option:
@@ -198,8 +205,10 @@ The component behavior depends on the `contentInBody` configuration option:
 - When `contentInBody=true` (default: false): The converted content is placed in the exchange body and the output file is automatically deleted
 - When `contentInBody=false`: The file path to the generated output file is returned in the exchange body. When the `CamelDoclingOutputFilePath` header is set, the file is in that directory. Otherwise it is moved next to the input file. When the body is a String, byte[] or InputStream (temp input), the conversion fails: the output would be placed in the temp input directory, which is deleted when the exchange completes. Use `contentInBody=true` or set the `CamelDoclingOutputFilePath` header instead.
 
+[summary="Java and YAML examples: conversions, OCR, headers, custom CLI arguments and their allowlist, metadata extraction, processor beans",summary-hash=e3b0c442]
 == Examples
 
+[summary="Java and YAML route converting PDF files from a directory with docling:CONVERT_TO_MARKDOWN and writing the result to files",summary-hash=b012c10a]
 === Basic document conversion to Markdown
 
 [tabs]
@@ -230,6 +239,7 @@ YAML::
 ----
 ====
 
+[summary="Java and YAML route using CONVERT_TO_HTML with contentInBody=true to get the HTML as a String body",summary-hash=e03d7aa4]
 === Convert to HTML with content in body
 
 [tabs]
@@ -265,6 +275,7 @@ YAML::
 ----
 ====
 
+[summary="EXTRACT_STRUCTURED_DATA returns a DoclingDocument with tables, in API (useDoclingServe) and CLI mode; Java and YAML examples",summary-hash=4b0f9112]
 === Extract structured data from documents
 
 When using docling-serve API mode, `EXTRACT_STRUCTURED_DATA` returns a `DoclingDocument` object with table structure recognition enabled by default. In CLI mode, the JSON output is parsed into a `DoclingDocument`.
@@ -309,6 +320,7 @@ YAML::
 ----
 ====
 
+[summary="enableOCR=false in CLI mode, doOcr=false in API mode with useDoclingServe; Java and YAML examples",summary-hash=c9fd40e9]
 === Convert with OCR disabled
 
 In CLI mode, use `enableOCR=false`. In API mode, setting `enableOCR=false` sends `doOcr(false)` to the server. You can also use the `doOcr` property directly for API mode control.
@@ -366,6 +378,7 @@ YAML::
 ----
 ====
 
+[summary="Page headers and footers go to the FURNITURE content layer and are left out of Markdown, text and HTML; not selectable with docling-serve",summary-hash=44678b7c]
 === OCR and page headers/footers
 
 Docling recognizes page headers and footers (page numbers, copyright lines, running titles, footnotes, and similar
@@ -376,6 +389,7 @@ omitted from the converted output even though the OCR engine read it correctly. 
 the component cannot currently include the `FURNITURE` layer because docling-serve does not expose a content-layer
 selection option. This is tracked in https://github.com/docling-project/docling-serve/issues/271[docling-serve#271].
 
+[summary="CamelDoclingOperation, CamelDoclingEnableOCR and CamelDoclingOCRLanguage headers override the endpoint; Java and YAML",summary-hash=06eb5041]
 === Using headers to control processing
 
 [tabs]
@@ -424,6 +438,7 @@ YAML::
 ----
 ====
 
+[summary="Passing a list of docling CLI flags in the CamelDoclingCustomArguments header; Java and YAML examples",summary-hash=4505c104]
 === Processing with custom arguments
 
 [tabs]
@@ -464,6 +479,7 @@ YAML::
 ----
 ====
 
+[summary="Allowlist of docling CLI flags for CamelDoclingCustomArguments; --output and --trust-remote-code refused; engine option, path and shell checks",summary-hash=8bba3b3b]
 === Custom argument validation
 
 When passing custom CLI arguments via the `CamelDoclingCustomArguments` header, the component enforces an **allowlist** of recognized docling CLI flags.
@@ -542,6 +558,7 @@ Additionally, the following are rejected:
 component, and paths that resolve to traversal after normalization.
 - **Unknown flags**: any flag not in the allowlist above.
 
+[summary="EXTRACT_METADATA returns DocumentMetadata (title, type, page count, format) and CamelDoclingMetadata headers; Java and YAML",summary-hash=d71fcba7]
 === Extracting document metadata
 
 [tabs]
@@ -590,6 +607,7 @@ YAML::
 ----
 ====
 
+[summary="includeRawMetadata=true adds the raw parser metadata map to DocumentMetadata; Java and YAML examples",summary-hash=4aac21f4]
 === Extract metadata with all fields
 
 [tabs]
@@ -630,6 +648,7 @@ YAML::
 ----
 ====
 
+[summary="Content-based routing with choice on CamelDoclingMetadataPageCount and CamelDoclingMetadataTitle headers; Java and YAML",summary-hash=d01bb398]
 === Route documents based on metadata
 
 [tabs]
@@ -689,6 +708,7 @@ YAML::
 ----
 ====
 
+[summary="includeMetadataInHeaders=false keeps the metadata in the DocumentMetadata body only; Java and YAML examples",summary-hash=80292675]
 === Extract metadata without headers
 
 [tabs]
@@ -727,6 +747,7 @@ YAML::
 ----
 ====
 
+[summary="contentInBody=true gives the content and deletes the file; false gives the preserved output file path; Java and YAML",summary-hash=a67e7da7]
 === Content in body vs file path output
 
 [tabs]
@@ -786,6 +807,7 @@ YAML::
 ----
 ====
 
+[summary="Java Spring @Component processor beans referenced by the YAML examples: htmlProcessor, contentProcessor, customArgsBean and others",summary-hash=eff15ddc]
 === Processor Bean Examples
 
 When using YAML DSL, the processor references used in the examples above would be implemented as Spring beans:
@@ -845,6 +867,7 @@ public class CustomArgsBean {
 }
 ----
 
+[summary="CHUNK_HYBRID and CHUNK_HIERARCHICAL need useDoclingServe=true; chunkingTokenizer, chunkingMaxTokens; List of Chunk fields; partial_success",summary-hash=1d982986]
 == Document Chunking
 
 The component supports document chunking via docling-serve, which splits documents into semantically meaningful chunks suitable for RAG (Retrieval-Augmented Generation) pipelines, vector databases, and other NLP workflows. Unlike naive text splitting, docling chunking is structure-aware — it respects document headings, paragraphs, and tables — and the hybrid chunker is also token-aware, ensuring chunks fit within model token limits.
@@ -871,6 +894,7 @@ docling-serve chunks only the documents that it converted completely. A document
 exchange, and one that it converted only in part gives no chunks, with the `CamelDoclingDocumentStatus` header set to
 `partial_success` (see <<_document_status,Document status>>).
 
+[summary="CHUNK_HYBRID with chunkingTokenizer, chunkingMaxTokens and chunkingMergePeers, then split the chunks; Java and YAML",summary-hash=cae54262]
 === Basic Chunking
 
 [tabs]
@@ -925,6 +949,7 @@ YAML::
 ----
 ====
 
+[summary="docling:chunk-texts transformer, CamelDoclingChunkMetadatas keys; ingest route embedding with openai and UPSERT to pgvector, Java and YAML",summary-hash=0c4459f8]
 === Chunking for RAG Pipelines
 
 A common use case is to chunk documents, generate embeddings, and store them in a vector database. The
@@ -1070,6 +1095,7 @@ xref:langchain4j-embeddings-component.adoc#_docling_chunks[LangChain4j Embedding
 xref:spring-ai-vector-store-component.adoc#_add_docling_chunks[Spring AI Vector Store]). Both pages have an ingest
 route and the metadata keys.
 
+[summary="CHUNK_HIERARCHICAL keeps whole structural units without token limits, logging headings and page numbers; Java and YAML",summary-hash=59820081]
 === Hierarchical Chunking
 
 Use hierarchical chunking when you want to preserve complete structural units without token limits:
@@ -1120,10 +1146,12 @@ YAML::
 ----
 ====
 
+[summary="docling-serve options for OCR, table recognition, enrichment and output formatting, sent with useDoclingServe=true",summary-hash=7d7f98f1]
 == Advanced Processing Options (API Mode)
 
 When using docling-serve API mode (`useDoclingServe=true`), the component exposes advanced processing options that control how the server processes documents. These options are passed directly to the docling-serve API and provide fine-grained control over OCR, table recognition, enrichment features, and output formatting.
 
+[summary="doOcr, ocrLanguage, forceOcr, ocrPreset and the deprecated ocrEngine; how enableOCR=false and ocrLanguage turn OCR on or off",summary-hash=4ee4e22d]
 === OCR Options
 
 [width="100%",cols="2,1,4",options="header"]
@@ -1158,6 +1186,7 @@ docling-serve deprecates. Supported values: `AUTO`, `EASYOCR`, `OCRMAC`, `RAPIDO
 
 NOTE: In API mode, use `doOcr` to explicitly control OCR behavior. When `doOcr` is not set, a configured `ocrLanguage` turns OCR on, the same way as the `CamelDoclingOCRLanguage` header; otherwise the server uses its own defaults. Setting `enableOCR=false` will send `doOcr(false)` to the server to disable OCR. In CLI mode, `ocrLanguage` defaults to `en` when it is not set.
 
+[summary="doTableStructure, tableMode ACCURATE or FAST, tableCellMatching, tableStructurePreset, layoutPreset, doPdfHeadingHierarchy",summary-hash=ad68da63]
 === Table and Structure Options
 
 [width="100%",cols="2,1,4",options="header"]
@@ -1193,6 +1222,7 @@ only.
 
 |===
 
+[summary="doCodeEnrichment, doFormulaEnrichment, doPictureClassification, doPictureDescription, doChartExtraction and their presets",summary-hash=6694c255]
 === Enrichment Options
 
 [width="100%",cols="2,1,4",options="header"]
@@ -1241,6 +1271,7 @@ The presets are sent to docling-serve as they are configured. docling-serve acce
 and `default` selects the preset that its administrator chose for the stage (except for `ocrPreset`). When a preset is
 not set, the server default applies.
 
+[summary="pipeline ASR, STANDARD or VLM, vlmPipelinePreset, pdfBackend, pageRange, image export, Markdown options, abortOnError, documentTimeout",summary-hash=3c5018f7]
 === Pipeline and Output Options
 
 [width="100%",cols="2,1,4",options="header"]
@@ -1305,6 +1336,7 @@ presets of docling that it allows (`allowed_vlm_presets`, all of them when it is
 administrator. A custom VLM configuration, which this component does not send, also needs `allow_custom_vlm_config` on
 the server.
 
+[summary="EXTRACT_STRUCTURED_DATA with doOcr, ocrPreset, doTableStructure, tableMode, doCodeEnrichment, pdfBackend, processTimeout; Java and YAML",summary-hash=5ec62153]
 === Example: Advanced Processing Configuration
 
 [tabs]
@@ -1357,6 +1389,7 @@ YAML::
 ----
 ====
 
+[summary="CONVERT_TO_JSON and EXTRACT_STRUCTURED_DATA return an ai.docling.core DoclingDocument: schema name, tables, pictures; Java and YAML",summary-hash=ae50e6c1]
 == DoclingDocument Return Type
 
 When using docling-serve API mode, the `CONVERT_TO_JSON` and `EXTRACT_STRUCTURED_DATA` operations return a `DoclingDocument` object (from the `ai.docling.core` package) instead of a raw JSON string. This object provides type-safe access to the document structure.
@@ -1412,6 +1445,7 @@ YAML::
 ----
 ====
 
+[summary="A docling consumer emits each SUBMIT_ASYNC_CONVERSION task when done, CamelDoclingTaskId; one consumer per component; tasks in memory",summary-hash=62410777]
 == Consuming asynchronous conversions
 
 Instead of submitting a conversion with `SUBMIT_ASYNC_CONVERSION` and then polling `CHECK_CONVERSION_STATUS` by hand, a
@@ -1456,6 +1490,7 @@ Pending tasks live in an in-memory map on the component, visible only to the sam
 persisted — they are lost on restart, and stopping the context cancels any conversions still in flight.
 ====
 
+[summary="Errors: maxFileSize exceeded, processTimeout, invalid formats, Docling not installed, connection and 401 authentication errors",summary-hash=fb36197d]
 == Error Handling
 
 The component handles various error scenarios:
@@ -1468,6 +1503,7 @@ The component handles various error scenarios:
 - **Authentication errors**: Invalid or missing authentication credentials will result in 401 Unauthorized errors from the docling-serve API
 - **Documents that docling-serve could not convert**: see <<_document_status,Document status>>
 
+[summary="success, partial_success and failure; CamelDoclingDocumentStatus, CamelDoclingDocumentErrors, failOnPartialSuccess, DoclingConversionException",summary-hash=52ea681e]
 === Document status
 
 docling-serve answers with HTTP 200 also when it could not convert the document, and gives the status of the document
@@ -1506,6 +1542,7 @@ from("direct:convert")
     .to("direct:converted");
 ----
 
+[summary="processTimeout for CLI and HTTP, OCR cost, API vs CLI mode, useAsyncMode with asyncPollInterval and asyncTimeout, maxFileSize",summary-hash=bc5bed6d]
 == Performance Considerations
 
 - **Process Timeout**: The `processTimeout` setting (default: 30000ms / 30 seconds) controls both the CLI subprocess timeout and the HTTP read timeout for docling-serve API mode. For complex PDF documents that require OCR or enrichment processing, increase this value (e.g., `processTimeout=120000` for 2 minutes).
@@ -1518,6 +1555,7 @@ from("direct:convert")
 - **Batch Processing**: When processing multiple documents, async mode allows better parallelization as the docling-serve instance can process multiple documents concurrently while Camel polls for results.
 - **Enrichment Features**: Enabling advanced options like `doPictureClassification` or `doPictureDescription` may require additional ML models on the server and can increase processing time.
 
+[summary="Links to the Batch Processing, Asynchronous Processing and Using Docling-Serve API (URLs, authentication) pages",summary-hash=5c2a6e6e]
 == Sub-Pages
 
 For more details on specific features, see:
@@ -1526,10 +1564,12 @@ For more details on specific features, see:
 * xref:others:docling-async-processing.adoc[Asynchronous Processing] - Async mode, custom timeouts, polling patterns, and parallel processing
 * xref:others:docling-serve.adoc[Using Docling-Serve API] - Remote API usage, URL processing, and authentication methods
 
+[summary="API mode uses the docling-java library and the JDK HttpClient with automatic connection management; timeouts and best practices",summary-hash=e92d61a4]
 == HTTP Client Configuration
 
 When using docling-serve API mode, the component uses the https://github.com/docling-project/docling-java[docling-java] library which internally uses Java's built-in `HttpClient`. The HTTP client is configured with sensible defaults and connection management is handled automatically by the library.
 
+[summary="processTimeout (30 s default, raise for complex PDFs), asyncPollInterval, asyncTimeout and asyncTaskTtl for pending task eviction",summary-hash=b8213d06]
 === Timeout Configuration
 
 [width="100%",cols="2,1,4",options="header"]
@@ -1556,8 +1596,10 @@ When using docling-serve API mode, the component uses the https://github.com/doc
 
 IMPORTANT: The default `processTimeout` of 30 seconds may not be sufficient for complex PDF documents, especially when OCR or enrichment options are enabled. For production use with PDF files, consider increasing `processTimeout` to at least 120000 (2 minutes).
 
+[summary="Example of long-running document processing with useAsyncMode, asyncPollInterval and asyncTimeout",summary-hash=e3b0c442]
 === Configuration Examples
 
+[summary="Large documents with useAsyncMode=true, asyncPollInterval=5000 and asyncTimeout=600000; Java and YAML examples",summary-hash=7f8a2126]
 ==== Long-Running Document Processing
 
 For large documents that take a long time to process, increase the async timeout:
@@ -1601,6 +1643,7 @@ YAML::
 ----
 ====
 
+[summary="Use useAsyncMode for large documents, tune asyncPollInterval and asyncTimeout, DEBUG logging for API calls and task status",summary-hash=dce1cfb0]
 === Best Practices
 
 1. **Use async mode for large documents**: Enable `useAsyncMode=true` for documents that may take longer to process. The docling-java library handles polling automatically.

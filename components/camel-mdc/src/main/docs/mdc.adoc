@@ -13,6 +13,7 @@ This component is in charge to provide the configuration required to work with M
 
 When you enable the MDC Service provided in this component, you will instruct your application to automatically store certain Camel Headers into the MDC storage. You can additionally provide more headers and properties through the component configuration. The MDC is normally sharing the storage per each thread. Given the multi threading nature of Camel, the component deals with the multithreading setting the information into the context and cleaning them once they have been used (generally after a logging trace).
 
+[summary="camel.mdc.enabled=true, not with setUseMDCLogging; MDC values as exchange headers, customExchangeHeaders, log4j2 pattern",summary-hash=84369895]
 == Usage
 
 If you want to use the feature, you need to include the `camel-mdc` dependency in your `pom.xml` and configure it with the parameters in the `application.properties` configuration file (at least set `camel.mdc.enabled=true`).
@@ -48,6 +49,7 @@ Depending on the logging technology used, you can now include the MDC parameters
 
 During the execution you can verify the output of the log to see the traces appended to your logger.
 
+[summary="Default MDC values: camel.breadcrumbId, exchangeId, messageId, correlationId, routeId, contextId, threadId; custom headers and properties",summary-hash=b08b1877]
 == Default headers
 
 This is the list of default MDC values included in each execution:
@@ -62,18 +64,21 @@ This is the list of default MDC values included in each execution:
 
 If they exist in the Exchange, then, they will be included in the MDC. You can use `camel.mdc.customExchangeHeaders` and `camel.mdc.customExchangeProperties` to include any further header and property you need to trace.
 
+[summary="camel.breadcrumbId from the breadcrumbId header, camel.main.useBreadcrumb=true; kept after removeHeaders or useOriginalMessage",summary-hash=c6e156bd]
 === Breadcrumb
 
 The `camel.breadcrumbId` is the `breadcrumbId` header of the message. It is included when breadcrumbs are enabled (`camel.main.useBreadcrumb=true`), or when the message has this header.
 
 When breadcrumbs are enabled, Camel also keeps the breadcrumb on the exchange. The `camel.breadcrumbId` is then still in the MDC when the message no longer has the header, for example after `removeHeaders("*")`, or in an `onException` that uses `useOriginalMessage`. A `breadcrumbId` header that the route sets takes precedence.
 
+[summary="CAMEL_TRACE_ID and CAMEL_SPAN_ID via traceHeadersInclusion of camel-telemetry tracers; kept span ids used when the header is gone",summary-hash=470ab452]
 === Trace ids
 
 With a tracer of `camel-telemetry` (such as `camel-opentelemetry2` or `camel-micrometer-observability`) and its `traceHeadersInclusion` option enabled, the trace and span ids are the `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` headers, which you add with `camel.mdc.customExchangeHeaders=CAMEL_TRACE_ID,CAMEL_SPAN_ID`.
 
 The tracer also keeps the ids of the current span on the exchange. When these headers are selected (by name, by a pattern or with `+*+`) and the message has no `CAMEL_TRACE_ID` header, for example after `+removeHeaders("*")+` or in an `onException` that uses `useOriginalMessage`, the MDC gets the kept ids. The kept ids are not written back into the message. A `CAMEL_TRACE_ID` header that is present takes precedence: then no kept id is used, not even for `CAMEL_SPAN_ID`.
 
+[summary="Properties camel.mdc.enabled, customExchangeHeaders, customExchangeProperties with wildcards; older customHeaders and customProperties",summary-hash=feb85bcd]
 == Configuration
 
 The configuration properties for the MDC component are:
@@ -82,8 +87,8 @@ The configuration properties for the MDC component are:
 |=======================================================================
 |Option |Default |Description
 |`camel.mdc.enabled`| false | Enable the MDC logging.
-|`camel.mdc.customExchangeHeaders` |  | Provide the exchange headers you would like to trace in MDC. Use `+*+` value as a wildcard to include more exchange headers at once, for example `+CAMEL_HTTP_*+` or only the `+*+` to include all available exchange headers.
-|`camel.mdc.customExchangeProperties` |  | Provide the exchange properties you would like to trace in MDC. Use `+*+` value as a wildcard to include more exchange properties at once, for example `+property_*+` or only the `+*+` to include all available exchange properties.
+|`camel.mdc.customExchangeHeaders` |  | Provide the exchange headers you would like to trace in MDC. Use `+*+` value as a wildcard to include more exchange headers at once, for example `+CAMEL_HTTP_*+` (the headers whose name starts with `CAMEL_HTTP_`) or only the `+*+` to include all available exchange headers. A name with a wildcard matches the whole header name: `+*_ID+` matches `MY_ID` but not `MY_ID_X`, and `+*foo*+` matches the names that contain `foo`.
+|`camel.mdc.customExchangeProperties` |  | Provide the exchange properties you would like to trace in MDC. Use `+*+` value as a wildcard to include more exchange properties at once, for example `+property_*+` (the properties whose name starts with `property_`) or only the `+*+` to include all available exchange properties. A name with a wildcard matches the whole property name, as with `camel.mdc.customExchangeHeaders`.
 |=======================================================================
 
 On Camel Main and Camel JBang, the older names `camel.mdc.customHeaders` and `camel.mdc.customProperties` also work.

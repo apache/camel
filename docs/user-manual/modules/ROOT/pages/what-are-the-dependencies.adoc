@@ -1,5 +1,6 @@
 = What are the dependencies?
 
+[summary="Table of JDK versions per Camel release (21 and 25 from 4.24, 17 up to 4.23); Camel 3 notes; camel version list --lts output",summary-hash=7063730e]
 == JDK support
 
 [width="50%",cols="1,1",options="header"]
@@ -28,6 +29,7 @@ camel version list --lts --patch=false --fresh
     4.22.0      17,21,25   LTS     August 2026      August 2027
 ----
 
+[summary="Table of Spring Boot lines per Camel release: 2.x for 3.x, 3.x for 4.0 to 4.18, 4.x from 4.19; camel version list --runtime=spring-boot",summary-hash=9317a0df]
 == Spring Boot support
 
 Each Camel release is built with one Spring Boot version. Use the Spring Boot line of your Camel release:
@@ -47,12 +49,14 @@ The Camel CLI lists the Spring Boot version of each Camel release:
 camel version list --runtime=spring-boot
 ----
 
+[summary="Camel core needs only slf4j-api and jakarta.xml.bind-api; add an SLF4J implementation such as Log4j 2 or Logback",summary-hash=bd404351]
 == Camel JAR Dependencies
 
 Camel core itself is lightweight. Besides its own JARs, it only requires the `slf4j-api` logging API and
 `jakarta.xml.bind-api` (the annotations of the route model, without a JAXB implementation). Add a logging
 implementation of SLF4J, such as Log4j 2 or Logback, to see the log.
 
+[summary="Each component brings its 3rd party JARs as Maven dependencies; camel dependency list shows what an integration needs",summary-hash=7ce88821]
 == Components
 
 Each of the xref:components::index.adoc[Components] adds the 3rd party JARs it needs as dependencies of its Maven

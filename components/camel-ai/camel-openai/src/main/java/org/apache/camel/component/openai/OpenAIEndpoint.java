@@ -558,6 +558,9 @@ public class OpenAIEndpoint extends DefaultEndpoint {
                 if (url == null) {
                     throw new IllegalArgumentException("mcpServer." + serverName + ".url is required for sse transport");
                 }
+                LOG.info("MCP server '{}' uses the sse transport, which the MCP specification has replaced by Streamable HTTP."
+                         + " Use transportType=streamableHttp if the server supports it.",
+                        serverName);
                 McpServerUrl serverUrl = splitMcpServerUrl(serverName, url, DEFAULT_SSE_ENDPOINT);
                 HttpClientSseClientTransport.Builder sseBuilder = HttpClientSseClientTransport.builder(serverUrl.baseUri())
                         .sseEndpoint(serverUrl.endpoint());

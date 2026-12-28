@@ -16,6 +16,7 @@
 
 The LangChain4j embeddings component provides support for compute embeddings using https://docs.langchain4j.dev/[LangChain4j] embeddings.
 
+[summary="The langchain4j-embeddings URI with an embeddingId naming the endpoint; the tables of options and headers",summary-hash=fcbe3032]
 == URI format
 
 ----
@@ -32,8 +33,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Using the component: provider config, embedding model beans, accepted bodies, Docling chunks, vector stores, error properties",summary-hash=e3b0c442]
 == Usage
 
+[summary="provider option (ollama, openai, mistral, bedrock ...) with modelName, baseUrl, apiKey, timeout, model. prefix, customProvider",summary-hash=8642d8c4]
 === Configuring the model by provider
 
 The embedding model can be declared by its provider and the options every provider has, without a bean of the
@@ -79,10 +82,12 @@ Azure OpenAI); an option the provider does not have (an `apiKey` for Ollama), or
 Endpoints with the same provider options share one model instance. The provider is ignored when a model bean is
 configured (`embeddingModel`).
 
+[summary="Embeddings with the embedding models that LangChain4j supports; leads into configuring a specific model",summary-hash=6788172f]
 === Using Embedding Models
 
 The Camel LangChain4j embeddings component provides support for generating embeddings using various embedding models supported by https://docs.langchain4j.dev/[LangChain4j].
 
+[summary="EmbeddingModel bean from LangChain4j Spring Boot starters or built manually with OpenAiEmbeddingModel; embeddingModel=#bean",summary-hash=095117e5]
 ==== Integrating with specific Embedding Model
 
 ===== Using LangChain4j Spring Boot Starters (Recommended for Spring Boot)
@@ -227,6 +232,7 @@ YAML::
 ----
 ====
 
+[summary="Body as String, TextSegment, bytes, file or List batch; InvalidPayloadException for Map or POJO; CamelLangChain4jEmbeddingsVector headers",summary-hash=f6f6f38e]
 === The text to embed
 
 The body is the text to embed: a `String` or a LangChain4j `TextSegment`. Bytes, a stream and a file (such as the
@@ -248,6 +254,7 @@ and `CamelLangChain4jEmbeddingsTextSegment` headers, and a `List` the `CamelLang
 exchange, so a single text after a batch is not stored as the old batch by a later embedding store `ADD`.
 The exchange fails if the model returns a different number of embeddings than the number of input segments.
 
+[summary="Docling Chunk to TextSegment by type converter or docling-chunks transformer; filename, chunk_index, page_numbers, headings metadata",summary-hash=19d3f363]
 === Docling chunks
 
 The `CHUNK_HYBRID` and `CHUNK_HIERARCHICAL` operations of the xref:docling-component.adoc[Docling] component split a
@@ -341,10 +348,12 @@ YAML::
 ----
 ====
 
+[summary="Using the embeddings with vector databases for RAG: Qdrant, PGVector and the LangChain4j Embedding Store component",summary-hash=90e63678]
 === Integration with Vector Stores
 
 The LangChain4j Embeddings component works seamlessly with vector databases for RAG (Retrieval-Augmented Generation) workflows.
 
+[summary="Java and YAML: embed, set CamelQdrantAction UPSERT and point id, qdrant:embeddings data type, store in a Qdrant collection",summary-hash=550d1fee]
 ==== Using with Qdrant
 
 This example shows how to embed text and store it in Qdrant vector database:
@@ -390,6 +399,7 @@ YAML::
 ----
 ====
 
+[summary="Java and YAML: embed a query, SIMILARITY_SEARCH on Qdrant with payload, qdrant:rag data type transformer",summary-hash=0fb1c00c]
 ==== Similarity Search for RAG
 
 Retrieve relevant content using similarity search:
@@ -438,6 +448,7 @@ YAML::
 ----
 ====
 
+[summary="Java and YAML: UPSERT with pgvector:embeddings and SIMILARITY_SEARCH with pgvector:rag on PostgreSQL pgvector",summary-hash=06c4f9a3]
 ==== Using with PGVector
 
 This example shows how to embed text and store it in PostgreSQL with pgvector:
@@ -517,6 +528,7 @@ YAML::
 ----
 ====
 
+[summary="Java and YAML: langchain4j-embeddingstore with action=ADD to store, action=SEARCH with maxResults and returnTextContent",summary-hash=3139d0be]
 ==== Using with LangChain4j Embedding Store Component
 
 For a simpler integration, use the `langchain4j-embeddingstore` component which provides a unified interface:
@@ -566,6 +578,7 @@ YAML::
 ----
 ====
 
+[summary="CamelAiErrorCategory (RATE_LIMIT, SERVER_ERROR, VALIDATION, AUTH, UNKNOWN) set on failure; CamelAiRetryAfterMillis not populated",summary-hash=98d1b10b]
 === Structured error exchange properties
 
 When a LangChain4j embeddings call fails, Camel sets structured metadata on the exchange **before** the model exception propagates. This works even when GenAI observability is disabled.

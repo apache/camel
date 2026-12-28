@@ -28,6 +28,7 @@ for this component.
 </dependency>
 ------------------------------------------------------------
 
+[summary="The Iggy client needs Netty 4.2.x; import the netty-bom 4.2.x in dependencyManagement when the application uses Netty 4.1.x",summary-hash=a14e30b8]
 == Netty Version Requirement
 
 The Iggy client library requires Netty 4.2.x or later. If your application uses an older version of Netty (e.g., 4.1.x),
@@ -48,6 +49,7 @@ you will need to import the Netty 4.2.x BOM in your `dependencyManagement` secti
 </dependencyManagement>
 ------------------------------------------------------------
 
+[summary="The iggy URI names the topic; the tables of component options, endpoint options and headers",summary-hash=62570d21]
 == URI format
 
 ---------------------------
@@ -69,6 +71,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 // endpoint options: END
 
+[summary="Producer sends byte[], InputStream, ByteBuffer, file as bytes, others as UTF-8 text; List as one message each; consumer sets a byte[] body",summary-hash=fc5d40da]
 == Message body
 
 The producer sends a `byte[]`, an `InputStream`, a `ByteBuffer` or a file body as its bytes, unchanged. Any other
@@ -79,8 +82,10 @@ An empty `List` sends nothing. No body, or a `List` with a `null` element, fails
 The consumer sets the payload of the Iggy message as a `byte[]` body. Convert it to a `String`
 (for example with `convertBodyTo(String.class)`) or unmarshal it.
 
+[summary="Consuming from and producing to an Iggy topic in Java, XML and YAML",summary-hash=e3b0c442]
 == Examples
 
+[summary="Consumer with streamName, consumerGroupName, host and port, logging CamelIggyMessageId and CamelIggyMessageOffset; Java, XML and YAML",summary-hash=4ab8d122]
 === Consuming messages from Iggy
 
 Here is a minimal route to read messages from an Iggy topic:
@@ -131,6 +136,7 @@ YAML::
 ----
 ====
 
+[summary="Producer sending a constant text body to a topic with streamName, host and port; Java, XML and YAML",summary-hash=c5c591ba]
 === Producing messages to Iggy
 
 Here is a minimal route to produce messages to an Iggy topic:

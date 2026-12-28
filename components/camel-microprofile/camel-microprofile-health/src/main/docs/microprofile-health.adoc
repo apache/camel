@@ -26,6 +26,7 @@ for this component:
 </dependency>
 ----
 
+[summary="Register CamelMicroProfileHealthCheckRegistry as HealthCheckRegistry; liveness and readiness by default, override isLiveness or isReadiness",summary-hash=37df7513]
 == Usage
 
 This component provides a custom `HealthCheckRegistry` implementation that needs to be registered on the `CamelContext`.

@@ -19,10 +19,10 @@ Shortcuts and techniques for `camel run` and `camel init` that save time once yo
 | <<_stub_components,`camel run --stub=remote`>>
 
 | Run an example from GitHub or a gist
-| <<_run_from_github,`camel run https://github.com/...`>>
+| <<_run_from_github,`camel run \https://github.com/...`>>
 
 | Copy an example from GitHub to edit it
-| <<_download_from_github,`camel init https://github.com/...`>>
+| <<_download_from_github,`camel init \https://github.com/...`>>
 
 | Change the source of a running integration over HTTP
 | <<_upload_files_via_http,`curl -T` to `/q/upload`>>
@@ -31,6 +31,7 @@ Shortcuts and techniques for `camel run` and `camel init` that save time once yo
 | <<_arguments_from_a_file,`camel @run.txt`>>
 |===
 
+[summary="camel run clipboard.yaml, the extension picks the DSL (yaml, java, xml); --dev reloads on copy; not for export",summary-hash=41c18e03]
 == Run from clipboard
 
 Run a route directly from the OS clipboard — copy some code, then run it:
@@ -53,6 +54,7 @@ Edit your code, copy it again, and Camel reloads automatically.
 
 NOTE: The clipboard is for `camel run` only. To export the route, save it to a file first, then export that file.
 
+[summary="camel run --code with a Java DSL one-liner in single quotes, or a .java file of bare route definitions; not with --runtime",summary-hash=c62edcd1]
 == Run with inline code
 
 For quick one-liners, pass the route directly on the command line:
@@ -85,6 +87,7 @@ from("timer:java?period=1000")
 camel run --code=quick.java
 ----
 
+[summary="camel run --prompt asks for unresolved property placeholders in the terminal, Enter accepts defaults; exit code 2 without a terminal",summary-hash=b3251a33]
 == Interactive prompt for placeholder values
 
 Run with `--prompt` to have Camel ask for missing values at startup:
@@ -101,6 +104,7 @@ This is useful for prototypes where you want users to enter custom values quickl
 Values can also be pre-configured in `application.properties`. `--prompt` needs an interactive terminal: without one,
 `camel run --prompt` exits with code `2`.
 
+[summary="--stub=jms, jms:inbox, a list, remote or all replaces components with in-memory stubs; camel cmd send, camel cmd stub --browse",summary-hash=44f6ced4]
 == Stub components
 
 When troubleshooting a route that uses components you cannot connect to (JMS brokers, databases, etc.),
@@ -133,6 +137,7 @@ The `remote` flag uses the Camel catalog to determine which components connect t
 
 Use `camel cmd stub` to list stubbed endpoints, and `camel cmd stub --browse` to browse their messages.
 
+[summary="camel run github: coordinates or HTTPS URLs of files, folders and wildcards; GITHUB_TOKEN against rate limits, sent only to api.github.com",summary-hash=5d9a4d67]
 == Run from GitHub
 
 Run a route directly from a GitHub repository:
@@ -166,6 +171,7 @@ export GITHUB_TOKEN=ghp_...
 camel run https://github.com/myorg/my-org-examples/tree/main/jbang/hello-java
 ----
 
+[summary="camel run a gist URL; all files of the gist (routes, properties, beans) are gathered",summary-hash=d07db3d5]
 === Run from GitHub gists
 
 Gists are a quick way to share small Camel routes:
@@ -177,6 +183,7 @@ camel run https://gist.github.com/davsclaus/477ddff5cdeb1ae03619aa544ce47e92
 
 A gist can contain multiple files (routes, properties, Java beans) — the CLI gathers them all.
 
+[summary="camel init a GitHub folder, file or gist URL to copy it locally for editing; --directory for the target folder",summary-hash=219c3b2a]
 == Download from GitHub
 
 Download examples from GitHub to local disk for editing:
@@ -202,6 +209,7 @@ camel init https://github.com/apache/camel-kamelets-examples/blob/main/jbang/hel
 camel init https://gist.github.com/davsclaus/477ddff5cdeb1ae03619aa544ce47e92
 ----
 
+[summary="With --source-dir and --console, curl -T to /q/upload adds or updates files and DELETE removes them; --dev reloads; no authentication",summary-hash=70293b3a]
 == Upload files via HTTP
 
 When running with `--source-dir` and `--console`, you can upload, change, or delete the source files of the
@@ -231,6 +239,7 @@ curl -X DELETE http://localhost:8080/q/upload/*
 WARNING: The upload has no authentication: anyone who reaches the port can change the routes. It is for development
 on your own machine only.
 
+[summary="camel @run.txt expands arguments from a file: spaces or lines, quotes, # comments, nested @ files, @@ escape; missing file is exit code 2",summary-hash=487c0a85]
 == Arguments from a file
 
 A long command line can be kept in a file, and given as `@file`: the CLI replaces it with the arguments in that file.

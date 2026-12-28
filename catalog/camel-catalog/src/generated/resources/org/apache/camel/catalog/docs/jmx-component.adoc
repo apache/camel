@@ -31,6 +31,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="YAML consumer on jmx:platform with monitorType=gauge on ThreadCount, thresholdHigh, thresholdLow, notifyHigh; body is XML, format=raw for the object",summary-hash=5e87201d]
 == Usage
 
 The JMX consumer receives the notifications of an MBean.

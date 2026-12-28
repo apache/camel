@@ -49,6 +49,7 @@ the CLI understands the dependency injection annotations of all three: Camel, Sp
 written for a Spring Boot or Quarkus project runs with `camel run` as it is, and `camel export` takes it into such a
 project.
 
+[summary="Camel, Spring Boot and Quarkus DI annotations: @BindToRegistry, @Bean, @Produces, @BeanInject, @Autowired, @PropertyInject, @Value; --lazy-bean",summary-hash=b729c36f]
 == Dependency injection annotations
 
 [cols="2,2,2,2",options="header"]
@@ -96,6 +97,7 @@ TIP: When beans of annotations fail with class loading errors, `camel run --lazy
 `@BindToRegistry`, `@Bean` and `@Produces` methods when they are first looked up, instead of at startup. Beans in a
 JAR that `camel run` downloads, such as one given with `--dep`, are found only with `--package-scan-jars`.
 
+[summary="Beans as .groovy files compiled with camel-groovy, e.g. a SimpleFunction with @BindToRegistry; recompiled in dev mode; not usable as a beans type",summary-hash=61f2b191]
 == Using Groovy source files
 
 A bean can be a Groovy source file instead of a Java one. The CLI adds `camel-groovy` and compiles the
@@ -140,6 +142,7 @@ a project created with `camel export`, as the Groovy compiler in camel-groovy ha
 the Spring and Quarkus annotations are handled by the Camel CLI only. The bean lives in Camel's registry, not in the
 Spring or CDI container.
 
+[summary="Declare beans in XML DSL with bean name and type, and properties as nested property elements or dotted keys such as nested.field1",summary-hash=26ba45a7]
 == Defining beans in XML DSL
 
 When using xref:components:others:java-xml-io-dsl.adoc[XML DSL], you can declare beans
@@ -187,6 +190,7 @@ Properties can use nested `<property>` elements or dotted notation:
 </camel>
 ----
 
+[summary="Register SPI beans such as a ShortUuidGenerator that Camel picks up from the Registry; Spring Beans XML in XML DSL removed in 4.25",summary-hash=ed3f6a23]
 === Customizing Camel internals
 
 You can register beans that affect `CamelContext` configuration. For example, to replace the

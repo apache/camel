@@ -14,12 +14,14 @@ Messages can be marshaled (compressed) to Zip files containing a single entry, a
 entry can be unmarshalled (decompressed) to the original file contents.
 This data format supports ZIP64, as long as Java 7 or later is being used.
 
+[summary="The table of options of the Zip File data format",summary-hash=6a8a9705]
 == ZipFile Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="CamelZipFilePassword sets the password to encrypt or decrypt, over the password option; removed from the message once read",summary-hash=70c4e5d5]
 == Message Headers
 
 The following headers are supported by this data format:
@@ -34,6 +36,7 @@ See <<_encryption,Encryption>>.
 
 |===
 
+[summary="Marshal a payload into a single-entry Zip file; entry name from CamelFileName, output name with .zip suffix or message ID; Java, XML, YAML",summary-hash=4304f428]
 == Marshal
 
 In this example, we marshal a regular text/XML payload to a compressed
@@ -186,6 +189,7 @@ YAML::
 This route would result in a Zip file named "report.txt.zip" in the
 output directory, containing a single Zip entry named "report.txt".
 
+[summary="Unmarshal a single-entry Zip file; usingIterator with streaming Split for many entries; zipFileName header; allowEmptyDirectory; ZipSplitter",summary-hash=f4ebc74a]
 == Unmarshal
 
 In this example we unmarshal a Zip file payload from an ActiveMQ queue
@@ -322,6 +326,7 @@ from("file:inbox")
 You *cannot* use ZipSplitter in _parallel_ mode with the splitter.
 ====
 
+[summary="password option or header; encryptionMethod AES or ZIP_STANDARD, aesKeyStrength, allowUnencrypted; WRONG_PASSWORD errors; Java, XML, YAML",summary-hash=aef0dcbf]
 == Encryption
 
 When a password is set, with the `password` option or the `CamelZipFilePassword` header, the data format writes a
@@ -478,6 +483,7 @@ strategy, or the `ClassicJmsHeaderFilterStrategy` of camel-jms, lets them in.
 The `ZipSplitter` expression and the `ZipAggregationStrategy` do not support encryption. The split messages of the
 `ZipSplitter`, as those of `usingIterator`, do not get the `CamelZipFilePassword` header.
 
+[summary="ZipAggregationStrategy with eagerCheckCompletion; temp file name with .zip or set CamelFileName; numbered duplicate entries; preserveFolderStructure",summary-hash=80c5babc]
 == Aggregate
 
 [NOTE]
@@ -516,6 +522,7 @@ When the zip file already has an entry with the same name, for example two files
 of a recursive file consumer, the later entry is added with a number before its extension (`orders (1).csv`,
 `orders (2).csv`, ...), so no content is lost. Use `preserveFolderStructure` to keep the folders in the entry names.
 
+[summary="Maven dependency camel-zipfile for the pom.xml",summary-hash=d538439c]
 == Dependencies
 
 To use Zip files in your camel routes, you need to add a dependency on

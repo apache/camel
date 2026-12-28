@@ -12,12 +12,14 @@
 The ExchangeProperty Expression Language allows you to extract values of
 named exchange properties.
 
+[summary="The table of options of the ExchangeProperty language",summary-hash=2817f056]
 == Exchange Property Options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
 
+[summary="recipientList reading its recipients from the exchange property myProperty, in Java, XML and YAML",summary-hash=871a2874]
 == Example
 
 The `recipientList` EIP can utilize a exchangeProperty like:
@@ -62,6 +64,7 @@ YAML::
 In this case, the list of recipients are contained in the property
 'myProperty'.
 
+[summary="The ExchangeProperty language is part of camel-core; no extra dependency",summary-hash=4ae80558]
 == Dependencies
 
 The ExchangeProperty language is part of *camel-core*.

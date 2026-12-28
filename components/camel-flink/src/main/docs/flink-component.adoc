@@ -33,6 +33,7 @@ their `pom.xml` for this component:
 </dependency>
 ----
 
+[summary="Producer only, for DataStream jobs: flink:datastream with dataStream and dataStreamCallback beans; the tables of options and headers",summary-hash=0ad48547]
 == URI Format
 
 Currently, the Flink Component supports only Producers. One can create DataStream jobs.
@@ -48,8 +49,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Java beans and routes: DataStream callbacks, a producer call, batch and streaming jobs, checkpointing options, common patterns",summary-hash=e3b0c442]
 == Examples
 
+[summary="Java-only: a VoidDataStreamCallback bean whose doOnDataStream runs a flatMap and executes the environment",summary-hash=0a38e802]
 === Flink DataStream Callback
 
 ._Java-only: Flink DataStreamCallback API_
@@ -69,6 +72,7 @@ public VoidDataStreamCallback dataStreamCallback() {
 }
 ----
 
+[summary="Java-only: ProducerTemplate requestBody to flink:datastream with a dataStreamCallback, returning a Long count",summary-hash=93e59eaa]
 === Camel-Flink Producer call
 
 ._Java-only: ProducerTemplate API_
@@ -89,6 +93,7 @@ try {
     }
 ----
 
+[summary="RuntimeExecutionMode.BATCH environment, FileSource bean (flink-connector-files dependency), word count callback; route in Java, XML, YAML",summary-hash=422dece9]
 === Modern DataStream Batch Processing Example
 
 The recommended approach using the DataStream API in batch mode.
@@ -176,6 +181,7 @@ YAML::
 ----
 ====
 
+[summary="Java-only: STREAMING environment with enableCheckpointing, a callback with keyBy, tumbling window, aggregate and sink",summary-hash=75f37140]
 === Real-time Streaming Example
 
 For true streaming use cases with unbounded data:
@@ -213,8 +219,10 @@ public DataStreamCallback streamingProcessCallback() {
 }
 ----
 
+[summary="Endpoint options for batch and streaming jobs with checkpointing, and the reference table of those options",summary-hash=e3b0c442]
 === Advanced Configuration Examples
 
+[summary="executionMode=BATCH, parallelism and jobName on the flink:datastream endpoint; Java, XML, YAML",summary-hash=ed17c103]
 ==== Batch Processing with Configuration
 
 Configure a DataStream endpoint for batch processing with custom settings:
@@ -258,6 +266,7 @@ YAML::
 ----
 ====
 
+[summary="executionMode=STREAMING with checkpointInterval, checkpointingMode, checkpointTimeout, minPauseBetweenCheckpoints, maxParallelism; Java, XML, YAML",summary-hash=b8b8d6ca]
 ==== Streaming with Checkpointing
 
 Configure a streaming job with checkpointing for fault tolerance:
@@ -306,6 +315,7 @@ YAML::
 ----
 ====
 
+[summary="Table of executionMode, checkpoint options, parallelism, maxParallelism, jobName with defaults; applied to the StreamExecutionEnvironment",summary-hash=b52dc5f7]
 ==== Configuration Options Reference
 
 These options are set on the `StreamExecutionEnvironment` of the DataStream when the first message with that environment
@@ -359,8 +369,10 @@ A name given to `execute(jobName)` takes precedence.
 |===
 
 
+[summary="Java DataStream snippets for counting elements and collecting results",summary-hash=e3b0c442]
 === Common Patterns
 
+[summary="Java-only: count with map to 1L and reduce(Long::sum)",summary-hash=4935f1f3]
 ==== Counting Elements
 
 ._Java-only: Flink DataStream API pattern_
@@ -374,6 +386,7 @@ dataStream
     .print();
 ----
 
+[summary="Java-only: in batch mode, executeAndCollect() or a sink to collect results",summary-hash=a95d43d4]
 ==== Collecting Results
 
 ._Java-only: Flink DataStream API pattern_
@@ -384,6 +397,7 @@ dataStream
 List<String> results = dataStream.executeAndCollect(1000);
 ----
 
+[summary="Links to the Flink DataStream API documentation and the Batch Execution Mode page",summary-hash=8a83fe47]
 === Additional Resources
 
 * https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/overview/[DataStream API Documentation]

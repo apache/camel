@@ -32,8 +32,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
+[summary="The odata URI with the base URL of the entity set, its options and headers tables, and Authorization header notes",summary-hash=e3b0c442]
 == URI Format
 
+[summary="httpUri is the base URL of the OData entity set; query options on the URI, endpoint or headers; options tables; untrusted Authorization header",summary-hash=d9d82178]
 === odata:httpUri
 
 Where `httpUri` is the base URL of the OData entity set or resource.
@@ -68,6 +70,7 @@ This is a producer-only component. Per-message options can be supplied through `
 If the route receives messages from an untrusted producer, take care when forwarding internal Camel headers to this component. In particular, an inbound `Authorization` header can be used for the OData request and takes precedence over endpoint authentication.
 ====
 
+[summary="CamelODataOperation: READ_SET (default), READ_ENTRY, CREATE, UPDATE (PATCH), DELETE; CamelODataKey appended as Products(101), composite keys",summary-hash=e1477957]
 == Operations
 
 The operation is selected using the `CamelODataOperation` message header or the `operation` endpoint option.
@@ -124,6 +127,7 @@ For example, a string key can be supplied as `'ABC-123'`, while a composite key 
 
 The key value should be a valid and trusted OData key expression.
 
+[summary="CREATE and UPDATE send JSON text, bytes, stream or file as is; Map or List serialized to JSON; POJOs not serialized; empty body fails",summary-hash=2a09811b]
 === Message Body
 
 `CREATE` and `UPDATE` send the JSON of the entity from the message body:
@@ -136,6 +140,7 @@ An empty body fails, as these operations need an entity: set the body to `{}` to
 
 The other operations do not read the message body.
 
+[summary="Table of CamelOData headers: Operation, Key, Filter, Select, Expand, OrderBy, Top, Skip, ETag, Count, NextLink; Authorization precedence, removeHeader",summary-hash=3f7bbd23]
 == Message Headers
 
 The following message headers can be used to control OData processing dynamically.
@@ -251,6 +256,7 @@ YAML::
 ----
 ====
 
+[summary="filter, select, expand, orderBy, top, skip and count options; unknown URI parameters passed through as OData query parameters; headers win",summary-hash=d623c3db]
 == Query Options
 
 The component supports the following OData query options:
@@ -299,6 +305,7 @@ odata:http://localhost:8080/odata/Products?filter=Name%20eq%20%27Laptop%27&selec
 
 Query options configured through message headers take precedence over the corresponding endpoint configuration.
 
+[summary="Basic auth with authMethod, authUsername, authPassword; authBearerToken; a message Authorization header takes precedence; session cookies",summary-hash=bd5ffb0d]
 == Authentication
 
 The component supports Basic authentication and Bearer token authentication through endpoint options.
@@ -364,6 +371,7 @@ By default each `to` step keeps the cookies the service sets for every exchange 
 session cookie before the `Authorization` header. When exchanges carry different credentials, keep the cookies with each
 exchange, as described in <<_sessions_and_csrf_tokens,Sessions and CSRF Tokens>>.
 
+[summary="CSRF token fetch with x-csrf-token Fetch for SAP Gateway; cookieHandler with ExchangeCookieHandler or InstanceCookieHandler; Java, XML, YAML",summary-hash=7556832f]
 == Sessions and CSRF Tokens
 
 Some services, such as SAP Gateway, protect their writes with a CSRF token: the client asks for a token with a read that
@@ -441,6 +449,7 @@ YAML::
 ----
 ====
 
+[summary="Optimistic concurrency: CamelODataETag sent as If-Match; ETag response header and @odata.etag exposed as CamelODataETag; Java, XML, YAML",summary-hash=98332b9f]
 == ETags
 
 The component supports optimistic concurrency using OData/HTTP ETags.
@@ -521,6 +530,7 @@ When the service returns an HTTP `ETag` header, the value is exposed as `CamelOD
 
 The component also recognizes the OData `@odata.etag` property in a JSON response.
 
+[summary="@odata.count and @odata.nextLink as CamelODataCount and CamelODataNextLink; body parsed as Map or List; pagination loop stop on null",summary-hash=e11808d8]
 == OData Response Metadata
 
 For responses containing OData metadata, the component exposes commonly used values as Camel message headers.
@@ -557,6 +567,7 @@ When the response does not include it — typically on the last page — the hea
 A pagination loop can therefore stop when `CamelODataNextLink` is `null`.
 Similarly, `CamelODataCount` appears only when the service includes `@odata.count`, which is typically only on the first page.
 
+[summary="sslContextParameters endpoint option for TLS on HTTPS connections through Camel HTTP",summary-hash=636a3ceb]
 == SSL Configuration
 
 The component uses Camel HTTP for the underlying HTTP transport.
@@ -565,8 +576,10 @@ The `sslContextParameters` endpoint option can be used to configure SSL/TLS para
 
 Refer to the generated endpoint options section for details about configuring SSL context parameters.
 
+[summary="Route examples for each CRUD operation in Java, XML and YAML",summary-hash=e3b0c442]
 == Examples
 
+[summary="READ_SET (default) and split over the value entry of the parsed body, in Java, XML and YAML",summary-hash=9686c5a1]
 === Fetching a Collection
 
 [tabs]
@@ -619,6 +632,7 @@ YAML::
 The default operation is `READ_SET`, so no operation header is required.
 The response body is the parsed JSON object as a `Map`, and the entities are in its `value` entry.
 
+[summary="READ_ENTRY with CamelODataKey 101, giving a request to Products(101), in Java, XML and YAML",summary-hash=26800fc8]
 === Reading a Single Entity
 
 [tabs]
@@ -679,6 +693,7 @@ This results in a request to:
 http://my-odata-service/odata/Products(101)
 ----
 
+[summary="CREATE with a JSON body sent with HTTP POST, in Java, XML and YAML",summary-hash=fa179b18]
 === Creating an Entity
 
 [tabs]
@@ -734,6 +749,7 @@ YAML::
 The component sends the message body using HTTP `POST`. A `String` body is sent as is, so it must be JSON; a `Map` or a
 `List` is serialized to JSON, as described in Message Body.
 
+[summary="UPDATE with CamelODataKey, CamelODataETag and a JSON body, sent with HTTP PATCH and If-Match, in Java, XML and YAML",summary-hash=9076cd95]
 === Updating an Entity
 
 [tabs]
@@ -808,6 +824,7 @@ The component sends the update using HTTP `PATCH`.
 
 When an ETag is supplied, it is sent using the HTTP `If-Match` header.
 
+[summary="DELETE with CamelODataKey sending an HTTP DELETE for the entity, in Java, XML and YAML",summary-hash=d0ec9caf]
 === Deleting an Entity
 
 [tabs]
@@ -863,6 +880,7 @@ YAML::
 
 The component sends an HTTP `DELETE` request for the specified entity.
 
+[summary="Producer only; no $batch operation; OData V4 JSON representations only",summary-hash=884021bc]
 == Limitations
 
 The component currently supports producer operations only.

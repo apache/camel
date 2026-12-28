@@ -3,6 +3,7 @@
 
 xref:ROOT:aws2-s3-component.adoc[Back to AWS S3 Component]
 
+[summary="moveAfterRead with destinationBucket; destinationBucketPrefix and destinationBucketSuffix as Simple in RAW(), e.g. date folders; Java, XML, YAML",summary-hash=9392d4c0]
 == MoveAfterRead consumer option
 
 In addition to deleteAfterRead, it has been added another option, moveAfterRead. With this option enabled, the consumed object will be moved to a target destinationBucket instead of being only deleted.
@@ -138,8 +139,10 @@ YAML::
 An object named `report.csv` consumed on 2026-05-19 is moved with the key `2026/05/19/report.csv`.
 Expressions are evaluated once per exchange, so each message can produce a different destination key.
 
+[summary="Heading over more consumer examples: prefix filtering, polling and batch settings, filtering without deletion, done file",summary-hash=e3b0c442]
 == Additional Consumer Examples
 
+[summary="Consume only objects whose key starts with a prefix (prefix=processed/) with a 30 second delay; Java, XML and YAML",summary-hash=a69301e7]
 == Consumer with prefix filtering
 
 You can configure the consumer to only process objects with a specific prefix:
@@ -183,6 +186,7 @@ YAML::
 
 This will only consume objects that start with "processed/" prefix from the _mycamelbucket_ bucket, with a 30-second polling delay.
 
+[summary="delay, maxMessagesPerPoll and includeBody=false for a streamed body that the SDK aborts after 60 seconds; ignoreBody=true for metadata only via HEAD",summary-hash=6c44c923]
 == Consumer with custom polling and batch settings
 
 Configure custom polling intervals and batch sizes:
@@ -227,6 +231,7 @@ YAML::
 
 This consumer polls every 60 seconds, processes up to 5 objects per poll, and puts the stream of the object in the body instead of reading it into a byte array. Each object is got right before its exchange is routed, and the AWS SDK aborts the stream when nothing was read from it within 60 seconds of the get. Use `ignoreBody: true` to get only the metadata: the consumer then sends a HEAD request for each object, so the content is not downloaded, and the message has no body.
 
+[summary="deleteAfterRead=false with a filter on CamelAwsS3Key, Idempotent Consumer for duplicates; fileName is one object key, not a pattern; missing keys",summary-hash=d12a20ea]
 == Consumer with file filtering and no deletion
 
 Configure the consumer to not delete files after reading, and to route only the PDF files of a folder:
@@ -291,6 +296,7 @@ a missing key (a `403` from `HeadBucket` keeps the empty poll for object-only pe
 object whose key is only known at runtime, use the `getObject` operation of the producer, see
 xref:aws2-s3-producer-operations.adoc[Producer Operations].
 
+[summary="doneFileName=ready.done polls the bucket only when that key exists; one fixed key, checked per poll, consumed like the others unless prefix skips it",summary-hash=dcbb1030]
 == Consumer with done file
 
 Use a done file to consume the objects of the bucket only once they are all uploaded:

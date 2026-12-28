@@ -20,8 +20,8 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 
 /**
- * Factory for resolving OAuth 2.0 bearer tokens using the client_credentials grant, or the token exchange grant (RFC
- * 8693) on behalf of the caller of an exchange.
+ * Factory for resolving OAuth 2.0 bearer tokens using the client_credentials grant, the refresh_token grant, or the
+ * token exchange grant (RFC 8693) on behalf of the caller of an exchange.
  * <p>
  * This requires camel-oauth on the classpath.
  *
@@ -37,8 +37,8 @@ public interface OAuthClientAuthenticationFactory {
     /**
      * Resolves a bearer token using explicit configuration.
      * <p>
-     * Acquires a token from the configured token endpoint using the client_credentials grant. Tokens are cached if
-     * caching is enabled in the config.
+     * Acquires a token from the configured token endpoint using the grant type of the config, client_credentials by
+     * default. Tokens are cached if caching is enabled in the config.
      *
      * @param  config    the OAuth client configuration
      * @return           the bearer token string
@@ -58,9 +58,9 @@ public interface OAuthClientAuthenticationFactory {
      * <li>{@code camel.oauth.<profileName>.cache-tokens} (optional, default true)</li>
      * <li>{@code camel.oauth.<profileName>.cached-tokens-default-expiry-seconds} (optional, default 3600)</li>
      * <li>{@code camel.oauth.<profileName>.cached-tokens-expiration-margin-seconds} (optional, default 5)</li>
-     * <li>{@code camel.oauth.<profileName>.grant-type} (optional, default {@code client-credentials}); a
-     * {@code token-exchange} profile is refused here, as it needs the exchange: see
-     * {@link #resolveToken(Exchange, String)}</li>
+     * <li>{@code camel.oauth.<profileName>.grant-type} (optional, default {@code client-credentials});
+     * {@code refresh-token} requires {@code camel.oauth.<profileName>.refresh-token}; a {@code token-exchange} profile
+     * is refused here, as it needs the exchange: see {@link #resolveToken(Exchange, String)}</li>
      * </ul>
      *
      * @param  context     the CamelContext to resolve properties from

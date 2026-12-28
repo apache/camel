@@ -91,7 +91,8 @@ class McpServerMainPropertiesTest {
                         .doesNotContain("hidden_tool");
 
                 McpSchema.CallToolResult result
-                        = client.callTool(new McpSchema.CallToolRequest("say_hello", Map.of("name", "Camel")));
+                        = client.callTool(
+                                McpSchema.CallToolRequest.builder("say_hello").arguments(Map.of("name", "Camel")).build());
                 assertThat(result.isError()).isNotEqualTo(Boolean.TRUE);
                 assertThat(result.content().toString()).contains("Hello Camel");
             } finally {

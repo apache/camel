@@ -40,6 +40,7 @@ for this component:
 </dependency>
 ----
 
+[summary="netty:tcp:// and netty:udp:// URIs; host is the server for a producer, the listen address (0.0.0.0) for a consumer; options tables",summary-hash=6e239ebb]
 == URI format
 
 The URI scheme for a netty component is as follows
@@ -69,8 +70,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Registry options, producer and consumer behavior, framing, codecs, closing channels, custom pipelines, thread pools, correlation, native transport",summary-hash=e3b0c442]
 == Usage
 
+[summary="Registry options: passphrase, keyStoreFormat, securityProvider, keyStoreResource, trustStoreResource, sslHandler, encoders, decoders with # lookup",summary-hash=fbb68775]
 === Registry-based Options
 
 Codec Handlers and SSL Keystores can be enlisted in the Registry, such as in the Spring XML file.
@@ -114,6 +117,7 @@ Read below about using non-shareable encoders/decoders.
 ====
 
 [[Netty-NonShareableEncodersOrDecoders]]
+[summary="Encoders or decoders without @Shareable must implement ChannelHandlerFactory and newChannelHandler, else a WARN; ChannelHandlerFactories helper",summary-hash=6ae1f02b]
 ==== Using non-shareable encoders or decoders
 
 If your encoders or decoders are not shareable (e.g., they don't have the
@@ -127,8 +131,10 @@ The Netty component offers a
 `org.apache.camel.component.netty.ChannelHandlerFactories` factory
 class, that has a number of commonly used methods.
 
+[summary="Producer and consumer modes, writing to the connection of a consumer, message framing and chains of codecs",summary-hash=e3b0c442]
 === Sending Messages to/from a Netty endpoint
 
+[summary="The producer sends payloads over TCP or UDP with optional SSL; one-way and request-response",summary-hash=5cfe82bd]
 ==== Netty Producer
 
 In Producer mode, the component provides the ability to send payloads to
@@ -136,6 +142,7 @@ a socket endpoint using either TCP or UDP protocols (with optional SSL support).
 
 The producer mode supports both one-way and request-response based operations.
 
+[summary="sync=true InOut reply by default, sync=false one-way; generic error reply unless muteException=false; replies converted to String; useByteBuf",summary-hash=d7a8d896]
 ==== Netty Consumer
 
 In Consumer mode, the component provides the ability to:
@@ -169,6 +176,7 @@ With `useByteBuf=true` a body that cannot be converted to a `ByteBuf` fails the 
 With `sync=false` the producer continues routing as soon as the request is written, and ignores any message the remote
 server sends back. The message of the exchange stays as it was, also for an `InOut` exchange.
 
+[summary="CamelNettyChannelHandlerContext header, CamelNettyChannel property (reuseChannel); writeAndFlush to push; clientMode login in channelActive",summary-hash=4b0fee41]
 ==== Writing to the connection of a consumer
 
 A TCP connection carries messages in both directions. A route can write to the connection of a consumer at any time,
@@ -241,6 +249,7 @@ from("netty:tcp://server:5150?clientMode=true&sync=false"
     .to("log:fromServer");
 ----
 
+[summary="TCP keeps no message boundaries; textline=true with delimiter LINE or NULL and decoderMaxLineLength, or a frame decoder in decoders",summary-hash=c9c6e870]
 ==== Message framing
 
 TCP is a stream of bytes and does not keep the boundaries of the messages that the client writes. The default codec has
@@ -253,6 +262,7 @@ and is at most `decoderMaxLineLength` bytes long (1024 by default).
 `ChannelHandlerFactories.newDelimiterBasedFrameDecoder(...)`, followed by a decoder of the payload, as in
 <<_using_multiple_codecs,Using Multiple Codecs>>.
 
+[summary="encoders and decoders lists in the registry: LengthFieldBasedFrameDecoder, StringDecoder, LengthFieldPrepender; Spring setup; Java, XML, YAML",summary-hash=65538f23]
 ==== Using Multiple Codecs
 
 In certain cases, it may be necessary to add chains of encoders and
@@ -389,6 +399,7 @@ YAML::
 
 ====
 
+[summary="disconnect=true, or the CamelNettyCloseChannelWhenComplete header set to true per message, closes the channel after the reply; Java, XML, YAML",summary-hash=e6f05a93]
 === Closing Channel When Complete
 
 When acting as a server, you sometimes want to close the channel when,
@@ -450,6 +461,7 @@ YAML::
 [[Netty-Addingcustomchannelpipelinefactoriestogaincompletecontroloveracreatedpipeline]]
 Adding custom channel pipeline factories to gain complete control over a created pipeline
 
+[summary="ClientInitializerFactory or ServerInitializerFactory: override initChannel, implement createPipelineFactory; replaces codec and SSL options",summary-hash=04636eb0]
 === Custom pipeline
 
 Custom channel pipelines provide complete control to the user over the
@@ -481,6 +493,7 @@ SSL options of the endpoint are not used: add the handlers that you need in `ini
 The example below shows how `ServerInitializerFactory` factory may be
 created
 
+[summary="Example SampleServerInitializerFactory adding ServerChannelHandler, bound in the registry and used with serverInitializerFactory=#spf; Java",summary-hash=979cb42a]
 ==== Using custom pipeline factory
 
 ._Java-only: Java class definition_
@@ -529,12 +542,14 @@ from("netty:tcp://0.0.0.0:5150?serverInitializerFactory=#spf")
     .setBody(constant("When You Go Home, Tell Them Of Us And Say, For Your Tomorrow, We Gave Our Today."));
 ----
 
+[summary="usingExecutorService=true queues messages in an unbounded EventExecutorGroup; UDP has no back pressure; usingExecutorService=false or discardWhenFull",summary-hash=73ce7762]
 === Consumer threads and back pressure
 
 With `usingExecutorService=true` (the default), the consumer hands each message to a shared Netty `EventExecutorGroup`, and the route runs on its threads. The queue of that group has no limit (the Netty default of `io.netty.eventexecutor.maxPendingTasks` is `Integer.MAX_VALUE`). When the route is slower than the messages come in, for example because it blocks on `seda` with `blockWhenFull=true`, the messages wait in that queue on the heap. TCP slows the sender down only once the socket buffers are full, but UDP has no back pressure, so a busy UDP consumer can run out of memory.
 
 For a UDP consumer whose route can be slow, set `usingExecutorService=false`, so the route runs on the I/O thread and the operating system drops the datagrams it cannot buffer, or let the route reject or discard messages instead of blocking (for example `seda` with `discardWhenFull=true`, or the default `blockWhenFull=false`, which fails when the queue is full).
 
+[summary="Shared pools from NettyWorkerPoolBuilder and NettyServerBossPoolBuilder in the registry; workerGroup=#sharedPool; Spring XML, Java, XML, YAML",summary-hash=3ea5c761]
 === Reusing Netty boss and worker thread pools
 
 Netty has two kinds of thread pools: boss and worker. By default, each
@@ -649,6 +664,7 @@ YAML::
 
 And so forth.
 
+[summary="producerPoolEnabled=false shares one connection; correlationManager, NettyCamelStateCorrelationManager, TimeoutCorrelationManagerSupport",summary-hash=6b47ea2c]
 === Multiplexing concurrent messages over a single connection with request/reply
 
 When using Netty for request/reply messaging via the netty producer, then by default, each
@@ -681,6 +697,7 @@ This provides support for timeout and other complexities you otherwise would nee
 You can find an example with the Apache Camel source code in the examples directory
 under the `camel-example-netty-custom-correlation` directory.
 
+[summary="nativeTransport=true and unixDomainSocketPath need netty-transport-native-epoll or kqueue, with the os-maven-plugin classifier",summary-hash=b7b00c0b]
 === Native transport
 
 The native transports are optional dependencies of `camel-netty`: they are not on the classpath of your application
@@ -727,8 +744,10 @@ MacOS/BSD::
 ----
 ====
 
+[summary="Examples: UDP request-reply with serialized objects, TCP one-way, server host name verification, SSL/TCP request-reply",summary-hash=e3b0c442]
 == Examples
 
+[summary="UDP sync=true consumer with DatagramPacketObjectDecoder in decoders; JEP-290 ObjectInputFilter, default allow-list, custom filter pattern; Java",summary-hash=2d0cd93f]
 === A UDP Netty endpoint using Request-Reply and serialized object payload
 
 Note that Object serialization is not allowed by default, and so a decoder must be configured.
@@ -768,6 +787,7 @@ return new DatagramPacketObjectDecoder(Thread.currentThread().getContextClassLoa
 ----
 ====
 
+[summary="A TCP consumer with sync=false writes no reply to the client; Java, XML, YAML",summary-hash=d3df7f61]
 === A TCP-based Netty consumer endpoint using One-way communication
 
 With `sync=false`, the consumer does not write a reply to the client:
@@ -807,6 +827,7 @@ YAML::
 ----
 ====
 
+[summary="hostnameVerification=true checks the server certificate host for producers and clientMode consumers; endpointIdentificationAlgorithm; SNI",summary-hash=8470fa0f]
 === Verifying the host name of the server
 
 A producer, and a consumer with `clientMode=true`, connects as a TLS client when `ssl=true`. By default it accepts any
@@ -829,6 +850,7 @@ The option applies to the client side only. On a consumer that acts as a server 
 support host name verification on that side of a handshake: asked to do it anyway, it rejects the client certificate
 with `Endpoint Identification Algorithm HTTPS is not supported on the server side`.
 
+[summary="ssl=true with sslContextParameters or passphrase, keyStoreResource, trustStoreResource; CamelNettySSLSession, needClientAuth, sslClientCertHeaders",summary-hash=0aaf4684]
 === An SSL/TCP-based Netty consumer endpoint using Request-Reply communication
 
 [[Netty-UsingtheJSSEConfigurationUtility]]

@@ -11,6 +11,7 @@ using topics with support for non-durable and durable subscribers.
 
 image::eip/DurableSubscriptionSolution.gif[image]
 
+[summary="Durable subscribers to a JMS topic with clientId and durableSubscriptionName on activemq:topic consumers, in Java, XML and YAML",summary-hash=f35e1b78]
 == Example
 
 Here is a simple example of creating durable subscribers to a JMS topic:

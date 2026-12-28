@@ -39,6 +39,7 @@ The following is an example of what it looks like:
 </beans>
 ----
 
+[summary="Dependencies camel-spring-xml (standalone) or camel-spring-boot-xml-starter (Spring Boot); a camelContext with an XML DSL route",summary-hash=b1dc384f]
 == Using Spring XML
 
 The following dependency needs to be added to your pom.xml so that Spring XML files can be scanned by Camel:
@@ -79,6 +80,7 @@ You can use Spring XML files to specify Camel routes using XML DSL as shown:
 </camelContext>
 ----
 
+[summary="Define a component such as ActiveMQComponent as a Spring bean; Camel looks up the bean named after the URI scheme lazily",summary-hash=e2c94c55]
 === Configuring Components and Endpoints
 
 You can configure your Component or xref:endpoint.adoc[Endpoint] instances in your Spring XML as follows in this example.
@@ -106,6 +108,7 @@ eg (`activemq`). Then you can refer to the component using `activemq:destination
 
 This works by the Camel lazily fetching components from the Spring context for the scheme name you use for Endpoint xref:uris.adoc[URI]s.
 
+[summary="Define a RouteBuilder as a Spring bean and reference it with routeBuilder ref in the camelContext",summary-hash=19002784]
 == Using Java DSL with Spring XML files
 
 You can use Java Code to define your xref:route-builder.adoc[RouteBuilder] implementations. These can be defined as beans in spring and then referenced in your camel context e.g.
@@ -119,6 +122,7 @@ You can use Java Code to define your xref:route-builder.adoc[RouteBuilder] imple
 </camelContext>
 ----
 
+[summary="packageScan with package elements finds RouteBuilder classes recursively; includes and excludes with ANT style patterns",summary-hash=37e353cc]
 === Using package scanning
 
 Camel also provides a powerful feature that allows for the automatic discovery and initialization of routes in given packages. This is configured by adding tags to the camel context in your spring context definition, specifying the packages to be recursively searched for RouteBuilder implementations. The `<packageScan>` element has a `<package>` element per package to scan, for example:
@@ -152,6 +156,7 @@ Exclude patterns are applied before the include patterns. If no include or exclu
 
 `?` matches one character `\*` matches zero or more characters `**` matches zero or more segments of a fully qualified name
 
+[summary="contextScan picks up RouteBuilder beans found by Spring context:component-scan, such as @Component classes",summary-hash=ab1af302]
 === Using context scanning
 
 You can allow Camel to scan the container context, e.g. the Spring ApplicationContext for route builder instances. This allow you to use the Spring *<component-scan>* feature and have Camel pickup any *`RouteBuilder`* instances which was created by Spring in its scan process.
@@ -185,12 +190,14 @@ public class MyRoute extends RouteBuilder {
 
 You can also use the ANT style for inclusion and exclusion, as mentioned above in the package scan section.
 
+[summary="camelContext attributes and elements: JMX, stream caching, thread pools, route controller, error handler, route configurations, beans, placeholders",summary-hash=3ea6d8c9]
 == Configuring Camel in Spring XML
 
 The other pages of this manual configure Camel with Java, the `camel.main.*` options in `application.properties`, and
 the XML and YAML DSL. In a Spring XML file, the `<camelContext>` element has its own attributes and child elements
 for the same configuration. This section shows them.
 
+[summary="Table of camelContext attributes: id, autoStartup, trace, backlogTrace, streamCache, delayer, useMDCLogging, threadNamePattern, errorHandlerRef",summary-hash=1129558f]
 === CamelContext attributes
 
 [source,xml]
@@ -219,6 +226,7 @@ See xref:configuring-route-startup-ordering-and-autostartup.adoc[Route Startup O
 |`errorHandlerRef` |The error handler that all routes use. See <<_error_handler>>.
 |===
 
+[summary="jmxAgent element: disabled=true to turn off JMX, or statisticsLevel=RoutesOnly",summary-hash=9b74f076]
 === JMX
 
 The `<jmxAgent>` element configures xref:jmx.adoc[JMX]. For example, to turn off JMX:
@@ -241,6 +249,7 @@ Or to only collect the statistics of the routes:
 </camelContext>
 ----
 
+[summary="streamCaching element with bufferSize, spoolEnabled, spoolDirectory, spoolThreshold, anySpoolRules; custom SpoolRule bean via spoolRules",summary-hash=849e7cf9]
 === Stream caching
 
 The `<streamCaching>` element configures xref:stream-caching.adoc[Stream Caching]. It has the same options as the
@@ -273,6 +282,7 @@ A custom `SpoolRule` is a `<bean>`, which `spoolRules` refers to. Separate more 
 </camelContext>
 ----
 
+[summary="threadPoolProfile (defaultProfile, poolSize, maxPoolSize, maxQueueSize) and threadPool elements, used by an EIP via executorService",summary-hash=fefdcf0c]
 === Thread pools
 
 The `<threadPoolProfile>` element defines a thread pool profile, and `<threadPool>` a thread pool, as described in
@@ -300,6 +310,7 @@ xref:threading-model.adoc[Threading Model]. An EIP refers to them with `executor
 </camelContext>
 ----
 
+[summary="routeController element with supervising=true, initialDelay, threadPoolSize, backOffDelay and backOffMaxAttempts",summary-hash=d16bd80d]
 === Route controller
 
 The `<routeController>` element configures the xref:route-controller.adoc[Route Controller], such as the supervising
@@ -318,6 +329,7 @@ route controller:
 </camelContext>
 ----
 
+[summary="Spring errorHandler element of type DefaultErrorHandler, DeadLetterChannel, NoErrorHandler or TransactionErrorHandler; errorHandlerRef; builder bean",summary-hash=c4e442bd]
 === Error handler
 
 The `<errorHandler>` element of a route or a route configuration, as shown in xref:error-handler.adoc[Error Handler],
@@ -363,6 +375,7 @@ The error handler can also be a `<bean>` of an error handler builder, such as
 </camelContext>
 ----
 
+[summary="routeConfigurationContext snippets in separate XML files, referenced with routeConfigurationContextRef; routeConfigurationId on a route",summary-hash=daeefe8e]
 === Route configurations
 
 xref:route-configuration.adoc[Route configurations] can be in `<routeConfigurationContext>` snippets in separate
@@ -399,6 +412,7 @@ The `<camelContext>` refers to these snippets by their ids, and a route assigns 
 </camelContext>
 ----
 
+[summary="A bean of a service type such as ShutdownStrategy, UuidGenerator or CamelClusterService replaces Camel's own; shutdown timeout example",summary-hash=72f3199c]
 === Services as beans
 
 Camel uses a `<bean>` of a Camel service type, such as a `ShutdownStrategy`, `UuidGenerator` or
@@ -432,6 +446,7 @@ The same goes for a xref:clustering.adoc[cluster service]:
 </bean>
 ----
 
+[summary="BridgePropertyPlaceholderConfigurer bean, not with context:property-placeholder; Spring dollar placeholders in beans, Camel double braces in routes",summary-hash=7c731700]
 === Bridging Spring and Camel property placeholders
 
 NOTE: If you are using Spring Boot then this does not apply.
@@ -482,14 +497,17 @@ Spring resolves `$\{key}` placeholders only in the Spring beans. Camel reads the
 `$\{key}` in a route, such as in the `uri` of `<from>`, is not resolved: it stays as it is, and the endpoint gets the
 text `$\{key}`. Use `{\{key}}` in the routes. With the bridge bean, Camel resolves it from the Spring properties.
 
+[summary="Links to Camel Spring XML Auto Configuration and the Spring Boot classic XML import example",summary-hash=3bff9513]
 == Additional configuration of Spring XML
 
 See more details at xref:advanced-configuration-of-camelcontext-using-spring.adoc[Camel Spring XML Auto Configuration]
 and https://github.com/apache/camel-spring-boot-examples/tree/main/xml-import[Spring Boot classic XML] example.
 
 
+[summary="Common Spring XML problems: missing NamespaceHandler, uber JAR, IDE and the XSD, mixed Camel versions",summary-hash=e3b0c442]
 == Troubleshooting
 
+[summary="Unable to locate Spring NamespaceHandler or SAXParseException for camelContext: camel-spring-xml missing; spring.handlers and spring.schemas",summary-hash=d0114edb]
 === Unable to locate Spring NamespaceHandler
 
 Spring finds the Camel XML namespace through the `META-INF/spring.handlers` and `META-INF/spring.schemas` files in
@@ -502,6 +520,7 @@ means that this JAR is not on the classpath.
 Add the `camel-spring-xml` dependency, or `camel-spring-boot-xml-starter` on Spring Boot, as shown in the
 "Using Spring XML" section above.
 
+[summary="An uber JAR must merge all META-INF/spring.handlers and spring.schemas files; maven-shade-plugin AppendingTransformer",summary-hash=ca359721]
 === Uber JAR
 
 An uber JAR (fat JAR) puts the content of many JARs into one JAR.
@@ -522,6 +541,7 @@ With the `maven-shade-plugin`, append these files with the `AppendingTransformer
 </transformers>
 ----
 
+[summary="Spring reads camel-spring.xsd from the camel-spring-xml JAR; an IDE may download the XSD of another Camel version",summary-hash=d4bae984]
 === The IDE and the XSD
 
 At runtime, Spring reads the Camel XSD from the `camel-spring-xml` JAR.
@@ -531,6 +551,7 @@ An IDE can download the XSD from the website instead, which can be from another 
 The IDE can then accept an option that fails at startup, or flag an option that works.
 Check the `camel-spring.xsd` in the `camel-spring-xml` JAR of your Camel version.
 
+[summary="NoSuchMethodError or ClassNotFoundException from mixed Camel versions; import camel-bom or camel-spring-boot-bom; mvn dependency:tree",summary-hash=b1f2e574]
 === Mixed Camel versions
 
 A `NoSuchMethodError`, `NoClassDefFoundError` or `ClassNotFoundException` at startup often means that the classpath

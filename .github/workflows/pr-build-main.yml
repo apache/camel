@@ -93,6 +93,28 @@ jobs:
           # Fetch failures must not break the build: the diff fallback fetches again.
           source .github/actions/incremental-build/pr_diff.sh
           fetchBaseBranch "${GITHUB_BASE_REF:-main}"
+      # A PR that changes only pages of the user manual runs only the build steps
+      # that read them (etc/scripts/regen-docs.sh) instead of the full regen build.
+      - name: Detect a change of only user manual pages
+        id: docs-only
+        if: ${{ !inputs.skip_full_build }}
+        shell: bash
+        env:
+          PR_NUMBER: ${{ github.event.number || inputs.pr_number }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # A dispatched build of an older PR ref does not have the script: full build
+          if [[ ! -f .github/actions/incremental-build/docs_only.sh ]]; then
+            echo "docs-only=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          source .github/actions/incremental-build/pr_diff.sh
+          source .github/actions/incremental-build/docs_only.sh
+          files=$(fetchDiff "$PR_NUMBER" "$GITHUB_REPOSITORY" "${GITHUB_BASE_REF:-main}" | diffFiles)
+          docsOnly=$(echo "$files" | isDocsOnlyChange)
+          echo "Changed files: $(echo "$files" | grep -c . || true)"
+          echo "Only user manual pages: $docsOnly"
+          echo "docs-only=$docsOnly" >> "$GITHUB_OUTPUT"
       - id: install-packages
         uses: ./.github/actions/install-packages
       - id: install-mvnd
@@ -116,10 +138,19 @@ jobs:
             ~/.m2/repository/io/atlassian
           key: atlassian-maven-${{ steps.atlassian-version.outputs.version }}
       - name: maven build
-        if: ${{ !inputs.skip_full_build }}
+        if: ${{ !inputs.skip_full_build && steps.docs-only.outputs.docs-only != 'true' }}
         env:
           MAVEN_EXTRA_ARGS: ${{ matrix.maven_extra_args || '' }}
         run: ./etc/scripts/regen.sh
+      - name: maven build of the user manual
+        if: ${{ !inputs.skip_full_build && steps.docs-only.outputs.docs-only == 'true' }}
+        env:
+          MAVEN_EXTRA_ARGS: ${{ matrix.maven_extra_args || '' }}
+        run: |
+          if ! ./etc/scripts/regen-docs.sh; then
+            echo "::warning::The build of the user manual failed, running the full build"
+            ./etc/scripts/regen.sh
+          fi
       - name: Quick dependency build
         if: ${{ inputs.skip_full_build }}
         shell: bash
@@ -179,7 +210,10 @@ jobs:
           name: regen-patch
           path: regen-patch-artifact/
           overwrite: true
+      # The tests of the modules that read the user manual are not run for a
+      # change of only user manual pages; Jenkins runs them.
       - name: mvn test
+        if: ${{ steps.docs-only.outputs.docs-only != 'true' }}
         uses: ./.github/actions/incremental-build
         with:
           pr-id: ${{ github.event.number || inputs.pr_number }}

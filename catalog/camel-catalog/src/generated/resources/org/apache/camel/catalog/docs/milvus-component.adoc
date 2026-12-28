@@ -16,6 +16,7 @@
 
 The Milvus Component provides support for interacting with the https://milvus.io/[Milvus Vector Database].
 
+[summary="milvus:collection URI; action option or CamelMilvusAction header, which wins; collection loaded before SEARCH, QUERY, DELETE; options and headers",summary-hash=2f3491ee]
 == URI format
 
 ----
@@ -36,6 +37,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Plaintext gRPC by default; secure=true, serverPemPath, serverName, mutual TLS with caPemPath, clientPemPath, clientKeyPath; no sslContextParameters",summary-hash=5c2e7ff8]
 == TLS
 
 By default, the component connects to Milvus over plaintext gRPC, and the `token` is sent in clear text.
@@ -62,8 +64,10 @@ from("direct:search")
 The Milvus SDK reads the certificates and the key from files and builds its own SSL context, so the component does not support `sslContextParameters`.
 For other TLS settings, create a `MilvusServiceClient` with your own `ConnectParam` and set it with the `client` option (a single `MilvusClient` bean in the registry is used automatically): the connection and TLS options are then not used.
 
+[summary="Java examples: creating a collection, inserting, searching, and the langchain4j-embeddings transformer",summary-hash=e3b0c442]
 == Examples
 
+[summary="CREATE_COLLECTION with CreateCollectionParam and FieldType definitions (Int64 primary key, FloatVector, Int8), in Java",summary-hash=4134fdfc]
 === Collection Examples
 
 In the route below, we use the milvus component to create a collection named _test_ with the given parameters:
@@ -113,8 +117,10 @@ from("direct:in")
 ----
 ====
 
+[summary="Examples of working with the entities of a collection: insert",summary-hash=e3b0c442]
 === Points Examples
 
+[summary="INSERT action with InsertParam fields of ages and random float vectors into the test collection, in Java",summary-hash=ae1e35d8]
 ==== Insert
 
 In the route below we use the milvus component to perform insert on points in the collection named _test_:
@@ -163,6 +169,7 @@ from("direct:in")
 ====
 
 
+[summary="SEARCH action with SearchSimpleParam: vectors, filter, limit, offset, output fields, consistency level, in Java",summary-hash=897d9a61]
 === Search
 
 In the route below, we use the milvus component to retrieve information by query from the collection named _test_:
@@ -199,6 +206,7 @@ from("direct:in")
 ----
 ====
 
+[summary="milvus:embeddings data type transformer for INSERT and UPSERT with CamelMilvusKeyName and KeyValue, in Java and YAML; no upsert on autoID keys",summary-hash=3778fc7d]
 === Relation with Langchain4j-Embeddings component
 
 The Milvus component provides a datatype transformer, from langchain4j-embeddings to an insert/upsert object compatible with Milvus.

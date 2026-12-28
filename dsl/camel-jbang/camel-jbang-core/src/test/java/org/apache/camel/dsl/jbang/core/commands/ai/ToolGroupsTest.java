@@ -48,7 +48,8 @@ class ToolGroupsTest {
     void eachGroupHasItsTools() {
         ToolGroups.Selection s = ToolGroups.select(everything());
         assertEquals(List.of(ToolGroup.SQL, ToolGroup.TRACING, ToolGroup.RESILIENCE), s.toolGroups());
-        assertEquals(List.of("camel_runtime_sql", "camel_runtime_datasources", "camel_runtime_sql_trace"),
+        assertEquals(List.of("camel_runtime_sql", "camel_runtime_sql_select", "camel_runtime_datasources",
+                "camel_runtime_sql_trace"),
                 s.groups().get(0).tools());
         assertEquals(List.of("camel_runtime_spans", "camel_runtime_trace", "camel_runtime_metrics"),
                 s.groups().get(1).tools());

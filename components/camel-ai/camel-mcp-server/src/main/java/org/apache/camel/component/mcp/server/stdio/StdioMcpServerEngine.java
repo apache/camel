@@ -232,27 +232,25 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
                 = new OpenAfterRegistration(originalOut == null ? inputStream : new StopOnEndOfInput(System.in));
         transport = new StdioServerTransportProvider(mapper, input, originalOut == null ? outputStream : originalOut);
         try {
+            // the queued tools, resources and prompts are given to the builder: adding them to the built server would
+            // notify the client that the lists changed, before the client initialized, which MCP does not allow (the
+            // client gets the lists when it asks for them after the initialization)
             server = McpServer.sync(transport)
                     .serverInfo(info.serverName(), info.version())
                     .capabilities(
                             McpSchema.ServerCapabilities.builder().tools(true).resources(false, true).prompts(true).build())
                     .immediateExecution(true)
+                    // the name of a tool is not checked when it is added to the built server either: a name that the
+                    // strict check refuses must not keep the server from starting
+                    .strictToolNameValidation(false)
+                    .tools(pendingTools)
+                    .resources(pendingResources)
+                    .resourceTemplates(pendingResourceTemplates)
+                    .prompts(pendingPrompts)
                     .build();
-            for (McpServerFeatures.SyncToolSpecification spec : pendingTools) {
-                addTool(spec);
-            }
             pendingTools.clear();
-            for (McpServerFeatures.SyncResourceSpecification spec : pendingResources) {
-                addResource(spec);
-            }
             pendingResources.clear();
-            for (McpServerFeatures.SyncResourceTemplateSpecification spec : pendingResourceTemplates) {
-                addResourceTemplate(spec);
-            }
             pendingResourceTemplates.clear();
-            for (McpServerFeatures.SyncPromptSpecification spec : pendingPrompts) {
-                addPrompt(spec);
-            }
             pendingPrompts.clear();
         } finally {
             input.open();
@@ -373,6 +371,8 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
         McpServerFeatures.SyncToolSpecification spec = buildToolSpecification(tool);
         synchronized (registrationLock) {
             if (server == null) {
+                // replaces a queued tool of the same name, as the server does, since its builder refuses duplicates
+                removePendingTool(tool.name());
                 pendingTools.add(spec);
                 LOG.debug("MCP tool queued until stdio server starts: {}", tool.name());
                 return;
@@ -397,9 +397,7 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
 
     @Override
     public void resourceAdded(McpServerResource resource) {
-        McpSchema.Resource.Builder resourceBuilder = McpSchema.Resource.builder()
-                .uri(resource.uri())
-                .name(resource.name())
+        McpSchema.Resource.Builder resourceBuilder = McpSchema.Resource.builder(resource.uri(), resource.name())
                 .description(resource.description())
                 .mimeType(resource.mimeType());
         if (resource.title() != null && !resource.title().isBlank()) {
@@ -417,13 +415,16 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
                     }
                     McpSchema.ResourceContents contents;
                     if (result.blob() != null) {
-                        contents = new McpSchema.BlobResourceContents(
-                                resource.uri(), resource.mimeType(),
-                                Base64.getEncoder().encodeToString(result.blob()));
+                        contents = McpSchema.BlobResourceContents
+                                .builder(resource.uri(), Base64.getEncoder().encodeToString(result.blob()))
+                                .mimeType(resource.mimeType())
+                                .build();
                     } else {
-                        contents = new McpSchema.TextResourceContents(resource.uri(), resource.mimeType(), result.text());
+                        contents = McpSchema.TextResourceContents.builder(resource.uri(), result.text())
+                                .mimeType(resource.mimeType())
+                                .build();
                     }
-                    return new McpSchema.ReadResourceResult(List.of(contents));
+                    return McpSchema.ReadResourceResult.builder(List.of(contents)).build();
                 });
         synchronized (registrationLock) {
             if (server == null) {
@@ -487,15 +488,16 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
                     }
                     McpSchema.ResourceContents contents;
                     if (result.blob() != null) {
-                        contents = new McpSchema.BlobResourceContents(
-                                request.uri(), resourceTemplate.mimeType(),
-                                Base64.getEncoder().encodeToString(result.blob()));
+                        contents = McpSchema.BlobResourceContents
+                                .builder(request.uri(), Base64.getEncoder().encodeToString(result.blob()))
+                                .mimeType(resourceTemplate.mimeType())
+                                .build();
                     } else {
-                        contents = new McpSchema.TextResourceContents(
-                                request.uri(), resourceTemplate.mimeType(),
-                                result.text());
+                        contents = McpSchema.TextResourceContents.builder(request.uri(), result.text())
+                                .mimeType(resourceTemplate.mimeType())
+                                .build();
                     }
-                    return new McpSchema.ReadResourceResult(List.of(contents));
+                    return McpSchema.ReadResourceResult.builder(List.of(contents)).build();
                 });
         synchronized (registrationLock) {
             if (server == null) {

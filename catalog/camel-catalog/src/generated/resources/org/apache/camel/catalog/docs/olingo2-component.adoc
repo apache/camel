@@ -53,6 +53,7 @@ for this component:
 </dependency>
 ----
 
+[summary="olingo2://endpoint/resource-path URI; tables of options and headers; strip Camel-prefixed headers such as removeHeaders(Camel*) from untrusted senders",summary-hash=835d2bb9]
 == URI format
 
 ----
@@ -74,8 +75,10 @@ producers, strip these internal headers at the trust boundary -- for example wit
 override the API call. See xref:manual::security-model.adoc[the Camel security model] for details.
 ====
 
+[summary="Dynamic HTTP headers, the body type for each OData resource type, and turning off facet validation on read",summary-hash=e3b0c442]
 == Usage
 
+[summary="Static httpHeaders versus dynamic endpointHttpHeaders and responseHttpHeaders, Map headers CamelOlingo2.endpointHttpHeaders and responseHttpHeaders",summary-hash=74dcb26e]
 === Endpoint HTTP Headers
 
 The component level configuration property **httpHeaders** supplies static HTTP header information.
@@ -86,6 +89,7 @@ be passed to the endpoint in the *`CamelOlingo2.endpointHttpHeaders`* property a
 response headers will be returned in a *`CamelOlingo2.responseHttpHeaders`* property.  
 Both properties are of the type `java.util.Map<String, String>`.
 
+[summary="Table of body types per resource: Edm for $metadata, ServiceDocument, ODataFeed, ODataEntry or Map, properties, links as List, Long for $count",summary-hash=8fbe9ff1]
 === OData Resource Type Mapping
 
 The result of *read* endpoint and data type of *data* option depends on
@@ -119,6 +123,7 @@ the OData resource being queried, created or modified.
 |Count |<resource-uri>/$count |java.lang.Long
 |=======================================================================
 
+[summary="Reads fail on values breaking Nullable or MaxLength facets; entityProviderReadProperties bean built with isValidatingFacets(false)",summary-hash=c30df1f2]
 === Reading data that does not match its metadata
 
 When reading, Olingo checks each value against the facets of its property in the metadata of the service, such as
@@ -136,6 +141,7 @@ from("direct:start")
     .to("olingo2://read/Manufacturers?entityProviderReadProperties=#readProperties");
 ----
 
+[summary="Read with CamelOlingo2.$top and $orderby, read by CamelOlingo2.keyPredicate, create from a Map body, poll a delta feed with !deltatoken",summary-hash=fb30db94]
 == Examples
 
 The following route reads top 5 entries from the Manufacturer feed

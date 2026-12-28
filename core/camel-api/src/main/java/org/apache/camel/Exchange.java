@@ -755,7 +755,8 @@ public interface Exchange extends VariableAware {
      * @return the message
      */
     @Metadata(label = "api",
-              description = "Alias of getMessage(): Camel 4 has one message on the exchange, not an in and an out.")
+              description = "The message of the exchange: the same as getMessage(), unless the deprecated setOut() or getOut() was"
+                            + " used, then getMessage() returns the out message and getIn() the in message.")
     Message getIn();
 
     /**
@@ -767,7 +768,7 @@ public interface Exchange extends VariableAware {
     @Metadata(label = "api",
               important = true,
               description = "The current message: its body and headers are what a step reads and writes; the result of a "
-                            + "step goes here. getIn() is an alias.",
+                            + "step goes here. getIn() is the same message (unless the deprecated setOut() was used).",
               examples = {
                       "exchange.getMessage().getBody(String.class)",
                       "exchange.getMessage().setHeader(\"CamelFileName\", \"out.txt\")" })

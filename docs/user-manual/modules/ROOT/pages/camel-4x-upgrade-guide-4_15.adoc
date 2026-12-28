@@ -21,6 +21,8 @@ This has been fixed for the next 4.16.0 release.
 
 === Camel AI Nested Headers classes
 
+[.upgrade-impact-breaking]#Breaking#
+
 There were a number of nested headers classes in the camel-ai components that have been separated into a standalone Headers class.     The original class and the corresponding new class are listed below.
 For more information, the related issue is CAMEL-22334.
 
@@ -39,6 +41,8 @@ For more information, the related issue is CAMEL-22334.
 org.apache.camel.component.langchain4j.web.search.LangChain4jWebSearchEngine.Headers was empty and has been removed
 
 === Data Formats
+
+[.upgrade-impact-breaking]#Breaking#
 
 The data formats has been refactored to ensure their options are consistent and can be mapped from the DSL
 to their implementation using reflection-free configurers. A few data formats has therefore changed some option names:
@@ -103,11 +107,15 @@ Should be changed to:
 Removed the `tidyMarkup` DataFormat in the DSL as the implementation has been removed in earlier version,
 but we forgot to remove it from the DSL model.
 
-=== camel-mdc
+=== camel-mdc - new component for MDC logging
+
+[.upgrade-impact-info]#Good to know#
 
 We have introduced a new component, `camel-mdc`, whose goal is to simplify the usage of logging MDC (Mapped Diagnostic Context) by allowing the user to configure the Exchange headers and properties to use to trace in MDC logging format.
 
-=== camel-netty / camel-netty-http
+=== camel-netty, camel-netty-http - keyStoreFile and trustStoreFile removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 Removed deprecated options `keyStoreFile` and `trustStoreFile`. Use `keyStoreResource` and `trustStoreResources` instead,
 and prefix the value with `file:` as documented.

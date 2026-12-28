@@ -16,6 +16,11 @@
  */
 package org.apache.camel.component.thymeleaf;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.Charset;
 import java.util.Map;
 
 import org.apache.camel.Category;
@@ -108,10 +113,9 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
                             + " Used by the CLASS_LOADER, FILE, URL and WEB_APP resolvers.")
     private String suffix;
     @UriParam(label = "advanced",
-              description = "The character encoding, such as UTF-8, that the template resolver reads the template resource"
-                            + " with. When not set, the JVM default charset is used. Used by the CLASS_LOADER, FILE, URL and"
-                            + " WEB_APP resolvers; a template that Camel loads itself (resource URI with a scheme) is"
-                            + " always read with the JVM default charset.")
+              description = "The character encoding, such as UTF-8, that is used to read the template resource."
+                            + " When not set, the JVM default charset is used. Used by the CLASS_LOADER, FILE, URL and"
+                            + " WEB_APP resolvers, and when Camel loads a template itself (resource URI with a scheme).")
     private String encoding;
     @UriParam(label = "advanced",
               description = "The order of the template resolver in the resolver chain of the template engine. The endpoint"
@@ -226,9 +230,9 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
     }
 
     /**
-     * The character encoding, such as UTF-8, that the template resolver reads the template resource with. When not set,
-     * the JVM default charset is used. Used by the CLASS_LOADER, FILE, URL and WEB_APP resolvers; a template that Camel
-     * loads itself (resource URI with a scheme) is always read with the JVM default charset.
+     * The character encoding, such as UTF-8, that is used to read the template resource. When not set, the JVM default
+     * charset is used. Used by the CLASS_LOADER, FILE, URL and WEB_APP resolvers, and when Camel loads a template
+     * itself (resource URI with a scheme).
      */
     public void setEncoding(String encoding) {
         this.encoding = encoding;
@@ -456,7 +460,7 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
             template = path;
             if (!resolver.equals(ThymeleafResolverType.URL) && ResourceHelper.hasScheme(template)) {
                 // favour to use Camel to load via resource loader
-                template = IOHelper.loadText(getResourceAsInputStream());
+                template = loadTemplateText();
                 loadedText = true;
             }
         }
@@ -479,6 +483,29 @@ public class ThymeleafEndpoint extends ResourceEndpoint {
 
         // store the result in the exchange body
         ExchangeHelper.setInOutBodyPatternAware(exchange, buffer);
+    }
+
+    private String loadTemplateText() throws IOException {
+        if (ObjectHelper.isEmpty(encoding)) {
+            return IOHelper.loadText(getResourceAsInputStream());
+        }
+        Charset charset = Charset.forName(encoding);
+        try (InputStream is = getResourceAsInputStream();
+             BufferedReader reader = IOHelper.buffered(new InputStreamReader(is, charset))) {
+            // match IOHelper.loadText line-ending behavior so setting encoding does not change whitespace handling
+            StringBuilder builder = new StringBuilder(2048);
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (!builder.isEmpty()) {
+                    builder.append("\n");
+                }
+                builder.append(line);
+            }
+            if (!builder.isEmpty()) {
+                builder.append("\n");
+            }
+            return builder.toString();
+        }
     }
 
     private ITemplateResolver classLoaderTemplateResolver() {

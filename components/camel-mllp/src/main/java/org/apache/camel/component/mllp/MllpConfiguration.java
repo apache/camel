@@ -41,7 +41,7 @@ public class MllpConfiguration implements Cloneable {
                             + " and ignoring them.")
     boolean bridgeErrorHandler = true;
 
-    @UriParam(label = "consumer,advanced", defaultValue = "InOut",
+    @UriParam(label = "advanced", defaultValue = "InOut",
               description = "The exchange pattern of the endpoint. The consumer always creates InOut exchanges: with"
                             + " autoAck disabled, InOnly sends no acknowledgement when the route sets none, while InOut"
                             + " reports a missing acknowledgement as an error. With InOnly, the producer sends the message"
@@ -111,17 +111,17 @@ public class MllpConfiguration implements Cloneable {
                             + " connection.")
     int readTimeout = 5000;
 
-    @UriParam(label = "advanced,producer", defaultValue = "true",
+    @UriParam(label = "advanced", defaultValue = "true",
               description = "Whether to enable the SO_KEEPALIVE socket option on the TCP connections of the producer and"
                             + " of the consumer.")
     Boolean keepAlive = true;
 
-    @UriParam(label = "advanced,producer", defaultValue = "true",
+    @UriParam(label = "advanced", defaultValue = "true",
               description = "Whether to enable the TCP_NODELAY socket option (which disables Nagle's algorithm) on the"
                             + " TCP connections of the producer and of the consumer.")
     Boolean tcpNoDelay = true;
 
-    @UriParam(label = "advanced,consumer", defaultValue = "false",
+    @UriParam(label = "advanced", defaultValue = "false",
               description = "Whether to enable the SO_REUSEADDR socket option, on the server socket of the consumer and"
                             + " on the socket of the producer.")
     Boolean reuseAddress = false;
@@ -138,7 +138,7 @@ public class MllpConfiguration implements Cloneable {
                             + " as a hint. A value of 0 or less keeps the default of the operating system.")
     Integer sendBufferSize = 8192;
 
-    @UriParam(defaultValue = "true",
+    @UriParam(label = "consumer", defaultValue = "true",
               description = "Whether the consumer generates the HL7 acknowledgement it sends back: AA when the exchange"
                             + " completes, AE when it fails, or the type set in the CamelMllpAcknowledgementType exchange"
                             + " property. An acknowledgement that the route sets in the CamelMllpAcknowledgement or"
@@ -147,6 +147,7 @@ public class MllpConfiguration implements Cloneable {
     boolean autoAck = true;
 
     @UriParam(defaultValue = "true",
+              label = "consumer",
               description = "Whether the consumer sets the CamelMllp headers from the fields of the MSH segment of the"
                             + " received message, such as CamelMllpMessageType from MSH-9.")
     boolean hl7Headers = true;
@@ -159,6 +160,7 @@ public class MllpConfiguration implements Cloneable {
     boolean requireEndOfData = true;
 
     @UriParam(defaultValue = "true",
+              label = "consumer",
               description = "Whether the consumer sets the body to a String, decoded in the charset named in MSH-18 of"
                             + " the message, or in charsetName when the message has no MSH-18 or MSH-18 names a charset that"
                             + " is not supported. When disabled, the body is the byte array as received, and the"
@@ -239,6 +241,9 @@ public class MllpConfiguration implements Cloneable {
             target.stringPayload = source.stringPayload;
             target.validatePayload = source.validatePayload;
             target.charsetName = source.charsetName;
+            target.lenientBind = source.lenientBind;
+            target.minBufferSize = source.minBufferSize;
+            target.maxBufferSize = source.maxBufferSize;
             target.maxConcurrentConsumers = source.maxConcurrentConsumers;
             target.sslContextParameters = source.sslContextParameters;
             target.hostnameVerification = source.hostnameVerification;

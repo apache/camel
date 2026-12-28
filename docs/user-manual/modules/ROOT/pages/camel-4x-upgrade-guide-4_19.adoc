@@ -13,7 +13,9 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.18 to 4.19
 
-=== Jackson 3 components
+=== camel-jackson3, camel-jackson3-avro, camel-jackson3-protobuf, camel-jackson3xml - new Jackson 3 components
+
+[.upgrade-impact-info]#Good to know#
 
 Four new components have been added which provide Jackson 3 support - they are named similarly to the previously existing camel-jackson components.   Jackson 3 operates under a different package name (tools.jackson.* vs. com.fasterxml.jackson) and there are a number of API changes between Jackson 2 and Jackson 3 - see the  https://github.com/FasterXML/jackson/blob/main/jackson3/MIGRATING_TO_JACKSON_3.md[Jackson Migration Guide] for details.
 
@@ -39,11 +41,15 @@ The camel-jackson3 component shares a unified DSL with the camel-jackson compone
 
 The same detection mechanism and combined interface extends to the other Jackson data formats (avroJackson, protobufJackson, and jacksonXml).
 
-=== MDC older logic (Deprecation)
+=== camel-core - MDC: the older MDC logic (useMdcLogging) is deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 The older logic used for MDC (enabled via `camel.main.useMdcLogging = true`) is deprecated in favor of `camel-mdc` component.
 
-=== Spring Boot
+=== camel-spring-boot - Spring Boot 4, Spring Boot 3 is no longer supported
+
+[.upgrade-impact-breaking]#Breaking#
 
 This is our first release that supports Spring Boot v4.
 
@@ -55,7 +61,9 @@ The Camel Spring component relies on Spring Framework v7 and what else Spring Bo
 The experimental GraalVM native image support of Camel Spring Boot (the Spring AOT runtime hints in `camel-spring-boot`
 and the starters) has been removed (CAMEL-23109).
 
-=== camel-cloud (Removal)
+=== camel-cloud - removed, together with the serviceCall EIP
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-cloud` module and the `serviceCall` EIP have been removed. These were deprecated in Camel 3.19 and 4.7.
 The `camel-service` component has also been removed.
@@ -67,7 +75,9 @@ The cloud integration from the following components has been removed: `camel-con
 
 === camel-core
 
-==== PQC TLS Auto-Configuration
+==== camel-core - PQC TLS Auto-Configuration
+
+[.upgrade-impact-breaking]#Breaking#
 
 When running on a JDK that supports `X25519MLKEM768` (typically JDK 25+), Camel now automatically
 configures post-quantum hybrid named groups on all `SSLContextParameters` instances. The preferred
@@ -85,12 +95,16 @@ uses `InOnly` pattern.
 
 Removed 2 deprecated methods in Java DSL for `throttler` EIP.
 
-==== ErrorRegistry
+==== camel-core - new ErrorRegistry SPI
+
+[.upgrade-impact-info]#Good to know#
 
 A new `ErrorRegistry` SPI has been added to `CamelContext` for capturing routing errors.
 See xref:error-registry.adoc[Error Registry] for more details.
 
-==== Saga EIP
+==== camel-core - Saga EIP: compensation and completion are attributes on saga
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Saga EIP has _fixed_ the model for how to configure completion and compensation URIs.
 
@@ -216,7 +230,9 @@ After:
             uri: mock:end
 ----
 
-=== camel-yaml-io / camel-xml-io
+=== camel-yaml-io, camel-xml-io - routePolicyRef, and route dumps keep the model order
+
+[.upgrade-impact-breaking]#Breaking#
 
 In the YAML DSL we have renamed `routePolicy` to `routePolicyRef` on the `route` node,
 as that is the correct name.
@@ -229,7 +245,9 @@ commonly used at in the top. EIPs such as `circuitBreaker` now has `onFallback` 
 
 This order is also the same order that UI builders like Camel Karavan and Kaoto do as well.
 
-=== camel-arangodb
+=== camel-arangodb - the host and port must be configured
+
+[.upgrade-impact-breaking]#Breaking#
 
 The ArangoDB Java driver (upgraded to 7.24+) no longer defaults to `localhost:8529` when no host is configured.
 You must now explicitly set the host and port:
@@ -249,7 +267,9 @@ config.setHost("localhost");
 config.setPort(8529);
 ----
 
-=== camel-as2
+=== camel-as2 - HTTP context attribute constants deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 Some public constants were deprecated:
 
@@ -273,7 +293,9 @@ HttpRequest request = context.getAttribute(AS2ClientManager.HTTP_REQUEST, HttpRe
 HttpRequest request = context.getRequest();
 ----
 
-=== camel-azure (CredentialType standardization)
+=== camel-azure - component-specific CredentialType enums deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 The component-specific `CredentialType` enums in all Azure components have been deprecated in favor of a single shared
 `org.apache.camel.component.azure.common.CredentialType` enum in the new `camel-azure-common` module. This shared enum
@@ -300,12 +322,16 @@ import org.apache.camel.component.azure.common.CredentialType;
 The deprecated component-specific enums will be removed in a future release. The new `camel-azure-common` module is
 automatically included as a transitive dependency of all Azure components.
 
-=== camel-bom
+=== camel-bom - camel-test removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-test` module has been removed from `camel-bom`. This module was included by mistake, as since Camel 4, this is
 not a JAR but a pom.xml file. Camel end users should use the `camel-test-junit5` / `camel-test-junit6` JARs and the others directly.
 
-=== camel-couchbase
+=== camel-couchbase - the consumer uses SQL++ queries, Views options deprecated
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `designDocumentName` and `viewName` endpoint options are now deprecated. MapReduce Views were
 deprecated in Couchbase Server 7.0 and do not work with the Magma storage backend (default since
@@ -319,21 +345,29 @@ endpoint option allows providing explicit SQL++ queries. When no `statement` is 
 To continue using the deprecated MapReduce Views, set `useView=true` explicitly. See the component
 documentation for migration guidance.
 
-=== camel-csimple (Deprecation)
+=== camel-core - csimple language: deprecated, with camel-csimple-joor
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 The `csimple` (compiled simple) language has been deprecated. Use the `simple` language instead.
 The `camel-csimple-joor` module is also deprecated. The csimple language and related modules
 will be removed in a future release.
 
-=== camel-debezium
+=== camel-debezium - Debezium 3.5.0
+
+[.upgrade-impact-info]#Good to know#
 
 Debezium has been upgraded from 3.4.x to 3.5.0.
 
-=== camel-file / camel-aws2-s3 / camel-ibm-cos
+=== camel-file, camel-aws2-s3, camel-ibm-cos - the default inProgressRepository is FIFO based
+
+[.upgrade-impact-info]#Good to know#
 
 The default `inProgressRepository` is now FIFO based instead of LRU as there was no need for LRU behavior, which is lighter in memory overhead.
 
-=== camel-ftp
+=== camel-ftp - shared FTP/SFTP code moved to camel-ftp-common
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-ftp` component has been refactored to extract shared FTP/SFTP code into a new `camel-ftp-common` module.
 Classes such as `BaseSftpConfiguration` and `AbstractSftpConsumer` have been moved from `camel-ftp` to `camel-ftp-common`.
@@ -372,7 +406,9 @@ exclude SHA-1 based algorithms since OpenSSH 8.2+.
 See the xref:components::sftp-component.adoc[SFTP] and xref:components::scp-component.adoc[SCP]
 component documentation for usage examples.
 
-=== camel-google-pubsub-lite
+=== camel-google-pubsub-lite - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-google-pubsub-lite` component has been removed. The component was deprecated in Camel 4.10 following Google Cloud Platform's deprecation of the underlying Pub/Sub Lite service.
 
@@ -381,29 +417,39 @@ Google recommends migrating your Pub/Sub Lite workloads to either:
 * **Google Cloud Pub/Sub** → use the `camel-google-pubsub` component
 * **Google Cloud Managed Service for Apache Kafka** → use the `camel-kafka` component
 
-=== camel-groovy
+=== camel-groovy - Groovy 5.0
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Groovy library has been upgraded from 4.0.x to 5.0.x. This is a major version upgrade.
 If you use Groovy scripts or the Groovy DSL, review the
 https://groovy-lang.org/releasenotes/groovy-5.0.html[Groovy 5.0 release notes] for potential breaking changes.
 The Spock testing framework has also been upgraded to 2.4-groovy-5.0.
 
-=== camel-groovy-xml
+=== camel-groovy-xml - moved into camel-groovy
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-groovy-xml` has been moved into `camel-groovy` and this JAR is no longer shipped.
 So if you use `camel-groovy-xml` then change the dependency to `camel-groovy`.
 
-=== camel-json-patch
+=== camel-json-patch - deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 The `camel-json-patch` is now deprecated - the library it uses is not active maintained and this module does not work with Jackon 3.
 
-=== camel-json-validator
+=== camel-json-validator - json-schema-validator 2.x
+
+[.upgrade-impact-breaking]#Breaking#
 
 The JSON validation library `com.networknt:json-schema-validator` used by `camel-json-validator` has been upgraded from 1.x to 2.x.
 
 The `json-schema-validator` https://github.com/networknt/json-schema-validator/blob/master/doc/migration-2.0.0.md[migration guide] can help to migrate your applications if you refer to types that have been updated or removed in 2.x.
 
-=== camel-kafka
+=== camel-kafka - Kafka client 4.2.0, consumers start after the CamelContext
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Kafka client library has been upgraded from 3.9.1 to 4.2.0. This is a major version upgrade of Apache Kafka with several notable changes:
 
@@ -418,7 +464,9 @@ The Kafka client library has been upgraded from 3.9.1 to 4.2.0. This is a major 
 Camel will now defer starting Kafka consumers during startup of `CamelContext` to after the context is fully started, to ensure
 that any incoming message from Kafka brokers are only received by Camel when everything is fully started.
 
-=== camel-kafka
+=== camel-kafka - Kafka client 4.2.0 and the Kafka test infrastructure
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Kafka client library has been upgraded from 3.9.x to 4.2.0. This is a major upgrade with the following notable changes:
 
@@ -431,17 +479,23 @@ The test infrastructure for Kafka has been updated:
 * The `local-kafka3-container` mapping has been renamed to `local-kafka-container`. If you were using `-Dkafka.instance.type=local-kafka3-container`, update to `-Dkafka.instance.type=local-kafka-container`.
 * The Strimzi test service now runs in KRaft mode (no ZooKeeper). The `ZookeeperContainer` class has been removed.
 
-=== camel-mail
+=== camel-mail - a custom IdempotentRepository is started automatically
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When configured a custom `IdempotentRepository` on `camel-mail` endpoint, then Camel will now auto-start
 the bean which is similar to what `camel-file` do as well.
 
-=== camel-mail
+=== camel-mail - a custom MailSender is configured with the endpoint settings
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When using a custom `MailSender` implementation then Camel will now configure this instances as well, with the various
 settings for hostname, protocol, port, etc.
 
-=== camel-openapi-java
+=== camel-openapi-java - base.path is used as is for the server url
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When using _code first_ Rest DSL and have configured `base.path` then this will now be exclusively used
 for the returned server url in the API specification.
@@ -477,7 +531,9 @@ Previously the context-path would always be used:
 
 The intention is to allow to configure the `base.path` _as is_ in the return API specification.
 
-=== camel-platform-http-main
+=== camel-platform-http-main - the default authenticationPath is /*
+
+[.upgrade-impact-breaking]#Breaking#
 
 When `authenticationEnabled` is set to `true` and no explicit `authenticationPath` is configured,
 the default authentication path is now `/*`. This means all subpaths under the configured context path
@@ -492,11 +548,15 @@ that exact path. If you relied on this behavior and need selective path protecti
 camel.server.authenticationPath=/secure/*
 ----
 
-=== camel-quickfix
+=== camel-quickfix - QuickFixJ 3.0.0
+
+[.upgrade-impact-info]#Good to know#
 
 Upgraded QuickFixJ from 2.3.2 to 3.0.0 in `camel-quickfix` component.
 
-=== camel-simple
+=== camel-core - simple language: init block variables end with a semicolon
+
+[.upgrade-impact-breaking]#Breaking#
 
 In the simple language then init blocks syntax has changed to require that each variable ends with a semicolon and new line (no trailing comments etc is allowed)
 
@@ -532,7 +592,9 @@ Should be changed to have semicolons as shown below:
             orderId=$sku,total=$sum
 ----
 
-=== camel-splunk (Deprecation)
+=== camel-splunk - deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 The `camel-splunk` component is deprecated. The Splunk Java SDK it depends on is no longer actively maintained.
 
@@ -554,7 +616,9 @@ until it is removed.
 
 NOTE: `camel-splunk-hec` is NOT deprecated and remains actively maintained.
 
-=== camel-ssh
+=== camel-ssh - new heartbeat and timeout options
+
+[.upgrade-impact-info]#Good to know#
 
 Five new configuration properties have been added to the SSH endpoint to expose additional Apache MINA SSHD `CoreModuleProperties`:
 
@@ -566,13 +630,17 @@ Five new configuration properties have been added to the SSH endpoint to expose 
 
 All properties default to `0`, which means the Apache MINA SSHD defaults are used. This is an additive change with no impact on existing configurations.
 
-=== camel-tracing (Deprecation)
+=== camel-tracing, camel-opentelemetry, camel-observation - deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 The `camel-tracing` and related components (`camel-opentelemetry` and `camel-observation`) are now deprecated. You should move your implementation to the newer `camel-telemetry` components (`camel-opentelemetry2` and `camel-micrometer-observability`). We have implemented these new components in order to fix certain design flaws (mainly, span duplications) identified in the older components.
 
 Some minor difference may be expected when moving to the new components, make sure to read the documentation carefully.
 
-=== camel-zeebe (Deprecation)
+=== camel-zeebe - deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 The `camel-zeebe` component has been deprecated and will be removed in a future release.
 A new camel-camunda component has been added as its replacement.
@@ -673,7 +741,9 @@ in the route, the auto-complete is skipped.
 
 See the camel-camunda component documentation for full details.
 
-=== camel-jbang
+=== Camel CLI - export to Gradle removed, Maven downloads use MIMA
+
+[.upgrade-impact-breaking]#Breaking#
 
 Support for exporting to use Gradle as build tool has been removed (it was deprecated and not working well)
 The deprecated options `buildToool` and `gradleWrapper` has been removed.
@@ -681,7 +751,9 @@ The deprecated options `buildToool` and `gradleWrapper` has been removed.
 The `camel-tooling-maven` which is used for downloading JARs from Maven has been refactored to use
 the new https://github.com/maveniverse/mima[MIMA] project (jbang is using this also).
 
-=== camel-test-infra
+=== camel-test-infra-* - no test-jar artifacts
+
+[.upgrade-impact-breaking]#Breaking#
 
 The test infrastructure modules no longer produce `test-jar` artifacts. All classes (service interfaces,
 container implementations, JUnit extensions, and service factories) are now packaged in the regular JAR artifact.
@@ -713,7 +785,9 @@ After:
 
 This applies to all `camel-test-infra-*` artifacts, including `camel-test-infra-common`.
 
-=== camel-test-junit6, camel-test-main-junit6, camel-test-spring-junit6
+=== camel-test-junit6, camel-test-main-junit6, camel-test-spring-junit6 - migrating from JUnit 5 is optional
+
+[.upgrade-impact-info]#Good to know#
 
 camel-test-junit6 was introduced in 4.17.0 - and in 4.19.0 all of the camel components have moved to using it for testing as part of the upgrade to Spring Boot 4.0.   Migration to JUnit 6 camel-test-* components is optional - the camel-test-junit5 is still available and is pinned to JUnit 5 use.   Migrating to camel-test-junit6 has the benefit of better alignment with Spring Boot 4.0 (using camel-spring-boot as a runtime).  If you are using camel-test-junit5 and would like to move to camel-test-junit6, you can change from:
 

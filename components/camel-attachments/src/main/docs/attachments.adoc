@@ -33,6 +33,7 @@ AttachmentMessage attMsg = exchange.getIn(AttachmentMessage.class);
 attMsg.addAttachment("message1.xml", new DataHandler(new CamelFileDataSource(new File("myMessage1.xml"))));
 ----
 
+[summary="Backlog Tracer and Debugger show attachment name, content type, file name and headers, never the data; camel.trace.includeAttachments=false",summary-hash=e42615da]
 == Tracing and debugging
 
 The xref:manual::backlog-tracer.adoc[Backlog Tracer] and the xref:manual::backlog-debugger.adoc[Backlog Debugger]

@@ -13,16 +13,19 @@ The camel-platform-http-main is an embedded HTTP server for `camel-main` standal
 
 The embedded HTTP server is using VertX from the `camel-platform-http-vertx` dependency.
 
+[summary="The HTTP server of camel-main is disabled by default; enable it with camel.server.enabled=true",summary-hash=c374fb59]
 == Enabling
 
 The HTTP server for `camel-main` is disabled by default, and you need to explicitly enable this
 by setting `camel.server.enabled=true` in application.properties.
 
+[summary="Adding camel-platform-http-main to the classpath is enough for the platform-http component to auto-detect it",summary-hash=7c4e126b]
 == Auto-detection from classpath
 
 To use this implementation all you need to do is to add the `camel-platform-http-main` dependency to the classpath.
 Then, the platform http component should auto-detect this.
 
+[summary="Built-in endpoints: static content, /observe/info, health, jolokia, metrics, /q/dev, /q/upload, /q/download, /q/send; camel.server, camel.management",summary-hash=e96b30c6]
 == Uploading and downloading files
 
 The embedded HTTP server comes with a set of features out of the box (management, development and user services),
@@ -42,6 +45,7 @@ These features are as follows:
 
 You configure these features in the `application.properties` file using the `camel.server.xxx` and `camel.management.xxx` options.
 
+[summary="camel.management.downloadEnabled; /q/download lists route sources, classpath=true adds resources, Ant-style filter, HTML list, download by file name",summary-hash=71440020]
 === Downloading files
 
 File download is enabled with `camel.management.downloadEnabled=true`.
@@ -80,6 +84,7 @@ A file on the classpath can be downloaded even if it is not listed (when not usi
 curl http://localhost:8080/q/download/application.properties
 ----
 
+[summary="Same port 8080: the HTTP server serves /observe and /q with its own host, path, SSL and auth; conflicting options fail startup; camel.management.port",summary-hash=d40e2af1]
 == Sharing the port with the management server
 
 The management features (`/observe/...` and `/q/...`) are served by the HTTP management server (`camel.management.enabled=true`).
@@ -102,6 +107,7 @@ camel.management.host=127.0.0.1
 camel.management.healthCheckEnabled=true
 ----
 
+[summary="corsEnabled, corsOrigins (credentials only for listed origins), corsMethods, corsHeaders, corsExposedHeaders, corsAccessControlMaxAge; preflight",summary-hash=d3db0934]
 == CORS
 
 The embedded HTTP server can handle CORS (Cross-Origin Resource Sharing), so a web application served from another origin
@@ -127,6 +133,7 @@ as `Access-Control-Allow-Origin`), but without credentials. Set `corsOrigins` fo
 When `corsMethods` or `corsHeaders` is not set, the methods and headers asked for in the preflight request are allowed.
 `corsAccessControlMaxAge` is in seconds; when not set, the `Access-Control-Max-Age` header is not sent.
 
+[summary="sessionEnabled (Vert.x SessionHandler): sessionCookieName, sessionCookieSecure, sessionCookieSameSite, sessionTimeout, sessionStoreType clustered",summary-hash=65419e03]
 == Sessions
 
 The embedded HTTP server can keep a session for each client, identified by a session cookie (Vert.x `SessionHandler`):
@@ -148,6 +155,7 @@ to store them in the cluster of a clustered Vert.x instance, which you must then
 
 All the `camel.server.*` options are listed in xref:components:others:main.adoc[Camel Main].
 
+[summary="JWT bearer tokens: jwtKeystoreType, jwtKeystorePath, jwtKeystorePassword; jwtIssuer or jwtAudience required, jwtAllowMissingIssuerAndAudience",summary-hash=f5361d9c]
 == JWT authentication
 
 The embedded HTTP server can validate JWT bearer tokens on incoming requests.
@@ -185,6 +193,7 @@ without an issuer or an audience.
 The same options are available on the management server as `camel.management.jwtIssuer`,
 `camel.management.jwtAudience` and `camel.management.jwtAllowMissingIssuerAndAudience`.
 
+[summary="JWT keys must use an algorithm alias such as RS256 or HS256, else HTTP 401 and startup fails; keytool -changealias for a Keycloak export",summary-hash=b4d0a486]
 === Keystore aliases
 
 Vert.x only uses the keys of the JWT keystore whose alias is the name of a JWT algorithm: `HS256`, `HS384`, `HS512`,
@@ -199,12 +208,14 @@ Rename the alias of the key to its algorithm, for example:
 keytool -changealias -alias keycloak -destalias RS256 -keystore keycloak-realm.p12 -storetype PKCS12
 ----
 
+[summary="With authenticationEnabled, the Authorization header is removed after the credential check; paths outside authenticationPath keep it",summary-hash=26b90feb]
 == The Authorization header
 
 When the server authenticates a request (`camel.server.authenticationEnabled=true`, with basic or JWT authentication),
 the `Authorization` header of the request is not passed on to the route: it is removed from the message once the
 credential has been checked. A request to a path that is not under `authenticationPath` keeps the header as sent.
 
+[summary="Link to the Platform HTTP Vert.x page",summary-hash=6874b2da]
 == See More
 
 - xref:platform-http-vertx.adoc[Platform HTTP Vert.x]

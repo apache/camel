@@ -1,0 +1,260 @@
+= CXF - HTTP Transport
+:tabs-sync-option:
+
+xref:ROOT:cxf-component.adoc[Back to CXF Component]
+
+[summary="CXF needs an HTTP server: Servlet transport in JEE, cxf-rt-transports-http-jetty or -undertow standalone, embedded on Spring Boot and Quarkus",summary-hash=0b161ff8]
+== HTTP Transport
+
+When using CXF to host a SOAP-WS then CXF needs to integrate with an HTTP server.
+
+When running in JEE application servers then a _Servlet_ transport can be used.
+When running in a Java standalone application then CXF has support for using Jetty or Undertow.
+
+- cxf-rt-transports-http-jetty JAR
+- cxf-rt-transports-http-undertow JAR
+
+Using CXF with Spring Boot or Quarkus comes automatic integrated with the embedded HTTP server.
+
+See more details in the https://cxf.apache.org/docs/http-transport.html[CXF Transport] documentation.
+
+[summary="Camel JBang, and Camel Main with camel-cxf-platform-http, serve cxf consumers on platform-http; path address under /services (camel.cxf.path)",summary-hash=6e5ef683]
+=== Camel JBang and Camel Main: the platform-http server
+
+In Camel JBang (the Camel CLI), a cxf consumer is served on the platform-http server, the same Vert.x HTTP server
+(port, bind address, TLS and authentication of `+camel.server.*+`) that serves REST and platform-http routes. In a Camel
+Main application, add the `camel-cxf-platform-http` dependency (with `camel-platform-http-main`) to do the same. See
+xref:others:cxf-platform-http.adoc[CXF Platform HTTP].
+
+The address of the consumer is then a path, served under `/services` (the `camel.cxf.path` option), as on Spring Boot
+(`cxf.path`) and Quarkus (`quarkus.cxf.path`):
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: cxf:/orders
+      parameters:
+        wsdlURL: classpath:orders.wsdl
+      steps:
+        - to: direct:order
+----
+
+The service is at `\http://localhost:8080/services/orders`. An address with a scheme and a host, such as
+`\http://0.0.0.0:9000/orders`, fails when the route starts. The cxf producer still takes a full URL.
+
+[summary="Consumer TLS is the server's: server.ssl.* on Spring Boot, camel.ssl.* on platform-http, tlsServerParameters on the Undertow engine in Spring XML",summary-hash=c619a05d]
+=== Configuring HTTPS for the consumer
+
+The `sslContextParameters` and `hostnameVerifier` options, and the `useGlobalSslContextParameters` option of the
+component, are for the producer only. The consumer does not use them, and logs a warning when `sslContextParameters` or
+`hostnameVerifier` is set on its endpoint. The TLS of the consumer is the TLS of the HTTP server that serves it:
+
+* On Spring Boot and Quarkus, the embedded HTTP server. Configure it there, for example with `+server.ssl.*+` on Spring
+Boot.
+* On the platform-http server of Camel JBang and Camel Main, the global SSL configuration: set `camel.ssl.enabled=true`,
+and the key store with `camel.ssl.keyStore` and `camel.ssl.keystorePassword`. The server uses it, unless
+`camel.server.useGlobalSslContextParameters=false` is set.
+* In a servlet container, the connector of the container.
+* In a standalone application, where the address is a full URL, the CXF HTTP engine (Undertow or Jetty) of the port.
+
+For the CXF HTTP engine, set the `tlsServerParameters` of the port that the consumer uses. With
+`cxf-rt-transports-http-undertow`, in Spring XML (the `cxf:cxfEndpoint` element needs `camel-cxf-spring-soap`):
+
+.Spring XML
+[source,xml]
+----
+<beans xmlns="http://www.springframework.org/schema/beans"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:ctx="http://www.springframework.org/schema/context"
+  xmlns:cxf="http://camel.apache.org/schema/cxf/jaxws"
+  xmlns:httpu="http://cxf.apache.org/transports/http-undertow/configuration"
+  xmlns:sec="http://cxf.apache.org/configuration/security"
+  xsi:schemaLocation="
+    http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+    http://camel.apache.org/schema/cxf/jaxws http://camel.apache.org/schema/cxf/jaxws/camel-cxf.xsd
+    http://cxf.apache.org/transports/http-undertow/configuration http://cxf.apache.org/schemas/configuration/http-undertow.xsd
+    http://cxf.apache.org/configuration/security http://cxf.apache.org/schemas/configuration/security.xsd
+    ">
+
+  <import resource="classpath:META-INF/cxf/cxf.xml" />
+
+  <ctx:property-placeholder location="classpath:tls.properties" />
+
+  <httpu:engine-factory bus="cxf">
+    <httpu:engine port="8443">
+      <httpu:tlsServerParameters>
+        <sec:keyManagers keyPassword="${key.password}">
+          <sec:keyStore type="PKCS12" password="${keyStore.password}" file="${keyStore.file}"/>
+        </sec:keyManagers>
+      </httpu:tlsServerParameters>
+    </httpu:engine>
+  </httpu:engine-factory>
+
+  <cxf:cxfEndpoint id="orderService"
+    address="https://0.0.0.0:8443/orders"
+    serviceClass="com.company.OrderService" />
+</beans>
+----
+
+The `tls.properties` file sets `keyStore.file` (a file path), `keyStore.password` and `key.password`. CXF parses the
+values as XML, so write an `&` in a password as `+&amp;+`.
+
+The route then consumes from `cxf:bean:orderService`. When the address starts with `https` and there is no TLS
+configuration for the port, the route fails to start. When no engine is configured for the port, the error of Undertow is
+`Protocol mismatch for port 8443: engine's protocol is http, the url protocol is https`.
+
+[summary="30s connect and 60s receive timeouts; HTTPClientPolicy via cxfConfigurer, http-conf:conduit or the request context; chunking; continuationTimeout",summary-hash=3cedb853]
+=== Configuring the HTTP client of the producer
+
+The `cxf` producer sends its requests with the HTTP conduit of CXF. By default, the conduit waits 30 seconds to
+connect and 60 seconds for the reply. These are the `ConnectionTimeout` and `ReceiveTimeout` of the CXF
+`HTTPClientPolicy`. When a timeout expires, the exchange fails with a `java.net.http.HttpTimeoutException`, or with a
+CXF `Fault` caused by one.
+
+To change them, write a `CxfConfigurer` and set it with the `cxfConfigurer` option. Its `configureClient` method
+receives the CXF `Client` when the producer starts:
+
+._Java-only: setting the timeouts of the producer in a `CxfConfigurer`_
+[source,java]
+----
+public class TimeoutConfigurer implements CxfConfigurer {
+
+    @Override
+    public void configure(AbstractWSDLBasedEndpointFactory factoryBean) {
+    }
+
+    @Override
+    public void configureClient(Client client) {
+        HTTPConduit conduit = (HTTPConduit) client.getConduit();
+        HTTPClientPolicy policy = new HTTPClientPolicy();
+        policy.setConnectionTimeout(5000);
+        policy.setReceiveTimeout(120000);
+        conduit.setClient(policy);
+    }
+
+    @Override
+    public void configureServer(Server server) {
+    }
+}
+----
+
+Bind it in the registry, for example as `timeoutConfigurer`, and refer to it from the endpoint:
+`cxf:bean:orderEndpoint?cxfConfigurer=#timeoutConfigurer`.
+
+In Spring XML, an `http-conf:conduit` element does the same for the conduits that match its name. A `cxfConfigurer`
+overrides it:
+
+[source,xml]
+----
+<http-conf:conduit xmlns:http-conf="http://cxf.apache.org/transports/http/configuration" name="*.http-conduit">
+    <http-conf:client ConnectionTimeout="5000" ReceiveTimeout="120000"/>
+</http-conf:conduit>
+----
+
+To change the receive timeout of one request, put an `HTTPClientPolicy` in the request context. The request context
+is a `Map` in the `RequestContext` header (the constant `Client.REQUEST_CONTEXT`) or exchange property:
+
+._Java-only: setting the receive timeout of one request_
+[source,java]
+----
+from("direct:order")
+    .process(exchange -> {
+        HTTPClientPolicy policy = new HTTPClientPolicy();
+        policy.setReceiveTimeout(5000);
+        Map<String, Object> requestContext = new HashMap<>();
+        requestContext.put(HTTPClientPolicy.class.getName(), policy);
+        exchange.getIn().setHeader(Client.REQUEST_CONTEXT, requestContext);
+    })
+    .to("cxf:bean:orderEndpoint");
+----
+
+The `HTTPClientPolicy` also controls chunking. By default, the conduit sends a request body larger than 4096 bytes
+with chunked transfer encoding. For a server that does not accept chunked requests, call `setAllowChunking(false)`, or
+raise the threshold with `setChunkingThreshold`.
+
+The `continuationTimeout` option is not a timeout of the producer. It limits how long a `cxf` consumer waits for its
+route to complete.
+
+For HTTPS, set the `sslContextParameters` and `hostnameVerifier` options of the endpoint, or configure the conduit as
+in the HTTPS example at the end of this page.
+
+[summary="An http:conduit with tlsClientParameters in Spring XML and a properties file whose endpointUri switches https and http; disableCNCheck warning",summary-hash=6c202b65]
+== How to switch the CXF producer between HTTP and HTTPS without touching the Spring configuration?
+
+You can find general information on how to secure the HTTP client of CXF with HTTPS in the
+http://cxf.apache.org/docs/client-http-transport-including-ssl-support.html[Apache CXF Client HTTP transport documentation].
+
+The `http:conduit` configures the HTTP client that a Camel CXF producer uses to call the web service. Here a conduit
+sets up TLS, and an external properties file holds the environment-specific settings, in Spring XML:
+
+.Spring XML
+[source,xml]
+----
+<beans xmlns="http://www.springframework.org/schema/beans"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:ctx="http://www.springframework.org/schema/context"
+  xmlns:camel="http://camel.apache.org/schema/spring"
+  xmlns:camel-cxf="http://camel.apache.org/schema/cxf/jaxws"
+  xmlns:http="http://cxf.apache.org/transports/http/configuration"
+  xmlns:sec="http://cxf.apache.org/configuration/security"
+  xsi:schemaLocation="
+    http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+    http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd
+    http://camel.apache.org/schema/cxf/jaxws http://camel.apache.org/schema/cxf/jaxws/camel-cxf.xsd
+    http://cxf.apache.org/transports/http/configuration http://cxf.apache.org/schemas/configuration/http-conf.xsd
+    http://cxf.apache.org/configuration/security http://cxf.apache.org/schemas/configuration/security.xsd
+    ">
+
+  <import resource="classpath:META-INF/cxf/cxf.xml" />
+
+  <ctx:property-placeholder location="classpath:orderEntry.cfg" />
+
+  <camel-cxf:cxfEndpoint id="orderEntryEndpoint"
+    address="${endpointUri}"
+    serviceClass="com.company.product.OrderEntryService"
+    endpointName="ssp:OrderEntry"
+    serviceName="ssp:OrderEntryService"
+    wsdlURL="META-INF/orderEntry/orderEntry.wsdl"
+    xmlns:ssp="http://www.company.com/product/orderEntry/service/1" />
+
+  <http:conduit name="{http://www.company.com/product/orderEntry/service/1}OrderEntry.http-conduit">
+    <http:tlsClientParameters>
+      <sec:trustManagers>
+        <sec:keyStore type="JKS" password="${trustStore.password}" file="${trustStore.file}"/>
+      </sec:trustManagers>
+    </http:tlsClientParameters>
+  </http:conduit>
+
+  <camel:camelContext trace="true">
+    <camel:routeBuilder ref="orderEntryRoute" />
+  </camel:camelContext>
+
+  <bean id="orderEntryRoute" class="com.company.product.OrderEntryRoute" />
+</beans>
+----
+
+The environment specific configurations are externalized into a properties file:
+
+*orderEntry.cfg*
+[source,properties]
+----
+endpointUri=https://localhost:8181/OrderEntry
+trustStore.password=password
+trustStore.file=etc/myApp.ts
+----
+
+With this configuration, your Camel CXF producer connects with HTTPS to the web service provider.
+
+The conduit has no `cipherSuitesFilter`, so the client uses the cipher suites that the JVM enables by default. Do not
+set `disableCNCheck="true"` outside of tests: it turns off the check that the host name matches the certificate of the
+server.
+
+If you need to change the protocol to HTTP, maybe for tracing/debugging
+reasons, change the `endpointUri` property in your properties file to
+e.g. `\http://localhost:8080/OrderEntry`. CXF then sends the requests over plain HTTP.
+
+Without Spring XML, the `sslContextParameters` and `hostnameVerifier` options of the endpoint configure TLS for the
+producer.

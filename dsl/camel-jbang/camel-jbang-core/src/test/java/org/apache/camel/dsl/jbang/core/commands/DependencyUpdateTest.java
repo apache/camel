@@ -24,6 +24,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.stream.Stream;
 
+import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.dsl.jbang.run.common.StringPrinter;
@@ -214,14 +215,7 @@ class DependencyUpdateTest extends CamelCommandBaseTestSupport {
 
         // manually add camel-kafka to the pom.xml (which is not used by the route)
         File pomFile = new File(workingDir, "pom.xml");
-        String pomContent = Files.readString(pomFile.toPath());
-        // insert before the closing </dependencies> tag
-        String kafkaDep = "        <dependency>\n"
-                          + "            <groupId>org.apache.camel</groupId>\n"
-                          + "            <artifactId>camel-kafka</artifactId>\n"
-                          + "        </dependency>\n    ";
-        pomContent = pomContent.replaceFirst("(</dependencies>)", kafkaDep + "$1");
-        Files.writeString(pomFile.toPath(), pomContent);
+        addCamelKafkaToPom(pomFile.toPath());
 
         // verify kafka is there
         assertThat(Files.readString(pomFile.toPath())).contains("camel-kafka");
@@ -249,13 +243,7 @@ class DependencyUpdateTest extends CamelCommandBaseTestSupport {
 
         // manually add camel-kafka to the pom.xml (which is not used by the route)
         File pomFile = new File(workingDir, "pom.xml");
-        String pomContent = Files.readString(pomFile.toPath());
-        String kafkaDep = "        <dependency>\n"
-                          + "            <groupId>org.apache.camel</groupId>\n"
-                          + "            <artifactId>camel-kafka</artifactId>\n"
-                          + "        </dependency>\n    ";
-        pomContent = pomContent.replaceFirst("(</dependencies>)", kafkaDep + "$1");
-        Files.writeString(pomFile.toPath(), pomContent);
+        addCamelKafkaToPom(pomFile.toPath());
 
         // add arangodb to the route
         addArangodbToCamelFile();
@@ -277,6 +265,124 @@ class DependencyUpdateTest extends CamelCommandBaseTestSupport {
                 .contains("camel-arangodb<")
                 // should still have camel-yaml-dsl (used for the route file)
                 .contains("camel-yaml-dsl");
+    }
+
+    @Test
+    void shouldScanRoutesOfTheMavenProjectWhenOnlyThePomIsGiven() throws Exception {
+        // the routes are in the Maven project, and only the pom.xml is given (CAMEL-28916)
+        Path pom = createMavenProject(TIMER_LOG_ROUTE, """
+                        <dependency>
+                            <groupId>org.apache.camel</groupId>
+                            <artifactId>camel-core</artifactId>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.apache.camel</groupId>
+                            <artifactId>camel-main</artifactId>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.apache.camel</groupId>
+                            <artifactId>camel-kafka</artifactId>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.apache.camel</groupId>
+                            <artifactId>camel-timer</artifactId>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.apache.camel</groupId>
+                            <artifactId>camel-yaml-dsl</artifactId>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.apache.camel</groupId>
+                            <artifactId>camel-test-junit6</artifactId>
+                            <scope>test</scope>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.apache.camel</groupId>
+                            <artifactId>camel-sql</artifactId>
+                            <scope>provided</scope>
+                        </dependency>
+                """);
+
+        StringPrinter updatePrinter = new StringPrinter();
+        int exit = runDependencyUpdate(updatePrinter, "--scan-routes", pom.toString());
+        Assertions.assertEquals(0, exit, updatePrinter.getLines().toString());
+        Assertions.assertEquals(List.of("Updating pom.xml with 1 dependency removed"), updatePrinter.getLines());
+
+        assertThat(Files.readString(pom))
+                // the routes do not use kafka
+                .doesNotContain("<artifactId>camel-kafka</artifactId>")
+                // the routes use them
+                .contains("<artifactId>camel-timer</artifactId>", "<artifactId>camel-yaml-dsl</artifactId>")
+                // the core of the runtime, a test and a provided scope dependency, and the dependencyManagement are kept
+                .contains("<artifactId>camel-core</artifactId>", "<artifactId>camel-main</artifactId>",
+                        "<artifactId>camel-test-junit6</artifactId>", "<artifactId>camel-sql</artifactId>",
+                        "<artifactId>camel-bom</artifactId>", "<artifactId>camel-jackson</artifactId>");
+    }
+
+    @Test
+    void shouldScanOnlyTheGivenRouteFiles() throws Exception {
+        // the route files given with the pom.xml are the routes, not the files of the project
+        Path pom = createMavenProject(TIMER_LOG_ROUTE, """
+                        <dependency>
+                            <groupId>org.apache.camel</groupId>
+                            <artifactId>camel-main</artifactId>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.apache.camel</groupId>
+                            <artifactId>camel-yaml-dsl</artifactId>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.apache.camel</groupId>
+                            <artifactId>camel-arangodb</artifactId>
+                        </dependency>
+                """);
+        Path routes = workingDir.toPath().resolve("src/main/resources/camel");
+        Files.writeString(routes.resolve("other.camel.yaml"), ARANGODB_ROUTE);
+
+        StringPrinter updatePrinter = new StringPrinter();
+        int exit = runDependencyUpdate(updatePrinter, "--scan-routes", pom.toString(),
+                routes.resolve("my.camel.yaml").toString());
+        Assertions.assertEquals(0, exit, updatePrinter.getLines().toString());
+
+        // other.camel.yaml, which uses arangodb, is not given
+        assertThat(Files.readString(pom)).doesNotContain("camel-arangodb")
+                .contains("<artifactId>camel-yaml-dsl</artifactId>");
+    }
+
+    @Test
+    void shouldScanRoutesAddAfterTheLastCamelDependencyThatIsNotTestScope() throws Exception {
+        Path pom = createMavenProject(ARANGODB_ROUTE, MAIN_DEPENDENCIES_WITH_TEST_SCOPE_LAST);
+
+        StringPrinter updatePrinter = new StringPrinter();
+        int exit = runDependencyUpdate(updatePrinter, "--scan-routes", pom.toString());
+        Assertions.assertEquals(0, exit, updatePrinter.getLines().toString());
+
+        assertAddedBeforeTheTestScopeDependency(Files.readString(pom));
+    }
+
+    @Test
+    void shouldAddAfterTheLastCamelDependencyThatIsNotTestScope() throws Exception {
+        Path pom = createMavenProject(ARANGODB_ROUTE, MAIN_DEPENDENCIES_WITH_TEST_SCOPE_LAST);
+
+        StringPrinter updatePrinter = new StringPrinter();
+        int exit = runDependencyUpdate(updatePrinter, pom.toString());
+        Assertions.assertEquals(0, exit, updatePrinter.getLines().toString());
+
+        assertAddedBeforeTheTestScopeDependency(Files.readString(pom));
+    }
+
+    @Test
+    void shouldFailScanRoutesWhenTheMavenProjectHasNoSourceFiles() throws Exception {
+        Path pom = workingDir.toPath().resolve("pom.xml");
+        Files.writeString(pom, pom(MAIN_DEPENDENCIES_WITH_TEST_SCOPE_LAST));
+        String before = Files.readString(pom);
+
+        StringPrinter updatePrinter = new StringPrinter();
+        int exit = runDependencyUpdate(updatePrinter, "--scan-routes", pom.toString());
+
+        Assertions.assertEquals(CliExitCode.FILE_NOT_FOUND, exit, updatePrinter.getLines().toString());
+        assertThat(updatePrinter.getOutput()).contains("No source files in src/main/java or src/main/resources");
+        assertThat(pom).hasContent(before);
     }
 
     // ==================== JBang file tests (inline fixtures) ====================
@@ -412,6 +518,134 @@ class DependencyUpdateTest extends CamelCommandBaseTestSupport {
     }
 
     // ==================== Helpers ====================
+
+    private static final String TIMER_LOG_ROUTE = """
+            - route:
+                from:
+                  uri: timer:yaml
+                  steps:
+                    - log:
+                        message: "${body}"
+            """;
+
+    private static final String ARANGODB_ROUTE = """
+            - route:
+                from:
+                  uri: timer:arangodb
+                  steps:
+                    - to:
+                        uri: arangodb
+                        parameters:
+                          database: demo
+            """;
+
+    private static final String MAIN_DEPENDENCIES_WITH_TEST_SCOPE_LAST = """
+                    <dependency>
+                        <groupId>org.apache.camel</groupId>
+                        <artifactId>camel-main</artifactId>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.apache.camel</groupId>
+                        <artifactId>camel-timer</artifactId>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.apache.camel</groupId>
+                        <artifactId>camel-yaml-dsl</artifactId>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.junit.jupiter</groupId>
+                        <artifactId>junit-jupiter</artifactId>
+                        <scope>test</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.apache.camel</groupId>
+                        <artifactId>camel-test-junit6</artifactId>
+                        <scope>test</scope>
+                    </dependency>
+            """;
+
+    private static void assertAddedBeforeTheTestScopeDependency(String pomContent) {
+        int arangodb = pomContent.indexOf("<artifactId>camel-arangodb</artifactId>");
+        int yamlDsl = pomContent.indexOf("<artifactId>camel-yaml-dsl</artifactId>");
+        int testJunit = pomContent.indexOf("<artifactId>camel-test-junit6</artifactId>");
+        assertThat(arangodb).as(pomContent).isPositive();
+        // added after the last Camel dependency that is not test scope, not after camel-test-junit6
+        assertThat(arangodb).as(pomContent).isGreaterThan(yamlDsl).isLessThan(testJunit);
+        // the dependency is added once, and the test scope dependencies are kept
+        assertThat(pomContent.indexOf("<artifactId>camel-arangodb</artifactId>", arangodb + 1)).isNegative();
+        assertThat(pomContent).contains("<artifactId>junit-jupiter</artifactId>");
+    }
+
+    private int runDependencyUpdate(StringPrinter updatePrinter, String... args) throws Exception {
+        DependencyUpdate command = new CamelJBangMain().withPrinter(updatePrinter).command(new DependencyUpdate());
+        String[] all = new String[args.length + 2];
+        all[0] = "--camel-version=4.13.0";
+        all[1] = "--dir=" + workingDir;
+        System.arraycopy(args, 0, all, 2, args.length);
+        CommandLineTestHelper.parse(command, all);
+        return command.doCall();
+    }
+
+    /**
+     * A Camel Main Maven project with the route in src/main/resources/camel/my.camel.yaml, and a pom.xml with the
+     * dependencies, and the Camel BOM and camel-jackson in its dependencyManagement.
+     */
+    private Path createMavenProject(String route, String dependencies) throws Exception {
+        Path routeDir = workingDir.toPath().resolve("src/main/resources/camel");
+        Files.createDirectories(routeDir);
+        Files.writeString(routeDir.resolve("my.camel.yaml"), route);
+        Path pom = workingDir.toPath().resolve("pom.xml");
+        Files.writeString(pom, pom(dependencies));
+        return pom;
+    }
+
+    private static String pom(String dependencies) {
+        return """
+                <?xml version="1.0" encoding="UTF-8"?>
+                <project xmlns="http://maven.apache.org/POM/4.0.0">
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>examples</groupId>
+                    <artifactId>route</artifactId>
+                    <version>1.0.0</version>
+                    <dependencyManagement>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.apache.camel</groupId>
+                                <artifactId>camel-bom</artifactId>
+                                <version>4.13.0</version>
+                                <type>pom</type>
+                                <scope>import</scope>
+                            </dependency>
+                            <dependency>
+                                <groupId>org.apache.camel</groupId>
+                                <artifactId>camel-jackson</artifactId>
+                                <version>4.13.0</version>
+                            </dependency>
+                        </dependencies>
+                    </dependencyManagement>
+                    <dependencies>
+                """ + dependencies.stripIndent().indent(8) + """
+                    </dependencies>
+                </project>
+                """;
+    }
+
+    /**
+     * Adds camel-kafka to the dependencies of the project (the last {@code </dependencies>}: the first one closes the
+     * dependencyManagement).
+     */
+    private static void addCamelKafkaToPom(Path pom) throws Exception {
+        String pomContent = Files.readString(pom);
+        int pos = pomContent.lastIndexOf("    </dependencies>");
+        String kafkaDep = """
+                        <dependency>
+                            <groupId>org.apache.camel</groupId>
+                            <artifactId>camel-kafka</artifactId>
+                        </dependency>
+                """;
+        Files.writeString(pom, pomContent.substring(0, pos) + kafkaDep + pomContent.substring(pos));
+        assertThat(Files.readString(pom)).contains("camel-kafka");
+    }
 
     private void addArangodbToCamelFile() throws Exception {
         File camelFile = new File(workingDir, "src/main/resources/camel/my.camel.yaml");

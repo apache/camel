@@ -3,6 +3,7 @@
 
 xref:ROOT:a2a-component.adoc[Back to A2A Component]
 
+[summary="What the consumer does: agent card at /.well-known/agent-card.json, auth, A2ATaskStore, header filter, maxPayloadSize; dataFormat PAYLOAD, POJO, RAW",summary-hash=04001831]
 == Consumer — Exposing an A2A Agent
 
 The consumer turns a Camel route into an A2A agent. It automatically:
@@ -17,6 +18,7 @@ The consumer turns a Camel route into an A2A agent. It automatically:
 
 The route's `setBody` output becomes the agent's response — the consumer handles all A2A protocol wrapping. The `dataFormat` parameter controls what the route receives as body: extracted text (`PAYLOAD`, default), the full `Message` object (`POJO`), or raw JSON (`RAW`).
 
+[summary="Minimal agent in YAML and Java with validateAuth=false; a full agent-card.json; HTTP+JSON and JSONRPC bindings; AgentCard model and URI overrides",summary-hash=f8a1dfdb]
 === Basic Agent (Local Only)
 
 The simplest possible local A2A agent. Define your agent's capabilities in `agent-card.json`, disable operation auth for local-only use, and let the route handle business logic:
@@ -99,6 +101,7 @@ The component supports the `HTTP+JSON` and `JSONRPC` protocol bindings. The lega
 
 NOTE: The `AgentCard` Java model can deserialize A2A v1.0 fields such as `defaultInputModes` and `defaultOutputModes`, and it also stores unknown JSON properties. URI parameter overrides are limited to `name`, `description`, and `version`; the endpoint resolver preserves card metadata and unknown extension properties from file and bean cards, supplies preview defaults for plain-name routes, and rejects unsupported protocol bindings.
 
+[summary="Card identity from name, description and version URI parameters; supportedInterfaces, derived interface URL, reverse proxies and HTTP 400",summary-hash=b45b94ad]
 === Card from Parameters (Local Only)
 
 For simple or test agents, the card identity fields can be built from URI parameters - no JSON file needed. Because parameter-built cards do not include security schemes, these local-only examples set `validateAuth=false`:
@@ -137,6 +140,7 @@ When the card declares no interfaces, the consumer advertises its configured `pr
 
 If the transport URL differs from the client-facing URL, declare the public URL, binding, and protocol version in `supportedInterfaces` in the file or bean card. This applies when a reverse proxy rewrites the host or path or terminates TLS. The A2A consumer does not interpret `Forwarded` or `X-Forwarded-*` headers itself. Declared interfaces are served even when the transport supplies no usable request URL. Without a configured address, such a request returns HTTP 400.
 
+[summary="protocolBinding=JSONRPC with a single POST endpoint; supported methods; content types; colon paths broken in platform-http-vertx before 4.25",summary-hash=95f25954]
 === JSON-RPC Protocol Binding
 
 By default, the consumer uses the REST binding (HTTP+JSON with colon-notation paths like `/message:send`). To use JSON-RPC 2.0 (single `POST /` endpoint), set `protocolBinding` to `JSONRPC`. The legacy aliases `rest` and `jsonrpc` are also accepted.
@@ -164,6 +168,7 @@ REST requests and responses use `application/a2a+json`. JSON-RPC requests and re
 
 The REST paths use the custom-method convention of Google APIs, with a colon in the path (for example `/message:send` and `/tasks/\{id}:cancel`). Before Camel 4.25, `camel-platform-http-vertx` read such a colon as the start of a path parameter, so these routes collided: `POST /message:stream` could be handled as `SendMessage`, and `POST /tasks/\{id}:subscribe` as `CancelTask`. On those versions, use `protocolBinding=JSONRPC` with platform-http, or `httpServerComponent=undertow` or `httpServerComponent=jetty`.
 
+[summary="OAuth 2.0, OIDC, API key and HTTP bearer schemes; validateAuth defaults to true and fails closed with 401; securityRequirements OR/AND semantics",summary-hash=ee59e041]
 === Authentication
 
 The component supports OAuth 2.0, OpenID Connect, API key, and HTTP bearer security schemes.
@@ -183,6 +188,7 @@ NOTE: The component scopes built-in task and push-notification operations to the
 
 `securityRequirements` follows A2A v1.0 semantics: multiple requirement objects are alternatives (OR), while multiple schemes inside one requirement must all be satisfied together (AND). The `list` array contains required scopes. The legacy A2A draft field `security` is accepted on input and converted to `securityRequirements`; new cards should use `securityRequirements`.
 
+[summary="oauthProfile with camel-oauth: JWKS, issuer, audience, token introspection; camel.oauth properties; oidc card scheme; CamelA2AUserProfile property",summary-hash=18f633c5]
 ==== OAuth / OIDC Authentication
 
 Validate incoming bearer tokens via the `camel-oauth` SPI. When an `oauthProfile` is configured, the consumer validates JWT signatures (via JWKS), expiry, issuer, and audience — or uses RFC 7662 token introspection for opaque tokens. Requires `camel-oauth` on the classpath.
@@ -237,6 +243,7 @@ The agent card must declare the security scheme:
 
 When authentication succeeds, the `CamelA2AUserProfile` exchange property is populated with a `Map<String, Object>` containing the authenticated user's profile (subject, issuer, scopes, claims). When using OAuth/OIDC, the full `OAuthTokenValidationResult` is also available as the `CamelOAuthTokenValidationResult` exchange property. See <<_caller_profile,Caller Profile>> for how the profile is derived.
 
+[summary="apiKey and apiKeyHeader (default Authorization, often X-API-Key); apiKeySecurityScheme in the card; location header, query or cookie",summary-hash=1c5ffd79]
 ==== API Key Authentication
 
 The `apiKeyHeader` parameter controls which HTTP header carries the API key. It defaults to `Authorization`. A common override is `X-API-Key`:
@@ -284,6 +291,7 @@ The agent card must declare an `apiKey` security scheme:
 
 When the scheme declares `location=header` and `name`, that header name takes precedence over `apiKeyHeader`. The component also supports `location=query` and `location=cookie` for API key schemes.
 
+[summary="Static bearerToken option with an httpAuthSecurityScheme bearer in the card; the agent card endpoint is always public",summary-hash=b33d235a]
 ==== Bearer Token
 
 [source,yaml]
@@ -327,6 +335,7 @@ The agent card must declare an `http` bearer security scheme:
 
 NOTE: The agent card endpoint (`GET /.well-known/agent-card.json`) is always public — clients need it for discovery before they can authenticate.
 
+[summary="CamelA2AUserProfile per scheme: token subject, issuer, scopes, claims; sub, username, client_id or azp; API key and static bearer callers share tasks",summary-hash=d4b71d51]
 ==== Caller Profile
 
 The consumer derives the caller profile from the security schemes it validated, and sets it as the `CamelA2AUserProfile` exchange property of the exchange the route processes:
@@ -349,6 +358,7 @@ When a security requirement combines several schemes, such as an API key and an 
 
 Tasks and push notification configurations belong to the caller that created the task: the issuer and subject of a token, or for a token without subject the issuer and its user name, else its client. Callers that authenticate with the same API key or static bearer token share their tasks.
 
+[summary="Progress events with the a2a:emit Simple function or A2AProgress.emit, YAML and Java; capabilities.streaming=true; INPUT_REQUIRED; use script EIP",summary-hash=6868ba26]
 === SSE Streaming with `${a2a:emit()}`
 
 Agents can emit progressive status updates during processing using the `${a2a:emit()}` Simple language function. Clients receive these as Server-Sent Events (SSE).
@@ -426,6 +436,7 @@ steps:
 
 NOTE: Use `script` EIP (not `setBody`) for `${a2a:emit()}` calls — `script` evaluates the expression for its side effect without changing the message body. Use `setBody` only for the final response.
 
+[summary="a2aSubTask EIP: emitBefore, emitAfter, emitOnError, failIfNoTaskContext; emitArtifact, emitMessage; maxTaskHistory; SSE heartbeat and queue capacity",summary-hash=2dda4522]
 === Scoped progress updates with `a2aSubTask`
 
 Camel routes can group related work with the `a2aSubTask` EIP and emit progress updates before, after, or when the grouped steps fail.
@@ -538,6 +549,7 @@ SSE streaming parameters:
 * `sseHeartbeatInterval` (default 15,000 ms / 15 seconds) — interval for SSE keep-alive heartbeat comments (`:` lines) sent to prevent proxies from closing idle connections. Independent from `asyncTimeout`.
 * `sseQueueCapacity` (default 1,000) — maximum SSE events buffered per streaming connection. When the queue is full, new events are dropped with a warning log. Prevents unbounded memory growth from slow clients.
 
+[summary="returnImmediately returns a SUBMITTED task polled with GetTask; asyncTimeout; per-request blocking and historyLength; no effect on streaming",summary-hash=2b6c2893]
 === Async Tasks with `returnImmediately`
 
 For long-running operations, enable `returnImmediately` to return a `SUBMITTED` task immediately. The route processes in the background, and clients poll with `GetTask`:
@@ -580,6 +592,7 @@ NOTE: `returnImmediately` has no effect on streaming operations (`SendStreamingM
 says: with both bindings, the consumer streams the updates of the task, also when the endpoint option or the
 configuration of the request sets `returnImmediately`.
 
+[summary="Calling an A2A producer from an agent route: CamelA2ARequestTaskId and related headers, CamelA2AReplyTaskState, CamelA2AReplyType, message IDs",summary-hash=4ac60014]
 === Calling another agent
 
 An agent route can call an A2A producer directly. The producer uses its `operation` option,
@@ -628,6 +641,7 @@ are preserved even when their values match the incoming IDs.
 The worker's result body becomes the outer reply content. Its task ID, state and response type
 remain available as producer results, while the outer consumer completes its own task.
 
+[summary="Webhooks via CreateTaskPushNotificationConfig: parallel dispatch, auth, pushRetryAttempts, pushRetryBackoffMs, 410 cleanup, SSRF checks",summary-hash=1c6ec461]
 === Push Notifications
 
 Agents that use `returnImmediately` can deliver updates via webhooks. Clients register a webhook URL via `CreateTaskPushNotificationConfig`, and the component's built-in `PushNotificationDispatcher` sends status updates to registered URLs.
@@ -653,6 +667,7 @@ Push notification dispatch features:
 * *410 Gone auto-cleanup* — webhooks returning HTTP 410 are automatically deregistered
 * *SSRF protection* — webhook URLs are validated at registration time (blocks private IPs, loopback, link-local, wildcard, and cloud metadata addresses). Non-loopback webhook URLs must use HTTPS. Set `allowLocalWebhookUrls=true` to permit loopback URLs (plain HTTP allowed) for local development only
 
+[summary="maxConcurrentTasks and taskQueueSize; ServerBusyError HTTP 429 or JSON-RPC -32000 per sync, async and streaming path; task store lock",summary-hash=a1b6f6a5]
 === Capacity Limiting
 
 The in-memory task store uses one write lock across tasks. At capacity, finding the oldest terminal task scans the stored tasks, and eviction scans the message ID mappings. Writes to other tasks can wait for those scans.
@@ -697,6 +712,7 @@ The error response follows the A2A error model: REST returns HTTP 429 with `Serv
 
 On shutdown, queued tasks are marked `FAILED` and subscribers are notified.
 
+[summary="maxPayloadSize, default 6 MiB; larger requests get HTTP 413 or a JSON-RPC error; YAML example",summary-hash=70276fb1]
 === Payload Size Limits
 
 The consumer enforces `maxPayloadSize` (default 6,291,456 bytes / 6 MiB) on incoming request bodies. Requests exceeding this limit receive HTTP 413 (REST) or a JSON-RPC error.
@@ -715,6 +731,7 @@ The consumer enforces `maxPayloadSize` (default 6,291,456 bytes / 6 MiB) on inco
                 expression: "final response"
 ----
 
+[summary="camel.rest.enableCors=true adds Access-Control headers, including A2A-Version and A2A-Extensions, and OPTIONS preflight handlers",summary-hash=7f87e13b]
 === CORS Support
 
 To enable CORS (required when browsers call your agent directly), set the REST configuration:
@@ -726,6 +743,7 @@ camel.rest.enableCors=true
 
 The consumer automatically adds `Access-Control-*` headers (including A2A-specific headers like `A2A-Version` and `A2A-Extensions`) and registers OPTIONS preflight handlers for all A2A paths.
 
+[summary="capabilities.extensions and the A2A-Extensions request header; validation and required extensions; CamelA2AExtensions; A2AExtensionHandler beans",summary-hash=3d7b6e17]
 === A2A Extensions
 
 The agent card can advertise protocol extensions in `capabilities.extensions`. For protected operation routes, clients can request extensions with the `A2A-Extensions` HTTP header as a comma-separated list of extension URIs.
@@ -734,6 +752,7 @@ The consumer validates requested extensions against the resolved agent card. If 
 
 Routes can branch directly on `CamelA2AExtensions`. For reusable behavior, register one or more `org.apache.camel.component.a2a.extension.A2AExtensionHandler` beans in the Camel registry. A handler is matched by extension URI and is invoked before and after route processing when that extension is negotiated. The handler receives the full `AgentExtension` declaration from the agent card, including `params`.
 
+[summary="Table of REST binding paths and operations (message:send, message:stream, tasks, push configs); basePath; ListTasks filters, pageSize and pageToken",summary-hash=9f23406a]
 === Consumer REST API Paths
 
 When using the default REST protocol binding, the consumer registers these HTTP endpoints:
@@ -791,6 +810,7 @@ All paths are prefixed with `basePath` if configured. When using JSON-RPC bindin
 
 The built-in `ListTasks` consumer applies `contextId`, `status`, `statusTimestampAfter`, `pageSize`, `pageToken`, `includeArtifacts`, and `historyLength`. `pageSize` defaults to `50` and is capped at `100`. `pageToken` values returned by the consumer are opaque cursor tokens containing a snapshot of the filtered task IDs for that listing. Clients must send the token back unchanged with the same filters; numeric offsets are rejected.
 
+[summary="Table of error conditions to HTTP status and error codes (401, 403, 405, 413, 429, 404, 409); ErrorInfo reasons; JSON-RPC error codes",summary-hash=d0730889]
 === Consumer Error Responses
 
 REST binding responses use the A2A v1.0 error wrapper with an `error` object. The `ErrorInfo.reason` detail maps back to these component error names:

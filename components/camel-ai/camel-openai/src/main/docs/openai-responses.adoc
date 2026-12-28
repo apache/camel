@@ -148,6 +148,7 @@ YAML::
 
 Streaming is not supported on this operation; use `chat-completion` for streaming.
 
+[summary="MCP and route tools in the Responses tool loop: maxToolIterations, maxAgenticTokens, CamelOpenAIToolIterations; autoToolExecution=false",summary-hash=5945158f]
 == Tools
 
 Like `chat-completion`, the operation exposes the tools of the MCP servers configured with `mcpServer.*` and the route

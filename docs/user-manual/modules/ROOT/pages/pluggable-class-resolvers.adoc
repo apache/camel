@@ -7,6 +7,7 @@ would not fit.
 When running Camel on platforms such as Spring Boot, Quarkus, or Apache Karaf,
 then Camel uses platform specific resolvers to support classloading in these runtimes.
 
+[summary="The spi resolvers: ClassResolver, FactoryFinderResolver, PackageScanClassResolver, PackageScanResourceResolver, ResourceResolver",summary-hash=ea3dfa7f]
 == SPI providers
 
 The pluggable resolvers are in the `org.apache.camel.spi` package:
@@ -24,6 +25,7 @@ such as the components, languages and data formats by their name.
 scheme is discovered from `META-INF/services/org/apache/camel/resource-resolver/<scheme>`.
 |===
 
+[summary="Set a custom resolver with setClassResolver or addContextPlugin on the context extension; Camel Main picks one up from the Registry",summary-hash=b14388ee]
 == Configuration of a custom class resolver
 
 To instruct Camel to use your own custom resolver, set it on the `CamelContext` (`setClassResolver`), or on its

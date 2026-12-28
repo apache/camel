@@ -13,7 +13,9 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.6 to 4.7
 
-=== API changes
+=== camel-api - ValidatorKey and TransformerKey moved to org.apache.camel.spi
+
+[.upgrade-impact-breaking]#Breaking#
 
 The class `org.apache.camel.impl.engine.ValidatorKey` moved to `org.apache.camel.spi.ValidatorKey`.
 The class `org.apache.camel.impl.engine.TransformerKey` moved to `org.apache.camel.spi.TransformerKey`.
@@ -21,13 +23,17 @@ The class `org.apache.camel.impl.engine.TransformerKey` moved to `org.apache.cam
 The `org.apache.camel.spi.RestRegistry` method `addRestService` has added `boolean contractFirst` parameter to define
 if the Rest service is _contract-first_ or _code-first_.
 
-=== Camel Kotlin deprecation
+=== camel-kotlin-dsl - deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 Camel Kotlin DSL is deprecated.
 
 === Camel Spring Boot
 
-==== camel-debug-starter
+==== camel-debug-starter - debugger moved from camel-spring-boot, enabled by default
+
+[.upgrade-impact-breaking]#Breaking#
 
 Using camel debugger with Spring Boot is now moved from `camel-spring-boot` into `camel-debug-starter` where you can configure the debugger
 via `camel.debug.` options in `application.properties`.
@@ -35,7 +41,9 @@ via `camel.debug.` options in `application.properties`.
 The `camel-debug-starter` now has `camel.debug.enabled=true` by default to let the debugger be installed out of the box,
 by having the JAR on the classpath (as intended). You can turn this off via `camel.debug.enabled=false`.
 
-=== DSL
+=== camel-core - Load Balancer EIP: balancers renamed, and WireTap EIP deep-copy
+
+[.upgrade-impact-breaking]#Breaking#
 
 The WireTap EIP in copy mode, will now do a deep-copy if the message body is of `StreamCache` type to make access to the message body thread-safe.
 
@@ -86,11 +94,15 @@ To:
 </route>
 ----
 
-=== camel-cloud
+=== camel-cloud - deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 The camel-cloud component has been deprecated.
 
-=== camel-core
+=== camel-core - EndpointRegistry is a Map, type converter statistics are immutable
+
+[.upgrade-impact-breaking]#Breaking#
 
 Add default values to `ThrottlingExceptionRoutePolicy` route policy.
 
@@ -100,7 +112,9 @@ instead of being a parameterized type. This may cause some compilation failures 
 The statistics collector in the registry has been made immutable. As such, enabling collection of statistics has to be done
 prior to creating the type converter registry
 
-=== camel-health
+=== camel-health - consumer check follows auto-startup, DOWN during route restarts
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Routes that have been set to **not** auto-startup are reported as UP in health-checks.
 We have now implemented similar logic for the consumer health check as well. In this case, the route and consumer health check
@@ -113,7 +127,9 @@ The `SupervisingRouteController` has now been pre-configured to report `DOWN` du
 giving up starting a route. It is the `UnhealthyOnExhausted` and `UnhealthyOnRestarting` options that have been changed to be default `true`.
 To have previous behavior, you can set these options to `false`.
 
-=== camel-as2
+=== camel-as2 - server requires the configured encryption and signature
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `camel-as2` component has been updated so that the client can compress a MIME body before signing or compress a MIME body before signing and encrypting as described in
 sections https://datatracker.ietf.org/doc/html/rfc5402/#section-3.2[3.2] and https://datatracker.ietf.org/doc/html/rfc5402/#section-3.5[3.5] of https://datatracker.ietf.org/doc/html/rfc5402/[rfc 5402].
@@ -156,15 +172,21 @@ and 'encrypted-signed-compressed'.
 | *encrypted-signed-compressed* | decryption-failure | decryption-failure | |
 |===
 
-=== camel-cloudevents
+=== camel-cloudevents - API moved into camel-api
+
+[.upgrade-impact-breaking]#Breaking#
 
 Moved the `camel-cloudevents` api into `camel-api` and removed the `camel-cloudevents` dependency from all components that provide CloudEvent transformers.
 
-=== camel-crypto
+=== camel-crypto - PGP moved to camel-crypto-pgp
+
+[.upgrade-impact-breaking]#Breaking#
 
 PGP dataformat functionality was extracted from `camel-crypto` JAR and placed into `camel-crypto-pgp`.
 
-=== camel-debug
+=== camel-debug - messageHistoryOnBreakpointAsXml includes the current node
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The debugger (using `org.apache.camel.spi.BacklogDebugger`) used for tooling such as IDEA and Visual Studio, is fixed
 to work better out-of-the-box by just having `camel-debug` JAR or `camel-debug-starter` (for Spring Boot) on the classpath.
@@ -172,12 +194,16 @@ to work better out-of-the-box by just having `camel-debug` JAR or `camel-debug-s
 An internal change is that the MBean operation `messageHistoryOnBreakpointAsXml` on `ManagedBacklogDebugger` now includes
 the current node as last message history, which was expected by IDEA tooling, to make it function again.
 
-=== camel-file
+=== camel-file - idempotent consumer runs in eager mode
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When using `idempotent=true` then the file consumer will now run in eager mode, and `add` the file to the repository
 before processing, and call `confirm` when done. Setting `idempotentEager=false` will use the old behaviour.
 
-=== camel-hashicorp-vault
+=== camel-hashicorp-vault - camel.vault.hashicorp.engine removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `HashicorpVaultPropertiesFunction` from the hashicorp vault has been changed to avoid declaring statically the Vault Engine.
 
@@ -189,7 +215,9 @@ You can now use the following syntax:
 
 Where engine will be the Hashicorp Vault Engine to be used. This means you'll be able to use multiple engines at the same time. More details at CAMEL-20775 issue.
 
-=== camel-jetty / camel-servlet / camel-undertow
+=== camel-jetty, camel-servlet, camel-undertow - servlet request and response headers removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 When using embedded HTTP server (consumer) then the headers `CamelHttpServletRequest` and `CamelHttpServletResponse`
 has been removed.
@@ -210,16 +238,22 @@ ServletRequest request = exchange.getMessage(HttpMessage.class).getRequest();
 ServletResponse response = exchange.getMessage(HttpMessage.class).getResponse();
 ----
 
-=== camel-pubnub
+=== camel-pubnub - PubNub client 9, wherenow operation removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 Upgraded PubNub client from v6 to v9 and the `wherenow` operation is removed due to no longer present in the client.
 
-=== camel-seda / camel-disruptor
+=== camel-seda, camel-disruptor - deep-copy of a StreamCache body for InOnly
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When using `InOnly` exchange pattern then the producer makes a copy of the message to be added to the queue.
 Camel will now do a deep-copy if the message body is of `StreamCache` type to make access to the message body thread-safe.
 
-=== camel-spring-security
+=== camel-spring-security - route policies use AuthorizationManager
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-spring-security` component has been updated to improve readiness for Spring Security 7.x. Since Spring Security 5.8 the `AccessDecisionManager` interface and the related cooperating classes have been deprecated in favor of `AuthorizationManager` based patterns.
 If you are creating Spring Security route policies in your code, you must now refactor them to be based on an `AuthorizationManager`.
@@ -246,7 +280,9 @@ authorizationPolicy.setAuthorizationManager(AuthorityAuthorizationManager.hasRol
 This new pattern supports a more expressive language to define your own authorization rules, exposing the full power of the Spring Security framework to Camel route policies.
 See the https://docs.spring.io/spring-security/reference/5.8/migration/servlet/authorization.html#servlet-replace-permissionevaluator-bean-with-methodsecurityexpression-handler[spring documentation] for further details on how to migrate your custom code from `AccessDecisionManager` to `AuthorizationManager`.
 
-=== camel-jbang
+=== Camel CLI - generate commands moved to a plugin
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `generate` commands has been moved into separate plugin which you need to install first to be able to use.
 
@@ -257,7 +293,9 @@ camel plugin add generate
 
 TIP: You can see the list of available plugins using `camel plugin get --all`.
 
-=== camel-test
+=== camel-test - CamelTestSupport methods deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 As part of CAMEL-20785, we have started to rework the `CamelTestSupport` class. At this point, it should be highly compatible with
 previous versions, as we are laying down the foundations for greater cleanups in the future. However, several methods have been

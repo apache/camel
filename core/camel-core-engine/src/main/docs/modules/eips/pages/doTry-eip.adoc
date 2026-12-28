@@ -27,12 +27,14 @@ The reason is that
 `doTry ... doCatch ... doFinally` is in fact its own error handler and mimics how try/catch/finally works in Java.
 ====
 
+[summary="The generated table of options of the Do Try EIP",summary-hash=a2c40cd3]
 == EIP options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="A route with doTry, doCatch for IOException and IllegalStateException, and doFinally, in Java, XML and YAML",summary-hash=c6116887]
 == Using doTry ... doCatch ... doFinally
 
 In the route below we have all of them in action:
@@ -104,6 +106,7 @@ YAML::
 ----
 ====
 
+[summary="doCatch with an onWhen predicate on the exception message, plus a second doCatch for CamelExchangeException; Java, XML, YAML",summary-hash=6445aa06]
 === Using onWhen with doCatch
 
 You can use xref:manual::predicate.adoc[Predicates] with `doCatch` to make it determine at runtime if the block should be triggered or not.
@@ -196,6 +199,7 @@ YAML::
 ----
 ====
 
+[summary="Where end() goes in Java DSL (after doFinally or the last doCatch), endDoTry(); a doTry needs a doCatch or doFinally to start",summary-hash=03a889b0]
 === Use end() to end the block
 
 When using Java DSL you must use `end()` to indicate where the try ... catch ... finally block ends.
@@ -206,6 +210,7 @@ TIP: Instead of `end()` you can use `endDoTry()` to end and _return back_ to the
 
 A `doTry` must have one or more `doCatch` or `doFinally` blocks, otherwise the route fails to start.
 
+[summary="doCatch blocks tried in order, first match wins; causes matched from the root up, onWhen; unlike onException; EXCEPTION_CAUGHT",summary-hash=81f6076c]
 === How doCatch matches an exception
 
 The `doCatch` blocks are tried in the order they are defined, and the first `doCatch` that matches is used
@@ -218,6 +223,7 @@ For example, if a `doCatch(IOException.class)` is defined before a `doCatch(Runt
 
 The `Exchange.EXCEPTION_CAUGHT` exchange property contains the thrown exception (and not the cause that matched).
 
+[summary="doCatch and doFinally see the message as the failed step left it; keep the original body in a variable; file moveFailed",summary-hash=ca423222]
 === The message in doCatch and doFinally
 
 The `doCatch` and `doFinally` blocks continue with the same exchange, and the message is as the steps of the `doTry`
@@ -227,6 +233,7 @@ such as with `setVariable("original", body())`, and set it back with `setBody(va
 With a file consumer, you can also leave the exception unhandled (not caught by a `doCatch`), and let the
 `moveFailed` option of the consumer move the original file.
 
+[summary="Uncaught exceptions skip onException, redelivery and dead letter channel; caller error handler with direct; suppressed doFinally errors",summary-hash=93157ec2]
 === Exceptions that are not caught
 
 An exception that is not caught by any `doCatch` (or an exception that is thrown in a `doCatch` or `doFinally` block)
@@ -240,11 +247,13 @@ If an exception is thrown in the `doFinally` block while an exception from the `
 is still not handled, then the original exception is kept and the exception from the `doFinally` block is added
 as a suppressed exception.
 
+[summary="stop() inside doTry or doCatch stops routing and the doFinally block does not run",summary-hash=754def17]
 === Stopping inside doTry
 
 Using `stop()` inside the `doTry` or `doCatch` block stops routing the message, and the `doFinally` block
 is not executed.
 
+[summary="Java DSL pitfall with nested doTry: catch blocks bind to the inner doTry; use endDoTry() to end the inner blocks",summary-hash=6f9e474c]
 === Nested doTry ... doCatch
 
 When nesting `doTry ... doCatch` from an outer `doTry ... doCatch` EIP,

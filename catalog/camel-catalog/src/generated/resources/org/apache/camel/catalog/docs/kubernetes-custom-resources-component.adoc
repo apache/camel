@@ -24,6 +24,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="listCustomResources, listCustomResourcesByLabels, getCustomResource, deleteCustomResource, createCustomResource, updateCustomResource",summary-hash=08723c55]
 == Supported producer operation
 
 - `listCustomResources`
@@ -33,6 +34,7 @@ include::partial$component-endpoint-headers.adoc[]
 - `createCustomResource`
 - `updateCustomResource`
 
+[summary="YAML route doing listCustomResources with the namespace and CamelKubernetesCRDName, CRDGroup, CRDScope, CRDVersion, CRDPlural headers",summary-hash=e86c6428]
 == Example
 
 The following route lists the custom resources of one kind in the `default` namespace.

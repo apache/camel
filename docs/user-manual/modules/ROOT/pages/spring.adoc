@@ -9,10 +9,12 @@ Apache Camel is designed to work first class with Spring in a number of ways, su
 * Camel works with Spring transactions
 * Camel works with Spring testing
 
+[summary="Points to the Camel Spring Boot documentation",summary-hash=6e0ca660]
 == Using Camel on Spring Boot
 
 See the Camel Spring Boot documentation.
 
+[summary="Classic Spring XML with the XML DSL; links to the Spring XML page, and Spring Main to run XML files without Spring Boot",summary-hash=d3467f88]
 == Using Camel with Spring XML files
 
 Using Camel with Spring XML files, is a classic way, of using XML DSL with Camel.
@@ -23,6 +25,7 @@ To use Camel with Spring XML files see the xref:spring-xml-extensions.adoc[Sprin
 
 To run Spring XML files from a main class (without Spring Boot), see xref:components:others:spring-main.adoc[Spring Main].
 
+[summary="No camel-spring-javaconfig; without Spring Boot define a SpringCamelContext @Bean with camel-spring and add the RouteBuilder yourself",summary-hash=1bb71e38]
 == Using Camel with plain Spring Java configuration
 
 There is no `camel-spring-javaconfig` module.
@@ -46,6 +49,7 @@ public class CamelConfig {
 }
 ----
 
+[summary="Spring dependency injection with Camel on Spring Boot: inject CamelContext, Endpoint and other Camel resources",summary-hash=96f5790b]
 == Using Spring dependency injection
 
 Spring dependency injection is integrated first-class when using Camel and Spring together.
@@ -53,14 +57,17 @@ Spring dependency injection is integrated first-class when using Camel and Sprin
 For example when using Camel on Spring Boot, then you can use any kind of Spring dependency and
 be able to inject Camel resources such as `CamelContext`, xref:endpoint.adoc[Endpoint] and many more.
 
+[summary="Link to the Using Property Placeholder page",summary-hash=2d3f29e9]
 == Using Camel with Spring configuration and property placeholders
 
 See xref:using-propertyplaceholder.adoc[Using Property Placeholder] documentation.
 
+[summary="Link to the Transactional Client EIP",summary-hash=b7181fd2]
 == Using Camel with Spring transactions
 
 See xref:components:eips:transactional-client.adoc[Transactional Client] EIP.
 
+[summary="Links to camel-test-spring-junit5 and camel-test-spring-junit6",summary-hash=5f23b133]
 == Using Camel with Spring testing
 
 See xref:components:others:test-spring-junit5.adoc[camel-test-spring-junit5] and xref:components:others:test-spring-junit6.adoc[camel-test-spring-junit6] documentation.

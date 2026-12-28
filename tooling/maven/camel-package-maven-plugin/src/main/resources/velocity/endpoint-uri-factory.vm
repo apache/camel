@@ -50,7 +50,12 @@ import org.apache.camel.spi.EndpointUriFactory;
 @Generated("${generatorClass}")
 public class ${className} extends ${psn} implements EndpointUriFactory {
 
-    private static final String BASE = "${model.syntax.replaceFirst($model.scheme, "")}";
+#if ( $model.syntax.startsWith($model.scheme) )
+    #set ( $base = $model.syntax.substring($model.scheme.length()) )
+#else
+    #set ( $base = $model.syntax )
+#end
+    private static final String BASE = "${base}";
 #if ( $model.alternativeSchemes )
     #set ( $alt = $model.alternativeSchemes.split(",") )
     private static final String[] SCHEMES = new String[]{#foreach($s in $alt)"$s"#if($foreach.hasNext), #end#end};

@@ -18,6 +18,7 @@ with automatic fails over if that JVM dies.
 This can be beneficial if you need to consume from some legacy back end that either doesn't support concurrent
 consumption or due to commercial or stability reasons, you can only have a single connection at any point in time.
 
+[summary="Prefix an endpoint with zookeeper-master and a logical lock name for one consumer in the cluster, in Java, XML, YAML; like exclusive consumers",summary-hash=ade7cfb8]
 == Using the master endpoint
 
 Prefix any camel endpoint with **zookeeper-master:someName:** where _someName_ is a logical name and is
@@ -60,6 +61,7 @@ The above simulates the [Exclusive Consumers](http://activemq.apache.org/exclusi
 ActiveMQ; but on any third party JMS provider that maybe doesn't support exclusive consumers.
 
 
+[summary="zookeeper-master:name:endpoint runs any endpoint in master/slave mode; the tables of options and headers",summary-hash=2716ffbd]
 == URI format
 
 ----
@@ -76,6 +78,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Consume files on one active node in Java, XML, YAML; zooKeeperUrl default localhost:2181, ZOOKEEPER_URL env, zookeeper.password property",summary-hash=267d3cc8]
 == Examples
 
 You can protect a clustered Camel application to only consume files from one active node.
@@ -137,6 +140,7 @@ export ZOOKEEPER_URL="myzookeeper:2181"
 
 When no `zooKeeperPassword` is configured, the password can also be set with the `zookeeper.password` system property.
 
+[summary="MasterRoutePolicy with zooKeeperUrl and groupName on a route with noAutoStartup, to start and stop it as master; Java example",summary-hash=f1d557ab]
 === Master RoutePolicy
 
 You can also use a `RoutePolicy` to control routes in master/slave mode.

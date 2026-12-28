@@ -5,6 +5,7 @@ The Keycloak consumer allows you to poll and consume events from a Keycloak inst
 
 For an overview of the Keycloak component, see xref:ROOT:keycloak-component.adoc[Keycloak Component].
 
+[summary="User events and admin events; polling with fingerprint deduplication; first poll reads maxResults, later polls page through all new events",summary-hash=8e577a03]
 == Overview
 
 The consumer supports two types of events:
@@ -23,6 +24,7 @@ A poll after a long outage of a busy realm can therefore be large: it reads all 
 (see the event expiration of the realm), and creates their exchanges before it routes them. `maxResults` does not limit
 the size of such a poll, only the size of each page.
 
+[summary="Consumer authentication like the producer: KeycloakConfiguration with serverUrl, realm, accessToken or username/password; Java and YAML",summary-hash=194c3be0]
 == Configuration
 
 The consumer supports the same authentication methods as the producer (access token, refresh token, username/password, or client credentials):
@@ -79,6 +81,7 @@ camel:
 ----
 ====
 
+[summary="keycloak:adminEvents with eventType=admin-events, choice on operationType CREATE/UPDATE/DELETE, AdminEventRepresentation authDetails; Java, YAML",summary-hash=db3bef95]
 == Consuming Admin Events
 
 Admin events are generated when administrative operations are performed in Keycloak, such as creating users, assigning roles, or updating realm settings.
@@ -192,6 +195,7 @@ YAML::
 ----
 ====
 
+[summary="eventType=events, choice on type LOGIN, LOGIN_ERROR, LOGOUT, REGISTER; EventRepresentation userId, ipAddress, details; Java and YAML",summary-hash=62692465]
 == Consuming User Events
 
 User events track user activities such as logins, logouts, registration, password changes, and more.
@@ -341,6 +345,7 @@ YAML::
 ----
 ====
 
+[summary="Filter options operationTypes, types, dateFrom and dateTo in epoch millis, user, client, ipAddress; Java and YAML examples",summary-hash=acb536c4]
 == Filtering Events
 
 You can filter events using various options to narrow down the events you want to consume:
@@ -448,8 +453,10 @@ YAML::
 ----
 ====
 
+[summary="Example routes: an audit trail to Kafka and JDBC, security monitoring of failed logins, user activity analytics",summary-hash=e3b0c442]
 == Event Processing Patterns
 
+[summary="Admin events as JSON audit records to Kafka and an audit_trail table via jdbc useHeadersAsParameters and CamelJdbcParameters; Java, YAML",summary-hash=067986f1]
 === Audit Trail
 
 The route below sends each admin event as a JSON audit record to Kafka, and inserts the same record into an
@@ -546,6 +553,7 @@ YAML::
 ----
 ====
 
+[summary="Aggregate LOGIN_ERROR events by ipAddress, completionSize 5 within completionTimeout 5 minutes, then alert and block the IP; Java, YAML",summary-hash=370cbd26]
 === Security Monitoring
 
 [tabs]
@@ -613,6 +621,7 @@ YAML::
 ----
 ====
 
+[summary="LOGIN and LOGOUT events mapped to analytics data (userId, sessionId, clientId), sent to a bean and indexed in Elasticsearch; Java, YAML",summary-hash=ae1a0f22]
 === User Activity Analytics
 
 [tabs]
@@ -686,6 +695,7 @@ YAML::
 ----
 ====
 
+[summary="Table: realm, eventType, maxResults, first, initialDelay, delay; filters client, user, dateFrom, types, operationTypes, authUser, resourcePath",summary-hash=b12712ad]
 == Consumer Options
 
 The consumer supports the following configuration options:
@@ -723,6 +733,7 @@ The consumer supports the following configuration options:
 | `resourcePath` | | Filter by resource path
 |===
 
+[summary="Headers set by the consumer: CamelKeycloakEventType, CamelKeycloakEventId (event timestamp), CamelKeycloakRealmName",summary-hash=558199c2]
 == Exchange Headers
 
 The consumer sets the following headers on the exchange:
@@ -736,6 +747,7 @@ The consumer sets the following headers on the exchange:
 | `CamelKeycloakRealmName` | Realm name where the event occurred
 |===
 
+[summary="The body is an EventRepresentation for user events, an AdminEventRepresentation for admin events",summary-hash=ce1da380]
 == Message Body
 
 The message body contains:
@@ -743,6 +755,7 @@ The message body contains:
 * For user events: `org.keycloak.representations.idm.EventRepresentation`
 * For admin events: `org.keycloak.representations.idm.AdminEventRepresentation`
 
+[summary="Component configuration plus routes for admin event audit to Kafka, user activity analytics and failed login monitoring; Java, YAML",summary-hash=31f0bf79]
 == Complete Consumer Example
 
 [tabs]
@@ -913,10 +926,12 @@ camel:
 ----
 ====
 
+[summary="Event saving must be enabled in the Keycloak realm before consuming: admin events and user events settings",summary-hash=1e64d739]
 == Enabling Events in Keycloak
 
 Before consuming events, you must enable event logging in Keycloak:
 
+[summary="Admin Console steps: Realm Settings, Events tab, Admin Events Settings, Save Events and optional Include Representation",summary-hash=cc22a478]
 === Enable Admin Events
 
 1. Login to Keycloak Admin Console
@@ -926,6 +941,7 @@ Before consuming events, you must enable event logging in Keycloak:
    - Toggle **Save Events**: ON
    - Toggle **Include Representation**: ON (optional, for detailed event data)
 
+[summary="User Events Settings: Save Events, Expiration, Event Listeners jboss-logging, and the Saved Types to keep",summary-hash=fca822d7]
 === Enable User Events
 
 1. In the same **Events** tab
@@ -935,6 +951,7 @@ Before consuming events, you must enable event logging in Keycloak:
    - Add **Event Listeners**: `jboss-logging` (default)
    - Select **Saved Types**: Choose which event types to save (LOGIN, LOGOUT, etc.)
 
+[summary="Fingerprints from timestamp and event properties; latest timestamp fingerprints kept between polls; cache of at most 1000",summary-hash=81930d8a]
 == Event Deduplication
 
 The consumer uses fingerprint-based deduplication to prevent processing the same event multiple times:

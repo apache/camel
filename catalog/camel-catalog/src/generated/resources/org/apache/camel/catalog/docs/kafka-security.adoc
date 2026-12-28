@@ -1,0 +1,399 @@
+= Kafka - Security
+:tabs-sync-option:
+
+xref:ROOT:kafka-component.adoc[Back to Kafka Component]
+
+How to secure the connection of the Kafka component to the brokers: TLS, with the Camel JSSE configuration or the Kafka `ssl.*` options, and SASL authentication.
+
+[summary="sslContextParameters with CamelSslEngineFactory overrides Kafka ssl.* options and ssl. additionalProperties; sslEndpointAlgorithm still applies",summary-hash=4e06c4e0]
+== TLS with sslContextParameters
+
+When `sslContextParameters` is configured, Camel creates Kafka TLS engines with its `CamelSslEngineFactory` and the `SSLContext` created from those parameters. The complete Camel JSSE configuration is applied, including key and trust managers, cipher suites, enabled protocols, named groups, signature schemes and Camel's post-quantum named-group preference when available.
+
+In this mode, `sslContextParameters` is authoritative. All Kafka-specific SSL endpoint options other than `sslEndpointAlgorithm` (for example, `sslKeystoreLocation`, `sslTruststoreLocation` and `sslProtocol`) and `additionalProperties` entries whose names start with `ssl.` are ignored. Camel logs warnings listing non-default SSL endpoint option names and ignored additional-property names, without logging their values. To use different TLS settings for a particular endpoint, configure endpoint-specific `sslContextParameters`. The `sslEndpointAlgorithm` option remains applicable and controls broker hostname verification. SASL and non-SSL additional properties continue to work.
+
+Without `sslContextParameters`, Camel keeps using Kafka's default SSL engine factory and the Kafka `ssl.*` endpoint options and additional properties as before.
+
+[summary="SSL via sslKeystoreLocation, sslKeystorePassword, securityProtocol=SSL endpoint options, or an SSLContextParameters bean; Java, XML, YAML",summary-hash=40e02feb]
+== SSL configuration
+
+You have two different ways to configure the SSL communication on the Kafka component.
+
+The first way is through the many SSL endpoint parameters:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("kafka:my-topic?brokers=localhost:9092&groupId=A&sslKeystoreLocation=/path/to/keystore.jks&sslKeystorePassword=changeit&sslKeyPassword=changeit&securityProtocol=SSL")
+    .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="kafka:my-topic?brokers=localhost:9092&amp;groupId=A&amp;sslKeystoreLocation=/path/to/keystore.jks&amp;sslKeystorePassword=changeit&amp;sslKeyPassword=changeit&amp;securityProtocol=SSL"/>
+  <to uri="mock:result"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: kafka:my-topic
+      parameters:
+        brokers: "localhost:9092"
+        groupId: A
+        sslKeystoreLocation: "/path/to/keystore.jks"
+        sslKeystorePassword: changeit
+        sslKeyPassword: changeit
+        securityProtocol: SSL
+      steps:
+        - to:
+            uri: mock:result
+----
+====
+
+The second way is to use the `sslContextParameters` endpoint parameter:
+
+._Java-only: SSLContextParameters bean setup_
+[source,java]
+----
+KeyStoreParameters ksp = new KeyStoreParameters();
+ksp.setResource("/path/to/keystore.jks");
+ksp.setPassword("changeit");
+KeyManagersParameters kmp = new KeyManagersParameters();
+kmp.setKeyStore(ksp);
+kmp.setKeyPassword("changeit");
+SSLContextParameters scp = new SSLContextParameters();
+scp.setKeyManagers(kmp);
+
+Registry registry = createCamelRegistry();
+registry.bind("ssl", scp);
+----
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("kafka:my-topic?brokers=localhost:9092&groupId=A&sslContextParameters=#ssl&securityProtocol=SSL")
+    .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="kafka:my-topic?brokers=localhost:9092&amp;groupId=A&amp;sslContextParameters=#ssl&amp;securityProtocol=SSL"/>
+  <to uri="mock:result"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: kafka:my-topic
+      parameters:
+        brokers: "localhost:9092"
+        groupId: A
+        sslContextParameters: "#ssl"
+        securityProtocol: SSL
+      steps:
+        - to:
+            uri: mock:result
+----
+====
+
+For details on how `sslContextParameters` is applied to Kafka TLS connections, see the <<_tls_with_sslcontextparameters>> section above.
+
+[summary="Kafka client authentication is JAAS based: plain text, certificates over TLS, SASL mechanisms; simplified or JAAS configuration",summary-hash=10e3c595]
+== Authentication to Kafka
+
+Kafka supports several ways to authenticate the clients to the server, including plain text, PKI (certificates) over TLS, you can refer to the https://kafka.apache.org/documentation/#security_sasl[Kafka documentation] for a detailed view of the supported mechanisms. The kafka authentication and authorization is based on JAAS, so you must use a JAAS Login Module implementation on the client side.
+
+[summary="saslAuthType PLAIN, SCRAM_SHA_512, SSL, OAUTH, AWS_MSK_IAM, KERBEROS with saslUsername, saslPassword, oauthClientId; oauthbearer.allowed.urls",summary-hash=41e1dd8d]
+=== Simplified Authentication Configuration
+
+Instead of manually constructing JAAS configuration strings, you can use the `saslAuthType` option along with dedicated credential properties. This approach automatically derives the correct `securityProtocol`, `saslMechanism`, and `saslJaasConfig` values based on the selected authentication type.
+
+The following authentication types are supported:
+
+[width="100%",cols="2m,5",options="header"]
+|===
+| saslAuthType | Description
+| NONE | No authentication (insecure, for development only)
+| PLAIN | SASL/PLAIN with username and password
+| SCRAM_SHA_256 | SASL/SCRAM-SHA-256 authentication
+| SCRAM_SHA_512 | SASL/SCRAM-SHA-512 authentication
+| SSL | SSL/TLS with client certificates (mTLS)
+| OAUTH | OAuth 2.0 / OIDC authentication
+| AWS_MSK_IAM | AWS MSK IAM authentication
+| KERBEROS | Kerberos/GSSAPI authentication
+|===
+
+*SCRAM Authentication Example*
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("kafka:my-topic?brokers=localhost:9092&saslAuthType=SCRAM_SHA_512&saslUsername=myuser&saslPassword=mypassword")
+    .to("log:received");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="kafka:my-topic?brokers=localhost:9092&amp;saslAuthType=SCRAM_SHA_512&amp;saslUsername=myuser&amp;saslPassword=mypassword"/>
+  <to uri="log:received"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: kafka:my-topic
+      parameters:
+        brokers: "localhost:9092"
+        saslAuthType: SCRAM_SHA_512
+        saslUsername: myuser
+        saslPassword: mypassword
+      steps:
+        - to:
+            uri: log:received
+----
+====
+
+Or using Spring Boot configuration:
+
+[source,properties]
+----
+camel.component.kafka.sasl-auth-type=SCRAM_SHA_512
+camel.component.kafka.sasl-username=myuser
+camel.component.kafka.sasl-password=mypassword
+----
+
+*OAuth Authentication Example*
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("kafka:my-topic?brokers=localhost:9092&saslAuthType=OAUTH&oauthClientId=my-client&oauthClientSecret=my-secret&oauthTokenEndpointUri=https://auth.example.com/oauth/token")
+    .to("log:received");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="kafka:my-topic?brokers=localhost:9092&amp;saslAuthType=OAUTH&amp;oauthClientId=my-client&amp;oauthClientSecret=my-secret&amp;oauthTokenEndpointUri=https://auth.example.com/oauth/token"/>
+  <to uri="log:received"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: kafka:my-topic
+      parameters:
+        brokers: "localhost:9092"
+        saslAuthType: OAUTH
+        oauthClientId: my-client
+        oauthClientSecret: my-secret
+        oauthTokenEndpointUri: "https://auth.example.com/oauth/token"
+      steps:
+        - to:
+            uri: log:received
+----
+====
+
+IMPORTANT: Since Kafka 4.0, the client only calls an OAuth token endpoint that is listed in the JVM system property `org.apache.kafka.sasl.oauthbearer.allowed.urls` (a comma-separated list of URLs).
+Without it, the producer or consumer fails to start with `The URL cannot be accessed due to restrictions. Update the system property 'org.apache.kafka.sasl.oauthbearer.allowed.urls' to allow the URL to be accessed`.
+Set it to the `oauthTokenEndpointUri`, for example with `-Dorg.apache.kafka.sasl.oauthbearer.allowed.urls=https://auth.example.com/oauth/token`, or with Camel JBang `camel run --jvm-args=-Dorg.apache.kafka.sasl.oauthbearer.allowed.urls=https://auth.example.com/oauth/token`.
+
+*AWS MSK IAM Authentication*
+
+When using AWS MSK with IAM authentication, ensure the `aws-msk-iam-auth` library is on the classpath:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("kafka:my-topic?brokers=b-1.mycluster.kafka.us-east-1.amazonaws.com:9098&saslAuthType=AWS_MSK_IAM")
+    .to("log:received");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="kafka:my-topic?brokers=b-1.mycluster.kafka.us-east-1.amazonaws.com:9098&amp;saslAuthType=AWS_MSK_IAM"/>
+  <to uri="log:received"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: kafka:my-topic
+      parameters:
+        brokers: "b-1.mycluster.kafka.us-east-1.amazonaws.com:9098"
+        saslAuthType: AWS_MSK_IAM
+      steps:
+        - to:
+            uri: log:received
+----
+====
+
+The simplified configuration is optional. If you need more control or are using a custom JAAS login module, you can still use the traditional approach with explicit `securityProtocol`, `saslMechanism`, and `saslJaasConfig` properties as shown below.
+
+[summary="securityProtocol, saslMechanism and saslJaasConfig with PlainLoginModule or Strimzi OAuthBearerLoginModule; quote values, RAW() in URIs",summary-hash=3778067e]
+=== Traditional JAAS Configuration
+
+This section will outline the main points for the authentication using https://github.com/strimzi/strimzi-kafka-oauth/blob/main/README.md[Strimzi JAAS Login Module] and plain text. The Strimzi OAuth contains several properties to fine tune, the authentication mechanism, so you can set them into the `OAuthBearerLoginModule` section.
+
+The most basic way to authenticate is using the plain text login module with username and password. Beware that this is unsafe and and we suggest the OAuth over TLS for a fully secure mechanism.
+
+*Username and Password over TLS*
+[source]
+----
+camel.component.kafka.security-protocol = SASL_SSL
+camel.component.kafka.sasl-mechanism=PLAIN
+camel.component.kafka.sasl-jaas-config=org.apache.kafka.common.security.plain.PlainLoginModule required \
+  username="my_username" \
+  password="my_password";
+----
+
+Put each value of the JAAS configuration in double quotes.
+Kafka reads an unquoted value only when it is a plain word, so a value such as `my.user@example.com`, or one that starts with a digit, fails with `Value not specified for key ... in JAAS config`.
+For PLAIN and SCRAM, the `saslAuthType`, `saslUsername` and `saslPassword` options build the JAAS configuration for you (see <<Simplified Authentication Configuration>>).
+
+To set `saslJaasConfig` in an endpoint URI, wrap the value in `RAW()`, so Camel keeps its spaces, quotes and characters such as `&` or `+` as they are.
+In YAML, the `parameters` of an endpoint need no `RAW()`: Camel wraps secret options such as `saslJaasConfig` in `RAW()` itself.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("kafka:my-topic?brokers=localhost:9093&securityProtocol=SASL_SSL&saslMechanism=PLAIN"
+        + "&saslJaasConfig=RAW(org.apache.kafka.common.security.plain.PlainLoginModule required"
+        + " username=\"my_username\" password=\"my_password\";)")
+    .to("log:received");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="kafka:my-topic?brokers=localhost:9093&amp;securityProtocol=SASL_SSL&amp;saslMechanism=PLAIN&amp;saslJaasConfig=RAW(org.apache.kafka.common.security.plain.PlainLoginModule required username=&quot;my_username&quot; password=&quot;my_password&quot;;)"/>
+  <to uri="log:received"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: kafka:my-topic
+      parameters:
+        brokers: "localhost:9093"
+        securityProtocol: SASL_SSL
+        saslMechanism: PLAIN
+        saslJaasConfig: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="my_username" password="my_password";'
+      steps:
+        - to:
+            uri: log:received
+----
+====
+
+There is the Strimzi OAuth Login Module that supports the more secure OAuth mechanisms, where you can set a refresh token, username/password and client secret. You must understand the Kafka Broker security settings to adequately configure the client security configuration.
+
+*OAuth Bearer Token with client secret*
+[source]
+----
+camel.component.kafka.security-protocol = SASL_PLAINTEXT
+camel.component.kafka.sasl-mechanism = OAUTHBEARER
+camel.component.kafka.sasl-jaas-config = org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required \
+  oauth.client.id="kafka-producer-client" \
+  oauth.client.secret="kafka-producer-client-secret" \
+  oauth.username.claim="preferred_username" \
+  oauth.ssl.truststore.location="docker/certificates/ca-truststore.p12" \
+  oauth.ssl.truststore.type="pkcs12" \
+  oauth.ssl.truststore.password="changeit" \
+  oauth.token.endpoint.uri="https://keycloak:8443/realms/demo/protocol/openid-connect/token" ;
+camel.component.kafka.additional-properties[sasl.login.callback.handler.class]=io.strimzi.kafka.oauth.client.JaasClientOauthLoginCallbackHandler
+----
+
+*OAuth Bearer Token with refresh token*
+[source]
+----
+camel.component.kafka.security-protocol = SASL_PLAINTEXT
+camel.component.kafka.sasl-mechanism = OAUTHBEARER
+camel.component.kafka.sasl-jaas-config = org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required \
+  oauth.client.id="kafka-producer-client" \
+  oauth.refresh.token="my_refresh_token" \
+  oauth.username.claim="preferred_username" \
+  oauth.ssl.truststore.location="docker/certificates/ca-truststore.p12" \
+  oauth.ssl.truststore.type="pkcs12" \
+  oauth.ssl.truststore.password="changeit" \
+  oauth.token.endpoint.uri="https://keycloak:8443/realms/demo/protocol/openid-connect/token" ;
+camel.component.kafka.additional-properties[sasl.login.callback.handler.class]=io.strimzi.kafka.oauth.client.JaasClientOauthLoginCallbackHandler
+----
+
+[summary="krb5.conf location via KafkaComponent.setKerberosConfigLocation or the java.security.krb5.conf system property",summary-hash=eae1ba24]
+== Setting Kerberos config file
+
+Configure the 'krb5.conf' file directly through the API:
+
+._Java-only: static Kerberos configuration_
+[source,java]
+----
+static {
+    KafkaComponent.setKerberosConfigLocation("path/to/config/file");
+}
+----
+
+Alternatively, you can set the JVM system property:
+
+[source,properties]
+----
+java.security.krb5.conf=/path/to/config/file
+----

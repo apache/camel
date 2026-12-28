@@ -30,6 +30,7 @@ the provider (installing it, and putting the default back, is logged at INFO wit
 `TimeSource` is not an API for components: a component gets virtual time through the core classes it already uses
 (the "Camel core" row of the table below); `camel-chaos` is the one exception that reads it directly.
 
+[summary="@DstInstrument and @DstTest(seeds) example; DstCamel.newContext, runUntil, runFor, check; one Dst run at a time; generated table of worlds",summary-hash=31c8ed96]
 == A test
 
 [source,java]
@@ -196,6 +197,7 @@ a|* the master consumer (zookeeper-master endpoint) and the MasterRoutePolicy, o
 |===
 // dst worlds: END
 
+[summary="Table of what is made virtual: thread pools, time reads, sleeps, blocking waits, parallel streams, Camel core via TimeSource; what stays on System",summary-hash=01c50a5c]
 == What the harness controls
 
 [cols="1,3"]
@@ -244,6 +246,7 @@ rewriting of the code under test to classes outside it, for example `org.apache.
 clock of an exchange) or a library the component calls. It is not needed for the core classes listed above, except for
 the permit queue of `TotalRequestsThrottler` (see below).
 
+[summary="dst.jumpWallClock and jumpWallClockBetween move the wall clock, not the monotonic clock; currentTimeMillis vs EPOCH_MILLIS; DefaultTimeoutMap example",summary-hash=f1148864]
 === Wall clock jumps
 
 Without a jump the wall clock moves only forward, together with the monotonic clock. A world can move the wall clock
@@ -293,6 +296,7 @@ which writes it to the trace), and decide from the contract of the component wha
 expires late or early by the size of the jump can be what the component documents, while an exchange that is lost or
 completed twice is not. As for any fault, record which jump excuses which violation.
 
+[summary="Escape scan to escapes.txt; strict mode, allowEscapes, strict=false; watchdogMillis; waits that block: BackgroundTask.run, throttlers, delayer",summary-hash=2180291b]
 === Escapes and strict mode
 
 Before the first seed, the harness scans the packages under test and writes every *escape point* to
@@ -326,6 +330,7 @@ core:
   `TimeSource`: the delay takes real time on the loop thread and the virtual clock does not move. Use the `delay` EIP
   in a world instead.
 
+[summary="All tasks run nested on the test thread: a blocked task resumes after later ones; late TimeoutException; route stop vs synchronous calls; asyncStep",summary-hash=5f34e4b6]
 === The one-stack model
 
 All tasks run on one thread, the test thread. A task that blocks (a call of the fake with a latency, a sleep, a wait)
@@ -343,12 +348,14 @@ every task that blocked after it has resumed. Three consequences:
 Code that uses its own threads or a third-party scheduler (the Azure SDKs on Reactor) is outside the harness; fake the
 client at a level above those threads.
 
+[summary="A world is the real consumer, a fake service, load, seeded faults and invariants; ten steps using the SQS world (FakeSqs, SqsWorld)",summary-hash=42d3bde2]
 == Writing a fake world: a guide for AI agents and humans
 
 A world is the component's real consumer, a fake of the external system, a load (producers, operators), seeded faults
 and invariants. This guide uses the SQS world of camel-aws2-sqs (`FakeSqs`, `SqsWorld`, about 420 lines) as the worked
 example. Follow the steps in order.
 
+[summary="Swap the client by an endpoint option bound in the registry (amazonSQSClient) or a static factory with Mockito mockStatic; fake above client threads",summary-hash=9fda2c15]
 === 1. Find where the client is swapped
 
 Look for the place where the component gets its client:
@@ -368,6 +375,7 @@ from("aws2-sqs://dst?amazonSQSClient=#sqs&queueUrl=RAW(" + FakeSqs.QUEUE_URL + "
 Fake the client at the level where the component calls it synchronously. If the client runs its own threads (Reactor,
 Netty, an HTTP client pool), fake it above them.
 
+[summary="Add the agent first; run one seed and read escapes.txt; fix, avoid by configuration, or document each escape; the SQS Instant.now() case",summary-hash=491bb017]
 === 2. Run the escape scan before writing anything
 
 Add the agent to the module's pom first, see <<_setup,Setup>>: without it every test class with `@DstInstrument`
@@ -384,6 +392,7 @@ Write the smallest test with `@DstInstrument("<component package>")` and one see
 The SQS scan flagged `Instant.now()` in the visibility extender. Before it was rewritten, 271 of 500 seeds on `main`
 failed falsely: the extender computed its deadline from real time while the fake counted in virtual time.
 
+[summary="Write the fake from the service API reference, quote rules with markers, let the seed choose where docs allow options, list what is not modelled",summary-hash=2aa4bc47]
 === 3. Write the fake from the service's documentation
 
 Write the fake from the API reference of the service, not from the component's code: a fake copied from the consumer
@@ -409,6 +418,7 @@ Where the documentation allows several behaviours ("might", "fewer messages migh
 List what is not modelled in the class Javadoc (`FakeSqs`: long polling, FIFO queues, the in-flight limit, retention,
 dead-letter queues).
 
+[summary="Fake reads take effect at the end of their latency, writes at the start; background tasks like changeMessageVisibilityBatch do not block",summary-hash=2d389c24]
 === 4. The one-stack timing rule
 
 A blocked task resumes only after the tasks that blocked after it. A call of the fake that blocks for its latency can
@@ -423,6 +433,7 @@ therefore return later than its latency, and anything it decides at the start ca
 
 Write this down in the fake's Javadoc, as `FakeSqs` does.
 
+[summary="dst.pick chooses endpoint settings such as visibilityTimeout, traced; found CAMEL-25737; dst.sqs.visibilityTimeouts; SplitMix64 seed scrambling",summary-hash=90ad3511]
 === 5. Let the seed pick the configuration
 
 The seed picks the endpoint configuration as well as the timing, at the start of the run, and the world writes it to
@@ -441,6 +452,7 @@ This found CAMEL-25737: with `visibilityTimeout=1` the extender is always late. 
 that issue is open, and `-Ddst.sqs.visibilityTimeouts=1` puts it back. The seed of a run is scrambled (SplitMix64), so
 consecutive seeds draw unrelated configurations.
 
+[summary="Inject faults with dst.chance at workable rates, switch them off and drain until progress stops; record which fault excuses which violation",summary-hash=7dce953a]
 === 6. Seeded faults, a drain phase, and fault-excuse records
 
 Inject the faults the service documents (failed calls, slow answers, lost requests) with `dst.chance(...)`, at a rate
@@ -476,6 +488,7 @@ Some faults legitimately cause what the invariant forbids. Record which fault ex
 a failed `ChangeMessageVisibilityBatch` lets SQS deliver the messages of that batch again, so `FakeSqs` reports their
 ids (`onExtensionFault`) and the world does not count a redelivery of those messages.
 
+[summary="Check the component contract with dst.check, DstLedger and reusable Invariants (everyOfferedRoutedAtLeastOnce, noDuplicates) plus Invariants.of",summary-hash=7f6aaadc]
 === 7. The invariant comes from the component's contract
 
 Write the property the component promises, not what the code happens to do. The visibility extender promises that a
@@ -497,6 +510,7 @@ Start from the reusable `Invariants` (`everyOfferedRoutedAtLeastOnce`, `noDuplic
 `Invariants.of(name, check)`. A violation message carries the configuration, so the failure report is readable on its
 own.
 
+[summary="A world must fail on code before a past fix (CAMEL-25700 revert), pass on main with dst.seeds=5000, and replay a seed with the same trace SHA-256",summary-hash=7d44a3b2]
 === 8. The self-check
 
 A world is only evidence when it can fail. Before trusting a pass on `main`:
@@ -510,6 +524,7 @@ A world is only evidence when it can fail. Before trusting a pass on `main`:
 
 If the world cannot fail on the old code, its fake, its load or its invariant is too weak.
 
+[summary="Group failing seeds by configuration, read a trace, tell harness artifact, fake mistake and real bug apart; reproduce in a unit test before filing",summary-hash=1e40e89f]
 === 9. Triage before reporting
 
 A failing seed is not yet a bug. Before reporting one:
@@ -524,6 +539,7 @@ A failing seed is not yet a bug. Before reporting one:
 ** a *real bug*: the consumer breaks its contract against a fake that follows the documentation.
 . Reproduce a real bug outside DST too, with a plain unit test, before filing it.
 
+[summary="@DstWorld attributes component, fake, covers, faults, invariants, issues as string literals; build writes dstWorlds to the catalog; commit regenerated",summary-hash=b96bdf6e]
 === 10. Describe the world with @DstWorld
 
 Annotate the world class (the top-level class named after the file) with `@DstWorld`, so tools can find it: the build
@@ -548,6 +564,7 @@ named as in `dst.check(...)`; the faults are the ones the world injects, not the
 string literals (joined with `+` if needed), as the build reads the source. Commit what the build regenerates: the
 component's JSON (built with the component), and its copy in the catalog and this page (built with `camel-catalog`).
 
+[summary="Mistakes: timestamps at 0, no end to the run, blocking under a lock, missing excuses, old traces, loud logs, fixed config, empty answers, proxies",summary-hash=1355bbdd]
 === Pitfalls seen when agents wrote worlds
 
 Agents wrote nine worlds with this guide (not all of them are in the code base). These mistakes came up:
@@ -595,6 +612,7 @@ Later worlds (IMAP, JMS, NATS JetStream, Azure Service Bus) showed more:
   `dst.dropPending()`, which drops their answers too, so that the shutdown does not wait for exchanges that cannot
   complete.
 
+[summary="Checklist: javaagent in pom, client swap, escape scan, documented fake, timing rule, seeded config, faults and drain, invariant, self-check, @DstWorld",summary-hash=59bcff0f]
 === Checklist
 
 * [ ] The module's pom loads the Byte Buddy agent with `-javaagent` (see <<_setup,Setup>>).
@@ -611,6 +629,7 @@ Later worlds (IMAP, JMS, NATS JetStream, Azure Service Bus) showed more:
 * [ ] The world fails on the code before a past fix, passes on `main`, and a seed replays with the same SHA-256.
 * [ ] The world class has `@DstWorld`, and the regenerated component JSON and catalog are committed.
 
+[summary="Maven commands for harness self-tests, worlds with dst.seeds and dst.maxFailures, self-check reverts, seed replay; past fixes and world properties",summary-hash=9d550b4d]
 == Running the tests
 
 The worlds are tests of their components, in a `dst` package. Build the harness in the same reactor as the component
@@ -677,6 +696,7 @@ taken out by hand, and the guard of `startRoute` for a route that is already sta
 `dst.zookeeper.stopDuringCreate` (a route stopped while the group waits for the answer of a create, or a create made
 after the close interrupted the thread of the group, CAMEL-27037).
 
+[summary="No preemption in a method; one-stack model; own threads escape the harness; one run per JVM, not-parallel tag in parallel modules; locks never exclude",summary-hash=2a4a09e1]
 == Limits
 
 * Interleaving is per task: the harness does not preempt a task in the middle of a method.
@@ -701,6 +721,7 @@ after the close interrupted the thread of the group, CAMEL-27037).
   of the component still pass.
 * The results are only as good as the fake of the external system.
 
+[summary="Table of classes: Dst, DstThreadPoolFactory, DstInstrumentation, DstClock, DstEscapes, DstWatchdog, DstLedger, Invariants, DstTest, DstWorld, DstCamel",summary-hash=1e196268]
 == The classes
 
 [cols="1,3"]
@@ -718,6 +739,7 @@ not rewritten
 |`DstCamel` |a `CamelContext` on the loop, and an asynchronous route step with a seeded latency
 |===
 
+[summary="System properties dst.seeds, firstSeed, maxFailures, seed, traceDir, strict, alsoRewrite, watchdogMillis; the report and trace files in target/dst",summary-hash=a010bd1e]
 == Options
 
 |===
@@ -737,6 +759,7 @@ Reports in `target/dst/`: `<Test>.escapes.txt` (the scan), `<Test>.summary.txt` 
 left alive, runtime escapes) and `<Test>.<method>/seed-<n>.trace` (the trace of each failing or replayed seed, with
 its SHA-256 on the second line).
 
+[summary="Test-scoped camel-test-dst; load the Byte Buddy agent with -javaagent via the maven-dependency-plugin properties goal and surefire argLine",summary-hash=7cbdd650]
 == Setup
 
 Add the module with test scope:

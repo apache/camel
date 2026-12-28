@@ -26,8 +26,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer operations supported by the kubernetes-replication-controllers endpoint",summary-hash=e3b0c442]
 == Usage
 
+[summary="listReplicationControllers, listReplicationControllersByLabels, get, create, update, delete and scaleReplicationController",summary-hash=876a911a]
 === Supported producer operation
 
 - `listReplicationControllers`
@@ -38,8 +40,10 @@ include::partial$component-endpoint-headers.adoc[]
 - `deleteReplicationController`
 - `scaleReplicationController`
 
+[summary="Producer and consumer route examples for replication controllers",summary-hash=e3b0c442]
 == Examples
 
+[summary="listReplicationControllers in Java, XML and YAML; listReplicationControllersByLabels with the CamelKubernetesReplicationControllersLabels Map header",summary-hash=a7e76c91]
 === Kubernetes Replication Controllers Producer Examples
 
 - `listReplicationControllers`: this operation lists the RCs on a kubernetes cluster
@@ -102,6 +106,7 @@ from("direct:listByLabels")
 
 This operation returns a list of RCs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
 
+[summary="Watch events of all ReplicationControllers in Java, XML, YAML; narrow with labelKey and labelValue, namespace, resourceName",summary-hash=410e7d62]
 === Kubernetes Replication Controllers Consumer Example
 
 [tabs]

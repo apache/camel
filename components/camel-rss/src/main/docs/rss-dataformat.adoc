@@ -31,12 +31,14 @@ you can for example do
 `from("rss:http://someserver.com/feeds/posts/default?alt=rss&splitEntries=false&delay=1000").to("bean:rss");`
 ====
 
+[summary="The table of options of the RSS data format",summary-hash=6a8a9705]
 == Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="marshal().rss() from SyndFeed to XML, unmarshal from XML to SyndFeed; filter feed entries by title with XPath; Java, XML and YAML",summary-hash=f58fba02]
 == Example
 
 The RSS component ships with an RSS dataformat that can be used to

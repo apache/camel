@@ -28,6 +28,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ------------------------------------------------------------
 
+[summary="The lumberjack URI takes a host and an optional port; the tables of options and headers",summary-hash=12c2e198]
 == URI format
 
 ------------------------------------
@@ -42,10 +43,12 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="The message body is a Map of String to Object; threads and connections of the Netty server",summary-hash=3362eed1]
 == Usage
 
 The result body is a `Map<String, Object>` object.
 
+[summary="Netty TCP server tuning: workerCount I/O threads, maximumPoolSize routing threads, backlog (SO_BACKLOG); defaults and ordering",summary-hash=83ac459a]
 === Threads and connections
 
 The consumer runs a Netty TCP server. The `workerCount` option (16 by default) sets the number of Netty I/O threads,
@@ -60,10 +63,12 @@ from("lumberjack:0.0.0.0?workerCount=8&maximumPoolSize=32&backlog=500")
     .to("log:beats");
 ----
 
+[summary="Lumberjack usage samples: streaming the received log messages",summary-hash=b7f614df]
 == Examples
 
 Lumberjack usage samples.
 
+[summary="Consume on lumberjack:0.0.0.0, set the body to the message field and print it to stream:out, in Java, XML and YAML",summary-hash=74018d8d]
 === Example 1: Streaming the log messages
 
 [tabs]

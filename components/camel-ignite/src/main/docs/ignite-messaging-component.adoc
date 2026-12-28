@@ -22,6 +22,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Needs an Ignite node; publish and consume an orders topic in YAML; CamelIgniteMessagingTopic header, CamelIgniteMessagingReceivedTopic property",summary-hash=59c7b69d]
 == Usage
 
 The component needs an Ignite node: xref:ignite-summary.adoc[Ignite] describes the ways to give it one.

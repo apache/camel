@@ -18,6 +18,7 @@ This can, for example, be used to pinpoint which Camel routes may be slow to sta
 
 See the __startupRecorder__ options from xref:components:others:main.adoc[Camel Main]
 
+[summary="Add camel-jfr and start a recording with JVM arguments or camel.main.startup-recorder-recording=true; the flight-recorder example",summary-hash=935522d7]
 == Example
 
 To enable you just need to add `camel-jfr` to the classpath, and enable JFR recording.
@@ -29,6 +30,7 @@ JFR recordings can be started at:
 
 See the `flight-recorder` from the Camel Examples.
 
+[summary="Opt-in camel.main.startup-recorder-runtime-enabled=true or camel run --jfr; the six runtime event types; jcmd JFR.start",summary-hash=f46d2644]
 == Runtime instrumentation
 
 Since *4.22*, `camel-jfr` can also emit JFR events during message routing, so you
@@ -79,6 +81,7 @@ jcmd <pid> JFR.start name=camel duration=60s filename=camel.jfr
 Then open `camel.jfr` in Java Mission Control and look under
 *Event Browser -> Camel Application -> Runtime*.
 
+[summary="A .jfc settings file with the JFR event names (not class names), passed with jcmd JFR.start settings=default,file.jfc",summary-hash=7c019a09]
 === Selecting events when starting a recording
 
 A `.jfc` settings file selects which events a recording captures. Because the events are
@@ -104,6 +107,7 @@ jcmd <pid> JFR.start settings=default,camel-runtime-events.jfc
 
 The `jfr` dev console can generate this file for you, see below.
 
+[summary="Enable or disable events live: jfr dev console enable/disable, FlightRecorderMXBean setRecordingSettings, Mission Control; JFR.configure does not",summary-hash=8c7d0518]
 === Toggling events on a running recording
 
 Individual events can also be enabled or disabled on an already-`RUNNING` recording
@@ -117,6 +121,7 @@ without restarting the JVM:
 Note that `jcmd <pid> JFR.configure` does *not* change event selection. It configures
 JVM-wide recorder settings such as the repository path and stack depth.
 
+[summary="Commands status, enable, disable (event option), jfc and snapshot; curl /q/dev/jfr?command=status; JFR tab in camel tui",summary-hash=c4ed93b9]
 === The `jfr` dev console
 
 When `camel-jfr` is on the classpath, a `jfr` dev console is available with five commands
@@ -156,6 +161,7 @@ curl "http://localhost:8080/q/dev/jfr?command=status"
 It is also available as a *JFR* tab in the CLI terminal UI (`camel tui`), which renders
 the status and binds `E` / `D` / `J` to enable all, disable all, and generate a `.jfc`.
 
+[summary="The snapshot command aggregates Camel events of the running recording without stopping it; errors when no recording is active",summary-hash=a194cc52]
 === Snapshot
 
 The `snapshot` command captures the current state of a running JFR recording without
@@ -165,6 +171,7 @@ a lightweight alternative to exporting a `.jfr` file and opening it in Java Miss
 A recording must be active for the snapshot to contain data. If no recording is running,
 the command returns an error message.
 
+[summary="snapshot options routeId (filter to one route) and limit (default 50 failure and redelivery entries)",summary-hash=bab727ea]
 ==== Options
 
 [cols="1,1,3",options="header"]
@@ -174,6 +181,7 @@ the command returns an error message.
 | `limit` | `50` | Maximum number of failure and redelivery entries to return.
 |===
 
+[summary="curl calls of the jfr dev console snapshot command, with and without routeId and limit",summary-hash=1499e855]
 ==== Example
 
 [source,bash]
@@ -182,6 +190,7 @@ curl "http://localhost:8080/q/dev/jfr?command=snapshot"
 curl "http://localhost:8080/q/dev/jfr?command=snapshot&routeId=order-in&limit=20"
 ----
 
+[summary="JSON sections routes, processors, endpoints, failures, redeliveries with min/mean/max durations and sort order; eventCount",summary-hash=a40eee27]
 ==== Response
 
 The JSON response contains five sections:
@@ -199,6 +208,7 @@ The JSON response contains five sections:
 The top-level `eventCount` field reports the total number of Camel events found in the
 snapshot.
 
+[summary="camel tui JFR tab: F5 takes a snapshot, keys 1-5 switch tables, Enter drills into a route's processors, Esc goes back",summary-hash=c46e7e6b]
 ==== TUI integration
 
 In the CLI terminal UI (`camel tui`), the *JFR* tab shows the snapshot data in five

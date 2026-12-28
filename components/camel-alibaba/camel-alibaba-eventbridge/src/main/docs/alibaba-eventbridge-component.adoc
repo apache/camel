@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="alibaba-eventbridge:operation URI syntax; the tables of component options, endpoint options and message headers",summary-hash=7d822bb3]
 == URI format
 
 [source]
@@ -42,8 +43,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer details: HTTPS, headers, Map body keys, validation and caching, untrusted ingress, allowedEventSources, response, operations",summary-hash=e3b0c442]
 == Usage
 
+[summary="Requests use HTTPS by default, tls=false for HTTP; a client in eventBridgeClient keeps its own protocol, HTTP if its Config sets none",summary-hash=1b033ec0]
 === HTTPS
 
 The client that the Camel endpoint creates sends its requests over HTTPS by default. To use HTTP instead, set
@@ -52,6 +55,7 @@ The client that the Camel endpoint creates sends its requests over HTTPS by defa
 A client set or autowired in the `eventBridgeClient` option keeps its own protocol. If its `Config` sets no protocol,
 that client uses HTTP.
 
+[summary="Constant classes AlibabaEventBridgeHeaders and AlibabaEventBridgeProperties (for exchange property names) in the constants package",summary-hash=a4bc9002]
 === Message Headers and Properties
 
 The component defines constants in package `org.apache.camel.component.alibaba.eventbridge.constants`:
@@ -59,6 +63,7 @@ The component defines constants in package `org.apache.camel.component.alibaba.e
 * `AlibabaEventBridgeHeaders` defines all message header constants evaluated or set by the EventBridge producer.
 * `AlibabaEventBridgeProperties` extends `AlibabaEventBridgeHeaders` and inherits all its constants, for use as Exchange property names (such as `OPERATION`).
 
+[summary="Headers that override options: CamelAlibabaEventBridgeOperation, EventBusName, EventSource, EventType, Validate* flags, AllowedEventSources, cache TTL",summary-hash=8b928230]
 ==== Message headers evaluated by the EventBridge producer
 
 [width="100%",cols="25%,25%,10%,40%",options="header",]
@@ -89,6 +94,7 @@ The component defines constants in package `org.apache.camel.component.alibaba.e
 
 If any of the above headers are set, they will override their corresponding exchange property or endpoint option.
 
+[summary="CamelAlibabaEventBridgeRequestId (REQUEST_ID): the Alibaba Cloud request ID returned by EventBridge",summary-hash=d0314233]
 ==== Message headers set by the EventBridge producer
 
 [width="100%",cols="25%,25%,10%,40%",options="header",]
@@ -99,6 +105,7 @@ If any of the above headers are set, they will override their corresponding exch
 
 |=======================================================================
 
+[summary="Exchange property OPERATION (CamelAlibabaEventBridgeOperation) of AlibabaEventBridgeProperties, which inherits all header constants",summary-hash=ddd41ac1]
 ==== Exchange properties
 
 [width="100%",cols="25%,25%,10%,40%",options="header",]
@@ -109,6 +116,7 @@ If any of the above headers are set, they will override their corresponding exch
 
 |=======================================================================
 
+[summary="Map or List of Map body keys: eventBusName, eventSource or source, eventType or type, eventData or data, id, time, specversion; new id per send",summary-hash=85eff83b]
 === Event payload Map keys evaluated by the producer
 
 When the message body is a `Map` (or `List<Map>` for publishing batch events), the producer validates and converts the Map into CloudEvents. Both Alibaba EventBridge dictionary keys and standard CloudEvents 1.0 specification keys are supported:
@@ -143,6 +151,7 @@ For a JSON text body, the producer also generates the `id` as a random UUID. The
 it sends the event, so a redelivery sends the event with a different `id`. To send the same `id` on a redelivery, use a
 `Map` body with the `id` key.
 
+[summary="Bus, source, type validation: validateEventSource, validateEventType via listEventBuses and listRules, fail-closed, rule patterns, eventSourceCacheTtl",summary-hash=1d4984f4]
 === Event Validation and Caching
 
 The component supports a 3-level hierarchical validation model:
@@ -161,6 +170,7 @@ The component supports a 3-level hierarchical validation model:
 * Restricts publishing to only authorized event sources and event types per event bus.
 * Supports single-bus shorthand, multi-bus DSL, JSON string format, and Java objects (`Map` / `List`).
 
+[summary="Remove CamelAlibabaEventBridge* headers with removeHeaders on untrusted ingress, as they override allowedEventSources and validation; Java and YAML",summary-hash=008b3396]
 === Security Considerations and Untrusted Ingress
 
 [IMPORTANT]
@@ -210,6 +220,7 @@ YAML::
 ====
 ======
 
+[summary="allowedEventSources formats: single-bus DSL source -> types, multi-bus DSL bus[...] | bus[...], JSON string, Map or List only in the header",summary-hash=f8be6d1a]
 === Allowed Event Sources Configuration
 
 The `allowedEventSources` option (and the `CamelAlibabaEventBridgeAllowedEventSources` header) allows you to define fine-grained whitelists for event buses, event sources, and source-scoped event types.
@@ -254,6 +265,7 @@ a|The `allowedEventSources` option takes text. Java objects work only in the `Ca
 * `List<AllowedEventBus>` or `List<AllowedEventSource>` models.
 |=======================================================================
 
+[summary="Single-bus shorthand DSL (source -> type1, type2; source2 -> type3) for one eventBusName, and in the endpoint URI with RAW(...)",summary-hash=5451d59e]
 ==== Single-Bus Configuration
 
 When your route publishes to a single event bus (specified via `eventBusName` or endpoint URI), you can use the single-bus shorthand DSL or flat JSON format:
@@ -270,6 +282,7 @@ In the endpoint URI (using `RAW(...)` to preserve special characters):
 alibaba-eventbridge:putEvents?eventBusName=my-bus&allowedEventSources=RAW(acs:oss:cn-hangzhou:12345:my-bucket -> oss:ObjectCreated:PutObject, oss:ObjectCreated:PostObject; app.orders -> order:created:v1)&region=cn-hangzhou&endpoint=12345.eventbridge.cn-hangzhou.aliyuncs.com&accessKey=RAW(ak)&secretKey=RAW(sk)
 ----
 
+[summary="Multi-bus DSL grammar: busName[...], pipe and semicolon separators, -> or =, *[...] wildcard, omitted types; IllegalArgumentException on wrong bus",summary-hash=2c7256c6]
 ==== Multi-Bus Configuration
 
 When your route publishes events or batches spanning multiple distinct event buses, use the multi-bus DSL syntax to isolate permissions per bus:
@@ -297,6 +310,7 @@ alibaba-eventbridge:putEvents?allowedEventSources=RAW(orders-bus[acs:oss:cn-hang
 
 If a message targeted for `orders-bus` attempts to use an event source configured only under `payments-bus`, validation fails with an `IllegalArgumentException`.
 
+[summary="JSON for allowedEventSources: multi-bus object of bus to source to types, flat single-bus object, types as array or comma-separated string",summary-hash=aa405988]
 ==== JSON Configuration
 
 JSON configuration provides a clean, structured representation that is particularly well-suited for Spring Boot `application.yml`, Kubernetes ConfigMaps, or Camel JBang properties.
@@ -346,6 +360,7 @@ In addition to JSON arrays, comma-separated strings are also supported for event
 }
 ----
 
+[summary="putEvents returns a Map body: requestId, resourceOwnerAccountId, failedEntryCount, entryList with eventId, traceId, errorCode, errorMessage",summary-hash=48184268]
 === Response metadata in message body
 
 The `putEvents` producer operation returns structured response metadata in the message body (`Map<String, Object>`):
@@ -364,14 +379,17 @@ The `putEvents` producer operation returns structured response metadata in the m
 
 |=======================================================================
 
+[summary="The only operation is putEvents, to publish one or more CloudEvents",summary-hash=9922c47d]
 === Operations
 
 The component supports the following operations:
 
 * `putEvents` - publish one or more CloudEvents (producer).
 
+[summary="Examples: JSON and Map bodies, single-bus and multi-bus allowedEventSources validation, JSON configuration, header overrides",summary-hash=e3b0c442]
 == Examples
 
+[summary="JSON text body (String, bytes, stream or file, read in the CamelCharsetName charset) with bus, source and type from options; Java and YAML",summary-hash=6486312c]
 === Publish event with String / JSON body
 
 The body is the JSON text of the data of the event, and the event source, type and bus come from the options or the
@@ -414,6 +432,7 @@ YAML::
 ----
 ====
 
+[summary="Java route with a Map body of the Alibaba keys eventBusName, eventSource, eventType, eventSubject and eventData",summary-hash=c0688048]
 === Publish event with Map body (Alibaba Key Dictionary)
 
 [source,java]
@@ -430,6 +449,7 @@ from("direct:start")
     .to("alibaba-eventbridge:putEvents?region=cn-hangzhou&endpoint=12345.eventbridge.cn-hangzhou.aliyuncs.com&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
 ----
 
+[summary="Java route with a CloudEvents-key Map body, a single-bus allowedEventSources whitelist, validateEventSource and validateEventType",summary-hash=15ef241a]
 === Single-Bus Allowed Event Sources Validation
 
 [source,java]
@@ -448,6 +468,7 @@ from("direct:start")
         + "&region=cn-hangzhou&endpoint=12345.eventbridge.cn-hangzhou.aliyuncs.com&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
 ----
 
+[summary="Java batch of a List of Map events to orders-bus and payments-bus with a multi-bus allowedEventSources whitelist and cloud validation",summary-hash=8cd9e42b]
 === Multi-Bus Allowed Event Sources Validation (Batch Publishing)
 
 [source,java]
@@ -463,6 +484,7 @@ from("direct:start")
         + "&region=cn-hangzhou&endpoint=12345.eventbridge.cn-hangzhou.aliyuncs.com&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
 ----
 
+[summary="Java route setting the ALLOWED_EVENT_SOURCES header to a multi-bus JSON text block before publishing a Map body",summary-hash=898116d6]
 === JSON Configuration for Allowed Event Sources
 
 [source,java]
@@ -490,6 +512,7 @@ from("direct:start")
     .to("alibaba-eventbridge:putEvents?region=cn-hangzhou&endpoint=12345.eventbridge.cn-hangzhou.aliyuncs.com&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
 ----
 
+[summary="Headers EVENT_BUS_NAME, VALIDATE_EVENT_SOURCE, VALIDATE_EVENT_TYPE and ALLOWED_EVENT_SOURCES overriding endpoint options; Java and YAML",summary-hash=916ad154]
 === Dynamic Header and Property Overrides
 
 [tabs]

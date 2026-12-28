@@ -32,6 +32,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Comprehend. More information is available at
 https://aws.amazon.com/comprehend/[Amazon Comprehend].
 
+[summary="The aws2-comprehend://label URI and query options; tables of options and headers; needs comprehendClient in the Registry or accessKey and secretKey",summary-hash=a7f88dd3]
 == URI Format
 
 ----
@@ -56,8 +57,10 @@ You have to provide the comprehendClient in the
 Registry or your accessKey and secretKey to access
 the https://aws.amazon.com/comprehend/[Amazon Comprehend] service.
 
+[summary="Usage details: credentials providers, the list of producer operations, and when a language code is required",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one credentials mode at a time",summary-hash=867bfcc5]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -77,6 +80,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="Table of operations: detectDominantLanguage, detectEntities, detectKeyPhrases, detectSentiment, detectSyntax, detectPiiEntities, classifyDocument",summary-hash=94600b68]
 === Comprehend Producer operations
 
 Camel-AWS Comprehend component provides the following operations on the producer side:
@@ -95,6 +99,7 @@ Camel-AWS Comprehend component provides the following operations on the producer
 | `containsPiiEntities` | Checks if the text contains PII and returns labels indicating the types of PII found.
 |===
 
+[summary="All operations but detectDominantLanguage and classifyDocument need languageCode, as option or CamelAwsComprehendLanguageCode header; common codes",summary-hash=26d5b215]
 === Language Code Requirement
 
 Most operations (except `detectDominantLanguage` and `classifyDocument`) require a language code to be specified. You can set it:
@@ -104,8 +109,10 @@ Most operations (except `detectDominantLanguage` and `classifyDocument`) require
 
 Common language codes: `en` (English), `es` (Spanish), `fr` (French), `de` (German), `it` (Italian), `pt` (Portuguese), `ja` (Japanese), `ko` (Korean), `zh` (Chinese), `ar` (Arabic).
 
+[summary="Route examples per operation, POJO requests, headers, static credentials, and moderation and feedback pipelines",summary-hash=e3b0c442]
 == Examples
 
+[summary="detectDominantLanguage in Java, XML and YAML; body is a list of DominantLanguage, CamelAwsComprehendDetectedLanguage header set",summary-hash=f84182a6]
 === Detect Dominant Language
 
 Automatically detect the language of the input text:
@@ -160,6 +167,7 @@ YAML::
 The result body will contain a list of `DominantLanguage` objects with language codes and confidence scores.
 The detected language code and score are also set as message headers.
 
+[summary="detectEntities with languageCode=en in Java, XML and YAML, splitting the entity list and logging text, type and score",summary-hash=9172494d]
 === Detect Entities
 
 Extract named entities from text:
@@ -230,6 +238,7 @@ This will detect entities like:
 * Washington (LOCATION)
 * 1994 (DATE)
 
+[summary="detectSentiment in Java, XML and YAML; CamelAwsComprehendDetectedSentiment (POSITIVE, NEGATIVE, NEUTRAL, MIXED) and the score header",summary-hash=fa0b52e8]
 === Detect Sentiment
 
 Analyze the sentiment of text:
@@ -288,6 +297,7 @@ YAML::
 
 The sentiment will be one of: POSITIVE, NEGATIVE, NEUTRAL, or MIXED.
 
+[summary="detectKeyPhrases in Java, XML and YAML, splitting the result and logging each phrase text and score",summary-hash=7ab0b324]
 === Detect Key Phrases
 
 Extract key phrases from text:
@@ -347,6 +357,7 @@ YAML::
 ----
 ====
 
+[summary="detectPiiEntities in Java, XML and YAML, logging PII type and begin and end offsets; types such as EMAIL, PHONE, SSN",summary-hash=4991e695]
 === Detect PII Entities
 
 Identify personally identifiable information in text:
@@ -408,6 +419,7 @@ YAML::
 
 This detects PII types such as EMAIL, PHONE, SSN, CREDIT_DEBIT_NUMBER, etc.
 
+[summary="detectSyntax in Java, XML and YAML, logging each token and its partOfSpeech tag such as NOUN, VERB, ADJ, DET",summary-hash=2bb3409a]
 === Detect Syntax (Part-of-Speech Tagging)
 
 Analyze the grammatical structure of text:
@@ -469,6 +481,7 @@ YAML::
 
 Returns part-of-speech tags like NOUN, VERB, ADJ (adjective), DET (determiner), etc.
 
+[summary="detectToxicContent in Java, XML and YAML; toxicity scores for PROFANITY, HATE_SPEECH, VIOLENCE_OR_THREAT, INSULT",summary-hash=4b3a7a6f]
 === Detect Toxic Content
 
 Analyze text for toxic content:
@@ -523,6 +536,7 @@ YAML::
 
 Returns toxicity scores for categories like PROFANITY, HATE_SPEECH, VIOLENCE_OR_THREAT, INSULT, etc.
 
+[summary="pojoRequest=true with an AWS SDK DetectSentimentRequest built in the body; Java only",summary-hash=1c2a402e]
 === Using a POJO as body
 
 For more control, you can pass AWS SDK request objects directly by setting `pojoRequest=true`:
@@ -539,6 +553,7 @@ from("direct:pojoRequest")
     .log("Sentiment: ${header.CamelAwsComprehendDetectedSentiment}");
 ----
 
+[summary="CamelAwsComprehendOperation and CamelAwsComprehendLanguageCode headers set per message instead of endpoint options; Java only",summary-hash=817fd4c7]
 === Setting Operation and Language via Headers
 
 You can dynamically set the operation and language code using message headers:
@@ -554,6 +569,7 @@ from("direct:dynamicOperation")
     .log("Detected entities: ${body}");
 ----
 
+[summary="accessKey, secretKey and region on the endpoint for detectDominantLanguage, in Java, XML and YAML",summary-hash=683cb2ca]
 === Using with Static Credentials
 
 If you need to use explicit credentials:
@@ -606,6 +622,7 @@ YAML::
 ----
 ====
 
+[summary="Java pipeline: detectDominantLanguage, then detectToxicContent with the detected language, choice on toxicity above 0.5",summary-hash=93e2a831]
 === Content Moderation Pipeline Example
 
 A practical example combining multiple Comprehend operations for content moderation:
@@ -632,6 +649,7 @@ from("direct:moderateContent")
             .to("direct:approveContent");
 ----
 
+[summary="Java pipeline from Kafka: detectSentiment and detectKeyPhrases, text kept in a variable, choice on NEGATIVE or POSITIVE sentiment",summary-hash=5a085987]
 === Customer Feedback Analysis Example
 
 Analyze customer feedback for sentiment and key topics:
@@ -661,6 +679,7 @@ from("kafka:customer-feedback")
             .to("direct:handleNeutralFeedback");
 ----
 
+[summary="Maven dependency camel-aws2-comprehend for pom.xml",summary-hash=d720e614]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

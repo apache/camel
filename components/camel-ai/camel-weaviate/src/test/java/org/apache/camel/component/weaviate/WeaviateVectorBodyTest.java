@@ -21,7 +21,9 @@ import java.math.BigDecimal;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Stream;
 
@@ -38,6 +40,7 @@ import io.weaviate.client6.v1.internal.grpc.protocol.WeaviateProtoSearchGet.Sear
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
+import org.apache.camel.NoSuchHeaderException;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Named;
@@ -127,6 +130,55 @@ class WeaviateVectorBodyTest extends CamelTestSupport {
         assertThat(result.getException()).isNull();
         assertThat(restRequests).filteredOn(request -> request.startsWith("PATCH /v1/objects/Articles/" + ID))
                 .singleElement().asString().contains(VECTOR_JSON);
+    }
+
+    @Test
+    void updateByIdWithoutAVectorMergesOnlyTheProperties() {
+        Exchange result = fluentTemplate.to("weaviate:Articles?action=UPDATE_BY_ID")
+                .withHeader(WeaviateVectorDbHeaders.INDEX_ID, ID)
+                .withHeader(WeaviateVectorDbHeaders.PROPERTIES, new HashMap<>(Map.of("title", "camel")))
+                .request(Exchange.class);
+
+        assertThat(result.getException()).isNull();
+        assertThat(restRequests).filteredOn(request -> request.startsWith("PATCH /v1/objects/Articles/" + ID))
+                .singleElement().asString().contains("\"title\":\"camel\"").doesNotContain("vectors");
+    }
+
+    @Test
+    void updateByIdWithoutAVectorAndPropertiesFails() {
+        Exchange result = fluentTemplate.to("weaviate:Articles?action=UPDATE_BY_ID")
+                .withHeader(WeaviateVectorDbHeaders.INDEX_ID, ID)
+                .request(Exchange.class);
+
+        assertThat(result.getException()).isInstanceOf(InvalidPayloadException.class);
+        assertThat(restRequests).noneMatch(request -> request.contains("/objects"));
+    }
+
+    @Test
+    void replaceTakesTheVectorAndTheProperties() {
+        Exchange result = fluentTemplate.to("weaviate:Articles?action=UPDATE_BY_ID")
+                .withHeader(WeaviateVectorDbHeaders.INDEX_ID, ID)
+                .withHeader(WeaviateVectorDbHeaders.UPDATE_WITH_MERGE, false)
+                .withHeader(WeaviateVectorDbHeaders.PROPERTIES, new HashMap<>(Map.of("title", "camel")))
+                .withBody(List.of(0.1f, 0.2f, 0.3f))
+                .request(Exchange.class);
+
+        assertThat(result.getException()).isNull();
+        assertThat(restRequests).filteredOn(request -> request.startsWith("PUT /v1/objects/Articles/" + ID))
+                .singleElement().asString().contains("\"title\":\"camel\"").contains(VECTOR_JSON);
+    }
+
+    @Test
+    void replaceWithoutThePropertiesFails() {
+        Exchange result = fluentTemplate.to("weaviate:Articles?action=UPDATE_BY_ID")
+                .withHeader(WeaviateVectorDbHeaders.INDEX_ID, ID)
+                .withHeader(WeaviateVectorDbHeaders.UPDATE_WITH_MERGE, false)
+                .withBody(List.of(0.1f, 0.2f, 0.3f))
+                .request(Exchange.class);
+
+        assertThat(result.getException()).isInstanceOf(NoSuchHeaderException.class)
+                .hasMessageContaining(WeaviateVectorDbHeaders.PROPERTIES);
+        assertThat(restRequests).noneMatch(request -> request.contains("/objects"));
     }
 
     @ParameterizedTest

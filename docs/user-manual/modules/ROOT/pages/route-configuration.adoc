@@ -18,6 +18,7 @@ In the route configuration, you can set up common strategies for:
 - xref:components:eips:transactional-client.adoc[Transactional Client] (transacted)
 
 
+[summary="RouteConfigurationBuilder with its configuration method and routeConfiguration(id), an onException that handles and logs all exceptions",summary-hash=d118a145]
 == Route Configuration Builder in Java DSL
 
 With Java DSL you can use `RouteConfigurationBuilder` to specify the configuration as shown below.
@@ -45,6 +46,7 @@ This ID allows us to refer to this configuration later when you want to assign w
 
 This configuration is a basic configuration that just catches and handles all exceptions and logs a WARN message.
 
+[summary="routeConfigurationId on a route; several ids comma separated; matching by exact id, wildcard ending in * or regular expression",summary-hash=8b5666a9]
 === Assigning route configurations to routes
 
 To use this configuration in your routes, then you can assign it with `routeConfigurationId` as shown:
@@ -106,6 +108,7 @@ Match by regular expression is just like match by wildcard but using regex inste
 
 Here we want to match any configuration whose ID contains `_error_`.
 
+[summary="Add a RouteConfigurationBuilder with context.addRoutes like a RouteBuilder; Spring Boot discovers it with @Component; example link",summary-hash=0b7b5150]
 === Adding route configurations to CamelContext
 
 Because a `RouteConfigurationBuilder` is also a `RouteBuilder` then you add route configurations
@@ -126,6 +129,7 @@ by the Spring Boot package scanning. This requires adding the `@Component` annot
 See more in this Spring Boot example https://github.com/apache/camel-spring-boot-examples/tree/main/routes-configuration[Routes Configuration Example].
 
 
+[summary="EndpointRouteConfigurationBuilder from camel-endpointdsl for type safe endpoints in route configurations",summary-hash=b70c8d62]
 === Route configuration with Endpoint DSL
 
 The xref:Endpoint-dsl.adoc[Endpoint DSL] can also be used for route configurations.
@@ -134,6 +138,7 @@ This requires adding `camel-endpointdsl` JAR to the classpath, and then using
 which offers the _type safe_ DSL for Camel endpoints.
 
 
+[summary="A nameless route configuration is the fallback for routes without routeConfigurationId; cheese and beer routes in Java, XML, YAML",summary-hash=6d04e694]
 == Default route configurations
 
 Route configurations are either given an explicit unique ID, or the configuration is _nameless_.
@@ -223,6 +228,7 @@ then fail and rollback.
 If you add more routes, then those routes can also be assigned the `_retryError_` configuration
 if they should also retry in case of error.
 
+[summary="errorHandler such as deadLetterChannel in a route configuration; a route with its own error handler always keeps it",summary-hash=1738bf6a]
 === Route Configuration with Error Handler
 
 Each route configuration can also have a specific error handler configured, as shown below:
@@ -250,6 +256,7 @@ Because this route configuration does not have any error handler assigned, then 
 IMPORTANT: Routes that have a local error handler defined, will always use this error handler,
 instead of the error handler from route configurations. A route can only have one error handler.
 
+[summary="Since 4.25 transacted in a route configuration wraps its routes; precedence rules, Rest DSL and Kamelet routes; Java, XML, YAML",summary-hash=338eadc4]
 === Route Configuration with Transacted
 
 Since Camel 4.25, a route configuration can also make the routes it applies to transacted, so each route does not need
@@ -307,6 +314,7 @@ And in YAML:
       ref: PROPAGATION_REQUIRED
 ----
 
+[summary="XML routeConfiguration with an onException, and a route that selects it with routeConfigurationId",summary-hash=6e54141a]
 == Route Configuration in XML
 
 When using XML DSL, then you can code your route configurations in XML files as shown below:
@@ -336,6 +344,7 @@ And in the XML routes you can assign which configurations to use:
 In this example, the route is assigned the `_xmlError_` route configuration by the exact ID.
 
 
+[summary="YAML routeConfiguration with an onException, and a timer route that selects it with routeConfigurationId",summary-hash=3f6fc7d4]
 == Route Configuration in YAML
 
 When using YAML DSL, then you can code your route configurations in YAML files as shown below:
@@ -385,16 +394,19 @@ And in the YAML routes you can assign which configurations to use:
 
 In this example, the route is assigned the `_yamlError_` route configuration by the exact ID.
 
+[summary="Routes and route configurations can use different DSLs, such as configurations in Java and routes in YAML",summary-hash=7dca7df4]
 == Mixing DSLs
 
 Routes and route configuration are not required to use the same language. For example, you can code
 route configurations in Java, and then use YAML DSL for the routes, and they would work together.
 
+[summary="With camel-spring-xml, route configurations go in routeConfigurationContext snippets in separate XML files",summary-hash=88e95834]
 == Route Configuration in classic Spring XML
 
 With `camel-spring-xml`, route configurations can be in `<routeConfigurationContext>` snippets in separate XML files,
 see xref:spring-xml-extensions.adoc#_route_configurations[Spring XML].
 
+[summary="Package common route configurations in JARs added as dependencies to share a common practice across applications",summary-hash=0f748b4b]
 == Packaging route configurations in reusable JARs
 
 You can package common route configurations into JARs which you can then use together with
@@ -402,6 +414,7 @@ your Camel applications, by adding the JARs as dependencies to the classpath (su
 
 This allows, for example, to use a _common practice_ among your Camel applications.
 
+[summary="startup-summary-level=verbose logs the route configurations of each route; setStartupSummaryLevel in Java or camel.main property",summary-hash=ec5bbf4d]
 == Logging Summary
 
 If you set `startup-summary-level=verbose` then Camel will log for each route which route configurations they have been assigned.
@@ -428,6 +441,7 @@ camel.main.startup-summary-level = verbose
 ----
 ====
 
+[summary="precondition with a property placeholder includes a route configuration only when it is true at startup; Java, XML, YAML",summary-hash=ed35aecc]
 == Route Precondition
 
 The route configurations can be included or not according to the result of a test expressed in simple language that is evaluated only once during the initialization phase.
@@ -481,6 +495,7 @@ YAML::
 ----
 ====
 
+[summary="Links to the standalone and Spring Boot Routes Configuration examples",summary-hash=95f7aca2]
 == More Information
 
 See these examples:

@@ -14,6 +14,7 @@ for fast classpath scanning.
 
 This allows much quicker classpath scanning of JARs that has been indexed.
 
+[summary="Only JARs and directories with META-INF/jandex.idx are seen; which annotated classes (meta, Inherited) and implementations are found",summary-hash=718800d8]
 == Limitations
 
 The index is read instead of the JARs, so the resolver only finds classes in JARs (and directories) that have a

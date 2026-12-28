@@ -42,6 +42,7 @@ public class HttpServerConfigurationPropertiesConfigurer extends org.apache.came
         map.put("JwtKeystorePath", java.lang.String.class);
         map.put("JwtKeystoreType", java.lang.String.class);
         map.put("MaxBodySize", java.lang.Long.class);
+        map.put("McpAdvertisedScopes", java.lang.String.class);
         map.put("McpAllowedHosts", java.lang.String.class);
         map.put("McpAllowedOrigins", java.lang.String.class);
         map.put("McpEnabled", boolean.class);
@@ -130,6 +131,8 @@ public class HttpServerConfigurationPropertiesConfigurer extends org.apache.came
         case "jwtKeystoreType": target.setJwtKeystoreType(property(camelContext, java.lang.String.class, value)); return true;
         case "maxbodysize":
         case "maxBodySize": target.setMaxBodySize(property(camelContext, java.lang.Long.class, value)); return true;
+        case "mcpadvertisedscopes":
+        case "mcpAdvertisedScopes": target.setMcpAdvertisedScopes(property(camelContext, java.lang.String.class, value)); return true;
         case "mcpallowedhosts":
         case "mcpAllowedHosts": target.setMcpAllowedHosts(property(camelContext, java.lang.String.class, value)); return true;
         case "mcpallowedorigins":
@@ -260,6 +263,8 @@ public class HttpServerConfigurationPropertiesConfigurer extends org.apache.came
         case "jwtKeystoreType": return java.lang.String.class;
         case "maxbodysize":
         case "maxBodySize": return java.lang.Long.class;
+        case "mcpadvertisedscopes":
+        case "mcpAdvertisedScopes": return java.lang.String.class;
         case "mcpallowedhosts":
         case "mcpAllowedHosts": return java.lang.String.class;
         case "mcpallowedorigins":
@@ -386,6 +391,8 @@ public class HttpServerConfigurationPropertiesConfigurer extends org.apache.came
         case "jwtKeystoreType": return target.getJwtKeystoreType();
         case "maxbodysize":
         case "maxBodySize": return target.getMaxBodySize();
+        case "mcpadvertisedscopes":
+        case "mcpAdvertisedScopes": return target.getMcpAdvertisedScopes();
         case "mcpallowedhosts":
         case "mcpAllowedHosts": return target.getMcpAllowedHosts();
         case "mcpallowedorigins":

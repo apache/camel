@@ -1,0 +1,332 @@
+= CXF - SOAP Headers and Faults
+:tabs-sync-option:
+
+xref:ROOT:cxf-component.adoc[Back to CXF Component]
+
+[summary="Only out-of-band SOAP headers in POJO mode, in the Header.HEADER_LIST header as SoapHeader objects; Java, XML, YAML; headers for a new request",summary-hash=d0427c51]
+== How to get and set SOAP headers in POJO mode
+
+`POJO` means that the data format is a _"list of Java objects"_ when the
+Camel CXF endpoint produces or consumes Camel exchanges. Even though
+Camel exposes the message body as POJOs in this mode, Camel CXF still
+provides access to read and write SOAP headers. However, since CXF
+interceptors remove in-band SOAP headers from the header list, after they
+have been processed, only out-of-band SOAP headers are available to
+Camel CXF in POJO mode.
+
+The following example illustrates how to get/set SOAP headers. Suppose we
+have a route that forwards from one Camel CXF endpoint to another. That
+is, `SOAP Client -> Camel -> CXF service`. We can attach two processors to
+obtain/insert SOAP headers at (1) before a request goes out to the CXF
+service and (2) before the response comes back to the SOAP Client. Processors
+(1) and (2) in this example are `InsertRequestOutHeaderProcessor` and
+`InsertResponseOutHeaderProcessor`. Our route looks like this:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("cxf:bean:routerRelayEndpointWithInsertion")
+    .process(new InsertRequestOutHeaderProcessor())
+    .to("cxf:bean:serviceRelayEndpointWithInsertion")
+    .process(new InsertResponseOutHeaderProcessor());
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="cxf:bean:routerRelayEndpointWithInsertion"/>
+    <process ref="InsertRequestOutHeaderProcessor" />
+    <to uri="cxf:bean:serviceRelayEndpointWithInsertion"/>
+    <process ref="InsertResponseOutHeaderProcessor" />
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: cxf:bean:routerRelayEndpointWithInsertion
+      steps:
+        - process:
+            ref: InsertRequestOutHeaderProcessor
+        - to:
+            uri: cxf:bean:serviceRelayEndpointWithInsertion
+        - process:
+            ref: InsertResponseOutHeaderProcessor
+----
+====
+
+SOAP headers are propagated to and from Camel Message headers. The Camel
+message header name is `org.apache.cxf.headers.Header.list` which is a
+constant defined in CXF (`org.apache.cxf.headers.Header.HEADER_LIST`). The
+header value is a List of CXF `SoapHeader` objects
+(`org.apache.cxf.binding.soap.SoapHeader`).
+The following snippet is the `InsertResponseOutHeaderProcessor` (that inserts a new SOAP header in the response message). The way to access SOAP headers in both
+`InsertResponseOutHeaderProcessor` and `InsertRequestOutHeaderProcessor` are
+actually the same.
+The only difference between the two processors is setting the direction of the inserted SOAP header.
+
+You can find the `InsertResponseOutHeaderProcessor` example in https://github.com/apache/camel/blob/main/components/camel-cxf/camel-cxf-spring-soap/src/test/java/org/apache/camel/component/cxf/soap/headers/CxfMessageHeadersRelayTest.java#L731[CxfMessageHeadersRelayTest]:
+
+._Java-only: Processor that inserts an out-of-band SOAP header into the response_
+[source,java]
+----
+public static class InsertResponseOutHeaderProcessor implements Processor {
+
+    public void process(Exchange exchange) throws Exception {
+        List<SoapHeader> soapHeaders = CastUtils.cast((List<?>)exchange.getIn().getHeader(Header.HEADER_LIST));
+
+        // Insert a new header
+        String xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?><outofbandHeader "
+            + "xmlns=\"http://cxf.apache.org/outofband/Header\" hdrAttribute=\"testHdrAttribute\" "
+            + "xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" soap:mustUnderstand=\"1\">"
+            + "<name>New_testOobHeader</name><value>New_testOobHeaderValue</value></outofbandHeader>";
+        SoapHeader newHeader = new SoapHeader(soapHeaders.get(0).getName(),
+                       DOMUtils.readXml(new StringReader(xml)).getDocumentElement());
+        // make sure the direction is OUT since it is a response message.
+        newHeader.setDirection(Direction.DIRECTION_OUT);
+        //newHeader.setMustUnderstand(false);
+        soapHeaders.add(newHeader);
+
+    }
+
+}
+----
+
+A message that did not come from a `cxf` consumer has no SOAP header list, for example a request built in a route
+that starts from `direct` or a timer. Create the list and set it as the `Header.HEADER_LIST` header before the `cxf`
+producer. The producer sends each `SoapHeader` in the list as a SOAP header of the request, unless the
+`headerFilterStrategy` drops it (see `relayHeaders` in the CxfHeaderFilterStrategy options):
+
+._Java-only: adding a SOAP header to a new request in POJO mode_
+[source,java]
+----
+from("direct:start")
+    .process(exchange -> {
+        String xml = "<AuthHeader xmlns=\"http://example.com/auth\"><user>camel</user></AuthHeader>";
+        SoapHeader authHeader = new SoapHeader(new QName("http://example.com/auth", "AuthHeader"),
+                DOMUtils.readXml(new StringReader(xml)).getDocumentElement());
+        List<SoapHeader> soapHeaders = new ArrayList<>();
+        soapHeaders.add(authHeader);
+        exchange.getIn().setHeader(Header.HEADER_LIST, soapHeaders);
+    })
+    .to("cxf:bean:serviceEndpoint");
+----
+
+[summary="CxfPayload.getHeaders() returns the SOAP headers; Header.HEADER_LIST works too, and client SOAP headers are forwarded unless removed",summary-hash=23a6fd06]
+== How to get and set SOAP headers in PAYLOAD mode
+
+We've already shown how to access the SOAP message as `CxfPayload` object in
+PAYLOAD mode in the section xref:ROOT:cxf-component.adoc#_how_to_consume_a_message_from_a_camel_cxf_endpoint_in_payload_data_format[How to consume a message from a Camel CXF endpoint in PAYLOAD data format].
+
+Once you obtain a `CxfPayload` object, you can invoke the
+`CxfPayload.getHeaders()` method that returns a List of DOM Elements (SOAP
+headers).
+
+For example, see https://github.com/apache/camel/blob/main/components/camel-cxf/camel-cxf-soap/src/test/java/org/apache/camel/component/cxf/jaxws/CxfPayLoadSoapHeaderTest.java#L53[CxfPayLoadSoapHeaderTest]:
+
+._Java-only: accessing SOAP headers from `CxfPayload` in PAYLOAD mode_
+[source,java]
+----
+from(getRouterEndpointURI()).process(exchange -> {
+    CxfPayload<SoapHeader> payload = exchange.getIn().getBody(CxfPayload.class);
+    List<Source> elements = payload.getBodySources();
+    assertNotNull(elements, "We should get the elements here");
+    assertEquals(1, elements.size(), "Get the wrong elements size");
+
+    Element el = new XmlConverter().toDOMElement(elements.get(0));
+    elements.set(0, new DOMSource(el));
+    assertEquals("http://camel.apache.org/pizza/types",
+            el.getNamespaceURI(), "Get the wrong namespace URI");
+
+    List<SoapHeader> headers = payload.getHeaders();
+    assertNotNull(headers, "We should get the headers here");
+    assertEquals(1, headers.size(), "Get the wrong headers size");
+    assertEquals("http://camel.apache.org/pizza/types",
+            ((Element) (headers.get(0).getObject())).getNamespaceURI(), "Get the wrong namespace URI");
+    headers = exchange.getIn().getHeader(Header.HEADER_LIST, List.class);
+    assertNotNull(headers, "We should get the headers here");
+    assertEquals(1, headers.size(), "Get the wrong headers size");
+    assertEquals("http://camel.apache.org/pizza/types",
+            ((Element) (headers.get(0).getObject())).getNamespaceURI(), "Get the wrong namespace URI");
+})
+.to(getServiceEndpointURI());
+----
+
+You can also use the same way as described in
+subchapter "How to get and set SOAP headers in POJO mode" to set or get
+the SOAP headers. So, you can use the
+header `org.apache.cxf.headers.Header.list` to get and set a list of
+SOAP headers.This does also mean that if you have a route that forwards
+from one Camel CXF endpoint to another (`SOAP Client -> Camel -> CXF
+service`), now also the SOAP headers sent by the SOAP client are
+forwarded to the CXF service. If you do not want that these headers are
+forwarded, you have to remove them in the Camel header
+`org.apache.cxf.headers.Header.list`.
+
+[summary="RAW mode skips SOAP processing, so SOAP headers are not available",summary-hash=8eccadf4]
+== SOAP headers are not available in RAW mode
+
+SOAP headers are not available in RAW mode as SOAP processing is
+skipped.
+
+[summary="Set a SoapFault as the body; a Fault element in PAYLOAD mode; the fault and RESPONSE_CODE in RAW mode; muteException faults on route failure",summary-hash=ed69a519]
+== How to throw a SOAP Fault from Camel
+
+If you are using a Camel CXF endpoint to consume the SOAP request, you
+may need to throw the SOAP Fault from the camel context. +
+ Basically, you set the `SoapFault` as the message body to do that; it works for
+`POJO`, `PAYLOAD` and `RAW` data format. +
+ You can define the soap fault as shown in https://github.com/apache/camel/blob/main/components/camel-cxf/camel-cxf-soap/src/test/java/org/apache/camel/component/cxf/jaxws/CxfCustomizedExceptionTest.java#L65[CxfCustomizedExceptionTest]:
+
+._Java-only: creating a `SoapFault` with detail text_
+[source,java]
+----
+SOAP_FAULT = new SoapFault(EXCEPTION_MESSAGE, SoapFault.FAULT_CODE_CLIENT);
+Element detail = SOAP_FAULT.getOrCreateDetail();
+Document doc = detail.getOwnerDocument();
+Text tn = doc.createTextNode(DETAIL_TEXT);
+detail.appendChild(tn);
+----
+
+Then throw it as you like:
+
+._Java-only: setting a SOAP fault as the message body_
+[source,java]
+----
+from(routerEndpointURI).process(exchange -> exchange.getMessage().setBody(SOAP_FAULT));
+----
+
+In the `PAYLOAD` data format, the route can also reply with the SOAP Fault element itself, as a `String`, a DOM
+`Document` or `Element`, or a `CxfPayload`. A `Fault` element in the SOAP 1.1 or SOAP 1.2 envelope namespace is sent
+to the client as a SOAP fault (HTTP status 500), with its fault code, fault string (or reason) and detail:
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: cxf://http://localhost:9000/orders
+      parameters:
+        wsdlURL: classpath:wsdl/orders.wsdl
+        dataFormat: PAYLOAD
+      steps:
+        - setBody:
+            constant:
+              expression: '<soap:Fault xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><faultcode>soap:Client</faultcode><faultstring>No such order</faultstring></soap:Fault>'
+----
+
+
+If your CXF endpoint is working in the `RAW` data format, you could
+set the SOAP Fault message in the message body and set the response
+code in the message header as demonstrated by https://github.com/apache/camel/blob/main/components/camel-cxf/camel-cxf-soap/src/test/java/org/apache/camel/component/cxf/jaxws/CxfMessageStreamExceptionTest.java#L43[CxfMessageStreamExceptionTest]:
+
+._Java-only: setting SOAP fault response body and HTTP status code in RAW mode_
+[source,java]
+----
+from(routerEndpointURI)
+    .process(exchange -> {
+        Message out = exchange.getMessage();
+        out.setBody(this.getClass().getResourceAsStream("SoapFaultMessage.xml"));
+        out.setHeader(org.apache.cxf.message.Message.RESPONSE_CODE, 500);
+    });
+----
+
+Same for using POJO data format. You can set the SOAPFault on the _OUT_ body.
+
+When the route fails, the consumer also replies with a SOAP fault, built from the exception. With
+`muteException=true` (the default), the fault string is `Exchange processing failed`, unless the exception is a CXF
+`Fault` or has the `@WebFault` annotation of the service. To send a normal reply instead, handle the exception, with
+`onException(...).handled(true)` or `doTry` and `doCatch`, and set the reply as the body: the response object in
+`POJO` mode, the payload in `PAYLOAD` mode, or the SOAP envelope in `RAW` mode.
+
+[summary="A SOAP fault fails the exchange with the declared exception (getFaultInfo) or SoapFault (getFaultCode, getDetail); doTry in Java, XML and YAML",summary-hash=03de4c53]
+== SOAP faults returned to the producer
+
+When the service replies with a SOAP fault, the `cxf` producer fails the exchange with the fault as its exception. The
+route does not continue after the producer, and the error handler of the route handles the exception, as any other
+exception.
+
+The type of the exception depends on the fault:
+
+* A fault that the `serviceClass` declares, as a `wsdl:fault` of the operation with a generated exception class,
+arrives as that exception class. Its `getFaultInfo()` method gives the detail of the fault as an object.
+* Otherwise, for example for a fault that the service class does not declare, the exception is a
+`org.apache.cxf.binding.soap.SoapFault`. Its `getFaultCode()` gives the fault code as a `QName`, `getMessage()` the
+fault string, and `getDetail()` the `detail` element as a DOM `Element`.
+
+Catch the fault with `doTry` and `doCatch`, or with `onException`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .doTry()
+        .to("cxf:bean:orderEndpoint")
+    .doCatch(SoapFault.class)
+        .log("SOAP fault ${exception.faultCode}: ${exception.message}")
+        .setBody(simple("${exception.message}"))
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:order"/>
+    <doTry>
+        <to uri="cxf:bean:orderEndpoint"/>
+        <doCatch>
+            <exception>org.apache.cxf.binding.soap.SoapFault</exception>
+            <log message="SOAP fault ${exception.faultCode}: ${exception.message}"/>
+            <setBody>
+                <simple>${exception.message}</simple>
+            </setBody>
+        </doCatch>
+    </doTry>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - doTry:
+            steps:
+              - to:
+                  uri: cxf:bean:orderEndpoint
+              - doCatch:
+                  exception:
+                    - org.apache.cxf.binding.soap.SoapFault
+                  steps:
+                    - log:
+                        message: "SOAP fault ${exception.faultCode}: ${exception.message}"
+                    - setBody:
+                        expression:
+                          simple:
+                            expression: "${exception.message}"
+----
+====
+
+In Java code, the caught fault is in the `CamelExceptionCaught` exchange property:
+
+._Java-only: reading the detail of a caught SOAP fault_
+[source,java]
+----
+SoapFault fault = exchange.getProperty(ExchangePropertyKey.EXCEPTION_CAUGHT, SoapFault.class);
+Element detail = fault.getDetail();
+----

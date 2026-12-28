@@ -26,16 +26,19 @@ The sanitizer is for development and tests only. It stays off with profile `prod
 is on.
 ====
 
+[summary="Add camel-sanitizer in test scope for tests, or camel run --sanitizer (or --dep camel:sanitizer) for a dev run",summary-hash=d1e76890]
 == Getting it
 
 Add the `camel-sanitizer` dependency, in test scope for tests (see <<_in_a_test,In a test>>), or with
 `camel run --sanitizer` (or `--dep camel:sanitizer`) for a run in development (profile `dev`, the default of
 `camel run`, switches it on; see <<_in_development,In development>>).
 
+[summary="The three rules: R1 callback called exactly once, R2 consumer commits run exactly once, R3 one thread at a time",summary-hash=d9248e66]
 == The rules it checks
 
 The sanitizer checks three rules in this version: R1, R2 and R3.
 
+[summary="COMPLETED_TWICE, THREW_BEFORE_CALLBACK, THREW_AFTER_CALLBACK, CALLBACK_AFTER_THROW; plain Processor adapters; report format; StepListener",summary-hash=e998ff22]
 === R1: the callback of a step is called exactly once
 
 Each time the processor of a step is called (each attempt, also
@@ -91,6 +94,7 @@ is seen through its step. An `InterceptStrategy` can hide part of the call: `int
 its own return or throw is not seen, and a strategy that returns a plain `Processor` makes a second callback of an
 asynchronous processor go to the await manager, not to the sanitizer.
 
+[summary="WARN for a hung exchange after camel.sanitizer.pendingTimeout (60s): parts of splits, chaos delays, striped table of 10000 calls, event notifier",summary-hash=82c0092d]
 === Still pending
 
 A call whose callback has not come is not a violation, as a slow endpoint looks the same, but it is what a hung
@@ -158,6 +162,7 @@ one lock of its records of the context when an exchange or a part gets its unit 
 of an on completion, and when an exchange is done; in a test, where R2 is on by default, set
 `camel.sanitizer.checks=callback,threads` as well to leave that out too.
 
+[summary="Consumer commits: COMMIT_RUN_TWICE, COMMIT_HANDED_OVER_BY_OTHER_EXCHANGE, COMMIT_HANDED_OVER_TWICE, COMMIT_NEVER_RUN; on by default in tests",summary-hash=cb4e4fc5]
 === R2: each consumer commit runs exactly once, for the unit of work that owns it
 
 R2 is checked by default only in a test (a CamelContext built on a thread the JUnit extension marked); elsewhere, such
@@ -231,6 +236,7 @@ pending warning uses too (one notifier for both, added when either is on).
 With `camel.sanitizer.checks=commit` only, the step listener is still installed (each step is still wrapped, and the
 report still counts the calls of steps), so a report of R2 can name the step that handed a commit over.
 
+[summary="doneSync must match the process return: RETURNED_TRUE_CALLBACK_ON_OTHER_THREAD, RETURNED_TRUE_BEFORE_CALLBACK, RETURNED_FALSE_CALLBACK_TRUE",summary-hash=6c21e021]
 === R3: one thread at a time
 
 An exchange can move between threads, but it is never used by two threads at the same time. R3 checks this in two
@@ -288,6 +294,7 @@ Exchange sanitizer: process returned true, and its callback was called on anothe
   Usual fix: when the work goes on another thread, return false from process and let that thread call the callback with false; return true only after the callback was called with true on the calling thread.
 ----
 
+[summary="USED_BY_TWO_THREADS via sampled watch windows: overlapSampling (100 in tests) and overlapWindow (1ms); what is not seen; report example",summary-hash=286d260e]
 === Accesses that overlap in time
 
 The second part of R3 looks for two threads that use the same exchange at the same time, as KCSAN does in the Linux
@@ -343,6 +350,7 @@ Exchange sanitizer: exchange used by two threads at the same time (R3)
 Here `AuditHandOff` sends the exchange itself to the route `audit` on a thread of its own and goes on, as a wire tap
 by hand: the route and the audit route use the same exchange at the same time.
 
+[summary="On with profile dev, camel.sanitizer.enabled=true or @CamelSanitizer, never with prod; no pooled exchanges; violation report; Spring Boot and Quarkus",summary-hash=3136e0ef]
 == Switching it on
 
 With the `camel-sanitizer` JAR on the classpath, the sanitizer is switched on with profile `dev`, with
@@ -371,6 +379,7 @@ is no starter) and switches it on with `-Dcamel.sanitizer.enabled=true` unless t
 `--runtime=quarkus` it is refused for now: there is no Camel Quarkus extension to add to an existing Quarkus project,
 and the sanitizer is not tested with Camel Quarkus yet.
 
+[summary="camel run --sanitizer, camel get sanitizer and --report; checks R1 and R3 in dev; pendingTimeout=0 with the debugger; the sanitizer dev console JSON",summary-hash=5166e724]
 == In development
 
 `camel run --sanitizer` adds the dependency; with profile `dev`, the default of `camel run`, the sanitizer is on and
@@ -411,6 +420,7 @@ consoles are switched on (with Camel Main, `camel.management.devConsoleEnabled=t
 Camel CLI asks the integration for it through the CLI connector. An exception message in a report can carry message
 data, so keep the console to development.
 
+[summary="camel.sanitizer.enabled, checks, stackDepth, pendingTimeout, reportOnShutdown, overlapSampling, overlapWindow; stackDepth cost in a benchmark",summary-hash=772041fb]
 == Options
 
 The options are read from the properties component, and are camel-main options (`SanitizerConfigurationProperties`).
@@ -448,6 +458,7 @@ the default `stackDepth` of `32` as with `0`, and about half as long with `8` as
 slower than without the sanitizer). A lower `stackDepth` makes a test suite faster and changes the timing of the races
 less; the report then shows fewer frames.
 
+[summary="Test-scope dependency and @CamelSanitizer (CamelSanitizerExtension) to fail tests on violations; overlapSampling = 0; @ExpectSanitizerViolation",summary-hash=6a3a085c]
 == In a test
 
 Add the dependency in test scope:
@@ -515,6 +526,7 @@ that throws and calls its callback on another thread, the order the sanitizer se
 violation is not required when the contexts of the test class stayed off on purpose (profile `prod`,
 `camel.sanitizer.enabled=false`, pooled exchanges).
 
+[summary="Run existing tests with JUnit extension autodetection and -Dcamel.sanitizer.enabled=true, no reruns; reports in target/camel-sanitizer; -Psanitizer",summary-hash=b0f5bc50]
 == In CI
 
 The module registers the extension for the automatic detection of JUnit. A pipeline adds the test dependency and runs

@@ -12,6 +12,7 @@ https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/E
 
 image::eip/MessageChannelSolution.gif[image]
 
+[summary="A JMS queue such as jms:queue:foo as Message Channel; a route from file:foo to jms:queue:foo in Java, XML and YAML",summary-hash=c0867ba3]
 == Example
 
 In xref:ROOT:jms-component.adoc[JMS], Message Channels are represented by topics and queues such as

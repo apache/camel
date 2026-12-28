@@ -11,15 +11,6 @@ xref:camel-4-migration-guide.adoc[Camel 3.x to 4.0 Migration Guide] first.
 The guide of a release covers the upgrade from the previous release. The guide of an LTS release also has a section
 for each of its patch releases at the top, such as "Upgrading from 4.22.2 to 4.22.3".
 
-Within a section, the entries are in this order, so you can look up the modules your application uses:
-
-. Overviews (removed, deprecated, breaking changes), changes that are about no single module (libraries such as
-  Jackson or Spring Boot, the Kamelets), and modules that are deprecated or removed as a whole.
-. The core modules: `camel-api`, `camel-core`, `camel-main`, `camel-support`, `camel-management` and the DSLs.
-. The other modules, A-Z by the name the entry starts with, such as `camel-kafka - ...`.
-. The Camel CLI and the tooling: `camel-jbang`, `camel-jbang-mcp`, the Maven plugins, `camel-test` and
-  `camel-test-infra`.
-
 [cols="2,3,1",options="header"]
 |===
 | Guide | Upgrade | LTS
@@ -51,6 +42,46 @@ Within a section, the entries are in this order, so you can look up the modules 
 | xref:camel-4x-upgrade-guide-4_1.adoc[Camel 4.1] | 4.0 to 4.1 |
 | xref:camel-4-migration-guide.adoc[Camel 4.0] | 3.x to 4.0, and the first 4.0.x patch releases | LTS
 |===
+
+== How a guide is organized
+
+=== Order of the entries
+
+Within a section, the entries are in this order, so you can look up the modules your application uses:
+
+. Overviews (removed, deprecated, breaking changes), changes that are about no single module (libraries such as
+  Jackson or Spring Boot, the Kamelets), and modules that are deprecated or removed as a whole.
+. The core modules: `camel-api`, `camel-core`, `camel-main`, `camel-support`, `camel-management` and the DSLs.
+. The other modules, A-Z by the name the entry starts with, such as `camel-kafka - ...`.
+. The Camel CLI and the tooling: `camel-jbang`, `camel-jbang-mcp`, the Maven plugins, `camel-test` and
+  `camel-test-infra`.
+
+=== Impact of an entry
+
+An entry starts with its impact: what happens to an application that upgrades and changes nothing.
+
+[cols="1,4",options="header"]
+|===
+| Impact | Meaning
+
+| Breaking
+| The application fails to compile, to start or at runtime, or gives a wrong result, unless you change code or
+configuration. For example a removed or renamed option, header, class or component, or a value that is now refused.
+
+| Behavior change
+| The application still works, but behaves differently: a changed default, output, header value, error or log message.
+Check whether your application relies on it; usually you change nothing.
+
+| Deprecation
+| Something is deprecated, and works as before. Plan to move off it before it is removed.
+
+| Good to know
+| No action, and no difference for an application that works as documented: a library upgrade without API changes for
+you, or a fix of something that failed before.
+|===
+
+An entry with several changes has the highest impact of them. When an entry has sub-sections, the impact under its
+heading covers them all. Every 4.x upgrade guide has the impact on every entry.
 
 == LTS and non-LTS releases
 

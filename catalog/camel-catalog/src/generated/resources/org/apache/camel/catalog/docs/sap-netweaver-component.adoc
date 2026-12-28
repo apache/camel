@@ -31,6 +31,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The sap-netweaver:https://host:port/path URI with username and password parameters",summary-hash=6298ad6f]
 == URI format
 
 The URI scheme for a sap netweaver gateway component is as follows
@@ -39,6 +40,7 @@ The URI scheme for a sap netweaver gateway component is as follows
 sap-netweaver:https://host:8080/path?username=foo&password=secret
 ----
 
+[summary="An account on the SAP NetWeaver system (SAP demo setup), basic authentication; the tables of options and headers",summary-hash=4129ba18]
 == Prerequisites
 
 You would need to have an account on the SAP NetWeaver system to be able
@@ -55,6 +57,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="SAP flight demo: CamelNetWeaverCommand header with a FlightCollection OData query in Java, XML and YAML; velocity template output",summary-hash=e4cf23a2]
 == Examples
 
 This example is using the flight demo example from SAP, which is

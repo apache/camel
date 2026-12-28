@@ -6,6 +6,7 @@ debug routes, trace messages and to use breakpoints with the EIP patterns in the
 The Debugger allows tooling or the likes to attach breakpoints which are
 being invoked when xref:exchange.adoc[Exchanges] are routed.
 
+[summary="DebugBreakpoint with debugBefore and debugAfter set via camelContextConfiguration().withBreakpoint in setupResources of CamelTestSupport",summary-hash=1f49cff8]
 == Java Debugging Camel routes in unit tests
 
 If you are developing unit tests using `camel-test-junit6` (or `camel-test-junit5`), then you can set a
@@ -80,6 +81,7 @@ For the route above, Camel calls the two methods around each of the three steps:
 
 image::debugger-breakpoint-calls.svg[Camel calls debugBefore before each step of the route and debugAfter after it; the from of the route has no call]
 
+[summary="Insert a process step with an inline Processor into a Java DSL route and set the IDE breakpoint inside it",summary-hash=c2a855f0]
 === Java debugging of Camel routes written with Java DSL
 
 A trick to debug a Camel route written with Java DSL is to modify the route to insert a `processor` and then to set the breakpoint in it.
@@ -108,6 +110,7 @@ public class MyRouteBuilder extends RouteBuilder {
 }
 ----
 
+[summary="The org.apache.camel.spi.Debugger API: add and remove breakpoints, suspend and resume, conditional breakpoints; DefaultDebugger base class",summary-hash=132ad4c6]
 === Implementing a custom debugger
 
 The debugger API is defined in `org.apache.camel.spi.Debugger`.
@@ -120,6 +123,7 @@ the condition matches.
 Camel provides a base implementation `org.apache.camel.impl.debugger.DefaultDebugger`,
 which can be used to extend for custom implementations.
 
+[summary="Backlog Debugger via camel-debug or camel:debug; CAMEL_DEBUGGER_SUSPEND, org.apache.camel.debugger.suspend, waitForAttach; hawtio, IDE adapters",summary-hash=0b08b3ad]
 === Camel Route debugger through JMX
 
 There is also a xref:backlog-debugger.adoc[Backlog Debugger] that allows debugging from JMX.

@@ -38,6 +38,7 @@ The SQL component also supports:
 * A JDBC-based repository for the Idempotent Consumer EIP pattern. See further details below.
 * A JDBC-based repository for the Aggregator EIP pattern. See further details below.
 
+[summary="sql: URI with # positional and :#name named parameters, Simple expressions, query from classpath file; the options and headers",summary-hash=952f3774]
 == URI format
 
 [TIP]
@@ -119,8 +120,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Body as parameters, results, consuming rows, StreamList, DataSource, named/IN parameters, batch, idempotent and aggregation repositories",summary-hash=e3b0c442]
 == Usage
 
+[summary="Body iterated into # parameters; batch=true body layout and CamelSqlUpdateCount; useMessageBodyForSql with CamelSqlParameters",summary-hash=6eeaffa8]
 === Treatment of the message body
 
 The SQL component tries to convert the message body to an object of
@@ -156,6 +159,7 @@ builds itself, never with SQL that a message sender controls. Use templating
 for conditional processing, e.g., to include or exclude `where` clauses
 depending on the presence of query parameters.
 
+[summary="select gives List of Map, update sets CamelSqlUpdateCount; multiple statements; outputHeader with outputType=SelectOne",summary-hash=005f102b]
 === Result of the query
 
 For `select` operations, the result is an instance of
@@ -216,6 +220,7 @@ YAML::
 ----
 ====
 
+[summary="Poll delay, one exchange per row or useIterator=false; routeEmptyResultSet, maxMessagesPerPoll, onConsume, onConsumeFailed, expectedUpdateCount",summary-hash=2da2631b]
 === Consuming rows
 
 The SQL consumer runs the query on each poll, every `delay` milliseconds (500 by default).
@@ -279,6 +284,7 @@ YAML::
 When such a query fails, the exception handler of the consumer handles the failure, and the next row is processed.
 With `breakBatchOnConsumeFail=true`, the failure ends the poll instead, and the remaining rows are not routed.
 
+[summary="outputType=StreamList iterator with streaming split and outputClass; transactions, fetchSize per JDBC driver, consumer use",summary-hash=26d4ac1a]
 === Using StreamList
 
 The producer supports `outputType=StreamList` that uses an iterator to stream the output of the query.
@@ -368,6 +374,7 @@ The consumer supports `outputType=StreamList` too, but its iterator can only be 
 in the route of the consumer (for example with the Splitter EIP), and do not hand it over to another thread (such as a
 `seda` endpoint).
 
+[summary="CamelSqlRetrieveGeneratedKeys header to get generated keys; CamelSqlGeneratedColumns for Oracle, parametersCount",summary-hash=03948674]
 === Generated keys
 
 If you insert data using SQL INSERT, then the RDBMS may support auto
@@ -384,6 +391,7 @@ driver cannot correctly determine the number of parameters.
 You can see more details in this
 https://gitbox.apache.org/repos/asf?p=camel.git;a=blob_plain;f=components/camel-sql/src/test/java/org/apache/camel/component/sql/SqlGeneratedKeysTest.java;hb=HEAD[unit test].
 
+[summary="dataSource=#myDS from the registry, or the autowired component dataSource when the registry has exactly one",summary-hash=bb1db36e]
 === DataSource
 
 You can set a reference to a `DataSource` in the URI directly:
@@ -401,6 +409,7 @@ Without the `dataSource` option, the endpoint uses the `dataSource` of the compo
 This option is autowired: when the registry has exactly one `DataSource`, the component uses it,
 so a single `DataSource` needs no option.
 
+[summary="Driver socketTimeout per database, healthCheckMaxPollDuration, HikariCP and Agroal broken-connection eviction, starting while DB down",summary-hash=7ea458eb]
 ==== Noticing a dead or silent database
 
 The SQL component has no network timeout of its own: how long a poll or a send waits for a database that stopped
@@ -473,6 +482,7 @@ throws when the database cannot be reached, so the application does not start. S
 `-1` on the `HikariConfig`, or create the pool with the no-argument constructor and its setters (as Spring Boot
 does): the pool then connects on first use, and the consumer polls again until the database is back.
 
+[summary=":#lic and :#min named parameters from headers, or from a Map body; Java, XML, YAML",summary-hash=e5d06276]
 === Using named parameters
 
 In the given route below, we want to get all the projects from the
@@ -568,6 +578,7 @@ YAML::
 ----
 ====
 
+[summary="Database-specific upsert: ON CONFLICT DO UPDATE, ON DUPLICATE KEY UPDATE, MERGE INTO; Map body example in YAML, Java, XML",summary-hash=856748ad]
 === Inserting a row, or updating the row that is there (upsert)
 
 SQL has no one statement that inserts a row, or updates it when a row with the same key is there: each database has its own.
@@ -619,6 +630,7 @@ XML::
 ----
 ====
 
+[summary="batch=true with a List of Map rows in one executeBatch; Aggregate with GroupedBodyAggregationStrategy first; Java, XML, YAML",summary-hash=63414eb8]
 === Inserting many rows in one batch
 
 With `batch=true`, one exchange is one JDBC batch. The body is a `List` with one item per row, and the component sends
@@ -693,6 +705,7 @@ YAML::
 
 In XML, bind a `GroupedBodyAggregationStrategy` bean with the name `groupedBodies`.
 
+[summary="Simple expression parameters such as :#${exchangeProperty.min} and the body in a producer query; Java, XML, YAML",summary-hash=67ed55fc]
 === Using expression parameters in producers
 
 In the given route below, we want to get all the projects from the
@@ -745,6 +758,7 @@ YAML::
 ----
 ====
 
+[summary="Expression parameters in toD, enrich, wireTap stay bound; computed SQL text is not a parameter; ResolveEndpointFailedException",summary-hash=03b3dcf6]
 ==== Using expression parameters with toD
 
 The expression parameters (`:#${...}`, `:#$simple{...}` and `:#in:${...}`) also work in a dynamic uri, such as
@@ -792,6 +806,7 @@ query is only loaded from a resource (`file:`, `classpath:`, `http:`, `ref:`, `b
 the route starts with that resource, such as `toD("sql:classpath:sql/${header.name}.sql")`. Prefer `to` with
 parameters for the values of a query, and use `toD` only for the parts of the SQL that the route chooses.
 
+[summary="Consumer query with :#${bean:myIdGenerator.nextId} calling a bean method, as no exchange exists; Java, XML, YAML",summary-hash=03f955e5]
 ==== Using expression parameters in consumers
 
 When using the SQL component as consumer, you can now also use expression parameters (simple language)
@@ -852,6 +867,7 @@ Notice that there is no existing `Exchange` with message body and headers, so
 the simple expression you can use in the consumer is most usable for calling
 bean methods as in this example.
 
+[summary="(:#in:names) IN parameters from a header as array, List or comma string, or from the body; Java, XML, YAML",summary-hash=7e45d50d]
 === Using IN queries with dynamic values
 
 The SQL producer allows using SQL queries with `IN` statements where the `IN` values are dynamically computed.
@@ -993,6 +1009,7 @@ where project in (:#in:${body})
 order by id
 ----
 
+[summary="The CamelSqlDataSource header to use another DataSource per message; remove it afterwards",summary-hash=6ff548bc]
 === Using another database / DataSource
 
 The producer supports to use a different `javax.sql.DataSource` than the default configured on the component,
@@ -1015,6 +1032,7 @@ from("direct:query")
 NOTE: Remember to remove the header if you use SQL component later during routing and don't want to keep using the custom
 data source.
 
+[summary="CAMEL_MESSAGEPROCESSED table schema, unique constraint on processorName and messageId, AbstractJdbcMessageIdRepository",summary-hash=3f6de99f]
 === Using the JDBC-based idempotent repository
 
 In this section, we will use the JDBC-based idempotent repository.
@@ -1052,6 +1070,7 @@ The SQL above includes the constraint by creating a primary key. If you prefer t
 constraint, or your SQL server uses a different syntax for table creation, you can create the table yourself using
 the above schema as a starting point.
 
+[summary="JdbcMessageIdRepository with dataSource and processorName, transactionTemplate, jdbcTemplate; Java, Spring XML, YAML beans",summary-hash=39b99fd3]
 ==== Creating the JDBC idempotency repository
 
 The repository needs a `DataSource` and a `processorName`, which is stored with each message id, so that several
@@ -1112,6 +1131,7 @@ YAML DSL::
 The repository is then used by its name, for example `idempotentConsumer(header("messageId")).idempotentRepository("messageIdRepository")`
 in the Idempotent Consumer EIP, or `idempotentRepository=#messageIdRepository` on a file consumer.
 
+[summary="createTableIfNotExists, tableName, tableExistsString, createString, queryString, insertString, deleteString, clearString",summary-hash=101228f7]
 ==== Customize the JDBC idempotency repository
 
 You have a few options to tune the
@@ -1154,6 +1174,7 @@ The option `tableName` can be used to use the default SQL queries but with a dif
 However, if you want to customize the SQL queries, then you can configure each of them individually.
 A statement that is set individually is kept as it is; `tableName` only changes the statements that are still the default.
 
+[summary="JdbcOrphanLockAwareIdempotentRepository keep-alive locks, confirm sets createdAt null, takeover, lockMaxAgeMillis, confirmQuery",summary-hash=4692be6e]
 ==== Orphan Lock aware Jdbc IdempotentRepository
 
 One of the limitations of `org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository` is that it does not handle orphan locks resulting from JVM crash or non-graceful shutdown. This can result in unprocessed files/messages if this is implementation is used with camel-file, camel-ftp etc. if you need to address orphan locks processing then use
@@ -1189,6 +1210,7 @@ This repository has these additional configuration parameters
 |`confirmQuery` | The query that confirms a key by setting its `createdAt` to null; it may set other columns of the table too. It follows `tableName`; set it when the table is set through custom queries instead. Set it to null or empty to keep confirmed keys as locks. It is checked when the repository starts; a query set later is used after the next start.
 |===
 
+[summary="JdbcCachedMessageIdRepository preloads keys in memory; cache behavior with transactions, rollback, remove and clear",summary-hash=a5f035d4]
 ==== Caching Jdbc IdempotentRepository
 
 Some SQL implementations are not fast on a per-query basis.  The
@@ -1214,6 +1236,7 @@ A `remove` or `clear` in a transaction takes the key (or the keys) out of
 the cache again when that transaction commits, and an add that read the
 row before it was deleted does not keep the key in the cache.
 
+[summary="JdbcAggregationRepository persists aggregated exchanges; confirm, maximumRedeliveries with deadLetterUri, in-memory redelivery count",summary-hash=54aa6a2e]
 === Using the JDBC based aggregation repository
 
 `JdbcAggregationRepository` is an `AggregationRepository` which on the
@@ -1240,6 +1263,7 @@ recovered Exchange then gets up to `maximumRedeliveries` attempts again.
 
 You can see some examples in the unit tests of camel-sql, for example `JdbcAggregateRecoverDeadLetterChannelTest.java`
 
+[summary="The aggregation and _COMPLETED tables with id, exchange blob and version; CREATE TABLE SQL; BLOB growth for large groups",summary-hash=18e8c6de]
 ==== Database
 
 To be operational, each aggregator uses two tables: the aggregation and
@@ -1282,6 +1306,7 @@ the old versions of a LOB, such as Oracle (`PCTVERSION` or `RETENTION`), can nee
 messages. Keep the groups small (complete them by size or time), or aggregate in memory and store only the result.
 
 
+[summary="storeBodyAsText and headersToStoreAsText store body and headers in extra text columns; table SQL and Spring XML bean",summary-hash=3420d500]
 === Storing body and headers as text
 
 You can configure the `JdbcAggregationRepository` to store message body
@@ -1335,6 +1360,7 @@ And then configure the repository to enable this behavior as shown below:
 The text columns are for reading and querying the repository yourself: the repository reads the exchange back only from
 the `exchange` column.
 
+[summary="JdbcCodec Java serialization, ClassLoadingAwareObjectInputStream, deserializationFilter, non-Serializable body, serialVersionUID",summary-hash=97ec713d]
 ==== Codec (Serialization)
 
 Since they can contain any type of payload, Exchanges are not
@@ -1359,6 +1385,7 @@ log. A stored exchange can only be read back with a compatible class: keep a fix
 compatible changes to the class, or keep the body as text (such as JSON) while aggregating, and unmarshal it after the
 completion.
 
+[summary="A Spring PlatformTransactionManager is required; start verifies the database connection and tables",summary-hash=9be615ca]
 ==== Transaction
 
 A Spring `PlatformTransactionManager` is required to orchestrate
@@ -1369,6 +1396,7 @@ transaction.
 The `start` method verify the connection of the database and the presence of the required tables.
 If anything is wrong, it will fail during starting.
 
+[summary="Each aggregator needs its own repository tables and data source; lobHandler defaults to Spring DefaultLobHandler",summary-hash=9a4e6500]
 ==== Aggregator configuration
 
 Depending on the targeted environment, the aggregator might need some
@@ -1379,6 +1407,7 @@ database) and a data source.
 The `lobHandler` option is Spring's `DefaultLobHandler` by default. It uses the standard JDBC BLOB methods and works
 with the current JDBC drivers, also the Oracle driver. Set your own `LobHandler` only for a driver that needs one.
 
+[summary="optimisticLocking for clusters; JdbcOptimisticLockingExceptionMapper, DefaultJdbcOptimisticLockingExceptionMapper checks and classNames",summary-hash=a2608f87]
 ==== Optimistic locking
 
 You can turn on `optimisticLocking` and use
@@ -1436,6 +1465,7 @@ class="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
 </bean>
 ----
 
+[summary="propagationBehaviorName such as PROPAGATION_NESTED for the transaction templates in transacted routes",summary-hash=70510cf7]
 ==== Propagation behavior
 
 `JdbcAggregationRepository` uses two distinct _transaction templates_ from Spring-TX. One is read-only
@@ -1459,6 +1489,7 @@ class="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
 Propagation is specified by constants of `org.springframework.transaction.TransactionDefinition` interface,
 so `propagationBehaviorName` is convenient setter that allows to use names of the constants.
 
+[summary="ClusteredJdbcAggregationRepository with recoveryByInstance and instanceId; instance_id column; per-member recovery",summary-hash=0e6893f5]
 ==== Clustering
 
 `JdbcAggregationRepository` does not provide recovery in a clustered environment.
@@ -1473,6 +1504,7 @@ Besides, completed table must have a `instance_id VARCHAR(255)` column.
 
 NOTE: Since each member is the only responsible for the recovery of its completed exchanges, if a member is stopped, its completed exchanges will not be recovered until it is restarted, unless you update completed table to affect them to another member (by changing `instance_id` for those completed exchanges).
 
+[summary="PostgresAggregationRepository uses INSERT ON CONFLICT DO NOTHING to avoid SQLState 23505 invalidating the connection",summary-hash=8390c4dd]
 ==== PostgreSQL case
 
 There's a special database that may cause problems with optimistic locking used by `JdbcAggregationRepository`:
@@ -1496,6 +1528,7 @@ When this clause is used, `java.sql.PreparedStatement.executeUpdate()` call retu
 SQLException with SQLState=23505. Further handling is exactly the same as with generic `JdbcAggregationRepository`,
 but without marking PostgreSQL connection as invalid.
 
+[summary="Spring Boot camel-sql-starter with spring.datasource properties and spring-boot-starter-jdbc dependency",summary-hash=2f56bfe1]
 === Camel SQL Starter
 
 A starter module is available to spring-boot users. When using the starter,
@@ -1529,6 +1562,7 @@ To use this feature, add the following dependencies to your spring boot pom.xml 
 
 You should also include the specific database driver, if needed.
 
+[summary="The sql properties function reads {{sql:key}} placeholders from a secrets table via camel.vault.sql options",summary-hash=81b0edb5]
 == Reading secrets from a database table
 
 The `sql` properties function reads property placeholders, such as `{{sql:dbPassword}}`, from a table of key/value
@@ -1538,6 +1572,7 @@ xref:manual::security.adoc[Configuration Security using Vaults] for how to confi
 The `sql` properties function has no secret refresh of its own. The Secret Rotation section below is about the
 connection pools of the DataSources that the `sql:` endpoints use.
 
+[summary="SecretRotationAware evicts pool connections on reload: HikariCP softEvictConnections, Agroal flush; GraalVM, static passwords",summary-hash=3a88f742]
 == Secret Rotation
 
 The SQL component implements `SecretRotationAware`. When a secret rotation event is triggered

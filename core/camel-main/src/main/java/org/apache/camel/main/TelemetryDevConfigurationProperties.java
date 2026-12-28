@@ -47,7 +47,23 @@ public class TelemetryDevConfigurationProperties implements BootstrapCloseable {
     @Metadata(description = "Whether to also create spans for the custom processors (the process steps) of the routes. The"
                             + " other processors get spans unless disableCoreProcessors is true.")
     private boolean traceProcessors;
+
+    @Metadata(description = "Whether to leave the core processors of the routes (the EIPs such as log, bean or choice) out"
+                            + " of tracing, so only the routes, the endpoints and, with traceProcessors, the custom processors"
+                            + " get spans.")
     private boolean disableCoreProcessors;
+
+    @Metadata(description = "Whether to trace only the routes and processors that are given an id explicitly. A route"
+                            + " without a custom route id gets no spans at all (no route, processor or endpoint spans). In a"
+                            + " traced route, only the processors with a custom id get spans (the custom processors also"
+                            + " need traceProcessors).")
+    private boolean traceCustomIdOnly;
+
+    @Metadata(description = "Whether to add the trace and span id of the current span to the message, as the headers"
+                            + " CAMEL_TRACE_ID and CAMEL_SPAN_ID, when the span of a route or an endpoint begins. The ids are"
+                            + " also kept on the exchange, so camel-mdc still has them when the message has lost the headers"
+                            + " (log them with camel.mdc.customExchangeHeaders=CAMEL_TRACE_ID,CAMEL_SPAN_ID).")
+    private boolean traceHeadersInclusion;
 
     @Metadata(description = "How each completed trace is logged: default (the toString of the trace), tree (the spans as an"
                             + " indented tree) or json.")
@@ -122,10 +138,37 @@ public class TelemetryDevConfigurationProperties implements BootstrapCloseable {
 
     /**
      * Whether to leave the core processors of the routes (the EIPs such as log, bean or choice) out of tracing, so only
-     * the endpoints and, with traceProcessors, the custom processors get spans.
+     * the routes, the endpoints and, with traceProcessors, the custom processors get spans.
      */
-    public void setDisableCoreProcessors(Boolean disableCoreProcessors) {
+    public void setDisableCoreProcessors(boolean disableCoreProcessors) {
         this.disableCoreProcessors = disableCoreProcessors;
+    }
+
+    public boolean isTraceCustomIdOnly() {
+        return traceCustomIdOnly;
+    }
+
+    /**
+     * Whether to trace only the routes and processors that are given an id explicitly. A route without a custom route
+     * id gets no spans at all (no route, processor or endpoint spans). In a traced route, only the processors with a
+     * custom id get spans (the custom processors also need traceProcessors).
+     */
+    public void setTraceCustomIdOnly(boolean traceCustomIdOnly) {
+        this.traceCustomIdOnly = traceCustomIdOnly;
+    }
+
+    public boolean isTraceHeadersInclusion() {
+        return traceHeadersInclusion;
+    }
+
+    /**
+     * Whether to add the trace and span id of the current span to the message, as the headers CAMEL_TRACE_ID and
+     * CAMEL_SPAN_ID, when the span of a route or an endpoint begins. The ids are also kept on the exchange, so
+     * camel-mdc still has them when the message has lost the headers (log them with
+     * camel.mdc.customExchangeHeaders=CAMEL_TRACE_ID,CAMEL_SPAN_ID).
+     */
+    public void setTraceHeadersInclusion(boolean traceHeadersInclusion) {
+        this.traceHeadersInclusion = traceHeadersInclusion;
     }
 
     public String getTraceFormat() {
@@ -152,6 +195,26 @@ public class TelemetryDevConfigurationProperties implements BootstrapCloseable {
 
     public TelemetryDevConfigurationProperties withTraceProcessors(boolean traceProcessors) {
         this.traceProcessors = traceProcessors;
+        return this;
+    }
+
+    public TelemetryDevConfigurationProperties withIncludePatterns(String includePatterns) {
+        this.includePatterns = includePatterns;
+        return this;
+    }
+
+    public TelemetryDevConfigurationProperties withDisableCoreProcessors(boolean disableCoreProcessors) {
+        this.disableCoreProcessors = disableCoreProcessors;
+        return this;
+    }
+
+    public TelemetryDevConfigurationProperties withTraceCustomIdOnly(boolean traceCustomIdOnly) {
+        this.traceCustomIdOnly = traceCustomIdOnly;
+        return this;
+    }
+
+    public TelemetryDevConfigurationProperties withTraceHeadersInclusion(boolean traceHeadersInclusion) {
+        this.traceHeadersInclusion = traceHeadersInclusion;
         return this;
     }
 

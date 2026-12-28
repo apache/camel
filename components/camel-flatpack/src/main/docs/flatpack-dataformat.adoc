@@ -26,12 +26,14 @@ Splitter.
 *Notice:* The Flatpack library does currently not support header and
 trailers for the marshal operation.
 
+[summary="The table of options of the Flatpack data format",summary-hash=6a8a9705]
 == Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="Unmarshal with a pzmap.xml definition to a DataSetList; failOnError, FlatpackException; marshal a List of Map rows with fixed; Java and YAML",summary-hash=177c94ee]
 == Usage
 
 To use the data format, set it on the marshal or unmarshal step of the route:
@@ -114,6 +116,7 @@ in Java code from e.g., a processor. We marshal the data according to the
 Flatpack format and convert the result as a `String` object and store it
 on a JMS queue.
 
+[summary="The camel-flatpack Maven dependency to add to the pom.xml",summary-hash=f74fce64]
 == Dependencies
 
 To use Flatpack in your camel routes, you need to add a dependency on

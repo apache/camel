@@ -19,18 +19,21 @@ processing steps. Branches can be separate routes linked through
 xref:ROOT:direct-component.adoc[Direct] or xref:ROOT:seda-component.adoc[SEDA].
 Choice supports predicates, ranges, and inline processing steps.
 
+[summary="The table of options of the Choice EIP",summary-hash=a2c40cd3]
 == Choice options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties set by the Choice EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="choice with when predicates in Simple on header values and otherwise, shown in Java, XML and YAML",summary-hash=1cbc4651]
 == Example
 
 The Camel xref:languages:simple-language.adoc[Simple] language
@@ -104,6 +107,7 @@ YAML::
 ----
 ====
 
+[summary="Java DSL end() closes the whole Choice; nested Choice needs end().endChoice() since 4.10.4/4.12; Wire Tap, Recipient List own end()",summary-hash=5ccdd957]
 === Closing a Choice in the Java DSL
 
 In XML and YAML, the structure shows where a Choice ends. In the Java DSL, you end it with `.end()`.
@@ -170,6 +174,7 @@ With only one `.end()`, `.to("direct:audit")` is part of the `when`, and only th
 
 When the compiler does not accept `.when()` or `.otherwise()` after a step, see the next section.
 
+[summary="Compiler rejects when() or otherwise() after loadBalance or Split inside a when; use endChoice() to return to the Choice scope",summary-hash=eb4b7d89]
 === Why can I not use otherwise in Java DSL?
 
 When using the Choice EIP in the Java DSL you may have a situation where the compiler will not accept
@@ -251,6 +256,7 @@ You would also have to use
 `.endChoice()` to indicate the end of the sub-route and to return
 to the Choice EIP.
 
+[summary="If the fluent Java DSL still hits limits, split the route into multiple routes linked with the Direct component",summary-hash=630b1943]
 ==== Still problems
 
 If there are still problems, then you can split your route into multiple
@@ -261,6 +267,7 @@ There can be some combinations of xref:eips:enterprise-integration-patterns.adoc
 that can hit limits in how far we can take the fluent builder DSL with
 generics you can do in Java programming language.
 
+[summary="precondition mode picks one when/otherwise branch at startup from placeholders, system properties or env variables; use with route templates",summary-hash=a7eb5bdd]
 == Precondition Mode
 
 In precondition mode,
@@ -280,6 +287,7 @@ for more flexible templates, as the template parameters can be used as the predi
 This means that the Choice EIP in precondition mode is fully parameterized,
 but is optimized for the best runtime performance.
 
+[summary="choice().precondition() selecting a branch from optional property placeholders in Simple; Java, XML and YAML; otherwise is optional",summary-hash=614786d5]
 === Example
 
 The Camel xref:languages:simple-language.adoc[Simple] language

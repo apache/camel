@@ -47,6 +47,7 @@ under some condition(s).
 For some use cases, the core Dynamic Router will be more appropriate.  In other cases, the Dynamic Router Component will
 be a better fit.
 
+[summary="dynamic-router:channel URI; channels keep messaging apart, each with participant subscriptions; the reserved control channel; options tables",summary-hash=e9ed96f1]
 == URI format
 
 ----
@@ -63,6 +64,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Maven and Gradle dependency for camel-dynamic-router; sending to a dynamic-router:orders channel in Java, XML and YAML",summary-hash=ebcfd2a3]
 == Usage
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
@@ -124,12 +126,14 @@ YAML::
 ----
 ====
 
+[summary="Use cases of routing within a single JVM and across JVMs over a transport, plus the JMX control and monitoring operations",summary-hash=1a3161bb]
 == Examples
 
 The benefit of the Dynamic Router EIP Component can best be seen, perhaps, through looking at some use cases.  These
 examples are not the only possibilities with this component, but they show the basics of two main usages -- message
 routing within a single JVM, and message routing across multiple JVMs.
 
+[summary="Point-of-sale services subscribe with DynamicRouterControlMessage, predicates on the command header; recipientMode=allMatch routes in Java, XML, YAML",summary-hash=932c9c43]
 === Dynamic Router within a single JVM or Application
 
 The Dynamic Router EIP component can receive messages from a single source and dispatch them to interested recipients.
@@ -249,12 +253,14 @@ inventory service will deduct from merchandize counts.  Likewise, returns should
 (`command` -> `processReturn`), so the message will be routed to the returns service, where the return details will be
 processed, and the inventory service will increase the relevant merchandise counts.
 
+[summary="The dynamic-router-eip module of camel-spring-boot-examples as a runnable single-JVM example",summary-hash=ed6d3ac0]
 ==== Further learning: a complete Spring Boot example
 
 In the `camel-spring-boot-examples` project, the `dynamic-router-eip` module serves as a complete example in this
 category that you can run and/or experiment with to get a practical feel for how you might use this in your own
 single-JVM application.
 
+[summary="Subscriptions sent as JSON over Kafka, a bridge to dynamic-router-control with allowPredicateFromMessage (trusted only, else predicateBean)",summary-hash=7fae37a0]
 === Dynamic Router across multiple JVMs or Applications
 
 The Dynamic Router EIP component is particularly well-suited to serve as the primary orchestration mechanism between
@@ -441,12 +447,14 @@ inventory service will deduct from merchandise counts.  Likewise, returns should
 (`command` -> `processReturn`), so the message will be routed to the returns service, where the return details will be
 processed, and the inventory service will increase the relevant merchandise counts.
 
+[summary="The dynamic-router-eip-multimodule module of camel-spring-boot-examples as a runnable multi-JVM example",summary-hash=26448bea]
 ==== Further learning: a complete Spring Boot example
 
 In the `camel-spring-boot-examples` project, the `dynamic-router-eip-multimodule` module serves as a complete example
 in this category that you can run and/or experiment with to get a practical feel for how you might use this in your own
 multi-JVM application stack.
 
+[summary="JMX subscribeWithPredicateExpression, Bean and Instance, removeSubscription, getSubscriptionsMap, getSubscriptionsStatisticsMap; their errors",summary-hash=ce85819f]
 === JMX Control and Monitoring Operations
 
 The Dynamic Router Control component supports some JMX operations that allow you to control and monitor the component.

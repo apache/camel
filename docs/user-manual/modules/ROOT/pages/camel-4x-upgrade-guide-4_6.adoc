@@ -13,7 +13,9 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 == Upgrading Camel 4.5 to 4.6
 
-=== variables
+=== camel-core - variables: variableReceive sets the variable only on success
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When using `variableReceive` then the variable is only set if processing the `Exchange` was completely successfully.
 
@@ -22,17 +24,23 @@ then the variable is no longer set. Also, if the route is marked for rollback, o
 
 This is the same logic that the routing engine uses, whether to continue routing the `Exchange` or not.
 
-=== camel-core-model
+=== camel-core-model - one bean model for Kamelets and XML and YAML DSLs
+
+[.upgrade-impact-breaking]#Breaking#
 
 Harmonized model for defining custom beans to be the same for Kamelets and generic beans in XML/YAML DSLs.
 Before, there used to be three specialized model classes that have been refactored into a single class, offering the same capabilities
 for configuring beans (constructors, properties, builder classes, init/destroy methods etc.)
 
-=== XML DSL
+=== camel-xml-io-dsl - bean <property> must be inside <properties>
+
+[.upgrade-impact-breaking]#Breaking#
 
 When using XML DSL to define properties on `<bean>` then `<property>` must now be declared inside `<properties>`.
 
-=== YAML DSL
+=== camel-yaml-dsl - bean property removed, route streamCaching renamed to streamCache
+
+[.upgrade-impact-breaking]#Breaking#
 
 When using YAML DSL to define properties on `bean` then `property` has been removed in favour of using `properties`.
 
@@ -83,7 +91,9 @@ route:
       - to: "mock:bar"
 ----
 
-=== camel-as2
+=== camel-as2 - HTTP Client 5.x, asynchronous MDN delivery
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-as2` component has upgraded HTTP Client 4.x to 5.x, and because of that, there are some options that have changed.
 
@@ -94,7 +104,9 @@ the return URL in the request that is sent to the server.
  - Added a consumer capable of receiving signed or unsigned asynchronous message disposition notifications sent by the
 message receiver confirming receipt of the message.
 
-=== camel-azure-servicebus
+=== camel-azure-servicebus - the consumer uses the high-level client
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Camel Azure ServiceBus consumer has been refactored to internally use the high-level client instead of the low-level client to more easily support automatic reconnection, competing consumers and high availability, amongst other concerns. The corresponding changes to configuration options are:
 
@@ -104,20 +116,28 @@ The Camel Azure ServiceBus consumer has been refactored to internally use the hi
 - The `receiverAsyncClient` option has been replaced with a `processorClient` option to enable use of a custom-configured client. The parameter type accepted by this option is `ServiceBusProcessorClient`.
 - The `reconnectDelay` option has been removed, since reconnection is now handled internally by the client.
 
-=== camel-elasticsearch
+=== camel-elasticsearch - ElastichsearchBulkRequestAggregationStrategy renamed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The class `org.apache.camel.component.es.aggregation.ElastichsearchBulkRequestAggregationStrategy` has been renamed to `org.apache.camel.component.es.aggregation.ElasticsearchBulkRequestAggregationStrategy`.
 
-=== camel-google-sheets
+=== camel-google-sheets - scopes is a String
+
+[.upgrade-impact-breaking]#Breaking#
 
 The option `scopes` is changed from a `Collection` to be a `String` type to make it easy to configure in endpoint URI from all DSLs and tooling.
 Multiple scopes can be separated by comma.
 
-=== camel-kafka
+=== camel-kafka - custom subscription adapters
+
+[.upgrade-impact-info]#Good to know#
 
 The Kafka component now supports custom subscription adapters for applications with very complex subscription logic.
 
-=== camel-langchain4j-chat
+=== camel-langchain4j-chat - renamed from camel-langchain-chat
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Camel Langchain4j Chat component name has been changed from `camel-langchain-chat`to `camel-langchain4j-chat` to adhere to the standardized naming conventions within the LangChain4j ecosystem.
 
@@ -128,7 +148,9 @@ If you are migrating from Camel 4.5, please ensure the following:
 - Transfer any Camel class references from `org.apache.camel.component.chat.ChatLangchain*` to `org.apache.camel.component.langchain4j.chat.ChatLangchain4j*`
 - Modify the header name `The prompt Template`  from  `CamelLangChainChatPromptTemplate` to `CamelLangChain4jChatPromptTemplate`
 
-=== camel-langchain4j-embeddings
+=== camel-langchain4j-embeddings - renamed from camel-langchain-embedings
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Camel Langchain4j Embeddings component name has been changed from `camel-langchain-embedings` to `camel-langchain4j-embedings` to adhere to the standardized naming conventions within the LangChain4j ecosystem.
 
@@ -143,16 +165,22 @@ If you are migrating from Camel 4.5, please ensure the following
 - Modify the header name `The Total Token Count` from  `CamelLangChainEmbeddingsTotalTokenCount` to `CamelLangChain4jEmbeddingsTotalTokenCount`
 - Modify the header name `A dense vector embedding of a text` from  `CamelLangChainEmbeddingsVector` to `CamelLangChain4jEmbeddingsVector`
 
-=== camel-platform-http
+=== camel-platform-http - PlatformHttpEngine.createConsumer returns a PlatformHttpConsumer
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `PlatformHttpEngine` class has changed the `createConsumer` method to return a `org.apache.camel.component.platform.http.spi.PlatformHttpConsumer` type,
 instead of `org.apache.camel.Consumer`.
 
-=== camel-platform-http-vertx
+=== camel-platform-http-vertx - multipart attachment id is the Content-Disposition name
+
+[.upgrade-impact-breaking]#Breaking#
 
 The id used for multipart file upload attachments on `AttachmentMessage` has changed from being the name of the uploaded file, to the value specified on the `name` field of the `Content-Disposition` header sent in the request body.
 
-=== camel-rest-openapi
+=== camel-rest-openapi - specificationUri is a String, swagger-request-validator removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `specifciationUri` in the `rest-api` component has changed from being a `java.net.URI` to a `String` type
 , as it uses Camels `ResourceLoader` to load from pluggable resources and also more tooling friendly.
@@ -161,7 +189,9 @@ The validator using Atlassian `swagger-request-validator` JAR has been removed, 
 and was causing classloading problems. The validator is now using a similar validation as Rest DSL. However, the validator
 no longer checks for JSON payloads if any required nodes are missing.
 
-=== camel-spring-boot
+=== camel-spring-boot - Cluster Service auto-configuration moved to dedicated starters
+
+[.upgrade-impact-breaking]#Breaking#
 
 The autoconfiguration of xref:clustering.adoc[Cluster Service] implementations has been moved to dedicated starters:
 
@@ -185,7 +215,9 @@ The Cluster Services are turned on by default unless they are explicitly disable
 camel.cluster.consul.enabled = false
 ----
 
-=== camel-jbang
+=== Camel CLI - --source-dir preloads files, --open-api is contract-first
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When running using `camel run --source-dir=mydir` then Camel JBang will now preload existing files on startup, such as `application.properties`,
 and beans and routes (same as if you run with `cd mydir; camel run *`). This allows configuring settings on Camel on startup, which was not possible beforehand.

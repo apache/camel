@@ -362,15 +362,20 @@ public interface ManagementAgent extends Service {
     /**
      * Gets whether host IP Address to be used instead of host name.
      *
-     * @return <code>true</code> if included
+     * @return     <code>true</code> if included
+     * @deprecated not used: Camel does not create a JMX connector of its own, so this option has no effect.
      */
+    @Deprecated(since = "4.25")
     Boolean getUseHostIPAddress();
 
     /**
      * Sets whether to use host IP Address
      *
-     * @param useHostIPAddress <code>true</code> to use IP Address.
+     * @param      useHostIPAddress <code>true</code> to use IP Address.
+     * @deprecated                  not used: Camel does not create a JMX connector of its own, so this option has no
+     *                              effect.
      */
+    @Deprecated(since = "4.25")
     void setUseHostIPAddress(Boolean useHostIPAddress);
 
     /**

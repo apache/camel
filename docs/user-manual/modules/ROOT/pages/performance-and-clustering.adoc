@@ -1,0 +1,55 @@
+= Performance and Clustering
+:description: How to make a Camel application handle more messages: parallel processing in a route, thread pools and virtual threads, large payloads, and several instances in a cluster.
+
+An integration spends most of its time waiting for other systems. To handle more messages, first find where it waits,
+then do more at the same time: in the route, in the threads, or with more instances.
+
+[summary="JMX processing times, tracing, and camel top for the slowest routes and steps",summary-hash=72298186]
+== Find the slow part first
+
+The xref:jmx.adoc[JMX] statistics have the processing time of each route and each step, and xref:tracer.adoc[tracing]
+and xref:observability.adoc[observability] show where a single message spent its time. With the Camel CLI, `camel top`
+lists the slowest routes and steps of a running integration, see
+xref:camel-jbang-managing.adoc[Managing Integrations].
+
+[summary="Table: more consumers, parallelProcessing, thread pools, virtual threads, streaming, Throttle, more instances; order can change",summary-hash=6f1f6033]
+== What to change
+
+[cols="2,3",options="header"]
+|===
+| Problem | Options
+
+| The route handles one message at a time
+| Raise the number of consumers of the component, such as `consumersCount` of
+xref:components::kafka-component.adoc[Kafka] or `concurrentConsumers` of xref:components::jms-component.adoc[JMS]
+
+| One message has many independent parts
+| `parallelProcessing` of the xref:components:eips:split-eip.adoc[Split] and
+xref:components:eips:multicast-eip.adoc[Multicast] EIPs
+
+| Threads are all busy waiting
+| Larger thread pools, see xref:threading-model.adoc[Threading Model], or xref:virtual-threads.adoc[Virtual Threads]
+
+| Large files fill the memory
+| Streaming and spooling to disk, see xref:large-payloads.adoc[Large payloads]
+
+| Too many messages for the system that receives them
+| The xref:components:eips:throttle-eip.adoc[Throttle] EIP
+
+| One instance is not enough
+| Several instances, see below
+|===
+
+NOTE: Messages that are processed in parallel can overtake each other. Check that your integration does not depend on
+their order.
+
+[summary="Brokers share messages, timer and file routes run everywhere; cluster services and Idempotent Consumer with a shared repository",summary-hash=a8ab817c]
+== More than one instance
+
+Consumers of a message broker, such as Kafka and JMS queues, share the messages between the instances. Other consumers do
+not: a `timer` or `file` route runs in every instance.
+
+* To run a route in one instance only, with another instance that takes over when it fails, use the cluster services of
+xref:clustering.adoc[Clustering].
+* To process a message only once when it can arrive twice, use the
+xref:components:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] with a repository that all instances share.

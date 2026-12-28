@@ -32,6 +32,7 @@ for this component:
 
 [[GoogleVision-AuthenticationConfiguration]]
 
+[summary="GCP service account key through the serviceAccountKey endpoint option or the GOOGLE_APPLICATION_CREDENTIALS environment variable",summary-hash=b71d6f68]
 == Authentication Configuration
 
 Google Cloud Vision component authentication is targeted for use with the GCP Service Accounts.
@@ -54,6 +55,7 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
 
+[summary="The google-vision://operation URI; a labelDetection example in Java, XML and YAML; tables of options and headers",summary-hash=0e384b13]
 == URI Format
 
 ----
@@ -108,14 +110,17 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Usage details: the image body, the producer operations, a custom ImageAnnotatorClient, and examples per operation",summary-hash=e3b0c442]
 == Usage
 
+[summary="The body is the image data as byte[], or an AnnotateImageRequest when pojoRequest=true",summary-hash=f6b04ba6]
 === Message body
 
 The message body should contain the image data as a `byte[]`.
 
 When `pojoRequest=true`, the body should be a `com.google.cloud.vision.v1.AnnotateImageRequest` instance instead.
 
+[summary="labelDetection, textDetection, faceDetection, webDetection, objectLocalization and more; CamelGoogleCloudVisionOperation header overrides",summary-hash=9754e2fe]
 === Google Cloud Vision Producer operations
 
 Google Cloud Vision component provides the following operation on the producer side:
@@ -135,6 +140,7 @@ Google Cloud Vision component provides the following operation on the producer s
 The operation is specified as part of the endpoint URI (e.g., `google-vision://labelDetection`).
 You can override the operation at runtime by setting the `CamelGoogleCloudVisionOperation` message header.
 
+[summary="Your own ImageAnnotatorClient instance referenced with the client option, in Java, XML and YAML",summary-hash=adf83c45]
 === Advanced component configuration
 
 If you need to have more control over the `ImageAnnotatorClient` instance configuration, you can create your own instance and refer to it in your Camel google-vision component configuration:
@@ -174,6 +180,7 @@ YAML::
 ----
 ====
 
+[summary="Routes and result types for label, text, face, safe search, object and web detection; pojoRequest=true; overriding the operation by header",summary-hash=8f1a7cfe]
 === Google Cloud Vision Producer Operation examples
 
 - `labelDetection`: this operation detects labels in an image. The message body should contain the image data as a `byte[]`.

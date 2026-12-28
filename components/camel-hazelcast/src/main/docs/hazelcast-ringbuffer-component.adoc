@@ -25,6 +25,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="The producer operations: add, readOnceHead, readOnceTail, remainingCapacity and capacity",summary-hash=25871528]
 == ringbuffer cache producer 
 
 The ringbuffer producer provides 5 operations:
@@ -35,6 +36,7 @@ The ringbuffer producer provides 5 operations:
 * remainingCapacity
 * capacity
 
+[summary="Adding an item with CamelHazelcastOperationType=add, in Java, XML and YAML",summary-hash=e4cda108]
 === Example for *put*:
 
 [tabs]
@@ -80,6 +82,7 @@ YAML::
 ----
 ====
 
+[summary="Reading the head item with CamelHazelcastOperationType=readOnceHead and sending it to seda, in Java, XML and YAML",summary-hash=82e60e1c]
 === Example for *readonce from head*:
 
 [tabs]

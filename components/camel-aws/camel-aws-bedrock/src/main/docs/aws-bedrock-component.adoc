@@ -24,6 +24,7 @@ signed up to use Amazon Bedrock. More information is available at
 https://aws.amazon.com/bedrock/[Amazon Bedrock].
 
 
+[summary="aws-bedrock://label URI; the tables of options and headers; required bedrockRuntimeClient, bedrockRuntimeAsyncClient or accessKey and secretKey",summary-hash=6d6ea101]
 == URI Format
 
 ----
@@ -50,8 +51,10 @@ the https://aws.amazon.com/bedrock/[Amazon Bedrock] service. When you provide on
 endpoint builds the other one from the credentials, region, proxy and endpoint override options, and without
 credentials options that client uses the default credentials provider chain of the AWS SDK.
 
+[summary="Credentials, producer operations, streaming, the Converse API and guardrails",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one credentials kind at a time",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -71,6 +74,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="invokeTextModel, invokeImageModel, invokeEmbeddingsModel, converse, applyGuardrail and more; operation must match the model; body formats; pojoRequest",summary-hash=ec2bfd1c]
 === Bedrock Producer operations
 
 Camel-AWS Bedrock component provides the following operation on the producer side:
@@ -102,6 +106,7 @@ to JSON first. A message with no body fails with an `InvalidPayloadException`.
 With `pojoRequest=true`, the body is the request of the AWS SDK, and the model of the request is used to read the
 response, so the `modelId` option is not needed.
 
+[summary="invokeTextModelStreaming streams text; image and embedding models fail; invokeImageModelStreaming and invokeEmbeddingsModelStreaming deprecated",summary-hash=2c6a066b]
 === Streaming Support
 
 The streaming operations (`invokeTextModelStreaming`, `invokeImageModelStreaming`, `invokeEmbeddingsModelStreaming`) enable real-time streaming of model responses, providing lower latency and better user experience for interactive applications.
@@ -114,6 +119,7 @@ NOTE: The `invokeImageModelStreaming` and `invokeEmbeddingsModelStreaming` opera
 in a later release. Use `invokeImageModel` or `invokeEmbeddingsModel` with an image generation or embedding model, and
 `invokeTextModelStreaming` to stream the text of a text model.
 
+[summary="Complete mode (default) accumulates chunks into one message; chunks mode returns them as a List once the model finishes",summary-hash=b7153ae0]
 ==== Streaming Output Modes
 
 Two streaming modes are supported:
@@ -122,11 +128,13 @@ Two streaming modes are supported:
 
 *Chunks Mode*: Returns the chunks as a List in a single message, once the model has finished. Useful when you need to process chunks individually, for example with a split.
 
+[summary="streamOutputMode (complete or chunks) and includeStreamingMetadata (default true)",summary-hash=8b37d169]
 ==== Streaming Configuration Options
 
 - `streamOutputMode`: Set to "complete" (default) or "chunks"
 - `includeStreamingMetadata`: Whether to include metadata headers (default: true)
 
+[summary="CamelAwsBedrockCompletionReason, CamelAwsBedrockTokenCount and CamelAwsBedrockChunkCount set when includeStreamingMetadata is true",summary-hash=e95483f3]
 ==== Streaming Metadata Headers
 
 When `includeStreamingMetadata` is true, the following headers are set:
@@ -135,6 +143,7 @@ When `includeStreamingMetadata` is true, the following headers are set:
 - `CamelAwsBedrockTokenCount`: The number of tokens generated (if provided by the model)
 - `CamelAwsBedrockChunkCount`: The number of chunks received
 
+[summary="Text models that stream: Titan, Claude, Llama, Mistral, Cohere Command, Nova, Jamba; cross-region inference profile ids and ARNs as model id",summary-hash=0dd55abb]
 ==== Supported Models for Streaming
 
 All text generation models support streaming:
@@ -149,6 +158,7 @@ All text generation models support streaming:
 A cross-region inference profile id (for example `us.anthropic.claude-3-haiku-20240307-v1:0`) or an inference profile
 ARN can be used as the model id, as with `invokeTextModel`.
 
+[summary="Model-agnostic Converse API: multi-turn history, tool use, system prompts, structured responses, streaming with converseStream",summary-hash=2e4a9cff]
 === Converse API Support
 
 The Converse API provides a unified, model-agnostic interface for conversational AI interactions with AWS Bedrock models. It offers several advantages over the legacy InvokeModel API:
@@ -160,6 +170,7 @@ The Converse API provides a unified, model-agnostic interface for conversational
 - *Structured Responses*: Consistent response format across all models
 - *Streaming Support*: Real-time streaming with the `converseStream` operation
 
+[summary="converse for request-response and converseStream for streaming, with example endpoint URIs",summary-hash=8ee43135]
 ==== Converse Operations
 
 Two operations are provided:
@@ -176,6 +187,7 @@ aws-bedrock://label?operation=converse&modelId=anthropic.claude-3-sonnet-2024022
 aws-bedrock://label?operation=converseStream&modelId=anthropic.claude-3-sonnet-20240229-v1:0
 ----
 
+[summary="Headers CamelAwsBedrockConverseMessages (or a text body), System, InferenceConfig, ToolConfig, AdditionalFields, StreamOutputMode; YAML example",summary-hash=9e8b64f1]
 ==== Converse Configuration Options
 
 Converse API uses message headers for configuration:
@@ -205,6 +217,7 @@ For example, the same prompt for every model, with a guardrail, from a text body
         - log: "${body}"
 ----
 
+[summary="CamelAwsBedrockConverseStopReason, ConverseUsage, ConverseOutputMessage, GuardrailTrace and ChunkCount set after a conversation",summary-hash=89eafbc2]
 ==== Converse Response Headers
 
 When a conversation completes, the following headers are set:
@@ -215,6 +228,7 @@ When a conversation completes, the following headers are set:
 - `CamelAwsBedrockGuardrailTrace`: The GuardrailTraceAssessment, when a guardrail with trace enabled is applied
 - `CamelAwsBedrockChunkCount`: (streaming only) Number of chunks received
 
+[summary="Claude 3 and 3.5, Nova, Llama 3.x, Mistral, Cohere Command R; legacy Claude 2.x and Instant need invokeTextModel",summary-hash=1c4e7e5f]
 ==== Supported Models for Converse API
 
 The Converse API supports all modern foundation models on Bedrock:
@@ -228,6 +242,7 @@ The Converse API supports all modern foundation models on Bedrock:
 
 NOTE: Legacy models (Claude 2.x, Claude Instant) are not supported by the Converse API. Use the `invokeTextModel` operation for those models.
 
+[summary="Bedrock guardrails filter harmful content, topics and PII: with converse, streaming, standalone validation, endpoint or per-message config",summary-hash=cd8d13ca]
 === Guardrails Support
 
 AWS Bedrock Guardrails enable you to implement safeguards for your generative AI applications based on your use cases and responsible AI policies. Guardrails can filter harmful content, block sensitive topics, remove personally identifiable information (PII), and enhance content safety and privacy in generative AI applications.
@@ -239,6 +254,7 @@ The Camel AWS Bedrock component provides comprehensive support for guardrails th
 - *Standalone Validation*: Check content against guardrails without invoking a model
 - *Flexible Configuration*: Configure guardrails at endpoint level or per-message
 
+[summary="guardrailIdentifier, guardrailVersion, guardrailTrace, guardrailStreamProcessingMode; per-message CamelAwsBedrockGuardrailConfig and other headers",summary-hash=ef4b327a]
 ==== Guardrails Configuration Options
 
 *Endpoint-level Configuration* (applies to all requests):
@@ -256,6 +272,7 @@ The Camel AWS Bedrock component provides comprehensive support for guardrails th
 - `CamelAwsBedrockGuardrailContent`: Content blocks for applyGuardrail operation
 - `CamelAwsBedrockGuardrailSource`: Source type - "INPUT" or "OUTPUT" for applyGuardrail
 
+[summary="Endpoint URIs for converse and converseStream with guardrailIdentifier, guardrailVersion and guardrailTrace",summary-hash=252c4326]
 ==== Guardrails Operations
 
 *converse with Guardrails*: Apply guardrails to conversational model invocations
@@ -274,6 +291,7 @@ aws-bedrock://label?operation=converseStream&modelId=anthropic.claude-3-sonnet-2
     &guardrailIdentifier=abc123xyz&guardrailVersion=DRAFT
 ----
 
+[summary="guardrailStreamProcessingMode sync (default, checked before sending) or async; GuardrailStreamConfiguration; standalone applyGuardrail operation",summary-hash=52a61d49]
 ==== Guardrails with converseStream
 
 Bedrock applies a guardrail to a streamed response in one of two processing modes, which the
@@ -304,6 +322,7 @@ aws-bedrock://label?operation=applyGuardrail&guardrailIdentifier=abc123xyz
     &guardrailVersion=DRAFT
 ----
 
+[summary="CamelAwsBedrockGuardrailTrace, GuardrailOutput, GuardrailAssessments and GuardrailUsage response headers",summary-hash=5865f066]
 ==== Guardrails Response Headers
 
 When using guardrails, the following headers may be set in the response:
@@ -313,6 +332,7 @@ When using guardrails, the following headers may be set in the response:
 - `CamelAwsBedrockGuardrailAssessments`: Detailed assessments from applyGuardrail
 - `CamelAwsBedrockGuardrailUsage`: Token usage for guardrail evaluation
 
+[summary="Steps in the Bedrock console: content filters, denied topics, word filters, PII filters, then note the guardrail ID",summary-hash=4c6a75eb]
 ==== Creating a Guardrail in AWS
 
 Before using guardrails, you need to create and configure one in the AWS Bedrock console:
@@ -326,6 +346,7 @@ Before using guardrails, you need to create and configure one in the AWS Bedrock
    - *PII filters*: Detect and redact personally identifiable information
 4. Save and note your Guardrail ID (e.g., `abc123xyz`)
 
+[summary="All Converse API models: Claude 3 and 3.5, Nova, Llama 3.x, Mistral, Cohere Command R",summary-hash=740c4676]
 ==== Supported Models for Guardrails
 
 Guardrails work with all models that support the Converse API:
@@ -337,6 +358,7 @@ Guardrails work with all models that support the Converse API:
 - Mistral AI models
 - Cohere Command R models
 
+[summary="Links to Supported Models (models with JSON request schemas) and Examples (text, image, embeddings, streaming, conversation, guardrails)",summary-hash=65bdef6d]
 == Sub-Pages
 
 For more details on specific features, see:
@@ -344,6 +366,7 @@ For more details on specific features, see:
 * xref:others:aws-bedrock-models.adoc[Supported Models] - Complete list of supported AWS Bedrock models with JSON request schemas
 * xref:others:aws-bedrock-examples.adoc[Examples] - Producer examples for text, image, embeddings, streaming, conversation, and guardrails
 
+[summary="The camel-aws-bedrock Maven dependency",summary-hash=996f37de]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

@@ -36,6 +36,7 @@ for this component:
 ----
 
 
+[summary="accountName/containerName URI, blobName option (no path after container); options tables; auth: serviceClient, credentialType AZURE_IDENTITY, SAS",summary-hash=f6f65940]
 == URI Format
 
 [source,text]
@@ -71,6 +72,7 @@ can be used to retrieve lower level clients.
 - Via shared storage account key, when specifying `credentialType=SHARED_KEY_CREDENTIAL` and providing a https://azuresdkartifacts.blob.core.windows.net/azure-sdk-for-java/staging/apidocs/com/azure/storage/common/StorageSharedKeyCredential.html[StorageSharedKeyCredential] instance which can be injected into `credentials` option.
 - Via Azure SAS, when specifying `credentialType=AZURE_SAS` and providing a SAS Token parameter through the `sasToken` parameter.
 
+[summary="Consumer route downloading blob hello.txt with credentialType=SHARED_ACCOUNT_KEY and accessKey=RAW(...), in Java, XML and YAML",summary-hash=972f5bc8]
 == Usage
 
 For example, to download a blob content from the block blob `hello.txt`
@@ -113,6 +115,7 @@ YAML::
 ----
 ====
 
+[summary="Building your own BlobServiceClient with StorageSharedKeyCredential, binding it in the registry and using serviceClient=#client",summary-hash=478daa0e]
 === Advanced Azure Storage Blob configuration
 
 If your Camel Application is running behind a firewall or if you need to
@@ -172,12 +175,14 @@ YAML::
 ----
 ====
 
+[summary="A single BlobServiceClient bean in the registry is used as the client without setting serviceClient",summary-hash=4f04a904]
 === Automatic detection of BlobServiceClient client in registry
 
 The component is capable of detecting the presence of an BlobServiceClient bean into the registry.
 If it's the only instance of that type, it will be used as the client, and you won't have to define it as uri parameter, like the example above.
 This may be really useful for smarter configuration of the endpoint.
 
+[summary="Service, container and blob operations: listBlobContainers default, uploadBlockBlob(Chunked), getBlob, block, append and page blobs, tags, tiers",summary-hash=47bfa071]
 === Azure Storage Blob Producer operations
 
 Camel Azure Storage Blob component provides a wide range of operations on the producer side:
@@ -242,6 +247,7 @@ and existing blocks together. Any blocks not specified in the block list and per
 
 Refer to the example section in this page to learn how to use these operations into your camel application.
 
+[summary="Links to azure-storage-blob-operations (producer examples, snapshots, versions, SAS) and azure-storage-blob-consumer (delete or move after read)",summary-hash=c85bedc2]
 == Sub-Pages
 
 For more details on specific features, see:
@@ -249,6 +255,7 @@ For more details on specific features, see:
 * xref:others:azure-storage-blob-operations.adoc[Producer Operations] - All producer operation examples, blob snapshots/versions, and SAS token generation
 * xref:others:azure-storage-blob-consumer.adoc[Consumer Examples] - Consumer patterns including delete after read and move after read
 
+[summary="Running the Testcontainers integration tests with mvn verify -DaccountName -DaccessKey -DcredentialType=SHARED_ACCOUNT_KEY",summary-hash=a41f7843]
 == Important Development Notes
 
 All integration tests use https://www.testcontainers.org/[Testcontainers] and run by default.

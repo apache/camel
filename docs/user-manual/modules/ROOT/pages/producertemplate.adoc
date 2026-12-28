@@ -36,6 +36,7 @@ template.sendBodyAndHeader("activemq:MyQueue",
 
 You can also supply an `Exchange` or a `Processor` to customize the exchange.
 
+[summary="sendXXX methods are InOnly (Event Message), requestXXX methods are InOut (Request Reply); requestBody with a type to convert the reply",summary-hash=5dd20c27]
 == Send vs Request methods
 
 The `ProducerTemplate` supports xref:exchange-pattern.adoc[Message Exchange Patterns] (MEP)
@@ -61,6 +62,7 @@ String ret = template.requestBody("<hello/>", String.class);
 String reply = template.requestBody("cxf:bean:HelloWorldService", "<hello/>", String.class);
 ----
 
+[summary="requestBody to a direct: endpoint runs the route in the calling thread; sending to file: or jms: does not; FluentProducerTemplate with properties",summary-hash=425f8ddb]
 == Calling a route from Java code
 
 To call a route from Java code and get its reply, let the route start with a
@@ -96,6 +98,7 @@ Order order = FluentProducerTemplate.on(context)
 
 The `ProducerTemplate` also has methods such as `sendBodyAndProperty` to send with an exchange property.
 
+[summary="asyncSend and asyncRequest return a CompletableFuture; the template thread pool from the default profile; setExecutorService to size it",summary-hash=88df59c7]
 == Asynchronous send and request
 
 The `asyncSend...` and `asyncRequest...` methods return a `CompletableFuture`, and send the message on a thread
@@ -107,12 +110,14 @@ Each template has its own pool, and stops it when the template is stopped, so cr
 To size or bound the pool, give the template your own with `template.setExecutorService(...)` before the first
 asynchronous call. The template shuts down this executor as well when it is stopped.
 
+[summary="FluentProducerTemplate examples: headers and body, a processor, and a TemplateCustomizer",summary-hash=61ac98d0]
 == Fluent interface
 
 The `FluentProducerTemplate` provides a fluent syntax over the regular `ProducerTemplate`.
 
 Here are some examples:
 
+[summary="FluentProducerTemplate.on(context) with withHeader, withBody, to and request(Integer.class)",summary-hash=2996f737]
 === Set headers and body
 
 This is the most common style with fluent builders to set headers, and message body as show:
@@ -128,6 +133,7 @@ Integer result = FluentProducerTemplate.on(context)
     .request(Integer.class);
 ----
 
+[summary="FluentProducerTemplate withProcessor to prepare the message with a lambda before request",summary-hash=8b638a76]
 === Using a processor
 
 Here we use xref:processor.adoc[Processor] to prepare the message to be sent.
@@ -141,6 +147,7 @@ Integer result = FluentProducerTemplate.on(context)
     .request(Integer.class);
 ----
 
+[summary="withTemplateCustomizer to call setExecutorService and setMaximumCacheSize on the underlying template",summary-hash=96d57374]
 === Advanced with a template customizer
 
 This is rarely in use, but a `TemplateCustomizer` can be used for advanced use-cases
@@ -161,6 +168,7 @@ Object result = FluentProducerTemplate.on(context)
     .request();
 ----
 
+[summary="sendBody and requestBody throw CamelExecutionException (getCause, getExchange, ObjectHelper.getException); send with an Exchange returns it failed",summary-hash=c52fa66c]
 == How do I retrieve the thrown Exception during processing an Exchange?
 
 You have sent an Exchange to Camel, but it fails during processing caused
@@ -228,6 +236,7 @@ public static class ExceptionBean {
 }
 ----
 
+[summary="Exchange.MAXIMUM_CACHE_POOL_SIZE global option or camel.main.producerTemplateCacheSize for producer and consumer templates; default 1000",summary-hash=30de5821]
 == Configuring default cache size
 
 You can configure globally the default cache size for both `ProducerTemplate` and `ConsumerTemplate`
@@ -250,6 +259,7 @@ camel.main.producerTemplateCacheSize = 50
 
 The default maximum cache size is 1000.
 
+[summary="Create one template at startup and inject it into processors and beans, not one per message; call stop() to free threads and resources",summary-hash=6e9f27f3]
 == Reusing ProducerTemplate
 
 When you use a `ProducerTemplate` you should ideally reuse the template for the duration of the lifecycle
@@ -270,6 +280,7 @@ If you fail to do so then the Camel application can create more and more resourc
 It's better to either explicitly create one on startup and inject
 the `ProducerTemplate` into your `Processor` or bean, for the template to be reused.
 
+[summary="Link to the ConsumerTemplate page",summary-hash=c28df509]
 == See Also
 
 See xref:consumertemplate.adoc[ConsumerTemplate]

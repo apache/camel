@@ -53,24 +53,30 @@ producers, strip these internal headers at the trust boundary -- for example wit
 override the API call. See xref:manual::security-model.adoc[the Camel security model] for details.
 ====
 
+[summary="Usage details: the three Box connection authentication types, standard OAuth 2.0, App Enterprise and App User with JWT",summary-hash=e3b0c442]
 == Usage
 
+[summary="The Box component supports three authenticated connection types: Standard, App Enterprise and App User authentication",summary-hash=3e121c52]
 === Connection Authentication Types
 
 The Box component supports three different types of authenticated connections.
 
+[summary="OAuth 2.0 three-legged authentication, for Box managed users and external users to access, edit and save their content",summary-hash=ae928a32]
 ==== Standard Authentication
 
 *Standard Authentication* uses the *OAuth 2.0 three-legged authentication process* to authenticate its connections with Box.com. This type of authentication enables Box *managed users* and *external users* to access, edit, and save their Box content through the Box component.
 
+[summary="OAuth 2.0 with JSON Web Tokens (JWT), connecting as the Service Account of a Box Application",summary-hash=da09f1ce]
 ==== App Enterprise Authentication
 
 *App Enterprise Authentication* uses the *OAuth 2.0 with JSON Web Tokens (JWT)* to authenticate its connections as a *Service Account* for a *Box Application*. This type of authentication enables a service account to access, edit, and save the Box content of its *Box Application* through the Box component.
 
+[summary="OAuth 2.0 with JSON Web Tokens (JWT), connecting as an App User of a Box Application to its content",summary-hash=56c54ddc]
 ==== App User Authentication
 
 *App User Authentication* uses the *OAuth 2.0 with JSON Web Tokens (JWT)* to authenticate its connections as an *App User* for a *Box Application*. This type of authentication enables app users to access, edit, and save their Box content in its *Box Application* through the Box component.
 
+[summary="Uploading files with box://files/upload and CamelBox.fileName, polling box://events/listen, downloading with CamelBox.fileId and CamelBox.output",summary-hash=e00e0940]
 == Examples
 
 The following route uploads new files to the user's root folder:
@@ -171,6 +177,7 @@ from("direct:foo")
     .to("file://...");
 ----
 
+[summary="A link to the Box API reference at developer.box.com",summary-hash=ca9c740d]
 === More information
 
 See more details at the Box API reference: https://developer.box.com/reference

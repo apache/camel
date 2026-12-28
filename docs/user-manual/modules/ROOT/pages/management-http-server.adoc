@@ -13,6 +13,7 @@ health and metrics (Spring Boot Actuator, Quarkus extensions), and the `camel.ma
 
 image::management-http-server-endpoints.svg["The HTTP management server serves the production endpoints under /observe to Kubernetes probes, Prometheus and Jolokia clients, and the development-only endpoints under /q and /mcp to developers, and reads its data from the CamelContext"]
 
+[summary="Off by default, needs camel-platform-http-main; camel.management.enabled, port, per-endpoint options; startup log; defaults 8080, 0.0.0.0",summary-hash=f6512235]
 == Enabling the server
 
 The server is off by default. It needs `camel-platform-http-main` on the classpath, and you turn it on and pick the
@@ -39,6 +40,7 @@ INFO  MainHttpServerUtil :     http://0.0.0.0:9000/observe/health    (GET)    (p
 The defaults are port `8080`, host `0.0.0.0` (all network interfaces) and context path `/`. Port `0` picks a free
 port.
 
+[summary="camel run --observe (port 9876), --console, --management-port; the options that camel-observability-services presets",summary-hash=50b6ae81]
 === The Camel CLI and camel-observability-services
 
 With the Camel CLI you rarely set these options yourself:
@@ -66,6 +68,7 @@ camel.metrics.path=/observe/metrics
 TIP: The default port of the management server is `8080`. Port `9876` is the preset of
 `camel-observability-services`, which is why many examples use it.
 
+[summary="Same port as camel.server: the HTTP server serves the management endpoints; startup fails if host, path, SSL or auth were set",summary-hash=9f6ff5d3]
 === Sharing the port with the HTTP server
 
 When the HTTP server (`camel.server.enabled=true`) is on as well, and both servers have the same port (both default
@@ -76,6 +79,7 @@ server a port of its own to keep the two apart, see
 xref:components:others:platform-http-main.adoc#_sharing_the_port_with_the_management_server[Sharing the port with
 the management server].
 
+[summary="Table of /observe/health, metrics, info, jolokia and the dev-only /q/dev, /q/send, /q/upload, /q/download, /q/openapi, /mcp; insecure:dev",summary-hash=b1476c49]
 == Endpoints
 
 [cols="2,3,2,4",options="header"]
@@ -148,6 +152,7 @@ the application. They are for development only: their options are flagged `insec
 xref:security-policy.adoc[security policy] reports them, and stops the startup with the `prod`
 xref:profiles.adoc[profile].
 
+[summary="Health, live and ready checks, 200 or 503; camel.health.exposureLevel default, full, oneline; data=true, stackTrace=true; curl output",summary-hash=9aa836bc]
 === Health endpoint
 
 The health endpoint is what Kubernetes probes and load balancers call. `/observe/health` runs all the health checks,
@@ -184,6 +189,7 @@ $ curl http://localhost:9000/observe/health
 {"status":"UP"}
 ----
 
+[summary="authenticationEnabled with HTTP Basic (basicPropertiesFile) or JWT (jwtKeystoreType); authenticationPath to limit paths such as /q/*",summary-hash=dd06cf28]
 == Authentication
 
 By default the management server does not authenticate the requests. Turn on authentication with
@@ -195,6 +201,7 @@ By default the management server does not authenticate the requests. Turn on aut
 `authenticationPath` limits authentication to some paths, such as `/q/*`. When it is not set, every request needs
 authentication (`/*`).
 
+[summary="Users file in Vert.x PropertyFileAuthentication format, basicPropertiesFile; curl with 401 Unauthorized and with -u",summary-hash=2a1c34b6]
 === HTTP Basic authentication
 
 The users are in a properties file, in the format of the Vert.x `PropertyFileAuthentication`
@@ -225,6 +232,7 @@ $ curl -u ops:changeit http://localhost:9000/observe/health
 {"status":"UP"}
 ----
 
+[summary="jwtKeystoreType, jwtKeystorePath, jwtKeystorePassword; key aliases named RS256 or HS256; jwtIssuer, jwtAudience, jwtAllowMissingIssuerAndAudience",summary-hash=5dc66b5c]
 === JWT authentication
 
 The server checks the signature of the token with the keys of a keystore. Vert.x only uses the keys whose alias is
@@ -244,6 +252,7 @@ Set `jwtIssuer`, `jwtAudience` or both. Without them the server fails to start, 
 has a valid signature and has not expired. To accept that anyway, set `jwtAllowMissingIssuerAndAudience=true` (an
 `insecure:dev` option).
 
+[summary="No basicPropertiesFile or jwtKeystoreType: warning and open server, IllegalStateException in prod profile; bind to 127.0.0.1, firewall",summary-hash=675bcb27]
 === Authentication enabled without a mechanism
 
 With `authenticationEnabled=true` but neither `basicPropertiesFile` nor `jwtKeystoreType`, the server logs a warning
@@ -265,12 +274,14 @@ responsibility of the operator: bind it to a local or internal address (`camel.m
 port behind a firewall or a Kubernetes network policy, turn on authentication, and never enable the endpoints under
 `/q` or `/mcp` in production.
 
+[summary="useGlobalSslContextParameters=true serves HTTPS with the camel.ssl options; turned on automatically when global SSL is enabled",summary-hash=5678af18]
 == HTTPS
 
 With `useGlobalSslContextParameters=true` the server serves HTTPS with the global SSL configuration (the `camel.ssl.*`
 options). When the global SSL configuration is enabled and you did not set this option, it is turned on
 automatically.
 
+[summary="Table of the common camel.management options with defaults: host, port, path, endpoint toggles and paths, SSL, authentication, JWT",summary-hash=f4166f09]
 == Options
 
 The options most often used. All 31 options, with their types, are listed in
@@ -310,6 +321,7 @@ interfaces.
 | `camel.management.jwtAudience` | | The expected audience (`aud` claim), comma separated.
 |===
 
+[summary="Links to Health Checks, Observability Services, Platform HTTP Main for your own routes, and Profiles",summary-hash=92a3db82]
 == See also
 
 * xref:health-check.adoc[Health Checks]

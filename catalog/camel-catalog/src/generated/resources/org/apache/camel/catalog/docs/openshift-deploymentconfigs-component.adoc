@@ -23,8 +23,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Producer operations and how they pick the namespace, labels and scale result",summary-hash=e3b0c442]
 == Usage
 
+[summary="list, listByLabels, get, create, update, delete and scaleDeploymentConfig; namespace header or option; CamelKubernetesDeploymentsLabels",summary-hash=ce00fd65]
 === Supported producer operation
 
 - `listDeploymentConfigs`
@@ -40,8 +42,10 @@ Without a namespace, `listDeploymentConfigs`, `listDeploymentConfigsByLabels` an
 namespace of the Kubernetes client; the other operations require one. `listDeploymentConfigsByLabels` requires the
 `CamelKubernetesDeploymentsLabels` header. `scaleDeploymentConfig` returns the replicas in the spec of the scaled deployment config.
 
+[summary="Producer examples for listing deployment configs and a consumer watching deployment config events",summary-hash=e3b0c442]
 == Examples
 
+[summary="listDeploymentConfigs route in Java, XML and YAML; listDeploymentConfigsByLabels in Java with a Map in CamelKubernetesDeploymentsLabels",summary-hash=cbca69b0]
 === Openshift Deployment Configs Producer Examples
 
 - `listDeploymentConfigs`: this operation lists the deployments on an Openshift cluster
@@ -104,6 +108,7 @@ from("direct:listByLabels")
 
 This operation returns a list of deployment configs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
 
+[summary="Consumer of DeploymentConfig events in Java, XML and YAML with oauthToken; narrow by labelKey, labelValue, namespace, resourceName",summary-hash=241d5c97]
 === Openshift Deployment Configs Consumer Example
 
 [tabs]

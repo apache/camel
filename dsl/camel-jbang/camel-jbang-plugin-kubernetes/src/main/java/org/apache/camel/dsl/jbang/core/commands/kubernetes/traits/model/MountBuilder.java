@@ -20,11 +20,7 @@ import java.util.List;
 
 public final class MountBuilder {
     private List<String> configs;
-    private List<String> emptyDirs;
-    private Boolean enabled;
-    private Boolean hotReload;
     private List<String> resources;
-    private Boolean scanKameletsImplicitLabelSecrets;
     private List<String> volumes;
 
     private MountBuilder() {
@@ -39,28 +35,8 @@ public final class MountBuilder {
         return this;
     }
 
-    public MountBuilder withEmptyDirs(List<String> emptyDirs) {
-        this.emptyDirs = emptyDirs;
-        return this;
-    }
-
-    public MountBuilder withEnabled(Boolean enabled) {
-        this.enabled = enabled;
-        return this;
-    }
-
-    public MountBuilder withHotReload(Boolean hotReload) {
-        this.hotReload = hotReload;
-        return this;
-    }
-
     public MountBuilder withResources(List<String> resources) {
         this.resources = resources;
-        return this;
-    }
-
-    public MountBuilder withScanKameletsImplicitLabelSecrets(Boolean scanKameletsImplicitLabelSecrets) {
-        this.scanKameletsImplicitLabelSecrets = scanKameletsImplicitLabelSecrets;
         return this;
     }
 
@@ -72,11 +48,7 @@ public final class MountBuilder {
     public Mount build() {
         Mount mount = new Mount();
         mount.setConfigs(configs);
-        mount.setEmptyDirs(emptyDirs);
-        mount.setEnabled(enabled);
-        mount.setHotReload(hotReload);
         mount.setResources(resources);
-        mount.setScanKameletsImplicitLabelSecrets(scanKameletsImplicitLabelSecrets);
         mount.setVolumes(volumes);
         return mount;
     }

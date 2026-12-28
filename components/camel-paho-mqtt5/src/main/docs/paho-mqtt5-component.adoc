@@ -30,6 +30,7 @@ for this component:
 </dependency>
 ----
 
+[summary="paho-mqtt5:topic with options; the tables of component and endpoint options and headers",summary-hash=81a451a9]
 == URI format
 
 ----
@@ -45,8 +46,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Payload handling (binary byte[] by default, type conversion) and manual acknowledgements with QoS, sessions and reconnects",summary-hash=e3b0c442]
 == Usage
 
+[summary="The component sends and receives binary byte[] payloads; Camel type conversion to and from String, with ProducerTemplate and ConsumerTemplate",summary-hash=410f72fe]
 === Default payload type
 
 By default, the Camel Paho component operates on the binary payloads
@@ -79,6 +82,7 @@ String payload = "message";
 producerTemplate.sendBody("paho-mqtt5:topic", payload);
 ----
 
+[summary="manualAcksEnabled acks on completion; a failed QoS 1 on a kept session (cleanStart=false, sessionExpiryInterval) reconnects with backoff; else acked",summary-hash=7d6cc3c9]
 === Manual acknowledgements
 
 With `manualAcksEnabled=true` a message is acknowledged when its exchange completes. MQTT has no negative
@@ -110,6 +114,7 @@ second time possibly while its first exchange is still running. A message that a
 and again; use a Camel error handler, for example a dead letter channel, for such messages.
 
 
+[summary="Consume from a local or remote broker (brokerUrl), produce, CamelPahoMqtt5OverrideTopic for dynamic topics; Java, XML, YAML; one client per endpoint",summary-hash=e25f0480]
 == Examples
 
 For example, the following snippet reads messages from the MQTT broker

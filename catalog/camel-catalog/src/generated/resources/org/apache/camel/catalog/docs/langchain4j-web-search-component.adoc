@@ -29,6 +29,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 ----
 
 
+[summary="langchain4j-web-search:searchId, any string identifying the endpoint; tables of options and headers",summary-hash=c563b11a]
 == URI format
 
 ----
@@ -45,8 +46,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Using the component: picking a web search engine, maxResults, resultType kinds and a WebSearchRequest bean",summary-hash=e3b0c442]
 == Usage
 
+[summary="Tavily example: langchain4j-web-search-engine-tavily dependency, TavilyWebSearchEngine bean, webSearchEngine option or autowiring",summary-hash=7fa6b2af]
 === Using a specific Web Search Engine
 
 The Camel LangChain4j web search component provides an abstraction for interacting with various types of Web Search Engines supported by https://github.com/langchain4j/langchain4j[LangChain4j].
@@ -122,10 +125,12 @@ replace the `langchain4j-web-search-engine-tavily` dependency with the appropria
 Update the initialization parameters accordingly in the code snippet provided above.
 ====
 
+[summary="maxResults defaults to 1 and can be raised to get a list of results",summary-hash=ba5d7482]
 === Customizing Web Search Results
 
 By default, the `maxResults` property is set to 1. You can adjust this value to retrieve a list of results.
 
+[summary="maxResults=1 returns a single String, maxResults greater than 1 a List of strings; ProducerTemplate examples",summary-hash=9153627a]
 ==== Retrieving a single result or a list of strings
 
 When `maxResults` is set to 1, you can by default retrieve by default the content as a single string.
@@ -144,6 +149,7 @@ When `maxResults` is greater than 1, you can retrieve a list of strings.
 List<String> responses = template.requestBody("langchain4j-web-search:test?maxResults=3", "Who won the European Cup in 2024?", List.class);
 ----
 
+[summary="resultType CONTENT (falls back to snippet), SNIPPET, or LANGCHAIN4J_WEB_SEARCH_ORGANIC_RESULT for WebSearchOrganicResult objects",summary-hash=652da7be]
 === Retrieving different types of Results
 
 You can get different types of Results.
@@ -154,6 +160,7 @@ When `resultType` = SNIPPET, you will get a single or list (depending on `maxRes
 
 When `resultType` = LANGCHAIN4J_WEB_SEARCH_ORGANIC_RESULT, you will get a single or list (depending on `maxResults` value) of Objects of type `WebSearchOrganicResult` containing all the response created under the hood by Langchain4j Web Search.
 
+[summary="A WebSearchRequest bean set with the webSearchRequest option overrides body and parameters; not autowired; Java, XML, YAML",summary-hash=0eeb9f32]
 === Advanced usage of WebSearchRequest
 
 When defining a WebSearchRequest, the Camel LangChain4j web search component will default to this request, instead of creating one from the body and config parameters.

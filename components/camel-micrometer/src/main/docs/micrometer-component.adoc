@@ -38,12 +38,14 @@ for this component:
 </dependency>
 ----
 
+[summary="The micrometer URI picks the meter type, counter, summary or timer, and the metric name",summary-hash=7cacf283]
 == URI format
 
 ----
 micrometer:[ counter | summary | timer ]:metricname[?options]
 ----
 
+[summary="The tables of component options, endpoint options and message headers",summary-hash=2bbd05c3]
 == Options
 
 // component options: START
@@ -53,9 +55,11 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Meter registry, default metrics, producers per meter type, route policy, message history, event notifiers, JMX, Main and Spring Boot",summary-hash=e3b0c442]
 == Usage
 
 [[MicrometerComponent-registry]]
+[summary="SimpleMeterRegistry by default, for testing; provide a MeterRegistry bean, or a CompositeMeterRegistry for several backends",summary-hash=fefc286d]
 === Meter Registry
 
 By default the Camel Micrometer component creates a `SimpleMeterRegistry` instance, suitable
@@ -65,6 +69,7 @@ a `MeterRegistry` bean. Micrometer registries primarily determine the backend mo
 to be used. A `CompositeMeterRegistry` can be used to address more than one monitoring target.
 
 
+[summary="Built-in metric names and types: camel.routes.running, camel.exchanges.total, failed, inflight, camel.message.history, camel.route.policy",summary-hash=325d046f]
 === Default Camel Metrics
 
 Some Camel specific metrics are available out of the box.
@@ -87,6 +92,7 @@ Some Camel specific metrics are available out of the box.
 |camel.route.policy.long.task |gauge + summary |Route long task metric
 |=====================================================
 
+[summary="camelCase names of Camel 3.20 and older with the LEGACY naming strategy on the route policy factory, event notifiers and message history factory",summary-hash=e4138c12]
 ==== Using legacy metrics naming
 
 In Camel 3.20 or older, then the naming of metrics is using _camelCase_ style.
@@ -112,6 +118,7 @@ The naming style can be configured on:
 - `MicrometerMessageHistoryFactory`
 
 
+[summary="Meter type and name, counter by default; the name and the tags URI parameter (key=value) are evaluated as Simple expressions",summary-hash=2abd883d]
 === Usage of producers
 
 Each meter has type and name. Supported types are
@@ -127,6 +134,7 @@ The optional `tags` URI parameter is a comma-separated string, consisting of `ke
 E.g., the URI parameter `tags=X=${header.Y}` would assign the current value of header `Y` to the key `X`.
 
 
+[summary="CamelMetricsName overrides the meter name, CamelMetricsTags adds tags not evaluated as Simple; headers removed after; TypeConversionException",summary-hash=bf454094]
 ==== Headers
 
 The meter name defined in URI can be overridden by populating a header with name `CamelMetricsName`.
@@ -160,12 +168,14 @@ not a number, or a timer `action` that is not `start` or `stop`, fails the excha
 
 
 [[MicrometerComponent-counter]]
+[summary="The micrometer:counter:name URI; options, headers and examples follow",summary-hash=9212f275]
 === Counter
 
 ----
 micrometer:counter:name[?options]
 ----
 
+[summary="increment and decrement as Simple expressions, increment by one by default; IllegalArgumentException for non-numbers; Java, XML, YAML examples",summary-hash=0f098698]
 ==== Options
 
 [width="100%",options="header"]
@@ -303,6 +313,7 @@ YAML::
 ----
 ====
 
+[summary="CamelMetricsCounterIncrement and CamelMetricsCounterDecrement override the URI values, also from simple ${body.length}; Java, XML, YAML",summary-hash=6b067cf5]
 ==== Headers
 
 Like in `camel-metrics`, specific Message headers can be used to override
@@ -408,12 +419,14 @@ YAML::
 ====
 
 [[MicrometerComponent-summary]]
+[summary="The micrometer:summary:metricname URI; options, headers and examples follow",summary-hash=c21ae508]
 === Distribution Summary
 
 ----
 micrometer:summary:metricname[?options]
 ----
 
+[summary="value to record as a Simple expression; nothing recorded without value; TypeConversionException for non-numbers; Java, XML, YAML examples",summary-hash=2fe661df]
 ==== Options
 
 [width="100%",options="header"]
@@ -546,6 +559,7 @@ YAML::
 ----
 ====
 
+[summary="CamelMetricsHistogramValue overrides the value in the URI; Java, XML and YAML examples",summary-hash=9359aefd]
 ==== Headers
 
 Like in `camel-metrics`, a specific Message header can be used to override the value specified in
@@ -606,12 +620,14 @@ YAML::
 
 
 [[MicrometerComponent-timer]]
+[summary="The micrometer:timer:metricname URI; options, headers and examples follow",summary-hash=0461f142]
 === Timer
 
 ----
 micrometer:timer:metricname[?options]
 ----
 
+[summary="action=start or stop around a step; no update without action; Timer.Sample kept as exchange property; MicrometerTimerAction",summary-hash=bd6a43c9]
 ==== Options
 
 [width="100%",options="header"]
@@ -675,6 +691,7 @@ different Metrics component calls.
 
 `action` is evaluated as a `Simple` expression returning a result of type `MicrometerTimerAction`.
 
+[summary="CamelMetricsTimerAction overrides the timer action in the URI; Java, XML and YAML examples",summary-hash=ace31d27]
 ==== Headers
 
 Like in `camel-metrics`, a specific Message header can be used to override action value specified in
@@ -733,6 +750,7 @@ YAML::
 ====
 
 
+[summary="MicrometerRoutePolicyFactory or per-route MicrometerRoutePolicy: prettyPrint, meterRegistry, excludePattern, longTask; not with OpenTelemetry",summary-hash=36a31f66]
 === Using Micrometer route policy factory
 
 `MicrometerRoutePolicyFactory` allows to add a RoutePolicy for each
@@ -804,6 +822,7 @@ If JMX is enabled in the CamelContext, the MBean is registered in the `type=serv
 with `name=MicrometerRoutePolicy`.
 
 
+[summary="MicrometerMessageHistoryFactory times each node; prettyPrint, meterRegistry, durationUnit; MicrometerMessageHistoryService dumpStatisticsAsJson, JMX",summary-hash=9d0408eb]
 === Using Micrometer message history factory
 
 `MicrometerMessageHistoryFactory` allows to use metrics to capture Message History performance
@@ -855,6 +874,7 @@ String json = service.dumpStatisticsAsJson();
 If JMX is enabled in the CamelContext, the MBean is registered in the `type=services` tree with `name=MicrometerMessageHistory`.
 
 
+[summary="MicrometerRouteEventNotifier and MicrometerExchangeEventNotifier added to the management strategy; MicrometerEventNotifierService, JMX MBean",summary-hash=8db621a0]
 === Micrometer event notification
 
 There is a `MicrometerRouteEventNotifier` (counting added and running routes) and a
@@ -886,6 +906,7 @@ String json = service.dumpStatisticsAsJson();
 If JMX is enabled in the CamelContext, the MBean is registered in the `type=services` tree
 with `name=MicrometerEventNotifier`.
 
+[summary="Tags of exchange event meters: eventType, routeId, endpointName, failed, errorType (HTTP status or exception class); baseEndpointURI option",summary-hash=fd1a855f]
 ==== Exchange event tags
 
 The meters of the `MicrometerExchangeEventNotifier` have these tags:
@@ -927,6 +948,7 @@ can lead to many tags as the URI is dynamic, so use this with care if setting th
 |=======================================================================
 
 
+[summary="InstrumentedThreadPoolFactory gathers performance information of Camel thread pools; link to the Threading Model",summary-hash=6ac650d2]
 === Instrumenting Camel thread pools
 
 `InstrumentedThreadPoolFactory` allows you to gather performance information about Camel Thread Pools by injecting a `InstrumentedThreadPoolFactory`
@@ -934,6 +956,7 @@ which collects information from the inside of Camel.
 See more details at xref:manual::threading-model.adoc[Threading Model].
 
 
+[summary="micrometer-registry-jmx dependency and a JmxMeterRegistry in a CompositeMeterRegistry bean, Spring or CDI; HierarchicalNameMapper",summary-hash=5cb74ac6]
 === Exposing Micrometer statistics in JMX
 
 Micrometer uses `MeterRegistry` implementations to publish statistics. While in production scenarios it is advisable to select a dedicated backend like Prometheus or Graphite, it may be sufficient for test or local deployments to publish statistics to JMX.
@@ -990,6 +1013,7 @@ CDI::
 
 The `HierarchicalNameMapper` strategy determines how meter name and tags are assembled into an MBean name.
 
+[summary="camel-micrometer-prometheus with camel.metrics.enabled, enableMessageHistory, binders and camel.management.metricsEnabled in application.properties",summary-hash=eea676a4]
 === Using Camel Micrometer with Camel Main
 
 When you use Camel standalone (`camel-main`), then if you need to expose metrics for Prometheus, then you can use `camel-micrometer-prometheus` JAR.
@@ -1010,6 +1034,7 @@ camel.metrics.binders=processor,jvm-info,file-descriptor
 ----
 
 
+[summary="Link to the Authorization observations page: decision events, low-cardinality metrics, verified-identity examples",summary-hash=9316e55d]
 === Authorization observations
 
 See xref:manual::authorization-observability.adoc[Authorization observations]
@@ -1017,6 +1042,7 @@ for optional decision events, low-cardinality metrics and verified-identity
 composition examples. Observations preserve the component's existing decision
 headers and error handling.
 
+[summary="camel-micrometer-starter enables metrics when a MeterRegistry is present, e.g. micrometer-registry-prometheus; table of options to follow",summary-hash=5f8723aa]
 === Using Camel Micrometer with Spring Boot
 
 When you use `camel-micrometer-starter` with Spring Boot, then Spring Boot autoconfiguration will automatically enable metrics capture if a `io.micrometer.core.instrument.MeterRegistry` is available.

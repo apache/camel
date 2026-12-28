@@ -109,7 +109,7 @@ public interface AsyncProcessorAwaitManager extends StaticService {
         /**
          * The id of the route where the exchange was processed when the thread was set to block.
          * <p>
-         * Is <code>null</code> if message history is disabled.
+         * Is <code>null</code> before the exchange reached the first node of a route.
          */
         @Nullable
         String getRouteId();
@@ -117,7 +117,7 @@ public interface AsyncProcessorAwaitManager extends StaticService {
         /**
          * The id of the node from the route where the exchange was processed when the thread was set to block.
          * <p>
-         * Is <code>null</code> if message history is disabled.
+         * Is <code>null</code> before the exchange reached the first node of a route.
          */
         @Nullable
         String getNodeId();
@@ -125,7 +125,7 @@ public interface AsyncProcessorAwaitManager extends StaticService {
         /**
          * Where the node is in the source, such as {@code orders.camel.yaml:18}
          * <p>
-         * Is <code>null</code> if message history or source location is disabled.
+         * Is <code>null</code> if source location is disabled.
          *
          * @since 4.23
          */

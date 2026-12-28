@@ -17,6 +17,7 @@ scheduler, to find its timing bugs.
 NOTE: The three modules are in _Preview_. They are for development and tests only: chaos and the sanitizer stay off
 with profile `prod`, and nothing of `camel-test-dst` runs in production.
 
+[summary="Table comparing camel-chaos, camel-sanitizer and camel-test-dst: question, what it does and finds, where it runs, who uses it; combining them",summary-hash=0b832171]
 == Which one to use
 
 [cols="1,2,2,2",options="header"]
@@ -58,6 +59,7 @@ They combine: chaos rules can run in a test with the sanitizer on, so a fault th
 a broken contract. And in a DST run, the delays, stalls and times of the chaos rules run in virtual time, so a ten
 minute outage takes milliseconds, and the same seed gives the same report.
 
+[summary="Chaos rule syntax (error, delay, duplicate, stall, rate, until, expect, within); camel run --chaos, chaos-add, scenario files; ChaosAssertions",summary-hash=b3b72f52]
 == Inject faults with camel-chaos
 
 A chaos rule is one line: a target, a fault and its parameters, and optionally a rate, a time window and an
@@ -149,6 +151,7 @@ See xref:next@components:others:chaos.adoc#_rules[Rules], xref:next@components:o
 xref:next@components:others:chaos.adoc#_chaos_in_a_test[Chaos in a test], and
 xref:camel-jbang-managing.adoc#_chaos_rules[Chaos rules] for the commands of the Camel CLI.
 
+[summary="Contracts R1 callback once, R2 commit once, R3 one thread per exchange; @CamelSanitizer, @ExpectSanitizerViolation, autodetection, --sanitizer",summary-hash=83f1cddd]
 == Check the contracts with camel-sanitizer
 
 The routing engine relies on a few contracts. The callback of `AsyncProcessor.process(exchange, callback)` must be
@@ -211,6 +214,7 @@ untested ones.
 See xref:next@components:others:sanitizer.adoc#_in_a_test[In a test] and xref:next@components:others:sanitizer.adoc#_in_ci[In CI],
 and xref:camel-jbang-managing.adoc#_exchange_sanitizer[Exchange sanitizer] for the Camel CLI.
 
+[summary="Seeded virtual-time scheduler with a fake world: @DstInstrument, @DstTest(seeds), @DstSeed or -Ddst.seed replay, SqsWorld, Byte Buddy agent",summary-hash=d16dbde6]
 == Find timing bugs with camel-test-dst
 
 Some bugs of a consumer only show under one ordering of its threads and timers: a message is acknowledged after its
@@ -249,6 +253,7 @@ See xref:next@components:others:test-dst.adoc[Test DST] for the setup, the list 
 xref:next@components:others:test-dst.adoc#_writing_a_fake_world_a_guide_for_ai_agents_and_humans[the guide to writing a
 fake world].
 
+[summary="Default timeouts and what to set for SQL, JDBC, HTTP, FTP, SFTP, Spring RabbitMQ and JMS on a silent backend; test timeouts with a chaos rule",summary-hash=e584b557]
 == Resilience checklist: notice a silent backend
 
 The worst failure is often not an error but silence: the host of the database is gone, or a firewall or NAT dropped the
@@ -288,7 +293,7 @@ and its health check stays UP.
 a silent connection after about 135 seconds.
 |Publisher confirms on the connection factory, and a lower heartbeat.
 
-|xref:next@components::jms-component.adoc#_suspending_or_stopping_a_consumer_when_the_broker_does_not_answer[JMS]
+|xref:next@components:others:jms-consumer.adoc#_suspending_or_stopping_a_consumer_when_the_broker_does_not_answer[JMS]
 |Stopping a consumer waits for the JMS client, which may only return after its own timeout (30 seconds for ActiveMQ
 Artemis).
 |See the component page for how the consumer limits the wait.

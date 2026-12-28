@@ -33,6 +33,7 @@ for this component:
 ----
 
 
+[summary="The stitch: URI with the target table name; the tables of component options, endpoint options and headers",summary-hash=40d5fe5d]
 == URI format
 
 ----
@@ -46,13 +47,16 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer details: account prerequisites, async producer, accepted body types and examples per body type",summary-hash=e3b0c442]
 == Usage
 
+[summary="A Stitch account with the Stitch Import API enabled and a generated token for the integration",summary-hash=dbcbd247]
 === Prerequisites
 
 You must have a valid Stitch account, you will need to enable Stitch Import API and generate a token for the
 integration, for more info, please find more info https://www.stitchdata.com/docs/developers/import-api/guides/quick-start[here].
 
+[summary="The producer is asynchronous and non-blocking; Java processor example building StitchMessage and StitchRequestBody sent with token=RAW()",summary-hash=8f58f6e5]
 === Async Producer
 
 This component implements the async Consumer and producer.
@@ -82,6 +86,7 @@ from("direct:sendStitch")
 .to("stitch:table_1?token=RAW({{token}})");
 ----
 
+[summary="Accepted bodies: StitchRequestBody (overrides tableName, keyNames, stitchSchema), StitchMessage (needs those options or headers), Map, Iterable",summary-hash=90e852c1]
 === Message body type
 
 Currently, the component supports the following types for the body message on the producer side when producing a message to Stitch component:
@@ -99,10 +104,12 @@ If you choose to send your message as `StitchMessage`, *you will need* to add `t
 * `Iterable`: You can send multiple Stitch messages that are aggregated by Camel or aggregated through custom processor. These aggregated messages
 can be type of `StitchMessage`, `StitchRequestBody` or `Map` but this Map here is similar to `StitchMessage`.
 
+[summary="Examples of sending each accepted body type to Stitch: StitchRequestBody, StitchMessage, Map and Iterable",summary-hash=840b9c3c]
 === Examples
 
 Here is list of examples showing data that can be proceeded to Stitch:
 
+[summary="Java processor building a StitchRequestBody with message, StitchSchema, table name and key names, sent to stitch:table_1",summary-hash=f582d00b]
 ==== Input body type `org.apache.camel.component.stitch.client.models.StitchRequestBody`:
 ._Java-only: Java lambda Processor with Stitch SDK builders_
 [source,java]
@@ -126,6 +133,7 @@ from("direct:sendStitch")
 ----
 
 
+[summary="Java processor sending a StitchMessage with CamelStitchSchema, CamelStitchKeyNames and CamelStitchTableName headers",summary-hash=82105d6b]
 ==== Input body type `org.apache.camel.component.stitch.client.models.StitchMessage`:
 
 ._Java-only: Java lambda Processor with Stitch SDK API_
@@ -147,6 +155,7 @@ from("direct:sendStitch")
 ----
 
 
+[summary="Map body with table_name, schema, messages and key_names (list or comma separated); default sequence is build time; Java and YAML with Groovy",summary-hash=1bdac287]
 ==== Input body type `Map`:
 ._Java-only: Java lambda Processor with Map construction_
 [source,java]
@@ -195,6 +204,7 @@ The `sequence` of a message can be any number, and when it is not set, it is the
               token: "RAW({{stitch.token}})"
 ----
 
+[summary="Java processor sending a List mixing StitchMessage, StitchRequestBody, Map, Exchange and Message items with CamelStitch headers",summary-hash=f554e0e0]
 ==== Input body type `Iterable`:
 ._Java-only: Java lambda Processor with Iterable construction_
 [source,java]
@@ -249,6 +259,7 @@ from("direct:sendStitch")
 .to("stitch:table_1?token=RAW({{token}})");
 ----
 
+[summary="Contributors must run the integration tests with a Stitch token on every change: mvn verify -Dtoken=stitchToken",summary-hash=e05f26fe]
 == Development Notes (Important)
 
 When developing on this component, you will need to obtain a Stitch token to run the integration tests.

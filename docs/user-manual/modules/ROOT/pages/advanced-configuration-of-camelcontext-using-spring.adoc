@@ -7,6 +7,7 @@ This is the classic way of using XML DSL with Apache Camel. That was implemented
 
 If you use Camel on Spring Boot, then look at xref:camelcontext-autoconfigure.adoc[Camel Context Auto Configuration] instead.
 
+[summary="Spring bean types Camel looks up: one at most (ExecutorServiceManager, Registry, Tracer...) and any number (EventNotifier, InterceptStrategy)",summary-hash=7d610289]
 == Autoconfiguration of Optional Services
 
 Camel will configure these functions by doing a lookup in the Spring

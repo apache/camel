@@ -24,6 +24,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
+[summary="Unmarshal a CSV into a List of Customer beans with a Smooks config file, in Java and YAML; csv:reader and listBinding config",summary-hash=69374d26]
 == Usage
 
 Below is an example of using the Smooks Data Format to unmarshal a CSV into a `java.util.List` of `org.smooks.example.Customer` instances:
@@ -74,6 +75,7 @@ The Smooks configuration in `csv-smooks-unmarshal-config.xml` is as follows:
 </smooks-resource-list>
 ----
 
+[summary="The table of options of the Smooks data format",summary-hash=6a8a9705]
 == Smooks Data Format Options
 
 // dataformat options: START

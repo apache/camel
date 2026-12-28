@@ -16,6 +16,7 @@
 
 The LangChain4j Embedding Store component provides integration with https://github.com/langchain4j/langchain4j[LangChain4j] embedding stores for vector database operations. This component enables storing, retrieving, and searching embeddings across multiple vector database implementations through LangChain4j's unified interface.
 
+[summary="Add, remove and search embeddings; similarity search with score thresholds; metadata filters; Qdrant, Milvus, Weaviate, Neo4j; stores or factories",summary-hash=2831fa5b]
 == Features
 
 The LangChain4j Embedding Store component offers the following key features:
@@ -26,6 +27,7 @@ The LangChain4j Embedding Store component offers the following key features:
 * **Multi-Database Support**: Support for various vector databases including Qdrant, Milvus, Weaviate, Neo4j, and others
 * **Flexible Configuration**: Configure embedding stores via direct instances or factory patterns
 
+[summary="ADD, REMOVE and SEARCH selected by the CamelLangchain4jEmbeddingStoreAction header; batch ADD, caller-supplied IDs, removal by IDs or filter",summary-hash=d0f31a0d]
 == Supported Operations
 
 The component supports three main operations controlled by the `CamelLangchain4jEmbeddingStoreAction` header:
@@ -34,6 +36,7 @@ The component supports three main operations controlled by the `CamelLangchain4j
 * **REMOVE** - Delete embeddings by single ID, collection of IDs, or metadata filter.
 * **SEARCH** - Perform similarity search with configurable filters and scoring
 
+[summary="The embeddingStoreId is a free name, not a lookup; the store comes from embeddingStore or embeddingStoreFactory; the tables of options and headers",summary-hash=d6e5b20f]
 == URI format
 
 [source]
@@ -51,8 +54,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Configuring the store, auto-embedding with embeddingModel, ADD with IDs and batches, SEARCH with returnTextContent, REMOVE strategies, a RAG pipeline",summary-hash=e3b0c442]
 == Usage
 
+[summary="Building a PgVectorEmbeddingStore in Java and binding it in the Camel registry",summary-hash=903daa7b]
 === Configuring an Embedding Store
 
 The component requires an `EmbeddingStore` instance. Register it in the Camel registry:
@@ -73,6 +78,7 @@ EmbeddingStore<TextSegment> embeddingStore = PgVectorEmbeddingStore.builder()
 context.getRegistry().bind("myEmbeddingStore", embeddingStore);
 ----
 
+[summary="embeddingModel embeds the body text for ADD and SEARCH; accepted body types, List batches, InvalidPayloadException; an embedding header wins",summary-hash=631803aa]
 === Auto-Embedding with `embeddingModel`
 
 When an `EmbeddingModel` is configured (either explicitly or via autowiring from the registry), the ADD and SEARCH operations can accept plain text in the message body instead of requiring a pre-computed embedding in the `CamelLangChain4jEmbeddingsEmbedding` header. The component will automatically compute the embedding from the body text.
@@ -130,6 +136,7 @@ YAML::
 
 This eliminates the need for a separate `langchain4j-embeddings:embed` step in the route.
 
+[summary="action=ADD after a langchain4j-embeddings:embed step, in Java and YAML; the response body is the generated embedding ID",summary-hash=2b78e214]
 === Storing Embeddings (ADD Operation)
 
 Store embeddings with optional text segments. Without `embeddingModel`, a pre-computed embedding must be provided via the `langchain4j-embeddings` component:
@@ -164,6 +171,7 @@ YAML::
 
 The response body contains the generated embedding ID.
 
+[summary="Own embedding ID with the CamelLangchain4jEmbeddingStoreEmbeddingId header; ID and text segment kept with addAll",summary-hash=e141122c]
 ==== ADD with Caller-Supplied ID
 
 You can provide your own embedding ID using the `CamelLangchain4jEmbeddingStoreEmbeddingId` header:
@@ -178,6 +186,7 @@ from("direct:store-with-id")
 
 When both a caller-supplied ID and a text segment are present, the component preserves both using `addAll` with singleton lists.
 
+[summary="List of String or TextSegment embedded and stored with addAll; CamelLangchain4jEmbeddingStoreEmbeddingIds; size mismatch IllegalArgumentException",summary-hash=a115ebaf]
 ==== Batch ADD (addAll)
 
 For RAG ingestion pipelines, batch adding is significantly more efficient. Send a `List<String>` or `List<TextSegment>` as the body to the `langchain4j-embeddings` component to produce batch embeddings:
@@ -197,6 +206,7 @@ You can also supply caller-supplied IDs for the batch via the `CamelLangchain4jE
 
 NOTE: The sizes of `EMBEDDING_IDS`, `EMBEDDINGS`, and text segments must all match. A size mismatch throws `IllegalArgumentException`.
 
+[summary="action=SEARCH with maxResults and minScore, in Java and YAML; the response is a list of EmbeddingMatch with segments and scores",summary-hash=a97dd8b0]
 === Searching Embeddings (SEARCH Operation)
 
 Perform similarity search to find relevant content. Without `embeddingModel`, a pre-computed query embedding must be provided:
@@ -233,6 +243,7 @@ YAML::
 
 The response contains a list of `EmbeddingMatch` objects with the matching text segments and scores.
 
+[summary="returnTextContent=true returns a list of strings instead of EmbeddingMatch objects, in Java and YAML",summary-hash=78f16b6b]
 ==== Returning Text Content Directly
 
 Use the `returnTextContent` option to get a list of strings instead of `EmbeddingMatch` objects:
@@ -270,10 +281,12 @@ YAML::
 ----
 ====
 
+[summary="REMOVE strategies: by single ID, by a collection of IDs, or by metadata filter",summary-hash=9d54497a]
 === Removing Embeddings (REMOVE Operation)
 
 The REMOVE operation supports multiple strategies:
 
+[summary="action=REMOVE with the embedding ID as a String body, in Java and YAML; other body types fail with IllegalArgumentException",summary-hash=08030f1f]
 ==== Remove by Single ID
 
 Delete a single embedding by its ID (body is a `String`, or bytes or a stream read as a `String`). Another body type,
@@ -309,6 +322,7 @@ YAML::
 ----
 ====
 
+[summary="A Collection of String IDs as the body removes several embeddings; non-String elements fail with IllegalArgumentException",summary-hash=75ee2ff4]
 ==== Remove by Collection of IDs
 
 Delete multiple embeddings by passing a `Collection<String>` as the body. A collection with an element that is not a
@@ -321,6 +335,7 @@ from("direct:remove-batch")
     .to("langchain4j-embeddingstore:myStore?action=REMOVE");
 ----
 
+[summary="CamelLangchain4jEmbeddingStoreFilter header removes all matching embeddings; REMOVE with no body and no filter throws IllegalArgumentException",summary-hash=86ba71a6]
 ==== Remove by Metadata Filter
 
 Delete all embeddings matching a metadata filter using the `CamelLangchain4jEmbeddingStoreFilter` header:
@@ -334,6 +349,7 @@ from("direct:remove-by-filter")
 
 NOTE: A REMOVE with no body and no filter throws `IllegalArgumentException`. This is intentional — destructive "clear all" operations require explicit intent.
 
+[summary="Java ingestion route that splits files into paragraphs, embeds and stores them, and a query route with SEARCH and returnTextContent",summary-hash=5c917d90]
 === Complete RAG Pipeline Example
 
 A complete example showing document ingestion and retrieval:
@@ -354,6 +370,7 @@ from("direct:query")
     .to("langchain4j-embeddingstore:ragStore?action=SEARCH&maxResults=3&returnTextContent=true");
 ----
 
+[summary="Any LangChain4j EmbeddingStore: PGVector, Qdrant, Milvus, Weaviate, Chroma, Pinecone, Neo4j, InMemoryEmbeddingStore for tests",summary-hash=053dd5e7]
 === Supported Vector Databases
 
 The component supports any vector database that LangChain4j provides an `EmbeddingStore` implementation for:

@@ -49,6 +49,8 @@ import org.apache.camel.tooling.model.BaseOptionModel;
 import org.apache.camel.tooling.model.BodyTypeModel;
 import org.apache.camel.tooling.model.ComponentModel;
 import org.apache.camel.tooling.model.DataFormatModel;
+import org.apache.camel.tooling.model.DocSectionParser;
+import org.apache.camel.tooling.model.DocSectionParser.Section;
 import org.apache.camel.tooling.model.DstWorldModel;
 import org.apache.camel.tooling.model.EipModel;
 import org.apache.camel.tooling.model.JsonMapper;
@@ -449,8 +451,20 @@ public final class CatalogDocs {
                 String docName = componentDocName(catalog, cm);
                 String adoc = docName != null ? catalog.asciiDoc(docName + "-component") : null;
                 List<JsonObject> pages = componentDocPages(docName, adoc);
-                List<DocSection> sections = docSections(adoc);
-                ComponentAnswer how = new ComponentAnswer(catalog, lowerFilter, limit, sections);
+                List<Section> sections = docSections(adoc);
+                // the sections of the sub-pages too (kafka-security, kafka-commits), each with its sub-page: a big
+                // page split into sub-pages keeps its sections (CAMEL-28900)
+                Map<Section, String> subSections = subPageSections(catalog, docName, pages);
+                List<Section> all = new ArrayList<>(sections);
+                all.addAll(subSections.keySet());
+                // the component answer lists the sections of its page, and those of the sub-pages that match the
+                // filter, so a filter such as commit still finds the sections of kafka-commits
+                List<Section> listed = new ArrayList<>(sections);
+                if (lowerFilter != null) {
+                    subSections.keySet().stream().filter(s -> containsTerm(s.own().toLowerCase(Locale.ROOT), lowerFilter))
+                            .forEach(listed::add);
+                }
+                ComponentAnswer how = new ComponentAnswer(catalog, lowerFilter, limit, listed);
                 if (page != null && !page.isEmpty()) {
                     // a sub-page the component page links to, such as how to write a custom Kamelet
                     String sub = pages.stream().anyMatch(p -> page.equals(p.getString("page")))
@@ -458,8 +472,8 @@ public final class CatalogDocs {
                     if (sub != null) {
                         return componentDoc(cm, how, OptionScope.NONE, false, sub, null, pages);
                     }
-                    // else a section of the page, by its title (CAMEL-25541)
-                    DocSection section = findSection(sections, page);
+                    // else a section of the page or of a sub-page, by its title (CAMEL-25541)
+                    Section section = findSection(all, page);
                     if (section == null && "citrus".equals(cm.getScheme()) && CitrusTestDocs.isAction(docPage)) {
                         // an action of a Citrus test (http:sendRequest), which the component page does not have
                         return CitrusTestDocs.doc(docPage, scope == OptionScope.ALL);
@@ -467,13 +481,17 @@ public final class CatalogDocs {
                     if (section == null) {
                         JsonObject err = error("No doc page or section '" + page + "' for component " + name);
                         err.put("docPages", new JsonArray(pages));
-                        err.put("sections", sectionTitles(sections, lowerFilter));
+                        err.put("sections", sectionTitles(all, lowerFilter));
                         return err;
                     }
                     JsonObject answer = componentDoc(cm, how, OptionScope.NONE, false, section.text(), null, List.of());
                     answer.put("section", section.title());
+                    if (subSections.containsKey(section)) {
+                        answer.put("page", subSections.get(section));
+                    }
                     answer.remove("sections");
                     answer.remove("sectionsHint");
+                    answer.remove("moreSections");
                     return answer;
                 }
                 // the whole page when it was asked for, else its first section, which the options cannot say
@@ -531,11 +549,11 @@ public final class CatalogDocs {
                     doc = catalog.asciiDoc(name + "-" + page);
                     if (doc == null) {
                         // a section of the page or of one of its sub-pages, by its title (CAMEL-25541)
-                        List<DocSection> sections = new ArrayList<>(docSections(catalog.asciiDoc(name + "-language")));
+                        List<Section> sections = new ArrayList<>(docSections(catalog.asciiDoc(name + "-language")));
                         for (String sub : languageDocPages(catalog, name)) {
                             sections.addAll(docSections(catalog.asciiDoc(name + "-" + sub)));
                         }
-                        DocSection section = findSection(sections, page);
+                        Section section = findSection(sections, page);
                         if (section == null) {
                             JsonObject err = error("No doc page or section '" + page + "' for language " + name);
                             err.put("docPages", new JsonArray(languageDocPages(catalog, name)));
@@ -1079,7 +1097,7 @@ public final class CatalogDocs {
             result.put("restDslDoc", "camel_catalog_doc name=" + model.getName() + " docPage=<section> returns a"
                                      + " section of the Rest DSL pages of the user manual, such as: "
                                      + String.join(", ", restDslSections().stream().filter(s -> s.level() == 2)
-                                             .map(DocSection::title).toList()));
+                                             .map(Section::title).toList()));
         }
         putElsewhere(catalog, result, filter);
         putChoice(result, model.getName());
@@ -1098,12 +1116,12 @@ public final class CatalogDocs {
      */
     private static JsonObject eipSection(CamelCatalog catalog, EipModel em, String page, String lowerFilter) {
         String adoc = catalog.asciiDoc(em.getName() + "-eip");
-        List<DocSection> sections = docSections(adoc);
+        List<Section> sections = docSections(adoc);
         boolean restDsl = sections.isEmpty() && isRestDsl(em);
         if (restDsl) {
             sections = restDslSections();
         }
-        DocSection section = findSection(sections, page);
+        Section section = findSection(sections, page);
         if (section != null) {
             JsonObject answer = eipDoc(em, lowerFilter, OptionScope.NONE, section.text());
             answer.put("section", section.title());
@@ -1115,7 +1133,7 @@ public final class CatalogDocs {
                 // (binding modes, enabling binding, the POJO type of a verb), and a model that read one asks for
                 // the next
                 JsonArray others = new JsonArray();
-                for (DocSection s : sections) {
+                for (Section s : sections) {
                     if (s.level() == 2 && s != section && source.equals(restDslPage(s))) {
                         others.add(s.title());
                     }
@@ -1154,7 +1172,7 @@ public final class CatalogDocs {
             = List.of("rest-dsl.adoc", "rest-dsl-binding.adoc", "rest-dsl-configuration.adoc",
                     "rest-dsl-validation.adoc", "rest-dsl-openapi.adoc");
 
-    private static volatile Map<DocSection, String> restDslSections;
+    private static volatile Map<Section, String> restDslSections;
 
     /** Whether the EIP is a part of the Rest DSL (rest, restConfiguration, post, param...), which has no EIP page. */
     static boolean isRestDsl(EipModel em) {
@@ -1167,22 +1185,22 @@ public final class CatalogDocs {
      * Rest DSL section of the user manual was what it looked for (contracts-rest-code-first of the local-model
      * benchmark, qwen4, Dec 2026: 12 of 12 runs).
      */
-    static List<DocSection> restDslSections() {
+    static List<Section> restDslSections() {
         return new ArrayList<>(restDslPages().keySet());
     }
 
-    private static String restDslPage(DocSection section) {
+    private static String restDslPage(Section section) {
         return restDslPages().getOrDefault(section, REST_DSL_PAGES.get(0));
     }
 
-    private static Map<DocSection, String> restDslPages() {
-        Map<DocSection, String> answer = restDslSections;
+    private static Map<Section, String> restDslPages() {
+        Map<Section, String> answer = restDslSections;
         if (answer == null) {
             answer = new LinkedHashMap<>();
             for (String page : REST_DSL_PAGES) {
                 try (InputStream is = CatalogDocs.class.getResourceAsStream("user-manual/" + page)) {
                     if (is != null) {
-                        for (DocSection s : docSections(new String(is.readAllBytes(), StandardCharsets.UTF_8))) {
+                        for (Section s : docSections(new String(is.readAllBytes(), StandardCharsets.UTF_8))) {
                             answer.put(s, page);
                         }
                     }
@@ -2689,7 +2707,7 @@ public final class CatalogDocs {
     private static final Map<String, String> MAIN_CONFIG_GROUPS = Map.of("platform-http", "camel.server");
 
     /** What a component answer needs besides the model: the catalog, the filter, the option limit and the page. */
-    private record ComponentAnswer(CamelCatalog catalog, String filter, int limit, List<DocSection> sections) {
+    private record ComponentAnswer(CamelCatalog catalog, String filter, int limit, List<Section> sections) {
     }
 
     private static JsonObject componentDoc(
@@ -2748,11 +2766,12 @@ public final class CatalogDocs {
         }
         if (!how.sections().isEmpty()) {
             // what the excerpt leaves out is often what decides correctness (the mail useHeader* options, the xslt
-            // header parameters), so the page says what else it has, the sections with the filter term first
-            JsonArray titles = sectionTitles(how.sections(), filter);
-            result.put("sections", titles);
-            int matching = filter != null ? sectionsContaining(how.sections(), filter) : 0;
-            result.put("sectionsHint", "docPage=<section title> returns that section of the page as text"
+            // header parameters), so the page says what else it has, the sections with the filter term first, and
+            // what the first ones hold: a title such as Usage says little (CAMEL-25714)
+            int matching = DocSectionList.put(result, how.sections(), filter);
+            String more = result.containsKey("moreSections") ? "; moreSections by title" : "";
+            result.put("sectionsHint", "docPage=<section title> returns that section of the page as text (size in"
+                                       + " characters)" + more
                                        + (matching > 0
                                                ? "; the first " + matching + " contain "
                                                  + (several(filter) ? "one of " : "") + "'" + filter + "'"
@@ -3194,103 +3213,42 @@ public final class CatalogDocs {
     }
 
     /**
-     * A section of an AsciiDoc page: its title, its level (2 for ==), its text with its subsections, and its own text
-     * up to its first subsection.
+     * The sections of a page, from == to ====, in the order of the page, each with its parent and the summary it may
+     * have (CAMEL-25714); empty when there is no page.
      */
-    record DocSection(String title, int level, String text, String own) {
-    }
-
-    private static final Pattern HEADING = Pattern.compile("^(={2,4}) +(\\S.*)$");
-    /** The delimiter line of an AsciiDoc listing (----), literal (....), comment (////) or passthrough (++++) block. */
-    private static final Pattern BLOCK_DELIMITER = Pattern.compile("-{4,}|\\.{4,}|/{4,}|\\+{4,}");
-
-    /** The sections of a page, from == to ====, in the order of the page; empty when there is no page. */
-    static List<DocSection> docSections(String adoc) {
-        List<DocSection> answer = new ArrayList<>();
-        if (adoc == null) {
-            return answer;
-        }
-        String[] lines = adoc.split("\n", -1);
-        List<Integer> starts = new ArrayList<>();
-        List<Integer> levels = new ArrayList<>();
-        List<String> titles = new ArrayList<>();
-        // the delimiter of the listing, literal, comment or passthrough block the line is in: a block closes only on
-        // the delimiter that opened it, so a .... line inside a ---- listing does not end it
-        String fence = null;
-        for (int i = 0; i < lines.length; i++) {
-            String trimmed = lines[i].strip();
-            if (fence == null && BLOCK_DELIMITER.matcher(trimmed).matches()) {
-                fence = trimmed;
-                continue;
-            }
-            if (fence != null) {
-                if (trimmed.equals(fence)) {
-                    fence = null;
-                }
-                continue;
-            }
-            Matcher m = HEADING.matcher(lines[i]);
-            if (m.matches()) {
-                starts.add(i);
-                levels.add(m.group(1).length());
-                titles.add(m.group(2).strip());
-            }
-        }
-        for (int h = 0; h < starts.size(); h++) {
-            int end = lines.length;
-            for (int n = h + 1; n < starts.size(); n++) {
-                if (levels.get(n) <= levels.get(h)) {
-                    end = starts.get(n);
-                    break;
-                }
-            }
-            int ownEnd = h + 1 < starts.size() ? Math.min(end, starts.get(h + 1)) : end;
-            String text = String.join("\n", Arrays.asList(lines).subList(starts.get(h), end)).strip();
-            String own = String.join("\n", Arrays.asList(lines).subList(starts.get(h), ownEnd)).strip();
-            answer.add(new DocSection(titles.get(h), levels.get(h), text, own));
-        }
-        return answer;
+    static List<Section> docSections(String adoc) {
+        return DocSectionParser.parse(adoc);
     }
 
     /**
-     * The titles of the sections, those whose own text contains the filter first (SSL support before the Usage section
-     * it is part of).
+     * The titles of the sections, those that match the filter first (SSL support before the Usage section it is part
+     * of), ranked as in the component answer.
      */
-    static JsonArray sectionTitles(List<DocSection> sections, String filter) {
-        JsonArray first = new JsonArray();
-        JsonArray rest = new JsonArray();
-        for (DocSection s : sections) {
-            if (filter != null && containsTerm(s.own().toLowerCase(Locale.ROOT), filter)) {
-                first.add(s.title());
-            } else {
-                rest.add(s.title());
-            }
+    static JsonArray sectionTitles(List<Section> sections, String filter) {
+        JsonArray answer = new JsonArray();
+        for (Section s : DocSectionList.rank(sections, filter)) {
+            answer.add(s.title());
         }
-        first.addAll(rest);
-        return first;
-    }
-
-    private static int sectionsContaining(List<DocSection> sections, String filter) {
-        return (int) sections.stream().filter(s -> containsTerm(s.own().toLowerCase(Locale.ROOT), filter)).count();
+        return answer;
     }
 
     /**
      * The section a docPage names: by its title ignoring case and punctuation (also the AsciiDoc id, such as
      * _ssl_support), else the first whose title contains it; null when none does.
      */
-    static DocSection findSection(List<DocSection> sections, String page) {
+    static Section findSection(List<Section> sections, String page) {
         String key = normalizeName(page);
         if (key.isEmpty()) {
             return null;
         }
-        for (DocSection s : sections) {
+        for (Section s : sections) {
             if (key.equals(normalizeName(s.title()))) {
                 return s;
             }
         }
         // else the words of the title from one of them on (usable parameters), not a run of letters across words
         String words = " " + titleWords(page);
-        for (DocSection s : sections) {
+        for (Section s : sections) {
             if ((" " + titleWords(s.title())).contains(words)) {
                 return s;
             }
@@ -3304,8 +3262,9 @@ public final class CatalogDocs {
     /**
      * Cuts an answer longer than {@link #MAX_ANSWER_LENGTH} characters, with a marker that says what was cut and how to
      * ask for it: first the text of a page, at a line and down to {@link #MIN_DOC_KEPT} characters, with the titles of
-     * the sections left out; then the longest list, from its end (the options left out are named in moreOptions, the
-     * message headers in moreHeaders, the entries of another list in the note).
+     * the sections left out; then the summaries of the sections, from the last; then the longest list, from its end
+     * (the options left out are named in moreOptions, the message headers in moreHeaders, the entries of another list
+     * in the note).
      */
     static JsonObject capAnswer(JsonObject answer) {
         String doc = answer.getString("doc");
@@ -3318,7 +3277,7 @@ public final class CatalogDocs {
             int at = doc.lastIndexOf('\n', keep);
             at = at > keep / 2 ? at : keep;
             List<String> left = new ArrayList<>();
-            for (DocSection s : docSections(doc.substring(at))) {
+            for (Section s : docSections(doc.substring(at))) {
                 if (left.size() < 30) {
                     left.add(s.title());
                 }
@@ -3328,6 +3287,8 @@ public final class CatalogDocs {
                               + "; docPage=<section title> returns one section]");
             answer.put("truncated", true);
         }
+        // the summaries of the sections go before an option: the options are what was asked for (CAMEL-25714)
+        DocSectionList.shrink(answer, answer.toJson().length() - MAX_ANSWER_LENGTH);
         Map<String, Integer> cut = new LinkedHashMap<>();
         Map<String, List<String>> cutNames = new LinkedHashMap<>();
         for (int round = 0; round < 10; round++) {
@@ -3365,6 +3326,9 @@ public final class CatalogDocs {
                 removed++;
                 if (last instanceof JsonObject o && o.getString("name") != null) {
                     removedNames.add(0, o.getString("name"));
+                } else if (last instanceof JsonObject o && o.getString("title") != null) {
+                    // a section of the page, by the title docPage takes
+                    removedNames.add(0, o.getString("title"));
                 }
             }
             answer.put("truncated", true);
@@ -3464,6 +3428,21 @@ public final class CatalogDocs {
             }
         }
         return pages;
+    }
+
+    /**
+     * The sections of the sub-pages of a component page, in the order of the pages, each with the name of its sub-page
+     * as docPage takes it (security for kafka-security).
+     */
+    static Map<Section, String> subPageSections(CamelCatalog catalog, String docName, List<JsonObject> pages) {
+        Map<Section, String> answer = new LinkedHashMap<>();
+        for (JsonObject p : pages) {
+            String sub = p.getString("page");
+            for (Section s : docSections(catalog.asciiDoc(docName + "-" + sub))) {
+                answer.putIfAbsent(s, sub);
+            }
+        }
+        return answer;
     }
 
     private static JsonObject dataFormatDoc(

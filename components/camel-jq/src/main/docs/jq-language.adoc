@@ -11,6 +11,7 @@
 
 Camel supports https://jqlang.github.io/jq/[JQ] to allow using xref:manual::expression.adoc[Expression] or xref:manual::predicate.adoc[Predicate] on JSON messages.
 
+[summary="The table of jq language options, such as resultType and source",summary-hash=2817f056]
 == JQ Options
 
 // language options: START
@@ -18,8 +19,10 @@ include::partial$language-options.adoc[]
 // language options: END
 
 
+[summary="Body types and Jackson 3 conversion, header or variable as input, Camel jq functions, IN and INDEX, JSON templates with simple",summary-hash=e3b0c442]
 == Usage
 
+[summary="camel-jq converts types with camel-jackson3; a single tools.jackson ObjectMapper in the registry, such as JsonMapper, is used",summary-hash=4076f4df]
 === Message body types
 
 Camel JQ leverages `camel-jackson3` (Jackson 3) for type conversion.
@@ -27,6 +30,7 @@ To enable POJO type conversion, refer to the Camel Jackson 3 documentation.
 When the registry holds exactly one `tools.jackson` `ObjectMapper`, such as the `JsonMapper` of Spring Boot 4, the type
 converters use it, so its settings apply to how jq reads the input and converts the results.
 
+[summary="The source option reads a header, property or variable instead of the body, e.g. source=header:books, in Java, XML, YAML",summary-hash=3f92d44f]
 === Using header as input
 
 By default, JQ uses the message body as the input source. However, you can also use a header, property or variable as input by specifying the `source` option, such as `header:books`.
@@ -78,6 +82,7 @@ YAML::
 ----
 ====
 
+[summary="camel-jq functions header, property, constant, variable and body in jq expressions, with default values; Java, XML, YAML",summary-hash=8de53dc8]
 === Camel supplied JQ Functions
 
 NOTE: JQ comes with about a hundred built-in functions, and you can see many examples from https://jqlang.github.io/jq/[JQ] documentation.
@@ -311,6 +316,7 @@ YAML::
 ----
 ====
 
+[summary="camel-jq adds the jq 1.7 builtins IN and INDEX missing from jackson-jq, e.g. filter by country with IN",summary-hash=a1a5b0b6]
 === IN and INDEX
 
 The jq builtins `IN` and `INDEX` are not in jackson-jq, the jq engine of camel-jq, so camel-jq adds them as jq 1.7 defines them:
@@ -329,6 +335,7 @@ from("direct:orders")
 ----
 
 
+[summary="Use simple as a template with inline jq functions to build JSON, XML or text output from an incoming JSON message",summary-hash=7c3d7612]
 === Transforming a JSon message
 
 For basic JSon transformation where you have a fixed structure, you can represent with a combination of using
@@ -356,6 +363,7 @@ also make it XML or plain text based:
 </customer>
 ----
 
+[summary="A jq predicate in a Content-Based Router choice on book price, in Java, XML and YAML",summary-hash=c69defe6]
 == Examples
 
 For example, you can use JQ in a xref:manual::predicate.adoc[Predicate] with the xref:eips:choice-eip.adoc[Content-Based Router] EIP.
@@ -427,6 +435,7 @@ YAML::
 ----
 ====
 
+[summary="Maven dependency camel-jq",summary-hash=1f33b29a]
 == Dependencies
 
 If you use Maven you could just add the following to your `pom.xml`, substituting the version number for the latest and greatest release (see the download page for the latest versions).

@@ -25,16 +25,20 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer operations of the component: listPersistentVolumes, listPersistentVolumesByLabels, getPersistentVolume",summary-hash=e3b0c442]
 == Usage
 
+[summary="The operation values: listPersistentVolumes, listPersistentVolumesByLabels and getPersistentVolume",summary-hash=f6208133]
 === Supported producer operation
 
 - `listPersistentVolumes`
 - `listPersistentVolumesByLabels`
 - `getPersistentVolume`
 
+[summary="Producer examples for listing persistent volumes, all or by labels",summary-hash=e3b0c442]
 == Examples
 
+[summary="listPersistentVolumes in Java, XML and YAML; listPersistentVolumesByLabels with a Map in the CamelKubernetesPersistentVolumesLabels header",summary-hash=0efb99ca]
 === Kubernetes Persistent Volumes Producer Examples
 
 - `listPersistentVolumes`: this operation lists the PVs on a kubernetes cluster

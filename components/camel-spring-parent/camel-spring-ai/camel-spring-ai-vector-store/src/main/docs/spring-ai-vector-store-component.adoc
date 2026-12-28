@@ -23,6 +23,7 @@ Vector stores enable:
 * Metadata-based filtering
 * Document management (add, upsert, delete)
 
+[summary="spring-ai-vector-store:storeId URI, where storeId names the endpoint; the tables of options and headers",summary-hash=fbcb623c]
 == URI format
 
 ----
@@ -38,10 +39,12 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The ADD, UPSERT, DELETE and SIMILARITY_SEARCH operations, and when to choose ADD or UPSERT",summary-hash=ce936174]
 == Operations
 
 The component supports four operations:
 
+[summary="Stores text, Document, Lists or embeddings output; the vector store re-embeds the text, the vector is not stored; CamelSpringAiVectorStoreDocumentIds",summary-hash=b9e5700d]
 === ADD Operation
 
 Stores documents in the vector store. Can accept:
@@ -66,6 +69,7 @@ After documents are added, the component sets the `CamelSpringAiVectorStoreDocum
 
 NOTE: *Best Practice:* Use the ADD operation directly with the vector store component when working with text. The component will automatically handle embedding generation internally if the vector store is configured with an embedding model. This is the recommended approach as it simplifies your routes and reduces the number of steps.
 
+[summary="Writes precomputed float[] vectors or EmbeddedDocument as they are; UpsertDocumentId(s) headers; which Spring AI vector stores support UPSERT",summary-hash=cac648ac]
 === UPSERT Operation
 
 Writes vectors that are already computed, such as the output of the spring-ai-embeddings component, as they are. The
@@ -91,6 +95,7 @@ Neo4j, OpenSearch, PgVector, Qdrant, Redis and Typesense vector stores do. With 
 `SimpleVectorStore`, UPSERT fails with an `UnsupportedOperationException` and nothing is written: use ADD instead.
 Some vector stores only accept IDs in a given format, for example Qdrant needs UUIDs.
 
+[summary="Deletes by ID, Document or List in the body, else CamelSpringAiVectorStoreDocumentIds; no delete by filter; DocumentsDeleted count",summary-hash=c26172ec]
 === DELETE Operation
 
 Removes documents from the vector store by their IDs. The body has the documents to delete: an ID, a Document, or a
@@ -105,6 +110,7 @@ header are only used by SIMILARITY_SEARCH. Without IDs in the body or the header
 The `CamelSpringAiVectorStoreDocumentsDeleted` header is the number of IDs given to the vector store. The Spring AI
 `VectorStore` API does not tell how many of them existed, so IDs that are not in the store are counted too.
 
+[summary="Search by query text or CamelSpringAiEmbeddingInputText; searchByVector with a float[] body; SimilarDocuments and DocumentIds headers",summary-hash=49b44b37]
 === SIMILARITY_SEARCH Operation
 
 Searches for documents similar to a query text. After the spring-ai-embeddings component, where the body is the
@@ -122,6 +128,7 @@ The component returns matching documents in the message body and sets the follow
 * `CamelSpringAiVectorStoreSimilarDocuments` - List of Document objects found
 * `CamelSpringAiVectorStoreDocumentIds` - List of IDs of the found documents
 
+[summary="ADD lets the vector store embed text; UPSERT with searchByVector uses route-computed vectors; use the same embedding model to write and search",summary-hash=38891242]
 === ADD or UPSERT
 
 * With ADD and a text query, the vector store embeds the texts with its own embedding model, when it writes and when it
@@ -135,8 +142,10 @@ meaningless results, and no error is raised. This also applies when you mix the 
 UPSERT and searched with a text use the embedding model of the vector store for the query, and documents written with
 ADD and searched with `searchByVector` use the model of the route for the query.
 
+[summary="Examples of ADD from text, Docling chunks, embeddings output, UPSERT with searchByVector, similarity search, delete and a dynamic operation",summary-hash=e3b0c442]
 == Usage Examples
 
+[summary="Java, XML and YAML routes with operation=ADD and vectorStore; the vector store generates the embeddings from plain text",summary-hash=ee4b6a56]
 === Add Documents from Text (Recommended)
 
 This is the *recommended best practice* for adding documents. The vector store component handles embedding generation internally:
@@ -184,6 +193,7 @@ When you send plain text to this route, the component automatically:
 
 This single-step approach is simpler and more efficient than manually chaining the embeddings component.
 
+[summary="spring-ai-vector-store:docling-chunks transformer maps Docling chunks to Documents with filename, chunk_index, page_numbers, headings metadata",summary-hash=23fd64da]
 === Add Docling Chunks
 
 The `CHUNK_HYBRID` and `CHUNK_HIERARCHICAL` operations of the xref:docling-component.adoc[Docling] component split a
@@ -267,6 +277,7 @@ YAML::
 ----
 ====
 
+[summary="Java, XML and YAML routes chaining spring-ai-embeddings and ADD; the text is re-embedded and the computed vectors are not stored",summary-hash=67001e56]
 === Add from Embeddings Component (Alternative)
 
 ADD also takes the output of the spring-ai-embeddings component, for example in a route that needs the vectors for
@@ -317,6 +328,7 @@ YAML::
 NOTE: A change to the vectors between the two endpoints has no effect with ADD. To store the vectors of the embeddings
 component, use UPSERT (shown below). For most use cases, the direct ADD operation (shown above) is preferred.
 
+[summary="Java, XML and YAML routes: UPSERT of spring-ai-embeddings vectors and SIMILARITY_SEARCH with searchByVector=true; UpsertDocumentId to replace",summary-hash=8b8ead24]
 === Store and Search with the Vectors of the Embeddings Component
 
 UPSERT stores the vectors that the spring-ai-embeddings component computes, and `searchByVector` searches with the
@@ -391,6 +403,7 @@ YAML::
 To replace a document, for example when its text changes, set its ID in the `CamelSpringAiVectorStoreUpsertDocumentId`
 header (or the IDs in `CamelSpringAiVectorStoreUpsertDocumentIds` for a List of texts) before UPSERT.
 
+[summary="Java, XML and YAML routes with SIMILARITY_SEARCH, topK and similarityThreshold, logging the SimilarDocuments and DocumentIds headers",summary-hash=88bc94de]
 === Similarity Search
 
 [tabs]
@@ -442,6 +455,7 @@ YAML::
 ----
 ====
 
+[summary="Java examples: DELETE a List of IDs in the body, and search then delete the found Documents by switching the operation header",summary-hash=65178bdd]
 === Delete Documents
 
 Delete documents by specifying their IDs in the body:
@@ -468,6 +482,7 @@ from("direct:searchAndDelete")
     .to("spring-ai-vector-store:myStore");
 ----
 
+[summary="Java example setting the SpringAiVectorStoreHeaders.OPERATION header to choose the operation per message",summary-hash=3cd80c79]
 === Dynamic Operation
 
 ._Java-only: Java constants and enum values_
@@ -478,8 +493,10 @@ from("direct:dynamic")
     .to("spring-ai-vector-store:myStore");
 ----
 
+[summary="Setting up a vector store with an embedding model, and the search parameters",summary-hash=e3b0c442]
 == Configuration
 
+[summary="Java setup of QdrantVectorStore or SimpleVectorStore with an EmbeddingModel, bound in the registry for ADD with automatic embedding",summary-hash=1100df16]
 === Configuring the Vector Store
 
 To use the ADD operation with automatic embedding generation (recommended), configure your vector store with an embedding model:
@@ -514,6 +531,7 @@ from("direct:start")
 
 IMPORTANT: Make sure your vector store is configured with an embedding model to enable automatic embedding generation when using the ADD operation with text input.
 
+[summary="topK, similarityThreshold, filterExpression (SIMILARITY_SEARCH only) and searchByVector with their defaults",summary-hash=7835d17c]
 === Search Parameters
 
 * `topK` - Maximum number of results (default: 5)

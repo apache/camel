@@ -15,6 +15,7 @@ https://fory.apache.org/[Fory Library]
 [NOTE]
 Apache Fory is not supporting architecture using Big Endian (s390x, for instance).
 
+[summary="The table of data format options",summary-hash=6a8a9705]
 == Fory Options
 
 
@@ -22,6 +23,7 @@ Apache Fory is not supporting architecture using Big Endian (s390x, for instance
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="requireClassRegistration: set unmarshalType on both marshal and unmarshal so the class is registered; YAML example",summary-hash=00d265e0]
 == Usage
 
 Fory only serializes registered classes by default (`requireClassRegistration`).
@@ -49,6 +51,7 @@ The data format registers the `unmarshalType` class, so set it on marshal as wel
             uri: mock:unmarshal
 ----
 
+[summary="The camel-fory Maven dependency for pom.xml",summary-hash=c2f45854]
 == Dependencies
 
 To use Fory in your camel routes, you need to add the dependency

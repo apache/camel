@@ -84,6 +84,7 @@ The camel.jbang supports 54 options, which are listed below.
 |===
 // jbang options: END
 
+[summary="camel config stores option defaults so commands such as camel run and camel export pick them up; example with runtime=spring-boot",summary-hash=05f145d6]
 == Configuration Commands
 
 `camel config` stores the options you use often, so you do not have to give them each time:
@@ -95,6 +96,7 @@ camel run *       # runs with --runtime=spring-boot
 camel export *    # exports a Spring Boot project
 ----
 
+[summary="Global ~/.camel-cli.properties and local ./camel-cli.properties overlay; precedence over them; --global=false; renamed old files",summary-hash=6e7b7706]
 === Configuration locations
 
 Camel CLI uses two configuration files:
@@ -119,6 +121,7 @@ overwritten.
 IMPORTANT: A version set with `camel config set camel-version=...` cannot be combined with `--camel-version` on the
 command line.
 
+[summary="camel config set, unset, list and get; keys are option names without dashes; per-command keys such as camel.run.dev=true",summary-hash=f2ff4ba9]
 === Set, unset, list, and get
 
 [source,bash]
@@ -139,6 +142,7 @@ To set the default for one command only, start the key with `camel.` and the com
 camel config set camel.run.dev=true
 ----
 
+[summary="Reference stored config values with #optionName in command options, such as --repo=#repo; only for options the command supports",summary-hash=950275c4]
 === Placeholder substitution
 
 Configuration values can be referenced as placeholders with `#optionName`:
@@ -151,6 +155,7 @@ camel run Test.java --repo=#repo,https://packages.atlassian.com/maven-external
 
 NOTE: Placeholders only work for options that the given command supports. Run `camel <command> --help` to see available options.
 
+[summary="State in ~/.m2, ~/.camel and ~/.jbang; camel doctor; camel dirty --clean for orphan pid files and previous logs; CAMEL_CLI_DEBUG for stack traces",summary-hash=109be123]
 == Troubleshooting
 
 The Camel CLI downloads dependencies to the Maven repository in `~/.m2`, and keeps the state of running

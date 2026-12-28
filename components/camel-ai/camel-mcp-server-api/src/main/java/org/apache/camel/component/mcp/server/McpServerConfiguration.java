@@ -50,6 +50,7 @@ public class McpServerConfiguration {
     private boolean stateless;
     private String oauthProfile;
     private String requiredScopes;
+    private String advertisedScopes;
     private String resourceUri;
 
     /**
@@ -300,6 +301,22 @@ public class McpServerConfiguration {
 
     public void setRequiredScopes(String requiredScopes) {
         this.requiredScopes = requiredScopes;
+    }
+
+    /**
+     * Comma-separated OAuth scopes advertised to clients in the RFC 9728 metadata and the {@code WWW-Authenticate}
+     * challenges, when the authorization server expects other scope values in the authorization request than it puts in
+     * the access token. Access tokens are still checked against the required scopes. When not set, the required scopes
+     * are advertised. Requires an oauthProfile and an engine that explicitly supports OAuth configuration.
+     *
+     * @since 4.25
+     */
+    public String getAdvertisedScopes() {
+        return advertisedScopes;
+    }
+
+    public void setAdvertisedScopes(String advertisedScopes) {
+        this.advertisedScopes = advertisedScopes;
     }
 
     /**

@@ -17,6 +17,7 @@
 
 The Openstack Nova component allows messages to be sent to an OpenStack compute services.
 
+[summary="The Maven dependency camel-openstack to add to pom.xml",summary-hash=f19b7c72]
 == Dependencies
 
 Maven users will need to add the following dependency to their `pom.xml`.
@@ -34,6 +35,7 @@ Maven users will need to add the following dependency to their `pom.xml`.
 where `${camel-version`} must be replaced by the actual version of Camel.
 
 
+[summary="openstack-nova://hosturl with options; the tables of options and headers",summary-hash=feb9d9b0]
 == URI Format
 
 ----------------------------
@@ -46,12 +48,15 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Operations per subsystem: flavors, servers and key pairs, and a YAML example listing servers",summary-hash=cf56469d]
 == Usage
 
 You can use the following settings for each subsystem:
 
+[summary="The flavors subsystem: create, get, getAll, delete",summary-hash=e3b0c442]
 === Flavors
 
+[summary="Flavor operations create, get, getAll, delete; send an org.openstack4j.model.compute.Flavor body for precise settings",summary-hash=35bc50a5]
 ==== Operations you can perform with the Flavor producer
 [width="100%",cols="20%,80%",options="header",]
 |=========================================================================
@@ -68,8 +73,10 @@ You can use the following settings for each subsystem:
 
 If you need more precise flavor settings, you can create a new object of the type `org.openstack4j.model.compute.Flavor` and send in the message body.
 
+[summary="The servers subsystem: create, createSnapshot, get, getAll, delete, action",summary-hash=e3b0c442]
 === Servers
 
+[summary="Server operations create, createSnapshot, get, getAll, delete, action; ServerCreate body for precise settings",summary-hash=41c49932]
 ==== Operations you can perform with the Server producer
 [width="100%",cols="20%,80%",options="header",]
 |=========================================================================
@@ -90,8 +97,10 @@ If you need more precise flavor settings, you can create a new object of the typ
 
 If you need more precise server settings, you can create a new object of the type `org.openstack4j.model.compute.ServerCreate` and send in the message body.
 
+[summary="The keypairs subsystem: create, get, getAll, delete",summary-hash=e3b0c442]
 === Key/Pairs
 
+[summary="Keypair operations create, get, getAll and delete",summary-hash=9fc5d21c]
 ==== Operations you can perform with the Keypair producer
 [width="100%",cols="20%,80%",options="header",]
 |=========================================================================
@@ -107,6 +116,7 @@ If you need more precise server settings, you can create a new object of the typ
 
 |=========================================================================
 
+[summary="YAML route listing servers with subsystem=servers, operation=getAll against the Keystone address, credentials as placeholders",summary-hash=ad24fe15]
 === Example
 
 The following route lists the servers.

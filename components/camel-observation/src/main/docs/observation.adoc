@@ -19,6 +19,7 @@ By configuring the `ObservationRegistry` you can add behaviour to your observati
 
 Events are captured for incoming and outgoing messages being sent to/from Camel.
 
+[summary="Table of options: excludePatterns (Intercept patterns that disable tracing) and encoding of header keys, such as for JMS",summary-hash=d3bc4742]
 == Configuration
 
 The configuration properties for the Micrometer Observations are:
@@ -36,6 +37,7 @@ Dashes required for instances to be encoded for JMS property keys.
 |=======================================================================
 
 
+[summary="Java setup of MicrometerObservationTracer with ObservationRegistry, MeterRegistry for metrics, a Micrometer Tracer and B3 OtelPropagator",summary-hash=45f98cdf]
 === Configuration
 
 Include the `camel-opentelemetry` component in your POM, along with any specific dependencies associated with the
@@ -73,6 +75,7 @@ micrometerObservationTracer.setTracer(otelTracer);
 micrometerObservationTracer.init(context);
 ----
 
+[summary="camel-observation-starter dependency and the @CamelObservation annotation; MicrometerObservationTracer looked up from the Registry",summary-hash=789a1fab]
 == Spring Boot
 
 // TODO: Not done yet
@@ -85,6 +88,7 @@ The `MicrometerObservationTracer` will be implicitly obtained from the camel con
 a `MicrometerObservationTracer` bean has been defined by the application.
 
 
+[summary="traceId and spanId in the MDC with the micrometer-tracing-bridge-otel dependency; names differ from trace_id and span_id of camel-opentelemetry",summary-hash=2740c030]
 == MDC Logging
 
 You can add [Micrometer Observability Mapped Diagnostic Context tracing information](https://docs.micrometer.io/tracing/reference/index.html) (ie, `traceId` and `spanId`) adding some instrumentation bridge to your application. You may add the `io.micrometer:micrometer-tracing-bridge-otel` dependency and you will be able to get those MDC information automatically.

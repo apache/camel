@@ -23,8 +23,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The producer operations for Kubernetes Deployments",summary-hash=e3b0c442]
 == Usage
 
+[summary="listDeployments, listDeploymentsByLabels, getDeployment, createDeployment, updateDeployment, deleteDeployment, scaleDeployment",summary-hash=71415d5c]
 === Supported producer operation
 
 - `listDeployments`
@@ -35,8 +37,10 @@ include::partial$component-endpoint-headers.adoc[]
 - `deleteDeployment`
 - `scaleDeployment`
 
+[summary="Producer examples listing deployments, and a consumer of Deployment events",summary-hash=e3b0c442]
 == Examples
 
+[summary="listDeployments in Java, XML, YAML; listDeploymentsByLabels with a Map in the CamelKubernetesDeploymentsLabels header, Java only",summary-hash=f7c68200]
 === Kubernetes Deployments Producer Examples
 
 - `listDeployments`: this operation lists the deployments on a kubernetes cluster
@@ -99,6 +103,7 @@ from("direct:listByLabels")
 
 This operation returns a List of Deployments from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
 
+[summary="Consumer of Deployment events with oauthToken in Java, XML, YAML; narrow by labelKey, labelValue, namespace, resourceName",summary-hash=670cedda]
 === Kubernetes Deployments Consumer Example
 
 [tabs]

@@ -108,4 +108,15 @@ class ToolRegistryRuntimeActionsTest {
         assertThat(send.isReadOnly()).isFalse();
         assertThat(send.isDestructive()).isTrue();
     }
+
+    @Test
+    void theRouteToolsThatTakeTheConsumerOfflineAreDestructive() {
+        for (String name : List.of("stop_route", "suspend_route")) {
+            assertThat(ToolRegistry.findTool(name).isDestructive()).as(name).isTrue();
+        }
+        for (String name : List.of("start_route", "resume_route")) {
+            assertThat(ToolRegistry.findTool(name).isReadOnly()).as(name).isFalse();
+            assertThat(ToolRegistry.findTool(name).isDestructive()).as(name).isFalse();
+        }
+    }
 }

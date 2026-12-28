@@ -40,6 +40,7 @@ $ curl http://localhost:8080/observe/jolokia/list/org.apache.camel | jq
         },
 ====
 
+[summary="Jolokia agent over JMX; restrictor policy from classpath:/jolokia-access.xml, all MBeans allowed without one; secure the endpoints",summary-hash=752cd7d5]
 == How to use it
 
 This component acts as a Jolokia agent exposing HTTP endpoints to access JMX services. It looks for default restrictor policies located in `classpath:/jolokia-access.xml`, allowing by default access to all MBeans if no policy is found.
@@ -48,6 +49,7 @@ WARNING: this may be exposing sensitive information, make sure to protect the ac
 
 Make sure to https://jolokia.org/reference/html/manual/security.html#security-policy-location[include a security policy] as provided in Jolokia documentation to avoid any security problem.
 
+[summary="Responses are always JSON; the Jolokia rawResponse and fileName parameters are ignored",summary-hash=ab115daa]
 == Raw responses
 
 The responses of this component are always JSON. The `rawResponse` and `fileName` processing parameters, which

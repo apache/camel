@@ -29,6 +29,7 @@ The default region of the AWS2 STS component is aws-global, which sends the requ
 `sts.amazonaws.com`. Set the `region` option, such as `eu-west-1`, to use the regional endpoint of STS in that region.
 ====
 
+[summary="aws2-sts://label URI; tables of options and headers; requires stsClient, accessKey and secretKey, or default or profile credentials",summary-hash=30755684]
 == URI Format
 
 ----
@@ -53,8 +54,10 @@ You have to provide the `stsClient` option (an `StsClient` in the
 Registry), your accessKey and secretKey, or set useDefaultCredentialsProvider or useProfileCredentialsProvider to
 true, to access the https://aws.amazon.com/sts/[Amazon STS] service.
 
+[summary="Credentials providers, the assumeRole, getSessionToken and getFederationToken operations, duration, MFA and the returned credentials",summary-hash=e3b0c442]
 == Usage
 
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one kind at a time",summary-hash=2c87bbd3]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -74,6 +77,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
+[summary="The producer operations: assumeRole, getSessionToken and getFederationToken",summary-hash=ac134147]
 === STS Producer operations
 
 Camel-AWS STS component provides the following operation on the producer side:
@@ -82,6 +86,7 @@ Camel-AWS STS component provides the following operation on the producer side:
 - getSessionToken
 - getFederationToken
 
+[summary="CamelAwsStsAssumeRoleDurationSeconds and CamelAwsStsDurationSeconds, 900 to 129600 s, default 43200; root user capped at 3600; not with pojoRequest",summary-hash=1d74c06a]
 === The duration of the credentials
 
 `assumeRole` takes its session length from `CamelAwsStsAssumeRoleDurationSeconds`. `getSessionToken` and
@@ -89,6 +94,7 @@ Camel-AWS STS component provides the following operation on the producer side:
 default of 43200 seconds, 12 hours, for both). The credentials of the account root user are capped at 3600 seconds by
 STS. All three headers are used only when `pojoRequest` is false.
 
+[summary="getSessionToken with MFA: CamelAwsStsSerialNumber of the device and CamelAwsStsTokenCode, both required; Java example",summary-hash=e0484831]
 === Multi-factor authentication with getSessionToken
 
 When the policy of the user enforces MFA, `getSessionToken` needs the device and a one-time code from it. Set both
@@ -107,6 +113,7 @@ from("direct:mfa")
 The one-time code is valid once and only for a short time, so read it from the message that carries it rather than
 storing it in the route.
 
+[summary="Body is the SDK response with credentials(); CamelAwsStsAccessKeyId, Expiration, AssumedRoleArn headers; secret key and session token from the body",summary-hash=f64fa7ce]
 === The temporary credentials
 
 The body of the message is the response of the AWS SDK, such as an `AssumeRoleResponse`, and its `credentials()` hold
@@ -118,8 +125,10 @@ from the body, such as `${body.credentials().secretAccessKey()}` and `${body.cre
 xref:languages:simple-language.adoc[Simple] language. To keep them for later steps of the route, store them in a
 variable rather than in a header, as message headers are logged, traced and sent on by many producers.
 
+[summary="Producer examples for assumeRole, getSessionToken and getFederationToken, and an AssumeRoleRequest POJO body",summary-hash=e3b0c442]
 == Examples
 
+[summary="assumeRole with CamelAwsStsRoleArn and RoleSessionName, getSessionToken, getFederationToken with CamelAwsStsFederatedName; Java, XML, YAML",summary-hash=4466630b]
 === Producer Examples
 
 - assumeRole: this operation will make an AWS user assume a different role temporary
@@ -257,6 +266,7 @@ YAML::
 ----
 ====
 
+[summary="pojoRequest=true with an AssumeRoleRequest built by the AWS SDK builder as the body, instead of headers; Java only",summary-hash=9bf56775]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
@@ -272,6 +282,7 @@ from("direct:createUser")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
+[summary="Maven dependency camel-aws2-sts with the Camel version",summary-hash=0195968f]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.

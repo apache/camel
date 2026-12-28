@@ -34,6 +34,7 @@ for this component:
 ----
 
 
+[summary="milo-client:opc.tcp://host:port/path?node=RAW(...); anonymous without user; username and password options; shared client per URI, clientId",summary-hash=ddbc073d]
 == URI format
 
 The URI syntax of the endpoint is:
@@ -81,12 +82,14 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="discoveryEndpointSuffix appended to the endpoint URI, or an explicit discoveryEndpointUri, for a dedicated discovery endpoint",summary-hash=47e895d2]
 === Discovery
 
 If the server uses a dedicated discovery endpoint (e.g. `/discovery`), which may support different (less secure) security policies,
 then you can make use of this via the parameter `discoveryEndpointSuffix`, which will be appended to the `endpointUri`. Or by using
 an explicit `discoveryEndpointUri`.
 
+[summary="overrideHost and overridePort replace the host or port of the endpoint discovered from the server with those of the original URI",summary-hash=4d5bb36b]
 === Overriding the host name or port
 
 The client uses the host and port information from the endpoint information, queried from the server. However in some
@@ -97,6 +100,7 @@ In this case it is possible to set the parameter(s) `overrideHost` or `overrideP
 discovered endpoint information, but override the host or port information with the value(s) of the original URI.
 
 [[nodeid]]
+[summary="node option format ns=1;i=1, keys ns, nsu, s, i, g, b, wrapped in RAW(); legacy nodeId and namespaceUri; unknown nsu gives Bad_NodeIdUnknown",summary-hash=f74dfb67]
 === Node ID
 
 In order to define a target node a namespace and node id is required. In previous versions this was possible by
@@ -132,6 +136,7 @@ like a request for a node that the server does not have. A write returns the sta
 or a browse of the xref:milo-browse-component.adoc[Milo Browse] component, returns that status code for this node and
 the results of the other nodes. The connection and the consumers that share it are not affected.
 
+[summary="YAML routes: a consumer gets a DataValue per change, a producer writes the body; null body fails with InvalidPayloadException, Variant.NULL_VALUE",summary-hash=f8053ca4]
 === Monitoring and writing a node
 
 The following routes monitor one node and write another, on the server of the
@@ -174,6 +179,7 @@ and `${body.value.value}` is the value. A producer writes the message body to it
 A producer does not write a `null` body: the exchange fails with an `InvalidPayloadException`. To write a null
 value, set the body to `Variant.NULL_VALUE` or to a `DataValue` that carries it.
 
+[summary="nodes option with a comma-separated list, CamelMiloNodeId header, shared samplingInterval, refused nodes retried every reconnectTimeout, dev console",summary-hash=2b924e97]
 === Monitoring several nodes
 
 A consumer can monitor several nodes with the `nodes` option instead of `node` (the two options cannot be combined).
@@ -209,6 +215,7 @@ not monitored: for each connection of the consumers, it lists the routes that us
 number of monitored nodes, and the refused nodes, each with the status of the latest attempt to create its monitored
 item. Reading it does not wait for a request to the server in progress.
 
+[summary="Bad or Uncertain values always delivered, omitNullValues drops only Good nulls; Bad_WaitingForInitialData first value; omitNullValues=false",summary-hash=15e0fa2a]
 === Status codes and null values
 
 A data change with a Bad or Uncertain status is always delivered, even when its value is null; `omitNullValues` only
@@ -222,6 +229,7 @@ The default `omitNullValues=true` also omits a null value with a Good status tha
 does not learn that the node recovered. Set `omitNullValues=false` for a node whose value can be null, such as a
 `String`.
 
+[summary="Bad_NoCommunication per node on loss; current values on recovery via ResendData or a new subscription; duplicates; requests wait for reconnect",summary-hash=ffee4e91]
 === Communication loss and recovery
 
 When the client loses communication with the server, every node that a consumer monitors delivers an exchange with
@@ -252,6 +260,7 @@ consumer of the same connection creates or deletes its monitored items.
 Camel keeps no last value. A route that needs one keeps the last good value of each node itself. To recognise the
 status, check the status code of the `DataValue` body, for example with `${body.statusCode.bad}`.
 
+[summary="Shared subscription checked when publishing stops, recreated on Bad_Timeout; slow routes stall publishing; session recovery or connection rebuild",summary-hash=3c694285]
 === Subscriptions that stop publishing
 
 The consumers of a connection share one subscription on the server. When the server stops publishing for it (no
@@ -275,6 +284,7 @@ Any other failure of the delete, or a subscription that cannot be created again,
 After the subscription is recreated, every monitored item delivers its current value again, and value changes in
 between are not delivered.
 
+[summary="method option calls an OPC UA method on the parent object node instead of writing; input arguments from the body as Variant or Variant[]",summary-hash=fe0e8bcf]
 === Method ID
 
 It is possible to perform methods calls on OPC UA nodes. If the parameter `method` is set to the Node ID of a method call (the node ID must be set to the parent object in this case),
@@ -287,6 +297,7 @@ Input parameters are taken from the body:
 * If the body is a `Variant`, then it will be wrapped in a `Variant[]` array
 * Otherwise the body will be converted into a `Variant` and wrapped in an array of `Variant[]`
 
+[summary="Reading the nodes listed in the CamelMiloNodeIds header with enrich, Java and YAML; body is a list of DataValue, even with defaultAwaitWrites=false",summary-hash=ce77d5ec]
 === Read Values from Nodes
 
 The component provide a producer to read values from multiple opc-ua nodes. The Node-IDs will be defined in the header `CamelMiloNodeIds` as list of strings. (see <<nodeid, Node-ID>> for the ID format).
@@ -335,6 +346,7 @@ YAML::
 The read always waits for the result from the server and sets the body to the list of `DataValue` objects,
 even when `defaultAwaitWrites` is `false`.
 
+[summary="Custom types come as ExtensionObject; MiloClientConnection.getOpcUaClient() and getDynamicEncodingContext to decode or encode; null while connecting",summary-hash=470e06c2]
 === Custom data types: accessing the underlying milo OpcUaClient
 
 Built-in OPC UA data types are read and written transparently. Values whose node has a *custom* (server-defined)
@@ -370,6 +382,7 @@ connected, and again briefly while a connection is being re-established. The cli
 not connect, disconnect or otherwise change its lifecycle, and fetch it on demand rather than caching the reference, as
 a reconnect replaces the instance.
 
+[summary="allowedSecurityPolicies accepts OPC UA policy URIs or Milo enum literals such as None, case sensitive; unset means the highest offered, possibly None",summary-hash=e2d64d56]
 === Security policies
 
 When setting the allowing security policies is it possible to use the well known OPC UA URIs (e.g. `\http://opcfoundation.org/UA/SecurityPolicy#Basic128Rsa15`)
@@ -383,6 +396,7 @@ When `allowedSecurityPolicies` is not set, the client accepts every security pol
 endpoint with the highest security level reported by the server, which can be `None`. To make sure the connection is
 secured, set `allowedSecurityPolicies` to the secured policies you expect the server to offer.
 
+[summary="trustListDirectory layout (trusted, issuer, crl, rejected), certificateValidator, trustAllCertificates, CRL download stall, keyStoreUrl client key",summary-hash=96d53d29]
 === Validating the server certificate
 
 When the selected endpoint uses a security policy other than `None`, the client validates the certificate of the
@@ -440,6 +454,7 @@ Without a client key, the connection to an endpoint with a security policy other
 server offers, so this also happens with the default configuration. Configure `keyStoreUrl` and the related options,
 or set `allowedSecurityPolicies=None` for a server that you connect to without security.
 
+[summary="ServerCertificateValidator replaced by CertificateValidator in the core security package; certificateValidator option must implement it",summary-hash=5154199f]
 ==== Milo 1.0.5 Migration Notes
 
 With Milo 1.0.5, several security-related API changes were introduced:

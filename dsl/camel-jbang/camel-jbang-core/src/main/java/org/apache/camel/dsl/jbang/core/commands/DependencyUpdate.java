@@ -36,6 +36,7 @@ import org.aesh.command.CommandDefinition;
 import org.aesh.command.option.Option;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.run.common.ExportHelper;
+import org.apache.camel.dsl.jbang.run.common.MavenProjectHelper;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.util.FileUtil;
@@ -59,8 +60,21 @@ public class DependencyUpdate extends DependencyList {
 
     @Option(name = "scan-routes", hasValue = false,
             description = "Sync dependencies from route definitions. Only manages org.apache.camel dependencies,"
-                          + " preserving non-Camel dependencies. Removes unused Camel dependencies.")
+                          + " preserving non-Camel dependencies. Removes unused Camel dependencies."
+                          + " When only the pom.xml is given, the source files of the Maven project"
+                          + " (src/main/java and src/main/resources) are scanned.")
     protected boolean scanRoutes;
+
+    /**
+     * The Camel dependencies of a pom.xml that --scan-routes never removes: the core of the runtime, which the routes
+     * need without naming it (the resolved dependencies of a runtime have only some of them).
+     */
+    private static final Set<String> RUNTIME_CORE_ARTIFACTS = Set.of(
+            "camel-api", "camel-base", "camel-base-engine", "camel-core", "camel-core-engine", "camel-core-languages",
+            "camel-core-model", "camel-core-processor", "camel-core-reifier", "camel-main", "camel-management",
+            "camel-management-api", "camel-support", "camel-util",
+            "camel-spring-boot", "camel-spring-boot-starter", "camel-spring-boot-engine-starter",
+            "camel-quarkus-core");
 
     private final List<String> deps = new ArrayList<>();
     private final List<MavenGav> gavs = new ArrayList<>();
@@ -101,6 +115,17 @@ public class DependencyUpdate extends DependencyList {
                 updateTargets.add(file);
             }
             this.files.add(file.toString());
+        }
+
+        if (scanRoutes && updateTargets.size() == 1 && targetFiles.size() == 1
+                && "pom.xml".equals(updateTargets.get(0).getFileName().toString())) {
+            // only the pom.xml is given: the routes are the source files of the Maven project. Without them, the
+            // export runs the pom.xml as camel run pom.xml does, which adds every dependency of the pom.xml to the
+            // dependencies of the routes, so --scan-routes never found an unused one (CAMEL-28916)
+            Integer exit = scanMavenProject(updateTargets.get(0));
+            if (exit != null) {
+                return exit;
+            }
         }
 
         if (scanRoutes) {
@@ -152,6 +177,32 @@ public class DependencyUpdate extends DependencyList {
         }
 
         return super.doCall();
+    }
+
+    /**
+     * Gives the source files of the Maven project of the pom.xml (src/main/java and src/main/resources) to the export,
+     * in place of the pom.xml, as camel run pom.xml finds them. The non-Camel dependencies of the pom.xml are given
+     * too, so the Java sources compile in the run that finds the dependencies of the routes; the Camel ones are left
+     * out, as they are what the scan finds.
+     *
+     * @return the exit code when the project has no source files, else null
+     */
+    private Integer scanMavenProject(Path pom) throws Exception {
+        Path projectDir = pom.toAbsolutePath().getParent();
+        List<String> sources = MavenProjectHelper.scanMavenProject(projectDir);
+        if (sources.isEmpty()) {
+            printer().printErr("No source files in src/main/java or src/main/resources of the Maven project: " + projectDir
+                               + ". Give the route files to scan with the pom.xml");
+            return CliExitCode.FILE_NOT_FOUND;
+        }
+        this.files.clear();
+        this.files.addAll(sources);
+        for (String dep : MavenProjectHelper.scanMavenDependenciesFromPom(pom.toAbsolutePath())) {
+            if (!dep.startsWith("mvn:org.apache.camel")) {
+                exportOptions.dependencies.add(dep);
+            }
+        }
+        return null;
     }
 
     @Override
@@ -377,9 +428,11 @@ public class DependencyUpdate extends DependencyList {
     }
 
     private void updateMavenSource(Path file) throws Exception {
+        // the compile scope dependencies of <project/dependencies>, which --scan-routes may remove
         List<MavenGav> existingGavs = new ArrayList<>();
-
-        int targetLineNumber = -1;
+        // the groupId:artifactId of all the dependencies of <project/dependencies>, whatever their scope, which are not
+        // added again (a pom.xml may name an artifact only once)
+        Set<String> declaredGAs = new LinkedHashSet<>();
 
         if (Files.exists(file)) {
             // use line number parser as we want to find where to add new Camel JARs after the existing Camel JARs
@@ -396,6 +449,9 @@ public class DependencyUpdate extends DependencyList {
                 if (!accept) {
                     continue;
                 }
+                // a dependency of <project/dependencyManagement> is not a dependency of the project: it only gives
+                // the Camel version, and is neither removed nor the place where new dependencies are added
+                boolean managed = "dependencyManagement".equals(p2);
 
                 String g = node.getElementsByTagName("groupId").item(0).getTextContent();
                 String a = node.getElementsByTagName("artifactId").item(0).getTextContent();
@@ -409,29 +465,19 @@ public class DependencyUpdate extends DependencyList {
                 if (vl.getLength() > 0) {
                     scope = vl.item(0).getTextContent();
                 }
+                if (!managed) {
+                    declaredGAs.add(g + ":" + a);
+                }
                 if (scope != null && !"compile".equals(scope)) {
+                    // a test, provided, runtime or import scope dependency is kept as it is
                     continue;
                 }
 
-                if ("org.apache.camel".equals(g)) {
+                if ("org.apache.camel".equals(g) || "org.apache.camel.springboot".equals(g)) {
                     camelVersion = v;
-                    String num = (String) node.getUserData(XmlLineNumberParser.LINE_NUMBER_END);
-                    if (num != null) {
-                        targetLineNumber = Integer.parseInt(num);
-                    }
                 }
-                if ("org.apache.camel.springboot".equals(g)) {
-                    camelVersion = v;
-                    String num = (String) node.getUserData(XmlLineNumberParser.LINE_NUMBER_END);
-                    if (num != null) {
-                        targetLineNumber = Integer.parseInt(num);
-                    }
-                }
-                if ("org.apache.camel.quarkus".equals(g)) {
-                    String num = (String) node.getUserData(XmlLineNumberParser.LINE_NUMBER_END);
-                    if (num != null) {
-                        targetLineNumber = Integer.parseInt(num);
-                    }
+                if (managed) {
+                    continue;
                 }
                 if (v != null) {
                     existingGavs.add(MavenGav.parseGav(g + ":" + a + ":" + v));
@@ -459,21 +505,23 @@ public class DependencyUpdate extends DependencyList {
 
             if (scanRoutes) {
                 // in scan-routes mode, sync Camel deps: add missing, remove unused
-                syncMavenSource(file, dom, existingGavs, updates);
+                syncMavenSource(file, dom, existingGavs, declaredGAs, updates);
             } else {
                 // default mode: only add new deps
-                addMavenDeps(file, existingGavs, updates, targetLineNumber);
+                addMavenDeps(file, existingGavs, declaredGAs, updates, findInsertLine(dom));
             }
         } else {
             outPrinter().println("pom.xml not found " + file.toAbsolutePath());
         }
     }
 
-    private void addMavenDeps(Path file, List<MavenGav> existingGavs, List<MavenGav> updates, int targetLineNumber)
+    private void addMavenDeps(
+            Path file, List<MavenGav> existingGavs, Set<String> declaredGAs, List<MavenGav> updates, int targetLineNumber)
             throws Exception {
         List<MavenGav> toBeUpdated = new ArrayList<>();
         for (MavenGav update : updates) {
-            if (!existingGavs.contains(update)) {
+            if (!existingGavs.contains(update)
+                    && !declaredGAs.contains(update.getGroupId() + ":" + update.getArtifactId())) {
                 toBeUpdated.add(update);
             }
         }
@@ -495,7 +543,7 @@ public class DependencyUpdate extends DependencyList {
     }
 
     private void syncMavenSource(
-            Path file, Document dom, List<MavenGav> existingGavs, List<MavenGav> resolvedGavs)
+            Path file, Document dom, List<MavenGav> existingGavs, Set<String> declaredGAs, List<MavenGav> resolvedGavs)
             throws Exception {
 
         // determine which existing Camel deps are no longer needed
@@ -503,30 +551,23 @@ public class DependencyUpdate extends DependencyList {
         for (MavenGav gav : resolvedGavs) {
             resolvedGAs.add(gav.getGroupId() + ":" + gav.getArtifactId());
         }
-        Set<String> existingGAs = new LinkedHashSet<>();
-        for (MavenGav gav : existingGavs) {
-            existingGAs.add(gav.getGroupId() + ":" + gav.getArtifactId());
-        }
 
-        // find Camel deps to remove (exist in pom but not in resolved set)
+        // find Camel deps to remove (exist in pom but not in resolved set): only compile scope dependencies of
+        // <project/dependencies> are candidates (test scope ones such as camel-test-junit6 are never removed)
         List<String> toRemove = new ArrayList<>();
         for (MavenGav gav : existingGavs) {
             String ga = gav.getGroupId() + ":" + gav.getArtifactId();
             boolean isCamel = gav.getGroupId().startsWith("org.apache.camel");
-            if (isCamel && !resolvedGAs.contains(ga)) {
-                // skip BOM entries
-                if (!"camel-bom".equals(gav.getArtifactId())
-                        && !"camel-spring-boot-bom".equals(gav.getArtifactId())) {
-                    toRemove.add(ga);
-                }
+            if (isCamel && !resolvedGAs.contains(ga) && !isKeptCamelDependency(gav.getArtifactId())) {
+                toRemove.add(ga);
             }
         }
 
-        // find Camel deps to add (in resolved but not in pom)
+        // find Camel deps to add (in resolved but not in pom, in any scope)
         List<MavenGav> toAdd = new ArrayList<>();
         for (MavenGav gav : resolvedGavs) {
             String ga = gav.getGroupId() + ":" + gav.getArtifactId();
-            if (!existingGAs.contains(ga)) {
+            if (!declaredGAs.contains(ga)) {
                 toAdd.add(gav);
             }
         }
@@ -549,20 +590,24 @@ public class DependencyUpdate extends DependencyList {
 
         if (added > 0) {
             // re-parse to get updated line numbers after removals
+            Document target = dom;
             if (removed > 0) {
                 lines = content.split("\n");
-                Document updatedDom = XmlLineNumberParser.parseXml(
+                target = XmlLineNumberParser.parseXml(
                         new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8)));
-                int insertLine = findLastCamelDependencyLine(updatedDom);
-                if (insertLine > 0) {
-                    content = insertMavenDeps(lines, toAdd, insertLine);
-                }
-            } else {
-                int insertLine = findLastCamelDependencyLine(dom);
-                if (insertLine > 0) {
-                    content = insertMavenDeps(lines, toAdd, insertLine);
-                }
             }
+            int insertLine = findInsertLine(target);
+            if (insertLine > 0) {
+                content = insertMavenDeps(lines, toAdd, insertLine);
+            } else {
+                // no Camel dependency to add them after
+                added = 0;
+            }
+        }
+
+        if (added == 0 && removed == 0) {
+            outPrinter().println("No updates to pom.xml");
+            return;
         }
 
         Files.writeString(file, content);
@@ -580,26 +625,47 @@ public class DependencyUpdate extends DependencyList {
         outPrinter().println(msg.toString());
     }
 
-    private int findLastCamelDependencyLine(Document dom) {
-        int targetLineNumber = -1;
+    /**
+     * Whether a Camel dependency of the pom.xml is kept by --scan-routes although the routes do not name it: a BOM, or
+     * the core of the runtime.
+     */
+    private static boolean isKeptCamelDependency(String artifactId) {
+        return artifactId.endsWith("-bom") || RUNTIME_CORE_ARTIFACTS.contains(artifactId);
+    }
+
+    /**
+     * The line where new Camel dependencies are added: the end line of the last Camel dependency of
+     * {@code <project/dependencies>} that is not of another scope than compile (such as camel-test-junit6 in test
+     * scope), else of the last Camel dependency of any scope, else -1.
+     */
+    private static int findInsertLine(Document dom) {
+        int lastCompile = -1;
+        int lastAny = -1;
         NodeList nl = dom.getElementsByTagName("dependency");
         for (int i = 0; i < nl.getLength(); i++) {
             Element node = (Element) nl.item(i);
             String p = node.getParentNode().getNodeName();
             String p2 = node.getParentNode().getParentNode().getNodeName();
-            boolean accept = ("dependencyManagement".equals(p2) || "project".equals(p2)) && (p.equals("dependencies"));
-            if (!accept) {
+            if (!"project".equals(p2) || !"dependencies".equals(p)) {
                 continue;
             }
             String g = node.getElementsByTagName("groupId").item(0).getTextContent();
-            if (g.startsWith("org.apache.camel")) {
-                String num = (String) node.getUserData(XmlLineNumberParser.LINE_NUMBER_END);
-                if (num != null) {
-                    targetLineNumber = Integer.parseInt(num);
-                }
+            if (!g.startsWith("org.apache.camel")) {
+                continue;
+            }
+            String num = (String) node.getUserData(XmlLineNumberParser.LINE_NUMBER_END);
+            if (num == null) {
+                continue;
+            }
+            int line = Integer.parseInt(num);
+            lastAny = line;
+            NodeList sl = node.getElementsByTagName("scope");
+            String scope = sl.getLength() > 0 ? sl.item(0).getTextContent().trim() : null;
+            if (scope == null || "compile".equals(scope)) {
+                lastCompile = line;
             }
         }
-        return targetLineNumber;
+        return lastCompile > 0 ? lastCompile : lastAny;
     }
 
     private String removeMavenDeps(String[] lines, Document dom, List<String> toRemove) {
@@ -610,8 +676,13 @@ public class DependencyUpdate extends DependencyList {
             Element node = (Element) nl.item(i);
             String p = node.getParentNode().getNodeName();
             String p2 = node.getParentNode().getParentNode().getNodeName();
-            boolean accept = ("dependencyManagement".equals(p2) || "project".equals(p2)) && (p.equals("dependencies"));
-            if (!accept) {
+            // only the compile scope dependencies of <project/dependencies>, as in updateMavenSource
+            if (!"project".equals(p2) || !"dependencies".equals(p)) {
+                continue;
+            }
+            NodeList sl = node.getElementsByTagName("scope");
+            String scope = sl.getLength() > 0 ? sl.item(0).getTextContent() : null;
+            if (scope != null && !"compile".equals(scope)) {
                 continue;
             }
             String g = node.getElementsByTagName("groupId").item(0).getTextContent();

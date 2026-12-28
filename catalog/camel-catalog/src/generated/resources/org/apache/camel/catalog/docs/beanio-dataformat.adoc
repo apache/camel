@@ -16,12 +16,14 @@ delimited, or fixed length formats).
 BeanIO is configured using a mapping XML file where you define the mapping from the flat format to Objects
 (POJOs). This mapping file is mandatory to use.
 
+[summary="The table of options of the BeanIO data format",summary-hash=6a8a9705]
 == Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
+[summary="BeanIODataFormat with a mapping file and streamName (employeeFile); unmarshal CSV to List of Employee and split, marshal back; Java, XML, YAML",summary-hash=fc12d1eb]
 == Usage
 
 An example of a
@@ -126,6 +128,7 @@ Jane,Doe,Architect,80000,01152008
 Jon,Anderson,Manager,85000,03182007
 ----
 
+[summary="Global BeanIO settings in a beanio.properties file at the root of the classpath",summary-hash=db752be9]
 == Configuring beanio
 
 The beanio mapper can be configured in `beanio.properties` file which can be loaded in the root classpath (in `src/main/resources` in your source projects).
@@ -133,6 +136,7 @@ See the https://beanio.github.io/docs/reference-guide#80-configuration[beanio do
 
 NOTE: This configuration is global for beanio
 
+[summary="The camel-beanio Maven dependency for pom.xml",summary-hash=9a0e5068]
 == Dependencies
 
 To use BeanIO in your Camel routes, you need to add a dependency on

@@ -16,6 +16,7 @@ in Camel routes.
 For example, you can use JavaScript in a xref:manual::predicate.adoc[Predicate]
 with the xref:eips:choice-eip.adoc[Content-Based Router] EIP.
 
+[summary="The table of options of the JavaScript language",summary-hash=2817f056]
 == JavaScript Options
 
 
@@ -24,6 +25,7 @@ include::partial$language-options.adoc[]
 // language options: END
 
 
+[summary="Bound variables: exchange, camelContext, message, body, headers, exchangeProperties, variables, exception; in is reserved; global via getVariable",summary-hash=eca7a444]
 == Variables
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -54,6 +56,7 @@ The `variable` and `variables` bindings are the exchange-scoped variables (for e
 xref:eips:setVariable-eip.adoc[Set Variable] EIP). Global and route variables, such as `global:foo`,
 are not in this map; use `exchange.getVariable('global:foo')` for those.
 
+[summary="YAML: a js predicate on a header in a choice, and a js expression in setBody built from the body and a header",summary-hash=d9884484]
 == Examples
 
 A JavaScript predicate in a xref:eips:choice-eip.adoc[Content-Based Router]:
@@ -95,6 +98,7 @@ A JavaScript expression that sets the message body from the body and a header:
 ----
 
 
+[summary="The camel-javascript Maven dependency (JavaScript with GraalVM) for pom.xml",summary-hash=d7366a1d]
 == Dependencies
 
 To use JavaScript in your Camel routes, you need to add the dependency on

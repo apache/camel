@@ -33,6 +33,7 @@ for this component:
 </dependency>
 ----
 
+[summary="sql-stored:template with the procedure name and IN, INOUT, OUT arguments, or a template file via classpath:; tables of options and headers",summary-hash=212581c8]
 == URI format
 
 The SQL component uses the following endpoint URI notation:
@@ -72,8 +73,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Template syntax with IN, OUT and INOUT parameters, query timeout, batch mode, and the Spring Boot starter",summary-hash=e3b0c442]
 == Usage
 
+[summary="Template like a Java method signature mapping headers by simple expression; XML example, matching CREATE PROCEDURE, YAML with a Map result",summary-hash=ce0a8611]
 === Declaring the stored procedure template
 
 The template is declared using a syntax that would be similar to a Java
@@ -116,6 +119,7 @@ by their names. The YAML example reads the headers with the `:#` syntax, which h
             message: "result1: ${body[result1]}, result2: ${body[result2]}"
 ----
 
+[summary="Parameter name, SQL type with scale from java.sql.Types or a class field, type name, value source; single-argument functions only; name lookup order",summary-hash=1645e2cc]
 ==== IN Parameters
 
 IN parameters take four parts separated by a space: parameter name, SQL type (with scale), type name, and value source.
@@ -166,6 +170,7 @@ URI is identical to previous on except SQL-type is 100 and type name is _mytypen
 
 Actual call will be done using org.springframework.jdbc.core.SqlParameter.
 
+[summary="SQL type, type name and output parameter name, the key in the result Map in the body or the outputHeader; SqlOutParameter",summary-hash=cf672a49]
 ==== OUT Parameters
 
 OUT parameters work similarly IN parameters and contain three parts: SQL type(with scale), type name, and output parameter name.
@@ -195,6 +200,7 @@ This is identical to previous one but type name will be `mytype`.
 
 Actual call will be done using `org.springframework.jdbc.core.SqlOutParameter`.
 
+[summary="Value from the exchange returned in the result; the OUT name is both SQL parameter name and result key; SqlInOutParameter",summary-hash=6612b3a1]
 ==== INOUT Parameters
 
 INOUT parameters are a combination of all of the above.  They receive a value from the exchange, and return a value
@@ -209,6 +215,7 @@ parameter's _name_ defines both the SQL parameter name, and the key of the value
 
 Actual call will be done using org.springframework.jdbc.core.SqlInOutParameter.
 
+[summary="template.queryTimeout on the statement, overridden by the remaining transaction timeout",summary-hash=dd7f0686]
 ==== Query Timeout
 
 You can configure query timeout (via `template.queryTimeout`) on statements used for query processing as shown:
@@ -221,6 +228,7 @@ You can configure query timeout (via `template.queryTimeout`) on statements used
 
 This will be overridden by the remaining transaction timeout when executing within a transaction that has a timeout specified at the transaction level.
 
+[summary="batch=true: one JDBC batch from a List, Iterator or Map body, useMessageBodyForTemplate; CamelSqlStoredUpdateCount; SUCCESS_NO_INFO not counted",summary-hash=040d201c]
 ==== Batch
 
 With `batch=true` the stored procedure is called once for each batch item, and all calls are sent to the database as one JDBC batch.
@@ -243,6 +251,7 @@ A JDBC driver may not know the update count of an item and return `Statement.SUC
 Such an item is not counted, so the header can be lower than the number of rows updated, or `0`.
 
 
+[summary="Spring Boot: DataSource from spring.datasource properties; camel-sql-starter and spring-boot-starter-jdbc dependencies",summary-hash=baa6a8d9]
 === Camel SQL Starter
 
 A starter module is available to spring-boot users. When using the starter,
@@ -276,6 +285,7 @@ To use this feature, add the following dependencies to your spring boot pom.xml 
 
 You should also include the specific database driver, if needed.
 
+[summary="SecretRotationAware evicts pool connections on any context reload: HikariCP softEvictConnections, Agroal flush; credentials not updated",summary-hash=30c4aa14]
 == Secret Rotation
 
 The SQL Stored component implements `SecretRotationAware`. When a secret rotation event is triggered

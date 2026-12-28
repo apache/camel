@@ -67,7 +67,9 @@ public class MllpComponent extends DefaultComponent implements SSLContextParamet
             endpoint.getConfiguration().setSslContextParameters(retrieveGlobalSslContextParameters());
         }
 
-        endpoint.setCharsetName(getDefaultCharset());
+        if (!endpoint.getConfiguration().hasCharsetName()) {
+            endpoint.setCharsetName(getDefaultCharset());
+        }
 
         // Make sure it has a host - may just be a port
         int colonIndex = remaining.indexOf(':');

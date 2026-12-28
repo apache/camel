@@ -4,6 +4,7 @@ Camel has a new minor release every one to two months. The project keeps backwar
 release can still bring a change that you must act on when you upgrade, such as a removed option or a new default.
 The guides on this page list these changes, release by release.
 
+[summary="Table of which guide to read: Camel 4.x Upgrade Guide, 3.x to 4.0 Migration Guide, 3.x Upgrade Guide, 2.x to 3.0 Migration Guide",summary-hash=9c8a3959]
 == Which guide to read
 
 [cols="2,3",options="header"]
@@ -25,6 +26,7 @@ The guides on this page list these changes, release by release.
 | xref:camel-3-migration-guide.adoc[Camel 2.x to 3.0 Migration Guide].
 |===
 
+[summary="Steps: read every guide in between, LTS lines like 4.18.x and 4.22.x, Camel Upgrade Recipes with camel update run, then fix and test; AI assistants",summary-hash=448c8e5e]
 == How to upgrade
 
 . Read every guide between the release you use and the release you upgrade to. Some releases are LTS releases (such

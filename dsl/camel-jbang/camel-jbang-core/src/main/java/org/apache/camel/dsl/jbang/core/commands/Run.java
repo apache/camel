@@ -2038,15 +2038,18 @@ public class Run extends CamelCommand implements CommandLifecycle {
         boolean mcp;
 
         @Option(name = "mcp-stdio", hasValue = false,
-                description = "Expose tagged ai-tool routes as MCP tools over process stdin/stdout for IDE subprocess "
-                              + "integration (no HTTP port). Requires --mcp-tags or camel.server.mcp-tags. "
+                description = "Expose the tagged ai-tool, ai-resource and ai-prompt routes as MCP tools, resources and "
+                              + "prompts over process stdin/stdout for IDE subprocess integration (no HTTP port). "
+                              + "Requires --mcp-tags or camel.server.mcp-tags. "
                               + "Logging and startup summaries are routed to stderr so stdout carries MCP protocol only.",
                 defaultValue = "false")
         boolean mcpStdio;
 
-        @Option(name = "mcp-tags", description = "Comma-separated ai-tool tags to expose on the ai-tool MCP server (maps to "
-                                                 + "camel.server.mcp-tags). Use with --mcp-stdio or when camel.server.mcp-enabled is "
-                                                 + "configured for HTTP transport. Not used by --mcp (dev/diagnostics MCP).")
+        @Option(name = "mcp-tags",
+                description = "Comma-separated tag patterns selecting the ai-tool, ai-resource and ai-prompt routes to expose "
+                              + "as MCP tools, resources and prompts (maps to camel.server.mcp-tags). Use with --mcp-stdio "
+                              + "or when camel.server.mcp-enabled is configured for HTTP transport. Not used by --mcp "
+                              + "(dev/diagnostics MCP).")
         String mcpTags;
 
         @Option(name = "openapi-ui", hasValue = false,

@@ -33,6 +33,7 @@ substituting the version number for the latest and greatest release.
 </dependency>
 ----------------------------------------------------
 
+[summary="Most uniVocity-parsers settings are data format options, shared by the CSV, fixed-width and TSV formats or dedicated to one",summary-hash=995f0ff0]
 == Options
 
 Most configuration options of the uniVocity-parsers are available in the
@@ -44,6 +45,7 @@ page].
 The three data formats share common options and have dedicated ones, this
 section presents them all.
 
+[summary="The table of options of the uniVocity TSV data format",summary-hash=6a8a9705]
 == Options
 
 
@@ -52,6 +54,7 @@ include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
 
+[summary="Marshal accepts a List of Maps, one per line, or a single Map; any other body throws an exception",summary-hash=7eb8f9b9]
 == Marshalling usages
 
 The marshalling accepts either:
@@ -61,6 +64,7 @@ The marshalling accepts either:
 
 Any other body will throws an exception.
 
+[summary="Marshal with univocityCsv in Java, XML and YAML",summary-hash=fac78ee4]
 === Usage example: marshalling a Map into CSV format
 
 [tabs]
@@ -102,6 +106,7 @@ YAML::
 ----
 ====
 
+[summary="Marshal with univocityFixed, padding and univocityHeader lengths, in Java, XML and YAML",summary-hash=0471e27f]
 === Usage example: marshalling a Map into fixed-width format
 
 [tabs]
@@ -148,6 +153,7 @@ YAML::
 ----
 ====
 
+[summary="Marshal with univocityTsv in Java, XML and YAML",summary-hash=1936bef7]
 === Usage example: marshalling a Map into TSV format
 
 [tabs]
@@ -189,6 +195,7 @@ YAML::
 ----
 ====
 
+[summary="Unmarshal reads an InputStream; asMap for a list or a Map per row; lazyLoad to collect all rows or read them with an iterator",summary-hash=749f1b27]
 == Unmarshalling usages
 
 The unmarshalling uses an `InputStream` in order to read the data.
@@ -204,6 +211,7 @@ All the rows can either:
 * be collected at once into a list (`lazyLoad` option with `false`);
 * be read on the fly using an iterator (`lazyLoad` option with `true`).
 
+[summary="Unmarshal with univocityCsv, headerExtractionEnabled=true and asMap=true, in Java, XML and YAML",summary-hash=464a1ddf]
 === Usage example: unmarshalling a CSV format into maps with automatic headers
 
 [tabs]
@@ -247,6 +255,7 @@ YAML::
 ----
 ====
 
+[summary="Unmarshal with univocityFixed and univocityHeader lengths into lists, in Java, XML and YAML",summary-hash=26fdee16]
 === Usage example: unmarshalling a fixed-width format into lists
 
 [tabs]

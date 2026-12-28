@@ -29,12 +29,14 @@ This means you can monitor your Camel applications and gather statistics at 4-ti
 ** step(s) level
 *** processor(s) level
 
+[summary="The table of options of the Step EIP",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the Step EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
@@ -42,6 +44,7 @@ include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
 
+[summary="Group processors into a named step: step(name) with end() in Java, the step tag with id in XML, the step node (not steps) in YAML; multiple steps",summary-hash=48898deb]
 == Using Step EIP
 
 [tabs]
@@ -164,6 +167,7 @@ YAML::
 ----
 ====
 
+[summary="Steps are registered in JMX under type=steps; dumpStepStatsAsXml operation on the CamelContext or Route mbeans",summary-hash=985dd709]
 === JMX Management of Step EIP
 
 Each Step EIP is registered in JMX under the `type=steps` tree, which allows monitoring

@@ -23,6 +23,7 @@ You can use this in all of Camel's runtime such as Spring Boot, Quarkus, Camel M
 If you use classic Spring `<beans>` XML files then you must use the `camel-jaxb-dsl`,
 which comes out of the box when using `camel-spring-xml`.
 
+[summary="Link to the DSL page of the user manual",summary-hash=2c16a878]
 == See Also
 
 See xref:manual:ROOT:dsl.adoc[DSL]

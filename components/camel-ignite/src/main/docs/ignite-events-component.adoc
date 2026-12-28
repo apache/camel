@@ -24,6 +24,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Needs an Ignite node; events lists EventType names such as EVT_CACHE_OBJECT_PUT, comma separated; includeEventTypes must enable them; YAML",summary-hash=92f3b9b2]
 == Usage
 
 The component needs an Ignite node: xref:ignite-summary.adoc[Ignite] describes the ways to give it one.

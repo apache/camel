@@ -3,6 +3,7 @@
 
 xref:ROOT:aws2-s3-component.adoc[Back to AWS S3 Component]
 
+[summary="Set operation on the URI and the key in CamelAwsS3Key; bucket-level operations need no key; CamelAwsS3OverrideBucketName, keyName; Java, XML, YAML",summary-hash=b47b844d]
 == Common Pattern
 
 Most producer operations follow the same pattern: set the `operation` parameter on the endpoint URI,
@@ -59,6 +60,7 @@ don't require a key header — just set the `operation` parameter.
 The operations take the bucket from the endpoint URI, unless the `CamelAwsS3OverrideBucketName` header is set,
 and the key from the `keyName` option, unless the `CamelAwsS3Key` header is set.
 
+[summary="getObject with a CamelAwsS3Key built from the message; NoSuchKeyException, headObject, headBucket CamelAwsS3BucketExists; listObjects then split",summary-hash=ade68ee6]
 === Getting an object whose key is known at runtime
 
 The consumer gets the objects that it lists in the bucket, or the one object of its `fileName` option, whose key is
@@ -162,6 +164,7 @@ YAML::
 ----
 ====
 
+[summary="Table of all producer operations: buckets, objects, getObjectRange, copyObject, presigned links, tagging, ACL, versioning, policy, upload",summary-hash=582f3447]
 == Operations Reference
 
 [width="100%",cols="3,5,3",options="header"]
@@ -286,11 +289,13 @@ YAML::
 |
 |===
 
+[summary="Operations needing special setup: paging, upload, multipart, copy, range, download links, bulk delete, Glacier restore, bucket policy",summary-hash=d7d20d03]
 == Operation Details
 
 This section covers operations that require special configuration beyond the common pattern.
 
 [[listPaging]]
+[summary="Pages of 1,000 objects or 10,000 buckets; CamelAwsS3MaxKeys, CamelAwsS3IsTruncated, CamelAwsS3ContinuationToken; loopDoWhile example",summary-hash=a5747681]
 === Paging listObjects and listBuckets
 
 Amazon S3 answers `listObjects` and `listBuckets` one page at a time: `listObjects` returns at most 1,000 objects per
@@ -319,6 +324,7 @@ In POJO mode the token is read from the `ListObjectsV2Request` body, and the pro
 the answer.
 
 [[uploadObject]]
+[summary="Upload the body with no operation set and the key in CamelAwsS3Key; tag it after with putObjectTagging and CamelAwsS3ObjectTags",summary-hash=3bdc6c98]
 === Upload (Single Upload)
 
 Upload a file to S3 based on the body content:
@@ -386,6 +392,7 @@ from("direct:start")
 ----
 
 [[multipartUpload]]
+[summary="Large files with multiPartUpload=true and partSize, plus autoCreateBucket; Java example",summary-hash=215c1bff]
 === Multipart Upload
 
 For large files, use multipart upload with configurable part size:
@@ -399,6 +406,7 @@ from("direct:start")
 ----
 
 [[copyObject]]
+[summary="Copy between buckets with CamelAwsS3BucketDestinationName, CamelAwsS3Key and CamelAwsS3DestinationKey headers; Java, XML, YAML",summary-hash=90a81f36]
 === copyObject
 
 Copy an object between buckets using destination headers:
@@ -461,6 +469,7 @@ YAML::
 This copies the object `camelKey` from `mycamelbucket` to `camelDestinationBucket` with the key `camelDestinationKey`.
 
 [[getObjectRange]]
+[summary="Download a byte range with the CamelAwsS3RangeStart and CamelAwsS3RangeEnd headers; Java example of the first 10 bytes",summary-hash=20fc038b]
 === getObjectRange
 
 Download a specific byte range from an object using the `CamelAwsS3RangeStart` and `CamelAwsS3RangeEnd` headers:
@@ -478,6 +487,7 @@ from("direct:start")
 This returns the first 10 bytes (0 to 9) of the object.
 
 [[createDownloadLink]]
+[summary="Presigned download URL; accessKey, secretKey and region required with an autowired client; checksum validation breaks browsers; createUploadLink",summary-hash=b530e8c7]
 === createDownloadLink
 
 Generate a presigned download URL. Parameters `accessKey`, `secretKey`, and `region` are mandatory
@@ -496,6 +506,7 @@ NOTE: If checksum validations are enabled, the URL will no longer be browser com
 The same pattern applies to `createUploadLink`.
 
 [[deleteObjects]]
+[summary="Delete many objects in one request with a List of keys in the CamelAwsS3KeysToDelete header",summary-hash=9e9a2232]
 === deleteObjects
 
 Delete multiple objects in a single request. Requires a `List<String>` of keys via the `CamelAwsS3KeysToDelete` header:
@@ -512,6 +523,7 @@ from("direct:start")
 ----
 
 [[restoreObject]]
+[summary="Restore a Glacier-archived object with the CamelAwsS3RestoreDays and CamelAwsS3RestoreTier headers",summary-hash=393ac081]
 === restoreObject
 
 Restore an archived object from Glacier storage:
@@ -527,6 +539,7 @@ from("direct:start")
 ----
 
 [[putBucketPolicy]]
+[summary="Set a bucket policy from a JSON string in the CamelAwsS3BucketPolicy header",summary-hash=7530890d]
 === putBucketPolicy
 
 Set a bucket policy using a JSON policy string via the `CamelAwsS3BucketPolicy` header:
@@ -545,8 +558,10 @@ from("direct:start")
     .to("mock:result");
 ----
 
+[summary="The least IAM policy actions the producer and the consumer need, as JSON policies",summary-hash=e3b0c442]
 == Minimum IAM Permissions
 
+[summary="IAM policy for the producer: s3:PutObject and s3:ListBucket, plus s3:CreateBucket for bucket auto-creation",summary-hash=5a6fe1a8]
 === Producer
 
 For making the producer work, you'll need at least PutObject and ListBuckets permissions:
@@ -596,6 +611,7 @@ If using bucket auto-creation, add the CreateBucket permission:
 }
 ----
 
+[summary="IAM policy for the consumer: s3:ListBucket, s3:GetObject and s3:DeleteObject, needed because of deleteAfterRead",summary-hash=881ac937]
 === Consumer
 
 For making the consumer work, you'll need at least GetObject, ListBucket, and DeleteObject permissions:

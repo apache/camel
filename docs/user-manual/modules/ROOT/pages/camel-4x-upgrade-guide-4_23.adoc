@@ -15,60 +15,84 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 === Removed Components, Languages, and Tools
 
-==== camel-csimple, camel-csimple-joor and csimple-maven-plugin
+==== camel-csimple, camel-csimple-joor, camel-csimple-maven-plugin - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `csimple` (compiled simple) language was deprecated in 4.19. Use the `simple` language instead.
 
-==== camel-archetype-spring
+==== camel-archetype-spring - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Maven archetype `camel-archetype-spring` was deprecated in 4.17. Use spring boot instead.
 
-==== camel-catalog-lucene
+==== camel-catalog-lucene - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The maven plugin was deprecated in 4.12. The catalog now has built-in suggestions (see `camel-catalog` below).
 
-==== camel-digitalocean
+==== camel-digitalocean - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The component camel-digitalocean was deprecated in 4.21. The java library used has been unmaintained for several years and there is no replacement.
 
-==== camel-hazelcast-atomicvalue
+==== camel-hazelcast-atomicvalue - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The component `camel-hazelcast-atomicvalue` was deprecated in 4.19.0.
 
 In hazelcast 5.5+, the CP subsystem is only available in the enterprise edition of hazelcast. `hazelcast-pncounter` is a partial replacement.
 
-==== camel-headersmap
+==== camel-headersmap - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The component camel-headersmap was deprecated in 4.21. The default `CaseInsensitiveMap` in camel-core
 uses a custom O(1) hash table with zero-allocation lookups and header key deduplication, making the external
 cedarsoftware `java-util` dependency unnecessary. Simply remove the `camel-headersmap` dependency from your
 project — the core implementation now provides equivalent or better performance.
 
-==== camel-iec60870
+==== camel-iec60870 - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 `camel-iec60870` was deprecated in 4.21. The library used to implement it NeoScada is no more maintained since
 2021. There are no alternatives in Java with compatible license.
 
-==== camel-irc
+==== camel-irc - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The component camel-irc was deprecated in 4.21. The library used had no stable release since 2007. There is no Java library very active for this protocol.
 
-==== camel-ironmq
+==== camel-ironmq - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The component camel-ironmq was deprecated in 4.21. The official library used has been unmaintained since 2017
 All the other client libraries (in other languages) are unmaintained since the same amount of time.
 The whole iron-io GitHub organization has almost no activity.
 
-==== camel-joor
+==== camel-joor - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The language `joor` was deprecated in 4.3.
 The language `java` can be used in-place. It was a renaming. Joor is used underneath for `java` expression.
 
-==== camel-json-patch
+==== camel-json-patch - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-json-patch` was deprecated in 4.19. The library it uses is not actively maintained and this module does not work with Jackson 3.
 
-==== camel-langchain4j-tools 
+==== camel-langchain4j-tools - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-langchain4j-tools` component was deprecated in 4.19. Use `camel-ai-tool` to define tools
 and `camel-langchain4j-agent` for tool-calling with LangChain4j models.
@@ -104,7 +128,9 @@ Add the `camel-ai-tool` dependency to your project:
 </dependency>
 ----
 
-==== camel-leveldb
+==== camel-leveldb - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 `camel-leveldb` was deprecated in 4.18. `leveldb` library is no more maintained and it exists several alternatives for file-based database nowadays.
 
@@ -114,7 +140,9 @@ xref:components::sql-component.adoc#_using_the_jdbc_based_aggregation_repository
 and xref:components:eips:aggregate-eip.adoc#_aggregate_with_persistent_repository[Aggregate with persistent repository].
 The groups stored in a LevelDB file are not migrated: let the aggregator complete them before you upgrade.
 
-==== camel-reactive-executor-tomcat
+==== camel-reactive-executor-tomcat - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-reactive-executor-tomcat` component has been deprecated in 4.22. It is now removed.
 
@@ -126,11 +154,15 @@ this executor is functionally identical to the built-in `DefaultReactiveExecutor
 To migrate, remove the `camel-reactive-executor-tomcat` dependency from your project. Camel will
 automatically use the default reactive executor.
 
-==== camel-reactive-executor-vertx
+==== camel-reactive-executor-vertx - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-reactive-executor-vertx` component was deprecated in 4.21. The component has been in an experimental state for a long time and no user feedback has been received to justify continued maintenance.
 
-==== camel-splunk
+==== camel-splunk - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-splunk` component was deprecated in 4.19. The Splunk Java SDK it depends on is no longer actively maintained.
 
@@ -152,17 +184,23 @@ until it is removed.
 
 NOTE: `camel-splunk-hec` is NOT deprecated and remains actively maintained.
 
-==== camel-threadpoolfactory-vertx
+==== camel-threadpoolfactory-vertx - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The component camel-threadpoolfactory-vertx was deprecated in 4.21. The component has been in an experimental state for a long time and no user feedback has been received to justify continued maintenance.
 
-==== camel-zeebe
+==== camel-zeebe - removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 `camel-zeebe` component was deprecated in 4.19 and has a straightforward replacement with `camel-camunda`. It is removed in 4.23.
 
 === Deprecated Components and Features
 
-==== Exchange Pooling deprecated
+==== camel-core - Exchange pooling is deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 Exchange pooling (`exchangeFactory=pooled`) is deprecated and will be removed in a future release.
 The following classes are deprecated:
@@ -186,7 +224,9 @@ To migrate, remove the `camel.main.exchange-factory=pooled` property (and any re
 properties) from your `application.properties`. Camel will use the default prototype mode which creates a
 new exchange per message. A `WARN` is logged at startup if pooled mode is still configured.
 
-==== MemoryIdempotentRepository and MemoryAggregationRepository deprecated
+==== camel-core - MemoryIdempotentRepository and MemoryAggregationRepository are deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 `MemoryIdempotentRepository` and `MemoryAggregationRepository` are deprecated in favor of the new
 `KeyValueIdempotentRepository` and `KeyValueAggregationRepository` adapters wrapping a
@@ -268,7 +308,9 @@ unchanged — they still reference the bean by its name.
 
 The deprecated classes continue to work but will be removed in a future release.
 
-==== camel-minio
+==== camel-minio - deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 The Minio GitHub repository has been archived on the 25th April 2026.
 The container images were removed from Docker Hub on September 2026.
@@ -277,6 +319,8 @@ MinIO is S3-compatible, so existing deployments can migrate to the `camel-aws2-s
 `aws2-s3://mybucket?overrideEndpoint=true&uriEndpointOverride=http://localhost:9000&forcePathStyle=true&accessKey=...&secretKey=...`
 
 ==== camel-yaml-dsl - Pipe (kind: Pipe) support is deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 Loading Camel K `kind: Pipe` resources (formerly `KameletBinding`), typically from a `.pipe.yaml` file, is
 deprecated in the YAML DSL and will be removed in a future release. Loading such a file now logs a deprecation
@@ -318,6 +362,8 @@ becomes:
 
 ==== camel-catalog - did-you-mean suggestions by default, camel-catalog-suggest deprecated
 
+[.upgrade-impact-behavior]#Behavior change#
+
 `CamelCatalog` now suggests the closest option names (and enum values) by default when validation finds an
 unknown one, using the new edit-distance based `org.apache.camel.catalog.impl.EditDistanceSuggestionStrategy`
 from `camel-core-catalog`. Before, suggestions were only produced when a `SuggestionStrategy` had been set
@@ -333,6 +379,8 @@ and a name with a typo lists the names a few edits away, whereas Soundex matched
 longer `showAll`).
 
 ==== camel-tensorflow-serving - the Target and Credentials headers are deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 `TensorFlowServingConstants.TARGET` (`CamelTensorFlowServingTarget`) and
 `TensorFlowServingConstants.CREDENTIALS` (`CamelTensorFlowServingCredentials`) are deprecated. Both
@@ -350,6 +398,8 @@ compatibility and are now marked deprecated in the component metadata.
 
 ==== camel-elasticsearch, camel-opensearch - the maxRetryTimeout option is deprecated
 
+[.upgrade-impact-deprecation]#Deprecation#
+
 The `maxRetryTimeout` endpoint and component option is deprecated in both `camel-elasticsearch` and
 `camel-opensearch`. It was a leftover from the old low-level Elasticsearch REST client
 (`setMaxRetryTimeoutMillis`), which no longer exists in the client these components use today, so setting
@@ -359,7 +409,9 @@ behaviour is unchanged.
 
 === Breaking Changes
 
-==== @PropertyInject - an invalid property value is an error (Breaking change)
+==== camel-core - @PropertyInject: an invalid property value is an error
+
+[.upgrade-impact-breaking]#Breaking#
 
 When a property injected with `@PropertyInject` has a value that cannot be converted to the type of the field or
 parameter, the injection now fails. Prior to Camel 4.23 the `defaultValue` was silently used instead, so a mistake in
@@ -370,7 +422,9 @@ This can break an application that has such an invalid value configured and work
 good enough, as it now fails when starting. To keep the previous result, correct the configured value, or remove the
 property so the `defaultValue` is used.
 
-==== @PropertyInject - the separator is a plain string (Breaking change)
+==== camel-core - @PropertyInject: the separator is a plain string
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `separator` of `@PropertyInject`, which splits the value into an array, a collection or a map, was used as a
 regular expression: a separator such as `|` split the value into single characters, and `.` gave no values at all.
@@ -379,7 +433,9 @@ escaped a separator to work around this (for example `separator = "\\|"`) must n
 (`separator = "|"`). A separator that relied on a regular expression (such as `+separator = "\\s*;\\s*"+`) is no
 longer supported; use the plain separator (the values are trimmed).
 
-==== camel-cloudevents - data of the application-cloudevents+json data type (Breaking change)
+==== camel-cloudevents - application-cloudevents+json writes data according to datacontenttype
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `application-cloudevents+json` data type now writes the body according to the `datacontenttype` of the event
 (CloudEvents JSON format, section 3.1): with a declared JSON content type (a `Content-Type` or
@@ -394,7 +450,9 @@ Component CloudEvent data types that declare `application/octet-stream` or `text
 `aws-cloudtrail` or `google-pubsub`) therefore no longer nest a JSON body: set the `CamelCloudEventDataContentType`
 header to `application/json` before `application-cloudevents+json` to keep it nested.
 
-==== camel-mybatis - a String or byte[] body is one parameter (Breaking change)
+==== camel-mybatis - a String or byte[] body is one parameter
+
+[.upgrade-impact-breaking]#Breaking#
 
 With `statementType=Insert`, `Update` or `Delete`, a `String` body (or input header) is now passed to the statement as
 one parameter, also when it contains commas or is blank, and so is a `byte[]`. MyBatis wraps an array parameter into a
@@ -403,7 +461,9 @@ comma and the statement ran once for each part (once for each byte of a `byte[]`
 Collections, iterators and other arrays (including `int[]`, `long[]` and other primitive arrays) still run the statement
 once per element; send a `List` to run it once per value.
 
-==== camel-mybatis, camel-sql - onConsume does not run for a failed or rollback only exchange (Breaking change)
+==== camel-mybatis, camel-sql - onConsume does not run for a failed or rollback only exchange
+
+[.upgrade-impact-breaking]#Breaking#
 
 The camel-mybatis consumer no longer runs the `onConsume` statements for a row whose exchange failed or was marked
 rollback only: the row is consumed again by the next poll, so a row that always fails is now processed at every poll.
@@ -412,29 +472,39 @@ camel-sql consumer now runs `onConsumeFailed` instead of `onConsume` for a rollb
 `onConsumeFailed` is not set, so the row is consumed again by the next poll). With `transacted=true` both consumers now
 break out of the batch at a rollback only exchange, as they do at a failed one.
 
-==== camel-djl (Breaking change)
+==== camel-djl - object detection reports absolute coordinates
+
+[.upgrade-impact-breaking]#Breaking#
 
 DJL library dependency has been upgraded to 0.37+
 Object detection with this version is now reporting coordinates of spotted elements with absolute values instead of a value fraction between 0 and 1.
 If you do not manipulate the result directly you will be fine as the internal DJL Image converter has been updated. you are impacted if you use the provided result in your own code.
 
-==== camel-barcode - the hint maps are read-only (Breaking change)
+==== camel-barcode - the hint maps are read-only
+
+[.upgrade-impact-breaking]#Breaking#
 
 The maps returned by `BarcodeDataFormat.getWriterHintMap()` and `getReaderHintMap()` are now read-only views, so
 changing them throws an `UnsupportedOperationException`. Such changes were lost when the data format started (again),
 since the hints are computed at start. Use `addToHintMap` and `removeFromHintMap` instead.
 
-==== camel-debezium-oracle (breaking change)
+==== camel-debezium-oracle - the logMiningBuffer rollbacks options are removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The parameters `logMiningBufferEhcacheRollbacksConfig`, `logMiningBufferInfinispanCacheRollbacks` have been removed due to the upgrade of Debezium to 3.6.3.Final.
 
-==== camel-iggy - breaking change
+==== camel-iggy - the replicationFactor option is removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 Client dependency has been upgraded to 0.9.0.
 The URI parameter `replicationFactor` has been removed. It was removed from Iggy API. It wasn't used anyway in Iggy code.
 New parameter `iggyHeaderOptions` has been added. Each key is specific to the implementation chosen and there is no API or documentation for them. So providing the possibility to use it but you have to look to the internals of Iggy.
 
-==== camel-ibm-cos
+==== camel-ibm-cos - the CACHE_CONTROL header name is corrected
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `CACHE_CONTROL` header constant's value has been corrected from the misspelled `CamelIBMCOSContentControl`
 to `CamelIBMCOSCacheControl`, so the header name matches the Cache-Control metadata it carries. This is a
@@ -443,6 +513,8 @@ breaking change for routes that reference the header by its literal string name:
 `IBMCOSConstants.CACHE_CONTROL` constant are unaffected.
 
 ==== camel-debezium-oracle - the databaseOutServerName option is removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 `databaseOutServerName` is gone from the `debezium-oracle` endpoint and component options. It mapped to
 Debezium's `database.out.server.name`, which Debezium deprecated in favour of `xstream.out.server.name`.
@@ -453,7 +525,9 @@ was published as a second, undocumented spelling of the same setting. Routes tha
 `databaseOutServerName` should use `xstreamOutServerName` instead; it configures the same XStream outbound
 server and is unchanged.
 
-==== camel-mustache, camel-chunk - potential breaking change
+==== camel-mustache, camel-chunk - header names renamed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Exchange header constants in `MustacheConstants` and `ChunkConstants` have been renamed to
 follow the Camel naming convention used across the rest of the component catalog (so that they are
@@ -489,7 +563,9 @@ are unaffected. Routes that set the header by its literal string name, or that u
 `allowTemplateFromHeader=true` with the old header names, must switch to the new `Camel`-prefixed
 names.
 
-==== camel-pqc - Bouncy Castle 1.86 (Breaking change)
+==== camel-pqc - Bouncy Castle 1.86
+
+[.upgrade-impact-breaking]#Breaking#
 
 Camel now uses Bouncy Castle 1.86, which removes the legacy implementations of several post-quantum
 algorithms from the `BCPQC` provider.
@@ -523,7 +599,9 @@ Code that creates key material itself has to follow the same move: the `CMCEPara
 `CMCEParameterSpec`, `FrodoKEMParameterSpec`, `MLKEMParameterSpec`, `MLDSAParameterSpec` and
 `SLHDSAParameterSpec` of `org.bouncycastle.jcajce.spec` with the `BC` provider instead.
 
-==== camel-milo - potential breaking change
+==== camel-milo - samplingInterval default and dataChangeFilterDeadbandType type changed
+
+[.upgrade-impact-breaking]#Breaking#
 
 Since 4.16, the `samplingInterval` default of 0.0 was ignored and milo's own `OpcUaMonitoredItem` default of 1000 ms
 was used. Now the parameter is used again, but the default is changed to 1000.0 to take the previous behaviour
@@ -536,7 +614,9 @@ The parameter `dataChangeFilterDeadbandType` changes type from `UInteger` to `In
 This changes the public `MonitorFilterConfiguration` getter/setter and the endpoint-DSL builder method, so Java code
 passing a `UInteger` will no longer compile.
 
-=== Apache Avro trusted packages
+=== camel-avro, camel-avro-rpc - Apache Avro 1.12.2 trusted packages
+
+[.upgrade-impact-breaking]#Breaking#
 
 Camel now uses Apache Avro 1.12.2. Avro validates classes resolved from schemas
 and no longer trusts application packages by default. The `camel-avro` data format
@@ -584,6 +664,8 @@ Do not use `+*+`, as it disables Avro's class-loading protection.
 
 === JSON data formats - marshal a body that is already JSON text
 
+[.upgrade-impact-behavior]#Behavior change#
+
 `marshal` with a JSON data format (`marshal: json`, with Jackson, Jackson 3, Gson, JSON-B or Fastjson) now writes a body
 that is already the JSON text as it is, instead of serializing it as a Java object:
 
@@ -599,7 +681,9 @@ string literal can wrap the value in an object, or set the body to the quoted te
 
 === camel-console
 
-==== Kamelet routes in context and route-topology consoles
+==== camel-console - Kamelet routes in context and route-topology consoles
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `context` developer console no longer counts routes created by Kamelets in its `routesTotal` and `routesStarted`
 statistics (nor in the `Routes:` line of its text output). A Kamelet is implemented as a route inside the Kamelet, and
@@ -635,7 +719,9 @@ had started, so a capacity larger than the default broke the console (`Queue ful
 for `trace` and `receive`, 25-1000 for `event` and `sql-trace`) now fails at startup with an `IllegalArgumentException`,
 also when it is lower than the minimum, which was accepted before.
 
-==== Variables dev console JSON response shape
+==== camel-console - Variables dev console JSON response shape
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `variables` dev console (`/q/dev/variables`) no longer returns a JSON object keyed by each
 variable repository's id. It now returns a fixed shape, so the response has a documented,
@@ -666,7 +752,9 @@ shape. The `camel get variable` CLI command has already been updated accordingly
 
 === camel-core - Core Engine and Lifecycle
 
-==== http and https resources are now resolved with a timeout
+==== camel-core - http and https resources are now resolved with a timeout
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Loading a resource from an `http:` or `https:` location - a Groovy script, an XSLT stylesheet, a Velocity template,
 or anything else resolved through `ResourceHelper` - previously used the JDK defaults, which are to wait indefinitely
@@ -685,7 +773,9 @@ camel.resource.http.connect-timeout = 10000
 camel.resource.http.read-timeout = 30000
 ----
 
-==== Internal processor advices
+==== camel-core - Internal processor advices: after runs when a before fails
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When a `CamelInternalProcessorAdvice` fails in its `before` method, then the `after` method is now executed
 for the advices whose `before` was already executed. Previously they were skipped, which could leave the exchange
@@ -694,7 +784,9 @@ counted as inflight and its unit of work not done. The same now happens when the
 An exception thrown from the `after` method of an advice no longer replaces the exception the exchange has already
 failed with. Instead, it is added as a suppressed exception to the existing exception.
 
-==== Stream caching deletes spooled file after other onCompletions
+==== camel-core - Stream caching deletes spooled file after other onCompletions
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When stream caching spools a message body to disk, the temporary file is deleted by an on completion
 (`Synchronization`) of the exchange. This on completion now has the order `Ordered.LOWEST`, instead of the default
@@ -709,7 +801,9 @@ onCompletion can therefore read a spooled body, also with `parallelProcessing`. 
 an on completion with the order `Ordered.LOWEST` that was added after the onCompletion EIP (for example the close
 of a JPA `EntityManager` used later in the route) used to run before the onCompletion, and now runs after it.
 
-==== Context reload now re-applies placeholder based component options
+==== camel-core - Context reload now re-applies placeholder based component options
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When a context reload is triggered, for example by one of the vault components detecting that a secret was rotated,
 Camel now also re-applies the `camel.component.`, `camel.dataformat.` and `camel.language.` options whose configured
@@ -731,7 +825,9 @@ Components implementing `SecretRotationAware`, such as `camel-jdbc`, `camel-sql`
 connection pool(s) on every context reload — not only on vault-detected secret rotations. This includes
 JMX-triggered reloads, `camel cmd reload`, and dev-mode file-watcher reloads.
 
-==== Languages - less than with two null values, and a source from a variable
+==== camel-core - Languages: less than with two null values, and a source from a variable
+
+[.upgrade-impact-breaking]#Breaking#
 
 - The `<` operator (in the Simple language and the Java DSL `isLessThan`) is now `false` when both sides are `null`,
   as the `>` operator already was. Prior to Camel 4.23, `${header.a} < ${header.b}` was `true` when neither header
@@ -741,7 +837,9 @@ JMX-triggered reloads, `camel cmd reload`, and dev-mode file-watcher reloads.
   variable was used as a `null` input. This also applies to a `source` without a prefix, as a plain name refers to a
   variable (`source="myVar"`), and to the `source` option of the `xslt`, `xslt-saxon` and `xquery` endpoints.
 
-==== ClusteredRoutePolicy - routes are started and stopped on the policy thread
+==== camel-cluster - ClusteredRoutePolicy: routes are started and stopped on the policy thread
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When the leadership changes, `ClusteredRoutePolicy` now starts and stops its routes on its own thread, instead of on
 the thread that fires the leadership event while it holds the lock of the cluster view. This fixes a deadlock between
@@ -757,7 +855,9 @@ can no longer expect the routes to be started or stopped when the event returns,
 instead. Likewise, `isLeader()` of the policy (JMX attribute `Leader`) reflects the view right away, and the routes
 follow asynchronously.
 
-==== CamelEvent JSON serialization
+==== camel-core - CamelEvent provides JSON serialization
+
+[.upgrade-impact-info]#Good to know#
 
 `CamelEvent` now provides `asJSon()` and `toJSon(int indent)` with default implementations that
 return a minimal JSON map (`type`, optional `timestamp`, and `message`). Camel's built-in event
@@ -771,7 +871,9 @@ The Event developer console now exposes the full structured JSON payload in the 
 each event entry, while keeping the existing flat `type`, `timestamp`, `exchangeId`, and
 `message` fields for backwards compatibility.
 
-==== Property placeholders in pollEnrich
+==== camel-core - pollEnrich: property placeholders in the runtime URI are not resolved
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Camel 4.22 stopped resolving property placeholders (`{{...}}`) on the _per-message evaluated_
 recipient for `toD` and `enrich`, and said that aligning `pollEnrich` was deferred to a follow-up.
@@ -791,7 +893,9 @@ placeholder belongs there:
 entirely at runtime and may legitimately carry a placeholder that comes from configuration, so they
 continue to resolve `{{...}}` in the computed recipient.
 
-==== Circular reference through optional property placeholder is an error
+==== camel-core - Circular reference through optional property placeholder is an error
+
+[.upgrade-impact-info]#Good to know#
 
 A property placeholder that refers back to itself through an optional placeholder, such as
 `timeout={{?timeout:5000}}`, or two optional placeholders that refer to each other (`a={{?b}}` and `b={{?a}}`),
@@ -802,7 +906,9 @@ kept running at full CPU without any log. No configuration that worked before is
 To take a value from somewhere else and otherwise a default, use another key for the override, such as
 `timeout={{?timeout.override:5000}}`.
 
-==== Failed route reload restores previous routes
+==== camel-core - Failed route reload restores previous routes
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When a route file is reloaded in dev mode (`camel run --dev`, or the route watcher reload strategy in general) and
 the new content fails to load, the routes that ran before are restored right away, without the routes of the failed
@@ -814,7 +920,9 @@ A project whose routes are all in one file is covered too: the content that last
 broken save goes back to the version that was running, and the log says how many routes came from it. The file on
 disk is untouched; its next save is loaded as usual.
 
-==== Exchange cut off by route stop or reload logged as WARN
+==== camel-core - Exchange cut off by route stop or reload logged as WARN
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When a route is stopped or reloaded (for example a save in `camel run --dev`) while an exchange is in flight, and
 the graceful shutdown times out, the exchange is cut off. The error handler logged this as a failed delivery: an
@@ -823,7 +931,9 @@ ERROR with "Exhausted after delivery attempt", the message history and the stack
 reloaded" (or "the CamelContext is being stopped"), as nothing in the route failed, and a consumer that rolls back,
 such as file, delivers the message again. A level lower than WARN configured for exhausted logging is kept.
 
-==== RouteStoppingException for exchange cut off by stop
+==== camel-core - RouteStoppingException for exchange cut off by stop
+
+[.upgrade-impact-behavior]#Behavior change#
 
 An exchange cut off because its route, or the CamelContext, is being stopped (a route stop, a route reload in dev
 mode, or the graceful shutdown timing out) now fails with the new `org.apache.camel.RouteStoppingException` instead
@@ -847,7 +957,9 @@ Such a cut-off is not recorded in the error registry, as nothing in the route fa
 `camel.errorRegistry.includeRouteStopping=true` to record it as well, for example to see how often stops cut off
 work that a consumer which does not roll back may lose.
 
-==== Stopping or removing all routes is one graceful shutdown
+==== camel-core - Stopping or removing all routes is one graceful shutdown
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `RouteController.stopAllRoutes()` and `removeAllRoutes()` (which a route reload in dev mode uses) stopped the routes
 one at a time, each as its own graceful shutdown. A route that consumes from another route, such as over `direct`,
@@ -857,13 +969,17 @@ the routes are now stopped as one graceful shutdown, as when the CamelContext st
 another keeps running until the routes sending to it have completed. The shutdown timeout now applies to all the
 routes together, instead of to each route in turn.
 
-==== RoutesLoader.updateRoutes runs one call at a time
+==== camel-core - RoutesLoader.updateRoutes runs one call at a time
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Concurrent `RoutesLoader.updateRoutes` calls on one CamelContext now run one at a time instead of failing with
 `ConcurrentModificationException`. A route whose exchange calls `updateRoutes` while another `updateRoutes` call
 replaces that route now makes the stop wait until the shutdown timeout, after which the route is forced to stop.
 
-==== Recursive file watcher watches newly created directories
+==== camel-core - Recursive file watcher watches newly created directories
+
+[.upgrade-impact-info]#Good to know#
 
 The file watcher reload strategy (`camel run --dev`, the route watcher reload strategy with a recursive directory)
 registered the directory tree once at start: a directory created afterwards, such as `src/main/java/com/acme` for a
@@ -872,7 +988,9 @@ watched one is now registered as it appears, with the files already in it reload
 compile work directory (`camel.main.compileWorkDir`, `.camel-jbang/compile` for the CLI), where the runtime writes the
 class files it compiles, so a compiled source no longer triggers a reload of its own.
 
-==== Type of bean created by script or builder is optional
+==== camel-core - Type of bean created by script or builder is optional
+
+[.upgrade-impact-info]#Good to know#
 
 The `type` (class name) of a bean definition — `bean` under `beans`, `templateBean` of a route
 template, `bean` of a templated route — is no longer declared as required. It was required since the
@@ -886,7 +1004,9 @@ The XML schemas (`camel-spring.xsd`, `camel-xml-io.xsd`) and the YAML schema no 
 ran. A bean that is neither scripted nor built still needs a `type`, and the error for a missing one
 is now an `IllegalArgumentException` naming the bean instead of a `NullPointerException`.
 
-==== Bean whose class has builder() method is created via builder
+==== camel-core - Bean whose class has builder() method is created via builder
+
+[.upgrade-impact-info]#Good to know#
 
 A bean declaration (`bean` under `beans` in YAML and XML, `templateBean` of a route template, `camel.beans.` in
 Camel Main, and a `+#class:+` value in property binding) whose class has no public no-arg constructor but a public
@@ -909,7 +1029,9 @@ unknown property of a bean created through its builder names the properties the 
 `PropertyBindingSupport.setPropertiesOnTarget` now reports an unknown property with the property name and value, as
 it rethrew the `PropertyBindingException` with its null cause since 4.21, which surfaced as `NullPointerException: e`.
 
-==== Graceful shutdown waits for parallel onCompletion tasks
+==== camel-core - Graceful shutdown waits for parallel onCompletion tasks
+
+[.upgrade-impact-behavior]#Behavior change#
 
 With `onCompletion().parallelProcessing()`, stopping or suspending a route (and stopping `CamelContext`) now waits
 for the onCompletion tasks that are running or queued in its thread pool, up to the shutdown timeout, just as it
@@ -920,13 +1042,17 @@ An onCompletion with `parallelProcessing` that synchronously stops its own route
 shutdown timeout occurs, and the route is then stopped forcibly. Stop the route asynchronously instead, for example
 from a separate thread or with the Control Bus `async=true` option.
 
-==== Debugger waitForAttach option suspends message processing
+==== camel-core - Debugger waitForAttach option suspends message processing
+
+[.upgrade-impact-behavior]#Behavior change#
 
 With `camel.debug.waitForAttach=true` the backlog debugger now suspends the processing of messages at startup until a
 debugger is attached, as the option documents. Previously the option only set a flag, and messages were processed
 straight away. An application that has this option set now waits at startup until a debugger attaches.
 
-==== Event notifier exchange sent and redelivery events
+==== camel-core - Event notifier: sent and redelivery events follow their own options
+
+[.upgrade-impact-behavior]#Behavior change#
 
 An event notifier now receives the `ExchangeSentEvent` also when it does not want the `ExchangeSendingEvent`
 (with `ignoreExchangeSendingEvents=true`, or when `isEnabled` only accepts the sent event). Previously the sent
@@ -939,7 +1065,9 @@ Previously the redelivery event was ignored by the `ignoreExchangeFailedEvents` 
 An event notifier that is added after `CamelContext` has been started is now started (and it is stopped when it is
 removed).
 
-==== Scheduled poll consumer configuration
+==== camel-core - Scheduled poll consumer: delay options changed while stopped apply on restart
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `delay`, `initialDelay`, `timeUnit` and `useFixedDelay` of a scheduled poll consumer that are changed while the
 consumer is stopped (such as using JMX) are now used when the consumer is started again. Previously the values from
@@ -948,7 +1076,9 @@ the first start were kept.
 When a backoff (`backoffMultiplier`) finishes, the error counter of the consumer (used by the health checks and JMX)
 is no longer reset to 0. It is reset when a poll succeeds. The number of skipped polls is the same as before.
 
-==== Properties component locations validation
+==== camel-core - Properties component: a location with an unknown resolver fails at startup
+
+[.upgrade-impact-breaking]#Breaking#
 
 A properties location with an unknown (or misspelled) resolver, such as `Classpath:app.properties` or
 `C:\app.properties` (use `file:` for a file path), now fails when Camel is started. Previously the location was silently
@@ -958,7 +1088,9 @@ ignored. The supported resolvers are `classpath:`, `file:` and `ref:`. Mark the 
 A `;` in the path of a location (such as `file:/opt/a;b/app.properties`) is now kept as part of the path. Previously
 the path was cut off at the `;` (only `;optional=true` is an option of a location).
 
-==== ThrottlingExceptionRoutePolicy
+==== camel-core - ThrottlingExceptionRoutePolicy: setKeepOpen(true) opens the circuit at once
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `ThrottlingExceptionRoutePolicy.setKeepOpen(true)` now opens the circuit immediately and synchronously (the consumer
 is suspended before the setter returns) rather than waiting for the next `onExchangeDone()` callback.
@@ -967,7 +1099,9 @@ relied on the setter being inert until an exchange arrived must be aware of the 
 Setting `keepOpen` back to `false` remains deferred: the half-open timer attempts to close the circuit on
 its next tick (after `halfOpenAfter` milliseconds, default 30 s).
 
-==== Route reload
+==== camel-core - Route reload: changed files are found by scanning the watched folder
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Dev-mode route reloading now finds changed files by scanning the watched folder on an interval and comparing each
 file's modification time and length with the previous scan, instead of using the JDK `WatchService`. A scan reports
@@ -986,7 +1120,9 @@ only just modified for the next scan, so a save still being written is not reloa
 
 === camel-core - Enterprise Integration Patterns (EIPs)
 
-==== Aggregate EIP - optimistic locking retry delay
+==== camel-core - Aggregate EIP: optimistic locking retry delay is capped at 1 second
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When optimistic locking is enabled without configuring an `optimisticLockRetryPolicy`, the retry delay between
 attempts is now capped at 1 second, which is the documented default of `maximumRetryDelay`. Prior to Camel 4.23 the
@@ -994,7 +1130,9 @@ delay was not capped in that case and doubled on every attempt, so after a few f
 minutes or hours before trying again. To keep an uncapped delay, configure an `optimisticLockRetryPolicy` with
 `maximumRetryDelay` set to `0`.
 
-==== Circuit Breaker EIP
+==== camel-core - Circuit Breaker EIP: CamelCircuitBreakerResponseRejected is set in onFallback
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The exchange property `CamelCircuitBreakerResponseRejected` is now also set inside the `onFallback`,
 in both `camel-resilience4j` and `camel-microprofile-fault-tolerance`: `true` when the call was not attempted
@@ -1003,7 +1141,9 @@ Prior to Camel 4.23 the property was only set when there was no fallback and was
 so a fallback that tested it for `null` must now test for `true` or `false` instead.
 `CamelCircuitBreakerResponseShortCircuited` is unchanged and remains `true` whenever the fallback runs, whatever the cause.
 
-==== Convert Body, Convert Header and Convert Variable EIPs
+==== camel-core - Convert Body, Header and Variable EIPs: the configured charset wins
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When a charset is configured, such as `convertBodyTo(String.class, "UTF-8")`, then the conversion now uses that charset
 also when the message has a `CamelCharsetName` header. Previously the header took precedence, so the configured charset
@@ -1012,7 +1152,9 @@ was ignored. The header is kept on the message unchanged.
 The `CamelCharsetName` exchange property is now also restored when the conversion fails. Previously the configured charset
 was left on the exchange, where the error handler would use it.
 
-==== Aggregate EIP - completion timeout with optimistic locking
+==== camel-core - Aggregate EIP: completion timeout with optimistic locking
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When the aggregator uses optimistic locking together with `completionTimeoutExpression`, a group now records its
 completion timeout in the `CamelAggregatedTimeout` exchange property of the aggregated exchange stored in the
@@ -1024,7 +1166,9 @@ not complete by timeout until another exchange that has a completion timeout arr
 `AggregationRepository` that does not keep exchange properties never completes a group by timeout. This only affects
 optimistic locking combined with `completionTimeoutExpression`.
 
-==== Aggregate EIP - stream caching with spooling to disk
+==== camel-core - Aggregate EIP: spool files are kept until the aggregated exchange is done
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When stream caching spools message bodies to disk, the aggregator now keeps the spool files of the bodies it
 aggregates until the aggregated exchange is done. Prior to Camel 4.23 a spool file was deleted as soon as the incoming
@@ -1040,27 +1184,35 @@ With optimistic locking, or a persistent aggregation repository, the spool file 
 exchange has been added to the repository (a persistent repository has read the body at that time), and only the
 spool file of the exchange that completes a group is kept until the aggregated exchange is done.
 
-==== Variable Receive
+==== camel-core - Variable Receive: header variables of the previous message are removed
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When an EIP with `variableReceive` stores a message into a variable that already holds a message, the header variables
 of the previous message (`+header:myVar.*+`) are now removed first. Previously a header that the new message did not have
 kept its old value, so the body and the header variables of the variable could come from different messages.
 This applies to exchange, global, route and group variables.
 
-==== Weighted Load Balancer EIP
+==== camel-core - Weighted Load Balancer EIP: the ratios are validated at startup
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The distribution ratios of the weighted load balancer are now validated when the route starts. A negative ratio,
 ratios that are all `0`, or ratios whose sum is greater than `2147483647` now fail the route at startup with an
 `IllegalArgumentException`. Previously such a route started, but sending to it could hang the caller, spin a CPU,
 or send every message to the same endpoint.
 
-==== Resequencer EIP - stream resequencing and route stop
+==== camel-core - Resequencer EIP: a blocked caller fails when the route stops
+
+[.upgrade-impact-info]#Good to know#
 
 When a route with the stream resequencer stops, a caller that is blocked because the resequencer is full (`capacity`)
 now fails with a `java.util.concurrent.RejectedExecutionException`. Prior to Camel 4.23 such a caller stayed blocked,
 also after the route was stopped.
 
-==== Saga EIP - compensation and completion failures
+==== camel-core - Saga EIP: compensation and completion failures
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When a saga in `AUTO` completion mode fails and its compensation then fails as well, the exchange now keeps the
 exception that caused the compensation, and the compensation failure (a `RuntimeCamelException` with the message
@@ -1079,7 +1231,9 @@ has the status `FAILED`, instead of `COMPENSATED` or `COMPLETED`: compensating o
 reporting success. When the in-memory saga service stops, it logs a warning with the ids of the sagas that are not
 finalized, since they will not be compensated or completed.
 
-==== Intercept Send To Endpoint EIP
+==== camel-core - Intercept Send To Endpoint EIP: each route uses its own interceptor
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The interceptors of `interceptSendToEndpoint` are now registered by each route while it is running, on an endpoint that
 is wrapped once:
@@ -1101,7 +1255,9 @@ is wrapped once:
 
 The `org.apache.camel.processor.InterceptSendToEndpointCallback` class is deprecated, as it is no longer used.
 
-==== Circuit breaker fallback recovery recorded as handled
+==== camel-core - Circuit Breaker EIP: fallback recovery recorded as handled
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The error registry (`camel get errors`, the error dev console) recorded a call that failed inside a
 `circuitBreaker` and was answered by its `onFallback` as an error that was not handled, one per call, since the
@@ -1111,7 +1267,9 @@ fallback, as `doCatch` does, and the registry marks the copy's entry as handled 
 failure as handled, keeping the entry that names the node that failed. `camel get errors --handled=false` no longer
 lists such calls. The `handled` field of the entries is unchanged in shape.
 
-==== Claim Check EIP - Exchange copies get their own claim check repository
+==== camel-core - Claim Check EIP: Exchange copies get their own claim check repository
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The Claim Check EIP keeps its claim checks in a repository that belongs to the exchange. The javadoc of
 `ClaimCheckProcessor` already says that the repository is "not shared among Exchanges", but a copy of an exchange
@@ -1125,7 +1283,9 @@ still get what the parent stored, but what a part stores, removes, pushes or pop
 or to the other parts. After a Multicast or Recipient List, the parent continues with the repository of the result
 exchange (the exchange that the aggregation strategy returned), as it already did for the other exchange properties.
 
-==== Splitter EIP unwraps Exchange parts
+==== camel-core - Splitter EIP: Exchange parts are unwrapped
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Splitter EIP now unwraps parts of type `org.apache.camel.Exchange`, the same way it already unwrapped parts of
 type `org.apache.camel.Message`. When splitting a body of type `List<Exchange>`, as produced by the camel-kafka
@@ -1150,7 +1310,9 @@ The message of the part is copied into the child exchange, so the exchanges in t
 untouched and remain usable after the split, for example by the batching consumer that owns them. Exchange
 properties of the part are not carried over to the child exchange, as is already the case for `Message` parts.
 
-==== Idempotent Consumer repository lifecycle on route stop
+==== camel-core - Idempotent Consumer EIP: the repository is not stopped on route stop
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Stopping a route with an Idempotent Consumer (for example with `stopRoute` on the route controller, over JMX,
 or when a supervising route controller restarts the route) used to stop the idempotent repository as well.
@@ -1166,7 +1328,9 @@ seen, and a repository backed by a remote store keeps its connection while the r
 forget the ids, clear the repository with `IdempotentRepository.clear()` (or the `clear` JMX operation of
 the Idempotent Consumer).
 
-==== Saga step of already ended saga fails
+==== camel-core - Saga EIP: a step of an already ended saga fails
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Since 4.22, the `InMemorySagaService` removes a saga once it is completed or compensated, for example after
 its timeout, or after `saga:complete` for a `MANUAL` saga. A saga step with propagation `REQUIRED` on an exchange
@@ -1181,7 +1345,9 @@ The check applies to any `CamelSagaService` that returns no coordinator for the 
 example, a custom saga service that reads the `Long-Running-Action` header, and receives the id of a saga it does
 not know, now fails such a step instead of starting a new saga.
 
-==== inheritErrorHandler attribute on circuitBreaker and failoverLoadBalancer is String
+==== camel-core - inheritErrorHandler attribute on circuitBreaker and failoverLoadBalancer is String
+
+[.upgrade-impact-breaking]#Breaking#
 
 `CircuitBreakerDefinition.inheritErrorHandler` and `FailoverLoadBalancerDefinition.inheritErrorHandler` are now
 declared as `String` instead of `Boolean`, the same way nearly every other scalar attribute in the Camel model
@@ -1215,7 +1381,9 @@ The fluent builder `CircuitBreakerDefinition.inheritErrorHandler(boolean)` and t
 added for placeholders. Routes written in XML, YAML or the Java DSL do not need any change; the `inheritErrorHandler`
 attribute in the XML schema is now `xs:string` so a placeholder validates.
 
-==== toD now passes the raw URI to useRawUri() components
+==== camel-core - toD now passes the raw URI to useRawUri() components
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Components that override `useRawUri()` to return `true` (such as `kamelet`, `master`, and `webhook`) now
 receive the original, un-encoded URI when the endpoint is resolved dynamically via `toD`, exactly as they
@@ -1229,7 +1397,9 @@ This is a bug fix (CAMEL-24747). Routes that relied on `toD` passing the encoded
 component will now see the original raw value instead. For all other components (`useRawUri()` returns
 `false`), behaviour is unchanged.
 
-==== Recipient List releases producers of recipients not sent to
+==== camel-core - Recipient List EIP: producers of recipients not sent to are released
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The Recipient List acquires a producer for every recipient before it starts sending. When it completes before
 it has sent to every recipient (for example with `stopOnException` or a `timeout`), it now releases the
@@ -1242,7 +1412,9 @@ skipped instead of being sent to afterwards. As before, recipients that had alre
 
 === camel-core - Error Handling
 
-==== Error handler - onException when the exception changes during redelivery
+==== camel-core - Error handler: onException when the exception changes during redelivery
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When a redelivery attempt fails with a different exception than the previous attempt, the error handler now uses
 the `onException` that matches the new exception. If no `onException` matches it, the error handler's own settings
@@ -1259,7 +1431,9 @@ redeliveries and which fails 4 times before the exception changes leaves the new
 `onException(IllegalArgumentException.class).maximumRedeliveries(2)` is already exhausted and the message goes to
 the dead letter channel on the next failure.
 
-==== Error registry
+==== camel-core - Error registry: every failure of an exchange is recorded
+
+[.upgrade-impact-behavior]#Behavior change#
 
 - An error is only recorded as handled when the failure processor has handled it. Prior to Camel 4.23 an error was
   recorded as handled whenever an `onException`, dead letter channel or `doCatch` ran for it, also with
@@ -1268,14 +1442,18 @@ the dead letter channel on the next failure.
   after an error that was handled by a `doCatch`, and a failure in `onCompletion`. Prior to Camel 4.23 it kept only
   one entry per exchange, so such failures replaced or hid each other.
 
-==== Error handler - redelivery options of onException
+==== camel-core - Error handler: onException inherits the redelivery options it does not set
+
+[.upgrade-impact-behavior]#Behavior change#
 
 An `onException` that sets some of the redelivery options (such as `maximumRedeliveries`) now inherits the options it
 does not set from the error handler, as documented. Prior to Camel 4.23 (since Camel 3.17) the options it did not set
 were reset to their defaults: for example with `errorHandler(defaultErrorHandler().redeliveryDelay(0))` and
 `onException(IOException.class).maximumRedeliveries(3)`, the redeliveries were delayed 1 second each and not 0.
 
-==== Error handler - asynchronous delayed redelivery while stopping
+==== camel-core - Error handler: asynchronous delayed redelivery while stopping
+
+[.upgrade-impact-behavior]#Behavior change#
 
 With `asyncDelayedRedelivery` and `allowRedeliveryWhileStopping=false`, stopping the route (or Camel) now rejects a
 redelivery that is waiting for its delay, as it already did without `asyncDelayedRedelivery`: the exchange fails with
@@ -1283,7 +1461,9 @@ a `RejectedExecutionException` (and goes to the dead letter channel, if one is c
 Prior to Camel 4.23 the stop waited for the whole redelivery delay (or until the shutdown timeout) and the message was
 then redelivered.
 
-==== Error handler predicates that throw an exception
+==== camel-core - Error handler: predicates that throw an exception are regarded as false
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When an `onWhen`, `handled`, `continued` or `retryWhile` predicate of `onException` (or `retryWhile` of the error
 handler) throws an exception during error handling, then the error handler now logs this at `WARN` level and regards
@@ -1297,7 +1477,9 @@ exception is kept as the exception, with the exception from the predicate attach
 Previously the exception from the predicate replaced the original exception, and the `onException` outputs
 were skipped.
 
-==== Error handler onPrepareFailure that throws an exception
+==== camel-core - Error handler: a failing onPrepareFailure no longer delivers the exchange
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When the `onPrepareFailure` processor of the Dead Letter Channel or the Default Error Handler throws an exception,
 then the exchange is no longer sent to the dead letter queue (or failure processor) with that exception set on it.
@@ -1306,13 +1488,17 @@ according to `deadLetterHandleNewException` (by default `true`, so the exchange 
 With `deadLetterHandleNewException=false`, or with the Default Error Handler, the exchange fails with the new exception,
 which has the original exception attached as a suppressed exception.
 
-==== Error registry handled flag
+==== camel-core - Error registry: the handled flag is read from the exchange
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The error registry (`ErrorRegistry`) now records whether an error was handled from the exchange itself. An exception
 that is processed by an `onException` without `handled(true)` is now recorded as not handled; previously any exception
 that was processed by an `onException` or a failure processor was recorded as handled.
 
-==== doTry, doCatch and doFinally enhancements
+==== camel-core - doTry, doCatch and doFinally: validation, onWhen scope and nested blocks
+
+[.upgrade-impact-breaking]#Breaking#
 
 Route dumps now retain `doCatch` and `doFinally` blocks declared as properties of a `doTry` in YAML.
 Previously these blocks ran correctly but were omitted from the dumped route. If you compare or process
@@ -1334,7 +1520,9 @@ A nested `doTry` (or a `doTry` in a route called from a `doTry`) no longer ends 
 steps such as a `recipientList`, `multicast` or `split` after the nested `doTry` used the route error handler
 (such as redeliveries and the dead letter channel), instead of the `doCatch` of the outer `doTry`.
 
-==== onException and doCatch configuration validated at route creation
+==== camel-core - onException and doCatch configuration validated at route creation
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `onWhen` predicate of an `onException` is now created when the route is created (as with `doCatch` and
 `onCompletion`), so an invalid `onWhen` expression now fails at startup, instead of when an exception occurs.
@@ -1342,7 +1530,9 @@ The `onWhen` predicate of an `onException` is now created when the route is crea
 A class in `onException` or `doCatch` that is not an exception (such as `<exception>java.lang.String</exception>` in XML
 or YAML) now fails at startup. Previously it was accepted, and never matched any exception.
 
-==== bridgeErrorHandler no longer handles failed exchange twice
+==== camel-core - bridgeErrorHandler no longer handles failed exchange twice
+
+[.upgrade-impact-behavior]#Behavior change#
 
 With `bridgeErrorHandler=true`, an exchange that failed while being routed (and was already handled by the error
 handler of the route, such as an `onException` that does not mark it as handled) is no longer bridged to the error
@@ -1358,7 +1548,9 @@ now used, as documented. Previously the `exceptionHandler` was used.
 
 === camel-core - Languages and Expressions
 
-==== Simple language
+==== camel-core - Simple language: predicates in ${ }, map keys with a dot, and range from 0
+
+[.upgrade-impact-breaking]#Breaking#
 
 `${ }` may now hold a predicate, as the braces do in Jakarta EL, Groovy and a JavaScript template:
 `${body != null && body.size() > 0}` answers whether it matches, instead of being refused with
@@ -1416,7 +1608,9 @@ The simple catalog (`simple.json`) now spells these functions as they are writte
 `exception.stacktrace` (was `exception.stackTrace`), `throwException(msg,type)` (was `throwException(type,msg)`, the
 order the function has always used), `not(exp)`, and `setAttachment(key,exp)`.
 
-==== Tokenize language
+==== camel-core - Tokenize language: no body, skipFirst and pair mode changes
+
+[.upgrade-impact-behavior]#Behavior change#
 
 - A message without a body (or a `source` that has no value) now has no tokens, the same as an empty body.
   Prior to Camel 4.23 the tokenizer failed with a `NullPointerException`.
@@ -1429,7 +1623,9 @@ order the function has always used), `not(exp)`, and `setAttachment(key,exp)`.
 - A pair with the same start and end token is now refused when the route is created. Prior to Camel 4.23 it
   silently had no tokens.
 
-==== resolveResource option on expressions
+==== camel-core - resolveResource option on expressions
+
+[.upgrade-impact-info]#Good to know#
 
 Every expression has a new option `resolveResource` (default `false`). When `true` and the expression's result is a
 String starting with `resource:`, the named resource is loaded and its content is the result, so a script can choose
@@ -1448,7 +1644,9 @@ A name without a scheme, `resource:orderTemplate.json`, is a classpath resource.
 value and is not evaluated again. Nothing changes without the option: the `resource:` prefix on the expression
 text itself is resolved as before, and a returned value that happens to start with `resource:` stays as it is.
 
-==== Simple contains on collection and String compared with boolean
+==== camel-core - Simple language: contains on a collection, and String compared with boolean
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `contains` operator of the simple language now type coerces each element of a collection, the same way
 it already did for an array. For example `${header.ids} contains '2'` is now `true` when the header is a
@@ -1461,7 +1659,9 @@ String was equal to `false`, so `+${body} == false+` was `true` when the body wa
 
 === camel-core - Message Headers and URIs
 
-==== Message headers keep the case of their names
+==== camel-core - Message headers keep the case of their names
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A header whose name is the name of a Camel constant in another case, such as `content-type` for
 `Exchange.CONTENT_TYPE` (`Content-Type`) or `camelfilename`, keeps the name it was set with, as it did in Camel 4.20
@@ -1471,7 +1671,9 @@ the first name a header is set with is the one that is kept. Code that iterates 
 case-sensitively, such as `Exchange.CONTENT_TYPE.equals(key)` or `key.startsWith("Camel")`, no longer matches
 `content-type` or `camelfilename`, as before Camel 4.21.
 
-==== Endpoint URI normalization is order-independent
+==== camel-core - Endpoint URI normalization is order-independent
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `URISupport.normalizeUri()` computes the endpoint registry cache key so that two logically identical
 endpoint URIs (differing only in query parameter order) resolve to a single shared `Endpoint`. A fast-path
@@ -1495,14 +1697,18 @@ every `@` but the last becomes `%40`, for example `sftp://me%40example.com@host/
 Code that asserts a literal, fully-normalized endpoint URI string containing one of those characters in a
 query value may need to update the expected string to the form described above.
 
-==== Double && in endpoint URIs permitted
+==== camel-core - Double && in endpoint URIs permitted
+
+[.upgrade-impact-info]#Good to know#
 
 An endpoint URI containing `&&` is no longer rejected with `Invalid uri syntax: Double && marker found`.
 An empty query parameter, such as from `delay=250&&period=500`, is now ignored, so the URI is the same as
 `delay=250&period=500`. The old check also rejected a `&&` in the path of an endpoint, for example
 `language:simple:${header.a} == 1 && ${header.b} == 2`, which now works.
 
-==== Masking of sensitive values in endpoint URIs
+==== camel-core - Endpoint URIs: more sensitive values are masked
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `URISupport.sanitizeUri()`, which masks secrets in endpoint URIs shown in logs, events, JMX names and error
 messages, now masks some values it used to miss, so the masked form of a URI can differ from earlier releases:
@@ -1520,7 +1726,9 @@ replacing them. The keywords apply to the whole JVM and cannot be removed.
 ends at the last `@` before the path, so a password may contain `@`, and an `@` in the query of a URI is no longer
 taken as the end of a password.
 
-==== Spaces inside quoted values are kept
+==== camel-core - Spaces inside quoted values are kept
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When a list of values is split, such as the parameters of a simple function (for example `${list(' a ','b')}`),
 the arguments of `camel-exec`, or the values of a `camel-sql` IN query, the spaces inside a quoted value were removed
@@ -1528,7 +1736,9 @@ unless it was the last value. They are now kept for every value, so `${list(' a 
 and the exec argument `"arg 0 "` is passed as `arg 0 ` (with the trailing space). Spaces outside the quotes are still
 removed.
 
-==== Invalid time patterns in options are rejected
+==== camel-core - Invalid time patterns in options are rejected
+
+[.upgrade-impact-breaking]#Breaking#
 
 Numeric options such as `period`, `delay` or `timeout` accept a time pattern such as `5s` or `1h30m`. An invalid
 value is now rejected with an error when the endpoint is created. Previously it was silently turned into `0` (or
@@ -1537,12 +1747,16 @@ without any warning. The unit is now case-insensitive (`5S` is 5 seconds) and a 
 is kept as a negative value. A time pattern that is too large for an `int` option is also rejected instead of
 overflowing to a negative number.
 
-==== Simple normalizeWhitespace turns tabs and new lines into space
+==== camel-core - Simple language: normalizeWhitespace turns tabs and new lines into space
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The Simple function `${normalizeWhitespace()}` now turns every run of whitespace (including tabs and new lines) into
 a single space. Previously only runs of spaces were collapsed and a tab or new line was kept as-is.
 
-==== Header names are matched in any case
+==== camel-core - Header names are matched in any case
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Message headers are case-insensitive, and components now also match the header names they look for in any case:
 
@@ -1555,7 +1769,9 @@ Message headers are case-insensitive, and components now also match the header n
 
 === camel-core - Rest DSL
 
-==== Rest DSL response Content-Type
+==== camel-core - Rest DSL: response Content-Type taken from produces again
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Under json or xml binding, a response without a Content-Type header again takes it from the `produces` of the rest
 verb, as before Camel 4.18.4 and 4.22.0. Those releases used `application/json` (or `application/xml`) whenever the
@@ -1563,7 +1779,9 @@ binding mode allowed it and marshalled the body, so a verb producing `text/plain
 a binary body failed. When `produces` lists several media types, the first json (or xml) type is used, otherwise the
 first one. Wildcards such as `+*/*+` are skipped, falling back to `application/json` or `application/xml`.
 
-==== Rest DSL - consumes and produces from the binding mode of the rest configuration
+==== camel-core - Rest DSL: consumes and produces from the binding mode of restConfiguration
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When a verb has `type` or `outType` and the binding mode is `json`, `xml` or `json_xml`, the verb's `consumes` and
 `produces` are set to the matching media types if they are not already set. This now also happens when the binding
@@ -1571,7 +1789,9 @@ mode is only set with `restConfiguration()`, as it already did when it is set on
 With `clientRequestValidation` enabled, such a verb now rejects a request with another `Content-Type` (415) or
 `Accept` (406) header.
 
-==== Rest DSL - client validation, verb ids and inlined routes
+==== camel-core - Rest DSL: client validation, verb ids and inlined routes
+
+[.upgrade-impact-breaking]#Breaking#
 
 - `clientResponseValidation` now also validates the response when the binding mode is `off`, the response has no
   body, or binding was skipped because of an error code (`skipBindingOnErrorCode`). Before, the response was only
@@ -1590,14 +1810,18 @@ With `clientRequestValidation` enabled, such a verb now rejects a request with a
   the default). It stays a route of its own, and the rest services call it. Before, its outputs were inlined into all
   the rest services, which then shared the same EIP definitions.
 
-==== REST client request validation and binary bodies
+==== camel-core - Rest DSL: client request validation keeps binary bodies
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When `clientRequestValidation` is enabled and the REST service declares a required body, the incoming
 message body is no longer replaced with a `String` version of itself. That conversion corrupted binary
 payloads such as `application/octet-stream`. The body is still read to check that it is present, using
 stream caching so it stays re-readable, but it now keeps its original type.
 
-==== required attribute on rest param and route template parameter is String
+==== camel-core - required attribute on rest param and route template parameter is String
+
+[.upgrade-impact-breaking]#Breaking#
 
 `ParamDefinition.required` (the rest DSL `param`) and `RouteTemplateParameterDefinition.required`
 (the `templateParameter` of a route template) are now declared as `String` instead of `Boolean`, the
@@ -1634,7 +1858,9 @@ was added for placeholders. Routes written in XML, YAML or the Java DSL do not n
 
 === camel-core - Route Templates and Route Configurations
 
-==== routeConfiguration named onCompletion fires once per exchange in Java DSL
+==== camel-core - routeConfiguration named onCompletion fires once per exchange in Java DSL
+
+[.upgrade-impact-behavior]#Behavior change#
 
 In the Java DSL, `routeConfiguration("myconfig").onCompletion()` previously set `routeScoped=false`
 unconditionally, which caused the `onCompletion` to be skipped when the opted-in route was called
@@ -1649,7 +1875,9 @@ opted-in route is called several times in the same exchange.
 If your application relied on the (broken) behavior where `onCompletion` was silently skipped for
 named configurations in indirect call chains, you may now observe it firing where it did not before.
 
-==== Route templates
+==== camel-core - Route templates: configurers, node ids and template beans
+
+[.upgrade-impact-breaking]#Breaking#
 
 - When both the route template (`configure`) and the `TemplatedRouteBuilder` (`configure`) have a configurer, then
   both are now called (the template first). Prior to Camel 4.23 only the configurer of the template was called.
@@ -1664,7 +1892,7 @@ named configurations in indirect call chains, you may now observe it firing wher
   the first route are now kept as beans of the caller, so the later routes share these instances instead of each
   getting new ones. Use a new `RouteTemplateContext` per route to get new template beans for each route.
 
-===== A route id that is already used (Breaking change)
+===== A route id that is already used
 
 Creating a route from a route template (`TemplatedRouteBuilder`, `templatedRoute`, `addRouteFromTemplate`, or a
 Kamelet endpoint with a route id) with the id of an existing route that was not created from the same template (a
@@ -1678,7 +1906,9 @@ and how a route from a template is updated with other parameters.
 
 === camel-core - Security and JSSE
 
-==== XmlConverter SAX parser factory external entity disabling
+==== camel-xml-jaxp - XmlConverter SAX parser factory disables external entities and DTDs
+
+[.upgrade-impact-breaking]#Breaking#
 
 `XmlConverter.createSAXParserFactory()` now also disables external parameter entities and external
 DTD loading:
@@ -1697,7 +1927,9 @@ set here, because that would reject input that parses today. Routes that genuine
 an external DTD or parameter entity through this converter must supply their own
 `SAXParserFactory`.
 
-==== JSSE utility (SSLContextParameters) filter and SNI improvements
+==== camel-core - JSSE utility (SSLContextParameters) filter and SNI improvements
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A filter (such as `cipherSuitesFilter` or `namedGroupsFilter`, or `camel.ssl.cipherSuitesExclude` and
 `camel.ssl.namedGroupsExclude`) with only exclude patterns now includes all the other available values. Previously it
@@ -1713,7 +1945,9 @@ handshake fail. Configure the signature schemes explicitly instead.
 The SNI host names of the client parameters are now also set on the `SSLEngine` (used by components such as
 camel-netty). Previously they were only set on an `SSLSocket`.
 
-==== Default TLS protocols and cipher suites of SSLContextParameters
+==== camel-core - SSLContextParameters: TLSv1, TLSv1.1 and 3DES excluded by default
+
+[.upgrade-impact-breaking]#Breaking#
 
 The default secure socket protocols filter of `SSLContextParameters` now also excludes `TLSv1` and `TLSv1.1` (so
 `TLSv1.2` is the minimum), and the default cipher suites filter also excludes the `3DES` cipher suites. The default
@@ -1725,6 +1959,8 @@ configuration).
 To use an older protocol (not recommended) configure it explicitly using `secureSocketProtocols`.
 
 === camel-core - type converter
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Several bugs in the type converter have been fixed, and some of the fixes change behavior:
 
@@ -1761,6 +1997,8 @@ property (like the other converters), and falls back to the default charset.
 
 === camel-health - readiness is the same for every exposure level
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The readiness of Camel is now the same regardless of the health check exposure level (`full`, `default` or `oneline`).
 Previously with the `default` and `oneline` exposure levels, health checks in the `UNKNOWN` state were not included in
 the result, and Camel could report ready, while the `full` exposure level reported not ready for the same state. These
@@ -1781,7 +2019,9 @@ enabled, and health checks (such as the context health check) were still loaded 
 
 === camel-main
 
-==== security policy check matches component options by component
+==== camel-main - security policy check matches component options by component
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The xref:security-policy.adoc[security policy] check matched an insecure option by its name only, so an
 option of one component that is marked insecure was also reported for any other component, data format or
@@ -1795,7 +2035,9 @@ reported only because another component has an insecure option of the same name 
 or a startup failure with the `prod` profile. Other properties, such as `camel.ssl.trustAllCertificates`, are
 still checked by the option name.
 
-==== configuration options now applied
+==== camel-main - configuration options now applied
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Some configuration options of camel-main were not applied, and are now:
 
@@ -1816,7 +2058,9 @@ Some configuration options of camel-main were not applied, and are now:
 * `camel.server.useGlobalSslContextParameters=false` (and `camel.management.useGlobalSslContextParameters=false`)
   is now honoured when global SSL is enabled.
 
-==== profiles and precedence of ENV and JVM system properties
+==== camel-main - profiles and precedence of ENV and JVM system properties
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `dev` profile no longer overrides an option that is configured with a key in another case or with dashes, such as
 the ENV variable `CAMEL_MAIN_SHUTDOWNTIMEOUT=5` (which becomes `camel.main.shutdowntimeout`) or
@@ -1833,7 +2077,9 @@ a profile configured in Java (such as `main.configure().withProfile("dev")`).
 
 The option `camel.main.durationMaxAction` is now case-insensitive (`STOP` is the same as `stop`).
 
-==== global variables and the route reload pattern
+==== camel-main - global variable names with a dot, and routesReloadPattern with a directory
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A global variable configured with a dot in its name, such as `camel.variable.global.foo.bar=1`, is now stored with the
 name `foo.bar`. Previously the first dot was replaced by a colon (`foo:bar`), as it is for route and group variables.
@@ -1842,7 +2088,9 @@ The `camel.main.routesReloadPattern` option now also matches a pattern with a di
 the path of the file relative to the reload directory. Previously only the name of the file was matched, so such a
 pattern never matched.
 
-==== properties that are not auto-configured are logged
+==== camel-main - properties that are not auto-configured are logged
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When `camel.main.autoConfigurationFailFast=false`, camel-main now logs a WARN for each `+camel.*+` property that could
 not be applied (such as a typo in the name of an option), for example
@@ -1854,7 +2102,9 @@ When `+camel.opentelemetry.*+` properties are configured but OpenTelemetry is di
 the `+camel.opentelemetry2.*+` or `+camel.telemetryDev.*+` properties are now used. Previously they were ignored whenever
 any `+camel.opentelemetry.*+` property was configured.
 
-==== `+CAMEL_COMPONENT_*+`, `+CAMEL_DATAFORMAT_*+`, `+CAMEL_LANGUAGE_*+` environment variables now take effect
+==== camel-main - `+CAMEL_COMPONENT_*+`, `+CAMEL_DATAFORMAT_*+`, `+CAMEL_LANGUAGE_*+` environment variables now take effect
+
+[.upgrade-impact-breaking]#Breaking#
 
 Two bugs in `camel-main`'s environment-variable processing were fixed and are now active.
 
@@ -1908,14 +2158,18 @@ becomes `camel.component.kafka.dr-brokers`, an unknown option that fails the sta
 
 === camel-management
 
-==== Route group exchange counters count once per entry into the group
+==== camel-management - Route group exchange counters count once per entry into the group
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The route group MBean (`ManagedRouteGroupMBean`) exchange counters and processing times now count
 each exchange once per entry into the group: calls nested inside another route of the same group
 are not counted again. In 4.22.1, a regression (CAMEL-24590) caused them to count once per member
 route instead.
 
-==== Thread pool MBeans naming and JMX improvements
+==== camel-management - Thread pool MBeans naming and JMX improvements
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The thread pool MBeans of a source that creates several thread pools (such as the timeout checker and the optimistic
 locking pools of the Aggregate EIP) had the same name, so only the first one was registered. For a source that is not
@@ -1964,7 +2218,9 @@ and most services, which were not registered at this level already). Prior to Ca
 every component. Use `RoutesOnly` (or `Default`) to keep the component MBeans. The CamelContext, health check and route
 controller MBeans are still registered.
 
-==== JMX tabular data unique keys
+==== camel-management - JMX tabular data has unique keys
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Some tabular data returned by the JMX MBeans had a key that was not unique, so the operation failed with
 `KeyAlreadyExistsException`. The tabular data of the Choice EIP and doTry EIP `extendedInformation` and of
@@ -1980,7 +2236,9 @@ and the notification class is `javax.management.Notification`. Before, the adver
 
 === camel-support
 
-==== Property binding creates nested list element at its index
+==== camel-support - Property binding creates nested list element at its index
+
+[.upgrade-impact-breaking]#Breaking#
 
 When a property key goes through a list element that does not exist yet, such as
 `camel.beans.cluster.servers[1].host`, the element is now created at its index, and the list is padded with `null`
@@ -1996,7 +2254,9 @@ A configuration that numbers its elements from 1, or leaves a gap, with one key 
 The list key `last`, which was documented but failed with a `NumberFormatException`, now refers to the last element
 of a list (index 0 when the list is empty). Arrays still need a number.
 
-==== BackgroundTask repeating schedule cancellation
+==== camel-support - BackgroundTask cancels its repeating schedule when done
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `BackgroundTask.schedule` now cancels the repeating schedule it created once the task has completed or has
 run out of budget. Previously the returned `Future` stayed armed and the task kept being re-run as a no-op
@@ -2004,7 +2264,9 @@ for the lifetime of the executor. Callers that inspect the returned `Future` wil
 return `true` after the task is done, where it previously stayed live. Callers that already cancel the
 `Future` themselves are unaffected.
 
-==== Throttling route policies only resume self-suspended consumers
+==== camel-support - Throttling route policies only resume self-suspended consumers
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `ThrottlingInflightRoutePolicy` now only resumes a consumer that it suspended itself. It also no longer resumes the
 consumer while the route is being stopped or suspended (for example while `stopRoute` waits for the inflight
@@ -2019,6 +2281,8 @@ as before.
 
 === camel-util - retainAll on the key set of the message headers ignores case
 
+[.upgrade-impact-behavior]#Behavior change#
+
 `retainAll` on the key set of `CaseInsensitiveMap`, and so on `exchange.getMessage().getHeaders().keySet()`, now
 keeps a key when the given collection holds its name in any case, as lookups do. For example
 `headers.keySet().retainAll(List.of("accept"))` now keeps the `Accept` header. Prior to Camel 4.23 the names were
@@ -2027,7 +2291,9 @@ explicitly, for example with `headers.keySet().removeIf(name -> !names.contains(
 
 === camel-yaml-dsl
 
-==== the canonical schema requires route:
+==== camel-yaml-dsl - the canonical schema requires route:
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A top-level `- from:` without `- route:` is the compact notation of a route, and the canonical schema
 (`camelYamlDsl-canonical.json`) no longer lists `from` among its top-level entries: a route is written under
@@ -2037,7 +2303,9 @@ now reports a top-level `from:` with the form to write, the way it reports the o
 form as well; a Kamelet's `template:` keeps its `from:`, which is the Kamelet spec's shape. The classic schema and `camel run` are unchanged: the file keeps working,
 with the compact notation warning `camel run` already logged for it.
 
-==== endpoint parameters keep the order they are written in
+==== camel-yaml-dsl - endpoint parameters keep the order they are written in
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The endpoint uri of a YAML DSL endpoint written with `parameters:` has its query options in the order they are
 written, where it had them sorted by name: `uri: seda` with `name: foo`, `size: 1234` and `multipleConsumers: true`
@@ -2048,7 +2316,9 @@ The same applies to `EndpointUriFactory.buildUri` and the catalog `asEndpointUri
 `LinkedHashMap`: the options are in the order of the map. A map without an order, such as a `HashMap`, has its options
 sorted as before.
 
-==== Route dumps as YAML and Java
+==== camel-yaml-dsl - Route dumps as YAML and Java are written as the DSLs load them
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Routes dumped as YAML (`camel.main.dumpRoutes=yaml`, `camel transform route --format=yaml`) are now written as the
 YAML DSL loads them:
@@ -2081,6 +2351,8 @@ a directory to keep one file per source file.
 
 === camel-a2a - webhook URL address classification
 
+[.upgrade-impact-behavior]#Behavior change#
+
 Push notification webhook URLs are now classified by the address the host resolves to, using the
 same rules whether the host is written as an IP literal or as a name. Previously a few ranges were
 recognised only in literal form, and host names were partly classified by how they were spelled.
@@ -2106,7 +2378,9 @@ any other name.
 Set `allowLocalWebhookUrls=true` to permit loopback targets during local development. That option is
 unchanged and still does not permit any of the ranges above.
 
-=== camel-ai-observability (GenAI observability)
+=== camel-ai-observability - GenAI observability data emitted by default
+
+[.upgrade-impact-behavior]#Behavior change#
 
 LangChain4j, OpenAI, and Spring AI chat (`spring-ai-chat`) producers now emit GenAI observability data (OpenTelemetry span attributes and
 Micrometer metrics) when `camel-opentelemetry2` and/or `camel-micrometer` is on the classpath.
@@ -2138,7 +2412,9 @@ xref:next@components:others:ai-observability.adoc[AI Observability] for metric n
 
 === camel-ai-tool
 
-==== route tools receive the caller's context but a clean message
+==== camel-ai-tool - route tools receive the caller's context but a clean message
+
+[.upgrade-impact-breaking]#Breaking#
 
 Route tools invoked by an agent (`camel-langchain4j-agent`, `camel-openai`, `camel-spring-ai-chat`) now run on an
 exchange that carries the calling exchange's *properties* and *variables* — so a tool route can be guarded on the
@@ -2156,7 +2432,9 @@ and an error handler's `useOriginalMessage()` no longer restores the caller's me
 context at all; they now do, which is what makes a tool route guarded on `exchangeProperty.subject` work under those
 runtimes.
 
-==== new AiToolResult.AuthorizationDenied result variant (SPI)
+==== camel-ai-tool - new AiToolResult.AuthorizationDenied result variant (SPI)
+
+[.upgrade-impact-breaking]#Breaking#
 
 `org.apache.camel.component.ai.tool.AiToolResult` is a sealed interface and gained a new variant,
 `AiToolResult.AuthorizationDenied`, returned when an `ai-tool` route's `authorizationPolicy` denies a call. Code that
@@ -2167,7 +2445,9 @@ MCP server bridge) already handle it.
 
 === camel-alibaba-eventbridge
 
-==== CloudEvents 1.0 specification validation enabled by default
+==== camel-alibaba-eventbridge - CloudEvents 1.0 specification validation enabled by default
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-alibaba-eventbridge` producer now enables `validateEventSpec` by default (`validateEventSpec=true`) for Map
 payloads. The option checks the keys `specversion` and `id` of a Map body. The value of `specversion` must be `1.0`, and
@@ -2180,13 +2460,17 @@ Existing routes that produce Map bodies with non-standard specification versions
 alibaba-eventbridge:putEvents?validateEventSpec=false&...
 ----
 
-==== 3-level hierarchical event validation and fail-closed cloud validation
+==== camel-alibaba-eventbridge - 3-level hierarchical event validation and fail-closed cloud validation
+
+[.upgrade-impact-info]#Good to know#
 
 The component introduces fine-grained multi-bus and source-scoped event validation (`validateEventSource`, `validateEventType`, and `allowedEventSources`) with cached metadata in `EventSourceCache`.
 
 When cloud validation is enabled (`validateEventSource=true` or `validateEventType=true`), validation operates fail-closed: if the Alibaba Cloud EventBridge API is unreachable or returns an error, the producer will fail fast by throwing an exception rather than silently permitting unvalidated messages.
 
-=== camel-as2
+=== camel-as2 - asynchronous MDN credentials are sent only to allowed hosts
+
+[.upgrade-impact-breaking]#Breaking#
 
 The AS2 server no longer attaches the configured `mdnUserName` / `mdnPassword` / `mdnAccessToken`
 credentials to an asynchronous MDN unless the delivery address names a host the operator has
@@ -2217,7 +2501,9 @@ builds an `SSLSocket` from it, defaults the port to 443, and verifies the delive
 certificate the peer presents. When no `sslContextParameters` is configured an `https` address is refused
 (fail-closed) rather than written in cleartext to the TLS port.
 
-=== camel-aws2-ddb
+=== camel-aws2-ddb - the application-json transformer keeps a CamelAwsDdbReturnValues header
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `aws2-ddb:application-json` data type transformer no longer overwrites a `CamelAwsDdbReturnValues` header that
 is already set on the message. Previously the transformer always replaced it with its own default (`ALL_OLD` for
@@ -2229,7 +2515,9 @@ header instead.
 
 === camel-aws2-s3
 
-==== Message headers not evaluated as Simple expressions
+==== camel-aws2-s3 - Message headers not evaluated as Simple expressions
+
+[.upgrade-impact-breaking]#Breaking#
 
 The producer no longer evaluates the S3 object key or bucket name taken from a message header as a Simple
 expression. `AWS2S3Utils.determineKey()` and `determineBucketName()` evaluate the Simple language only for the
@@ -2261,14 +2549,18 @@ A header that carries a literal `${...}` string is now used as the object key ve
 A configured `keyName` or `bucketName` whose Simple expression resolves to `null` now fails with an
 `IllegalArgumentException` at the producer, instead of passing a `null` key/bucket on to the AWS SDK.
 
-==== In-flight objects skipped by consumer
+==== camel-aws2-s3 - In-flight objects skipped by consumer
+
+[.upgrade-impact-behavior]#Behavior change#
 
 With `fileName` set, the consumer now skips the object while an exchange of an earlier poll is still processing it, as
 it already did when listing the bucket (with `deleteAfterRead=false` it is consumed again once its exchange is done).
 The objects of a poll that a stopping consumer does not process are no longer kept in the `inProgressRepository`, so
 they are consumed when the route is started again.
 
-=== camel-aws2-sqs
+=== camel-aws2-sqs - batchSeparator is a plain string
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `batchSeparator` option (default `,`), which splits a `String` body into the messages of the `sendBatchMessage`
 operation, was used as a regular expression: a separator such as `|` split the body into single characters, and `.`
@@ -2280,14 +2572,18 @@ breaks, and is now the two characters `+\+` and `n`; use the line break itself i
 regular expression (such as `+\s*,\s*+`) is no longer supported; split the body in the route and send a `List`
 instead.
 
-=== camel-azure-eventgrid
+=== camel-azure-eventgrid - the CamelAzureEventGridDataVersion header is removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `CamelAzureEventGridDataVersion` header (`EventGridConstants.DATA_VERSION`) has been removed. The
 component publishes events in the CloudEvents schema, which has no `dataVersion` attribute (that field
 belongs to the legacy Event Grid event schema), so the header was read but never applied to the
 published event. Remove any use of that header; there is no CloudEvents equivalent.
 
-=== camel-azure-eventhubs
+=== camel-azure-eventhubs - Camel headers filtered and partition selection of the producer
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The producer now leaves the Camel-internal headers (`+Camel*+`) out of the `EventData` application properties by
 default. The upgrade guides for 4.14.9, 4.18.4 and 4.22.0 already announced this, but the filter was not installed, so
@@ -2307,13 +2603,17 @@ the producer.
 
 === camel-azure-storage-blob and camel-azure-storage-datalake
 
-==== Local download directory path resolution
+==== camel-azure-storage-blob, camel-azure-storage-datalake - Local download directory path resolution
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Local downloads configured with `fileDir` now resolve existing filesystem path segments before checking
 that the destination remains inside the configured directory. Downloads through a symbolic link that
 resolves outside `fileDir` are rejected. Valid nested download paths continue to work.
 
-==== In-flight blobs skipped by consumer
+==== camel-azure-storage-blob, camel-azure-storage-datalake - In-flight blobs skipped by consumer
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The consumer no longer consumes a blob again while an exchange of an earlier poll is still processing it, which
 happened with an asynchronous route (for example `to("seda:...")`), so the next polls now skip such a blob, and no longer
@@ -2324,6 +2624,8 @@ poll being dropped.
 
 === camel-barcode - text outside ISO-8859-1
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The barcode data format wrote the text in ISO-8859-1 (the ZXing default), so every character that ISO-8859-1 cannot
 represent (such as Japanese, Cyrillic, Greek or an emoji) was written as `?`. Such a text is now written in UTF-8,
 with an ECI segment that tells the reader the character set. A reader without ECI support sees the UTF-8 bytes
@@ -2332,6 +2634,8 @@ before, byte for byte, and a `CHARACTER_SET` hint takes precedence. The document
 "ISO-8859-1, or UTF-8 when needed" instead of "UTF-8".
 
 === camel-bean - parameter values in the method name
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A parameter value in the method name that is a Simple expression, such as `+bean(MyBean.class, "process(${body})")+`
 or `+to("bean:foo?method=check(${header.ETag})")+`, is now passed to the method as-is. Previously, when the value was a
@@ -2343,6 +2647,8 @@ passes `null`, as before. An expression that evaluates to `null` also still pass
 behavior for a value from an expression, then it must remove the quotes, or check for the text `null`, itself.
 
 === camel-bindy - fixed-length records with characters outside the BMP
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Since Camel 3.1 a fixed-length record is read by counting code points (or graphemes with
 `@FixedLengthRecord(countGrapheme = true)`), but it was written by counting UTF-16 chars, so a field with a
@@ -2357,6 +2663,8 @@ read with shifted fields. A system that reads these records by counting UTF-16 c
 graphemes) instead.
 
 === camel-caffeine, camel-ehcache - the aggregation repositories keep completed exchanges for recovery
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `CaffeineAggregationRepository` and `EhcacheAggregationRepository` implement `RecoverableAggregationRepository`,
 but like the Infinispan repository before 4.23 they had no recovery store: `remove` deleted the completed exchange,
@@ -2375,6 +2683,8 @@ removed on confirmation. A cache with a size limit or an expiry applies it to th
 
 === camel-cassandraql - the aggregation repository keeps completed exchanges for recovery
 
+[.upgrade-impact-behavior]#Behavior change#
+
 `CassandraAggregationRepository` (and `NamedCassandraAggregationRepository`) implement
 `RecoverableAggregationRepository` with recovery enabled by default, but had no recovery store: `remove` deleted
 the completed exchange, `confirm` deleted the aggregation in progress that had the confirmed exchange id, and `scan`
@@ -2391,7 +2701,9 @@ longer see aggregations in progress sent by the recovery task, and a completed e
 now recovered. The table now also holds one row per completed and not yet confirmed exchange; those rows are deleted
 on confirmation. A time to live (`ttl`) applies to these rows as well.
 
-=== camel-cli-connector
+=== camel-cli-connector - LocalCliConnector task methods removed, file transport thread is a daemon
+
+[.upgrade-impact-breaking]#Breaking#
 
 The ~/.camel file handling moved from `LocalCliConnector` to the new `FileCliConnectorTransport`, so the protected
 `task()`, `actionTask()`, `statusTask()` and `traceTask()` methods were removed from `LocalCliConnector`. Subclasses
@@ -2405,10 +2717,14 @@ that only kept running because of this thread now exits; keep it running on purp
 
 === camel-cm-sms - GSM 03.38 detection
 
+[.upgrade-impact-behavior]#Behavior change#
+
 A message that contains `<`, `>`, `¤` or a form feed, and otherwise only GSM 03.38 characters, is now sent in the GSM
 encoding (160 characters, or 153 per part) instead of as unicode (70, or 67 per part), so it may be sent in fewer parts.
 
-=== camel-coap
+=== camel-coap - a failed exchange is answered with 5.00 Internal Server Error
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The CoAP consumer now answers a failed exchange with `5.00 Internal Server Error`, and no longer returns
 the exception's message to the client.
@@ -2439,6 +2755,8 @@ lower case, and an unknown method fails the exchange with an `IllegalArgumentExc
 
 === camel-consul - readTimeout and writeTimeout
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The `readTimeout` and `writeTimeout` options (also on the Consul cluster service) set the connect timeout of the
 Consul client instead of its read and write timeouts. So the client always used the default read and write timeouts
 of its HTTP client (10 seconds), and the connect timeout was `writeTimeout` when it was set, otherwise `readTimeout`,
@@ -2446,7 +2764,9 @@ otherwise `connectTimeout`. Each option now sets its own timeout: a request whos
 configured `readTimeout` now fails, and only `connectTimeout` sets the connect timeout. Blocking queries
 (`blockSeconds`) are not affected: the client computes the read timeout of a blocking query from its wait time.
 
-=== camel-couchbase
+=== camel-couchbase - connectTimeout is applied and failed exchanges are reported
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `connectTimeout` option is now applied. It previously sat inside a condition that tested `queryTimeout`, so
 setting it on its own had no effect and the documented default of 30000 ms never reached the SDK - connections used
@@ -2500,7 +2820,9 @@ document is removed. Previously the first row removed the document while the pol
 same document failed to read or remove it, as it no longer existed, so the whole poll failed. With the other
 strategies every row is delivered as before.
 
-=== camel-crypto
+=== camel-crypto - CryptoDataFormat: per-message initialization vector and uniform authentication failures
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Three changes to `CryptoDataFormat`, none of which affects the format of data already written.
 
@@ -2526,7 +2848,9 @@ Not changed: the HMAC key is still derived from the same key material as the cip
 would change the MAC written into the message and so could not be read by earlier versions; that is
 tracked separately.
 
-=== camel-crypto-pgp
+=== camel-crypto-pgp - new requireIntegrityProtection option
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `pgp` data format verifies a message's modification detection code only when the message is an
 OpenPGP symmetrically encrypted *integrity protected* data packet:
@@ -2553,7 +2877,9 @@ Note that `signatureVerificationOption` still defaults to `optional`, which acce
 signature at all. Set it to `required` where the sender is expected to sign; the two options together are
 what give a decrypted message authenticity as well as confidentiality.
 
-=== camel-cxf
+=== camel-cxf - muteException defaults to true
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The CXF consumer no longer describes an undeclared route failure in the SOAP fault returned to the caller.
 
@@ -2597,6 +2923,8 @@ logged at DEBUG level only; over a transport other than HTTP the caller gets the
 
 === camel-dapr - pub/sub consumer acknowledges an event after the exchange
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The pub/sub consumer acknowledged every event with `SUCCESS` as soon as the exchange was handed to the route, also
 when the route then failed, so Dapr dropped events whose processing failed. The consumer now answers when the exchange
 is done: `SUCCESS` when it completed, and `RETRY` when it failed (or was marked rollback only), so that Dapr redelivers
@@ -2607,7 +2935,9 @@ dead-letter topic on the subscription limits the redeliveries.
 
 === camel-datasonnet
 
-==== DataWeave auto-conversion now fails fast on unsupported or malformed scripts
+==== camel-datasonnet - DataWeave auto-conversion now fails fast on unsupported or malformed scripts
+
+[.upgrade-impact-breaking]#Breaking#
 
 `camel-datasonnet` can auto-convert DataWeave 2.0 expressions to DataSonnet at route startup.
 Two aspects of that conversion are now stricter:
@@ -2638,7 +2968,9 @@ model. Unknown functions and variables are no longer passed through unchanged, b
 The converted scripts use the new `camel-dataweave.libsonnet` library of `camel-datasonnet`, so
 DataSonnet scripts generated with `camel transform dataweave` need `camel-datasonnet` 4.23 or newer.
 
-==== `c.sortBy` sorts arrays of numbers and strings by the key function
+==== camel-datasonnet - `c.sortBy` sorts arrays of numbers and strings by the key function
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `c.sortBy(arr, f)` function of `camel.libsonnet` ignored the key function `f` for an array of numbers or
 strings, and sorted the values themselves. It now sorts by the key function, as documented (for example
@@ -2646,7 +2978,9 @@ strings, and sorted the values themselves. It now sorts by the key function, as 
 
 === camel-debezium
 
-==== mongodbSslInvalidHostnameAllowed marked insecure:ssl
+==== camel-debezium-mongodb - mongodbSslInvalidHostnameAllowed marked insecure:ssl
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `mongodbSslInvalidHostnameAllowed` option is now marked `insecure:ssl`. The option turns off TLS hostname
 verification, so setting `camel.component.debezium-mongodb.mongodbSslInvalidHostnameAllowed = true` in the
@@ -2655,7 +2989,9 @@ startup failure with the `prod` profile or `camel.security.insecureSslPolicy = f
 
 To keep the setting under a `fail` policy, list the property in `camel.security.allowedProperties`.
 
-==== Failed embedded engine reported
+==== camel-debezium-common - Failed embedded engine reported
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The Debezium consumers now register a `CompletionCallback` on the embedded engine. When the engine stops
 with an error - for example because the connector cannot reach the database, or the offset store cannot be
@@ -2667,7 +3003,9 @@ healthy while no longer receiving any change event. Deployments that use readine
 now see a Debezium route whose engine has died reported as `DOWN`, where it was previously reported as `UP`.
 The engine is still not restarted automatically.
 
-==== Consumer readiness during startup
+==== camel-debezium-common - Consumer readiness during startup
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Debezium consumer health checks now retain the configured initial state (`DOWN` by default) until the embedded
 engine has started its connector tasks and enters its polling phase. Previously, they reported `UP` during startup
@@ -2675,7 +3013,9 @@ as long as no engine failure had been reported. Readiness does not wait for a ch
 to complete. To keep the previous optimistic startup behavior, configure `camel.health.initial-state=up`.
 Engine failures continue to report `DOWN` regardless of the initial state.
 
-=== camel-docling
+=== camel-docling - a String body is no longer read as a URL or file path by default
+
+[.upgrade-impact-breaking]#Breaking#
 
 A `String` message body is no longer interpreted as a location by default. Previously the producer
 inspected the body and, when it started with `http://` or `https://`, handed it to Docling as a remote
@@ -2711,7 +3051,9 @@ without such segments is still used as given. A new `outputBaseDirectory` option
 header the same way `inputBaseDirectory` confines input paths - when set, an output path that resolves outside
 it, including an absolute path, is rejected with an `IOException`. `outputBaseDirectory` is unset by default.
 
-=== camel-dynamic-router
+=== camel-dynamic-router - control messages can no longer set the predicate or its language
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `dynamic-router-control` endpoint no longer takes the subscription `predicate`, or the
 `expressionLanguage` used to compile it, from the incoming control message. A control message that
@@ -2744,7 +3086,9 @@ The `dynamic-router` endpoint gained an `allowedSchemes` option, an optional com
 allow-list of component schemes that a subscription destination may resolve to. It is unset by
 default, which allows any scheme, matching the previous behaviour.
 
-=== camel-exec
+=== camel-exec - allowControlHeaders marked insecure:dev
+
+[.upgrade-impact-breaking]#Breaking#
 
 `allowControlHeaders` is now annotated `security = "insecure:dev"`.
 With `camel.main.profile = prod` the default policy for that category is `fail`,
@@ -2758,7 +3102,9 @@ URI without the flag; they were just silent before.
 
 === camel-file and Remote File Components
 
-==== camel-ftp, camel-sftp, camel-ftps, camel-mina-sftp, camel-azure-files, camel-smb
+==== camel-ftp, camel-mina-sftp, camel-azure-files, camel-smb - a polled file must stay within the polled directory
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The remote-file consumers now ensure the path resolved for a polled file stays within the directory being
 polled. The file name that path is built from is reported by the remote server in its directory listing and is
@@ -2777,6 +3123,8 @@ server that reports names navigating above the polled directory, and a `fileName
 
 ==== camel-mina-sftp - the producer applies the charset and allowNullBody options
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The producer wrote a String body in the charset of the exchange (UTF-8 unless the exchange sets another one) and
 ignored the `charset` option of the endpoint, unless the exchange had been created by that endpoint (for example by a
 `ProducerTemplate` sending to it directly). It now writes the file in the configured `charset`, as camel-sftp does. A
@@ -2784,13 +3132,17 @@ null body with `allowNullBody=true` now writes an empty file instead of failing.
 bodies (such as `byte[]`, `InputStream` or a file) are also read in the charset of the exchange and re-encoded to that
 charset, where their bytes were written as they are before; do not set `charset` for binary payloads.
 
-==== camel-file, camel-ftp, camel-smb, camel-mina-sftp and camel-azure-files
+==== camel-file, camel-ftp, camel-smb, camel-mina-sftp, camel-azure-files - localWorkDirectory download path resolution
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Downloads to a configured `localWorkDirectory` now resolve existing filesystem path segments before
 checking that the destination remains inside that directory. Downloads through a symbolic link that
 resolves outside the `localWorkDirectory` are rejected. Valid nested download paths continue to work.
 
 ==== camel-file - jailStartingDirectory resolves symbolic links
+
+[.upgrade-impact-breaking]#Breaking#
 
 With `jailStartingDirectory` enabled (the default), the file consumer and producer now resolve symbolic links when
 checking that a file stays within the starting directory. The consumer skips a file or (with `recursive=true`) a
@@ -2800,7 +3152,9 @@ links to other directories (this also turns off the check of `../` in producer f
 at WARN the first time and at DEBUG on later polls; this log-level change also applies to the remote file consumers,
 which keep their existing lexical check.
 
-==== camel-file, camel-ftp, camel-smb, camel-mina-sftp and camel-azure-files - a file whose download fails is retried by idempotent consumers
+==== camel-file, camel-ftp, camel-smb, camel-mina-sftp, camel-azure-files - a file whose download fails is retried by idempotent consumers
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When the consumer cannot download a file (for example a FTP, SFTP or SMB transfer fails with a socket timeout or a
 connection reset), the file is now retried on the next poll also when the consumer is idempotent, which includes every
@@ -2814,6 +3168,8 @@ could be acquired. This affects `backoffIdleThreshold`, `sendEmptyMessageWhenIdl
 `greedy` (the consumer does not poll again immediately).
 
 ==== camel-cluster - clustered routes stop when the file lock view is stopped, and the initial delay is honoured
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When a file lock cluster view (`camel-file`) is stopped while this member is the leader, for example with the
 `stopView` JMX operation, the stop of the cluster service or the stop of the clustered route controller, the
@@ -2829,6 +3185,8 @@ The `acquireLockInterval` of the file lock cluster service must now be at least 
 
 === camel-google-mail - messages whose exchange is in flight
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The `google-mail-stream` consumer no longer consumes a message again while an exchange of an earlier poll is still
 processing it, which happened with an asynchronous route (for example `to("seda:...")`) as the message is only marked
 as read when its exchange is done. The next polls now skip such a message (with `markAsRead=false` it is consumed again
@@ -2836,12 +3194,16 @@ once its exchange is done).
 
 === camel-google-sheets - custom column names of a range that does not start at column A
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The `google-sheets:application-x-struct` data type now maps the custom `columnNames` to the columns of the range by
 their position. For a range that does not start at column A every column got the first name, so with the Kamelet
 default `columnNames=A` and a range such as `B:E` the JSON keys change from `A` for every column (each value
 overwriting the previous one) to `A`, `C`, `D`, `E`. Ranges that start at column A are not affected.
 
-=== camel-google-storage
+=== camel-google-storage - local download path checks and in-flight objects skipped
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Local downloads configured with a plain `downloadFileName` directory now resolve existing filesystem
 path segments before checking that the destination remains inside that directory. Downloads through a
@@ -2870,7 +3232,9 @@ happened with an asynchronous route (for example `to("seda:...")`), so the next 
 content is downloaded (for example deleted by another consumer after the listing) is now skipped instead of failing the
 poll.
 
-=== camel-groovy
+=== camel-groovy - GroovyShellFactory lookup, script variables and annotated classes
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A `GroovyShellFactory` is now looked up in the registry once per `CamelContext`, when the first groovy expression is
 evaluated, instead of on every evaluation. A factory bound to the registry after that point is no longer used; bind
@@ -2904,7 +3268,9 @@ in the Camel CLI) is now bound with the name from the annotation, or else the si
 `@BindToRegistry` class. Before, the bean was bound with the fully qualified class name and the annotation value was
 ignored, so a class in a package, or with a name in the annotation, was not found by the expected name.
 
-=== camel-grpc
+=== camel-grpc - muteException defaults to true
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The gRPC consumer no longer returns the route exception's message to the client.
 
@@ -2935,13 +3301,17 @@ can handle the exception (`onException(...).handled(true)`) and answer that mess
 
 === camel-hashicorp-vault - secret refresh
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The secret refresh task now checks a secret used as `hashicorp:myengine:mysecret` in its own engine, and names it
 `myengine:mysecret` in `HashicorpVaultPropertiesFunction.getSecrets()` and in the updates of the task (secrets of the
 `secret` engine keep their names). Before, it checked `mysecret` in the `secret` engine, so an update of a secret in
 any other engine never triggered a reload. The first check now also compares the version in Vault with the version the
 property was resolved with, so an update made between the startup and the first check triggers a reload.
 
-=== camel-hazelcast
+=== camel-hazelcast - ReplicatedHazelcastAggregationRepository applies the default serialization filter
+
+[.upgrade-impact-breaking]#Breaking#
 
 `ReplicatedHazelcastAggregationRepository` now applies the same default
 `JavaSerializationFilterConfig` that the other repositories and the component endpoints have applied
@@ -2967,7 +3337,9 @@ such a configuration that declares no `JavaSerializationFilterConfig`, unless a 
 is set. To remove the warning, declare a `java-serialization-filter` in the configuration, as described in
 the xref:components::hazelcast-summary.adoc[Hazelcast component] documentation.
 
-=== camel-hivemq
+=== camel-hivemq - the ssl option is marked insecure:ssl
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `ssl` option is now marked `insecure:ssl`, so setting it to `false` in the configuration is reported
 by the xref:security-policy.adoc[security policy] check: a warning by default, and a startup failure with
@@ -2980,6 +3352,8 @@ policy check below. To keep `camel.component.hivemq.ssl = false` under a `fail` 
 
 === camel-hl7 - character sets from MSH-18
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The HL7 data format now maps the MSH-18 values `8859/6`, `8859/7`, `8859/8` and `8859/9` to ISO-8859-6 .. ISO-8859-9,
 `8859/15` to ISO-8859-15, and `GB 18030-2000` to GB18030, as in HL7 table 0211 (and as camel-mllp already does).
 Before, the first five fell back to the charset of the exchange (UTF-8 by default), and `GB 18030-2000` failed with
@@ -2989,7 +3363,9 @@ encoded in another one (such as UTF-8) is now decoded in the charset it names.
 
 === camel-http
 
-==== camel-http is the default REST client
+==== camel-http - the default REST client
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When a REST producer (`rest:` in producer mode, or `rest-openapi` calling an operation of a contract) has no
 `componentName` (`producerComponentName`) and no `RestProducerFactory` component exists in the context or the
@@ -2999,7 +3375,9 @@ through camel-http; set `componentName=vertx-http` to keep the Vert.x client. An
 is not affected. The Camel CLI (`camel run`) now adds camel-http, not camel-vertx-http, for a rest-openapi producer
 without `componentName`.
 
-==== OAuth2 client-credentials token cache key
+==== camel-http - OAuth2 client-credentials token cache key
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The OAuth2 client-credentials token cache was keyed on the request URI, the client id and the client
 secret only. `oauth2Scope`, `oauth2TokenEndpoint` and `oauth2ResourceIndicator` all shape the token that
@@ -3022,7 +3400,9 @@ indicator are still part of the key, and the bearer token is still only sent to 
 `oauth2CachedTokensKey=FULL_URI` to keep one token per request URI as before, or `HOST_AND_PATH` for one per path. A
 custom `OAuth2CachedTokensKeyResolver` can be set with `oauth2CachedTokensKeyResolver`.
 
-==== Credentials restricted to configured authority on redirect
+==== camel-http - Credentials restricted to configured authority on redirect
+
+[.upgrade-impact-breaking]#Breaking#
 
 Credentials are no longer sent to an authority the endpoint was not configured with. Two paths reached that
 outcome once `followRedirects=true`, since a redirect target is chosen by the remote server rather than
@@ -3043,13 +3423,17 @@ explicitly, which continues to take precedence and preserves the previous any-po
 `HttpComponent.createHttpClientConfigurer(Map, boolean)` remains the protected customization point and is still invoked
 when an endpoint is created, so existing subclasses continue to behave as before.
 
-==== The proxy connection uses HTTP by default, also for https targets
+==== camel-http - The proxy connection uses HTTP by default, also for https targets
+
+[.upgrade-impact-breaking]#Breaking#
 
 The default of `proxyAuthScheme` is now `http` for every target. Before, an endpoint with an `https` target connected to
 the proxy with TLS, which fails with a proxy that listens with plain HTTP. The TLS connection to the target runs through
 the tunnel of the proxy, as before. If your proxy itself listens with TLS, set `proxyAuthScheme=https`.
 
-=== camel-huaweicloud-obs, camel-alibaba-oss and camel-aws2-s3-vectors - objects whose exchange is in flight
+=== camel-huaweicloud-obs, camel-alibaba-oss, camel-aws2-s3-vectors - objects whose exchange is in flight
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `camel-huaweicloud-obs` and `camel-alibaba-oss` consumers no longer consume an object again while an exchange of an
 earlier poll is still processing it, which happened with an asynchronous route (for example `to("seda:...")`), so the
@@ -3062,12 +3446,16 @@ still in flight. A vector whose exchange failed is still consumed again by a lat
 
 === camel-ibm-cos - objects in progress in the consumer
 
+[.upgrade-impact-behavior]#Behavior change#
+
 With `fileName` set, the consumer now skips the object while an exchange of an earlier poll is still processing it, as
 it already did when listing the bucket (with `deleteAfterRead=false` it is consumed again once its exchange is done).
 The objects of a poll that a stopping consumer does not process are no longer kept in the `inProgressRepository`, so
 they are consumed when the route is started again, and their content streams are closed.
 
 === camel-ibm-secrets-manager - a lookup without a secret group uses the default group
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `ibm:` properties function now uses the `default` secret group when the lookup does not specify one, such as
 `{{ibm:route}}`. Previously such a lookup failed when it was the first one, and otherwise reused the secret group of
@@ -3076,7 +3464,9 @@ to read a secret from another group.
 
 === camel-infinispan
 
-==== Header metadata and deprecations
+==== camel-infinispan - CamelInfinispanOperationResult header deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 The `CamelInfinispanOperationResult` header is deprecated. It has not been set or read by the component
 since the remote and embedded components were split, so a route reading it received nothing. Use
@@ -3087,7 +3477,9 @@ The `CamelInfinispanIgnoreReturnValues` header is now documented as a producer h
 one. It has always been read on the producer path, so only its group in the catalog and in the documentation
 changes.
 
-==== Aggregation repository recovery store
+==== camel-infinispan - Aggregation repository recovery store
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `InfinispanAggregationRepository` implements `RecoverableAggregationRepository`, but it had no recovery
 store: `remove` deleted the completed exchange outright, `confirm` removed the exchange id from a cache
@@ -3105,7 +3497,9 @@ default, stop seeing in-progress aggregations re-delivered, and start seeing gen
 now also holds one entry per completed and not yet confirmed exchange; those entries are removed on
 confirmation.
 
-==== Clustered routes stop when cluster view is stopped
+==== camel-infinispan, camel-infinispan-embedded - Clustered routes stop when cluster view is stopped
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When an Infinispan cluster view (`camel-infinispan` or `camel-infinispan-embedded`) is stopped while this member is
 the leader, for example with the `stopView` JMX operation, the stop of the cluster service or the stop of the
@@ -3120,7 +3514,9 @@ that it holds the leader key. An error while refreshing only the membership entr
 
 === camel-javascript and camel-python
 
-==== GraalJS Engine sharing and value conversion
+==== camel-javascript - GraalJS Engine sharing and value conversion
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `js` language now shares one GraalJS `Engine` per language instance (a `Context` is still created per
 evaluation), so the engine is built when the `CamelContext` starts instead of on every evaluation.
@@ -3133,7 +3529,9 @@ polyglot `Value` itself needs to work with these types instead.
 
 `JavaScriptHelper.newContext()` is deprecated: contexts are created by the language from its shared engine.
 
-==== Script variables use the Groovy names
+==== camel-javascript, camel-python - Script variables use the Groovy names
+
+[.upgrade-impact-deprecation]#Deprecation#
 
 The `js` and `python` languages now bind the script variables with the names the `groovy` language uses:
 `camelContext`, `request`, `header`, `exchangeProperty`, `exchangeProperties` and `exception` are new, next to
@@ -3142,6 +3540,8 @@ The `js` and `python` languages now bind the script variables with the names the
 work. The new `python3` language binds only the Groovy names, and in its default data-only mode only the data variables.
 
 === camel-jcr - internal Camel headers are now filtered when mapping node properties
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `jcr` producer now applies a `HeaderFilterStrategy` when converting between JCR node properties and
 Camel message headers. With the default strategy, header names starting with `Camel` or `camel`
@@ -3157,7 +3557,9 @@ the filtering.
 
 === camel-jgroups
 
-==== the consumer applies a deserialization filter by default
+==== camel-jgroups - the consumer applies a deserialization filter by default
+
+[.upgrade-impact-breaking]#Breaking#
 
 The consumer maps an incoming cluster message to the exchange body by calling
 `org.jgroups.Message.getObject()`, which Java-deserializes the payload. The class of that body is
@@ -3183,7 +3585,9 @@ Note that JGroups deserializes the payload inside its own receive path, so this 
 defense-in-depth allow-list on the resulting body type. The JVM-wide `jdk.serialFilter`, together
 with a channel secured with `AUTH` and encryption, remain the primary mitigations.
 
-==== the consumer refuses to start without a pre-read deserialization control
+==== camel-jgroups - the consumer refuses to start without a pre-read deserialization control
+
+[.upgrade-impact-breaking]#Breaking#
 
 Building on the deserialization filter above, the consumer now refuses to start when it would
 deserialize cluster messages on the default, unauthenticated channel and no pre-read protection is
@@ -3207,6 +3611,8 @@ Producers are unaffected.
 
 === camel-jms - request/reply completes the exchange once when a send fails late
 
+[.upgrade-impact-breaking]#Breaking#
+
 An InOut exchange whose JMS send fails after the request timeout, or the reply, has already completed the exchange
 (for example a send that blocks longer than `requestTimeout` and then fails) is no longer completed a second time with
 the send exception. The send failure is logged at WARN level instead, and the exchange keeps the outcome of the timeout
@@ -3217,6 +3623,8 @@ a `boolean`: `true` if the pending reply was cancelled, `false` if the request t
 it. A custom `ReplyManager` implementation has to change the return type.
 
 === camel-jolt - switch from unmaintained bazaarvoice jolt to the jolt-community fork
+
+[.upgrade-impact-breaking]#Breaking#
 
 The JOLT library dependency has been migrated from `com.bazaarvoice.jolt:jolt-core` to
 `io.github.jolt-community.jolt:jolt-community-core`.
@@ -3229,6 +3637,8 @@ Users referencing `Removr` directly also need to update their import to `io.jolt
 
 === camel-jooq - an entity whose exchange failed is not deleted
 
+[.upgrade-impact-behavior]#Behavior change#
+
 With `consumeDelete=true` (the default) the consumer deleted every entity of a poll after the batch, also the
 entities whose exchange failed (a failed route sets the exception on the exchange instead of throwing it), so those
 rows were lost. The consumer now deletes only the entities whose exchange completed successfully; an entity whose
@@ -3237,7 +3647,9 @@ graceful shutdown starts in the middle of a batch, the remaining entities are no
 and is consumed again by the next poll, so an entity that always fails is now processed at every poll. Handle
 the exception in the route (for example with `onException(...).handled(true)`) to delete the entity anyway.
 
-=== camel-jt400
+=== camel-jt400 - the type path option is removed from the metadata
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The endpoint syntax in the component metadata is now `jt400:userID:password@systemName/objectPath`, which is what the
 component always parsed: `objectPath` is the whole path of the URI (`QSYS.LIB/MYLIB.LIB/MYQUEUE.DTAQ`, the `QSYS.LIB`
@@ -3248,6 +3660,8 @@ Tooling that built jt400 URIs from the `type` path option should put the suffix 
 
 === camel-jta, camel-spring - a transacted exchange that completes during a graceful shutdown is committed
 
+[.upgrade-impact-behavior]#Behavior change#
+
 Since Camel 4.19, a transacted exchange (JTA or Spring transacted routes) that was in flight when a graceful shutdown
 (stopping `CamelContext` or a route) started was rolled back even when it completed within the shutdown timeout. It is
 now committed again. Only the forced shutdown after the timeout marks the in-flight transacted exchanges for rollback;
@@ -3255,7 +3669,9 @@ with `shutdownNowOnTimeout=false` there is no forced shutdown, so an exchange co
 
 === camel-kafka
 
-==== sslContextParameters and the SSL endpoint options
+==== camel-kafka - sslContextParameters and the SSL endpoint options
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When `sslContextParameters` is configured (also using global SSL with `useGlobalSslContextParameters`), the SSL endpoint
 options (such as `sslTruststoreLocation`) are now applied after the `sslContextParameters`, as documented. Previously
@@ -3264,7 +3680,9 @@ the SSL endpoint options were ignored when `sslContextParameters` was configured
 When `sslContextParameters` is configured and `securityProtocol` is the default (`PLAINTEXT`), the security protocol
 `SSL` is now used. Previously `PLAINTEXT` was used unless `securityProtocol` (or `saslAuthType`) was configured.
 
-==== a suspended consumer keeps its partitions
+==== camel-kafka - a suspended consumer keeps its partitions
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A route started with its consumer suspended, for example by a `ThrottlingExceptionRoutePolicy` with `keepOpen=true`,
 now starts its Kafka consumer: the consumer joins the consumer group and holds its assigned partitions paused until the
@@ -3273,7 +3691,9 @@ consumed those partitions while the circuit was open; now they stay with this co
 it runs. A suspended consumer also keeps its fetcher thread after a failed poll or a reconnect, and the health check
 reports it as recoverable.
 
-==== shared client code moved to camel-kafka-common
+==== camel-kafka - shared client code moved to camel-kafka-common
+
+[.upgrade-impact-info]#Good to know#
 
 The Kafka client code that the `kafka` component shares with other Kafka based components has been moved
 from `camel-kafka` into a new `camel-kafka-common` module. This includes `KafkaClientConfiguration` (the base class
@@ -3295,7 +3715,9 @@ If you build your classpath without transitive dependencies, add the `camel-kafk
 </dependency>
 ----
 
-=== camel-keycloak
+=== camel-keycloak - an introspection result without an issuer is rejected
+
+[.upgrade-impact-breaking]#Breaking#
 
 When `validateIssuer` is enabled and the token is checked by introspection, an introspection response
 carrying no `iss` claim used to log a warning and pass. It is now rejected with
@@ -3311,7 +3733,9 @@ Deployments whose introspection endpoint omits `iss` must either have it include
 `validateIssuer` off. The locally verified JWT path is unaffected — it uses Keycloak's own
 `TokenVerifier.RealmUrlCheck`.
 
-=== camel-knative
+=== camel-knative - muteException defaults to true
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Knative HTTP consumer no longer returns the stack trace of a failed exchange to the caller.
 
@@ -3357,7 +3781,9 @@ header the route set) with an empty body, as with `reply=true`. Successful excha
 
 === camel-kubernetes
 
-==== trustCerts marked insecure:ssl
+==== camel-kubernetes - trustCerts marked insecure:ssl
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `trustCerts` option (shared by all 20 `camel-kubernetes` and `openshift` component endpoints via
 `KubernetesConfiguration`) is now marked `insecure:ssl`, so setting it to `true` is reported
@@ -3379,7 +3805,9 @@ this will now be flagged. To keep this setting under a `fail` policy, list the p
 camel.security.allowedProperties = camel.component.kubernetes-pods.trustCerts
 ----
 
-==== kubernetes-configmaps developer console
+==== camel-kubernetes - kubernetes-configmaps developer console reports the config maps
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `kubernetes-configmaps` developer console now reports the config map names and refresh settings from
 `camel.vault.kubernetescm` instead of reading the Kubernetes secrets vault configuration.
@@ -3388,12 +3816,16 @@ Both Kubernetes vault consoles return empty lists when no resource names are con
 
 === camel-langchain4j
 
-==== Legacy SSE transportType removed
+==== camel-langchain4j-agent - Legacy SSE transportType removed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The legacy `sse` `transportType` has been removed. It follows the support removal in 
 https://github.com/langchain4j/langchain4j/commit/7f4e99fd637137ab9d3bf116eb62047ac757a818[langchain4j-core 1.19.0].
 
-==== Batch embedding support
+==== camel-langchain4j-embeddings - Batch embedding support
+
+[.upgrade-impact-info]#Good to know#
 
 The `langchain4j-embeddings` component now supports **batch embedding**. When the message body is a `List`
 (of `String` or `TextSegment`), the producer calls `model.embedAll()` instead of `model.embed()`.
@@ -3401,7 +3833,9 @@ The resulting `List<Embedding>` is set in the `CamelLangChain4jEmbeddingsEmbeddi
 original text segments are preserved in the `CamelLangChain4jEmbeddingsTextSegments` header for downstream
 use by the embedding store component.
 
-==== Batch operations and caller-supplied IDs
+==== camel-langchain4j-embeddingstore - Batch operations and caller-supplied IDs
+
+[.upgrade-impact-info]#Good to know#
 
 The ADD operation now supports **batch operations** (via `addAll`) and **caller-supplied IDs**.
 When the `CamelLangChain4jEmbeddingsEmbeddings` header is present with a `List<Embedding>`,
@@ -3418,16 +3852,22 @@ expected inputs.
 
 === camel-ldif - modrdn and moddn records
 
+[.upgrade-impact-behavior]#Behavior change#
+
 A `changetype: modrdn` record with a `newsuperior` line now moves the entry under the new superior, as RFC 2849
 defines; before, the entry was only renamed in place. A `changetype: moddn` record without `newsuperior` now renames
 the entry in place; before, it was moved directly under the root (which servers normally refuse).
 
-=== camel-lucene
+=== camel-lucene - LuceneSearcher.close() no longer closes the Analyzer
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `LuceneSearcher.close()` no longer closes the `Analyzer` passed to `open()`; code that uses `LuceneSearcher` directly
 must close its analyzer itself when it is no longer needed.
 
-=== camel-mail
+=== camel-mail - MimeMultipartDataFormat header filter and attachment Content-Type parsing
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `MimeMultipartDataFormat` now uses `MailHeaderFilterStrategy` instead of a plain
 `DefaultHeaderFilterStrategy` when `headersInline` unmarshal copies the remaining MIME headers onto
@@ -3446,14 +3886,18 @@ unparsable content type now fails fast with a `ParseException` at marshal time, 
 value was written into the `Content-Type` header as-is. Ensure a custom `ContentTypeResolver` returns a valid
 MIME type.
 
-=== camel-master
+=== camel-master - backOffMaxAttempts bounds the attempts to start the consumer
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `backOffMaxAttempts` option now bounds the attempts to start the delegated consumer as documented.
 The retry task previously also carried the default five second duration of its budget, which ended the
 task before the second attempt for any `backOffDelay` at or above the default of five seconds. A delegate
 that fails to start is therefore retried for longer than before, up to `backOffMaxAttempts` times.
 
-=== camel-microprofile-health
+=== camel-microprofile-health - error.stacktrace only at the full exposure level
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `error.stacktrace` entry of a failed health check is now only included in the response when
 `camel.health.exposure-level` is `full`. At the `default` level the check still reports `error.message`, but no
@@ -3469,7 +3913,9 @@ level that includes all details from the invoked health checks. To get the trace
 camel.health.exposure-level = full
 ----
 
-=== camel-mina
+=== camel-mina - muteException defaults to true
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The Mina consumer no longer writes the route's exception back to the remote peer.
 
@@ -3494,7 +3940,9 @@ mina:tcp://localhost:9000?sync=true&muteException=false
 `transferExchange=true` is unaffected — that option serialises the whole Exchange by design, and is
 already marked as an insecure-serialization flag.
 
-=== camel-mllp
+=== camel-mllp - logPhi defaults to false
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `logPhi` now defaults to `false`. It previously defaulted to `true`, so message content — which for MLLP
 is patient data by definition — reached the log at the default INFO/WARN levels with no configuration at
@@ -3513,7 +3961,9 @@ MSH-9 field when an acknowledgement is generated, so redacting inside it would c
 
 === camel-mongodb
 
-==== tlsAllowInvalidHostnames marked insecure:ssl
+==== camel-mongodb - tlsAllowInvalidHostnames marked insecure:ssl
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `tlsAllowInvalidHostnames` option is now marked `insecure:ssl`. The option turns off TLS hostname
 verification, so setting `camel.component.mongodb.tlsAllowInvalidHostnames = true` in the configuration is
@@ -3524,7 +3974,9 @@ Only the option of `camel-mongodb` is reported, see the `camel-main` section abo
 below. To keep `camel.component.mongodb.tlsAllowInvalidHostnames = true` under a `fail` policy, list it in
 `camel.security.allowedProperties`.
 
-==== Failed exchanges reported without advancing consumer position
+==== camel-mongodb - Failed exchanges reported without advancing consumer position
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Both MongoDB consumers ignored the outcome of the route. A failure left on the exchange was never looked at,
 and an exception thrown from the processor was caught and dropped. With the default error handler the
@@ -3543,7 +3995,9 @@ read again only if the consumer reopens its cursor from the stored position befo
 succeeded, for example when the cursor is regenerated, or on a restart with persistent tail tracking or a
 resume strategy.
 
-==== Change stream id header type mapping
+==== camel-mongodb - Change stream id header type mapping
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `_id` header set by the change streams consumer (`MongoDbConstants.MONGO_ID`) used to be read as an
 `org.bson.types.ObjectId` unconditionally, which threw for a document whose `_id` is a string, a number or
@@ -3557,6 +4011,8 @@ if its collection uses generated ids.
 
 === camel-nats - no reply when the exchange failed
 
+[.upgrade-impact-behavior]#Behavior change#
+
 A consumer with `exchangePattern=InOut` answered a request (a message with a reply subject) with the body of the
 exchange also when the exchange failed, so the requester got a successful reply, usually its own request. NATS has
 no error reply, so the consumer now sends no reply when the exchange failed or is marked rollback only, as camel-jms
@@ -3566,7 +4022,9 @@ does without `transferException`: the requester times out (with the camel-nats p
 
 === camel-netty
 
-==== String bodies in the charset of the Content-Type
+==== camel-netty-http - String bodies in the charset of the Content-Type
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The Netty HTTP consumer (response) and producer (request) wrote a `String` body in the charset of the exchange
 (`CamelCharsetName`, UTF-8 by default), even when the `Content-Type` declared another charset (for example
@@ -3577,14 +4035,18 @@ recognized whatever its case (`Charset=ISO-8859-1`). A peer that ignored the dec
 message as UTF-8 must now use the declared charset, and characters that the declared charset cannot represent are
 written as `?`.
 
-==== Roles of security constraints matched by role name
+==== camel-netty-http - Roles of security constraints matched by role name
+
+[.upgrade-impact-breaking]#Breaking#
 
 The roles of a `SecurityConstraintMapping` inclusion are a comma-separated list of role names, and an authenticated
 user is now accepted only when one of their roles is equal to one of those names. The comparison is case-sensitive,
 whitespace around each name and blank entries are ignored, and a value of `+*+` still accepts any role. A roles value
 that uses another separator, such as `admin;guest` or `admin guest`, must be changed to `admin,guest`.
 
-==== NettyConverter toByteArray returns readable bytes copy
+==== camel-netty - NettyConverter toByteArray returns readable bytes copy
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `ByteBuf` to `byte[]` type converter (`NettyConverter.toByteArray`, also used when converting a Netty
 HTTP response body and by `camel-hl7`, `camel-lumberjack` and `camel-syslog`) now always returns a copy of
@@ -3598,7 +4060,9 @@ If your code relied on mutating the returned `byte[]` to write through to the or
 longer has any effect. The converter now behaves consistently for heap and direct, pooled and unpooled
 buffers.
 
-==== Object codecs apply deserialization filter by default
+==== camel-netty - Object codecs apply deserialization filter by default
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `ObjectDecoder` and `DatagramPacketObjectDecoder` codecs (used when a route configures Netty
 object serialization through the `encoders` / `decoders` options) now always install a JEP-290
@@ -3613,7 +4077,9 @@ outside that allow-list must pass an explicit filter pattern to the two-argument
 `ObjectDecoder(ClassResolver, String)` / `DatagramPacketObjectDecoder(ClassResolver, String)`
 constructor (or configure `jdk.serialFilter`) to permit them.
 
-==== Security constraint context-path case-insensitivity
+==== camel-netty-http - Security constraint context-path case-insensitivity
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The security-constraint lookup now strips the endpoint context-path from the request target
 case-insensitively, matching how consumer dispatch already matches it
@@ -3629,7 +4095,9 @@ Requests that differ from the configured context-path only by case are therefore
 same constraint as the exact-case form. Deployments that relied on the previous behaviour to reach a
 route without a challenge will now receive `401`.
 
-==== Client authentication of sslContextParameters
+==== camel-netty - Client authentication of sslContextParameters
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A Netty consumer using `sslContextParameters` now uses the client authentication of its server parameters
 (`clientAuthentication` of `SSLContextServerParameters`, or `camel.ssl.clientAuthentication` with global SSL), also
@@ -3638,7 +4106,9 @@ authentication off.
 
 === camel-oauth
 
-==== Client credentials token caching and post login URL origin
+==== camel-oauth - Client credentials token caching and post login URL origin
+
+[.upgrade-impact-behavior]#Behavior change#
 
 OAuth client credentials token caching now distinguishes profiles by client secret and requested scope, in addition to token endpoint and client ID. Profiles with different credentials or scopes request separate tokens instead of reusing the same cached token. Applications using such profiles may make additional token requests after upgrading.
 
@@ -3652,7 +4122,9 @@ the identity provider sends the browser back to. Deployments whose external addr
 property must set it to the address the browser actually reaches; a request announcing another origin is now
 redirected to the configured one and a warning is logged.
 
-==== Unauthenticated requests stop the route
+==== camel-oauth - Unauthenticated requests stop the route
+
+[.upgrade-impact-breaking]#Breaking#
 
 The OAuth processors now stop the route on the paths where they do not authenticate the caller, so
 that no subsequent step of the route runs for such a request. Previously they set a response code
@@ -3674,7 +4146,9 @@ Routes that relied on steps after these processors running for unauthenticated r
 restructured. The authenticated paths are unchanged: a successfully authenticated request continues
 through the rest of the route exactly as before, and `OAuthLogoutProcessor` is unchanged.
 
-==== State parameter required for authorization code flow
+==== camel-oauth - State parameter required for authorization code flow
+
+[.upgrade-impact-breaking]#Breaking#
 
 The authorization code flow now sends a `state` parameter and requires it back on the callback.
 
@@ -3697,7 +4171,9 @@ identity provider.
 Note that `nonce` and PKCE (`code_challenge`) are still not sent, and the session cookie is still
 `SameSite=None; Secure`.
 
-==== Jakarta servlet backend evaluates nbf claim
+==== camel-oauth - Jakarta servlet backend evaluates nbf claim
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The Jakarta servlet backend (`ServletOAuth`) now evaluates the `nbf` (not before) claim of the tokens it
 validates, and rejects a token before that time as RFC 7519 section 4.1.5 requires. This covers the bearer
@@ -3722,7 +4198,9 @@ oauth.getOAuthConfig().getJWTOptions().setLeeway(30);
 
 === camel-openai
 
-==== LLM scheme alias
+==== camel-openai - LLM scheme alias
+
+[.upgrade-impact-info]#Good to know#
 
 The `camel-openai` component now registers the `llm` URI scheme alongside the existing
 `openai` scheme. Both schemes use the same component implementation and Maven artifact
@@ -3737,7 +4215,9 @@ Java packages, exchange headers (`+CamelOpenAI*+`), and the Maven artifact id ar
 
 See xref:components::openai-component.adoc[LLM Component] for details.
 
-==== Operation-specific full response properties and moderation
+==== camel-openai - Operation-specific full response properties and moderation
+
+[.upgrade-impact-breaking]#Breaking#
 
 When `storeFullResponse=true`, the embeddings and audio operations now store their full SDK response
 under an operation-specific exchange property instead of the chat-completion property `CamelOpenAIResponse`.
@@ -3767,12 +4247,16 @@ A `responses` call whose output asks for the approval of hosted MCP tool calls n
 
 === camel-openapi-java - allowable values of an array parameter
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The OpenAPI document generated from the Rest DSL now puts the allowable values of a parameter with
 `dataType("array")` on the items of the array (`items.enum`), as they restrict the values of the items. They were put
 on the array schema itself (`enum` next to `type: array`), which does not accept any array, so tools that validate
 requests or generate clients from the document rejected or mistyped the parameter.
 
 === camel-openapi-validator - repeated request headers are validated value by value
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A header that occurs more than once in a request used to be passed to the request validator as the
 text of the Java collection holding its values, such as `[a, b]`. The values are now passed as they
@@ -3789,6 +4273,8 @@ were sent. As a result:
 === camel-paho and camel-paho-mqtt5
 
 ==== camel-paho - post-reconnect resubscribe failure handling
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When `automaticReconnect=true` and the MQTT broker reconnects, the consumer now restarts the route
 if the post-reconnect `subscribe()` call fails. Previously a failed resubscription (for example,
@@ -3812,6 +4298,8 @@ camel.routeController.backOffMaxDelay = 60000
 
 ==== camel-paho-mqtt5 - post-reconnect resubscribe failure handling
 
+[.upgrade-impact-behavior]#Behavior change#
+
 When `automaticReconnect=true` and the MQTT broker reconnects, the consumer now restarts the route
 if the post-reconnect `subscribe()` call fails. Previously a failed resubscription (for example,
 when the broker does not send a SUBACK and the Paho keepAlive timer triggers `MqttException 32000`)
@@ -3833,7 +4321,9 @@ camel.routeController.backOffMaxDelay = 60000
 
 === camel-platform-http and camel-platform-http-vertx
 
-==== Vert.x - String response in the charset of the Content-Type
+==== camel-platform-http-vertx - String response in the charset of the Content-Type
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A `String` response body was always written as UTF-8, even when the response `Content-Type` declared another
 charset (for example `text/plain; charset=ISO-8859-1`, set by the route or kept from the request). It is now written
@@ -3842,7 +4332,9 @@ in the charset that the `Content-Type` declares, so the bytes match the header. 
 the declared charset and read such a response as UTF-8 must now use the declared charset, and characters that the
 declared charset cannot represent are written as `?`.
 
-==== Main - Static files resolved relative to staticSourceDir
+==== camel-platform-http-main - Static files resolved relative to staticSourceDir
+
+[.upgrade-impact-breaking]#Breaking#
 
 When `camel.server.staticSourceDir` is configured, static files from the file system are now resolved relative to that
 directory instead of first checking the process working directory. The configured directory is authoritative, and a
@@ -3852,7 +4344,9 @@ Applications that relied on a file in the process working directory taking prece
 `staticSourceDir` should move that file into the configured directory. Applications without a configured
 `staticSourceDir` are unaffected.
 
-==== Proxy mode exact path matching and case-insensitive header filtering
+==== camel-platform-http - Proxy mode exact path matching and case-insensitive header filtering
+
+[.upgrade-impact-breaking]#Breaking#
 
 `PlatformHttpEndpoint.isHttpProxy()` selected proxy mode with `path.startsWith("proxy")` rather than an
 equality check, so any endpoint whose path merely began with those five characters — `proxyStats`,
@@ -3878,7 +4372,9 @@ the suppression never fired for HTTP/2 traffic, or for any client that varied th
 Names are now compared case-insensitively. Responses that previously echoed these headers back on HTTP/2
 requests no longer do.
 
-==== Vert.x - CORS allow-credentials and Vary: Origin header
+==== camel-platform-http-vertx - CORS allow-credentials and Vary: Origin header
+
+[.upgrade-impact-breaking]#Breaking#
 
 The CORS handler used to send `Access-Control-Allow-Credentials: true` on every response to a request
 carrying an `Origin` header — including responses to origins it had just decided not to allow, because
@@ -3897,7 +4393,9 @@ cannot serve one origin's response to another.
 Deployments that relied on credentialed cross-origin requests must list the permitted origins in
 `camel.server.cors.origins`.
 
-==== Vert.x - Response write failures propagated via pipe()
+==== camel-platform-http-vertx - Response write failures propagated via pipe()
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A streaming response body (any `InputStream` payload) was written to the client with the deprecated
 Vert.x `Pump`, which discards the result of every `write()`. Failures were therefore invisible: the
@@ -3916,7 +4414,9 @@ A lost client connection is logged at DEBUG and is not reported through the cons
 see an exception on the exchange when a response write fails, including when the cause is the client
 disconnecting; routes that need to distinguish the two can inspect the exception cause.
 
-==== Shared path endpoint registry
+==== camel-platform-http - Shared path endpoint registry
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `HttpEndpointModel` identity now includes the registered consumer reference, so multiple consumers can
 share the same path with different HTTP methods without overwriting each other in
@@ -3935,7 +4435,9 @@ share the same path with different HTTP methods without overwriting each other i
 
 Stopping one `platform-http` route on a shared path no longer unregisters sibling consumers on that path.
 
-==== Vert.x - Path parameter precedence over incoming headers
+==== camel-platform-http-vertx - Path parameter precedence over incoming headers
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A REST endpoint with a path parameter, `+/stock/{sku}+`, sets the header `sku` from the path. When the request also
 carried an HTTP header of that name, the two were merged and `${header.sku}` was a `List` such as `[X, CAMEL-MUG]`,
@@ -3943,6 +4445,8 @@ so a route that read it failed even when the path value was correct. The value f
 parameter may still repeat and is still collected into a list.
 
 === camel-plc4x - failed writes and reads
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A `plc4x` producer with `autoReconnect=true` whose reconnect fails now fails the exchange with the
 `PlcConnectionException`. Before, it logged "Unable to reconnect, skipping request" and the exchange completed as if the
@@ -3958,7 +4462,9 @@ or `doTry`/`doCatch`.
 
 === camel-pqc
 
-==== POSIX permissions on key directory and files
+==== camel-pqc - POSIX permissions on key directory and files
+
+[.upgrade-impact-breaking]#Breaking#
 
 `FileBasedKeyLifecycleManager` stores private keys unencrypted, as Base64 PKCS#8 inside a JSON file, and
 used to create both the key directory and those files with whatever the process umask allowed — commonly
@@ -3973,7 +4479,9 @@ is truncated rather than recreated and would otherwise keep its original permiss
 Deployments where another account legitimately reads these files — a sidecar or a backup agent running as
 a different user — need to run as the owner, or use a group-aware key store instead.
 
-==== FileBasedKeyLifecycleManager restricts keyId to flat file name
+==== camel-pqc - FileBasedKeyLifecycleManager restricts keyId to flat file name
+
+[.upgrade-impact-breaking]#Breaking#
 
 `FileBasedKeyLifecycleManager` now confines every key file to its configured key directory. A `keyId`
 (supplied through the `CamelPQCKeyId` / `CamelPQCNewKeyId` headers) that contains a forward slash, a
@@ -3987,6 +4495,8 @@ based.
 
 === camel-pubnub - consumers of a shared PubNub client
 
+[.upgrade-impact-behavior]#Behavior change#
+
 A PubNub client hands every message it receives to all its listeners. When several endpoints use the same client
 (a `pubnub` bean that is autowired or referenced), each consumer received the messages of the channels of the other
 consumers too, and every stop and start of a route added one more listener, so its messages were then received once
@@ -3999,7 +4509,9 @@ use it: the application that created the client is responsible for destroying it
 
 === camel-pulsar
 
-==== the producer no longer replaces the body with the message id
+==== camel-pulsar - the producer no longer replaces the body with the message id
+
+[.upgrade-impact-breaking]#Breaking#
 
 After sending, the producer used to overwrite the message body with the `MessageId` returned by the
 broker, so every step after the `to("pulsar:...")` saw a `MessageId` instead of the payload, and a route
@@ -4011,7 +4523,9 @@ The body is now left untouched, and the assigned id is reported on the new
 
 A route that read the `MessageId` from the body must read that header instead.
 
-==== PulsarMessageUtils.updateExchange returns the exchange it was given
+==== camel-pulsar - PulsarMessageUtils.updateExchange returns the exchange it was given
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `PulsarMessageUtils.updateExchange(message, exchange)` used to return a *copy* of the exchange passed to
 it. It now populates and returns that same instance.
@@ -4021,7 +4535,9 @@ The copy orphaned the exchange the consumer had taken from the exchange factory,
 refilled. Code outside the component that called this method and relied on getting an independent copy
 must make its own copy instead.
 
-==== a failed exchange is negatively acknowledged
+==== camel-pulsar - a failed exchange is negatively acknowledged
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When a route fails, the consumer now calls `negativeAcknowledge` on the Pulsar consumer instead of
 leaving the message unacknowledged. This only applies when `allowManualAcknowledgement` is `false`
@@ -4037,6 +4553,8 @@ A route that wants the previous timing can set `negativeAckRedeliveryDelayMicros
 
 === camel-qdrant - the PayloadSelector header is now honoured
 
+[.upgrade-impact-behavior]#Behavior change#
+
 `QdrantHeaders.PAYLOAD_SELECTOR` (`CamelQdrantPointsPayloadSelector`) was declared and advertised in
 the component metadata but never read. The `RETRIEVE` and `SIMILARITY_SEARCH` operations only honoured
 the `CamelQdrantWithPayload` boolean, so a route that set a `Points.WithPayloadSelector` to request
@@ -4048,6 +4566,8 @@ selected; a route that does not set it is unaffected.
 
 === camel-quickfix - InOut replies are sent on the session the request arrived on
 
+[.upgrade-impact-breaking]#Breaking#
+
 With `exchangePattern=InOut`, the QuickFIX/J consumer now sends the reply on the session the request was received on.
 Previously it read the `SessionID` header when the route completed, so a route that changed that header also changed
 which session received the reply. A route that changed the `SessionID` header to send the reply to another session
@@ -4055,7 +4575,9 @@ must now send that message with a QuickFIX/J producer endpoint that sets the `se
 
 === camel-reactive-streams
 
-==== stopping a consumer
+==== camel-reactive-streams - stopping a consumer routes the items already received
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Stopping a `reactive-streams` consumer now routes the items it already received from the stream before the route
 stops, waiting up to the `shutdownAwaitTermination` of the `ExecutorServiceManager` (10 seconds by default). Before,
@@ -4063,7 +4585,9 @@ these items were dropped, and after a restart the consumer could stop requesting
 stops itself from one of its own exchanges now waits for that timeout; stop it asynchronously instead (for example with
 the Control Bus `async=true` option).
 
-==== suspending a consumer
+==== camel-reactive-streams - the consumer is suspendable
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `reactive-streams` consumer is now suspendable: suspending its route (route controller, JMX) and a route policy
 such as `ThrottlingInflightRoutePolicy` suspend it instead of stopping it, and a graceful shutdown suspends it before
@@ -4075,6 +4599,8 @@ A graceful shutdown still routes the queued items before it stops the other rout
 to.
 
 === camel-resilience4j - bulkhead together with timeout
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When the Circuit Breaker EIP with resilience4j has both `bulkheadEnabled` and `timeoutEnabled`, the bulkhead permit is
 now held until the protected call has ended, also when the call has timed out and the fallback has already been used.
@@ -4093,12 +4619,16 @@ error. The Camel circuit breaker counters are not affected.
 
 === camel-rest-openapi - path parameters are decoded
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The headers of the path parameters of a contract-first (`rest-openapi` consumer) operation now hold the decoded
 value, as with the Rest DSL: `/items/caf%C3%A9` sets the `id` header to `café`, not `caf%C3%A9`. Each path segment is
 decoded on its own (an encoded `/` stays in its parameter) and a `+` stays a `+`. A value with a malformed escape is
 kept as it is. Routes that decoded these headers themselves must no longer do so.
 
 === camel-rocketmq - a message whose route failed is consumed again
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The consumer acknowledged a message (`CONSUME_SUCCESS`) whenever the processor returned, also when the route failed:
 a failed route sets the exception on the exchange instead of throwing it, so the message was lost. The consumer now
@@ -4109,7 +4639,9 @@ exception in the route (for example with `onException(...).handled(true)`) to ac
 
 === camel-saga and camel-lra
 
-==== Long-Running-Action header gated in SagaProcessor
+==== camel-core - Saga EIP: Long-Running-Action header gated in SagaProcessor
+
+[.upgrade-impact-breaking]#Breaking#
 
 The saga id normally travels in the exchange's internal state, which survives `+removeHeaders("*")+`.
 `SagaProcessor` also read it from the `Long-Running-Action` message header when that state was absent, so
@@ -4127,7 +4659,9 @@ A custom `CamelSagaService` that relies on the header to join sagas started by a
 override the new method. Everything else is unaffected: the header is still set on the exchange, and
 routes reading it continue to work.
 
-==== Long-Running-Action header gated on saga endpoints
+==== camel-saga - Long-Running-Action header gated on saga endpoints
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `saga:complete` and `saga:compensate` endpoints now follow the same rule as the Saga EIP: when the
 exchange is not bound to a saga, the `Long-Running-Action` message header is consulted only if the
@@ -4140,7 +4674,9 @@ stay bound to it and are not affected. A route that completes or compensates an 
 unrelated exchange must bind it explicitly from trusted code, for example with
 `exchange.getExchangeExtension().setSagaLongRunningAction(id)`.
 
-=== camel-salesforce
+=== camel-salesforce - the Maven plugin supports JWT and Client Credentials authentication
+
+[.upgrade-impact-info]#Good to know#
 
 The `camel-salesforce-maven-plugin` now supports JWT and Client Credentials authentication in addition to
 the existing Username-Password flow.
@@ -4152,6 +4688,8 @@ Salesforce component. The `userName` property is no longer required, as it is no
 See the plugin's `README.md` for the required properties per authentication type.
 
 === camel-saxon - external XML entity resolution disabled by default in XQuery
+
+[.upgrade-impact-breaking]#Breaking#
 
 The XQuery language and the `xquery` component now build their default Saxon `Configuration` with a
 hardened XML parser that does not accept a `DOCTYPE` declaration and does not resolve external
@@ -4173,6 +4711,8 @@ used as-is and is not modified.
 
 ==== camel-seda, camel-disruptor - a message that is not queued completes its own exchange
 
+[.upgrade-impact-behavior]#Behavior change#
+
 When the SEDA producer does not add an InOnly message to the queue, because it is discarded (`discardWhenFull=true`)
 or adding it fails (the queue is full, the `offerTimeout` elapses, or the producer is interrupted), the on
 completions of the exchange now run when the exchange is done. The same applies to the Disruptor producer when the
@@ -4185,6 +4725,8 @@ moves or deletes the file), and a message that could not be added is rolled back
 again.
 
 ==== camel-disruptor - an interrupted request/reply producer fails the exchange
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A Disruptor producer whose thread is interrupted while it waits for the reply without a timeout (`waitForTaskToComplete`
 with `timeout=0`) now fails the exchange with the `InterruptedException`, where previously it reported the exchange as
@@ -4199,6 +4741,8 @@ was lost.
 
 ==== camel-seda - an interrupted producer fails the exchange
 
+[.upgrade-impact-behavior]#Behavior change#
+
 A SEDA producer whose thread is interrupted while it waits now fails the exchange, where previously it reported the send
 as successful. When it waits for space in a full queue (`blockWhenFull=true`, with or without `offerTimeout`, or
 `discardWhenFull=true`), the exchange fails with a `RejectedExecutionException` caused by the `InterruptedException`,
@@ -4211,6 +4755,8 @@ or the interrupt occurs, the producer waits for the copy to complete and returns
 
 ==== camel-seda - purgeWhenStopping no longer purges when suspending
 
+[.upgrade-impact-behavior]#Behavior change#
+
 A SEDA consumer with `purgeWhenStopping=true` no longer discards the pending messages on its queue when its route
 (or the CamelContext) is suspended; like any other SEDA consumer it completes them before the route is suspended.
 The queue is still purged when the route is stopped. To support this, `org.apache.camel.spi.ShutdownAware` has a new
@@ -4218,6 +4764,8 @@ default method `getPendingExchangesSize(boolean suspendOnly)`, which the shutdow
 `getPendingExchangesSize()`. It delegates to `getPendingExchangesSize()` by default.
 
 ==== camel-seda - stopping a suspended route does not wait for its pending messages
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Stopping a suspended SEDA route, or stopping the CamelContext while such a route is suspended, no longer waits for the
 messages that were sent to it while it was suspended. A suspended consumer does not consume them, so previously the stop
@@ -4227,6 +4775,8 @@ exists.
 
 ==== camel-seda - purging the queue completes the discarded exchanges
 
+[.upgrade-impact-behavior]#Behavior change#
+
 When a SEDA queue is purged (with `purgeWhenStopping=true` or the `purgeQueue` JMX operation), the discarded exchanges
 are now failed with a `RejectedExecutionException` and their on completions are executed. A producer waiting for the
 reply of a discarded exchange (`waitForTaskToComplete`) is released with that exception, instead of waiting until its
@@ -4235,6 +4785,8 @@ the commit or rollback of the consumer that received the message, now run as a f
 
 ==== camel-seda - multipleConsumers broadcasts to consumers with different uri options
 
+[.upgrade-impact-behavior]#Behavior change#
+
 With `multipleConsumers=true` every consumer of a SEDA queue now receives a copy of each message, also when the consumers
 use the same queue name with different consumer options, such as `seda:foo?multipleConsumers=true` and
 `seda:foo?multipleConsumers=true&concurrentConsumers=5`. Previously each distinct endpoint uri only multicast to its own
@@ -4242,7 +4794,9 @@ consumers, so such consumers silently competed for the messages instead of each 
 
 === camel-servlet and camel-jetty
 
-==== String response in the charset of the Content-Type
+==== camel-servlet, camel-jetty - String response in the charset of the Content-Type
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The servlet and Jetty consumers converted a `String` response body with the charset of the exchange (UTF-8 by
 default) when the response is chunked (the default), and also when it is not chunked and its `Content-Type` is not
@@ -4264,7 +4818,9 @@ charset declared in the `Content-Type` here.
 Responses without a charset in the `Content-Type`, and bodies that are not a `String`, are written as before.
 Characters that the declared charset cannot represent are written as `?`.
 
-==== Jetty - allowCredentials defaults to false with CORS
+==== camel-jetty - allowCredentials defaults to false with CORS
+
+[.upgrade-impact-breaking]#Breaking#
 
 `enableCORS=true` added `new CrossOriginFilter()` with no init parameters, so Jetty's own defaults
 applied: `+allowedOrigins=*+` together with `allowCredentials=true`. Since the filter reflects the request's
@@ -4289,7 +4845,9 @@ logged as a warning at startup, because that combination lets any origin make cr
 
 The same change was made to camel-platform-http-vertx.
 
-==== Multipart upload whitelist enforced against submitted file name
+==== camel-servlet - Multipart upload whitelist enforced against submitted file name
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `fileNameExtWhitelist` accepts file name extensions, but `camel-servlet`'s `AttachmentHttpBinding`
 checked it against `Part.getName()`, which is the multipart *field* name rather than the submitted
@@ -4323,7 +4881,9 @@ the shared check: each comma-separated entry is compared exactly and case-insens
 accepts every file, and the configured value is left unchanged. An upload whose extension only matched
 as part of a longer entry is now rejected.
 
-=== camel-shiro
+=== camel-shiro - login() is called for every exchange
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `ShiroSecurityProcessor` used to skip the Shiro `login()` call — and therefore the credential check —
 when the thread-bound subject was already authenticated for the same username as the incoming
@@ -4341,7 +4901,9 @@ usernames reused the bound subject; correctness aside, that is the same cost the
 
 === camel-sjms
 
-==== request/reply completes the exchange once when the send fails
+==== camel-sjms - request/reply completes the exchange once when the send fails
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When the send of an InOut message fails, the pending reply is now cancelled, so the request timeout no longer
 completes the exchange a second time with an `ExchangeTimedOutException` after it has already failed with the send
@@ -4353,7 +4915,9 @@ timeout or the reply, and the send failure is logged at WARN level.
 which `ReplyManagerSupport` implements. A custom `ReplyManager` implementation that does not override it keeps the
 previous behaviour.
 
-==== suspending a route stops the consumer
+==== camel-sjms, camel-sjms2 - suspending a route stops the consumer
+
+[.upgrade-impact-behavior]#Behavior change#
 
 A suspended sjms (or sjms2) consumer used to keep receiving and routing messages, also during a graceful shutdown and
 under route policies such as `ThrottlingInflightRoutePolicy`. It now stops the JMS connection of its listener container
@@ -4364,6 +4928,8 @@ suspended consumer, as before.
 
 === camel-slack - the consumer reads every new message
 
+[.upgrade-impact-behavior]#Behavior change#
+
 When more messages than `maxResults` (default 10) were posted to the channel since the previous poll, the consumer
 routed only the most recent `maxResults` of them and skipped the older ones. It now reads the following pages of the
 conversation history in the same poll, so a poll can route more than `maxResults` messages, with one request per
@@ -4372,6 +4938,8 @@ limits. If the request for a following page fails (for example rate limited), th
 messages it has already read, as before, and logs a WARN that the older messages of that poll were skipped.
 
 === camel-smooks - external XML entity resolution disabled by default
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Smooks data format and the Smooks component now parse XML input with a reader that does not
 resolve external general or parameter entities, aligning camel-smooks with the XML parser
@@ -4388,6 +4956,8 @@ To restore the previous behaviour and allow external entity resolution, set the 
 (`smooks:config.xml?allowExternalEntities=true`).
 
 === camel-smpp - received exchanges now come from the consumer
+
+[.upgrade-impact-behavior]#Behavior change#
 
 Exchanges for received `deliver_sm` and `data_sm` messages are now created through
 `+Consumer#createExchange(boolean)+` instead of on the endpoint, so that the configured `ExchangeFactory` sees them.
@@ -4415,6 +4985,8 @@ of segments in the UDH was written as `0` (also with the national language split
 
 === camel-snmp - GET_NEXT (walk)
 
+[.upgrade-impact-behavior]#Behavior change#
+
 A `GET_NEXT` walk now ends at the end of the agent's MIB view (`endOfMibView`, or `noSuchName` for SNMPv1) and at
 the end of the requested subtree by comparing OIDs (`1.3.6.1.4.1.20...` is no longer taken as part of
 `1.3.6.1.4.1.2`). Before, a walk that reached the end of the MIB view requested the same OID again forever. A walk
@@ -4423,7 +4995,9 @@ whose request times out now fails with a `TimeoutException`, like `GET`, instead
 An agent that answers with an OID inside the subtree that does not increase now also fails the exchange with a
 `CamelExchangeException` ("OID not increasing", like net-snmp's `snmpwalk`), instead of repeating the request.
 
-=== camel-spring-boot
+=== camel-spring-boot - starter defaults changed
+
+[.upgrade-impact-breaking]#Breaking#
 
 A set of starter defaults changed in this release. Each is a deliberate change to what an application gets
 when it configures nothing, so an existing deployment that relied on the previous default has to opt back in.
@@ -4783,7 +5357,9 @@ longer use that path; they call `CamelPropertiesHelper.copyConfigurationProperti
 
 === camel-spring-redis
 
-==== the default serializer applies a deserialization filter
+==== camel-spring-redis - the default serializer applies a deserialization filter
+
+[.upgrade-impact-breaking]#Breaking#
 
 The default serializer, `JdkSerializationRedisSerializer`, now installs a JEP-290
 `java.io.ObjectInputFilter` while reading Redis payloads, resolved through
@@ -4806,14 +5382,18 @@ from("spring-redis://localhost:6379?command=SUBSCRIBE&channels=myChannel"
 Setting the `serializer` option to a custom `RedisSerializer` bypasses the filter entirely, since
 Camel then no longer controls how the payload is read.
 
-==== SpringRedisIdempotentRepository.remove returns false for a missing key
+==== camel-spring-redis - SpringRedisIdempotentRepository.remove returns false for a missing key
+
+[.upgrade-impact-behavior]#Behavior change#
 
 `SpringRedisIdempotentRepository.remove` now returns `false` when the key was not in the repository, as documented by
 `IdempotentRepository`. It previously returned `true` for any key. The Idempotent Consumer does not use the returned value.
 
 === camel-spring-ws
 
-==== internal Camel headers are now filtered when mapping SOAP response headers
+==== camel-spring-ws - internal Camel headers are now filtered when mapping SOAP response headers
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When `allowResponseHeaderOverride` is enabled, the `spring-ws` producer now applies the endpoint's
 `headerFilterStrategy` to the SOAP response header attributes and elements it maps onto the message, as the
@@ -4825,7 +5405,9 @@ Other SOAP response header attributes and elements are mapped as before, and the
 available in the `CamelSpringWebserviceSoapHeader` header. A route that relies on the previous behaviour can supply a
 custom `headerFilterStrategy` on the `spring-ws` endpoint.
 
-==== internal Camel headers are no longer written into SOAP headers
+==== camel-spring-ws - internal Camel headers are no longer written into SOAP headers
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The default `messageFilter` of the `spring-ws` component, `BasicMessageFilter`, now applies the endpoint's
 `headerFilterStrategy` before it writes a message header into the SOAP header, both on the request sent by the
@@ -4839,13 +5421,17 @@ created with another strategy. A route that relies on the previous behaviour can
 
 === camel-spring-xml
 
-==== routeController supervising="false"
+==== camel-spring-xml - routeController supervising="false" no longer enables supervising
+
+[.upgrade-impact-behavior]#Behavior change#
 
 In the Spring XML `<camelContext>`, `<routeController supervising="false"/>` previously still switched to the
 supervising route controller, as any value of the `supervising` attribute did. The supervising route controller
 is now only used when `supervising` is `true`.
 
-==== streamCaching enabled option
+==== camel-spring-xml - the streamCaching enabled and bufferSize options are applied
+
+[.upgrade-impact-behavior]#Behavior change#
 
 In the Spring XML `<camelContext>`, the `enabled` option of `<streamCaching>` now turns stream caching on or off
 for the routes, the same as the `streamCache` attribute on `<camelContext>` (which takes precedence when both are set).
@@ -4860,6 +5446,8 @@ the startup of the Camel context, instead of being ignored.
 
 ==== camel-sql - JdbcAggregationRepository with optimistic locking
 
+[.upgrade-impact-breaking]#Breaking#
+
 With optimistic locking, `JdbcAggregationRepository` (and `ClusteredJdbcAggregationRepository`,
 `PostgresAggregationRepository` and `ClusteredPostgresAggregationRepository`) now fails with an
 `OptimisticLockingException`, so that the aggregator retries, when a message was aggregated on a group that another
@@ -4872,6 +5460,8 @@ the same correlation key never matches it. The `version` column must therefore b
 documented `version BIGINT NOT NULL`. Groups stored before the upgrade keep their version.
 
 ==== camel-sql, camel-sql-stored - the query/template override headers are gated
+
+[.upgrade-impact-breaking]#Breaking#
 
 A message header could override the endpoint-configured SQL by default, letting an incoming message choose the
 executed statement:
@@ -4915,6 +5505,8 @@ reported.
 
 === camel-syslog - text outside US-ASCII
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The syslog data format and the `SyslogMessage` type converter decoded every byte of a message as one
 ISO-8859-1 character, so any text outside US-ASCII (for example the UTF-8 that RFC 5424 specifies for MSG
 and for structured data values) came out as two to four wrong characters. The text is now decoded with
@@ -4926,7 +5518,9 @@ data format also writes the message with the charset of the exchange when it mar
 US-ASCII messages are parsed as before. A route that repaired the wrongly decoded text itself must stop
 doing so.
 
-=== camel-thrift
+=== camel-thrift - unmarshal returns a new object for every exchange
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `thrift` data format used to deserialize into its own `defaultInstance` and return that object to
 every exchange. Because Thrift's `TBase.read()` assigns only the fields present in the incoming bytes,
@@ -4951,7 +5545,9 @@ were sent, so the error could be read as the answer to the next call on the same
 
 === camel-tika
 
-==== Tika 4 upgrade and configuration changes
+==== camel-tika - Tika 4 upgrade and configuration changes
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Tika dependency has been upgraded from 3.x to 4.x. Tika 4 removed the `TikaConfig` class and XML
 configuration support in favor of `TikaLoader` and JSON configuration. Consequently, the deprecated
@@ -4961,7 +5557,9 @@ Applications using either removed option must migrate their Tika configuration; 
 https://tika.apache.org/docs/4.0.x/migration-to-4x/migrating-to-4x.html[Tika 4 migration guide] for
 the configuration and metadata-key changes.
 
-==== Metadata header filtering
+==== camel-tika - Metadata header filtering
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `tika:parse` producer copies the metadata of the parsed document onto the Camel message. Those
 names come out of the document itself, so a document could ask for any header name at all, including
@@ -4980,7 +5578,9 @@ non-prefixed metadata name.
 
 === camel-undertow
 
-==== String bodies in the charset of the Content-Type
+==== camel-undertow - String bodies in the charset of the Content-Type
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The Undertow consumer (response) and producer (request) always wrote a `String` body as UTF-8, even when the
 `Content-Type` declared another charset (for example `text/plain; charset=ISO-8859-1`). A `String` body is now
@@ -4996,7 +5596,9 @@ The `charset` parameter of a `Content-Type` was only recognized in lower case. A
 `String` body with such a `Content-Type` was written as UTF-8. The parameter name is now matched case-insensitively
 (RFC 9110), as in the other HTTP components, on the consumer (request and response) and on the producer.
 
-==== WebSocket endpoints apply security provider and handlers
+==== camel-undertow - WebSocket endpoints apply security provider and handlers
+
+[.upgrade-impact-behavior]#Behavior change#
 
 WebSocket endpoints (`ws://` and `wss://`) now apply the `UndertowSecurityProvider` (the `securityConfiguration` or
 `securityProvider` option), the `allowedRoles` option, and the `handlers` and `accessLog` options, as HTTP endpoints
@@ -5014,7 +5616,9 @@ applied does not receive the messages of the producers, and it is closed when it
 A WebSocket client that connected without satisfying the configured security provider or allowed roles is now
 rejected: it must authenticate, or the option must be removed from the WebSocket endpoint.
 
-==== Property placeholders in HTTP URI override headers
+==== camel-http, camel-netty-http, camel-undertow, camel-vertx-http - Property placeholders in HTTP URI override headers
+
+[.upgrade-impact-breaking]#Breaking#
 
 The HTTP producers no longer resolve property placeholders (`{{...}}`) in the message-supplied
 endpoint-URI override headers `CamelHttpUri` and `CamelRestHttpUri`. Those headers carry message
@@ -5047,7 +5651,9 @@ so removing the per-message resolution does not change those routes.
 
 === camel-vertx
 
-==== request/reply over the event bus
+==== camel-vertx - a failed request/reply over the event bus gets a failure reply
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When a `vertx` consumer receives a message that expects a reply and the route fails, the sender now gets a failure
 reply (a `ReplyException` with failure type `RECIPIENT_FAILURE`, failure code 500 and the message
@@ -5056,7 +5662,9 @@ the message body as if the route had succeeded, which usually echoed the request
 body now replies with an empty (`null`) body instead of not replying, so the
 sender no longer waits until its reply timeout (30 seconds by default).
 
-==== the vertxFactory option takes the public VertxBuilder
+==== camel-vertx - the vertxFactory option takes the public VertxBuilder
+
+[.upgrade-impact-breaking]#Breaking#
 
 The type of the `vertxFactory` option of the `vertx` component changed from the Vert.x internal class
 `io.vertx.core.impl.VertxBuilder` to the public interface `io.vertx.core.VertxBuilder`. The internal
@@ -5077,6 +5685,8 @@ An application that does not set `vertxFactory` is not affected.
 
 === camel-vertx-http - the REST producer applies the outbound header filter
 
+[.upgrade-impact-behavior]#Behavior change#
+
 `VertxHttpRestHeaderFilterStrategy.applyFilterToCamelHeaders` delegated to
 `applyFilterToExternalHeaders`, so it consulted the inbound filter while implementing the outbound
 direction. The outbound filter that `VertxHttpHeaderFilterStrategy` installs was therefore never
@@ -5096,13 +5706,17 @@ configuration or supply a `headerFilterStrategy` that permits it.
 
 === camel-wasm
 
-==== a failed call discards the Wasm instance
+==== camel-wasm - a failed call discards the Wasm instance
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When a Wasm function fails without returning (a trap, such as a Rust `panic`), the `wasm` producer or `wasm` expression
 now discards its module instance and creates a new one for the next message, instead of reusing an instance whose memory
 kept everything the failed call had allocated. State that the module keeps between messages is reset at that point.
 
-==== the wasm predicate
+==== camel-wasm - the wasm predicate follows the standard Camel rules
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `wasm` language used as a predicate only matched a Jackson `BooleanNode` result, so with the default result type
 (`byte[]`) or `resultType` set to `Boolean` or `String` it never matched. The result is now evaluated with the standard
@@ -5111,6 +5725,8 @@ now match. A `JsonNode` result still only matches when it is the JSON boolean `t
 
 === camel-weaviate - removed the unused vector field name header
 
+[.upgrade-impact-breaking]#Breaking#
+
 The `CamelweaviateVectorFieldName` header (`WeaviateVectorDbHeaders.VECTOR_FIELD_NAME`) has been removed.
 It was read by the Weaviate embeddings data-type transformer but its value was never used — the embedding
 vector is always sent as the object vector, so a "vector field name" had no effect (Weaviate has no named
@@ -5118,6 +5734,8 @@ vector-field concept in this producer). Routes that set this header can simply d
 unchanged.
 
 === camel-xmlsecurity, camel-avro - data format options now carry their security metadata
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `security` and `secret` attributes of `@Metadata` were never written to the generated metadata of data format,
 language and model options, only to that of component options. They are now generated for all of them.
@@ -5131,7 +5749,9 @@ logged endpoint URIs and route dumps; `passPhrase` and `keyPassword` were alread
 declare options with the same names. The YAML DSL JSON schema now also marks `passPhrase` and `keyPassword` with
 `"format": "password"`, so editors that consume the schema render them as password fields.
 
-=== camel-xpath
+=== camel-xpath - every documentType uses the hardened XML parser
+
+[.upgrade-impact-breaking]#Breaking#
 
 The XPath language now parses the message with the same hardened XML parser for every `documentType`.
 
@@ -5160,7 +5780,9 @@ This is not a functional change for messages without a `DOCTYPE`, and it does no
 
 === camel-xslt and camel-xslt-saxon
 
-==== implicit DOM sources
+==== camel-xslt, camel-xslt-saxon - with Saxon, implicit DOM sources start at the document node
+
+[.upgrade-impact-behavior]#Behavior change#
 
 When a non-`Source` input is implicitly converted to a `DOMSource` pointing at its owner document's
 root element, the Saxon-backed XSLT transformer now starts at the document node. This preserves
@@ -5175,7 +5797,9 @@ Custom implicit converters that intentionally select the document element as the
 may observe different template selection. To retain element-context semantics, provide an explicit
 `DOMSource(element)` as the body or through the endpoint's `source` expression.
 
-==== camel-xslt / camel-xslt-saxon - external document() access is denied by default
+==== camel-xslt, camel-xslt-saxon - external document() access is denied by default
+
+[.upgrade-impact-breaking]#Breaking#
 
 Camel's default XSLT transformer factory (`XMLConverterHelper`) sets `ACCESS_EXTERNAL_DTD` and
 `ACCESS_EXTERNAL_STYLESHEET` to the empty (deny-all) value. JAXP enforces `ACCESS_EXTERNAL_STYLESHEET`
@@ -5213,6 +5837,8 @@ and are unaffected by this change.
 
 === camel-zipfile, camel-tarfile - a maxDecompressedSize of 2 GiB or more is now enforced
 
+[.upgrade-impact-behavior]#Behavior change#
+
 The `maxDecompressedSize` option of the Zip File and Tar File data formats (and of `ZipSplitter`) was not
 enforced when set to 2 GiB (`Integer.MAX_VALUE` bytes) or more, because the byte count behind the check
 wrapped around. The limit is now enforced for any value: unmarshalling an entry that decompresses to more
@@ -5222,7 +5848,9 @@ than the configured `maxDecompressedSize` fails with an `IOException`, as docume
 `IOHelper.copy(InputStream, OutputStream, int, boolean, long)` now returns `Integer.MAX_VALUE`, instead of a
 negative number, when it copies more than `Integer.MAX_VALUE` bytes.
 
-=== camel-archetypes
+=== camel-archetypes - README.md and AGENTS.md are generated
+
+[.upgrade-impact-info]#Good to know#
 
 The Camel Maven archetypes now generate a `README.md` instead of the previous `ReadMe.txt`, with the
 content rewritten in Markdown and the documentation links updated. Each generated project also gets
@@ -5234,7 +5862,9 @@ in the wrong file set and was therefore silently skipped.
 
 === camel-jbang
 
-==== Runtime option and project execution
+==== Camel CLI - Runtime option and project execution
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `--runtime` option of `camel run` has a new default value `jbang`, which is the existing in-process
 behaviour (the integration runs inside the Camel CLI JVM). The `main` (or `camel-main`) runtime now
@@ -5307,7 +5937,9 @@ an `--image-builder` or `--image-push` that you set, also when Minikube is detec
 such as `--image-builder=jib`, the image is pushed by default. `--disable-auto` turns off both the
 detection and the defaults, as before.
 
-==== MCP servers authoring tools
+==== Camel CLI - MCP servers authoring tools
+
+[.upgrade-impact-breaking]#Breaking#
 
 The Camel authoring tools for AI agents are now defined once, in `camel-jbang-core`, and exposed under the
 same `camel_` names by both MCP servers, `camel mcp` and `camel tui --mcp`: `camel_catalog_doc`,
@@ -5388,7 +6020,9 @@ The shared catalog tools answer for the Camel version in use, or the `camelVersi
 (`spring-boot`, `quarkus`) and `platformBom` arguments of the removed tools have no equivalent there. The
 `camel_build_integration` prompt names the shared tools now.
 
-==== Terminal UI (TUI) and AI panel
+==== Camel CLI - Terminal UI (TUI) and AI panel
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The F8 AI panel now sends only a core subset of its `+tui_*+` tools to local providers (Ollama, or any
 provider on `localhost`); the drawing, animation and automation tools are left out to keep the
@@ -5407,7 +6041,9 @@ to the whole process, so a browser session served by `--web` would be recorded i
 file as the local session. Previously the combination was accepted, but recording never produced any
 output, so run the two modes in separate processes instead.
 
-==== camel_transform_route tool
+==== Camel CLI - camel_transform_route tool uses the route DSL converter
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `camel_transform_route` tool now converts with the same route DSL converter as `camel transform route
 --format=java`. It reads the routes without running them, so a Java route is no longer compiled. Instead it is read
@@ -5417,7 +6053,9 @@ Property placeholders are kept as written instead of being resolved.
 In return, Java is also a target format, and rests, route templates, route configurations and beans are converted
 instead of only routes. A new `notes` field of the result lists what differs or is not carried over.
 
-==== DataWeave conversion error handling in directory mode
+==== Camel CLI - DataWeave conversion error handling in directory mode
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `camel transform dataweave` CLI command previously let a `DataWeaveConversionException` propagate
 out of `converter.convert()`, which caused the entire batch to stop at the first file that triggered

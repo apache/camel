@@ -66,7 +66,7 @@ class MigrationDataSearchTest {
     @Test
     void entriesAreTopicsWithTheReleaseHeadingAsContext() {
         assertThat(migrationData.getGuideIndex())
-                .anyMatch(s -> s.sectionTitle().equals("Upgrading Camel 4.20 to 4.21 / camel-cxf"))
+                .anyMatch(s -> s.sectionTitle().equals("Upgrading Camel 4.20 to 4.21 / camel-cxf - header names renamed"))
                 .allMatch(s -> s.content().lines().noneMatch(l -> l.startsWith("== ") || l.startsWith("=== ")));
     }
 
@@ -75,7 +75,7 @@ class MigrationDataSearchTest {
         List<MigrationData.GuideSection> results = migrationData.searchGuides("cxf servlet", 3);
 
         assertThat(results).isNotEmpty();
-        assertThat(results.get(0).sectionTitle()).endsWith("/ camel-cxf");
+        assertThat(results.get(0).sectionTitle()).contains("/ camel-cxf - ");
         assertThat(results.get(0).content()).contains("camel-servlet");
     }
 

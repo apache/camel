@@ -19,6 +19,7 @@ http://javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Process
 interface which is invoked by the xref:message-endpoint.adoc[Message Endpoint]
 when a xref:message.adoc[Message] is available for processing.
 
+[summary="A Bean invoked for each message from a JMS queue (jms:queue:foo, bean MyBean) in Java, XML and YAML",summary-hash=739d7cf5]
 == Example
 
 The following demonstrates a xref:bean-eip.adoc[Bean] being invoked when

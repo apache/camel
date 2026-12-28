@@ -27,6 +27,7 @@ specific version, pinning the version of a project, the container image, and ins
 | <<_installing_with_jbang,JBang>>
 |===
 
+[summary="Installer script --version with an exact version (4.22.2), a release line (4.22) or LTS; -Version on Windows; recorded as a pin for camel self-update",summary-hash=98cca2e5]
 == Installing a specific version
 
 The installer script installs the latest Camel release by default.
@@ -50,11 +51,13 @@ release line or `LTS` pin only to the newest release of that line or the newest 
 The CLI is never upgraded behind your back: it changes only when you run `camel self-update` or the installer.
 See xref:camel-jbang-launcher-install.adoc[Installing the Camel CLI Launcher] for details.
 
+[summary="Integrations run with the Camel version of the installed CLI (camel version); install another CLI version to run another",summary-hash=10c6d456]
 === Installed CLI version and the Camel version used to run
 
 The installed version is the version of the Camel CLI itself, shown by `camel version`, and integrations run
 with that same Camel version. To run integrations with another Camel version, install another CLI version.
 
+[summary="camel wrapper --camel-version adds ./camel, camel.cmd and .camel/camel-wrapper.properties; downloads the launcher to ~/.camel/wrapper",summary-hash=86fcb687]
 == Pinning the version of a project: the Camel Wrapper
 
 Like the Maven Wrapper, the Camel Wrapper adds scripts to your project that run one Camel CLI version, so everyone
@@ -87,16 +90,19 @@ Camel CLI version: 4.24.0
 TIP: `camel export` can add the wrapper scripts to an exported Camel Main project too, with
 `camel.jbang.camelWrapper=true` (see xref:camel-jbang-configuration.adoc[Configuration]).
 
+[summary="Download the Camel CLI Launcher distribution from Maven Central and unpack it by hand, e.g. on a machine without internet access",summary-hash=452feea5]
 == Downloading the distribution
 
 The xref:camel-jbang-launcher.adoc[Camel CLI Launcher] distribution, which the installer script installs, can also be
 downloaded from Maven Central and unpacked by hand, for example on a machine without internet access.
 
+[summary="The Camel CLI as the apache/camel-jbang container image on Docker Hub; link to the Container Image page",summary-hash=75776f25]
 == Container image
 
 The Camel CLI is also available as a container image (`apache/camel-jbang` on Docker Hub),
 see xref:camel-jbang-container.adoc[Container Image].
 
+[summary="jbang app install camel@apache/camel, for JBang users; the installer script is recommended as it needs only Java",summary-hash=9da0c4ff]
 == Installing with JBang
 
 If you already use https://www.jbang.dev/[JBang], you can install the Camel CLI with it instead.
@@ -107,6 +113,7 @@ The installer script is the recommended way, as it needs no other tool than Java
 jbang app install camel@apache/camel
 ----
 
+[summary="-Dcamel.jbang.version and -Dcamel-kamelets.version with --force --fresh; a version-tagged jbang-catalog.json; offline CamelJBang.java",summary-hash=c2c57477]
 === Pinning a version with JBang
 
 By default, `jbang app install` installs the latest Camel release.
@@ -139,6 +146,7 @@ https://github.com/apache/camel/blob/main/dsl/camel-jbang/camel-jbang-main/dist/
 set the Camel version you want in it, and install from the local file with `jbang app install CamelJBang.java`.
 The file can be deleted after installation.
 
+[summary="camel run --camel-version=X.Y.Z or camel version set X.Y.Z with a JBang install; older versions are best effort only",summary-hash=3e34c002]
 === Running another Camel version with JBang
 
 A Camel CLI installed with JBang can run integrations with another Camel version without changing the installed CLI,
@@ -148,6 +156,7 @@ IMPORTANT: Use the same Camel version as the Camel CLI. An older Camel version w
 best-effort basis only: not everything works with it, and such problems are not always fixed. For an older Camel
 version, install the Camel CLI of that version.
 
+[summary="Kamelets release follows the CLI Camel version; --kamelets-version on camel run and camel export, or camel config set kamelets-version",summary-hash=4a88674d]
 == Kamelets version
 
 The Camel CLI loads the Kamelets of the Apache Camel Kamelets release of its own Camel version. To use another

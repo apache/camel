@@ -33,8 +33,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Platform HTTP provider per runtime, OAuth Bearer token validation, reverse and path prefix proxies, contract-first unmatched requests, file uploads",summary-hash=e3b0c442]
 == Usage
 
+[summary="The HTTP server the routes run on: camel run starts it on port 8080, Camel Main needs camel.server.enabled=true",summary-hash=9c6af811]
 === Platform HTTP Provider
 
 To use Platform HTTP, a provider (engine) is required to be available on the classpath.
@@ -82,6 +84,7 @@ Spring Boot::
 ----
 ====
 
+[summary="The oauthProfile option validates Authorization Bearer tokens through camel-oauth or the runtime",summary-hash=13c7ec8f]
 === OAuth Bearer token validation
 
 Platform HTTP consumers can validate incoming `Authorization: Bearer` tokens by setting the
@@ -211,12 +214,14 @@ missing issuer/audience policy and plain HTTP endpoints by default; use its expl
 properties only for legacy providers or local development. Do not return token validation diagnostic
 details directly to external clients.
 
+[summary="platform-http:proxy as a forward proxy by the Host header, with camel-platform-http-vertx only",summary-hash=974d5cb8]
 === Implementing a reverse proxy
 
 Platform HTTP component can act as a reverse proxy. In that case, some headers are populated from the absolute URL received on the request line of the HTTP request. Those headers are specific to the underlining platform.
 
 At this moment, this feature is only supported by the `camel-platform-http-vertx` engine (Camel Main and Camel Quarkus).
 
+[summary="stripUriPrefix and the http bridgeEndpoint forward requests under a path to a backend, the prefix removed",summary-hash=e5c1eb6e]
 === Forwarding requests under a path prefix (path-based reverse proxy)
 
 This is a different scenario from the `platform-http:proxy` forward proxy described above, which is a `Host` header
@@ -248,6 +253,7 @@ On an exact match (e.g. `GET /reverse-proxy`) the path is stripped to `/`.
 `CamelHttpUri`/`CamelHttpUrl` still hold the full original request, only `CamelHttpPath` is rewritten. This option is
 currently implemented in `camel-platform-http-vertx`.
 
+[summary="unmatchedRequestHandling=camel routes requests that match no rest-openapi operation to Camel",summary-hash=4c79e095]
 === Contract-first REST and unmatched requests
 
 When the consumer is used by the xref:rest-openapi-component.adoc[rest-openapi] component
@@ -261,6 +267,7 @@ catch-all is registered on this component and served by the platform-http starte
 last, so it never shadows the operations of other APIs served by the same server, even when their base paths
 are nested under this API.
 
+[summary="A multipart upload as the body with the CamelFileName, CamelFileContentType and CamelFileLength headers",summary-hash=22dadb7c]
 === File Attachments handling
 
 Since Apache Camel 4.10, multipart file uploads are easier and harmonized across all runtimes. When a single file is uploaded, the Apache Camel framework provides the following:

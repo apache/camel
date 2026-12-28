@@ -14,6 +14,7 @@ component. In this way, scheduler, jobs and triggers can be managed in a
 common and consistent way.
 ====
 
+[summary="Create an org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy and set cron expressions for start, stop, suspend and resume",summary-hash=73e2ab46]
 == Using cron scheduled route policy
 
 To use a `CronScheduledRoutePolicy` it is
@@ -23,6 +24,7 @@ necessary to instantiate an object of the type
 To perform a route operation at a given time, the following
 information must be provided.
 
+[summary="routeStartTime, the cron expression that starts the route",summary-hash=b210f222]
 === Starting a route
 
 [width="100%",cols="25%,25%,25%,25%",options="header",]
@@ -32,6 +34,7 @@ information must be provided.
 Cron Expression for route start
 |===
 
+[summary="routeStopTime cron expression, routeStopGracePeriod (10000) and timeUnit (MILLISECONDS) for the graceful stop",summary-hash=c8de9d3c]
 === Stopping a route
 
 [width="100%",cols="25%,25%,25%,25%",options="header",]
@@ -47,6 +50,7 @@ initiating graceful route stop
 grace period
 |===
 
+[summary="routeSuspendTime, the cron expression that suspends the route",summary-hash=f8f4d97d]
 === Suspending a route
 
 [width="100%",cols="25%,25%,25%,25%",options="header",]
@@ -56,6 +60,7 @@ grace period
 Cron Expression for route suspension
 |===
 
+[summary="routeResumeTime cron expression; also timeZone of all the cron expressions, such as Europe/Copenhagen, JVM default when unset",summary-hash=c6f79537]
 === Resuming a route
 
 [width="100%",cols="25%,25%,25%,25%",options="header",]
@@ -72,6 +77,7 @@ Cron Expression for route resumption
 the JVM when not set)
 |===
 
+[summary="Quartz cron format starting with seconds, one of day-of-month and day-of-week must be ?; five-field Unix cron is invalid and fails startup",summary-hash=abb0ff43]
 === Cron expression format
 
 The cron expressions use the Quartz format, which starts with seconds:
@@ -81,6 +87,7 @@ For example, `0 0 8 ? * MON-FRI` is at 8:00 from Monday to Friday.
 A Unix cron expression with five fields, such as `* * * * *`, is invalid, and Camel fails to start.
 See xref:components::quartz-component.adoc#_using_cron_triggers[Using Cron Triggers] in the Quartz component.
 
+[summary="Start at 8:00 and stop at 18:00 in Java, XML and YAML with routePolicyRef and autoStartup false; acts only when a cron fires, never sends messages",summary-hash=8af33731]
 == Configuring the route policy
 
 Once the `org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy`
@@ -155,6 +162,7 @@ while the route is started, its consumer (such as JMS or file) takes the message
 To run a task at a given time, use the xref:components::quartz-component.adoc[Quartz],
 xref:components::timer-component.adoc[Timer] or xref:components::scheduler-component.adoc[Scheduler] component instead.
 
+[summary="The camel-quartz Maven dependency needed for the policy",summary-hash=70e147b0]
 === Dependency
 
 Maven users will need to add a camel-quartz dependency to their

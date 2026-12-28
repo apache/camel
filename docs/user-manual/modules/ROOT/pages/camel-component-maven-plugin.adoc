@@ -9,6 +9,7 @@ The plugin reads the Camel annotations of your classes, such as `@Component`, `@
 and API components create a project with the annotations and the plugin already set up. See also
 xref:writing-components.adoc[Writing Components].
 
+[summary="The generate goal (process-classes): Jandex index, converter loaders, service files, configurers, JSON schema, URI factory, validation",summary-hash=7ad9b101]
 == The generate goal
 
 The plugin has one goal, `generate`, which runs in the `process-classes` phase, after the compiler. It does these
@@ -62,6 +63,7 @@ date.`) when no source file, class or dependency changed since then.
 NOTE: An option should have its documentation in the `description` of its `@UriParam`, `@UriPath` or `@Metadata`
 annotation. The plugin logs how many options take their description from Javadoc instead.
 
+[summary="Table of the generate goal options: sourcesOutputDir, resourcesOutputDir and skip, with their defaults",summary-hash=1c560bfe]
 === Options
 
 [cols="2,2,5",options="header"]
@@ -73,6 +75,7 @@ annotation. The plugin logs how many options take their description from Javadoc
 |`skip` |`false` |Skips the goal. It has no property; set it in the `<configuration>`.
 |===
 
+[summary="The camel-component-maven-plugin XML for the pom.xml, binding the generate goal to the process-classes phase",summary-hash=1cd8b990]
 == Adding the plugin to your pom.xml
 
 When you did not start the project from a Camel Maven archetype, add the plugin to the build section of the `pom.xml`:
@@ -98,6 +101,7 @@ When you did not start the project from a Camel Maven archetype, add the plugin 
 This binds the `generate` goal to the `process-classes` phase, so `mvn test`, `mvn package`, `mvn verify` and
 `mvn install` all run it.
 
+[summary="A second maven-compiler-plugin execution (recompile) in process-classes, so the generated configurers compile in the same build",summary-hash=218eca22]
 === Re-compile to include latest generated code
 
 The plugin runs after the compiler, and generates Java source code, so the compiler must run again to compile the
@@ -120,6 +124,7 @@ configurers, are compiled only by the next build. Add a second execution of the 
 </plugin>
 ----
 
+[summary="Adding src/generated/java and src/generated/resources with build-helper-maven-plugin, or sourcesOutputDir and resourcesOutputDir set to src/main",summary-hash=bb5c8a76]
 === Configuring the output directories
 
 By default the plugin writes to:

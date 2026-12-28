@@ -3,10 +3,12 @@
 
 xref:ROOT:langchain4j-agent-component.adoc[Back to LangChain4j Agent Component]
 
+[summary="Agents calling MCP tools: client setup, filtering, examples, endpoint-level mcpClients and mcpServer, per-message exclusion headers",summary-hash=f0614df5]
 == MCP (Model Context Protocol) Tools
 
 The LangChain4j Agent component supports integration with MCP (Model Context Protocol) tools, allowing agents to interact with external systems and services through standardized protocols.
 
+[summary="Java setup of a StdioMcpTransport and DefaultMcpClient passed to AgentConfiguration.withMcpClients",summary-hash=c344de60]
 === Configuring MCP Clients
 
 To use MCP tools with your agent, you need to configure MCP clients in your `AgentConfiguration`:
@@ -34,6 +36,7 @@ AgentConfiguration config = new AgentConfiguration()
 Agent agent = new AgentWithoutMemory(config);
 ----
 
+[summary="withMcpToolProviderFilter with a BiPredicate of McpClient and ToolSpecification, e.g. allow only read, list and get tools",summary-hash=09916a70]
 === MCP Tool Filtering
 
 You can apply filters to control which MCP tools are available to your agent:
@@ -54,6 +57,7 @@ AgentConfiguration config = new AgentConfiguration()
     .withMcpToolProviderFilter(securityFilter);
 ----
 
+[summary="Java example: filesystem MCP server over stdio, withMcpClient, AgentWithoutMemory registered as mcpAgent",summary-hash=23df0360]
 === Complete MCP Example
 
 Here's a complete example showing how to use MCP tools with an agent:
@@ -82,6 +86,7 @@ Agent agent = new AgentWithoutMemory(config);
 context.getRegistry().bind("mcpAgent", agent);
 ----
 
+[summary="Route sending to langchain4j-agent with agent=#mcpAgent, in Java, XML and YAML",summary-hash=647e9901]
 === Route Configuration with MCP Tools
 
 [tabs]
@@ -123,6 +128,7 @@ YAML::
 ----
 ====
 
+[summary="ProducerTemplate call asking the agent to list and read files through the MCP tools",summary-hash=27ee7214]
 === Usage Example with MCP Tools
 
 ._Java-only: ProducerTemplate test API_
@@ -132,10 +138,12 @@ String response = template.requestBody("direct:chat",
     "Can you list the files in the current directory and read the content of file.txt?", String.class);
 ----
 
+[summary="MCP servers set on the endpoint instead of AgentConfiguration, so MCP tools coexist with Camel route tools from tags",summary-hash=6c64358d]
 === Endpoint-Level MCP Configuration
 
 MCP servers can also be configured directly on the endpoint, without setting them on the `AgentConfiguration`. This is useful for declarative route definitions and allows MCP tools to coexist with Camel route tools (via `tags`).
 
+[summary="McpClient beans with a key, referenced by the mcpClients endpoint parameter; examples in Java, XML and YAML",summary-hash=465e0893]
 ==== Bean References
 
 Register pre-built `McpClient` beans and reference them via the `mcpClients` endpoint parameter:
@@ -194,6 +202,7 @@ YAML::
 ----
 ====
 
+[summary="mcpServer.name.property table: transportType, command, url, environment, timeout, logRequests, oauthProfile; filter applies too",summary-hash=19bcea28]
 ==== Inline URI Configuration
 
 MCP servers can be defined inline on the endpoint URI using the `mcpServer.<name>.<property>` pattern. The component creates and manages the MCP client lifecycle automatically.
@@ -264,6 +273,7 @@ Both `mcpClients` (bean references) and `mcpServer` (inline) can be used togethe
 
 When MCP clients are configured at the endpoint level, the same `withMcpToolProviderFilter(...)` predicate configured on the endpoint's `agentConfiguration` (or on a registry `AbstractAgent` bean) is applied to those clients as well. This keeps filtering behavior consistent regardless of whether MCP clients are declared on the agent or on the endpoint URI.
 
+[summary="CamelLangChain4jAgentExcludeTags and CamelLangChain4jAgentExcludeMcpServers headers exclude tools per message; key matching",summary-hash=109a90c0]
 === Dynamic Tool Exclusion via Headers
 
 Tools can be dynamically excluded on a per-message basis using Camel headers. This allows routes to control which tools are available based on business logic, user roles, or message content.

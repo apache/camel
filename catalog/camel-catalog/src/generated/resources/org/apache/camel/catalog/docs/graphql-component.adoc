@@ -35,6 +35,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Body is the query when query, queryFile, queryHeader are unset; a Map body gives the variables; response is the JSON String, errors do not fail",summary-hash=8ff1aa1d]
 == Message Body
 
 If the `query`, `queryFile` and `queryHeader` parameters are not set, the body is the query: it must be text, bytes, a stream or a file, and another body (such as a `Map`) fails with an `InvalidPayloadException`.
@@ -42,6 +43,7 @@ Otherwise, if the `variables` and `variablesHeader` parameters are not set and t
 Camel will store the GraphQL response from the external server on the message body, as a `String` of the JSON
 response, with the `data` and `errors` of GraphQL: errors in the response do not fail the exchange.
 
+[summary="Message headers sent as HTTP headers via headerFilterStrategy, except queryHeader, variablesHeader and Content-Encoding; fixed JSON and gzip headers",summary-hash=235c6cc4]
 == HTTP Headers
 
 The headers of the message are sent as HTTP request headers (filtered by the `headerFilterStrategy`), except:
@@ -54,8 +56,10 @@ The producer always sends the request with `Content-Type: application/json`, `Ac
 After the call, the message keeps its own headers, and Camel adds the HTTP response headers (such as `CamelHttpResponseCode` and the `Content-Type` of the response).
 The headers the producer set for the request (`CamelHttpMethod`, `Accept` and `Accept-Encoding`) do not stay on the message: a header of the message with the same name keeps its value.
 
+[summary="Query and mutation examples: query in URI, body, header or file, operationName, variables",summary-hash=e3b0c442]
 == Examples
 
+[summary="query in the URI, body or queryHeader; queryFile with operationName; variables=#bean JsonObject or variablesHeader; Java, XML and YAML",summary-hash=438ac548]
 === Queries
 
 Simple queries can be defined directly in the URI:
@@ -306,6 +310,7 @@ from("direct:start")
     .to("graphql://http://example.com/graphql?queryFile=bookByIdQuery.graphql&variablesHeader=myVariables")
 ----
 
+[summary="A mutation in addBookMutation.graphql with a JsonObject variables bean from the registry, variables=#addBookMutationVariables; Java only",summary-hash=9d1e94e1]
 === Mutations
 
 Mutations are like queries with variables. They specify a query and a reference to a variables' bean:

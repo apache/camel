@@ -17,6 +17,7 @@ The XSLT component allows you to process a message using an
 http://www.w3.org/TR/xslt[XSLT] template. This can be ideal when using
 Templating to generate response for requests.
 
+[summary="The xslt URI names the stylesheet on the classpath, as a file or as a URL; the tables of options and headers",summary-hash=ade0a2c5]
 == URI format
 
 ----
@@ -48,6 +49,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="The JDK processor supports XSLT 1.0 only; Saxon on the class path, xslt-saxon for 2.0 and 3.0, transformerFactoryClass",summary-hash=4394ddf5]
 == Which XSLT processor
 
 The `xslt` component gets its `TransformerFactory` from JAXP (`TransformerFactory.newInstance()`).
@@ -61,6 +63,7 @@ Saxon registers itself this way, so with Saxon on the class path (for example fr
 The transformer factory that Camel creates denies access to external resources from a stylesheet,
 see <<_getting_usable_parameters_into_the_xslt,Getting Usable Parameters into the XSLT>>.
 
+[summary="Secure processing denies external access and Java extension functions, and how to allow them",summary-hash=09a09208]
 === Secure processing and extension functions
 
 The transformer factory that Camel creates turns on `FEATURE_SECURE_PROCESSING`.
@@ -95,6 +98,7 @@ Camel does not turn on secure processing or deny external access on a factory th
 nor on one it creates from `transformerFactoryClass`.
 Configure that factory yourself, for example in the strategy, which runs on it as well.
 
+[summary="The body must be XML: how to transform text, and a reply for InOut exchanges, in Java, XML and YAML",summary-hash=66c5e7aa]
 == Using XSLT endpoints
 
 The message body, or the input that the `source` option names, is the source document of the transformation, so it
@@ -179,6 +183,7 @@ YAML::
 ----
 ====
 
+[summary="All headers and variables are stylesheet parameters: declare them with xsl:param; document() and untrusted headers",summary-hash=2efc5fff]
 == Getting Usable Parameters into the XSLT
 
 By default, all headers and variables are added as parameters which are then available in
@@ -313,6 +318,7 @@ stylesheet is compiled (they are part of the route definition) and are not affec
 check.
 ====
 
+[summary="The examples of the page in Spring XML",summary-hash=f963d64e]
 == Spring XML versions
 
 To use the above examples in Spring XML, you would use something like the following code:
@@ -356,6 +362,7 @@ YAML::
 ----
 ====
 
+[summary="xsl:include and xsl:import resolve relative to the stylesheet, from the classpath or with file: or classpath:",summary-hash=bf182f3c]
 == Using xsl:include
 
 Camel provides its own implementation of `URIResolver`. This allows
@@ -387,12 +394,14 @@ In the following example, the XSL file will be resolved under `org/apache/camel/
 ----
 
 
+[summary="An include without a prefix uses the file: or classpath: prefix of the endpoint",summary-hash=5e0b34ee]
 == Using `xsl:include` and default prefix
 
 Camel will use the prefix from the endpoint configuration as the default prefix.
 
 You can explicitly specify `file:` or `classpath:` loading. The two loading types can be mixed in an XSLT script, if necessary.
 
+[summary="A stylesheet per message with toD, or the CamelXsltResourceUri and CamelXsltStylesheet headers and allowTemplateFromHeader",summary-hash=fe46589b]
 == Dynamic stylesheets
 
 To provide a dynamic stylesheet at runtime, you can either:
@@ -457,6 +466,7 @@ TIP: You can set `contentCache=false` and refer to a non-existing template, such
 as this will tell Camel to not load `dummy.xsl` on startup but to load the stylesheet on demand. And because you
 provide the stylesheet via headers, then it is fully dynamic.
 
+[summary="camel run --dev turns off contentCache, so an edited stylesheet is used on the next message",summary-hash=3d52f3bd]
 == Live reload in dev mode
 
 When routes-reload is enabled (`camel.main.routesReloadEnabled=true`, automatically set by `camel run --dev`),
@@ -465,6 +475,7 @@ on the next message without having to restart the route. User properties (e.g.
 `camel.component.xslt.contentCache=true`) and explicit endpoint/URI settings are always respected:
 set `contentCache=true` to keep caching even in dev mode.
 
+[summary="Warnings, errors and fatal errors of the transformation as exchange properties, and xsl:message terminate",summary-hash=c970b330]
 == Accessing warnings, errors and fatalErrors from XSLT ErrorListener
 
 Any warning/error or fatalError is stored on

@@ -25,6 +25,7 @@ image::camel-cli-export-flow.svg["From prototype to production: camel export tur
 | camel update | Upgrade a Maven project to a newer Camel version with OpenRewrite (<<Automated updates (OpenRewrite)>>)
 |===
 
+[summary="camel export --runtime=camel-main, spring-boot or quarkus with --gav; exported layout with mvnw, readme.md, AGENTS.md; --dir, --clean-dir",summary-hash=87473f5a]
 == Creating projects
 
 Export the files of your integration to a Maven project for Camel Main, Spring Boot (JAR or WAR packaging) or Quarkus:
@@ -67,6 +68,7 @@ The export writes a `.camel-export` file in a separate folder, and replaces that
 no stale files of the earlier export are left. It does not delete the files of a folder that no export created: the
 export fails, unless `--clean-dir` is given. Without `--dir`, the files of the current directory are kept.
 
+[summary="Common options: --runtime, --gav, --dir, --packaging, --java-version, --dep, --profile, --docker, --maven-wrapper, --hawtio, --dry-run",summary-hash=d98e7c80]
 === Export options
 
 The options you use most:
@@ -108,6 +110,7 @@ Notes:
 - To find the dependencies, the export boots the integration with the profile of `--profile` (or the `dev` profile, as `camel run`, when none is given), so a component that only `application-<profile>.properties` uses is in the exported project.
 - For Spring Boot, you can override versions with `--camel-spring-boot-version`.
 
+[summary="--packaging=war with spring-boot: Tomcat 11 or 10.1, --camel-spring-boot-version 4.18.x for Spring Boot 3, SpringBootServletInitializer, ROOT.war",summary-hash=70cfb333]
 === Packaging a Spring Boot application as a WAR
 
 Use `--packaging=war` with `--runtime=spring-boot` to generate a Spring Boot
@@ -156,6 +159,7 @@ Rename the WAR to `ROOT.war` to deploy it at `/`.
 Docker and Jib files are not generated for WAR packaging. WAR packaging is
 supported only with the Spring Boot runtime.
 
+[summary="--parent-pom=groupId:artifactId:version writes the parent block; replaces spring-boot-starter-parent, BOM kept; camel.jbang.parentPom property",summary-hash=84069b04]
 === Exporting with a parent POM
 
 When organizations run many Camel integrations, they typically use a parent POM to standardize
@@ -190,6 +194,7 @@ You can also configure this in `application.properties`:
 camel.jbang.parentPom=com.ourorg:camel-parent:1.0
 ----
 
+[summary="Camel Main only: agent: prefix in camel.jbang.dependencies, e.g. the OpenTelemetry Java agent, downloaded to agent/ and passed with -javaagent",summary-hash=9efb49c8]
 === Exporting with Java Agent included
 
 NOTE: Only `camel-main` runtime supports Java Agents.
@@ -214,6 +219,7 @@ java -javaagent:agent/opentelemetry-javaagent-1.31.0.jar -jar target/acme-1.0-SN
 
 The agent JAR is downloaded from Maven and saved to the `agent/` folder.
 
+[summary="Name the files to export to split an integration into several projects with --directory; application.properties is always included",summary-hash=888b8a7b]
 === Exporting with selected files
 
 By default, all files from the current directory are exported. Specify files explicitly to split into multiple projects:
@@ -226,6 +232,7 @@ camel export bar.xml cheese.yaml --runtime=spring-boot --gav=com.foo:cheese:1.0-
 
 NOTE: `application.properties` is included in all exports automatically.
 
+[summary="--camel-wrapper adds camel and camel.cmd scripts and .camel/camel-wrapper.properties; camel wrapper with --camel-version, --command-name, --repo-url",summary-hash=06830d51]
 === Exporting with the Camel Wrapper
 
 Use `--camel-wrapper` to include Camel Wrapper scripts in the exported project.
@@ -270,6 +277,7 @@ camel wrapper --repo-url=https://nexus.corp.com/repository/maven-public
 
 See also xref:camel-jbang-installation.adoc[Installation Options].
 
+[summary="Not exported by default; add them with --dep=camel:management or --dep=camel:cli-connector",summary-hash=1881fb23]
 === Including JMX management or CLI connector
 
 JMX management and CLI connector are not included by default. Add them with `--dep`:
@@ -280,6 +288,7 @@ camel export --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT --dep=camel:manag
 camel export --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT --dep=camel:cli-connector
 ----
 
+[summary="--resource-dir copies directories such as soap into src/main/resources keeping the structure; comma list, .. paths, no absolute paths, 1000 files",summary-hash=c82d76a0]
 === Including resource directories
 
 To include entire directories of resource files (such as XSD schemas, WSDL files, etc.)
@@ -314,6 +323,7 @@ This copies the contents into `src/main/resources/schemas/`.
 NOTE: Absolute paths (e.g., `/some/path`) are not allowed.
 The directory is limited to at most 1000 files as a safety measure.
 
+[summary="--verbose, --logging, --logging-level=DEBUG and --ignore-loading-error; export log in ~/.camel/camel-export.log",summary-hash=1ea80057]
 === Troubleshooting exporting
 
 Use `--verbose` and `--logging` for more detail, or `--logging-level=DEBUG` for full output.
@@ -321,11 +331,13 @@ Try `--ignore-loading-error` if custom Java code prevents export.
 
 TIP: Export logs are stored in `~/.camel/camel-export.log` by default.
 
+[summary="Export reads runtime, Java version and other camel.jbang.* settings from application.properties; link to the Configuration page",summary-hash=384f7fa0]
 === Configuring exporting
 
 Export loads configuration from `application.properties`, where you can set runtime, Java version, and other parameters.
 See xref:camel-jbang-configuration.adoc[Configuration] for all `camel.jbang.*` options.
 
+[summary="Preview since 4.24: ExportRequest with files, runtime and exportDir passed to ProjectExporter.export (camel-jbang-run), for IDEs and designers",summary-hash=f24f86a2]
 === Exporting from Java
 
 *Since Camel 4.24 (preview)*
@@ -344,6 +356,7 @@ int exit = new ProjectExporter().export(request);
 
 See xref:camel-jbang-java-api.adoc[Java API for Export and Run] for the export and run API of the `camel-jbang-run` module.
 
+[summary="camel dependency list prints groupId:artifactId:version per line; --output=maven or jbang; --runtime=spring-boot or quarkus",summary-hash=32fa0bfd]
 == Gathering the list of dependencies
 
 List the Maven dependencies that your integration needs, the same that `camel export` puts in the `pom.xml`:
@@ -360,6 +373,7 @@ The output is one `groupId:artifactId:version` per line. Use `--output=maven` fo
 into a `pom.xml`, or `--output=jbang` for JBang `//DEPS` lines. Use `--runtime=spring-boot` or `--runtime=quarkus`
 for the dependencies of that runtime.
 
+[summary="camel dependency copy resolves one dependency graph and copies the JARs to lib, or to --output-directory",summary-hash=bdf89c59]
 === Copying dependency JARs
 
 Copy the JARs to a folder (`lib` by default, `--output-directory` for another one). The dependencies are resolved
@@ -370,6 +384,7 @@ together, as one dependency graph, so the folder has one version of each library
 camel dependency copy
 ----
 
+[summary="camel dependency update pom.xml adds missing dependencies; --scan-routes with route files syncs them; camel dependency runtime",summary-hash=eafb9336]
 == Keeping the dependencies of a project up to date
 
 When you add a component to the routes of an exported project, `camel dependency update` adds its dependency to the
@@ -383,13 +398,22 @@ Updating pom.xml with 1 dependency added
 ----
 
 By default it only adds dependencies. With `--scan-routes`, it syncs the Camel dependencies (`org.apache.camel*`) with
-the routes: it adds the missing ones, and removes those that no route uses anymore. Other dependencies are kept. Give
-the route files with the `pom.xml`, so the scan reads the routes and not the dependencies of the `pom.xml`:
+the routes: it adds the missing ones, and removes those that no route uses anymore. Other dependencies are kept, and so
+are the core dependencies of the runtime and the Camel dependencies of another scope than `compile` (such as
+`camel-test-junit6`). With only the `pom.xml` given, the routes are the source files of the project (`src/main/java`
+and `src/main/resources`):
+
+[source,bash]
+----
+$ camel dependency update pom.xml --scan-routes
+Updating pom.xml with 1 dependency removed
+----
+
+Give route files with the `pom.xml` to scan only those:
 
 [source,bash]
 ----
 $ camel dependency update pom.xml src/main/resources/camel/*.yaml --scan-routes
-Updating pom.xml with 1 dependency removed
 ----
 
 `camel dependency runtime` tells the runtime and the Camel version of a Maven project, such as one you did not export
@@ -404,6 +428,7 @@ Camel Version: 4.25.0-SNAPSHOT
 
 Add `--json` for a script or an AI agent.
 
+[summary="camel sbom writes sbom.json with the CycloneDX or SPDX Maven plugin, needs mvn; --sbom-format, --sbom-output-format, --output-directory, --output-name",summary-hash=b61ac256]
 == Generating SBOM report
 
 Generate a Software Bill of Materials (SBOM) for your integration:
@@ -434,6 +459,7 @@ runtime, in the current directory.
 
 `camel sbom` also takes the options of `camel export`, such as `--runtime` and `--dep`.
 
+[summary="camel dependency audit checks JARs against OSV.dev and Camel advisories; FIX, VIA, USED columns; --integration, --by-artifact, --severity, --fail-on",summary-hash=e5c0cb8c]
 == Checking dependencies for known vulnerabilities
 
 Check the dependencies of your integration, with the ones they bring in, for known vulnerabilities (CVEs). Every JAR
@@ -476,6 +502,7 @@ shows the same for a running integration, and explains a vulnerability with AI. 
 pipeline, the xref:camel-report-maven-plugin.adoc#_camel_reportaudit[camel-report:audit] goal does the same checks
 on the dependencies Maven resolved, fails the build on a severity, and writes a SARIF report.
 
+[summary="Catalog advisories merged with those published in camel-website, cached daily in ~/.camel/advisories; --advisories-url mirror, GITHUB_TOKEN",summary-hash=d2ec58f1]
 === The Apache Camel security advisories
 
 The Apache Camel security advisories that ship with the Camel catalog are those published up to the release of the
@@ -497,6 +524,7 @@ camel dependency audit --advisories-url=https://nexus.corp.com/repository/camel/
 With `--offline`, only those of the catalog are checked. Set the `GITHUB_TOKEN` environment variable when a shared CI
 runner hits the rate limit of the GitHub API.
 
+[summary="--osv-database downloads the OSV.dev Maven ZIP to ~/.camel/osv and matches locally, no coordinates sent; --osv-database-url for a mirror or file",summary-hash=52c87482]
 === The offline OSV database
 
 By default, the command sends the coordinates (`groupId:artifactId:version`) of every dependency to the OSV.dev API,
@@ -525,6 +553,7 @@ camel dependency audit --osv-database-url=/opt/osv/all.zip
 The offline database and the OSV.dev API give the same vulnerabilities: OSV.dev matches the versions with the same
 data.
 
+[summary="Proxy from Maven settings.xml, then HTTPS_PROXY, HTTP_PROXY and NO_PROXY, then JVM https.proxyHost; Basic auth over HTTPS tunnels allowed",summary-hash=cdc6084c]
 === Proxy
 
 The command reaches OSV.dev (or the URL of `--osv-database-url`) through a proxy, which is taken from, in order:
@@ -540,6 +569,7 @@ The JDK does not send a username and password to a proxy with Basic authenticati
 property is set already. When OSV.dev cannot be reached, the command checks the Apache Camel security advisories only,
 and says why.
 
+[summary="camel dependency outdated: Camel version line, CAMEL, STATUS (override, conflict, mixed, managed), NEWER, LATEST; --transitive, --all, --fail-on",summary-hash=bf957051]
 == Checking for outdated dependencies
 
 List the dependencies with a newer release, and those whose version does not fit the Camel version:
@@ -588,6 +618,7 @@ default) a status to act on or any newer release, `patch` a status to act on or 
 `status` only a status to act on, and `none` never. The Maven Dependencies screen of the
 xref:camel-jbang-tui.adoc[Camel TUI] shows the same, with the CVEs of each dependency.
 
+[summary="camel plugin list, add, get, update, delete; Apache plugins and which are in the launcher, installed on first use; unknown names exit 3",summary-hash=5f38cc8a]
 == Managing plugins
 
 Plugins add commands to the CLI. `camel plugin list` lists the plugins that can be added: those of the Apache Camel
@@ -658,6 +689,7 @@ plugin's own command fails with the same reason. Run `camel plugin update <plugi
 for this Camel version (or `camel plugin add <plugin-name>` for a plugin whose release `camel plugin add` did not select,
 see <<Updating plugins>>), or remove the plugin with `camel plugin delete <plugin-name>`.
 
+[summary="Plugin config in ~/.camel-jbang-plugins.json, --plugin-config or CAMEL_CLI_PLUGIN_CONFIG; plugin commands only see the env variable",summary-hash=26f2f1ee]
 === Custom plugin configuration
 
 By default, the CLI stores the plugin configuration in `~/.camel-jbang-plugins.json`.
@@ -686,6 +718,7 @@ NOTE: The `--plugin-config` option only applies to the `plugin` subcommands (`ad
 Running a plugin's own command (e.g. `camel kubernetes ...`) discovers plugins only through the environment variable or the default file.
 So a plugin added with `camel plugin add --plugin-config X` is not seen unless `CAMEL_CLI_PLUGIN_CONFIG` is also set.
 
+[summary="How camel plugin add picks a plugin release: camel.jbang.plugin.camel-versions range or camel-jbang-core minor; LATEST fallback; --version, --gav",summary-hash=12f327cf]
 === Plugin versions
 
 The plugins of the Apache Camel project always use the version of the CLI.
@@ -756,6 +789,7 @@ For example, Forage 1.4.2 is built for Camel 4.18:
 camel plugin add forage --gav io.kaoto.forage:camel-jbang-plugin-forage:1.4.2
 ----
 
+[summary="camel plugin update reselects releases picked by camel plugin add, keeps --version, --gav and LATEST plugins, warns when none fits; --dry-run",summary-hash=33420a1f]
 === Updating plugins
 
 `camel plugin update` selects the release of the plugins again, for the version of the installed CLI, as
@@ -807,6 +841,7 @@ without `--version`: `camel plugin add <name>` for a known community plugin, or 
 `camel self-update` runs `camel plugin update` with the new CLI once it is installed, see
 xref:camel-jbang-launcher-install.adoc#_upgrading_and_switching_versions[Upgrading and switching versions].
 
+[summary="The artifactId must start with camel-jbang-plugin-; declare the camel.jbang.plugin.camel-versions version range property in the plugin POM",summary-hash=8310cc07]
 === Building custom plugins
 
 It is possible to build custom Camel CLI plugins. We suggest to take a look at one of the https://github.com/apache/camel/tree/main/dsl/camel-jbang[existing plugins],
@@ -830,8 +865,10 @@ Keep the value a literal range, updated together with the Camel version the plug
 version range (such as a single version) is ignored. Without the property, a release is taken to support the minor
 version of Camel of its `org.apache.camel:camel-jbang-core` dependency.
 
+[summary="camel generate commands: REST DSL and DTOs from OpenAPI, SOAP routes and samples from a WSDL, JSON schemas from Java classes",summary-hash=e3b0c442]
 == Generate plugin
 
+[summary="camel generate rest --input: YAML or --type=xml REST DSL, --routes with placeholder log steps, --dto Java objects with --package and --runtime",summary-hash=eb2b54f8]
 === REST DSL from OpenAPI
 
 Generate the REST DSL (YAML or XML) from an OpenAPI specification, for contract-first REST development:
@@ -849,6 +886,7 @@ generates a route for each operation (YAML only), and `--dto` generates Java dat
 specification, in the package of `--package` (default `model`), for the runtime of `--runtime` (default `quarkus`). Each generated route has a `log` step that says it is not implemented yet: the
 routes run as they are (`camel run petstore-rest.yaml`), and you replace that step with the implementation.
 
+[summary="camel generate wsdl lists ports and operations; --json CXF options; --route=consumer or producer PAYLOAD YAML routes; --samples with SOAP curl",summary-hash=58496515]
 === SOAP routes from a WSDL
 
 List the services, ports and operations of a WSDL 1.1 document (a file or a http(s) URL) with SOAP 1.1 or SOAP 1.2
@@ -930,6 +968,7 @@ followed to the same scheme, host and port; for another one the command names th
 you trust it. The rpc style is listed but not scaffolded, and WSDL 2.0 and bindings that are not SOAP (such as HTTP GET)
 are not supported.
 
+[summary="camel generate schema prints the JSON Schema of a Java class, e.g. a FHIR Patient, for Kaoto or Karavan; --output, --verbose on stderr",summary-hash=84b47d43]
 === JSON schema
 
 Generate JSON Schema definitions from Java objects for use with visual development tools (Kaoto, Karavan):
@@ -942,6 +981,7 @@ camel generate schema fhir org.hl7.fhir.r4.model.Patient > patient-schema.json
 The schema is printed on stdout; `--output=patient-schema.json` writes it to a file instead. `--verbose` tells on
 stderr what the command does (the dependencies it downloads, the class it loads), so stdout stays the schema.
 
+[summary="camel version (or camel version get) prints the Camel CLI version, the JBang version and a version set by camel version set",summary-hash=f1d10ec1]
 == Version management
 
 Show the version of the Camel CLI (`camel version` and `camel version get` are the same):
@@ -955,6 +995,7 @@ Camel CLI version: 4.25.0-SNAPSHOT
 When JBang is installed, it also shows the version of JBang (`JBang version: ...`). When `camel version set` changed
 the Camel version (see below), the output lists it under `User configuration`.
 
+[summary="--camel-version (4.0 or newer) is best effort only; camel version set and --reset, exit codes 3 and 2; trying a SNAPSHOT CLI with jbang",summary-hash=c12946e2]
 === Running with a different version
 
 The Camel CLI is made for the Camel version of its own release, and the intent is to run and export with that same
@@ -990,6 +1031,7 @@ To try a SNAPSHOT build of the Camel CLI with JBang:
 jbang --fresh -Dcamel.jbang.version=4.25.0-SNAPSHOT camel@apache/camel [command]
 ----
 
+[summary="camel version list shows releases with JDK, kind, release and support dates; --lts, --from-version, --runtime, --fresh",summary-hash=37e2b5e1]
 === Listing available releases
 
 Show the Camel releases, with their JDK versions and how long they are supported:
@@ -1012,6 +1054,7 @@ cached; `--fresh` reads it again from the internet.
 
 TIP: Run `camel version list --help` for all options.
 
+[summary="camel update list and run with Camel Upgrade Recipes or LTS recipes; no downgrade, --download=false, --dry-run, rewrite-maven-plugin version",summary-hash=e4f75670]
 == Automated updates (OpenRewrite)
 
 Update Camel applications automatically using https://github.com/apache/camel-upgrade-recipes[OpenRewrite recipes].

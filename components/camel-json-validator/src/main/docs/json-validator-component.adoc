@@ -30,6 +30,7 @@ for this component:
 ----
 
 
+[summary="json-validator:resourceUri names the JSON Schema on the classpath, file system or a URL; the tables of options and headers",summary-hash=3f54ba6e]
 == URI format
 
 ----
@@ -48,6 +49,7 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Validate against myschema.json from the classpath in Java, XML, YAML; schema version from $schema, default 2019-09; relative $ref",summary-hash=814a7033]
 == Example
 
 Assuming we have the following JSON Schema:
@@ -135,6 +137,7 @@ If you use the default schema loader, it will try to determine the schema versio
 
 If your schema is local to your application (e.g. a classpath location as opposed to URL), your schema can also contain `$ref` links to a relative subschema in the classpath.  Per the JSON schema spec, your schema must not have an $id identifier property for this to work properly.  See the https://github.com/apache/camel/blob/main/components/camel-json-validator/src/test/java/org/apache/camel/component/jsonvalidator/LocalRefSchemaTest.java[unit test] and https://github.com/apache/camel/blob/main/components/camel-json-validator/src/test/resources/org/apache/camel/component/jsonvalidator/Order.json[schema] for an example.
 
+[summary="uriSchemaLoader with a custom JsonUriSchemaLoader to build the SchemaRegistry; map $id prefixes to classpath schemas",summary-hash=88bc3f2e]
 === Custom schema loader
 
 The `uriSchemaLoader` option takes a custom `JsonUriSchemaLoader`, which creates the schema from the endpoint path.
@@ -206,6 +209,7 @@ YAML::
 ----
 ====
 
+[summary="JsonValidationException and getErrors() with getInstanceLocation and getMessage; onException puts them in a header",summary-hash=b4383b77]
 === Reading the validation errors
 
 When the JSON is not valid, the endpoint throws a `JsonValidationException`. Its message lists all the errors, and

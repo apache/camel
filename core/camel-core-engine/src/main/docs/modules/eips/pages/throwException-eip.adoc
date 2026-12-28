@@ -12,18 +12,21 @@ image::eip/MessageExpirationIcon.gif[image]
 
 Use a special processor to throw an exception.
 
+[summary="The table of EIP options",summary-hash=a2c40cd3]
 == Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
 
+[summary="The table of exchange properties of the EIP",summary-hash=e0b1924e]
 == Exchange properties
 
 // eip exchangeProperties: START
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
+[summary="throwException inside a choice to fail a message; exception instance in Java, exceptionType and message in XML and YAML",summary-hash=be405a11]
 == Using Throw Exception
 
 In a specific situation we want to fail processing the current message by throwing an exception.
@@ -106,6 +109,7 @@ In YML you specify the FQN class name via `exceptionType` and the `message` is t
 ----
 ====
 
+[summary="A shared exception instance or ref gets no suppressed exceptions; exceptionType with a Simple message creates one per message",summary-hash=492bc4bb]
 === Exception instance or exception type
 
 An exception instance, such as `throwException(new IllegalArgumentException("Not allowed"))` in Java, or a bean
@@ -125,6 +129,7 @@ onException(IOException.class)
     .throwException(IllegalStateException.class, "Cannot process order ${header.orderId}");
 ----
 
+[summary="Points to the related Stop EIP",summary-hash=096b01c8]
 == See Also
 
 See also the related xref:stop-eip.adoc[Stop] EIP.

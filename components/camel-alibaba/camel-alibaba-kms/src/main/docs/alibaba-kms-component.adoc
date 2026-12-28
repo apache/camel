@@ -29,6 +29,7 @@ for this component:
 </dependency>
 ----
 
+[summary="The alibaba-kms:operation URI with options; the tables of component options, endpoint options and headers",summary-hash=abe1d488]
 == URI format
 
 [source]
@@ -42,8 +43,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="Usage details: the encrypt, decrypt and generateDataKey operations, how encrypt reads the plaintext, a producer example",summary-hash=e3b0c442]
 == Usage
 
+[summary="The producer operations: encrypt plaintext with a KMS key, decrypt a ciphertext blob, generateDataKey",summary-hash=d1134c5c]
 === Operations
 
 The component supports the following operations:
@@ -52,6 +55,7 @@ The component supports the following operations:
 * `decrypt` - decrypt a ciphertext blob (producer)
 * `generateDataKey` - generate a data key (producer)
 
+[summary="encrypt reads CamelAlibabaKmsPlaintext, the exchange property or plaintext option, else the body; sent as Base64; which body and header types fail",summary-hash=16cd62a1]
 === Plaintext of encrypt
 
 `encrypt` encrypts the `CamelAlibabaKmsPlaintext` header, the exchange property of the same name or the `plaintext`
@@ -69,6 +73,7 @@ or a POJO that Camel reads only as its `toString()` fails with an `IllegalArgume
 `URI`, a `Date` and a `java.time` value that is a `Temporal` or a `TemporalAmount`, such as an `Instant`, do not fail:
 the producer encrypts their text. A `ZoneId` or a `MonthDay` is neither, so it fails.
 
+[summary="Encrypting a constant body with alibaba-kms:encrypt, keyId, region, accessKey and secretKey, in Java and YAML",summary-hash=8b90ca15]
 === Producer example
 
 [tabs]
@@ -104,6 +109,7 @@ YAML::
 ----
 ====
 
+[summary="Points to the unit tests of the camel-alibaba-kms module for more examples",summary-hash=2784ea28]
 == Examples
 
 For more examples, see the unit tests in the `camel-alibaba-kms` module.

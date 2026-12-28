@@ -32,6 +32,7 @@ for this component:
 ----
 
 
+[summary="ftp, sftp and ftps URIs; directory relative to the login directory, default ports, anonymous login, autoCreate; options and headers",summary-hash=4cfaed8f]
 == URI format
 
 ----
@@ -84,8 +85,10 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="FTP, FTPS and SFTP details: TLS trust, concurrency, timeouts, read locks, local work directory, stepwise, filtering, single files",summary-hash=e3b0c442]
 == Usage
 
+[summary="FTPS checks the server certificate matches the host on the control connection; hostnameVerification, ftpClient.endpointCheckingEnabled",summary-hash=37f4ed6a]
 === FTPS host name verification
 
 The FTPS client that Camel creates checks, on the control connection, that the certificate of the server matches the
@@ -99,6 +102,7 @@ Use the `hostnameVerification` option to control the check. Setting `ftpClient.e
 also turns it on or off, and takes precedence over `hostnameVerification`, but the security policy (for example
 `camel.main.profile=prod`) only checks the `hostnameVerification` option.
 
+[summary="JVM cacerts by default; ftpClient.trustStore.file options or sslContextParameters; ftpClient. and ftpClientConfig. prefixes, #myConfig",summary-hash=0c9f07a2]
 === FTPS component default trust store
 
 Without trust settings, an `ftps` endpoint checks the certificate of the server against the default trust store of the
@@ -262,6 +266,7 @@ YAML::
 ----
 ====
 
+[summary="One ftp endpoint consumer is not thread safe, the producer is; delete or move after seda handoff waits on the consumer connection",summary-hash=28abb780]
 === Concurrency
 
 The FTP consumer (with the same endpoint) does not support concurrency
@@ -276,6 +281,7 @@ moved (`delete`, `move`, `moveFailed`) on that thread, when it is done with the 
 The ftp and ftps consumers run one operation at a time on their connection, so such a delete or move waits until the
 consumer is done with its current operation (such as the download of the next file), and the other way around.
 
+[summary="idempotent=true with a shared idempotentRepository, idempotentEager, idempotentKey; or a Master component or clustered route policy",summary-hash=9a4d4205]
 === Consuming one remote directory from several nodes
 
 When consumers on several nodes poll the same remote directory, two nodes can pick up the same file. The idempotent
@@ -337,6 +343,7 @@ stops. See xref:manual::clustering.adoc[Clustering].
 An Idempotent Consumer EIP in the route, after `from`, runs only after the consumer has downloaded the file. It stops
 the file from being processed twice, but each node still downloads it.
 
+[summary="A hung FTP or FTPS server is noticed at soTimeout or timeout; the consumer drops the connection, fails the file, QUIT waits 2 seconds",summary-hash=cfee7856]
 === A server that stops answering
 
 When the FTP/FTPS server stops answering on an open connection (it hangs, or a firewall drops the connection without
@@ -352,6 +359,7 @@ wait on that connection again:
 * When disconnecting, for example when the consumer or the producer stops, the client sends `QUIT` and waits at most
   2 seconds (`soTimeout` when it is shorter) for its reply.
 
+[summary="ftp and ftps refuse names with CR or LF (e.g. in CamelFileName) with GenericFileOperationFailedException before sending a command",summary-hash=9140d75c]
 === File and directory names with a line break
 
 The FTP control connection sends one command per line, so a remote file or directory name with a carriage return or
@@ -359,6 +367,7 @@ a line feed cannot be sent as the argument of one command. The `ftp` and `ftps` 
 `GenericFileOperationFailedException` before they send any command for it, for example when the producer writes a file
 whose `CamelFileName` header has a line break. Remove or replace these characters in the name before the producer.
 
+[summary="Names use the ISO-8859-1 control encoding; ftpClient.controlEncoding=UTF-8 or ftpClient.autodetectUTF8; sftp uses filenameEncoding",summary-hash=05e8ed95]
 === File names with non-ASCII characters
 
 The `ftp` and `ftps` components send file and directory names, and read directory listings, in the control encoding
@@ -379,6 +388,7 @@ The `charset` option is the encoding of the file content, not of the file names.
 For `sftp`, set the encoding of the file names with the `filenameEncoding` option, which is UTF-8 by default.
 
 [[FTP-DefaultWhenConsumingFiles]]
+[summary="The FTP consumer leaves files on the server by default, unlike the File component; use delete=true or move=.done",summary-hash=5c8c4a0d]
 === Default when consuming files
 
 The FTP consumer will by default leave the consumed
@@ -392,6 +402,7 @@ default move files to a `.camel` sub directory. The reason Camel does
 *not* do this by default for the FTP consumer is that it may lack
 permissions by default to be able to move or delete files.
 
+[summary="Only readLock none, rename and changed (others fail with ReadLock invalid); changed defaults, fastExistsCheck; move limited to FTP root",summary-hash=7b43c4a6]
 ==== limitations
 
 The option `readLock` can be used to force Camel *not* to consume files
@@ -431,6 +442,7 @@ restricted to the FTP_ROOT folder. That prevents you from moving files
 outside the FTP area. If you want to move files to another area, you can
 use soft links and move files into a soft linked folder.
 
+[summary="download=false gives headers such as CamelFileName with a null body; noop=true with idempotent=false, completionFromBatchConsumer",summary-hash=18d0bfd3]
 === Listing the remote files without downloading them
 
 To get the names of the remote files without downloading them, set `download=false`. The body is then null, and the
@@ -440,6 +452,7 @@ consumed (`idempotent` is then `true` by default), so set `idempotent=false` too
 To get the files of one poll in one message, aggregate them with `completionFromBatchConsumer`
 (see the xref:eips:aggregate-eip.adoc[Aggregate] EIP).
 
+[summary="Batch exchange properties CamelBatchIndex, CamelBatchSize and CamelBatchComplete",summary-hash=f18750b4]
 === Exchange Properties
 
 Camel sets the following exchange properties
@@ -455,6 +468,7 @@ Camel sets the following exchange properties
 |`CamelBatchComplete` | `true` if there are no more files in this batch.
 |=======================================================================
 
+[summary="Table of connectTimeout, soTimeout (control connection, 5 min) and timeout (data connection) for Commons Net and JSch",summary-hash=c6dc602d]
 === About timeouts
 
 FTP and FTPS use Apache Commons Net and SFTP uses JSch, so the same options map to different settings of each
@@ -474,6 +488,7 @@ For SFTP, see xref:sftp-component.adoc#_timeouts_and_dead_connections[Timeouts a
 corresponds to `ftpClient.dataTimeout`. It does not bound an upload, which only writes to the data connection.
 |===
 
+[summary="Lower soTimeout to detect a silent server (sendNoop waits too); throwExceptionOnConnectFailed makes the health check report DOWN",summary-hash=2b71ddfe]
 ==== Noticing a dead or silent server
 
 A server that stops answering without closing the connection (the host is gone, or a firewall or NAT drops the
@@ -492,6 +507,7 @@ successful poll: its xref:manual::health-check.adoc[health check] stays UP for t
 `throwExceptionOnConnectFailed=true` the failed connection fails the poll, so the health check reports the consumer
 DOWN and the `pollStrategy` gets the error. This applies to FTP, FTPS and SFTP.
 
+[summary="Failed connect counts as an empty poll; maximumReconnectAttempts, reconnectDelay, account lockout; throwExceptionOnConnectFailed with backoff",summary-hash=ff1855cb]
 ==== When the server cannot be reached or the login fails
 
 By default, a consumer that cannot connect or log in skips the poll, and the skipped poll counts as a poll that found
@@ -578,6 +594,7 @@ YAML::
 ----
 ====
 
+[summary="A broken upload leaves a truncated file on the server; upload under tempPrefix or tempFileName and rename when complete",summary-hash=8db5be0f]
 ==== Uploads interrupted by a broken connection
 
 When the connection breaks during an upload, the server usually keeps the part it received under the name of the
@@ -585,6 +602,7 @@ file, and the producer does not remove it: a consumer on the other side can pick
 temporary name with `tempPrefix` or `tempFileName`. The producer renames the file to its final name only once the
 upload is complete, and a redelivery replaces the temporary file left by the failed attempt.
 
+[summary="ASCII mode by default (binary=false) corrupts non-text files: set binary=true and leave charset unset for binary files",summary-hash=4627948c]
 ==== Transfer mode
 
 FTP and FTPS transfer files in ASCII mode by default (`binary=false`), which converts line endings and so corrupts any
@@ -594,6 +612,7 @@ Do not set the `charset` option for such files either. With `charset` set, the p
 and encodes it with the charset, which corrupts a binary file, such as an image, a zip or a PDF file. This applies to
 FTP, FTPS and SFTP.
 
+[summary="localWorkDirectory streams downloads to a local .inprogress file instead of memory; file producer renames instead of copying",summary-hash=27bc4c3e]
 === Using Local Work Directory
 
 Camel supports consuming from remote FTP servers and downloading the
@@ -653,6 +672,7 @@ The `java.io.File` handle is then used as the Exchange body. The file producer l
 As Camel knows it's a local work file, it can optimize and use a rename instead of a file copy, as the work file is meant to be deleted anyway.
 ====
 
+[summary="stepwise=true (CD per directory) vs stepwise=false (full paths), with FTP command traces of both modes",summary-hash=d10c1306]
 === Stepwise changing directories
 
 Camel FTP can operate in two modes in terms of
@@ -824,6 +844,7 @@ invoked at all.
 
 ====
 
+[summary="Pluggable filters for the FTP consumer: custom GenericFileFilter and ANT path matching; see the File component",summary-hash=bf9e9c31]
 === Filtering Strategies
 
 Camel supports pluggable filtering strategies. They are described below.
@@ -833,6 +854,7 @@ Camel supports pluggable filtering strategies. They are described below.
 See also the documentation for filtering strategies on the xref:file-component.adoc[File component].
 ====
 
+[summary="Custom GenericFileFilter bean referenced with filter=#myFilter, in Java, XML and YAML",summary-hash=734b2b23]
 ==== Custom filtering
 
 Camel supports pluggable filtering strategies. This strategy it to use
@@ -886,6 +908,7 @@ YAML::
 ----
 ====
 
+[summary="antInclude and antExclude with wildcards ?, * and ** (fileName is not a pattern, include is a regex); antInclude=**/*.txt",summary-hash=30f2ebaf]
 ==== Filtering using ANT path matcher
 
 The ANT path matcher is a filter shipped out-of-the-box with the file component: the `antInclude` and `antExclude`
@@ -934,6 +957,7 @@ YAML::
 ----
 ====
 
+[summary="proxy=#proxy referencing a com.jcraft.jsch.ProxyHTTP bean for SFTP through an HTTP proxy",summary-hash=93df70e1]
 === Using a proxy with SFTP
 
 To use an HTTP proxy to connect to your remote host, you can configure
@@ -986,6 +1010,7 @@ You can also assign a username and password to the proxy, if necessary.
 Please consult the documentation for `com.jcraft.jsch.Proxy` to discover
 all options.
 
+[summary="preferredAuthentications=publickey,password to try SSH key first and fall back to password",summary-hash=02dede41]
 === Setting preferred SFTP authentication method
 
 If you want to explicitly specify the list of authentication methods
@@ -1032,6 +1057,7 @@ YAML::
 ----
 ====
 
+[summary="fileName with useList=false to skip LIST, ignoreFileNotFoundOrPermissionError, stepwise=false; ConsumerTemplate retrieveBodyNoWait",summary-hash=36cd2ff2]
 === Consuming a single file using a fixed name
 
 When you want to download a single file and knows the file name, you can
@@ -1102,17 +1128,20 @@ single file (if it exists) and grab the file content as a String type:
 String data = template.retrieveBodyNoWait("ftp://admin@localhost:21/nolist/?password=admin&stepwise=false&useList=false&ignoreFileNotFoundOrPermissionError=true&fileName=report.txt&delete=true", String.class);
 ----
 
+[summary="The component logs at TRACE level for troubleshooting",summary-hash=f5b44272]
 === Debug logging
 
 This component has log level *TRACE* that can be helpful if you have
 problems.
 
+[summary="Check configuration and active vs passive mode (passiveMode=true); a refused listing fails the poll and logs the reply",summary-hash=8a190993]
 === Why does FTP component not download any files?
 
 The xref:components::ftp-component.adoc[FTP] component has many options. So make sure you have configured it properly.
 Also, a common issue is that you have to use either active or passive mode. So you may have to set `passiveMode=true` on the endpoint configuration.
 When the server refuses the listing of the directory, for example the `PORT` command of active mode, the poll fails and the consumer logs the reply of the server.
 
+[summary="Hourly download of reports as binary (binary=true, delay=60000) to a local directory, in Java, XML and YAML",summary-hash=7dc0d394]
 == Examples
 
 In the sample below, we set up Camel to download all the reports from the
@@ -1156,6 +1185,7 @@ YAML::
 ----
 ====
 
+[summary="ftps with securityProtocol=SSL, implicit=true and ftpClient.keyStore.file client certificate, in Java, XML and YAML",summary-hash=4f9dd5de]
 === Consuming a remote FTPS server (implicit SSL) and client authentication
 
 [tabs]
@@ -1198,6 +1228,7 @@ YAML::
 ----
 ====
 
+[summary="ftps explicit TLS with ftpClient.trustStore.file and ftpClient.trustStore.password, in Java, XML and YAML",summary-hash=a7b22d20]
 === Consuming a remote FTPS server (explicit TLS) and a custom trust store configuration
 
 [tabs]
@@ -1237,6 +1268,7 @@ YAML::
 ----
 ====
 
+[summary="Sample ftp URIs with password, binary, a custom port and anonymous login",summary-hash=c68eb7f5]
 === Examples
 
 ----
@@ -1247,6 +1279,7 @@ ftp://someoneelse@someotherftpserver.co.uk:12049/reports/2008/password=secret&bi
 ftp://publicftpserver.com/download
 ----
 
+[summary="The FTP component extends the File component; more samples on the File page",summary-hash=453955da]
 == More information
 
 This component is an extension of the xref:file-component.adoc[File component].

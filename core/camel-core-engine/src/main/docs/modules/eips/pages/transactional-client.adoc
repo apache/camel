@@ -38,6 +38,7 @@ after the database steps, so that its failure rolls back the database work. When
 fails afterwards, the step is not undone either. To undo such steps, use the xref:saga-eip.adoc[Saga] EIP with a
 compensation.
 
+[summary="Begin, commit and rollback in Java code vs declarative transactions in Camel, which use the APIs of camel-spring or camel-jta",summary-hash=b10ee779]
 == Understanding Transactions
 
 A transaction is a series of events. The start of a transaction is often named begin, and
@@ -69,12 +70,14 @@ be configured using Java code or in XML files. Camel doesn't reinvent the wheel 
 implement a transaction manager, which is a complicated piece of technology to build.
 Instead, Camel uses APIs from either `camel-spring` or `camel-jta`.
 
+[summary="Single-resource (local) and multiple-resource (global) transactions, detailed in the two subsections",summary-hash=20bb2769]
 === Local vs Global Transactions
 
 When talking about transactions, you need to distinguish between single- and
 multiple-resource transactions. The former are also known as local transactions,
 and the latter as global transactions
 
+[summary="One database or messaging system; Spring DataSourceTransactionManager and JmsTransactionManager",summary-hash=545a10a3]
 ==== Local Transactions
 
 If you only have a single resource (such as one database, or one messaging system), then
@@ -88,6 +91,7 @@ for the resource type such as:
 
 TIP: Consult the Spring documentation for more local transaction managers.
 
+[summary="JMS and JDBC in one transaction need XA: JtaTransactionManager with Atomikos, Narayana or a JEE server, plus vendor setup",summary-hash=9b117112]
 ==== Global Transactions
 
 The situation changes when you need to span multiple resources in the
@@ -109,6 +113,7 @@ And all of this must be configured correctly to have JTA transaction working.
 You may also need to do special configuration from the vendors of the resources (i.e., database or messaging system)
 to have this work properly with JTA/XA transactions. Consult the documentation of those systems for more details.
 
+[summary="camel-spring uses the Spring TransactionManager API; Spring managers for local JMS and JDBC, a third-party JTA manager for global",summary-hash=e9800b87]
 === About Spring Transactions
 
 Camel uses Spring Transaction APIs (`camel-spring`) to manage transactions via its `TransactionManager`
@@ -120,6 +125,7 @@ JTA transaction manager implementation; JTA transaction manager is provided
 by Java EE application servers. Spring doesn't offer that out of the box, only the necessary
 API abstract that Camel uses.
 
+[summary="camel-jta uses the JTA javax.transaction API directly, with a third-party JTA transaction manager or a Java EE server",summary-hash=72c22482]
 === About JTA Transactions
 
 Camel can also use directly the JTA Transaction APIs (`camel-jta`) to manage transactions via its
@@ -127,6 +133,7 @@ Camel can also use directly the JTA Transaction APIs (`camel-jta`) to manage tra
 JTA transaction manager implementation; JTA transaction manager is provided
 by Java EE application servers.
 
+[summary="The steps: set up a Spring or JTA transaction manager, mark routes as transacted, transaction propagations for rare cases",summary-hash=9cf83007]
 == Using Transactions in Camel
 
 In Camel, transactions are used by:
@@ -137,6 +144,7 @@ In Camel, transactions are used by:
 
 You will later in the two transactional examples further below, see how to set up transaction manager in Camel.
 
+[summary="transacted after from in Java, XML, YAML; route configuration; single manager lookup; auto JdbcTransactionManager in Camel Main; @Primary",summary-hash=249f58b9]
 === Marking a route as transacted
 
 When using transactions (JTA or Spring Transaction) in Camel then you enable this on routes by using `transacted`
@@ -213,6 +221,7 @@ does not choose one of them (in a Spring application context, it uses the `@Prim
 `SpringTransactionPolicy` that has the transaction manager to use, as with `transacted("txRequired")` in the next
 section.
 
+[summary="JMS transacted=true endpoint option vs transacted in the route; acknowledgement, producers in the transaction; two commits, idempotency or XA",summary-hash=0edc90df]
 === JMS endpoints and transacted routes
 
 The xref:ROOT:jms-component.adoc[JMS] and ActiveMQ components have a `transacted` option of their own, which is not
@@ -229,7 +238,7 @@ not redeliver it when the route fails.
 
 A message that the route sends with the JMS component is part of the transaction of the consumer when the producer uses
 the same connection factory, see
-xref:ROOT:jms-component.adoc#_enabling_transacted_consumption[Enabling Transacted Consumption].
+xref:others:jms-consumer.adoc#_enabling_transacted_consumption[Enabling Transacted Consumption].
 Otherwise, a producer with `transacted=true` sends in a local JMS transaction that is synchronized with the
 transaction of the route (such as a database transaction) and commits right after it. A producer without `transacted`
 sends the message at once, also when the route rolls back later.
@@ -239,6 +248,7 @@ first, and the JMS transaction commits after it. When the application stops betw
 the changes, and the broker redelivers the message. Use an xref:idempotentConsumer-eip.adoc[Idempotent Consumer] to
 detect the redelivered message, or a JTA transaction manager with XA to make it one transaction.
 
+[summary="Thread-bound: route steps and Direct calls are inside; interceptFrom, onCompletion, SEDA and Wire Tap outside; Delay, Throttle, Threads",summary-hash=dc19a2d8]
 === Transaction boundaries
 
 Spring and JTA transactions are bound to the thread. The transaction of a route covers:
@@ -262,6 +272,7 @@ xref:threads-eip.adoc[Threads] EIPs do not hand the message to another thread: t
 transaction. The transaction stays open while the message waits, so the wait counts towards the timeout of the
 transaction, when it has one.
 
+[summary="Error handler, redeliveries and onException run inside the transaction; begin or commit failures bypass onException; redelivery by the broker",summary-hash=de56c6cf]
 === Errors and redelivery in a transacted route
 
 The error handler of a transacted route runs inside the transaction, and so do its redeliveries and its
@@ -274,6 +285,7 @@ handler: no `onException` of the transacted route runs for it, and the exchange 
 transaction, let the consumer get the message again, such as a JMS consumer with `transacted=true`, which the broker
 delivers again after the rollback.
 
+[summary="SpringTransactionPolicy beans with PROPAGATION_REQUIRES_NEW and MANDATORY, transacted(ref) per route, transaction name, connection pool sizing",summary-hash=946ecd0a]
 === Using different transaction propagations
 
 In some rare situations, you may need to use multiple transactions with the same exchange.
@@ -419,6 +431,7 @@ TIP: **Keep it simple:** Although you can use multiple propagation behaviors wit
 so with care. Try to design your solutions with as few propagations as possible, because
 complexity increases dramatically when you introduce new propagation behaviors
 
+[summary="Spring XML with an H2 DataSource and DataSourceTransactionManager; transacted direct:okay and direct:fail routes with bookService, Java, XML, YAML",summary-hash=a02d374f]
 == Transaction example with a database
 
 In this sample, we want to ensure that two endpoints are under transaction
@@ -575,6 +588,7 @@ YAML::
 That is all that is needed to configure a Camel route as being transacted.
 Remember to use `<transacted/>`. The rest is standard Spring XML to set up the transaction manager.
 
+[summary="Spring XML with a pooled ActiveMQ connection factory, JmsTransactionManager and a transacted activemq component; transacted route, Java, XML, YAML",summary-hash=d0ebd366]
 == Transaction example with JMS
 
 In this sample, we want to listen for messages in a queue and process the

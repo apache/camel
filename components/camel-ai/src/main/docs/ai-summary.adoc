@@ -4,10 +4,12 @@
 The Camel AI components are a group of components for applying Apache Camel to
 various AI-related technologies.
 
+[summary="Points to the LLM Integration Guide: OpenAI-compatible LLM vs LangChain4j Chat, JSON extraction, streaming, dynamic prompts, prompt management",summary-hash=1507de7e]
 == Getting started with LLMs
 
 New to Camel AI? Start with the xref:ai-llm-integration-guide.adoc[LLM Integration Guide] — it explains when to use xref:openai-component.adoc[LLM (OpenAI-compatible)] vs xref:langchain4j-chat-component.adoc[LangChain4j Chat], structured JSON extraction, streaming to browsers, dynamic prompts, and prompt management patterns.
 
+[summary="camel-openai (llm: scheme) vs camel-langchain4j-chat: providers, streaming, structured output, prompt templates, RAG, embeddings compared in a table",summary-hash=8bb10aa1]
 == Choosing the Right AI Component
 
 Camel offers two main paths for integrating Large Language Models (LLMs) into routes:
@@ -51,6 +53,7 @@ Camel offers two main paths for integrating Large Language Models (LLMs) into ro
 
 TIP: If you already use an OpenAI-compatible API and want the richest feature set (streaming, MCP, structured output), start with `camel-openai`. If multi-provider flexibility is a hard requirement, use `camel-langchain4j-chat`. Both can coexist in the same project. For end-to-end pipeline examples, see the xref:ai-llm-integration-guide.adoc[LLM Integration Guide].
 
+[summary="Generated list of all the AI components with their descriptions",summary-hash=eb1d40f9]
 == {doctitle} components
 
 See the following for usage of each component:

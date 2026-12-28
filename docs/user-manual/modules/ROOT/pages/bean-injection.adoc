@@ -10,6 +10,7 @@ xref:testing.adoc[Testing] for an example.
 xref:pojo-producing.adoc[POJO Producing]
 * client side proxies for xref:pojo-producing.adoc[POJO Producing]
 
+[summary="Inject a registry bean into a RouteBuilder with @BeanInject(foo), bean defined in YAML beans; without a name, lookup by single bean of the type",summary-hash=4686d3f0]
 == Using @BeanInject
 
 You can inject beans (obtained from the
@@ -52,11 +53,13 @@ xref:registry.adoc[Registry].
    MyFooBean foo;
 ----
 
+[summary="With Quarkus, the CDI annotations @Inject and @Named inject Camel resources",summary-hash=28a30202]
 == Bean Injection with Quarkus
 
 When using Camel with Quarkus, the CDI annotations `@Inject` and `@Named` can
 be used to inject Camel resources as well.
 
+[summary="With Spring Boot, Spring annotations such as @Autowired inject Camel resources",summary-hash=01d076a8]
 == Bean Injection with Spring Boot
 
 Camel has first-class support for Spring Boot, and you can use the Spring annotations

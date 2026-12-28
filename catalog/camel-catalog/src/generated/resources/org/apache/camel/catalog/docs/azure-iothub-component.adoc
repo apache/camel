@@ -41,6 +41,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
+[summary="azure-iothub:deviceId URI; tables of options and headers",summary-hash=e209222f]
 == URI Format
 
 [source]
@@ -54,6 +55,7 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+[summary="deliveryMode TELEMETRY, TWIN (Map of reported properties) or BOTH with CamelAzureIoTHubTwinProperties; twin needs MQTT or AMQPS, not protocol=HTTPS",summary-hash=d7c6c3e3]
 == Usage
 
 The producer sends the message body to Azure IoT Hub. The delivery mode selects
@@ -73,6 +75,7 @@ MQTT or AMQPS endpoint of the same device each open their own device client.
 Any payload decoding (for example Protobuf or CloudEvent to `Map`) must be done by a
 preceding processor in the route; this component is payload-agnostic.
 
+[summary="Data plane only: connection string on the endpoint or CamelAzureIoTHubConnectionString header; no DPS provisioning, registry, credentials or decoding",summary-hash=b25b05d5]
 === Scope and non-goals
 
 This component deliberately covers only the *data plane* - the per-message act of
@@ -110,6 +113,7 @@ component makes it reusable across tenants, avoids coupling a hot data path to a
 one-time control path, and keeps environment-specific security details out of the
 component.
 
+[summary="Java: telemetry to a fixed device with a RAW connectionString; TWIN to dynamic devices via CamelAzureIoTHubDeviceId and connection string headers",summary-hash=bc350c91]
 === Example
 
 Send telemetry to a fixed device:

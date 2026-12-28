@@ -6,6 +6,7 @@ https://debezium.io/[Debezium] is an open source distributed platform for change
 Debezium is durable and fast, so your apps can respond quickly and never miss an event, even when things go wrong.
 Camel includes individual components for each Debezium connector which allows for more flexibility to add more Debezium connectors support in Camel.
 
+[summary="Generated list of the Camel components for each Debezium connector, with their descriptions",summary-hash=eb1d40f9]
 == {doctitle} components
 
 See the following for usage of each component:

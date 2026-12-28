@@ -32,6 +32,7 @@ for this component:
 
 [[GoogleStorage-AuthenticationConfiguration]]
 
+[summary="GCP service account credentials: the serviceAccountKey endpoint option, or the GOOGLE_APPLICATION_CREDENTIALS environment variable",summary-hash=4cde20fc]
 == Authentication Configuration
 
 Google Storage component authentication is targeted for use with the GCP Service Accounts.
@@ -55,6 +56,7 @@ Provide authentication credentials to your application code by setting the envir
 export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
+[summary="useWorkloadIdentityFederation=true with a workloadIdentityConfig external_account file or Application Default Credentials; impersonatedServiceAccount",summary-hash=1a8df7d3]
 === Workload Identity Federation
 
 Instead of a service account key, the component can authenticate with
@@ -79,6 +81,7 @@ String endpoint = "google-storage://myCamelBucket?useWorkloadIdentityFederation=
 ----
 
 
+[summary="google-storage://bucketNameOrArn with options; bucket created by default; read hello.txt with objectName; Java, XML, YAML; options tables",summary-hash=09421590]
 == URI Format
 
 ----
@@ -134,8 +137,10 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+[summary="Producer operations and examples, a custom storageClient, autoCreateBucket, storage classes, and moveAfterRead on the consumer",summary-hash=e3b0c442]
 == Usage
 
+[summary="Producer operations: copyObject, listObjects, deleteObject, deleteBucket, listBuckets, getObject, createDownloadLink; upload when none is set",summary-hash=b6e8a930]
 === Google Storage Producer operations
 
 Google Storage component provides the following operations on the producer side:
@@ -150,6 +155,7 @@ Google Storage component provides the following operations on the producer side:
 
 If you don't specify an operation explicitly, the producer uploads a file.
 
+[summary="Use your own storageClient instance, referenced with storageClient=#client; Java, XML and YAML",summary-hash=3d23827e]
 === Advanced component configuration
 
 If you need to have more control over the `storageClient` instance configuration, you can create your own instance and refer to it in your Camel google-storage component configuration:
@@ -189,6 +195,7 @@ YAML::
 ----
 ====
 
+[summary="Upload, copyObject, deleteObject, listBuckets, deleteBucket, listObjects, getObject, createDownloadLink with expiration; Java, XML, YAML",summary-hash=ba1b24d0]
 === Google Storage Producer Operation examples
 
 - File Upload: This operation will upload a file to the Google Storage based on the body content
@@ -606,11 +613,13 @@ YAML::
 
 This operation will return a download link url for the file OBJECT_NAME in the bucket myCamelBucket. It's possible to specify the expiration time for the created link through the header DOWNLOAD_LINK_EXPIRATION_TIME. If not specified, by default it is 5 minutes.
 
+[summary="autoCreateBucket, true by default; when false, operations on a bucket that does not exist fail with an error",summary-hash=8a3ef92f]
 === Bucket Auto creation
 
 With the option `autoCreateBucket` users are able to avoid the autocreation of a Bucket in case it doesn't exist. The default for this option is `true`.
 If set to false, any operation on a not-existent bucket won't be successful and an error will be returned.
 
+[summary="storageClass for created buckets; objectStorageClass or the CamelGoogleCloudStorageStorageClass header per object, e.g. COLDLINE; kept on copy",summary-hash=c5605a2e]
 === Storage class
 
 The `storageClass` option sets the storage class of a bucket that the component creates (see `autoCreateBucket`).
@@ -631,6 +640,7 @@ the object they read. A route that copies objects from one bucket to another wit
 storage class of each object. Remove the header to use the `objectStorageClass` option or the default of the
 destination bucket instead.
 
+[summary="moveAfterRead with destinationBucket moves consumed objects, with deleteAfterRead; object name and bucket headers do not change it",summary-hash=a3c0fe12]
 === MoveAfterRead consumer option
 
 In addition to `deleteAfterRead` it has been added another option, `moveAfterRead`.
