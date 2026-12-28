@@ -321,6 +321,19 @@ public class KMSProducerTest extends CamelTestSupport {
     }
 
     @Test
+    public void kmsEncryptNonStringEncryptionContextTest() throws Exception {
+        mock.expectedMessageCount(1);
+        template.request("direct:headerOperation", e -> {
+            e.getIn().setHeader(KMS2Constants.OPERATION, KMS2Operations.encrypt);
+            e.getIn().setHeader(KMS2Constants.KEY_ID, "test");
+            e.getIn().setHeader(KMS2Constants.ENCRYPTION_CONTEXT, Map.of("n", 1));
+            e.getIn().setBody("secret".getBytes(StandardCharsets.UTF_8));
+        });
+        MockEndpoint.assertIsSatisfied(context);
+        assertEquals(Map.of("n", "1"), clientMock.lastEncryptRequest.encryptionContext());
+    }
+
+    @Test
     public void truncatedHeaderNameTest() {
         assertEquals("CamelAwsKMSIsTruncated", KMS2Constants.IS_TRUNCATED);
     }
