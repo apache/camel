@@ -16,9 +16,12 @@
  */
 package org.apache.camel.language.datasonnet;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import com.datasonnet.document.MediaTypes;
 import org.apache.camel.Exchange;
@@ -28,6 +31,7 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -35,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Numbers of more than 15 digits in a JSON body.
+ * Numbers of more than 15 digits in a JSON document or a Java object.
  */
 class LargeNumbersTest extends CamelTestSupport {
 
@@ -145,11 +149,66 @@ class LargeNumbersTest extends CamelTestSupport {
                 eval("{ id: cml.variable('order', 'application/json').id }", exchange, JSON, String.class));
     }
 
+    static Stream<Number> javaNumbers() {
+        return Stream.of(1, 1.5, 0.5f, 9007199254740991L, 9007199254740992L, 9007199254740993L, 12345678901234567L,
+                -12345678901234567L, Long.MAX_VALUE, Long.MIN_VALUE, new BigInteger("123456789012345678901234567890"),
+                new BigInteger("-123456789012345678901234567890"), new BigDecimal("12345678901234567.89"),
+                new BigDecimal("51.50735091234567"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("javaNumbers")
+    void testJavaNumberIsKept(Number number) {
+        // as the rows of the SQL component
+        List<Map<String, Object>> rows = List.of(Map.of("ID", number), Map.of("ID", number));
+        assertEquals("[{\"ID\":" + number + "},{\"ID\":" + number + "}]", evalJava("body", rows, JSON, String.class));
+        assertEquals(number.toString(), evalJava("body.a.b[0]", Map.of("a", Map.of("b", List.of(number))), JSON, String.class));
+        assertEquals(number.toString(), evalJava("body", number, JSON, String.class));
+        assertEquals("\"id-" + number + "\"", evalJava("'id-' + body.n", Map.of("n", number), JSON, String.class));
+
+        Exchange exchange = new DefaultExchange(context);
+        exchange.setVariable("n", number);
+        exchange.setVariable("map", Map.of("n", number));
+        exchange.setProperty("n", number);
+        exchange.getMessage().setHeader("n", number);
+        assertEquals("[" + number + "," + number + "," + number + "," + number + "]",
+                eval("[cml.variable('n'), cml.header('n'), cml.exchangeProperty('n'), cml.variable('map').n]", exchange,
+                        JSON, String.class));
+    }
+
+    @ParameterizedTest
+    @ValueSource(longs = { 9007199254740993L, 12345678901234567L, -12345678901234567L, Long.MAX_VALUE, Long.MIN_VALUE })
+    void testJavaLongToJava(long number) {
+        assertEquals(List.of(Map.of("ID", number)), evalJava("body", List.of(Map.of("ID", number)), JAVA, List.class));
+        assertEquals(number, evalJava("body.id", new Order(number), JAVA, Long.class));
+        assertEquals(new Order(number), evalJava("body", new Order(number), JAVA, Order.class));
+        assertEquals("{\"id\":" + number + "}", evalJava("body", new Order(number), JSON, String.class));
+    }
+
+    @Test
+    void testJavaDouble() {
+        // a double is a number for a script, however large
+        assertEquals(2e17, evalJava("body.n * 2", Map.of("n", 1e17), JAVA, Double.class));
+        assertThrows(RuntimeExpressionException.class,
+                () -> evalJava("body.n + 1", Map.of("n", 12345678901234567L), JSON, String.class));
+    }
+
     @Test
     void testLongText() {
         String text = "a\\\"\\\\".repeat(20_000);
         String json = "{\"text\":\"" + text + "\",\"id\":12345678901234567}";
         assertEquals(json, eval("body", json, JSON, String.class));
+    }
+
+    public record Order(long id) {
+    }
+
+    private <T> T evalJava(String expression, Object body, String outputMediaType, Class<T> type) {
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setBody(body);
+        return context.resolveLanguage("datasonnet")
+                .createExpression(expression, new Object[] { type, null, JAVA, outputMediaType })
+                .evaluate(exchange, type);
     }
 
     private <T> T eval(String expression, String body, String outputMediaType, Class<T> type) {

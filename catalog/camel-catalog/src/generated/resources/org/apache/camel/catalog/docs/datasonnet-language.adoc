@@ -432,25 +432,25 @@ YAML::
 ----
 ====
 
-[summary="Numbers from 2^53 with more than 15 digits, such as long ids: written with all digits, no arithmetic, cml.toString",summary-hash=5e5a701d]
+[summary="Numbers from 2^53 with more than 15 digits, such as long ids: written with all digits, no arithmetic, cml.toString",summary-hash=155e9428]
 === Large numbers
 
 A number in DataSonnet is a double, as in JavaScript, which does not have every integer from 2^53 (9007199254740992) on.
-Camel keeps such a number of a JSON document, for example the id `12345678901234567`, with all its digits when it has more
-than 15 of them:
+Camel keeps such a number with all its digits when it has more than 15 of them, for example the id `12345678901234567`. This
+applies to the numbers of a JSON document, and to the `Long`, `BigInteger` and `BigDecimal` numbers of a Java object, such
+as a `Map` body, the rows of the SQL component, a header or a variable:
 
 * It is written as the same number, also in another format, and as a `Long` or `BigInteger` in a Java object. In a longer
   text, such as `'id-' + body.id`, it is its digits.
 * A script cannot calculate with it: `body.id + 1`, `body.id * 2` and `body.id > 5` fail.
-* It can be compared with another such number of the document: `body.id == body.parentId`. It is not equal to a number in
-  the script: use `cml.toString` to compare it, and to write it as a string:
-  `cml.toString(body.id) == '12345678901234567'`.
+* It can be compared with another such number of the input: `body.id == body.parentId`. It is not equal to a number in
+  the script.
+* A script sees it as a string with some hidden characters. Use `cml.toString` before you compare it with a string, or give
+  it to a function that works on a string: `cml.toString(body.id) == '12345678901234567'` or
+  `std.length(cml.toString(body.id))`.
 
 A decimal below 2^53, such as `51.50735091234567`, is an ordinary number. It is rounded to the nearest double, which has 15
-to 17 significant digits.
-
-This applies to a JSON document. The `Long` and `BigInteger` numbers of a Java object, such as a `Map` body, are converted
-to a double.
+to 17 significant digits. A `Double` or `Float` of a Java object is always an ordinary number.
 
 [summary="How the XML reader maps an element: attributes in @ keys, text in $, children by prefixed name, ~ position, @xmlns, $n and #n",summary-hash=aede9cbf]
 === Reading XML

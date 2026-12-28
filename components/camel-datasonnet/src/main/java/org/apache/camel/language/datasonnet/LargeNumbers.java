@@ -30,6 +30,7 @@ import com.datasonnet.document.MediaType;
 import com.datasonnet.plugins.DefaultJSONFormatPlugin;
 import com.datasonnet.plugins.DefaultPlainTextFormatPlugin;
 import com.datasonnet.plugins.DefaultXMLFormatPlugin$;
+import com.datasonnet.plugins.javaplugin.DefaultJavaFormatPlugin;
 import com.datasonnet.spi.DataFormatPlugin;
 import com.datasonnet.spi.PluginException;
 import com.datasonnet.spi.ujsonUtils;
@@ -46,11 +47,11 @@ import ujson.Value;
 import static scala.jdk.javaapi.CollectionConverters.asJava;
 
 /**
- * Keeps the numbers of a JSON document that DataSonnet cannot hold.
+ * Keeps the numbers of a JSON document or a Java object that DataSonnet cannot hold.
  * <p>
  * A number in DataSonnet is a double, which has not all the integers from 2^53 on. When DataSonnet reads JSON it turns
  * every number of more than 15 digits, also one that a double can hold, into a text with an internal marker, which it
- * writes as is in JSON.
+ * writes as is in JSON. When it reads a Java object it rounds every number to a double.
  * <p>
  * Here a number below 2^53 is read as a number (a decimal is rounded to the nearest double). Any other number of more
  * than 15 digits is carried through the script as a text: its digits between two characters that Unicode reserves for
@@ -102,7 +103,8 @@ final class LargeNumbers {
      * Lets the data formats of DataSonnet keep large numbers.
      */
     static void extendPlugins(List<DataFormatPlugin> plugins) {
-        plugins.replaceAll(LargeNumberPlugin::new);
+        plugins.replaceAll(plugin -> new LargeNumberPlugin(
+                plugin.getClass() == DefaultJavaFormatPlugin.class ? new JavaFormatPlugin() : plugin));
     }
 
     /**
@@ -132,15 +134,21 @@ final class LargeNumbers {
             for (int i = 0; i < array.size(); i++) {
                 array.set(i, mark(array.get(i)));
             }
-        } else if (node.isNumber()) {
-            BigDecimal number = node.decimalValue();
-            if (number.precision() > MAX_SAFE_DIGITS && number.scale() >= -MAX_EXPONENT
-                    && number.precision() < ZERO_LENGTH - MAX_EXPONENT
-                    && number.abs().compareTo(MAX_SAFE_INTEGER) >= 0) {
-                return new TextNode(mark(number));
-            }
+        } else if (isLarge(node)) {
+            return new TextNode(mark(node.decimalValue()));
         }
         return node;
+    }
+
+    private static boolean isLarge(JsonNode node) {
+        // a double or float of a Java object is a number that DataSonnet can hold
+        if (!node.isNumber() || node.isDouble() || node.isFloat()) {
+            return false;
+        }
+        BigDecimal number = node.decimalValue();
+        return number.precision() > MAX_SAFE_DIGITS && number.scale() >= -MAX_EXPONENT
+                && number.precision() < ZERO_LENGTH - MAX_EXPONENT
+                && number.abs().compareTo(MAX_SAFE_INTEGER) >= 0;
     }
 
     // The digits start with a character for the length of the integer part, so that the texts sort as the numbers: more
@@ -245,6 +253,17 @@ final class LargeNumbers {
                                       + " Use cml.toString to use the number as a text.");
         }
         return answer;
+    }
+
+    /**
+     * Reads Java objects with large numbers (Long, BigInteger and BigDecimal), at any depth.
+     */
+    private static final class JavaFormatPlugin extends DefaultJavaFormatPlugin {
+
+        @Override
+        public Value ujsonFrom(JsonNode node) {
+            return isLarge(node) ? new ujson.Str(mark(node.decimalValue())) : super.ujsonFrom(node);
+        }
     }
 
     /**
