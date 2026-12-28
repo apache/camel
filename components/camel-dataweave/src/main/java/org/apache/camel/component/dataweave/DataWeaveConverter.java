@@ -171,6 +171,9 @@ public class DataWeaveConverter {
 
     private static final Set<String> ATTRIBUTE_MAPS = Set.of("headers", "queryParams", "uriParams");
 
+    // The parts of the error type of Mule (HTTP:NOT_FOUND)
+    private static final Set<String> ERROR_TYPE_PARTS = Set.of("namespace", "identifier");
+
     private static final Set<String> COMPARISONS = Set.of("==", "!=", "<", ">", "<=", ">=");
 
     // The operators that are functions of camel-dataweave.libsonnet: DataWeave calculates with decimal numbers, converts
@@ -865,7 +868,10 @@ public class DataWeaveConverter {
         return switch (id.name()) {
             case "payload" -> currentModule != null
                     ? todo("payload in module " + currentModule.name, "a module has no access to it") : "body";
-            case "vars", "attributes", "flowVars" -> todo("'" + id.name() + "' without selector", id.name());
+            case "correlationId" -> currentModule != null
+                    ? todo("correlationId in module " + currentModule.name, "a module has no access to it")
+                    : "cml.correlationId()";
+            case "vars", "attributes", "flowVars", "error" -> todo("'" + id.name() + "' without selector", id.name());
             default -> todo("unknown variable", id.name());
         };
     }
@@ -1079,10 +1085,17 @@ public class DataWeaveConverter {
         if (isGlobal(object, "attributes")) {
             return !ATTRIBUTE_MAPS.contains(key);
         }
+        if (isGlobal(object, "error")) {
+            return true;
+        }
         String mapKey = selectedKey(object);
+        if ("errorType".equals(mapKey) && isGlobal(selectedObject(object), "error")) {
+            return true;
+        }
         return mapKey != null && ATTRIBUTE_MAPS.contains(mapKey) && isGlobal(selectedObject(object), "attributes");
     }
 
+    // error.description -> cml.errorDescription(), error.errorType.identifier -> cml.errorType("identifier"),
     // vars.x -> cml.variable("x"), attributes.headers.x -> cml.header("x"), attributes.method -> cml.header(...)
     private String emitExchangeAccess(DataWeaveAst node) {
         String key = selectedKey(node);
@@ -1096,6 +1109,13 @@ public class DataWeaveConverter {
         if (isGlobal(object, "attributes")) {
             String header = HTTP_ATTRIBUTES.get(key);
             return header != null ? "cml.header(" + string(header) + ")" : todo("Mule attribute", "attributes." + key);
+        }
+        if (isGlobal(object, "error")) {
+            return "description".equals(key) ? "cml.errorDescription()" : todo("Mule error", "error." + key);
+        }
+        if ("errorType".equals(selectedKey(object))) {
+            return ERROR_TYPE_PARTS.contains(key)
+                    ? "cml.errorType(" + string(key) + ")" : todo("Mule error", "error.errorType." + key);
         }
         return "cml.header(" + string(key) + ")";
     }

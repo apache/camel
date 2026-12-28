@@ -298,6 +298,34 @@ class DataWeaveConverterTest {
     }
 
     @Test
+    void testMuleErrorAndCorrelationId() {
+        assertEquals("cml.correlationId()", expr("correlationId"));
+        assertEquals("cml.errorDescription()", expr("error.description"));
+        assertEquals("cml.errorDescription()", expr("error[\"description\"]"));
+        assertEquals("dw.concat([cml.errorType(\"namespace\"), \":\", cml.errorType(\"identifier\")])",
+                expr("error.errorType.namespace ++ \":\" ++ error.errorType.identifier"));
+        assertEquals("(cml.errorDescription() != null)", expr("error.description?"));
+        // a variable or parameter of the script with such a name
+        assertEquals("local correlationId = 1;\ncorrelationId", expr("do { var correlationId = 1 --- correlationId }").strip());
+        assertEquals("dw.map(body, function(error_, _1) dw.sel(error_, \"description\"))",
+                expr("payload map ((error) -> error.description)"));
+        assertEquals("dw.sel(body, \"correlationId\")", expr("payload.correlationId"));
+    }
+
+    @Test
+    void testMuleErrorTodos() {
+        for (String script : List.of("error", "error.message", "error.errorType", "error.errorType.parentErrorType",
+                "error.message.payload", "error.cause", "error == null")) {
+            converter.convertExpression(script);
+            assertEquals(1, converter.getTodoCount(), script + ": " + converter.getTodos());
+        }
+        // a module has no access to the message
+        converter.setModuleLoader(Map.of("modules::A", "%dw 2.0\nfun f() = correlationId\nfun g() = error.description")::get);
+        converter.convertExpression("[modules::A::f(), modules::A::g()]");
+        assertEquals(2, converter.getTodoCount(), converter.getTodos().toString());
+    }
+
+    @Test
     void testConditionalItems() {
         assertEquals("([1] + (if true then [2] else []) + [3])", expr("[1, (2) if (true), 3]").replace("(true)", "true"));
         assertEquals("(if true then [1] else [])", expr("[(1) if true]"));
