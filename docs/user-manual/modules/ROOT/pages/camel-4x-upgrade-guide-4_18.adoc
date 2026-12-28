@@ -584,6 +584,28 @@ A route that connects to a local server that does not use TLS, such as Pinecone 
 explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is
 unaffected: it still uses the scheme of the `host` option.
 
+=== camel-platform-http-starter - httpMethodRestrict serves only the listed methods
+
+[.upgrade-impact-breaking]#Breaking#
+
+On Spring Boot, a `platform-http` endpoint was served for every HTTP method when an entry of its `httpMethodRestrict`
+option was not exactly a method name, such as the second entry in `httpMethodRestrict=GET, POST` (with a space). The
+option is now parsed as in the other HTTP consumers:
+
+- Each entry is trimmed and empty entries are ignored. `GET, POST` and `GET,,POST` serve `GET` and `POST`, and a request
+  with another method is answered with 405 (Method Not Allowed). A route that needs more methods must list them, or use
+  `all`.
+- A name that is not an HTTP method, such as in `GET,FOO`, is a configuration error. The endpoint is not registered, and
+  every request to it is answered with 404 (Not Found), also for the other methods in the list. The route itself still
+  starts, and a WARN with the text `Unsupported HTTP method 'FOO'` is logged. Check the values of the option before the
+  upgrade, or the log after it.
+- The value `all` serves every method, the same as leaving the option unset. This includes `OPTIONS` requests, which now
+  reach the route when CORS is not enabled in the Rest DSL configuration.
+- With CORS enabled in the Rest DSL configuration, an endpoint with `httpMethodRestrict=OPTIONS` was never served, and
+  now is.
+
+A list of known methods without spaces, in upper or lower case, works as before.
+
 === camel-pqc - PQCDataFormat symmetric encryption mode and authenticated encryption from 4.22.0
 
 [.upgrade-impact-info]#Good to know#
