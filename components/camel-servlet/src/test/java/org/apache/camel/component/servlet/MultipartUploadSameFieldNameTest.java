@@ -65,6 +65,11 @@ public class MultipartUploadSameFieldNameTest extends ServletCamelRouterTestSupp
     }
 
     @Test
+    void testFileInputWithNoFileChosenHasTheFieldNameAsName() throws Exception {
+        assertEquals("size=1 file=file:", upload("upload", file("file", "", "")));
+    }
+
+    @Test
     void testFieldNameThatLooksLikeAnIndexIsNotReplaced() throws Exception {
         // Undertow returns the parts grouped by field name
         assertEquals("size=3 files=a.txt:A files[1]=c.txt:C files[1][1]=b.txt:B",
