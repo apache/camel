@@ -100,8 +100,8 @@ public interface SpringAiChatComponentBuilderFactory {
         }
     
         /**
-         * The Spring AI ChatModel for every endpoint of this component. When
-         * set, it replaces the chatModel option of each endpoint.
+         * The Spring AI ChatModel for every endpoint of this component that
+         * does not set the chatModel option.
          * 
          * The option is a:
          * &lt;code&gt;org.springframework.ai.chat.model.ChatModel&lt;/code&gt;

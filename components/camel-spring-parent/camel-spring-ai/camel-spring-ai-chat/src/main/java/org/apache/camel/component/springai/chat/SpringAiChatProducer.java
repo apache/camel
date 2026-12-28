@@ -55,6 +55,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClientAttributes;
+import org.springframework.ai.chat.client.DefaultChatClient;
 import org.springframework.ai.chat.client.ResponseEntity;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.SafeGuardAdvisor;
@@ -106,6 +107,7 @@ public class SpringAiChatProducer extends DefaultProducer {
     private SpringAiChatMcpManager mcpManager;
     private List<Advisor> memoryAdvisors;
     private boolean sessionMemory;
+    private SafeGuardAdvisor safeguardAdvisor;
 
     public SpringAiChatProducer(SpringAiChatEndpoint endpoint) {
         super(endpoint);
@@ -158,7 +160,12 @@ public class SpringAiChatProducer extends DefaultProducer {
             // Set default system message if configured
             String systemMessage = getEndpoint().getConfiguration().getSystemMessage();
             if (systemMessage != null) {
-                builder.defaultSystem(systemMessage);
+                Map<String, Object> systemMetadata = getEndpoint().getConfiguration().getSystemMetadata();
+                if (systemMetadata != null && !systemMetadata.isEmpty()) {
+                    builder.defaultSystem(s -> s.text(systemMessage).metadata(systemMetadata));
+                } else {
+                    builder.defaultSystem(systemMessage);
+                }
             }
 
             this.chatClient = builder.build();
@@ -657,6 +664,10 @@ public class SpringAiChatProducer extends DefaultProducer {
         if (systemMessage != null) {
             Map<String, Object> systemMetadata = getSystemMetadata(exchange);
             final String finalSystemMessage = systemMessage;
+            if (request instanceof DefaultChatClient.DefaultChatClientRequestSpec spec) {
+                // Spring AI merges into the metadata of the systemMessage option, which the header replaces
+                spec.getSystemMetadata().clear();
+            }
             request.system(s -> {
                 s.text(finalSystemMessage);
                 if (systemMetadata != null && !systemMetadata.isEmpty()) {
@@ -821,12 +832,13 @@ public class SpringAiChatProducer extends DefaultProducer {
         String failureResponse = exchange.getIn().getHeader(SpringAiChatConstants.SAFEGUARD_FAILURE_RESPONSE, String.class);
         Integer order = exchange.getIn().getHeader(SpringAiChatConstants.SAFEGUARD_ORDER, Integer.class);
 
-        // If any SafeGuard header is provided, we need to configure/override the SafeGuard advisor for this request
-        if (sensitiveWords != null || failureResponse != null || order != null) {
-            // Start with configuration values, then override with headers
-            String finalSensitiveWords = sensitiveWords != null
-                    ? sensitiveWords
-                    : getEndpoint().getConfiguration().getSafeguardSensitiveWords();
+        List<String> headerWords = parseSensitiveWords(sensitiveWords);
+        if (!headerWords.isEmpty() || failureResponse != null || order != null) {
+            // the header words are added to the words of the option, so a message header cannot switch them off
+            Set<String> words = new LinkedHashSet<>(
+                    parseSensitiveWords(getEndpoint().getConfiguration().getSafeguardSensitiveWords()));
+            words.addAll(headerWords);
+            String finalSensitiveWords = String.join(",", words);
             String finalFailureResponse = failureResponse != null
                     ? failureResponse
                     : getEndpoint().getConfiguration().getSafeguardFailureResponse();
@@ -834,11 +846,17 @@ public class SpringAiChatProducer extends DefaultProducer {
                     ? order
                     : getEndpoint().getConfiguration().getSafeguardOrder();
 
-            // Build and add SafeGuard advisor if we have sensitive words
-            SafeGuardAdvisor safeguardAdvisor
+            SafeGuardAdvisor requestAdvisor
                     = buildSafeguardAdvisor(finalSensitiveWords, finalFailureResponse, finalOrder, true);
-            if (safeguardAdvisor != null) {
-                request.advisors(safeguardAdvisor);
+            if (requestAdvisor == null) {
+                return;
+            }
+            if (safeguardAdvisor != null
+                    && request instanceof DefaultChatClient.DefaultChatClientRequestSpec spec) {
+                // the advisor of the safeguardSensitiveWords option would run first and answer with its own response
+                spec.getAdvisors().replaceAll(a -> a == safeguardAdvisor ? requestAdvisor : a);
+            } else {
+                request.advisors(requestAdvisor);
             }
         }
     }
@@ -1318,17 +1336,12 @@ public class SpringAiChatProducer extends DefaultProducer {
      */
     private SafeGuardAdvisor buildSafeguardAdvisor(
             String sensitiveWords, String failureResponse, Integer order, boolean isPerRequest) {
-        if (sensitiveWords == null || sensitiveWords.trim().isEmpty()) {
+        List<String> wordList = parseSensitiveWords(sensitiveWords);
+        if (wordList.isEmpty()) {
             return null;
         }
 
         SafeGuardAdvisor.Builder safeguardBuilder = SafeGuardAdvisor.builder();
-
-        // Parse sensitive words from comma-separated list
-        List<String> wordList = Arrays.stream(sensitiveWords.split(","))
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .collect(Collectors.toList());
         safeguardBuilder.sensitiveWords(wordList);
 
         // Set failure response if configured
@@ -1347,6 +1360,16 @@ public class SpringAiChatProducer extends DefaultProducer {
         LOG.debug(logMessage, wordList.size());
 
         return safeguardBuilder.build();
+    }
+
+    private static List<String> parseSensitiveWords(String sensitiveWords) {
+        if (sensitiveWords == null) {
+            return List.of();
+        }
+        return Arrays.stream(sensitiveWords.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toList());
     }
 
     /**
@@ -1651,7 +1674,7 @@ public class SpringAiChatProducer extends DefaultProducer {
         advisors.add(new SimpleLoggerAdvisor());
 
         // Add SafeGuardAdvisor if configured
-        SafeGuardAdvisor safeguardAdvisor = buildSafeguardAdvisor(
+        safeguardAdvisor = buildSafeguardAdvisor(
                 getEndpoint().getConfiguration().getSafeguardSensitiveWords(),
                 getEndpoint().getConfiguration().getSafeguardFailureResponse(),
                 getEndpoint().getConfiguration().getSafeguardOrder(),

@@ -1184,9 +1184,9 @@ public interface SpringAiChatEndpointBuilderFactory {
         }
         /**
          * Metadata (Spring AI Message metadata) to set on the system message of
-         * the CamelSpringAiChatSystemMessage header; it is not set on the
-         * system message of the systemMessage option. The
-         * CamelSpringAiChatSystemMetadata header replaces it.
+         * the systemMessage option and of the CamelSpringAiChatSystemMessage
+         * header. The CamelSpringAiChatSystemMetadata header replaces it for
+         * the system message of the CamelSpringAiChatSystemMessage header.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1202,9 +1202,9 @@ public interface SpringAiChatEndpointBuilderFactory {
         }
         /**
          * Metadata (Spring AI Message metadata) to set on the system message of
-         * the CamelSpringAiChatSystemMessage header; it is not set on the
-         * system message of the systemMessage option. The
-         * CamelSpringAiChatSystemMetadata header replaces it.
+         * the systemMessage option and of the CamelSpringAiChatSystemMessage
+         * header. The CamelSpringAiChatSystemMetadata header replaces it for
+         * the system message of the CamelSpringAiChatSystemMessage header.
          * 
          * The option will be converted to a
          * <code>java.util.Map&lt;java.lang.String, java.lang.Object&gt;</code>
@@ -1760,10 +1760,11 @@ public interface SpringAiChatEndpointBuilderFactory {
             return "CamelSpringAiChatStructuredOutput";
         }
         /**
-         * Comma-separated words that block this request: a SafeGuardAdvisor for
+         * Comma-separated words that block this request, in addition to the
+         * words of the safeguardSensitiveWords option: a SafeGuardAdvisor for
          * this request answers with the failure response, without calling the
-         * model, when the prompt contains one of them. A SafeGuardAdvisor of
-         * the safeguardSensitiveWords option stays in place.
+         * model, when the prompt contains one of them. The header cannot remove
+         * the words of the option.
          * 
          * The option is a: {@code String} type.
          * 

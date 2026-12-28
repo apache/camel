@@ -31,8 +31,8 @@ import org.springframework.ai.chat.model.ChatModel;
 public class SpringAiChatComponent extends DefaultComponent {
 
     @Metadata(label = "advanced",
-              description = "The Spring AI ChatModel for every endpoint of this component. When set, it replaces the"
-                            + " chatModel option of each endpoint.")
+              description = "The Spring AI ChatModel for every endpoint of this component that does not set the"
+                            + " chatModel option.")
     private ChatModel chatModel;
 
     public SpringAiChatComponent() {
@@ -41,13 +41,9 @@ public class SpringAiChatComponent extends DefaultComponent {
     @Override
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
         SpringAiChatConfiguration configuration = new SpringAiChatConfiguration();
+        configuration.setChatModel(chatModel);
         SpringAiChatEndpoint endpoint = new SpringAiChatEndpoint(uri, this, configuration, remaining);
         setProperties(endpoint, parameters);
-
-        if (chatModel != null) {
-            configuration.setChatModel(chatModel);
-        }
-
         return endpoint;
     }
 
@@ -56,8 +52,7 @@ public class SpringAiChatComponent extends DefaultComponent {
     }
 
     /**
-     * The Spring AI ChatModel for every endpoint of this component. When set, it replaces the chatModel option of each
-     * endpoint.
+     * The Spring AI ChatModel for every endpoint of this component that does not set the chatModel option.
      */
     public void setChatModel(ChatModel chatModel) {
         this.chatModel = chatModel;
