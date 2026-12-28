@@ -931,6 +931,32 @@ was only there for the Spring XML support. The Spring annotations for dependency
 `@Autowired`, ...) are still downloaded on demand. Routes or beans that use other Spring classes must add the
 dependency, such as `camel.jbang.dependencies=org.springframework:spring-context:<version>`.
 
+=== camel-yaml-dsl - a top-level errorHandler is for the routes of its own file
+
+[.upgrade-impact-breaking]#Breaking#
+
+A top-level `errorHandler` in a YAML file is now only for the routes and route templates of the same file, as
+documented, and as the `errorHandler` of a `RouteBuilder` in Java. Before, it was set on the `CamelContext`, so it was
+also used by the routes of all other files, in YAML, XML and Java, that did not have an error handler of their own.
+
+If you have several files and rely on the `errorHandler` of one of them, the routes of the other files now use the
+default error handler: a failed message is no longer sent to the dead letter channel, for example. To share an error
+handler among all routes, move it to a xref:route-configuration.adoc[route configuration] without an id:
+
+[source,yaml]
+----
+- routeConfiguration:
+    errorHandler:
+      deadLetterChannel:
+        deadLetterUri: jms:queue:dead
+----
+
+Camel logs a WARN for a file with a top-level `errorHandler` and nothing it is for.
+
+The top-level `errorHandler` of a file is now also used before the one of a route configuration, as in Java. To use
+the one of a route configuration in some of the routes of the file, write the `errorHandler` on the other routes
+instead of at the top level.
+
 === camel-yaml-dsl - the steps after an onException with no steps of its own stay in the route
 
 [.upgrade-impact-behavior]#Behavior change#

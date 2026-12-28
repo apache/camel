@@ -257,10 +257,10 @@ public final class RouteDslConverter {
                 return Result.refuse("route configurations are written in Java as a RouteConfigurationBuilder;"
                                      + " convert " + fileName + " without them");
             }
-            if (!"yaml".equals(format) && context.getCamelContextExtension().getErrorHandlerFactory() != null) {
-                // the top-level error handler of a YAML file: Java and XML have it on the routes
-                RouteBuilderScope.errorHandlerOnEachRoute(model.getRouteDefinitions());
+            if (!"yaml".equals(format)) {
+                RouteBuilderScope.errorHandlerOnEachRoute(context, model.getRouteDefinitions());
             }
+            RouteBuilderScope.errorHandlerOnEachTemplate(context, model.getRouteTemplateDefinitions());
             String output = dump(context, format);
             if (!"java".equals(format) && output.contains("expressionDefinition")) {
                 // a predicate or expression built in Java code has no YAML or XML form: the file would not load
@@ -377,8 +377,6 @@ public final class RouteDslConverter {
         // the onException and the others of the route builder, merged into its routes as when they run: before any
         // route configuration is added, as those are dumped on their own
         RouteBuilderScope.prepare(context, r, resource);
-        RouteBuilderScope.errorHandlerOnEachRoute(r.routes().getRoutes());
-        RouteBuilderScope.errorHandlerOnEachTemplate(r.routeTemplates().getRouteTemplates());
         r.rests().getRests().forEach(d -> d.setResource(resource));
         r.routeTemplates().getRouteTemplates().forEach(d -> d.setResource(resource));
         r.routeConfigurations().getRouteConfigurations().forEach(d -> d.setResource(resource));

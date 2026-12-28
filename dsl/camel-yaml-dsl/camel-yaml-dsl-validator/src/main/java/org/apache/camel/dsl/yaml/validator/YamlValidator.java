@@ -1649,11 +1649,10 @@ public class YamlValidator {
     }
 
     /**
-     * A second top-level errorHandler. The YAML DSL sets a top-level errorHandler on the CamelContext, which has one
-     * for all the routes without their own (ErrorHandlerDeserializer, global), so a second one replaces the first for
-     * every route, without a word: when the routes start, and in dev mode at the reload after the one that adds it
-     * (that reload keeps the handler of the version before). r22 to r25 of the local-model benchmark: a noErrorHandler
-     * meant for the route below it was written as a second top-level item, and the dead letter channel was lost.
+     * A second top-level errorHandler. A YAML file has one for all its routes without their own, so a second one
+     * replaces the first for every route of the file, without a word. r22 to r25 of the local-model benchmark: a
+     * noErrorHandler meant for the route below it was written as a second top-level item, and the dead letter channel
+     * was lost.
      */
     void checkTopLevelErrorHandlers(JsonNode target, NodePath path, String content, List<Error> errors) {
         if (target == null || !target.isArray()) {
@@ -1682,7 +1681,8 @@ public class YamlValidator {
                     .instanceLocation(path.append(i))
                     .messageKey("type")
                     .format(new MessageFormat("{0}"))
-                    .arguments("a second top-level errorHandler: Camel uses one top-level errorHandler for all routes,"
+                    .arguments(
+                            "a second top-level errorHandler: Camel uses one top-level errorHandler for all routes of a file,"
                                + " and " + (line > 0 ? "line " + line : "the errorHandler above") + " already sets one,"
                                + " so this one replaces it for every route"
                                + (id != null ? ", not only for the route " + id + " below it" : "") + ". For "

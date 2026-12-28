@@ -18,6 +18,7 @@ package org.apache.camel.dsl.yaml;
 
 import java.util.List;
 
+import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.dsl.yaml.support.YamlTestSupport;
 import org.apache.camel.model.InterceptDefinition;
@@ -255,8 +256,81 @@ class ContextScopedTopLevelYamlDumpTest extends YamlTestSupport {
         context.removeRouteDefinitions(List.copyOf(context.getRouteDefinitions()));
         loadRoutes(yaml);
         assertThat(context.getRouteDefinitions()).hasSize(2);
-        assertThat(context.getCamelContextExtension().getErrorHandlerFactory())
-                .isInstanceOf(DeadLetterChannelDefinition.class);
+        assertThat(context.getRouteDefinitions()).extracting(RouteDefinition::getErrorHandlerFactory)
+                .allMatch(DeadLetterChannelDefinition.class::isInstance);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void errorHandlersOfSeveralRouteBuildersAreDumpedOnTheirRoutes(boolean started) throws Exception {
+        // CAMEL-28956: a top-level errorHandler is for all the routes of the file, so not when they differ
+        loadRoutes("""
+                - errorHandler:
+                    deadLetterChannel:
+                      deadLetterUri: log:dead
+                - route:
+                    id: first
+                    from:
+                      uri: direct:first
+                      steps:
+                        - to: mock:first
+                """);
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                errorHandler(deadLetterChannel("log:java"));
+                from("direct:second").routeId("second").to("mock:second");
+            }
+        });
+        loadRoutes("""
+                - route:
+                    id: third
+                    from:
+                      uri: direct:third
+                      steps:
+                        - to: mock:third
+                """);
+        if (started) {
+            context.start();
+        }
+        String yaml = dumpRoutes();
+        if (started) {
+            context.stop();
+        }
+
+        assertThat(yaml).startsWith("- route:").doesNotContain("- errorHandler:");
+        assertThat(yaml.substring(0, yaml.indexOf("id: second"))).contains("deadLetterUri: log:dead");
+        assertThat(yaml.substring(yaml.indexOf("id: second"), yaml.indexOf("id: third"))).contains("deadLetterUri: log:java");
+        assertThat(yaml.substring(yaml.indexOf("id: third"))).doesNotContain("errorHandler");
+        // valid for the YAML DSL schema
+        context.removeRouteDefinitions(List.copyOf(context.getRouteDefinitions()));
+        loadRoutes(yaml);
+        assertThat(context.getRouteDefinitions()).hasSize(3);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void errorHandlerOfARouteConfigurationIsNotDumpedWithTheRoutes(boolean started) throws Exception {
+        loadRoutes("""
+                - routeConfiguration:
+                    errorHandler:
+                      deadLetterChannel:
+                        deadLetterUri: log:dead
+                - route:
+                    id: first
+                    from:
+                      uri: direct:first
+                      steps:
+                        - to: mock:first
+                """);
+        if (started) {
+            context.start();
+        }
+        String yaml = dumpRoutes();
+        if (started) {
+            context.stop();
+        }
+        assertThat(yaml).contains("id: first").doesNotContain("errorHandler");
     }
 
     @ParameterizedTest

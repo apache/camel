@@ -192,12 +192,13 @@ class TransformJavaRoutesTest {
                 .containsOnlyOnce("- onCompletion:").containsOnlyOnce("- intercept:")
                 .containsOnlyOnce("- interceptFrom:").containsOnlyOnce("- interceptSendToEndpoint:");
         assertThat(yaml.indexOf("- onException:")).isLessThan(yaml.indexOf("- route:"));
-        // the error handler is of the routes of this route builder: on the route, unless it has its own
-        assertThat(yaml).doesNotContain("\n- errorHandler:").doesNotStartWith("- errorHandler:");
+        // the error handler too, for the routes without their own
+        assertThat(yaml).startsWith("- errorHandler:").containsOnlyOnce("deadLetterChannel:")
+                .contains("deadLetterUri: mock:dead", "maximumRedeliveries: 2");
         String a = yaml.substring(yaml.indexOf("id: a"), yaml.indexOf("id: c"));
         String c = yaml.substring(yaml.indexOf("id: c"));
-        assertThat(a).contains("deadLetterChannel:", "deadLetterUri: mock:dead", "maximumRedeliveries: 2");
-        assertThat(c).contains("noErrorHandler:").doesNotContain("deadLetterChannel");
+        assertThat(a).doesNotContain("errorHandler:");
+        assertThat(c).contains("noErrorHandler:");
     }
 
     @Test

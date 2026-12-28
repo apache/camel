@@ -177,8 +177,8 @@ public final class TransformJavaRoutes {
                 if ("json".equals(format)) {
                     // the source of each step, as a routes loader records it (the route structure shows it)
                     r.routes().getRoutes().forEach(d -> locate(d, resource.getLocation()));
-                } else {
-                    RouteBuilderScope.errorHandlerOnEachRoute(r.routes().getRoutes());
+                } else if ("xml".equals(format)) {
+                    RouteBuilderScope.errorHandlerOnEachRoute(context, r.routes().getRoutes());
                 }
                 r.rests().getRests().forEach(d -> d.setResource(resource));
                 r.routeTemplates().getRouteTemplates().forEach(d -> d.setResource(resource));

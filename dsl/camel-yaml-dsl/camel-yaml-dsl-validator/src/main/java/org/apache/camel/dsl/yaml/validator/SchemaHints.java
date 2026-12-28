@@ -366,7 +366,7 @@ final class SchemaHints {
                + (m.location().endsWith("/route/from")
                        ? "write it under the route at the same level as from:, as in " + example
                        : "write the route as - route: with errorHandler: at the same level as from:, as in - " + example)
-               + ". For every route, write it as a top-level item instead: - errorHandler: " + handler;
+               + ". For every route of the file, write it as a top-level item instead: - errorHandler: " + handler;
     }
 
     /** An error handler as one line to copy, {noErrorHandler: {}}; its kind only when it is long. */
@@ -910,12 +910,12 @@ final class SchemaHints {
                     m -> "a route-level error handler is written under the route as errorHandler: with the kind as its"
                          + " key: errorHandler: {noErrorHandler: {}}, errorHandler: {deadLetterChannel: {deadLetterUri:"
                          + " \"direct:parked\"}}, errorHandler: {defaultErrorHandler: {redeliveryPolicy: {...}}}"
-                         + " (a top-level - errorHandler: item applies to every route)"),
+                         + " (a top-level - errorHandler: item applies to every route of the file)"),
             // - noErrorHandler: {} as a step of the route: the handler goes on the route, not among its steps (CAMEL-25328)
             unknownProperty(".*/steps/\\d+", m -> ROUTE_ERROR_HANDLER_KINDS.contains(m.unknown()),
                     m -> "an error handler is not a step: write it on the route, next to from:, as errorHandler: {"
                          + m.unknown() + ": " + (m.unknown().equals("noErrorHandler") ? "{}" : "{...}")
-                         + "} (a top-level - errorHandler: item applies to every route)"),
+                         + "} (a top-level - errorHandler: item applies to every route of the file)"),
             unknownProperty(".*/errorHandler", m -> m.unknown().equals("type") || m.unknown().equals("errorHandlerType"),
                     m -> "errorHandler: has the kind of handler as its key, not a " + m.unknown() + " property:"
                          + " errorHandler: {noErrorHandler: {}}, {deadLetterChannel: {deadLetterUri: \"...\"}} or"

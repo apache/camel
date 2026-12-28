@@ -228,7 +228,7 @@ then fail and rollback.
 If you add more routes, then those routes can also be assigned the `_retryError_` configuration
 if they should also retry in case of error.
 
-[summary="errorHandler such as deadLetterChannel in a route configuration; a route with its own error handler always keeps it",summary-hash=1738bf6a]
+[summary="errorHandler such as deadLetterChannel in a route configuration; a route with its own error handler always keeps it",summary-hash=b68a720c]
 === Route Configuration with Error Handler
 
 Each route configuration can also have a specific error handler configured, as shown below:
@@ -255,6 +255,8 @@ Because this route configuration does not have any error handler assigned, then 
 
 IMPORTANT: Routes that have a local error handler defined, will always use this error handler,
 instead of the error handler from route configurations. A route can only have one error handler.
+The same goes for the routes of a `RouteBuilder` with an `errorHandler`, and for the routes of a YAML file with a
+top-level `errorHandler`.
 
 [summary="Since 4.25 transacted in a route configuration wraps its routes; precedence rules, Rest DSL and Kamelet routes; Java, XML, YAML",summary-hash=338eadc4]
 === Route Configuration with Transacted

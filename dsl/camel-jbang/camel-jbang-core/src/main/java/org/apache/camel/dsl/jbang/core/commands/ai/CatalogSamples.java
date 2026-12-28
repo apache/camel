@@ -922,7 +922,7 @@ public final class CatalogSamples {
         if (ERROR_HANDLERS.contains(key)) {
             // a step it is not, and it has two places (CAMEL-25370)
             return "errorHandler: with the kind (deadLetterChannel, defaultErrorHandler, noErrorHandler) as its one key,"
-                   + " either as a top-level list item - errorHandler: for every route, or under one route, next to from:,"
+                   + " either as a top-level list item - errorHandler: for every route of the file, or under one route, next to from:,"
                    + " for that route only, or inside a routeConfiguration for the routes that use it; never a step";
         }
         if (TOP_LEVEL.contains(key)) {

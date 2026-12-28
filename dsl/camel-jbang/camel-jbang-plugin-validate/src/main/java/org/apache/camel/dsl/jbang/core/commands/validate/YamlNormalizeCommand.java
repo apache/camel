@@ -57,9 +57,10 @@ import org.apache.camel.util.StopWatch;
 public class YamlNormalizeCommand extends CamelCommand {
 
     private static final String IGNORE_FILE = "application";
-    // the top-level elements of a file that apply to the routes of that file only
-    private static final Set<String> SCOPED = Set.of("onException", "errorHandler", "onCompletion", "intercept",
-            "interceptFrom", "interceptSendToEndpoint");
+    // the top-level elements of a file that apply to the routes of that file only (errorHandler does too, but is written
+    // on each route when the routes of the files do not have the same)
+    private static final Set<String> SCOPED = Set.of("onException", "onCompletion", "intercept", "interceptFrom",
+            "interceptSendToEndpoint");
     // the top-level blocks that a feature adds to the YAML DSL and that are not part of the route model, so the dump the
     // output is written from does not have them: they are copied from the input file as they are (CAMEL-28472)
     private static final Set<String> KEPT = Set.of("semantic");
@@ -283,8 +284,8 @@ public class YamlNormalizeCommand extends CamelCommand {
     }
 
     /**
-     * Warns when the top-level onException, errorHandler, onCompletion or intercept of an input file ends up applying
-     * to the routes of the other input files, as the routes of all the files are written together.
+     * Warns when the top-level onException, onCompletion or intercept of an input file ends up applying to the routes
+     * of the other input files, as the routes of all the files are written together.
      */
     private void warnIfScopeWidens(Map<String, String> perFile) {
         Set<String> withRoutes = new LinkedHashSet<>();

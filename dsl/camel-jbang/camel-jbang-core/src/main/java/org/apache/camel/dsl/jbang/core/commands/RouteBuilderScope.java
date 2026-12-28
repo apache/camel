@@ -19,12 +19,15 @@ package org.apache.camel.dsl.jbang.core.commands;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.java.in.JavaParseResult;
+import org.apache.camel.model.ErrorHandlerDefinition;
 import org.apache.camel.model.InterceptFromDefinition;
 import org.apache.camel.model.ModelCamelContext;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.RouteTemplateDefinition;
 import org.apache.camel.model.RoutesDefinition;
+import org.apache.camel.model.errorhandler.ErrorHandlerHelper;
 import org.apache.camel.spi.Resource;
 
 /**
@@ -52,20 +55,22 @@ final class RouteBuilderScope {
     }
 
     /**
-     * Writes the error handler of the route builder as the error handler of each route, which every DSL has. It cannot
-     * be the top-level error handler of YAML, as that is of the whole CamelContext and not of the routes of one file.
+     * Puts the error handler of the route builder (or the top-level one of a YAML file) on each route, for XML and
+     * Java, which have it there. The YAML writer does this itself: it writes a top-level error handler when all the
+     * routes have the same.
      */
-    static void errorHandlerOnEachRoute(List<RouteDefinition> routes) {
+    static void errorHandlerOnEachRoute(CamelContext context, List<RouteDefinition> routes) {
         for (RouteDefinition route : routes) {
-            if (route.isErrorHandlerFactorySet() && route.getErrorHandler() == null && route.getErrorHandlerRef() == null) {
-                route.errorHandler(route.getErrorHandlerFactory());
+            ErrorHandlerDefinition inherited = ErrorHandlerHelper.inheritedErrorHandler(context, route);
+            if (inherited != null) {
+                route.setErrorHandler(inherited);
             }
         }
     }
 
-    /** As {@link #errorHandlerOnEachRoute(List)}, for the routes of the route templates. */
-    static void errorHandlerOnEachTemplate(List<RouteTemplateDefinition> templates) {
-        errorHandlerOnEachRoute(templates.stream().map(RouteTemplateDefinition::getRoute).toList());
+    /** As {@link #errorHandlerOnEachRoute}, for the routes of the route templates. */
+    static void errorHandlerOnEachTemplate(CamelContext context, List<RouteTemplateDefinition> templates) {
+        errorHandlerOnEachRoute(context, templates.stream().map(RouteTemplateDefinition::getRoute).toList());
     }
 
     /**
