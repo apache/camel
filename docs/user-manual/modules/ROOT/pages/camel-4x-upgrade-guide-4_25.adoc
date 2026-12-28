@@ -2395,6 +2395,9 @@ Now it gives the result of DataWeave:
   `"a" ++ (payload.missing default "b")`.
 * `++` of two numbers is a string: `1 ++ 2` is `"12"` (was `3`).
 * `payload.missing replace /a/ with "b"` is `null` (was an error).
+* An argument is converted to the type of the parameter: with `fun f(a: String) = a`, `f(5)` is `"5"` (was `5`), and `f(null)`
+  fails.
+* `"abab" find /b/` is `[[1], [3]]` (was `[1, 3]`), and `"a.b" find "."` is `[1]` (was `[0, 1, 2]`).
 
 These cases now fail when the script runs, as in DataWeave, and gave a result with `null` in it before: `null` in `++`, a string
 interpolation (`"x$(payload.missing)"`), a dynamic key, `joinBy`, `sum`, `avg`, `min` or `max`, and a coercion of `null` such as

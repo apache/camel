@@ -34,13 +34,24 @@ public sealed interface DataWeaveAst {
 
     /**
      * The header directives. {@code outputProperties} are the writer properties of the output directive (such as
-     * {@code skipNullOn}), {@code imports} the imported module paths (such as {@code dw::core::Strings}), and
-     * {@code namespaces} the URIs of the declared XML namespace prefixes ({@code ns prefix uri}).
+     * {@code skipNullOn}), {@code imports} the import directives, and {@code namespaces} the URIs of the declared XML
+     * namespace prefixes ({@code ns prefix uri}).
      */
     record Header(String version, String outputType, Map<String, String> outputProperties, List<InputDecl> inputs,
-            List<String> imports, Map<String, String> namespaces)
+            List<Import> imports, Map<String, String> namespaces)
             implements
                 DataWeaveAst {
+    }
+
+    /**
+     * An import of a module (such as {@code dw::core::Strings}): {@code import module} or
+     * {@code import module as alias}, for the names qualified with the alias or the last part of the module,
+     * {@code import * from module} ({@code all}), or {@code import name, other as alias from module} ({@code names}).
+     */
+    record Import(String module, String alias, boolean all, List<ImportedName> names) implements DataWeaveAst {
+    }
+
+    record ImportedName(String name, String alias) implements DataWeaveAst {
     }
 
     record InputDecl(String name, String mediaType) implements DataWeaveAst {
@@ -110,6 +121,10 @@ public sealed interface DataWeaveAst {
     }
 
     record ArrayLit(List<DataWeaveAst> elements) implements DataWeaveAst {
+    }
+
+    /** A conditional item of an array: {@code (value) if condition}. */
+    record ConditionalItem(DataWeaveAst value, DataWeaveAst condition) implements DataWeaveAst {
     }
 
     // -- References
@@ -190,13 +205,25 @@ public sealed interface DataWeaveAst {
     record TypeCheck(DataWeaveAst expr, String type) implements DataWeaveAst {
     }
 
-    record FunctionCall(String name, List<DataWeaveAst> args) implements DataWeaveAst {
+    /**
+     * A function call. The name of a function of a custom module can be qualified with the module
+     * ({@code modules::Text::truncate}). {@code library} is a function qualified with a DataWeave module
+     * ({@code Strings::camelize}), which is never a function that the script declares.
+     */
+    record FunctionCall(String name, List<DataWeaveAst> args, boolean library) implements DataWeaveAst {
+        public FunctionCall(String name, List<DataWeaveAst> args) {
+            this(name, args, false);
+        }
     }
 
     record Lambda(List<LambdaParam> params, DataWeaveAst body) implements DataWeaveAst {
     }
 
-    record LambdaParam(String name, DataWeaveAst defaultValue) implements DataWeaveAst {
+    /** A parameter, with the name of its type (without type parameters), or null for no type or any other type. */
+    record LambdaParam(String name, DataWeaveAst defaultValue, String type) implements DataWeaveAst {
+        public LambdaParam(String name, DataWeaveAst defaultValue) {
+            this(name, defaultValue, null);
+        }
     }
 
     record Match(DataWeaveAst expr, List<MatchCase> cases) implements DataWeaveAst {

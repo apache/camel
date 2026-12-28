@@ -2073,6 +2073,371 @@ not payload.flag default true
 @in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
 @exp [2,3]
 [1, 2, 3] filter not $ == 1 and true
+=== M001 import of a function
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["abc","ab","12","abcd"]
+import truncate from modules::Text
+---
+[truncate("abcdef", 3), truncate("ab", 3), truncate(12345, 2), "abcdef" truncate 4]
+=== M002 import of everything
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["abc","00001235","A!","!","2020-01-31"]
+import * from modules::Text
+---
+[truncate("abcdef", limits.short), code(12.345), shout("a"), suffix, day]
+=== M003 import of a module
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["abc","!",10,"a"]
+import modules::Text
+---
+[Text::truncate("abcdef", 3), Text::suffix, Text::limits.long, "abc" Text::truncate 1]
+=== M004 import of a module with an alias
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["abc","!","x!"]
+import modules::Text as T
+---
+[T::truncate("abcdef", 3), T::suffix, "x$(T::suffix)"]
+=== M005 import with aliases
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "abc!"
+import truncate as cut, suffix as mark from modules::Text
+---
+cut("abcdef", 3) ++ mark
+=== M006 qualified without an import
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "abc"
+modules::Text::truncate("abcdef", 3)
+=== M007 module with regular expressions of another module
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["CREME BRÛLEE A LA STRASSE","AÖ "]
+import clean from modules::Text
+---
+[clean("  Crème.brûlée  à la Straße ", 40), clean("ÄÖ é", 3)]
+=== M008 the first import has precedence
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "Abc"
+import capitalize from dw::core::Strings
+import * from modules::Text
+---
+capitalize("abc")
+=== M009 the first import has precedence, of a module
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "capitalized by the module"
+import * from modules::Text
+import capitalize from dw::core::Strings
+---
+capitalize("abc")
+=== M010 the first import of everything has precedence
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["Abc","A!"]
+import * from dw::core::Strings
+import * from modules::Text
+---
+[capitalize("abc"), shout("a")]
+=== M011 two modules with the same name
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["!",true]
+import * from modules::Text
+import * from modules::Rules
+---
+[suffix, isRule("a")]
+=== M012 a qualified name of DataWeave
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["Abc","capitalized by the module","X"]
+import * from modules::Text
+import dw::core::Strings
+---
+[Strings::capitalize("abc"), capitalize("abc"), dw::core::Strings::capitalize("x")]
+=== M013 a declaration has precedence over an import
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "localmine"
+import truncate, suffix from modules::Text
+var suffix = "mine"
+fun truncate(a, b) = "local"
+---
+truncate("abcdef", 3) ++ suffix
+=== M014 a parameter hides an import
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "a?"
+import * from modules::Text
+fun f(suffix) = suffix ++ "?"
+---
+f("a")
+=== M015 a function that calls the one of DataWeave with its name
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "Abc!"
+import dw::core::Strings
+fun capitalize(x) = Strings::capitalize(x) ++ "!"
+---
+capitalize("abc")
+=== M016 an imported function in map
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["ab","b"]
+import * from modules::Text
+---
+["abcdef", "b"] map truncate($, 2)
+=== M017 an imported function as an argument
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["A!","B!"]
+import shout from modules::Text
+---
+["a", "b"] map ((x) -> shout(x))
+=== M018 an imported date
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp {"year": 2020,"next": "2020-02-01","f": "2020-02-01","text": "2020-03-01","before": true}
+import day, nextDay from modules::Text
+---
+{ year: day.year, next: day + |P1D|, f: nextDay(day), text: nextDay("2020-02-29"), before: day < |2020-02-01| }
+=== M019 null for a parameter with a type
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+import truncate from modules::Text
+---
+truncate(payload.missing, 3)
+=== M020 null for a parameter with a type and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["none","none","abc"]
+import truncate from modules::Text
+---
+[truncate(payload.missing, 3) default "none", truncate(payload.missing ++ "a", 3) default "none", truncate("abcd", 3) default "none"]
+=== M021 error catalog
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [{"status": 404,"body": {"code": "NOT_FOUND","message": "Not found","id": "id-1","details": ["No order"]}},{"status": 503,"body": {"code": "UNAVAILABLE","message": "Try again later","id": "id-2"}},{"status": 500,"body": {"code": "INTERNAL_ERROR","message": "Unexpected error","id": "id-3"}},{"status": 404,"body": {"code": "NOT_FOUND","message": "Not found","id": "id-4"}}]
+import fromError from modules::ApiErrors
+---
+[fromError("HTTP:NOT_FOUND", "No order", "id-1"), fromError("HTTP" ++ ":" ++ "TIMEOUT", "x", "id-2"), fromError("A:B", null, "id-3"), fromError("HTTP:NOT_FOUND", null, "id-4")]
+=== M022 import after the function that uses it
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "a"
+fun f(x) = truncate(x, 1)
+import truncate from modules::Text
+---
+f("abc")
+=== M023 typed parameters convert
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["5",6,true,"String","Number"]
+fun f(a: String, b: Number, c: Boolean) = [a, b, c, typeOf(a), typeOf(b)]
+---
+f(5, "6", "true")
+=== M024 typed parameter with a wrong value
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+fun f(a: Number) = 1
+---
+f("x")
+=== M025 typed parameter with null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+fun f(a: String) = 1
+---
+f(payload.missing)
+=== M026 typed parameter with an object
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+fun f(a: String) = 1
+---
+f(payload.obj)
+=== M027 typed parameter with null or a union
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [null,null]
+fun f(a: String | Null, b: Any) = [a, b]
+---
+f(payload.missing, payload.missing)
+=== M028 typed array and object
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [3,2]
+fun f(a: Array<Number>, b: Object) = [sizeOf(a), sizeOf(b)]
+---
+f(payload.list, payload.obj)
+=== M029 typed array with a text
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+fun f(a: Array) = 1
+---
+f(payload.text)
+=== M030 typed date
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["2020-01-31",2020,"2020-02-29"]
+fun f(d: Date) = [d, d.year, d + |P1M|]
+---
+f("2020-01-31T10:00:00Z")
+=== M031 typed parameter with a default value
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [["a",2],["a",3]]
+fun f(a: String, b: Number = 2) = [a, b]
+---
+[f("a"), f("a", 3)]
+=== M032 conditional items
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["A","B","D"]
+["A", ("B") if (true), ("C") if (false), "D"]
+=== M033 only conditional items
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["A"]
+[("A") if (payload.n > 1), ("B") if (payload.n > 10)]
+=== M034 no items left
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp []
+[("A") if (payload.n > 10)]
+=== M035 no items left is empty
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp {"empty": true,"size": 0,"v": []}
+do { var v = [("A") if (payload.n > 10)] --- { empty: isEmpty(v), size: sizeOf(v), v: v } }
+=== M036 conditional item that is an array
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [[1,2],null]
+[([1, 2]) if (true), (null) if (true)]
+=== M037 conditional item without parentheses of the condition
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["A"]
+[("A") if payload.n == 5, ("B") if not payload.flag]
+=== M038 conditional item with null as condition
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+[("A") if (payload.missing)]
+=== M039 conditional items in an expression
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["abx","1x"]
+[("a" ++ "b") if (true)] ++ [1] map ($ ++ "x")
+=== M040 conditional items in a lambda
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [[0,3],[1,12345678901234567],[2]]
+payload.list map [$$, ($) if ($ > 0)]
+=== M041 conditional dates
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "2020-07-15T22:00:00Z"
+max([(|2020-07-15T23:00:00+05:00|) if (true), (|2020-07-15T22:00:00Z|) if (true)])
+=== M042 regular expression in a variable
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["bxb",true,["b","b"],false,[["aa"]],[[1]]]
+do { var r = /a+/ --- ["baab" replace r with "x", "baab" contains r, "baab" splitBy r, "baab" matches r, "baab" scan r, "baab" find r] }
+=== M043 string in a variable
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["axb",true,["a","b"],false,[1]]
+do { var r = "." --- ["a.b" replace r with "x", "a.b" contains r, "a.b" splitBy r, "a.b" matches r, "a.b" find r] }
+=== M044 string and regular expression in an array
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["a_b","a-b","a.."]
+do { var rules = [[/\./, "_"], [".", "-"], ["b", "."]] --- rules map ((rule) -> "a.b" replace rule[0] with rule[1]) }
+=== M045 regular expression as a parameter
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["bXb","aba","bbb"]
+do { fun f(r) = "aXa" replace r with "b" --- [f(/a/), f("X"), f(/[aX]/)] }
+=== M046 regular expression in an object
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "12"
+do { var rules = { digits: /\D/ } --- "1-2" replace rules.digits with "" }
+=== M047 regular expression with a function of the match
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "b!c!"
+do { var r = /a(.)/ --- "abac" replace r with ($[1] ++ "!") }
+=== M048 null with a regular expression in a variable
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [null,false,null,[]]
+do { var r = /a/ --- [payload.missing replace r with "x", payload.missing contains r, payload.missing splitBy r, payload.missing find r] }
+=== M049 find a string
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [[1,3],[0],[2],[],[0,1,2]]
+["a.b.c" find ".", "aaa" find "aa", 12345 find "3", "abc" find "x", "abc" find ""]
+=== M050 find a regular expression
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [[[1],[3]],[[0,1],[2,3]],[[0,0,-1],[1,-1,1]],[]]
+["abab" find /b/, "abab" find /a(b)/, "ab" find /(a)|(b)/, "ab" find /x/]
+=== M051 find an item
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [[0],[0],[1],[1]]
+[payload.list find 3, [1, "1", null] find 1, [[1], [2]] find [2], [1, null] find null]
+=== M052 find null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+"abc" find payload.missing
+=== M053 time zone by name
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["2020-01-15T09:00:00-03:00","2020-07-15T14:00:00+02:00","2020-01-15T13:00:00+01:00"]
+[|2020-01-15T12:00:00Z| >> "America/Sao_Paulo", |2020-07-15T12:00:00Z| >> "Europe/Paris", |2020-01-15T12:00:00Z| >> "Europe/Paris"]
+=== M054 time zone by offset
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["2020-07-15T09:00:00-03:00","2020-07-15T09:00:00-03:00","2020-07-15T10:00:00Z","2020-07-15T14:00:00.123+02:00"]
+[|2020-07-15T12:00:00Z| >> "-03:00", |2020-07-15T12:00:00Z| >> |-03:00|, |2020-07-15T12:00:00+02:00| >> "UTC", |2020-07-15T12:00:00.123Z| >> "+02:00"]
+=== M055 time zone of a local date-time and a text
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["2020-07-15T14:00:00+02:00","2020-07-15T14:00:00+02:00","2026-12-28T11:00:00Z"]
+[|2020-07-15T12:00:00| >> "Europe/Paris", "2020-07-15T12:00:00Z" >> "Europe/Paris", payload.brt >> "UTC"]
+=== M056 time zone of a date
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+"2020-07-15" >> "Europe/Paris"
+=== M057 time zone of null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+payload.missing >> "Europe/Paris"
+=== M058 time zone that is null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+|2020-07-15T12:00:00Z| >> payload.missing
+=== M059 time zone that is unknown
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+|2020-07-15T12:00:00Z| >> "Europe/Atlantis"
+=== M060 time zone of null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "none"
+(payload.missing >> "UTC") default "none"
+=== M061 precedence of the shift
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["2020-07-17T01:00:00+02:00","2020-07-15T23:00:00Z",true,"x2020-07-16T01:00:00+02:00"]
+[|2020-07-15T23:00:00Z| + |P1D| >> "Europe/Paris", |2020-07-15T23:00:00Z| >> "Europe/Paris" >> "UTC", |2020-07-15T23:00:00Z| >> "Europe/Paris" == |2020-07-15T23:00:00Z|, "x" ++ |2020-07-15T23:00:00Z| >> "Europe/Paris"]
+=== M062 parts of a shifted date
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [16,1,7200,"2020-07-16","2020-07-16T01:00:00","16/07/2020 01:00 +02:00"]
+do { var d = |2020-07-15T23:00:00Z| >> "Europe/Paris" --- [d.day, d.hour, d.offsetSeconds, d as Date, d as LocalDateTime, d as String {format: "dd/MM/yyyy HH:mm XXX"}] }
+=== M063 period over a change to summer time
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["2020-03-29T13:00:00+02:00","2020-03-27T13:00:00+01:00","2020-04-28T13:00:00+02:00","2020-03-29T14:00:00+02:00","2020-03-29T13:00:00+02:00","2020-03-29T13:00:00+02:00"]
+do { var d = |2020-03-28T12:00:00Z| >> "Europe/Paris" --- [d + |P1D|, d - |P1D|, d + |P1M|, d + |PT24H|, (d as DateTime) + |P1D|, (|2020-03-28T12:00:00Z| >> "Europe/Paris") + |P1D|] }
+=== M064 pad with a text
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["xyxyxyxya","axyxyxyxy","  a","abc","00012",null,"00a","a"]
+import * from dw::core::Strings
+---
+[leftPad("a", 5, "xy"), rightPad("a", 5, "xy"), leftPad("a", 3), leftPad("abc", 2, "0"), leftPad(12, 5, "0"), leftPad(payload.missing, 5, "0"), leftPad("a", 3, 0), leftPad("a", 3, "")]
+=== M065 pad with null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+import * from dw::core::Strings
+---
+leftPad("a", 3, payload.missing)
+=== M900 module that does not exist
+@unsupported import of a module that is not on the classpath
+import truncate from modules::Missing
+---
+truncate("abc", 1)
+=== M901 name that the module does not declare
+@unsupported import of an unknown name
+import nothing from modules::Text
+---
+1
+=== M902 script with a body as a module
+@unsupported DataWeave imports only its main function
+import x from modules::NoModule
+---
+x
+=== M903 function of a module that cannot be converted
+@unsupported update operator
+import broken from modules::Text
+---
+broken({ a: 0 })
+=== M904 alias of a DataWeave function
+@unsupported import of a DataWeave function with an alias
+import capitalize as upper from dw::core::Strings
+---
+upper("abc")
+=== M905 name of a time zone in a date format
+@unsupported a converted date has only the offset of its time zone
+(|2020-07-15T23:00:00Z| >> "Europe/Paris") as String { format: "HH:mm VV" }
+=== M906 period in a time zone that is not a literal
+@unsupported the offset after the period is not known
+do { var d = |2020-03-28T12:00:00Z| >> payload.zone --- d + |P1D| }
 === PD001 precedence of default
 @in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
 @exp "d"
@@ -2613,3 +2978,27 @@ payload.missing reduce ((x, acc = 0) -> acc + x) default 7
 @in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
 @exp [0.7,0.1]
 payload.lines map ((l) -> l.price) orderBy -$ default []
+=== PF001 default with other constructs
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1]
+[(1) if payload.missing default true]
+=== PF002 default with other constructs
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "c"
+do { var r = /5/ --- payload.text replace r with payload.missing default "c" }
+=== PF003 default with other constructs
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["n"]
+do { var r = /,/ --- payload.missing ++ "a" splitBy r default ["n"] }
+=== PF004 default with other constructs
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "d"
+do { fun f(a: String) = a --- f(payload.missing) ++ "x" default "d" }
+=== PF005 default with other constructs
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp true
+do { fun f(a, b) = b --- f(1, 1 == 1) }
+=== PF006 default with other constructs
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "d"
+payload.missing >> "UTC" default "d"

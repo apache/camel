@@ -34,6 +34,8 @@ import org.apache.camel.component.dataweave.DataWeaveAst.FunDecl;
 import org.apache.camel.component.dataweave.DataWeaveAst.FunctionCall;
 import org.apache.camel.component.dataweave.DataWeaveAst.Identifier;
 import org.apache.camel.component.dataweave.DataWeaveAst.IfElse;
+import org.apache.camel.component.dataweave.DataWeaveAst.Import;
+import org.apache.camel.component.dataweave.DataWeaveAst.ImportedName;
 import org.apache.camel.component.dataweave.DataWeaveAst.IndexAccess;
 import org.apache.camel.component.dataweave.DataWeaveAst.Interpolation;
 import org.apache.camel.component.dataweave.DataWeaveAst.Lambda;
@@ -100,8 +102,48 @@ class DataWeaveParserTest {
         assertEquals(Map.of("skipNullOn", "everywhere", "indent", "false"), script.header().outputProperties());
         assertEquals("payload", script.header().inputs().get(0).name());
         assertEquals("application/xml", script.header().inputs().get(0).mediaType());
-        assertEquals(List.of("dw::core::Strings"), script.header().imports());
+        assertEquals(List.of(new Import("dw::core::Strings", null, true, List.of())), script.header().imports());
         assertInstanceOf(ObjectLit.class, script.body());
+    }
+
+    @Test
+    void shouldParseImports() {
+        Script script = parseScript("""
+                %dw 2.0
+                import modules::Text
+                import modules::Money as M
+                import truncate, clean as tidy from modules::Text
+                ---
+                [Text::truncate("a", 1), M::format(1), Strings::camelize("a"), "a" Text::truncate 1]
+                """);
+        assertEquals(List.of(
+                new Import("modules::Text", null, false, List.of()),
+                new Import("modules::Money", "M", false, List.of()),
+                new Import(
+                        "modules::Text", null, false,
+                        List.of(new ImportedName("truncate", "truncate"), new ImportedName("clean", "tidy")))),
+                script.header().imports());
+        // a qualified name has the full name of its module, and one of DataWeave none
+        assertEquals(List.of("modules::Text::truncate", "modules::Money::format", "camelize", "modules::Text::truncate"),
+                assertInstanceOf(ArrayLit.class, script.body()).elements().stream()
+                        .map(e -> assertInstanceOf(FunctionCall.class, e).name()).toList());
+    }
+
+    @Test
+    void shouldParseModule() {
+        Script module = new DataWeaveParser(new DataWeaveLexer("""
+                %dw 2.0
+                var suffix = "!"
+                fun shout(text: String, times: Number | Null = 1): String = text ++ suffix
+                """).tokenize()).parseModule();
+        List<DataWeaveAst> declarations = assertInstanceOf(Block.class, module.body()).declarations();
+        assertEquals("suffix", assertInstanceOf(VarDecl.class, declarations.get(0)).name());
+        FunDecl fun = assertInstanceOf(FunDecl.class, declarations.get(1));
+        assertEquals("String", fun.params().get(0).type());
+        assertNull(fun.params().get(1).type());
+
+        DataWeaveParser script = new DataWeaveParser(new DataWeaveLexer("%dw 2.0\n---\n1").tokenize());
+        assertThrows(DataWeaveConversionException.class, script::parseModule);
     }
 
     @Test

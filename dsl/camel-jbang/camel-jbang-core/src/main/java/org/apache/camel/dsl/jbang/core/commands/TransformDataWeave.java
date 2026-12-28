@@ -63,6 +63,7 @@ public class TransformDataWeave extends CamelCommand {
 
     private int convertExpression() {
         DataWeaveConverter converter = new DataWeaveConverter();
+        converter.setModuleLoader(module -> loadModule(Path.of("").toAbsolutePath(), module));
         converter.setIncludeComments(includeComments);
 
         String result;
@@ -111,6 +112,8 @@ public class TransformDataWeave extends CamelCommand {
         for (Path dwlFile : dwlFiles) {
             DataWeaveConverter converter = new DataWeaveConverter();
             converter.setIncludeComments(includeComments);
+            Path dir = dwlFile.toAbsolutePath().normalize().getParent();
+            converter.setModuleLoader(module -> loadModule(dir, module));
 
             String dwContent = Files.readString(dwlFile);
             String dsContent;
@@ -143,6 +146,23 @@ public class TransformDataWeave extends CamelCommand {
 
         printSummary(totalConverted, totalTodos, dwlFiles.size());
         return failedFiles > 0 ? CliExitCode.FAILURE : CliExitCode.OK;
+    }
+
+    // A custom module such as modules::Text is the file modules/Text.dwl of the classpath, whose root is a parent of the
+    // directory of the script (src/main/resources)
+    private static String loadModule(Path dir, String module) {
+        String path = DataWeaveConverter.modulePath(module);
+        for (Path parent = dir; parent != null; parent = parent.getParent()) {
+            Path file = parent.resolve(path);
+            if (Files.isRegularFile(file)) {
+                try {
+                    return Files.readString(file);
+                } catch (IOException e) {
+                    throw new DataWeaveConversionException("Cannot read DataWeave module " + file, e);
+                }
+            }
+        }
+        return null;
     }
 
     private Path resolveOutputPath(Path dwlFile, Path outputPath) {

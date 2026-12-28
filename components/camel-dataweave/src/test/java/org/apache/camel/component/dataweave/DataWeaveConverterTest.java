@@ -19,6 +19,8 @@ package org.apache.camel.component.dataweave;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -236,6 +238,90 @@ class DataWeaveConverterTest {
     }
 
     @Test
+    void testModule() {
+        Map<String, String> modules = Map.of(
+                "modules::Text", """
+                        %dw 2.0
+                        import suffix from modules::Other
+                        fun shout(text: String) = text ++ suffix
+                        fun unused(x) = x update { case .a -> 1 }
+                        """,
+                "modules::Other", """
+                        %dw 2.0
+                        var suffix = "!"
+                        """);
+        converter.setModuleLoader(modules::get);
+        String result = converter.convert("""
+                %dw 2.0
+                import shout from modules::Text
+                ---
+                shout(payload.name)
+                """);
+        assertEquals(DW_IMPORT + """
+                local modules_Other = (
+                  local suffix = "!";
+                  { suffix:: suffix }
+                );
+                local modules_Text = (
+                  local shout(text) = dw.typed(text, "String", function(text) dw.concat([text, modules_Other.suffix]));
+                  { shout:: shout }
+                );
+                modules_Text.shout(dw.sel(body, "name"))""", result);
+        assertEquals(List.of(), converter.getTodos());
+        assertEquals("modules/Text.dwl", DataWeaveConverter.modulePath("modules::Text"));
+    }
+
+    @Test
+    void testModuleTodos() {
+        converter.setModuleLoader(Map.of("modules::Text", "%dw 2.0\nfun f(x) = payload.a ++ vars.b ++ x")::get);
+        converter.convert("%dw 2.0\nimport cut from modules::Missing\nimport g from modules::Text\n---\ncut(1)");
+        assertEquals(List.of("import of module: modules::Missing", "import of an unknown name: modules::Text::g",
+                "unknown function: cut"), converter.getTodos());
+
+        // a module cannot read the message
+        converter.convertExpression("modules::Text::f(1)");
+        assertEquals(2, converter.getTodoCount(), converter.getTodos().toString());
+    }
+
+    @Test
+    void testInvalidModule() {
+        Map<String, String> modules = Map.of(
+                "A", "%dw 2.0\nimport b from B\nfun a() = b()", "B", "%dw 2.0\nimport a from A\nfun b() = a()",
+                "C", "%dw 2.0\nfun c( = 1");
+        converter.setModuleLoader(modules::get);
+        String message = assertThrows(DataWeaveConversionException.class,
+                () -> converter.convert("%dw 2.0\nimport a from A\n---\na()")).getMessage();
+        assertTrue(message.contains("imports itself"), message);
+        message = assertThrows(DataWeaveConversionException.class,
+                () -> converter.convert("%dw 2.0\nimport c from C\n---\nc()")).getMessage();
+        assertTrue(message.startsWith("DataWeave module C: DataWeave parse error at 2:8"), message);
+    }
+
+    @Test
+    void testConditionalItems() {
+        assertEquals("([1] + (if true then [2] else []) + [3])", expr("[1, (2) if (true), 3]").replace("(true)", "true"));
+        assertEquals("(if true then [1] else [])", expr("[(1) if true]"));
+        assertThrows(DataWeaveConversionException.class, () -> converter.convertExpression("[1 if (true)]"));
+    }
+
+    @Test
+    void testRegularExpressionValues() {
+        assertEquals("local r = dw.regexValue(\"a+\");\ndw.replaceAny(ds.replace, dw.sel(body, \"t\"), r, \"b\")",
+                expr("do { var r = /a+/ --- payload.t replace r with \"b\" }"));
+        // no regular expression in the script: it is a string
+        assertEquals("local r = \"a\";\ndw.replace(dw.sel(body, \"t\"), r, \"b\")",
+                expr("do { var r = \"a\" --- payload.t replace r with \"b\" }"));
+    }
+
+    @Test
+    void testTimeZone() {
+        assertEquals("cml.dateShift(cml.now(), \"Europe/Paris\")", expr("now() >> \"Europe/Paris\""));
+        assertEquals("cml.dateAddInZone((cml.dateShift(cml.now(), \"Europe/Paris\")), \"P1D\", \"Europe/Paris\")",
+                expr("(now() >> \"Europe/Paris\") + |P1D|"));
+        assertEquals("cml.dateAdd((cml.dateShift(cml.now(), \"-03:00\")), \"P1D\")", expr("(now() >> \"-03:00\") + |P1D|"));
+    }
+
+    @Test
     void testDateArithmetic() {
         assertEquals("cml.dateAdd(\"2020-01-31\", \"P1D\")", expr("|2020-01-31| + |P1D|"));
         assertEquals("cml.dateAdd(\"2020-01-31\", \"-P1M\")", expr("|2020-01-31| - |P1M|"));
@@ -287,7 +373,7 @@ class DataWeaveConverterTest {
         assertEquals("dw.sizeOf(body)", expr("sizeOf(payload)"));
         assertEquals("dw.nullSafe(ds.strings.camelize, \"a_b\")", expr("camelize(\"a_b\")"));
         assertEquals("dw.nullSafe(ds.strings.capitalize, \"a_b\")", expr("Strings::capitalize(\"a_b\")"));
-        assertEquals("ds.strings.leftPad(\"a\", 3, \" \")", expr("leftPad(\"a\", 3, \" \")"));
+        assertEquals("dw.leftPad(\"a\", 3, \" \")", expr("leftPad(\"a\", 3, \" \")"));
         assertEquals("dw.mod(10, 3)", expr("10 mod 3"));
         assertEquals("cml.uuid()", expr("uuid()"));
         assertEquals("ds.write(body, \"application/xml\")", expr("write(payload, \"application/xml\")"));
