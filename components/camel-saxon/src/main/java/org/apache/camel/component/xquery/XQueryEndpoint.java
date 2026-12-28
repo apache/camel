@@ -59,7 +59,7 @@ import org.slf4j.LoggerFactory;
                                                           carriers = Carrier.POJO,
                                                           javaType = "org.apache.camel.util.xml.BytesSource"),
                                            @BodyType.When(option = "resultsFormat", value = "DOMSource",
-                                                          carriers = Carrier.TEXT, javaType = "java.lang.String"),
+                                                          carriers = Carrier.POJO, javaType = "javax.xml.transform.dom.DOMSource"),
                                            @BodyType.When(option = "resultsFormat", value = "List", carriers = Carrier.LIST),
                                            @BodyType.When(option = "resultsFormat", value = "String", carriers = Carrier.TEXT,
                                                           javaType = "java.lang.String"),
@@ -84,7 +84,8 @@ public class XQueryEndpoint extends ProcessorEndpoint {
               description = "A custom Saxon Configuration to compile and run the query with. Without it, the producer"
                             + " creates a Configuration whose ParseOptions apply the stripsAllWhiteSpace option, disallow"
                             + " DOCTYPE declarations and do not load external entities or DTDs. A Configuration set here is"
-                            + " used as it is, without these ParseOptions.")
+                            + " used as it is, without these ParseOptions. It must be the Configuration of a custom "
+                                    + " staticQueryContext, when both are set.")
     private Configuration configuration;
     @UriParam(label = "advanced",
               description = "Saxon configuration properties that the producer sets on the Configuration with"
@@ -94,9 +95,9 @@ public class XQueryEndpoint extends ProcessorEndpoint {
                             + " component.")
     private Map<String, Object> configurationProperties = new HashMap<>();
     @UriParam(label = "advanced",
-              description = "Not used: the producer always creates the Saxon StaticQueryContext from the Configuration"
-                            + " (Configuration.newStaticQueryContext), so a StaticQueryContext set here is ignored. Use the"
-                            + " namespacePrefixes and moduleURIResolver options instead.")
+              description = "A custom Saxon StaticQueryContext to compile the query with, for example with a base URI,"
+                            + " declared namespaces or a module URI resolver. The producer works on a copy of it, so it is not"
+                            + " mutated; namespacePrefixes adds to its namespaces and an endpoint moduleURIResolver replaces it.")
     private StaticQueryContext staticQueryContext;
     @UriParam(label = "advanced",
               description = "Additional external variables of the query, as a map of variable name to value, for the"
@@ -104,9 +105,14 @@ public class XQueryEndpoint extends ProcessorEndpoint {
                             + " query gets each exchange property by its name, each header as in.headers.name, the body as"
                             + " in.body and the Exchange as exchange. The producer sets these parameters on the"
                             + " DynamicQueryContext after the exchange properties, so they replace an exchange property of"
-                            + " the same name. A String, Boolean, Long, BigInteger, Double or Float value becomes the matching"
-                            + " XML Schema atomic value; any other value, such as an Integer, is passed as an external Java"
-                            + " object (ObjectValue).")
+                            + " the same name. Values become typed XML Schema atomic values where possible: String and Character as as"
+                            + " xs:string, Boolean as xs:boolean, Byte, Short, Integer and Long as xs:integer, BigInteger"
+                            + " as xs:integer, BigDecimal as xs:decimal, Double as xs:double and Float as xs:float, with"
+                                    + " java.time and java.util.Date values as the matching date, time and duration types, byte[]"
+                                    + " as xs:base64Binary, URI and URL as xs:anyURI, QName as xs:QName, a DOM Node or Source as"
+                                    + " a node, a Saxon Item, NodeInfo or XdmValue as itself, and a Collection or array as a"
+                                    + " sequence of its converted elements. Any other value is passed as an external Java object"
+                                    + " (ObjectValue).")
     private Map<String, Object> parameters = new HashMap<>();
     @UriParam(description = "The namespaces to declare in the StaticQueryContext of the query, as a map of prefix to"
                             + " namespace URI, so the query can use these prefixes without declaring them in its prolog. The"
@@ -119,32 +125,33 @@ public class XQueryEndpoint extends ProcessorEndpoint {
                             + " parameters of the properties option; BytesSource: the same as a BytesSource. String: the"
                             + " string values of the result items concatenated, which is the text without the XML markup;"
                             + " StringSource: the same as a StringSource. List: a java.util.List of the result items, with a"
-                            + " Saxon NodeInfo for each node and a Java object for each atomic value. DOMSource gives the"
-                            + " same as String. The resultType option takes precedence over this option.")
+                            + " Saxon NodeInfo for each node and a Java object for each atomic value. DOMSource: a"
+                            + " javax.xml.transform.dom.DOMSource wrapping the DOM Document. The resultType option takes precedence over this option.")
     private ResultFormat resultsFormat = ResultFormat.DOM;
     @UriParam(label = "advanced",
               description = "The serialization parameters (output properties) of the result, such as method, indent or"
                             + " omit-xml-declaration (the names of javax.xml.transform.OutputKeys). They replace the output"
                             + " declarations of the query, and Saxon drops an invalid one with a warning. Saxon uses them"
-                            + " when it writes the result, with the resultsFormat Bytes, BytesSource and DOM, and not with"
+                            + " when it writes the result, with the resultsFormat Bytes, BytesSource, DOM and DOMSource, and not with"
                             + " String, StringSource and List.")
     private Properties properties = new Properties();
     @UriParam(description = "The Java type of the result, which takes precedence over the resultsFormat option:"
-                            + " java.lang.String gives the String format, java.util.Collection (or java.lang.Object) the List"
-                            + " format and org.w3c.dom.Node the DOM format. Any other type, such as java.util.List or"
-                            + " org.w3c.dom.Document, fails with an IllegalArgumentException.")
+                            + " java.lang.String gives the String format, java.util.Collection or a subtype such as"
+                            + " java.util.List the List format, javax.xml.transform.dom.DOMSource the DOMSource format and"
+                            + " org.w3c.dom.Node or org.w3c.dom.Document the DOM format. Any other type fails with an"
+                                    + " IllegalArgumentException.")
     private Class<?> resultType;
     @UriParam(defaultValue = "true",
               description = "Whether Saxon removes all the whitespace-only text nodes of the input document"
                             + " (AllElementsSpaceStrippingRule). If false, it removes only the ignorable whitespace, which is"
                             + " the whitespace in element-only content that a DTD or schema declares"
                             + " (IgnorableSpaceStrippingRule). It applies when the producer builds the Saxon tree of the"
-                            + " input, and not when the configuration option is set.")
+                            + " input, and not when the configuration or staticQueryContext option is set.")
     private boolean stripsAllWhiteSpace = true;
     @UriParam(label = "advanced",
-              description = "Not used: the endpoint always uses the moduleURIResolver of the component, which replaces a"
-                            + " resolver set on the endpoint. The Saxon ModuleURIResolver loads the library modules of the"
-                            + " import module declarations of the query.")
+              description = "A custom Saxon ModuleURIResolver that loads the library modules of the import module"
+                            + " declarations of the query. A resolver set on the endpoint takes precedence over the"
+                            + " moduleURIResolver of the component.")
     private ModuleURIResolver moduleURIResolver;
     @UriParam(description = "Whether the producer first tries to convert the message body to a"
                             + " javax.xml.transform.stax.StAXSource for Saxon to read, before SAXSource, StreamSource and"
@@ -216,7 +223,7 @@ public class XQueryEndpoint extends ProcessorEndpoint {
 
     /**
      * Not used: the producer always creates the Saxon StaticQueryContext from the Configuration
-     * (Configuration.newStaticQueryContext), so a StaticQueryContext set here is ignored. Use the namespacePrefixes and
+     * declared namespaces or a module URI resolver. The producer works on a copy of it, so it is not namespacePrefixes and
      * moduleURIResolver options instead.
      */
     public void setStaticQueryContext(StaticQueryContext staticQueryContext) {
