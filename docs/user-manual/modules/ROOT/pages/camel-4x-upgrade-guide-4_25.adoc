@@ -1848,6 +1848,17 @@ Other errors (such as `NoSuchBucket` or `403 AccessDenied`) still fail the poll.
 calls `HeadBucket` once on the first missing object to distinguish a missing bucket from a missing key (a `403` from
 `HeadBucket` keeps the empty poll for object-only permissions).
 
+=== camel-aws2-s3 - includeFolders=false also skips zero-byte objects whose key ends with /
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `includeFolders=false`, the `aws2-s3` consumer now also skips zero-byte objects whose key ends with `/`,
+regardless of their `Content-Type` (for example folder markers created with `binary/octet-stream` by the AWS CLI or
+SDK). They are skipped during listing before `GetObject` or `HeadObject` is called, so they no longer trigger a
+request, are not added to the in-progress repository, and are not counted in `CamelBatchSize`. Objects whose
+`Content-Type` starts with `application/x-directory` are still skipped after `GetObject` or `HeadObject`. If a route
+needs to consume zero-byte objects whose key ends with `/`, keep the default `includeFolders=true`.
+
 === camel-aws2-s3 - removePrefixOnMove, useAwsKMS without awsKMSKeyId, headObject with SSE-C
 
 [.upgrade-impact-breaking]#Breaking#

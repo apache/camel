@@ -506,10 +506,12 @@ public interface Aws2S3ComponentBuilderFactory {
     
         
         /**
-         * Whether the consumer consumes the folder objects, the objects whose
-         * Content-Type is application/x-directory (such as the S3 console
-         * creates for a folder). When false, they are skipped and stay in the
-         * bucket.
+         * Whether the consumer consumes the folder objects: the zero-byte
+         * objects whose key ends with / and the objects whose Content-Type
+         * starts with application/x-directory (such as the S3 console creates
+         * for a folder). When false, they are skipped and stay in the bucket;
+         * zero-byte objects whose key ends with / are skipped before getting or
+         * heading them.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

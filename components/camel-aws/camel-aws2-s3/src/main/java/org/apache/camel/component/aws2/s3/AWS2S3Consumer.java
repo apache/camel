@@ -318,6 +318,13 @@ public class AWS2S3Consumer extends ScheduledBatchPollingConsumer {
             for (S3Object s3ObjectSummary : s3ObjectSummaries) {
                 String key = s3ObjectSummary.key();
 
+                if (!includeListedObject(s3ObjectSummary)) {
+                    if (LOG.isTraceEnabled()) {
+                        LOG.trace("Skipping as s3 object is a folder: {}", key);
+                    }
+                    continue;
+                }
+
                 // check if file is already in progress (add false = duplicate file)
                 if (!getEndpoint().getInProgressRepository().add(key)) {
                     if (LOG.isTraceEnabled()) {
@@ -361,6 +368,15 @@ public class AWS2S3Consumer extends ScheduledBatchPollingConsumer {
             IOHelper.close(s3Object);
             throw e;
         }
+    }
+
+    private boolean includeListedObject(S3Object s3Object) {
+        if (getConfiguration().isIncludeFolders()) {
+            return true;
+        }
+        String key = s3Object.key();
+        Long size = s3Object.size();
+        return !(key != null && key.endsWith("/") && size != null && size == 0L);
     }
 
     /**
