@@ -935,8 +935,7 @@ public interface ZooKeeperEndpointBuilderFactory {
          * when the createMode option is not set; no header means EPHEMERAL, and
          * an unknown name fails the exchange.
          * 
-         * The option is a: {@code org.apache.zookeeper.CreateMode or String}
-         * type.
+         * The option is a: {@code org.apache.zookeeper.CreateMode} type.
          * 
          * Group: common
          * 
