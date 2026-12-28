@@ -272,7 +272,7 @@ class MetricsTab extends AbstractTableTab {
         hSplit.setBorderPos(panels.get(1).x());
 
         renderCamelPanel(frame, panels.get(0), info.meters);
-        renderJvmPanel(frame, panels.get(1), info.meters);
+        renderJvmPanel(frame, panels.get(1), info);
     }
 
     private void renderCamelPanel(Frame frame, Rect area, List<MicrometerMeterInfo> meters) {
@@ -358,17 +358,24 @@ class MetricsTab extends AbstractTableTab {
         frame.renderWidget(paragraph, area);
     }
 
-    private void renderJvmPanel(Frame frame, Rect area, List<MicrometerMeterInfo> meters) {
+    private void renderJvmPanel(Frame frame, Rect area, IntegrationInfo info) {
+        List<MicrometerMeterInfo> meters = info.meters;
         List<Line> lines = new ArrayList<>();
 
         // Memory section
         lines.add(Line.from(Span.styled("  Memory", Theme.label().bold())));
         lines.add(Line.empty());
 
-        double heapUsed = gaugeValue(meters, "jvm.memory.used", "area", "heap");
-        double heapMax = gaugeValue(meters, "jvm.memory.max", "area", "heap");
-        double heapCommitted = gaugeValue(meters, "jvm.memory.committed", "area", "heap");
-        double nonHeapUsed = gaugeValue(meters, "jvm.memory.used", "area", "nonheap");
+        // the JVM meters have other names and tags with the OpenTelemetry semantic conventions, such as with
+        // management.observations.conventions=open-telemetry in Spring Boot
+        double heapUsed = memoryValue(meters, "jvm.memory.used", "jvm.memory.used", true);
+        double heapMax = memoryValue(meters, "jvm.memory.max", "jvm.memory.limit", true);
+        if (info.heapMemMax > 0) {
+            // each generation of ZGC and Shenandoah has the maximum size of the whole heap as its limit
+            heapMax = Math.min(heapMax, info.heapMemMax);
+        }
+        double heapCommitted = memoryValue(meters, "jvm.memory.committed", "jvm.memory.committed", true);
+        double nonHeapUsed = memoryValue(meters, "jvm.memory.used", "jvm.memory.used", false);
 
         String heapStr = formatBytes(heapUsed);
         String heapMaxStr = heapMax > 0 ? formatBytes(heapMax) : "-";
@@ -397,6 +404,9 @@ class MetricsTab extends AbstractTableTab {
         lines.add(Line.empty());
 
         double cpuProcess = gaugeValue(meters, "process.cpu.usage");
+        if (cpuProcess < 0) {
+            cpuProcess = gaugeValue(meters, "jvm.cpu.recent_utilization");
+        }
         double cpuSystem = gaugeValue(meters, "system.cpu.usage");
         double threads = gaugeValue(meters, "jvm.threads.live");
         if (threads == 0) {
@@ -712,15 +722,11 @@ class MetricsTab extends AbstractTableTab {
         return null;
     }
 
-    private static MicrometerMeterInfo findMeter(
-            List<MicrometerMeterInfo> meters, String name, String tagKey,
-            String tagVal) {
-        for (MicrometerMeterInfo m : meters) {
-            if (name.equals(m.name) && hasTag(m, tagKey, tagVal)) {
-                return m;
-            }
-        }
-        return null;
+    private static List<MicrometerMeterInfo> findMeters(
+            List<MicrometerMeterInfo> meters, String name, String tagKey, String tagVal) {
+        return meters.stream()
+                .filter(m -> name.equals(m.name) && hasTag(m, tagKey, tagVal))
+                .toList();
     }
 
     private static List<MicrometerMeterInfo> findMeters(List<MicrometerMeterInfo> meters, String namePrefix) {
@@ -757,9 +763,20 @@ class MetricsTab extends AbstractTableTab {
         return m != null && m.value != null ? m.value : -1;
     }
 
-    private static double gaugeValue(List<MicrometerMeterInfo> meters, String name, String tagKey, String tagVal) {
-        MicrometerMeterInfo m = findMeter(meters, name, tagKey, tagVal);
-        return m != null && m.value != null ? m.value : 0;
+    /**
+     * The memory of the heap or non-heap: the sum of the meters of its memory pools, by their Micrometer name, or else
+     * by their OpenTelemetry name. An application can have both, so only one of them is read.
+     */
+    private static double memoryValue(List<MicrometerMeterInfo> meters, String name, String otelName, boolean heap) {
+        List<MicrometerMeterInfo> pools = findMeters(meters, name, "area", heap ? "heap" : "nonheap");
+        if (pools.isEmpty()) {
+            pools = findMeters(meters, otelName, "jvm.memory.type", heap ? "heap" : "non_heap");
+        }
+        // the limit of a pool is -1 when it has none
+        return pools.stream()
+                .filter(m -> m.value != null && m.value > 0)
+                .mapToDouble(m -> m.value)
+                .sum();
     }
 
     private static long gaugeValueLong(List<MicrometerMeterInfo> meters, String name) {
