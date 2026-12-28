@@ -746,6 +746,9 @@ public class ManagementHttpServer extends ServiceSupport implements CamelContext
 
         platformHttpComponent.addHttpManagementEndpoint(this.healthPath, "GET", null,
                 "application/json", null);
+
+        LOG.info("Health service enabled on port {} with path {}", server != null ? server.getPort() : getPort(),
+                this.healthPath);
     }
 
     protected void setupJolokia() {
