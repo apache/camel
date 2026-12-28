@@ -17,6 +17,7 @@
 package org.apache.camel.component.platform.http.spi;
 
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -64,6 +65,16 @@ class MethodTest {
 
         String allMethods = Arrays.stream(Method.values()).map(Enum::name).collect(Collectors.joining(","));
         assertSame(Method.getAll(), Method.parseList(allMethods));
+    }
+
+    @Test
+    void parsesQuery() {
+        assertEquals(Set.of(Method.QUERY), Method.parseList("query"));
+        assertEquals(Set.of(Method.GET, Method.QUERY), Method.parseList("GET, QUERY"));
+        // no restriction means the same as before QUERY was added, and so does a list of all the methods from before
+        String all = "GET,HEAD,POST,PUT,DELETE,TRACE,OPTIONS,CONNECT,PATCH";
+        assertEquals(EnumSet.range(Method.GET, Method.PATCH), Method.getAll());
+        assertSame(Method.getAll(), Method.parseList(all));
     }
 
     @Test

@@ -312,6 +312,16 @@ has the same path with another HTTP method, and the servlet container renders th
 is the `/error` endpoint of Spring Boot, which you change with the `server.error.*` properties or your own
 `ErrorController`.
 
+[summary="httpMethodRestrict=QUERY serves the QUERY method of RFC 10008; the form fields of a QUERY do not become headers; Allow header of OPTIONS",summary-hash=9065442d]
+=== HTTP QUERY method
+
+A servlet consumer accepts the QUERY method of https://www.rfc-editor.org/rfc/rfc10008.html[RFC 10008], a safe and
+idempotent request with a body, with `httpMethodRestrict=QUERY`, and also without `httpMethodRestrict`. The `Allow`
+header in the response to an OPTIONS request does not list it.
+
+The request body is the message body. This is also the case for an `application/x-www-form-urlencoded` body, whose
+fields become message headers only for a POST.
+
 [summary="Rest DSL servlet consumers use endpointProperty or component options; component httpBinding must extend ServletRestHttpBinding; contextPath",summary-hash=8ff52f23]
 === Rest DSL
 
