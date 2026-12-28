@@ -140,6 +140,10 @@ public final class CitrusTestChecks {
             "camel", "channel", "direct", "eventbus", "ftp", "graphql", "graphqls", "grpc", "http", "https", "jms", "jmx",
             "k8s", "kafka", "mail", "message-store", "playwright", "rmi", "selenium", "sftp", "smtp", "soap", "ssh",
             "vertx", "websocket", "ws");
+
+    /** The headers that look like the key of a Kafka record in a test, and are not: Camel's, and a short form of it. */
+    private static final Set<String> KAFKA_KEY_HEADERS = Set.of("CamelKafkaKey", "KafkaKey");
+
     /**
      * The containers that also set a variable per service they run (CITRUS_TESTCONTAINERS_LOCALSTACK_S3_URL), which the
      * catalog does not list: of their variables only the container is checked.
@@ -690,15 +694,30 @@ public final class CitrusTestChecks {
             if (send && "kafka".equals(type) && message instanceof MappingNode m) {
                 for (NodeTuple t : m.getValue()) {
                     if ("headers".equals(scalar(t.getKeyNode())) && t.getValueNode() instanceof SequenceNode headers) {
-                        for (Node h : headers.getValue()) {
-                            Node name = h instanceof MappingNode hm ? valueOf(hm, "name") : null;
-                            if (name != null && "CamelKafkaKey".equals(scalar(name))) {
-                                add(line(name), "Citrus sends CamelKafkaKey as a Kafka record header, not as the record"
-                                                + " key: the key of the record is the header citrus_kafka_messageKey");
-                            }
-                        }
+                        checkKafkaKey(headers);
                     }
                 }
+            }
+        }
+
+        /**
+         * The headers of a message to Kafka that name the record key as Camel does, in a message that does not set the
+         * key: Citrus sends them as record headers, and the route gets a record without a key.
+         */
+        private void checkKafkaKey(SequenceNode headers) {
+            List<Node> names = new ArrayList<>();
+            for (Node h : headers.getValue()) {
+                Node name = h instanceof MappingNode hm ? valueOf(hm, "name") : null;
+                if (name != null && "citrus_kafka_messageKey".equals(scalar(name))) {
+                    return;
+                }
+                if (name != null && KAFKA_KEY_HEADERS.contains(String.valueOf(scalar(name)))) {
+                    names.add(name);
+                }
+            }
+            for (Node name : names) {
+                add(line(name), "Citrus sends " + scalar(name) + " as a Kafka record header, not as the record key: the"
+                                + " key of the record is the header citrus_kafka_messageKey");
             }
         }
 
@@ -842,12 +861,46 @@ public final class CitrusTestChecks {
             }
         }
 
-        /** The endpoint type of an endpoint the test declares by name (endpoints: - kafka: name: orders), or null. */
+        /**
+         * The endpoint type of an endpoint the test declares by name, or null: in endpoints: (- kafka: name: orders),
+         * or with a createEndpoint action (type: kafka, uri: kafka:orders, or kafka: as in endpoints:).
+         */
         private String namedEndpointType(String name) {
             for (JsonNode item : tree.path("endpoints")) {
-                for (Map.Entry<String, JsonNode> e : item.properties()) {
-                    if (e.getValue().isObject() && name.equals(e.getValue().path("name").asString(null))) {
-                        return CitrusTestDocs.endpointType(e.getKey());
+                String type = endpointTypeOf(item, name);
+                if (type != null) {
+                    return type;
+                }
+            }
+            for (JsonNode created : tree.findValues("createEndpoint")) {
+                String type = endpointTypeOf(created, name);
+                if (type == null && name.equals(created.path("name").asString(null))) {
+                    String uri = created.path("uri").asString("");
+                    type = CitrusTestDocs.endpointType(uri.contains(":")
+                            ? uri.substring(0, uri.indexOf(':')).trim() : created.path("type").asString(null));
+                }
+                if (type != null) {
+                    return type;
+                }
+            }
+            return null;
+        }
+
+        /**
+         * The type of the endpoint of that name in kafka: name: orders, or kafka: synchronous: name: orders; or null.
+         */
+        private static String endpointTypeOf(JsonNode item, String name) {
+            for (Map.Entry<String, JsonNode> e : item.properties()) {
+                String type = e.getValue().isObject() ? CitrusTestDocs.endpointType(e.getKey()) : null;
+                if (type == null) {
+                    continue;
+                }
+                if (name.equals(e.getValue().path("name").asString(null))) {
+                    return type;
+                }
+                for (Map.Entry<String, JsonNode> variant : e.getValue().properties()) {
+                    if (name.equals(variant.getValue().path("name").asString(null))) {
+                        return type;
                     }
                 }
             }
