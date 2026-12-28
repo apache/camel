@@ -147,19 +147,7 @@ public class DatasonnetExpression extends ExpressionAdapter implements Expressio
         }
 
         // the mapper is pre initialized but can become empty
-        Mapper mapper = language.computeIfMiss(expression, () -> {
-            MapperBuilder builder = new MapperBuilder(expression)
-                    .withInputNames("body")
-                    .withImports(resolveImports(language))
-                    .withLibrary(CML.getInstance())
-                    .withDefaultOutput(MediaTypes.APPLICATION_JAVA);
-
-            Set<Library> additionalLibraries = exchange.getContext().getRegistry().findByType(Library.class);
-            for (Library lib : additionalLibraries) {
-                builder = builder.withLibrary(lib);
-            }
-            return builder.build();
-        });
+        Mapper mapper = language.computeIfMiss(expression, () -> createMapper(exchange.getContext()));
 
         MediaType outMT = outMediaType;
         if (outMT == null) {
@@ -220,19 +208,22 @@ public class DatasonnetExpression extends ExpressionAdapter implements Expressio
 
         language = (DatasonnetLanguage) context.resolveLanguage("datasonnet");
         // initialize mapper eager
-        language.computeIfMiss(expression, () -> {
-            MapperBuilder builder = new MapperBuilder(expression)
-                    .withInputNames("body")
-                    .withImports(resolveImports(language))
-                    .withLibrary(CML.getInstance())
-                    .withDefaultOutput(MediaTypes.APPLICATION_JAVA);
+        language.computeIfMiss(expression, () -> createMapper(context));
+    }
 
-            Set<Library> additionalLibraries = context.getRegistry().findByType(Library.class);
-            for (Library lib : additionalLibraries) {
-                builder = builder.withLibrary(lib);
-            }
-            return builder.build();
-        });
+    private Mapper createMapper(CamelContext context) {
+        MapperBuilder builder = new MapperBuilder(expression)
+                .withInputNames("body")
+                .withImports(resolveImports(language))
+                .withLibrary(CML.getInstance())
+                .extendPlugins(LargeNumbers::extendPlugins)
+                .withDefaultOutput(MediaTypes.APPLICATION_JAVA);
+
+        Set<Library> additionalLibraries = context.getRegistry().findByType(Library.class);
+        for (Library lib : additionalLibraries) {
+            builder = builder.withLibrary(lib);
+        }
+        return builder.build();
     }
 
     // Getter/Setter methods

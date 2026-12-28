@@ -227,7 +227,7 @@ The `ds.read` function of DataSonnet does the same for a value that is already a
 |cml.isEmpty(value) |`cml.isEmpty(body.name)` |Returns `true` if the value is null, an empty string, or an empty array.
 |===
 
-[summary="cml.toInteger, cml.toDecimal and cml.toBoolean (true, false, yes, no, 1, 0); null input gives null",summary-hash=637dede8]
+[summary="cml.toInteger, cml.toDecimal, cml.toString and cml.toBoolean (true, false, yes, no, 1, 0); null input gives null",summary-hash=9a0b44bc]
 === Type Coercion Functions
 
 [width="100%",cols="20%,30%,50%",options="header",]
@@ -237,6 +237,8 @@ The `ds.read` function of DataSonnet does the same for a value that is already a
 |cml.toInteger(value) |`cml.toInteger('42')` |Converts a string or number to an integer. Returns null for null input.
 
 |cml.toDecimal(value) |`cml.toDecimal('3.14')` |Converts a string to a decimal number. Returns null for null input.
+
+|cml.toString(value) |`cml.toString(body.id)` |Converts a number or boolean to a string. Also a number that is <<_large_numbers,too large>> for DataSonnet. Returns null for null input.
 
 |cml.toBoolean(value) |`cml.toBoolean('true')` |Converts a string (`true`/`false`/`yes`/`no`/`1`/`0`) or number to boolean. Returns null for null input.
 |===
@@ -429,6 +431,25 @@ YAML::
             uri: mock:camel
 ----
 ====
+
+[summary="Numbers from 2^53 with more than 15 digits, such as long ids: written with all digits, no arithmetic, cml.toString",summary-hash=0e6371f5]
+=== Large numbers
+
+A number in DataSonnet is a double, as in JavaScript, which does not have every integer from 2^53 (9007199254740992) on.
+Camel keeps such a number of a JSON document, for example the id `12345678901234567`, with all its digits when it has more
+than 15 of them:
+
+* It is written as the same number, also in another format, and as a `Long` or `BigInteger` in a Java object. In a longer
+  text, such as `'id-' + body.id`, it is its digits.
+* A script cannot calculate with it: `body.id + 1`, `body.id * 2` and `body.id > 5` fail.
+* It is not equal to a number in the script. Use `cml.toString` to compare it, and to write it as a string:
+  `cml.toString(body.id) == '12345678901234567'`.
+
+A decimal below 2^53, such as `51.50735091234567`, is an ordinary number. It is rounded to the nearest double, which has 15
+to 17 significant digits.
+
+This applies to a JSON document. The `Long` and `BigInteger` numbers of a Java object, such as a `Map` body, are converted
+to a double.
 
 [summary="How the XML reader maps an element: attributes in @ keys, text in $, children by prefixed name, ~ position, @xmlns, $n and #n",summary-hash=aede9cbf]
 === Reading XML

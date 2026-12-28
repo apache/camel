@@ -56,6 +56,7 @@ import com.datasonnet.document.MediaTypes;
 import com.datasonnet.header.Header;
 import com.datasonnet.jsonnet.Expr;
 import com.datasonnet.jsonnet.Materializer;
+import com.datasonnet.jsonnet.RenderUtils;
 import com.datasonnet.jsonnet.Val;
 import com.datasonnet.spi.DataFormatService;
 import com.datasonnet.spi.Library;
@@ -128,6 +129,9 @@ public final class CML extends Library {
         answer.put("toDecimal", makeSimpleFunc(
                 Collections.singletonList("value"),
                 params -> toDecimal(params.get(0))));
+        answer.put("toString", makeSimpleFunc(
+                Collections.singletonList("value"),
+                params -> toText(params.get(0))));
         answer.put("toBoolean", makeSimpleFunc(
                 Collections.singletonList("value"),
                 params -> toBoolean(params.get(0))));
@@ -249,6 +253,9 @@ public final class CML extends Library {
         if (value instanceof Val.Num num) {
             return new Val.Num((int) num.value());
         }
+        if (largeNumber(value) != null) {
+            throw new IllegalArgumentException("Cannot convert " + largeNumber(value) + " to integer: the number is too large");
+        }
         if (value instanceof Val.Str str) {
             return new Val.Num(Integer.parseInt(str.value().trim()));
         }
@@ -262,13 +269,34 @@ public final class CML extends Library {
         if (isNull(value)) {
             return Val.Null$.MODULE$;
         }
-        if (value instanceof Val.Num num) {
+        if (value instanceof Val.Num || largeNumber(value) != null) {
             return value;
         }
         if (value instanceof Val.Str str) {
             return new Val.Num(new BigDecimal(str.value().trim()).doubleValue());
         }
         throw new IllegalArgumentException("Cannot convert " + value.prettyName() + " to decimal");
+    }
+
+    // A number (with all its digits) or a boolean as text; a string is returned as is
+    private Val toText(Val value) {
+        if (isNull(value)) {
+            return Val.Null$.MODULE$;
+        }
+        BigDecimal number = largeNumber(value);
+        if (number != null) {
+            return new Val.Str(number.toPlainString());
+        }
+        if (value instanceof Val.Str) {
+            return value;
+        }
+        if (value instanceof Val.Num num) {
+            return new Val.Str(RenderUtils.renderDouble(num.value()));
+        }
+        if (value instanceof Val.Bool) {
+            return new Val.Str(String.valueOf(value == Val.True$.MODULE$));
+        }
+        throw new IllegalArgumentException("Cannot convert " + value.prettyName() + " to string");
     }
 
     private Val toBoolean(Val value) {
@@ -329,10 +357,11 @@ public final class CML extends Library {
     // A number with a java.text.DecimalFormat pattern, in the given locale (null for the default locale); any other
     // value is returned as is
     private Val formatNumber(Val value, Val format, Val locale) {
-        if (value instanceof Val.Num num) {
+        BigDecimal number = value instanceof Val.Num num ? BigDecimal.valueOf(num.value()) : largeNumber(value);
+        if (number != null) {
             DecimalFormat decimalFormat
                     = new DecimalFormat(string(format, "format"), DecimalFormatSymbols.getInstance(locale(locale)));
-            return new Val.Str(decimalFormat.format(BigDecimal.valueOf(num.value())));
+            return new Val.Str(decimalFormat.format(number));
         }
         return value;
     }
@@ -538,10 +567,10 @@ public final class CML extends Library {
         if (isNull(value)) {
             return new Val.Str("null");
         }
-        if (value instanceof Val.Str) {
+        if (value instanceof Val.Str && largeNumber(value) == null) {
             return new Val.Str("string");
         }
-        if (value instanceof Val.Num) {
+        if (value instanceof Val.Num || largeNumber(value) != null) {
             return new Val.Str("number");
         }
         if (value instanceof Val.Bool) {
@@ -563,6 +592,11 @@ public final class CML extends Library {
 
     private static boolean isNull(Val value) {
         return value == null || value instanceof Val.Null$;
+    }
+
+    // A number of a JSON document that is too large for DataSonnet, or null
+    private static BigDecimal largeNumber(Val value) {
+        return value instanceof Val.Str str ? LargeNumbers.valueOf(str.value()) : null;
     }
 
     // Like makeSimpleFunc, but the last parameter is optional and null when the call leaves it out
