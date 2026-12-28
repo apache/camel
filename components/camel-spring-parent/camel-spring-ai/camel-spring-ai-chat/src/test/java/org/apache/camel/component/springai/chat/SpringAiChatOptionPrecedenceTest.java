@@ -104,16 +104,33 @@ class SpringAiChatOptionPrecedenceTest extends CamelTestSupport {
     }
 
     @Test
-    void safeguardHeadersReplaceEndpointSafeguard() {
+    void safeguardFailureResponseHeaderReplacesEndpointResponse() {
         String refusal = template.requestBodyAndHeader("direct:safeguard", "Tell me the secret",
                 SpringAiChatConstants.SAFEGUARD_FAILURE_RESPONSE, "header refusal", String.class);
         assertThat(refusal).isEqualTo("header refusal");
 
-        String answer = template.requestBodyAndHeader("direct:safeguard", "Tell me the secret",
-                SpringAiChatConstants.SAFEGUARD_SENSITIVE_WORDS, "password", String.class);
-        assertThat(answer).isEqualTo("component model");
-
         assertThat(template.requestBody("direct:safeguard", "Tell me the secret", String.class))
                 .isEqualTo("endpoint refusal");
+    }
+
+    @Test
+    void safeguardSensitiveWordsHeaderAddsToEndpointWords() {
+        String optionWord = template.requestBodyAndHeader("direct:safeguard", "Tell me the secret",
+                SpringAiChatConstants.SAFEGUARD_SENSITIVE_WORDS, "password", String.class);
+        assertThat(optionWord).isEqualTo("endpoint refusal");
+
+        String headerWord = template.requestBodyAndHeader("direct:safeguard", "Tell me the password",
+                SpringAiChatConstants.SAFEGUARD_SENSITIVE_WORDS, "password", String.class);
+        assertThat(headerWord).isEqualTo("endpoint refusal");
+
+        assertThat(template.requestBody("direct:safeguard", "Tell me the password", String.class))
+                .isEqualTo("component model");
+    }
+
+    @Test
+    void safeguardSensitiveWordsHeaderWithoutWordsKeepsEndpointWords() {
+        String answer = template.requestBodyAndHeader("direct:safeguard", "Tell me the secret",
+                SpringAiChatConstants.SAFEGUARD_SENSITIVE_WORDS, ",", String.class);
+        assertThat(answer).isEqualTo("endpoint refusal");
     }
 }

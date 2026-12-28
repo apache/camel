@@ -5466,21 +5466,21 @@ previous models.
 
 === camel-spring-ai-chat - endpoint chatModel, systemMetadata and the SafeGuard headers
 
-[.upgrade-impact-breaking]#Breaking#
+[.upgrade-impact-behavior]#Behavior change#
 
 The `chatModel` option of an endpoint now takes precedence over the `chatModel` option of the component. Before, the
 component one replaced it on every endpoint.
 
 The `systemMetadata` option is now also set on the system message of the `systemMessage` option. Before, it was only
-set on the system message of the `CamelSpringAiChatSystemMessage` header.
+set on the system message of the `CamelSpringAiChatSystemMessage` header. With the `CamelSpringAiChatSystemMessage`
+header, the metadata of that system message is now only the `CamelSpringAiChatSystemMetadata` header, or else the
+`systemMetadata` option. The default system metadata of a `chatClient` set on the endpoint is no longer added to it.
 
-The `CamelSpringAiChatSafeguardSensitiveWords`, `CamelSpringAiChatSafeguardFailureResponse` and
-`CamelSpringAiChatSafeguardOrder` headers now replace the SafeGuardAdvisor of the `safeguardSensitiveWords` option for
-the request. Before, they added a second SafeGuardAdvisor, and the one of the option, which ran first, refused the
-request with its own failure response. The sensitive words of the header now apply instead of those of the option, so
-a request with the `CamelSpringAiChatSafeguardSensitiveWords` header is no longer checked against the words of the
-`safeguardSensitiveWords` option. Routes that copy inbound headers into the producer should remove these headers, or
-repeat the words of the option in the header.
+The `CamelSpringAiChatSafeguardFailureResponse` and `CamelSpringAiChatSafeguardOrder` headers now also take effect when
+the `safeguardSensitiveWords` option is set. Before, the SafeGuardAdvisor of the option ran first and refused the
+request with its own failure response. The words of the `CamelSpringAiChatSafeguardSensitiveWords` header are added
+to the words of the option for the request: the header cannot remove them. A header without any word, such as `,`,
+is ignored.
 
 === camel-spring-ai-chat - the reasoning summary of OpenAiResponsesChatModel has paragraphs
 

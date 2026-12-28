@@ -1760,11 +1760,11 @@ public interface SpringAiChatEndpointBuilderFactory {
             return "CamelSpringAiChatStructuredOutput";
         }
         /**
-         * Comma-separated words that block this request: a SafeGuardAdvisor for
+         * Comma-separated words that block this request, in addition to the
+         * words of the safeguardSensitiveWords option: a SafeGuardAdvisor for
          * this request answers with the failure response, without calling the
-         * model, when the prompt contains one of them. It replaces the
-         * SafeGuardAdvisor of the safeguardSensitiveWords option for this
-         * request.
+         * model, when the prompt contains one of them. The header cannot remove
+         * the words of the option.
          * 
          * The option is a: {@code String} type.
          * 
