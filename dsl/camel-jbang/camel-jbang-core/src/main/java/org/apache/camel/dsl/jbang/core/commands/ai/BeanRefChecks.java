@@ -398,19 +398,19 @@ final class BeanRefChecks {
     }
 
     /**
-     * The classes camel run resolves to a Maven dependency and downloads on demand (camel-kamelet-main's
-     * camel-main-known-dependencies.properties, camel-component-known-dependencies.properties and the generated
-     * camel-thirdparty-known-dependencies.properties of CAMEL-24809), so a #class:org.postgresql.ds.PGSimpleDataSource
-     * bean is fine without a dependency declared even though the class is not on the CLI classpath. Matched the way the
-     * runtime matches: the class name, then each enclosing package.
-     */
-    /**
      * Lazily loaded without a lock, on purpose: two threads that both find it null both build the same immutable-in-use
      * map from the same resources and both publish it through the volatile write; the last one wins and every caller
      * sees a complete map. A benign race, cheaper than synchronising every lookup.
      */
     private static volatile Map<String, String> knownDependencies;
 
+    /**
+     * The classes camel run resolves to a Maven dependency and downloads on demand (camel-kamelet-main's
+     * camel-main-known-dependencies.properties, camel-component-known-dependencies.properties and the generated
+     * camel-thirdparty-known-dependencies.properties of CAMEL-24809), so a #class:org.postgresql.ds.PGSimpleDataSource
+     * bean is fine without a dependency declared even though the class is not on the CLI classpath. Matched the way the
+     * runtime matches: the class name, then each enclosing package.
+     */
     static String knownDependency(String fqcn) {
         Map<String, String> known = knownDependencies;
         if (known == null) {
@@ -533,7 +533,6 @@ final class BeanRefChecks {
         }
     }
 
-    /** The endpoint URIs of a YAML route (uri plus a parameters: map) checked against the catalog. */
     /** Components whose endpoint path is a file next to the route (a stylesheet, a template). */
     static final Set<String> RESOURCE_SCHEMES
             = Set.of("xslt", "xslt-saxon", "velocity", "freemarker", "mustache", "jslt", "thymeleaf", "string-template",

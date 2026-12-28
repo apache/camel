@@ -120,12 +120,12 @@ public final class CitrusTestChecks {
      * the two backslashes are taken as a pair, so the character after them is not escaped.
      */
     private static final Pattern REGEX_ESCAPE = Pattern.compile("\\\\([\\\\()\\[\\]{}.*+?^$|])");
-    /** A line of a test that names Maven artifacts for camel test run, as Citrus reads it: # deps: g:a:v,g:a:v. */
     /** A variable that Citrus sets when it starts a container, by Testcontainers or as a Camel infra service. */
     private static final Pattern CONTAINER_VARIABLE
             = Pattern.compile("\\$\\{(CITRUS_(TESTCONTAINERS|CAMEL_INFRA)_[A-Za-z0-9_]+)}");
     private static final Pattern TESTCONTAINERS_START = Pattern.compile("\\btestcontainers:\\s*\\n\\s*start:");
     private static final Pattern INFRA_RUN = Pattern.compile("\\binfra:\\s*\\n\\s*run:");
+    /** A line of a test that names Maven artifacts for camel test run, as Citrus reads it: # deps: g:a:v,g:a:v. */
     private static final Pattern DEPS_LINE = Pattern.compile("^#\\s*deps:\\s*(.+?)\\s*$");
     /** The key of the condition of each container that has one, as Citrus evaluates it (BooleanExpressionParser). */
     private static final Map<String, String> CONDITION_KEYS

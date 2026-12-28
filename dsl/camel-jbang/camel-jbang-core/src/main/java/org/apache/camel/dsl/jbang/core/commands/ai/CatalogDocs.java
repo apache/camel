@@ -140,28 +140,6 @@ public final class CatalogDocs {
             Map.entry("protobufJackson", "protobuf: {library: Jackson}"),
             Map.entry("protobuf", "protobuf: {library: GoogleProtobuf}"));
 
-    /**
-     * The documentation of a catalog artifact, or the check of an endpoint URI when {@code endpoint} is given.
-     *
-     * @param  catalog        the catalog of the Camel version to answer for
-     * @param  name           the artifact name (kafka, json-jackson, simple, choice); ignored when endpoint is given
-     * @param  endpoint       an endpoint URI to validate instead of documenting an artifact
-     * @param  kind           component, dataformat, language, eip, bean or api; null to detect
-     * @param  optionsFilter  keyword to match in option names, descriptions and groups, or several separated by comma
-     *                        (each term that matches nothing is said in unmatchedTerms); also picks the simple
-     *                        functions and operators to list in full, and the exchange properties of an EIP (by name
-     *                        and description). When no option of a component matches, its message headers are searched;
-     *                        when no function of simple matches, the file: functions; when nothing matches, the answer
-     *                        says where an option or header of that name is
-     * @param  includeOptions which options to list: {@code common} (the default; without the deprecated and advanced
-     *                        ones), {@code required}, {@code all} or {@code false}; {@code true} is {@code common}. A
-     *                        filter searches all options
-     * @param  includeHeaders whether to list the message headers of a component (name, constant, type, group)
-     * @param  includeDoc     whether to add the full AsciiDoc page
-     * @param  docPage        a language doc sub-page (simple: functions, operators, ognl, advanced) to return as text
-     * @return                the JSON result, an {@code error} object when nothing matches
-     */
-
     /** How much of a component's documentation prose is carried in the answer by default (CAMEL-25040). */
     static final int DOC_EXCERPT_BUDGET = 1400;
     /**
@@ -245,6 +223,27 @@ public final class CatalogDocs {
         return answer.isEmpty() ? null : answer;
     }
 
+    /**
+     * The documentation of a catalog artifact, or the check of an endpoint URI when {@code endpoint} is given.
+     *
+     * @param  catalog        the catalog of the Camel version to answer for
+     * @param  name           the artifact name (kafka, json-jackson, simple, choice); ignored when endpoint is given
+     * @param  endpoint       an endpoint URI to validate instead of documenting an artifact
+     * @param  kind           component, dataformat, language, eip, bean or api; null to detect
+     * @param  optionsFilter  keyword to match in option names, descriptions and groups, or several separated by comma
+     *                        (each term that matches nothing is said in unmatchedTerms); also picks the simple
+     *                        functions and operators to list in full, and the exchange properties of an EIP (by name
+     *                        and description). When no option of a component matches, its message headers are searched;
+     *                        when no function of simple matches, the file: functions; when nothing matches, the answer
+     *                        says where an option or header of that name is
+     * @param  includeOptions which options to list: {@code common} (the default; without the deprecated and advanced
+     *                        ones), {@code required}, {@code all} or {@code false}; {@code true} is {@code common}. A
+     *                        filter searches all options
+     * @param  includeHeaders whether to list the message headers of a component (name, constant, type, group)
+     * @param  includeDoc     whether to add the full AsciiDoc page
+     * @param  docPage        a language doc sub-page (simple: functions, operators, ognl, advanced) to return as text
+     * @return                the JSON result, an {@code error} object when nothing matches
+     */
     public static JsonObject catalogDoc(
             CamelCatalog catalog, String name, String endpoint, String kind, String optionsFilter,
             String includeOptions, boolean includeHeaders, boolean includeDoc, String docPage) {

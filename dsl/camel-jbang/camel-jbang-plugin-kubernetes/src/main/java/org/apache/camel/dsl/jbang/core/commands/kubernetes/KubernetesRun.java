@@ -798,11 +798,6 @@ public class KubernetesRun extends KubernetesBaseCommand {
     }
 
     /**
-     * Shows the output of Maven with --verbose, and keeps it in a log file otherwise, for when it fails.
-     *
-     * @return the log file, or <tt>null</tt> with --verbose
-     */
-    /**
      * The Kubernetes client of the JKube plugin reads KUBECONFIG: the cluster of --kube-config, when it is given
      * (CAMEL-26934: the build deployed to the current context).
      */
@@ -812,6 +807,11 @@ public class KubernetesRun extends KubernetesBaseCommand {
         }
     }
 
+    /**
+     * Shows the output of Maven with --verbose, and keeps it in a log file otherwise, for when it fails.
+     *
+     * @return the log file, or <tt>null</tt> with --verbose
+     */
     private Path mavenOutput(ProcessBuilder pb) throws IOException {
         if (!quiet && verbose) {
             pb.inheritIO(); // run in foreground (with IO so logs are visible)

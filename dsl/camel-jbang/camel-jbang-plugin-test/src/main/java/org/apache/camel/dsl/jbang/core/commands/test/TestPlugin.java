@@ -115,11 +115,6 @@ public class TestPlugin implements Plugin {
     }
 
     /**
-     * Run from the Camel launcher, Citrus runs the Camel CLI with the same launcher JAR, not with JBang: its default
-     * starts the integration of a test with jbang camel@apache/camel, and downloads and installs JBang when it is not
-     * there (CAMEL-28436). Unless the type of the Camel CLI is set for Citrus.
-     */
-    /**
      * Whether this Citrus version runs the Camel CLI with the launcher: before Citrus 5.3 the launcher command was
      * broken (sh -c with the arguments as separate words: only java ran), and Citrus then must use JBang.
      */
@@ -137,6 +132,11 @@ public class TestPlugin implements Plugin {
         }
     }
 
+    /**
+     * Run from the Camel launcher, Citrus runs the Camel CLI with the same launcher JAR, not with JBang: its default
+     * starts the integration of a test with jbang camel@apache/camel, and downloads and installs JBang when it is not
+     * there (CAMEL-28436). Unless the type of the Camel CLI is set for Citrus.
+     */
     static void useLauncher(String launcherJar) {
         if (System.getProperty(CITRUS_CLI_TYPE) != null || System.getenv(CITRUS_CLI_TYPE_ENV) != null
                 || launcherJar == null) {
