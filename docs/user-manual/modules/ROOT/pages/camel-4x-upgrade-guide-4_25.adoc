@@ -3362,6 +3362,8 @@ The Spring Boot starter now reads its options from `camel.security.jasypt.*`, th
 
 === camel-jaxb - failures that were hidden
 
+[.upgrade-impact-breaking]#Breaking#
+
 * Unmarshal of an `InputStream` or a `Reader` that cannot be read as XML, such as one with an unsupported encoding, now
 fails with the `TypeConversionException` that has the cause. Before, it could fail with an `IOException` about an
 unexpected end of the file.
@@ -4153,6 +4155,8 @@ message, or be missing when the original message had no `MSA` segment, even thou
 acknowledgement sent to the client was correct.
 
 === camel-mllp - component lenientBind, buffer sizes and charsetName now reach the endpoints
+
+[.upgrade-impact-behavior]#Behavior change#
 
 The `lenientBind`, `minBufferSize` and `maxBufferSize` options set on the `mllp` component (or its configuration) were
 lost when an endpoint was created, and a `charsetName` set on the component was replaced by the component
@@ -6685,6 +6689,8 @@ The reference data of the server changed too:
   `mina-sftp`), and several entries of the list can have the same `serviceClass`.
 
 === camel-jbang-mcp - camel_write_file is marked destructive
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel_write_file` tool of the Camel CLI MCP server replaces a whole file, and is now marked destructive
 (`destructiveHint=true`). An MCP client may ask before it runs it. With the security layer enabled
