@@ -478,7 +478,16 @@ public final class CamelAnnotationsHandler {
                 // the Spring context is already refreshed (for example with @CamelSpringBootTest), so a
                 // BeanFactoryPostProcessor registered now would never run; apply overrides directly before Camel starts
                 CamelSpringTestHelper.doToSpringCamelContexts(context, (contextName, camelContext) -> {
+                    PropertiesComponent pc = camelContext.getPropertiesComponent();
                     if (camelContext.isStarted()) {
+                        Properties current = pc instanceof org.apache.camel.component.properties.PropertiesComponent concretePc
+                                ? concretePc.getOverrideProperties()
+                                : null;
+                        if (current != null && extra.entrySet().equals(current.entrySet())) {
+                            // the same overrides were already applied (for example on a subsequent PER_METHOD test
+                            // reusing this class's cached context)
+                            return;
+                        }
                         LOGGER.warn("CamelContext [{}] is already started (for example from a cached Spring context), so"
                                     + " @UseOverridePropertiesWithPropertiesComponent overrides may not apply to existing routes."
                                     + " Add @DirtiesContext to give this test class a fresh Spring context.",
@@ -487,7 +496,7 @@ public final class CamelAnnotationsHandler {
                     LOGGER.info("Using {} properties to override any existing properties on the PropertiesComponent"
                                 + " of CamelContext [{}]",
                             extra.size(), contextName);
-                    camelContext.getPropertiesComponent().setOverrideProperties(extra);
+                    pc.setOverrideProperties(extra);
                 });
             } else {
                 context.addBeanFactoryPostProcessor(beanFactory -> beanFactory.addBeanPostProcessor(new BeanPostProcessor() {
