@@ -21,6 +21,8 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
@@ -33,6 +35,7 @@ import org.apache.camel.Route;
 import org.apache.camel.RouteTemplateContext;
 import org.apache.camel.model.ExpressionSubElementDefinition;
 import org.apache.camel.model.RouteDefinition;
+import org.apache.camel.model.language.ConstantExpression;
 import org.apache.camel.model.language.ExpressionDefinition;
 import org.apache.camel.reifier.language.ExpressionReifier;
 import org.apache.camel.spi.BeanRepository;
@@ -40,8 +43,15 @@ import org.apache.camel.support.CamelContextHelper;
 import org.apache.camel.support.EndpointHelper;
 import org.apache.camel.support.PojoBeanHelper;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.StringHelper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public abstract class AbstractReifier implements BeanRepository {
+
+    private static final Logger LOG = LoggerFactory.getLogger(AbstractReifier.class);
+
+    private static final Pattern SIMPLE_FUNCTION = Pattern.compile("\\$(?:\\{[a-z]|simple\\{)[^}]*}");
 
     protected final Route route;
     protected final CamelContext camelContext;
@@ -147,19 +157,54 @@ public abstract class AbstractReifier implements BeanRepository {
     }
 
     protected Expression createExpression(ExpressionDefinition expression) {
+        warnIfSimpleInConstant(expression);
+        return ExpressionReifier.reifier(camelContext, expression).createExpression();
+    }
+
+    /**
+     * Creates the expression of an endpoint uri that is kept as a constant. The uri may have a Simple function that the
+     * component evaluates for each message, such as a parameter of sql, so there is no WARN for it.
+     */
+    protected Expression createUriExpression(ExpressionDefinition expression) {
         return ExpressionReifier.reifier(camelContext, expression).createExpression();
     }
 
     protected Expression createExpression(ExpressionSubElementDefinition expression) {
+        warnIfSimpleInConstant(expression.getExpressionType());
         return ExpressionReifier.reifier(camelContext, expression).createExpression();
     }
 
     protected Predicate createPredicate(ExpressionDefinition expression) {
+        warnIfSimpleInConstant(expression);
         return ExpressionReifier.reifier(camelContext, expression).createPredicate();
     }
 
     protected Predicate createPredicate(ExpressionSubElementDefinition expression) {
+        warnIfSimpleInConstant(expression.getExpressionType());
         return ExpressionReifier.reifier(camelContext, expression).createPredicate();
+    }
+
+    /**
+     * A constant is used as written, so a Simple function in it, such as ${header.foo}, is not evaluated. Logs a WARN
+     * that says to use simple. As in the YAML validator, a name in upper case, such as ${HOME}, is not a Simple
+     * function. Unlike the validator, this also finds $simple{...}, and a function in the name of a resource. Only the
+     * function is logged, as the rest of the constant may be a secret.
+     */
+    protected void warnIfSimpleInConstant(ExpressionDefinition expression) {
+        // a constant that is an object and not a text has the object as a nested expression type
+        if (!(expression instanceof ConstantExpression) || expression.getExpressionType() != null
+                || expression.getExpression() == null) {
+            return;
+        }
+        Matcher matcher = SIMPLE_FUNCTION.matcher(expression.getExpression());
+        if (matcher.find()) {
+            // a stray ${ would match up to a } much later in the text
+            String function = StringHelper.limitLength(matcher.group().split("[\"\\r\\n]", 2)[0], 100, "...");
+            LOG.warn("The constant{} has the expression {}: a constant is used as written, so the expression is not"
+                     + " evaluated. Use simple for a value with expressions. This WARN can be ignored if the text is meant"
+                     + " to have it, such as a template that another engine evaluates.",
+                    route != null ? " in route " + route.getRouteId() : "", function);
+        }
     }
 
     protected Object or(Object a, Object b) {

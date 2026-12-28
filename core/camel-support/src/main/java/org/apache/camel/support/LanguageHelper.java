@@ -223,7 +223,8 @@ public final class LanguageHelper {
             date = exchange.getIn().getHeader(Exchange.FILE_LAST_MODIFIED, Date.class);
             if (date == null) {
                 throw new IllegalArgumentException(
-                        "Cannot find " + Exchange.FILE_LAST_MODIFIED + " header at command: " + command);
+                        "Cannot find " + Exchange.FILE_LAST_MODIFIED + " header at command: " + command
+                                                   + " (the header is set by a file based consumer, such as file or ftp)");
             }
         }
         return date;
