@@ -80,7 +80,7 @@ public interface AzureEventhubsComponentBuilderFactory {
          * The option is a:
          * &lt;code&gt;com.azure.core.amqp.AmqpTransportType&lt;/code&gt; type.
          * 
-         * Default: AMQP
+         * Default: Amqp
          * Group: common
          * 
          * &#64;param amqpTransportType the value to set
