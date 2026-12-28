@@ -432,7 +432,7 @@ YAML::
 ----
 ====
 
-[summary="Numbers from 2^53 with more than 15 digits, such as long ids: written with all digits, no arithmetic, cml.toString",summary-hash=0e6371f5]
+[summary="Numbers from 2^53 with more than 15 digits, such as long ids: written with all digits, no arithmetic, cml.toString",summary-hash=5e5a701d]
 === Large numbers
 
 A number in DataSonnet is a double, as in JavaScript, which does not have every integer from 2^53 (9007199254740992) on.
@@ -442,7 +442,8 @@ than 15 of them:
 * It is written as the same number, also in another format, and as a `Long` or `BigInteger` in a Java object. In a longer
   text, such as `'id-' + body.id`, it is its digits.
 * A script cannot calculate with it: `body.id + 1`, `body.id * 2` and `body.id > 5` fail.
-* It is not equal to a number in the script. Use `cml.toString` to compare it, and to write it as a string:
+* It can be compared with another such number of the document: `body.id == body.parentId`. It is not equal to a number in
+  the script: use `cml.toString` to compare it, and to write it as a string:
   `cml.toString(body.id) == '12345678901234567'`.
 
 A decimal below 2^53, such as `51.50735091234567`, is an ordinary number. It is rounded to the nearest double, which has 15

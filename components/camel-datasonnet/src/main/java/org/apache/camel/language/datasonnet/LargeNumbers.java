@@ -62,6 +62,10 @@ final class LargeNumbers {
 
     private static final char START = '\uFDD0';
     private static final char END = '\uFDD1';
+    // sorts before the decimal point, so 123 is less than 123.4
+    private static final char END_OF_DIGITS = '!';
+    // the character for zero digits, see mark
+    private static final char ZERO_LENGTH = '\u7000';
 
     // how DataSonnet marks an integer that it converts to a Long or BigInteger
     private static final String DATASONNET_MARKER = "__LARGE_INT__";
@@ -73,7 +77,8 @@ final class LargeNumbers {
     private static final int MAX_EXPONENT = 400;
 
     private static final String NUMBER = "-?\\d+(?:\\.\\d+)?";
-    private static final Pattern MARKED = Pattern.compile(START + "(" + NUMBER + ")" + END);
+    private static final Pattern MARKED
+            = Pattern.compile(START + ".(?:\\d+(?=-))?(" + NUMBER + ")" + END_OF_DIGITS + END);
     private static final Pattern DATASONNET_MARKED = Pattern.compile(DATASONNET_MARKER + "(" + NUMBER + ")");
     private static final Pattern NUMERIC = Pattern.compile("[-+]?[\\d.]+(?:[eE][-+]?\\d+)?");
 
@@ -130,11 +135,28 @@ final class LargeNumbers {
         } else if (node.isNumber()) {
             BigDecimal number = node.decimalValue();
             if (number.precision() > MAX_SAFE_DIGITS && number.scale() >= -MAX_EXPONENT
+                    && number.precision() < ZERO_LENGTH - MAX_EXPONENT
                     && number.abs().compareTo(MAX_SAFE_INTEGER) >= 0) {
-                return new TextNode(START + number.toPlainString() + END);
+                return new TextNode(mark(number));
             }
         }
         return node;
+    }
+
+    // The digits start with a character for the length of the integer part, so that the texts sort as the numbers: more
+    // digits is greater, and for a negative number less. A negative number also has the nines' complement of its digits,
+    // which sorts the other way around.
+    private static String mark(BigDecimal number) {
+        String digits = (number.scale() > 0 ? number.stripTrailingZeros() : number).toPlainString();
+        int length = number.precision() - number.scale();
+        StringBuilder answer = new StringBuilder().append(START);
+        if (number.signum() < 0) {
+            answer.append((char) (ZERO_LENGTH - length));
+            digits.chars().skip(1).takeWhile(Character::isDigit).forEach(c -> answer.append((char) ('9' - c + '0')));
+        } else {
+            answer.append((char) (ZERO_LENGTH + length));
+        }
+        return answer.append(digits).append(END_OF_DIGITS).append(END).toString();
     }
 
     private static boolean isMarked(Value value) {
@@ -219,9 +241,8 @@ final class LargeNumbers {
             // such as body.id + 1, which appends the 1 to the digits
             throw new PluginException(
                     "DataSonnet cannot calculate with a number of 2^53 or more that has more than " + MAX_SAFE_DIGITS
-                                      + " digits, or use a part of its digits. The result would be: "
-                                      + answer.replace(String.valueOf(START), "").replace(String.valueOf(END), "")
-                                      + ". Use cml.toString to use the number as a text.");
+                                      + " digits, or use a part of its digits."
+                                      + " Use cml.toString to use the number as a text.");
         }
         return answer;
     }

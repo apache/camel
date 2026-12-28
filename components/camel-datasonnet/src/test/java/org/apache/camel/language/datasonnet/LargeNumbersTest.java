@@ -85,10 +85,21 @@ class LargeNumbersTest extends CamelTestSupport {
                 {"big": 12345678901234567, "small": 1000000000000000, "lat": 51.50735091234567}""", JSON, String.class));
     }
 
+    @Test
+    void testCompareLargeNumbers() {
+        String sorted = "[-123456789012345678,-12345678901234568,-12345678901234567,9007199254740993,12345678901234567,"
+                        + "12345678901234567.4,12345678901234567.45,12345678901234568,123456789012345678]";
+        String shuffled = "[12345678901234568,-12345678901234567,123456789012345678,12345678901234567.45,-123456789012345678,"
+                          + "12345678901234567.4,9007199254740993,-12345678901234568,12345678901234567]";
+        assertEquals(sorted, eval("std.sort(body)", shuffled, JSON, String.class));
+        assertEquals("[false,true,true]", eval("[body[0] > body[1], body[0] < body[1], body[0] == body[2]]",
+                "[9007199254740993, 12345678901234567, 9007199254740993.0]", JSON, String.class));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
             "body + 1", "1 + body", "body + body", "{ n: body + 1 }", "body * 2", "body - 1", "-body", "body > 1",
-            "std.substr(body, 0, 5)", "cml.toInteger(body)" })
+            "std.substr(body, 0, 5)", "std.substr(body, 5, 5) + body", "std.substr(body, 5, 50)", "cml.toInteger(body)" })
     void testCalculationFails(String expression) {
         assertThrows(RuntimeExpressionException.class, () -> eval(expression, "12345678901234567", JSON, String.class));
     }
