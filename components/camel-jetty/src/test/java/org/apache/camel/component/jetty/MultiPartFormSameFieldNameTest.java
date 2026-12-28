@@ -52,6 +52,12 @@ class MultiPartFormSameFieldNameTest extends BaseJettyTest {
                 upload(file(form().addTextBody("comment", "Hi"), "", "")));
     }
 
+    @Test
+    void testFileThatIsNotAcceptedIsNotCounted() {
+        assertEquals("size=2 files=a.txt:A files[1]=c.txt:C header=[a.txt, c.txt]",
+                upload("/text", file(file(file(form(), "a.txt", "A"), "b.exe", "B"), "c.txt", "C")));
+    }
+
     private static MultipartEntityBuilder form() {
         return MultipartEntityBuilder.create();
     }
@@ -61,7 +67,11 @@ class MultiPartFormSameFieldNameTest extends BaseJettyTest {
     }
 
     private String upload(MultipartEntityBuilder form) {
-        return template.requestBody("http://localhost:" + getPort() + "/upload", form.build(), String.class);
+        return upload("/upload", form);
+    }
+
+    private String upload(String path, MultipartEntityBuilder form) {
+        return template.requestBody("http://localhost:" + getPort() + path, form.build(), String.class);
     }
 
     @Override
@@ -70,6 +80,13 @@ class MultiPartFormSameFieldNameTest extends BaseJettyTest {
             @Override
             public void configure() {
                 from("jetty://http://localhost:{{port}}/upload")
+                        .process(MultiPartFormSameFieldNameTest::replyWithAttachments);
+
+                // the whitelist is not an option of the jetty endpoint, it is configured on the binding
+                JettyHttpEndpoint text = getContext().getEndpoint(
+                        "jetty://http://localhost:" + getPort() + "/text", JettyHttpEndpoint.class);
+                text.getHttpBinding().setFileNameExtWhitelist("txt");
+                from(text)
                         .process(MultiPartFormSameFieldNameTest::replyWithAttachments);
             }
         };
