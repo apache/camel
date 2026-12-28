@@ -399,6 +399,21 @@ public interface WhatsAppEndpointBuilderFactory {
         }
 
         /**
+         * The WhatsApp ID or phone number to receive a plain-text message. The
+         * CamelWhatsAppRecipientPhoneNumberId header overrides this option.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param recipient the value to set
+         * @return the dsl builder
+         */
+        default WhatsAppEndpointProducerBuilder recipient(String recipient) {
+            doSetProperty("recipient", recipient);
+            return this;
+        }
+        /**
          * The time in milliseconds to wait for the response headers of the
          * WhatsApp Cloud API to a request. When it expires, the exchange fails
          * with a java.net.http.HttpTimeoutException. 0 or less waits without a
@@ -1034,18 +1049,16 @@ public interface WhatsAppEndpointBuilderFactory {
             return "CamelWhatsAppPhoneNumberId";
         }
         /**
-         * Recipient phone number associated with Phone Number ID. Deprecation
-         * note: Never read by the component: the recipient comes from the to
-         * field of the BaseMessage the body is converted to.
+         * Recipient WhatsApp ID or phone number for plain-text messages.
+         * Overrides the recipient endpoint option.
          * 
-         * The option is a: {@code Object} type.
+         * The option is a: {@code String} type.
          * 
          * Group: producer
          * 
          * @return the name of the header {@code
          * WhatsAppRecipientPhoneNumberId}.
          */
-        @Deprecated
         public String whatsAppRecipientPhoneNumberId() {
             return "CamelWhatsAppRecipientPhoneNumberId";
         }
