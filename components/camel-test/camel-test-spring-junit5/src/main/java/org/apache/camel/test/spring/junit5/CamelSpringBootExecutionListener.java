@@ -38,6 +38,8 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
     private static final Logger LOG = LoggerFactory.getLogger(CamelSpringBootExecutionListener.class);
     private static final String PROPERTY_SKIP_STARTING_CAMEL_CONTEXT = "skipStartingCamelContext";
     private static final String ATTRIBUTE_PREPARED = CamelSpringBootExecutionListener.class.getName() + ".prepared";
+    private static final String ATTRIBUTE_RELOADED_LISTENER
+            = CamelSpringBootExecutionListener.class.getName() + ".reloadedListener";
 
     /**
      * The annotations that only have an effect on the Camel context(s) of the Spring context.
@@ -153,7 +155,8 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
         LOG.info("CamelSpringBootExecutionListener before: {}.{}", testContext.getTestClass(),
                 testContext.getTestMethod().getName());
 
-        if (willDirtyBeforeMethod(testContext.getTestClass(), testContext.getTestMethod())) {
+        if (testContext.hasAttribute(ATTRIBUTE_RELOADED_LISTENER)
+                && willDirtyBeforeMethod(testContext.getTestClass(), testContext.getTestMethod())) {
             // DirtiesContextBeforeModesTestExecutionListener (order 1500) will discard the current context, and
             // ReloadedContextListener (order 1750) will prepare and start the replacement before injection
             return;
@@ -203,6 +206,11 @@ public class CamelSpringBootExecutionListener extends AbstractTestExecutionListe
         @Override
         public int getOrder() {
             return SpringTestExecutionListenerSorter.getPrecedence(getClass());
+        }
+
+        @Override
+        public void beforeTestClass(TestContext testContext) {
+            testContext.setAttribute(ATTRIBUTE_RELOADED_LISTENER, Boolean.TRUE);
         }
 
         @Override
