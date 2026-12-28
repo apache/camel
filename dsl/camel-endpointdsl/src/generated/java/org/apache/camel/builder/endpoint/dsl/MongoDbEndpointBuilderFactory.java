@@ -4001,7 +4001,7 @@ public interface MongoDbEndpointBuilderFactory {
          * The operation to run, instead of the operation option.
          * 
          * The option is a: {@code
-         * org.apache.camel.component.mongodb.MongoDbOperation or String} type.
+         * org.apache.camel.component.mongodb.MongoDbOperation} type.
          * 
          * Group: producer
          * 

@@ -25,7 +25,7 @@ public final class MongoDbConstants {
      * The operation to run, instead of the operation option.
      */
     @Metadata(label = "producer", description = "The operation to run, instead of the operation option.",
-              javaType = "org.apache.camel.component.mongodb.MongoDbOperation or String")
+              javaType = "org.apache.camel.component.mongodb.MongoDbOperation")
     public static final String OPERATION_HEADER = "CamelMongoDbOperation";
     /**
      * Set by the findById and findOneByQuery operations: 1 when they found a document, 0 otherwise.
