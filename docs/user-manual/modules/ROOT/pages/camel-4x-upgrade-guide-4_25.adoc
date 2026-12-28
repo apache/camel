@@ -2854,6 +2854,25 @@ The `camel-fhir` component has the following behavior changes in Camel 4.25:
 
 * The `deferModelScanning` option has no effect when a user-provided `fhirContext` is set. The user controls the performance options of their own context.
 
+=== camel-file - a file cut off by a route stop is not moved to moveFailed
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When a route, or the `CamelContext`, is stopped or reloaded and the timeout of the graceful shutdown cuts off the
+exchange of a file (it fails with `RouteStoppingException`, or with the `InterruptedException` of a step that is
+interrupted by the stop), the consumer no longer moves the file to `moveFailed`. The file stays in place, with its done
+file (`doneFileName`), and is consumed again when the route is started again. One WARN line names the file. This applies
+to the `file` consumer, and to the consumers based on it: `ftp`, `ftps`, `sftp`, `mina-sftp`, `azure-files` and `smb`.
+
+The steps that were done before the stop run again for such a file. A file that always takes longer than the shutdown
+timeout is therefore tried again after every restart, as it was before without `moveFailed`.
+
+With an idempotent read lock of the `file` consumer (`readLock=idempotent`, `idempotent-changed` or
+`idempotent-rename`), the key of such a file is removed, also with `readLockRemoveOnRollback=false`. A custom
+`processStrategy` gets a call to `abort` instead of `rollback` for it.
+
+With `preMove`, nothing changes: the file is rolled back, and moved to `moveFailed` if set.
+
 === camel-file - a resume offset past the end of the file no longer fails a conversion that does not use the offset
 
 [.upgrade-impact-info]#Good to know#
