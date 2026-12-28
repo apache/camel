@@ -61,9 +61,11 @@ public class YamlNormalizeCommand extends CamelCommand {
     // on each route when the routes of the files do not have the same)
     private static final Set<String> SCOPED = Set.of("onException", "onCompletion", "intercept", "interceptFrom",
             "interceptSendToEndpoint");
-    // the top-level blocks that a feature adds to the YAML DSL and that are not part of the route model, so the dump the
-    // output is written from does not have them: they are copied from the input file as they are (CAMEL-28472)
-    private static final Set<String> KEPT = Set.of("semantic");
+    // the top-level blocks that the dump the output is written from does not have: they are copied from the input file as
+    // they are. These are the blocks that a feature adds to the YAML DSL and that are not part of the route model
+    // (CAMEL-28472), and those of the model that are not dumped (CAMEL-28974)
+    private static final Set<String> KEPT = Set.of("semantic", "restConfiguration", "sslContextParameters",
+            "templatedRoute", "transformers", "validators");
     // the key of a top-level entry, as route in "- route:"
     private static final Pattern ENTRY_KEY = Pattern.compile("- ([\\w-]+):");
 
@@ -182,7 +184,8 @@ public class YamlNormalizeCommand extends CamelCommand {
             return exit;
         }
 
-        String normalized = waitForDumpFile(target);
+        // files that only have blocks the dump does not have give no dump
+        String normalized = onlyKeptBlocks(matched) ? "" : waitForDumpFile(target);
         if (normalized == null) {
             printer().printErr("Error normalizing files: nothing was loaded from " + String.join(", ", matched)
                                + " (see the errors above)");
@@ -325,9 +328,31 @@ public class YamlNormalizeCommand extends CamelCommand {
     }
 
     /**
-     * The top-level blocks of a YAML DSL file that are copied to the output as they are ({@code - semantic:}), with the
-     * comment lines just above each of them, in the order of the file. These are not part of the route model, so the
-     * dump does not have them.
+     * Whether the files have nothing but top-level blocks that are copied to the output as they are.
+     */
+    private static boolean onlyKeptBlocks(List<String> files) {
+        boolean kept = false;
+        for (String n : files) {
+            String content = readFile(n);
+            for (String line : content != null ? content.split("\n") : new String[0]) {
+                // another line at the top level is a comment, or the start or end of a document
+                if (!line.isBlank() && !line.startsWith(" ") && !line.startsWith("#") && !line.startsWith("---")
+                        && !line.startsWith("...")) {
+                    Matcher m = ENTRY_KEY.matcher(line);
+                    if (!m.lookingAt() || !KEPT.contains(m.group(1))) {
+                        return false;
+                    }
+                    kept = true;
+                }
+            }
+        }
+        return kept;
+    }
+
+    /**
+     * The top-level blocks of a YAML DSL file that are copied to the output as they are ({@code - semantic:} and
+     * {@code - restConfiguration:}), with the comment lines just above each of them, in the order of the file. The dump
+     * does not have them.
      */
     static String keptBlocks(String yaml) {
         StringBuilder answer = new StringBuilder();
