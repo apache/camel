@@ -391,6 +391,18 @@ public class CmlFunctionsTest extends CamelTestSupport {
         assertThrows(RuntimeExpressionException.class, () -> evaluateJson(expression));
     }
 
+    /**
+     * The reason comes first, then the place in the script and the exception of the function.
+     */
+    @Test
+    public void testErrorMessage() {
+        String message = assertThrows(RuntimeExpressionException.class, () -> evaluateJson("{ a: cml.divide(1, 0) }"))
+                .getCause().getMessage();
+        assertTrue(message.startsWith("Problem executing script: com.datasonnet.jsonnet.Error: Division by zero\n"), message);
+        assertTrue(message.contains("at line 1 column "), message);
+        assertTrue(message.contains("Caused by: java.lang.IllegalArgumentException: Division by zero"), message);
+    }
+
     @Test
     public void testDateKey() {
         assertEquals("[true,true,true,true,false,true]", evaluateJson(

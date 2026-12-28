@@ -24,6 +24,7 @@ import com.datasonnet.document.MediaTypes;
 import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
 import org.apache.camel.RoutesBuilder;
+import org.apache.camel.RuntimeExpressionException;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.dataweave.DataWeaveConversionException;
 import org.apache.camel.component.mock.MockEndpoint;
@@ -95,6 +96,48 @@ class DataWeaveAutoDetectTest extends CamelTestSupport {
     }
 
     /**
+     * The error mapping of a Mule error handler, with the exception that Camel caught.
+     */
+    @Test
+    void testMuleErrorAndCorrelationId() throws Exception {
+        Exchange answer = template.request("direct:muleError",
+                e -> e.getMessage().setHeader("X-Correlation-ID", "my-id"));
+        JSONAssert.assertEquals("{\"id\": \"my-id\", \"type\": \"ORDER:NOT_FOUND\", \"text\": \"No order 5\"}",
+                answer.getMessage().getBody(String.class), true);
+
+        // without the header it is the exchange id
+        answer = template.request("direct:muleError", e -> {
+        });
+        JSONAssert.assertEquals(
+                "{\"id\": \"" + answer.getExchangeId() + "\", \"type\": \"ORDER:NOT_FOUND\", \"text\": \"No order 5\"}",
+                answer.getMessage().getBody(String.class), true);
+    }
+
+    @Test
+    void testMuleErrorType() {
+        Object[] json = { String.class, null, "application/json", "application/json" };
+        Language language = context.resolveLanguage("datasonnet");
+        Exchange exchange = new DefaultExchange(context);
+        // no error
+        assertEquals("null", language.createExpression("%dw 2.0\n---\nerror.description", json)
+                .evaluate(exchange, String.class));
+
+        // the error type is not guessed, also not when there is a default
+        Expression type = language.createExpression("%dw 2.0\n---\nerror.errorType.identifier default \"X\"", json);
+        Exception e = assertThrows(RuntimeExpressionException.class, () -> type.evaluate(exchange, String.class));
+        assertTrue(e.getCause().getMessage().startsWith("Problem executing script: com.datasonnet.jsonnet.Error: "
+                                                        + "The variable errorType with the Mule error type, such as "
+                                                        + "HTTP:NOT_FOUND, is not set\n"),
+                e.getCause().getMessage());
+        for (String invalid : new String[] { "NOT_FOUND", ":NOT_FOUND", "HTTP:", "A:B:C", "" }) {
+            exchange.setVariable("errorType", invalid);
+            assertThrows(RuntimeExpressionException.class, () -> type.evaluate(exchange, String.class), invalid);
+        }
+        exchange.setVariable("errorType", "HTTP:NOT_FOUND");
+        assertEquals("\"NOT_FOUND\"", type.evaluate(exchange, String.class));
+    }
+
+    /**
      * A script that an older version of Camel converted imports the library without the cml functions.
      */
     @Test
@@ -127,6 +170,24 @@ class DataWeaveAutoDetectTest extends CamelTestSupport {
                         .transform(datasonnet("resource:classpath:simpleMapping.dwl", String.class,
                                 MediaTypes.APPLICATION_JSON_VALUE, MediaTypes.APPLICATION_JSON_VALUE))
                         .to("mock:result");
+
+                from("direct:muleError")
+                        .onException(IllegalArgumentException.class)
+                            .handled(true)
+                            .setVariable("errorType", constant("ORDER:NOT_FOUND"))
+                            .transform(datasonnet("""
+                                    %dw 2.0
+                                    output application/json
+                                    ---
+                                    {
+                                      id: correlationId,
+                                      "type": error.errorType.namespace ++ ":" ++ error.errorType.identifier,
+                                      text: error.description
+                                    }
+                                    """, String.class,
+                                    MediaTypes.APPLICATION_JSON_VALUE, MediaTypes.APPLICATION_JSON_VALUE))
+                        .end()
+                        .throwException(new IllegalArgumentException("No order 5"));
 
                 from("direct:dwlInline")
                         .transform(datasonnet(

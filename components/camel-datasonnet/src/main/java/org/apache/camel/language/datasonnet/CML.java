@@ -60,6 +60,7 @@ import com.datasonnet.document.Document;
 import com.datasonnet.document.MediaType;
 import com.datasonnet.document.MediaTypes;
 import com.datasonnet.header.Header;
+import com.datasonnet.jsonnet.Error;
 import com.datasonnet.jsonnet.Expr;
 import com.datasonnet.jsonnet.Materializer;
 import com.datasonnet.jsonnet.Val;
@@ -67,10 +68,12 @@ import com.datasonnet.spi.DataFormatService;
 import com.datasonnet.spi.Library;
 import com.datasonnet.spi.PluginException;
 import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.StreamCache;
 import org.apache.camel.util.concurrent.ContextValue;
 import scala.Option;
 import scala.Tuple3;
+import scala.collection.immutable.List$;
 
 import static scala.jdk.javaapi.CollectionConverters.asJava;
 import static scala.jdk.javaapi.CollectionConverters.asScala;
@@ -81,6 +84,9 @@ public final class CML extends Library {
     private static final MathContext POW_CONTEXT = new MathContext(400);
     private static final DateTimeFormatter DATE_KEY
             = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSSSSS", Locale.ROOT);
+    private static final String CORRELATION_ID_HEADER = "X-Correlation-ID";
+    private static final String ERROR_TYPE_VARIABLE = "errorType";
+
     private final ContextValue<Exchange> exchange = ContextValue.newThreadLocal("DataSonnetExchange");
 
     private CML() {
@@ -122,6 +128,17 @@ public final class CML extends Library {
         answer.put("exchangeProperty", makeFuncWithOptionalLastParam(
                 Arrays.asList("key", "mediaType"),
                 params -> exchangeProperty(params.get(0), params.get(1), dataFormats)));
+
+        // Mule variables of a DataWeave script
+        answer.put("correlationId", makeSimpleFunc(
+                Collections.emptyList(),
+                params -> correlationId()));
+        answer.put("errorDescription", makeSimpleFunc(
+                Collections.emptyList(),
+                params -> errorDescription()));
+        answer.put("errorType", makeSimpleFunc(
+                Collections.singletonList("part"),
+                params -> errorType(params.get(0))));
 
         // Null handling functions
         answer.put("defaultVal", makeSimpleFunc(
@@ -260,6 +277,39 @@ public final class CML extends Library {
             return valFrom(exchange.get().getProperty(str.value()), mediaType, dataformats);
         }
         throw new IllegalArgumentException("Expected String got: " + key.prettyName());
+    }
+
+    // ---- Mule variables ----
+
+    private Val correlationId() {
+        String id = exchange.get().getMessage().getHeader(CORRELATION_ID_HEADER, String.class);
+        return new Val.Str(id != null && !id.isBlank() ? id : exchange.get().getExchangeId());
+    }
+
+    private Val errorDescription() {
+        Exception exception = exchange.get().getException();
+        if (exception == null) {
+            exception = exchange.get().getProperty(ExchangePropertyKey.EXCEPTION_CAUGHT, Exception.class);
+        }
+        return exception != null && exception.getMessage() != null
+                ? new Val.Str(exception.getMessage()) : Val.Null$.MODULE$;
+    }
+
+    // The namespace or identifier of the variable with the error type, such as HTTP:NOT_FOUND. An exception has no error
+    // type of Mule, and a guess could answer a client with the wrong error, so without the variable this fails.
+    private Val errorType(Val part) {
+        String type = exchange.get().getVariable(ERROR_TYPE_VARIABLE, String.class);
+        if (type == null) {
+            throw new IllegalArgumentException(
+                    "The variable " + ERROR_TYPE_VARIABLE + " with the Mule error type, such as HTTP:NOT_FOUND, is not set");
+        }
+        String[] parts = type.split(":", -1);
+        if (parts.length != 2 || parts[0].isBlank() || parts[1].isBlank()) {
+            throw new IllegalArgumentException(
+                    "The variable " + ERROR_TYPE_VARIABLE + " must be NAMESPACE:IDENTIFIER, such as HTTP:NOT_FOUND, but is: "
+                                               + type);
+        }
+        return new Val.Str("namespace".equals(((Val.Str) part).value()) ? parts[0] : parts[1]);
     }
 
     // ---- Null handling functions ----
@@ -806,6 +856,26 @@ public final class CML extends Library {
     // A number of a JSON document that is too large for DataSonnet, or null
     private static BigDecimal largeNumber(Val value) {
         return value instanceof Val.Str str ? LargeNumbers.valueOf(str.value()) : null;
+    }
+
+    // DataSonnet reports an exception of a function as an "Internal Error", with its message far down in a stack trace that
+    // is a text. As an error of the script the message comes first.
+    @Override
+    public Val.Func makeSimpleFunc(List<String> names, Function<List<Val>, Val> eval) {
+        return super.makeSimpleFunc(names, params -> {
+            try {
+                return eval.apply(params);
+            } catch (RuntimeException e) {
+                String message = e.getMessage() != null ? e.getMessage() : e.toString();
+                throw CML.<RuntimeException> sneakyThrow(new Error(message, List$.MODULE$.empty(), Option.apply(e)));
+            }
+        });
+    }
+
+    // The errors of DataSonnet are checked exceptions, that its Scala code does not declare
+    @SuppressWarnings("unchecked")
+    private static <E extends Throwable> E sneakyThrow(Throwable e) throws E {
+        throw (E) e;
     }
 
     // Like makeSimpleFunc, but the last parameter is optional and null when the call leaves it out
