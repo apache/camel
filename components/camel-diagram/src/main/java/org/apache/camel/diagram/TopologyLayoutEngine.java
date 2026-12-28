@@ -50,8 +50,15 @@ public class TopologyLayoutEngine {
     }
 
     public TopologyLayoutEngine(int nodeWidth) {
+        this(nodeWidth, DEFAULT_NODE_HEIGHT);
+    }
+
+    /**
+     * @param nodeHeight the height of the boxes, such as the {@link TopologyImageRenderer#nodeHeight} for their text
+     */
+    public TopologyLayoutEngine(int nodeWidth, int nodeHeight) {
         this.nodeWidth = nodeWidth * SCALE;
-        this.nodeHeight = DEFAULT_NODE_HEIGHT * SCALE;
+        this.nodeHeight = Math.max(DEFAULT_NODE_HEIGHT, nodeHeight) * SCALE;
     }
 
     public int getNodeWidth() {
@@ -193,6 +200,15 @@ public class TopologyLayoutEngine {
             assigned.add(routeNodes.get(0).routeId);
         }
 
+        // a link that closes a loop does not move its target down, as the routes of the loop would move down forever
+        Map<String, Set<String>> loops = new HashMap<>();
+        Set<String> visited = new HashSet<>();
+        for (TopologyNodeInfo n : routeNodes) {
+            if (assigned.contains(n.routeId)) {
+                findLoops(n.routeId, successors, visited, new HashSet<>(), loops);
+            }
+        }
+
         // BFS-style layer assignment (only follow edges to other route nodes)
         boolean changed = true;
         while (changed) {
@@ -200,7 +216,8 @@ public class TopologyLayoutEngine {
             for (TopologyNodeInfo n : routeNodes) {
                 if (assigned.contains(n.routeId)) {
                     for (String succ : successors.get(n.routeId)) {
-                        if (succ.equals(n.routeId) || !routeIds.contains(succ)) {
+                        if (succ.equals(n.routeId) || !routeIds.contains(succ)
+                                || loops.getOrDefault(n.routeId, Set.of()).contains(succ)) {
                             continue;
                         }
                         int newLayer = layers.get(n.routeId) + 1;
@@ -220,6 +237,24 @@ public class TopologyLayoutEngine {
         }
 
         return layers;
+    }
+
+    /** Finds the links back to a route on the way from the start (depth-first). */
+    private static void findLoops(
+            String routeId, Map<String, List<String>> successors, Set<String> visited, Set<String> way,
+            Map<String, Set<String>> loops) {
+        if (!visited.add(routeId)) {
+            return;
+        }
+        way.add(routeId);
+        for (String succ : successors.get(routeId)) {
+            if (way.contains(succ)) {
+                loops.computeIfAbsent(routeId, k -> new HashSet<>()).add(succ);
+            } else {
+                findLoops(succ, successors, visited, way, loops);
+            }
+        }
+        way.remove(routeId);
     }
 
     private void minimizeCrossings(
