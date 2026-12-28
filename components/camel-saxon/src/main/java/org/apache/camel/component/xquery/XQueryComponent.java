@@ -39,7 +39,7 @@ public class XQueryComponent extends DefaultComponent {
                             + " the import module declarations of the queries. The default resolver loads each location of"
                             + " the at clause as a Camel resource, not relative to the query: from the classpath, or with a"
                             + " prefix such as file: or http:. An endpoint that sets its own moduleURIResolver uses that"
-                    + " instead.")
+                            + " instead.")
     private ModuleURIResolver moduleURIResolver = new XQueryModuleURIResolver(this);
     @Metadata(label = "advanced",
               description = "A custom Saxon Configuration that the endpoints compile and run their queries with. Without"
