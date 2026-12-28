@@ -17,6 +17,7 @@
 package org.apache.camel.component.dataweave;
 
 import java.lang.reflect.RecordComponent;
+import java.math.BigDecimal;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -85,7 +86,8 @@ import org.apache.camel.component.dataweave.DataWeaveAst.VarDecl;
  */
 public class DataWeaveConverter {
 
-    private static final String DW_IMPORT = "local dw = import 'camel-dataweave.libsonnet';\n";
+    // (a library cannot see the cml functions, so it is given them)
+    private static final String DW_IMPORT = "local dw = (import 'camel-dataweave.libsonnet') + { cml:: cml };\n";
 
     private static final Set<String> JSONNET_RESERVED = Set.of(
             "assert", "else", "error", "false", "for", "function", "if", "import", "importstr", "importbin", "in",
@@ -153,13 +155,30 @@ public class DataWeaveConverter {
 
     private static final Set<String> COMPARISONS = Set.of("==", "!=", "<", ">", "<=", ">=");
 
-    private static final Map<String, String> JSONNET_OPERATORS = Map.of("++", "+", "and", "&&", "or", "||");
+    // The operators that are functions of camel-dataweave.libsonnet: DataWeave calculates with decimal numbers, converts
+    // a string to a number and a number to a string, and fails on null, where Jsonnet does not
+    private static final Map<String, String> OPERATOR_FUNCTIONS = Map.of(
+            "+", "plus", "-", "minus", "*", "multiply", "/", "divide",
+            "<", "lt", ">", "gt", "<=", "le", ">=", "ge", "--", "removeAll", "~=", "similar");
 
-    // The precedence of the Jsonnet operators the DataWeave operators are emitted as (higher binds stronger)
-    private static final Map<String, Integer> JSONNET_PRECEDENCE = Map.ofEntries(
-            Map.entry("*", 5), Map.entry("/", 5), Map.entry("+", 4), Map.entry("-", 4), Map.entry("++", 4),
-            Map.entry("<", 3), Map.entry(">", 3), Map.entry("<=", 3), Map.entry(">=", 3), Map.entry("==", 2),
-            Map.entry("!=", 2), Map.entry("and", 1), Map.entry("or", 0));
+    // The operators and functions that give null for null when a default catches the failure of DataWeave on null
+    private static final Set<String> NULL_PASSING_OPERATORS = Set.of("+", "-", "*", "/", "++");
+    private static final Set<String> NULL_PASSING_FUNCTIONS = Set.of(
+            "abs", "ceil", "floor", "lower", "mod", "pow", "round", "trim", "upper");
+
+    private static final Map<String, String> JSONNET_OPERATORS = Map.of("and", "&&", "or", "||");
+
+    // The precedence of the Jsonnet operators the other DataWeave operators are emitted as (higher binds stronger)
+    private static final Map<String, Integer> JSONNET_PRECEDENCE = Map.of("==", 2, "!=", 2, "and", 1, "or", 0);
+
+    // From this number on, a double does not have every integer
+    private static final BigDecimal MAX_SAFE_INTEGER = new BigDecimal(1L << 53);
+
+    // A function of the converter: the key to compare the date of its argument with, in the function of orderBy and others
+    private static final String DATE_KEY = "#dateKey";
+    private static final Set<String> KEY_FUNCTIONS = Set.of("orderBy", "distinctBy", "maxBy", "minBy");
+
+    private static final String SECURE_PROPERTY = "secure::";
 
     private static final Set<String> DATE_TYPES = Set.of("Date", "DateTime", "LocalDateTime", "Time", "LocalTime");
 
@@ -170,16 +189,21 @@ public class DataWeaveConverter {
 
     // A variable or function in scope: the arity of a function, or -1 for any other value, for a variable with a date
     // or time (an ISO-8601 string) the coercion that gave the date (for its format), and whether it is a lambda
-    // parameter kept as an XML element (raw) because the lambda reads its attributes (its value is then its text)
-    private record Binding(String name, int arity, TypeCoercion date, boolean raw) {
+    // parameter kept as an XML element (raw) because the lambda reads its attributes (its value is then its text);
+    // dateValue is a variable with a date or time (an ISO-8601 string) of another expression than a coercion
+    private record Binding(String name, int arity, TypeCoercion date, boolean raw, boolean dateValue) {
         static final int VALUE = -1;
 
-        Binding(String name, int arity, TypeCoercion date) {
-            this(name, arity, date, false);
+        Binding(String name, int arity, TypeCoercion date, boolean raw) {
+            this(name, arity, date, raw, false);
         }
 
         Binding(String name, int arity) {
-            this(name, arity, null, false);
+            this(name, arity, null, false, false);
+        }
+
+        boolean isDate() {
+            return date != null || dateValue;
         }
     }
 
@@ -188,6 +212,8 @@ public class DataWeaveConverter {
     private int convertedCount;
     private boolean needsDataWeaveLib;
     private int matchCount;
+    // whether a null argument of the expression gives null: x default y catches the failure of x on a null
+    private boolean nullable;
     private final Deque<Map<String, Binding>> scopes = new ArrayDeque<>();
     // the variables $, $$ and $$$ refer to in the body of an implicit lambda, or null
     private List<String> dollars;
@@ -240,6 +266,7 @@ public class DataWeaveConverter {
         todoCount = 0;
         convertedCount = 0;
         matchCount = 0;
+        nullable = false;
         needsDataWeaveLib = false;
         scopes.clear();
         dollars = null;
@@ -340,11 +367,40 @@ public class DataWeaveConverter {
     // -- Expressions
 
     private String emit(DataWeaveAst node) {
+        boolean saved = nullable;
+        nullable = saved && passesNull(node);
+        try {
+            return emitNode(node);
+        } finally {
+            nullable = saved;
+        }
+    }
+
+    // Whether the expression gives null when an operand is null and the failure on that is caught
+    private static boolean passesNull(DataWeaveAst node) {
+        return node instanceof Parens || node instanceof Interpolation || node instanceof TypeCoercion
+                || node instanceof UnaryOp unary && "-".equals(unary.op())
+                || node instanceof BinaryOp binary && NULL_PASSING_OPERATORS.contains(binary.op())
+                || node instanceof FunctionCall call && NULL_PASSING_FUNCTIONS.contains(call.name());
+    }
+
+    // An expression whose failure on null is caught by a default
+    private String emitNullable(DataWeaveAst node) {
+        boolean saved = nullable;
+        nullable = true;
+        try {
+            return emit(node);
+        } finally {
+            nullable = saved;
+        }
+    }
+
+    private String emitNode(DataWeaveAst node) {
         convertedCount++;
         if (node instanceof StringLit s) {
             return string(s.value());
         } else if (node instanceof NumberLit n) {
-            return n.value();
+            return emitNumber(n.value());
         } else if (node instanceof BooleanLit b) {
             return String.valueOf(b.value());
         } else if (node instanceof NullLit) {
@@ -386,12 +442,15 @@ public class DataWeaveConverter {
         } else if (node instanceof BinaryOp op) {
             return emitBinaryOp(op);
         } else if (node instanceof UnaryOp op) {
-            return ("not".equals(op.op()) ? "!" : "-") + operand(op.operand());
+            if ("not".equals(op.op())) {
+                return "!" + operand(op.operand());
+            }
+            return nullSensitive("negate") + "(" + emit(op.operand()) + ")";
         } else if (node instanceof IfElse ie) {
             return "if " + emit(ie.condition()) + " then " + emit(ie.thenExpr()) + " else "
                    + (ie.elseExpr() != null ? emit(ie.elseExpr()) : "null");
         } else if (node instanceof DefaultExpr def) {
-            return lib("default") + "(" + emit(def.expr()) + ", " + emit(def.fallback()) + ")";
+            return lib("default") + "(" + emitNullable(def.expr()) + ", " + emit(def.fallback()) + ")";
         } else if (node instanceof TypeCoercion tc) {
             return emitCoercion(tc);
         } else if (node instanceof TypeCheck tc) {
@@ -420,15 +479,28 @@ public class DataWeaveConverter {
                 || node instanceof Parens || node instanceof FunctionCall || node instanceof FieldAccess
                 || node instanceof IndexAccess || node instanceof ObjectLit || node instanceof ArrayLit
                 || node instanceof DefaultExpr || node instanceof AttributeAccess || node instanceof Interpolation;
-        return simple ? s : "(" + s + ")";
+        return simple || node instanceof BinaryOp op && isFunction(op) ? s : "(" + s + ")";
+    }
+
+    // A number literal; one that a double cannot hold is read from its digits
+    private static String emitNumber(String value) {
+        return isLarge(value) ? "cml.toDecimal(" + string(value) + ")" : value;
+    }
+
+    private static boolean isLarge(String number) {
+        return number.length() > 15 && new BigDecimal(number).abs().compareTo(MAX_SAFE_INTEGER) >= 0;
     }
 
     private String emitInterpolation(Interpolation interpolation) {
-        List<String> parts = new ArrayList<>();
-        for (DataWeaveAst part : interpolation.parts()) {
-            parts.add(part instanceof StringLit ? emit(part) : lib("str") + "(" + emit(part) + ")");
+        return nullSensitive("interpolate") + "([" + emitAll(interpolation.parts()) + "])";
+    }
+
+    private String emitAll(List<DataWeaveAst> nodes) {
+        List<String> emitted = new ArrayList<>();
+        for (DataWeaveAst node : nodes) {
+            emitted.add(emit(node));
         }
-        return parts.size() == 1 ? parts.get(0) : "(" + String.join(" + ", parts) + ")";
+        return String.join(", ", emitted);
     }
 
     private String emitIdentifier(Identifier id) {
@@ -526,7 +598,26 @@ public class DataWeaveConverter {
         return n instanceof TemporalLit t && !t.isPeriod()
                 || n instanceof TypeCoercion tc && DATE_TYPES.contains(tc.type())
                 || n instanceof FunctionCall fc && "now".equals(fc.name()) && fc.args().isEmpty()
-                || n instanceof Identifier id && lookup(id.name()) != null && lookup(id.name()).date() != null;
+                || n instanceof Identifier id && lookup(id.name()) != null && lookup(id.name()).isDate()
+                || n instanceof BinaryOp op && isDateArithmetic(op)
+                || n instanceof DefaultExpr def && (isDateValue(def.expr()) || isDateValue(def.fallback()))
+                || n instanceof IfElse ie && (isDateValue(ie.thenExpr()) || isDateValue(ie.elseExpr()));
+    }
+
+    // A date or time plus or minus a period
+    private static boolean isDateArithmetic(BinaryOp op) {
+        return ("+".equals(op.op()) || "-".equals(op.op())) && isPeriod(op.right())
+                || "+".equals(op.op()) && isPeriod(op.left());
+    }
+
+    // An array of dates or times: [a as Date, b as Date] or xs map ($ as Date)
+    private boolean isDateArray(DataWeaveAst node) {
+        DataWeaveAst n = unwrap(node);
+        if (n instanceof ArrayLit array) {
+            return array.elements().stream().anyMatch(this::isDateValue);
+        }
+        return n instanceof FunctionCall fc && "map".equals(fc.name()) && fc.args().size() == 2
+                && isDateValue(fc.args().get(1) instanceof Lambda lambda ? lambda.body() : fc.args().get(1));
     }
 
     private static DataWeaveAst unwrap(DataWeaveAst node) {
@@ -543,17 +634,43 @@ public class DataWeaveConverter {
         if (n instanceof TypeCoercion tc && DATE_TYPES.contains(tc.type())) {
             return emitDateCoercion(tc);
         }
-        if (n instanceof Identifier id && lookup(id.name()) != null && lookup(id.name()).date() != null) {
+        if (n instanceof Identifier id && lookup(id.name()) != null && lookup(id.name()).isDate()) {
             return lookup(id.name()).name();
         }
+        if (n instanceof DefaultExpr def) {
+            boolean saved = nullable;
+            nullable = true;
+            String date = emitDate(def.expr());
+            nullable = saved;
+            return lib("default") + "(" + date + ", " + emitDate(def.fallback()) + ")";
+        }
+        if (n instanceof IfElse ie) {
+            return "(if " + emit(ie.condition()) + " then " + emitDate(ie.thenExpr()) + " else "
+                   + (ie.elseExpr() != null ? emitDate(ie.elseExpr()) : "null") + ")";
+        }
         return emit(node);
+    }
+
+    // A date or time as a text that sorts in the order of time
+    private String emitDateKey(DataWeaveAst node) {
+        return "cml.dateKey(" + emitDate(node) + ")";
     }
 
     // expr as Date {format: ...} -> the date as an ISO-8601 string
     private String emitDateCoercion(TypeCoercion tc) {
         String format = tc.properties().get("format");
-        return "cml.parseDateTime(" + emitDate(tc.expr()) + ", " + (format != null ? string(format) : "null") + ", "
+        return "cml.parseDateTime(" + required(tc.expr(), emitDate(tc.expr())) + ", "
+               + (format != null ? string(format) : "null") + ", "
                + string(tc.type()) + ")";
+    }
+
+    // The value of a coercion, which fails on null
+    private String required(DataWeaveAst node, String value) {
+        DataWeaveAst n = unwrap(node);
+        boolean literal = n instanceof StringLit || n instanceof NumberLit || n instanceof BooleanLit
+                || n instanceof Interpolation || n instanceof ArrayLit || n instanceof ObjectLit
+                || n instanceof BinaryOp op && isFunction(op) || n instanceof TypeCoercion || isDateValue(n);
+        return nullable || literal ? value : lib("required") + "(" + value + ")";
     }
 
     private static String formatDate(String date, Map<String, String> properties) {
@@ -716,7 +833,7 @@ public class DataWeaveConverter {
         String name = null;
         if (entry.dynamic()) {
             DataWeaveAst k = entry.key();
-            key = k instanceof StringLit || k instanceof Interpolation ? emit(k) : lib("str") + "(" + emit(k) + ")";
+            key = k instanceof StringLit || k instanceof Interpolation ? emit(k) : lib("key") + "(" + emit(k) + ")";
         } else {
             name = staticName(entry.key());
             key = string(name);
@@ -771,32 +888,56 @@ public class DataWeaveConverter {
         if ("+".equals(o) && isPeriod(left)) {
             return "cml.dateAdd(" + emitDate(right) + ", " + string(((TemporalLit) left).value()) + ")";
         }
-        if (COMPARISONS.contains(o) && (isDateValue(left) || isDateValue(right))) {
-            // dates compare as ISO-8601 strings
-            return emitDate(left) + " " + o + " " + emitDate(right);
+        if (isDateComparison(op)) {
+            if (isText(left) || isText(right)) {
+                return todo("comparison of a date with a string", o);
+            }
+            return emitDateKey(left) + " " + o + " " + emitDateKey(right);
         }
-        if ("-".equals(o) && (right instanceof StringLit || right instanceof ArrayLit)) {
-            // payload - "password" removes a key, and xs - [1] an element
-            return lib("minus") + "(" + emit(left) + ", " + emit(right) + ")";
+        if (isDateValue(left) && ("+".equals(o) || "-".equals(o))) {
+            return todo("date arithmetic without a period literal", o);
         }
-        return switch (o) {
-            case "--" -> lib("removeAll") + "(" + emit(left) + ", " + emit(right) + ")";
-            case "~=" -> lib("similar") + "(" + emit(left) + ", " + emit(right) + ")";
-            default -> binaryOperand(left, o, true) + " " + JSONNET_OPERATORS.getOrDefault(o, o) + " "
-                       + binaryOperand(right, o, false);
-        };
+        if ("++".equals(o)) {
+            // a ++ b ++ c -> dw.concat([a, b, c])
+            List<DataWeaveAst> parts = new ArrayList<>(List.of(right));
+            while (left instanceof BinaryOp l && "++".equals(l.op())) {
+                parts.add(0, l.right());
+                left = l.left();
+            }
+            parts.add(0, left);
+            return nullSensitive("concat") + "([" + emitAll(parts) + "])";
+        }
+        if (OPERATOR_FUNCTIONS.containsKey(o)) {
+            boolean calculation = "+".equals(o) || "-".equals(o) || "*".equals(o) || "/".equals(o);
+            String function = OPERATOR_FUNCTIONS.get(o);
+            return (calculation ? nullSensitive(function) : lib(function)) + "(" + emit(left) + ", " + emit(right) + ")";
+        }
+        return binaryOperand(left, o, true) + " " + JSONNET_OPERATORS.getOrDefault(o, o) + " "
+               + binaryOperand(right, o, false);
+    }
+
+    // Whether the operator is emitted as a function call
+    private boolean isFunction(BinaryOp op) {
+        return !JSONNET_PRECEDENCE.containsKey(op.op()) && !isDateComparison(op);
+    }
+
+    // Whether the operator compares dates or times (a comparison with null is as any other)
+    private boolean isDateComparison(BinaryOp op) {
+        return COMPARISONS.contains(op.op()) && (isDateValue(op.left()) || isDateValue(op.right()))
+                && !(unwrap(op.left()) instanceof NullLit) && !(unwrap(op.right()) instanceof NullLit);
+    }
+
+    private static boolean isText(DataWeaveAst node) {
+        DataWeaveAst n = unwrap(node);
+        return n instanceof StringLit || n instanceof Interpolation;
     }
 
     // An operand of a binary operator, in parentheses unless it binds stronger in Jsonnet (or as strong, on the left)
     private String binaryOperand(DataWeaveAst node, String op, boolean left) {
-        if (node instanceof BinaryOp child && JSONNET_PRECEDENCE.containsKey(child.op())
-                && !(isPeriod(child.right()) || isPeriod(child.left()))) {
+        if (node instanceof BinaryOp child && JSONNET_PRECEDENCE.containsKey(child.op()) && !isDateComparison(child)) {
             int childLevel = JSONNET_PRECEDENCE.get(child.op());
             int level = JSONNET_PRECEDENCE.get(op);
-            boolean special = "-".equals(child.op()) && (child.right() instanceof StringLit
-                    || child.right() instanceof ArrayLit)
-                    || COMPARISONS.contains(child.op()) && (isDateValue(child.left()) || isDateValue(child.right()));
-            if (!special && (childLevel > level || left && childLevel == level)) {
+            if (childLevel > level || left && childLevel == level) {
                 return emit(node);
             }
         }
@@ -825,12 +966,15 @@ public class DataWeaveConverter {
             if (isDateValue(tc.expr())) {
                 return formatDate(emitDate(tc.expr()), tc.properties());
             }
-            String expr = emit(tc.expr());
+            String expr = required(tc.expr(), emit(tc.expr()));
             return locale != null
                     ? "cml.formatNumberLocale(" + expr + ", " + string(format) + ", " + string(locale) + ")"
                     : "cml.formatNumber(" + expr + ", " + string(format) + ")";
         }
         String expr = emit(tc.expr());
+        if ("String".equals(tc.type()) || "Number".equals(tc.type()) || "Boolean".equals(tc.type())) {
+            expr = required(tc.expr(), expr);
+        }
         return switch (tc.type()) {
             case "String" -> lib("toString") + "(" + expr + ")";
             case "Number" -> format != null ? todo("Number coercion with a format", format) : "cml.toDecimal(" + expr + ")";
@@ -842,8 +986,8 @@ public class DataWeaveConverter {
 
     private String typeCheck(String expr, String type) {
         return switch (type) {
-            case "String" -> "std.isString(" + expr + ")";
-            case "Number" -> "std.isNumber(" + expr + ")";
+            case "String" -> lib("isString") + "(" + expr + ")";
+            case "Number" -> lib("isNumber") + "(" + expr + ")";
             case "Boolean" -> "std.isBoolean(" + expr + ")";
             case "Object" -> "std.isObject(" + expr + ")";
             case "Array" -> "std.isArray(" + expr + ")";
@@ -873,8 +1017,17 @@ public class DataWeaveConverter {
         if ("replace".equals(name)) {
             return emitReplace(args);
         }
+        if (DATE_KEY.equals(name)) {
+            return isDateValue(args.get(0)) ? emitDateKey(args.get(0)) : emit(args.get(0));
+        }
+        if (("min".equals(name) || "max".equals(name)) && args.size() == 1 && isDateArray(args.get(0))) {
+            return lib(name + "By") + "(" + emit(args.get(0)) + ", cml.dateKey)";
+        }
         FunctionArg functionArg = FUNCTION_ARGS.get(name);
         if (functionArg != null) {
+            if (KEY_FUNCTIONS.contains(name) && args.size() == 2) {
+                args = List.of(args.get(0), dateKey(args.get(1)));
+            }
             String target = switch (name) {
                 case "takeWhile", "dropWhile" -> "ds.arrays." + name;
                 case "then" -> lib("pipe"); // then is a Jsonnet keyword
@@ -886,7 +1039,12 @@ public class DataWeaveConverter {
             if (args.size() == 1) {
                 return lib("nullSafe") + "(ds.strings." + name + ", " + emit(args.get(0)) + ")";
             }
-            return call(name, "ds.strings." + name, args, args.size(), null);
+            // the string can be a number
+            return args.isEmpty()
+                    ? wrongArguments(name, args)
+                    : "ds.strings." + name + "(" + (args.get(0) instanceof StringLit
+                            ? emit(args.get(0)) : lib("toString") + "(" + emit(args.get(0)) + ")")
+                      + ", " + emitAll(args.subList(1, args.size())) + ")";
         }
         if (LIB_FUNCTIONS_1.contains(name)) {
             return call(name, lib(name), args, 1, null);
@@ -902,11 +1060,13 @@ public class DataWeaveConverter {
         }
         return switch (name) {
             case "matches", "scan", "find" -> args.size() == 2
-                    ? "ds." + name + "(" + emit(args.get(0)) + ", " + regex(args.get(1)) + ")"
+                    ? lib("regex") + "(ds." + name + ", " + emit(args.get(0)) + ", " + regex(args.get(1)) + ", "
+                      + ("matches".equals(name) ? "false" : "scan".equals(name) ? "null" : "[]") + ")"
                     : wrongArguments(name, args);
             // numbers
-            case "ceil", "floor", "sqrt" -> call(name, "std." + name, args, 1, null);
-            case "pow", "mod" -> call(name, "std." + name, args, 2, null);
+            case "ceil", "floor" -> call(name, nullSensitive(name), args, 1, null);
+            case "sqrt" -> call(name, "std.sqrt", args, 1, null);
+            case "pow", "mod" -> call(name, nullSensitive(name), args, 2, null);
             case "random" -> call(name, "ds.math.random", args, 0, null);
             case "randomInt" -> call(name, "ds.math.randomInt", args, 1, null);
             // objects and arrays
@@ -916,12 +1076,34 @@ public class DataWeaveConverter {
             // others
             case "now" -> call(name, "cml.now", args, 0, null);
             case "uuid" -> call(name, "cml.uuid", args, 0, null);
-            case "p" -> call(name, "cml.properties", args, 1, null);
+            case "p" -> args.size() == 1 && leadingText(args.get(0)).startsWith(SECURE_PROPERTY)
+                    ? todo("property of the Mule Secure Configuration Properties module", leadingText(args.get(0)))
+                    : call(name, "cml.properties", args, 1, null);
             case "log" -> emitLog(args);
             case "fail" -> args.size() == 1 ? "error " + operand(args.get(0)) : wrongArguments(name, args);
             case "read", "write" -> emitReadWrite(name, args);
             default -> todo("unknown function", name);
         };
+    }
+
+    // The text an expression starts with, or an empty string
+    private static String leadingText(DataWeaveAst node) {
+        DataWeaveAst n = unwrap(node);
+        if (n instanceof BinaryOp op && "++".equals(op.op())) {
+            return leadingText(op.left());
+        }
+        if (n instanceof Interpolation i) {
+            return leadingText(i.parts().get(0));
+        }
+        return n instanceof StringLit s ? s.value() : "";
+    }
+
+    // The function of orderBy and others with, when it gives a date or time, the key to compare it with
+    private static DataWeaveAst dateKey(DataWeaveAst function) {
+        if (function instanceof Lambda lambda) {
+            return new Lambda(lambda.params(), new FunctionCall(DATE_KEY, List.of(lambda.body())));
+        }
+        return containsDollar(function) ? new FunctionCall(DATE_KEY, List.of(function)) : function;
     }
 
     private String emitReplace(List<DataWeaveAst> args) {
@@ -947,7 +1129,8 @@ public class DataWeaveConverter {
             }
         }
         if (isRegex(args, 1)) {
-            return "ds.replace(" + emit(args.get(0)) + ", " + regex(args.get(1)) + ", " + emit(args.get(2)) + ")";
+            return lib("replaceRegex") + "(ds.replace, " + emit(args.get(0)) + ", " + regex(args.get(1)) + ", "
+                   + emit(args.get(2)) + ")";
         }
         return call("replace", lib("replace"), args, 3, null);
     }
@@ -1259,7 +1442,7 @@ public class DataWeaveConverter {
     private String emitCaseCondition(MatchCase c, String value) {
         List<String> conditions = new ArrayList<>();
         if (c.regex() != null) {
-            conditions.add("std.isString(" + value + ") && ds.matches(" + value + ", " + string(c.regex()) + ")");
+            conditions.add(lib("isString") + "(" + value + ") && ds.matches(" + value + ", " + string(c.regex()) + ")");
         }
         if (c.literal() != null) {
             conditions.add(value + " == " + operand(c.literal()));
@@ -1302,12 +1485,16 @@ public class DataWeaveConverter {
         Map<String, Binding> scope = new HashMap<>();
         Set<String> functions = new HashSet<>();
         StringBuilder sb = new StringBuilder();
+        scopes.push(scope);
         for (DataWeaveAst decl : block.declarations()) {
             if (decl instanceof VarDecl vd) {
                 int arity = vd.value() instanceof Lambda lam ? lam.params().size() : Binding.VALUE;
                 TypeCoercion date = unwrap(vd.value()) instanceof TypeCoercion tc && DATE_TYPES.contains(tc.type())
                         ? tc : null;
-                scope.put(vd.name(), new Binding(jsonnetName(vd.name()), arity, date));
+                // (a variable that can be a date written in a format is not an ISO-8601 string)
+                boolean dateValue = isDateValue(vd.value())
+                        && !anyNode(vd.value(), n -> n instanceof TypeCoercion tc && tc.properties().containsKey("format"));
+                scope.put(vd.name(), new Binding(jsonnetName(vd.name()), arity, date, false, dateValue));
             } else if (decl instanceof FunDecl fd) {
                 if (!functions.add(fd.name())) {
                     sb.append(todoComment("overloaded function", fd.name()));
@@ -1315,7 +1502,6 @@ public class DataWeaveConverter {
                 scope.put(fd.name(), new Binding(jsonnetName(fd.name()), fd.params().size()));
             }
         }
-        scopes.push(scope);
         try {
             List<String> bindings = new ArrayList<>();
             for (DataWeaveAst decl : block.declarations()) {
@@ -1393,6 +1579,12 @@ public class DataWeaveConverter {
     private String lib(String function) {
         needsDataWeaveLib = true;
         return "dw." + function;
+    }
+
+    // A function that fails on null, or gives null when a default catches that
+    private String nullSensitive(String function) {
+        needsDataWeaveLib = true;
+        return (nullable ? "dw.opt." : "dw.") + function;
     }
 
     // A construct that cannot be converted, in place of an expression

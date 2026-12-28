@@ -19,15 +19,20 @@ package org.apache.camel.language.datasonnet;
 import com.datasonnet.document.MediaTypes;
 import org.apache.camel.Exchange;
 import org.apache.camel.RoutesBuilder;
+import org.apache.camel.RuntimeExpressionException;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CmlFunctionsTest extends CamelTestSupport {
@@ -334,6 +339,62 @@ public class CmlFunctionsTest extends CamelTestSupport {
         // any other value than a number is returned as is
         assertEquals("abc", evaluate("cml.formatNumber('abc', '#.00')"));
         assertNull(evaluate("cml.formatNumber(null, '#.00')"));
+        // half up
+        assertEquals("0.13", evaluate("cml.formatNumberLocale(0.125, '0.00', 'en')"));
+        assertEquals("-3", evaluate("cml.formatNumberLocale(-2.5, '0', 'en')"));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
+            "cml.add(0.1, 0.2)                    | 0.3",
+            "cml.add('0.1', 1)                    | 1.1",
+            "cml.subtract(1.1, 1)                 | 0.1",
+            "cml.multiply(19.99, 100)             | 1999",
+            "cml.multiply(1000000007, 1000000009) | 1000000016000000063",
+            "cml.divide(1, 8)                     | 0.125",
+            "cml.divide(cml.toDecimal('12345678901234567'), 1) | 12345678901234567",
+            "cml.mod(5.5, 0.1)                    | 0",
+            "cml.mod(-5, 3)                       | -2",
+            "cml.pow(1.1, 2)                      | 1.21",
+            "cml.pow(2, 100)                      | 1267650600228229401496703205376",
+            "cml.pow(4, 0.5)                      | 2",
+            "cml.pow(2, -1)                       | 0.5",
+            "cml.round(100.5)                     | 101",
+            "cml.round(-2.5)                      | -3",
+            "cml.floor(-1.5)                      | -2",
+            "cml.ceil(1.1)                        | 2",
+            "cml.add(null, 1)                     | null",
+            "cml.round(null)                      | null",
+            "cml.compare(1, 2)                    | -1",
+            "cml.compare('10', 9)                 | 1",
+            "cml.compare('10', '9')               | -1",
+            "cml.compare(cml.toDecimal('12345678901234567'), 5) | 1",
+            "cml.compare(0.3, cml.add(0.1, 0.2))  | 0",
+            "cml.compare(true, false)             | 1",
+            "cml.toString(0.00001)                | \"0.00001\"" })
+    public void testDecimalArithmetic(String expression, String expected) {
+        assertEquals(expected, evaluateJson(expression));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "cml.add('a', 1)", "cml.add([1], 1)", "cml.add(true, 1)", "cml.divide(1, 0)", "cml.mod(1, 0)", "cml.pow(0, -1)",
+            "cml.compare(null, 1)", "cml.compare('a', 1)", "cml.compare([1], [2])" })
+    public void testDecimalArithmeticFails(String expression) {
+        assertThrows(RuntimeExpressionException.class, () -> evaluateJson(expression));
+    }
+
+    @Test
+    public void testDateKey() {
+        assertEquals("[true,true,true,true,false,true]", evaluateJson(
+                "[cml.dateKey('2026-12-28T08:00:00-03:00') > cml.dateKey('2026-12-28T10:00:00Z'),"
+                                                                      + " cml.dateKey('2026-12-28T08:00:00-03:00') == cml.dateKey('2026-12-28T11:00:00Z'),"
+                                                                      + " cml.dateKey('2026-12-28T10:00:00Z') < cml.dateKey('2026-12-28T10:00:00.5Z'),"
+                                                                      + " cml.dateKey('2026-12-28') < cml.dateKey('2026-12-28T00:00:01'),"
+                                                                      + " cml.dateKey('10:00:00-03:00') == cml.dateKey('13:00:00Z'),"
+                                                                      + " cml.dateKey('09:59:59') < cml.dateKey('10:00:00')]"));
+        assertNull(evaluate("cml.dateKey(null)"));
+        assertThrows(RuntimeExpressionException.class, () -> evaluate("cml.dateKey('abc')"));
     }
 
     @Test
@@ -373,6 +434,13 @@ public class CmlFunctionsTest extends CamelTestSupport {
         // a part a date or time does not have is null
         assertNull(evaluate("cml.datePart('12:30:00', 'quarter')"));
         assertNull(evaluate("cml.datePart('2020-05-31', 'hour')"));
+    }
+
+    private String evaluateJson(String expression) {
+        return context.resolveLanguage("datasonnet")
+                .createExpression(expression, new Object[] {
+                        String.class, null, MediaTypes.APPLICATION_JSON_VALUE, MediaTypes.APPLICATION_JSON_VALUE })
+                .evaluate(new DefaultExchange(context), String.class);
     }
 
     private Object evaluate(String expression) {

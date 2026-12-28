@@ -18,7 +18,8 @@
 # Each entry starts with "=== <id> <title>", followed by directives and then the DataWeave script:
 #
 #   @exp <json>        the output DataWeave produces (as JSON, or the XML of an XML output, compared without formatting
-#                      and namespace declarations); "?" = any output, PARSE-ERROR = invalid DataWeave
+#                      and namespace declarations); "?" = any output, PARSE-ERROR = invalid DataWeave,
+#                      FAIL = DataWeave fails when it runs the script, so the converted script must fail too
 #   @in <text>         the body (default: default.json)
 #   @inType / @outType the body and output media types (default: application/json)
 #   @vars / @headers   exchange variables / message headers as a JSON object
@@ -1596,3 +1597,479 @@ payload.customer.email scan /(\w+)@(\w+)/
 === C92 match regex without binding
 @exp "a-code"
 "A123" match { case matches /A\d+/ -> "a-code" else -> "other" }
+=== W001 round to the cent
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 101
+round(payload.rate * 100)
+=== W002 decimal addition
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 0.3
+0.1 + 0.2
+=== W003 decimal multiplication
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 1999
+payload.price * 100
+=== W004 decimal subtraction
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 0.1
+1.1 - 1
+=== W005 decimal comparison
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp true
+0.1 * 3 == 0.3
+=== W006 sum of decimals
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 0.7
+sum(payload.amounts)
+=== W007 sum of a product
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 1
+sum(payload.lines map $.price * $.qty)
+=== W008 sumBy of decimals
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 1
+(payload.lines map ($.price * $.qty)) reduce ($$ + $)
+=== W009 reduce with decimals
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 0.8
+payload.amounts reduce ((x, acc = 0.1) -> acc + x)
+=== W010 average of integers
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 3
+avg([1, 2, 6])
+=== W011 mod of a decimal
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 0
+5.5 mod 0.1
+=== W012 mod of a negative number
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [-2,2]
+[-5 mod 3, 5 mod -3]
+=== W013 pow of a decimal
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 1.21
+1.1 pow 2
+=== W014 pow of a large number
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 1267650600228229401496703205376
+2 pow 100
+=== W015 ceil and floor of a product
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [11,3]
+[ceil(1.1 * 10), floor(0.1 * 30)]
+=== W016 minus of a string
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp -5
+-payload.text
+=== W017 arithmetic with a numeric string
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [6,10,4,2]
+[payload.text + 1, payload.text * 2, payload.text - 1, 10 / payload.text]
+=== W018 array plus element
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1,2,3,4]
+[1, 2] + 3 + 4
+=== W019 array minus element
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1,2]
+[1, 2, 5] - payload.n
+=== W020 object minus key
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp {"b": 2}
+payload.obj - "a"
+=== W021 arithmetic with null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+{ a: 1 + payload.missing }
+=== W022 multiply with null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+payload.missing * 2
+=== W023 array plus null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1,null]
+[1] + payload.missing
+=== W024 minus null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+-payload.missing
+=== W025 arithmetic with null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 5
+(payload.missing + 1) default 5
+=== W026 arithmetic with a coerced null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 7
+(payload.missing.x as Number + 1) default 7
+=== W027 arithmetic with text
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+"a" + 1
+=== W028 arithmetic with a boolean
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+payload.flag * 2
+=== W029 division by zero
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+1 / 0
+=== W030 format rounds half up
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["0.13","0.14","3","-3","1,234.57"]
+[0.125 as String {format: "0.00"}, 0.135 as String {format: "0.00"}, 2.5 as String {format: "0"}, -2.5 as String {format: "0"}, 1234.565 as String {format: "#,##0.00"}]
+=== W031 format of null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+payload.missing as String {format: "0.00"}
+=== W032 concat null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+"rcv-" ++ payload.missing
+=== W033 concat null first
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+payload.missing ++ "x"
+=== W034 concat null in a chain
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+"a" ++ "b" ++ payload.missing ++ "c"
+=== W035 concat null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "x"
+("a" ++ payload.missing) default "x"
+=== W036 concat with null in a lambda and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+(payload.lines map ($.missing ++ "x")) default "failed"
+=== W037 concat array and null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+payload.list ++ payload.missing
+=== W038 concat array and string
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+payload.list ++ "x"
+=== W039 concat string and object
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+"x" ++ payload.obj
+=== W040 concat numbers
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["12","5","1a","truea","a0.00001","a1.5"]
+[1 ++ 2, payload.n ++ "", 1 ++ "a", payload.flag ++ "a", "a" ++ 0.00001, "a" ++ 1.50]
+=== W041 concat a long chain
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "5-5-19.99"
+payload.text ++ "-" ++ payload.n ++ "-" ++ payload.price
+=== W042 interpolate null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+"x$(payload.missing)"
+=== W043 interpolate null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "none"
+"x$(payload.missing)" default "none"
+=== W044 interpolate a default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "x"
+"x$(payload.missing default '')"
+=== W045 interpolate an array
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+"x$(payload.list)"
+=== W046 interpolate numbers and booleans
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "519.99 true"
+"$(payload.n)$(payload.price) $(payload.flag)"
+=== W047 null key
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+{ (payload.missing): 1 }
+=== W048 join null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+["a", null] joinBy "-"
+=== W049 group by null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+[1, 2] groupBy payload.missing
+=== W050 coerce null to a string
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+{ a: payload.missing as String }
+=== W051 coerce null to a number
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+{ a: payload.missing as Number }
+=== W052 coerce null to a boolean
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+payload.missing as Boolean
+=== W053 coerce null to a date
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+payload.missing as Date
+=== W054 coerce null to a string and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "x"
+payload.missing as String default "x"
+=== W055 coerce null to a number and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 5
+(payload.missing as Number) default 5
+=== W056 regex replace of null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp null
+payload.missing replace /a/ with "b"
+=== W057 regex replace of null and default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "x"
+(payload.missing replace /a/ with "b") default "x"
+=== W058 regex replace of a number
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "6"
+payload.n replace /5/ with "6"
+=== W059 regex replace with a dollar
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "a$1b"
+"a1b" replace /(\d)/ with "\$1"
+=== W060 regex replace with a backslash
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "ax\\yb"
+"a1b" replace /1/ with "x\\y"
+=== W061 regex replace with null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+"a1b" replace /1/ with payload.missing
+=== W062 string replace with a number
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "a5b"
+"a1b" replace "1" with 5
+=== W063 regex functions on null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [false,null,[],false,null]
+[payload.missing matches /a/, payload.missing scan /a/, payload.missing find /a/, payload.missing contains /a/, payload.missing splitBy /a/]
+=== W064 string functions on a number
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["5","5",1,4,true,true]
+[upper(5), trim(5), sizeOf(5), sizeOf(12.50), 5 startsWith "5", 12345 contains "3"]
+=== W065 date-times with another offset
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp false
+(payload.brt as DateTime) <= (payload.utc as DateTime)
+=== W066 date-times of the same instant
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [true,false]
+[(payload.brt as DateTime) == (payload.same as DateTime), (payload.brt as DateTime) != (payload.same as DateTime)]
+=== W067 date-times with a fraction
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp true
+|2026-12-28T10:00:00Z| < |2026-12-28T10:00:00.5Z|
+=== W068 date-time and a string
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp true
+payload.utc < (payload.brt as DateTime)
+=== W069 date and date-time
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [true,false,true]
+[|2026-12-28| < |2026-12-28T10:00:00Z|, |2026-12-28| == |2026-12-28T00:00:00Z|, |2026-12-28| > |2026-12-27T23:30:00Z|]
+=== W070 times with an offset
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [false,false,true]
+[|10:00:00-03:00| < |12:00:00Z|, |10:00:00-03:00| == |13:00:00Z|, |23:00:00-03:00| > |23:30:00Z|]
+=== W071 date-time plus a period compared
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp true
+((payload.same as DateTime) - |PT1H|) < (payload.brt as DateTime)
+=== W072 date-time variable compared
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp false
+do { var due = (payload.utc as DateTime) + |PT30M| --- (payload.brt as DateTime) < due }
+=== W073 date-time with a default compared
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp true
+((payload.missing as DateTime) default (payload.utc as DateTime)) < (payload.brt as DateTime)
+=== W074 date-time compared with null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [false,true]
+[(payload.utc as DateTime) == null, (payload.utc as DateTime) != null]
+=== W075 order by date-time
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["2026-12-28T10:00:00Z","2026-12-28T08:00:00-03:00"]
+[payload.brt, payload.utc] orderBy ($ as DateTime)
+=== W076 order by date-time lambda
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["2026-12-28T10:00:00Z","2026-12-28T08:00:00-03:00"]
+[payload.brt, payload.utc] orderBy ((d) -> d as DateTime)
+=== W077 max by date-time
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "2026-12-28T08:00:00-03:00"
+[payload.utc, payload.brt] maxBy ($ as DateTime)
+=== W078 min by date-time
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "2026-12-28T10:00:00Z"
+[payload.brt, payload.utc] minBy ((d) -> d as DateTime)
+=== W079 distinct by date-time
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["2026-12-28T08:00:00-03:00","2026-12-28T10:00:00Z"]
+[payload.brt, payload.same, payload.utc] distinctBy ($ as DateTime)
+=== W080 max of date-times
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "2026-12-28T08:00:00-03:00"
+max([|2026-12-28T08:00:00-03:00|, |2026-12-28T10:00:00Z|])
+=== W081 min of mapped date-times
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "2026-12-28T10:00:00Z"
+min([payload.brt, payload.utc] map ($ as DateTime))
+=== W082 large number
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp {"id": 12345678901234567,"list": [3,12345678901234567,-5]}
+{ id: payload.id, list: payload.list }
+=== W083 large number literal
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 12345678901234567
+12345678901234567
+=== W084 large number equals a literal
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [true,false,false]
+[payload.id == 12345678901234567, payload.id == 12345678901234568, payload.id == payload.id2]
+=== W085 large number compared
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [true,true,false,false,true,true]
+[payload.id > 5, 5 < payload.id, payload.id < 5, payload.id >= payload.id2, payload.id > 5.5, (-payload.id) < 0]
+=== W086 large number calculated
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [12345678901234568,24691357802469134,1,7]
+[payload.id + 1, payload.id * 2, payload.id - 12345678901234566, payload.id mod 10]
+=== W087 large number divided and rounded
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [1234567890123457,1234567890123456,1234567890123457]
+[round(payload.id / 10), floor(payload.id / 10), ceil(payload.id / 10)]
+=== W088 large number absolute value
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 12345678901234567
+abs(-payload.id)
+=== W089 large number is a Number
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [true,false,true,false,true,false]
+[payload.id is Number, payload.id is String, isInteger(payload.id), isEven(payload.id), isOdd(payload.id), isDecimal(payload.id)]
+=== W090 large number typeOf
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "Number"
+typeOf(payload.id)
+=== W091 large number matched
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "number"
+payload.id match { case is String -> "text" case is Number -> "number" else -> "?" }
+=== W092 large number as text
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["12345678901234567","12345678901234567","12345678901234567","12345678901234567","123456789012345671"]
+[payload.id as String, payload.id ++ "", "$(payload.id)", upper(payload.id), payload.id ++ 1]
+=== W093 large number size
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 17
+sizeOf(payload.id)
+=== W094 large string as number
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 12345678901234567
+"12345678901234567" as Number
+=== W095 large numbers ordered
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [-5,3,12345678901234567]
+payload.list orderBy $
+=== W096 large numbers ordered descending
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [12345678901234567,3,-5]
+payload.list orderBy -$
+=== W097 large number max and min
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [12345678901234567,-5]
+[max(payload.list), min(payload.list)]
+=== W098 large number maxBy
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 12345678901234567
+payload.list maxBy $
+=== W099 large numbers summed
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp 12345678901234565
+sum(payload.list)
+=== W100 large numbers joined
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "3-12345678901234567--5"
+payload.list joinBy "-"
+=== W101 large number formatted
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp "12,345,678,901,234,567"
+payload.id as String {format: "#,###"}
+=== W102 compare a numeric string with a number
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [true,false,true,true,false]
+["10" > 9, "10" < 9, 9 < "10", payload.text >= 5, payload.text == 5]
+=== W103 compare strings
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [false,true]
+["10" > "9", "a" < "b"]
+=== W104 compare booleans
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp true
+true > false
+=== W105 compare null
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+payload.missing > 1
+=== W106 compare text with a number
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+"a" > 1
+=== W107 round and absolute value of a string
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [3,2.5,3,true,true]
+[round("2.5"), abs("-2.5"), ceil("2.1"), isEven("4"), isInteger("5")]
+=== W108 minus covers the arithmetic after it
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [-8,-2,-15,-3,-30,-4,-4]
+[-payload.n + 3, -payload.n - 3, -payload.n * 3, 3 + -payload.n + 1, payload.n * -payload.n + 1, -sizeOf(payload.list) + 1, -(1) + 3]
+=== W109 minus of a number literal
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [-2,-8,1.5,1,3]
+[-5 + 3, -5 - 3, -1.5 + 3, 2 -1, 2 - -1]
+=== W110 minus of a number literal as text
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp ["-5","-5a"]
+[-5 as String, -5 ++ "a"]
+=== W111 minus stops at an infix function
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [-2,-5,"-5a"]
+[-payload.n mod 3, -payload.n default 3, (-payload.n ++ "a")]
+=== W112 minus covers a comparison
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp FAIL
+-payload.n < 0
+=== W113 minus in a lambda
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [-4,-2,-3]
+[3, 1, 2] map -$ + 1
+=== W114 not covers and
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [true,true,true]
+[not payload.flag and false, not (payload.flag) and false, not isEmpty(payload.list) and false]
+=== W115 not covers or
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp false
+not payload.flag or true
+=== W116 not covers a comparison
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [false,false,true]
+[not payload.n == 5, not payload.n > 3 and true, not payload.n is String]
+=== W117 not stops at default
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp false
+not payload.flag default true
+=== W118 exclamation mark binds strong
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [false,true,true]
+[!payload.flag and false, !payload.flag or true, !payload.flag == false]
+=== W119 not in a filter
+@in {"id":12345678901234567,"id2":12345678901234569,"text":"5","n":5,"price":19.99,"rate":1.005,"none":null,"list":[3,12345678901234567,-5],"amounts":[0.1,0.2,0.4],"lines":[{"price":0.1,"qty":3},{"price":0.7,"qty":1}],"flag":true,"brt":"2026-12-28T08:00:00-03:00","same":"2026-12-28T11:00:00Z","utc":"2026-12-28T10:00:00Z","obj":{"a":1,"b":2}}
+@exp [2,3]
+[1, 2, 3] filter not $ == 1 and true

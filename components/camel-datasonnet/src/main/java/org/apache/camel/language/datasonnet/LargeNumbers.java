@@ -27,6 +27,7 @@ import java.util.regex.Pattern;
 import com.datasonnet.document.DefaultDocument;
 import com.datasonnet.document.Document;
 import com.datasonnet.document.MediaType;
+import com.datasonnet.jsonnet.Val;
 import com.datasonnet.plugins.DefaultJSONFormatPlugin;
 import com.datasonnet.plugins.DefaultPlainTextFormatPlugin;
 import com.datasonnet.plugins.DefaultXMLFormatPlugin$;
@@ -117,6 +118,17 @@ final class LargeNumbers {
         }
         Matcher matcher = MARKED.matcher(text);
         return matcher.matches() ? new BigDecimal(matcher.group(1)) : null;
+    }
+
+    /**
+     * The DataSonnet value of a number: a number when it is below 2^53, else the text that keeps all its digits.
+     */
+    static Val toVal(BigDecimal number) {
+        if (number.abs().compareTo(MAX_SAFE_INTEGER) < 0 || number.scale() < -MAX_EXPONENT
+                || number.precision() > 2 * MAX_EXPONENT) {
+            return new Val.Num(number.doubleValue());
+        }
+        return new Val.Str(mark(number.scale() < 0 ? number.setScale(0) : number));
     }
 
     private static Value read(String json) {

@@ -45,6 +45,30 @@ class DataWeaveAutoDetectTest extends CamelTestSupport {
         JSONAssert.assertEquals("{\"greeting\": \"Hello, Camel\"}", response, true);
     }
 
+    /**
+     * A script that an older version of Camel converted imports the library without the cml functions.
+     */
+    @Test
+    void testScriptConvertedByOlderVersion() throws Exception {
+        String script = """
+                local dw = import 'camel-dataweave.libsonnet';
+                {
+                  sum: dw.sum(body.n), avg: dw.avg(body.n), round: dw.round(2.5), abs: dw.abs(-1), even: dw.isEven(2),
+                  max: dw.max(body.n), sorted: dw.orderBy(body.n, function(x, i) -x), minus: dw.minus(5, 2),
+                  text: "a" + dw.str(1) + dw.toString(1.5), join: dw.joinBy(body.n, "-"), missing: dw.toString(null),
+                  integer: dw.isInteger(1.5), none: dw.default(dw.sum(null), 0)
+                }""";
+        String result = context.resolveLanguage("datasonnet")
+                .createExpression(script, new Object[] {
+                        String.class, null, MediaTypes.APPLICATION_JSON_VALUE, MediaTypes.APPLICATION_JSON_VALUE })
+                .evaluate(createExchangeWithBody("{\"n\": [1, 5, 3]}"), String.class);
+        JSONAssert.assertEquals("""
+                {
+                  "sum": 9, "avg": 3, "round": 3, "abs": 1, "even": true, "max": 5, "sorted": [5, 3, 1], "minus": 3,
+                  "text": "a11.5", "join": "1-5-3", "missing": null, "integer": false, "none": 0
+                }""", result, true);
+    }
+
     @Override
     protected RoutesBuilder createRouteBuilder() {
         return new RouteBuilder() {

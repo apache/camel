@@ -243,7 +243,7 @@ The `ds.read` function of DataSonnet does the same for a value that is already a
 |cml.toBoolean(value) |`cml.toBoolean('true')` |Converts a string (`true`/`false`/`yes`/`no`/`1`/`0`) or number to boolean. Returns null for null input.
 |===
 
-[summary="cml.now, nowFmt, formatDate, formatDateLocale, parseDate, formatNumber, parseDateTime, dateAdd with ISO-8601 periods, datePart",summary-hash=d970a4e1]
+[summary="cml.now, nowFmt, formatDate, formatDateLocale, parseDate, dateKey, formatNumber, parseDateTime, dateAdd with ISO-8601 periods, datePart",summary-hash=fbec8788]
 === Date/Time Functions
 
 [width="100%",cols="20%,30%,50%",options="header",]
@@ -260,7 +260,9 @@ The `ds.read` function of DataSonnet does the same for a value that is already a
 
 |cml.parseDate(value, format) |`cml.parseDate('20/03/2026', 'dd/MM/yyyy')` |Parses a date string into epoch milliseconds. Returns null for null input.
 
-|cml.formatNumber(value, format) |`cml.formatNumber(1234.5, '#,##0.00')` |Formats a number with a `java.text.DecimalFormat` pattern, in the default locale. Any other value (such as a string) is returned as is.
+|cml.dateKey(value) |`cml.dateKey(body.a) < cml.dateKey(body.b)` |A string for an ISO-8601 date or time that sorts in the order of time, to compare or sort dates and times with different UTC offsets. Two date-times of the same instant have the same key. Returns null for null input.
+
+|cml.formatNumber(value, format) |`cml.formatNumber(1234.5, '#,##0.00')` |Formats a number with a `java.text.DecimalFormat` pattern (rounded half up), in the default locale. Any other value (such as a string) is returned as is.
 
 |cml.formatNumberLocale(value, format, locale) |`cml.formatNumberLocale(1234.5, '#,##0.00', 'de')` |Like `cml.formatNumber`, in the given locale (a language tag such as `en` or `de-DE`).
 
@@ -271,15 +273,39 @@ The `ds.read` function of DataSonnet does the same for a value that is already a
 |cml.datePart(value, part) |`cml.datePart('2020-01-31', 'year')` |A part of an ISO-8601 date or time: `year`, `month`, `day`, `hour`, `minutes`, `seconds`, `milliseconds`, `nanoseconds`, `dayOfWeek`, `dayOfYear`, `quarter`, `offsetSeconds` or `timezone`. Returns null for null input.
 |===
 
-[summary="cml.sqrt, the square root of a number; null for null input",summary-hash=b7752fb8]
+[summary="cml.add, subtract, multiply, divide, mod and pow with exact decimals (0.1 + 0.2 is 0.3), round, floor, ceil, compare, sqrt",summary-hash=43d94d63]
 === Math Functions
 
 [width="100%",cols="20%,30%,50%",options="header",]
 |===
 |Function |Example |Description
 
+|cml.add(a, b) |`cml.add(0.1, 0.2)` |The sum: `0.3`. The operators of DataSonnet calculate with doubles, where `0.1 + 0.2` is `0.30000000000000004`.
+
+|cml.subtract(a, b) |`cml.subtract(1.1, 1)` |The difference: `0.1`.
+
+|cml.multiply(a, b) |`cml.multiply(body.price, 100)` |The product.
+
+|cml.divide(a, b) |`cml.divide(10, 4)` |The quotient, with up to 34 digits. Fails when `b` is zero.
+
+|cml.mod(a, b) |`cml.mod(5.5, 0.1)` |The remainder, with the sign of `a`. Fails when `b` is zero.
+
+|cml.pow(a, b) |`cml.pow(1.1, 2)` |`a` to the power `b`: `1.21`.
+
+|cml.round(value) |`cml.round(2.5)` |The nearest integer, half up (`-2.5` is `-3`).
+
+|cml.floor(value) |`cml.floor(1.9)` |The largest integer that is not larger.
+
+|cml.ceil(value) |`cml.ceil(1.1)` |The smallest integer that is not smaller.
+
+|cml.compare(a, b) |`cml.compare(body.id, 0) > 0` |`-1`, `0` or `1` when `a` is less than, equal to or greater than `b`: two numbers, two strings or two booleans. Fails on null.
+
 |cml.sqrt(value) |`cml.sqrt(body.x)` |Computes the square root of a number. Returns null for null input.
 |===
+
+These functions calculate with decimal numbers, also with numbers that are <<_large_numbers,too large>> for DataSonnet, and
+accept a string with a number (`'10'`). Apart from `cml.compare` they return null when an argument is null. The result is an
+ordinary number, rounded to 15 to 17 digits, or a large number.
 
 [summary="cml.uuid for a random UUID string, and cml.typeOf for the type name of a value",summary-hash=2d93f6e5]
 === Utility Functions
@@ -432,7 +458,7 @@ YAML::
 ----
 ====
 
-[summary="Numbers from 2^53 with more than 15 digits, such as long ids: written with all digits, no arithmetic, cml.toString",summary-hash=ed4fd3b3]
+[summary="Numbers from 2^53 with more than 15 digits, such as long ids: written with all digits, no arithmetic, cml.toString",summary-hash=d6044618]
 === Large numbers
 
 A number in DataSonnet is a double, as in JavaScript, which does not have every integer from 2^53 (9007199254740992) on.
@@ -442,8 +468,9 @@ as a `Map` body, the rows of the SQL component, a header or a variable:
 
 * It is written as the same number, also in another format, and as a `Long` or `BigInteger` in a Java object. In a longer
   text, such as `'id-' + body.id`, it is its digits.
-* A script cannot calculate with it, or compare it with a number in the script: `body.id + 1`, `body.id % 10` and
-  `body.id > 5` fail, and `body.id == 5` is `false`.
+* The operators cannot calculate with it, or compare it with a number in the script: `body.id + 1`, `body.id % 10` and
+  `body.id > 5` fail, and `body.id == 5` is `false`. Use <<_math_functions,functions>> such as `cml.add(body.id, 1)` and
+  `cml.compare(body.id, 5) > 0`.
 * It can be compared with another such number of the input: `body.id == body.parentId`.
 * A script sees it as a string with some hidden characters: `std.isNumber(body.id)` is `false`, while `cml.typeOf(body.id)`
   is `number`. Use `cml.toString` before you compare it with a string, or give
@@ -736,12 +763,15 @@ camel transform dataweave --input my-transform.dwl --output my-transform.ds
 camel transform dataweave --input src/main/resources/dwl/ --output src/main/resources/ds/
 ----
 
-[summary="DataWeave null semantics kept via camel-dataweave.libsonnet (dw); DataWeaveConversionException on invalid or unknown constructs; CLI TODO",summary-hash=a75fff9d]
+[summary="DataWeave null semantics kept via camel-dataweave.libsonnet (dw); DataWeaveConversionException on invalid or unknown constructs; CLI TODO",summary-hash=040135e3]
 === How DataWeave is converted
 
 The converted script keeps the DataWeave semantics, which differ from plain Jsonnet in important ways. For example, in
 DataWeave a missing field, an index out of range or a selector on `null` gives `null`, a field selector on an array
-selects the field of every element (`payload.items.price`), and most functions accept `null`. The converted script uses
+selects the field of every element (`payload.items.price`), and most functions accept `null`. DataWeave calculates with
+decimal numbers (`0.1 + 0.2` is `0.3`), compares date-times by their instant, uses a string with a number as a number in
+`payload.qty * 2`, and fails on `null` in arithmetic, `++`, a string interpolation and a coercion, unless a `default`
+follows. The converted script uses
 the `camel-dataweave.libsonnet` library of camel-datasonnet for these semantics (imported as `dw`), DataSonnet's `ds` library,
 and the `cml` functions above.
 
@@ -752,7 +782,7 @@ The conversion either produces a script that gives the same result as the DataWe
   to start with a `DataWeaveConversionException`, instead of running a script that gives a different result.
   The CLI transpiler emits such constructs as a `TODO` comment and `null`, and reports how many need manual review.
 
-[summary="Converted header, selectors, Mule payload, vars and attributes, operators, functions, XML input and output, coercion; what is not converted",summary-hash=4919cbc8]
+[summary="Converted header, selectors, Mule payload, vars and attributes, operators, functions, XML input and output, coercion; what is not converted",summary-hash=8a0d995b]
 === Supported Constructs
 
 - *Header*: `%dw`, `output` (JSON, XML, CSV, Java and text; for JSON the writer properties `skipNullOn`, `indent` and
@@ -799,12 +829,16 @@ The conversion either produces a script that gives the same result as the DataWe
   `as Date`, `as DateTime`, `as LocalDateTime`, `as Time` and `as LocalTime` (with or without `format`), date literals
   such as `|2020-01-31|`, date arithmetic with periods such as `|P1D|`, and the parts of a date such as `.year`.
   Dates and times are ISO-8601 strings in the converted script; as in DataWeave, a date coerced with a format is
-  written in that format. Numbers and dates are formatted in the default locale (as DataWeave does), unless the
+  written in that format. Date-times compare and sort by their instant where the script says that a value is a date (a
+  coercion, a literal, `now()`, or a variable with one of these). Numbers and dates are formatted in the default locale (as DataWeave does), unless the
   coercion has a `locale` property.
 
 The expected output of the DataWeave scripts in the tests of the conversion is verified with the DataWeave CLI.
 
-These constructs are not converted (the conversion fails): the `update` operator, `try` (`dw::Runtime`), overloaded
+A decimal number of the result has 15 to 17 digits, where DataWeave has 34 (`1 / 3`).
+
+These constructs are not converted (the conversion fails): secure properties (`p("secure::name")`), a period from two dates
+(`date - date`), comparing a date with a string literal, the `update` operator, `try` (`dw::Runtime`), overloaded
 functions, custom modules, `as` with a custom type, the `..@` selector, a namespace prefix that is not declared, and
 writer properties other than the ones listed above.
 
