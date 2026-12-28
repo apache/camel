@@ -82,6 +82,16 @@ public final class About {
     public record Model(String purpose, String purposeFrom, List<In> in, List<RouteLine> routes, List<Out> out) {
     }
 
+    /**
+     * A route of the running integration.
+     *
+     * @param routeId its ID, the one Camel gave it (route1) when the sources give it none
+     * @param source  where it was loaded from, with the line: file:Orders.java:7
+     * @param from    the endpoint it consumes from
+     */
+    public record RunningRoute(String routeId, String source, String from) {
+    }
+
     // the names of a README, in the order they are taken
     private static final List<String> README_NAMES = List.of("readme.md", "readme.adoc", "readme.txt", "readme");
     // shorter than this is no description (a link, a word)
@@ -132,6 +142,103 @@ public final class About {
             }
         }
         return new Model(p != null ? p[0] : null, p != null ? p[1] : null, in, routes, out);
+    }
+
+    /**
+     * The model with the IDs of the running integration (CAMEL-28952). A route without an ID is named by its file and
+     * line in the sources, and the runtime knows it as route1: under that name its numbers are found. The runtime has
+     * where it loaded each route from, which is a line of the route but not always its first one (the from of a YAML or
+     * XML route). A route the sources have once and the runtime several times (in a loop) becomes one line for each.
+     */
+    public static Model named(Model m, ProjectOverview.Overview o, List<RunningRoute> running) {
+        Set<String> ids = new LinkedHashSet<>();
+        o.flows().stream().map(ProjectRoutes.Route::id).filter(id -> id != null).forEach(ids::add);
+        Map<String, List<RunningRoute>> byKey = new LinkedHashMap<>();
+        for (RunningRoute r : running) {
+            if (r.routeId() != null && !ids.contains(r.routeId())) {
+                ProjectRoutes.Route route = routeAt(o, r.source());
+                if (route != null && (route.id() == null || route.id().isBlank())) {
+                    byKey.computeIfAbsent(route.key(), k -> new ArrayList<>()).add(r);
+                }
+            }
+        }
+        if (byKey.isEmpty()) {
+            return m;
+        }
+        List<In> in = new ArrayList<>();
+        for (In e : m.in()) {
+            List<RunningRoute> names = byKey.getOrDefault(String.valueOf(e.route()), List.of());
+            if (names.isEmpty()) {
+                in.add(e);
+            }
+            for (RunningRoute r : names) {
+                // the endpoint tells the routes of a loop apart
+                String label = names.size() > 1 && r.from() != null ? AboutReport.baseUri(r.from()) : e.label();
+                in.add(new In(e.kind(), label, r.routeId()));
+            }
+        }
+        List<RouteLine> routes = new ArrayList<>();
+        for (RouteLine l : m.routes()) {
+            List<RunningRoute> names = byKey.getOrDefault(l.routeId(), List.of());
+            if (names.isEmpty()) {
+                routes.add(l);
+            }
+            for (RunningRoute r : names) {
+                String from = names.size() > 1 && r.from() != null && r.from().indexOf(':') > 0
+                        ? r.from().substring(0, r.from().indexOf(':')) : l.from();
+                routes.add(new RouteLine(r.routeId(), l.depth(), l.how(), from, l.steps()));
+            }
+        }
+        List<Out> out = new ArrayList<>();
+        for (Out s : m.out()) {
+            List<RunningRoute> names = byKey.getOrDefault(String.valueOf(s.route()), List.of());
+            if (names.isEmpty()) {
+                out.add(s);
+            }
+            for (RunningRoute r : names) {
+                out.add(new Out(s.category(), s.uri(), s.direction(), r.routeId()));
+            }
+        }
+        return new Model(m.purpose(), m.purposeFrom(), in, routes, out);
+    }
+
+    /** The route of the sources that has the location of the runtime (file:Orders.java:7) in it, or null. */
+    private static ProjectRoutes.Route routeAt(ProjectOverview.Overview o, String source) {
+        int colon = source != null ? source.lastIndexOf(':') : -1;
+        if (colon <= 0 || !source.substring(colon + 1).matches("\\d{1,9}")) {
+            return null;
+        }
+        int line = Integer.parseInt(source.substring(colon + 1));
+        String path = source.substring(0, colon).replace('\\', '/');
+        String file = null;
+        for (ProjectRoutes.Route r : o.flows()) {
+            if (r.file() == null || r.file().equals(file)) {
+                continue;
+            }
+            // file:Orders.java, file:/work/shop/Orders.java, classpath:camel/orders.yaml of src/main/resources
+            String name = r.file().replace('\\', '/');
+            String bare = path.replaceFirst("^(?:file|classpath):/{0,3}", "");
+            if (path.equals("file:" + name)) {
+                file = r.file();
+                break;
+            }
+            if (bare.equals(name) || bare.endsWith("/" + name) || name.endsWith("/" + bare)) {
+                if (file != null) {
+                    // two files it can be
+                    return null;
+                }
+                file = r.file();
+            }
+        }
+        ProjectRoutes.Route answer = null;
+        for (ProjectRoutes.Route r : o.flows()) {
+            // an operation of the REST DSL and an error handler are no routes of the runtime
+            if (r.file() != null && r.file().equals(file) && r.restVerb() == null && !"errorHandler".equals(r.kind())
+                    && r.line() <= line && (answer == null || r.line() > answer.line())) {
+                answer = r;
+            }
+        }
+        return answer;
     }
 
     private static void routeLines(

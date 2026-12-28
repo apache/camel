@@ -601,7 +601,7 @@ public final class AuthoringTools {
                         result.put("purpose", about.purpose());
                         result.put("purposeFrom", about.purposeFrom());
                     }
-                    JsonObject running = AboutReport.running(dir, about);
+                    JsonObject running = AboutReport.running(dir, overview, about);
                     if (running != null) {
                         result.put("running", running);
                     }

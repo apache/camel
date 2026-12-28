@@ -180,7 +180,11 @@ final class AboutView {
                 ProjectOverview.Overview o = ProjectOverview.analyze(d, ArchitectureView.catalog());
                 // how the routes reach each other as the runtime has it, a hop over a broker included
                 RuntimeLinks rl = runtimeLinks(info);
-                About.Model m = rl != null ? rl.apply(About.of(d, o), info) : About.of(d, o);
+                // a route without an id has the one Camel gave it, as everywhere else in the TUI
+                List<About.RunningRoute> running = info.routes.stream()
+                        .map(r -> new About.RunningRoute(r.routeId, r.source, r.from)).toList();
+                About.Model named = About.named(About.of(d, o), o, running);
+                About.Model m = rl != null ? rl.apply(named, info) : named;
                 Path r = About.readme(d);
                 onRenderThread.accept(() -> {
                     links = rl;
@@ -1085,8 +1089,15 @@ final class AboutView {
                 outTargets.add(null);
             }
             Long hits = outHits(info, s.uri(), s.route());
-            out.add(Line.from(Span.raw(" " + icon(s.category()) + " "), Span.styled(shortUri(s.uri()), Style.EMPTY.bold()),
-                    Span.styled(hits != null ? "  " + hits : "", Theme.success())));
+            String count = hits != null ? "  " + hits : "";
+            // a long URI, such as a SQL statement, leaves room for its count: 4 for the icon and the space around it
+            String uri = shortUri(s.uri());
+            int most = Math.max(10, outWidth - 4 - count.length());
+            if (uri.length() > most) {
+                uri = uri.substring(0, most - 1) + "…";
+            }
+            out.add(Line.from(Span.raw(" " + icon(s.category()) + " "), Span.styled(uri, Style.EMPTY.bold()),
+                    Span.styled(count, Theme.success())));
             outTargets.add(new Target(s.route(), s.uri()));
             List<Span> from = new ArrayList<>();
             from.add(Span.styled("    from " + s.route(), Theme.muted()));

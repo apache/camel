@@ -884,10 +884,14 @@ public final class ProjectRoutes {
     // ---- XML ----
 
     private static final class XmlReader {
+        private static final Pattern NO_ELEMENTS = Pattern.compile("<!--.*?-->|<!\\[CDATA\\[.*?]]>", Pattern.DOTALL);
+
         private final String file;
         private final String content;
         private final CamelCatalog catalog;
         private final List<Route> routes = new ArrayList<>();
+        // the content without its comments and CDATA, at the same offsets: an element in them is none
+        private String elements;
 
         XmlReader(String file, String content, CamelCatalog catalog) {
             this.file = file;
@@ -961,7 +965,7 @@ public final class ProjectRoutes {
                 consumes.add(endpoint("kamelet:" + id, null, false, catalog));
             }
             routes.add(new Route(
-                    id, kind, description, attr(e, "group"), file, lineOf(template != null ? "routeTemplate" : "route", id),
+                    id, kind, description, attr(e, "group"), file, lineOf(template != null ? template : e),
                     "xml", false, from, consumes, produces, steps, -1, 0, null, null, logOnly(e),
                     attr(template != null ? template : e, "note"), decisions(e)));
         }
@@ -1046,7 +1050,7 @@ public final class ProjectRoutes {
                 }
             }
             if (!produces.isEmpty()) {
-                int line = lineOf(localName(e), null);
+                int line = lineOf(e);
                 routes.add(new Route(
                         ERROR_HANDLER_PREFIX + file + ":" + line, "errorHandler", label, null, file, line, "xml", false,
                         null, List.of(), produces.stream().map(Endpoint::asOnError).toList(), 0, -1, 0, null, null,
@@ -1099,8 +1103,7 @@ public final class ProjectRoutes {
             String base = attr(rest, "path");
             Element openApi = firstChild(rest, "openApi");
             if (openApi != null && attr(openApi, "specification") != null) {
-                routes.add(RestContracts.contract(attr(openApi, "specification"), base, file, lineOf("rest", null),
-                        "xml"));
+                routes.add(RestContracts.contract(attr(openApi, "specification"), base, file, lineOf(rest), "xml"));
             }
             NodeList children = rest.getChildNodes();
             for (int i = 0; i < children.getLength(); i++) {
@@ -1113,25 +1116,28 @@ public final class ProjectRoutes {
                     add(produces, endpoint(attr(to, "uri"), null, false, catalog));
                 }
                 routes.add(new Route(
-                        attr(op, "id"), "rest", attr(op, "description"), null, file, lineOf("rest", null),
+                        attr(op, "id"), "rest", attr(op, "description"), null, file, lineOf(rest),
                         "xml", false, null, List.of(), produces, 1, -1, 0, localName(op).toUpperCase(Locale.ROOT),
                         joinPath(base, attr(op, "path")), false, null));
             }
         }
 
-        /** The line of the element that starts the route, found by its id in the text (DOM keeps no lines). */
-        private int lineOf(String element, String id) {
-            int at = -1;
-            if (id != null) {
-                Matcher m = Pattern.compile("<(?:\\w+:)?" + element + "\\b[^>]*\\bid\\s*=\\s*[\"']" + Pattern.quote(id)
-                                            + "[\"']")
-                        .matcher(content);
-                if (m.find()) {
-                    at = m.start();
-                }
+        /**
+         * The line of an element: DOM keeps no lines, so it is the same one of its name in the text, in document order.
+         */
+        private int lineOf(Element element) {
+            String name = localName(element);
+            NodeList same = element.getOwnerDocument().getElementsByTagNameNS("*", name);
+            if (elements == null) {
+                elements = NO_ELEMENTS.matcher(content).replaceAll(m -> m.group().replaceAll("[^\\r\\n]", " "));
             }
-            if (at < 0) {
-                at = Math.max(0, content.indexOf("<" + element));
+            Matcher m = Pattern.compile("<(?:[\\w.-]+:)?" + Pattern.quote(name) + "(?=[\\s/>])").matcher(elements);
+            int at = 0;
+            for (int i = 0; i < same.getLength() && m.find(); i++) {
+                at = m.start();
+                if (same.item(i) == element) {
+                    break;
+                }
             }
             return lineAt(content, at);
         }

@@ -22,7 +22,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 import org.apache.camel.dsl.jbang.core.commands.ai.About;
 import org.apache.camel.dsl.jbang.core.commands.ai.AboutReport;
@@ -109,39 +108,20 @@ final class ObservedOuts {
         if (lineUri.endsWith(MORE)) {
             return endpointBaseUri.startsWith(lineUri.substring(0, lineUri.length() - MORE.length()));
         }
-        int placeholder = lineUri.indexOf("{{");
-        if (placeholder > 0 && lineUri.lastIndexOf(':', placeholder) > 0) {
-            // only after a scheme as written: {{ship.url}} can be any endpoint
-            return placeholders(lineUri).matcher(endpointBaseUri).matches();
-        }
-        return lineUri.equals(endpointBaseUri);
+        return AboutReport.matches(lineUri, endpointBaseUri);
     }
 
-    /** Whether a route names the endpoint with a property placeholder, the endpoint being what the runtime resolved. */
+    /**
+     * Whether a route names the endpoint with a property placeholder or cut off as it is long, the endpoint being what
+     * the runtime resolved.
+     */
     private static boolean named(List<About.Out> known, String routeId, String base) {
         for (About.Out o : known) {
-            if (routeId.equals(o.route()) && o.uri() != null && o.uri().contains("{{")
+            if (routeId.equals(o.route()) && o.uri() != null
                     && matches(AboutReport.baseUri(o.uri()), base)) {
                 return true;
             }
         }
         return false;
-    }
-
-    private static Pattern placeholders(String uri) {
-        StringBuilder regex = new StringBuilder();
-        int i = 0;
-        int start = uri.indexOf("{{");
-        while (start >= 0) {
-            int end = uri.indexOf("}}", start);
-            if (end < 0) {
-                break;
-            }
-            regex.append(Pattern.quote(uri.substring(i, start))).append(".+?");
-            i = end + 2;
-            start = uri.indexOf("{{", i);
-        }
-        regex.append(Pattern.quote(uri.substring(i)));
-        return Pattern.compile(regex.toString());
     }
 }
