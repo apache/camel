@@ -3413,6 +3413,25 @@ when it normalizes the uri of an endpoint. A `toD` that camel-undertow optimizes
 from its uri. A class of your own that extends `HttpSendDynamicAware` of camel-http-base can get the raw path too. It
 can override `parsePath` to keep the decoded path.
 
+=== camel-http-starter - the SSL bundle of the HTTP component is applied
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel.component.http.ssl-bundle` had no effect with SSL bundles that are defined with the `spring.ssl.bundle.*`
+properties. The bundle is now set on the `http` and `https` components. If your application has this option, check the
+following:
+
+* When the bundle has a trust store, only the certificates of this trust store are accepted, no longer the ones of the JDK.
+* An endpoint of these components uses HTTPS, also when its URI starts with `http`. This is the same as with
+  `camel.component.http.ssl-context-parameters`. If the application also calls services with plain HTTP, do not set the
+  bundle on the component: use the `sslContextParameters` option of the endpoints that need it.
+* The bundle is used instead of `camel.component.http.ssl-context-parameters` and of the global SSL parameters. An endpoint
+  that has its own `sslContextParameters` keeps them. A `clientConnectionManager` that is set on the component does not use
+  the bundle, and a warning is logged.
+* The application does not start when there is no bundle with this name.
+
+To keep the previous behavior, remove the option.
+
 === camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
 [.upgrade-impact-behavior]#Behavior change#
