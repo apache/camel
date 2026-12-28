@@ -928,9 +928,14 @@ public final class AuthoringTools {
         if (!SourceValidator.isCitrusTest(file)) {
             return "";
         }
-        String note = CitrusTestChecks.startNote(content, dir, file);
-        String nothing = CitrusTestChecks.checksNothingNote(content);
-        return (note.isEmpty() ? "" : " " + note) + (nothing.isEmpty() ? "" : (note.isEmpty() ? " " : "\n") + nothing);
+        List<String> notes = new ArrayList<>();
+        for (String note : List.of(CitrusTestChecks.startNote(content, dir, file),
+                CitrusTestChecks.checksNothingNote(content), CitrusTestChecks.infraRunningNote(content))) {
+            if (!note.isEmpty()) {
+                notes.add(note);
+            }
+        }
+        return notes.isEmpty() ? "" : " " + String.join("\n", notes);
     }
 
     /**

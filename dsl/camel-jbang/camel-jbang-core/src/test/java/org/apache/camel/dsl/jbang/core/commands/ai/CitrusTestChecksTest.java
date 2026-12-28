@@ -974,6 +974,79 @@ class CitrusTestChecksTest {
         }
     }
 
+    /**
+     * q4v benchmark (qwen4, Dec 2026), connect-service-kafka-orders step 4: 7 of 8 tests sent the key as CamelKafkaKey
+     * and one as KafkaKey, to an endpoint of a createEndpoint action or of kafka: synchronous:. The writes were taken,
+     * and the route got records without a key.
+     */
+    @Test
+    void theKafkaRecordKeyOfEveryFormOfAnEndpoint() {
+        String send = """
+                  - send:
+                      endpoint: ordersTopic
+                      message:
+                        headers:
+                          - name: CamelKafkaKey
+                            value: ORD-2001
+                        body:
+                          data: hello
+                """;
+        String created = """
+                name: kafka-orders-test
+                actions:
+                  - createEndpoint:
+                      name: ordersTopic
+                      type: kafka
+                      properties:
+                        topic: orders
+                        server: localhost:9092
+                """ + send;
+        String createdByUri = """
+                name: kafka-orders-test
+                actions:
+                  - createEndpoint:
+                      name: ordersTopic
+                      uri: kafka:orders?server=localhost:9092
+                """ + send;
+        String createdInline = """
+                name: kafka-orders-test
+                actions:
+                  - createEndpoint:
+                      kafka:
+                        name: ordersTopic
+                        topic: orders
+                        server: localhost:9092
+                """ + send;
+        String synchronous = """
+                name: kafka-orders-test
+                endpoints:
+                  - kafka:
+                      synchronous:
+                        name: ordersTopic
+                        topic: orders
+                        bootstrapServers: localhost:9092
+                actions:
+                """ + send;
+        for (String test : List.of(created, createdByUri, createdInline, synchronous)) {
+            for (String header : List.of("CamelKafkaKey", "KafkaKey")) {
+                String model = test.replace("CamelKafkaKey", header);
+                assertThat(CitrusTestChecks.validate(model)).as(model).singleElement().asString()
+                        .endsWith(": Citrus sends " + header + " as a Kafka record header, not as the record key: the key"
+                                  + " of the record is the header citrus_kafka_messageKey");
+            }
+            assertThat(CitrusTestChecks.validate(test.replace("CamelKafkaKey", "citrus_kafka_messageKey"))).isEmpty();
+            // the key is set: the other header is one the test wants to send
+            String both = test.replace("        body:",
+                    "          - name: citrus_kafka_messageKey\n            value: ORD-2001\n        body:");
+            assertThat(CitrusTestChecks.validate(both)).as(both).isEmpty();
+        }
+        // an endpoint of another type, and one of another name
+        assertThat(CitrusTestChecks.validate(createdByUri.replace("kafka:orders?server=localhost:9092",
+                "http://localhost:8080/orders"))).isEmpty();
+        assertThat(CitrusTestChecks.validate(created.replace("endpoint: ordersTopic", "endpoint: ordersQueue")))
+                .noneMatch(p -> p.contains("record key"));
+    }
+
     @Test
     void theBeansOfAJmsEndpoint() {
         // qwen4's write (the local-model benchmark, Dec 2026): the connection factory set up in the endpoint

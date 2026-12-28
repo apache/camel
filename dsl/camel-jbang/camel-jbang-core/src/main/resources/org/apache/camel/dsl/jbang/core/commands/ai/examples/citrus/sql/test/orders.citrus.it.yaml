@@ -3,6 +3,8 @@ description: The route creates the orders table with an order, reads it and logs
 actions:
   # start PostgreSQL in a container (camel infra run postgres) on its default port, where application.properties
   # points the integration
+  # (when camel infra run postgres already runs on this machine, leave out this action: the test uses that one, and a
+  # second one fails, as both use the container name camel-postgres)
   - camel:
       infra:
         run:

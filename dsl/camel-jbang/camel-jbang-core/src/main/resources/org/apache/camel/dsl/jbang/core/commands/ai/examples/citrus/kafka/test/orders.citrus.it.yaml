@@ -6,6 +6,8 @@ variables:
 actions:
   # start Kafka in a container (camel infra run kafka) on its default port, where application.properties points the
   # integration
+  # (when camel infra run kafka already runs on this machine, leave out this action: the test uses that one, and a
+  # second one fails, as both use the container name camel-kafka)
   - camel:
       infra:
         run:
@@ -36,6 +38,10 @@ actions:
   - send:
       endpoint: "ordersTopic"
       message:
+        # the key of the Kafka record (a header CamelKafkaKey would be sent as a plain record header, not as the key)
+        headers:
+          - name: "citrus_kafka_messageKey"
+            value: "${orderId}"
         body:
           data: '{"id": "${orderId}"}'
   - camel:
