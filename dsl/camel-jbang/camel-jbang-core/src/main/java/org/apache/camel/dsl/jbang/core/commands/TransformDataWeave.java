@@ -90,12 +90,11 @@ public class TransformDataWeave extends CamelCommand {
         }
 
         List<Path> dwlFiles = new ArrayList<>();
-        boolean directory = Files.isDirectory(inputPath);
-        if (directory && output != null && Files.isRegularFile(Path.of(output))) {
-            printer().printErr("The input is a directory, but the output is a file: " + output);
-            return CliExitCode.USAGE;
-        }
-        if (directory) {
+        if (Files.isDirectory(inputPath)) {
+            if (output != null && Files.isRegularFile(Path.of(output))) {
+                printer().printErr("The input is a directory, but the output is a file: " + output);
+                return CliExitCode.USAGE;
+            }
             try (DirectoryStream<Path> stream = Files.newDirectoryStream(inputPath, "*.dwl")) {
                 for (Path entry : stream) {
                     dwlFiles.add(entry);
@@ -131,7 +130,7 @@ public class TransformDataWeave extends CamelCommand {
             totalConverted += converter.getConvertedCount();
 
             if (output != null) {
-                Path outputPath = resolveOutputPath(dwlFile, Path.of(output), directory);
+                Path outputPath = resolveOutputPath(dwlFile, Path.of(output));
                 Path parentDir = outputPath.getParent();
                 if (parentDir != null) {
                     Files.createDirectories(parentDir);
@@ -150,10 +149,10 @@ public class TransformDataWeave extends CamelCommand {
         return failedFiles > 0 ? CliExitCode.FAILURE : CliExitCode.OK;
     }
 
-    // The output of an input directory is a directory too, which may not exist yet
-    private Path resolveOutputPath(Path dwlFile, Path outputPath, boolean directory) {
+    private Path resolveOutputPath(Path dwlFile, Path outputPath) {
         String dsFileName = dwlFile.getFileName().toString().replaceFirst("\\.dwl$", ".ds");
-        if (directory || Files.isDirectory(outputPath) || output.endsWith("/")) {
+        // the output of a directory is a directory, which may not exist yet
+        if (Files.isDirectory(Path.of(input)) || Files.isDirectory(outputPath) || output.endsWith("/")) {
             return outputPath.resolve(dsFileName);
         }
         // Single file output

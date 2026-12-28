@@ -66,44 +66,6 @@ class TransformDataWeaveTest {
     }
 
     /**
-     * The output of a directory is a directory, also when it does not exist: each script has a file of its own.
-     */
-    @Test
-    void directoryIsConvertedToNewDirectory() throws Exception {
-        Path input = Files.createDirectories(dir.resolve("dataweave"));
-        Files.writeString(input.resolve("first.dwl"), "%dw 2.0\n---\npayload.first");
-        Files.writeString(input.resolve("second.dwl"), "%dw 2.0\n---\npayload.second");
-        Path output = dir.resolve("target/datasonnet");
-
-        StringPrinter printer = new StringPrinter();
-        TransformDataWeave cmd = new CamelJBangMain().withPrinter(printer).command(new TransformDataWeave());
-        CommandLineTestHelper.parse(cmd, "--input=" + input, "--output=" + output);
-        int exit = cmd.doCall();
-
-        assertThat(exit).isZero();
-        assertThat(output.resolve("first.ds")).content().contains("first").doesNotContain("second");
-        assertThat(output.resolve("second.ds")).content().contains("second").doesNotContain("first");
-    }
-
-    /**
-     * The scripts of a directory cannot be written to one file, which must keep its content.
-     */
-    @Test
-    void directoryToExistingFileIsUsageError() throws Exception {
-        Files.writeString(dir.resolve("script.dwl"), "%dw 2.0\n---\npayload.name");
-        Path output = Files.writeString(dir.resolve("all.ds"), "keep");
-
-        StringPrinter printer = new StringPrinter();
-        TransformDataWeave cmd = new CamelJBangMain().withPrinter(printer).command(new TransformDataWeave());
-        CommandLineTestHelper.parse(cmd, "--input=" + dir, "--output=" + output);
-        int exit = cmd.doCall();
-
-        assertThat(exit).isEqualTo(CliExitCode.USAGE);
-        assertThat(printer.getStderr()).startsWith("ERROR: The input is a directory, but the output is a file:");
-        assertThat(output).hasContent("keep");
-    }
-
-    /**
      * An inline expression that the parser cannot handle returns exit code 1 with an error message.
      */
     @Test
@@ -145,6 +107,44 @@ class TransformDataWeaveTest {
 
         assertThat(exit).isEqualTo(CliExitCode.FILE_NOT_FOUND);
         assertThat(printer.getStderr()).startsWith("ERROR: Input path does not exist:");
+    }
+
+    /**
+     * The output of a directory is a directory, also when it does not exist: each script has a file of its own.
+     */
+    @Test
+    void directoryIsConvertedToNewDirectory() throws Exception {
+        Path input = Files.createDirectories(dir.resolve("dataweave"));
+        Files.writeString(input.resolve("first.dwl"), "%dw 2.0\n---\npayload.first");
+        Files.writeString(input.resolve("second.dwl"), "%dw 2.0\n---\npayload.second");
+        Path output = dir.resolve("target/datasonnet");
+
+        StringPrinter printer = new StringPrinter();
+        TransformDataWeave cmd = new CamelJBangMain().withPrinter(printer).command(new TransformDataWeave());
+        CommandLineTestHelper.parse(cmd, "--input=" + input, "--output=" + output);
+        int exit = cmd.doCall();
+
+        assertThat(exit).isZero();
+        assertThat(output.resolve("first.ds")).content().contains("first").doesNotContain("second");
+        assertThat(output.resolve("second.ds")).content().contains("second").doesNotContain("first");
+    }
+
+    /**
+     * The scripts of a directory cannot be written to one file, which must keep its content.
+     */
+    @Test
+    void directoryToExistingFileIsUsageError() throws Exception {
+        Files.writeString(dir.resolve("script.dwl"), "%dw 2.0\n---\npayload.name");
+        Path output = Files.writeString(dir.resolve("all.ds"), "keep");
+
+        StringPrinter printer = new StringPrinter();
+        TransformDataWeave cmd = new CamelJBangMain().withPrinter(printer).command(new TransformDataWeave());
+        CommandLineTestHelper.parse(cmd, "--input=" + dir, "--output=" + output);
+        int exit = cmd.doCall();
+
+        assertThat(exit).isEqualTo(CliExitCode.USAGE);
+        assertThat(printer.getStderr()).startsWith("ERROR: The input is a directory, but the output is a file:");
+        assertThat(output).hasContent("keep");
     }
 
     /**
