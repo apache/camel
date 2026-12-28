@@ -143,7 +143,8 @@ public interface XqueryComponentBuilderFactory {
          * the library modules of the import module declarations of the queries.
          * The default resolver loads each location of the at clause as a Camel
          * resource, not relative to the query: from the classpath, or with a
-         * prefix such as file: or http:.
+         * prefix such as file: or http:. An endpoint that sets its own
+         * moduleURIResolver uses that instead.
          * 
          * The option is a:
          * &lt;code&gt;net.sf.saxon.lib.ModuleURIResolver&lt;/code&gt; type.
