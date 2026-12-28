@@ -386,7 +386,7 @@ xref:ROOT:jcache-component.adoc[JCache],
 xref:others:redis.adoc[Redis],
 or xref:ROOT:sql-component.adoc[SQL] components.
 
-[summary="Completion conditions: completionTimeout, completionInterval, completionSize, completionPredicate, forceCompletionOnStop, AggregateController",summary-hash=5b0cbe9a]
+[summary="Completion conditions: completionTimeout, completionInterval, completionSize, completionPredicate, forceCompletionOnStop, AggregateController",summary-hash=1c49d322]
 == Completion
 
 When aggregation xref:manual::exchange.adoc[Exchange]s at some point, you need to
@@ -415,6 +415,15 @@ for more details.
 * _completionFromBatchConsumer_: Special option for
 xref:manual::batch-consumer.adoc[Batch Consumer], which allows you to complete
 when all the messages from the batch have been aggregated.
+This needs the `CamelBatchSize` exchange property, which most batch consumers (such as file, ftp and jpa) set on each
+exchange. If the input of the route does not set it, set it in the route, at least on the last exchange of the batch, or
+use another completion.
+An exchange without the property never triggers this completion, and the aggregator logs a WARN the first time this
+happens. The exchange is still counted, and its group is completed together with the others when a later exchange with
+the property completes the batch. So when exchanges with and without the property are mixed, a batch can complete too early.
+Enable _eagerCheckCompletion_ as well, so the property is read from the incoming exchange. Otherwise it is read from the
+aggregated exchange, which does not have it if the `AggregationStrategy` does not keep it, or if the aggregation
+repository does not store it (such as the JDBC and Cassandra repositories).
 * _forceCompletionOnStop_: Indicates to complete all current
 aggregated exchanges when the context (or the route) is stopped. A suspend
 does not force their completion: the groups go on aggregating after the resume
