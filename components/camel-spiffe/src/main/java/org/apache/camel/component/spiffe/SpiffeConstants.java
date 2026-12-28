@@ -29,7 +29,7 @@ public final class SpiffeConstants {
               description = "Overrides the operation to be used by the producer. Ignored unless the endpoint sets"
                             + " allowOperationHeader=true, because the operation decides whether the endpoint"
                             + " validates a token or mints one.",
-              javaType = "org.apache.camel.component.spiffe.SpiffeOperation or String")
+              javaType = "org.apache.camel.component.spiffe.SpiffeOperation")
     public static final String OPERATION = HEADER_PREFIX + "Operation";
 
     /**
