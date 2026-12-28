@@ -20,6 +20,7 @@ import java.io.File;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.CamelExchangeException;
 import org.apache.camel.ContextTestSupport;
@@ -46,6 +47,7 @@ public class FileConsumerRouteStopMoveFailedTest extends ContextTestSupport {
     private final CountDownLatch started = new CountDownLatch(1);
     private final CountDownLatch proceed = new CountDownLatch(1);
     private final AtomicBoolean interrupted = new AtomicBoolean();
+    private final AtomicInteger polled = new AtomicInteger();
 
     @AfterEach
     public void releaseStep() {
@@ -164,6 +166,34 @@ public class FileConsumerRouteStopMoveFailedTest extends ContextTestSupport {
 
         await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> assertFileExists(testFile("error/hello.txt")));
         assertFileNotExists(testFile("hello.txt"));
+    }
+
+    @Test
+    public void testCutOffByStopOfCalledRouteIsConsumedAtNextPoll() throws Exception {
+        // the route of the file keeps running, so the file is consumed again without a restart of it
+        startRouteThatCalls("direct:called");
+        cutOff("called");
+        assertFileNotExists(testFile("error/hello.txt"));
+
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedBodiesReceived("Hello World");
+        context.getRouteController().startRoute("called");
+        mock.assertIsSatisfied();
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> assertFileExists(testFile(".camel/hello.txt")));
+        assertFileNotExists(testFile("error/hello.txt"));
+        assertTrue(polled.get() > 1, "the file must be consumed again from the start of its route");
+    }
+
+    @Test
+    public void testCalledRouteThatStaysStoppedMovesToMoveFailed() throws Exception {
+        // the first attempt is cut off, but the next one fails, as there is no route to call, so there is no endless retry
+        startRouteThatCalls("direct:called?block=false");
+        cutOff("called");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> assertFileExists(testFile("error/hello.txt")));
+        assertFileNotExists(testFile("hello.txt"));
+        assertEquals(2, polled.get(), "the cut-off file must be consumed again, and then fail");
     }
 
     @Test
@@ -352,6 +382,22 @@ public class FileConsumerRouteStopMoveFailedTest extends ContextTestSupport {
         context.start();
     }
 
+    private void startRouteThatCalls(String called) throws Exception {
+        String uri = fileUri("?moveFailed=error&initialDelay=0&delay=10");
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from(uri).routeId("foo")
+                        .process(e -> polled.incrementAndGet())
+                        .to(called);
+
+                from("direct:called").routeId("called")
+                        .process(FileConsumerRouteStopMoveFailedTest.this::block).to("mock:result");
+            }
+        });
+        context.start();
+    }
+
     /** Blocks until the route is stopped, also when the forced stop interrupts the thread. */
     private void block(Exchange exchange) {
         started.countDown();
@@ -370,17 +416,20 @@ public class FileConsumerRouteStopMoveFailedTest extends ContextTestSupport {
     }
 
     private void cutOff() throws Exception {
-        MockEndpoint mock = getMockEndpoint("mock:result");
+        cutOff("foo");
+
+        // the file is released, or moved, before the exchange is no longer in flight
+        await().atMost(20, TimeUnit.SECONDS).until(() -> context.getInflightRepository().size() == 0);
+        assertEquals(0, getMockEndpoint("mock:result").getReceivedCounter(), "the exchange must be cut off");
+    }
+
+    private void cutOff(String routeId) throws Exception {
         template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
         assertTrue(started.await(20, TimeUnit.SECONDS), "the file must be in flight");
 
         // the exchange is still in flight at the timeout, so the stop is forced
-        context.getRouteController().stopRoute("foo", 100, TimeUnit.MILLISECONDS);
+        context.getRouteController().stopRoute(routeId, 100, TimeUnit.MILLISECONDS);
         proceed.countDown();
-
-        // the file is released, or moved, before the exchange is no longer in flight
-        await().atMost(20, TimeUnit.SECONDS).until(() -> context.getInflightRepository().size() == 0);
-        assertEquals(0, mock.getReceivedCounter(), "the exchange must be cut off");
     }
 
     private void assertConsumedAfterRestart() throws Exception {

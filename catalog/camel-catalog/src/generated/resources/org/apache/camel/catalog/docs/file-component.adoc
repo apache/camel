@@ -321,7 +321,7 @@ the pattern, we can do:
 move=backup/${date:now:yyyyMMdd}/${file:name}
 ----
 
-[summary="moveFailed moves failed files; handled exceptions (handled(true), doTry, Dead Letter Channel) commit as success; handled(false) example; a route stop leaves the file in place",summary-hash=7fafafdf]
+[summary="moveFailed moves failed files; handled exceptions (handled(true), doTry, Dead Letter Channel) commit as success; handled(false) example; a route stop leaves the file in place",summary-hash=8938efe3]
 ==== About moveFailed
 
 The `moveFailed` option allows you to move files that *could not* be
@@ -416,6 +416,12 @@ before the exchange is done (it fails with a `RouteStoppingException`, or with t
 is interrupted by the stop). The file stays in place, and is consumed again when the route is started again, so the
 steps that were done before the stop run again. With `preMove`, the file is still moved to `moveFailed`, as it is no
 longer in the folder it is consumed from.
+
+The same applies when the exchange is cut off by a stop or reload of another route that the route of the file calls, such
+as with xref:direct-component.adoc[direct]. The route of the file is still running then, so the file is consumed again
+at the next poll, and the steps before the call run again. If the other route is not started again, the call fails (with
+`direct`, after waiting for the `timeout` of the endpoint), which is a failure, so the file is then moved to
+`moveFailed`.
 
 [summary="Batch consumer exchange properties CamelBatchSize, CamelBatchIndex and CamelBatchComplete",summary-hash=d9149cae]
 === Exchange Properties, file consumer only

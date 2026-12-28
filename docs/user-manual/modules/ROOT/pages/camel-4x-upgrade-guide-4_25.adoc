@@ -2867,9 +2867,14 @@ to the `file` consumer, and to the consumers based on it: `ftp`, `ftps`, `sftp`,
 The steps that were done before the stop run again for such a file. A file that always takes longer than the shutdown
 timeout is therefore tried again after every restart, as it was before without `moveFailed`.
 
+The same applies when only another route that the route of the file calls, such as with `direct`, is stopped or reloaded.
+The route of the file is still running then, so the file is consumed again at the next poll.
+
 With an idempotent read lock of the `file` consumer (`readLock=idempotent`, `idempotent-changed` or
 `idempotent-rename`), the key of such a file is removed, also with `readLockRemoveOnRollback=false`. A custom
-`processStrategy` gets a call to `abort` instead of `rollback` for it.
+`processStrategy` gets a call to `abort` instead of `rollback` for it. A custom `exclusiveReadLockStrategy` gets a call to
+`releaseExclusiveReadLockOnAbort` instead of `releaseExclusiveReadLockOnRollback`, so it must release its lock there too,
+otherwise the file stays locked.
 
 With `preMove`, nothing changes: the file is rolled back, and moved to `moveFailed` if set.
 
