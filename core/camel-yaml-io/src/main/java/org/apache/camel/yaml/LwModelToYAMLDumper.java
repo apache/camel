@@ -20,6 +20,7 @@ import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,7 +30,6 @@ import java.util.function.Function;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
-import org.apache.camel.ErrorHandlerFactory;
 import org.apache.camel.Expression;
 import org.apache.camel.NamedNode;
 import org.apache.camel.builder.EndpointConsumerBuilder;
@@ -59,9 +59,7 @@ import org.apache.camel.model.ThrowExceptionDefinition;
 import org.apache.camel.model.ToDynamicDefinition;
 import org.apache.camel.model.TransactedDefinition;
 import org.apache.camel.model.dataformat.DataFormatsDefinition;
-import org.apache.camel.model.errorhandler.DefaultErrorHandlerDefinition;
-import org.apache.camel.model.errorhandler.NoErrorHandlerDefinition;
-import org.apache.camel.model.errorhandler.RefErrorHandlerDefinition;
+import org.apache.camel.model.errorhandler.ErrorHandlerHelper;
 import org.apache.camel.model.language.ExpressionDefinition;
 import org.apache.camel.model.rest.RestDefinition;
 import org.apache.camel.model.rest.RestsDefinition;
@@ -168,14 +166,34 @@ public class LwModelToYAMLDumper implements ModelToYAMLDumper {
         allContextScoped.addAll(contextScopedInterceptSendTos);
         allContextScoped.addAll(contextScopedOnCompletions);
 
-        // a global (context-level) errorHandler is set on the CamelContext, not on individual routes; it must be
-        // emitted as a top-level entry and not duplicated inside the routes (route.getErrorHandler() is null for it);
-        // only emit it when dumping routes — rests, templates and route configurations do not carry a context errorHandler
-        ErrorHandlerDefinition contextErrorHandler
-                = (definition instanceof RoutesDefinition || definition instanceof RouteDefinition)
-                        ? collectContextErrorHandler(context) : null;
+        // the error handler the routes have from their route builder (such as the top-level errorHandler of a YAML file)
+        // or from the context; rests, templates and route configurations have only their own
+        Map<RouteDefinition, ErrorHandlerDefinition> inheritedErrorHandlers = new IdentityHashMap<>();
+        List<RouteDefinition> routesToDump = definition instanceof RoutesDefinition routes
+                ? routes.getRoutes() : definition instanceof RouteDefinition route ? List.of(route) : List.of();
 
         YamlModelWriter writer = new YamlModelWriter() {
+            private RouteDefinition current;
+
+            @Override
+            protected JsonObject doWriteRouteDefinition(RouteDefinition def) {
+                current = def;
+                try {
+                    return super.doWriteRouteDefinition(def);
+                } finally {
+                    current = null;
+                }
+            }
+
+            @Override
+            @SuppressWarnings("unchecked")
+            protected <T> void doWriteChildElement(JsonObject jo, String key, T value, Function<T, JsonObject> writer) {
+                if (value == null && current != null && "errorHandler".equals(key)) {
+                    value = (T) inheritedErrorHandlers.get(current);
+                }
+                super.doWriteChildElement(jo, key, value, writer);
+            }
+
             @Override
             protected <T> void doWriteOutputs(JsonObject jo, List<T> list, Function<T, JsonObject> writer) {
                 if (list != null) {
@@ -278,9 +296,31 @@ public class LwModelToYAMLDumper implements ModelToYAMLDumper {
 
         List<JsonObject> roots = new ArrayList<>();
         try {
-            // top-level errorHandler (global, context-level) before anything else
-            if (contextErrorHandler != null) {
-                roots.add(writer.writeErrorHandlerDefinition(contextErrorHandler));
+            // the errorHandler of the routes before anything else: once when it is the same for all the routes, else on
+            // each route, as a top-level errorHandler is for all the routes of the file
+            JsonObject topLevelErrorHandler = null;
+            boolean sameErrorHandler = true;
+            for (RouteDefinition route : routesToDump) {
+                if (route.getErrorHandler() != null || route.getErrorHandlerRef() != null) {
+                    // its own, which a top-level errorHandler does not change
+                    continue;
+                }
+                ErrorHandlerDefinition inherited = ErrorHandlerHelper.inheritedErrorHandler(context, route);
+                if (inherited == null) {
+                    sameErrorHandler = false;
+                    continue;
+                }
+                inheritedErrorHandlers.put(route, inherited);
+                JsonObject jo = writer.writeErrorHandlerDefinition(inherited);
+                if (topLevelErrorHandler == null) {
+                    topLevelErrorHandler = jo;
+                } else if (!topLevelErrorHandler.equals(jo)) {
+                    sameErrorHandler = false;
+                }
+            }
+            if (sameErrorHandler && topLevelErrorHandler != null) {
+                inheritedErrorHandlers.clear();
+                roots.add(topLevelErrorHandler);
             }
             for (InterceptDefinition intercept : topLevelIntercepts) {
                 roots.add(writer.writeInterceptDefinition(intercept));
@@ -487,33 +527,6 @@ public class LwModelToYAMLDumper implements ModelToYAMLDumper {
                 }
             }
         }
-    }
-
-    /**
-     * Returns the context-level error handler as an {@link ErrorHandlerDefinition} if one was explicitly set on the
-     * CamelContext using one of the built-in types, or {@code null} otherwise. Custom {@code ErrorHandlerFactory}
-     * implementations cannot be serialized to YAML and are skipped.
-     */
-    private static ErrorHandlerDefinition collectContextErrorHandler(CamelContext context) {
-        if (context == null) {
-            return null;
-        }
-        ErrorHandlerFactory factory = context.getCamelContextExtension().getErrorHandlerFactory();
-        if (factory == null) {
-            // no explicit global error handler was configured; nothing to emit
-            return null;
-        }
-        // only the built-in types (DefaultErrorHandlerDefinition subclasses, NoErrorHandlerDefinition,
-        // RefErrorHandlerDefinition) are known to the YAML writer; a custom ErrorHandlerFactory cannot be
-        // serialized to YAML and would produce an empty errorHandler: {} — skip it
-        if (!(factory instanceof DefaultErrorHandlerDefinition)
-                && !(factory instanceof NoErrorHandlerDefinition)
-                && !(factory instanceof RefErrorHandlerDefinition)) {
-            return null;
-        }
-        ErrorHandlerDefinition def = new ErrorHandlerDefinition();
-        def.setErrorHandlerType(factory);
-        return def;
     }
 
     private static boolean isInRouteConfiguration(CamelContext context, OnExceptionDefinition oe) {

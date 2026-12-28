@@ -22,8 +22,12 @@ import java.util.Map;
 import org.apache.camel.CamelContext;
 import org.apache.camel.ErrorHandlerFactory;
 import org.apache.camel.Route;
+import org.apache.camel.model.CopyableDefinition;
+import org.apache.camel.model.ErrorHandlerDefinition;
+import org.apache.camel.model.Model;
 import org.apache.camel.model.ModelCamelContext;
 import org.apache.camel.model.RedeliveryPolicyDefinition;
+import org.apache.camel.model.RouteConfigurationDefinition;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.support.CamelContextHelper;
 
@@ -124,6 +128,51 @@ public final class ErrorHandlerHelper {
     public static ErrorHandlerFactory errorHandlerOf(CamelContext camelContext, RouteDefinition route) {
         return route.isErrorHandlerFactorySet()
                 ? route.getErrorHandlerFactory() : camelContext.getCamelContextExtension().getErrorHandlerFactory();
+    }
+
+    /**
+     * The error handler a route has from its route builder (the errorHandler of a RouteBuilder in Java, the top-level
+     * errorHandler of a YAML file) or from the context, as a definition the model writers can write. Null when there is
+     * none, when the route has an error handler of its own or one of a route configuration (both are written where they
+     * are), and for a custom error handler, which cannot be written.
+     */
+    public static ErrorHandlerDefinition inheritedErrorHandler(CamelContext camelContext, RouteDefinition route) {
+        if (route.getErrorHandler() != null || route.getErrorHandlerRef() != null) {
+            return null;
+        }
+        ErrorHandlerFactory factory = route.isErrorHandlerFactorySet() ? route.getErrorHandlerFactory() : null;
+        if (factory == null
+                || factory instanceof RefErrorHandlerDefinition ref && !isErrorHandlerFactoryConfigured(ref.getRef())) {
+            factory = camelContext != null ? camelContext.getCamelContextExtension().getErrorHandlerFactory() : null;
+        }
+        if (factory == null || isInRouteConfiguration(camelContext, factory)) {
+            return null;
+        }
+        if (factory instanceof CopyableDefinition<?> copyable
+                && copyable.copyDefinition() instanceof ErrorHandlerFactory copy) {
+            // deadLetterChannel() in Java gives a DeadLetterChannelBuilder, which the model writers do not know
+            factory = copy;
+        }
+        if (!(factory instanceof DefaultErrorHandlerDefinition) && !(factory instanceof NoErrorHandlerDefinition)
+                && !(factory instanceof RefErrorHandlerDefinition)) {
+            return null;
+        }
+        ErrorHandlerDefinition answer = new ErrorHandlerDefinition();
+        answer.setErrorHandlerType(factory);
+        return answer;
+    }
+
+    private static boolean isInRouteConfiguration(CamelContext camelContext, ErrorHandlerFactory factory) {
+        Model model = camelContext != null
+                ? camelContext.getCamelContextExtension().getContextPlugin(Model.class) : null;
+        if (model != null) {
+            for (RouteConfigurationDefinition config : model.getRouteConfigurationDefinitions()) {
+                if (config.getErrorHandler() != null && config.getErrorHandler().getErrorHandlerType() == factory) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
