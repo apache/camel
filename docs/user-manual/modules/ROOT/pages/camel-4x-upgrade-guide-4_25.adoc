@@ -5455,6 +5455,18 @@ The `service_catalog`, `service_catalog_items`, `service_catalog_cart`, `service
 `scorecards` resources now convert the result with the class of the `CamelServiceNowResponseModel` header (or of
 `CamelServiceNowModel`). Before, they used the class of the `CamelServiceNowRequestModel` header for the result.
 
+=== camel-servlet - several uploaded files with the same field name are all bound
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `attachmentMultipartBinding=true`, parts of a `multipart/form-data` request that have the same field name, such as the
+files of `<input type="file" name="files" multiple>`, used to replace each other, so the route got only the last one. Now
+the first one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on. A route that reads the
+attachment by the field name gets the first file instead of the last one.
+
+The `CamelAttachmentsSize` header is now set to the number of attachments, and `DataHandler.getName()` of an uploaded file is
+the file name that the client sent instead of the field name.
+
 === camel-servlet, camel-jetty, camel-platform-http-vertx - fileNameExtWhitelist rejects file names with no extension
 
 [.upgrade-impact-behavior]#Behavior change#

@@ -114,6 +114,15 @@ public final class ServletConstants {
                             + " bridgeEndpoint is enabled.",
               javaType = "String")
     public static final String CONTENT_ENCODING = Exchange.CONTENT_ENCODING;
+    /**
+     * The number of attachments that a multipart/form-data request is bound to. Set only when
+     * attachmentMultipartBinding is enabled.
+     */
+    @Metadata(label = "consumer",
+              description = "The number of attachments that a multipart/form-data request is bound to. Set only when"
+                            + " attachmentMultipartBinding is enabled.",
+              javaType = "Integer")
+    public static final String ATTACHMENTS_SIZE = Exchange.ATTACHMENTS_SIZE;
 
     private ServletConstants() {
     }
