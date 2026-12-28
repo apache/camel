@@ -19,6 +19,8 @@ package org.apache.camel.component.whatsapp;
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.whatsapp.model.BaseMessage;
+import org.apache.camel.component.whatsapp.model.TextMessage;
+import org.apache.camel.component.whatsapp.model.TextMessageRequest;
 import org.apache.camel.support.DefaultAsyncProducer;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
@@ -46,12 +48,33 @@ public class WhatsAppProducer extends DefaultAsyncProducer {
             return true;
         }
 
-        // WhatsAppConfiguration config = endpoint.getConfiguration();
-
-        // Tries to get a message in its OutgoingMessage format
-        // Automatic conversion applies here
+        // Keep existing structured requests unchanged, including their own recipient.
         BaseMessage message = exchange.getIn().getBody(BaseMessage.class);
-        ObjectHelper.notNull(message, "message");
+        if (message == null) {
+            // Also accept bodies which Camel can convert to text.
+            String body = exchange.getIn().getBody(String.class);
+            ObjectHelper.notNull(body, "message");
+
+            String recipient = exchange.getIn().getHeader(
+                    WhatsAppConstants.WHATSAPP_RECIPIENT_PHONE_NUMBER_ID, String.class);
+            if (recipient == null || recipient.isBlank()) {
+                recipient = endpoint.getConfiguration().getRecipient();
+            }
+            if (recipient == null || recipient.isBlank()) {
+                exchange.setException(new IllegalArgumentException(
+                        "WhatsApp recipient is required for plain-text messages; set the recipient endpoint option or "
+                                                                   + "the CamelWhatsAppRecipientPhoneNumberId header"));
+                callback.done(true);
+                return true;
+            }
+
+            TextMessage text = new TextMessage();
+            text.setBody(body);
+            TextMessageRequest request = new TextMessageRequest();
+            request.setTo(recipient);
+            request.setText(text);
+            message = request;
+        }
 
         final WhatsAppService service = endpoint.getWhatsappService();
 

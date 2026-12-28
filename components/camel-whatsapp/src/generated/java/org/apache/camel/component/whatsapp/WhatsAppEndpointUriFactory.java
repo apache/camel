@@ -23,7 +23,7 @@ public class WhatsAppEndpointUriFactory extends org.apache.camel.support.compone
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(15);
+        Set<String> props = new HashSet<>(16);
         props.add("apiVersion");
         props.add("authorizationToken");
         props.add("baseUri");
@@ -33,6 +33,7 @@ public class WhatsAppEndpointUriFactory extends org.apache.camel.support.compone
         props.add("httpClient");
         props.add("lazyStartProducer");
         props.add("phoneNumberId");
+        props.add("recipient");
         props.add("requestTimeout");
         props.add("webhookPath");
         props.add("webhookSecret");

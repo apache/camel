@@ -37,6 +37,11 @@ public class WhatsAppConfiguration {
     @Metadata(required = true)
     private String phoneNumberId;
 
+    @UriParam(label = "producer",
+              description = "The WhatsApp ID or phone number to receive a plain-text message. The"
+                            + " CamelWhatsAppRecipientPhoneNumberId header overrides this option.")
+    private String recipient;
+
     @UriParam(label = "advanced",
               description = "The base URI of the Graph API, for example to test the component against a mock WhatsApp API."
                             + " If not set, the baseUri of the component is used (https://graph.facebook.com by default).")
@@ -130,6 +135,18 @@ public class WhatsAppConfiguration {
      */
     public void setPhoneNumberId(String phoneNumberId) {
         this.phoneNumberId = phoneNumberId;
+    }
+
+    public String getRecipient() {
+        return recipient;
+    }
+
+    /**
+     * The WhatsApp ID or phone number to receive a plain-text message. The CamelWhatsAppRecipientPhoneNumberId header
+     * overrides this option.
+     */
+    public void setRecipient(String recipient) {
+        this.recipient = recipient;
     }
 
     public String getBaseUri() {
