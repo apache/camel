@@ -52,6 +52,18 @@
             <artifactId>swagger-request-validator-core</artifactId>
             <version>${swagger-request-validator-version}</version>
         </dependency>
+        <!-- direct dependencies so applications get these versions: swagger-request-validator-core brings older ones
+             with known CVEs (guava itself, and rhino via the json-schema-validator of java-json-tools) -->
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>${guava-version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.mozilla</groupId>
+            <artifactId>rhino</artifactId>
+            <version>${rhino-version}</version>
+        </dependency>
 
         <!-- testing -->
         <dependency>
