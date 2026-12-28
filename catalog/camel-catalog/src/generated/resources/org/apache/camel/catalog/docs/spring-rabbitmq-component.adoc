@@ -385,7 +385,7 @@ YAML::
 ----
 ====
 
-[summary="CamelSpringRabbitmqDeliveryTime header: time to deliver at, quorum queues of RabbitMQ 4.4; accepted types, x-opt-delivery-time, TTL, x-delay plugin",summary-hash=6025fca5]
+[summary="CamelSpringRabbitmqDeliveryTime header: time to deliver at, quorum queues of RabbitMQ 4.4; accepted types, x-opt-delivery-time, TTL, x-delay plugin",summary-hash=8ba064bc]
 === Delayed delivery
 
 A quorum queue of RabbitMQ 4.4 or newer holds a message back until its delivery time. No plugin and no queue argument is
@@ -453,8 +453,9 @@ YAML::
 
 The value is a point in time, not a delay: an `Instant`, a `Date`, a `ZonedDateTime` or an `OffsetDateTime`, the
 milliseconds since the epoch as a number or a `String`, or an ISO-8601 `String` with an offset, such as
-`2026-12-24T18:00:00Z`. The exchange fails when Camel cannot convert the value to a time. When the delivery time has
-passed already, RabbitMQ delivers the message at once.
+`2026-12-24T18:00:00Z`. The exchange fails when Camel cannot convert the value to a time. It also fails for a time before
+the year 2000, which is most likely a delay in milliseconds, such as `15000`, or a time in seconds. When the delivery time
+has passed already, RabbitMQ delivers the message at once.
 
 * Any other queue, such as a classic queue, and any older RabbitMQ delivers the message at once, without an error.
 * The producer sends the time as the `x-opt-delivery-time` header, which is the one RabbitMQ uses. A route can also set

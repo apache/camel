@@ -141,6 +141,38 @@ public class DefaultMessagePropertiesConverterDeliveryTimeTest {
         assertTrue(e.getMessage().contains(value.getClass().getName()), e.getMessage());
     }
 
+    static Stream<Object> tooEarly() {
+        return Stream.of(
+                // a delay in milliseconds
+                15_000,
+                15_000L,
+                "900000",
+                new Date(15_000),
+                // a time in seconds
+                TIME.getEpochSecond(),
+                Instant.EPOCH,
+                Instant.parse("1999-12-31T23:59:59.999Z"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("tooEarly")
+    void timeBeforeTheYear2000Fails(Object value) {
+        exchange.getMessage().setHeader(SpringRabbitMQConstants.DELIVERY_TIME, value);
+
+        IllegalArgumentException e
+                = assertThrows(IllegalArgumentException.class, () -> converter.toMessageProperties(exchange));
+        assertTrue(e.getMessage().contains(SpringRabbitMQConstants.DELIVERY_TIME), e.getMessage());
+        assertTrue(e.getMessage().contains("not a delay"), e.getMessage());
+    }
+
+    @Test
+    void timeThatHasPassedIsSent() {
+        Instant earliest = Instant.parse("2000-01-01T00:00:00Z");
+        exchange.getMessage().setHeader(SpringRabbitMQConstants.DELIVERY_TIME, earliest);
+
+        assertEquals(earliest, converter.toMessageProperties(exchange).getDeliveryTime());
+    }
+
     @Test
     void deliveryTimeWinsOverRawHeader() {
         exchange.getMessage().setHeader(RAW_HEADER, 1L);

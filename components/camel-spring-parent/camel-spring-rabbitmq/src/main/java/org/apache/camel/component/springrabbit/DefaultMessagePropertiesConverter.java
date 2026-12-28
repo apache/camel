@@ -34,6 +34,9 @@ import org.springframework.amqp.core.MessageProperties;
 
 public class DefaultMessagePropertiesConverter implements MessagePropertiesConverter {
 
+    /** An earlier time is a delay in milliseconds, or a time in seconds, that was set by mistake. */
+    private static final Instant EARLIEST_DELIVERY_TIME = Instant.parse("2000-01-01T00:00:00Z");
+
     private HeaderFilterStrategy headerFilterStrategy;
 
     public DefaultMessagePropertiesConverter() {
@@ -200,8 +203,8 @@ public class DefaultMessagePropertiesConverter implements MessagePropertiesConve
     /**
      * The time of the delivery time header, or null when the header is not set.
      *
-     * @throws IllegalArgumentException when the value is not a time, as RabbitMQ would otherwise deliver the message at
-     *                                  once
+     * @throws IllegalArgumentException when the value is not a time, or a time before the year 2000, as RabbitMQ would
+     *                                  otherwise deliver the message at once
      */
     private static Instant toDeliveryTime(Exchange exchange) {
         Object value = exchange.getMessage().getHeader(SpringRabbitMQConstants.DELIVERY_TIME);
@@ -213,6 +216,12 @@ public class DefaultMessagePropertiesConverter implements MessagePropertiesConve
             throw new IllegalArgumentException(
                     String.format("Cannot convert the %s header to a time: %s (%s)", SpringRabbitMQConstants.DELIVERY_TIME,
                             value, value.getClass().getName()));
+        }
+        if (answer.isBefore(EARLIEST_DELIVERY_TIME)) {
+            throw new IllegalArgumentException(
+                    String.format("The %s header must be the time to deliver at, not a delay, and a number is the milliseconds"
+                                  + " since the epoch, but is: %s (%s), which is the time %s",
+                            SpringRabbitMQConstants.DELIVERY_TIME, value, value.getClass().getName(), answer));
         }
         return answer;
     }
