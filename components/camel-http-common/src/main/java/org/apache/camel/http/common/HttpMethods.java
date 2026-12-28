@@ -25,6 +25,10 @@ public enum HttpMethods {
     HEAD,
     OPTIONS,
     TRACE,
-    PATCH
+    PATCH,
+    /**
+     * A safe and idempotent request with a body (RFC 10008).
+     */
+    QUERY
 
 }

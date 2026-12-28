@@ -159,11 +159,11 @@ YAML::
 ----
 ====
 
-[summary="How each body type is sent: String, byte[], InputStream, File, HttpEntity; Content-Type, gzip, chunked vs Content-Length",summary-hash=d64358aa]
+[summary="How each body type is sent: String, byte[], InputStream, File, HttpEntity; Content-Type, gzip, chunked vs Content-Length",summary-hash=8b7536ff]
 === Sending a request body
 
-The message body is sent as the body of a `POST`, `PUT` or `PATCH` request. A `GET` or a `DELETE` sends no body,
-unless `getWithBody` or `deleteWithBody` is true. How the body is sent depends on its type:
+The message body is sent as the body of a `POST`, `PUT`, `PATCH` or `QUERY` request. A `GET` or a `DELETE` sends no
+body, unless `getWithBody` or `deleteWithBody` is true. How the body is sent depends on its type:
 
 [width="100%",cols="1,3",options="header"]
 |===
@@ -327,6 +327,29 @@ from("file:inbox")
     })
     .to("http://localhost:8080/upload");
 ----
+
+[summary="httpMethod=QUERY, a GET with a body (RFC 10008); never the default; retries and redirects repeat a String or byte[] body, not a stream",summary-hash=2c3a9d75]
+==== Sending a QUERY request
+
+`QUERY` is the method of https://www.rfc-editor.org/rfc/rfc10008.html[RFC 10008] for a request that is safe and
+idempotent like `GET`, and has a body like `POST`. It is never chosen from the message: set the `httpMethod` option, or
+the `CamelHttpMethod` header. The server must reject a `QUERY` without a `Content-Type`, so set this header too:
+
+._Java-only: the body is the query_
+[source,java]
+----
+from("direct:findOrders")
+    .setBody(constant("{\"status\": \"open\"}"))
+    .setHeader("Content-Type", constant("application/json"))
+    .to("http://localhost:8080/orders?httpMethod=QUERY");
+----
+
+HttpClient can send a `QUERY` again, as it is idempotent: once after an I/O error such as `NoHttpResponseException`,
+and with `followRedirects=true` to the new location of a 301, 302, 307 or 308 response. After a 303 it sends a `GET`
+to the new location. An `InputStream` body, such as the body of a consumer or a stream cache, is never sent again, as it
+can be read only once: the error or the redirect response is then the result. To allow it, use
+`convertBodyTo(byte[].class)` before the `to`. This does not help for a body that is compressed because of a
+`Content-Encoding` header of `gzip`, which is never sent again either.
 
 [summary="Message headers sent as HTTP headers; HttpHeaderFilterStrategy defaults, skipRequestHeaders, headerFilterStrategy, removeHeaders",summary-hash=5a91cff5]
 === Request headers
@@ -698,7 +721,7 @@ To send it as it is, set the query in the `CamelHttpQuery` header, which is sent
 the query parameters in the header.
 
 [summary="Set httpMethod on the endpoint, or the CamelHttpMethod header per message; example in Java, XML, YAML",summary-hash=128201d4]
-=== How to set the http method (GET/PATCH/POST/PUT/DELETE/HEAD/OPTIONS/TRACE) to the HTTP producer
+=== How to set the http method (GET/PATCH/POST/PUT/DELETE/HEAD/OPTIONS/TRACE/QUERY) to the HTTP producer
 
 Set the `httpMethod` option of the endpoint, as in <<_which_http_method_will_be_used,Which HTTP method will be used>>.
 The `CamelHttpMethod` header sets the method for each message, when the endpoint has no `httpMethod` option.
@@ -784,14 +807,14 @@ NOTE: `soTimeout`, `connectionTimeToLive`, `connectionIdleTimeout` and `validate
 connection pool that the component creates for the endpoint: they do not apply when you set your own
 `clientConnectionManager` on the component.
 
-[summary="NoHttpResponseException and retries; validateAfterInactivity, connectionIdleTimeout, connectionKeepAlive, connectionTimeToLive",summary-hash=8eba01b4]
+[summary="NoHttpResponseException and retries; validateAfterInactivity, connectionIdleTimeout, connectionKeepAlive, connectionTimeToLive",summary-hash=1805a169]
 ==== Pooled connections closed by the server or by a NAT
 
 The endpoint keeps connections open for reuse. Before reusing a connection that has been idle for more than
 `validateAfterInactivity` (component option, milliseconds, 2 seconds by default), HttpClient checks that the server has
 not closed it. A request sent sooner on a connection that the server closed fails with `NoHttpResponseException`.
-HttpClient retries it once only when the method is idempotent (`GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`, `TRACE`), so
-a `POST` or a `PATCH` fails and needs a redelivery of the Camel error handler. With `validateAfterInactivity=0`,
+HttpClient retries it once only when the method is idempotent (`GET`, `HEAD`, `PUT`, `DELETE`, `OPTIONS`, `TRACE`,
+`QUERY`), so a `POST` or a `PATCH` fails and needs a redelivery of the Camel error handler. With `validateAfterInactivity=0`,
 HttpClient checks the connection before each reuse, which costs a read of up to 1 millisecond per request; a negative
 value turns the check off.
 

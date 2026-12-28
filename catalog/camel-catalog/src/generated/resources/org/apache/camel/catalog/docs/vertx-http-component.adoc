@@ -119,13 +119,18 @@ To call another host with a login, put its URL in the endpoint URI, for example 
 credentials on that endpoint. Credentials set on the vertx-http component apply to every vertx-http endpoint,
 including the endpoints that `toD` creates, so set them on the endpoint when only some hosts should get them.
 
-[summary="Redirects followed with message headers, Authorization and Cookie dropped cross-origin; followRedirects=false in WebClientOptions to handle them",summary-hash=f23d9d71]
+[summary="Redirects followed with message headers, Authorization and Cookie dropped cross-origin; followRedirects=false in WebClientOptions to handle them",summary-hash=bd0b04f4]
 === Redirects
 
 The Vert.x Web Client follows redirects by default. The request is re-sent to the redirect target with the headers of
 the message; Vert.x removes the `Authorization`, `Proxy-Authorization` and `Cookie` headers when the target is on a
 different origin. To handle redirects yourself, set `followRedirects` to `false` on the `WebClientOptions` given with
 the `webClientOptions` option: a redirection response then throws a `HttpOperationFailedException`, as described above.
+
+After a 303 the request is re-sent as a `GET`. After a 301, 302, 307 or 308, a `GET`, a `HEAD` and a `QUERY`
+(https://www.rfc-editor.org/rfc/rfc10008.html[RFC 10008]) are re-sent with the same method, and the redirection response
+of any other method is not followed. A `QUERY` is re-sent with its body, except for a `ReadStream` body, which can be
+read only once: the request to the redirect target then has no body.
 
 [summary="throwExceptionOnFailure=false stops HttpOperationFailedException for failed codes, to get any response from the server",summary-hash=06d3ea73]
 === throwExceptionOnFailure

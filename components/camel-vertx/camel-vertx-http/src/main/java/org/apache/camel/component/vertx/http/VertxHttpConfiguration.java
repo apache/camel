@@ -44,7 +44,7 @@ public class VertxHttpConfiguration {
               description = "The HTTP method to use. When set, the CamelHttpMethod header cannot override it. When not"
                             + " set, the CamelHttpMethod header is used, otherwise GET when the URI has a query or the"
                             + " body is null, and POST when there is a body.",
-              enums = "OPTIONS,GET,HEAD,POST,PUT,DELETE,TRACE,CONNECT,PATCH,PROPFIND,PROPPATCH,MKCOL,COPY,MOVE,LOCK,UNLOCK,MKCALENDAR,VERSION_CONTROL,REPORT,CHECKIN,CHECKOUT,UNCHECKOUT,MKWORKSPACE,UPDATE,LABEL,MERGE,BASELINE_CONTROL,MKACTIVITY,ORDERPATCH,ACL,SEARCH")
+              enums = "OPTIONS,GET,HEAD,POST,PUT,DELETE,TRACE,CONNECT,PATCH,PROPFIND,PROPPATCH,MKCOL,COPY,MOVE,LOCK,UNLOCK,MKCALENDAR,VERSION_CONTROL,REPORT,CHECKIN,CHECKOUT,UNCHECKOUT,MKWORKSPACE,UPDATE,LABEL,MERGE,BASELINE_CONTROL,MKACTIVITY,ORDERPATCH,ACL,SEARCH,QUERY")
     private HttpMethod httpMethod;
     @UriParam(label = "producer", defaultValue = "-1",
               description = "The timeout in milliseconds of each request: how long to wait for a connection from the"
