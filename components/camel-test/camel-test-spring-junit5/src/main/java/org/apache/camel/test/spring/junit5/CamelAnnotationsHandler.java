@@ -474,17 +474,28 @@ public final class CamelAnnotationsHandler {
         }
 
         if (!extra.isEmpty()) {
-            context.addBeanFactoryPostProcessor(beanFactory -> beanFactory.addBeanPostProcessor(new BeanPostProcessor() {
-                @Override
-                public Object postProcessBeforeInitialization(Object bean, String beanName) {
-                    if (bean instanceof PropertiesComponent pc) {
-                        LOGGER.info("Using {} properties to override any existing properties on the PropertiesComponent",
-                                extra.size());
-                        pc.setOverrideProperties(extra);
+            if (context.isActive()) {
+                // the Spring context is already refreshed (for example with @CamelSpringBootTest), so a
+                // BeanFactoryPostProcessor registered now would never run; apply overrides directly before Camel starts
+                CamelSpringTestHelper.doToSpringCamelContexts(context, (contextName, camelContext) -> {
+                    LOGGER.info("Using {} properties to override any existing properties on the PropertiesComponent"
+                                + " of CamelContext [{}]",
+                            extra.size(), contextName);
+                    camelContext.getPropertiesComponent().setOverrideProperties(extra);
+                });
+            } else {
+                context.addBeanFactoryPostProcessor(beanFactory -> beanFactory.addBeanPostProcessor(new BeanPostProcessor() {
+                    @Override
+                    public Object postProcessBeforeInitialization(Object bean, String beanName) {
+                        if (bean instanceof PropertiesComponent pc) {
+                            LOGGER.info("Using {} properties to override any existing properties on the PropertiesComponent",
+                                    extra.size());
+                            pc.setOverrideProperties(extra);
+                        }
+                        return bean;
                     }
-                    return bean;
-                }
-            }));
+                }));
+            }
         }
     }
 

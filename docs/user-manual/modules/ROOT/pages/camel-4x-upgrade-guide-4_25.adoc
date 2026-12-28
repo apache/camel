@@ -6035,6 +6035,16 @@ test advises the routes in a test method or in a `@BeforeEach` method, add `@Use
 already running. When `@DirtiesContext` discards the Spring context after a test method, the Camel annotations are now
 also applied to the new one.
 
+=== camel-test-spring-junit5, camel-test-spring-junit6 - @UseOverridePropertiesWithPropertiesComponent takes effect with @CamelSpringBootTest
+
+[.upgrade-impact-behavior]#Behavior change#
+
+In a `@CamelSpringBootTest` class, `@UseOverridePropertiesWithPropertiesComponent` now applies its properties directly
+to the `PropertiesComponent` of each `SpringCamelContext` before the context starts. Before, it registered a
+`BeanFactoryPostProcessor` after the Spring context had already refreshed, so the returned properties were ignored
+without a message. Placeholders resolved earlier while creating Spring beans still keep their original values; use
+`@SpringBootTest(properties = ...)` or `@TestPropertySource` for those.
+
 === camel-thrift - the consumer uses the exchangeProtocol option
 
 [.upgrade-impact-breaking]#Breaking#
