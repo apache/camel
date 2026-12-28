@@ -1613,14 +1613,6 @@ public class YamlValidator {
     }
 
     /**
-     * to: http://host/stock/${header.sku}: the endpoint of a to: is resolved once when the route starts, so an
-     * expression in its path is never evaluated - it is sent as the text it is, url-encoded. That is what toD: is for
-     * (CAMEL-24917).
-     * <p/>
-     * Only the path is checked, never the options after the {@code ?}: an option such as the file component's
-     * {@code fileName=${date:now:yyyyMMdd}} is evaluated by the producer and is correct on a plain to:.
-     */
-    /**
      * A variableSend of a variable that no step sets, where the route sets a header of that name: the request is sent
      * empty. r23 (ai-ticket-classifier step 1): the model set a header prompt and sent variableSend: prompt to the chat
      * model. Only reported when the file has no step that may set variables unseen (a bean, a processor, a script).
@@ -1929,6 +1921,15 @@ public class YamlValidator {
         }
     }
 
+    /**
+     * to: http://host/stock/${header.sku}: the endpoint of a to: is resolved once when the route starts, so an
+     * expression in its path is never evaluated - it is sent as the text it is, url-encoded. That is what toD: is for
+     * (CAMEL-24917).
+     * <p/>
+     * An option after the {@code ?} is reported only when the component does not evaluate it
+     * (staticOptionWithExpression): the file component's {@code fileName=${date:now:yyyyMMdd}} is evaluated by the
+     * producer and is correct on a plain to:.
+     */
     void checkDynamicUri(JsonNode node, NodePath path, List<Error> errors) {
         if (node == null) {
             return;

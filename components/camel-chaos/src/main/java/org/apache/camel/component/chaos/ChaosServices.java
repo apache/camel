@@ -198,7 +198,6 @@ class ChaosServices {
         return container;
     }
 
-    /** The files of the service whose process is alive, the newest first. */
     /** The services camel infra runs in a container now, one per service (the newest), by name. */
     List<Running> running() {
         Map<String, Running> answer = new TreeMap<>();
@@ -279,6 +278,7 @@ class ChaosServices {
         }
     }
 
+    /** The files of the service whose process is alive, the newest first. */
     private List<Path> files(String service) {
         List<Path> answer = new ArrayList<>();
         String prefix = "infra-" + service + "-";
