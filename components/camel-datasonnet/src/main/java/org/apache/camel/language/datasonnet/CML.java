@@ -60,6 +60,7 @@ import com.datasonnet.document.Document;
 import com.datasonnet.document.MediaType;
 import com.datasonnet.document.MediaTypes;
 import com.datasonnet.header.Header;
+import com.datasonnet.jsonnet.Error;
 import com.datasonnet.jsonnet.Expr;
 import com.datasonnet.jsonnet.Materializer;
 import com.datasonnet.jsonnet.Val;
@@ -72,6 +73,7 @@ import org.apache.camel.StreamCache;
 import org.apache.camel.util.concurrent.ContextValue;
 import scala.Option;
 import scala.Tuple3;
+import scala.collection.immutable.List$;
 
 import static scala.jdk.javaapi.CollectionConverters.asJava;
 import static scala.jdk.javaapi.CollectionConverters.asScala;
@@ -854,6 +856,26 @@ public final class CML extends Library {
     // A number of a JSON document that is too large for DataSonnet, or null
     private static BigDecimal largeNumber(Val value) {
         return value instanceof Val.Str str ? LargeNumbers.valueOf(str.value()) : null;
+    }
+
+    // DataSonnet reports an exception of a function as an "Internal Error", with its message far down in a stack trace that
+    // is a text. As an error of the script the message comes first.
+    @Override
+    public Val.Func makeSimpleFunc(List<String> names, Function<List<Val>, Val> eval) {
+        return super.makeSimpleFunc(names, params -> {
+            try {
+                return eval.apply(params);
+            } catch (RuntimeException e) {
+                String message = e.getMessage() != null ? e.getMessage() : e.toString();
+                throw CML.<RuntimeException> sneakyThrow(new Error(message, List$.MODULE$.empty(), Option.apply(e)));
+            }
+        });
+    }
+
+    // The errors of DataSonnet are checked exceptions, that its Scala code does not declare
+    @SuppressWarnings("unchecked")
+    private static <E extends Throwable> E sneakyThrow(Throwable e) throws E {
+        throw (E) e;
     }
 
     // Like makeSimpleFunc, but the last parameter is optional and null when the call leaves it out

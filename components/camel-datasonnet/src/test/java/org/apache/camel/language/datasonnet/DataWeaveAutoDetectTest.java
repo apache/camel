@@ -30,7 +30,6 @@ import org.apache.camel.component.dataweave.DataWeaveConversionException;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.spi.Language;
 import org.apache.camel.support.DefaultExchange;
-import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import org.skyscreamer.jsonassert.JSONAssert;
@@ -126,7 +125,10 @@ class DataWeaveAutoDetectTest extends CamelTestSupport {
         // the error type is not guessed, also not when there is a default
         Expression type = language.createExpression("%dw 2.0\n---\nerror.errorType.identifier default \"X\"", json);
         Exception e = assertThrows(RuntimeExpressionException.class, () -> type.evaluate(exchange, String.class));
-        assertTrue(ExceptionHelper.stackTraceToString(e).contains("The variable errorType"), e.getMessage());
+        assertTrue(e.getCause().getMessage().startsWith("Problem executing script: com.datasonnet.jsonnet.Error: "
+                                                        + "The variable errorType with the Mule error type, such as "
+                                                        + "HTTP:NOT_FOUND, is not set\n"),
+                e.getCause().getMessage());
         for (String invalid : new String[] { "NOT_FOUND", ":NOT_FOUND", "HTTP:", "A:B:C", "" }) {
             exchange.setVariable("errorType", invalid);
             assertThrows(RuntimeExpressionException.class, () -> type.evaluate(exchange, String.class), invalid);
