@@ -5,6 +5,13 @@ The Keycloak producer supports administrative operations on Keycloak instances v
 
 For an overview of the Keycloak component, see xref:ROOT:keycloak-component.adoc[Keycloak Component].
 
+NOTE: The producer calls Keycloak with the credentials configured on the endpoint (see the Configuration section), the
+same for every message, and takes the target of each operation (such as the realm, user or client) from the message
+headers. Except for the `evaluatePermission` operation, which evaluates the permissions of the caller whose access
+token is in the `CamelKeycloakAccessToken` header, it does not take credentials from the message, and it does not check
+the permissions of the message sender. A route whose messages come from an untrusted source should authorize the
+incoming request before the `keycloak` endpoint, for example on the consumer that feeds it.
+
 == Configuration
 
 The Keycloak component supports four authentication methods:
