@@ -550,6 +550,25 @@ public class MainVaultTest {
     }
 
     @Test
+    public void testMainSpringCloudConfigBean() {
+        // Spring Boot configures the vaults with beans in the registry
+        SpringCloudConfigConfiguration bean = new SpringCloudConfigConfiguration();
+        bean.setUris("http://config-server:8888");
+        bean.setRefreshPeriod(60000);
+
+        Main main = new Main();
+        main.bind("springConfig", bean);
+        main.start();
+        try {
+            SpringCloudConfigConfiguration cfg = main.getCamelContext().getVaultConfiguration().springConfig();
+            Assertions.assertEquals("http://config-server:8888", cfg.getUris());
+            Assertions.assertEquals(60000, cfg.getRefreshPeriod());
+        } finally {
+            main.stop();
+        }
+    }
+
+    @Test
     public void testMainSql() {
         Main main = new Main();
 

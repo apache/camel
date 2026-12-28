@@ -16,15 +16,18 @@
  */
 package org.apache.camel.component.spring.cloud.config;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.spi.PropertiesFunction;
 import org.apache.camel.support.service.ServiceSupport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.config.ConfigData;
 import org.springframework.context.EnvironmentAware;
 import org.springframework.core.env.Environment;
-import org.springframework.core.env.PropertySource;
 
 /**
  * Properties Function implementation that provides integration with Spring Cloud Config. This class allows Camel to
@@ -33,8 +36,10 @@ import org.springframework.core.env.PropertySource;
  * When a property placeholder with the prefix "spring-config:" is encountered in Camel routes or configuration, this
  * function will be called to resolve the property value from Spring Cloud Config sources.
  * <p>
- * The implementation first attempts to resolve properties through the Spring {@link Environment} if available. If not
- * available or the property is not found, it falls back to retrieving the configuration from Spring Config directly.
+ * The implementation resolves properties through the Spring {@link Environment} if available, and otherwise from the
+ * Config Server directly. The environment holds the values that were loaded at startup, so when refresh is enabled the
+ * Config Server is asked first, and the environment is only used for what the server does not have. When the request to
+ * the server fails, the last value read from the server is used, or else the environment.
  * <p>
  * Usage example in Camel routes or configuration:
  *
@@ -47,46 +52,100 @@ import org.springframework.core.env.PropertySource;
 public class SpringCloudConfigPropertiesFunction extends ServiceSupport
         implements PropertiesFunction, CamelContextAware, EnvironmentAware {
 
+    private static final Logger LOG = LoggerFactory.getLogger(SpringCloudConfigPropertiesFunction.class);
+
     private CamelContext camelContext;
 
     private Environment environment;
+
+    private volatile boolean failing;
+
+    private final AtomicBoolean changed = new AtomicBoolean();
 
     /**
      * Resolves the specified property from Spring Cloud Config.
      * <p>
      * The resolution process follows these steps:
      * <ol>
-     * <li>If a Spring Environment is available, attempt to resolve the property from it</li>
+     * <li>If a Spring Environment is available and refresh is not enabled, resolve the property from it</li>
      * <li>Otherwise, retrieve the configuration from Spring Config directly</li>
      * <li>Search through all available property sources for the property</li>
      * <li>Cache the result for future lookups by {@link SpringCloudConfigReloadTriggerTask}</li>
+     * <li>If the Config Server does not have the property, fall back to the Spring Environment</li>
+     * <li>If the request to the Config Server fails and a Spring Environment is available, use the last value read from
+     * the server, or else the Spring Environment</li>
      * </ol>
      *
      * @param  remainder             the property name to resolve (without the "spring-config:" prefix)
      * @return                       the property value, or null if not found
-     * @throws RuntimeCamelException if the Spring Config data cannot be retrieved
+     * @throws RuntimeCamelException if the Spring Config data cannot be retrieved, and there is no Spring Environment
      */
     @Override
     public String apply(String remainder) {
-        if (environment != null) {
+        if (environment != null && !isRefreshEnabled()) {
             return environment.getProperty(remainder);
         }
 
-        ConfigData configData = new SpringConfigProvider().getConfigData(getCamelContext());
-        if (configData == null) {
-            throw new RuntimeCamelException("Cannot retrieve any config data from Spring Config for property " + remainder);
-        }
-
-        String result = null;
-        for (PropertySource propertySource : configData.getPropertySources()) {
-            if (propertySource.containsProperty(remainder)) {
-                result = propertySource.getProperty(remainder).toString();
+        String result;
+        try {
+            result = SpringConfigProvider.getProperty(loadConfigData(), remainder);
+            if (result != null && SpringConfigRemaindersCache.get().containsKey(remainder)
+                    && !result.equals(SpringConfigRemaindersCache.get().get(remainder))) {
+                // the reload task no longer sees this change, as the cache is updated below
+                changed.set(true);
             }
+        } catch (RuntimeCamelException e) {
+            if (environment == null) {
+                throw new RuntimeCamelException(e.getMessage() + " for property " + remainder);
+            }
+            result = SpringConfigRemaindersCache.get().get(remainder);
+            LOG.debug("Using the {} value of property {}", result != null ? "last known" : "startup", remainder);
         }
-
+        // keep the value of the server as is (null if it has none), as the reload task compares it with the server
         SpringConfigRemaindersCache.put(remainder, result);
 
+        if (environment != null) {
+            // the environment also resolves the ${ } placeholders in the values
+            return result != null ? environment.resolvePlaceholders(result) : environment.getProperty(remainder);
+        }
         return result;
+    }
+
+    /**
+     * Whether a placeholder was resolved to another value than before, since the last call of this method.
+     */
+    boolean pollChanged() {
+        return changed.getAndSet(false);
+    }
+
+    /**
+     * Retrieves the configuration from the Config Server. A failure is logged as a warning once, until the server
+     * answers again, as this is called for each placeholder and each refresh.
+     *
+     * @throws RuntimeCamelException if the configuration cannot be retrieved
+     */
+    ConfigData loadConfigData() {
+        try {
+            ConfigData answer = new SpringConfigProvider().getConfigData(camelContext, environment);
+            if (failing) {
+                failing = false;
+                LOG.info("Retrieved the config data from Spring Config again");
+            }
+            return answer;
+        } catch (RuntimeCamelException e) {
+            if (failing) {
+                LOG.debug(e.getMessage());
+            } else {
+                failing = true;
+                LOG.warn("{}. Changed properties are not seen until this works again.", e.getMessage());
+            }
+            throw e;
+        }
+    }
+
+    private boolean isRefreshEnabled() {
+        // there is no CamelContext during the early resolution of properties on Spring Boot
+        return camelContext != null && camelContext.getVaultConfiguration().springConfig().isRefreshEnabled();
     }
 
     @Override

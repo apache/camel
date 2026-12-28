@@ -5891,6 +5891,28 @@ the `CamelContext` is stopped, as before, because the web server keeps the JVM r
 running with Camel stopped or restarted needs something other than the run controller to keep the JVM running, such as
 that web server.
 
+=== camel-spring-cloud-config - refresh asks the Config Server before the Spring Environment
+
+[.upgrade-impact-behavior]#Behavior change#
+
+Camel on Spring Boot ignored the `camel.vault.spring-config` refresh options, and resolved the `spring-config:`
+placeholders only from the Spring `Environment`, which keeps the values from startup, so the refresh never reloaded the
+`CamelContext`.
+
+With `camel.vault.spring-config.refresh-enabled=true`, a placeholder is now resolved from the Config Server first when
+Camel has a Spring `Environment`. The `Environment` is only used for a property that the server does not have, or when
+a request to the server fails. A local property therefore no longer overrides the one of the Config Server. Nothing
+changes when refresh is disabled, which is the default.
+
+If you already set `refresh-enabled=true` on Spring Boot, then also set `camel.vault.spring-config.uris` (default
+`http://localhost:8888`), as Camel does not use the server of `spring.config.import`. Camel reads the configuration of
+`spring.application.name` with the active profiles, as Spring Boot does.
+
+The refresh now reloads the `CamelContext` only once when a check finds changed properties, and tries a failed reload
+again at the next checks, up to 10 times. Before, it reloaded at every check when a property was in several property
+sources with different values, or was not a string. A request to the Config Server now has a timeout of 10 seconds to
+connect and 30 seconds to read, and a failure is logged with its reason. Before, there was no timeout.
+
 === camel-spring-jdbc - the connection of a Spring transaction is left to the transaction manager
 
 [.upgrade-impact-behavior]#Behavior change#
