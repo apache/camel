@@ -61,22 +61,24 @@ class ProjectRunnerTest {
         return 0;
     };
 
+    private final RunContext.ProcessStarter processStarter = pb -> {
+        started.add(pb);
+        if (pb.command().contains("package")
+                && pb.command().stream().noneMatch(a -> a.startsWith("quarkus:") || a.startsWith("spring-boot:"))) {
+            // the runner JAR that the build of a Camel Main project makes
+            Path project = Path.of(pb.command().get(pb.command().indexOf("--file") + 1)).getParent();
+            Files.createDirectories(project.resolve("target"));
+            Files.writeString(project.resolve("target/runner.jar"), "");
+            return new EndedProcess(0, buildExitCode);
+        }
+        return new EndedProcess(4242, 7);
+    };
+
     private final RunContext context = new RunContext()
             .withPrinter(printer)
             .withDependencyResolver(resolver)
             .withJavaHome(Path.of("/opt/jdk"))
-            .withProcessStarter(pb -> {
-                started.add(pb);
-                if (pb.command().contains("package")
-                        && pb.command().stream().noneMatch(a -> a.startsWith("quarkus:") || a.startsWith("spring-boot:"))) {
-                    // the runner JAR that the build of a Camel Main project makes
-                    Path project = Path.of(pb.command().get(pb.command().indexOf("--file") + 1)).getParent();
-                    Files.createDirectories(project.resolve("target"));
-                    Files.writeString(project.resolve("target/runner.jar"), "");
-                    return new EndedProcess(0, buildExitCode);
-                }
-                return new EndedProcess(4242, 7);
-            });
+            .withProcessStarter(processStarter);
 
     @Test
     void aCamelMainRunExportsAndBuildsTheProjectAndStartsItsJar() throws Exception {
@@ -171,13 +173,56 @@ class ProjectRunnerTest {
     @Test
     void anOptionThatCamelMainCannotRunEndsTheRun() throws Exception {
         RunRequest request = request();
-        request.openapi = "api.yaml";
+        request.mcpStdio = true;
 
         RunningIntegration integration = new ProjectRunner(context).start(request);
 
         assertThat(started).isEmpty();
         assertThat(integration.waitFor()).isEqualTo(1);
-        assertThat(printer.getOutput()).contains("Run Camel Main with --open-api is not supported");
+        assertThat(printer.getOutput()).contains("Run Camel Main with --mcp-stdio is not supported");
+    }
+
+    @Test
+    void aCamelMainRunWithOpenApiServesTheRestDslOfTheSpecification() throws Exception {
+        // --open-api was refused with Camel Main: the export of the run puts the Rest DSL and the spec in the project,
+        // as camel export --open-api does (CAMEL-28920)
+        Path spec = Files.createDirectories(dir.resolve("specs")).resolve("greeting-api.yaml");
+        Files.writeString(spec, """
+                openapi: 3.0.3
+                info:
+                  title: Greeting
+                  version: 1.0.0
+                paths:
+                  /greeting:
+                    get:
+                      operationId: greeting
+                      responses:
+                        "200":
+                          description: a greeting
+                """);
+        RunRequest request = request();
+        request.openapi = spec.toString();
+        // the silent run of the export generates the Rest DSL of the spec
+        RunContext exporting = new RunContext()
+                .withPrinter(printer)
+                .withJavaHome(Path.of("/opt/jdk"))
+                .withProcessStarter(processStarter);
+
+        RunningIntegration integration = new ProjectRunner(exporting).start(request);
+        try {
+            assertThat(started).as(printer.getOutput()).hasSize(2);
+            Path project = Path.of(started.get(0).command().get(3)).getParent();
+            Path resources = project.resolve("src/main/resources");
+            assertThat(resources.resolve("greeting-api.yaml")).hasSameTextualContentAs(spec);
+            assertThat(resources.resolve("camel/generated-openapi.yaml")).content()
+                    .contains("specification: greeting-api.yaml")
+                    .doesNotContain(dir.toString());
+            assertThat(Files.readString(project.resolve("pom.xml")))
+                    .contains("<artifactId>camel-platform-http-main</artifactId>");
+            assertThat(started.get(1).command()).contains("-jar");
+        } finally {
+            integration.stop();
+        }
     }
 
     @Test
