@@ -214,7 +214,7 @@ public class DependencyCheckTools {
                 continue;
             }
 
-            if (dependencyData.isCoreTransitive(artifactId)) {
+            if (dependencyData.isProvidedByCore(artifactId, pom.dependencies())) {
                 continue;
             }
 

@@ -942,20 +942,20 @@ steps, and the components and EIPs they use, with their catalog descriptions. `f
 extension (`.yaml`, `.xml` or `.java`) picks the DSL; without a known extension the DSL is taken from the content (XML,
 Java, else YAML). Without `content` it gives the overview of the project directory.
 
-[summary="MCP resources camel://testing/infra-services and infra-service per scheme for camel-test-infra; camel://testing/dst-worlds for camel-test-dst worlds",summary-hash=dc806a0d]
+[summary="MCP resources camel://testing/infra-services and infra-service per scheme for camel-test-infra; camel://testing/dst-worlds for camel-test-dst worlds",summary-hash=023ebbf2]
 === Testing resources
 
 Besides the tools, the server has MCP resources for writing tests of routes and components:
 
 * `camel://testing/infra-services`, and `camel://testing/infra-service/\{scheme}` for one component scheme: the
-  Testcontainers-based services of camel-test-infra, with their service and factory classes, Maven artifact and a
-  usage snippet.
+  services of camel-test-infra (most of them based on Testcontainers), with their service class, factory class if any,
+  the expression that creates them and its imports, and the Maven artifact; for one scheme also a usage snippet.
 * `camel://testing/dst-worlds`: the fake worlds of xref:next@components:others:test-dst.adoc[camel-test-dst] by
   component (the same as `dstWorlds` of `camel_catalog_doc`), and the components with a consumer that have no
   world yet. A test of a consumer extends or copies the world of a component that is alike, following the guide
   "Writing a fake world" of the camel-test-dst page.
 
-[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=72efbdf2]
+[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=f9e05a48]
 === Security Analysis
 
 [cols="1,3",options="header"]
@@ -975,9 +975,9 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
   options (`trustAllCertificates`, `allowJavaSerializedObject` and the like), missing `Camel*` header filters on
   consumers, unencrypted protocols and other violations of the Camel security model. Each finding carries a
   severity, a line number and remediation guidance. With `includeContext=true` it also returns the
-  security-sensitive components of the route, with their risk level and considerations, and the published CVE
-  advisories that affect any component of the route at the given Camel version. `advisoriesNote` says which version
-  was checked.
+  security-sensitive components of the route, with their risk level, considerations and `securityOptions` (the
+  options that the catalog marks as secret or insecure), and the published CVE advisories that affect any component
+  of the route at the given Camel version. `advisoriesNote` says which version was checked.
 
 |===
 
@@ -994,7 +994,7 @@ unavailable rather than returning an empty list, so a missing data set is never 
 The advisories are also browseable as MCP resources: `camel://security/advisories` (full list) and
 `camel://security/advisory/\{cve}` (detail for one CVE).
 
-[summary="camel_dependency_check on a pom.xml: projectInfo, outdated and missing dependencies, BOM conflicts, security section with upgradeTo and reachable",summary-hash=f70cbf76]
+[summary="camel_dependency_check on a pom.xml: projectInfo, outdated and missing dependencies, BOM conflicts, security section with upgradeTo and reachable",summary-hash=94d2bacc]
 === Dependency Check
 
 [cols="1,3",options="header"]
@@ -1009,7 +1009,8 @@ The advisories are also browseable as MCP resources: `camel://security/advisorie
   or of a plugin. Detects outdated
   Camel versions compared to the latest Camel release, identifies missing Maven dependencies for components
   used in routes (a Spring Boot starter or Camel Quarkus extension counts as its component, and the snippet uses
-  the project's runtime artifact; a component only in `dependencyManagement` is not declared), and flags version
+  the project's runtime artifact; a component only in `dependencyManagement` is not declared; the core components, such
+  as `camel-direct`, also count as declared with `camel-core` or `camel-spring-boot-starter`), and flags version
   conflicts between the Camel BOM and explicit dependency overrides. Returns actionable recommendations with
   corrected dependency snippets. Its `security` section lists the published Camel CVE advisories that affect the
   declared dependencies at the project's Camel version (see <<_security_advisory_data,Security advisory data>>),
@@ -1585,7 +1586,7 @@ a| Trace how a running application used AI. The answer starts with the GenAI cal
   return (50 by default) and `bodyMaxChars` the most characters of each body (32768 by default).
 |===
 
-[summary="Read-only JSON resources: exception catalog, migration guides, core transitive artifacts, BOM templates, security components and advisories, testing",summary-hash=39b22955]
+[summary="Read-only JSON resources: exception catalog, migration guides, core transitive artifacts, BOM templates, security components and advisories, testing",summary-hash=32dba421]
 == Available Resources
 
 Besides the tools, the server has MCP resources: reference data that a client reads with `resources/read`, without
@@ -1617,16 +1618,18 @@ calling a tool. All of them are read-only and answer JSON. `resources/list` list
 2+h| Dependencies
 | `camel://dependency/core-transitive-artifacts`
 | The artifacts that come with `camel-core` (core modules and built-in components such as `camel-direct`), which a
-  `pom.xml` does not need to declare.
+  `pom.xml` that declares `camel-core` does not need to declare. `camel-spring-boot-starter` brings the components too;
+  `camel-main`, the other starters and Camel Quarkus do not bring them all.
 | `camel://dependency/bom-template/\{runtime}`
 | The `dependencyManagement` snippet that imports the Camel BOM for `main`, `spring-boot` or `quarkus`.
 
 2+h| Security
 | `camel://security/components`
-| The security-sensitive components by category (network, messaging, files, databases, ...), with risk level and
-  considerations.
+| The most common security-sensitive components by category (network, messaging, files, databases, ...), with risk level
+  and considerations, and the names of the other components that have a secret or insecure option.
 | `camel://security/component/\{name}`
-| One component: risk level, considerations, category and catalog information.
+| One component: risk level (`unrated` without specific advice), considerations, category, its secret and insecure
+  options, and catalog information.
 | `camel://security/best-practices`
 | Security best practices for routes: TLS, secrets, authentication, input validation and more.
 | `camel://security/advisories`
@@ -1636,10 +1639,10 @@ calling a tool. All of them are read-only and answer JSON. `resources/list` list
 
 2+h| Testing
 | `camel://testing/infra-services`
-| The Testcontainers-based services of camel-test-infra, with the component schemes they serve, their classes and
-  Maven artifact.
+| The services of camel-test-infra (most of them based on Testcontainers), with the component schemes they serve,
+  their service class, factory class if any, the expression that creates them and its imports, and the Maven artifact.
 | `camel://testing/infra-service/\{scheme}`
-| The test service for a component scheme, with a usage snippet; see <<_testing_resources>>.
+| The test service for a component scheme, with a usage snippet and its imports; see <<_testing_resources>>.
 | `camel://testing/dst-worlds`
 | The fake worlds of camel-test-dst by component, and the components with a consumer that have none yet.
 |===
