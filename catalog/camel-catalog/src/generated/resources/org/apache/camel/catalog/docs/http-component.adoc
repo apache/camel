@@ -425,7 +425,7 @@ such as `+${body}+`, or `exchange.getMessage().getBody(String.class)` in a proce
 The headers of the message that was sent are kept, unless `copyHeaders=false`. The HTTP protocol headers among them,
 such as `Content-Type` or `Content-Length`, are not kept, and a response header with the same name wins.
 
-[summary="useSystemProperties=true reads javax.net.ssl trust/key store, http.proxyHost/https.proxyHost and keepAlive properties",summary-hash=34b78aa0]
+[summary="useSystemProperties=true reads javax.net.ssl trust/key store, http.proxyHost/https.proxyHost and keepAlive properties",summary-hash=31a659b5]
 === Using System Properties
 
 When setting `useSystemProperties` to `true`, the HTTP Client will look for
@@ -456,8 +456,9 @@ Without `useSystemProperties`, the HTTP Client does not read these properties, w
 trust store of the JVM, so the `javax.net.ssl.trustStore` properties apply unless `sslContextParameters` is set.
 
 You can set `useSystemProperties` on the endpoint, or on the component for all its endpoints, such as with
-`camel.component.http.use-system-properties=true`. The `https` component is configured on its own, such as with
-`camel.component.https.use-system-properties=true`.
+`camel.component.http.use-system-properties=true`. With Camel Main and Quarkus, the `https` component is configured on
+its own, such as with `camel.component.https.use-system-properties=true`. On Spring Boot, `camel.component.http` applies
+to both `http` and `https`, and `camel.component.https` is ignored.
 
 [summary="1xx-2xx success, 3xx and 4xx+ throw HttpOperationFailedException; throwExceptionOnFailure=false to get any response",summary-hash=3e2f661b]
 === Response code
@@ -784,7 +785,7 @@ NOTE: `soTimeout`, `connectionTimeToLive`, `connectionIdleTimeout` and `validate
 connection pool that the component creates for the endpoint: they do not apply when you set your own
 `clientConnectionManager` on the component.
 
-[summary="NoHttpResponseException and retries; validateAfterInactivity, connectionIdleTimeout, connectionKeepAlive, connectionTimeToLive",summary-hash=8eba01b4]
+[summary="NoHttpResponseException and retries; validateAfterInactivity, connectionIdleTimeout, connectionKeepAlive, connectionTimeToLive",summary-hash=f1eaa1b5]
 ==== Pooled connections closed by the server or by a NAT
 
 The endpoint keeps connections open for reuse. Before reusing a connection that has been idle for more than
@@ -814,7 +815,11 @@ For example, in `application.properties`, for a NAT that drops connections idle 
 
 [source,properties]
 ----
+# Camel Main and Quarkus
 camel.component.https.connection-idle-timeout=240000
+
+# Spring Boot (applies to both http and https)
+camel.component.http.connection-idle-timeout=240000
 ----
 
 [summary="proxyAuthHost, proxyAuthPort, proxyAuthUsername, proxyAuthPassword; proxyAuthScheme=http also for https endpoints",summary-hash=ad4d76d0]
