@@ -5057,7 +5057,8 @@ unaffected: it still uses the scheme of the `host` option.
 [.upgrade-impact-info]#Good to know#
 
 A consumer can now be restricted to the HTTP QUERY method (https://www.rfc-editor.org/rfc/rfc10008.html[RFC 10008]), a
-safe and idempotent request with a body, with `httpMethodRestrict=QUERY`. Before, this failed the route at startup.
+safe and idempotent request with a body, with `httpMethodRestrict=QUERY`. Before, such a route failed at startup with
+`camel-platform-http-vertx`. With Spring Boot it started, but every request to it got a 404 response.
 
 Existing routes answer the same requests as before. With `camel-platform-http-vertx`, a route without
 `httpMethodRestrict` accepts any method, so it already got a QUERY. By default, a QUERY with a form as its body is still
@@ -6319,6 +6320,14 @@ endpoint of the request; a bean that keeps the next handler should call it as be
 The rest-dsl consumers now apply the `headerFilterStrategy` and `transferException` options of the endpoint, for
 example set with `restConfiguration().endpointProperty(...)`. Before, only `muteException` was applied, and the
 default header filter strategy and `transferException=false` were used.
+
+=== camel-undertow - the producer fails a QUERY with a body that is not an HTTP body
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The producer now fails the exchange with an `InvalidPayloadException` for a QUERY with a Map, a List or an object as its
+body, as it does for a POST, PUT or PATCH. Before, it sent the QUERY without a body. Marshal the body first, for example
+with `marshal().json()`.
 
 === camel-velocity - logger name of the Velocity engine, encoding of included classpath templates
 

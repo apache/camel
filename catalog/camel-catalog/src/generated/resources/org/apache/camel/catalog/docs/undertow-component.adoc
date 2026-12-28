@@ -199,7 +199,7 @@ For example, given a client request with the URL,
 `\http://myserver/myserver?orderid=123`, the exchange will contain a
 header named `orderid` with the value `123`.
 
-[summary="Bodies sent as bytes in the Content-Type charset; Map, List or objects must be marshalled first, else 500 or failure; null body for 204, 304, HEAD",summary-hash=9930e2ce]
+[summary="Bodies sent as bytes in the Content-Type charset; Map, List or objects must be marshalled first, else 500 or failure; null body for 204, 304, HEAD",summary-hash=8cddacca]
 === Message body
 
 The consumer reads the body of a request of any method that has one (a Content-Length above 0 or a chunked body).
@@ -207,7 +207,7 @@ The consumer reads the body of a request of any method that has one (a Content-L
 The body of a reply (consumer) or a request (producer) is sent as bytes. Text is written in the charset that the
 `Content-Type` declares (UTF-8 otherwise), and a number, a boolean, a character or an enum as its text. A Map, a List
 or an object must be marshalled first (for example with `marshal().json()`): the consumer answers `500` for such a
-reply, and the producer fails the exchange for a POST, PUT or PATCH with such a body.
+reply, and the producer fails the exchange for a POST, PUT, PATCH or QUERY with such a body.
 
 The producer gives a null body for a `204` or `304` response and for the response to a HEAD request.
 

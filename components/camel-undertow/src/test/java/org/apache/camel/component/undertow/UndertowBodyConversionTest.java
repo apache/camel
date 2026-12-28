@@ -126,6 +126,45 @@ public class UndertowBodyConversionTest extends BaseUndertowTest {
     }
 
     @Test
+    public void testProducerQueryFailsOnMap() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:received");
+        mock.expectedMessageCount(0);
+
+        Exchange out = template.send("undertow:http://localhost:{{port}}/received", exchange -> {
+            exchange.getIn().setBody(Map.of("id", 1));
+            exchange.getIn().setHeader(Exchange.HTTP_METHOD, "QUERY");
+        });
+
+        InvalidPayloadException cause = assertInstanceOf(InvalidPayloadException.class, out.getException());
+        assertTrue(cause.getMessage().contains("which is not an HTTP request body: marshal it first"), cause.getMessage());
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
+    public void testProducerQueryWithBody() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:received");
+        mock.expectedBodiesReceived("find me");
+        mock.expectedHeaderReceived(Exchange.HTTP_METHOD, "QUERY");
+
+        template.sendBodyAndHeader("undertow:http://localhost:{{port}}/received", "find me", Exchange.HTTP_METHOD, "QUERY");
+
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
+    public void testProducerQueryWithoutBody() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:received");
+        mock.expectedMessageCount(1);
+
+        Exchange out = template.request("undertow:http://localhost:{{port}}/received",
+                exchange -> exchange.getIn().setHeader(Exchange.HTTP_METHOD, "QUERY"));
+
+        assertNull(out.getException());
+        MockEndpoint.assertIsSatisfied(context);
+        assertNull(mock.getExchanges().get(0).getIn().getBody());
+    }
+
+    @Test
     public void testDeleteWithBody() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:received");
         mock.expectedBodiesReceived("remove me");

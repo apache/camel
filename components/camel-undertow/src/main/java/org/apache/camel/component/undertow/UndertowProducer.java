@@ -64,6 +64,9 @@ public class UndertowProducer extends DefaultAsyncProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(UndertowProducer.class);
 
+    // the QUERY method of RFC 10008, for which Undertow has no constant
+    private static final HttpString QUERY = new HttpString("QUERY");
+
     private UndertowClient client;
     private final UndertowEndpoint endpoint;
     private final OptionMap options;
@@ -178,7 +181,8 @@ public class UndertowProducer extends DefaultAsyncProducer {
                 bodyAsByte = UndertowHelper.toByteBuffer(tc, body, contentType);
                 if (bodyAsByte != null) {
                     requestHeaders.put(Headers.CONTENT_LENGTH, bodyAsByte.remaining());
-                } else if (Methods.POST.equals(method) || Methods.PUT.equals(method) || Methods.PATCH.equals(method)) {
+                } else if (Methods.POST.equals(method) || Methods.PUT.equals(method) || Methods.PATCH.equals(method)
+                        || QUERY.equals(method)) {
                     // a Map, a List or an object must be marshalled first, rather than be sent as an empty request
                     // (a GET or a DELETE sends no body it cannot convert, as before)
                     final Message in = camelExchange.getIn();
