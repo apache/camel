@@ -143,7 +143,8 @@ class McpArgumentGuardrailTest {
         assertThat(input("camel_get_log", "nameOrPid", "orders").getArguments().getMap())
                 .containsEntry("name", "orders");
         // the file of the heap dump is no longer called name
-        assertThat(input("camel_runtime_heap_dump", "name", "orders", "file", "before-fix").getArguments().getMap())
+        assertThat(input("camel_runtime_heap", "view", "dump", "name", "orders", "file", "before-fix").getArguments()
+                .getMap())
                 .containsEntry("nameOrPid", "orders").containsEntry("file", "before-fix");
         // the declared argument wins
         assertThat(input("camel_runtime_routes", "nameOrPid", "billing", "name", "orders").getArguments().getMap())
