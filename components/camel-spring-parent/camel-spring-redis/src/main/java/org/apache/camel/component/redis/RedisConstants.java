@@ -69,14 +69,16 @@ public interface RedisConstants {
      * The value for the commands that store, add or look up one value or member, such as SET, SETNX, GETSET, HSET,
      * LPUSH, SADD, SISMEMBER, ZADD and GEOADD. It is a Long for INCRBY, DECRBY and HINCRBY, a Boolean for SETBIT, the
      * new name of the key for RENAME and RENAMENX, and text for APPEND and ECHO. The serializer of the RedisTemplate
-     * writes it, so with the default JDK serializer it must be Serializable.
+     * writes it, so with the default JDK serializer it must be Serializable. For JSON_SET and JSON_MERGE it is JSON
+     * text, which is sent to Redis without the serializer.
      */
     @Metadata(label = "producer",
               description = "The value for the commands that store, add or look up one value or member, such as SET, SETNX,"
                             + " GETSET, HSET, LPUSH, SADD, SISMEMBER, ZADD and GEOADD. It is a Long for INCRBY, DECRBY and"
                             + " HINCRBY, a Boolean for SETBIT, the new name of the key for RENAME and RENAMENX, and text for"
                             + " APPEND and ECHO. The serializer of the RedisTemplate writes it, so with the default JDK"
-                            + " serializer it must be Serializable.",
+                            + " serializer it must be Serializable. For JSON_SET and JSON_MERGE it is JSON text, which is"
+                            + " sent to Redis without the serializer.",
               javaType = "Object")
     String VALUE = "CamelRedis.Value";
     /**
@@ -277,4 +279,16 @@ public interface RedisConstants {
               description = "The radius in meters of the area that GEORADIUS and GEORADIUSBYMEMBER search.",
               javaType = "Double")
     String RADIUS = "CamelRedis.Radius";
+    /**
+     * The JSONPath of the values that JSON_SET, JSON_GET, JSON_DEL and JSON_MERGE work on, such as $.address.city. It
+     * starts with $, the root of the document. If not set, they work on the whole document. JSON_GET returns a JSON
+     * array with all the matches when it is set, and the document itself when it is not.
+     */
+    @Metadata(label = "producer",
+              description = "The JSONPath of the values that JSON_SET, JSON_GET, JSON_DEL and JSON_MERGE work on, such as"
+                            + " $.address.city. It starts with $, the root of the document. If not set, they work on the"
+                            + " whole document. JSON_GET returns a JSON array with all the matches when it is set, and the"
+                            + " document itself when it is not.",
+              javaType = "String")
+    String PATH = "CamelRedis.Path";
 }

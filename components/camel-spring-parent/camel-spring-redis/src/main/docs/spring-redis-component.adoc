@@ -179,7 +179,7 @@ to the route as its raw bytes (`byte[]`). To receive such messages as text, set
 fails to process a message, the exchange is handed to the exception handler of the consumer (see the
 `exceptionHandler` and `bridgeErrorHandler` options).
 
-[summary="Tables of hash, list, set, sorted set, string, key, geo and transaction commands with CamelRedis headers and results; null on miss; unsupported ones",summary-hash=40d9e741]
+[summary="Tables of hash, list, set, sorted set, string, key, geo, JSON and transaction commands with CamelRedis headers and results; null on miss; unsupported ones",summary-hash=e848e230]
 === Message headers evaluated by the Redis producer
 
 The producer issues commands to the server, and each command has
@@ -191,7 +191,7 @@ the Java object the `CamelRedis.Value` header held.
 The commands that read one value set the body to `null` when there is no value, such as `GET` of a key that does not
 exist, so a route can tell a miss from a value. These are `GET`, `GETSET`, `HGET`, `LINDEX`, `LPOP`, `RPOP`,
 `BLPOP`, `BRPOP` (also when the timeout passes), `RPOPLPUSH`, `BRPOPLPUSH`, `SPOP`, `SRANDMEMBER`, `RANDOMKEY`,
-`ZSCORE`, `ZRANK`, `ZREVRANK` and `GEODIST`.
+`ZSCORE`, `ZRANK`, `ZREVRANK`, `GEODIST` and `JSON_GET`.
 
 The `CamelRedis.Keys` header is a `Collection<String>`, or a `String` with one key or several keys separated by
 comma (a key that holds a comma needs the `Collection` form).
@@ -447,6 +447,19 @@ milliseconds |`RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.TI
 |`GEORADIUSBYMEMBER` |This command is exactly like GEORADIUS with the sole difference that instead of taking, as the center of the area to query, a longitude and latitude value, it takes the name of a member already existing inside the geospatial index for the specified key |`RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (Object), `RedisConstants.RADIUS`/"CamelRedis.Radius" (Double), `RedisConstants.COUNT`/"CamelRedis.Count" (Integer) |GeoResults
 |=======================================================================
 
+[width="100%",cols="10%,40%,50%,10%",options="header",]
+|=======================================================================
+|JSON Commands (Redis 8, see <<JSON documents>>) |Description |Parameters |Result
+
+|`JSON_SET` |Store a JSON document, or a value in a document |`RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (JSON text), `RedisConstants.PATH`/"CamelRedis.Path" (String, optional) |Boolean, `false` when the path has no place in the document
+
+|`JSON_GET` |Get a JSON document, or an array with the values that the path matches |`RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.PATH`/"CamelRedis.Path" (String, optional) |String (JSON text)
+
+|`JSON_MERGE` |Merge JSON into a document, or into a value in a document (a JSON merge patch, RFC 7396) |`RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.VALUE`/"CamelRedis.Value" (JSON text), `RedisConstants.PATH`/"CamelRedis.Path" (String, optional) |Boolean, `false` when the path has no place in the document
+
+|`JSON_DEL` |Delete a JSON document, or the values that the path matches |`RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.PATH`/"CamelRedis.Path" (String, optional) |Long, how many values were deleted
+|=======================================================================
+
 [width="100%",cols="10%,40%,50%,10%"",options="header",]
 |=======================================================================
 |Other Command |Description |Parameters |Result
@@ -469,6 +482,130 @@ milliseconds |`RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.TI
 
 |`PUBLISH` |Post a message to a channel |`RedisConstants.CHANNEL`/"CamelRedis.Channel" (String), `RedisConstants.MESSAGE`/"CamelRedis.Message" (Object) |void
 |=======================================================================
+
+[summary="JSON_SET, JSON_GET, JSON_MERGE and JSON_DEL for JSON documents in Redis 8: JSON text as value, CamelRedis.Path, results and keys",summary-hash=4f6ce8ff]
+=== JSON documents
+
+The commands `JSON_SET`, `JSON_GET`, `JSON_MERGE` and `JSON_DEL` work on JSON documents that Redis stores as JSON, so a
+command can read or change a part of a document. They need Redis 8 or later, or an older server with the RedisJSON
+module 2.0 or later (2.6 or later for `JSON_MERGE`), such as Redis Stack. Another server fails them as unknown commands.
+
+`JSON_SET` stores the JSON text of the `CamelRedis.Value` header, and `JSON_GET` returns a document as JSON text:
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:save-user
+      steps:
+        - setHeader:
+            name: CamelRedis.Key
+            expression:
+              simple:
+                expression: "user:${header.userId}"
+        - setHeader:
+            name: CamelRedis.Value
+            expression:
+              constant:
+                expression: '{"name": "Ada", "address": {"city": "London"}}'
+        - to:
+            uri: spring-redis:localhost:6379
+            parameters:
+              command: JSON_SET
+- route:
+    from:
+      uri: direct:read-user
+      steps:
+        - setHeader:
+            name: CamelRedis.Key
+            expression:
+              simple:
+                expression: "user:${header.userId}"
+        - to:
+            uri: spring-redis:localhost:6379
+            parameters:
+              command: JSON_GET
+        - log:
+            message: "The user is ${body}"
+----
+
+The `CamelRedis.Path` header selects a part of the document with a
+https://redis.io/docs/latest/develop/data-types/json/path/[JSONPath], which must start with `$`. `JSON_MERGE` adds and
+replaces the properties that the value has, and removes those that are `null` in it. Only when there is nothing at the
+path yet, Redis stores the value as it is, with its `null` properties. `JSON_DEL` deletes the values that the path
+matches, or the document and its key when there is no path:
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:move-user
+      steps:
+        - setHeader:
+            name: CamelRedis.Key
+            expression:
+              simple:
+                expression: "user:${header.userId}"
+        - setHeader:
+            name: CamelRedis.Path
+            expression:
+              constant:
+                expression: "$.address"
+        - setHeader:
+            name: CamelRedis.Value
+            expression:
+              constant:
+                expression: '{"city": "Paris", "zip": "75001"}'
+        - to:
+            uri: spring-redis:localhost:6379
+            parameters:
+              command: JSON_MERGE
+- route:
+    from:
+      uri: direct:forget-address
+      steps:
+        - setHeader:
+            name: CamelRedis.Key
+            expression:
+              simple:
+                expression: "user:${header.userId}"
+        - setHeader:
+            name: CamelRedis.Path
+            expression:
+              constant:
+                expression: "$.address"
+        - to:
+            uri: spring-redis:localhost:6379
+            parameters:
+              command: JSON_DEL
+----
+
+The value is JSON text and is sent as it is: neither the `serializer` nor a JSON library writes it. So `{"name": "Ada"}`
+is an object, `42` a number and `null` the JSON `null`, and a JSON string needs its quotes: `"Ada"`. The text `Ada`
+without quotes is not JSON, and Redis fails the command. Convert a `Map` or another Java object to JSON first, such as
+with `marshal` and a JSON data format.
+
+`JSON_GET` returns, as a `String`:
+
+* without a path, the document, such as `{"name":"Ada"}`
+* with a path, always a JSON array with all the values that the path matches, such as `["Ada"]` for `$.name`, `[]` when
+nothing matches and `[null]` for a value that is `null`. The path `$` gives an array with the document
+* `null` as the body when the key does not exist
+
+`JSON_SET` and `JSON_MERGE` return `true`, or `false` when the path has no place in the document and nothing was stored:
+by default Redis does not create the missing parents of a path, such as `address` for `$.address.city`. The command fails
+when Redis replies with an error, such as for an array index that is out of range, or for a missing document with a path
+other than `$`.
+
+In a Spring transaction, with a `redisTemplate` that has transaction support, the commands that write are sent at the
+end of the transaction. They have no result yet and leave the body as it was, and `JSON_GET` returns the document as it
+was before the transaction.
+
+The JSON commands use the same keys as the other commands of the endpoint, so `EXISTS`, `EXPIRE` or `DEL` work on a
+document. A key that `SET` stored is not a JSON document: `JSON_GET` fails for it. As for the other commands, the key is
+in Java serialized form by default: `JSON.GET user:1` in `redis-cli`, or in another application, does not find a document
+that `JSON_SET` stored with the key `user:1`, and `JSON_GET` does not find a document that they stored. To share documents,
+set a `StringRedisSerializer` as the `serializer`, or as the key serializer of the `redisTemplate`, as shown above.
 
 [summary="The Maven dependency camel-spring-redis to add to pom.xml",summary-hash=548841a3]
 == Dependencies

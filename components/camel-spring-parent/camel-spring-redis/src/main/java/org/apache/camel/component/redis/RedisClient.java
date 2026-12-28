@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.redis;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -27,14 +28,23 @@ import org.springframework.data.geo.Circle;
 import org.springframework.data.geo.Distance;
 import org.springframework.data.geo.GeoResults;
 import org.springframework.data.geo.Point;
+import org.springframework.data.redis.connection.DecoratedRedisConnection;
+import org.springframework.data.redis.connection.RedisClusterConnection;
+import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.connection.RedisGeoCommands.GeoLocation;
 import org.springframework.data.redis.connection.RedisGeoCommands.GeoRadiusCommandArgs;
+import org.springframework.data.redis.connection.jedis.JedisConnection;
+import org.springframework.data.redis.connection.json.JsonPath;
 import org.springframework.data.redis.core.RedisCallback;
+import org.springframework.data.redis.core.RedisConnectionUtils.RedisConnectionProxy;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.query.SortQuery;
 import org.springframework.data.redis.core.query.SortQueryBuilder;
+import org.springframework.data.redis.serializer.RedisSerializer;
 
 public class RedisClient {
+    private static final String JSON_ROOT = "$";
+
     private final RedisTemplate<String, Object> redisTemplate;
 
     public RedisClient(RedisTemplate<String, Object> redisTemplate) {
@@ -506,5 +516,133 @@ public class RedisClient {
             args.limit(limit);
         }
         return redisTemplate.opsForGeo().radius(key, member, distance, args);
+    }
+
+    // The JSON commands are sent with the execute method of the connection, not with the RedisJsonTemplate or the
+    // jsonCommands() of Spring Data Redis. With Jedis these turn the key into UTF-8 text, so a key in Java serialized
+    // form becomes another key, and they parse and write the document again, which changes the order of its properties.
+    // With Lettuce, and for the template, they need Jackson. This way the keys are those of the other commands, the
+    // document is the one that Redis has, and no JSON library is needed.
+
+    /**
+     * Stores a JSON document, or a value in a document.
+     *
+     * @param  key  the key of the document
+     * @param  path the JSONPath of the value, or null for the whole document
+     * @param  json the JSON text to store
+     * @return      true when it is stored, false when the path has no place in the document, or null in a transaction
+     */
+    public Boolean jsonSet(String key, String path, String json) {
+        return executeJsonUpdate("JSON.SET", key, path, json);
+    }
+
+    /**
+     * Gets a JSON document, or the values in a document that a path matches.
+     *
+     * @param  key  the key of the document
+     * @param  path the JSONPath of the values, or null for the whole document
+     * @return      the JSON text: the document when there is no path, and otherwise an array with all the matches. Null
+     *              when the key does not exist
+     */
+    public String jsonGet(String key, String path) {
+        byte[] rawKey = rawKey(key);
+        byte[] json = redisTemplate.execute((RedisCallback<byte[]>) connection -> {
+            if (connection.isQueueing()) {
+                // the connection of the transaction has no reply before the commit: as the template does for GET, read
+                // with another one, as the missing reply would look like a missing key
+                try (RedisConnection other = redisTemplate.getRequiredConnectionFactory().getConnection()) {
+                    return executeJsonGet(other, rawKey, path);
+                }
+            }
+            return executeJsonGet(connection, rawKey, path);
+        });
+        return json != null ? new String(json, StandardCharsets.UTF_8) : null;
+    }
+
+    /**
+     * Deletes a JSON document, or the values in a document that a path matches.
+     *
+     * @param  key  the key of the document
+     * @param  path the JSONPath of the values, or null for the whole document
+     * @return      how many values were deleted, or null in a transaction
+     */
+    public Long jsonDel(String key, String path) {
+        byte[] rawKey = rawKey(key);
+        String jsonPath = path != null ? path : JSON_ROOT;
+        // the execute method of a Lettuce connection cannot read a number, while its jsonCommands() keep the key as it is
+        return redisTemplate.execute((RedisCallback<Long>) connection -> isJedis(connection)
+                ? (Long) execute(connection, "JSON.DEL", rawKey, bytes(jsonPath))
+                : connection.jsonCommands().jsonDel(rawKey, JsonPath.raw(jsonPath)),
+                true);
+    }
+
+    /**
+     * Merges JSON into a document, or into a value in a document, as a JSON merge patch (RFC 7396).
+     *
+     * @param  key  the key of the document
+     * @param  path the JSONPath of the value, or null for the whole document
+     * @param  json the JSON text to merge
+     * @return      true when it is merged, false when the path has no place in the document, or null in a transaction
+     */
+    public Boolean jsonMerge(String key, String path, String json) {
+        return executeJsonUpdate("JSON.MERGE", key, path, json);
+    }
+
+    private static byte[] executeJsonGet(RedisConnection connection, byte[] rawKey, String path) {
+        return (byte[]) (path == null
+                ? execute(connection, "JSON.GET", rawKey)
+                : execute(connection, "JSON.GET", rawKey, bytes(path)));
+    }
+
+    private Boolean executeJsonUpdate(String command, String key, String path, String json) {
+        byte[] rawKey = rawKey(key);
+        return redisTemplate.execute((RedisCallback<Boolean>) connection -> {
+            Object reply = execute(connection, command, rawKey, bytes(path != null ? path : JSON_ROOT), bytes(json));
+            if (reply == null && (connection.isQueueing() || connection.isPipelined())) {
+                // sent later, so there is no reply yet
+                return null;
+            }
+            // Redis replies OK, or nothing when the path has no place in the document
+            return reply != null;
+        });
+    }
+
+    private static Object execute(RedisConnection connection, String command, byte[] rawKey, byte[]... args) {
+        if (connection instanceof RedisClusterConnection cluster) {
+            // sends the command to the node that has the key, and not to any node
+            return cluster.execute(command, rawKey, List.of(args));
+        }
+        byte[][] all = new byte[args.length + 1][];
+        all[0] = rawKey;
+        System.arraycopy(args, 0, all, 1, args.length);
+        return connection.execute(command, all);
+    }
+
+    /**
+     * Whether the connection is one of Jedis, below a decorator of the template and the proxy of a transaction.
+     */
+    private static boolean isJedis(RedisConnection connection) {
+        RedisConnection target = connection;
+        while (true) {
+            if (target instanceof DecoratedRedisConnection decorated) {
+                target = decorated.getDelegate();
+            } else if (target instanceof RedisConnectionProxy proxy) {
+                target = proxy.getTargetConnection();
+            } else {
+                return target instanceof JedisConnection;
+            }
+        }
+    }
+
+    /**
+     * The key as the other commands send it, with the key serializer of the template.
+     */
+    @SuppressWarnings("unchecked")
+    private byte[] rawKey(String key) {
+        return ((RedisSerializer<String>) redisTemplate.getKeySerializer()).serialize(key);
+    }
+
+    private static byte[] bytes(String text) {
+        return text.getBytes(StandardCharsets.UTF_8);
     }
 }
