@@ -171,6 +171,7 @@
 ** xref:dfdl-component.adoc[DFDL]
 ** xref:dhis2-component.adoc[DHIS2]
 ** xref:direct-component.adoc[Direct]
+** xref:discord-component.adoc[Discord]
 ** xref:disruptor-component.adoc[Disruptor]
 ** xref:disruptor-vm-component.adoc[Disruptor VM]
 ** xref:dns-component.adoc[DNS]

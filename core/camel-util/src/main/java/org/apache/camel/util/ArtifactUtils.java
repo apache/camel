@@ -152,6 +152,7 @@ public final class ArtifactUtils {
             Map.<String, String> entry("dfdl", "camel-dfdl"),
             Map.<String, String> entry("dhis2", "camel-dhis2"),
             Map.<String, String> entry("direct", "camel-direct"),
+            Map.<String, String> entry("discord", "camel-discord"),
             Map.<String, String> entry("disruptor", "camel-disruptor"),
             Map.<String, String> entry("disruptor-vm", "camel-disruptor"),
             Map.<String, String> entry("djl", "camel-djl"),

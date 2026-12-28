@@ -5921,6 +5921,46 @@ public class StaticEndpointBuilders {
         return DirectEndpointBuilderFactory.endpointBuilder(componentName, path);
     }
     /**
+     * Discord (camel-discord)
+     * Receive the messages of a Discord channel and post messages to it.
+     * 
+     * Category: chat
+     * Since: 4.25
+     * Maven coordinates: org.apache.camel:camel-discord
+     * 
+     * Syntax: <code>discord:channelId</code>
+     * 
+     * Path parameter: channelId (required)
+     * The ID of the channel to read messages from and post messages to.
+     * 
+     * @param path channelId
+     * @return the dsl builder
+     */
+    public static DiscordEndpointBuilderFactory.DiscordEndpointBuilder discord(String path) {
+        return discord("discord", path);
+    }
+    /**
+     * Discord (camel-discord)
+     * Receive the messages of a Discord channel and post messages to it.
+     * 
+     * Category: chat
+     * Since: 4.25
+     * Maven coordinates: org.apache.camel:camel-discord
+     * 
+     * Syntax: <code>discord:channelId</code>
+     * 
+     * Path parameter: channelId (required)
+     * The ID of the channel to read messages from and post messages to.
+     * 
+     * @param componentName to use a custom component name for the endpoint
+     * instead of the default name
+     * @param path channelId
+     * @return the dsl builder
+     */
+    public static DiscordEndpointBuilderFactory.DiscordEndpointBuilder discord(String componentName, String path) {
+        return DiscordEndpointBuilderFactory.endpointBuilder(componentName, path);
+    }
+    /**
      * Disruptor (camel-disruptor)
      * Send and receive messages asynchronously between routes through an LMAX
      * Disruptor ring buffer, within one CamelContext (disruptor) or between the

@@ -1,0 +1,331 @@
+= Discord Component
+:doctitle: Discord
+:shortname: discord
+:artifactid: camel-discord
+:description: Receive the messages of a Discord channel and post messages to it.
+:since: 4.25
+:supportlevel: Preview
+:tabs-sync-option:
+:component-header: Both producer and consumer are supported
+
+*Since Camel {since}*
+
+*{component-header}*
+
+The Discord component lets a https://discord.com/developers/docs/intro[Discord] bot receive the messages of a
+channel of a server and post messages to it.
+
+Maven users will need to add the following dependency to their `pom.xml`
+for this component:
+
+[source,xml]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-discord</artifactId>
+    <version>x.x.x</version>
+    <!-- use the same version as your Camel core version -->
+</dependency>
+----
+
+== URI format
+
+----
+discord:channelId[?options]
+----
+
+The `channelId` is the numeric ID of the channel. It is required.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END
+
+== Usage
+
+=== Setting up the bot
+
+. Create an application in the https://discord.com/developers/applications[Discord developer portal]. On its _Bot_
+page, get the bot token.
+. On the same page, turn on the *Message Content Intent*. The consumer needs it to read the text of the messages.
+. Invite the bot to your server (OAuth2 scope `bot`) with the permissions *View Channels*, *Send Messages* and
+*Read Message History*.
+. In the Discord client, turn on _Developer Mode_ (in the advanced settings), then right-click the channel and choose
+_Copy Channel ID_.
+
+=== The token
+
+Anyone who has the token can act as the bot. Keep it in an environment variable or another property source, and refer
+to it with a property placeholder. Never write it in the route. Set it without the `Bot ` prefix, either once on the
+component, or with the `token` option of an endpoint:
+
+[source,properties]
+----
+camel.component.discord.token = {{env:DISCORD_TOKEN}}
+----
+
+The examples below expect the token on the component.
+
+=== Receiving messages
+
+The consumer is event driven: it keeps a connection to the Discord gateway, and sends one exchange to the route for
+each message posted in the channel. The body is the text of the message, as a String. The headers carry its ID,
+channel, guild, author and time. The exchange property `CamelDiscordRawMessage` holds the whole message as Discord
+sent it, as a `JsonObject`.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("discord:{{channelId}}")
+    .to("kafka:discord-messages");
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: discord:{{channelId}}
+      steps:
+        - to:
+            uri: kafka:discord-messages
+----
+====
+
+The text and the author name are written by the members of the server: treat them as untrusted input. To make
+decisions on the author, use `CamelDiscordAuthorId`. `CamelDiscordAuthorName` is the display name of the author, or
+the user name when there is no display name, and it can be changed.
+
+=== Posting messages
+
+The producer posts the body of the message, converted to a String, to the channel of the endpoint. The header
+`CamelDiscordOverrideChannelId` chooses another channel for one message. After the message is posted, its ID is set in
+the header `CamelDiscordMessageId`. The body is not changed. The producer does not block the calling thread while it
+waits for Discord: the route continues on a thread pool of the producer.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:notify")
+    .to("discord:{{channelId}}");
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:notify
+      steps:
+        - to:
+            uri: discord:{{channelId}}
+----
+====
+
+A message can have at most 2000 characters. A longer body fails the exchange with a `DiscordException`: it is not
+truncated or split. An empty or blank body also fails the exchange.
+
+By default (`suppressMentions=true`) the message is posted with an empty `allowed_mentions` list, so that
+`@everyone`, roles and users written in the body notify nobody. With `suppressMentions=false` the default rules of
+Discord apply.
+
+=== Posting many messages
+
+Discord limits how fast a bot can post to a channel. A producer sends the messages to one channel one at a time, in
+the order in which it gets them, and waits when Discord says that the limit is used up. Messages to different channels
+do not wait for each other, unless Discord reports a limit for the whole bot.
+
+A message waits at most 60 seconds in all, for the messages before it and for its own retries. When it would have to
+wait longer, the exchange fails with a `DiscordException`. So when a route gets more messages than Discord allows,
+slow it down, for example to 5 messages in 5 seconds:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("seda:notifications")
+    .throttle(5).timePeriodMillis(5000)
+    .to("discord:{{channelId}}");
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: seda:notifications
+      steps:
+        - throttle:
+            timePeriodMillis: "5000"
+            expression:
+              constant:
+                expression: "5"
+        - to:
+            uri: discord:{{channelId}}
+----
+====
+
+Each `to` in a route has a producer of its own. Two of them that post to the same channel do not wait for each other,
+so together they can go over the limit. Their messages are then sent again, as described in <<Errors and retries>>.
+
+The steps after a post run on a pool of at most 10 threads that belongs to the producer. Do not call a route from such a
+step and wait for it when that route posts through the same `to`: when 10 exchanges do this at once, they wait for each
+other forever.
+
+=== Replying to a message
+
+Set the header `CamelDiscordReplyToMessageId` to post the message as a reply. When the original message no longer
+exists, Discord posts a normal message.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("discord:{{channelId}}")
+    .filter(body().isEqualTo("!ping"))
+    .setHeader(DiscordConstants.REPLY_TO_MESSAGE_ID, header(DiscordConstants.MESSAGE_ID))
+    .setBody(constant("pong"))
+    .to("discord:{{channelId}}");
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: discord:{{channelId}}
+      steps:
+        - filter:
+            simple: "${body} == '!ping'"
+            steps:
+              - setHeader:
+                  name: CamelDiscordReplyToMessageId
+                  simple: "${header.CamelDiscordMessageId}"
+              - setBody:
+                  constant: pong
+              - to:
+                  uri: discord:{{channelId}}
+----
+====
+
+=== Bridging two channels
+
+A received message can be posted to another channel as it is. The producer ignores the header `CamelDiscordChannelId`
+that the consumer sets, so the message goes to the channel of the producer endpoint. A message with only attachments
+or stickers has an empty body, which cannot be posted, so the route filters it out. A received message can also be
+longer than the 2000 characters that a bot can post, and then the exchange fails.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("discord:{{sourceChannelId}}")
+    .filter(body().isNotEqualTo(""))
+    .to("discord:{{targetChannelId}}");
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: discord:{{sourceChannelId}}
+      steps:
+        - filter:
+            simple: "${body} != ''"
+            steps:
+              - to:
+                  uri: discord:{{targetChannelId}}
+----
+====
+
+=== How the consumer behaves
+
+* *Only new messages of people are routed.* Normal messages and replies are routed; other notices, such as a member who
+joined or a pinned message, are not. Messages of the bot itself are always ignored. Messages of other bots and of
+webhooks are ignored too, unless `ignoreBots=false`; take care then that two bots do not answer each other forever.
+* *The order is kept.* Each consumer routes one message after the other on a thread of its own, and waits for an
+asynchronous route to finish before the next one.
+* *The queue has no limit.* When the route is slower than the channel, the waiting messages make the memory grow.
+* *Stopping the route.* The waiting messages are not in-flight exchanges for the graceful shutdown of Camel. On stop,
+the message being routed and the waiting messages together get the shutdown timeout of the Camel thread pools (10
+seconds by default). After that, the running one is interrupted and the rest are dropped, with a warning.
+* *Messages are not stored.* Messages posted while the route is stopped or suspended are not received.
+* *One connection is shared.* Consumers of the component with the same `token`, `messageContent`, `restBaseUrl` and
+`gatewayUrl` share one gateway session.
+* *A lost connection is made again.* The consumer waits longer after each failure, up to 60 seconds. When the daily
+limit of session starts is used up, it waits for the time that Discord gives, which can be hours. After a short
+disconnection the session is resumed, and Discord sends the missed messages. When Discord does not accept the resume,
+a new session starts, and the messages posted in between are lost.
+* *Longer problems are logged.* A short disconnection is only logged at `DEBUG` level. There is one warning when the
+first attempt to connect again fails, and one when a session is lost, because messages may have been missed. When the
+connection is back after a warning, this is logged at `INFO` level.
+* *The start waits for Discord.* The route fails to start when the gateway session is not ready within 30 seconds, or
+when Discord refuses it.
+* *Some errors end the session.* For example, Discord can reject the token or the intents while the route runs. The
+error then goes to the exception handler of the consumer, which logs it by default (see `bridgeErrorHandler`). The
+route stays started but receives nothing until it is restarted.
+* *Take care with automatic restarts.* With a supervising route controller, a route that fails to start is started again
+and again. An error that stays, such as a missing intent (close code 4014), then starts a new session each time, and can
+use up the daily limit of session starts of the bot (1000 by default). Use a long back-off, for example
+`camel.routecontroller.backoffDelay = 300000`.
+
+=== Health check
+
+The consumer has a readiness health check. It reports the route `DOWN` while the gateway session is not connected,
+including after an error that ended the session, with the last problem in its message.
+
+=== Errors and retries
+
+A request that Discord rejects fails with a `DiscordException`, which has the HTTP status and the error code of
+Discord. The producer sends a message again, up to `maxRetries` times (3 by default, 0 turns the retries off), in these
+cases:
+
+* HTTP `429` (rate limit): after the time that Discord asks for.
+* HTTP `500`, `502`, `503` and `504`: after 1, 2, 4 seconds, and so on.
+
+The waits of one message add up to 60 seconds at most, with its time in the queue: a longer wait fails the exchange at
+once. Other statuses, network errors and timeouts (30 seconds) are not retried. Each message has a nonce that Discord
+is asked to enforce, so that these retries do not post the message twice. A redelivery by the Camel error handler is a
+new message with a new nonce, and can post it again.
+
+== Troubleshooting
+
+* *The route fails with `Message Content intent is not enabled for this bot in the developer portal`* (close code
+4014): turn on the Message Content Intent in the developer portal, or set `messageContent=false`.
+* *The body is empty, and there is no error:* a message with only attachments or stickers has no text. Otherwise check
+that `messageContent` is not `false`: without this intent, Discord leaves out the text of the messages of others, unless
+they mention the bot.
+* *The route fails with `Discord rejected the bot token`, or an HTTP 401 error:* check the token.
+* *The producer fails with HTTP 403:* check the permissions of the bot in the channel.
+* *Nothing is received:* check that the bot can view the channel, and that the author is not a bot or a webhook (see
+`ignoreBots`).
+
+== Not supported
+
+* Voice and audio.
+* Slash commands, buttons and other interactions.
+* Embeds, attachments, reactions, threads and direct messages.
+* Edits and deletions of messages.
+* Sharding, for bots in a very large number of servers.
+* Listening to several channels with one endpoint: use one endpoint for each channel.
+* Compression of the gateway connection, and the ETF encoding.
+* Request-reply on one endpoint: use a producer to reply.

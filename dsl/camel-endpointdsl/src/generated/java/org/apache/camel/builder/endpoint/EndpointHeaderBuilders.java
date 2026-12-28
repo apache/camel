@@ -1396,6 +1396,19 @@ public class EndpointHeaderBuilders {
         return Dhis2EndpointBuilderFactory.Dhis2HeaderNameBuilder.INSTANCE;
     }
     /**
+     * Discord (camel-discord)
+     * Receive the messages of a Discord channel and post messages to it.
+     * 
+     * Category: chat
+     * Since: 4.25
+     * Maven coordinates: org.apache.camel:camel-discord
+     * 
+     * @return the dsl builder for the headers' name.
+     */
+    public static DiscordEndpointBuilderFactory.DiscordHeaderNameBuilder discord() {
+        return DiscordEndpointBuilderFactory.DiscordHeaderNameBuilder.INSTANCE;
+    }
+    /**
      * Deep Java Library (camel-djl)
      * Run inference with a deep learning model on the message body using Deep
      * Java Library (DJL).
