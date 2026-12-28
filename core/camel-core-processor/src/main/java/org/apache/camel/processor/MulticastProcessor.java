@@ -331,7 +331,27 @@ public class MulticastProcessor extends BaseProcessorSupport
                 wrapInErrorHandler(route, exchange, processor);
             }
         }
+        warnIfAggregationStrategyIsNotUsed();
         ServiceHelper.initService(processorExchangeFactory);
+    }
+
+    /**
+     * {@link #process(Exchange, AsyncCallback)} uses a new instance of a {@link UseOriginalAggregationStrategy} per
+     * exchange, so a subclass that does not override newInstance is replaced by the base class
+     */
+    private void warnIfAggregationStrategyIsNotUsed() throws NoSuchMethodException {
+        if (aggregationStrategy instanceof UseOriginalAggregationStrategy) {
+            Class<?> type = aggregationStrategy.getClass();
+            Class<?> declaredBy = type.getMethod("newInstance", Exchange.class).getDeclaringClass();
+            if (type != UseOriginalAggregationStrategy.class && declaredBy == UseOriginalAggregationStrategy.class) {
+                LOG.warn("The aggregation strategy {} of {} in route {} is not used, as it extends"
+                         + " UseOriginalAggregationStrategy without overriding newInstance(Exchange), so a plain"
+                         + " UseOriginalAggregationStrategy is used instead."
+                         + " Override newInstance(Exchange) to return your class, or implement"
+                         + " aggregate(oldExchange, newExchange, inputExchange) of AggregationStrategy instead.",
+                        type.getName(), id, routeId);
+            }
+        }
     }
 
     @Override

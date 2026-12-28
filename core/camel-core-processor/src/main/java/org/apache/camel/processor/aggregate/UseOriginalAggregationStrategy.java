@@ -54,6 +54,10 @@ public class UseOriginalAggregationStrategy implements AggregationStrategy {
 
     /**
      * Creates a new instance as a clone of this strategy with the new given original.
+     * <p/>
+     * The Split, Multicast and Recipient List EIPs call this for each exchange, and use the returned strategy instead
+     * of this one. A subclass must therefore override this method to return an instance of its own class, otherwise its
+     * aggregate method and its fields are not used.
      */
     public UseOriginalAggregationStrategy newInstance(Exchange original) {
         return new UseOriginalAggregationStrategy(original, propagateException);
