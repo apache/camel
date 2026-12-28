@@ -65,7 +65,7 @@ public class EventHubsConfiguration implements Cloneable {
                             + " a tenant id is used as it is.")
     @Metadata(autowired = true)
     private TokenCredential tokenCredential;
-    @UriParam(label = "common", defaultValue = "AMQP",
+    @UriParam(label = "common", defaultValue = "Amqp",
               description = "The transport of the connection to Event Hubs: AMQP (AMQP over TCP, port 5671) or"
                             + " AMQP_WEB_SOCKETS (AMQP over web sockets, port 443, for networks that block port 5671). Not"
                             + " applied to a producerAsyncClient that you provide.")
