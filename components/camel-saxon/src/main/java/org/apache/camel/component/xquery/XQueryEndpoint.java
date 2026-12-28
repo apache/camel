@@ -85,7 +85,7 @@ public class XQueryEndpoint extends ProcessorEndpoint {
                             + " creates a Configuration whose ParseOptions apply the stripsAllWhiteSpace option, disallow"
                             + " DOCTYPE declarations and do not load external entities or DTDs. A Configuration set here is"
                             + " used as it is, without these ParseOptions. It must be the Configuration of a custom "
-                    + " staticQueryContext, when both are set.")
+                            + " staticQueryContext, when both are set.")
     private Configuration configuration;
     @UriParam(label = "advanced",
               description = "Saxon configuration properties that the producer sets on the Configuration with"
@@ -108,11 +108,11 @@ public class XQueryEndpoint extends ProcessorEndpoint {
                             + " the same name. Values become typed XML Schema atomic values where possible: String and Character as"
                             + " xs:string, Boolean as xs:boolean, Byte, Short, Integer and Long as xs:integer, BigInteger"
                             + " as xs:integer, BigDecimal as xs:decimal, Double as xs:double and Float as xs:float, with"
-                    + " java.time and java.util.Date values as the matching date, time and duration types, byte[]"
-                    + " as xs:base64Binary, URI and URL as xs:anyURI, QName as xs:QName, a DOM Node or Source as"
-                    + " a node, a Saxon Item, NodeInfo or XdmValue as itself, and a Collection or array as a"
-                    + " sequence of its converted elements. Any other value is passed as an external Java object"
-                    + " (ObjectValue).")
+                            + " java.time and java.util.Date values as the matching date, time and duration types, byte[]"
+                            + " as xs:base64Binary, URI and URL as xs:anyURI, QName as xs:QName, a DOM Node or Source as"
+                            + " a node, a Saxon Item, NodeInfo or XdmValue as itself, and a Collection or array as a"
+                            + " sequence of its converted elements. Any other value is passed as an external Java object"
+                            + " (ObjectValue).")
     private Map<String, Object> parameters = new HashMap<>();
     @UriParam(description = "The namespaces to declare in the StaticQueryContext of the query, as a map of prefix to"
                             + " namespace URI, so the query can use these prefixes without declaring them in its prolog. The"
@@ -139,7 +139,7 @@ public class XQueryEndpoint extends ProcessorEndpoint {
                             + " java.lang.String gives the String format, java.util.Collection or a subtype such as"
                             + " java.util.List the List format, javax.xml.transform.dom.DOMSource the DOMSource format and"
                             + " org.w3c.dom.Node or org.w3c.dom.Document the DOM format. Any other type fails with an"
-                    + " IllegalArgumentException.")
+                            + " IllegalArgumentException.")
     private Class<?> resultType;
     @UriParam(defaultValue = "true",
               description = "Whether Saxon removes all the whitespace-only text nodes of the input document"
@@ -198,7 +198,8 @@ public class XQueryEndpoint extends ProcessorEndpoint {
     /**
      * A custom Saxon Configuration to compile and run the query with. Without it, the producer creates a Configuration
      * whose ParseOptions apply the stripsAllWhiteSpace option, disallow DOCTYPE declarations and do not load external
-     * entities or DTDs. A Configuration set here is used as it is, without these ParseOptions.
+     * entities or DTDs. A Configuration set here is used as it is, without these ParseOptions. It must be
+     * the Configuration of a custom staticQueryContext, when both are set.
      */
     public void setConfiguration(Configuration configuration) {
         this.configuration = configuration;
@@ -222,9 +223,9 @@ public class XQueryEndpoint extends ProcessorEndpoint {
     }
 
     /**
-     * Not used: the producer always creates the Saxon StaticQueryContext from the Configuration
-     * declared namespaces or a module URI resolver. The producer works on a copy of it, so it is not namespacePrefixes and
-     * moduleURIResolver options instead.
+     * A custom Saxon StaticQueryContext to compile the query with, for example with a base URI,
+     * declared namespaces or a module URI resolver. The producer works on a copy of it, so it is not
+     * mutated; namespacePrefixes adds to its namespaces and an endpoint moduleURIResolver replaces it.
      */
     public void setStaticQueryContext(StaticQueryContext staticQueryContext) {
         this.staticQueryContext = staticQueryContext;
@@ -239,8 +240,9 @@ public class XQueryEndpoint extends ProcessorEndpoint {
      * declares with declare variable $name external. Besides these, the query gets each exchange property by its name,
      * each header as in.headers.name, the body as in.body and the Exchange as exchange. The producer sets these
      * parameters on the DynamicQueryContext after the exchange properties, so they replace an exchange property of the
-     * same name. A String, Boolean, Long, BigInteger, Double or Float value becomes the matching XML Schema atomic
-     * value; any other value, such as an Integer, is passed as an external Java object (ObjectValue).
+     * same name. Values become typed XML Schema atomic values where possible, based on their Java type atomic
+     * (see the XQuery language documentation for the mapping); any other value is passed as an external
+     * Java object (ObjectValue).
      */
     public void setParameters(Map<String, Object> parameters) {
         this.parameters = parameters;
