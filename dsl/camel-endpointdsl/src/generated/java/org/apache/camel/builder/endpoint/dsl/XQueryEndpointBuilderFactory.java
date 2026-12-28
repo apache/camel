@@ -408,7 +408,9 @@ public interface XQueryEndpointBuilderFactory {
          * A custom Saxon ModuleURIResolver that loads the library modules of
          * the import module declarations of the query. A resolver set on the
          * endpoint takes precedence over the moduleURIResolver of the
-         * component.
+         * component and over a resolver on a supplied staticQueryContext. If
+         * no resolver is set on the endpoint, a resolver on a supplied
+         * staticQueryContext takes precedence over the component default.
          * 
          * The option is a: <code>net.sf.saxon.lib.ModuleURIResolver</code>
          * type.
@@ -426,7 +428,9 @@ public interface XQueryEndpointBuilderFactory {
          * A custom Saxon ModuleURIResolver that loads the library modules of
          * the import module declarations of the query. A resolver set on the
          * endpoint takes precedence over the moduleURIResolver of the
-         * component.
+         * component and over a resolver on a supplied staticQueryContext. If
+         * no resolver is set on the endpoint, a resolver on a supplied
+         * staticQueryContext takes precedence over the component default.
          * 
          * The option will be converted to a
          * <code>net.sf.saxon.lib.ModuleURIResolver</code> type.
@@ -546,10 +550,11 @@ public interface XQueryEndpointBuilderFactory {
          * A custom Saxon StaticQueryContext to compile the query with, for
          * example with a base URI, declared namespaces or a module URI
          * resolver. The producer works on a copy of it, so it is not mutated;
-         * namespacePrefixes adds to its namespaces and an endpoint
-         * moduleURIResolver replaces it. The Configuration of the supplied
-         * context decides the XML parser settings, so the hardened ParseOptions
-         * are not applied to it.
+         * namespacePrefixes adds to its namespaces and a moduleURIResolver set
+         * explicitly on the endpoint replaces its resolver; otherwise the
+         * resolver of the supplied context is used instead of the component
+         * default. The Configuration of the supplied context decides the XML
+         * parser settings, so the hardened ParseOptions are not applied to it.
          * 
          * The option is a: <code>net.sf.saxon.query.StaticQueryContext</code>
          * type.
@@ -567,10 +572,11 @@ public interface XQueryEndpointBuilderFactory {
          * A custom Saxon StaticQueryContext to compile the query with, for
          * example with a base URI, declared namespaces or a module URI
          * resolver. The producer works on a copy of it, so it is not mutated;
-         * namespacePrefixes adds to its namespaces and an endpoint
-         * moduleURIResolver replaces it. The Configuration of the supplied
-         * context decides the XML parser settings, so the hardened ParseOptions
-         * are not applied to it.
+         * namespacePrefixes adds to its namespaces and a moduleURIResolver set
+         * explicitly on the endpoint replaces its resolver; otherwise the
+         * resolver of the supplied context is used instead of the component
+         * default. The Configuration of the supplied context decides the XML
+         * parser settings, so the hardened ParseOptions are not applied to it.
          * 
          * The option will be converted to a
          * <code>net.sf.saxon.query.StaticQueryContext</code> type.

@@ -40,8 +40,8 @@ import org.apache.camel.support.component.PropertyConfigurerSupport;
            expressionOut = @BodyType(value = Carrier.POJO, javaType = "org.w3c.dom.Document",
                                      javaTypeOption = "resultType",
                                      description = "The result of the query as a DOM Document. A query that gives text, a"
-                                                   + " number or more than one element fails unless resultType is java.lang.String,"
-                                                   + " java.util.List, org.w3c.dom.Document or javax.xml.transform.dom.DOMSource"))
+                                                   + " number or more than one element fails unless resultType is java.lang.String or"
+                                                   + " a java.util.Collection (such as java.util.List)"))
 public class XQueryLanguage extends SingleInputTypedLanguageSupport implements PropertyConfigurer {
 
     @Metadata(label = "advanced", description = "To use an existing Saxon configuration, instead of default settings.")

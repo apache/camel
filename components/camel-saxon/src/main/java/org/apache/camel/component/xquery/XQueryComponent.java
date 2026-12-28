@@ -67,7 +67,7 @@ public class XQueryComponent extends DefaultComponent {
         answer.setResourceUri(remaining);
         if (answer.getModuleURIResolver() == null) {
             // an endpoint parameter wins over the component default
-            answer.setModuleURIResolver(getModuleURIResolver());
+            answer.setDefaultModuleURIResolver(getModuleURIResolver());
         }
 
         return answer;

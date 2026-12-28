@@ -611,7 +611,7 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
         Item item = exchange.getContext().getTypeConverter().tryConvertTo(Item.class, exchange, payload);
         if (item != null) {
             dynamicQueryContext.setContextItem(item);
-        } else if (payload != null) {
+        } else {
             // the underlying input stream, which we need to close to avoid locking files or other resources
             InputStream is = null;
             try {

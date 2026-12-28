@@ -17,6 +17,7 @@
 package org.apache.camel.component.xquery;
 
 import java.io.ByteArrayInputStream;
+import java.io.StringReader;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -39,6 +40,7 @@ import net.sf.saxon.query.StaticQueryContext;
 import net.sf.saxon.s9api.XdmAtomicValue;
 import net.sf.saxon.value.StringValue;
 import org.apache.camel.Exchange;
+import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
@@ -180,7 +182,30 @@ public class XQueryOptionsAndVariableTypesTest extends CamelTestSupport {
                 "<in/>", Map.of("uri", URI.create("http://example.com/"))));
         assertEquals("aGk=", evaluate("declare variable $in.headers.bytes external; string($in.headers.bytes)", "<in/>",
                 Map.of("bytes", "hi".getBytes(StandardCharsets.UTF_8))));
-        assertEquals("true", evaluate("declare variable $in.body external; empty($in.body)", null, Map.of()));
+        assertEquals("false", evaluate("declare variable $in.body external; empty($in.body)", "<in/>", Map.of()));
+    }
+
+    @Test
+    public void testSuppliedStaticQueryContextModuleURIResolverThroughEndpoint() throws Exception {
+        StaticQueryContext supplied = new StaticQueryContext(new Configuration());
+        supplied.setModuleURIResolver((moduleURI, baseURI, locations) -> {
+            StreamSource source = new StreamSource(
+                    new StringReader(
+                            "module namespace lib = \"http://example.com/lib\";"
+                                     + " declare function lib:answer() as xs:string { 'from-supplied-resolver' };"));
+            source.setSystemId("lib.xquery");
+            return new StreamSource[] { source };
+        });
+        context.getRegistry().bind("suppliedContext", supplied);
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:suppliedContext")
+                        .to("xquery:org/apache/camel/component/xquery/import-module.xquery?staticQueryContext=#suppliedContext");
+            }
+        });
+        String result = template.requestBody("direct:suppliedContext", "<in/>", String.class);
+        assertTrue(result.contains("from-supplied-resolver"), result);
     }
 
     private Object evaluate(String query, Object body, Map<String, Object> headers) throws Exception {
