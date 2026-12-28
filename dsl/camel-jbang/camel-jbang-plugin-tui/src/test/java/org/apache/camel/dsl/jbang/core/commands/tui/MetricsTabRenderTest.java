@@ -189,6 +189,55 @@ class MetricsTabRenderTest {
         assertJvmPanel(TuiTestHelper.renderToString(new MetricsTab(ctx), 140, 30));
     }
 
+    @Test
+    void dashboardAddsUpTheMemoryPools() {
+        // G1: a gauge for each memory pool, and only the old generation has a limit
+        for (String pool : new String[] { "G1 Eden Space", "G1 Survivor Space", "G1 Old Gen" }) {
+            addGauge("jvm.memory.used", 30 * MB, "area", "heap", "id", pool);
+            addGauge("jvm.memory.committed", 60 * MB, "area", "heap", "id", pool);
+            addGauge("jvm.memory.max", "G1 Old Gen".equals(pool) ? 400 * MB : -1, "area", "heap", "id", pool);
+        }
+        addGauge("jvm.memory.used", 40 * MB, "area", "nonheap", "id", "Metaspace");
+        addGauge("jvm.memory.used", 5 * MB, "area", "nonheap", "id", "Compressed Class Space");
+
+        assertThat(TuiTestHelper.renderToString(new MetricsTab(ctx), 140, 30))
+                .contains("Heap:       90MB / 400MB")
+                .contains("Committed:  180MB")
+                .contains("Non-heap:   45MB");
+    }
+
+    @Test
+    void dashboardAddsUpTheMemoryPoolsOfOpenTelemetryOnceWithBothSets() {
+        for (String pool : new String[] { "Eden Space", "Tenured Gen" }) {
+            addGauge("jvm.memory.used", 30 * MB, "area", "heap", "id", pool);
+            addGauge("jvm.memory.used", 30 * MB, "jvm.memory.pool.name", pool, "jvm.memory.type", "heap");
+            addGauge("jvm.memory.max", 200 * MB, "area", "heap", "id", pool);
+            addGauge("jvm.memory.limit", 200 * MB, "jvm.memory.pool.name", pool, "jvm.memory.type", "heap");
+        }
+
+        assertThat(TuiTestHelper.renderToString(new MetricsTab(ctx), 140, 30)).contains("Heap:       60MB / 400MB");
+    }
+
+    @Test
+    void dashboardShowsNoHeapLimitWhenUnlimited() {
+        addGauge("jvm.memory.used", 30 * MB, "jvm.memory.pool.name", "Shenandoah", "jvm.memory.type", "heap");
+        addGauge("jvm.memory.limit", -1, "jvm.memory.pool.name", "Shenandoah", "jvm.memory.type", "heap");
+
+        assertThat(TuiTestHelper.renderToString(new MetricsTab(ctx), 140, 30)).contains("Heap:       30MB / - ");
+    }
+
+    @Test
+    void dashboardDoesNotAddUpTheHeapLimitThatEachGenerationHas() {
+        // ZGC: the limit of each generation is the maximum size of the whole heap
+        for (String pool : new String[] { "ZGC Young Generation", "ZGC Old Generation" }) {
+            addGauge("jvm.memory.used", 30 * MB, "jvm.memory.pool.name", pool, "jvm.memory.type", "heap");
+            addGauge("jvm.memory.limit", 400 * MB, "jvm.memory.pool.name", pool, "jvm.memory.type", "heap");
+        }
+        info.heapMemMax = (long) (400 * MB);
+
+        assertThat(TuiTestHelper.renderToString(new MetricsTab(ctx), 140, 30)).contains("Heap:       60MB / 400MB");
+    }
+
     // ---- Helper methods ----
 
     private static void assertJvmPanel(String rendered) {
