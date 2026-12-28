@@ -124,6 +124,7 @@ final class SubfolderResources {
                 continue;
             }
             for (String word : DELIMITERS.split(text)) {
+                addModule(word, found);
                 // resource:classpath:map/x.groovy, but file:map/x.txt is not read from the classpath
                 String scheme = word.contains(":") ? word.substring(0, word.lastIndexOf(':')) : "";
                 String name = word.substring(word.lastIndexOf(':') + 1);
@@ -147,6 +148,26 @@ final class SubfolderResources {
             }
         }
         return found;
+    }
+
+    /**
+     * The file of a DataWeave module: {@code modules/Text.dwl} for {@code import truncate from modules::Text} and for
+     * {@code modules::Text::truncate(...)}. A module is found from the root of the classpath.
+     */
+    private void addModule(String word, Set<Path> found) {
+        for (String module = word; module.contains("::"); module = module.substring(0, module.lastIndexOf("::"))) {
+            try {
+                Path path = Path.of(module.replace("::", "/") + ".dwl").normalize();
+                if (!path.isAbsolute()) {
+                    if (path.getNameCount() > 1 && Files.isRegularFile(dir.resolve(path))) {
+                        references.add(path.toString().replace('\\', '/'));
+                    }
+                    add(path, found);
+                }
+            } catch (InvalidPathException e) {
+                // not a module
+            }
+        }
     }
 
     private void add(Path path, Set<Path> found) {

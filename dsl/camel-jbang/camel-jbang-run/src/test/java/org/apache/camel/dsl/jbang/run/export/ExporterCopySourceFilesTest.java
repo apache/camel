@@ -555,6 +555,37 @@ class ExporterCopySourceFilesTest {
     }
 
     /**
+     * CAMEL-28975: the modules that a DataWeave script imports are exported too, which it refers to by name.
+     */
+    @Test
+    void shouldExportTheModulesOfADataWeaveScript() throws Exception {
+        Path route = write("app/hello.camel.yaml", """
+                - route:
+                    from:
+                      uri: direct:hello
+                      steps:
+                        - transform:
+                            dataweave: "resource:classpath:dw/hello.dwl"
+                """);
+        write("app/dw/hello.dwl", """
+                %dw 2.0
+                import truncate from modules::Text
+                import * from dw::core::Strings
+                ---
+                truncate(shared::util::Dates::today(), 5)
+                """);
+        write("app/modules/Text.dwl", "import pad from modules::Pad\nfun truncate(t, n) = t");
+        write("app/modules/Pad.dwl", "fun pad(t) = t");
+        write("app/modules/Unused.dwl", "fun unused(t) = t");
+        write("app/shared/util/Dates.dwl", "fun today() = now()");
+        Path settings = write(".camel-jbang-run.properties",
+                "camel.main.routesIncludePattern=file:" + propertyPath(route) + "\n");
+
+        assertThat(exportedResources(settings)).containsExactlyInAnyOrder("camel/hello.camel.yaml", "dw/hello.dwl",
+                "modules/Text.dwl", "modules/Pad.dwl", "shared/util/Dates.dwl");
+    }
+
+    /**
      * CAMEL-28975: a file in a subfolder that is given to the export keeps its folder when a route refers to it with
      * the folder, else it is exported by its name.
      */
