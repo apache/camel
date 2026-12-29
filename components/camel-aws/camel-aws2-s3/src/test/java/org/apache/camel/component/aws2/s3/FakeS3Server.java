@@ -46,6 +46,7 @@ final class FakeS3Server {
     private final String bucket;
     private final HttpServer server;
     private final NavigableMap<String, byte[]> objects = new ConcurrentSkipListMap<>();
+    private final Map<String, String> contentTypes = new ConcurrentHashMap<>();
     private final Map<String, AtomicInteger> gets = new ConcurrentHashMap<>();
     private final Map<String, AtomicInteger> heads = new ConcurrentHashMap<>();
     private final Map<String, AtomicInteger> headBuckets = new ConcurrentHashMap<>();
@@ -76,7 +77,12 @@ final class FakeS3Server {
     }
 
     void put(String key, String content) {
+        put(key, content, "text/plain");
+    }
+
+    void put(String key, String content, String contentType) {
         objects.put(key, content.getBytes(StandardCharsets.UTF_8));
+        contentTypes.put(key, contentType);
     }
 
     boolean contains(String key) {
@@ -209,7 +215,7 @@ final class FakeS3Server {
                     respond(http, 404, null, null);
                 } else {
                     heads.computeIfAbsent(key, k -> new AtomicInteger()).incrementAndGet();
-                    objectHeaders(http, data);
+                    objectHeaders(http, key, data);
                     http.sendResponseHeaders(200, -1);
                     http.close();
                 }
@@ -224,7 +230,7 @@ final class FakeS3Server {
                     noSuchKey(http, key);
                 } else {
                     gets.computeIfAbsent(key, k -> new AtomicInteger()).incrementAndGet();
-                    objectHeaders(http, data);
+                    objectHeaders(http, key, data);
                     if (cutBodies.remove(key)) {
                         // announces more than is sent, and closes the connection
                         http.sendResponseHeaders(200, data.length + 100L);
@@ -242,6 +248,7 @@ final class FakeS3Server {
             case "DELETE" -> {
                 deletes.add(key);
                 objects.remove(key);
+                contentTypes.remove(key);
                 http.sendResponseHeaders(204, -1);
                 http.close();
             }
@@ -306,14 +313,15 @@ final class FakeS3Server {
         for (String key : listed) {
             if (removedWhenListed.remove(key)) {
                 objects.remove(key);
+                contentTypes.remove(key);
             }
         }
     }
 
-    private static void objectHeaders(HttpExchange http, byte[] data) {
+    private void objectHeaders(HttpExchange http, String key, byte[] data) {
         http.getResponseHeaders().add("ETag", "\"0123456789abcdef0123456789abcdef\"");
         http.getResponseHeaders().add("Last-Modified", "Fri, 09 Oct 2026 00:00:00 GMT");
-        http.getResponseHeaders().add("Content-Type", "text/plain");
+        http.getResponseHeaders().add("Content-Type", contentTypes.getOrDefault(key, "text/plain"));
         http.getResponseHeaders().add("Content-Length", String.valueOf(data.length));
     }
 

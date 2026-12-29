@@ -86,9 +86,11 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
                             + " unless the prefix option leaves it out.")
     private String doneFileName;
     @UriParam(label = "consumer", defaultValue = "true",
-              description = "Whether the consumer consumes the folder objects, the objects whose Content-Type is"
-                            + " application/x-directory (such as the S3 console creates for a folder). When false, they"
-                            + " are skipped and stay in the bucket.")
+              description = "Whether the consumer consumes the folder objects: the zero-byte objects whose key ends"
+                            + " with / and the objects whose Content-Type starts with application/x-directory (such as"
+                            + " the S3 console creates for a folder). When false, they are skipped and stay in the"
+                            + " bucket; zero-byte objects whose key ends with / are skipped before getting or heading"
+                            + " them.")
     private boolean includeFolders = true;
     @UriParam(enums = "ap-south-2,ap-south-1,eu-south-1,eu-south-2,us-gov-east-1,me-central-1,il-central-1,ca-central-1,eu-central-1,us-iso-west-1,eu-central-2,eu-isoe-west-1,us-west-1,us-west-2,af-south-1,eu-north-1,eu-west-3,eu-west-2,eu-west-1,ap-northeast-3,ap-northeast-2,ap-northeast-1,me-south-1,sa-east-1,ap-east-1,cn-north-1,ca-west-1,us-gov-west-1,ap-southeast-1,ap-southeast-2,us-iso-east-1,ap-southeast-3,ap-southeast-4,us-east-1,us-east-2,cn-northwest-1,us-isob-east-1,aws-global,aws-cn-global,aws-us-gov-global,aws-iso-global,aws-iso-b-global",
               description = "The ID of the AWS region of the S3 client, in lower case, for example eu-west-1 (the value of"
@@ -480,8 +482,10 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
     }
 
     /**
-     * Whether the consumer consumes the folder objects, the objects whose Content-Type is application/x-directory (such
-     * as the S3 console creates for a folder). When false, they are skipped and stay in the bucket.
+     * Whether the consumer consumes the folder objects: the zero-byte objects whose key ends with / and the objects
+     * whose Content-Type starts with application/x-directory (such as the S3 console creates for a folder). When false,
+     * they are skipped and stay in the bucket; zero-byte objects whose key ends with / are skipped before getting or
+     * heading them.
      */
     public void setIncludeFolders(boolean includeFolders) {
         this.includeFolders = includeFolders;
