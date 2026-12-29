@@ -22,6 +22,7 @@ image::camel-cli-export-flow.svg["From prototype to production: camel export tur
 | camel plugin | List, add, update and remove plugins (<<Managing plugins>>)
 | camel generate | REST DSL from OpenAPI, SOAP routes from a WSDL, JSON schemas (<<Generate plugin>>)
 | camel version | The version of the CLI, and the Camel releases (<<Version management>>)
+| camel update check | What an upgrade to a newer Camel version brings, without changing the project (<<Checking an update>>)
 | camel update | Upgrade a Maven project to a newer Camel version with OpenRewrite (<<Automated updates (OpenRewrite)>>)
 |===
 
@@ -1088,6 +1089,55 @@ LTS releases only, and `--runtime=quarkus` or `--runtime=spring-boot` for the ve
 cached; `--fresh` reads it again from the internet.
 
 TIP: Run `camel version list --help` for all options.
+
+[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=6fa32f40]
+== Checking an update
+
+Before you upgrade, see what the newer Camel version brings for your project. The command only reads the project, and
+changes nothing:
+
+[source,bash]
+----
+camel update check
+camel update check 4.24.0
+----
+
+It lists:
+
+* The Camel version in use: whether it is an LTS release, its end of life, and the newer releases, also of the same line.
+* The Java version that the newer Camel version needs, when it is a newer one.
+* The security advisories of Apache Camel for the version in use, and the release that fixes each of them.
+* The components in use that are deprecated, or that have been removed.
+* The notes of the xref:camel-4x-upgrade-guide.adoc[upgrade guides] about the components, data formats and languages that
+  the project uses, the breaking changes first, and those about Camel itself. The other notes are only counted.
+
+Without a version, the project is checked against the Camel version of the Camel CLI, as `camel update run` updates to it.
+Give a line, such as `4.22`, for its newest release.
+
+What the project uses comes from the Camel dependencies of its `pom.xml` and from its route files. The project is not
+built, so a component that only another library brings in is not seen. The Camel version in use comes from the `pom.xml`,
+or from `camel.jbang.camel-version` in `application.properties`. When neither has it, such as for a Quarkus project, give
+it with `--from`:
+
+[source,bash]
+----
+camel update check 4.24.0 --from=4.18.2
+----
+
+[cols="1m,3",options="header"]
+|===
+| Option | Description
+
+| --all | Lists all the notes about Camel itself. By default only the breaking changes are listed, and the others are counted.
+| --details | Prints the whole text of the notes, with a link to each of them.
+| --json | Prints a JSON document with all the notes, for a script or an AI coding assistant. Add `--details` for their text.
+| --fail-on | Exits 1 when the version in use has a security advisory for what the project uses (`security`), is past its
+  end of life (`eol`), or either of them (`any`), such as in a CI job.
+|===
+
+Everything comes from the catalog of the Camel CLI, so the check works offline. Only for a Camel version that was released
+after the Camel CLI, the catalog of that version is downloaded. Use `camel dependency audit` to also check the other
+libraries of the project for known vulnerabilities.
 
 [summary="camel update list and run with Camel Upgrade Recipes or LTS recipes; no downgrade, --download=false, --dry-run, rewrite-maven-plugin version",summary-hash=e4f75670]
 == Automated updates (OpenRewrite)
