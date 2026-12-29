@@ -16,6 +16,7 @@
  */
 package org.apache.camel.language.jq;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -36,6 +37,7 @@ import net.thisptr.jackson.jq.v2.spi.RuntimeContext;
 import net.thisptr.jackson.jq.v2.spi.annotations.FunctionRegistration;
 import net.thisptr.jackson.jq.v2.spi.exception.JsonQueryException;
 import net.thisptr.jackson.jq.v2.spi.path.Path;
+import net.thisptr.jackson.jq.v2.spi.path.UntrackedPath;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.StreamCache;
@@ -156,8 +158,47 @@ public final class JqFunctions {
         return provider.format(node);
     }
 
+    private static <J> void emit(Output<J> output, J node) throws JsonQueryException {
+        // the value is not a part of the input: it has no path there, which without a path that says so fails a later
+        // step of the expression that reads a field of it
+        output.emit(node, UntrackedPath.getInstance());
+    }
+
     private static <J> void emitText(JsonProvider<J> provider, Output<J> output, String text) throws JsonQueryException {
-        output.emit(text == null ? provider.createNull() : provider.createString(text), null);
+        emit(output, text == null ? provider.createNull() : provider.createString(text));
+    }
+
+    private static <J> boolean isContainer(JsonProvider<J> provider, J node) {
+        JsonNodeType type = provider.getNodeType(node);
+        return type == JsonNodeType.OBJECT || type == JsonNodeType.ARRAY;
+    }
+
+    /**
+     * The JSON of a value that is an object or a list: a Map, a Collection, or a JSON node that is an object or an
+     * array.
+     *
+     * @return null when the value is anything else, which is used as text
+     */
+    private static JsonNode asJson(Exchange exchange, Object value) {
+        if (value instanceof JsonNode node) {
+            return node.isContainer() ? node : null;
+        } else if (value instanceof Map || value instanceof Collection) {
+            // there is only a converter from Map (and not from List) to JsonNode
+            JsonNode node = exchange.getContext().getTypeConverter()
+                    .convertTo(JsonNode.class, exchange, Map.of("value", value));
+            return node != null ? node.get("value") : null;
+        } else if (JqExpression.isJackson2Node(value)) {
+            // Jackson 3 cannot convert a Jackson 2 node, whose text is its JSON
+            JsonNode node = exchange.getContext().getTypeConverter().convertTo(JsonNode.class, exchange, value.toString());
+            return node != null && node.isContainer() ? node : null;
+        }
+        return null;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <J> void emitJson(JsonProvider<J> provider, Output<J> output, JsonNode node) throws JsonQueryException {
+        // an environment that Camel does not build can have another provider
+        emit(output, provider instanceof Jackson3JsonProvider ? (J) node : provider.parse(node.toString()));
     }
 
     public abstract static class ExchangeAwareFunction implements Function {
@@ -185,7 +226,8 @@ public final class JqFunctions {
     }
 
     /**
-     * Evaluates the name argument, and the optional default value argument, and emits the value looked up with them.
+     * Evaluates the name argument, and the optional default value argument, and emits the value looked up with them. A
+     * Map, a List or a JSON object or array is emitted as JSON, and any other value as text.
      */
     public abstract static class NamedValueFunction extends ExchangeAwareFunction {
         @Override
@@ -199,17 +241,36 @@ public final class JqFunctions {
                 Exchange exchange)
                 throws JsonQueryException {
             args.get(0).apply(context, in, ipath, (name, namePath) -> {
+                String key = asText(provider, name);
+                JsonNode json = asJson(exchange, lookup(exchange, key));
                 if (args.size() == 2) {
                     args.get(1).apply(context, in, ipath, (defval, defvalPath) -> {
-                        emitText(provider, output,
-                                lookup(exchange, asText(provider, name), asText(provider, defval)));
+                        if (json != null) {
+                            emitJson(provider, output, json);
+                        } else if (isContainer(provider, defval) && lookup(exchange, key) == null) {
+                            emit(output, defval);
+                        } else {
+                            emitText(provider, output, lookup(exchange, key, asText(provider, defval)));
+                        }
                     });
+                } else if (json != null) {
+                    emitJson(provider, output, json);
                 } else {
-                    emitText(provider, output, lookup(exchange, asText(provider, name), null));
+                    emitText(provider, output, lookup(exchange, key, null));
                 }
             });
         }
 
+        /**
+         * Looks up the value as it is, to tell whether it is JSON.
+         */
+        protected Object lookup(Exchange exchange, String name) {
+            return null;
+        }
+
+        /**
+         * Looks up the value as text.
+         */
         protected abstract String lookup(Exchange exchange, String name, String defaultValue);
     }
 
@@ -231,6 +292,11 @@ public final class JqFunctions {
     @FunctionRegistration(name = Header.NAME, nargs = 2)
     public static class Header extends NamedValueFunction {
         public static final String NAME = "header";
+
+        @Override
+        protected Object lookup(Exchange exchange, String name) {
+            return exchange.getMessage().getHeader(name);
+        }
 
         @Override
         protected String lookup(Exchange exchange, String name, String defaultValue) {
@@ -256,6 +322,11 @@ public final class JqFunctions {
     @FunctionRegistration(name = Property.NAME, nargs = 2)
     public static class Property extends NamedValueFunction {
         public static final String NAME = "property";
+
+        @Override
+        protected Object lookup(Exchange exchange, String name) {
+            return exchange.getProperty(name);
+        }
 
         @Override
         protected String lookup(Exchange exchange, String name, String defaultValue) {
@@ -307,6 +378,11 @@ public final class JqFunctions {
     @FunctionRegistration(name = Variable.NAME, nargs = 2)
     public static class Variable extends NamedValueFunction {
         public static final String NAME = "variable";
+
+        @Override
+        protected Object lookup(Exchange exchange, String name) {
+            return exchange.getVariable(name);
+        }
 
         @Override
         protected String lookup(Exchange exchange, String name, String defaultValue) {

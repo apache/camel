@@ -82,7 +82,7 @@ YAML::
 ----
 ====
 
-[summary="camel-jq functions header, property, constant, variable and body in jq expressions, with default values; Java, XML, YAML",summary-hash=8de53dc8]
+[summary="camel-jq functions header, property, constant, variable and body in jq expressions, with default values; Java, XML, YAML",summary-hash=94b8ed14]
 === Camel supplied JQ Functions
 
 NOTE: JQ comes with about a hundred built-in functions, and you can see many examples from https://jqlang.github.io/jq/[JQ] documentation.
@@ -271,8 +271,18 @@ YAML::
 ----
 ====
 
-The `header`, `property` and `variable` functions also support returning a default value in case the key does not exist,
-as shown in the following:
+The `header`, `property` and `variable` functions return a `Map`, a `List`, and a JSON object or array as JSON, so you
+can use them to build a message or read from them. All other values, such as numbers, are returned as text (use `tonumber`
+to calculate with them), and so is JSON that is stored as text (use `fromjson` to parse it).
+
+For example, when the `student` variable holds a `Map` with the name and the city of a student:
+
+[source,text]
+----
+{ name: variable("student").name, student: variable("student") }
+----
+
+The functions also support returning a default value in case the key does not exist, as shown in the following:
 
 [tabs]
 ====
