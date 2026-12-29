@@ -19402,13 +19402,19 @@
       } ]
     },
     "restClientError" : {
+      "title" : "Client Error",
+      "description" : "Defines the answer to the requests that Rest DSL refuses itself with a HTTP status code, as a Simple template",
       "children" : [ {
         "name" : "body",
         "type" : "string",
+        "description" : "The body of the answer, as a Simple template. Use resource: to load the template from a file, such as resource:classpath:errors/400.json.",
+        "title" : "Body",
         "required" : true
       }, {
         "name" : "status",
         "type" : "string",
+        "description" : "The HTTP status code (400 to 499) that this is the answer for, or default for every status code without an answer of its own.",
+        "title" : "Status",
         "required" : true
       } ]
     },
@@ -19751,10 +19757,24 @@
       }, {
         "name" : "clientError",
         "type" : "array",
-        "ref" : "restClientError"
+        "ref" : "restClientError",
+        "description" : "The answers to the requests that Rest DSL refuses itself, as a Simple template for each HTTP status code, instead of the default answers.",
+        "title" : "Client Error",
+        "displayName" : "Client Error",
+        "kind" : "element",
+        "index" : 31,
+        "group" : "consumer (advanced)",
+        "label" : "consumer,advanced"
       }, {
         "name" : "clientErrorContentType",
-        "type" : "string"
+        "type" : "string",
+        "description" : "The Content-Type of the answers that are configured with clientError, such as application/problem+json. When not set, it is application/json, application/xml or text/plain, depending on what the answer looks like.",
+        "title" : "Client Error Content Type",
+        "displayName" : "Client Error Content Type",
+        "kind" : "attribute",
+        "index" : 32,
+        "group" : "consumer (advanced)",
+        "label" : "consumer,advanced"
       } ]
     },
     "rest" : {

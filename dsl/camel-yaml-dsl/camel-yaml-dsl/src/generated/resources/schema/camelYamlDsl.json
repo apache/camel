@@ -15356,14 +15356,20 @@
         }
       },
       "org.apache.camel.model.rest.RestClientErrorDefinition" : {
+        "title" : "Client Error",
+        "description" : "Defines the answer to the requests that Rest DSL refuses itself with a HTTP status code, as a Simple template",
         "type" : "object",
         "additionalProperties" : false,
         "properties" : {
           "body" : {
-            "type" : "string"
+            "type" : "string",
+            "title" : "Body",
+            "description" : "The body of the answer, as a Simple template. Use resource: to load the template from a file, such as resource:classpath:errors/400.json."
           },
           "status" : {
-            "type" : "string"
+            "type" : "string",
+            "title" : "Status",
+            "description" : "The HTTP status code (400 to 499) that this is the answer for, or default for every status code without an answer of its own."
           }
         },
         "required" : [ "body", "status" ]
@@ -15423,12 +15429,16 @@
           },
           "clientError" : {
             "type" : "array",
+            "title" : "Client Error",
+            "description" : "The answers to the requests that Rest DSL refuses itself, as a Simple template for each HTTP status code, instead of the default answers.",
             "items" : {
               "$ref" : "#/items/definitions/org.apache.camel.model.rest.RestClientErrorDefinition"
             }
           },
           "clientErrorContentType" : {
-            "type" : "string"
+            "type" : "string",
+            "title" : "Client Error Content Type",
+            "description" : "The Content-Type of the answers that are configured with clientError, such as application/problem+json. When not set, it is application/json, application/xml or text/plain, depending on what the answer looks like."
           },
           "clientRequestValidation" : {
             "type" : "boolean",
