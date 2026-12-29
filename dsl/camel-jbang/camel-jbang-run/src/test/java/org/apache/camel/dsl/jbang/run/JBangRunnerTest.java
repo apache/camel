@@ -136,6 +136,57 @@ class JBangRunnerTest {
         assertThat(integration.waitFor()).as(printer.getOutput()).isZero();
     }
 
+    /**
+     * CAMEL-29015: the run failed with duplicate route ids, as a copy of the route in target or in an earlier export
+     * was run as well.
+     */
+    @Test
+    void aDirectoryRunsWithoutTheBuildOutputTheTestsAndOtherProjects() throws Exception {
+        Path app = dir.resolve("app");
+        String route = """
+                - route:
+                    id: tick
+                    from:
+                      uri: timer:tick
+                      parameters:
+                        period: 100
+                      steps:
+                        - log:
+                            message: hi
+                """;
+        for (String folder : List.of("routes", "target/classes/camel", "test", "out/src/main/resources/camel")) {
+            Files.writeString(Files.createDirectories(app.resolve(folder)).resolve("tick.camel.yaml"), route);
+        }
+        Files.writeString(app.resolve("out/pom.xml"), "<project/>");
+        RunRequest request = request();
+        request.baseDir = null;
+        request.files.clear();
+        request.files.add(app.toString());
+        request.maxMessages = 1;
+
+        RunningIntegration integration = new ProjectRunner(context).start(request);
+
+        assertThat(integration.waitFor()).as(printer.getOutput()).isZero();
+    }
+
+    @Test
+    void aDirectoryWithRoutesInTheTestFolderOnlyEndsTheRunWithAHint() throws Exception {
+        Path app = dir.resolve("testonly");
+        Path test = Files.createDirectories(app.resolve("test"));
+        Files.writeString(test.resolve("tick.camel.yaml"), "- from:\n    uri: timer:x\n    steps:\n      - log: hi\n");
+        RunRequest request = request();
+        request.baseDir = null;
+        request.files.clear();
+        request.files.add(app.toString());
+
+        RunningIntegration integration = new ProjectRunner(context).start(request);
+
+        assertThat(integration.waitFor()).isEqualTo(KameletMainIntegration.FAILURE);
+        assertThat(printer.getOutput()).contains("No routes found in: " + app
+                                                 + " (the test folder is not part of the integration; to run its files:"
+                                                 + " camel run " + test + ")");
+    }
+
     @Test
     void aDirectoryWithoutRoutesEndsTheRun() throws Exception {
         // camel run . reported Running and exited with 0 for a folder without routes (CAMEL-26930)

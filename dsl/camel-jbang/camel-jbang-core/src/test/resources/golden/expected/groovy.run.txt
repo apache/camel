@@ -42,6 +42,7 @@ camel.jbang.springBootVersion=${spring-boot.version}
 camel.jbang.verbose=false
 camel.main.modeline=true
 camel.main.name=groovy
+camel.main.routesExcludePattern=file:src/test/resources/golden/groovy/**/target/**,file:src/test/resources/golden/groovy/test/**
 camel.main.routesIncludePattern=file:src/test/resources/golden/groovy/**?optional=true
 
 # override properties

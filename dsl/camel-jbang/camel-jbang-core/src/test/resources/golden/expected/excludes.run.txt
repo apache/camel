@@ -39,7 +39,7 @@ camel.jbang.springBootVersion=${spring-boot.version}
 camel.jbang.verbose=false
 camel.main.modeline=true
 camel.main.name=excludes
-camel.main.routesExcludePattern=file:src/test/resources/golden/excludes/**/*.xml
+camel.main.routesExcludePattern=file:src/test/resources/golden/excludes/**/*.xml,file:src/test/resources/golden/excludes/**/target/**,file:src/test/resources/golden/excludes/test/**
 camel.main.routesIncludePattern=file:src/test/resources/golden/excludes/**?optional=true
 
 # override properties

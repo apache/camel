@@ -32,6 +32,7 @@ import java.util.stream.Stream;
 import jdk.jfr.Configuration;
 import jdk.jfr.Recording;
 import org.apache.camel.CamelContext;
+import org.apache.camel.dsl.jbang.run.common.ExportHelper;
 import org.apache.camel.dsl.jbang.run.common.PreviousRun;
 import org.apache.camel.dsl.jbang.run.common.Printer;
 import org.apache.camel.main.KameletMain;
@@ -221,12 +222,18 @@ final class KameletMainIntegration implements RunningIntegration {
             answer += " (camel run does not call the main method of: " + String.join(", ", main)
                       + "; put the routes in a class that extends RouteBuilder or EndpointRouteBuilder)";
         }
+        if (request.sourceDir != null) {
+            Path test = Paths.get(request.sourceDir).resolve("test").normalize();
+            if (ExportHelper.hasCamelSources(test)) {
+                answer += " (the test folder is not part of the integration; to run its files: camel run " + test + ")";
+            }
+        }
         return answer;
     }
 
     /**
      * A few of the files of the run with the given name: the files given, or the files of the source folder and two
-     * levels of subfolders, without hidden folders and target.
+     * levels of subfolders, without hidden folders and those that are not run.
      */
     private static List<String> sourceFiles(RunRequest request, Predicate<String> name, Predicate<Path> content) {
         List<String> answer = new ArrayList<>();
@@ -234,7 +241,7 @@ final class KameletMainIntegration implements RunningIntegration {
             Path dir = Paths.get(request.sourceDir);
             try (Stream<Path> files = Files.walk(dir, YML_HINT_DEPTH)) {
                 files.filter(f -> name.test(f.getFileName().toString()) && Files.isRegularFile(f))
-                        .filter(f -> !hidden(dir.relativize(f)))
+                        .filter(f -> !hidden(dir.relativize(f)) && !ExportHelper.isInOtherFolder(dir, f))
                         .sorted()
                         .filter(content)
                         .map(f -> dir.relativize(f).toString().replace('\\', '/'))
@@ -292,7 +299,7 @@ final class KameletMainIntegration implements RunningIntegration {
 
     private static boolean hidden(Path relative) {
         for (Path part : relative) {
-            if (part.toString().startsWith(".") || part.toString().equals("target")) {
+            if (part.toString().startsWith(".")) {
                 return true;
             }
         }

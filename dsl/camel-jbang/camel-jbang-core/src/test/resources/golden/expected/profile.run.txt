@@ -42,6 +42,7 @@ camel.jbang.springBootVersion=${spring-boot.version}
 camel.jbang.verbose=false
 camel.main.modeline=true
 camel.main.name=profile
+camel.main.routesExcludePattern=file:src/test/resources/golden/profile/**/target/**,file:src/test/resources/golden/profile/test/**
 camel.main.routesIncludePattern=file:src/test/resources/golden/profile/**?optional=true
 
 # override properties

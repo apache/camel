@@ -439,11 +439,11 @@ class RunTest extends CamelCommandBaseTestSupport {
     void sourceDirReloadPatternLeavesTheDataDirsOut() {
         // CAMEL-25670: the routes read and write the files of a data folder, which must not reload them
         // CAMEL-26494: nor must the test folder, with the Citrus tests of the project, which are not routes
-        String ignored = "!*.log,!target/**,!.git/**,!.camel/**,!.camel-jbang/**";
-        assertThat(RunPipeline.sourceDirReloadPattern(null)).isEqualTo("*,!test/**," + ignored);
-        assertThat(RunPipeline.sourceDirReloadPattern("inbox")).isEqualTo("*,!test/**," + ignored + ",!inbox/**");
-        assertThat(RunPipeline.sourceDirReloadPattern(" inbox , ./archive/ ,data\\in,"))
-                .isEqualTo("*,!test/**," + ignored + ",!inbox/**,!archive/**,!data/in/**");
+        String ignored = "!**/target/**,!test/**,!*.log,!.git/**,!.camel/**,!.camel-jbang/**";
+        assertThat(RunPipeline.sourceDirReloadPattern("no-such-folder", null)).isEqualTo("*," + ignored);
+        assertThat(RunPipeline.sourceDirReloadPattern("no-such-folder", "inbox")).isEqualTo("*," + ignored + ",!inbox/**");
+        assertThat(RunPipeline.sourceDirReloadPattern("no-such-folder", " inbox , ./archive/ ,data\\in,"))
+                .isEqualTo("*," + ignored + ",!inbox/**,!archive/**,!data/in/**");
     }
 
     @Test

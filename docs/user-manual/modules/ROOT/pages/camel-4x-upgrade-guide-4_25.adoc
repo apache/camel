@@ -7210,6 +7210,21 @@ instead. To have both on one port, set `--management-port` and `--port` to the s
 `camel export` also exports the port of `camel.server.port` (as `server.port` with Spring Boot, and `quarkus.http.port`
 with Quarkus) when used with `--observe` or `--console`, or with `camel.server.enabled=true`.
 
+=== Camel CLI - camel run of a directory leaves out target, test and other projects
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel run .`, `camel run` of another directory, `--source-dir` and `camel dev` no longer run the routes in these
+subfolders, which `camel export` of the directory leaves out too:
+
+* `target`, with the output of a build
+* the `test` folder of the directory
+* a folder with a Maven or Gradle project of its own, such as an earlier export
+
+Before, their routes were started as well, or the run failed with `Duplicate route ids detected` when such a folder had a
+copy of a route. To run the routes of one of these folders, name it, such as `camel run test`, or move the routes to a
+folder with another name.
+
 === Camel CLI - camel run --profile=prod of an existing Maven project runs with the prod profile
 
 [.upgrade-impact-behavior]#Behavior change#

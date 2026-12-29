@@ -164,10 +164,9 @@ public final class ExportHelper {
                     if (folder.equals(dir)) {
                         return FileVisitResult.CONTINUE;
                     }
-                    String name = folder.getFileName().toString();
                     boolean top = dir.relativize(folder).getNameCount() == 1;
-                    boolean skip = isHidden(folder) || "target".equals(name) || top && "test".equals(name)
-                            || top && project && "src".equals(name) || isProject(folder);
+                    boolean skip = isHidden(folder) || isOtherFolder(dir, folder)
+                            || top && project && "src".equals(folder.getFileName().toString());
                     return skip ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
                 }
 
@@ -182,6 +181,79 @@ public final class ExportHelper {
                 @Override
                 public FileVisitResult visitFileFailed(Path file, IOException e) {
                     // a folder that cannot be read has no routes to export
+                    return FileVisitResult.CONTINUE;
+                }
+            });
+        } catch (IOException e) {
+            // Ignore
+        }
+        answer.sort(Comparator.naturalOrder());
+        return answer;
+    }
+
+    /**
+     * Whether a directory, or one of its subfolders that is not left out, has Camel routes (or other Camel DSL files)
+     * or Java sources.
+     */
+    public static boolean hasCamelSources(Path dir) {
+        if (!Files.isDirectory(dir)) {
+            return false;
+        }
+        List<String> files = new ArrayList<>();
+        dirToFiles(dir.toString(), files);
+        return files.stream().anyMatch(f -> isCamelSource(Path.of(f)));
+    }
+
+    /**
+     * Whether a subfolder of the directory of an integration is not part of it, for both camel run and camel export:
+     * the build output (target), the tests (the test folder of the directory), or a Maven or Gradle project of its own,
+     * such as an earlier export (CAMEL-29015).
+     */
+    private static boolean isOtherFolder(Path dir, Path folder) {
+        String name = folder.getFileName().toString();
+        return "target".equals(name) || "test".equals(name) && dir.relativize(folder).getNameCount() == 1
+                || isProject(folder);
+    }
+
+    /**
+     * Whether a file is in a subfolder that is not part of the integration of the directory, see
+     * {@link #isOtherFolder(Path, Path)}.
+     */
+    public static boolean isInOtherFolder(Path dir, Path file) {
+        for (Path folder = file.getParent(); folder != null && !folder.equals(dir); folder = folder.getParent()) {
+            if (isOtherFolder(dir, folder)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The subfolders with a Maven or Gradle project of their own, such as an earlier export, sorted, by their path
+     * below the directory (with forward slashes). A project inside another one, in target or in a hidden folder is not
+     * listed.
+     */
+    public static List<String> subfolderProjects(Path dir) {
+        List<String> answer = new ArrayList<>();
+        try {
+            Files.walkFileTree(dir, new SimpleFileVisitor<>() {
+                @Override
+                public FileVisitResult preVisitDirectory(Path folder, BasicFileAttributes attrs) throws IOException {
+                    if (folder.equals(dir)) {
+                        return FileVisitResult.CONTINUE;
+                    }
+                    if (isHidden(folder)) {
+                        return FileVisitResult.SKIP_SUBTREE;
+                    }
+                    if (isProject(folder)) {
+                        answer.add(dir.relativize(folder).toString().replace('\\', '/'));
+                    }
+                    return isOtherFolder(dir, folder) ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFileFailed(Path file, IOException e) {
+                    // a folder that cannot be read has no routes
                     return FileVisitResult.CONTINUE;
                 }
             });
