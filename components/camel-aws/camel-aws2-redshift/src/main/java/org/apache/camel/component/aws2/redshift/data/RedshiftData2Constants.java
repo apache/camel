@@ -24,7 +24,7 @@ public interface RedshiftData2Constants {
      * The operation to perform. It replaces the operation option.
      */
     @Metadata(description = "The operation to perform. It replaces the operation option.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.redshift.data.RedshiftData2Operations")
     String OPERATION = "CamelAwsRedshiftDataOperation";
 
     /**

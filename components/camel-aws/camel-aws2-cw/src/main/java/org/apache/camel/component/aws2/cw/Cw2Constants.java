@@ -29,7 +29,7 @@ public interface Cw2Constants {
      */
     @Metadata(description = "The operation that the producer performs, which replaces the operation option:"
                             + " putMetricData, listMetrics, describeAlarms or describeAlarmsForMetric.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.cw.Cw2Operations")
     String OPERATION = "CamelAwsCwOperation";
 
     // Metric data constants
