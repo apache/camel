@@ -7,7 +7,7 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns] book.
 The Scatter-Gather from the EIP patterns allows you to route messages to a number of dynamically
 specified recipients and re-aggregate the responses back into a single message.
 
-image::eip/BroadcastAggregate.gif[image]
+image::eip/BroadcastAggregate.gif["A quote request is broadcast to vendors A, B and C, and an aggregator picks the best quote of their answers"]
 
 In Camel, the Scatter-Gather EIP is supported in two different synchronous modes.
 
@@ -86,7 +86,7 @@ YAML::
 This is a basic example that only uses basic functionality of the xref:recipientList-eip.adoc[Recipient List].
 For more details on how the aggregation works, see the xref:recipientList-eip.adoc[Recipient List] documentation.
 
-[summary="Best beer quote: recipientList over the listOfVendors header, vendor beans with @Produce, aggregate by quoteRequestId with completionTimeout",summary-hash=22867c43]
+[summary="Best beer quote: recipientList over the listOfVendors header, vendor beans with @Produce, aggregate by quoteRequestId with completionTimeout",summary-hash=1d3f8e70]
 == Using Recipient List and Aggregate EIP
 
 In this example, we want to get the best quote for beer from several vendors.
@@ -163,6 +163,10 @@ YAML::
                   uri: direct:bestBeer
 ----
 ====
+
+The routes above, drawn by Camel:
+
+image::eip/route-scatter-gather.png["Diagram: two routes: from direct:start to a recipient list of the vendors, and from seda:quoteAggregator to an aggregate with direct:bestBeer in it",272]
 
 So in the first route, you see that the xref:recipientList-eip.adoc[Recipient List] is looking at the
 listOfVendors header for the list of recipients. So, we need to send a message like:

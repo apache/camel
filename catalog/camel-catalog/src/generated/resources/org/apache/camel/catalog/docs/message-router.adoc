@@ -7,7 +7,7 @@ Router] from the xref:enterprise-integration-patterns.adoc[EIP patterns]
 allows you to consume from an input destination, evaluate some predicate,
 then choose the right output destination.
 
-image::eip/MessageRouter.gif[image]
+image::eip/MessageRouter.gif["A message from the queue inQueue goes through a message router, which sends it to outQueue 1 or outQueue 2"]
 
 In Camel, the Message Router can be archived in different ways such as:
 

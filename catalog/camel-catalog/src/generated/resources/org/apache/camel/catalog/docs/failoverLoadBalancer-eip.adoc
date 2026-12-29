@@ -23,7 +23,7 @@ include::partial$eip-options.adoc[]
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
-[summary="loadBalance failover over three http services in Java, XML and YAML; default mode starts at the first, throws when all fail; circuit breaker tip",summary-hash=b5654c29]
+[summary="loadBalance failover over three http services in Java, XML and YAML; default mode starts at the first, throws when all fail; circuit breaker tip",summary-hash=0d7cefe8]
 == Example
 
 In the example below, calling the three http services is done with the load balancer:
@@ -77,6 +77,10 @@ YAML::
                   uri: http:service3
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-failoverLoadBalancer.png["Diagram: from direct:start to a load balancer with service1, service2 and service3 next to each other",760]
 
 In the default mode, the fail-over load balancer will always start with the first processor (i.e., "http:service1").
 And in case this fails, then try the next, until either it succeeded or all of them failed.

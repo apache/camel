@@ -9,7 +9,7 @@
 The Multicast EIP allows routing *the same* message to a number of xref:manual::endpoint.adoc[endpoints]
 and process them in a different way.
 
-image::eip/RecipientListIcon.gif[image]
+image::eip/RecipientListIcon.gif["The icon of the Recipient List pattern: one message goes to three receivers"]
 
 The Multicast EIP has many features and is also used as a baseline for
 the xref:recipientList-eip.adoc[Recipient List] and xref:split-eip.adoc[Split] EIPs.
@@ -160,13 +160,13 @@ using last used thread from the parallel thread pool. However, if you want to us
 thread that called the multicast, then make sure to enable the synchronous option as well.
 ====
 
-[summary="end() closes the block to continue routing; without aggregationStrategy the result is the last reply (streaming: last completed)",summary-hash=26e0c13d]
+[summary="end() closes the block to continue routing; without aggregationStrategy the result is the last reply (streaming: last completed)",summary-hash=8d5bd6cc]
 === Ending a Multicast block
 
 You may want to continue routing the exchange after the Multicast EIP. 
 
 In the example below, then sending to `mock:result` happens after the Multicast EIP has finished.
-In other words, `direct:x`, `direct:y`, and `direct:z` should be completed first, before the message
+In other words, `direct:b`, `direct:c`, and `direct:d` should be completed first, before the message
 continues.
 
 [tabs]
@@ -177,9 +177,9 @@ Java::
 ----
 from("direct:a")
   .multicast().parallelProcessing()
-    .to("direct:x")
-    .to("direct:y")
-    .to("direct:z")
+    .to("direct:b")
+    .to("direct:c")
+    .to("direct:d")
   .end()
   .to("mock:result");
 ----
@@ -223,6 +223,10 @@ YAML::
             uri: mock:result
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-multicast.png["Diagram: from direct:a to a multicast with direct:b, direct:c and direct:d next to each other, and then to mock:result",760]
 
 Without an `aggregationStrategy`, the message after the Multicast is the reply of the last output in the block
 (with `streaming=true`, the reply that completed last). The headers and the body that the other outputs set are lost.

@@ -11,7 +11,7 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns]
 allows you to route messages to a separate location while they are being
 forwarded to the ultimate destination.
 
-image::eip/WireTap.gif[image]
+image::eip/WireTap.gif["A message goes from the source to the destination, and the wire tap between them sends a copy to another channel"]
 
 [summary="The table of options of the Wire Tap EIP",summary-hash=a2c40cd3]
 == Options
@@ -40,7 +40,7 @@ only the `Exchange` is copied - Wire Tap won't do a deep clone (unless you
 specify a custom processor via *`onPrepare`* which does that). So all
 copies could share objects from the original `Exchange`.
 
-[summary="wireTap to a direct:tap route that delays, showing the tap runs independently of the original route; Java, XML and YAML",summary-hash=c8aa7c6b]
+[summary="wireTap to a direct:tap route that delays, showing the tap runs independently of the original route; Java, XML and YAML",summary-hash=76b767cd]
 === Using Wire Tap
 
 In the example below, the exchange is wire tapped to the direct:tap route.
@@ -73,13 +73,20 @@ XML::
 
   <route>
     <from uri="direct:start"/>
+    <to uri="log:foo"/>
     <wireTap uri="direct:tap"/>
     <to uri="log:result"/>
   </route>
 
   <route>
     <from uri="direct:tap"/>
-    <to uri="log:log"/>
+    <delay>
+      <constant>1000</constant>
+    </delay>
+    <setBody>
+      <constant>Tapped</constant>
+    </setBody>
+    <to uri="log:tap"/>
   </route>
 
 </routes>

@@ -12,7 +12,7 @@ allows you to filter messages.
 
 How can a component avoid receiving uninteresting messages?
 
-image::eip/MessageFilter.gif[image]
+image::eip/MessageFilter.gif["Widget and gadget quotes go through a message filter, and only the widget quotes come out"]
 
 Use a special kind of Message Router, a Message Filter, to eliminate undesired messages from a channel based on a set of criteria.
 
@@ -33,7 +33,7 @@ include::partial$eip-options.adoc[]
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
-[summary="filter with a Simple header predicate, XPath, and a bean method returning boolean (isGoldCustomer), in Java, XML and YAML",summary-hash=b72646e6]
+[summary="filter with a Simple header predicate, XPath, and a bean method returning boolean (isGoldCustomer), in Java, XML and YAML",summary-hash=f3f90ce7]
 == Example
 
 The Camel xref:languages:simple-language.adoc[Simple] language
@@ -86,6 +86,10 @@ YAML::
             uri: direct:b
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-filter.png["Diagram: from direct:a to a filter with direct:bar in it, for messages where header foo is bar, and then every message goes to direct:b",268]
 
 You can use many languages as the predicate, such as xref:languages:xpath-language.adoc[XPath]:
 
