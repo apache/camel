@@ -794,7 +794,8 @@ public interface Translate2EndpointBuilderFactory {
          * The operation that the producer performs, which replaces the
          * operation option. The only value is translateText.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.translate.Translate2Operations} type.
          * 
          * Group: producer
          * 

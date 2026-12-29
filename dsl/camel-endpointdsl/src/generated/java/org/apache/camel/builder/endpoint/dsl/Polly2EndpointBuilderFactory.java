@@ -1007,7 +1007,8 @@ public interface Polly2EndpointBuilderFactory {
         /**
          * The operation to perform. It replaces the operation option.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.polly.Polly2Operations} type.
          * 
          * Group: producer
          * 

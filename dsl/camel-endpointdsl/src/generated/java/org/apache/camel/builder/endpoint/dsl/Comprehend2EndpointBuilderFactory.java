@@ -709,7 +709,9 @@ public interface Comprehend2EndpointBuilderFactory {
          * operation option. The value is the name of the operation, such as
          * detectSentiment.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.comprehend.Comprehend2Operations}
+         * type.
          * 
          * Group: producer
          * 

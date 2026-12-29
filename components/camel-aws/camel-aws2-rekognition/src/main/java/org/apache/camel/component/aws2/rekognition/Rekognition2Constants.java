@@ -26,7 +26,7 @@ public interface Rekognition2Constants {
      */
     @Metadata(description = "The operation that the producer performs, which replaces the operation option. The value is"
                             + " the name of the operation, such as detectLabels.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.rekognition.Rekognition2Operations")
     String OPERATION = "CamelAwsRekognitionOperation";
 
     /**

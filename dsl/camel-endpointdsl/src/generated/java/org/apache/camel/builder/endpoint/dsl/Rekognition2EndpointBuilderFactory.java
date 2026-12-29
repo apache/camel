@@ -670,7 +670,9 @@ public interface Rekognition2EndpointBuilderFactory {
          * operation option. The value is the name of the operation, such as
          * detectLabels.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.rekognition.Rekognition2Operations}
+         * type.
          * 
          * Group: producer
          * 
