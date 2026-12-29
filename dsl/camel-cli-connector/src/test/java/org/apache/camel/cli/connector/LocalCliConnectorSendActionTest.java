@@ -191,6 +191,9 @@ class LocalCliConnectorSendActionTest {
         Files.writeString(feed.resolve("001.json"), "R-1");
         Files.writeString(feed.resolve("001.properties"), "country=ES\n");
         Files.writeString(feed.resolve(".hidden"), "not a message");
+        // what the route answered when the messages were recorded (CAMEL-28994)
+        Files.writeString(feed.resolve("001.reply.json"), "not a message");
+        Files.writeString(feed.resolve("001.reply.properties"), "country=FR\n");
 
         JsonObject answer = send(request("file:" + feed));
 

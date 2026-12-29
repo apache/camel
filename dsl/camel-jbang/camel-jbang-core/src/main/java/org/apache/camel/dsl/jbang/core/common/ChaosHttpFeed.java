@@ -205,7 +205,8 @@ public final class ChaosHttpFeed {
         }
         File file = new File(body.substring(5));
         if (file.isDirectory()) {
-            File[] files = file.listFiles(File::isFile);
+            // the messages only, not the headers or the answers camel trace --save wrote next to them
+            File[] files = file.listFiles(f -> f.isFile() && RepeatedSend.isMessage(f.getName()));
             if (files == null || files.length == 0) {
                 throw new IOException("No files in the folder " + file);
             }

@@ -29,6 +29,7 @@ import java.util.Optional;
 import java.util.concurrent.Callable;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 
 import org.apache.camel.dsl.jbang.core.commands.CamelCommand;
@@ -158,11 +159,23 @@ abstract class ActionCommandTestSupport extends CamelCommandBaseTestSupport {
         return call(command::doCall, response, otherPids);
     }
 
+    /**
+     * Runs a command that sends more than one action: {@code responses} gives the answer to each.
+     */
+    protected int callWithResponses(CamelCommand command, UnaryOperator<JsonObject> responses) throws Exception {
+        return callWith(command::doCall, responses);
+    }
+
     private static int call(CamelCommand command, JsonObject response) throws Exception {
         return call(command::doCall, response);
     }
 
     private static int call(Callable<Integer> step, JsonObject response, long... otherPids) throws Exception {
+        return callWith(step, action -> response, otherPids);
+    }
+
+    private static int callWith(Callable<Integer> step, UnaryOperator<JsonObject> responses, long... otherPids)
+            throws Exception {
         lastAction = null;
         AtomicBoolean running = new AtomicBoolean(true);
         Thread responder = new Thread(() -> {
@@ -173,7 +186,7 @@ abstract class ActionCommandTestSupport extends CamelCommandBaseTestSupport {
                         .until(() -> !running.get() || nextRequest(dir).isPresent());
                 Optional<Path> request = nextRequest(dir);
                 if (request.isPresent()) {
-                    answer(dir, request.get(), response);
+                    answer(dir, request.get(), responses);
                 }
             }
         }, "test-camel-responder");
@@ -203,13 +216,14 @@ abstract class ActionCommandTestSupport extends CamelCommandBaseTestSupport {
         }
     }
 
-    private static void answer(Path dir, Path request, JsonObject response) {
+    private static void answer(Path dir, Path request, UnaryOperator<JsonObject> responses) {
         try {
             String text = Files.readString(request);
             if (text.isBlank()) {
                 return;
             }
             lastAction = Jsoner.deserialize(text, (JsonObject) null);
+            JsonObject response = responses.apply(lastAction);
             // the answer of a request with an id has the same id, and the shared action file (before 4.21) has one
             String name = request.getFileName().toString();
             Path output = dir.resolve(name.equals(TEST_PID + "-action.json")

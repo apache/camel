@@ -296,7 +296,7 @@ public final class RuntimeHelper {
         long count = repeat;
         if (count <= 1 && body != null && body.startsWith("file:")) {
             File folder = new File(body.substring(5));
-            String[] files = folder.list((d, n) -> !n.startsWith(".") && !n.endsWith(".properties"));
+            String[] files = folder.list((d, n) -> RepeatedSend.isMessage(n));
             count = files != null ? files.length : folder.isFile() ? 1 : 100;
         }
         return count <= 1 ? ACTION_TIMEOUT_MS : ACTION_TIMEOUT_MS + count * (interval + 1000);

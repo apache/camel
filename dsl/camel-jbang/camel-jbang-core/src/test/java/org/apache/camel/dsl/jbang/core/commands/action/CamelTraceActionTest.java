@@ -293,6 +293,39 @@ class CamelTraceActionTest extends ActionCommandTestSupport {
     }
 
     @Test
+    void saveWithTheAnswersOfTheRoute(@TempDir Path dir) throws Exception {
+        // CAMEL-28994
+        writeStatusFile(TEST_PID, status(true, false));
+        Path traceFile = CommandLineHelper.getCamelDir().resolve(TEST_PID + "-trace.json");
+        Files.writeString(traceFile, TraceRecorderTest.line(
+                TraceRecorderTest.trace(true, "orders", "E1", "{\"id\": 1}", Map.of()),
+                TraceRecorderTest.last("orders", "E1", "{\"total\": 5}", Map.of("Content-Type", "application/json"), null),
+                TraceRecorderTest.trace(true, "orders", "E2", "{\"id\": 2}", Map.of()),
+                TraceRecorderTest.last("orders", "E2", "[Body is instance of java.io.InputStream]", Map.of(), null),
+                TraceRecorderTest.trace(true, "orders", "E3", "{\"id\": 3}", Map.of())) + System.lineSeparator());
+        Path folder = dir.resolve("orders");
+
+        assertThat(callWithSingleProcess(
+                command("--save=" + folder, "--route=orders", "--with-reply", "--follow=false"))).isZero();
+
+        assertThat(folder.resolve("001.json")).hasContent("{\"id\": 1}");
+        assertThat(folder.resolve("001.reply.json")).hasContent("{\"total\": 5}");
+        assertThat(folder.resolve("001.reply.properties")).hasContent("Content-Type=application/json");
+        // saved without an answer, and the command says why
+        assertThat(folder.resolve("002.json")).exists();
+        assertThat(folder.resolve("003.json")).exists();
+        assertThat(TraceRecorder.readReply(folder, "002")).isNull();
+        assertThat(TraceRecorder.readReply(folder, "003")).isNull();
+        assertThat(printer.getStdout()).contains("Saved 3 messages of route orders in " + folder,
+                "2 without the answer of the route: the tracer did not read its body", "; the route was not done yet",
+                "Compare the answers: camel cmd replay orders --endpoint=orders --from=" + folder);
+
+        CamelTraceAction noFolder = command("--with-reply");
+        assertThatThrownBy(() -> callWithSingleProcess(noFolder)).isInstanceOf(CliException.class)
+                .hasMessageContaining("--save");
+    }
+
+    @Test
     void saveWithoutTracesSaysToStartTracing(@TempDir Path dir) throws Exception {
         writeStatusFile(TEST_PID, status(false, true));
 

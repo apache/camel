@@ -641,6 +641,8 @@ cmd commands:
     logger                List or change logging levels
     receive               Receive and dump messages from remote endpoints
     reload                Trigger reloading Camel
+    replay                Send recorded messages to a route again and compare
+                          the answers with the recorded ones
     reset-stats           Reset performance statistics
     resume-route          Resume Camel routes
     route-diagram         Display Camel route diagram in the terminal
@@ -1398,6 +1400,41 @@ Examples:
   camel cmd reload
   camel cmd reload myapp --wait
   camel cmd reload myapp --wait --json
+
+== camel cmd replay --help
+Send recorded messages to a route again and compare the answers with the
+recorded ones
+Usage: camel cmd replay [-h] --endpoint=<endpoint> --from=<from>
+                         [--ignore=<ignore>] [--allow-remote]
+                         [--timeout=<timeout>] [--json] [<name>]
+
+Options:
+  -h, --help                Display this help and exit
+      --endpoint, --uri=<endpoint>
+                            The route to send the messages to: its id, or the
+                            endpoint it starts from
+      --from=<from>         The folder with the recorded messages and answers
+                            (see camel trace --save --with-reply)
+      --ignore=<ignore>     Values in a JSON answer that are different each
+                            time, as paths separated by comma, such as
+                            /createdAt,/items/*/id
+      --allow-remote        Replay also when the route calls external systems
+                            that are not stubbed, which are then called for real
+      --timeout=<timeout>   Timeout waiting for the answer to a message, in
+                            millis or as a duration such as 30s
+                            Default: 20000
+      --json                Output in JSON Format
+  <name>                    Name or pid of running Camel integration
+
+Record the messages and the answers first: camel trace --save --with-reply.
+The replay really runs the route, so it refuses when the route calls external
+systems that are not stubbed. The exit code is 1 when an answer is different,
+and 2 when it refuses.
+
+Examples:
+  camel trace shop --save=recordings/orders --route=orders --with-reply
+  camel cmd replay shop --endpoint=orders --from=recordings/orders
+  camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/createdAt,/items/*/id
 
 == camel cmd reset-stats --help
 Reset performance statistics
@@ -7213,7 +7250,8 @@ Usage: camel trace [-h] [--action=<action>] [--sort=<sort>] [--json]
                     [--show-exchange-variables] [--show-attachments]
                     [--show-headers] [--show-body] [--show-exception]
                     [--logging-color] [--compact] [--latest] [--mask] [--pretty]
-                    [--save=<save>] [--route=<route>] [--count=<count>] [<name>]
+                    [--save=<save>] [--route=<route>] [--with-reply]
+                    [--count=<count>] [<name>]
 
 Options:
   -h, --help                Display this help and exit
@@ -7298,6 +7336,9 @@ Options:
                             folder
       --route=<route>       The id of the route whose input messages --save
                             saves
+      --with-reply          With --save, also save what the route answered to
+                            each message (001.reply.json), for camel cmd replay
+                            to compare with
       --count=<count>       The most messages --save saves
                             Default: 20
   <name>                    Name or pid of running Camel integration. (default
@@ -7307,6 +7348,7 @@ Examples:
   camel trace hello
   camel trace *
   camel trace hello --save=feeds/orders --route=orders --count=20 --mask
+  camel trace hello --save=recordings/orders --route=orders --with-reply
 
 == camel transform --help
 Transform message or Camel routes (use transform --help to see sub commands)

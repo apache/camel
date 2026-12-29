@@ -19,8 +19,10 @@ package org.apache.camel.dsl.jbang.core.commands.action;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -173,5 +175,95 @@ class TraceRecorderTest {
         Files.writeString(dir.resolve("f/README.md"), "x");
 
         assertThat(TraceRecorder.hasMessages(dir.resolve("f"))).isFalse();
+    }
+
+    /** The event as the exchange leaves the route, with its answer or the exception it failed with. */
+    static JsonObject last(String route, String exchangeId, String body, Map<String, Object> headers, String exception) {
+        JsonObject jo = trace(false, route, exchangeId, body, headers);
+        jo.put("last", true);
+        jo.put("done", true);
+        if (exception != null) {
+            JsonObject e = new JsonObject();
+            e.put("type", "java.lang.IllegalArgumentException");
+            e.put("message", exception);
+            jo.put("exception", e);
+        }
+        return jo;
+    }
+
+    @Test
+    void theMessagesWithWhatTheRouteAnswered() {
+        Map<String, TraceRecorder.Message> pending = new LinkedHashMap<>();
+        Set<String> seen = new HashSet<>();
+
+        List<TraceRecorder.Recorded> first = TraceRecorder.exchanges(List.of(
+                line(trace(true, "orders", "E1", "one", Map.of()), trace(true, "orders", "E2", "two", Map.of()),
+                        // another route of the same exchange
+                        last("shipping", "E1", "not this one", Map.of(), null),
+                        last("orders", "E2", null, Map.of(), "No quantity in E2"))),
+                "orders", false, seen, pending);
+
+        assertThat(first).hasSize(1);
+        assertThat(first.get(0).message().body()).isEqualTo("two");
+        assertThat(first.get(0).reply().exceptionType()).isEqualTo("java.lang.IllegalArgumentException");
+        // the id of the exchange is another one each time
+        assertThat(first.get(0).reply().exceptionMessage()).isEqualTo("No quantity in <exchangeId>");
+        assertThat(pending).containsOnlyKeys("E1");
+
+        // the answer comes in a later line, with the status code as the only header of Camel
+        List<TraceRecorder.Recorded> second = TraceRecorder.exchanges(List.of(
+                line(last("orders", "E1", "done", Map.of("CamelHttpResponseCode", 201, "CamelHttpUri", "/x", "a", "b"), null))),
+                "orders", false, seen, pending);
+
+        assertThat(second).hasSize(1);
+        assertThat(second.get(0).message().body()).isEqualTo("one");
+        assertThat(second.get(0).reply().body()).isEqualTo("done");
+        assertThat(second.get(0).reply().headers())
+                .containsOnly(Map.entry("CamelHttpResponseCode", "201"), Map.entry("a", "b"));
+        assertThat(pending).isEmpty();
+    }
+
+    @Test
+    void anEventThatWasNotCompleteIsNoAnswer() {
+        JsonObject last = last("orders", "E1", "done", Map.of(), null);
+        last.put("done", false);
+
+        List<TraceRecorder.Recorded> answer = TraceRecorder.exchanges(
+                List.of(line(trace(true, "orders", "E1", "one", Map.of()), last)), "orders", false, new HashSet<>(),
+                new LinkedHashMap<>());
+
+        // the exception it may have failed with is not known
+        assertThat(answer).hasSize(1);
+        assertThat(answer.get(0).reply()).isNull();
+    }
+
+    @Test
+    void aMapIsAnsweredAsJson() {
+        JsonObject body = new JsonObject();
+        body.put("type", "java.util.LinkedHashMap");
+        body.put("value", "{qty=2}");
+        body.put("json", new JsonObject(Map.of("qty", 2)));
+        JsonObject message = new JsonObject();
+        message.put("body", body);
+
+        assertThat(TraceRecorder.reply(message, null, false).body()).isEqualTo("{\"qty\":2}");
+    }
+
+    @Test
+    void theAnswerIsReadAsItWasWritten() throws Exception {
+        Files.createDirectories(dir);
+        TraceRecorder.Reply ok
+                = new TraceRecorder.Reply("{\"a\": 1}", Map.of("Content-Type", "application/json"), null, null, null);
+        TraceRecorder.Reply failed = new TraceRecorder.Reply(null, Map.of(), "java.io.IOException", "a = b", null);
+
+        TraceRecorder.writeReply(dir, 1, ok);
+        TraceRecorder.writeReply(dir, 2, failed);
+
+        assertThat(dir.resolve("001.reply.json")).hasContent("{\"a\": 1}");
+        assertThat(dir.resolve("001.reply.properties")).hasContent("Content-Type=application/json");
+        assertThat(TraceRecorder.readReply(dir, "001")).isEqualTo(ok);
+        assertThat(TraceRecorder.readReply(dir, "002")).isEqualTo(failed);
+        assertThat(TraceRecorder.readReply(dir, "003")).isNull();
+        assertThat(TraceRecorder.hasMessages(dir)).isTrue();
     }
 }
