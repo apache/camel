@@ -74,7 +74,8 @@ class TopologyTextTest {
         String bare = render("bare", 0, true);
 
         assertThat(bare).contains("● generator", "● orders", "● billing", "● shipping", "▼");
-        assertThat(bare).doesNotContain("┌", "┐");
+        // the lines have corners at the top only, a box has them at the bottom also
+        assertThat(bare).doesNotContain("└", "┘");
         assertThat(rows(bare)).isLessThan(rows(compact));
     }
 

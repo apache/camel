@@ -127,8 +127,10 @@ class RouteTopologyToolsTest {
         assertThat(detailed.format()).isEqualTo("unicode");
         assertThat(detailed.content()).contains("┌").contains("orders");
         assertThat(bare.success()).as(bare.message()).isTrue();
-        assertThat(bare.content()).contains("● generator").contains("● orders").contains("● billing")
-                .doesNotContain("┌");
+        assertThat(bare.content()).contains("● generator").contains("● orders").contains("● billing");
+        // in a box there are only spaces before the name
+        assertThat(detailed.content()).containsPattern("│ +orders");
+        assertThat(bare.content()).doesNotContainPattern("│ +orders");
         assertThat(bare.content().lines().count()).isLessThan(detailed.content().lines().count());
         // no level fits three rows: bare
         assertThat(fit.content()).isEqualTo(bare.content());
