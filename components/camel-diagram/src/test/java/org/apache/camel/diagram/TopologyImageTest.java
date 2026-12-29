@@ -19,6 +19,7 @@ package org.apache.camel.diagram;
 import java.awt.image.BufferedImage;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -144,6 +145,52 @@ class TopologyImageTest {
                     () -> new TopologyLayoutEngine().layout(nodes(ids), edges), "seed " + seed);
             assertNoLineBehindABox(result);
         }
+    }
+
+    @Test
+    void calledRoutesAreInTheOrderOfTheCalls() {
+        // CAMEL-28998: ship was before charge, as it calls the same route as validate and reserve
+        List<TopologyEdgeInfo> edges = List.of(
+                edge("order", "validate"), edge("order", "reserve"), edge("order", "charge"), edge("order", "ship"),
+                edge("validate", "stock"), edge("reserve", "stock"), edge("charge", "payments"), edge("ship", "stock"));
+        TopologyLayoutResult result = new TopologyLayoutEngine().layout(
+                nodes("order", "validate", "reserve", "charge", "ship", "payments", "stock"), edges);
+        assertEquals(List.of("validate", "reserve", "charge", "ship"), layer(result, 1));
+        assertNoLineBehindABox(result);
+
+        // and not in the order they are declared
+        result = new TopologyLayoutEngine().layout(
+                nodes("order", "ship", "stock", "reserve", "charge", "payments", "validate"), edges);
+        assertEquals(List.of("validate", "reserve", "charge", "ship"), layer(result, 1));
+    }
+
+    @Test
+    void routesCalledByTheSameRoutesAreInTheOrderOfTheCalls() {
+        TopologyLayoutResult result = new TopologyLayoutEngine().layout(
+                nodes("orders", "returns", "audit", "ship", "check"),
+                List.of(edge("orders", "check"), edge("orders", "ship"), edge("returns", "check"), edge("returns", "ship"),
+                        edge("returns", "audit")));
+        List<String> called = layer(result, 1);
+        assertTrue(called.indexOf("check") < called.indexOf("ship"), called.toString());
+    }
+
+    @Test
+    void aBrokerBetweenTwoRoutesKeepsItsPlaceAmongTheCalls() {
+        List<TopologyNodeInfo> nodes = nodes("order", "first", "second", "third");
+        TopologyEdgeInfo broker = edge("order", "second");
+        broker.connectionType = "external";
+        broker.endpoint = "kafka:second";
+        List<TopologyEdgeInfo> edges = new ArrayList<>(List.of(edge("order", "first"), broker, edge("order", "third")));
+        TopologyHelper.expandExternalEdges(nodes, edges);
+
+        TopologyLayoutResult result = new TopologyLayoutEngine().layout(nodes, edges);
+        assertEquals(List.of("first", "ext-0", "third"), layer(result, 1));
+        assertEquals(List.of("second"), layer(result, 2));
+    }
+
+    private static List<String> layer(TopologyLayoutResult result, int layer) {
+        return result.nodes.stream().filter(n -> n.layer == layer).sorted(Comparator.comparingInt(n -> n.x))
+                .map(n -> n.routeId).toList();
     }
 
     private static void assertNoLineBehindABox(TopologyLayoutResult result) {

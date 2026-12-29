@@ -190,23 +190,25 @@ public final class TopologyHelper {
 
             nodes.add(extNode);
 
-            // Replace each original edge with two edges through the intermediary node
+            // Replace each original edge with two edges through the intermediary node, in its place: the edges are in the
+            // order of the calls
             for (TopologyEdgeInfo orig : group) {
-                edges.remove(orig);
+                int pos = edges.indexOf(orig);
+                edges.remove(pos);
 
                 TopologyEdgeInfo toExt = new TopologyEdgeInfo();
                 toExt.fromRouteId = orig.fromRouteId;
                 toExt.toRouteId = extNode.routeId;
                 toExt.endpoint = uri;
                 toExt.connectionType = "external";
-                edges.add(toExt);
+                edges.add(pos, toExt);
 
                 TopologyEdgeInfo fromExt = new TopologyEdgeInfo();
                 fromExt.fromRouteId = extNode.routeId;
                 fromExt.toRouteId = orig.toRouteId;
                 fromExt.endpoint = uri;
                 fromExt.connectionType = "external";
-                edges.add(fromExt);
+                edges.add(pos + 1, fromExt);
             }
         }
     }

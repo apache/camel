@@ -81,10 +81,10 @@ function expandExternalEdges(nodes, edges) {
         };
         nodes.push(extNode);
         for (const orig of group) {
-            const origIdx = edges.indexOf(orig);
-            if (origIdx >= 0) edges.splice(origIdx, 1);
-            edges.push({ fromRouteId: orig.fromRouteId, toRouteId: extNode.routeId, endpoint: uri, connectionType: 'external' });
-            edges.push({ fromRouteId: extNode.routeId, toRouteId: orig.toRouteId, endpoint: uri, connectionType: 'external' });
+            // in the place of the original edge: the edges are in the order of the calls
+            edges.splice(edges.indexOf(orig), 1,
+                { fromRouteId: orig.fromRouteId, toRouteId: extNode.routeId, endpoint: uri, connectionType: 'external' },
+                { fromRouteId: extNode.routeId, toRouteId: orig.toRouteId, endpoint: uri, connectionType: 'external' });
         }
     }
 }
@@ -109,13 +109,34 @@ function assignRouteLayers(routeNodes, successors, predecessors) {
         assigned.add(routeNodes[0].routeId);
     }
 
+    // a link that closes a loop does not move its target down, as the routes of the loop would move down forever
+    const loops = new Map();
+    const visited = new Set();
+    function findLoops(routeId, way) {
+        if (visited.has(routeId)) return;
+        visited.add(routeId);
+        way.add(routeId);
+        for (const succ of (successors.get(routeId) ?? [])) {
+            if (way.has(succ)) {
+                if (!loops.has(routeId)) loops.set(routeId, new Set());
+                loops.get(routeId).add(succ);
+            } else {
+                findLoops(succ, way);
+            }
+        }
+        way.delete(routeId);
+    }
+    for (const n of routeNodes) {
+        if (assigned.has(n.routeId)) findLoops(n.routeId, new Set());
+    }
+
     let changed = true;
     while (changed) {
         changed = false;
         for (const n of routeNodes) {
             if (!assigned.has(n.routeId)) continue;
             for (const succ of (successors.get(n.routeId) ?? [])) {
-                if (succ === n.routeId || !routeIds.has(succ)) continue;
+                if (succ === n.routeId || !routeIds.has(succ) || loops.get(n.routeId)?.has(succ)) continue;
                 const newLayer = layers.get(n.routeId) + 1;
                 if (!assigned.has(succ) || layers.get(succ) < newLayer) {
                     layers.set(succ, newLayer);
@@ -132,7 +153,32 @@ function assignRouteLayers(routeNodes, successors, predecessors) {
     return layers;
 }
 
-function minimizeCrossings(layerGroups, successors, predecessors) {
+// The nodes of a layer that are called by the same routes, in the order these are called
+function callOrders(layer, nodeMap, successors, predecessors) {
+    const byCallers = new Map();
+    for (const nodeId of layer) {
+        const callers = [...new Set(predecessors.get(nodeId) ?? [])]
+            .filter(c => c !== nodeId && nodeMap.get(c).nodeType !== 'external-in');
+        if (callers.length === 0) continue;
+        const key = JSON.stringify([...callers].sort());
+        if (!byCallers.has(key)) byCallers.set(key, { calls: successors.get(callers[0]), called: [] });
+        byCallers.get(key).called.push(nodeId);
+    }
+    return [...byCallers.values()]
+        .filter(g => g.called.length > 1)
+        .map(g => g.called.sort((a, b) => g.calls.indexOf(a) - g.calls.indexOf(b)));
+}
+
+// Puts the nodes in the order they are called, in the places that they have together
+function keepCallOrders(layer, orders) {
+    for (const called of orders) {
+        const ids = new Set(called);
+        let next = 0;
+        layer.forEach((id, i) => { if (ids.has(id)) layer[i] = called[next++]; });
+    }
+}
+
+function minimizeCrossings(layerGroups, orders, successors, predecessors) {
     function orderByBarycenter(layer, refLayer, neighbors) {
         const refPos = new Map();
         refLayer.forEach((id, i) => refPos.set(id, i));
@@ -153,9 +199,11 @@ function minimizeCrossings(layerGroups, successors, predecessors) {
     for (let pass = 0; pass < 4; pass++) {
         for (let i = 1; i < layerGroups.length; i++) {
             orderByBarycenter(layerGroups[i], layerGroups[i - 1], predecessors);
+            keepCallOrders(layerGroups[i], orders[i]);
         }
         for (let i = layerGroups.length - 2; i >= 0; i--) {
             orderByBarycenter(layerGroups[i], layerGroups[i + 1], successors);
+            keepCallOrders(layerGroups[i], orders[i]);
         }
     }
 }
@@ -208,7 +256,9 @@ function layoutTopology(nodes, edges) {
         layerGroups[l].push(n.routeId);
     }
 
-    minimizeCrossings(layerGroups, successors, predecessors);
+    // the routes that a route calls stay in the order of the calls, also when it gives more crossings
+    const orders = layerGroups.map(layer => callOrders(layer, nodeMap, successors, predecessors));
+    minimizeCrossings(layerGroups, orders, successors, predecessors);
 
     const extInLayer = hasExtIn ? 0 : -1;
     const extOutLayer = hasExtOut ? outLayer : -1;

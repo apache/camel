@@ -484,7 +484,7 @@ Route: tick	Source: file:shop.camel.yaml:19 Total: 10 Mean: 0 Max: 0 Min: 0 Last
   21:             - to:
 ----
 
-[summary="camel cmd route-diagram in the terminal, --theme=ascii, --output=diagram.png, --errors, from source files; camel cmd route-topology --external",summary-hash=3705e94d]
+[summary="camel cmd route-diagram in the terminal, --theme=ascii, --output=diagram.png, --errors, from source files; camel cmd route-topology --external",summary-hash=8d1f87af]
 == Visualizing routes
 
 Render a visual diagram of routes in a running integration:
@@ -506,7 +506,8 @@ You can also render diagrams directly from source files (no running process need
 camel cmd route-diagram my-route.yaml
 ----
 
-Show how routes connect to each other and to external systems with the topology view:
+Show how routes connect to each other and to external systems with the topology view. The routes that a route calls are
+drawn from left to right in the order it calls them:
 
 [source,bash]
 ----

@@ -32,7 +32,8 @@ image::jbang/camel-tui-diagram.png[Diagram topology view]
 [summary="Trigger routes on top, arrows to downstream routes; arrow heads for request-reply vs hand-off (4.24+); Info panel with state, throughput, times",summary-hash=dc16c8fd]
 === Topology View
 
-The topology shows all routes as boxes, connected by arrows:
+The topology shows all routes as boxes, connected by arrows. The routes that a route calls are drawn from left to right in
+the order it calls them:
 
 * *Trigger routes* (timer, cron, etc.) appear at the top
 * *Downstream routes* appear below, connected by directed arrows

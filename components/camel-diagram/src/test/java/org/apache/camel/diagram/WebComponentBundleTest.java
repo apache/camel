@@ -128,7 +128,9 @@ class WebComponentBundleTest {
                     .as("topology bundle must contain Sugiyama layout engine and external endpoint helpers")
                     .contains("layoutTopology")
                     .contains("addExternalEndpoints")
-                    .contains("expandExternalEdges");
+                    .contains("expandExternalEdges")
+                    .contains("keepCallOrders")
+                    .contains("findLoops");
         }
     }
 
