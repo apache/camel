@@ -32,6 +32,8 @@ put an expression into a header for such an option need to write the expression 
   the polled file, as with a static uri, so a `${header.name}` in them refers to the headers of the polled file and not
   to the message being enriched. The `fileName`, `filterFile`, `filterDirectory` and `idempotentKey` options still see
   the headers of the message being enriched.
+* With `pollEnrich` from `camel-jpa`, the `parameters.` options are not changed: only the producer evaluates them, so
+  the consumer still gets the value that is computed from the message.
 * On this release line, the options are a fixed list of the components above, kept in `camel-core`. Other
   components, and `recipientList`, `routingSlip` and `dynamicRouter`, are not changed.
 

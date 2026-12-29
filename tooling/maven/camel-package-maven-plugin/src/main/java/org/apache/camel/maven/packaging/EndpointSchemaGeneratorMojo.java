@@ -1282,7 +1282,8 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                     option.setConfigurationField(nestedFieldName);
                     option.setSupportFileReference(supportFileReference);
                     option.setSupportSimpleExpression(supportSimpleExpression);
-                    option.setSimpleExpressionProducerOnly(metadata != null && metadata.simpleExpressionProducerOnly());
+                    option.setSimpleExpressionProducerOnly(
+                            simpleExpressionProducerOnly(metadata, supportSimpleExpression, name));
                     option.setLargeInput(largeInput);
                     option.setInputLanguage(inputLanguage);
                     option.setImportant(important);
@@ -1624,7 +1625,8 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
         option.setEndpointIdentity(endpointIdentity);
         option.setSupportFileReference(supportFileReference);
         option.setSupportSimpleExpression(supportSimpleExpression);
-        option.setSimpleExpressionProducerOnly(metadata != null && metadata.simpleExpressionProducerOnly());
+        option.setSimpleExpressionProducerOnly(
+                simpleExpressionProducerOnly(metadata, supportSimpleExpression, name));
         option.setImportant(important);
         if (componentOption) {
             // a setter of the component class replaces the option of the same name of its configuration class, also
@@ -1829,7 +1831,8 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
             option.setConfigurationField(nestedFieldName);
             option.setSupportFileReference(supportFileReference);
             option.setSupportSimpleExpression(supportSimpleExpression);
-            option.setSimpleExpressionProducerOnly(metadata != null && metadata.simpleExpressionProducerOnly());
+            option.setSimpleExpressionProducerOnly(
+                    simpleExpressionProducerOnly(metadata, supportSimpleExpression, name));
             option.setLargeInput(largeInput);
             option.setInputLanguage(inputLanguage);
             option.setImportant(important);
@@ -2257,6 +2260,22 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
         }
         String name = type.getName();
         return "org.apache.camel.Expression".equals(name) || "org.apache.camel.Predicate".equals(name);
+    }
+
+    /**
+     * Whether only the producer evaluates the option. This has no effect on an option that is not evaluated at all, so
+     * it fails the build then, and not only gives a catalog that does not match the generated uri factory.
+     */
+    private static boolean simpleExpressionProducerOnly(Metadata metadata, boolean supportSimpleExpression, String name) {
+        if (metadata == null || !metadata.simpleExpressionProducerOnly()) {
+            return false;
+        }
+        if (!supportSimpleExpression) {
+            throw new IllegalStateException(
+                    "@Metadata(simpleExpressionProducerOnly = true) on option " + name
+                                            + " needs supportSimpleExpression = true too");
+        }
+        return true;
     }
 
     /**

@@ -728,7 +728,7 @@ YAML::
 If you use the native query option without specifying `resultClass`, you will receive an object array in
 the message body.
 
-[summary="Named parameters: parameters.name option or CamelJpaParameters header; Simple on the producer, literal on the consumer, computed by a dynamic poll or pollEnrich (use RAW)",summary-hash=e569ee24]
+[summary="Named parameters: parameters.name option or CamelJpaParameters header; Simple on the producer, literal on the consumer, computed by a dynamic poll or pollEnrich (use RAW)",summary-hash=ccbafda2]
 === Passing parameters to the query
 
 Use named parameters in the query, such as `:name`, instead of putting values from the message into the text of the
@@ -785,7 +785,9 @@ URI, the value is URL-decoded (a `+` becomes a space) and a `&` ends it: write `
 it as it is, see xref:eips:toD-eip.adoc[To D]. The value is also always a String, which the JPA provider can reject for a
 parameter of another type, such as a number. To keep the type of the value, or when the value comes from an untrusted
 sender, which could add options to the URI with it, call the endpoint as a producer, for example with
-xref:eips:enrich-eip.adoc[Enrich].
+xref:eips:enrich-eip.adoc[Enrich]. Each different computed URI is also an endpoint of its own, and creates its own
+`EntityManagerFactory` when none is configured: configure one on the component, see
+<<_configuring_entitymanagerfactory>>.
 * The values of the `CamelJpaParameters` header are used as they are, also a String value such as `${header.x}`. Only the
 producer reads this header.
 
