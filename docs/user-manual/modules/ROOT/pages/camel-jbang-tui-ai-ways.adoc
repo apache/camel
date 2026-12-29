@@ -124,7 +124,7 @@ to the TUI; the agent then has both servers.
 
 * xref:camel-jbang-mcp.adoc[Camel CLI MCP Server]
 
-[summary="camel_write_file writes wait for a diff confirm or /write live; AI log and MCP log; Shift+F8 fix or explain with AI; /overview needs a model",summary-hash=0e792baf]
+[summary="camel_write_file writes wait for a diff confirm or /write live; AI log and MCP log; Shift+F8 fix or explain with AI; /overview needs a model",summary-hash=7a721378]
 == What is the same in every way inside the TUI
 
 * *Changes to files wait for you.* A file the model writes through `camel_write_file` is validated first, and then
@@ -135,9 +135,10 @@ to the TUI; the agent then has both servers.
 * *The same shortcuts open the panel.* `Shift+F8` in the Source editor, the Log tab, the Errors view, the Health
   tab, and on a failing route, SQL statement or Kafka consumer writes the question for you ("fix with AI"). On the
   Timeline, Chaos, Circuit Breaker and CVE Audit screens and on a slow route or SQL statement, it writes a question that
-  asks for an explanation ("explain with AI"). The panel sends the question to whichever provider or agent it uses. `/overview`, which
-  explains the project, needs a model (way 1); an agent explains it with the `camel_project_overview` and
-  `camel_save_project_summary` tools when you ask it to.
+  asks for an explanation ("explain with AI"), and on the Upgrade screen it asks for a plan ("plan with AI"). The panel
+  sends the question to whichever provider or agent it uses. `/overview`, which explains the project, needs a model
+  (way 1); an agent explains it with the `camel_project_overview` and `camel_save_project_summary` tools when you ask it
+  to.
 
 [summary="LLM calls of openai or langchain4j routes listed as integration with Ctrl+U in the AI panel; routes exposed as MCP tools or A2A agents",summary-hash=b543ebf7]
 == Not the TUI's AI: LLM calls from your integration

@@ -70,7 +70,8 @@ class HelpTextResourcesTest {
             "timeline",
             "transform",
             "transformers",
-            "type-converters");
+            "type-converters",
+            "upgrade");
 
     @Test
     void allHelpPagesLoad() {

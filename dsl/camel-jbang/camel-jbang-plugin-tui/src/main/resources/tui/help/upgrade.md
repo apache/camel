@@ -1,0 +1,90 @@
+# Upgrade
+
+The Upgrade tab tells what an upgrade of the selected integration to a
+newer Camel version brings. It has the same report as
+`camel update check`, for what the running integration uses. It only
+reads: no file is changed.
+
+The report is made from the Camel catalog: the releases, the security
+advisories, and the upgrade guides of Camel 4.x. Nothing is looked up
+online. What the integration uses is found from its endpoints, its
+dependencies, and the `pom.xml` and route files of a Maven project.
+
+## Target Version
+
+The title shows the version in use and the target. The target is the
+Camel version of the Camel CLI, when that is a newer release, else the
+newest release the CLI knows. Press `t` for the next target and `T`
+for the previous one: the newest release of each major.minor line from
+the version in use on. The first one is often the patch release with
+the fixes, the last one the most work.
+
+## Summary
+
+- The release in use: whether it is an LTS release, and until when it
+  is supported
+- Whether the target needs a newer Java version
+- **Security advisories**: those of Camel that affect the components
+  in use, and how many of them the target fixes
+- **Components**: how many of those in use the target no longer has,
+  and how many will go in a later release
+- The notes of the upgrade guides: about what the integration uses,
+  and about Camel itself
+
+The CVEs of the other libraries are in the CVE Audit tab.
+
+## Table Columns
+
+- **IMPACT**: what it means for the upgrade
+  - `security`: an advisory, with its severity
+  - `removed`, `deprecated`: a component in use
+  - `breaking`: the integration can fail, or give a wrong result
+  - `behavior`: it works, but differently
+  - `deprecation`: it works as before, until a later release
+  - `info`: good to know, no change
+  - `not in target`: a change of the patch release in use that the
+    target does not have yet
+- **RELEASE**: the release with the change, or the one that fixes the
+  advisory
+- **ABOUT**: the components it is about, `Camel` when it is about no
+  single one
+- **NOTE**: the title of the note
+
+The most important rows are first. Of the notes about Camel itself,
+only the breaking ones are listed; press `a` to list them all.
+
+A note about a component in use does not have to affect the
+integration: it can be about an option it does not set.
+
+## Detail View
+
+The panel at the bottom shows the text of the selected row: the note
+of the upgrade guide, or the advisory with its mitigation, and the
+link to the page on the Camel website.
+
+## Filter
+
+Press `/` to filter the rows: a component, a release, an impact, or a
+word of the title (`kafka`, `4.22`, `breaking`, `security`). Press
+`Esc` to clear the filter.
+
+## Plan with AI
+
+Press `Shift+F8` to ask the AI to plan the upgrade. The question has
+the versions, what the integration uses, and the titles of the notes
+that can stop it from working. The AI reads the routes and the
+configuration, tells which notes apply, and gives the changes to make.
+It changes no file unless you agree.
+
+## Keys
+
+- `Up/Down`: navigate the rows
+- `PgUp/PgDn`: scroll the detail panel
+- `t`: next target version
+- `T`: previous target version
+- `a`: all the notes about Camel itself, or only the breaking ones
+- `/`: filter the rows
+- `s`: cycle sort column
+- `S`: reverse sort order
+- `Shift+F8`: plan the upgrade with AI
+- `Esc`: clear the filter, or back

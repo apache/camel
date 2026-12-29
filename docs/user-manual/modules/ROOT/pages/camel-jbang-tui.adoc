@@ -86,7 +86,7 @@ The tab headers have badges with live counts: the number of running integrations
 the endpoints on Endpoints, the kept exchanges on Inspect (`(*)` while tracing), the errors on Errors (in red), and
 the open circuit breakers on More (`(1 OPEN)`, in red).
 
-[summary="More menu (key 0) with groups Routing, Observability, AI, Data, JVM, Project and when each tab is listed; F6 embedded shell, F8 AI panel",summary-hash=53ff1fc2]
+[summary="More menu (key 0) with groups Routing, Observability, AI, Data, JVM, Project and when each tab is listed; F6 embedded shell, F8 AI panel",summary-hash=f549bdb5]
 === The More tabs
 
 Key `0` opens the _More_ menu, a popup with the other tabs in six groups. Press the highlighted letter of a tab to open
@@ -149,6 +149,7 @@ xref:next@components:languages:semantic-language.adoc[Semantic language]
 | Tests | a Citrus test was run from the run options form
 | Type Converters | always
 | Transformers | the integration has data type transformers
+| Upgrade | always
 |===
 
 See xref:camel-jbang-tui-observe.adoc[Observing Integrations] for what each tab shows, and its keys.
