@@ -230,6 +230,9 @@ public class XmlRoutesBuilderLoader extends RouteBuilderLoaderSupport {
                     } catch (Exception e) {
                         throw new RuntimeException(e);
                     }
+                    config.setResource(getResource());
+                    getCamelContext().getCamelContextExtension().getContextPlugin(Model.class)
+                            .addRestConfigurationDefinition(config);
                 }
 
                 if (app.getDataFormats() != null) {

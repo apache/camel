@@ -63,6 +63,7 @@ import org.apache.camel.model.IdentifiedType;
 import org.apache.camel.model.InterceptDefinition;
 import org.apache.camel.model.InterceptFromDefinition;
 import org.apache.camel.model.InterceptSendToEndpointDefinition;
+import org.apache.camel.model.Model;
 import org.apache.camel.model.ModelCamelContext;
 import org.apache.camel.model.ModelLifecycleStrategy;
 import org.apache.camel.model.OnCompletionDefinition;
@@ -1408,6 +1409,8 @@ public abstract class AbstractCamelContextFactoryBean<T extends ModelCamelContex
         }
         if (getRestConfiguration() != null) {
             getRestConfiguration().asRestConfiguration(context, context.getRestConfiguration());
+            context.getCamelContextExtension().getContextPlugin(Model.class)
+                    .addRestConfigurationDefinition(getRestConfiguration());
         }
         if (getDefaultResilience4jConfiguration() != null) {
             context.setResilience4jConfiguration(getDefaultResilience4jConfiguration());

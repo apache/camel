@@ -274,10 +274,11 @@ public class YamlRoutesBuilderLoader extends YamlRoutesBuilderLoaderSupport {
                     CamelContextAware.trySetCamelContext(getRestCollection(), getCamelContext());
                     getRestCollection().rest(definition);
                     return true;
-                } else if (item instanceof RestConfigurationDefinition) {
-                    ((RestConfigurationDefinition) item).asRestConfiguration(
-                            getCamelContext(),
-                            getCamelContext().getRestConfiguration());
+                } else if (item instanceof RestConfigurationDefinition definition) {
+                    definition.asRestConfiguration(getCamelContext(), getCamelContext().getRestConfiguration());
+                    definition.setResource(getResource());
+                    getCamelContext().getCamelContextExtension().getContextPlugin(Model.class)
+                            .addRestConfigurationDefinition(definition);
                     return true;
                 } else if (item instanceof SSLContextParametersDefinition def) {
                     SSLContextParameters scp = def.createSSLContextParameters(getCamelContext());

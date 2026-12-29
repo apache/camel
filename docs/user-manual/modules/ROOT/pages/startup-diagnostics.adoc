@@ -205,7 +205,7 @@ seconds.
 | Java Flight Recorder only: also emit events for every exchange, route and processor while the application runs.
 |===
 
-[summary="camel.main.dumpRoutes as xml, yaml, java, json or png; dumpRoutesInclude, Output, ResolvePlaceholders; secrets warning; camel cmd route-dump",summary-hash=1f919aea]
+[summary="camel.main.dumpRoutes as xml, yaml, java, json or png; dumpRoutesInclude, Output, ResolvePlaceholders; secrets warning; camel cmd route-dump",summary-hash=27252e78]
 == Route dump
 
 The route dump logs the routes as Camel has them after loading: with the property placeholders resolved, the
@@ -248,8 +248,8 @@ Source: hello.camel.yaml
 
 | `camel.main.dumpRoutesInclude`
 | `routes`
-| What to dump, comma separated: `routes`, `rests`, `routeConfigurations`, `routeTemplates`, `beans`, `dataFormats`,
-or `all`.
+| What to dump, comma separated: `routes`, `rests` (with the `restConfiguration`), `routeConfigurations`,
+`routeTemplates`, `beans`, `dataFormats`, or `all`.
 
 | `camel.main.dumpRoutesLog`
 | `true`

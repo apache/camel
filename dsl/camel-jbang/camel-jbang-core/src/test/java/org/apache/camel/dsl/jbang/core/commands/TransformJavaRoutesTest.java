@@ -306,6 +306,42 @@ class TransformJavaRoutesTest {
     }
 
     @Test
+    void theRestConfigurationIsKept() throws Exception {
+        // CAMEL-28995
+        String java = """
+                public class Api extends org.apache.camel.builder.RouteBuilder {
+                    @Override
+                    public void configure() {
+                        restConfiguration().component("platform-http").port(8081).apiProperty("api.title", "Hello API");
+                        rest("/api").get("/hello").to("direct:hello");
+                        routeTemplate("tick").from("timer:tick").log("tick");
+                        from("direct:hello").routeId("hello").log("hello");
+                    }
+                }
+                """;
+        assertThat(transform("Api.java", java, "yaml")).containsSubsequence("- restConfiguration:",
+                "component: platform-http", "port: 8081", "key: api.title", "- rest:", "- routeTemplate:", "- route:");
+        assertThat(transform("Api.java", java, "xml")).containsSubsequence(
+                "<restConfiguration component=\"platform-http\" port=\"8081\">", "api.title", "<rest ", "<routeTemplate ",
+                "<route id=\"hello\">");
+    }
+
+    @Test
+    void aFileWithOnlyTheRestConfiguration() throws Exception {
+        assertThat(transform("Settings.java", """
+                public class Settings extends org.apache.camel.builder.RouteBuilder {
+                    @Override
+                    public void configure() {
+                        restConfiguration().component("platform-http");
+                    }
+                }
+                """, "yaml")).isEqualTo("""
+                - restConfiguration:
+                    component: platform-http
+                """);
+    }
+
+    @Test
     void whatWasNotReadIsSaid() throws Exception {
         Path source = Files.writeString(dir.resolve("Sub.java"), """
                 public class Sub extends BaseRoutes {

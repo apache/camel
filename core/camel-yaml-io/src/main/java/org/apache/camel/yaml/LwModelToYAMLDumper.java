@@ -61,6 +61,7 @@ import org.apache.camel.model.TransactedDefinition;
 import org.apache.camel.model.dataformat.DataFormatsDefinition;
 import org.apache.camel.model.errorhandler.ErrorHandlerHelper;
 import org.apache.camel.model.language.ExpressionDefinition;
+import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.apache.camel.model.rest.RestDefinition;
 import org.apache.camel.model.rest.RestsDefinition;
 import org.apache.camel.spi.ModelToYAMLDumper;
@@ -355,6 +356,8 @@ public class LwModelToYAMLDumper implements ModelToYAMLDumper {
                 }
             } else if (definition instanceof RestDefinition rest) {
                 roots.add(writer.writeRestDefinition(rest));
+            } else if (definition instanceof RestConfigurationDefinition restConfiguration) {
+                roots.add(writer.writeRestConfigurationDefinition(restConfiguration));
             } else if (definition instanceof RouteConfigurationsDefinition rcd) {
                 for (RouteConfigurationDefinition config : rcd.getRouteConfigurations()) {
                     roots.add(writer.writeRouteConfigurationDefinition(config));

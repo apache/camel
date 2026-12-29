@@ -1246,9 +1246,15 @@ public abstract class JavaDslModelWriterSupport {
     }
 
     private <T> void writeRestProperties(StringBuilder sb, String key, List<T> list) {
+        // the methods of the Java DSL that are not named as in XML and YAML
+        String method = switch (key) {
+            case "corsHeaders" -> "corsHeaderProperty";
+            case "validationLevels" -> "validationLevelProperty";
+            default -> key;
+        };
         for (T item : list) {
             RestPropertyDefinition prop = (RestPropertyDefinition) item;
-            sb.append(NL).append(indent()).append("    .").append(key).append("(")
+            sb.append(NL).append(indent()).append("    .").append(method).append("(")
                     .append(quote(prop.getKey())).append(", ")
                     .append(quote(prop.getValue())).append(")");
         }

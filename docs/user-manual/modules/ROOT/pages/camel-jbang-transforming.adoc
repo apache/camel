@@ -562,7 +562,7 @@ after it.
 
 image::jbang/camel-tui-observe-transform.png["A message of History tried in three steps: unmarshal json, a groovy script that reads its header CamelFileName, and marshal jacksonXml, all run in the integration; the panes show step 3, with the output of step 2 as its Before and the XML as its After"]
 
-[summary="camel transform route --format=xml converts a YAML route to XML; the target format defaults to the other DSL",summary-hash=8efe6af9]
+[summary="camel transform route --format=xml converts a YAML route to XML; the target format defaults to the other DSL",summary-hash=127f2ee5]
 == Transforming route DSL format
 
 The `camel transform route` command converts between the YAML, XML and Java DSL formats —
@@ -632,6 +632,13 @@ Output:
 </camel>
 ----
 
+What the file has beside its routes is transformed too: the `restConfiguration`, the `rest` services, the route
+configurations and route templates, the beans and the data formats. In XML and Java an `errorHandler` for all the
+routes of the file is written in each route. What is not transformed, such as `sslContextParameters` or a
+`templatedRoute`, is named in a warning (in Java in a comment at the top of the class), so that you can add it
+yourself. A Kamelet is only in YAML: a `.kamelet.yaml` file is left out with a warning when the output is XML or YAML,
+and becomes a route template in Java.
+
 TIP: When all input files share the same extension (e.g., `.yaml`), the target format defaults to the other DSL (XML) and vice versa.
 
 [summary="YAML output splits URIs into uri and parameters; --uri-as-parameters=false keeps them whole; --resolve-placeholders writes the values",summary-hash=9748a20d]
@@ -688,7 +695,7 @@ Transformed: orders.yaml -> xml/orders.xml (overwritten)
 
 Use `--output=clipboard` to copy the routes into the clipboard.
 
-[summary="Java routes to YAML or XML read by the Java DSL parser without compiling, with onException, errorHandler and intercepts; compiles for lambdas or --compile",summary-hash=23d026b8]
+[summary="Java routes to YAML or XML read by the Java DSL parser without compiling, with onException, errorHandler and intercepts; compiles for lambdas or --compile",summary-hash=e0b19983]
 === Transforming Java routes
 
 Java DSL routes are transformed to YAML or XML the same way:
@@ -703,7 +710,8 @@ parser, with the constants of the other classes in the same folder, `String.form
 written as a running Camel would dump them. This takes a fraction of a second, and no code of the project runs.
 
 What the route builder declares for all its routes is kept: `onException`, `onCompletion` and the intercepts are
-written before the routes in YAML, and in each route in XML. So is the `errorHandler`, which is written in each route in
+written before the routes in YAML, and in each route in XML. So is the `restConfiguration`, before the `rest` services,
+and the `errorHandler`, which is written in each route in
 YAML too when the routes of the file do not all have the same. A statement that is not read, such as
 `super.configure()`, is reported as a warning, as it may declare error handling too.
 

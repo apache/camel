@@ -58,12 +58,14 @@ import org.apache.camel.model.SwitchDefinition;
 import org.apache.camel.model.TemplatedRouteDefinition;
 import org.apache.camel.model.TemplatedRouteParameterDefinition;
 import org.apache.camel.model.ToDefinition;
+import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.apache.camel.model.rest.RestDefinition;
 import org.apache.camel.model.transformer.TransformerDefinition;
 import org.apache.camel.model.validator.ValidatorDefinition;
 import org.apache.camel.spi.ModelReifierFactory;
 import org.apache.camel.spi.NodeIdFactory;
 import org.apache.camel.spi.Resource;
+import org.apache.camel.spi.ResourceAware;
 import org.apache.camel.spi.RouteTemplateLoaderListener;
 import org.apache.camel.spi.RouteTemplateParameterSource;
 import org.apache.camel.support.CamelContextHelper;
@@ -85,6 +87,7 @@ public class DefaultModel implements Model {
     private final List<RouteDefinition> routeDefinitions = new ArrayList<>();
     private final List<RouteTemplateDefinition> routeTemplateDefinitions = new ArrayList<>();
     private final List<RestDefinition> restDefinitions = new ArrayList<>();
+    private final List<RestConfigurationDefinition> restConfigurationDefinitions = new ArrayList<>();
     private final Map<String, RouteTemplateDefinition.Converter> routeTemplateConverters = new ConcurrentHashMap<>();
     private Map<String, DataFormatDefinition> dataFormats = new HashMap<>();
     private List<TransformerDefinition> transformers = new ArrayList<>();
@@ -235,7 +238,7 @@ public class DefaultModel implements Model {
         }
     }
 
-    private static String resourceLocation(RouteConfigurationDefinition def) {
+    private static String resourceLocation(ResourceAware def) {
         Resource resource = def.getResource();
         return resource != null ? resource.getLocation() : null;
     }
@@ -868,6 +871,31 @@ public class DefaultModel implements Model {
                     addRouteDefinitions(routeDefinitions);
                 }
             }
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @Override
+    public List<RestConfigurationDefinition> getRestConfigurationDefinitions() {
+        lock.lock();
+        try {
+            return new ArrayList<>(restConfigurationDefinitions);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @Override
+    public void addRestConfigurationDefinition(RestConfigurationDefinition restConfiguration) {
+        lock.lock();
+        try {
+            String location = resourceLocation(restConfiguration);
+            // a file can have more than one, which are of the same resource: a reload has a new resource
+            restConfigurationDefinitions.removeIf(rc -> rc == restConfiguration
+                    || rc.getResource() != restConfiguration.getResource() && location != null
+                            && location.equals(resourceLocation(rc)));
+            restConfigurationDefinitions.add(restConfiguration);
         } finally {
             lock.unlock();
         }

@@ -26,9 +26,13 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlTransient;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.NamedNode;
 import org.apache.camel.spi.Metadata;
+import org.apache.camel.spi.Resource;
+import org.apache.camel.spi.ResourceAware;
 import org.apache.camel.spi.RestConfiguration;
 import org.apache.camel.support.CamelContextHelper;
 
@@ -39,7 +43,21 @@ import org.apache.camel.support.CamelContextHelper;
           description = "Configures global settings for the REST DSL, such as host, port, context path, binding mode, and the underlying HTTP component to use")
 @XmlRootElement(name = "restConfiguration")
 @XmlAccessorType(XmlAccessType.FIELD)
-public class RestConfigurationDefinition {
+public class RestConfigurationDefinition implements NamedNode, ResourceAware {
+
+    /**
+     * Global option on {@link CamelContext#getGlobalOptions()} that tooling can use to only have the rest configuration
+     * in the model, and not configure the {@link CamelContext} with it: for example to transform the routes to another
+     * DSL, where the value of a property placeholder is not known.
+     */
+    public static final String DISABLE_REST_CONFIGURATION = "DisableRestConfiguration";
+
+    @XmlTransient
+    private Resource resource;
+    @XmlTransient
+    private int lineNumber = -1;
+    @XmlTransient
+    private String location;
 
     @XmlAttribute
     @Metadata(description = "The Camel Rest component to use for the REST transport (consumer), such as platform-http, netty-http, jetty, servlet, undertow.",
@@ -886,6 +904,7 @@ public class RestConfigurationDefinition {
 
     /**
      * Configured an instance of a {@link org.apache.camel.spi.RestConfiguration} instance based on the definition
+     * (unless it is disabled with {@link #DISABLE_REST_CONFIGURATION})
      *
      * @param  context   the camel context
      * @param  target    the {@link org.apache.camel.spi.RestConfiguration} target
@@ -893,6 +912,9 @@ public class RestConfigurationDefinition {
      * @throws Exception is thrown if error creating the configuration
      */
     public RestConfiguration asRestConfiguration(CamelContext context, RestConfiguration target) throws Exception {
+        if ("true".equalsIgnoreCase(context.getGlobalOption(DISABLE_REST_CONFIGURATION))) {
+            return target;
+        }
         if (component != null) {
             target.setComponent(CamelContextHelper.parseText(context, component));
         }
@@ -1040,6 +1062,68 @@ public class RestConfigurationDefinition {
             target.setClientErrorContentType(CamelContextHelper.parseText(context, clientErrorContentType));
         }
         return target;
+    }
+
+    // NamedNode, for the model dumpers: there is no id, as an application has one rest configuration
+
+    @Override
+    public String getId() {
+        return null;
+    }
+
+    @Override
+    public String getNodePrefixId() {
+        return null;
+    }
+
+    @Override
+    public String getShortName() {
+        return "restConfiguration";
+    }
+
+    @Override
+    public String getLabel() {
+        return "restConfiguration";
+    }
+
+    @Override
+    public String getDescriptionText() {
+        return null;
+    }
+
+    @Override
+    public NamedNode getParent() {
+        return null;
+    }
+
+    @Override
+    public Resource getResource() {
+        return resource;
+    }
+
+    @Override
+    public void setResource(Resource resource) {
+        this.resource = resource;
+    }
+
+    @Override
+    public int getLineNumber() {
+        return lineNumber;
+    }
+
+    @Override
+    public void setLineNumber(int lineNumber) {
+        this.lineNumber = lineNumber;
+    }
+
+    @Override
+    public String getLocation() {
+        return location;
+    }
+
+    @Override
+    public void setLocation(String location) {
+        this.location = location;
     }
 
 }

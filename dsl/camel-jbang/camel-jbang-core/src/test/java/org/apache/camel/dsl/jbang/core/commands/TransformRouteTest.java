@@ -116,6 +116,99 @@ class TransformRouteTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
+    void everythingBesideTheRoutesIsKept() throws Exception {
+        // CAMEL-28995: these were left out without a warning
+        Path yaml = Files.writeString(dir.resolve("api.camel.yaml"), """
+                - restConfiguration:
+                    component: platform-http
+                    port: "{{api.port}}"
+                    bindingMode: json
+                    inlineRoutes: true
+                    apiProperty:
+                      - key: api.title
+                        value: Hello API
+                    corsHeaders:
+                      - key: Access-Control-Allow-Origin
+                        value: "*"
+                - errorHandler:
+                    deadLetterChannel:
+                      deadLetterUri: direct:dead
+                - routeTemplate:
+                    id: tick
+                    parameters:
+                      - name: name
+                    from:
+                      uri: "timer:{{name}}"
+                      steps:
+                        - log: tick
+                - rest:
+                    path: /api
+                    get:
+                      - path: /hello
+                        to: direct:hello
+                - route:
+                    id: hello
+                    from:
+                      uri: direct:hello
+                      steps:
+                        - log: Hello Camel
+                    """);
+        Path xml = dir.resolve("api.camel.xml");
+
+        assertThat(command(List.of(yaml.toString()), "--format=xml", "--output=" + xml).doCall()).isZero();
+        assertThat(Files.readString(xml)).containsSubsequence(
+                "<restConfiguration component=\"platform-http\" port=\"{{api.port}}\" bindingMode=\"json\">",
+                "<apiProperty key=\"api.title\" value=\"Hello API\"/>",
+                "<corsHeaders key=\"Access-Control-Allow-Origin\" value=\"*\"/>",
+                "<rest path=\"/api\">",
+                "<routeTemplate id=\"tick\">", "deadLetterUri=\"direct:dead\"",
+                "<route id=\"hello\">", "deadLetterUri=\"direct:dead\"");
+
+        assertThat(command(List.of(xml.toString())).doCall()).isZero();
+        assertThat(printer.getOutput()).containsSubsequence("- restConfiguration:", "port: \"{{api.port}}\"", "apiProperty:",
+                "corsHeaders:", "- rest:", "- routeTemplate:", "deadLetterUri: direct:dead", "- route:", "id: hello",
+                "deadLetterUri: direct:dead");
+        assertThat(printer.getStderr()).isEmpty();
+    }
+
+    @Test
+    void whatIsNotKeptIsSaid() throws Exception {
+        Path yaml = Files.writeString(dir.resolve("ssl.camel.yaml"), """
+                - sslContextParameters:
+                    id: mySsl
+                    keyStore: ks.p12
+                    keystorePassword: "{{secret}}"
+                """ + YAML);
+
+        assertThat(command(List.of(yaml.toString()), "--format=xml").doCall()).isZero();
+
+        assertThat(printer.getOutput() + printer.getStderr()).contains("Hello Camel",
+                "Not carried over from ssl.camel.yaml, add it yourself: sslContextParameters");
+    }
+
+    @Test
+    void aKameletIsNotTransformed() throws Exception {
+        Path yaml = Files.writeString(dir.resolve("hello.camel.yaml"), YAML);
+        Path kamelet = Files.writeString(dir.resolve("my-sink.kamelet.yaml"), """
+                apiVersion: camel.apache.org/v1
+                kind: Kamelet
+                metadata:
+                  name: my-sink
+                spec:
+                  template:
+                    from:
+                      uri: kamelet:source
+                      steps:
+                        - log: sink
+                """);
+
+        assertThat(command(List.of(yaml.toString(), kamelet.toString()), "--format=xml").doCall()).isZero();
+
+        assertThat(printer.getOutput() + printer.getStderr()).contains("Hello Camel", "Not transformed", "my-sink.kamelet.yaml")
+                .doesNotContain("<routeTemplate");
+    }
+
+    @Test
     void yamlToAJavaFileNamesTheClassAfterTheFile() throws Exception {
         // CAMEL-26931: --output=Out.java got a class named after the route file, which does not compile
         Path yaml = Files.writeString(dir.resolve("hello.camel.yaml"), YAML);

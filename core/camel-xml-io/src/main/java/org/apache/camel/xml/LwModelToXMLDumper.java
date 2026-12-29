@@ -56,6 +56,7 @@ import org.apache.camel.model.ThrowExceptionDefinition;
 import org.apache.camel.model.ToDynamicDefinition;
 import org.apache.camel.model.dataformat.DataFormatsDefinition;
 import org.apache.camel.model.language.ExpressionDefinition;
+import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.apache.camel.spi.ModelToXMLDumper;
 import org.apache.camel.spi.NamespaceAware;
 import org.apache.camel.spi.annotations.JdkService;
@@ -253,7 +254,11 @@ public class LwModelToXMLDumper implements ModelToXMLDumper {
             extractor.accept(route);
         }
         try {
-            writer.writeOptionalIdentifiedDefinitionRef((OptionalIdentifiedDefinition) definition);
+            if (definition instanceof RestConfigurationDefinition restConfiguration) {
+                writer.writeRestConfigurationDefinition(restConfiguration);
+            } else {
+                writer.writeOptionalIdentifiedDefinitionRef((OptionalIdentifiedDefinition) definition);
+            }
         } finally {
             restorers.forEach(Runnable::run);
         }

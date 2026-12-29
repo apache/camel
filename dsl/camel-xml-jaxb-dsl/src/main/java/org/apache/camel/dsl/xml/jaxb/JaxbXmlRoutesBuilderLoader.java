@@ -23,6 +23,7 @@ import org.apache.camel.api.management.ManagedResource;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.builder.RouteConfigurationBuilder;
 import org.apache.camel.dsl.support.RouteBuilderLoaderSupport;
+import org.apache.camel.model.Model;
 import org.apache.camel.model.RouteConfigurationDefinition;
 import org.apache.camel.model.RouteConfigurationsDefinition;
 import org.apache.camel.model.RouteDefinition;
@@ -97,6 +98,9 @@ public class JaxbXmlRoutesBuilderLoader extends RouteBuilderLoaderSupport {
                     RestConfigurationDefinition config = loadRestConfigurationDefinition(getCamelContext(), is);
                     if (config != null) {
                         config.asRestConfiguration(getCamelContext(), getCamelContext().getRestConfiguration());
+                        config.setResource(getResource());
+                        getCamelContext().getCamelContextExtension().getContextPlugin(Model.class)
+                                .addRestConfigurationDefinition(config);
                     }
                 }
             }

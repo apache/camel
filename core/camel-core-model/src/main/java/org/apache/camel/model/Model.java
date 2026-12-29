@@ -24,6 +24,7 @@ import java.util.function.Function;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.RouteTemplateContext;
+import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.apache.camel.model.rest.RestDefinition;
 import org.apache.camel.model.transformer.TransformerDefinition;
 import org.apache.camel.model.validator.ValidatorDefinition;
@@ -325,6 +326,23 @@ public interface Model {
      * @throws Exception       if the rest definitions could not be created for whatever reason
      */
     void addRestDefinitions(Collection<RestDefinition> restDefinitions, boolean addToRoutes) throws Exception;
+
+    /**
+     * The rest configurations as they are written in the DSL, such as for dumping them. What they configure together is
+     * the {@link CamelContext#getRestConfiguration()}.
+     *
+     * @return list of the current rest configurations
+     */
+    List<RestConfigurationDefinition> getRestConfigurationDefinitions();
+
+    /**
+     * Adds a rest configuration as it is written in the DSL. This does not configure the {@link CamelContext}, see
+     * {@link RestConfigurationDefinition#asRestConfiguration(CamelContext, org.apache.camel.spi.RestConfiguration)}. A
+     * rest configuration from the same resource is replaced, as when the resource is reloaded.
+     *
+     * @param restConfiguration the rest configuration
+     */
+    void addRestConfigurationDefinition(RestConfigurationDefinition restConfiguration);
 
     /**
      * Sets the data formats that can be referenced in the routes.

@@ -400,4 +400,19 @@ public class JavaDslModelWriterTest {
         assertTrue(java.contains(
                 ".clientError(\"400\", \"{\\\"reasons\\\": ${toJson(${variable.CamelRestErrorReasons})}}\")"), java);
     }
+
+    @Test
+    public void testRestConfigurationProperties() {
+        RestConfigurationDefinition rc = new RestConfigurationDefinition()
+                .apiProperty("api.title", "My API")
+                .corsHeaderProperty("Access-Control-Allow-Origin", "*")
+                .validationLevelProperty("validation.request", "WARN");
+
+        String java = new JavaDslModelWriter().writeRestConfiguration(rc);
+
+        // CAMEL-28995: not corsHeaders and validationLevels, which are not methods of the Java DSL
+        assertTrue(java.contains(".apiProperty(\"api.title\", \"My API\")"), java);
+        assertTrue(java.contains(".corsHeaderProperty(\"Access-Control-Allow-Origin\", \"*\")"), java);
+        assertTrue(java.contains(".validationLevelProperty(\"validation.request\", \"WARN\")"), java);
+    }
 }

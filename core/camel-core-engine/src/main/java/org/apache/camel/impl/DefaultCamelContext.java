@@ -56,6 +56,7 @@ import org.apache.camel.model.RouteTemplateDefinition;
 import org.apache.camel.model.RoutesDefinition;
 import org.apache.camel.model.TemplatedRouteDefinition;
 import org.apache.camel.model.language.ExpressionDefinition;
+import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.apache.camel.model.rest.RestDefinition;
 import org.apache.camel.model.transformer.TransformerDefinition;
 import org.apache.camel.model.validator.ValidatorDefinition;
@@ -471,6 +472,16 @@ public class DefaultCamelContext extends SimpleCamelContext implements ModelCame
     @Override
     public void addRestDefinitions(Collection<RestDefinition> restDefinitions, boolean addToRoutes) throws Exception {
         model.addRestDefinitions(restDefinitions, addToRoutes);
+    }
+
+    @Override
+    public List<RestConfigurationDefinition> getRestConfigurationDefinitions() {
+        return model.getRestConfigurationDefinitions();
+    }
+
+    @Override
+    public void addRestConfigurationDefinition(RestConfigurationDefinition restConfiguration) {
+        model.addRestConfigurationDefinition(restConfiguration);
     }
 
     @Override

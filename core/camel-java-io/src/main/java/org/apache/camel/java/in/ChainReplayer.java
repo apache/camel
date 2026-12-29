@@ -78,6 +78,7 @@ import org.apache.camel.model.SwitchCaseDefinition;
 import org.apache.camel.model.SwitchDefinition;
 import org.apache.camel.model.WhenDefinition;
 import org.apache.camel.model.language.XPathExpression;
+import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.apache.camel.model.rest.RestsDefinition;
 import org.apache.camel.support.builder.Namespaces;
 
@@ -189,6 +190,7 @@ final class ChainReplayer {
         RouteTemplatesDefinition templates = null;
         RouteConfigurationsDefinition configurations = null;
         List<RoutesDefinition> routeBuilders = new ArrayList<>();
+        List<RestConfigurationDefinition> restConfigurations = new ArrayList<>();
         // each configure() is a route builder of its own: its global onException and errorHandler come before its routes
         for (int b = 0; b < source.builders().size(); b++) {
             List<Node> statements = source.builders().get(b);
@@ -233,6 +235,9 @@ final class ChainReplayer {
             ModelNormalizer.normalize(builder.getRouteTemplateCollection());
             ModelNormalizer.normalize(builder.getRouteConfigurationCollection());
             routeBuilders.add(copy(builder.getRouteCollection()));
+            if (builder.getRestConfiguration() != null) {
+                restConfigurations.add(builder.getRestConfiguration());
+            }
             if (routes == null) {
                 routes = builder.getRouteCollection();
                 rests = builder.getRestCollection();
@@ -268,7 +273,7 @@ final class ChainReplayer {
         ignored.sort(Comparator.comparingInt(JavaParseResult.Unresolved::line));
         return new JavaParseResult(
                 routes, rests, templates, configurations, List.copyOf(unresolved), List.copyOf(ignored),
-                List.copyOf(routeBuilders));
+                List.copyOf(routeBuilders), List.copyOf(restConfigurations));
     }
 
     /** The same routes, and what is declared for all of them, in lists of their own. */

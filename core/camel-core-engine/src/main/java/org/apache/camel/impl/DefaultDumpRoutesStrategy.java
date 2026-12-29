@@ -25,15 +25,18 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
+import org.apache.camel.ErrorHandlerFactory;
 import org.apache.camel.NamedNode;
 import org.apache.camel.model.BeanFactoryDefinition;
 import org.apache.camel.model.DataFormatDefinition;
+import org.apache.camel.model.ErrorHandlerDefinition;
 import org.apache.camel.model.Model;
 import org.apache.camel.model.OnExceptionDefinition;
 import org.apache.camel.model.ProcessorDefinition;
@@ -44,6 +47,7 @@ import org.apache.camel.model.RouteTemplateDefinition;
 import org.apache.camel.model.RouteTemplatesDefinition;
 import org.apache.camel.model.RoutesDefinition;
 import org.apache.camel.model.errorhandler.ErrorHandlerHelper;
+import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.apache.camel.model.rest.RestDefinition;
 import org.apache.camel.model.rest.RestsDefinition;
 import org.apache.camel.spi.DumpRoutesStrategy;
@@ -444,6 +448,8 @@ public class DefaultDumpRoutesStrategy extends ServiceSupport implements DumpRou
         }
 
         if (shouldInclude("rests")) {
+            dumpRestConfigurations(model, dummy, "yaml", files, (def, resource, sbLocal, sbLog) -> doDumpYaml(
+                    camelContext, def, resource, dumper, "rest-configurations", sbLocal, sbLog));
             int size = model.getRestDefinitions().size();
             if (size > 0) {
                 Map<Resource, RestsDefinition> groups = new LinkedHashMap<>();
@@ -578,6 +584,63 @@ public class DefaultDumpRoutesStrategy extends ServiceSupport implements DumpRou
 
     }
 
+    /**
+     * The rest configurations, before the rests, with those of a resource in its own file.
+     */
+    private void dumpRestConfigurations(
+            Model model, Resource dummy, String ext, Set<String> files, RestConfigurationDumper dumper) {
+        List<RestConfigurationDefinition> configurations = model.getRestConfigurationDefinitions();
+        if ("xml".equals(ext) && outputFileName != null && configurations.size() > 1) {
+            LOG.warn("The dumped file {} has {} restConfiguration, but XML can only have one: merge them into one",
+                    outputFileName, configurations.size());
+        }
+        StringBuilder sbLog = new StringBuilder();
+        for (RestConfigurationDefinition def : configurations) {
+            Resource resource = def.getResource();
+            StringBuilder sbLocal = new StringBuilder();
+            dumper.dump(def, resource, sbLocal, sbLog);
+            doDumpToDirectory(resource != null ? resource : dummy, sbLocal, "rest-configurations", ext, files);
+        }
+        if (!sbLog.isEmpty() && log) {
+            LOG.info("Dumping {} rest-configurations as {}", configurations.size(),
+                    "java".equals(ext) ? "Java" : ext.toUpperCase(Locale.ROOT));
+            LOG.info("{}", sbLog);
+        }
+    }
+
+    @FunctionalInterface
+    private interface RestConfigurationDumper {
+        void dump(RestConfigurationDefinition def, Resource resource, StringBuilder sbLocal, StringBuilder sbLog);
+    }
+
+    /**
+     * Puts the error handler that is declared for all the routes (a top-level errorHandler) on each route that has none
+     * of its own, as XML and Java have it there when dumped. The YAML dumper writes it itself.
+     *
+     * @return to be run after the dump, to remove it from the routes
+     */
+    private static List<Runnable> inheritedErrorHandlers(CamelContext camelContext, NamedNode def) {
+        List<RouteDefinition> routes = List.of();
+        if (def instanceof RoutesDefinition rd) {
+            routes = rd.getRoutes();
+        } else if (def instanceof RouteTemplatesDefinition rtd) {
+            routes = rtd.getRouteTemplates().stream().map(RouteTemplateDefinition::getRoute).toList();
+        }
+        List<Runnable> restorers = new ArrayList<>();
+        for (RouteDefinition route : routes) {
+            ErrorHandlerDefinition inherited = ErrorHandlerHelper.inheritedErrorHandler(camelContext, route);
+            if (inherited != null) {
+                ErrorHandlerFactory factory = route.isErrorHandlerFactorySet() ? route.getErrorHandlerFactory() : null;
+                route.setErrorHandler(inherited);
+                restorers.add(() -> {
+                    route.setErrorHandler(null);
+                    route.setErrorHandlerFactory(factory);
+                });
+            }
+        }
+        return restorers;
+    }
+
     private static int countResources(List<RouteDefinition> routes) {
         Set<Resource> resources = new HashSet<>();
         for (RouteDefinition route : routes) {
@@ -633,6 +696,8 @@ public class DefaultDumpRoutesStrategy extends ServiceSupport implements DumpRou
         final Set<String> files = new HashSet<>();
 
         if (shouldInclude("rests")) {
+            dumpRestConfigurations(model, dummy, "java", files, (def, resource, sbLocal, sbLog) -> doDumpJava(
+                    camelContext, def, resource, dumper, "rest-configurations", sbLocal, sbLog));
             int size = model.getRestDefinitions().size();
             if (size > 0) {
                 Map<Resource, RestsDefinition> groups = new LinkedHashMap<>();
@@ -755,12 +820,15 @@ public class DefaultDumpRoutesStrategy extends ServiceSupport implements DumpRou
     protected void doDumpJava(
             CamelContext camelContext, NamedNode def, Resource resource,
             ModelToJavaDumper dumper, String kind, StringBuilder sbLocal, StringBuilder sbLog) {
+        List<Runnable> restorers = inheritedErrorHandlers(camelContext, def);
         try {
             String dump = dumper.dumpModelAsJava(camelContext, def, resolvePlaceholders, generatedIds);
             sbLocal.append(dump);
             appendLogDump(resource, dump, sbLog);
         } catch (Exception e) {
             LOG.warn("Error dumping {}} to Java due to {}. This exception is ignored.", kind, e.getMessage(), e);
+        } finally {
+            restorers.forEach(Runnable::run);
         }
     }
 
@@ -943,6 +1011,8 @@ public class DefaultDumpRoutesStrategy extends ServiceSupport implements DumpRou
         }
 
         if (shouldInclude("rests")) {
+            dumpRestConfigurations(model, dummy, "xml", files, (def, resource, sbLocal, sbLog) -> doDumpXml(
+                    camelContext, def, resource, dumper, "restConfiguration", "rest-configurations", sbLocal, sbLog));
             int size = model.getRestDefinitions().size();
             if (size > 0) {
                 Map<Resource, RestsDefinition> groups = new LinkedHashMap<>();
@@ -1088,8 +1158,15 @@ public class DefaultDumpRoutesStrategy extends ServiceSupport implements DumpRou
     protected void doDumpXml(
             CamelContext camelContext, NamedNode def, Resource resource,
             ModelToXMLDumper dumper, String replace, String kind, StringBuilder sbLocal, StringBuilder sbLog) {
+        List<Runnable> restorers = inheritedErrorHandlers(camelContext, def);
         try {
             String xml = dumper.dumpModelAsXml(camelContext, def, resolvePlaceholders, generatedIds, false);
+            if (def instanceof RestConfigurationDefinition) {
+                // the root element is part of the dump, and the namespace is not needed below <camel>
+                xml = xml.replaceFirst("\\s+xmlns=\"[^\"]*\"", "") + "\n";
+                // indented as the rests, without changing the text of a client error
+                xml = xml.replaceAll("(?m)^( *<(?!/clientError))", "    $1");
+            }
             xml = xml.replace("</" + replace + ">", "</" + replace + ">\n");
             // remove outer tag (routes, rests, etc) including any xmlns attributes
             replace = replace + "s";
@@ -1100,6 +1177,8 @@ public class DefaultDumpRoutesStrategy extends ServiceSupport implements DumpRou
             appendLogDump(resource, xml, sbLog);
         } catch (Exception e) {
             LOG.warn("Error dumping {}} to XML due to {}. This exception is ignored.", kind, e.getMessage(), e);
+        } finally {
+            restorers.forEach(Runnable::run);
         }
     }
 
@@ -1119,7 +1198,12 @@ public class DefaultDumpRoutesStrategy extends ServiceSupport implements DumpRou
                     IOHelper.writeText(sbLocal.toString(), target);
                 } else {
                     // append to existing file
-                    IOHelper.appendText(sbLocal.toString(), target);
+                    String text = sbLocal.toString();
+                    if ("java".equals(ext)) {
+                        // each statement is dumped without a line break after it
+                        text = "\n\n" + text;
+                    }
+                    IOHelper.appendText(text, target);
                 }
                 files.add(name);
                 LOG.info("Dumped {} to file: {}", kind, target);
