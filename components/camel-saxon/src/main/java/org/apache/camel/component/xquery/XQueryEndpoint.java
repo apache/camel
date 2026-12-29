@@ -98,7 +98,7 @@ public class XQueryEndpoint extends ProcessorEndpoint {
     @UriParam(label = "advanced",
               description = "A custom Saxon StaticQueryContext to compile the query with, for example with a base URI,"
                             + " declared namespaces or a module URI resolver. The producer works on a copy of it, so it is not"
-                            + " mutated; namespacePrefixes adds to its namespaces and a moduleURIResolver set explicitly on the endpoint replaces its resolver; otherwise the resolver of the supplied context is used instead of the component default. The Configuration of the supplied context decides the XML parser settings, so the hardened ParseOptions are not applied to it.")
+                            + " mutated; namespacePrefixes adds to its namespaces and a moduleURIResolver set explicitly on the endpoint replaces its resolver; otherwise the resolver of the supplied context is used instead of the component resolver. The Configuration of the supplied context decides the XML parser settings, so the hardened ParseOptions are not applied to it.")
     private StaticQueryContext staticQueryContext;
     @UriParam(label = "advanced",
               description = "Additional external variables of the query, as a map of variable name to value, for the"
@@ -151,7 +151,7 @@ public class XQueryEndpoint extends ProcessorEndpoint {
     private boolean stripsAllWhiteSpace = true;
     @UriParam(label = "advanced",
               description = "A custom Saxon ModuleURIResolver that loads the library modules of the import module"
-                            + " declarations of the query. A resolver set on the endpoint takes precedence over the moduleURIResolver of the component and over a resolver on a supplied staticQueryContext. If no resolver is set on the endpoint, a resolver on a supplied staticQueryContext takes precedence over the component default.")
+                            + " declarations of the query. A resolver set on the endpoint takes precedence over the moduleURIResolver of the component and over a resolver on a supplied staticQueryContext. If no resolver is set on the endpoint, a resolver on a supplied staticQueryContext takes precedence over the component resolver.")
     private ModuleURIResolver moduleURIResolver;
     private boolean moduleURIResolverExplicit;
     @UriParam(description = "Whether the producer first tries to convert the message body to a"
@@ -227,7 +227,7 @@ public class XQueryEndpoint extends ProcessorEndpoint {
      * A custom Saxon StaticQueryContext to compile the query with, for example with a base URI, declared namespaces or
      * a module URI resolver. The producer works on a copy of it, so it is not mutated; namespacePrefixes adds to its
      * namespaces and a moduleURIResolver set explicitly on the endpoint replaces its resolver; otherwise the resolver
-     * of the supplied context is used instead of the component default. The Configuration of the supplied context
+     * of the supplied context is used instead of the component resolver. The Configuration of the supplied context
      * decides the XML parser settings, so the hardened ParseOptions are not applied to it.
      */
     public void setStaticQueryContext(StaticQueryContext staticQueryContext) {
@@ -333,7 +333,7 @@ public class XQueryEndpoint extends ProcessorEndpoint {
      * A custom Saxon ModuleURIResolver that loads the library modules of the import module declarations of the query. A
      * resolver set on the endpoint takes precedence over the moduleURIResolver of the component and over a resolver on
      * a supplied staticQueryContext. If no resolver is set on the endpoint, a resolver on a supplied staticQueryContext
-     * takes precedence over the component default.
+     * takes precedence over the component resolver.
      */
     public void setModuleURIResolver(ModuleURIResolver moduleURIResolver) {
         this.moduleURIResolver = moduleURIResolver;
@@ -403,7 +403,7 @@ public class XQueryEndpoint extends ProcessorEndpoint {
         this.xquery.setResultType(getResultType());
         this.xquery.setStripsAllWhiteSpace(isStripsAllWhiteSpace());
         this.xquery.setAllowStAX(isAllowStAX());
-        // A resolver on a supplied staticQueryContext takes precedence over the component default;
+        // A resolver on a supplied staticQueryContext takes precedence over the component resolver;
         // only a resolver set explicitly on this endpoint replaces it
         if (moduleURIResolverExplicit || getStaticQueryContext() == null
                 || getStaticQueryContext().getModuleURIResolver() == null) {

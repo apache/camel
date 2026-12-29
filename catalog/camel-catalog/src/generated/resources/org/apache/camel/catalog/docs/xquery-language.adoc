@@ -24,7 +24,7 @@ or as an expression for a xref:eips:recipientList-eip.adoc[Recipient List].
 include::partial$language-options.adoc[]
 // language options: END
 
-[summary="Body as contextItem; variables exchange, in.body, in.headers.foo, deprecated out.body and out.headers; exchange properties and parameters by key name",summary-hash=87cc06df]
+[summary="Body as contextItem; variables exchange, in.body, in.headers.foo, deprecated out.body and out.headers; exchange properties and parameters by key name",summary-hash=2b28e12a]
 == Variables
 
 The message body will be set as the `contextItem`.

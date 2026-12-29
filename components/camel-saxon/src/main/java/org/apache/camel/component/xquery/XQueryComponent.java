@@ -39,7 +39,7 @@ public class XQueryComponent extends DefaultComponent {
                             + " the import module declarations of the queries. The default resolver loads each location of"
                             + " the at clause as a Camel resource, not relative to the query: from the classpath, or with a"
                             + " prefix such as file: or http:. An endpoint that sets its own moduleURIResolver uses that"
-                            + " instead.")
+                            + " instead, and if the endpoint does not set one, the resolver of a supplied staticQueryContext takes precedence over this component resolver.")
     private ModuleURIResolver moduleURIResolver = new XQueryModuleURIResolver(this);
     @Metadata(label = "advanced",
               description = "A custom Saxon Configuration that the endpoints compile and run their queries with. Without"
@@ -66,7 +66,7 @@ public class XQueryComponent extends DefaultComponent {
 
         answer.setResourceUri(remaining);
         if (answer.getModuleURIResolver() == null) {
-            // an endpoint parameter wins over the component default
+            // an endpoint parameter wins over the component resolver
             answer.setDefaultModuleURIResolver(getModuleURIResolver());
         }
 
@@ -85,7 +85,8 @@ public class XQueryComponent extends DefaultComponent {
      * The Saxon ModuleURIResolver that the StaticQueryContext uses to load the library modules of the import module
      * declarations of the queries. The default resolver loads each location of the at clause as a Camel resource, not
      * relative to the query: from the classpath, or with a prefix such as file: or http:. An endpoint that sets its own
-     * moduleURIResolver uses that instead.
+     * moduleURIResolver uses that instead, and if the endpoint does not set one, the resolver of a supplied
+     * staticQueryContext takes precedence over this component resolver.
      */
     public void setModuleURIResolver(ModuleURIResolver moduleURIResolver) {
         this.moduleURIResolver = moduleURIResolver;
