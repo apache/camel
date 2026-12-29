@@ -1,4 +1,5 @@
 # run settings
+camel.jbang.export=true
 camel.jbang.localKameletDir=file\:src/test/resources/golden/localkamelet/kamelets
 camel.main.modeline=true
 camel.jbang.lazyBean=true

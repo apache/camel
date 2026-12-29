@@ -86,6 +86,91 @@ class SilentRunDependencyResolverTest {
         assertThat(settings).containsEntry("camel.main.routesIncludePattern", "file:" + route);
     }
 
+    private ExportRequest requestWithoutFiles() {
+        ExportRequest request = request();
+        request.files.clear();
+        request.baseDir = dir;
+        request.gav = "com.acme:hello:1.0";
+        request.cleanExportDir = true;
+        return request;
+    }
+
+    private static String export(ExportRequest request) throws Exception {
+        StringPrinter printer = new StringPrinter();
+        assertThat(new ProjectExporter(new ExportContext().withPrinter(printer)).export(request))
+                .as(printer.getOutput()).isZero();
+        return printer.getOutput();
+    }
+
+    @Test
+    void anExportWithoutFilesHasTheRoutesOfTheDirectory() throws Exception {
+        // CAMEL-29004: the application.properties was the only file of the export
+        Files.writeString(dir.resolve("application.properties"), "my.key=1\n");
+
+        export(requestWithoutFiles());
+
+        Path resources = dir.resolve("export/src/main/resources");
+        assertThat(resources.resolve("camel/hello.camel.yaml")).exists();
+        assertThat(resources.resolve("application.properties")).content().contains("my.key=1");
+        assertThat(dir.resolve("export/pom.xml")).content().contains("<artifactId>camel-timer</artifactId>");
+    }
+
+    @Test
+    void anExportWithoutFilesDoesNotReuseAnEarlierExport() throws Exception {
+        export(requestWithoutFiles());
+        Files.writeString(dir.resolve("other.camel.yaml"), """
+                - route:
+                    from:
+                      uri: seda:other
+                      steps:
+                        - log:
+                            message: Hello
+                """);
+        ExportRequest request = requestWithoutFiles();
+        request.observe = true;
+        request.quiet = false;
+
+        assertThat(export(request)).doesNotContain("Reusing existing run data");
+
+        assertThat(dir.resolve("export/src/main/resources/camel")).isDirectoryContaining("glob:**/hello.camel.yaml")
+                .isDirectoryContaining("glob:**/other.camel.yaml");
+        assertThat(dir.resolve("export/pom.xml")).content().contains("<artifactId>camel-seda</artifactId>",
+                "<artifactId>camel-observability-services</artifactId>");
+    }
+
+    @Test
+    void anExportWithoutFilesExportsWhatWasLastRun() throws Exception {
+        Files.writeString(dir.resolve("application.properties"), "my.key=1\n");
+        Files.writeString(dir.resolve("other.camel.yaml"), "[]");
+        ExportRequest request = requestWithoutFiles();
+        request.quiet = false;
+        // as camel run leaves it
+        Files.createDirectories(request.workDir);
+        Files.writeString(request.workDir.resolve(ExportHelper.RUN_SETTINGS_FILE), """
+                camel.main.routesIncludePattern=file:%s
+                dependency=mvn:org.apache.camel:camel-timer:4.25.0
+                """.formatted(route));
+
+        assertThat(export(request)).contains("Reusing existing run data: exporting what was last run");
+
+        Path resources = dir.resolve("export/src/main/resources");
+        assertThat(resources.resolve("camel/hello.camel.yaml")).exists();
+        assertThat(resources.resolve("camel/other.camel.yaml")).doesNotExist();
+        assertThat(resources.resolve("application.properties")).content().contains("my.key=1");
+    }
+
+    @Test
+    void anExportWithoutFilesHasTheRoutesThatApplicationPropertiesNames() throws Exception {
+        Files.writeString(dir.resolve("application.properties"),
+                "camel.main.routesIncludePattern=file:" + route.toString().replace('\\', '/') + "\n");
+        Files.writeString(dir.resolve("other.camel.yaml"), "[]");
+
+        export(requestWithoutFiles());
+
+        assertThat(dir.resolve("export/src/main/resources/camel/hello.camel.yaml")).exists();
+        assertThat(dir.resolve("export/src/main/resources/camel/other.camel.yaml")).doesNotExist();
+    }
+
     @Test
     void pluginsCustomizeTheSilentRunAndAddTheirDependencies() throws Exception {
         List<List<String>> customized = new CopyOnWriteArrayList<>();

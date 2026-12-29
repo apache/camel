@@ -337,6 +337,15 @@ public class RunPipeline {
      */
     public static boolean detectFiles(
             List<String> files, String sourceDir, Properties profileProperties, boolean exportRun) {
+        return detectFiles(files, sourceDir, Path.of("."), profileProperties, exportRun);
+    }
+
+    /**
+     * As {@link #detectFiles(List, String, Properties, boolean)}, where the silent run of an export takes the files of
+     * the given directory.
+     */
+    static boolean detectFiles(
+            List<String> files, String sourceDir, Path baseDir, Properties profileProperties, boolean exportRun) {
         if (sourceDir != null) {
             // silent-run then auto-detect all initial files for source-dir
             Path sourceDirPath = Paths.get(sourceDir);
@@ -353,14 +362,8 @@ public class RunPipeline {
                 if (!exportRun) {
                     return false;
                 } else {
-                    // silent-run then auto-detect all files
-                    try (Stream<Path> paths = Files.list(Paths.get("."))) {
-                        paths.map(p -> p.getFileName().toString())
-                                .sorted()
-                                .forEach(files::add);
-                    } catch (IOException e) {
-                        // Ignore
-                    }
+                    // silent-run then auto-detect all files, as camel export . does
+                    ExportHelper.dirToFiles(baseDir.toString(), files);
                     files.addAll(ExportHelper.subfolderSources(Paths.get("")));
                 }
             }
