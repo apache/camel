@@ -5154,6 +5154,21 @@ the class `org.jolokia.server.core.auth.JolokiaAgentPrincipal`. Before, the name
 (default `jolokia`). A deployment that authorizes JMX operations by the name of the principal must now allow
 `jolokia`, or set the system property `-Djolokia.jaasInternalRoleNames=JolokiaAgentPrincipal` to keep the old name.
 
+=== camel-platform-http-starter - several uploaded files with the same field name are all bound
+
+[.upgrade-impact-behavior]#Behavior change#
+
+Of the files of a `multipart/form-data` request that have the same field name, such as those of
+`<input type="file" name="files" multiple>`, the route got only the first one. Now they are all bound: the first one is
+still the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on.
+
+Such a request was handled as the upload of one file. Now it is an upload of several files, so it no longer sets the
+message body and the `CamelFileName`, `CamelFileLength`, `CamelFileContentType` and `CamelFilePath` headers. The
+`CamelAttachmentsSize` header counts only the files that `fileNameExtWhitelist` accepts.
+
+`DataHandler.getName()` of an uploaded file is now the file name that the client sent instead of the field name, also when
+the request uploads one file, or the field name when the client sends an empty file name.
+
 === camel-platform-http-vertx - a colon inside a path segment is literal
 
 [.upgrade-impact-breaking]#Breaking#
@@ -5195,6 +5210,18 @@ when `consumes` names only the other form content type than the one of the reque
 `serverRequestValidation=true`, the default, the HTTP server answers a form request to a consumer whose `consumes`
 accepts no form with 415 before the body is read, as before; a contract-first API with
 `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
+
+=== camel-platform-http-vertx - several uploaded files with the same field name are all bound
+
+[.upgrade-impact-behavior]#Behavior change#
+
+Files of a `multipart/form-data` request that have the same field name, such as those of
+`<input type="file" name="files" multiple>`, used to replace each other, so the route got only the last one. Now the first
+one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on. A route that reads the attachment by
+the field name gets the first file instead of the last one.
+
+The `CamelAttachmentsSize` header no longer counts the files that `fileNameExtWhitelist` rejects. For a file input with no
+file chosen, `DataHandler.getName()` is now the field name instead of an empty string.
 
 === camel-plc4x - a connection that cannot be opened fails the start without autoReconnect
 

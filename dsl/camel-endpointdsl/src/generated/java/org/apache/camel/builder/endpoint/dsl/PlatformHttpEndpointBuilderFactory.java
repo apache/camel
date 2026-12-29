@@ -1205,7 +1205,9 @@ public interface PlatformHttpEndpointBuilderFactory {
             return "CamelHttpHost";
         }
         /**
-         * The number of files that a multipart/form-data request uploads.
+         * The number of uploaded files of a multipart/form-data request that
+         * are bound as attachments. The files that fileNameExtWhitelist rejects
+         * are not counted.
          * 
          * The option is a: {@code Integer} type.
          * 

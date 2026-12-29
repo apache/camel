@@ -110,9 +110,12 @@ public final class PlatformHttpConstants {
               javaType = "String")
     public static final String HTTP_HOST = Exchange.HTTP_HOST;
     /**
-     * The number of files that a multipart/form-data request uploads.
+     * The number of uploaded files of a multipart/form-data request that are bound as attachments. The files that
+     * fileNameExtWhitelist rejects are not counted.
      */
-    @Metadata(label = "consumer", description = "The number of files that a multipart/form-data request uploads.",
+    @Metadata(label = "consumer",
+              description = "The number of uploaded files of a multipart/form-data request that are bound as attachments. The"
+                            + " files that fileNameExtWhitelist rejects are not counted.",
               javaType = "Integer")
     public static final String ATTACHMENTS_SIZE = Exchange.ATTACHMENTS_SIZE;
     /**
