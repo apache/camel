@@ -36,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -424,6 +425,89 @@ class RouteDiagramTest {
         TreeNode choiceTn = choiceNode.treeNode;
         assertTrue(RouteDiagramLayoutEngine.isBranchingEip(choiceTn.parent.info.type),
                 "Choice parent (doTry) should be a branching EIP");
+    }
+
+    @Test
+    void testStepsOfDoTryAreBelowEachOther() {
+        RouteInfo route = new RouteInfo();
+        route.routeId = "route1";
+        route.nodes.add(node("from", "direct:start", 0));
+        route.nodes.add(node("doTry", "doTry", 1));
+        route.nodes.add(node("process", "process", 2));
+        route.nodes.add(node("split", "split", 2));
+        route.nodes.add(node("log", "log[line]", 3));
+        route.nodes.add(node("to", "to[mock:result]", 2));
+        route.nodes.add(node("doCatch", "doCatch", 2));
+        route.nodes.add(node("to", "to[mock:catch]", 3));
+        route.nodes.add(node("doFinally", "doFinally", 2));
+        route.nodes.add(node("to", "to[mock:finally]", 3));
+
+        LayoutRoute lr = new RouteDiagramLayoutEngine().layoutRoute(route, RouteDiagramLayoutEngine.PADDING);
+        assertStepsAndBranches(lr, "doTry", List.of("process", "split", "to[mock:result]"), List.of("doCatch", "doFinally"));
+
+        // the zoom levels place the steps on rows of their own
+        for (RouteDensity density : List.of(RouteDensity.COMPACT, RouteDensity.BARE, RouteDensity.OVERVIEW)) {
+            lr = new RouteDiagramLayoutEngine().layoutRoute(route, RouteDiagramLayoutEngine.PADDING);
+            density.apply(lr);
+            assertStepsAndBranches(lr, "doTry", List.of("process", "split", "to[mock:result]"),
+                    List.of("doCatch", "doFinally"));
+        }
+    }
+
+    @Test
+    void testFallbackIsBesideTheStepsOfTheCircuitBreaker() {
+        RouteInfo route = new RouteInfo();
+        route.routeId = "route1";
+        route.nodes.add(node("from", "direct:start", 0));
+        route.nodes.add(node("circuitBreaker", "circuitBreaker", 1));
+        route.nodes.add(node("log", "log[call]", 2));
+        route.nodes.add(node("to", "to[http:slow]", 2));
+        route.nodes.add(node("onFallback", "onFallback", 2));
+        route.nodes.add(node("transform", "transform", 3));
+        route.nodes.add(node("to", "to[mock:result]", 1));
+
+        LayoutRoute lr = new RouteDiagramLayoutEngine().layoutRoute(route, RouteDiagramLayoutEngine.PADDING);
+        assertStepsAndBranches(lr, "circuitBreaker", List.of("log[call]", "to[http:slow]"), List.of("onFallback"));
+        assertTrue(find(lr, "to[mock:result]").connectFromMerge, "The route goes on after the block");
+    }
+
+    @Test
+    void testCircuitBreakerWithoutFallbackIsOneColumn() {
+        RouteInfo route = new RouteInfo();
+        route.routeId = "route1";
+        route.nodes.add(node("from", "direct:start", 0));
+        route.nodes.add(node("circuitBreaker", "circuitBreaker", 1));
+        route.nodes.add(node("log", "log[call]", 2));
+        route.nodes.add(node("to", "to[http:slow]", 2));
+
+        LayoutRoute lr = new RouteDiagramLayoutEngine().layoutRoute(route, RouteDiagramLayoutEngine.PADDING);
+        assertStepsAndBranches(lr, "circuitBreaker", List.of("log[call]", "to[http:slow]"), List.of());
+        assertEquals(find(lr, "circuitBreaker").x, find(lr, "log[call]").x);
+    }
+
+    private static void assertStepsAndBranches(LayoutRoute lr, String eip, List<String> steps, List<String> branches) {
+        LayoutNode parent = find(lr, eip);
+        LayoutNode first = find(lr, steps.get(0));
+        assertSame(parent, first.parentNode);
+        LayoutNode previous = first;
+        for (String label : steps.subList(1, steps.size())) {
+            LayoutNode step = find(lr, label);
+            assertEquals(first.x, step.x, label + " is in the column of the steps");
+            assertTrue(step.y > previous.y, label + " is below the step before it");
+            assertSame(previous, step.parentNode, label + " is reached from the step before it");
+            previous = step;
+        }
+        int x = first.x;
+        for (String label : branches) {
+            LayoutNode branch = find(lr, label);
+            assertTrue(branch.x > x, label + " is a column of its own");
+            assertSame(parent, branch.parentNode, label + " is reached from " + eip);
+            x = branch.x;
+        }
+    }
+
+    private static LayoutNode find(LayoutRoute lr, String label) {
+        return lr.nodes.stream().filter(n -> label.equals(n.treeNode.info.code)).findFirst().orElseThrow();
     }
 
     @Test

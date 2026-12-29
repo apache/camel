@@ -247,9 +247,29 @@ class RouteDiagramLayoutEngineTest {
     }
 
     @Test
-    void withoutTheTableLayoutASwitchIsAChain() {
+    void withoutTheTableLayoutTheCasesOfASwitchAreBranches() {
         RouteDiagramLayoutEngine.LayoutRoute lr = ENGINE.layoutRoute(switchRoute(4), 0);
+        RouteDiagramLayoutEngine.LayoutNode sw = findNode(lr, "s");
+        RouteDiagramLayoutEngine.LayoutNode previous = null;
+        for (String id : List.of("case1", "case2", "case3", "case4", "s-otherwise")) {
+            RouteDiagramLayoutEngine.LayoutNode branch = findNode(lr, id);
+            assertThat(branch.tableRow).isFalse();
+            // an alternative, not a step after the case before it
+            assertThat(branch.parentNode).isSameAs(sw);
+            if (previous != null) {
+                assertThat(branch.y).isEqualTo(previous.y);
+                assertThat(branch.x).isGreaterThan(previous.x);
+            }
+            previous = branch;
+        }
+    }
+
+    @Test
+    void withoutTheTableLayoutTheCasesOfALongSwitchAreBelowEachOther() {
+        // next to each other the image would be too wide
+        RouteDiagramLayoutEngine.LayoutRoute lr = ENGINE.layoutRoute(switchRoute(30), 0);
         assertThat(findNode(lr, "case2").y).isGreaterThan(findNode(lr, "case1").y);
+        assertThat(findNode(lr, "case2").x).isEqualTo(findNode(lr, "case1").x);
         assertThat(findNode(lr, "case1").tableRow).isFalse();
     }
 

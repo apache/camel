@@ -27,6 +27,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlTransient;
 import jakarta.xml.bind.annotation.XmlType;
 
+import org.apache.camel.NamedNode;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
@@ -103,6 +104,37 @@ public class CircuitBreakerDefinition extends OutputDefinition<CircuitBreakerDef
     @Override
     public String getLabel() {
         return "circuitBreaker";
+    }
+
+    /**
+     * Sets the id of the step before it, as in any block: after {@link #onFallback()} that is the last step of the
+     * fallback, or the fallback itself when it has no steps yet.
+     */
+    @Override
+    public CircuitBreakerDefinition id(String id) {
+        if (onFallback == null || !fallbackViaFluentApi) {
+            return super.id(id);
+        }
+        List<ProcessorDefinition<?>> steps = onFallback.getOutputs();
+        if (steps.isEmpty()) {
+            onFallback.setId(id);
+        } else {
+            steps.get(steps.size() - 1).setId(id);
+        }
+        return this;
+    }
+
+    /**
+     * The steps and then the fallback, which is not among the outputs: without it whatever walks the route (its
+     * structure and topology, the ids in use, advice with) misses the steps that run when the circuit is open.
+     */
+    @Override
+    public List<NamedNode> getChildren() {
+        List<NamedNode> answer = super.getChildren();
+        if (onFallback != null) {
+            answer.add(onFallback);
+        }
+        return answer;
     }
 
     @Override

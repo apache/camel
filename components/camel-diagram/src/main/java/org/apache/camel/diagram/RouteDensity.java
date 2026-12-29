@@ -16,13 +16,12 @@
  */
 package org.apache.camel.diagram;
 
+import java.util.List;
 import java.util.function.Function;
 
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.LayoutNode;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.LayoutRoute;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.TreeNode;
-
-import static org.apache.camel.diagram.RouteDiagramLayoutEngine.BRANCH_CHILD_TYPES;
 
 /**
  * How much room a step of the route diagram takes: the zoom levels of a route. A terminal cannot make its font smaller,
@@ -183,24 +182,24 @@ public enum RouteDensity {
         if (node.children.isEmpty()) {
             return;
         }
-        boolean branching = RouteDiagramLayoutEngine.isBranchingEip(node.info.type);
+        boolean branching = RouteDiagramLayoutEngine.isBranching(node);
         int childY = y + ln.height + (branching ? branchGap : gap);
-        if (branching) {
-            for (TreeNode child : node.children) {
-                boolean scope = !child.children.isEmpty() && !BRANCH_CHILD_TYPES.contains(child.info.type);
-                place(child, scope ? childY + scopeTop : childY, lr);
-            }
-            return;
+        for (List<TreeNode> column : RouteDiagramLayoutEngine.columns(node)) {
+            placeSteps(column, childY, lr);
         }
-        int curY = childY;
-        for (int i = 0; i < node.children.size(); i++) {
-            TreeNode child = node.children.get(i);
+    }
+
+    /** Steps that run one after the other: below each other. */
+    private void placeSteps(List<TreeNode> steps, int y, LayoutRoute lr) {
+        int curY = y;
+        for (int i = 0; i < steps.size(); i++) {
+            TreeNode child = steps.get(i);
             boolean scope = RouteDiagramLayoutEngine.hasScope(child);
             place(child, scope ? curY + scopeTop : curY, lr);
             int bottom = scope ? blockBottom(child) + scopeBottom : bottom(child);
-            if (scope && i + 1 < node.children.size()) {
+            if (scope && i + 1 < steps.size()) {
                 // the next step is reached from the bottom of the block's frame, not from its last step
-                LayoutNode next = node.children.get(i + 1).layoutNode;
+                LayoutNode next = steps.get(i + 1).layoutNode;
                 if (next != null && next.connectFromMerge) {
                     next.mergeY = blockBottom(child);
                 }
