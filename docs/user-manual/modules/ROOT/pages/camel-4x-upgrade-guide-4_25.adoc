@@ -995,15 +995,23 @@ without its external entities. Documents without a `DOCTYPE` are not affected.
 This affects:
 
 * the `xslt` component with a message body that Camel has to parse, such as a `String`, `byte[]`, `InputStream` or a
-  file of the `file` component. It fails with a `TransformerException`.
+  file, as in `from("file:inbox").to("xslt:transform.xsl")`. It fails with a `TransformerException`.
 * stream caching of a `SAXSource` without an `XMLReader` of your own. It fails with a `StreamCacheException`.
 * other conversions of a message body to `SAXSource`, when the source is parsed.
 
-The error message names the `disallow-doctype-decl` feature. The
-`org.apache.camel.xmlconverter.documentBuilderFactory.feature:` system properties are only for the DOM parser, and do
-not change this.
+The error message names the `disallow-doctype-decl` feature. If your application only gets trusted documents, a system
+property makes the SAX parser accept a `DOCTYPE` again in the whole JVM. Set it when you start the application. External
+entities are still not read:
 
-To parse trusted documents that have a `DOCTYPE`, set the message body to a `SAXSource` with your own `XMLReader`, for
+[source,text]
+----
+-Dorg.apache.camel.xmlconverter.saxParserFactory.feature:http://apache.org/xml/features/disallow-doctype-decl=false
+----
+
+The `org.apache.camel.xmlconverter.documentBuilderFactory.feature:` system properties are only for the DOM parser. If
+you already use one to accept a `DOCTYPE`, set both.
+
+To accept a `DOCTYPE` in a single route only, set the message body to a `SAXSource` with your own `XMLReader`, for
 example in a `Processor` before the `xslt` step. Camel uses that reader with its own features, so configure its access
 to external entities and DTDs yourself.
 

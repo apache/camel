@@ -63,6 +63,23 @@ Saxon registers itself this way, so with Saxon on the class path (for example fr
 The transformer factory that Camel creates denies access to external resources from a stylesheet,
 see <<_getting_usable_parameters_into_the_xslt,Getting Usable Parameters into the XSLT>>.
 
+[summary="A message body with a DOCTYPE is refused; the system property that accepts it, or a SAXSource with your own XMLReader",summary-hash=31b4ae42]
+=== Message bodies with a DOCTYPE
+
+A message body that Camel has to parse, such as a `String`, an `InputStream` or a file, is refused when it has a
+`<!DOCTYPE ...>` declaration. The transformation fails with an error that names the `disallow-doctype-decl` feature.
+
+If your application only gets trusted documents, set this system property when you start it.
+It applies to the SAX parser that Camel uses to convert message bodies, and external entities are still not read:
+
+[source,text]
+----
+-Dorg.apache.camel.xmlconverter.saxParserFactory.feature:http://apache.org/xml/features/disallow-doctype-decl=false
+----
+
+To accept a `DOCTYPE` in a single route only, set the message body to a `javax.xml.transform.sax.SAXSource` with your own
+`XMLReader` before the `xslt` step. Camel does not change the features of that reader.
+
 [summary="Secure processing denies external access and Java extension functions, and how to allow them",summary-hash=09a09208]
 === Secure processing and extension functions
 

@@ -93,6 +93,7 @@ public class XmlConverter {
     public static final String OUTPUT_PROPERTIES_PREFIX = "org.apache.camel.xmlconverter.output.";
     public static final String DOCUMENT_BUILDER_FACTORY_FEATURE
             = "org.apache.camel.xmlconverter.documentBuilderFactory.feature";
+    public static final String SAX_PARSER_FACTORY_FEATURE = "org.apache.camel.xmlconverter.saxParserFactory.feature";
     public static final String defaultCharset = ObjectHelper.getSystemProperty(Exchange.DEFAULT_CHARSET_PROPERTY, "UTF-8");
 
     private static final String JDK_FALLBACK_TRANSFORMER_FACTORY
@@ -1005,6 +1006,24 @@ public class XmlConverter {
 
     }
 
+    protected void setupFeatures(SAXParserFactory factory) {
+        String prefix = SAX_PARSER_FACTORY_FEATURE + ":";
+        // the names are a copy, so this is safe in case of concurrency
+        for (String key : System.getProperties().stringPropertyNames()) {
+            if (key.startsWith(prefix)) {
+                String uri = key.substring(prefix.length());
+                boolean value = Boolean.getBoolean(key);
+                try {
+                    factory.setFeature(uri, value);
+                    LOG.info("SAXParserFactory has been set with feature {} value {}.", uri, value);
+                } catch (Exception e) {
+                    LOG.warn("SAXParserFactory doesn't support the feature {} with value {}, due to {}.", uri, value,
+                            e.getMessage(), e);
+                }
+            }
+        }
+    }
+
     public DocumentBuilderFactory getDocumentBuilderFactory(Exchange exchange) {
         DocumentBuilderFactory answer = null;
         if (exchange != null) {
@@ -1240,6 +1259,8 @@ public class XmlConverter {
                     "http://apache.org/xml/features/nonvalidating/load-external-dtd", false, e.getMessage());
         }
         sfactory.setNamespaceAware(true);
+        // setup the feature from the system property
+        setupFeatures(sfactory);
         return sfactory;
     }
 

@@ -154,7 +154,9 @@ public class XsltEndpoint extends ProcessorEndpoint {
     @UriParam(label = "advanced",
               description = "A custom org.xml.sax.EntityResolver that resolves the external entities of the input "
                             + "document. It is set on the XMLReader of the input only when the input reaches the "
-                            + "transformer as a javax.xml.transform.sax.SAXSource.")
+                            + "transformer as a javax.xml.transform.sax.SAXSource. It is not called for a message body "
+                            + "that Camel parses, such as a String or InputStream, as external entities are disabled for "
+                            + "it, but a DOCTYPE declaration in such a body is then accepted.")
     private EntityResolver entityResolver;
     @UriParam(label = "advanced",
               description = "A strategy that configures the javax.xml.transform.TransformerFactory, for example its "
@@ -432,7 +434,9 @@ public class XsltEndpoint extends ProcessorEndpoint {
 
     /**
      * A custom org.xml.sax.EntityResolver that resolves the external entities of the input document. It is set on the
-     * XMLReader of the input only when the input reaches the transformer as a javax.xml.transform.sax.SAXSource.
+     * XMLReader of the input only when the input reaches the transformer as a javax.xml.transform.sax.SAXSource. It is
+     * not called for a message body that Camel parses, such as a String or InputStream, as external entities are
+     * disabled for it, but a DOCTYPE declaration in such a body is then accepted.
      */
     public void setEntityResolver(EntityResolver entityResolver) {
         this.entityResolver = entityResolver;
