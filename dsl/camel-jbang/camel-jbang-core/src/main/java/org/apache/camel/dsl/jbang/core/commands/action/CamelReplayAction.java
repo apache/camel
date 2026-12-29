@@ -17,13 +17,16 @@
 package org.apache.camel.dsl.jbang.core.commands.action;
 
 import java.io.IOException;
-import java.io.InputStream;
+import java.net.http.HttpClient;
+import java.net.http.HttpConnectTimeoutException;
+import java.net.http.HttpTimeoutException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Properties;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -45,7 +48,8 @@ import org.apache.camel.util.json.JsonObject;
 
 /**
  * Sends the messages {@code camel trace --save --with-reply} recorded to a route again, and compares what it answers
- * with the recorded answers (CAMEL-28994).
+ * with the recorded answers (CAMEL-28994). A route that takes HTTP requests gets the recorded request over HTTP
+ * (CAMEL-29019).
  */
 @CommandDefinition(name = "replay",
                    description = "Send recorded messages to a route again and compare the answers with the recorded ones",
@@ -55,6 +59,8 @@ import org.apache.camel.util.json.JsonObject;
                            "The replay really runs the route, so it refuses when the route calls external",
                            "systems that are not stubbed. The exit code is 1 when an answer is different,",
                            "and 2 when it refuses.",
+                           "A route that starts from platform-http, or is one of the Rest DSL, gets the",
+                           "recorded request over HTTP.",
                            "",
                            "Examples:",
                            "  camel trace shop --save=recordings/orders --route=orders --with-reply",
@@ -95,11 +101,21 @@ public class CamelReplayAction extends ActionBaseCommand {
     boolean jsonOutput;
 
     /** How the replay of a message went. */
-    private record Result(String message, String status, List<ReplyComparison.Difference> differences, String reason) {
+    private record Result(String message, String status, List<ReplyComparison.Difference> differences, String reason,
+            String request) {
 
         static final String SAME = "same";
         static final String DIFFERENT = "different";
         static final String SKIPPED = "skipped";
+
+        Result(String message, String status, List<ReplyComparison.Difference> differences, String reason) {
+            this(message, status, differences, reason, null);
+        }
+
+        /** The same result, of a message that is an HTTP request. */
+        Result of(TraceRecorder.Request r) {
+            return new Result(message, status, differences, reason, r.method() + " " + r.path());
+        }
     }
 
     @Override
@@ -120,13 +136,18 @@ public class CamelReplayAction extends ActionBaseCommand {
         List<Path> messages = messages(folder);
         CamelProcess process = findOne(name);
         String route = route(process);
+        HttpRoute http = HttpRoute.of(process.status(), route);
 
         List<Result> results = new ArrayList<>();
-        for (Path message : messages) {
-            Result result = replay(process, route, message, comparison);
-            results.add(result);
-            if (!jsonOutput) {
-                print(result);
+        // redirects are answers to compare
+        try (HttpClient client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
+                .followRedirects(HttpClient.Redirect.NEVER).connectTimeout(Duration.ofSeconds(10)).build()) {
+            for (Path message : messages) {
+                Result result = replay(process, route, http, client, message, comparison);
+                results.add(result);
+                if (!jsonOutput) {
+                    print(result);
+                }
             }
         }
         long same = count(results, Result.SAME);
@@ -138,7 +159,8 @@ public class CamelReplayAction extends ActionBaseCommand {
                               + (same + different < results.size()
                                       ? " (" + count(results, Result.SKIPPED) + " skipped)" : ""));
         }
-        return different > 0 ? CliExitCode.FAILURE : CliExitCode.OK;
+        // when every message was skipped, nothing tells that the route answers the same
+        return different > 0 || same == 0 ? CliExitCode.FAILURE : CliExitCode.OK;
     }
 
     private static long count(List<Result> results, String status) {
@@ -183,9 +205,17 @@ public class CamelReplayAction extends ActionBaseCommand {
             throw CliException.notFound("No route with the id, or that starts from, " + endpoint + ". The routes are: "
                                         + String.join(", ", calls.routeIds()));
         }
-        String reason = calls.cannotSendTo(route);
-        if (reason != null) {
-            throw CliException.usage(reason);
+        HttpRoute http = HttpRoute.of(process.status(), route);
+        if (http == null && calls.from(route).startsWith("platform-http:")) {
+            throw CliException.usage("Route " + route + " takes HTTP requests, but the port of the HTTP server of "
+                                     + process.name() + " is not known. Start it with a fixed port, such as"
+                                     + " server.port=8080 with Spring Boot");
+        }
+        if (http == null || !http.isPlatformHttp()) {
+            String reason = calls.cannotSendTo(route);
+            if (reason != null) {
+                throw CliException.usage(reason);
+            }
         }
         List<ExternalCalls.Call> external = allowRemote ? List.of() : calls.of(route);
         if (!external.isEmpty()) {
@@ -201,12 +231,22 @@ public class CamelReplayAction extends ActionBaseCommand {
         return route;
     }
 
-    private Result replay(CamelProcess process, String route, Path message, ReplyComparison comparison)
-            throws IOException {
+    private Result replay(
+            CamelProcess process, String route, HttpRoute http, HttpClient client, Path message, ReplyComparison comparison)
+            throws IOException, InterruptedException {
         String number = name(message);
         TraceRecorder.Reply recorded = TraceRecorder.readReply(message.toAbsolutePath().getParent(), number);
         if (recorded == null) {
             return new Result(number, Result.SKIPPED, List.of(), "no answer was recorded");
+        }
+        TraceRecorder.Request request = TraceRecorder.readRequest(message.toAbsolutePath().getParent(), number);
+        if (http != null && request != null) {
+            return request(route, http, client, message, request, recorded, comparison).of(request);
+        }
+        if (http != null && http.isPlatformHttp()) {
+            return new Result(
+                    number, Result.SKIPPED, List.of(),
+                    "no HTTP request was recorded: there is no " + number + ".request.properties");
         }
         JsonArray headers = headers(message);
         // wait longer than the timeout of sending
@@ -236,38 +276,75 @@ public class CamelReplayAction extends ActionBaseCommand {
             return new Result(number, Result.SKIPPED, List.of(), "the answer cannot be compared: " + now.refused());
         }
         String target = jo.getString("endpoint");
-        boolean http = target != null && target.startsWith("rest:");
-        List<ReplyComparison.Difference> differences = comparison.compare(recorded, now, http);
+        boolean rest = target != null && target.startsWith("rest:");
+        List<ReplyComparison.Difference> differences = comparison.compare(recorded, now, rest);
         if (!differences.isEmpty()) {
             return new Result(number, Result.DIFFERENT, differences, null);
         }
-        Integer code = http && now.isFailed() ? ReplyComparison.statusCode(now) : null;
+        Integer code = rest && now.isFailed() ? ReplyComparison.statusCode(now) : null;
         return new Result(
                 number, Result.SAME, List.of(),
                 code != null ? "status code " + code + ", the body is not compared" : null);
     }
 
+    /** Sends the recorded HTTP request to the route, and compares the response. */
+    private Result request(
+            String route, HttpRoute http, HttpClient client, Path message, TraceRecorder.Request request,
+            TraceRecorder.Reply recorded, ReplyComparison comparison)
+            throws IOException, InterruptedException {
+        String number = name(message);
+        if (!http.serves(request)) {
+            // not sent: another route may serve it
+            return new Result(
+                    number, Result.DIFFERENT, List.of(), "route " + route + " serves " + http.describe() + " only");
+        }
+        Map<String, String> headers = TraceRecorder.readProperties(message.resolveSibling(number + ".properties"));
+        if (TraceRecorder.hasContentType(headers, "multipart/")) {
+            return new Result(
+                    number, Result.SKIPPED, List.of(), "a multipart form is not recorded as the client sent it");
+        }
+        TraceRecorder.Reply response;
+        try {
+            response = http.send(client, request, headers, Files.readAllBytes(message), timeout);
+        } catch (HttpConnectTimeoutException e) {
+            throw noConnection(http, e);
+        } catch (HttpTimeoutException e) {
+            return new Result(number, Result.DIFFERENT, List.of(), "no answer within " + timeout + " millis");
+        } catch (IOException e) {
+            throw noConnection(http, e);
+        }
+        List<ReplyComparison.Difference> differences = comparison.compareResponse(recorded, response, request.method());
+        if (!differences.isEmpty()) {
+            return new Result(number, Result.DIFFERENT, differences, null);
+        }
+        return new Result(
+                number, Result.SAME, List.of(),
+                recorded.isFailed()
+                        ? "status code " + response.headers().get(TraceRecorder.HTTP_CODE) + ", the body was not recorded"
+                        : null);
+    }
+
+    private static CliException noConnection(HttpRoute http, IOException e) {
+        // the next messages would fail as well
+        return CliException.failure("No answer from the HTTP server " + http.server() + ": "
+                                    + (e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName()));
+    }
+
     /** The headers of a message, from the properties file next to it. */
     private static JsonArray headers(Path message) throws IOException {
         JsonArray answer = new JsonArray();
-        Path file = message.resolveSibling(name(message) + ".properties");
-        if (Files.isRegularFile(file)) {
-            Properties properties = new Properties();
-            try (InputStream is = Files.newInputStream(file)) {
-                properties.load(is);
-            }
-            properties.stringPropertyNames().stream().sorted().forEach(key -> {
-                JsonObject header = new JsonObject();
-                header.put("key", key);
-                header.put("value", properties.getProperty(key));
-                answer.add(header);
-            });
-        }
+        TraceRecorder.readProperties(message.resolveSibling(name(message) + ".properties")).forEach((key, value) -> {
+            JsonObject header = new JsonObject();
+            header.put("key", key);
+            header.put("value", value);
+            answer.add(header);
+        });
         return answer;
     }
 
     private void print(Result result) {
         printer().println(result.message() + "  " + result.status()
+                          + (result.request() != null ? "  " + cap(result.request()) : "")
                           + (result.reason() != null ? " (" + result.reason() + ")" : ""));
         result.differences().stream().limit(MAX_DIFFERENCES).forEach(d -> {
             printer().println("     " + d.where());
@@ -297,6 +374,9 @@ public class CamelReplayAction extends ActionBaseCommand {
             JsonObject jo = new JsonObject();
             jo.put("message", r.message());
             jo.put("status", r.status());
+            if (r.request() != null) {
+                jo.put("request", r.request());
+            }
             if (r.reason() != null) {
                 jo.put("reason", r.reason());
             }

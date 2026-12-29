@@ -1430,6 +1430,8 @@ Record the messages and the answers first: camel trace --save --with-reply.
 The replay really runs the route, so it refuses when the route calls external
 systems that are not stubbed. The exit code is 1 when an answer is different,
 and 2 when it refuses.
+A route that starts from platform-http, or is one of the Rest DSL, gets the
+recorded request over HTTP.
 
 Examples:
   camel trace shop --save=recordings/orders --route=orders --with-reply
@@ -7331,7 +7333,9 @@ Options:
                             as the tracer traced them, as a folder that camel
                             cmd send --body=file:<folder> sends again: 001.json
                             (or .xml, .txt) with the body and 001.properties
-                            with the headers. The messages may hold personal
+                            with the headers. Of a message that came in over
+                            HTTP also the request, as 001.request.properties,
+                            for camel cmd replay. The messages may hold personal
                             data and secrets: use --mask, and do not commit the
                             folder
       --route=<route>       The id of the route whose input messages --save

@@ -20,6 +20,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -104,6 +105,63 @@ final class ReplyComparison {
         return answer;
     }
 
+    /**
+     * What is not the same in the recorded answer of a route and the HTTP response the client gets now (CAMEL-29019).
+     * Of an exception, only the status code was recorded, as the server makes the response of it.
+     *
+     * @param method the method of the request
+     */
+    List<Difference> compareResponse(TraceRecorder.Reply recorded, TraceRecorder.Reply response, String method) {
+        int before = recordedCode(recorded);
+        int after = recordedCode(response);
+        boolean bodyRecorded = !recorded.isFailed() && !"HEAD".equalsIgnoreCase(method);
+        boolean empty = bodyRecorded && recorded.body().isBlank();
+        List<Difference> answer = new ArrayList<>();
+        // the server answers 204 when the route has no body, and some servers 200
+        if (before != after && !(empty && before == 200 && after == 204)) {
+            answer.add(new Difference("status code", String.valueOf(before), String.valueOf(after)));
+            if (bodyRecorded && !recorded.body().strip().equals(response.body().strip())) {
+                // another kind of answer, such as an error: as a whole
+                answer.add(new Difference("body", describe(recorded.body()), describe(response.body())));
+            }
+            return answer;
+        }
+        if (bodyRecorded) {
+            String type = header(recorded.headers(), "Content-Type");
+            String now = header(response.headers(), "Content-Type");
+            if (!empty && type != null && !sameContentType(type, now)) {
+                answer.add(new Difference("header Content-Type", type, now != null ? now : NONE));
+            }
+            if (!isJsonText(recorded.body(), response.body())) {
+                compareBody(recorded.body(), response.body(), answer);
+            }
+        }
+        return answer;
+    }
+
+    /** The same media type, and charset when both have one: a server can add the charset. */
+    private static boolean sameContentType(String recorded, String now) {
+        if (now == null) {
+            return false;
+        }
+        String before = recorded.toLowerCase(Locale.ROOT).replaceAll("[\\s\"]", "");
+        String after = now.toLowerCase(Locale.ROOT).replaceAll("[\\s\"]", "");
+        boolean charsets = before.contains("charset=") && after.contains("charset=");
+        return charsets ? before.equals(after) : before.replaceFirst(";.*", "").equals(after.replaceFirst(";.*", ""));
+    }
+
+    /** Whether the binding of the Rest DSL, which runs after the route, wrote the recorded text as a JSON text. */
+    private static boolean isJsonText(String recorded, String now) {
+        if (!now.strip().startsWith("\"")) {
+            return false;
+        }
+        try {
+            return recorded.equals(Jsoner.deserialize(now.strip()));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     /** The status code of an HTTP call that failed, or null when it failed before there was an answer. */
     static Integer statusCode(TraceRecorder.Reply reply) {
         if (reply.exceptionType().endsWith("HttpOperationFailedException") && reply.exceptionMessage() != null) {
@@ -159,7 +217,7 @@ final class ReplyComparison {
     }
 
     private static String describe(String body) {
-        return body.isEmpty() ? "(an empty body)" : body;
+        return body.isBlank() ? "(an empty body)" : body;
     }
 
     private void compareJson(String path, Object recorded, Object now, List<Difference> answer) {

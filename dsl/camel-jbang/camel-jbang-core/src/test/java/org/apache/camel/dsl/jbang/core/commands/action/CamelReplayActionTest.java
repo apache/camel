@@ -16,11 +16,18 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.action;
 
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
+import com.sun.net.httpserver.HttpServer;
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
@@ -189,5 +196,123 @@ class CamelReplayActionTest extends ActionCommandTestSupport {
                         e -> assertThat(e.getExitCode()).isEqualTo(CliExitCode.NOT_FOUND))
                 .hasMessageContaining("The routes are: orders");
         assertThat(sent).isEmpty();
+    }
+
+    @Test
+    void aRouteThatTakesHttpRequests() throws Exception {
+        List<String> requests = new CopyOnWriteArrayList<>();
+        HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        server.createContext("/", exchange -> {
+            String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            requests.add(exchange.getRequestMethod() + " " + exchange.getRequestURI() + " " + body + " "
+                         + exchange.getRequestHeaders().getFirst("country") + " "
+                         + exchange.getRequestHeaders().containsKey("full"));
+            boolean failed = body.contains("bad");
+            byte[] answer = (failed ? "" : "{\"id\":1}").getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(failed ? 500 : 200, failed ? -1 : answer.length);
+            exchange.getResponseBody().write(answer);
+            exchange.close();
+        });
+        server.start();
+        try {
+            String url = "http://127.0.0.1:" + server.getAddress().getPort();
+            JsonObject status = ExternalCallsTest.status(Map.of(), Map.of());
+            status.put("context", new JsonObject(Map.of("name", "shop")));
+            status.putAll(HttpRouteTest.status(url, "Camel", Map.of("orders", "platform-http:///orders/%7Bid%7D")));
+            writeStatusFile(TEST_PID, status);
+            structure = ExternalCallsTest.structure(ExternalCallsTest.route("orders", "platform-http:/orders/{id}"));
+            recordRequest(1, "", new TraceRecorder.Request("GET", "/orders/a%20b", "full=a|b"), "{\"id\": 1}");
+            recordRequest(2, "bad", new TraceRecorder.Request("POST", "/orders/2", null), "!No quantity");
+            recordRequest(3, "{}", new TraceRecorder.Request("POST", "/orders/3", null), "{\"id\": 3}");
+            recordRequest(4, "{}", new TraceRecorder.Request("POST", "/shipping/3", null), "ok");
+            record(5, "{}", "ok");
+
+            int exit = replay(Map.of(), "shop", "--endpoint=orders", "--from=" + dir);
+
+            assertThat(exit).isEqualTo(CliExitCode.FAILURE);
+            assertThat(printer.getStdout().lines()).containsExactly(
+                    "001  same  GET /orders/a%20b",
+                    "002  same  POST /orders/2 (status code 500, the body was not recorded)",
+                    "003  different  POST /orders/3",
+                    "     body /id",
+                    "       recorded  3",
+                    "       now       1",
+                    "004  different  POST /shipping/3 (route orders serves /orders/{id} only)",
+                    "005  skipped (no HTTP request was recorded: there is no 005.request.properties)",
+                    "2 of 4 the same (1 skipped)");
+            // a header that the server made of the query is left out, and a request of another route is not sent
+            assertThat(requests).containsExactly("GET /orders/a%20b?full=a%7Cb  DK false", "POST /orders/2 bad DK true",
+                    "POST /orders/3 {} DK true");
+            assertThat(sent).isEmpty();
+        } finally {
+            server.stop(0);
+        }
+
+        // the integration is gone
+        assertThatThrownBy(() -> replay(Map.of(), "shop", "--endpoint=orders", "--from=" + dir))
+                .isInstanceOf(CliException.class).hasMessageStartingWith("No answer from the HTTP server http://127.0.0.1:");
+    }
+
+    private void recordRequest(int number, String message, TraceRecorder.Request request, String reply) throws Exception {
+        record(number, message, reply);
+        TraceRecorder.write(dir, number, new TraceRecorder.Message(
+                "E" + number, message, Map.of("country", "DK", "full", "a|b", "id", "x"), null, request));
+    }
+
+    @Test
+    void anHttpRouteThatDoesNotAnswerInTime() throws Exception {
+        CountDownLatch done = new CountDownLatch(1);
+        HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        server.createContext("/", exchange -> {
+            try {
+                done.await(30, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            exchange.close();
+        });
+        server.start();
+        try {
+            JsonObject status = HttpRouteTest.status("http://127.0.0.1:" + server.getAddress().getPort(), "Camel",
+                    Map.of("orders", "platform-http:///orders"));
+            status.put("context", new JsonObject(Map.of("name", "shop")));
+            writeStatusFile(TEST_PID, status);
+            structure = ExternalCallsTest.structure(ExternalCallsTest.route("orders", "platform-http:/orders"));
+            recordRequest(1, "", new TraceRecorder.Request("GET", "/orders", null), "ok");
+
+            int exit = replay(Map.of(), "shop", "--endpoint=orders", "--from=" + dir, "--timeout=100");
+
+            assertThat(exit).isEqualTo(CliExitCode.FAILURE);
+            assertThat(printer.getStdout()).contains("001  different  GET /orders (no answer within 100 millis)");
+        } finally {
+            done.countDown();
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void anHttpRouteWithoutAServer() throws Exception {
+        structure = ExternalCallsTest.structure(ExternalCallsTest.route("orders", "platform-http:/orders"));
+        record(1, "{}", "ok");
+
+        assertThatThrownBy(() -> replay(Map.of(), "shop", "--endpoint=orders", "--from=" + dir))
+                .isInstanceOf(CliException.class)
+                .hasMessageStartingWith(
+                        "Route orders takes HTTP requests, but the port of the HTTP server of shop is not known");
+    }
+
+    @Test
+    void nothingCompared() throws Exception {
+        record(1, "{}", "ok");
+
+        JsonObject unread = answer("[Body is instance of java.io.InputStream]");
+        CamelReplayAction command = new CamelJBangMain().withPrinter(printer).command(new CamelReplayAction());
+        CommandLineTestHelper.parse(command, "shop", "--endpoint=orders", "--from=" + dir);
+        int exit = callWithResponses(command,
+                action -> "route-structure".equals(action.getString("action")) ? structure : unread);
+
+        assertThat(exit).isEqualTo(CliExitCode.FAILURE);
+        assertThat(printer.getStdout()).contains("001  skipped (the answer cannot be compared", "0 of 0 the same (1 skipped)");
     }
 }

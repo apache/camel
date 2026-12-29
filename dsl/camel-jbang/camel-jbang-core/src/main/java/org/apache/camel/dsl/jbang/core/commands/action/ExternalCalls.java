@@ -95,11 +95,11 @@ final class ExternalCalls {
         }
     }
 
-    private static JsonObject map(JsonObject parent, String key) {
+    static JsonObject map(JsonObject parent, String key) {
         return parent != null && parent.get(key) instanceof JsonObject child ? child : null;
     }
 
-    private static List<JsonObject> objects(JsonObject parent, String key) {
+    static List<JsonObject> objects(JsonObject parent, String key) {
         List<JsonObject> answer = new ArrayList<>();
         if (parent != null && parent.get(key) instanceof List<?> list) {
             for (Object o : list) {
