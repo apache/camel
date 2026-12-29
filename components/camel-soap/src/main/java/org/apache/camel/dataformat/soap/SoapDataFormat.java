@@ -237,7 +237,8 @@ public class SoapDataFormat extends JaxbDataFormat {
             }
         } else {
             LOG.warn("The SOAP data format has no contextPath and no JAXBContext, so it does not know the SOAP envelope"
-                     + " classes. Set contextPath to a package with an ObjectFactory or a jaxb.index file, or configure a JAXBContext.");
+                     + " classes. Set contextPath to a package with an ObjectFactory or a jaxb.index file, or configure a"
+                     + " JAXBContext that includes the SOAP envelope package.");
             return JAXBContext.newInstance();
         }
     }

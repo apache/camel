@@ -18,6 +18,7 @@ package org.apache.camel.dataformat.soap;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
@@ -33,6 +34,7 @@ import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.config.Property;
 import org.junit.jupiter.api.Test;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -65,16 +67,17 @@ class SoapDataFormatErrorMessageTest {
         String message = warnings.get(0);
         assertTrue(message.contains("contextPath"), message);
         assertTrue(message.contains("JAXBContext"), message);
-        assertTrue(message.contains("SOAP"), message);
+        assertTrue(message.contains("SOAP envelope package"), message);
         assertFalse(message.contains("contextPathIsClassName"), message);
     }
 
     @Test
     void doesNotWarnWhenConfigured() throws Exception {
-        assertEquals(List.of(), startupWarnings(new SoapDataFormat(GetCustomersByName.class.getPackageName())));
+        String path = GetCustomersByName.class.getPackageName();
+        assertEquals(List.of(), startupWarnings(new SoapDataFormat(path)));
 
         var soap = new SoapDataFormat();
-        soap.setContext(JAXBContext.newInstance(GetCustomersByName.class));
+        soap.setContext(JAXBContext.newInstance(path + ":org.xmlsoap.schemas.soap.envelope"));
         assertEquals(List.of(), startupWarnings(soap));
     }
 
@@ -90,6 +93,7 @@ class SoapDataFormatErrorMessageTest {
                 }
             }
         };
+        await().atMost(30, TimeUnit.SECONDS).until(logger.getContext()::isStarted);
         appender.start();
         logger.addAppender(appender);
         try (var camel = new DefaultCamelContext(); soap) {
