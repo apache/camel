@@ -159,7 +159,7 @@ camel explain hello.yaml --verbose --catalog-context
 
 TIP: Use `--format=markdown` for structured output with headers, lists, and code blocks.
 
-[summary="camel overview from sources: entry points, routes, flows, error handling, message bodies, external systems, findings, architecture; --format=json",summary-hash=2bb4aee5]
+[summary="camel overview from sources: entry points, routes, flows, error handling, message bodies, external systems, findings, architecture; --format=json",summary-hash=d8b1314a]
 == Project overview
 
 Where `camel explain` explains one route, `camel overview` gives a high-level view of all the integrations in
@@ -185,7 +185,8 @@ a project directory, read from the route sources (no running integration needed)
   from the component labels of the Camel catalog;
 * *findings*: a `direct`, `seda` or `disruptor` endpoint that no route consumes (by the same rules as
   `camel validate`), also when a dead letter channel or an `onException` sends there, routes that call each
-  other in a cycle, duplicate route ids, routes without a description, a step that reads a body the route can
+  other in a cycle, duplicate route ids in an application (a folder with an `application.properties` or a build file,
+  such as `pom.xml`, is an application of its own), routes without a description, a step that reads a body the route can
   never have (`body-never-set`, such as a `jsonpath` or an `unmarshal` in a route a timer calls, with the same message
   as `camel validate`), and mistakes in the error handling:
   a route that receives the failures of an error handler and uses that error handler too (a failure in it
