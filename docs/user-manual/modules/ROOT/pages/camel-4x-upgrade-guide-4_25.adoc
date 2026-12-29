@@ -360,9 +360,10 @@ A test or a log alert that checks the old messages or the exception type can nee
 [.upgrade-impact-breaking]#Breaking#
 
 Chaining a second `onCompletion()` onto an `onCompletion()` (for example a global `onCompletion()` or one on a
-`routeConfiguration()`, with or without `end()`, or inside a route without closing the first one with `end()`)
-previously nested the second `onCompletion` inside the first, where it did not run as its own completion callback.
-This now throws an `IllegalArgumentException`. Write each global or route configuration `onCompletion()` as its own
+`routeConfiguration()`, with or without `end()`, or inside a route without closing the first one with `end()`), or
+nesting an `onCompletion` inside another `onCompletion` in XML or YAML routes and route configurations, previously
+nested the second `onCompletion` inside the first, where it did not run as its own completion callback.
+This now throws an `IllegalArgumentException`. Write each global or route configuration `onCompletion` as its own
 statement, and inside a route close the previous `onCompletion()` with `end()` before starting the next one.
 
 === camel-core - java() of the bean factory DSL uses the java language

@@ -485,6 +485,16 @@ public final class RouteDefinitionHelper {
         initParentAndErrorHandlerBuilder(context, route, errorHandler, onExceptions);
         // validate top-level violations
         validateTopLevel(route.getOutputs());
+        // also validate global and route configuration onCompletions (XML/YAML load them via setOnCompletions,
+        // bypassing addOutput, and their children need initParent before parent checks run)
+        if (onCompletions != null) {
+            for (OnCompletionDefinition global : onCompletions) {
+                if (global.getOutputs() != null && !global.getOutputs().isEmpty()) {
+                    initParent(global);
+                    validateTopLevel(global.getOutputs());
+                }
+            }
+        }
         // then interceptors
         initInterceptors(context, route, abstracts, upper, intercepts, interceptFromDefinitions,
                 interceptSendToEndpointDefinitions);

@@ -16,9 +16,15 @@
  */
 package org.apache.camel.processor;
 
+import java.io.StringReader;
+import java.util.List;
+
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.builder.RouteConfigurationBuilder;
+import org.apache.camel.model.RouteConfigurationDefinition;
+import org.apache.camel.model.RouteDefinition;
+import org.apache.camel.xml.in.ModelParser;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -174,5 +180,86 @@ public class OnCompletionGlobalEndTest extends ContextTestSupport {
         template.send("direct:start", ex -> ex.getMessage().setBody("boom"));
 
         assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testXmlRouteNestedOnCompletionRejected() throws Exception {
+        String xml = """
+                <routes xmlns="http://camel.apache.org/schema/spring">
+                    <route id="nested">
+                        <from uri="direct:start"/>
+                        <onCompletion onCompleteOnly="true">
+                            <to uri="mock:ok"/>
+                            <onCompletion onFailureOnly="true">
+                                <to uri="mock:fail"/>
+                            </onCompletion>
+                        </onCompletion>
+                        <to uri="mock:result"/>
+                    </route>
+                </routes>
+                """;
+        List<RouteDefinition> routes = new ModelParser(new StringReader(xml)).parseRoutesDefinition().orElseThrow().getRoutes();
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> {
+            context.addRouteDefinitions(routes);
+            context.start();
+        });
+        assertTrue(e.getMessage().contains("cannot be nested inside another onCompletion"), e.getMessage());
+    }
+
+    @Test
+    public void testXmlRouteConfigurationNestedOnCompletionRejected() throws Exception {
+        String xml = """
+                <routeConfigurations xmlns="http://camel.apache.org/schema/spring">
+                    <routeConfiguration id="cfg">
+                        <onCompletion onCompleteOnly="true">
+                            <to uri="mock:ok"/>
+                            <onCompletion onFailureOnly="true">
+                                <to uri="mock:fail"/>
+                            </onCompletion>
+                        </onCompletion>
+                    </routeConfiguration>
+                </routeConfigurations>
+                """;
+        List<RouteConfigurationDefinition> configs = new ModelParser(new StringReader(xml))
+                .parseRouteConfigurationsDefinition().orElseThrow().getRouteConfigurations();
+        context.addRouteConfigurations(configs);
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start").routeConfigurationId("cfg").to("mock:result");
+            }
+        }));
+        assertTrue(e.getMessage().contains("cannot be nested inside another onCompletion"), e.getMessage());
+    }
+
+    @Test
+    public void testXmlRouteConfigurationNestedOnCompletionRejectedWithRouteOnCompletion() throws Exception {
+        String xml = """
+                <routeConfigurations xmlns="http://camel.apache.org/schema/spring">
+                    <routeConfiguration id="cfg">
+                        <onCompletion onCompleteOnly="true">
+                            <to uri="mock:ok"/>
+                            <onCompletion onFailureOnly="true">
+                                <to uri="mock:fail"/>
+                            </onCompletion>
+                        </onCompletion>
+                    </routeConfiguration>
+                </routeConfigurations>
+                """;
+        List<RouteConfigurationDefinition> configs = new ModelParser(new StringReader(xml))
+                .parseRouteConfigurationsDefinition().orElseThrow().getRouteConfigurations();
+        context.addRouteConfigurations(configs);
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start")
+                        .routeConfigurationId("cfg")
+                        .onCompletion().to("mock:route").end()
+                        .to("mock:result");
+            }
+        }));
+        assertTrue(e.getMessage().contains("cannot be nested inside another onCompletion"), e.getMessage());
     }
 }
