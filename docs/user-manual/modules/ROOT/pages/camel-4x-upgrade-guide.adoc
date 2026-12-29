@@ -133,18 +133,69 @@ For example, to upgrade from 4.18.x (LTS) to 4.22.x (LTS):
 To stay on an LTS line, read only the patch release sections of its guide, from the release you use up to the release
 you upgrade to.
 
+=== Listing the entries that concern your project
+
+The guides between two releases have hundreds of entries, and most of them are about components your application does
+not use. The `camel update check` command of the xref:camel-jbang.adoc[Camel CLI] (since Camel 4.25) reads your project
+and lists the entries that concern it, the breaking changes first. It changes nothing. Run it from the project directory
+that has the `pom.xml`:
+
+[source,bash]
+----
+camel update check 4.25.0
+camel update check 4.25.0 --details
+----
+
+With `--details` you get the whole text of the entries. The command also lists the security advisories that the upgrade
+fixes, the components in use that are removed or deprecated, and the Java version the newer release needs. A component
+that only another library brings in is not seen, so the guides stay the reference. See
+xref:camel-jbang-projects.adoc#_checking_an_update[Checking an update].
+
 == Upgrading with an AI coding assistant
 
 The guides are written to be read by people and AI coding assistants alike. Most entries are under a heading that
 names the component or topic (such as `camel-kafka`), and say what changed and what to change in your application.
 
-To let an AI coding assistant help with an upgrade, point it at the guides between the release you use and the release
-you upgrade to (such as the 4.19 to 4.22 guides for an upgrade from 4.18.x to 4.22.x), and ask it to apply the entries
-that concern your project. Review and test the result as you would any other change.
+To let an AI coding assistant help with an upgrade, give it the entries that concern your project, and ask it to apply
+them. Review and test the result as you would any other change. The assistant can get the entries in several ways:
 
-The xref:camel-jbang-mcp.adoc[Camel MCP server] comes with the guides of its release: its
-`camel_migration_guide_search` tool searches them for a component or a term, and its `camel_migration_recipes` tool
-returns the commands that run the upgrade recipes.
+* *Camel CLI*: `camel update check <version> --json --details` prints them as one JSON document (since Camel 4.25).
+* *Camel MCP server*: the `camel_migration_check` tool of the xref:camel-jbang-mcp.adoc[Camel MCP server] gives the same
+  report for a project directory (since Camel 4.25). Its `camel_migration_guide_search` tool searches the guides for a
+  component or a term, and its `camel_migration_recipes` tool returns the commands that run the upgrade recipes.
+* *The guides as JSON*: the `camel-catalog` JAR has every 4.x guide as data (since Camel 4.25), which the CLI, the MCP
+  server and the Camel TUI use too. See <<The upgrade guides as JSON>>.
+* *llms.txt*: point the assistant at `+https://camel.apache.org/llms/upgrade.md+`, which tells it all of this, and the
+  steps of an upgrade.
+* *The guides themselves*: point the assistant at the guides between the release you use and the release you upgrade to,
+  such as the 4.19 to 4.22 guides for an upgrade from 4.18.x to 4.22.x. Every guide is also a Markdown page: replace
+  `.html` with `.md` in its URL.
+
+The first three are the recommended ways for an AI assistant: it gets only the entries that concern the project, and can
+apply each of them to your code. The <<Camel Upgrade Recipes>> only make the changes that can be automated. You can use
+both, such as the recipes first and the assistant for the rest.
+
+=== The upgrade guides as JSON
+
+The `org.apache.camel:camel-catalog` JAR has the 4.x guides up to its own release in
+`org/apache/camel/catalog/upgrade-guides/`: an `index.json`, and a file per guide with its entries. Use the JAR of the
+release you upgrade to, or of a newer one. An entry has:
+
+[cols="1m,3",options="header"]
+|===
+| Field | Description
+
+| id | The identifier of the entry.
+| from, to | The upgrade the entry is about, such as `4.23` and `4.24`, or `4.22.2` and `4.22.3` for a patch release.
+| change | The identifier of the change. Entries with the same value are the same change, such as one that is also in a
+  patch release of an LTS line.
+| title | The heading of the entry.
+| components | The artifacts the entry is about, such as `camel-kafka`. Not set for an entry about no single module.
+| kind | `change`, `deprecation` or `removal`.
+| impact | `breaking`, `behavior`, `deprecation` or `info`, see <<Impact of an entry>>.
+| summary, text | The first sentence, and the whole entry as Markdown.
+| url | The entry on the Camel website.
+|===
 
 == Camel Upgrade Recipes
 

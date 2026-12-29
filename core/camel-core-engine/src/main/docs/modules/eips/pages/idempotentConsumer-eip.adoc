@@ -167,7 +167,7 @@ of the repositories listed above. `FileIdempotentRepository` keeps the ids in a 
 property, such as when you declare the repository as a bean in YAML. The
 xref:ROOT:file-component.adoc#_using_a_file_based_idempotent_repository[File] component has an example.
 
-[summary="skipDuplicate=false lets duplicates through with the CamelDuplicateMessage property, then a choice logs them; Java, XML, YAML",summary-hash=5678bbce]
+[summary="skipDuplicate=false lets duplicates through with the CamelDuplicateMessage property, then a choice logs them; Java, XML, YAML",summary-hash=5209f0a6]
 === Handling the duplicates in the route
 
 By default, a duplicate is skipped. When `skipDuplicate` is `false`, a duplicate goes through the idempotent consumer
@@ -247,3 +247,7 @@ YAML::
                           uri: mock:result
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-idempotentConsumer.png["Diagram: from direct:start to an idempotent consumer on the header messageId, with a choice in it: a duplicate is logged, and otherwise the message goes to mock:result",716]

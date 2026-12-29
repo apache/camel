@@ -13,7 +13,7 @@ you to combine a number of messages into a single message.
 
 How do we combine the results of individual, but related, messages so that they can be processed as a whole?
 
-image::eip/Aggregator.gif[image]
+image::eip/Aggregator.gif["Three messages with an inventory item each go through an aggregator, and come out as one inventory order"]
 
 Use a stateful filter, an Aggregator, to collect and store individual messages until a complete set of related messages has been received. Then, the Aggregator publishes a single message distilled from the individual messages.
 
@@ -164,7 +164,7 @@ class ArrayListAggregationStrategy implements AggregationStrategy {
 TIP: The `org.apache.camel.builder.AggregationStrategies` is a builder that can
 be used for creating commonly used aggregation strategies without having to create a class.
 
-[summary="Several routes send to one direct endpoint; correlate on an orderId header, completionSize(2) and completionTimeout; Java, XML, YAML",summary-hash=436a321d]
+[summary="Several routes send to one direct endpoint; correlate on an orderId header, completionSize(2) and completionTimeout; Java, XML, YAML",summary-hash=aee343b1]
 === Aggregating messages from several sources
 
 The aggregator is a step of one route. To combine messages that arrive on different endpoints, such as two JMS topics
@@ -249,6 +249,10 @@ YAML::
       type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
 ----
 ====
+
+How the routes above are connected, drawn by Camel:
+
+image::eip/route-aggregate.png["Diagram: the routes from the topics orders and payments both send to a third route, from direct:combine, which aggregates",480]
 
 [summary="GroupedExchangeAggregationStrategy with constant(true) and completionTimeout; result is a List of exchanges in the body; Java, XML, YAML",summary-hash=02ee3b6b]
 === Aggregate by grouping exchanges

@@ -25,7 +25,7 @@ include::partial$eip-options.adoc[]
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
-[summary="loadBalance with roundRobin over seda:x, seda:y and seda:z; roundRobinLoadBalancer in Java, XML and YAML",summary-hash=cc23dbc2]
+[summary="loadBalance with roundRobin over seda:x, seda:y and seda:z; roundRobinLoadBalancer in Java, XML and YAML",summary-hash=2f388834]
 == Example
 
 We want to load balance between three endpoints in round-robin mode.
@@ -79,3 +79,7 @@ YAML::
                   uri: seda:z
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-roundRobinLoadBalancer.png["Diagram: from direct:start to a load balancer with seda:x, seda:y and seda:z next to each other",760]

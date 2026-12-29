@@ -1090,7 +1090,7 @@ cached; `--fresh` reads it again from the internet.
 
 TIP: Run `camel version list --help` for all options.
 
-[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=89627118]
+[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=de61349f]
 == Checking an update
 
 Before you upgrade, see what the newer Camel version brings for your project. The command only reads the project, and
@@ -1116,8 +1116,9 @@ Give a line, such as `4.22`, for its newest release.
 
 What the project uses comes from the Camel dependencies of its `pom.xml` and from its route files. The project is not
 built, so a component that only another library brings in is not seen. The Camel version in use comes from the `pom.xml`,
-or from `camel.jbang.camel-version` in `application.properties`. When neither has it, such as for a Quarkus project, give
-it with `--from`:
+with its modules and parents, or from `camel.jbang.camel-version` in `application.properties`. When the files of a Maven
+project do not have it, it is looked up in the Maven repositories: in a parent outside of the project, and in the BOMs
+that the project imports, such as the `quarkus-camel-bom` of a Camel Quarkus project. You can also give it with `--from`:
 
 [source,bash]
 ----
@@ -1136,11 +1137,12 @@ camel update check 4.24.0 --from=4.18.2
 |===
 
 For a running integration, the xref:camel-jbang-tui-observe.adoc#_upgrade[Upgrade] tab of the Camel TUI has the same
-report.
+report. An AI coding assistant gets it with the `camel_migration_check` tool of the
+xref:camel-jbang-mcp.adoc[Camel MCP server].
 
-Everything comes from the catalog of the Camel CLI, so the check works offline. Only for a Camel version that was released
-after the Camel CLI, the catalog of that version is downloaded. Use `camel dependency audit` to also check the other
-libraries of the project for known vulnerabilities.
+What the upgrade brings comes from the catalog of the Camel CLI, so the check works offline when the project has its
+Camel version. Only for a Camel version that was released after the Camel CLI, the catalog of that version is downloaded.
+Use `camel dependency audit` to also check the other libraries of the project for known vulnerabilities.
 
 [summary="camel update list and run with Camel Upgrade Recipes or LTS recipes; no downgrade, --download=false, --dry-run, rewrite-maven-plugin version",summary-hash=e4f75670]
 == Automated updates (OpenRewrite)

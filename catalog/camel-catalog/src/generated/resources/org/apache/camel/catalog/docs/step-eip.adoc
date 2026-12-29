@@ -9,7 +9,7 @@
 Camel supports the http://www.enterpriseintegrationpatterns.com/PipesAndFilters.html[Pipes and Filters]
 from the xref:enterprise-integration-patterns.adoc[EIP patterns] in various ways.
 
-image::eip/PipesAndFilters.gif[image]
+image::eip/PipesAndFilters.gif["An incoming order goes through the filters decrypt, authenticate and de-dup, connected by pipes, and comes out as a clean order"]
 
 With Camel, you can group your processing across multiple independent EIPs
 which can then be chained together in a logical unit, called a _step_.
@@ -44,7 +44,7 @@ include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
 
-[summary="Group processors into a named step: step(name) with end() in Java, the step tag with id in XML, the step node (not steps) in YAML; multiple steps",summary-hash=48898deb]
+[summary="Group processors into a named step: step(name) with end() in Java, the step tag with id in XML, the step node (not steps) in YAML; multiple steps",summary-hash=c00e2401]
 == Using Step EIP
 
 [tabs]
@@ -105,6 +105,10 @@ In YAML, you use the `step:` node, **not** `steps:`.
 ----
 
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-step.png["Diagram: from the queue SomeQueue to a step with a bean and the queue OutputQueue in it, and then to direct:bar",268]
 
 You can have multiple steps:
 

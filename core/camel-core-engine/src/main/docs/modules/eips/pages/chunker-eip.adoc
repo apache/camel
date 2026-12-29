@@ -144,7 +144,7 @@ An empty text, a text of whitespace only, a `null` body and a document in which 
 scanned PDF without a text layer) give an empty `List`. A document that the parser cannot read, such as a damaged PDF,
 fails the exchange.
 
-[summary="Split the List and embed each segment with openai:embeddings, keeping the text in a variable; YAML, Java and XML",summary-hash=ea205209]
+[summary="Split the List and embed each segment with openai:embeddings, keeping the text in a variable; YAML, Java and XML",summary-hash=add407a3]
 === One segment at a time
 
 Split the `List` with the xref:split-eip.adoc[Split EIP], for example to embed each segment and store it with its
@@ -210,6 +210,10 @@ XML::
 </route>
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-chunker.png["Diagram: from direct:index to the chunker, and then a split with a variable, the call for the embeddings and direct:store in it",268]
 
 [summary="Batch endpoints openai:embeddings, langchain4j-embeddings, langchain4j-ingest with documentIdHeader; filter out an empty List first",summary-hash=2b8b3c63]
 === All the segments at once

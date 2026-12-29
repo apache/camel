@@ -27,7 +27,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
+import java.util.function.Function;
 
+import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.maven.artifact.versioning.ArtifactVersion;
 import org.apache.maven.artifact.versioning.ComparableVersion;
 import org.apache.maven.artifact.versioning.DefaultArtifactVersion;
@@ -47,8 +49,12 @@ import org.apache.maven.model.io.xpp3.MavenXpp3Reader;
  * The Camel version of a Maven project, read from its pom.xml, the pom.xml of its modules and of its parents in the
  * project, without Maven and without downloading anything. These are the versions that the upgrade recipes change: the
  * Camel and Camel Spring Boot dependencies, BOMs, plugins and parents, and the version properties that the LTS recipes
- * set, with the profiles that are active by default. A version that is not in these files (such as in a parent pom from
- * a Maven repository, or in a profile that is activated otherwise) is not seen.
+ * set, with the profiles that are active by default. A version that is not in these files (such as in a profile that is
+ * activated otherwise) is not seen.
+ * <p/>
+ * With {@link #read(Path, Function)}, a project without a Camel version in its files is also looked up in the Maven
+ * repositories: in its parents that are outside of the project, and in the BOMs it imports, such as the
+ * {@code quarkus-camel-bom} of a Camel Quarkus project.
  */
 final class ProjectCamelVersion {
 
@@ -62,6 +68,8 @@ final class ProjectCamelVersion {
     private static final int MAX_PROFILE_POMS = 4;
     // how deep the modules and the parents are followed
     private static final int MAX_DEPTH = 10;
+    // how deep the BOMs that a BOM imports are followed
+    private static final int MAX_BOM_DEPTH = 3;
 
     /**
      * A Camel version of the project.
@@ -90,8 +98,15 @@ final class ProjectCamelVersion {
         }
     }
 
-    // a pom.xml of the project
-    private record Pom(Model model, Path path) {
+    /** The newest Camel version of a project, and its Camel dependencies as {@code groupId:artifactId}. */
+    record Project(Optional<Found> version, Set<String> dependencies) {
+    }
+
+    // a pom.xml of the project, or a pom of a Maven repository, which has its coordinates
+    private record Pom(Model model, Path path, String gav) {
+        Pom(Model model, Path path) {
+            this(model, path, null);
+        }
     }
 
     private final Path root;
@@ -100,8 +115,32 @@ final class ProjectCamelVersion {
     // the Camel dependencies of the project, as groupId:artifactId
     private final Set<String> artifacts = new LinkedHashSet<>();
 
-    private ProjectCamelVersion(Path root) {
+    // finds a pom in the Maven repositories, or null to only look at the files of the project
+    private final Function<MavenGav, Path> repository;
+    // the BOMs of the Maven repositories that were looked at
+    private final Set<String> boms = new HashSet<>();
+
+    private ProjectCamelVersion(Path root, Function<MavenGav, Path> repository) {
         this.root = root;
+        this.repository = repository;
+    }
+
+    /**
+     * The newest Camel version of the project, and its Camel dependencies. The Maven repositories are only used when
+     * the files of the project have no Camel version.
+     *
+     * @param pom        the pom.xml of the project
+     * @param repository finds a pom in the Maven repositories, or returns null when they do not have it
+     */
+    static Project read(Path pom, Function<MavenGav, Path> repository) {
+        Path path = pom.toAbsolutePath().normalize();
+        ProjectCamelVersion detector = new ProjectCamelVersion(path.getParent(), null);
+        detector.scan(path, 0);
+        if (detector.found.isEmpty() && repository != null) {
+            detector = new ProjectCamelVersion(path.getParent(), repository);
+            detector.scan(path, 0);
+        }
+        return new Project(detector.newest(), detector.artifacts);
     }
 
     /**
@@ -110,11 +149,12 @@ final class ProjectCamelVersion {
      * @param pom the pom.xml of the project
      */
     static Optional<Found> detect(Path pom) {
-        Path dir = pom.toAbsolutePath().normalize().getParent();
-        ProjectCamelVersion detector = new ProjectCamelVersion(dir);
-        detector.scan(pom.toAbsolutePath().normalize(), 0);
+        return read(pom, null).version();
+    }
+
+    private Optional<Found> newest() {
         Found answer = null;
-        for (Found f : detector.found) {
+        for (Found f : found) {
             // a range without an upper bound is newer than any version
             if (answer == null || !answer.unbounded()
                     && (f.unbounded()
@@ -123,19 +163,6 @@ final class ProjectCamelVersion {
             }
         }
         return Optional.ofNullable(answer);
-    }
-
-    /**
-     * The Camel dependencies that the project declares, as {@code groupId:artifactId}, without the ones that are only
-     * managed (in dependencyManagement). They are read from the same files as the version.
-     *
-     * @param pom the pom.xml of the project
-     */
-    static Set<String> dependencies(Path pom) {
-        Path path = pom.toAbsolutePath().normalize();
-        ProjectCamelVersion detector = new ProjectCamelVersion(path.getParent());
-        detector.scan(path, 0);
-        return detector.artifacts;
     }
 
     private void scan(Path pom, int depth) {
@@ -228,10 +255,87 @@ final class ProjectCamelVersion {
                 }
             }
         }
+        if (repository != null && found.isEmpty()) {
+            imports(chain, active, properties, 0);
+        }
+    }
+
+    /**
+     * Looks for the Camel version in the BOMs that the poms import, such as the quarkus-camel-bom. The ones named after
+     * Camel are first, and the others are only looked at when these have none.
+     */
+    private void imports(List<Pom> chain, Set<Path> active, Properties properties, int depth) {
+        List<MavenGav> camel = new ArrayList<>();
+        List<MavenGav> others = new ArrayList<>();
+        for (Pom p : chain) {
+            for (ModelBase base : bases(p.model(), active.contains(p.path()))) {
+                if (base.getDependencyManagement() == null) {
+                    continue;
+                }
+                for (Dependency d : base.getDependencyManagement().getDependencies()) {
+                    MavenGav gav = "import".equals(d.getScope())
+                            ? pomGav(resolve(properties, d.getGroupId()), resolve(properties, d.getArtifactId()),
+                                    resolve(properties, d.getVersion()))
+                            : null;
+                    if (gav != null) {
+                        (gav.getArtifactId().contains("camel") ? camel : others).add(gav);
+                    }
+                }
+            }
+        }
+        for (List<MavenGav> gavs : List.of(camel, others)) {
+            for (MavenGav gav : gavs) {
+                if (found.isEmpty()) {
+                    bom(gav, depth);
+                }
+            }
+        }
+    }
+
+    // the Camel version that a BOM of a Maven repository manages
+    private void bom(MavenGav gav, int depth) {
+        Pom bom = boms.add(name(gav)) ? outside(gav) : null;
+        if (bom == null) {
+            return;
+        }
+        List<Pom> chain = chain(bom);
+        Properties properties = properties(chain, Set.of());
+        for (Pom p : chain) {
+            if (p.model().getDependencyManagement() != null) {
+                for (Dependency d : p.model().getDependencyManagement().getDependencies()) {
+                    if (CAMEL_GROUP_IDS.contains(resolve(properties, d.getGroupId()))) {
+                        add(resolve(properties, d.getVersion()), "Camel", name(gav));
+                    }
+                }
+            }
+        }
+        if (depth < MAX_BOM_DEPTH) {
+            imports(chain, Set.of(), properties, depth + 1);
+        }
+    }
+
+    /** The pom in the Maven repositories, or null when they do not have it. */
+    private Pom outside(MavenGav gav) {
+        Path path = repository.apply(gav);
+        Model model = path != null ? load(path) : null;
+        return model != null ? new Pom(model, path, name(gav)) : null;
+    }
+
+    private static String name(MavenGav gav) {
+        return gav.getGroupId() + ":" + gav.getArtifactId() + ":" + gav.getVersion();
+    }
+
+    // null when a part is not known, or the version is a range
+    private static MavenGav pomGav(String groupId, String artifactId, String version) {
+        if (groupId == null || artifactId == null || version == null || !isVersion(version)
+                || (groupId + artifactId).contains("${")) {
+            return null;
+        }
+        return MavenGav.fromCoordinates(groupId, artifactId, version, "pom", null);
     }
 
     private String file(Pom pom) {
-        return root.relativize(pom.path()).toString();
+        return pom.gav() != null ? pom.gav() : root.relativize(pom.path()).toString();
     }
 
     private void dependencies(List<Dependency> dependencies, Properties properties, String file) {
@@ -294,37 +398,43 @@ final class ProjectCamelVersion {
     }
 
     /**
-     * The pom and its parents in the project (by relativePath, ../pom.xml by default), as far as the pom at the
-     * relative path is the parent.
+     * The pom and its parents: those in the project (by relativePath, ../pom.xml by default), as far as the pom at the
+     * relative path is the parent, and then those of the Maven repositories, when they are used.
      */
-    private static List<Pom> chain(Pom pom) {
+    private List<Pom> chain(Pom pom) {
         List<Pom> chain = new ArrayList<>();
         chain.add(pom);
         Set<Path> seen = new HashSet<>();
         seen.add(pom.path());
         Pom current = pom;
         for (int i = 0; i < MAX_DEPTH && current.model().getParent() != null; i++) {
-            Parent parent = current.model().getParent();
-            String relativePath = parent.getRelativePath();
-            if (relativePath == null || relativePath.isBlank()) {
+            current = parent(current);
+            if (current == null || !seen.add(current.path())) {
                 break;
             }
-            Path path = current.path().getParent().resolve(separators(relativePath)).normalize();
-            if (Files.isDirectory(path)) {
-                path = path.resolve("pom.xml");
-            }
-            if (!Files.isRegularFile(path) || !seen.add(path)) {
-                break;
-            }
-            Model parentModel = load(path);
-            if (parentModel == null || !isParent(parent, parentModel)) {
-                // Maven takes the parent from a Maven repository then
-                break;
-            }
-            current = new Pom(parentModel, path);
             chain.add(current);
         }
         return chain;
+    }
+
+    // the parent of the pom, or null when it is not found
+    private Pom parent(Pom pom) {
+        Parent parent = pom.model().getParent();
+        String relativePath = parent.getRelativePath();
+        if (pom.gav() == null && relativePath != null && !relativePath.isBlank()) {
+            Path path = pom.path().getParent().resolve(separators(relativePath)).normalize();
+            if (Files.isDirectory(path)) {
+                path = path.resolve("pom.xml");
+            }
+            Model model = Files.isRegularFile(path) ? load(path) : null;
+            if (model != null && isParent(parent, model)) {
+                return new Pom(model, path);
+            }
+        }
+        // Maven takes the parent from a Maven repository then
+        MavenGav gav = repository != null
+                ? pomGav(parent.getGroupId(), parent.getArtifactId(), parent.getVersion()) : null;
+        return gav != null ? outside(gav) : null;
     }
 
     // whether the pom is the parent: the same group id, artifact id and version

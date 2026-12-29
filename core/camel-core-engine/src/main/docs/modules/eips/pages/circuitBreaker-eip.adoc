@@ -12,7 +12,7 @@ The software-based circuit breaker works on the same notion, by encapsulating
 the operation and monitoring it for failures. The Circuit Breaker pattern operates in
 three states, as illustrated in the following figure:
 
-image::eip/CircuitBreaker.png[image]
+image::eip/CircuitBreaker.png["The states of a circuit breaker: closed goes to open when the breaker trips, open goes to half open to attempt a reset, and half open goes back to closed on a reset or to open when it trips again"]
 
 The states are as follows:
 
@@ -52,7 +52,7 @@ breaker reports `OPEN` although it was attempted; use the rejected property to k
 The caught exception is available in the fallback, for example as `${exception.message}` in the Simple language.
 The example under _Using the exchange properties in the fallback_ below uses these properties.
 
-[summary="circuitBreaker protecting a slow HTTP call with an inlined onFallback that returns a constant, in Java, XML and YAML",summary-hash=eb9dad89]
+[summary="circuitBreaker protecting a slow HTTP call with an inlined onFallback that returns a constant, in Java, XML and YAML",summary-hash=77a54007]
 == Example
 
 Below is an example route showing a circuit breaker endpoint that protects against
@@ -115,6 +115,10 @@ YAML::
             uri: mock:result
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-circuitBreaker.png["Diagram: from direct:start to a circuit breaker with the call of the slow service on the left and the onFallback branch with a transform on the right, and then to mock:result",538]
 
 [summary="onFallback with a choice on CamelCircuitBreakerResponseRejected to answer differently when the service is down; Java, XML, YAML",summary-hash=32a4e60d]
 === Using the exchange properties in the fallback

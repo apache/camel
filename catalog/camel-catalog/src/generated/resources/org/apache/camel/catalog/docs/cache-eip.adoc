@@ -171,7 +171,7 @@ Cache errors are handled gracefully:
 * If the cache write fails after a successful execution, the error is logged but does *not* propagate to the exchange.
 * Failed exchanges (those with an exception) are *never* cached.
 
-[summary="Auto-created in-memory store, ttl with keyValueRepository, and the expression clause form cache().simple(); Java, XML, YAML",summary-hash=5ba39e41]
+[summary="Auto-created in-memory store, ttl with keyValueRepository, and the expression clause form cache().simple(); Java, XML, YAML",summary-hash=59b436df]
 == Examples
 
 Cache with an auto-created in-memory store (zero config):
@@ -228,6 +228,10 @@ YAML::
             uri: direct:continue
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-cache.png["Diagram: from direct:start to a cache by product id, with the call of the product service in it, and then the steps after the cache",268]
 
 Cache with TTL and an explicit `KeyValueRepository`:
 

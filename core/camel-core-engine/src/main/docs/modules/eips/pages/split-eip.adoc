@@ -8,7 +8,7 @@
 
 How can we process a message if it contains multiple elements, each of which may have to be processed in a different way?
 
-image::eip/Sequencer.gif[image]
+image::eip/Sequencer.gif["A new order with three items goes through a splitter, and comes out as three messages with an order item each"]
 
 Use a Splitter to break out the composite message into a series of individual messages, each containing data related to one item.
 
@@ -28,7 +28,7 @@ include::partial$eip-options.adoc[]
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
-[summary="Splitting the body into lines with tokenize and a new-line token, sending each part to direct:b, in Java, XML and YAML",summary-hash=5022595f]
+[summary="Splitting the body into lines with tokenize and a new-line token, sending each part to direct:b, in Java, XML and YAML",summary-hash=b44c0c8e]
 == Using Split
 
 The following example shows how to take a request from the `direct:a` endpoint,
@@ -79,6 +79,10 @@ YAML::
                   uri: direct:b
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-split.png["Diagram: from direct:a to a split of the body by line, with direct:b in it",268]
 
 [summary="Default split by type: Collection, Map entries, arrays, Iterator, Iterable, NodeList, String by comma; delimiter=single; body() or simple",summary-hash=9638e8fa]
 === Splitting the message body

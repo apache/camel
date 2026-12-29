@@ -20,7 +20,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
@@ -30,6 +32,7 @@ import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
 import org.apache.camel.dsl.jbang.run.common.StringPrinter;
+import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
@@ -49,11 +52,17 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
     @TempDir
     Path project;
 
+    @TempDir
+    Path repositoryDir;
+
     // the Camel version of the CLI
     private String cliVersion = "4.24.0";
     private LocalDate today = LocalDate.of(2026, 12, 29);
     // the versions the catalog was downloaded for
     private final List<String> downloaded = new ArrayList<>();
+    // the poms of the Maven repositories, and those that were looked up
+    private final Map<String, Path> repository = new HashMap<>();
+    private final List<String> lookups = new ArrayList<>();
 
     @Test
     void projectWithAPom() throws Exception {
@@ -209,6 +218,99 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
         assertUsage(command("LATEST"), "must be a Camel version");
     }
 
+    @Test
+    void quarkusProjectHasTheVersionOfItsPlatform() throws Exception {
+        repository("io.quarkus.platform:quarkus-camel-bom:3.33.0", managed("org.apache.camel", "camel-direct", "4.18.2", ""));
+        projectPom("""
+                <properties><platform>3.33.0</platform></properties>
+                """ + managed("io.quarkus.platform", "quarkus-bom", "${platform}", IMPORT)
+                .replace("</dependencies></dependencyManagement>",
+                        dependency("io.quarkus.platform", "quarkus-camel-bom", "${platform}", IMPORT)
+                                                                   + "</dependencies></dependencyManagement>")
+                   + "<dependencies>" + dependency("org.apache.camel.quarkus", "camel-quarkus-kafka", null, "")
+                   + "</dependencies>");
+
+        assertThat(command("4.24.0").doCall()).isEqualTo(CliExitCode.OK);
+
+        assertThat(printer.getOutput())
+                .contains("Update from 4.18.2 (Camel in io.quarkus.platform:quarkus-camel-bom:3.33.0) to 4.24.0")
+                .contains("Uses: camel-kafka");
+        assertThat(printer.getStderr()).contains("camel update run 4.24.0 --runtime=quarkus --dry-run");
+        // the large BOM of Quarkus itself is not needed
+        assertThat(lookups).containsExactly("io.quarkus.platform:quarkus-camel-bom:3.33.0");
+    }
+
+    @Test
+    void aParentOutsideOfTheProject() throws Exception {
+        repository("com.acme:base:7", "<properties><camel.version>4.18.2</camel.version></properties>");
+        repository("com.acme:parent:1.0", "<parent><groupId>com.acme</groupId><artifactId>base</artifactId>"
+                                          + "<version>7</version></parent><dependencies>"
+                                          + dependency("org.apache.camel", "camel-ftp", null, "") + "</dependencies>");
+        projectPom("<parent><groupId>com.acme</groupId><artifactId>parent</artifactId><version>1.0</version></parent>"
+                   + "<dependencies>" + dependency("org.apache.camel", "camel-kafka", null, "") + "</dependencies>");
+
+        assertThat(command("4.24.0").doCall()).isEqualTo(CliExitCode.OK);
+
+        assertThat(printer.getOutput()).contains("Update from 4.18.2 (property camel.version in com.acme:base:7) to 4.24.0")
+                .contains("Uses: camel-ftp, camel-kafka");
+    }
+
+    @Test
+    void aBomThatImportsTheCamelBom() throws Exception {
+        repository("com.acme:bom:2", managed("com.acme", "camel-stack", "3", IMPORT));
+        repository("com.acme:camel-stack:3", "<properties><cv>4.18.2</cv></properties>"
+                                             + managed("org.apache.camel", "camel-bom", "${cv}", IMPORT));
+        projectPom(managed("com.acme", "bom", "2", IMPORT));
+
+        assertThat(command("4.24.0").doCall()).isEqualTo(CliExitCode.OK);
+
+        assertThat(printer.getOutput()).contains("Update from 4.18.2 (Camel in com.acme:camel-stack:3) to 4.24.0");
+    }
+
+    @Test
+    void theRepositoriesAreNotUsedWhenTheProjectHasTheVersion() throws Exception {
+        projectPom("<parent><groupId>com.acme</groupId><artifactId>parent</artifactId><version>1.0</version></parent>"
+                   + "<properties><camel.version>4.18.2</camel.version></properties>"
+                   + managed("com.acme", "bom", "2", IMPORT));
+
+        assertThat(command("4.24.0").doCall()).isEqualTo(CliExitCode.OK);
+
+        assertThat(lookups).isEmpty();
+    }
+
+    @Test
+    void aVersionThatIsNotFoundAnywhere() throws Exception {
+        projectPom("<parent><groupId>com.acme</groupId><artifactId>parent</artifactId><version>1.0</version></parent>"
+                   + managed("com.acme", "bom", "2", IMPORT));
+
+        assertUsage(command("4.24.0"), "Cannot find a Camel version in the pom.xml, its parents and the BOMs it imports");
+        assertThat(lookups).containsExactly("com.acme:parent:1.0", "com.acme:bom:2");
+    }
+
+    private static final String IMPORT = "<type>pom</type><scope>import</scope>";
+
+    private void projectPom(String content) throws Exception {
+        Files.writeString(project.resolve("pom.xml"), "<project>" + content + "</project>");
+    }
+
+    private void repository(String gav, String content) throws Exception {
+        String[] parts = gav.split(":");
+        Path file = Files.createDirectories(repositoryDir.resolve(parts[1])).resolve("the.pom");
+        Files.writeString(file, "<project><groupId>" + parts[0] + "</groupId><artifactId>" + parts[1]
+                                + "</artifactId><version>" + parts[2] + "</version>" + content + "</project>");
+        repository.put(gav, file);
+    }
+
+    private static String managed(String groupId, String artifactId, String version, String more) {
+        return "<dependencyManagement><dependencies>" + dependency(groupId, artifactId, version, more)
+               + "</dependencies></dependencyManagement>";
+    }
+
+    private static String dependency(String groupId, String artifactId, String version, String more) {
+        return "<dependency><groupId>" + groupId + "</groupId><artifactId>" + artifactId + "</artifactId>"
+               + (version != null ? "<version>" + version + "</version>" : "") + more + "</dependency>";
+    }
+
     private void assertUsage(UpdateCheck command, String message) {
         assertThatThrownBy(command::doCall).isInstanceOfSatisfying(CliException.class,
                 e -> assertThat(e.getExitCode()).isEqualTo(CliExitCode.USAGE)).hasMessageContaining(message);
@@ -250,6 +352,13 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
             protected CamelCatalog loadCatalog(String version) {
                 downloaded.add(version);
                 return new DefaultCamelCatalog(true);
+            }
+
+            @Override
+            protected Path pom(MavenGav gav) {
+                String name = gav.getGroupId() + ":" + gav.getArtifactId() + ":" + gav.getVersion();
+                lookups.add(name);
+                return repository.get(name);
             }
         };
         command.setCamelMain(new CamelJBangMain().withPrinter(printer));

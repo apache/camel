@@ -413,6 +413,17 @@ The catalog no longer has the `joor` model, and `joor` is no longer a value of t
 xref:components::language-component.adoc[Language] component and of the `language` option of the
 xref:components::controlbus-component.adoc[Control Bus] component. Use `java`.
 
+=== camel-core - nested onCompletion is rejected
+
+[.upgrade-impact-breaking]#Breaking#
+
+Chaining a second `onCompletion()` onto an `onCompletion()` (for example a global `onCompletion()` or one on a
+`routeConfiguration()`, with or without `end()`, or inside a route without closing the first one with `end()`), or an
+`onCompletion` nested inside another `onCompletion` in XML or YAML routes and route configurations, did not run as
+its own completion callback. This now throws an `IllegalArgumentException`. Write each global or route configuration
+`onCompletion` as its own statement, and inside a route close the previous `onCompletion()` with `end()` before
+starting the next one.
+
 === camel-core - Resequence EIP and camel-mock: two numbers are compared with their decimals
 
 [.upgrade-impact-behavior]#Behavior change#

@@ -485,6 +485,16 @@ public final class RouteDefinitionHelper {
         initParentAndErrorHandlerBuilder(context, route, errorHandler, onExceptions);
         // validate top-level violations
         validateTopLevel(route.getOutputs());
+        // also validate global and route configuration onCompletions (XML/YAML load them via setOnCompletions,
+        // bypassing addOutput, and their children need initParent before parent checks run)
+        if (onCompletions != null) {
+            for (OnCompletionDefinition global : onCompletions) {
+                if (global.getOutputs() != null && !global.getOutputs().isEmpty()) {
+                    initParent(global);
+                    validateTopLevel(global.getOutputs());
+                }
+            }
+        }
         // then interceptors
         initInterceptors(context, route, abstracts, upper, intercepts, interceptFromDefinitions,
                 interceptSendToEndpointDefinitions);
@@ -555,7 +565,9 @@ public final class RouteDefinitionHelper {
             RouteDefinition route = ProcessorDefinitionHelper.getRoute(child);
             boolean parentIsRoute = child.getParent() == route;
             boolean parentIsAlreadyTop = child.getParent() == null || child.getParent().isTopLevelOnly();
-            if (child.isTopLevelOnly() && !(parentIsRoute || parentIsAlreadyTop)) {
+            boolean nestedOnCompletion
+                    = child instanceof OnCompletionDefinition && child.getParent() instanceof OnCompletionDefinition;
+            if (nestedOnCompletion || (child.isTopLevelOnly() && !(parentIsRoute || parentIsAlreadyTop))) {
                 throw new IllegalArgumentException(topLevelViolationMessage(child.getParent(), child));
             }
             if (child.getOutputs() != null && !child.getOutputs().isEmpty()) {
@@ -568,6 +580,11 @@ public final class RouteDefinitionHelper {
      * The message of the error when a top-level only definition is added in the wrong place.
      */
     static String topLevelViolationMessage(ProcessorDefinition<?> parent, ProcessorDefinition<?> output) {
+        if (parent instanceof OnCompletionDefinition && output instanceof OnCompletionDefinition) {
+            return "An onCompletion cannot be nested inside another onCompletion. Write each global or route"
+                   + " configuration onCompletion() as its own statement (inside a route, close the previous"
+                   + " onCompletion() first with end()): " + output;
+        }
         if (parent instanceof SagaDefinition && output instanceof TransactedDefinition) {
             return "The transacted cannot be inside a saga, as it applies to the entire route. Place the transacted before"
                    + " the saga: " + output;

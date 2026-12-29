@@ -296,7 +296,7 @@ public class CamelTraceAction extends ActionBaseCommand {
         Set<String> seen = new HashSet<>();
         List<String> refused = new ArrayList<>();
         // with the replies: the messages the route has not answered yet, and why an answer is not there
-        Map<String, TraceRecorder.Message> pending = new LinkedHashMap<>();
+        Map<String, TraceRecorder.Entered> pending = new LinkedHashMap<>();
         List<String> noReply = new ArrayList<>();
         // the answers of external systems that a replay cannot give
         Set<String> notInFull = new LinkedHashSet<>();
@@ -344,7 +344,8 @@ public class CamelTraceAction extends ActionBaseCommand {
             Thread.sleep(250);
         }
 
-        for (TraceRecorder.Message m : pending.values()) {
+        for (TraceRecorder.Entered entered : pending.values()) {
+            TraceRecorder.Message m = entered.message();
             // the route was not done with these when the recording ended
             if (saved < count && m.refused() == null) {
                 saved++;

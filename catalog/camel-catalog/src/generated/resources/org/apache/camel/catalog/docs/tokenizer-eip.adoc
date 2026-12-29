@@ -46,7 +46,7 @@ The following tokenizers are supported:
 * Azure: using `LangChain4jTokenizerDefinition.TokenizerType.AZURE`
 * Qwen: using `LangChain4jTokenizerDefinition.TokenizerType.QWEN`
 
-[summary="Paragraph tokenizer with maxSegmentSize or maxTokens, maxOverlap and OPEN_AI, then split the String array; Java, XML and YAML",summary-hash=bd2708aa]
+[summary="Paragraph tokenizer with maxSegmentSize or maxTokens, maxOverlap and OPEN_AI, then split the String array; Java, XML and YAML",summary-hash=bcdc2736]
 == Example
 
 The tokenization creates a composite message (an array of Strings). This composite message can be split
@@ -107,6 +107,10 @@ YAML::
                   uri: mock:result
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-tokenizer.png["Diagram: from direct:start to the tokenizer, and then a split with mock:result in it",268]
 
 [summary="Since 4.12 sizes count segment size by default; maxTokens with modelName such as gpt-4o-mini counts tokens; Java, XML and YAML",summary-hash=2cbc63db]
 === Tokenize by tokens
