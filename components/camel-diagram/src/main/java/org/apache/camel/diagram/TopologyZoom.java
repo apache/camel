@@ -16,6 +16,7 @@
  */
 package org.apache.camel.diagram;
 
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutNode;
@@ -62,12 +63,57 @@ public final class TopologyZoom {
     }
 
     /**
-     * Moves the layers of a topology laid out by the engine up to the rows of the density, the error frame with them.
+     * Moves the layers of a topology laid out by the engine up to the rows of the density, the error frame with them,
+     * and apart again where many lines go sideways between two of them.
      */
     public static Zoomed apply(RouteDensity density, TopologyLayoutResult layout, TopologyErrorFrame frame) {
-        if (density == RouteDensity.DETAILED || layout == null || layout.nodes.isEmpty()) {
+        if (layout == null || layout.nodes.isEmpty()) {
             return new Zoomed(layout, frame);
         }
+        Zoomed placed = density == RouteDensity.DETAILED ? new Zoomed(layout, frame) : place(density, layout, frame);
+        return makeRoom(density, placed);
+    }
+
+    /** Moves the layers down for the lines between them that have no row of their own. */
+    private static Zoomed makeRoom(RouteDensity density, Zoomed placed) {
+        TopologyLayoutResult layout = placed.layout();
+        // the rows for lines in the gap, without that of the heads: a detailed box with its count has one less
+        int rows = step(density) - boxRows(density) - 1;
+        TreeMap<Integer, Integer> added = new TreeMap<>();
+        TopologyTracks tracks = new TopologyTracks(layout.nodes, layout.edges);
+        // the rows above the first layer, without that of the heads and an empty one
+        int above = layout.nodes.stream().mapToInt(n -> n.y).min().orElse(0) / RouteDensity.ROW - 2;
+        int total = moreRows(Math.min(TopologyTracks.MAX_LINES, tracks.entriesAtTheTop()) - above);
+        added.put(Integer.MIN_VALUE, total);
+        for (TopologyTracks.Gap gap : tracks.gaps()) {
+            total += moreRows(Math.min(TopologyTracks.MAX_LINES, gap.lines()) - rows);
+            added.put(gap.upperY(), total);
+        }
+        if (total == 0) {
+            return placed;
+        }
+        for (TopologyLayoutNode n : layout.nodes) {
+            n.y += added(added, n.y);
+        }
+        TopologyErrorFrame frame = placed.frame();
+        if (frame != null) {
+            frame = new TopologyErrorFrame(
+                    frame.topY() + added(added, frame.topY()), frame.routeIds(), frame.paths());
+        }
+        return new Zoomed(
+                new TopologyLayoutResult(layout.nodes, layout.edges, layout.totalWidth, layout.totalHeight + total), frame);
+    }
+
+    private static int moreRows(int missing) {
+        return Math.max(0, missing) * RouteDensity.ROW;
+    }
+
+    /** How far the layers above a position move it down. */
+    private static int added(TreeMap<Integer, Integer> added, int y) {
+        return added.lowerEntry(y).getValue();
+    }
+
+    private static Zoomed place(RouteDensity density, TopologyLayoutResult layout, TopologyErrorFrame frame) {
         TreeSet<Integer> ys = new TreeSet<>();
         int engineBottom = 0;
         for (TopologyLayoutNode n : layout.nodes) {

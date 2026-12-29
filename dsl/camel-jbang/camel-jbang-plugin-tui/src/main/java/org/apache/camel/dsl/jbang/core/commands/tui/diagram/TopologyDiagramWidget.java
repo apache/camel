@@ -649,10 +649,19 @@ public class TopologyDiagramWidget implements Widget {
         return new TopologyTextLines.Box(row, row + boxHeight(node) - 1, col, right, anchorCol(node));
     }
 
-    /** Where the link of a route to itself is drawn: right of its box. */
+    /** The first row of the link of a route to itself: a compact box is only three rows high, as the link is. */
+    private int loopRow(TopologyLayoutNode node) {
+        return toRow(node.y) + (density == RouteDensity.DETAILED ? 1 : 0);
+    }
+
+    /** Where the link of a route to itself is drawn: right of its box, or a mark after the name of a bare route. */
     private TopologyTextLines.Box loop(TopologyLayoutNode node) {
+        int row = loopRow(node);
+        if (!density.boxed()) {
+            int mark = box(node).right() + 2;
+            return new TopologyTextLines.Box(row, row, mark, mark, mark);
+        }
         int col = toCol(node.x) + boxWidth;
-        int row = toRow(node.y) + 1;
         return new TopologyTextLines.Box(row, row + 2, col, col + 2, col);
     }
 
@@ -763,7 +772,12 @@ public class TopologyDiagramWidget implements Widget {
 
     private void drawSelfLoop(Buffer buffer, Rect area, TopologyLayoutEdge edge) {
         int col = toCol(edge.from.x) + boxWidth;
-        int topRow = toRow(edge.from.y) + 1;
+        int topRow = loopRow(edge.from);
+        if (!density.boxed()) {
+            // no box to go around: a mark
+            setChar(buffer, area, topRow, loop(edge.from).anchor(), '\u21ba', Style.EMPTY.fg(Theme.diagramBorder()));
+            return;
+        }
         int botRow = topRow + 2;
 
         Style s = Style.EMPTY.fg(Theme.diagramBorder());
