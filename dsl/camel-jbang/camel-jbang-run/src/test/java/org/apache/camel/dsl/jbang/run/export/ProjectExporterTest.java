@@ -698,6 +698,93 @@ class ProjectExporterTest {
         }
     }
 
+    /**
+     * What the silent run finds with --observe and --console. It also adds a dependency to the ones of the export.
+     */
+    private static DependencyResolver camelMainHttpServer(Path route) {
+        return r -> {
+            Path settings = r.workDir.resolve(ExportHelper.RUN_SETTINGS_FILE);
+            Files.createDirectories(settings.getParent());
+            Files.writeString(settings, """
+                    camel.main.routesIncludePattern=file:%s
+                    camel.jbang.dependencies=camel:observability-services,camel:platform-http-main
+                    dependency=mvn:org.apache.camel:camel-observability-services:4.25.0
+                    dependency=mvn:org.apache.camel:camel-micrometer-prometheus:4.25.0
+                    dependency=mvn:io.micrometer:micrometer-core:1.18.1
+                    dependency=mvn:org.apache.camel:camel-platform-http:4.25.0
+                    dependency=mvn:org.apache.camel:camel-platform-http-main:4.25.0
+                    dependency=mvn:org.apache.camel:camel-platform-http-vertx:4.25.0
+                    dependency=mvn:org.apache.camel:camel-platform-http-jolokia:4.25.0
+                    """.formatted(route));
+            r.dependencies.add("camel:platform-http-main");
+            return 0;
+        };
+    }
+
+    private String exportedPom(ExportRequest request, DependencyResolver resolver) throws Exception {
+        StringPrinter printer = new StringPrinter();
+        int exit = new ProjectExporter(new ExportContext().withPrinter(printer).withDependencyResolver(resolver))
+                .export(request);
+        assertThat(exit).as(printer.getOutput()).isZero();
+        return Files.readString(Path.of(request.exportDir).resolve("pom.xml"));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = RuntimeType.class, names = { "main", "springBoot", "quarkus" })
+    void theHttpServerOfCamelMainIsOnlyForCamelMain(RuntimeType runtime) throws Exception {
+        // CAMEL-29003
+        Path route = writeRoute("http");
+        ExportRequest request = request(route, dir.resolve("export"));
+        request.runtime = runtime;
+
+        String pom = exportedPom(request, camelMainHttpServer(route));
+
+        String[] modules = {
+                "<artifactId>camel-platform-http-main</artifactId>",
+                "<artifactId>camel-platform-http-jolokia</artifactId>",
+                "<artifactId>camel-micrometer-prometheus</artifactId>",
+                "<artifactId>micrometer-core</artifactId>" };
+        if (runtime == RuntimeType.main) {
+            assertThat(pom).contains(modules);
+        } else {
+            // the starter and the extension of platform-http and observability-services stay
+            assertThat(pom).doesNotContain(modules).doesNotContain("camel-platform-http-vertx")
+                    .contains("platform-http", "observability-services");
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = RuntimeType.class, names = { "springBoot", "quarkus" })
+    void aModuleOfTheCamelMainHttpServerThatIsAskedForIsKept(RuntimeType runtime) throws Exception {
+        Path route = writeRoute("http");
+        ExportRequest request = request(route, dir.resolve("export"));
+        request.runtime = runtime;
+        request.dependencies.add("camel:platform-http-jolokia");
+
+        assertThat(exportedPom(request, camelMainHttpServer(route)))
+                .contains("<artifactId>camel-platform-http-jolokia</artifactId>")
+                .doesNotContain("<artifactId>camel-platform-http-main</artifactId>");
+    }
+
+    @Test
+    void theMetricsWithoutObservabilityServicesAreKept() throws Exception {
+        // there is no starter that has them
+        Path route = writeRoute("http");
+        ExportRequest request = request(route, dir.resolve("export"));
+        request.runtime = RuntimeType.springBoot;
+        DependencyResolver metrics = r -> {
+            Path settings = r.workDir.resolve(ExportHelper.RUN_SETTINGS_FILE);
+            Files.createDirectories(settings.getParent());
+            Files.writeString(settings, """
+                    camel.main.routesIncludePattern=file:%s
+                    dependency=mvn:org.apache.camel:camel-micrometer-prometheus:4.25.0
+                    """.formatted(route));
+            return 0;
+        };
+
+        assertThat(exportedPom(request, metrics)).contains("<artifactId>camel-micrometer-prometheus</artifactId>");
+    }
+
     @Test
     void cxfProducersOnlyNeedNoHttpServer() throws Exception {
         // CAMEL-27391: camel run adds camel-cxf-platform-http only for a cxf consumer

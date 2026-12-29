@@ -593,6 +593,7 @@ class QuarkusExporter extends Exporter {
         // camel run serves a cxf consumer with camel-cxf-platform-http (camel-main); the runtime serves it with its
         // CXF starter or extension
         removeCamelArtifact(answer, "camel-cxf-platform-http");
+        removeCamelMainHttpServer(answer, profile);
 
         if (hasOpenapi(answer) && !hasCamelArtifact(answer, "camel-platform-http")) {
             // include http server if using openapi, as for Camel Main and Spring Boot: the Rest DSL of the OpenAPI spec
