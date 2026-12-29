@@ -77,7 +77,8 @@ public class PrepareUpgradeGuidesMojo extends AbstractGeneratorMojo {
     protected File baseDir;
 
     /**
-     * Whether to list the mistakes found in the guides, and not only their number
+     * Whether to list also what is no mistake to fix, such as an entry of an old guide that is not linked to the entry
+     * of a newer minor release
      */
     @Parameter(defaultValue = "false", property = "camel.upgrade-guides.report")
     protected boolean report;
@@ -85,7 +86,7 @@ public class PrepareUpgradeGuidesMojo extends AbstractGeneratorMojo {
     /**
      * Whether a mistake found in the guides fails the build
      */
-    @Parameter(defaultValue = "false", property = "camel.upgrade-guides.strict")
+    @Parameter(defaultValue = "true", property = "camel.upgrade-guides.strict")
     protected boolean strict;
 
     @Inject
@@ -118,15 +119,15 @@ public class PrepareUpgradeGuidesMojo extends AbstractGeneratorMojo {
             write(guides, releases);
             int entries = guides.stream().mapToInt(g -> g.entries().size()).sum();
             getLog().info("Upgrade guides: " + entries + " entries in " + guides.size() + " guides, "
-                          + parser.problems().size() + " problems found"
-                          + (report || strict || parser.problems().isEmpty()
-                                  ? "" : " (-Dcamel.upgrade-guides.report lists them)"));
-            if (report || strict) {
-                parser.problems().forEach(getLog()::warn);
+                          + parser.problems().size() + " problems found");
+            if (report) {
+                parser.warnings().forEach(getLog()::info);
             }
+            parser.problems().forEach(strict ? getLog()::error : getLog()::warn);
             if (strict && !parser.problems().isEmpty()) {
                 throw new MojoFailureException(
-                        parser.problems().size() + " problems found in the upgrade guides, see the warnings");
+                        parser.problems().size() + " problems found in the upgrade guides, see the errors above."
+                                               + " The rules are in design/upgrade-guides-as-data.adoc (Checks in the build)");
             }
         } catch (IllegalArgumentException e) {
             throw new MojoFailureException(e.getMessage(), e);

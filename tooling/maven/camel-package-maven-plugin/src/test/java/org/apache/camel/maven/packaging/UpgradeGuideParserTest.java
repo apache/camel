@@ -191,6 +191,48 @@ class UpgradeGuideParserTest {
     }
 
     @Test
+    void backportThatIsItsOwnChange() {
+        List<UpgradeGuideEntryModel> entries = parse("4.22", "== Upgrading from 4.22.0 to 4.22.1\n\n"
+                                                             + "=== camel-ftp - names as given\n// upgrade-guide-change: own"
+                                                             + BEHAVIOR + "Only a part.\n");
+        parse("4.24", "== Upgrading Camel 4.23 to 4.24\n\n=== camel-ftp - names as given" + BEHAVIOR + "All of it.\n");
+        parser.link();
+
+        assertThat(entries).singleElement().satisfies(e -> {
+            assertThat(e.getChange()).isEqualTo("4.22.1/camel-ftp-names-as-given");
+            assertThat(e.getText()).isEqualTo("Only a part.");
+        });
+        assertThat(parser.problems()).isEmpty();
+    }
+
+    @Test
+    void backportOfAnOldGuideIsOnlyAWarning() {
+        parse("4.10", "== Upgrading from 4.10.0 to 4.10.1\n\n=== camel-ftp - only here" + BEHAVIOR + "A.\n");
+        parser.link();
+
+        assertThat(parser.problems()).isEmpty();
+        assertThat(parser.warnings()).singleElement().asString()
+                .endsWith("no entry of a newer minor release has the title: camel-ftp - only here");
+    }
+
+    @Test
+    void familyOfComponents() {
+        UpgradeGuideParser parser = new UpgradeGuideParser(
+                List.of("camel-aws2-s3", "camel-aws-xray", "camel-awsome", "camel-fory"), Map.of(), List.of());
+        List<UpgradeGuideEntryModel> entries = parser.parse(
+                "4.24", "camel-4x-upgrade-guide-4_24",
+                "= Guide\n\n== Upgrading Camel 4.23 to 4.24\n\n=== camel-aws - credentials" + BEHAVIOR + "A.\n\n"
+                                                       + "=== camel-aws2 - requests" + BEHAVIOR + "B.\n\n"
+                                                       + "=== camel-fury - renamed to camel-fory" + BREAKING + "C.\n")
+                .entries();
+        parser.link();
+
+        assertThat(entries).extracting(UpgradeGuideEntryModel::getComponents).containsExactly(
+                List.of("camel-aws-xray", "camel-aws2-s3"), List.of("camel-aws2-s3"), List.of("camel-fury"));
+        assertThat(parser.problems()).isEmpty();
+    }
+
+    @Test
     void mistakes() {
         parse("4.22", "== Upgrading from 4.10.0 to 4.10.1\n\nNo changes\n\n"
                       + "== Upgrading from 4.22.8 to 4.22.9\n\nNo changes\n\n"
