@@ -21,15 +21,20 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelExchangeException;
+import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePattern;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.stub.StubComponent;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.support.DefaultComponent;
+import org.apache.camel.support.ProcessorEndpoint;
 import org.apache.camel.util.StopWatch;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -39,6 +44,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 /**
  * The recorded calls to external systems, played back by the stubs of these systems (CAMEL-29022).
@@ -99,7 +105,7 @@ class ReplayedCallsTest {
         });
         ReplayedCalls calls = calls(1, """
                 {"endpoint": "sql://select%20*%20from%20customer%20where%20id%20=%20:%23id?dataSource=%23ds",
-                 "request": {"headers": {"id": "7"}, "body": "7"}, "elapsed": 1,
+                 "request": {"headers": {"id": "7", "old": "x"}, "body": "7"}, "elapsed": 1,
                  "answer": {"headers": {"CamelSqlRowCount": 1}, "removed": ["old"], "body": [{"ID": 7, "NAME": "Ann"}],
                             "types": {"header/CamelSqlRowCount": "java.lang.Integer", "body": "List",
                                       "body/*": "CaseInsensitiveMap", "body/*/ID": "java.lang.Long"}}}""");
@@ -109,7 +115,7 @@ class ReplayedCallsTest {
         assertThat(answer.getException()).isNull();
         assertThat(answer.getMessage().getBody()).isEqualTo("Ann 1 ");
         assertThat(((Map<?, ?>) ((List<?>) received.get(0)).get(0)).get("id")).isEqualTo(7L);
-        assertThat(calls.report()).isEmpty();
+        assertThat(calls.report(null)).isEmpty();
     }
 
     /** A copy of the message asks the same recorded calls, and gets the answer to what it asks. */
@@ -129,7 +135,7 @@ class ReplayedCallsTest {
         send(calls, List.of("9", "7", "8"));
 
         assertThat(received).containsExactlyInAnyOrder("7=Ann", "8=Bob", "9=Cid");
-        assertThat(calls.report()).isEmpty();
+        assertThat(calls.report(null)).isEmpty();
     }
 
     @Test
@@ -145,8 +151,85 @@ class ReplayedCallsTest {
         Exchange answer = send(calls, "8");
 
         assertThat(answer.getMessage().getBody()).isEqualTo("Ann");
-        assertThat(calls.report().get("changed")).isEqualTo(new JsonArray(List.of("sql://lookup")));
-        assertThat(calls.report().get("notRecorded")).isEqualTo(new JsonArray(List.of("sql://other", "sql://lookup")));
+        JsonObject report = calls.report(null);
+        JsonObject changed = (JsonObject) ((JsonArray) report.get("changed")).get(0);
+        assertThat(changed.getInteger("call")).isZero();
+        assertThat(changed.<JsonObject> getMap("body").getString("value")).isEqualTo("8");
+        // the header came with the message, so it is not the route that sends another one
+        assertThat(changed).doesNotContainKey("headers");
+        assertThat(report.get("notRecorded")).isEqualTo(new JsonArray(
+                List.of(new JsonObject(Map.of("endpoint", "sql://other")),
+                        new JsonObject(Map.of("endpoint", "sql://lookup", "again", true)))));
+    }
+
+    /** Only the headers that the route sets, changes or removes are its own (CAMEL-29029). */
+    @Test
+    void theHeadersTheRouteSends() throws Exception {
+        route(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start").setHeader("country", constant("SE")).setHeader("new", constant("1"))
+                        .setHeader("same", constant("2")).to("sql:lookup");
+            }
+        });
+        ReplayedCalls calls = calls(1, """
+                {"endpoint": "sql:lookup", "answer": {},
+                 "request": {"headers": {"Host": "a", "country": "DK", "same": "2", "old": "3"}, "body": "7",
+                             "changedHeaders": ["country", "same", "old", "id"]}}""");
+
+        send(calls, "7");
+
+        JsonArray headers = (JsonArray) ((JsonObject) ((JsonArray) calls.report(null).get("changed")).get(0)).get("headers");
+        assertThat(headers.stream().map(h -> ((JsonObject) h).getString("key") + "=" + ((JsonObject) h).get("value")))
+                // id was removed when it was recorded, and old is not set anymore
+                .containsExactly("country=SE", "id=7", "new=1", "old=null");
+    }
+
+    /** The calls that are missing are told, and a call that the route does not wait for is given a moment. */
+    @Test
+    void theCallsThatAreNotMade() throws Exception {
+        CountDownLatch latch = new CountDownLatch(1);
+        route(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start").wireTap("direct:tap").to("sql:lookup");
+                from("direct:tap").process(e -> assertThat(latch.await(20, TimeUnit.SECONDS)).isTrue()).to("sql:audit");
+            }
+        });
+        ReplayedCalls calls = calls(1, call("sql:audit", "7", "ok"), call("sql:gone", "7", "Ann"),
+                call("sql:lookup", "7", "Ann"));
+
+        send(calls, "7");
+        assertThat(calls.report(List.of("sql:audit", "sql:gone")).get("notCalled")).isEqualTo(new JsonArray(List.of(0, 1)));
+        latch.countDown();
+        await().atMost(20, TimeUnit.SECONDS)
+                .until(() -> new JsonArray(List.of(1)).equals(calls.report(null).get("notCalled")));
+    }
+
+    /** A real system gives its own answer, and what is sent to it is compared as well. */
+    @Test
+    void aRealSystem() throws Exception {
+        context.addComponent("real", new DefaultComponent() {
+            @Override
+            protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) {
+                return new ProcessorEndpoint(uri, this, e -> e.getMessage().setBody("real"));
+            }
+        });
+        route(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start").to("real:a").to("real:b");
+            }
+        });
+        ReplayedCalls calls = calls(1, call("real:a", "7", "Ann"));
+
+        Exchange answer = send(calls, "8");
+
+        assertThat(answer.getMessage().getBody()).isEqualTo("real");
+        JsonObject report = calls.report(null);
+        assertThat((JsonArray) report.get("changed")).hasSize(1);
+        assertThat(report.get("notRecorded"))
+                .isEqualTo(new JsonArray(List.of(new JsonObject(Map.of("endpoint", "real://b")))));
     }
 
     /** The recorded endpoint of a dynamic call is shorter than the one that its stub gets. */
@@ -173,7 +256,7 @@ class ReplayedCallsTest {
         Exchange answer = send(calls, "7");
 
         assertThat(answer.getException()).isNull();
-        assertThat(calls.report()).isEmpty();
+        assertThat(calls.report(null)).isEmpty();
         assertThat(answer.getMessage().getBody()).isEqualTo("order++");
         assertThat(answer.getMessage().getHeader("CamelFileNameProduced")).isEqualTo("out/7.txt");
     }
@@ -218,7 +301,7 @@ class ReplayedCallsTest {
 
         assertThat(exception).isExactlyInstanceOf(IllegalStateException.class).hasMessage("no connection");
         assertThat(exception.getCause()).isExactlyInstanceOf(ConnectException.class).hasMessage("refused");
-        assertThat(calls.report()).isEmpty();
+        assertThat(calls.report(null)).isEmpty();
     }
 
     /** No constructor with a message only: the class it extends. */
@@ -229,7 +312,7 @@ class ReplayedCallsTest {
                 NoMessageException.class.getName()));
 
         assertThat(fail(calls).getException()).isExactlyInstanceOf(RuntimeCamelException.class).hasMessage("bad");
-        assertThat(calls.report().get("notRestored")).asString().contains("NoMessageException");
+        assertThat(calls.report(null).get("notRestored")).asString().contains("NoMessageException");
     }
 
     /** Only an exception is made by the name of its class. */
@@ -277,7 +360,7 @@ class ReplayedCallsTest {
         assertThat(context.createProducerTemplate().requestBodyAndHeader("seda:other", "7", "id", "7")).isEqualTo("7");
         assertThat(context.createProducerTemplate().requestBodyAndHeader("seda:requests", "7", "id", "7")).isEqualTo("Ann");
         assertThat(context.createProducerTemplate().requestBodyAndHeader("seda:requests", "7", "id", "7")).isEqualTo("7");
-        assertThat(start.stop(context)).isEmpty();
+        assertThat(start.stop(context, null)).isEmpty();
         assertThat(context.getManagementStrategy().getEventNotifiers()).doesNotContain(start);
     }
 
@@ -300,7 +383,7 @@ class ReplayedCallsTest {
                 {"endpoint": "sql:lookup", "answer": {"missing": "the tracer cut its body"}}""");
 
         assertThat(fail(calls).getMessage().getBody()).isEqualTo("7");
-        assertThat(calls.report()).isEqualTo(new JsonObject(
+        assertThat(calls.report(null)).isEqualTo(new JsonObject(
                 Map.of("notRestored", new JsonArray(List.of("the answer of sql://lookup (the tracer cut its body)")))));
     }
 

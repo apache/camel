@@ -26,8 +26,11 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -57,17 +60,19 @@ import org.apache.camel.util.json.JsonObject;
  * (CAMEL-29019).
  */
 @CommandDefinition(name = "replay",
-                   description = "Send recorded messages to a route again and compare the answers with the recorded ones",
+                   description = "Send recorded messages to a route again and compare the answers, and what the route sends, with"
+                                 + " the recorded ones",
                    generateHelp = true,
                    footer = {
                            "Record the messages and the answers first: camel trace --save --with-reply.",
                            "The replay really runs the route, so it refuses when the route calls external",
-                           "systems that are not stubbed. The exit code is 1 when an answer is different,",
+                           "systems that are not stubbed. The exit code is 1 when a message is different,",
                            "and 2 when it refuses.",
                            "A route that starts from platform-http, or is one of the Rest DSL, gets the",
                            "recorded request over HTTP.",
                            "The stub of an external system gives the answer that was recorded, after the",
-                           "time the real system took (see --delay).",
+                           "time the real system took (see --delay). What the route sends to these",
+                           "systems is compared as well.",
                            "",
                            "Examples:",
                            "  camel trace shop --save=recordings/orders --route=orders --with-reply",
@@ -92,8 +97,8 @@ public class CamelReplayAction extends ActionBaseCommand {
     String from;
 
     @Option(name = "ignore",
-            description = "Values in a JSON answer that are different each time, as paths separated by comma, such as"
-                          + " /createdAt,/items/*/id")
+            description = "What is different each time, separated by comma: the path of a value in JSON such as /createdAt or"
+                          + " /items/*/id, a header such as header:orderTime, or calls to compare the answers only")
     String ignore;
 
     @Option(name = "allow-remote", hasValue = false,
@@ -116,19 +121,27 @@ public class CamelReplayAction extends ActionBaseCommand {
     boolean jsonOutput;
 
     private double factor = 1;
+    // whether the recording has the calls to external systems
+    private boolean callsRecorded;
+    // the endpoints that the route calls less than it did, which the integration has to wait for only once
+    private final Set<String> gone = new LinkedHashSet<>();
 
-    /** The route to replay to, and whether a message is sent to it in memory (through direct, seda or a stub). */
-    private record Target(String route, boolean inMemory) {
+    /**
+     * The route to replay to, whether a message is sent to it in memory (through direct, seda or a stub), and the calls
+     * of the routes.
+     */
+    private record Target(String route, boolean inMemory, ExternalCalls external) {
     }
 
     /**
      * How the replay of a message went.
      *
-     * @param notRestored what the route did not get as it was recorded, when the answer is different
-     * @param changed     the external systems that were called with something else than recorded
+     * @param differences what is not the same in the answer, and in what the route sends to external systems
+     * @param notRestored what the route did not get as it was recorded, when the message is different
+     * @param changes     the calls to external systems that are no longer made, or were not recorded
      */
     private record Result(String message, String status, List<ReplyComparison.Difference> differences, String reason,
-            String request, List<String> notRestored, List<String> changed) {
+            String request, List<String> notRestored, List<CallsComparison.Change> changes) {
 
         static final String SAME = "same";
         static final String DIFFERENT = "different";
@@ -140,28 +153,17 @@ public class CamelReplayAction extends ActionBaseCommand {
 
         /** The same result, of a message that is an HTTP request. */
         Result of(TraceRecorder.Request r) {
-            return new Result(message, status, differences, reason, r.method() + " " + r.path(), notRestored, changed);
+            return new Result(message, status, differences, reason, r.method() + " " + r.path(), notRestored, changes);
         }
 
-        /** The result with what the integration tells about the calls to external systems. */
-        Result with(JsonObject calls) {
-            List<String> notRecorded = texts(calls, "notRecorded");
-            List<String> all = new ArrayList<>(notRestored);
-            all.addAll(texts(calls, "notRestored"));
-            if (notRecorded.isEmpty()) {
-                return new Result(
-                        message, status, differences, reason, request, SAME.equals(status) ? List.of() : all,
-                        texts(calls, "changed"));
-            }
-            // the route went another way than recorded, also when the answer is the same
-            String called = "called " + String.join(", ", notRecorded) + ", which has no recorded answer";
-            return new Result(
-                    message, DIFFERENT, differences, reason != null ? reason + "; " + called : called, request, all,
-                    texts(calls, "changed"));
-        }
-
-        private static List<String> texts(JsonObject jo, String key) {
-            return jo.get(key) instanceof JsonArray array ? array.stream().map(String::valueOf).toList() : List.of();
+        /** The result together with what the route sent to external systems. */
+        Result with(CallsComparison calls) {
+            String s = calls.isSame() ? status : DIFFERENT;
+            List<ReplyComparison.Difference> all = new ArrayList<>(differences);
+            all.addAll(calls.differences());
+            List<String> lost = new ArrayList<>(notRestored);
+            lost.addAll(calls.notRestored());
+            return new Result(message, s, all, reason, request, SAME.equals(s) ? List.of() : lost, calls.changes());
         }
     }
 
@@ -182,6 +184,7 @@ public class CamelReplayAction extends ActionBaseCommand {
         }
         Path folder = Path.of(from);
         List<Path> messages = messages(folder);
+        callsRecorded = RecordedCalls.isRecorded(messages);
         CamelProcess process = findOne(name);
         Target target = target(process);
         String route = target.route();
@@ -290,7 +293,7 @@ public class CamelReplayAction extends ActionBaseCommand {
                                      + (stubs.contains("remote") ? "remote" : stubs)
                                      + ", or add --allow-remote to call them");
         }
-        return new Target(route, http == null && !calls.from(route).startsWith("rest:"));
+        return new Target(route, http == null && !calls.from(route).startsWith("rest:"), calls);
     }
 
     /** Replays a message, together with the calls that the route made for it to external systems. */
@@ -298,13 +301,24 @@ public class CamelReplayAction extends ActionBaseCommand {
             CamelProcess process, Target target, HttpRoute http, HttpClient client, Path message, ReplyComparison comparison)
             throws IOException, InterruptedException {
         // a message that is sent through the Rest DSL without its HTTP server known cannot carry them
-        JsonArray calls = takesTypes(process) && (http != null || target.inMemory())
-                ? RecordedCalls.read(message.toAbsolutePath().getParent(), name(message)) : null;
+        JsonArray calls = null;
+        if (callsRecorded && takesTypes(process) && (http != null || target.inMemory())) {
+            calls = RecordedCalls.read(message.toAbsolutePath().getParent(), name(message));
+            if (calls == null) {
+                // the route made none for this message
+                calls = new JsonArray();
+            }
+        }
         // the stubs take that much longer
         long wait = timeout + (calls != null ? Math.round(RecordedCalls.elapsed(calls) * factor) : 0);
         AtomicReference<JsonObject> played = new AtomicReference<>();
         Result result = replay(process, target, http, client, message, comparison, calls, wait, played);
-        return played.get() != null && !Result.SKIPPED.equals(result.status()) ? result.with(played.get()) : result;
+        if (calls == null || played.get() == null || Result.SKIPPED.equals(result.status())) {
+            return result;
+        }
+        CallsComparison compared = CallsComparison.of(calls, played.get(), comparison, target.external()::isExternal);
+        gone.addAll(compared.gone());
+        return result.with(compared);
     }
 
     private Result replay(
@@ -352,6 +366,7 @@ public class CamelReplayAction extends ActionBaseCommand {
             if (calls != null) {
                 root.put("calls", calls);
                 root.put("callsDelay", factor);
+                root.put("callsGone", new JsonArray(gone));
                 if (source == null) {
                     root.put("types", new JsonObject(Map.of(RecordedTypes.BODY, RecordedTypes.TEXT)));
                 }
@@ -398,6 +413,8 @@ public class CamelReplayAction extends ActionBaseCommand {
                 root.put("route", route);
                 root.put("calls", calls);
                 root.put("callsDelay", factor);
+            } else {
+                root.put("callsGone", new JsonArray(gone));
             }
         }, ActionClient.DEFAULT_TIMEOUT);
         return result.reply() != null ? result.reply().getMap("calls") : null;
@@ -489,26 +506,32 @@ public class CamelReplayAction extends ActionBaseCommand {
                           + (result.request() != null ? "  " + cap(result.request()) : "")
                           + (result.reason() != null ? " (" + result.reason() + ")" : ""));
         result.differences().stream().limit(MAX_DIFFERENCES).forEach(d -> {
-            printer().println("     " + d.where());
+            printer().println("     " + (d.call() != null ? "sent to " + CallsComparison.show(d.call()) + ": " : "")
+                              + d.where());
             printer().println("       recorded  " + cap(d.recorded()));
             printer().println("       now       " + cap(d.now()));
         });
-        if (!result.notRestored().isEmpty()) {
-            printer().println("     not given to the route as it was recorded: " + String.join(", ", result.notRestored()));
-        }
-        if (!result.changed().isEmpty()) {
-            printer().println("     sent something else than recorded to: "
-                              + String.join(", ", result.changed()));
-        }
         if (result.differences().size() > MAX_DIFFERENCES) {
             printer().println("     ... and " + (result.differences().size() - MAX_DIFFERENCES)
                               + " more (use --json to see all)");
         }
+        result.changes().stream().limit(MAX_DIFFERENCES).forEach(c -> printer().println("     " + c.text()));
+        if (result.changes().size() > MAX_DIFFERENCES) {
+            printer().println("     ... and " + (result.changes().size() - MAX_DIFFERENCES)
+                              + " more calls (use --json to see all)");
+        }
+        if (!result.notRestored().isEmpty()) {
+            printer().println("     not given to the route as it was recorded: " + String.join(", ", result.notRestored()));
+        }
     }
 
     private static String cap(String value) {
+        return cap(value, MAX_VALUE);
+    }
+
+    static String cap(String value, int max) {
         String text = value.strip().replaceAll("\\s+", " ");
-        return text.length() > MAX_VALUE ? text.substring(0, MAX_VALUE) + "..." : text;
+        return text.length() > max ? text.substring(0, max) + "..." : text;
     }
 
     private static JsonObject json(String route, List<Result> results) {
@@ -533,6 +556,9 @@ public class CamelReplayAction extends ActionBaseCommand {
                 JsonArray differences = new JsonArray();
                 for (ReplyComparison.Difference d : r.differences()) {
                     JsonObject difference = new JsonObject();
+                    if (d.call() != null) {
+                        difference.put("call", d.call());
+                    }
                     difference.put("where", d.where());
                     difference.put("recorded", d.recorded());
                     difference.put("now", d.now());
@@ -543,8 +569,15 @@ public class CamelReplayAction extends ActionBaseCommand {
             if (!r.notRestored().isEmpty()) {
                 jo.put("notRestored", new JsonArray(r.notRestored()));
             }
-            if (!r.changed().isEmpty()) {
-                jo.put("changedCalls", new JsonArray(r.changed()));
+            if (!r.changes().isEmpty()) {
+                JsonArray changes = new JsonArray();
+                for (CallsComparison.Change c : r.changes()) {
+                    JsonObject change = new JsonObject();
+                    change.put("endpoint", c.endpoint());
+                    change.put("change", c.kind().name().toLowerCase(Locale.ROOT));
+                    changes.add(change);
+                }
+                jo.put("calls", changes);
             }
             list.add(jo);
         }

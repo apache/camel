@@ -12,6 +12,7 @@ see-also:
   - "CAMEL-29019"
   - "CAMEL-29020"
   - "CAMEL-29022"
+  - "CAMEL-29029"
 replaces: []
 superseded-by: []
 ---
@@ -25,7 +26,7 @@ gives nothing back: a route that looks up a customer then goes on without the cu
 This design records what each called system answered, and how long it took. On a replay the stub gives the same answer
 after the same time. A route can then be replayed on a laptop or in CI without its database, queue or HTTP services.
 
-Step 1 (see <<Steps>>) is built with CAMEL-29022.
+Step 1 (see <<Steps>>) is built with CAMEL-29022, and step 2 with CAMEL-29029.
 
 == Purpose
 
@@ -105,15 +106,15 @@ The route may have changed since the recording, so the id of a step is only a hi
 recorded call, not used yet, that has:
 
 . the same endpoint and the same request
-. the same endpoint, with another request: the answer is given, and the replay reports the changed request
+. the same endpoint, with another request: the answer is given, and the replay reports what is different
 . otherwise none
 
 A dynamic call can have been recorded with a shorter endpoint than its stub gets. So the recorded endpoint is completed
 with the path and the query in the headers (HTTP), an expression in it stands for any value (Kafka, JMS), and the name of
 a file is left out.
 
-Without a recorded answer the message is reported as different, with the reason, such as _called
-sql:select * from address, which has no recorded answer_. Going on without an answer would only move the error to a later
+Without a recorded answer the message is reported as different, such as _now calls
+sql:select * from address, which was not recorded_. Going on without an answer would only move the error to a later
 step.
 
 === The time it took
@@ -145,18 +146,25 @@ The replay says so. The causes are made in the same way. No class that is not an
 == What a route sends
 
 The recorded requests also tell what the route sent to other systems. Many routes answer nothing, and end with a send to
-Kafka or an insert. The replay can compare these as well:
+Kafka or an insert. The replay compares these as well:
 
 ----
 003  different
-     call kafka:shipping
-       body /country
-         recorded  "DK"
-         now       (none)
-     no longer calls sql:insert into audit
+     sent to kafka://shipping: body /country
+       recorded  "DK"
+       now       (none)
+     no longer calls sql://insert into audit
 ----
 
-This makes replay useful for routes that only send. It needs `--ignore` for values that are new each time.
+The application only tells what went differently, and the command compares and prints it, as for the answers.
+
+* *Which headers.* A message has many headers that say nothing about the route, such as the address of the client. Only
+the headers that the route itself set, changed or removed count, then or now. The recording lists them as
+`changedHeaders` of a request: those that are not as they were when the message entered the route.
+* *A call that is missing.* The route does not wait for a wire tap, so its call can come after the answer. The
+application gives missing calls one second, and less for an endpoint that was missing for an earlier message.
+* *A real system* (`--allow-remote`) gives its own answer, and what is sent to it is compared in the same way.
+* *Values that are new each time* need `--ignore`: a path in JSON, `header:name`, or `calls` for the answers only.
 
 == Steps
 
