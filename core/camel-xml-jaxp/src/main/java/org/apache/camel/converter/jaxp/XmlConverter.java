@@ -1010,9 +1010,11 @@ public class XmlConverter {
         String prefix = SAX_PARSER_FACTORY_FEATURE + ":";
         // the names are a copy, so this is safe in case of concurrency
         for (String key : System.getProperties().stringPropertyNames()) {
-            if (key.startsWith(prefix)) {
+            // read the value once, and skip a property that was cleared in the meantime
+            String property = key.startsWith(prefix) ? System.getProperty(key) : null;
+            if (property != null) {
                 String uri = key.substring(prefix.length());
-                boolean value = Boolean.getBoolean(key);
+                boolean value = Boolean.parseBoolean(property);
                 try {
                     factory.setFeature(uri, value);
                     LOG.info("SAXParserFactory has been set with feature {} value {}.", uri, value);

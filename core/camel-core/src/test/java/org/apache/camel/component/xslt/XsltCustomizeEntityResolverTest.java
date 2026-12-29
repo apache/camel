@@ -19,6 +19,7 @@ package org.apache.camel.component.xslt;
 import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.xml.parsers.SAXParserFactory;
 import javax.xml.transform.TransformerException;
@@ -35,6 +36,8 @@ import org.apache.camel.spi.Registry;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -42,6 +45,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class XsltCustomizeEntityResolverTest extends ContextTestSupport {
 
     private static final String EXPECTED_XML_CONSTANT = "<A>1</A>";
+
+    private final AtomicInteger nullResolverCalls = new AtomicInteger();
 
     @Test
     public void testXsltCustomURIResolverDirectInRouteUri() throws Exception {
@@ -83,6 +88,8 @@ public class XsltCustomizeEntityResolverTest extends ContextTestSupport {
         assertMockEndpointsSatisfied();
         String body = mock.getReceivedExchanges().get(0).getIn().getBody(String.class);
         assertTrue(body.contains("<A>internal</A>"), body);
+        assertFalse(body.contains("TOP-SECRET-CONTENT"), body);
+        assertEquals(0, nullResolverCalls.get(), "The resolver is not called for a body that Camel parses");
     }
 
     @Test
@@ -139,7 +146,10 @@ public class XsltCustomizeEntityResolverTest extends ContextTestSupport {
         Registry registry = super.createCamelRegistry();
         EntityResolver customEntityResolver = getCustomEntityResolver();
         registry.bind("customEntityResolver", customEntityResolver);
-        registry.bind("nullEntityResolver", (EntityResolver) (publicId, systemId) -> null);
+        registry.bind("nullEntityResolver", (EntityResolver) (publicId, systemId) -> {
+            nullResolverCalls.incrementAndGet();
+            return null;
+        });
         return registry;
     }
 }
