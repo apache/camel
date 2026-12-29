@@ -47,11 +47,14 @@ import org.apache.camel.model.rest.RestsDefinition;
  *                            routes only, where {@code routes} has those of all the route builders together. The routes
  *                            are the same objects as in {@code routes}.
  * @param restConfigurations  the rest configuration of each route builder that has one, in source order
+ * @param restBuilders        the rests of each route builder of the source on its own, in the order of
+ *                            {@code routeBuilders}. The rests are the same objects as in {@code rests}.
  */
 public record JavaParseResult(
         RoutesDefinition routes, RestsDefinition rests, RouteTemplatesDefinition routeTemplates,
         RouteConfigurationsDefinition routeConfigurations, List<Unresolved> unresolved, List<Unresolved> ignored,
-        List<RoutesDefinition> routeBuilders, List<RestConfigurationDefinition> restConfigurations) {
+        List<RoutesDefinition> routeBuilders, List<RestConfigurationDefinition> restConfigurations,
+        List<RestsDefinition> restBuilders) {
 
     /** Why a statement is {@link #ignored()}. */
     public static final String NOT_A_ROUTE = "a statement that is not a route, which the parser does not read";
@@ -69,7 +72,8 @@ public record JavaParseResult(
     public JavaParseResult(RoutesDefinition routes, RestsDefinition rests, RouteTemplatesDefinition routeTemplates,
                            RouteConfigurationsDefinition routeConfigurations, List<Unresolved> unresolved,
                            List<Unresolved> ignored) {
-        this(routes, rests, routeTemplates, routeConfigurations, unresolved, ignored, List.of(routes), List.of());
+        this(routes, rests, routeTemplates, routeConfigurations, unresolved, ignored, List.of(routes), List.of(),
+             List.of(rests));
     }
 
     /**
