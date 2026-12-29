@@ -104,8 +104,8 @@ public class FileIdempotentRepositoryReadLockStrategy extends ServiceSupport
             throws Exception {
         // only remove the key if we added it during acquireExclusiveReadLock. If the key already
         // existed (owned by a previous run or another node) it must not be touched here. If we did
-        // add it, acquireExclusiveReadLock succeeded and something later in begin() must have
-        // failed, so the key is ours to clean up
+        // add it, acquireExclusiveReadLock succeeded and the file was given up later (begin()
+        // failed, or a route stop cut off the exchange), so the key is ours to clean up
         boolean acquired
                 = exchange.getProperty(asReadLockKey(file, Exchange.FILE_LOCK_IDEMPOTENT_ACQUIRED), false, Boolean.class);
         if (acquired) {

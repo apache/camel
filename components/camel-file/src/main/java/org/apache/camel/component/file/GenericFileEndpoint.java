@@ -453,7 +453,8 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
               description = "Used by the idempotent read locks (readLock=idempotent, idempotent-changed or "
                             + "idempotent-rename): whether to remove the key of the file from the idempotent repository "
                             + "when processing the file failed (rollback), so the file can be picked up again. If false, "
-                            + "the key is confirmed instead, as on a commit.")
+                            + "the key is confirmed instead, as on a commit. When a stop of the route cuts off the "
+                            + "processing of the file, the key is always removed, unless preMove is used.")
     protected boolean readLockRemoveOnRollback = true;
     @UriParam(label = "consumer,lock",
               description = "Used by the idempotent read locks (readLock=idempotent, idempotent-changed or "
@@ -1487,7 +1488,8 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
     /**
      * Used by the idempotent read locks (readLock=idempotent, idempotent-changed or idempotent-rename): whether to
      * remove the key of the file from the idempotent repository when processing the file failed (rollback), so the file
-     * can be picked up again. If false, the key is confirmed instead, as on a commit.
+     * can be picked up again. If false, the key is confirmed instead, as on a commit. When a stop of the route cuts off
+     * the processing of the file, the key is always removed, unless preMove is used.
      */
     public void setReadLockRemoveOnRollback(boolean readLockRemoveOnRollback) {
         this.readLockRemoveOnRollback = readLockRemoveOnRollback;

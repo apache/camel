@@ -120,8 +120,8 @@ public class FileIdempotentRenameRepositoryReadLockStrategy extends ServiceSuppo
             throws Exception {
         // only remove the key if we own it end-to-end. If we never owned it (pre-existing key) or
         // the rename-check failed (already cleaned up above in acquireExclusiveReadLock) there is
-        // nothing to do here. If we do own it, acquireExclusiveReadLock succeeded and something
-        // later in begin() must have failed, so the key is ours to clean up
+        // nothing to do here. If we do own it, acquireExclusiveReadLock succeeded and the file
+        // was given up later (begin() failed, or a route stop cut off the exchange), so the key is ours to clean up
         boolean acquired
                 = exchange.getProperty(asReadLockKey(file, Exchange.FILE_LOCK_IDEMPOTENT_ACQUIRED), false, Boolean.class);
         if (acquired) {

@@ -208,7 +208,7 @@ Then that's using the xref:languages:file-language.adoc[File Language] which we
 This can be either relative or absolute.
 If relative, the directory is created as a subfolder from within the folder where the file was consumed.
 
-[summary="preMove moves files before processing, combined with move; a failed file stays in the preMove folder, moveFailed=${file:onlyname}",summary-hash=fda51b28]
+[summary="preMove moves files before processing, combined with move; a failed file stays in the preMove folder, moveFailed=${file:onlyname}",summary-hash=3719b54d]
 ==== Move and Pre Move operations
 
 We have introduced a `preMove` operation to move files *before* they
@@ -295,6 +295,8 @@ To have the next poll consume it again, move it back to the starting directory w
 (a name with `${ }` that is relative is resolved against the starting directory).
 The file is then tried again on every poll for as long as it fails, so use the
 xref:manual::error-handler.adoc[redelivery of the error handler] for retries in the route.
+A file whose exchange is cut off by a stop of the route, or of the `CamelContext`, is treated the same with `preMove`:
+it stays in the `preMove` folder, unless `moveFailed` moves it back.
 
 [summary="move and preMove are File Language expressions: move=.done becomes ${file:parent}/.done/${file:onlyname}; dated backup folders",summary-hash=be3e1bd5]
 ==== Fine-grained control over Move and PreMove option
@@ -319,7 +321,7 @@ the pattern, we can do:
 move=backup/${date:now:yyyyMMdd}/${file:name}
 ----
 
-[summary="moveFailed moves failed files; handled exceptions (handled(true), doTry, Dead Letter Channel) commit as success; handled(false) example",summary-hash=0cec9da3]
+[summary="moveFailed moves failed files; handled exceptions (handled(true), doTry, Dead Letter Channel) commit as success; handled(false) example; a route stop leaves the file in place",summary-hash=8938efe3]
 ==== About moveFailed
 
 The `moveFailed` option allows you to move files that *could not* be
@@ -408,6 +410,18 @@ YAML::
 ====
 See more examples at xref:languages:file-language.adoc[File Language]
 ====
+
+A file is not moved to `moveFailed` when its exchange is cut off because the route, or the `CamelContext`, is stopped
+before the exchange is done (it fails with a `RouteStoppingException`, or with the `InterruptedException` of a step that
+is interrupted by the stop). The file stays in place, and is consumed again when the route is started again, so the
+steps that were done before the stop run again. With `preMove`, the file is still moved to `moveFailed`, as it is no
+longer in the folder it is consumed from.
+
+The same applies when the exchange is cut off by a stop or reload of another route that the route of the file calls, such
+as with xref:direct-component.adoc[direct]. The route of the file is still running then, so the file is consumed again
+at the next poll, and the steps before the call run again. If the other route is not started again, the call fails (with
+`direct`, after waiting for the `timeout` of the endpoint), which is a failure, so the file is then moved to
+`moveFailed`.
 
 [summary="Batch consumer exchange properties CamelBatchSize, CamelBatchIndex and CamelBatchComplete",summary-hash=d9149cae]
 === Exchange Properties, file consumer only
@@ -2140,7 +2154,7 @@ per group, so we could reverse the file names:
 sortBy=date:file:yyyyMMdd;reverse:file:name
 ----
 
-[summary="processStrategy with a custom GenericFileProcessStrategy: begin, abort, commit, e.g. wait for a ready file",summary-hash=98b28af3]
+[summary="processStrategy with a custom GenericFileProcessStrategy: begin, abort, commit, e.g. wait for a ready file",summary-hash=aaeaf9dc]
 === Using GenericFileProcessStrategy
 
 The option `processStrategy` can be used to use a custom
@@ -2157,8 +2171,8 @@ this as:
 exists. The `begin` method returns a `boolean` to indicate if we can
 consume the file or not.
 * In the `abort()` method special logic can be executed in
-case the `begin` operation returned `false`, for example, to clean up
-resources etc.
+case the `begin` operation returned `false`, or a stop of the route cut off
+the exchange, for example, to clean up resources etc.
 * in the `commit()` method we can move the actual file and also delete
 the _ready_ file.
 
