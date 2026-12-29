@@ -32,14 +32,17 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.UUID;
 
+import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.Result;
 import javax.xml.transform.Source;
 import javax.xml.transform.dom.DOMResult;
@@ -109,6 +112,9 @@ import org.slf4j.LoggerFactory;
  */
 public abstract class XQueryBuilder implements Expression, Predicate, NamespaceAware, Processor {
     private static final Logger LOG = LoggerFactory.getLogger(XQueryBuilder.class);
+
+    // DocumentBuilderFactory is not thread-safe, so it is created once and builder creation is synchronized on it
+    private static final DocumentBuilderFactory DOCUMENT_BUILDER_FACTORY = createDocumentBuilderFactory();
     private Configuration configuration;
     private Map<String, Object> configurationProperties = new HashMap<>();
     private XQueryExpression expression;
@@ -275,7 +281,10 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
     public Node evaluateAsDOM(Exchange exchange) throws Exception {
         LOG.debug("evaluateAsDOM: {} for exchange: {}", expression, exchange);
 
-        Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+        Document document;
+        synchronized (DOCUMENT_BUILDER_FACTORY) {
+            document = DOCUMENT_BUILDER_FACTORY.newDocumentBuilder().newDocument();
+        }
         DOMResult result = new DOMResult(document);
         DynamicQueryContext context = createDynamicContext(exchange);
         XQueryExpression expression = getExpression();
@@ -709,7 +718,14 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
     protected void configureQuery(DynamicQueryContext dynamicQueryContext, Exchange exchange) {
         Set<String> externalVariables = new HashSet<>();
         for (StructuredQName name : expression.getExecutable().getGlobalParameters().keySet()) {
-            externalVariables.add(name.getLocalPart());
+            // match by Clark name, so a variable in a namespace does not collide with the same local name
+            // in another (or no) namespace
+            String clarkName = name.getClarkName();
+            externalVariables.add(clarkName);
+            if (clarkName.startsWith("{")) {
+                // a parameter may also use the EQName form, Q{namespace}local
+                externalVariables.add("Q" + clarkName);
+            }
         }
         addParameters(dynamicQueryContext, exchange.getAllProperties(), "", externalVariables);
         addParameters(dynamicQueryContext, exchange.getIn().getHeaders(), "in.headers.", externalVariables);
@@ -745,8 +761,55 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
     // Saxon does not report external variables that declare a default value, so only
     // values that are expensive or consumable to convert are filtered by name.
     private static boolean isConsumable(Object value) {
-        return value instanceof Source || value instanceof Node || value instanceof InputStream
-                || value instanceof Reader;
+        return isConsumable(value, null);
+    }
+
+    private static boolean isConsumable(Object value, Set<Object> visited) {
+        if (value instanceof Source || value instanceof Node || value instanceof InputStream
+                || value instanceof Reader) {
+            return true;
+        }
+        // a consumable value nested in a collection or array is converted too, so the containing
+        // value must not be bound either (and must not be converted more than once). Only reference
+        // arrays are scanned, as a primitive array cannot hold a consumable value. The visited set
+        // is created lazily, the first time the code looks inside a collection or an array
+        if (value instanceof Collection<?> collection) {
+            Set<Object> seen = visited != null ? visited : Collections.newSetFromMap(new IdentityHashMap<>());
+            return seen.add(collection) && collection.stream().anyMatch(element -> isConsumable(element, seen));
+        } else if (value instanceof Object[] array) {
+            Set<Object> seen = visited != null ? visited : Collections.newSetFromMap(new IdentityHashMap<>());
+            if (seen.add(array)) {
+                for (Object element : array) {
+                    if (isConsumable(element, seen)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static DocumentBuilderFactory createDocumentBuilderFactory() {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setExpandEntityReferences(false);
+        factory.setXIncludeAware(false);
+        // harden against XXE like the other DocumentBuilderFactory instances in Camel, even
+        // though the factory is only used to create empty documents for the query result
+        setFeature(factory, XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        setFeature(factory, "http://apache.org/xml/features/disallow-doctype-decl", true);
+        setFeature(factory, "http://xml.org/sax/features/external-general-entities", false);
+        setFeature(factory, "http://xml.org/sax/features/external-parameter-entities", false);
+        setFeature(factory, "http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+        return factory;
+    }
+
+    private static void setFeature(DocumentBuilderFactory factory, String feature, boolean value) {
+        try {
+            factory.setFeature(feature, value);
+        } catch (ParserConfigurationException e) {
+            LOG.warn("DocumentBuilderFactory doesn't support the feature {} with value {}, due to {}.", feature, value,
+                    e.getMessage());
+        }
     }
 
     private void addParameters(

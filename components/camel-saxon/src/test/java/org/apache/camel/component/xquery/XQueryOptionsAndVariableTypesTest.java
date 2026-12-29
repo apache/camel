@@ -158,6 +158,59 @@ public class XQueryOptionsAndVariableTypesTest extends CamelTestSupport {
     }
 
     @Test
+    public void testNamespacedExternalVariableDoesNotMatchSameLocalNameProperty() throws Exception {
+        XQueryBuilder builder = XQueryBuilder.xquery(
+                "declare namespace ex = \"http://example.com\"; declare variable $ex:count external; $ex:count + 1");
+        builder.parameter("{http://example.com}count", 41);
+        builder.setResultType(String.class);
+        builder.init(context);
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setBody("<in/>");
+        // a consumable exchange property with the same local name must not be converted for $ex:count,
+        // as the variable is matched by its Clark name {http://example.com}count
+        exchange.setProperty("count",
+                new StreamSource(new ByteArrayInputStream("<x>".getBytes(StandardCharsets.UTF_8))));
+        builder.process(exchange);
+        assertEquals("42", exchange.getMessage().getBody());
+    }
+
+    @Test
+    public void testNamespacedExternalVariableBoundByClarkName() throws Exception {
+        // a consumable value bound by Clark name is recognised as the declared variable, so it is not filtered out
+        assertEquals("hello", evaluate(
+                "declare namespace ex = \"http://example.com\"; declare variable $ex:doc external; $ex:doc/doc/a",
+                "<in/>", Map.of(), builder -> {
+                    builder.parameter("{http://example.com}doc",
+                            new StreamSource(
+                                    new ByteArrayInputStream(
+                                            "<doc><a>hello</a></doc>".getBytes(StandardCharsets.UTF_8))));
+                    builder.setResultType(String.class);
+                }));
+    }
+
+    @Test
+    public void testNamespacedExternalVariableBoundByEQName() throws Exception {
+        // the EQName form, Q{namespace}local, binds the same declared variable
+        assertEquals("hello", evaluate(
+                "declare namespace ex = \"http://example.com\"; declare variable $ex:doc external; $ex:doc/doc/a",
+                "<in/>", Map.of(), builder -> {
+                    builder.parameter("Q{http://example.com}doc",
+                            new StreamSource(
+                                    new ByteArrayInputStream(
+                                            "<doc><a>hello</a></doc>".getBytes(StandardCharsets.UTF_8))));
+                    builder.setResultType(String.class);
+                }));
+    }
+
+    @Test
+    public void testNestedConsumableHeaderIsNotConverted() throws Exception {
+        assertEquals("2", evaluate("1 + 1", "<in/>", Map.of("bad",
+                List.of(new StreamSource(new ByteArrayInputStream("<x>".getBytes(StandardCharsets.UTF_8)))))));
+        assertEquals("2", evaluate("1 + 1", "<in/>", Map.of("bad",
+                new Object[] { new StreamSource(new ByteArrayInputStream("<x>".getBytes(StandardCharsets.UTF_8))) })));
+    }
+
+    @Test
     public void testNodeCollectionAndSaxonParameters() throws Exception {
         Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder()
                 .parse(new ByteArrayInputStream("<item>hello</item>".getBytes(StandardCharsets.UTF_8)));
