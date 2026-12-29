@@ -66,7 +66,7 @@ connect to the queue, `foo` use:
 activemq:foo
 -----------
 
-[summary="brokerURL component option, default failover://tcp://localhost:61616; username, password; usePooledConnection needs pooled-jms; autowired factory",summary-hash=a1a6323c]
+[summary="brokerURL component option, default failover://tcp://localhost:61616; username, password; usePooledConnection needs pooled-jms; autowired factory",summary-hash=8739c000]
 == Connecting to the broker
 
 The component creates the connection factory itself, from the `brokerURL` component option. Without it, the client
@@ -91,6 +91,9 @@ The options `usePooledConnection`, `useSingleConnection` and `trustAllPackages` 
 that the component creates. They are not used when you set a `connectionFactory` yourself, or when the component takes
 the single `ConnectionFactory` bean of the registry (`allowAutoWiredConnectionFactory`, enabled by default). When `brokerURL` is set on the component, and that connection factory is an `ActiveMQConnectionFactory`
 (also inside a Spring `CachingConnectionFactory`), the component writes the URL into it.
+
+The options `useSingleConnection` and `usePooledConnection` can also be set on an endpoint, such as
+`activemq:queue:orders?useSingleConnection=true`, with the same limits.
 
 The `username` and `password` options cannot be used with a Spring `CachingConnectionFactory` or
 `SingleConnectionFactory` that you set, or that is autowired: set the credentials on its target connection factory.

@@ -20,6 +20,7 @@ import jakarta.jms.ConnectionFactory;
 
 import org.apache.activemq.ActiveMQConnectionFactory;
 import org.apache.camel.ResolveEndpointFailedException;
+import org.apache.camel.component.jms.JmsConfiguration;
 import org.apache.camel.component.jms.JmsEndpoint;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.junit.jupiter.api.AfterEach;
@@ -179,6 +180,17 @@ public class ActiveMQCreatedConnectionFactoryCredentialsTest {
 
         assertSame(shared, connectionFactory("activemq:queue:single?useSingleConnection=true"));
         assertSame(shared, connectionFactory("activemq:queue:plain?usePooledConnection=false"));
+    }
+
+    @Test
+    public void connectionOptionsOfTheEndpointAreUnknownWithoutAnActiveMQConfiguration() {
+        activemq.setConfiguration(new JmsConfiguration());
+
+        for (String option : new String[] { "useSingleConnection", "usePooledConnection" }) {
+            ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
+                    () -> context.getEndpoint("activemq:queue:in?" + option + "=true"));
+            assertTrue(e.getMessage().contains("Unknown parameters=[{" + option + "=true}]"), e.getMessage());
+        }
     }
 
     @Test

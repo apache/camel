@@ -141,7 +141,7 @@ YAML::
 ----
 ====
 
-[summary="Share one pooled connectionFactory so sends join the consumer transaction; transactionManager on same factory; clientId, useSingleConnection",summary-hash=269361a4]
+[summary="Share one pooled connectionFactory so sends join the consumer transaction; transactionManager on same factory; clientId, useSingleConnection",summary-hash=c784dcc7]
 == Connection factory and transactions
 
 With only `brokerURL` set, each endpoint creates its own connection factory, and with `usePooledConnection=true` (the
@@ -167,6 +167,9 @@ When the endpoints share one pool, they get the same connection, whose client id
 with its own `clientId` (for example for a durable subscription) a `connectionFactory` of its own, otherwise its
 consumer cannot connect and keeps retrying. `useSingleConnection=true` cannot be combined with a `clientId`: the shared
 connection of the Spring `SingleConnectionFactory` refuses to set a client id.
+
+The options `useSingleConnection` and `usePooledConnection` can also be set on an endpoint, such as
+`activemq6:queue:orders?useSingleConnection=true`. They are not used when a `connectionFactory` is set.
 
 [summary="camel-activemq6-starter with spring-boot-starter-activemq: autowired ConnectionFactory, spring.activemq.* credentials, not username/password",summary-hash=6a2a6120]
 == Spring Boot

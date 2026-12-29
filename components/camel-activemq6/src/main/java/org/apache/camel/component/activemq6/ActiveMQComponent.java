@@ -231,17 +231,18 @@ public class ActiveMQComponent extends JmsComponent {
 
     @Override
     protected void configureConnectionFactoryOptions(JmsEndpoint endpoint, Map<String, Object> parameters) throws Exception {
-        Object useSingleConnection = parameters.remove("useSingleConnection");
-        if (useSingleConnection != null) {
-            ((ActiveMQConfiguration) endpoint.getConfiguration())
-                    .setUseSingleConnection(
-                            PropertyConfigurerSupport.property(getCamelContext(), boolean.class, useSingleConnection));
-        }
-        Object usePooledConnection = parameters.remove("usePooledConnection");
-        if (usePooledConnection != null) {
-            ((ActiveMQConfiguration) endpoint.getConfiguration())
-                    .setUsePooledConnection(
-                            PropertyConfigurerSupport.property(getCamelContext(), boolean.class, usePooledConnection));
+        // with another configuration the options stay in the parameters, and are reported as unknown
+        if (endpoint.getConfiguration() instanceof ActiveMQConfiguration activeMQConfiguration) {
+            Object useSingleConnection = parameters.remove("useSingleConnection");
+            if (useSingleConnection != null) {
+                activeMQConfiguration.setUseSingleConnection(
+                        PropertyConfigurerSupport.property(getCamelContext(), boolean.class, useSingleConnection));
+            }
+            Object usePooledConnection = parameters.remove("usePooledConnection");
+            if (usePooledConnection != null) {
+                activeMQConfiguration.setUsePooledConnection(
+                        PropertyConfigurerSupport.property(getCamelContext(), boolean.class, usePooledConnection));
+            }
         }
     }
 
