@@ -16,6 +16,8 @@
 
 The Qdrant Component provides support for interacting with the https://qdrant.tech[Qdrant Vector Database].
 
+include::partial$maven-dependencies.adoc[]
+
 [summary="qdrant:collection names a set of points; action option or CamelQdrantAction header (header wins) selects the action; the tables of options and headers",summary-hash=c0e6b138]
 == URI format
 

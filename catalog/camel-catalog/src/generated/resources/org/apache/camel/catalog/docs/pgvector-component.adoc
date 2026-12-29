@@ -17,6 +17,8 @@
 The PGVector Component provides support for interacting with https://github.com/pgvector/pgvector[pgvector],
 the open-source vector similarity search extension for PostgreSQL.
 
+include::partial$maven-dependencies.adoc[]
+
 [summary="pgvector:collection URI, where the collection is the name of the PostgreSQL table that stores the vectors",summary-hash=ecf82fd5]
 == URI format
 
