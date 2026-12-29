@@ -21,6 +21,8 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.stream.Stream;
 
+import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
@@ -141,6 +143,40 @@ class HardenTest extends CamelCommandBaseTestSupport {
                 .contains("The LLM at " + llm.url() + "/v1/models answers, but rejects the API key (HTTP 401).")
                 .doesNotContain("Cannot connect", "not running or not reachable");
         assertThat(llm.lastHeaders().getFirst("Authorization")).isEqualTo("Bearer sk-wrong");
+    }
+
+    @Test
+    void securitySensitiveComponentsAreInTheCatalog() {
+        CamelCatalog catalog = new DefaultCamelCatalog();
+        assertThat(catalog.findComponentNames()).containsAll(Harden.SECURITY_SENSITIVE_COMPONENTS);
+        assertThat(Harden.SECURITY_SENSITIVE_COMPONENTS).doesNotHaveDuplicates();
+    }
+
+    @Test
+    void correctedComponentSchemesAppearInCatalogContext() throws Exception {
+        Path schemesRoute = Files.writeString(dir.resolve("schemes.camel.yaml"), """
+                - route:
+                    id: schemes
+                    from:
+                      uri: vertx-websocket:/chat
+                      steps:
+                        - to: spring-rabbitmq:events
+                        - to: cql://localhost/ks?cql=select 1
+                        - to: spring-redis://localhost:6379
+                        - to: aws-secrets-manager:mysecret
+                """);
+
+        assertThat(command(schemesRoute.toString(), "--catalog-context").doCall()).isZero();
+
+        String prompt = llm.lastRequest().getString("prompt");
+        assertThat(prompt)
+                .contains("- vertx-websocket: ")
+                .contains("- spring-rabbitmq: ")
+                .contains("[Security: Enable authentication; use SSL/TLS]")
+                .contains("- cql: ")
+                .contains("- spring-redis: ")
+                .contains("[Security: Enable authentication; use TLS]")
+                .contains("- aws-secrets-manager: ");
     }
 
     @Test

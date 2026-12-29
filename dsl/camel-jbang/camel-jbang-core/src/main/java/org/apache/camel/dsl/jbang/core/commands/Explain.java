@@ -62,18 +62,18 @@ public class Explain extends CamelCommand {
         }
     }
 
-    private static final List<String> COMMON_COMPONENTS = Arrays.asList(
+    static final List<String> COMMON_COMPONENTS = Arrays.asList(
             "kafka", "http", "https", "file", "timer", "direct", "seda",
             "log", "mock", "rest", "rest-api", "sql", "jms", "activemq",
             "aws2-s3", "aws2-sqs", "aws2-sns", "aws2-kinesis",
             "azure-storage-blob", "azure-storage-queue",
             "google-pubsub", "google-storage",
-            "mongodb", "couchdb", "cassandraql",
+            "mongodb", "couchdb", "cql",
             "elasticsearch", "opensearch",
             "ftp", "sftp", "ftps",
             "smtp", "imap", "pop3",
-            "websocket", "netty-http", "vertx-http",
-            "bean", "process", "script");
+            "vertx-websocket", "netty-http", "vertx-http",
+            "bean");
 
     private static final List<String> COMMON_EIPS = Arrays.asList(
             "split", "aggregate", "filter", "choice", "when", "otherwise",

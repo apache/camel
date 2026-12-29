@@ -21,6 +21,8 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.stream.Stream;
 
+import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
@@ -110,6 +112,30 @@ class ExplainTest extends CamelCommandBaseTestSupport {
 
         String prompt = llm.lastRequest().getString("prompt");
         assertThat(prompt).contains("Reference information:", "- kafka: ", "- timer: ", "(EIP)");
+    }
+
+    @Test
+    void commonComponentsAreInTheCatalog() {
+        CamelCatalog catalog = new DefaultCamelCatalog();
+        assertThat(catalog.findComponentNames()).containsAll(Explain.COMMON_COMPONENTS);
+        assertThat(Explain.COMMON_COMPONENTS).doesNotHaveDuplicates();
+    }
+
+    @Test
+    void correctedComponentSchemesAppearInCatalogContext() throws Exception {
+        Path schemesRoute = Files.writeString(dir.resolve("schemes.camel.yaml"), """
+                - route:
+                    id: schemes
+                    from:
+                      uri: vertx-websocket:/chat
+                      steps:
+                        - to: cql://localhost/ks?cql=select 1
+                """);
+
+        assertThat(command(schemesRoute.toString(), "--catalog-context").doCall()).isZero();
+
+        String prompt = llm.lastRequest().getString("prompt");
+        assertThat(prompt).contains("- vertx-websocket: ", "- cql: ");
     }
 
     @Test

@@ -82,12 +82,12 @@ public class Harden extends CamelCommand {
     private static final int HEALTH_CHECK_TIMEOUT_SECONDS = 5;
 
     // Components with significant security considerations
-    private static final List<String> SECURITY_SENSITIVE_COMPONENTS = Arrays.asList(
+    static final List<String> SECURITY_SENSITIVE_COMPONENTS = Arrays.asList(
             // Network/API components - need TLS, authentication
-            "http", "https", "netty-http", "vertx-http", "websocket",
+            "http", "https", "netty-http", "vertx-http", "vertx-websocket",
             "rest", "rest-api", "platform-http", "servlet", "undertow", "jetty",
             // Messaging - need authentication, encryption
-            "kafka", "jms", "activemq", "amqp", "rabbitmq", "pulsar",
+            "kafka", "jms", "activemq", "amqp", "spring-rabbitmq", "pulsar",
             "aws2-sqs", "aws2-sns", "aws2-kinesis",
             "azure-servicebus", "azure-eventhubs",
             "google-pubsub",
@@ -96,16 +96,16 @@ public class Harden extends CamelCommand {
             "aws2-s3", "azure-storage-blob", "azure-storage-queue", "azure-files",
             "google-storage", "minio",
             // Database - need authentication, SQL injection prevention
-            "sql", "jdbc", "mongodb", "couchdb", "cassandraql",
-            "elasticsearch", "opensearch", "redis",
+            "sql", "jdbc", "mongodb", "couchdb", "cql",
+            "elasticsearch", "opensearch", "spring-redis",
             // Email - need authentication, TLS
             "smtp", "smtps", "imap", "imaps", "pop3", "pop3s",
             // Remote execution - high risk, need strict validation
             "exec", "ssh", "docker",
             // Directory services - need secure binding
-            "ldap", "ldaps",
+            "ldap",
             // Secrets management
-            "hashicorp-vault", "aws2-secrets-manager", "azure-key-vault", "google-secret-manager");
+            "hashicorp-vault", "aws-secrets-manager", "azure-key-vault", "google-secret-manager");
 
     // Security-related categories
     private static final List<String> OWASP_CATEGORIES = Arrays.asList(
@@ -573,8 +573,8 @@ public class Harden extends CamelCommand {
             case "rest", "rest-api", "platform-http" ->
                 "Implement authentication; validate input; set security headers";
             case "ldap" -> "Use LDAPS; prevent LDAP injection";
-            case "mongodb", "redis" -> "Enable authentication; use TLS";
-            case "jms", "activemq", "amqp" -> "Enable authentication; use SSL/TLS";
+            case "mongodb", "spring-redis" -> "Enable authentication; use TLS";
+            case "jms", "activemq", "amqp", "spring-rabbitmq" -> "Enable authentication; use SSL/TLS";
             case "aws2-s3", "aws2-sqs", "aws2-sns" -> "Use IAM roles; enable server-side encryption";
             case "azure-storage-blob" -> "Use managed identities; enable encryption";
             case "smtp", "imap" -> "Use TLS (SMTPS/IMAPS); authenticate securely";
