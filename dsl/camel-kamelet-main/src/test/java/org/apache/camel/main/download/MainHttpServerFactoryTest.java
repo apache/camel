@@ -16,18 +16,29 @@
  */
 package org.apache.camel.main.download;
 
+import java.io.IOException;
+import java.net.ServerSocket;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.time.Duration;
 import java.util.Properties;
 
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.platform.http.PlatformHttpComponent;
 import org.apache.camel.component.platform.http.main.MainHttpServer;
+import org.apache.camel.component.platform.http.main.ManagementHttpServer;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -151,5 +162,105 @@ public class MainHttpServerFactoryTest {
         MainHttpServerFactory.setupHttpServer(context, true);
 
         assertNull(context.hasService(MainHttpServer.class));
+    }
+
+    @Test
+    void theRoutesAreNotServedByTheManagementServer() throws Exception {
+        // camel run --observe or --console, with camel.server.port in application.properties (CAMEL-28976, CAMEL-28977)
+        int port = freePort();
+        setServerPort(port);
+        ManagementHttpServer management = addManagementServer(0);
+        MainHttpServerFactory.onPlatformHttpComponent(context, false);
+        assertNull(context.hasService(MainHttpServer.class), "no route needs the HTTP server yet");
+
+        context.addRoutes(helloRoute());
+        context.start();
+
+        MainHttpServer server = context.hasService(MainHttpServer.class);
+        assertNotNull(server);
+        assertEquals(port, server.getPort());
+        assertEquals("Hello", get(port));
+        assertFalse(management.getRouter().getRoutes().stream().anyMatch(r -> "/hello".equals(r.getPath())),
+                "the route is not on the management server");
+    }
+
+    @Test
+    void theRoutesAreAddedLaterWithAManagementServer() throws Exception {
+        // camel run --observe --dev: a run without an HTTP route gets one when the route is reloaded
+        int port = freePort();
+        setServerPort(port);
+        addManagementServer(0);
+        MainHttpServerFactory.onPlatformHttpComponent(context, false);
+        context.start();
+        // the developer console asks for the port of the engine, which is the one of the management server so far
+        context.getComponent("platform-http", PlatformHttpComponent.class).getEngine().getServerPort();
+
+        context.addRoutes(helloRoute());
+
+        assertEquals("Hello", get(port));
+    }
+
+    @Test
+    void theManagementServerServesTheRoutesOnTheSamePort() throws Exception {
+        // camel run --console: both servers use port 8080 by default
+        int port = freePort();
+        setServerPort(port);
+        addManagementServer(port);
+        MainHttpServerFactory.onPlatformHttpComponent(context, false);
+
+        context.addRoutes(helloRoute());
+        context.start();
+
+        assertNull(context.hasService(MainHttpServer.class));
+        assertEquals("Hello", get(port));
+    }
+
+    @Test
+    void theHttpServerIsNotStartedForTheManagementServerOnly() throws Exception {
+        setServerPort(freePort());
+        addManagementServer(0);
+        MainHttpServerFactory.onPlatformHttpComponent(context, false);
+
+        context.getEndpoint("direct:start");
+        context.start();
+
+        assertNull(context.hasService(MainHttpServer.class));
+    }
+
+    private void setServerPort(int port) {
+        Properties prop = new Properties();
+        prop.put("camel.server.port", Integer.toString(port));
+        context.getPropertiesComponent().setInitialProperties(prop);
+    }
+
+    private ManagementHttpServer addManagementServer(int port) throws Exception {
+        ManagementHttpServer management = new ManagementHttpServer();
+        management.setCamelContext(context);
+        management.setPort(port);
+        context.addService(management, true, true);
+        return management;
+    }
+
+    private static RouteBuilder helloRoute() {
+        return new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("platform-http:/hello").setBody(constant("Hello"));
+            }
+        };
+    }
+
+    private static String get(int port) throws Exception {
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/hello"))
+                    .timeout(Duration.ofSeconds(20)).build();
+            return client.send(request, HttpResponse.BodyHandlers.ofString()).body();
+        }
+    }
+
+    private static int freePort() throws IOException {
+        try (ServerSocket socket = new ServerSocket(0)) {
+            return socket.getLocalPort();
+        }
     }
 }

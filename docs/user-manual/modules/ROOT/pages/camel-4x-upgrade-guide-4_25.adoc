@@ -6813,6 +6813,21 @@ component, such as `camel-openai` or `camel-langchain4j-chat`, was declared as a
 model calls of these routes have spans and metrics, and `camel get genai` shows them.
 `camel.aiObservability.enabled=false` still turns GenAI observability off. `camel export` is unchanged.
 
+=== Camel CLI - camel run --observe and --console serve the routes on the port of camel.server.port
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel run --observe` served the routes that use `platform-http` (and the Rest DSL) on the management port, `9876`, and
+`camel run --console` served them on port `8080`, whatever `camel.server.port` said. The routes are now served on the
+port of `camel.server.port`, or else `8080`, as without these options, and the management endpoints stay on the
+management port.
+
+If you call your routes on port `9876` when running with `--observe`, then use port `8080` (or the one you configured)
+instead. To have both on one port, set `--management-port` and `--port` to the same port.
+
+`camel export` also exports the port of `camel.server.port` (as `server.port` with Spring Boot, and `quarkus.http.port`
+with Quarkus) when used with `--observe` or `--console`, or with `camel.server.enabled=true`.
+
 === Camel CLI - camel run --profile=prod of an existing Maven project runs with the prod profile
 
 [.upgrade-impact-behavior]#Behavior change#
