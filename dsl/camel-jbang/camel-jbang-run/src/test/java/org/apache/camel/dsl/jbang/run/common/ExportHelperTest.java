@@ -343,6 +343,55 @@ public class ExportHelperTest {
         assertThat(files).containsExactly(dir + "/route.camel.yaml");
     }
 
+    /**
+     * CAMEL-28996: camel run of a directory loads the routes of its subfolders, so they are exported too.
+     */
+    @Test
+    void dirToFilesHasTheRoutesOfTheSubfolders(@TempDir Path dir) throws Exception {
+        String route = "- route:\n    from:\n      uri: direct:a\n";
+        write(dir, "z.camel.yaml", route);
+        write(dir, "routes/b.camel.yaml", route);
+        write(dir, "routes/deep/c.yaml", route);
+        write(dir, "routes/d.xml", "<routes/>");
+        write(dir, "routes/MyRoute.java", "class MyRoute {}");
+        write(dir, "kamelets/my-sink.kamelet.yaml", "kind: Kamelet");
+        // not for Camel
+        write(dir, "routes/data.yaml", "a: b");
+        write(dir, "routes/data.xml", "<data/>");
+        write(dir, "routes/data.json", "{}");
+        write(dir, "routes/hello.citrus.yaml", route);
+        // folders that are not part of the integration
+        write(dir, "target/classes/t.camel.yaml", route);
+        write(dir, "routes/target/t.camel.yaml", route);
+        write(dir, "test/t.camel.yaml", route);
+        write(dir, ".camel-jbang/t.camel.yaml", route);
+        write(dir, "export/pom.xml", "<project/>");
+        write(dir, "export/src/main/resources/camel/z.camel.yaml", route);
+        List<String> files = new ArrayList<>();
+        ExportHelper.dirToFiles(dir.toString(), files);
+        assertThat(files).containsExactly(dir + "/z.camel.yaml", dir + "/kamelets/my-sink.kamelet.yaml",
+                dir + "/routes/MyRoute.java", dir + "/routes/b.camel.yaml", dir + "/routes/d.xml",
+                dir + "/routes/deep/c.yaml");
+    }
+
+    @Test
+    void theSourcesOfAProjectAreNotThoseOfItsSubfolders(@TempDir Path dir) throws Exception {
+        String route = "- route:\n    from:\n      uri: direct:a\n";
+        write(dir, "routes/b.camel.yaml", route);
+        write(dir, "src/main/resources/camel/b.camel.yaml", route);
+        assertThat(ExportHelper.subfolderSources(dir))
+                .containsExactly("routes/b.camel.yaml", "src/main/resources/camel/b.camel.yaml");
+        // after an export into the directory
+        write(dir, "pom.xml", "<project/>");
+        assertThat(ExportHelper.subfolderSources(dir)).containsExactly("routes/b.camel.yaml");
+    }
+
+    private static void write(Path dir, String name, String content) throws IOException {
+        Path file = dir.resolve(name);
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, content);
+    }
+
     @Test
     void expandWildcardsLeavesNonWildcardEntriesUntouched(@TempDir Path dir) throws Exception {
         Path file = Files.writeString(dir.resolve("route.camel.yaml"), "");

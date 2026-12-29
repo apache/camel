@@ -35,6 +35,8 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.dsl.jbang.run.common.CamelJBangConstants;
@@ -583,6 +585,11 @@ class SpringBootExporter extends Exporter {
         model.put("PackageName", packageName);
         model.put("MainClassname", mainClassname);
         model.put("War", request.isWarPackaging());
+        if (!otherPackages.isEmpty()) {
+            // Spring Boot scans the package of the main class only
+            model.put("ScanPackages", Stream.concat(Stream.of(packageName), otherPackages.stream())
+                    .map(pkg -> '"' + pkg + '"').collect(Collectors.joining(", ")));
+        }
 
         String content = TemplateHelper.processTemplate("spring-boot-main.ftl", model);
         IOHelper.writeText(content, Files.newOutputStream(srcJavaDir.resolve(mainClassname + ".java")));

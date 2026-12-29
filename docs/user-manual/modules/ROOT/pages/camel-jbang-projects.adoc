@@ -288,7 +288,7 @@ camel export --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT --dep=camel:manag
 camel export --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT --dep=camel:cli-connector
 ----
 
-[summary="files in subfolders that the routes name by their path are exported with their folder; computed names need --resource-dir; routes in subfolders are not exported",summary-hash=7c927459]
+[summary="files in subfolders that the routes name by their path are exported with their folder; computed names need --resource-dir",summary-hash=eae0ae3f]
 === Including files in subfolders
 
 The files in subfolders that your integration refers to by their path are exported with their folder. For example, a
@@ -299,8 +299,23 @@ stylesheets that a stylesheet includes, or the modules that a DataWeave script i
 The path must be written in full. For a name that is computed when the route runs, such as `classpath:map/${header.name}.groovy`,
 include the whole directory with `--resource-dir=map`.
 
-NOTE: When you export a directory, the routes in its subfolders are not exported. Give them by name, such as
-`camel export hello.camel.yaml routes/orders.camel.yaml`.
+[summary="exporting a directory includes routes, Kamelets and Java files of its subfolders, as camel run; not target, test, hidden folders or other projects",summary-hash=30ae1b78]
+=== Exporting a directory with subfolders
+
+When you export a directory, such as with `camel export .`, the routes, Kamelets and Java files in its subfolders are
+exported as well, as `camel run .` runs them. The routes of all folders are in `src/main/resources/camel` of the
+project, so two route files cannot have the same name: the export then fails and tells which files to rename.
+
+The following folders are left out:
+
+* hidden folders
+* `target`, with the output of a build
+* the `test` folder of the directory
+* a folder with a Maven or Gradle project of its own, such as an earlier export
+
+Use `--exclude` to leave out more, such as `camel export . --exclude='old/**'`.
+
+A Java file with a `package` keeps it, and the project scans that package as well.
 
 [summary="--resource-dir copies directories such as soap into src/main/resources keeping the structure; comma list, .. paths, no absolute paths, 1000 files",summary-hash=c82d76a0]
 === Including resource directories

@@ -133,7 +133,8 @@ class CamelMainExporter extends Exporter {
                     if (!prop.containsKey("camel.main.basePackageScan")
                             && !prop.containsKey("camel.main.base-package-scan")) {
                         // use dot as root package if no package are in use
-                        prop.put("camel.main.basePackageScan", srcPackageName == null ? "." : srcPackageName);
+                        prop.put("camel.main.basePackageScan",
+                                srcPackageName == null ? "." : basePackage(srcPackageName, otherPackages));
                     }
                     if (!hasModeline(settings)) {
                         prop.remove("camel.main.modeline");
@@ -367,6 +368,29 @@ class CamelMainExporter extends Exporter {
             removeCamelArtifact(answer, "camel-platform-http-vertx");
         }
 
+        return answer;
+    }
+
+    /**
+     * The package to scan for the routes and beans of the project: its package, or the one it has in common with the
+     * packages of the other Java sources (com.acme of com.acme.demo and com.acme.beans), as Camel Main scans one
+     * package.
+     */
+    private String basePackage(String packageName, Set<String> others) {
+        String answer = packageName;
+        for (String other : others) {
+            while (answer != null && !(other + ".").startsWith(answer + ".")) {
+                answer = answer.contains(".") ? answer.substring(0, answer.lastIndexOf('.')) : null;
+            }
+        }
+        if (answer == null || !answer.contains(".") && !answer.equals(packageName)) {
+            // all of com would be scanned, with the libraries
+            printer().printWarn("The Java sources in the package " + String.join(", ", others)
+                                + " are exported but not scanned for routes and beans, as they have no package in common"
+                                + " with " + packageName + ". Set camel.main.basePackageScan in application.properties, or"
+                                + " use --package-name.");
+            return packageName;
+        }
         return answer;
     }
 

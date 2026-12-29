@@ -606,4 +606,58 @@ class ExportTest extends ExportBaseTestSupport {
         assertThatThrownBy(command::doCall)
                 .hasRootCauseInstanceOf(NoSuchBeanException.class);
     }
+
+    /**
+     * CAMEL-28996: the routes in subfolders are exported as camel run loads them, and the project scans the packages of
+     * the Java sources, also when they are not in its own package.
+     */
+    @ParameterizedTest
+    @MethodSource("runtimeProvider")
+    public void shouldExportTheRoutesOfSubfolders(RuntimeType rt, @TempDir Path dir) throws Exception {
+        String route = """
+                - route:
+                    id: %s
+                    from:
+                      uri: direct:%s
+                      steps:
+                        - log:
+                            message: hello
+                """;
+        Files.createDirectories(dir.resolve("routes/old"));
+        Files.createDirectories(dir.resolve("java"));
+        Files.writeString(dir.resolve("a.camel.yaml"), route.formatted("a", "a"));
+        Files.writeString(dir.resolve("routes/b.camel.yaml"), route.formatted("b", "b"));
+        Files.writeString(dir.resolve("routes/old/c.camel.yaml"), route.formatted("c", "c"));
+        Files.writeString(dir.resolve("java/MyRoute.java"), """
+                package com.acme.routes;
+
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class MyRoute extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        from("direct:d").routeId("d").log("hello");
+                    }
+                }
+                """);
+        Export command = createCommand(rt, new String[0], "--gav=com.acme:demo:1.0", "--dir=" + workingDir, "--quiet",
+                "--exclude=routes/old/**");
+        command.files = new ArrayList<>(List.of(dir.toString()));
+
+        Assertions.assertEquals(0, command.doCall());
+
+        Path project = workingDir.toPath();
+        try (Stream<Path> files = Files.list(project.resolve("src/main/resources/camel"))) {
+            Assertions.assertEquals(List.of("a.camel.yaml", "b.camel.yaml"),
+                    files.map(f -> f.getFileName().toString()).sorted().toList());
+        }
+        Assertions.assertTrue(Files.exists(project.resolve("src/main/java/com/acme/routes/MyRoute.java")));
+        if (rt == RuntimeType.main) {
+            Assertions.assertTrue(Files.readString(project.resolve("src/main/resources/application.properties"))
+                    .lines().anyMatch("camel.main.basePackageScan=com.acme"::equals));
+        } else if (rt == RuntimeType.springBoot) {
+            Assertions.assertTrue(Files.readString(project.resolve("src/main/java/com/acme/demo/CamelApplication.java"))
+                    .contains("@SpringBootApplication(scanBasePackages = { \"com.acme.demo\", \"com.acme.routes\" })"));
+        }
+    }
 }
