@@ -410,7 +410,7 @@ The throttler holds the permit until the exchange completes, also when it fails.
 copy of the exchange, such as with a xref:wireTap-eip.adoc[Wire Tap], is not covered: it can still run after the
 permit is released.
 
-[summary="Total Requests Mode (requests per unit of time) and Concurrent Connections Mode (leaky bucket of concurrent requests)",summary-hash=36ba2462]
+[summary="Total Requests Mode (requests per unit of time) and Concurrent Requests Mode (requests being processed at the same time)",summary-hash=da38210c]
 == Throttling Modes
 
 Apache Camel comes with two distinct throttling modes to control and manage the flow of requests in their applications.
@@ -419,7 +419,7 @@ These modes address different aspects of request handling:
 
 *Total Requests Mode*:: Throttles requests based on the total number of requests made within a defined unit of time. It regulates the overall traffic flow to prevent overwhelming the system with an excessive number of requests.
 
-*Concurrent Connections Mode*:: Throttles requests by managing concurrent connections using a https://en.wikipedia.org/wiki/Leaky_bucket[leaky bucket algorithm.] This algorithm controls the rate at which requests are processed simultaneously, preventing system overload.
+*Concurrent Requests Mode*:: Limits the number of requests that are processed at the same time. A new request waits until one of them is done. There is no time period: short requests give a higher rate than long ones.
 
 [summary="Total Requests Mode is the default throttling mode",summary-hash=dd8816a1]
 === Default Mode
@@ -428,7 +428,7 @@ By default, Camel uses the *Total Requests Mode* as the default throttling mecha
 
 This means that, unless specified otherwise, the framework regulates the flow of requests based on the total number of requests per unit of time.
 
-[summary="totalRequestsMode(), concurrentRequestsMode() or mode(TotalRequests or ConcurrentRequests), in Java, XML and YAML",summary-hash=c6ac858c]
+[summary="totalRequestsMode(), concurrentRequestsMode() or mode(TotalRequests or ConcurrentRequests), in Java, XML and YAML",summary-hash=d6a8d39c]
 === Choosing Throttling Mode
 
 Users can choose their preferred throttling mode using different approaches:
@@ -436,13 +436,13 @@ Users can choose their preferred throttling mode using different approaches:
 *DSL Methods*::
 
 - `totalRequestsMode()`: Sets the total requests mode.
-- `concurrentRequestsMode()`: Sets the concurrent connections mode.
+- `concurrentRequestsMode()`: Sets the concurrent requests mode.
 
 *Mode DSL Method*::
 
 - `mode(String)`: Users can specify the throttling mode by passing either `TotalRequests` or `ConcurrentRequests` as an argument.
 
-For example, `mode("ConcurrentRequests")` sets the throttling mode based on concurrent connections.
+For example, `mode("ConcurrentRequests")` limits the number of concurrent requests.
 
 These options provide users with fine-grained control over how Camel manages the flow of requests, allowing them to choose the mode that best aligns with their specific application requirements.
 

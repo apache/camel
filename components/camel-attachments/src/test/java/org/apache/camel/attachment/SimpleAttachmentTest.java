@@ -22,6 +22,7 @@ import java.nio.charset.StandardCharsets;
 import jakarta.activation.DataHandler;
 
 import org.apache.camel.Exchange;
+import org.apache.camel.language.simple.SimpleConstants;
 import org.apache.camel.test.junit6.LanguageTestSupport;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -49,6 +50,25 @@ public class SimpleAttachmentTest extends LanguageTestSupport {
         da = new DefaultAttachment(new DataHandler(new CamelFileDataSource(new File("src/test/data/123.txt"))));
         da.addHeader("orderId", "0");
         exchange.getIn(AttachmentMessage.class).addAttachmentObject("123.txt", da);
+    }
+
+    @Test
+    public void testFunctionNamesInCatalog() {
+        // the catalog has the functions as written in these constants, so they must work when the arguments are filled in
+        AttachmentMessage msg = exchange.getMessage(AttachmentMessage.class);
+        String text = evaluate(SimpleConstants.ATTACHMENTS_CONTENT_AS_TEXT, String.class);
+        Assertions.assertTrue(text.contains("<"), text);
+        Assertions.assertEquals(text, evaluate(SimpleConstants.ATTACHMENTS_CONTENT, String.class));
+        Assertions.assertEquals(text, evaluate(SimpleConstants.ATTACHMENTS_CONTENT_AS, String.class));
+        Assertions.assertEquals("123", evaluate(SimpleConstants.ATTACHMENTS_HEADER, String.class));
+        Assertions.assertEquals("123", evaluate(SimpleConstants.ATTACHMENTS_HEADER_AS, String.class));
+        Assertions.assertEquals(msg.getAttachmentNames(), evaluate(SimpleConstants.ATTACHMENTS_KEYS, Object.class));
+        Assertions.assertEquals(3, evaluate(SimpleConstants.ATTACHMENTS_SIZE, Object.class));
+    }
+
+    private <T> T evaluate(String function, Class<T> type) {
+        String exp = function.replace("key", "message1.xml").replace("name", "orderId").replace("type", "String");
+        return context.resolveLanguage("simple").createExpression("${" + exp + "}").evaluate(exchange, type);
     }
 
     @Test
