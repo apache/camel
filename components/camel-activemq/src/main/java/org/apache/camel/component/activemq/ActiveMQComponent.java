@@ -21,7 +21,6 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.apache.camel.CamelContext;
-import org.apache.camel.Endpoint;
 import org.apache.camel.component.jms.JmsComponent;
 import org.apache.camel.component.jms.JmsConfiguration;
 import org.apache.camel.component.jms.JmsEndpoint;
@@ -227,20 +226,19 @@ public class ActiveMQComponent extends JmsComponent {
     }
 
     @Override
-    protected void setProperties(Endpoint bean, Map<String, Object> parameters) throws Exception {
+    protected void configureConnectionFactoryOptions(JmsEndpoint endpoint, Map<String, Object> parameters) throws Exception {
         Object useSingleConnection = parameters.remove("useSingleConnection");
         if (useSingleConnection != null) {
-            ((ActiveMQConfiguration) ((JmsEndpoint) bean).getConfiguration())
+            ((ActiveMQConfiguration) endpoint.getConfiguration())
                     .setUseSingleConnection(
                             PropertyConfigurerSupport.property(getCamelContext(), boolean.class, useSingleConnection));
         }
         Object usePooledConnection = parameters.remove("usePooledConnection");
         if (usePooledConnection != null) {
-            ((ActiveMQConfiguration) ((JmsEndpoint) bean).getConfiguration())
+            ((ActiveMQConfiguration) endpoint.getConfiguration())
                     .setUsePooledConnection(
                             PropertyConfigurerSupport.property(getCamelContext(), boolean.class, usePooledConnection));
         }
-        super.setProperties(bean, parameters);
     }
 
     protected void addPooledConnectionFactoryService(Object pooledConnectionFactoryService) {

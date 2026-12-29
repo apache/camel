@@ -126,6 +126,52 @@ public class ActiveMQCreatedConnectionFactoryCredentialsTest {
     }
 
     @Test
+    public void singleConnectionOfTheEndpoint() {
+        activemq.setUsername("camel");
+        activemq.setPassword("rider");
+
+        assertCredentials("camel", "rider",
+                singleTarget(connectionFactory("activemq:queue:in?useSingleConnection=true")));
+        assertCredentials("other", "secret", singleTarget(
+                connectionFactory("activemq:queue:other?useSingleConnection=true&username=other&password=secret")));
+        // the option of one endpoint does not leak into the next one
+        assertInstanceOf(JmsPoolConnectionFactory.class, connectionFactory("activemq:queue:out"));
+    }
+
+    @Test
+    public void plainConnectionOfTheEndpoint() {
+        activemq.setUsername("camel");
+        activemq.setPassword("rider");
+
+        assertCredentials("camel", "rider", connectionFactory("activemq:queue:in?usePooledConnection=false"));
+        assertCredentials("other", "secret",
+                connectionFactory("activemq:queue:other?usePooledConnection=false&username=other&password=secret"));
+        // the option of one endpoint does not leak into the next one
+        assertInstanceOf(JmsPoolConnectionFactory.class, connectionFactory("activemq:queue:out"));
+    }
+
+    @Test
+    public void endpointTurnsOffTheSingleConnectionOfTheComponent() {
+        activemq.setUseSingleConnection(true);
+        activemq.setUsername("camel");
+        activemq.setPassword("rider");
+
+        JmsPoolConnectionFactory pool = assertInstanceOf(JmsPoolConnectionFactory.class,
+                connectionFactory("activemq:queue:in?useSingleConnection=false"));
+        assertCredentials("camel", "rider", pool.getConnectionFactory());
+    }
+
+    @Test
+    public void connectionOptionsOfTheEndpointWithoutCredentials() {
+        assertCredentials(null, null, singleTarget(
+                context.getEndpoint("activemq:queue:single?useSingleConnection=true", JmsEndpoint.class).getConfiguration()
+                        .getOrCreateConnectionFactory()));
+        assertCredentials(null, null,
+                context.getEndpoint("activemq:queue:plain?usePooledConnection=false", JmsEndpoint.class).getConfiguration()
+                        .getOrCreateConnectionFactory());
+    }
+
+    @Test
     public void sharedConnectionFactoryWithOtherCredentialsIsWrapped() {
         activemq.setUsername("camel");
         activemq.setPassword("rider");
