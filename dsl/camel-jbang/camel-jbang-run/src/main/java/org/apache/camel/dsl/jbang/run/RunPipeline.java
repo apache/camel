@@ -792,15 +792,26 @@ public class RunPipeline {
             String sdir = "file:" + request.sourceDir + "/**?optional=true";
             main.addInitialProperty("camel.main.routesIncludePattern", sdir);
             writeSettings("camel.main.routesIncludePattern", sdir);
+            String existing = main.getInitialProperties().getProperty("camel.main.routesExcludePattern");
+            if (existing == null && profileProperties != null) {
+                existing = profileProperties.getProperty("camel.main.routesExcludePattern");
+            }
+            StringJoiner sjExcluded = new StringJoiner(",");
+            if (existing != null && !existing.isBlank() && !"false".equals(existing)) {
+                sjExcluded.add(existing);
+            }
+            // --exclude applies to the files of the directory too (CAMEL-26930)
             String excluded = sourceDirExcludePattern(request.sourceDir, request.excludes);
             if (excluded != null) {
-                // --exclude applies to the files of the directory too (CAMEL-26930)
-                String existing = main.getInitialProperties().getProperty("camel.main.routesExcludePattern");
-                if (existing != null && !existing.isBlank()) {
-                    excluded = existing + "," + excluded;
-                }
-                main.addInitialProperty("camel.main.routesExcludePattern", excluded);
-                writeSettings("camel.main.routesExcludePattern", excluded);
+                sjExcluded.add(excluded);
+                writeSettings("camel.main.routesExcludePattern", sjExcluded.toString());
+            }
+            // the folders that are not run are no setting of the user, so an export of the run does not have them
+            sjExcluded.add(sourceDirExcludePattern(request.sourceDir, sourceDirOtherFolders(request.sourceDir)));
+            main.addInitialProperty("camel.main.routesExcludePattern", sjExcluded.toString());
+            if (existing != null) {
+                // the one of the application properties would win over the initial property
+                main.addOverrideProperty("camel.main.routesExcludePattern", sjExcluded.toString());
             }
         } else if (js.length() > 0) {
             main.addInitialProperty("camel.main.routesIncludePattern", js.toString());
@@ -1276,7 +1287,7 @@ public class RunPipeline {
                 main.addInitialProperty(SOURCE_DIR, request.sourceDir);
                 main.addInitialProperty("camel.main.routesReloadDirectory", request.sourceDir);
                 main.addInitialProperty("camel.main.routesReloadPattern",
-                        sourceDirReloadPattern(request.dataDir) + reloadExcludes(request.excludes));
+                        sourceDirReloadPattern(request.sourceDir, request.dataDir) + reloadExcludes(request.excludes));
                 main.addInitialProperty("camel.main.routesReloadDirectoryRecursive", "true");
             } else {
                 dataDirWithoutSourceDir.run();
@@ -1401,6 +1412,19 @@ public class RunPipeline {
     }
 
     /**
+     * The patterns of the subfolders of a source directory that are not part of the integration, as camel export leaves
+     * them out: the build output, the tests, and a project of its own, such as an earlier export (CAMEL-29015).
+     */
+    static List<String> sourceDirOtherFolders(String sourceDir) {
+        List<String> answer = new ArrayList<>(List.of("**/target/**", "test/**"));
+        for (String project : ExportHelper.subfolderProjects(Paths.get(sourceDir))) {
+            // a comma separates the patterns
+            answer.add(project.replace(',', '?') + "/**");
+        }
+        return answer;
+    }
+
+    /**
      * The routes exclude pattern (camel.main.routesExcludePattern) of the --exclude patterns for the files of a source
      * directory, or null when there are none. The files of the directory have the location file:dir/name; a pattern
      * without a folder, such as *.xml, matches a file name in any folder, as it does for the files given by name.
@@ -1452,14 +1476,13 @@ public class RunPipeline {
      * sources, and reloading the routes for it restarts them, so they write again and reload again (CAMEL-25670).
      * Neither are the files that a run or the tools write in the project: logs (camel dev &gt; run.log reloaded all the
      * routes every 2 seconds, CAMEL-26930), the build output, git, and the folders of the Camel CLI and the file
-     * consumer (.camel-jbang, .camel).
+     * consumer (.camel-jbang, .camel). Nor is a subfolder with a project of its own, which the run does not load.
      */
-    public static String sourceDirReloadPattern(String dataDir) {
+    public static String sourceDirReloadPattern(String sourceDir, String dataDir) {
         StringJoiner sj = new StringJoiner(",");
         sj.add("*");
-        sj.add("!test/**");
+        sourceDirOtherFolders(sourceDir).forEach(folder -> sj.add("!" + folder));
         sj.add("!*.log");
-        sj.add("!target/**");
         sj.add("!.git/**");
         sj.add("!.camel/**");
         sj.add("!.camel-jbang/**");

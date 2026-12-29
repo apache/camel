@@ -40,6 +40,7 @@ camel.jbang.springBootVersion=${spring-boot.version}
 camel.jbang.verbose=false
 camel.main.modeline=true
 camel.main.name=source-dir
+camel.main.routesExcludePattern=file:src/test/resources/golden/sourcedir/routes/**/target/**,file:src/test/resources/golden/sourcedir/routes/test/**
 camel.main.routesIncludePattern=file:src/test/resources/golden/sourcedir/routes/**?optional=true
 
 # override properties

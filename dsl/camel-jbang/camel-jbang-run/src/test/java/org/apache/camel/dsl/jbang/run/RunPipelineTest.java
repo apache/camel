@@ -19,6 +19,7 @@ package org.apache.camel.dsl.jbang.run;
 import java.io.FileNotFoundException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Properties;
 
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
@@ -67,6 +68,27 @@ class RunPipelineTest {
         assertThat(Path.of(initial.getProperty("camel.main.routesReloadDirectory")).toAbsolutePath().normalize())
                 .isEqualTo(dir.toAbsolutePath().normalize());
         assertThat(initial.getProperty("camel.main.routesReloadPattern")).isEqualTo("sample2.camel.yaml");
+    }
+
+    /**
+     * CAMEL-29015: the folders that are left out do not replace the excludes of application.properties.
+     */
+    @Test
+    void theExcludesOfTheApplicationPropertiesAreKept() throws Exception {
+        RunRequest request = new RunRequest();
+        request.workDir = dir.resolve("work");
+        request.sourceDir = Files.createDirectories(dir.resolve("app")).toString();
+        request.excludes = List.of("old/**");
+        Properties profile = new Properties();
+        profile.setProperty("camel.main.routesExcludePattern", "file:**/draft.yaml");
+        KameletMain main = new KameletMain("jbang");
+
+        assertThat(new RunPipeline(request).configure(main, profile)).isZero();
+
+        String base = "file:" + request.sourceDir.replace('\\', '/');
+        // the application properties win over an initial property, so the pattern is an override property
+        assertThat(main.getOverrideProperties().getProperty("camel.main.routesExcludePattern"))
+                .isEqualTo("file:**/draft.yaml," + base + "/old/**," + base + "/**/target/**," + base + "/test/**");
     }
 
     /**
