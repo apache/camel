@@ -85,9 +85,11 @@ public class ListObjectsMaxTest extends CamelTestSupport {
             }
         }
 
-        ObjectListing listing1 = new ObjectListing(full1, null, null, true, null, null, 1000, null, "Object 999", null);
-        ObjectListing listing2 = new ObjectListing(full2, null, null, true, null, null, 1000, null, "Object 1999", null);
-        ObjectListing listing3 = new ObjectListing(half, null, null, false, null, null, 1000, null, null, null);
+        ObjectListing listing1 = new ObjectListing.Builder().objectSummaries(full1).truncated(true).maxKeys(1000)
+                .nextMarker("Object 999").builder();
+        ObjectListing listing2 = new ObjectListing.Builder().objectSummaries(full2).truncated(true).maxKeys(1000)
+                .nextMarker("Object 1999").builder();
+        ObjectListing listing3 = new ObjectListing.Builder().objectSummaries(half).truncated(false).maxKeys(1000).builder();
         Mockito.when(mockClient.listObjects(Mockito.any(ListObjectsRequest.class))).thenReturn(listing1, listing2, listing3);
 
         MockEndpoint mock = getMockEndpoint("mock:list_objects_result");
