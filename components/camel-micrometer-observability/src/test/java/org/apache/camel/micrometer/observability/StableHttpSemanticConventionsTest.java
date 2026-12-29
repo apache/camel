@@ -16,6 +16,7 @@
  */
 package org.apache.camel.micrometer.observability;
 
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 import io.opentelemetry.api.common.AttributeKey;
@@ -86,6 +87,29 @@ public class StableHttpSemanticConventionsTest extends MicrometerObservabilityTr
         assertNull(client.get(AttributeKey.longKey("http.response.status_code")));
     }
 
+    @Test
+    void errorOfAResponseWithoutAnException() {
+        tst.setStableSemanticConventions("http");
+        template.sendBody("direct:unavailable", null);
+
+        for (Op op : List.of(Op.EVENT_SENT, Op.EVENT_RECEIVED)) {
+            Attributes attributes = span(op).getAttributes();
+            assertEquals("503", attributes.get(AttributeKey.stringKey("error.type")));
+            assertEquals(true, attributes.get(AttributeKey.booleanKey("error")));
+        }
+    }
+
+    @Test
+    void noErrorWithoutAnExceptionByDefault() {
+        template.sendBody("direct:unavailable", null);
+
+        for (Op op : List.of(Op.EVENT_SENT, Op.EVENT_RECEIVED)) {
+            Attributes attributes = span(op).getAttributes();
+            assertNull(attributes.get(AttributeKey.stringKey("error.type")));
+            assertNull(attributes.get(AttributeKey.booleanKey("error")));
+        }
+    }
+
     // the only HTTP span of this operation; the server span ends after the response has been sent
     private SpanData span(Op op) {
         return await().atMost(10, TimeUnit.SECONDS)
@@ -105,6 +129,11 @@ public class StableHttpSemanticConventionsTest extends MicrometerObservabilityTr
                 from("undertow:" + address)
                         .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(202))
                         .setBody(constant("ok"));
+
+                from("direct:unavailable").to("undertow:" + address + "/unavailable?throwExceptionOnFailure=false");
+
+                from("undertow:" + address + "/unavailable")
+                        .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(503));
             }
         };
     }
