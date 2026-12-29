@@ -5328,8 +5328,8 @@ per operation, as an API with a base path has:
 - A request that matches no operation is answered by the HTTP server with the status 404 or 405, and no longer by Camel.
 Set `unmatchedRequestHandling=camel` to let Camel answer these requests, such as when you have a
 `RestUnmatchedRequestHandler` or a `clientError` template for them.
-- A request with a `Content-Type` or `Accept` header that does not match the operation is answered with the status 415 or
-406. Before, the route was called. Set `serverRequestValidation=false` on the `platform-http` component to turn this
+- A request with a `Content-Type` or `Accept` header that does not match the operation is answered with the status
+415 or 406. Before, the route was called. Set `serverRequestValidation=false` on the `platform-http` component to turn this
 check off.
 - Other `platform-http` routes that start after the API are now called. Before, the API answered their requests with 404.
 
