@@ -500,7 +500,8 @@ public abstract class BaseSimpleParser {
             } else if (expect == TokenType.whiteSpace && token.getType().getType() == TokenType.singleQuote) {
                 hint = ": a literal that contains a single quote must be written with double quotes, e.g. \"it's\"";
             } else if (expect == TokenType.whiteSpace) {
-                // ${body.lines}.size(): a method after the closing brace of a function, rather than a missing space
+                // ${body.lines}.size() or ${header.x}+1: a method or arithmetic after the closing brace of a function,
+                // rather than a missing space
                 String after = SimpleSyntaxHints.afterFunction(expression, previousIndex);
                 if (after == null) {
                     after = SimpleSyntaxHints.arithmeticAfter(expression, previousIndex);

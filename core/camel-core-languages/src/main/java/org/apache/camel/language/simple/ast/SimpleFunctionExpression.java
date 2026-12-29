@@ -46,22 +46,11 @@ public class SimpleFunctionExpression extends LiteralExpression {
     // use caches to avoid re-parsing the same expressions over and over again
     private final Map<String, Expression> cacheExpression;
     private final boolean skipFileFunctions;
-    private final boolean checkArithmetic;
 
     public SimpleFunctionExpression(SimpleToken token, Map<String, Expression> cacheExpression, boolean skipFileFunctions) {
-        this(token, cacheExpression, skipFileFunctions, true);
-    }
-
-    /**
-     * @param checkArithmetic whether arithmetic in the function fails; false when the text has values of the message in
-     *                        it, which are not what was written: ${header.${header.key}}
-     */
-    SimpleFunctionExpression(SimpleToken token, Map<String, Expression> cacheExpression, boolean skipFileFunctions,
-                             boolean checkArithmetic) {
         super(token);
         this.cacheExpression = cacheExpression;
         this.skipFileFunctions = skipFileFunctions;
-        this.checkArithmetic = checkArithmetic;
     }
 
     /**
@@ -132,9 +121,9 @@ public class SimpleFunctionExpression extends LiteralExpression {
         final Predicate predicate;
         try {
             predicate = new SimplePredicateParser(camelContext, text, true, skipFileFunctions, null).parsePredicate();
-        } catch (SimpleParserException e) {
-            // not a predicate after all: say what is wrong with it, at the place it went wrong
-            throw new SimpleParserException(e.getMessage(), token.getIndex());
+        } catch (SimpleIllegalSyntaxException e) {
+            // not a predicate after all: say what is wrong with it at the function, with the text it was read as
+            throw new SimpleParserException(e.getShortMessage() + " in " + text, token.getIndex());
         }
         return new Expression() {
             @Override
@@ -215,7 +204,7 @@ public class SimpleFunctionExpression extends LiteralExpression {
         }
         // ${header.x + 1}: fail instead of reading a header of that name, or dropping the + 1 of ${sum(1,2) + 1}
         // (CAMEL-28680)
-        String arithmetic = checkArithmetic ? SimpleSyntaxHints.arithmeticInside(function) : null;
+        String arithmetic = SimpleSyntaxHints.arithmeticInside(function);
         if (arithmetic != null) {
             throw new SimpleParserException("${" + function + "}: " + arithmetic, token.getIndex());
         }

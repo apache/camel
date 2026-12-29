@@ -81,7 +81,7 @@ class SourceValidatorSimpleTest {
 
     /**
      * The q4h night of the local-model benchmark (qwen4, Dec 2026), route-batch-file step 3: a count of the lines
-     * written as ${variable.lines} + 1, which is text, or as ${variable.lines + 1}, a variable of that name.
+     * written as ${variable.lines} + 1, which is text, or as ${variable.lines + 1}, which fails.
      */
     @Test
     void aSumWrittenWithPlusIsText() {
@@ -89,15 +89,15 @@ class SourceValidatorSimpleTest {
                 .startsWith("simple has no + operator: ${variable.lines} + 1 is text, such as \"0 + 1\"")
                 .contains("Write ${variable.lines}++ (or ${sum(${variable.lines},1)})");
         assertThat(SimpleChecks.sumAsText("${variable.lineCount + 1}"))
-                .startsWith("simple has no + operator: ${variable.lineCount + 1} is a function of that name, not a sum")
+                .startsWith("simple has no + operator: ${variable.lineCount + 1} is not a sum: it fails")
                 .contains("Write ${variable.lineCount}++");
         assertThat(SimpleChecks.sumAsText("${header.total} - 5")).contains("Write ${sum(${header.total},-5)}");
         // a template, a header named x-1, a date offset, and ++ itself are left alone
         assertThat(SimpleChecks.sumAsText("Order ${header.id} + 1")).isNull();
-        // inside ${...} it is part of the name wherever the function stands, and ${sum(...)} is the form for a text
+        // inside ${...} it is no text wherever the function stands, and ${sum(...)} is the form for a text
         assertThat(SimpleChecks.sumAsText("{\"orderId\": \"ORD-100${exchangeProperty.CamelLoopIndex + 1}\"}"))
-                .startsWith("simple has no + operator: ${exchangeProperty.CamelLoopIndex + 1} is a function of that"
-                            + " name, not a sum. Write ${sum(${exchangeProperty.CamelLoopIndex},1)}:");
+                .startsWith("simple has no + operator: ${exchangeProperty.CamelLoopIndex + 1} is not a sum: it fails, and"
+                            + " before Camel 4.25 it read a value of that name. Write ${sum(${exchangeProperty.CamelLoopIndex},1)}:");
         assertThat(SimpleChecks.sumInsideFunction("Order ${header.id - 2} of ${header.total}"))
                 .contains("Write ${sum(${header.id},-2)}");
         assertThat(SimpleChecks.sumInsideFunction("Order ${header.id} of ${header.total}")).isNull();

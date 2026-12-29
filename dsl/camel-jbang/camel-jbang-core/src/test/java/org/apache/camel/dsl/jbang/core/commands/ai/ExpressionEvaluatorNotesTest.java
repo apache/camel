@@ -95,23 +95,25 @@ class ExpressionEvaluatorNotesTest {
     }
 
     /**
-     * A number added inside ${...} is part of the name. The note said the exchange property is not set, and the model
-     * wrote the expression into its route, where it is still empty (contracts-soap-client step 1 of the local-model
-     * benchmark, qwen4, Dec 2026).
+     * A number added inside ${...} fails, and the note says what to write. Before Camel 4.25 it was part of the name:
+     * the note said the exchange property is not set, and the model wrote it into its route (contracts-soap-client step
+     * 1 of the local-model benchmark, qwen4, Dec 2026).
      */
     @Test
     void aNumberAddedInsideAFunctionIsNotASum() {
-        String note = ExpressionEvaluator.evaluate(new ToolContext(), "simple", "${exchangeProperty.CamelLoopIndex + 1001}",
-                null).getString("note");
-        assertThat(note).isEqualTo("simple has no + operator: ${exchangeProperty.CamelLoopIndex + 1001} is a function of"
-                                   + " that name, not a sum. Write ${sum(${exchangeProperty.CamelLoopIndex},1001)}: ++"
-                                   + " adds one, -- takes one away, and ${sum(...)} adds its values (a negative one"
-                                   + " subtracts)");
+        JsonObject result
+                = ExpressionEvaluator.evaluate(new ToolContext(), "simple", "${exchangeProperty.CamelLoopIndex + 1001}", null);
+        assertThat(result.getString("status")).isEqualTo("error");
+        assertThat(result.getString("note"))
+                .isEqualTo("simple has no + operator: ${exchangeProperty.CamelLoopIndex + 1001} is not a sum: it fails,"
+                           + " and before Camel 4.25 it read a value of that name. Write ${sum(${exchangeProperty.CamelLoopIndex},1001)}: ++"
+                           + " adds one, -- takes one away, and ${sum(...)} adds its values (a negative one"
+                           + " subtracts)");
         // also when it is part of a longer text
         assertThat(ExpressionEvaluator.evaluate(new ToolContext(), "simple",
                 "{\"orderId\": \"ORD-100${exchangeProperty.CamelLoopIndex + 1}\"}", null).getString("note"))
-                .startsWith("simple has no + operator: ${exchangeProperty.CamelLoopIndex + 1} is a function of that name,"
-                            + " not a sum. Write ${sum(${exchangeProperty.CamelLoopIndex},1)}:");
+                .startsWith("simple has no + operator: ${exchangeProperty.CamelLoopIndex + 1} is not a sum: it fails, and"
+                            + " before Camel 4.25 it read a value of that name. Write ${sum(${exchangeProperty.CamelLoopIndex},1)}:");
     }
 
     /** CAMEL-28598: a jsonpath or jq path that finds nothing in a JSON body says what the body has there. */
