@@ -5317,6 +5317,26 @@ when `consumes` names only the other form content type than the one of the reque
 accepts no form with 415 before the body is read, as before; a contract-first API with
 `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
 
+=== camel-platform-http-vertx - an API without a base path has a route per operation
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A contract-first API (`rest-openapi` or the `openApi` of the Rest DSL) whose OpenAPI specification has no base path (no
+`servers`, or the server `/`) was one HTTP route for all paths on the HTTP server of Camel Main. It now has an HTTP route
+per operation, as an API with a base path has:
+
+- A request that matches no operation is answered by the HTTP server with the status 404 or 405, and no longer by Camel.
+Set `unmatchedRequestHandling=camel` to let Camel answer these requests, such as when you have a
+`RestUnmatchedRequestHandler` or a `clientError` template for them.
+- A request with a `Content-Type` or `Accept` header that does not match the operation is answered with the status 415 or
+406. Before, the route was called. Set `serverRequestValidation=false` on the `platform-http` component to turn this
+check off.
+- Other `platform-http` routes that start after the API are now called. Before, the API answered their requests with 404.
+
+When CORS is enabled in the rest configuration (`enableCORS=true`), a preflight request to an operation is now answered
+for every contract-first API. Before, an API with a base path answered it with 405, unless
+`unmatchedRequestHandling=camel` was set.
+
 === camel-platform-http-vertx - several uploaded files with the same field name are all bound
 
 [.upgrade-impact-behavior]#Behavior change#

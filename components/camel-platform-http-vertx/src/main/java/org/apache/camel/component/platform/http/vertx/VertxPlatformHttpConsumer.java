@@ -58,6 +58,7 @@ import org.apache.camel.component.platform.http.cookie.CookieConfiguration;
 import org.apache.camel.component.platform.http.cookie.CookieHandler;
 import org.apache.camel.component.platform.http.spi.Method;
 import org.apache.camel.component.platform.http.spi.PlatformHttpConsumer;
+import org.apache.camel.component.platform.http.spi.PlatformHttpConsumerAware;
 import org.apache.camel.component.platform.http.spi.PlatformHttpSecurityHandler;
 import org.apache.camel.http.base.HttpHelper;
 import org.apache.camel.spi.HeaderFilterStrategy;
@@ -238,13 +239,10 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
      */
     protected boolean startRestServicesContractFirst() throws Exception {
         boolean matched = false;
+        boolean cors = getEndpoint().getCamelContext().getRestConfiguration().isEnableCORS();
         for (var r : restRegistry.listAllRestServices()) {
             // rest-dsl contract-first we need to create a new unique router per API endpoint
-            String target = path;
-            if (target.endsWith("*")) {
-                target = target.substring(0, target.length() - 1);
-            }
-            if (r.isContractFirst() && target.equals(r.getBasePath())) {
+            if (r.isContractFirst() && isServiceOfThisConsumer(r)) {
                 matched = true;
                 String u = buildNormalizedEndpoint(r);
                 String v = r.getMethod();
@@ -253,6 +251,11 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
 
                 Route sr = createRoute(u);
                 sr.method(HttpMethod.valueOf(v));
+                if (cors) {
+                    // Camel answers the preflight request, which has no body and so no Content-Type
+                    sr.method(HttpMethod.OPTIONS);
+                    ((RouteImpl) sr).setEmptyBodyPermittedWithConsumes(true);
+                }
                 if (getEndpoint().getComponent().isServerRequestValidation()) {
                     if (c != null) {
                         for (String cc : c.split(",")) {
@@ -277,11 +280,7 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
         for (var r : restRegistry.listAllRestSpecifications()) {
             // rest-dsl contract-first we need to see if there is an api spec
             // that should be exposed via a vertx http router
-            String target = path;
-            if (target.endsWith("*")) {
-                target = target.substring(0, target.length() - 1);
-            }
-            if (r.isSpecification() && target.equals(r.getBasePath())) {
+            if (r.isSpecification() && isServiceOfThisConsumer(r)) {
                 String u = buildNormalizedEndpoint(r);
                 String v = r.getMethod();
                 String p = r.getProduces();
@@ -307,13 +306,28 @@ public class VertxPlatformHttpConsumer extends DefaultConsumer
         return matched;
     }
 
-    static String buildNormalizedEndpoint(RestService restService) {
-        String base = restService.getBasePath();
-        if (base.endsWith("/")) {
-            base = base.substring(0, base.length() - 1);
+    /**
+     * Whether the API of the service is the one of this consumer. An API without a base path is at the root, where an
+     * ordinary platform-http consumer can be also.
+     */
+    private boolean isServiceOfThisConsumer(RestService service) {
+        String target = path.endsWith("*") ? path.substring(0, path.length() - 1) : path;
+        if (!withoutTrailingSlash(target).equals(withoutTrailingSlash(service.getBasePath()))) {
+            return false;
         }
-        String u = base + restService.getBaseUrl();
-        return u;
+        return !(service.getConsumer() instanceof PlatformHttpConsumerAware aware)
+                || aware.getPlatformHttpConsumer() == null || aware.getPlatformHttpConsumer() == this;
+    }
+
+    private static String withoutTrailingSlash(String path) {
+        if (path == null) {
+            return "";
+        }
+        return path.endsWith("/") ? path.substring(0, path.length() - 1) : path;
+    }
+
+    static String buildNormalizedEndpoint(RestService restService) {
+        return withoutTrailingSlash(restService.getBasePath()) + restService.getBaseUrl();
     }
 
     private static String endpointPath(PlatformHttpEndpoint endpoint) {

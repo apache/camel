@@ -83,7 +83,8 @@ public class RestOpenApiProcessor extends AsyncProcessorSupport implements Camel
     public RestOpenApiProcessor(RestOpenApiEndpoint endpoint, OpenAPI openAPI, String basePath, String apiContextPath,
                                 RestOpenapiProcessorStrategy restOpenapiProcessorStrategy, boolean ownsStrategy) {
         this.endpoint = endpoint;
-        this.basePath = basePath;
+        // the root is no base path, as the paths of the API start with a slash
+        this.basePath = "/".equals(basePath) ? "" : basePath;
         // ensure starts with leading slash
         this.apiContextPath = apiContextPath != null && !apiContextPath.startsWith("/") ? "/" + apiContextPath : apiContextPath;
         this.openAPI = openAPI;
@@ -219,7 +220,7 @@ public class RestOpenApiProcessor extends AsyncProcessorSupport implements Camel
         this.clientErrorTemplates = RestClientErrorTemplates.create(camelContext);
         if (!"camel".equalsIgnoreCase(endpoint.getUnmatchedRequestHandling())
                 && (clientErrorTemplates.hasTemplate(404) || clientErrorTemplates.hasTemplate(405))) {
-            // some HTTP servers leave them to Camel anyway, such as platform-http when the API has no base path
+            // some HTTP servers leave them to Camel anyway
             LOG.warn(
                     "The rest configuration has a clientError for the HTTP status 404 or 405, but unmatchedRequestHandling=camel"
                      + " is not set for {}. The HTTP server may then answer these requests itself, without the template.",
