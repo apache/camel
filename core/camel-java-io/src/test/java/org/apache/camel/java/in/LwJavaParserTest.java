@@ -517,6 +517,32 @@ class LwJavaParserTest {
     }
 
     @Test
+    void theRestsOfEachRouteBuilder() {
+        JavaParseResult result = new LwJavaParser().parse("""
+                @Configuration
+                public class Routes {
+                    @Bean
+                    public LambdaRouteBuilder first() {
+                        return rb -> rb.from("timer:tick").to("log:tick");
+                    }
+
+                    @Bean
+                    public LambdaRouteBuilder second() {
+                        return builder -> {
+                            builder.onException(Exception.class).handled(true);
+                            builder.rest("/orders").get().to("direct:orders");
+                        };
+                    }
+                }
+                """);
+        assertThat(result.isComplete()).isTrue();
+        assertThat(result.rests().getRests()).hasSize(1);
+        assertThat(result.restBuilders()).hasSameSizeAs(result.routeBuilders()).hasSize(2);
+        assertThat(result.restBuilders().get(0).getRests()).isEmpty();
+        assertThat(result.restBuilders().get(1).getRests()).containsExactly(result.rests().getRests().get(0));
+    }
+
+    @Test
     void lambdaRouteBuilders() {
         JavaParseResult result = new LwJavaParser().parse("""
                 @Configuration

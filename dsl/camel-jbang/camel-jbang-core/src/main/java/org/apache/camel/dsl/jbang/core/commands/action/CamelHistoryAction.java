@@ -53,6 +53,7 @@ import org.apache.camel.diagram.RouteDiagramRenderer;
 import org.apache.camel.diagram.RouteDiagramRenderer.DiagramColors;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
+import org.apache.camel.dsl.jbang.core.common.EnvironmentHelper;
 import org.apache.camel.dsl.jbang.core.common.JsonOutput;
 import org.apache.camel.dsl.jbang.core.common.ProcessFinder;
 import org.apache.camel.dsl.jbang.core.common.ProcessFinder.CamelProcess;
@@ -468,7 +469,9 @@ public class CamelHistoryAction extends ActionWatchCommand {
         if (textMode) {
             RouteDiagramAsciiRenderer asciiRenderer
                     = new RouteDiagramAsciiRenderer(engine.getNodeWidth(), isUnicodeTheme());
-            String ascii = asciiRenderer.renderDiagramAnsi(layoutRoutes, currentY, nodeIds, hlStyle);
+            String ascii = EnvironmentHelper.isColorEnabled()
+                    ? asciiRenderer.renderDiagramAnsi(layoutRoutes, currentY, nodeIds, hlStyle)
+                    : asciiRenderer.renderDiagram(layoutRoutes, currentY, nodeIds, hlStyle);
             printer().println(ascii);
         } else {
             DiagramColors colors = DiagramColors.parse(theme);

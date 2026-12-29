@@ -168,8 +168,14 @@ public final class TransformJavaRoutes {
             // never started: adding the definitions only registers them
             // the onException and the others of each route builder, merged into its routes as when they run: before any
             // route configuration is added, as those are dumped on their own
+            List<List<RouteDefinition>> restRoutes = new ArrayList<>();
             for (int i = 0; i < read.results().size(); i++) {
                 RouteBuilderScope.prepare(context, read.results().get(i), read.resources().get(i));
+                // the topology has the routes of the REST operations; the other dumps have the Rest DSL itself
+                restRoutes.add("json".equals(format)
+                        ? RouteBuilderScope.restRoutes(
+                                context, read.results().get(i), read.resources().get(i), read.unread())
+                        : List.of());
             }
             for (int i = 0; i < read.results().size(); i++) {
                 JavaParseResult r = read.results().get(i);
@@ -192,6 +198,7 @@ public final class TransformJavaRoutes {
                 context.addRestDefinitions(r.rests().getRests(), false);
                 context.addRouteTemplateDefinitions(r.routeTemplates().getRouteTemplates());
                 context.addRouteDefinitions(r.routes().getRoutes());
+                context.addRouteDefinitions(restRoutes.get(i));
             }
             if ("json".equals(format)) {
                 // the checksum of each route as written, which is the one the route has when it runs: only when the

@@ -50,6 +50,7 @@ import org.apache.camel.dsl.jbang.core.common.ActionClient;
 import org.apache.camel.dsl.jbang.core.common.ActionClient.ActionResult;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
+import org.apache.camel.dsl.jbang.core.common.EnvironmentHelper;
 import org.apache.camel.dsl.jbang.core.common.ProcessFinder;
 import org.apache.camel.dsl.jbang.core.common.ProcessFinder.CamelProcess;
 import org.apache.camel.dsl.jbang.run.common.PathUtils;
@@ -330,7 +331,7 @@ public class CamelRouteDiagramAction extends ActionWatchCommand {
                     .errors(errors, errorPaths)
                     .highlight(highlightedNodeIds, hlStyle)
                     .zoom(zoom, fitRows())
-                    .render(routes, true);
+                    .render(routes, output == null && EnvironmentHelper.isColorEnabled());
 
             if (output != null) {
                 String fileName = output.endsWith(".png")

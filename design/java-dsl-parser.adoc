@@ -137,6 +137,9 @@ Java source files the same way, and dump the route structure and topology JSON f
 route read only partly is still shown: a lambda or a processor is the placeholder step, and the parts the parser could
 not read are listed. They compile the routes only with `--compile`.
 
+The topology also has the routes that Camel makes of the Rest DSL when it runs, one for each operation (CAMEL-29010).
+`camel transform route` does not add them, as it writes the Rest DSL itself.
+
 == Security
 
 The parser reads sources nobody vetted: a cloned example opened in the TUI, documentation, a project an AI agent

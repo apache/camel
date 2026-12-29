@@ -28,6 +28,7 @@ import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.RouteTemplateDefinition;
 import org.apache.camel.model.RoutesDefinition;
 import org.apache.camel.model.errorhandler.ErrorHandlerHelper;
+import org.apache.camel.model.rest.RestDefinition;
 import org.apache.camel.spi.Resource;
 
 /**
@@ -52,6 +53,37 @@ final class RouteBuilderScope {
             routes.setResource(resource);
             routes.getRoutes().forEach(routes::prepareRoute);
         }
+    }
+
+    /**
+     * The routes a running Camel makes of the Rest DSL, one for each operation, with what the route builder declares
+     * for all its routes merged into them. To be called after {@link #prepare}, and also before any route configuration
+     * is added to the context.
+     *
+     * @param unread gets each rest that has no routes, as it fails when it runs too (such as the same operation twice)
+     */
+    static List<RouteDefinition> restRoutes(
+            ModelCamelContext context, JavaParseResult result, Resource resource, List<String> unread) {
+        // an operation calls its direct route: when they run that route may be inlined, and only one operation can
+        // then call it
+        context.getRestConfiguration().setInlineRoutes(false);
+        List<RouteDefinition> answer = new ArrayList<>();
+        for (int i = 0; i < result.restBuilders().size(); i++) {
+            RoutesDefinition builder = result.routeBuilders().get(i);
+            for (RestDefinition rest : result.restBuilders().get(i).getRests()) {
+                try {
+                    List<RouteDefinition> routes = rest.asRouteDefinition(context);
+                    routes.forEach(builder::prepareRoute);
+                    answer.addAll(routes);
+                } catch (IllegalArgumentException e) {
+                    String path = rest.getPath() != null ? rest.getPath() : "";
+                    unread.add(resource.getLocation() + ":" + rest.getLineNumber()
+                               + " rest(" + path + ") ("
+                               + e.getMessage() + ")");
+                }
+            }
+        }
+        return answer;
     }
 
     /**

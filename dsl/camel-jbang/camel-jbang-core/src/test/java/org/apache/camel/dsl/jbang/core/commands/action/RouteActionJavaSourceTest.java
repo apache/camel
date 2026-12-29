@@ -180,6 +180,163 @@ class RouteActionJavaSourceTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
+    void topologyHasTheOperationsOfTheRestDsl(@TempDir Path dir) throws Exception {
+        Path api = write(dir, "Api.java", """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class Api extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        onException(Exception.class).to("direct:failed");
+
+                        rest("/orders")
+                            .get().to("direct:list")
+                            .post().routeId("create").to("direct:create");
+
+                        from("direct:list").routeId("list").setBody(constant("[]"));
+                        from("direct:create").routeId("createOrder").to("direct:list");
+                        from("direct:failed").routeId("failed").setBody(constant("failed"));
+                    }
+                }
+                """);
+        JsonObject topology = topology(new StringPrinter(), api);
+
+        assertThat(from(topology)).containsExactly(
+                "direct:list", "direct:create", "direct:failed", "rest:get:/orders", "rest:post:/orders");
+        // a route the operation has no id for gets one, as when Camel starts
+        String list = routeId(topology, "rest:get:/orders");
+        assertThat(routeId(topology, "rest:post:/orders")).isEqualTo("create");
+        assertThat(edges(topology, "call")).containsExactlyInAnyOrder(
+                list + " -> list", "create -> createOrder", "createOrder -> list");
+        // what the route builder declares for all its routes is for those of the Rest DSL too
+        assertThat(edges(topology, "error")).contains(list + " -> failed", "create -> failed");
+        assertThat(topology.getJsonArray("externalEndpoints")).extracting(e -> ((JsonObject) e).getString("uri"))
+                .containsExactly("rest:get:/orders", "rest:post:/orders");
+        assertThat(topology).doesNotContainKey("unread");
+    }
+
+    @Test
+    void topologyOfOnlyARestDsl(@TempDir Path dir) throws Exception {
+        Path api = write(dir, "Api.java", """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class Api extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        restConfiguration().port("{{my.port}}").apiContextPath("/api-doc");
+                        rest("/orders").get().to("direct:list").post().to("direct:list");
+                    }
+                }
+                """);
+
+        assertThat(from(topology(new StringPrinter(), api))).containsExactly("rest:get:/orders", "rest:post:/orders");
+    }
+
+    @Test
+    void topologyOfAContractFirstRestDsl(@TempDir Path dir) throws Exception {
+        write(dir, "petstore.json", """
+                {"openapi": "3.0.2", "info": {"title": "t", "version": "1"},
+                 "paths": {"/pets": {"get": {"operationId": "getPets"}}}}
+                """);
+        Path api = write(dir, "Api.java", """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class Api extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        rest().openApi().specification("petstore.json").routeId("petstore");
+                        from("direct:getPets").routeId("getPets").setBody(constant("[]"));
+                    }
+                }
+                """);
+        JsonObject topology = topology(new StringPrinter(), api);
+
+        assertThat(from(topology)).containsExactly("direct:getPets", "rest-openapi:petstore.json");
+        assertThat(edges(topology, "call")).containsExactly("petstore -> getPets");
+    }
+
+    @Test
+    void topologyTellsWhichRestHasNoRoutes(@TempDir Path dir) throws Exception {
+        Path api = write(dir, "Api.java", """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class Api extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        rest("/twice").get().to("direct:a").get().to("direct:b");
+                        rest("/once").get().to("direct:a");
+                    }
+                }
+                """);
+        StringPrinter printer = new StringPrinter();
+        JsonObject topology = topology(printer, api);
+
+        assertThat(from(topology)).containsExactly("rest:get:/once");
+        assertThat(topology.getJsonArray("unread")).singleElement().asString()
+                .contains("Api.java:6 rest(/twice)", "Duplicate verb");
+        assertThat(printer.getStderr()).contains("rest(/twice)");
+    }
+
+    @Test
+    void structureLeavesOutTheRoutesOfTheRestDsl(@TempDir Path dir) throws Exception {
+        Path api = write(dir, "Api.java", """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class Api extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        rest("/orders").get().to("direct:list");
+                        from("direct:list").routeId("list").setBody(constant("[]"));
+                    }
+                }
+                """);
+        CamelRouteDiagramAction command
+                = new CamelJBangMain().withPrinter(new StringPrinter()).command(new CamelRouteDiagramAction());
+
+        // as with --compile
+        assertThat(command.doCallSource(List.of(api.toString()))).extracting(r -> r.routeId).containsExactly("list");
+    }
+
+    @Test
+    void aSavedTextTopologyHasNoColorCodes(@TempDir Path dir) throws Exception {
+        Path orders = write(dir, "Orders.java", ORDERS.replace("direct:billing", "kafka:billing"));
+        Path saved = dir.resolve("topology.txt");
+        CamelRouteTopologyAction command
+                = new CamelJBangMain().withPrinter(new StringPrinter()).command(new CamelRouteTopologyAction());
+        command.files = List.of(orders.toString());
+        command.theme = "unicode";
+        command.external = true;
+        command.output = saved.toString();
+
+        assertThat(command.doCall()).isZero();
+        assertThat(saved).content().contains("kafka:billing").doesNotContain("\u001b");
+    }
+
+    private static JsonObject topology(StringPrinter printer, Path file) throws Exception {
+        CamelRouteTopologyAction command
+                = new CamelJBangMain().withPrinter(printer).command(new CamelRouteTopologyAction());
+        command.files = List.of(file.toString());
+        command.jsonOutput = true;
+        assertThat(command.doCall()).isZero();
+        return (JsonObject) Jsoner.deserialize(printer.getStdout());
+    }
+
+    private static List<String> from(JsonObject topology) {
+        return topology.getJsonArray("nodes").stream().map(n -> ((JsonObject) n).getString("from")).toList();
+    }
+
+    private static String routeId(JsonObject topology, String from) {
+        return topology.getJsonArray("nodes").stream().map(JsonObject.class::cast)
+                .filter(n -> from.equals(n.getString("from"))).findFirst().orElseThrow().getString("routeId");
+    }
+
+    private static List<String> edges(JsonObject topology, String kind) {
+        return topology.getJsonArray("edges").stream().map(JsonObject.class::cast)
+                .filter(e -> kind.equals(e.getString("kind")))
+                .map(e -> e.getString("fromRouteId") + " -> " + e.getString("toRouteId")).toList();
+    }
+
+    @Test
     void structureReadsJavaRoutesWithoutCompilingThem(@TempDir Path dir) throws Exception {
         Path billing = write(dir, "Billing.java", BILLING);
         StringPrinter printer = new StringPrinter();

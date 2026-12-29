@@ -42,6 +42,7 @@ import org.apache.camel.diagram.TopologyText;
 import org.apache.camel.dsl.jbang.assist.RestContracts;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
+import org.apache.camel.dsl.jbang.core.common.EnvironmentHelper;
 import org.apache.camel.dsl.jbang.core.common.ProcessFinder;
 import org.apache.camel.dsl.jbang.core.common.ProcessFinder.CamelProcess;
 import org.apache.camel.dsl.jbang.run.common.PathUtils;
@@ -400,7 +401,7 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
                 .description(description)
                 .errors(errors, errors ? errorPaths(jo) : List.of())
                 .zoom(zoom, fitRows())
-                .render(nodes, edges, true);
+                .render(nodes, edges, output == null && EnvironmentHelper.isColorEnabled());
 
         if (output != null) {
             String fileName = output.endsWith(".png")
