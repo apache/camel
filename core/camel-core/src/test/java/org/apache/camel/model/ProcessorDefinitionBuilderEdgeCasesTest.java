@@ -21,10 +21,12 @@ import java.lang.reflect.Proxy;
 import java.util.List;
 
 import org.apache.camel.BeanScope;
+import org.apache.camel.CamelContext;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.builder.EndpointProducerBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.builder.RouteConfigurationBuilder;
+import org.apache.camel.model.language.SimpleExpression;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -134,6 +136,18 @@ public class ProcessorDefinitionBuilderEdgeCasesTest extends ContextTestSupport 
     }
 
     @Test
+    public void testEnrichExpressionSetAfterEndpointBuilderReplacesIt() {
+        EnrichDefinition enrich = new EnrichDefinition();
+        enrich.setEndpointProducerBuilder(producerBuilder("direct:a"));
+        assertThat(enrich.getEndpointProducerBuilder()).isNotNull();
+        assertThat(enrich.getExpression().getExpression()).isEqualTo("direct:a");
+
+        enrich.setExpression(new SimpleExpression("direct:b"));
+        assertThat(enrich.getEndpointProducerBuilder()).isNull();
+        assertThat(enrich.getExpression().getExpression()).isEqualTo("direct:b");
+    }
+
+    @Test
     public void testBeanTypePrefix() throws Exception {
         RouteDefinition route = route(new RouteBuilder() {
             @Override
@@ -160,6 +174,14 @@ public class ProcessorDefinitionBuilderEdgeCasesTest extends ContextTestSupport 
         return (EndpointProducerBuilder) Proxy.newProxyInstance(EndpointProducerBuilder.class.getClassLoader(),
                 new Class<?>[] { EndpointProducerBuilder.class }, (proxy, method, args) -> {
                     if ("getRawUri".equals(method.getName()) || "getUri".equals(method.getName())) {
+                        return uri;
+                    }
+                    if ("expr".equals(method.getName())) {
+                        // the reifier of enrich takes the expression from the builder
+                        return ((CamelContext) args[0]).resolveLanguage("simple").createExpression(uri);
+                    }
+                    if ("toString".equals(method.getName())) {
+                        // a failed assertion prints the builder
                         return uri;
                     }
                     throw new UnsupportedOperationException(method.getName());
