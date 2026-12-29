@@ -35,6 +35,7 @@ public class JpaPollEnrichParametersTest {
     // the text of the expression in the route, and a value that would change if it was evaluated as an expression
     private static final String EXPRESSION = "${header.name}";
     private static final String BODY_EXPRESSION = "${body}";
+    private static final String SPECIAL_NAME = "Tom & Jerry+Co";
 
     private DefaultCamelContext camelContext;
     private ProducerTemplate template;
@@ -51,6 +52,13 @@ public class JpaPollEnrichParametersTest {
         assertEquals(BODY_EXPRESSION, pollByName(BODY_EXPRESSION));
     }
 
+    @Test
+    public void testRawValueFromTheMessageIsKept() {
+        // without RAW, the & ends the value and the + is decoded to a space
+        assertEquals(SPECIAL_NAME, template.requestBodyAndHeader("direct:byRawName", "Hi", "name", SPECIAL_NAME, Customer.class)
+                .getName());
+    }
+
     private String pollByName(String name) {
         return template.requestBodyAndHeader("direct:byName", "Hi", "name", name, Customer.class).getName();
     }
@@ -64,6 +72,11 @@ public class JpaPollEnrichParametersTest {
                 from("direct:byName")
                         .pollEnrich().simple("jpa://" + Customer.class.getName()
                                              + "?namedQuery=findAllCustomersWithName&parameters.custName=" + EXPRESSION)
+                        .timeout(10000);
+                from("direct:byRawName")
+                        .pollEnrich().simple("jpa://" + Customer.class.getName()
+                                             + "?namedQuery=findAllCustomersWithName&parameters.custName=RAW(" + EXPRESSION
+                                             + ")")
                         .timeout(10000);
 
                 from("direct:addCustomer")
@@ -80,6 +93,7 @@ public class JpaPollEnrichParametersTest {
         addCustomer("Claus");
         addCustomer(EXPRESSION);
         addCustomer(BODY_EXPRESSION);
+        addCustomer(SPECIAL_NAME);
     }
 
     private void addCustomer(String name) {

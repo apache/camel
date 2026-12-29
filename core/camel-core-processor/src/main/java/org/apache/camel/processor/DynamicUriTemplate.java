@@ -42,7 +42,7 @@ import org.slf4j.LoggerFactory;
  * have (it is only in the computed uri) is rejected.
  * <p>
  * An option that only the producer evaluates (see {@link EndpointUriFactory#producerExpressionPropertyNames()}) is not
- * such an option for pollEnrich, which uses a consumer: it gets the computed value.
+ * such an option for poll and pollEnrich, which use a consumer: it gets the computed value.
  */
 final class DynamicUriTemplate {
 
@@ -73,8 +73,8 @@ final class DynamicUriTemplate {
      * @param  producer whether the uri is for a producer (and not a consumer, such as with pollEnrich); the path
      *                  options that are evaluated for each message are producer options, so the path is only kept for a
      *                  producer, and so are the options that only the producer evaluates
-     * @return          the template, or <tt>null</tt> if the endpoint has no option that is evaluated as an expression,
-     *                  or the scheme of the uri is not known before it is computed
+     * @return          the template, or <tt>null</tt> if the endpoint has no option that its producer (or consumer)
+     *                  evaluates as an expression, or the scheme of the uri is not known before it is computed
      */
     static DynamicUriTemplate create(CamelContext context, String uri, boolean producer) {
         if (uri == null || uri.startsWith("language:")) {

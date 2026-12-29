@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.CamelExecutionException;
 import org.apache.camel.Consumer;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Endpoint;
@@ -27,6 +28,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.PollingConsumer;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
+import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.support.DefaultComponent;
 import org.apache.camel.support.DefaultEndpoint;
@@ -37,6 +39,9 @@ import org.apache.camel.util.PropertiesHelper;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * An option that only the producer evaluates as an expression: a dynamic pollEnrich must give the consumer the value
@@ -56,7 +61,7 @@ public class PollEnrichProducerExpressionOptionTest extends ContextTestSupport {
 
     @Test
     public void testPollEnrichComputesProducerOnlyOption() {
-        // the consumer evaluates name on its own, so that option still keeps the text of the uri
+        // name is not marked as producer only, so it keeps the text of the uri for the consumer to evaluate
         assertEquals("name=${header.name},id=5", send("direct:poll", "5"));
         assertEquals("name=${header.name},id=6", send("direct:poll", "6"));
     }
@@ -64,6 +69,27 @@ public class PollEnrichProducerExpressionOptionTest extends ContextTestSupport {
     @Test
     public void testPollEnrichUsesTheValueOfTheMessageAsGiven() {
         assertEquals("name=${header.name},id=${header.name}", send("direct:poll", "${header.name}"));
+    }
+
+    @Test
+    public void testPoll() {
+        assertEquals("name=${header.name},id=5", send("direct:pollEip", "5"));
+    }
+
+    @Test
+    public void testPollEnrichProducerOnlyOptionThatIsOnlyInTheComputedUri() {
+        // the consumer uses the value as it is, so the option does not have to be in the uri as written in the route
+        assertEquals("name=World,id=${header.name}",
+                template.requestBodyAndHeader("direct:pollOptions", "Hi", "options", "args.id=${header.name}", String.class));
+    }
+
+    @Test
+    public void testPollEnrichRejectsEvaluatedOptionThatIsOnlyInTheComputedUri() {
+        // the consumer would evaluate a value that comes from the message
+        CamelExecutionException e = assertThrows(CamelExecutionException.class,
+                () -> template.requestBodyAndHeader("direct:pollId", "Hi", "id", "5&name=${header.id}", String.class));
+        ResolveEndpointFailedException cause = assertInstanceOf(ResolveEndpointFailedException.class, e.getCause());
+        assertTrue(cause.getMessage().contains("The option name is evaluated by the find endpoint"), cause.getMessage());
     }
 
     @Test
@@ -83,6 +109,12 @@ public class PollEnrichProducerExpressionOptionTest extends ContextTestSupport {
             @Override
             public void configure() {
                 from("direct:poll").pollEnrich().simple(OPTIONS).timeout(1000);
+
+                from("direct:pollEip").poll(OPTIONS, 1000);
+
+                from("direct:pollOptions").pollEnrich().simple("find:it?name=World&${header.options}").timeout(1000);
+
+                from("direct:pollId").pollEnrich().simple("find:it?args.id=${header.id}").timeout(1000);
 
                 from("direct:toD").toD(OPTIONS);
 

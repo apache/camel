@@ -92,7 +92,8 @@ public interface EndpointUriFactory extends CamelContextAware {
      * <p>
      * A multi-valued property is returned by its prefix (such as <tt>tags.</tt>), and the path properties are included
      * as well. A dynamic endpoint uri (such as <tt>toD</tt>) keeps the text that is written in its uri for these
-     * properties, so the endpoint evaluates that text, and not the result of the dynamic uri.
+     * properties, so the endpoint evaluates that text, and not the result of the dynamic uri. The exception is a uri
+     * for a consumer, which does not evaluate the {@link #producerExpressionPropertyNames()}.
      *
      * @since 4.25
      */
@@ -104,8 +105,8 @@ public interface EndpointUriFactory extends CamelContextAware {
      * Returns the names of the {@link #expressionPropertyNames()} that only the producer evaluates as an expression,
      * while the consumer uses the value as it is.
      * <p>
-     * A dynamic endpoint uri for a consumer (such as <tt>pollEnrich</tt>) gives these properties the value that is
-     * computed from the message, as the consumer would otherwise use the text of the expression.
+     * A dynamic endpoint uri for a consumer (<tt>poll</tt> and <tt>pollEnrich</tt>) gives these properties the value
+     * that is computed from the message, as the consumer would otherwise use the text of the expression.
      *
      * @since 4.25
      */

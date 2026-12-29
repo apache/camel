@@ -149,7 +149,7 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
               description = "The parameters of the query: a Map of the names of the named parameters of the query to "
                             + "their values. The producer evaluates a String value as a Simple expression, so a value can "
                             + "come from the message body or headers; the consumer uses the values as they are. With a "
-                            + "dynamic pollEnrich, the uri is computed from the message first, so the consumer gets the "
+                            + "dynamic poll or pollEnrich, the uri is computed from the message first, so the consumer gets the "
                             + "computed value.")
     @Metadata(supportSimpleExpression = true, simpleExpressionProducerOnly = true)
     private Map<String, Object> parameters;
@@ -581,8 +581,8 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
     /**
      * The parameters of the query: a Map of the names of the named parameters of the query to their values. The
      * producer evaluates a String value as a Simple expression, so a value can come from the message body or headers;
-     * the consumer uses the values as they are. With a dynamic pollEnrich, the uri is computed from the message first,
-     * so the consumer gets the computed value.
+     * the consumer uses the values as they are. With a dynamic poll or pollEnrich, the uri is computed from the message
+     * first, so the consumer gets the computed value.
      */
     public void setParameters(Map<String, Object> parameters) {
         this.parameters = parameters;

@@ -185,9 +185,11 @@ header for such an option need to write the expression in the uri instead.
   `fileName`, `filterFile`, `filterDirectory` and `idempotentKey` options still see the headers of the message being
   enriched. In the same way, with `pollEnrich` from `camel-google-storage`, `downloadFileName` is evaluated against
   each downloaded object.
-* With `pollEnrich` from `camel-jpa`, the consumer does not evaluate the `parameters.` options, so they get the value
-  that is computed from the message, as before. Such an option is marked with `simpleExpressionProducerOnly` in the
-  component metadata, and is listed by the new `EndpointUriFactory.producerExpressionPropertyNames()` method.
+* The `parameters.` options of `camel-jpa` are an exception with `poll` and `pollEnrich`: only the producer evaluates
+  them, so with these EIPs they do not keep the text of the uri, but get the value that is computed from the message, as
+  before, and such an option that only comes up in the computed uri does not fail. Such an option is marked with
+  `simpleExpressionProducerOnly` in the component metadata, and is listed by the new
+  `EndpointUriFactory.producerExpressionPropertyNames()` method.
 * The options are those marked with `supportSimpleExpression` in the component metadata. They are now also listed by
   the new `EndpointUriFactory.expressionPropertyNames()` method, which the build generates for each component.
   `recipientList`, `routingSlip` and `dynamicRouter` are not changed.

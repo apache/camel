@@ -1364,9 +1364,9 @@ public interface JpaEndpointBuilderFactory {
          * parameters of the query to their values. The producer evaluates a
          * String value as a Simple expression, so a value can come from the
          * message body or headers; the consumer uses the values as they are.
-         * With a dynamic pollEnrich, the uri is computed from the message
-         * first, so the consumer gets the computed value. This is a multi-value
-         * option with prefix: parameters.
+         * With a dynamic poll or pollEnrich, the uri is computed from the
+         * message first, so the consumer gets the computed value. This is a
+         * multi-value option with prefix: parameters.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -1389,9 +1389,9 @@ public interface JpaEndpointBuilderFactory {
          * parameters of the query to their values. The producer evaluates a
          * String value as a Simple expression, so a value can come from the
          * message body or headers; the consumer uses the values as they are.
-         * With a dynamic pollEnrich, the uri is computed from the message
-         * first, so the consumer gets the computed value. This is a multi-value
-         * option with prefix: parameters.
+         * With a dynamic poll or pollEnrich, the uri is computed from the
+         * message first, so the consumer gets the computed value. This is a
+         * multi-value option with prefix: parameters.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -2083,9 +2083,9 @@ public interface JpaEndpointBuilderFactory {
          * parameters of the query to their values. The producer evaluates a
          * String value as a Simple expression, so a value can come from the
          * message body or headers; the consumer uses the values as they are.
-         * With a dynamic pollEnrich, the uri is computed from the message
-         * first, so the consumer gets the computed value. This is a multi-value
-         * option with prefix: parameters.
+         * With a dynamic poll or pollEnrich, the uri is computed from the
+         * message first, so the consumer gets the computed value. This is a
+         * multi-value option with prefix: parameters.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -2108,9 +2108,9 @@ public interface JpaEndpointBuilderFactory {
          * parameters of the query to their values. The producer evaluates a
          * String value as a Simple expression, so a value can come from the
          * message body or headers; the consumer uses the values as they are.
-         * With a dynamic pollEnrich, the uri is computed from the message
-         * first, so the consumer gets the computed value. This is a multi-value
-         * option with prefix: parameters.
+         * With a dynamic poll or pollEnrich, the uri is computed from the
+         * message first, so the consumer gets the computed value. This is a
+         * multi-value option with prefix: parameters.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -2455,9 +2455,9 @@ public interface JpaEndpointBuilderFactory {
          * parameters of the query to their values. The producer evaluates a
          * String value as a Simple expression, so a value can come from the
          * message body or headers; the consumer uses the values as they are.
-         * With a dynamic pollEnrich, the uri is computed from the message
-         * first, so the consumer gets the computed value. This is a multi-value
-         * option with prefix: parameters.
+         * With a dynamic poll or pollEnrich, the uri is computed from the
+         * message first, so the consumer gets the computed value. This is a
+         * multi-value option with prefix: parameters.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
@@ -2480,9 +2480,9 @@ public interface JpaEndpointBuilderFactory {
          * parameters of the query to their values. The producer evaluates a
          * String value as a Simple expression, so a value can come from the
          * message body or headers; the consumer uses the values as they are.
-         * With a dynamic pollEnrich, the uri is computed from the message
-         * first, so the consumer gets the computed value. This is a multi-value
-         * option with prefix: parameters.
+         * With a dynamic poll or pollEnrich, the uri is computed from the
+         * message first, so the consumer gets the computed value. This is a
+         * multi-value option with prefix: parameters.
          * 
          * The option is a: <code>java.util.Map&lt;java.lang.String,
          * java.lang.Object&gt;</code> type.
