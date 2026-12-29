@@ -173,6 +173,10 @@ public class FileConsumerRouteStopMoveFailedTest extends ContextTestSupport {
         // the route of the file keeps running, so the file is consumed again without a restart of it
         startRouteThatCalls("direct:called");
         cutOff("called");
+
+        // the second attempt waits in direct for the consumer, so the first one was cut off and released the file
+        await().atMost(20, TimeUnit.SECONDS).until(() -> polled.get() > 1);
+        assertEquals(0, getMockEndpoint("mock:result").getReceivedCounter(), "the exchange must be cut off");
         assertFileNotExists(testFile("error/hello.txt"));
 
         MockEndpoint mock = getMockEndpoint("mock:result");
@@ -182,7 +186,7 @@ public class FileConsumerRouteStopMoveFailedTest extends ContextTestSupport {
 
         await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> assertFileExists(testFile(".camel/hello.txt")));
         assertFileNotExists(testFile("error/hello.txt"));
-        assertTrue(polled.get() > 1, "the file must be consumed again from the start of its route");
+        assertEquals(2, polled.get(), "the file must be consumed again from the start of its route");
     }
 
     @Test
