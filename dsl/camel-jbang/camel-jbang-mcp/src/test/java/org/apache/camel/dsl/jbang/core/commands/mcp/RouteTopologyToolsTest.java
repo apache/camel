@@ -127,8 +127,9 @@ class RouteTopologyToolsTest {
         assertThat(detailed.format()).isEqualTo("unicode");
         assertThat(detailed.content()).contains("┌").contains("orders");
         assertThat(bare.success()).as(bare.message()).isTrue();
-        assertThat(bare.content()).contains("● generator").contains("● orders").contains("● billing")
-                .doesNotContain("┌");
+        assertThat(bare.content()).contains("● generator").contains("● orders").contains("● billing");
+        // the lines have corners at the top only, a box has them at the bottom also
+        assertThat(bare.content()).doesNotContain("└");
         assertThat(bare.content().lines().count()).isLessThan(detailed.content().lines().count());
         // no level fits three rows: bare
         assertThat(fit.content()).isEqualTo(bare.content());

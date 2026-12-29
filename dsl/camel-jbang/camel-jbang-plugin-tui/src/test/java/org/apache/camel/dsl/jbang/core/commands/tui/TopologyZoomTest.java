@@ -116,7 +116,9 @@ class TopologyZoomTest {
     @Test
     void aBareRouteIsAMarkItsNameAndItsCount() {
         String screen = render(RouteDensity.BARE);
-        assertThat(screen).contains("● orders 42").contains("● tracking 41").doesNotContain("┌──");
+        assertThat(screen).contains("● orders 42").contains("● tracking 41");
+        // the lines have corners at the top only, a box has them at the bottom also
+        assertThat(screen).doesNotContain("└──");
     }
 
     @Test

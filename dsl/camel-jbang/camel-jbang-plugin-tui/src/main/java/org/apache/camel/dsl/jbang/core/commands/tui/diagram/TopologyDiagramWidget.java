@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.core.commands.tui.diagram;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +35,7 @@ import org.apache.camel.diagram.TopologyErrorFrame;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutEdge;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutNode;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutResult;
+import org.apache.camel.diagram.TopologyTextLines;
 import org.apache.camel.diagram.TopologyZoom;
 import org.apache.camel.dsl.jbang.core.commands.tui.Theme;
 
@@ -72,6 +74,7 @@ public class TopologyDiagramWidget implements Widget {
     private TopologyErrorFrame errorLayer;
     private Set<String> errorMarks = Set.of();
     private Map<TopologyLayoutNode, List<String>> errorLabels;
+    private TopologyTextLines lines;
     private RouteDensity density = RouteDensity.DETAILED;
     private FlowAnimation flow;
     private FlowFeed flowFeed;
@@ -309,11 +312,7 @@ public class TopologyDiagramWidget implements Widget {
             drawErrorFrame(buffer, area);
         }
 
-        for (TopologyLayoutEdge edge : layout.edges) {
-            if (!edge.selfLoop) {
-                drawEdge(buffer, area, edge);
-            }
-        }
+        drawEdges(buffer, area);
 
         for (TopologyLayoutEdge edge : layout.edges) {
             if (edge.selfLoop) {
@@ -419,11 +418,12 @@ public class TopologyDiagramWidget implements Widget {
     }
 
     public int getTotalRows() {
-        return toRow(layout.totalHeight) + 10;
+        return Math.max(toRow(layout.totalHeight) + 10, lines().height());
     }
 
     public int getTotalCols() {
-        return Math.max(toCol(layout.totalWidth) + boxWidth + 4, errorLabelsRight() + 2);
+        return Math.max(Math.max(toCol(layout.totalWidth) + boxWidth + 4, errorLabelsRight() + 2),
+                lines().width() + 1);
     }
 
     private void drawNode(Buffer buffer, Rect area, TopologyLayoutNode node) {
@@ -582,9 +582,7 @@ public class TopologyDiagramWidget implements Widget {
             markStyle = ext ? dashedBorderStyle() : routeIdStyle();
         }
         String count = showMetrics ? count(node) : "";
-        // up to half way to the next route of the layer
-        int room = Math.max(4, boxWidth + 4 - 3 - (count.isEmpty() ? 0 : CharWidth.of(count) + 1));
-        String label = DiagramText.fit(own != null ? own.get(0).text() : text.lines().get(0), room);
+        String label = bareLabel(own != null ? own.get(0).text() : text.lines().get(0), count);
         Style labelStyle = own != null ? own.get(0).style()
                 : ext ? dashedBorderStyle() : text.aiLines() > 0 ? aiStyle : highlighted ? markStyle : routeIdStyle();
         writeText(buffer, area, row, col + 1, ext ? "\u25cc" : "\u25cf", style(markStyle, selected));
@@ -597,6 +595,11 @@ public class TopologyDiagramWidget implements Widget {
             drawMetricsLine(buffer, area, row, end + 1, count, node, false);
         }
         nodeBoxes.add(new NodeBox(node.routeId, row, row, col, end - 1, node.layer));
+    }
+
+    /** The label of a bare route: up to half way to the next route of the layer, with its count. */
+    private String bareLabel(String label, String count) {
+        return DiagramText.fit(label, Math.max(4, boxWidth + 4 - 3 - (count.isEmpty() ? 0 : CharWidth.of(count) + 1)));
     }
 
     /** Where the arrows meet a route: the middle of its box, or the mark of a bare route. */
@@ -622,60 +625,75 @@ public class TopologyDiagramWidget implements Widget {
         }
     }
 
-    private void drawEdge(Buffer buffer, Rect area, TopologyLayoutEdge edge) {
-        int fromCx = anchorCol(edge.from);
-        int fromBottom = toRow(edge.from.y) + boxHeight(edge.from);
-        int toCx = anchorCol(edge.to);
-        int toTop = toRow(edge.to.y);
-
-        if (fromBottom >= toTop) {
-            return;
+    /** The lines between the routes, around the boxes that are in their way. */
+    private TopologyTextLines lines() {
+        // the same for every use in a widget (a widget is made for one frame)
+        if (lines == null) {
+            lines = new TopologyTextLines(layout.nodes, layout.edges, this::box, this::loop, TopologyDiagramWidget::isDashed);
         }
+        return lines;
+    }
 
-        boolean dashed = isExternal(edge.from) || isExternal(edge.to) || ERROR_HANDLING.equals(edge.to.nodeType);
-        // ⇅ the route waits for the answer (a call, a request-reply over a broker), ▼ it hands the message off
-        char head = edge.reply ? REPLY_ARROW : ARROW;
-        char vChar = dashed ? DASH_V : V;
-        char hChar = dashed ? DASH_H : H;
-        boolean edgeHighlighted = !dashed
+    /** Where a route is drawn. */
+    private TopologyTextLines.Box box(TopologyLayoutNode node) {
+        int col = toCol(node.x);
+        int row = toRow(node.y);
+        int right = col + boxWidth - 1;
+        if (!density.boxed()) {
+            List<NodeLine> own = ownLines(node);
+            String count = showMetrics ? count(node) : "";
+            String label = own != null ? own.get(0).text() : textLines(node, isExternal(node)).lines().get(0);
+            right = col + 2 + CharWidth.of(bareLabel(label, count))
+                    + (count.isEmpty() ? 0 : CharWidth.of(count) + 1);
+        }
+        return new TopologyTextLines.Box(row, row + boxHeight(node) - 1, col, right, anchorCol(node));
+    }
+
+    /** Where the link of a route to itself is drawn: right of its box. */
+    private TopologyTextLines.Box loop(TopologyLayoutNode node) {
+        int col = toCol(node.x) + boxWidth;
+        int row = toRow(node.y) + 1;
+        return new TopologyTextLines.Box(row, row + 2, col, col + 2, col);
+    }
+
+    private static boolean isDashed(TopologyLayoutEdge edge) {
+        return isExternal(edge.from) || isExternal(edge.to) || ERROR_HANDLING.equals(edge.to.nodeType);
+    }
+
+    private boolean isHighlighted(TopologyLayoutEdge edge) {
+        return !isDashed(edge)
                 && edge.from.routeId != null && highlightRouteIds.contains(edge.from.routeId)
                 && edge.to.routeId != null && highlightRouteIds.contains(edge.to.routeId);
-        Style edgeStyle;
-        if (edgeHighlighted) {
-            edgeStyle = Style.EMPTY.fg(highlightFailed ? highlightFailColor() : highlightOkColor());
-        } else {
-            edgeStyle = dashed ? dashedBorderStyle() : Style.EMPTY.fg(Theme.diagramBorder());
+    }
+
+    private Style edgeStyle(TopologyLayoutEdge edge) {
+        if (isHighlighted(edge)) {
+            return Style.EMPTY.fg(highlightFailed ? highlightFailColor() : highlightOkColor());
         }
+        return isDashed(edge) ? dashedBorderStyle() : Style.EMPTY.fg(Theme.diagramBorder());
+    }
 
-        if (fromCx == toCx) {
-            for (int r = fromBottom; r < toTop - 1; r++) {
-                plotLine(buffer, area, r, fromCx, vChar, edgeStyle);
+    private void drawEdges(Buffer buffer, Rect area) {
+        // the highlighted ones over the others, where they share their way
+        List<TopologyTextLines.Line> sorted = new ArrayList<>(lines().lines());
+        sorted.sort(Comparator.comparing(l -> isHighlighted(l.edge())));
+        for (TopologyTextLines.Line line : sorted) {
+            Style edgeStyle = edgeStyle(line.edge());
+            for (int[] cell : line.cells()) {
+                setChar(buffer, area, cell[0], cell[1], lines().symbol(cell, true), edgeStyle);
             }
-            setChar(buffer, area, toTop - 1, toCx, head, edgeStyle);
-        } else {
-            int midRow = fromBottom + (toTop - fromBottom) / 2;
-
-            for (int r = fromBottom; r < midRow; r++) {
-                plotLine(buffer, area, r, fromCx, vChar, edgeStyle);
-            }
-
-            int minC = Math.min(fromCx, toCx);
-            int maxC = Math.max(fromCx, toCx);
-            for (int c = minC; c <= maxC; c++) {
-                plotLine(buffer, area, midRow, c, hChar, edgeStyle);
-            }
-
-            setChar(buffer, area, midRow, fromCx, T_UP, edgeStyle);
-            setChar(buffer, area, midRow, toCx, T_DOWN, edgeStyle);
-
-            for (int r = midRow + 1; r < toTop - 1; r++) {
-                plotLine(buffer, area, r, toCx, vChar, edgeStyle);
-            }
-            setChar(buffer, area, toTop - 1, toCx, head, edgeStyle);
         }
-        String key = flowKey(edge);
-        if (key != null) {
-            flowArrows.add(FlowDots.path(key, fromCx, fromBottom, toCx, toTop, head));
+        // the heads last, so no line is drawn over them
+        for (TopologyTextLines.Line line : sorted) {
+            TopologyLayoutEdge edge = line.edge();
+            // ⇅ the route waits for the answer (a call, a request-reply over a broker), ▼ it hands the message off
+            char head = edge.reply ? REPLY_ARROW : ARROW;
+            setChar(buffer, area, line.head()[0], line.head()[1], head, edgeStyle(edge));
+            String key = flowKey(edge);
+            if (key != null) {
+                int fromRow = toRow(edge.from.y) + boxHeight(edge.from);
+                flowArrows.add(new FlowDots.Path(key, fromRow, line.cells(), line.head(), head));
+            }
         }
     }
 
@@ -782,10 +800,6 @@ public class TopologyDiagramWidget implements Widget {
         if (x >= area.left() && x < area.right() && y >= area.top() && y < area.bottom()) {
             buffer.setString(x, y, String.valueOf(ch), style);
         }
-    }
-
-    private void plotLine(Buffer buffer, Rect area, int gridRow, int gridCol, char ch, Style style) {
-        setChar(buffer, area, gridRow, gridCol, ch, style);
     }
 
     private void writeText(Buffer buffer, Rect area, int gridRow, int gridCol, String text, Style style) {
