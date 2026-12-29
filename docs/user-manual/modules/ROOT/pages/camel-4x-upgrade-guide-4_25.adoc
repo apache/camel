@@ -2349,6 +2349,17 @@ the `privateKey` option. Before, they looked up the key of the `alias` in the ke
 failed with a `NullPointerException` when no password was set. Code that wants the keystore entry calls
 `DigitalSignatureConfiguration.getPrivateKey(alias, password)`. The sign operation itself is not changed.
 
+=== camel-cxf, camel-cxfrs - the continuation timeout error names the continuationTimeout option
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When the `continuationTimeout` of a `cxf` or `cxfrs` consumer expires, the message of the `ExchangeTimedOutException`
+now names the option: `The OUT message was not received within: 30000 millis due to the continuationTimeout of the cxf
+consumer: set continuationTimeout on the endpoint (0 for no timeout)`. Before, there was no text between `millis`
+and the exchange id: code or a log alert that matches `millis.` with the period needs an update. The exception class
+and its `getTimeout()` method do not change. The client of a `cxf` consumer sees this message only with
+`muteException=false`.
+
 === camel-cxf-transport - Camel message headers are no longer copied into the CXF message properties
 
 [.upgrade-impact-breaking]#Breaking#

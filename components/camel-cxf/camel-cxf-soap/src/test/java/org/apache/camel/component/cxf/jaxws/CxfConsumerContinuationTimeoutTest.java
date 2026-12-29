@@ -16,7 +16,9 @@
  */
 package org.apache.camel.component.cxf.jaxws;
 
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.Exchange;
@@ -65,7 +67,15 @@ public class CxfConsumerContinuationTimeoutTest extends CamelTestSupport {
     protected final String simpleEndpointURI = "cxf://" + simpleEndpointAddress
                                                + "?serviceClass=org.apache.camel.component.cxf.jaxws.HelloService";
 
+    // names the option to change, so the user does not have to guess which timeout expired
+    private static final String TIMEOUT_MESSAGE
+            = "The OUT message was not received within: 5000 millis due to the continuationTimeout of the cxf consumer:"
+              + " set continuationTimeout on the endpoint (0 for no timeout)";
+
     protected ExecutorService pool;
+
+    // holds the slow exchange until the test is done with its requests
+    private final CountDownLatch release = new CountDownLatch(1);
 
     @Override
     protected RouteBuilder createRouteBuilder() {
@@ -95,8 +105,8 @@ public class CxfConsumerContinuationTimeoutTest extends CamelTestSupport {
                                 if ("slow".equalsIgnoreCase(priority)) {
                                     pool.submit(() -> {
                                         try {
-                                            log.info("Sleeping for 10 seconds to simulate slow response");
-                                            Thread.sleep(10000);
+                                            log.info("Waiting for the timeout response to simulate slow response");
+                                            release.await(30, TimeUnit.SECONDS);
                                         } catch (InterruptedException e) {
                                             // ignore
                                         } finally {
@@ -128,19 +138,27 @@ public class CxfConsumerContinuationTimeoutTest extends CamelTestSupport {
 
     @Test
     public void testTimeout() throws Exception {
-        String out = template.requestBodyAndHeader("direct:start", "Bye World", "priority", "slow", String.class);
-        assertTrue(out.contains("The OUT message was not received within: 5000 millis."));
+        try {
+            String out = template.requestBodyAndHeader("direct:start", "Bye World", "priority", "slow", String.class);
+            assertTrue(out.contains(TIMEOUT_MESSAGE), out);
+        } finally {
+            release.countDown();
+        }
     }
 
     @Test
     public void testTimeoutThenNormalRequest() throws Exception {
-        // first request times out
-        String out = template.requestBodyAndHeader("direct:start", "Bye World", "priority", "slow", String.class);
-        assertTrue(out.contains("The OUT message was not received within: 5000 millis."));
+        try {
+            // first request times out
+            String out = template.requestBodyAndHeader("direct:start", "Bye World", "priority", "slow", String.class);
+            assertTrue(out.contains(TIMEOUT_MESSAGE), out);
 
-        // subsequent normal request must succeed without state corruption
-        Object out2 = template.requestBody("direct:start", "Hello World", String.class);
-        assertEquals(ECHO_BOOLEAN_RESPONSE, out2);
+            // subsequent normal request must succeed without state corruption, while the first is still being processed
+            Object out2 = template.requestBody("direct:start", "Hello World", String.class);
+            assertEquals(ECHO_BOOLEAN_RESPONSE, out2);
+        } finally {
+            release.countDown();
+        }
     }
 
 }

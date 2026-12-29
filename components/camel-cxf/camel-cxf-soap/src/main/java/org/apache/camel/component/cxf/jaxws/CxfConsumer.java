@@ -282,7 +282,10 @@ public class CxfConsumer extends DefaultConsumer implements Suspendable {
                         try {
                             if (!continuation.isPending()) {
                                 camelExchange.setException(
-                                        new ExchangeTimedOutException(camelExchange, cxfEndpoint.getContinuationTimeout()));
+                                        new ExchangeTimedOutException(
+                                                camelExchange, cxfEndpoint.getContinuationTimeout(),
+                                                "to the continuationTimeout of the cxf consumer: set continuationTimeout"
+                                                                                                     + " on the endpoint (0 for no timeout)"));
                             }
                             setResponseBack(cxfExchange, camelExchange);
                             // detach so UnitOfWorkCloserInterceptor won't close UoW;
