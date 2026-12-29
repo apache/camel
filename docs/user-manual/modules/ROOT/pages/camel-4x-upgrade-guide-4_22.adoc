@@ -72,6 +72,15 @@ ignored, so the server used HTTPS anyway. It is now honoured, and that server us
 
 If you set one of them to `false` and rely on that server serving HTTPS, remove the option or set it to `true`.
 
+=== camel-main - connectionUriString is a sensitive key
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `camel.security.secretPolicy` check now also reports a property named `connectionUriString` (such as
+`camel.beans.myOptions.connectionUriString`) when it is configured as plain text: a warning by default, and the startup
+fails with `camel.main.profile=prod`. Configure it with a property placeholder or a vault reference instead. The option
+in the endpoint URI of a route is not checked.
+
 === camel-core - Rest DSL: CORS credentials require a configured origin
 
 [.upgrade-impact-breaking]#Breaking#
