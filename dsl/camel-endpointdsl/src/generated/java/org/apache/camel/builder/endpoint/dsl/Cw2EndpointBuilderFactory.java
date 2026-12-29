@@ -735,7 +735,8 @@ public interface Cw2EndpointBuilderFactory {
          * operation option: putMetricData, listMetrics, describeAlarms or
          * describeAlarmsForMetric.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.cw.Cw2Operations} type.
          * 
          * Group: producer
          * 

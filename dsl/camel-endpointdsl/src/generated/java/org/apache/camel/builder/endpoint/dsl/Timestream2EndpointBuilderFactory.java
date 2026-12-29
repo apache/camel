@@ -762,7 +762,9 @@ public interface Timestream2EndpointBuilderFactory {
          * The operation that the producer performs, as text or as a
          * Timestream2Operations. It replaces the operation option.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.timestream.Timestream2Operations}
+         * type.
          * 
          * Group: producer
          * 

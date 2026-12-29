@@ -26,7 +26,7 @@ public interface Timestream2Constants {
      */
     @Metadata(description = "The operation that the producer performs, as text or as a Timestream2Operations. It"
                             + " replaces the operation option.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.timestream.Timestream2Operations")
     String OPERATION = "CamelAwsTimestreamOperation";
     /**
      * The common attributes of the writeRecords operation: the dimensions, measure and time values that all the records
