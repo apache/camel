@@ -92,6 +92,20 @@ public class NumberArgumentErrorTest extends ExchangeTestSupport {
         assertEquals(1, calls.get());
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "${substring(${header.none},${bean:seq?method=next})}",
+            "${range(${header.none},${bean:seq?method=next})}",
+            "${random(${header.none},${bean:seq?method=next})}" })
+    public void testSecondArgumentIsNotEvaluatedWhenTheFirstIsNotValid(String function) {
+        AtomicInteger calls = new AtomicInteger();
+        context.getRegistry().bind("seq", new Sequence(calls));
+
+        String message = error(function);
+        assertTrue(message.contains("evaluated to null: ${header.none} has no value"), message);
+        assertEquals(0, calls.get());
+    }
+
     @Test
     public void testNaN() {
         exchange.getMessage().setHeader("list", Double.NaN);

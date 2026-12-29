@@ -673,11 +673,11 @@ public final class CollectionExpressionBuilder {
             public Object evaluate(Exchange exchange) {
                 Object value1 = exp1.evaluate(exchange, Object.class);
                 Integer num1 = MiscExpressionBuilder.toInteger(exchange, value1);
-                Object value2 = exp2.evaluate(exchange, Object.class);
-                Integer num2 = MiscExpressionBuilder.toInteger(exchange, value2);
                 if (num1 == null) {
                     throw MiscExpressionBuilder.notANumber("range", min, value1);
                 }
+                Object value2 = exp2.evaluate(exchange, Object.class);
+                Integer num2 = MiscExpressionBuilder.toInteger(exchange, value2);
                 if (num2 == null) {
                     throw MiscExpressionBuilder.notANumber("range", max, value2);
                 }

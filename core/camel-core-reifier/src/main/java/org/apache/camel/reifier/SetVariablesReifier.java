@@ -42,9 +42,9 @@ public class SetVariablesReifier extends ProcessorReifier<SetVariablesDefinition
         List<Expression> nameExprs = new ArrayList<>(definition.getVariables().size());
         List<Expression> valueExprs = new ArrayList<>(definition.getVariables().size());
         for (SetVariableDefinition varDef : definition.getVariables()) {
-            valueExprs.add(createExpression(varDef.getExpression()));
-            Expression nameExpr;
             String key = parseString(varDef.getName());
+            valueExprs.add(createValueExpression(key, varDef.getExpression()));
+            Expression nameExpr;
             if (LanguageSupport.hasSimpleFunction(key)) {
                 nameExpr = camelContext.resolveLanguage("simple").createExpression(key);
             } else {

@@ -140,11 +140,42 @@ public class ConstantWithSimpleWarningTest extends ContextTestSupport {
     }
 
     @Test
-    public void templateHeaderWarnsThatItMayBeIgnored() throws Exception {
+    public void templateTextDoesNotWarn() throws Exception {
+        // the docs of the template components set the template like this, and the engine evaluates the function
         addHeaderRoute("constant-with-simple-template", "CamelVelocityTemplate", "Hi ${body}", null);
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:templates").routeId("constant-with-simple-templates")
+                        .setProperty("myTemplate", constant("Hi ${body}"))
+                        .setVariable("TEMPLATE", constant("Hi ${body}"))
+                        .setHeaders("CamelThymeleafTemplate", constant("Hi [(${body})]"))
+                        .setVariables("mailTemplate", constant("Hi ${body}"));
+            }
+        });
 
-        assertThat(warnings).singleElement().asString()
-                .contains("constant-with-simple-template", "${body}", "can be ignored");
+        assertThat(warnings).isEmpty();
+    }
+
+    @Test
+    public void everyNamedValueWarns() throws Exception {
+        // only the name with template in it is left alone, also when the names are set together
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:named").routeId("constant-with-simple-named")
+                        .setProperty("a", constant("${header.property}"))
+                        .setVariable("b", constant("${header.variable}"))
+                        .setHeaders("myTemplate", constant("${header.no}"), "c", constant("${header.headers}"))
+                        .setVariables("myTemplate", constant("${header.no}"), "d", constant("${header.variables}"));
+            }
+        });
+
+        assertThat(warnings).hasSize(4)
+                .anySatisfy(w -> assertThat(w).contains("${header.property}"))
+                .anySatisfy(w -> assertThat(w).contains("${header.variable}"))
+                .anySatisfy(w -> assertThat(w).contains("${header.headers}"))
+                .anySatisfy(w -> assertThat(w).contains("${header.variables}"));
     }
 
     @Test
@@ -221,6 +252,27 @@ public class ConstantWithSimpleWarningTest extends ContextTestSupport {
 
         assertThat(warnings).isEmpty();
         assertThat(template.requestBody("direct:enrich", "World", String.class)).isEqualTo("Hello World");
+    }
+
+    @Test
+    public void uriListDoesNotWarn() throws Exception {
+        // as for enrich, the component evaluates the function for each message
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:recipientList").routeId("constant-with-simple-recipients")
+                        .recipientList(constant("language:simple:Hello ${body}"));
+                from("direct:routingSlip").routeId("constant-with-simple-slip")
+                        .routingSlip(constant("language:simple:Hello ${body}"));
+                // not called, as a constant never ends the dynamic router
+                from("direct:dynamicRouter").routeId("constant-with-simple-router")
+                        .dynamicRouter(constant("language:simple:Hello ${body}"));
+            }
+        });
+
+        assertThat(warnings).isEmpty();
+        assertThat(template.requestBody("direct:recipientList", "World", String.class)).isEqualTo("Hello World");
+        assertThat(template.requestBody("direct:routingSlip", "World", String.class)).isEqualTo("Hello World");
     }
 
     @Test

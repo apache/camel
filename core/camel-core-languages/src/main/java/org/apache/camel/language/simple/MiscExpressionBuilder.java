@@ -745,11 +745,11 @@ public final class MiscExpressionBuilder {
             public Object evaluate(Exchange exchange) {
                 Object value1 = exp1.evaluate(exchange, Object.class);
                 Integer num1 = toInteger(exchange, value1);
-                Object value2 = exp2.evaluate(exchange, Object.class);
-                Integer num2 = toInteger(exchange, value2);
                 if (num1 == null) {
                     throw notANumber("random(min,max) min", min, value1);
                 }
+                Object value2 = exp2.evaluate(exchange, Object.class);
+                Integer num2 = toInteger(exchange, value2);
                 if (num2 == null) {
                     throw notANumber("random(min,max) max", max, value2);
                 }

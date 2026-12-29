@@ -165,8 +165,10 @@ to the `stop` command and kept the first groups in the order the recording saw t
 
 A `constant` is used as written, so `+constant("Hello ${body}")+` gives the text
 `+Hello ${body}+`. Camel now logs a WARN
-for such a constant when it creates the route, and the WARN says to use `simple`. The route works as before. The WARN
-can be ignored if the text is meant to have the `${...}`, such as a Velocity template set as a header.
+for such a constant when it creates the route, and the WARN says to use `simple`. The route works as before. There is
+no WARN for a header, property or variable with `template` in its name, such as `CamelVelocityTemplate`. If another
+constant is meant to have the `${...}`, the WARN can be ignored, or turned off by setting the level of the logger
+`org.apache.camel.reifier.AbstractReifier` to `ERROR`.
 
 The errors of some Simple functions also say more, such as the valid commands of `date` and the type of a value that is
 not a number. An application that compares the full text of these messages needs to be changed.

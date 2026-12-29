@@ -19,6 +19,7 @@ package org.apache.camel.reifier;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -162,10 +163,22 @@ public abstract class AbstractReifier implements BeanRepository {
     }
 
     /**
-     * Creates the expression of an endpoint uri that is kept as a constant. The uri may have a Simple function that the
-     * component evaluates for each message, such as a parameter of sql, so there is no WARN for it.
+     * Creates the expression of an endpoint uri, or of a list of them. A uri that is a constant may have a Simple
+     * function that the component evaluates for each message, such as a parameter of sql, so there is no WARN for it.
      */
     protected Expression createUriExpression(ExpressionDefinition expression) {
+        return ExpressionReifier.reifier(camelContext, expression).createExpression();
+    }
+
+    /**
+     * Creates the expression of the value of a header, property or variable. As in the YAML validator, there is no WARN
+     * when the name has template in it, such as CamelVelocityTemplate: the constant is the text of a template, and its
+     * functions belong to the template engine.
+     */
+    protected Expression createValueExpression(String name, ExpressionDefinition expression) {
+        if (name == null || !name.toLowerCase(Locale.ROOT).contains("template")) {
+            warnIfSimpleInConstant(expression);
+        }
         return ExpressionReifier.reifier(camelContext, expression).createExpression();
     }
 
