@@ -31,7 +31,8 @@ public final class JavadocHelper {
     // the double quote and the at sign are kept, such as in "true" or in user@host (CAMEL-28308)
     private static final String VALID_CHARS = ".,-='/\\!&%():;#${}?*+[]|<>~`\"@";
 
-    private static final Pattern LEADING_PUNCTUATION = Pattern.compile("[.,;:!?]+(?:\\s|$)");
+    // not ! ? or :, which can start a line on their own, such as the ! that negates a pattern
+    private static final Pattern LEADING_PUNCTUATION = Pattern.compile("[.,;]+(?:\\s|$)");
 
     // what the sanitizer removes as a tag: everything between angle brackets
     private static final Pattern TAG = Pattern.compile("<.*?>");

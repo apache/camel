@@ -209,6 +209,9 @@ public class JavadocHelperTest {
                 JavadocHelper.sanitizeDescription("Use {@code `~/files/*`}\n * , email \"user@host\".", false));
         Assertions.assertEquals("Files such as .xml or :name.",
                 JavadocHelper.sanitizeDescription("Files such as\n * .xml or\n * :name\n * .", false));
+        // an operator is no punctuation of the previous line
+        Assertions.assertEquals("A pattern that starts with ! excludes the file",
+                JavadocHelper.sanitizeDescription("A pattern that starts with\n * ! excludes the file", false));
         Assertions.assertEquals("Match files*", JavadocHelper.sanitizeDescription("Match files*", false));
     }
 }

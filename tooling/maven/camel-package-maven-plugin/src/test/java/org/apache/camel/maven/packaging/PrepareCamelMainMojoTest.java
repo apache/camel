@@ -18,7 +18,10 @@ package org.apache.camel.maven.packaging;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.camel.tooling.model.JsonMapper;
 import org.apache.camel.tooling.model.MainModel;
@@ -112,6 +115,12 @@ public class PrepareCamelMainMojoTest {
         return list.stream().filter(o -> name.equals(o.getName())).findFirst().orElseThrow();
     }
 
+    private static List<String> enumConstants(String file, String name) throws Exception {
+        Matcher matcher = Pattern.compile("enum " + name + " \\{([^;}]+)").matcher(Files.readString(Path.of(file)));
+        assertTrue(matcher.find(), name);
+        return Arrays.stream(matcher.group(1).split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
+    }
+
     private static Class<?> loadClass(String name) {
         try {
             return Class.forName(name);
@@ -129,6 +138,9 @@ public class PrepareCamelMainMojoTest {
         PrepareCamelMainMojo mojo = new PrepareCamelMainMojo(null, null);
         mojo.project = project;
         mojo.outFolder = out.resolve("generated").toFile();
+        // these write Javadoc into the sources of camel-main
+        mojo.optionDocsStrict = false;
+        mojo.optionDocsJavadoc = false;
         mojo.execute();
 
         MainModel model = JsonMapper.generateMainModel(
@@ -137,7 +149,9 @@ public class PrepareCamelMainMojoTest {
         assertEquals(List.of(), model.getOptions().stream().map(MainModel.MainOptionModel::getName)
                 .filter(name -> model.findGroup(name) == null).toList());
         assertEquals("camel.vault.springConfig", model.findGroup("camel.vault.springConfig.label").getName());
-        assertEquals(List.of("allLocalIp", "localIp", "localHostName", "none"),
+        // the generator has its own list, as the plugin is built before camel-api
+        assertEquals(enumConstants("../../../core/camel-api/src/main/java/org/apache/camel/spi/RestConfiguration.java",
+                "RestHostNameResolver"),
                 option(model.getOptions(), "camel.rest.hostNameResolver").getEnums());
     }
 }
