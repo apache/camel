@@ -52,23 +52,27 @@ public class WhatsAppProducer extends DefaultAsyncProducer {
             return true;
         }
 
-        // Only WhatsApp requests and actual text content can be sent.
-        // Reject arbitrary objects before Camel converts them with toString().
-        if (!(rawBody instanceof BaseMessage
-                || rawBody instanceof CharSequence
+        // Preserve structured requests and custom conversions to BaseMessage.
+        // Never convert arbitrary objects to String using their toString().
+        BaseMessage message = rawBody instanceof BaseMessage bm ? bm : null;
+
+        boolean isText = rawBody instanceof CharSequence
                 || rawBody instanceof byte[]
                 || rawBody instanceof InputStream
                 || rawBody instanceof Reader
-                || rawBody instanceof StreamCache)) {
-            exchange.setException(new IllegalArgumentException(
-                    "The body must be text content or a request of org.apache.camel.component.whatsapp.model, but was "
-                                                               + rawBody.getClass().getName()));
-            callback.done(true);
-            return true;
-        }
+                || rawBody instanceof StreamCache;
 
-        // Preserve structured WhatsApp requests, including their own recipient.
-        BaseMessage message = rawBody instanceof BaseMessage ? (BaseMessage) rawBody : null;
+        if (message == null && !isText) {
+            message = exchange.getIn().getBody(BaseMessage.class);
+
+            if (message == null) {
+                exchange.setException(new IllegalArgumentException(
+                        "The body must be text content or a request of org.apache.camel.component.whatsapp.model, but was "
+                                                                   + rawBody.getClass().getName()));
+                callback.done(true);
+                return true;
+            }
+        }
 
         if (message == null) {
             String body = exchange.getIn().getBody(String.class);

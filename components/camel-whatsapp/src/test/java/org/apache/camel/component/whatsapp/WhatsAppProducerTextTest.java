@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.Converter;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.whatsapp.model.BaseMessage;
@@ -53,6 +54,7 @@ class WhatsAppProducerTextTest extends CamelTestSupport {
         WhatsAppComponent component = new WhatsAppComponent();
         component.setAuthorizationToken("test-token");
         context.addComponent("whatsapp", component);
+        context.getTypeConverterRegistry().addTypeConverters(new CustomBodyConverter());
         return context;
     }
 
@@ -165,6 +167,16 @@ class WhatsAppProducerTextTest extends CamelTestSupport {
     }
 
     @Test
+    void convertsCustomPojoToStructuredMessage() {
+        CustomBody body = new CustomBody("15550006666", "Converted custom POJO");
+
+        template.requestBodyAndHeader("direct:configured", body,
+                WhatsAppConstants.WHATSAPP_RECIPIENT_PHONE_NUMBER_ID, "15550007777");
+
+        assertTextMessage("15550006666", "Converted custom POJO");
+    }
+
+    @Test
     void failsClearlyWithoutRecipientAndDoesNotSend() throws Exception {
         Exchange exchange = template.asyncSend("direct:headerOnly",
                 e -> e.getIn().setBody("Hello"))
@@ -220,6 +232,24 @@ class WhatsAppProducerTextTest extends CamelTestSupport {
         assertThat(request.getText().getBody()).isEqualTo(text);
 
         return request;
+    }
+
+    @Converter
+    public static final class CustomBodyConverter {
+
+        @Converter
+        public BaseMessage toBaseMessage(CustomBody body) {
+            TextMessage text = new TextMessage();
+            text.setBody(body.text());
+
+            TextMessageRequest request = new TextMessageRequest();
+            request.setTo(body.recipient());
+            request.setText(text);
+            return request;
+        }
+    }
+
+    public record CustomBody(String recipient, String text) {
     }
 
     @Override
