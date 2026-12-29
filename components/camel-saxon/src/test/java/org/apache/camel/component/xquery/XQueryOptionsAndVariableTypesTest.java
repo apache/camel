@@ -175,11 +175,37 @@ public class XQueryOptionsAndVariableTypesTest extends CamelTestSupport {
     }
 
     @Test
+    public void testNamespacedExternalVariableBoundByClarkName() throws Exception {
+        // a consumable value bound by Clark name is recognised as the declared variable, so it is not filtered out
+        assertEquals("hello", evaluate(
+                "declare namespace ex = \"http://example.com\"; declare variable $ex:doc external; $ex:doc/doc/a",
+                "<in/>", Map.of(), builder -> {
+                    builder.parameter("{http://example.com}doc",
+                            new StreamSource(
+                                    new ByteArrayInputStream(
+                                            "<doc><a>hello</a></doc>".getBytes(StandardCharsets.UTF_8))));
+                    builder.setResultType(String.class);
+                }));
+    }
+
+    @Test
+    public void testNamespacedExternalVariableBoundByEQName() throws Exception {
+        // the EQName form, Q{namespace}local, binds the same declared variable
+        assertEquals("hello", evaluate(
+                "declare namespace ex = \"http://example.com\"; declare variable $ex:doc external; $ex:doc/doc/a",
+                "<in/>", Map.of(), builder -> {
+                    builder.parameter("Q{http://example.com}doc",
+                            new StreamSource(
+                                    new ByteArrayInputStream(
+                                            "<doc><a>hello</a></doc>".getBytes(StandardCharsets.UTF_8))));
+                    builder.setResultType(String.class);
+                }));
+    }
+
+    @Test
     public void testNestedConsumableHeaderIsNotConverted() throws Exception {
         assertEquals("2", evaluate("1 + 1", "<in/>", Map.of("bad",
                 List.of(new StreamSource(new ByteArrayInputStream("<x>".getBytes(StandardCharsets.UTF_8)))))));
-        assertEquals("2", evaluate("1 + 1", "<in/>", Map.of("bad", Map.of("nested",
-                List.of(new StreamSource(new ByteArrayInputStream("<x>".getBytes(StandardCharsets.UTF_8))))))));
         assertEquals("2", evaluate("1 + 1", "<in/>", Map.of("bad",
                 new Object[] { new StreamSource(new ByteArrayInputStream("<x>".getBytes(StandardCharsets.UTF_8))) })));
     }

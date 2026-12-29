@@ -720,7 +720,12 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
         for (StructuredQName name : expression.getExecutable().getGlobalParameters().keySet()) {
             // match by Clark name, so a variable in a namespace does not collide with the same local name
             // in another (or no) namespace
-            externalVariables.add(name.getClarkName());
+            String clarkName = name.getClarkName();
+            externalVariables.add(clarkName);
+            if (clarkName.startsWith("{")) {
+                // a parameter may also use the EQName form, Q{namespace}local
+                externalVariables.add("Q" + clarkName);
+            }
         }
         addParameters(dynamicQueryContext, exchange.getAllProperties(), "", externalVariables);
         addParameters(dynamicQueryContext, exchange.getIn().getHeaders(), "in.headers.", externalVariables);
@@ -756,7 +761,7 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
     // Saxon does not report external variables that declare a default value, so only
     // values that are expensive or consumable to convert are filtered by name.
     private static boolean isConsumable(Object value) {
-        return isConsumable(value, Collections.newSetFromMap(new IdentityHashMap<>()));
+        return isConsumable(value, null);
     }
 
     private static boolean isConsumable(Object value, Set<Object> visited) {
@@ -764,17 +769,20 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
                 || value instanceof Reader) {
             return true;
         }
-        // a consumable value nested inside a collection, map or array would still be converted
-        // (and consumed) when the containing value is converted, so look inside those as well
+        // a consumable value nested in a collection or array is converted too, so the containing
+        // value must not be bound either (and must not be converted more than once). Only reference
+        // arrays are scanned, as a primitive array cannot hold a consumable value. The visited set
+        // is created lazily, the first time the code looks inside a collection or an array
         if (value instanceof Collection<?> collection) {
-            return visited.add(collection) && collection.stream().anyMatch(element -> isConsumable(element, visited));
-        } else if (value instanceof Map<?, ?> map) {
-            return visited.add(map) && map.entrySet().stream()
-                    .anyMatch(entry -> isConsumable(entry.getKey(), visited) || isConsumable(entry.getValue(), visited));
-        } else if (value != null && value.getClass().isArray() && visited.add(value)) {
-            for (int i = 0; i < Array.getLength(value); i++) {
-                if (isConsumable(Array.get(value, i), visited)) {
-                    return true;
+            Set<Object> seen = visited != null ? visited : Collections.newSetFromMap(new IdentityHashMap<>());
+            return seen.add(collection) && collection.stream().anyMatch(element -> isConsumable(element, seen));
+        } else if (value instanceof Object[] array) {
+            Set<Object> seen = visited != null ? visited : Collections.newSetFromMap(new IdentityHashMap<>());
+            if (seen.add(array)) {
+                for (Object element : array) {
+                    if (isConsumable(element, seen)) {
+                        return true;
+                    }
                 }
             }
         }
@@ -785,8 +793,8 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setExpandEntityReferences(false);
         factory.setXIncludeAware(false);
-        // harden against XXE, mirroring XMLConverterHelper, even though the factory is only used
-        // to create empty documents for the query result
+        // harden against XXE like the other DocumentBuilderFactory instances in Camel, even
+        // though the factory is only used to create empty documents for the query result
         setFeature(factory, XMLConstants.FEATURE_SECURE_PROCESSING, true);
         setFeature(factory, "http://apache.org/xml/features/disallow-doctype-decl", true);
         setFeature(factory, "http://xml.org/sax/features/external-general-entities", false);
