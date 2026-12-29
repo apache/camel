@@ -65,6 +65,9 @@ public final class ProjectOverview {
     static final int MAX_ROUTES = 300;
     /** The components that hand a message to another route in memory, without waiting for it. */
     private static final Set<String> IN_MEMORY = Set.of("seda", "disruptor", "disruptor-vm");
+    // a folder with one of these is an application (or a module) of its own
+    private static final List<String> APPLICATION_FILES
+            = List.of("application.properties", "pom.xml", "build.gradle", "build.gradle.kts");
 
     private ProjectOverview() {
     }
@@ -192,13 +195,14 @@ public final class ProjectOverview {
         if (routes.size() > MAX_ROUTES) {
             routes = new ArrayList<>(routes.subList(0, MAX_ROUTES));
         }
-        List<Link> links = links(routes, catalog);
+        Map<String, String> applications = applications(dir, routes);
+        List<Link> links = links(routes, applications, catalog);
         List<SystemUse> systems = systems(routes, catalog);
         List<EntryPoint> entryPoints = entryPoints(routes, links, catalog);
         // where the body of each YAML route comes from, as camel validate reads it (CAMEL-25200)
         Map<String, BodyOrigin> bodies = ProjectBodies.analyze(dir, sources, routes, catalog);
         List<Finding> findings
-                = findings(routes, links, bodies, catalog, sources.size() > 0 && routes.size() == MAX_ROUTES);
+                = findings(routes, applications, links, bodies, catalog, sources.size() > 0 && routes.size() == MAX_ROUTES);
         return new Overview(
                 dir, List.copyOf(sources.keySet()), List.copyOf(routes), links, systems, entryPoints,
                 findings, Collections.unmodifiableMap(bodies), fingerprint(sources));
@@ -288,7 +292,42 @@ public final class ProjectOverview {
 
     // ---- links ----
 
-    private static List<Link> links(List<Route> routes, CamelCatalog catalog) {
+    /**
+     * The application of each route file: the nearest folder upwards that has an application.properties or a build
+     * file, else the folder of the overview (empty). The src/main/resources of a project is not an application of its
+     * own.
+     */
+    static Map<String, String> applications(Path dir, List<Route> routes) {
+        Map<String, String> answer = new HashMap<>();
+        for (Route r : routes) {
+            answer.computeIfAbsent(r.file(), file -> {
+                String folder = file;
+                while (folder.contains("/")) {
+                    folder = folder.substring(0, folder.lastIndexOf('/'));
+                    Path path = dir.resolve(folder);
+                    if (APPLICATION_FILES.stream().anyMatch(f -> Files.isRegularFile(path.resolve(f)))
+                            || Files.isRegularFile(path.resolve("src/main/resources/application.properties"))) {
+                        return folder.replaceFirst("(^|/)src/(main|test)/resources$", "");
+                    }
+                }
+                return "";
+            });
+        }
+        return answer;
+    }
+
+    /** An endpoint in memory (direct, seda) goes to the routes of its own application, when it has the endpoint. */
+    private static List<Route> targets(
+            Route from, Endpoint e, List<Route> consumers, Map<String, String> applications, CamelCatalog catalog) {
+        if (!"internal".equals(category(e.scheme(), catalog))) {
+            return consumers;
+        }
+        String application = applications.get(from.file());
+        List<Route> own = consumers.stream().filter(r -> application.equals(applications.get(r.file()))).toList();
+        return own.isEmpty() ? consumers : own;
+    }
+
+    private static List<Link> links(List<Route> routes, Map<String, String> applications, CamelCatalog catalog) {
         Map<String, List<Route>> consumers = new HashMap<>();
         for (Route r : routes) {
             for (Endpoint e : r.consumes()) {
@@ -304,7 +343,7 @@ public final class ProjectOverview {
                 if (e.dynamic()) {
                     continue;
                 }
-                for (Route target : consumers.getOrDefault(e.key(), List.of())) {
+                for (Route target : targets(r, e, consumers.getOrDefault(e.key(), List.of()), applications, catalog)) {
                     if (target == r) {
                         continue;
                     }
@@ -416,20 +455,23 @@ public final class ProjectOverview {
     }
 
     private static List<Finding> findings(
-            List<Route> routes, List<Link> links, Map<String, BodyOrigin> bodies, CamelCatalog catalog,
+            List<Route> routes, Map<String, String> applications, List<Link> links, Map<String, BodyOrigin> bodies,
+            CamelCatalog catalog,
             boolean truncated) {
         List<Finding> answer = new ArrayList<>();
-        Map<String, List<Route>> byId = new LinkedHashMap<>();
+        Map<List<String>, List<Route>> byId = new LinkedHashMap<>();
         Set<String> consumed = new LinkedHashSet<>();
         Set<String> produced = new LinkedHashSet<>();
         for (Route r : routes) {
             if (r.id() != null) {
-                byId.computeIfAbsent(r.id(), k -> new ArrayList<>()).add(r);
+                // two applications can have a route of the same id
+                byId.computeIfAbsent(List.of(applications.get(r.file()), r.id()), k -> new ArrayList<>()).add(r);
             }
             r.consumes().forEach(e -> consumed.add(e.key()));
             r.produces().forEach(e -> produced.add(e.key()));
         }
-        byId.forEach((id, list) -> {
+        byId.values().forEach(list -> {
+            String id = list.get(0).id();
             if (list.size() > 1 && list.stream().noneMatch(r -> "rest".equals(r.kind()))) {
                 answer.add(new Finding(
                         "error", "duplicate-id", "Route id " + id + " is used " + list.size()
