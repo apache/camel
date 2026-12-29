@@ -22,13 +22,6 @@ together.
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties this EIP sets or reads",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="An explicit pipeline block of bean and activemq steps, and the implicit pipeline of plain to steps in a route, in Java, XML, YAML",summary-hash=46e35ad1]
 == Using pipeline
 

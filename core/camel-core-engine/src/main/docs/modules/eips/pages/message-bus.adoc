@@ -7,7 +7,7 @@ Bus] from the xref:enterprise-integration-patterns.adoc[EIP patterns].
 You could view Camel as a Message Bus itself as it allows producers and
 consumers to be decoupled.
 
-image::eip/MessageBusSolution.gif[image]
+image::eip/MessageBusSolution.gif["Three applications send and receive messages over one message bus, one of them through an adapter"]
 
 A messaging system such as Apache ActiveMQ can be used as a Message Bus.
 

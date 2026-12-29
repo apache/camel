@@ -17,13 +17,6 @@ If you need to call an external service over the network, then you should use *o
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the On Fallback EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="onFallback runs the fallback route of a Circuit Breaker; links to the FaultTolerance EIP and the Resilience4j EIP pages",summary-hash=78fef326]
 == Using fallback
 

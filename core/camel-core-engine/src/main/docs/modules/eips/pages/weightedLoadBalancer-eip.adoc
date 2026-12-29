@@ -16,13 +16,6 @@ With this policy in case of failures, the exchange will be tried on the next end
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the Weighted Load Balancer EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="weighted distributionRatio 4,2,1 over three seda endpoints; ratios zero or positive, at least one positive, sum limit; Java, XML, YAML",summary-hash=d5f3d231]
 == Examples
 

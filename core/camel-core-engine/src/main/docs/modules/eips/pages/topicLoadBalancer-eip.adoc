@@ -16,14 +16,6 @@ With this policy, then all destinations are selected.
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the Topic Load Balancer EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
-
 [summary="loadBalance with topic (topicLoadBalancer) sending each message to all of seda:x, seda:y and seda:z, in Java, XML and YAML",summary-hash=2c15375f]
 == Examples
 

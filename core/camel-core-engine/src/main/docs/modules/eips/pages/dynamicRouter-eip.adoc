@@ -12,7 +12,7 @@ Router] from the xref:enterprise-integration-patterns.adoc[EIP patterns]
 allows you to route messages while avoiding the dependency of the router
 on all possible destinations while maintaining its efficiency.
 
-image::eip/DynamicRouter.gif[image]
+image::eip/DynamicRouter.gif["A dynamic router sends each message to one of the output channels A, B and C, by the rules in its rule base; the receivers change the rules over a control channel"]
 
 [summary="The table of options of the Dynamic Router EIP",summary-hash=a2c40cd3]
 == Options

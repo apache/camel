@@ -7,7 +7,7 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 How can a sender indicate when a message should be considered stale and thus should not be processed?
 
-image::eip/MessageExpirationSolution.gif[image]
+image::eip/MessageExpirationSolution.gif["A message is not delivered before it expires, and is not given to its intended receiver; it can be rerouted to a dead letter channel"]
 
 Set the Message Expiration to specify a time limit how long the message is viable.
 

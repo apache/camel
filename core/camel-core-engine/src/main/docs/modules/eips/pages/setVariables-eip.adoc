@@ -15,14 +15,6 @@ The SetVariables EIP is used for setting multiple xref:manual:ROOT:exchange.adoc
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the Set Variables EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
-
 [summary="setVariables with several constant or Simple expressions, e.g. random(1,100), in Java, XML (nested setVariable) and YAML (variables list)",summary-hash=a3e17a4f]
 == Using Set Variables
 

@@ -9,7 +9,7 @@
 The http://www.enterpriseintegrationpatterns.com/patterns/messaging/StoreInLibrary.html[Claim Check] from the xref:enterprise-integration-patterns.adoc[EIP patterns]
 allows you to replace message content with a claim check (a unique key), which can be used to retrieve the message content at a later time.
 
-image::eip/StoreInLibrary.gif[image]
+image::eip/StoreInLibrary.gif["The data of a message is put in a data store and replaced by a claim check, which is used later to get the data back into the message"]
 
 It can also be useful in situations where you cannot trust the information with an outside party; in this case, you can use the Claim Check to hide the sensitive portions of data.
 
@@ -21,13 +21,6 @@ The Camel implementation of this EIP pattern stores the message content temporar
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
-
-[summary="The table of exchange properties of the Claim Check EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
 
 [summary="The operation option: Get, GetAndRemove and Set use a key; Push and Pop use a stack and no key",summary-hash=8e603730]
 == Claim Check Operation

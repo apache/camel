@@ -7,7 +7,7 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 How can messaging be used to transmit events from one application to another?
 
-image::eip/EventMessageSolution.gif[image]
+image::eip/EventMessageSolution.gif["A subject sends an event message, such as aPriceChangedEvent, to three observers"]
 
 Use an Event Message for reliable, asynchronous event notification between applications.
 

@@ -11,7 +11,7 @@ http://www.enterpriseintegrationpatterns.com/DataEnricher.html[Content
 Enricher] from the xref:enterprise-integration-patterns.adoc[EIP
 patterns].
 
-image::eip/DataEnricher.gif[image]
+image::eip/DataEnricher.gif["An enricher receives a basic message, gets the missing data from a resource, and sends on the enriched message"]
 
 In Camel the Content Enricher can be done in several ways:
 
@@ -32,13 +32,6 @@ The Poll EIP is a simplified xref:pollEnrich-eip.adoc[Poll Enrich] which only su
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
-
-[summary="The table of exchange properties of the Poll EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
 
 [summary="poll uses a Polling Consumer, for example to read or download a file; the receive, receiveNoWait and receive(timeout) methods",summary-hash=5c584726]
 == Polling a message using Poll EIP

@@ -8,7 +8,7 @@
 
 How can you sort the content of the message?
 
-image::eip/MessageTranslator.gif[image]
+image::eip/MessageTranslator.gif["A translator receives an incoming message and sends on the same data in another format"]
 
 Use a special filter, a xref:message-translator.adoc[Message Translator], between other filters to sort the content of the message.
 
@@ -18,14 +18,6 @@ Use a special filter, a xref:message-translator.adoc[Message Translator], betwee
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
-
-[summary="The table of exchange properties of the Sort EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 
 [summary="Default Comparator for numbers or the String form, a custom Comparator, or an expression whose result converts to a java.util.List",summary-hash=2bb7cf0e]
 == How sorting works

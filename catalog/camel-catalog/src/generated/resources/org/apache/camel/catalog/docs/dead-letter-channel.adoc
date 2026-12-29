@@ -7,7 +7,7 @@ patterns] using the
 https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/latest/org/apache/camel/processor/errorhandler/DeadLetterChannel.html[DeadLetterChannel]
  processor, which is an xref:manual::error-handler.adoc[Error Handler].
 
-image::eip/DeadLetterChannelSolution.gif[image]
+image::eip/DeadLetterChannelSolution.gif["The delivery of a message to its intended receiver fails, and the message is rerouted to the dead letter channel"]
 
 The Dead Letter Channel is an xref:manual::error-handler.adoc[Error Handler]
 that implements the principles from the Dead Letter Channel EIP.

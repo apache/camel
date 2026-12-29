@@ -708,8 +708,7 @@ class CatalogDocsTest {
         assertTrue(split.contains("\n* CamelSplitSize (int): The total number of Exchanges that was split."),
                 "listed in the section");
         String choice = catalogDoc(Map.of("name", "choice", "kind", "eip", "includeDoc", true)).getString("doc");
-        assertFalse(choice.contains("eip-exchangeProperties"), "the include line is replaced");
-        assertTrue(choice.contains("The Choice EIP has no exchange properties."), "as the website says");
+        assertFalse(choice.contains("xchange properties"), "no section for an EIP that has none");
     }
 
     private static JsonObject exchangeProperty(JsonObject doc, String name) {

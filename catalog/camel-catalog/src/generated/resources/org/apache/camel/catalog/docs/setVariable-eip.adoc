@@ -15,13 +15,6 @@ The SetVariable EIP is used for setting an xref:manual:ROOT:exchange.adoc[Exchan
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties set by the Set Variable EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="setVariable myVar to a constant value, shown in Java, XML and YAML",summary-hash=200420d6]
 == Example
 

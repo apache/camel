@@ -6,7 +6,7 @@ http://www.enterpriseintegrationpatterns.com/DataEnricher.html[Content
 Enricher] from the xref:enterprise-integration-patterns.adoc[EIP
 patterns].
 
-image::eip/DataEnricher.gif[image]
+image::eip/DataEnricher.gif["An enricher receives a basic message, gets the missing data from a resource, and sends on the enriched message"]
 
 In Camel the Content Enricher can be done in several ways:
 

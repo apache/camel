@@ -11,13 +11,6 @@ This page documents all the specific options for the xref:fault-tolerance-eip.ad
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The generated table of exchange properties of the Fault Tolerance Configuration EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="No example here; points to the Fault Tolerance EIP page for how to use this configuration",summary-hash=f70ce934]
 == Example
 

@@ -12,7 +12,7 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 How do we route a message consecutively through a series of processing steps when the sequence of steps is not known at design-time and may vary for each message?
 
-image::eip/RoutingTableSimple.gif[image]
+image::eip/RoutingTableSimple.gif["A routing slip with A and C is attached to the message, which then goes to process A and from there to process C, and not to process B"]
 
 Attach a Routing Slip to each message, specifying the sequence of processing steps. Wrap each component with a special message router that reads the Routing Slip and routes the message to the next component in the list.
 

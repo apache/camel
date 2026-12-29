@@ -10,7 +10,7 @@ The Message Channel is an internal implementation detail of
 the `Endpoint` interface, where all interactions of the channel is via the
 https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html[Endpoint].
 
-image::eip/MessageChannelSolution.gif[image]
+image::eip/MessageChannelSolution.gif["A sender application puts a message in a message channel of the messaging system, and a receiver application takes it out"]
 
 [summary="A JMS queue such as jms:queue:foo as Message Channel; a route from file:foo to jms:queue:foo in Java, XML and YAML",summary-hash=c0867ba3]
 == Example

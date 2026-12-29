@@ -7,7 +7,7 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns] book.
 
 How can a message consumer select which messages it wishes to receive?
 
-image::eip/MessageSelectorSolution.gif[image]
+image::eip/MessageSelectorSolution.gif["A producer sends messages with different selection values, and the selective consumer of the receiver takes only the one with the value it wants"]
 
 Make the consumer a Selective Consumer, one that filteres the messages delivered by its channel so that it only receives the ones that match its criteria.
 

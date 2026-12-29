@@ -16,7 +16,7 @@ as the nodes, and lines that connect the output of one processor to the input of
 Processors could be implementations of EIPs, producers for specific components, or
 your own custom creation. The figure below shows the flow between processors.
 
-image::eip/message_flow_in_route.png[image]
+image::eip/message_flow_in_route.png["The consumer gives the message to the first processor, and the out of each processor is the in of the next; after the last one the message is returned to the consumer for InOut, and thrown away for InOnly"]
 
 A route first starts with a consumer (think `from` in the DSL) that populates the initial
 exchange. At each processor step, the out message from the previous step is the in

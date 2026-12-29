@@ -11,13 +11,6 @@ This page documents all the specific options for the xref:resilience4j-eip.adoc[
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the Resilience4j Configuration EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="No example here; points to the Resilience4j EIP page for how to use this configuration",summary-hash=8315a7df]
 == Example
 

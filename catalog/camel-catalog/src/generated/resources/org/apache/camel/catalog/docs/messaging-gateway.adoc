@@ -6,7 +6,7 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns] book.
 
 How do you encapsulate access to the messaging system from the rest of the application?
 
-image::eip/MessagingGatewaySolution.gif[image]
+image::eip/MessagingGatewaySolution.gif["Two applications that use a messaging system only through their messaging gateways, so the rest of the application does not know about messaging"]
 
 Use a Messaging Gateway, a class that wraps messaging-specific method calls and exposes domain-specific methods to the application.
 

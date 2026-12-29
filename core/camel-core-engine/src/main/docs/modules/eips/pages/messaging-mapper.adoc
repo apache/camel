@@ -6,7 +6,7 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns] book.
 
 How do you move data between domain objects and the messaging infrastructure while keeping the two independent of each other?
 
-image::eip/MessagingMapperClassDiagram.gif[image]
+image::eip/MessagingMapperClassDiagram.gif["Class diagram: the messaging mapper knows the business object and the messaging infrastructure, which do not know each other or the mapper"]
 
 Create a separate Messaging Mapper that contains the mapping logic between the messaging infrastructure and the domain objects.
 Neither the objects nor the infrastructure has knowledge of the Messaging Mapper's existence.

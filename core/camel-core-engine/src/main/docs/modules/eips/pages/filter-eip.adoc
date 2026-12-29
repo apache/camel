@@ -26,13 +26,6 @@ in Java. The filter will *include* the message if the predicate evaluated to `tr
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties set by the Filter EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="filter with a Simple header predicate, XPath, and a bean method returning boolean (isGoldCustomer), in Java, XML and YAML",summary-hash=f3f90ce7]
 == Example
 

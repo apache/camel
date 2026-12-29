@@ -7,7 +7,7 @@ and react accordingly.
 For example, this can be used as a xref:messaging-bridge.adoc[Messaging Bridge] to
 bridge two systems.
 
-image::eip/CDC-Debezium.png[image]
+image::eip/CDC-Debezium.png["Debezium connectors in Kafka Connect read the changes of a MySQL and a Postgres database into Apache Kafka, from where another connector writes them to Elasticsearch"]
 
 Camel integrates with https://debezium.io/[Debezium], which is a CDC system.
 There are a number of Camel Debezium

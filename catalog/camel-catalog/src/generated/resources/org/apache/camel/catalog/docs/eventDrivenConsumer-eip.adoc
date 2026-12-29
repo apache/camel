@@ -12,7 +12,7 @@ threading and concurrency for you in a declarative manner.
 
 TIP: The alternative consumer mode is xref:polling-consumer.adoc[Polling Consumer].
 
-image::eip/EventDrivenConsumerSolution.gif[image]
+image::eip/EventDrivenConsumerSolution.gif["A sender sends a message, which starts the event-driven consumer of the receiver by itself"]
 
 The Event Driven Consumer is implemented by consumers implementing the
 http://javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Processor.html[Processor]

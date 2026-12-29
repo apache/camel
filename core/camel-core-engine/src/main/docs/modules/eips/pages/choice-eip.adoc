@@ -26,13 +26,6 @@ Choice supports predicates, ranges, and inline processing steps.
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties set by the Choice EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="choice with when predicates in Simple on header values and otherwise, shown in Java, XML and YAML",summary-hash=08cc00ee]
 == Example
 

@@ -22,13 +22,6 @@ Camel provides many ways to log the fact that you are processing a message. Here
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the Log EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="Log EIP logs human messages with Simple; the log component logs message content; logging a formatted exchange with logExchange",summary-hash=f4c67045]
 == Difference between Log EIP and Log component
 

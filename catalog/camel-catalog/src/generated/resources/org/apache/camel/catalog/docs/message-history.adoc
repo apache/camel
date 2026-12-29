@@ -6,7 +6,7 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns] book.
 
 The Message History from the EIP patterns allows for analyzing and debugging the flow of messages in a loosely coupled system.
 
-image::eip/MessageHistory.gif[image]
+image::eip/MessageHistory.gif["A message goes through two components, and each of them adds itself to the history that the message carries"]
 
 Attaching a Message History to the message will provide a list of all applications
 that the message has passed through since its origination.

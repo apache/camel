@@ -11,7 +11,7 @@ http://www.enterpriseintegrationpatterns.com/MessageTranslator.html[Message
 Translator] from the xref:enterprise-integration-patterns.adoc[EIP
 patterns].
 
-image::eip/MessageTranslator.gif[image]
+image::eip/MessageTranslator.gif["A translator receives an incoming message and sends on the same data in another format"]
 
 The xref:message-translator.adoc[Message Translator] can be done in different ways in Camel:
 
@@ -30,13 +30,6 @@ This page is documenting the first approach by using Set Body EIP.
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
-
-[summary="The table of exchange properties of the Set Body EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
 
 [summary="setBody with a Simple expression that prepends Hello to the body, in Java, XML and YAML",summary-hash=65bbd417]
 == Examples

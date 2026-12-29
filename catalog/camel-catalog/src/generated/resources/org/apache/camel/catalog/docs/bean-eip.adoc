@@ -31,13 +31,6 @@ the xref:manual::registry.adoc[Registry].
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the Bean EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="singleton (default, thread-safe), request (one bean per exchange; ref vs beanType lookup) and prototype scope, delegated to the registry",summary-hash=f982f9e7]
 === Bean scope
 
