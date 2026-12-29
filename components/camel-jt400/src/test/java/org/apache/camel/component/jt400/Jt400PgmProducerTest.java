@@ -45,7 +45,7 @@ public class Jt400PgmProducerTest extends Jt400TestSupport {
     private static final String SRVPGM_URI = "jt400://USER:password@host/qsys.lib/library.lib/srvpgm.srvpgm"
                                              + "?connectionPool=#mockPool&procedureName=proc";
 
-    private final AS400 iSeries = new AS400("host", "USER", "password");
+    private final AS400 iSeries = new AS400("host", "USER", "password".toCharArray());
 
     @Test
     public void testNoOutputFieldsIdxMeansInputOnly() throws Exception {
