@@ -1051,7 +1051,7 @@ reported as errors. No value of a property is repeated in `summary`, `notChecked
   no equivalent on the other runtimes.
 |===
 
-[summary="camel_render_route_diagram with PNG and text themes and zoom levels; camel_render_route_topology as JSON nodes and edges, text or PNG",summary-hash=21c98846]
+[summary="camel_render_route_diagram with PNG and text themes and zoom levels; camel_render_route_topology as JSON nodes and edges, text or PNG; an existing outputFile is kept unless overwrite",summary-hash=9680acad]
 === Route Diagram and Topology
 
 [cols="1,3",options="header"]
@@ -1072,6 +1072,12 @@ reported as errors. No value of a property is repeated in `summary`, `notChecked
   level, such as `fit` with `rows`), or writes a PNG with an image theme. `errors` adds the routes reached only on
   error. For a running integration use `camel_runtime_route_topology`.
 |===
+
+Both tools write to `outputFile` when it is given. They are not marked destructive, so the `read-write` access level
+offers them, and they do not replace a file that is already there: the call fails and nothing is written. The
+exceptions are a PNG image, which an image theme replaces, so a diagram can be drawn again to the same file, and a
+call with `overwrite=true`, which replaces any file. Without `outputFile` nothing is replaced: an image goes to a new
+temporary file, and a text diagram or the JSON is returned.
 
 [summary="rest:openApi; camel_openapi_validate (no operationId, security schemes, webhooks, 3.1); camel_openapi_scaffold with missingOperation and mock files",summary-hash=99041916]
 === OpenAPI Contract-First

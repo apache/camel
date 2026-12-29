@@ -20,7 +20,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -42,8 +41,6 @@ import org.apache.camel.dsl.jbang.run.common.Printer;
 @ApplicationScoped
 public class RouteDiagramTools {
 
-    private static final Set<String> TEXT_THEMES = Set.of("ascii", "unicode");
-
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
           description = "Generate a diagram of Camel routes from a route source file (YAML, XML, Java, ...). "
@@ -62,7 +59,9 @@ public class RouteDiagramTools {
     public RouteDiagramResult camel_render_route_diagram(
             @ToolArg(description = "Absolute or relative path to the Camel route source file (YAML, XML, Java, ...)") String sourceFile,
             @ToolArg(description = "Optional output file path. For image themes a PNG is written; for text themes a .txt "
-                                   + "file is written. If not specified, a PNG goes to a temporary file, and a text diagram is only returned.",
+                                   + "file is written. If not specified, a PNG goes to a temporary file, and a text diagram is only returned. "
+                                   + "A file that is already there is not replaced, unless it is a PNG and the theme "
+                                   + "is an image theme, or overwrite is true.",
                      required = false) String outputFile,
             @ToolArg(description = "Color theme: 'light' (default), 'dark', 'transparent', 'ascii' (plain ASCII art), "
                                    + "'unicode' (box-drawing characters), or a custom spec like "
@@ -91,7 +90,8 @@ public class RouteDiagramTools {
                      required = false) Integer rows,
             @ToolArg(description = "With zoom 'fit' and an image theme, the tallest the image may be in logical pixels "
                                    + "(default: the largest image that can be drawn)",
-                     required = false) Integer height) {
+                     required = false) Integer height,
+            @ToolArg(description = DiagramOutputFile.OVERWRITE_DESC, required = false) Boolean overwrite) {
 
         if (sourceFile == null || sourceFile.isBlank()) {
             throw new ToolCallException("'sourceFile' parameter is required", null);
@@ -102,7 +102,9 @@ public class RouteDiagramTools {
             throw new ToolCallException("Source file does not exist: " + sourceFile, null);
         }
 
-        boolean textMode = theme != null && TEXT_THEMES.contains(theme.toLowerCase());
+        boolean textMode = DiagramOutputFile.textTheme(theme) != null;
+        // the command draws text for a file not named .png when no theme is given: the tool's default is light
+        String drawTheme = theme == null || theme.isBlank() ? "light" : theme;
 
         String resolvedOutput;
         // a text diagram is returned as text: a file of its own only when the caller asks for one
@@ -113,11 +115,14 @@ public class RouteDiagramTools {
                 Path tmp = Files.createTempFile("camel-route-diagram-", suffix);
                 resolvedOutput = tmp.toAbsolutePath().toString();
             } else {
-                resolvedOutput = new File(outputFile).getAbsolutePath();
+                resolvedOutput = DiagramOutputFile.resolve(outputFile, textMode);
             }
         } catch (Exception e) {
             throw new ToolCallException(
                     "Failed to resolve output file (" + e.getClass().getName() + "): " + e.getMessage(), null);
+        }
+        if (outputFile != null && !outputFile.isBlank()) {
+            DiagramOutputFile.checkReplace(Path.of(resolvedOutput), !textMode, overwrite);
         }
 
         // headless rendering — required when running inside the MCP server
@@ -130,7 +135,7 @@ public class RouteDiagramTools {
 
         try {
             int exit = action.renderSourceToFile(
-                    sourceFile, resolvedOutput, theme,
+                    sourceFile, resolvedOutput, drawTheme,
                     filter != null && !filter.isBlank() ? filter : null,
                     width != null ? width : 0,
                     ignoreLoadingError != null && ignoreLoadingError,

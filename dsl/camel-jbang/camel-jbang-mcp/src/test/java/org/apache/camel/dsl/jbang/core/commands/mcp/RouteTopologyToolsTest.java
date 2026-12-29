@@ -80,7 +80,7 @@ class RouteTopologyToolsTest {
         Path source = routes(dir);
 
         RouteTopologyTools.RouteTopologyResult result = tools.camel_render_route_topology(
-                source.toString(), null, null, false, null, null, null, null, null);
+                source.toString(), null, null, false, null, null, null, null, null, null);
 
         assertThat(result.success()).as(result.message()).isTrue();
         JsonObject topology = (JsonObject) Jsoner.deserialize(result.content());
@@ -152,7 +152,7 @@ class RouteTopologyToolsTest {
         Path txt = dir.resolve("out/topology.txt");
 
         RouteTopologyTools.RouteTopologyResult result = tools.camel_render_route_topology(
-                source.toString(), txt.toString(), "ascii", null, null, null, null, null, null);
+                source.toString(), txt.toString(), "ascii", null, null, null, null, null, null, null);
 
         assertThat(result.success()).as(result.message()).isTrue();
         assertThat(result.outputFile()).isEqualTo(txt.toAbsolutePath().toString());
@@ -166,7 +166,7 @@ class RouteTopologyToolsTest {
         Path png = dir.resolve("topology.png");
 
         RouteTopologyTools.RouteTopologyResult result = tools.camel_render_route_topology(
-                source.toString(), png.toString(), "light", null, true, null, null, null, null);
+                source.toString(), png.toString(), "light", null, true, null, null, null, null, null);
 
         assertThat(result.success()).as(result.message()).isTrue();
         assertThat(result.format()).isEqualTo("light");
@@ -176,8 +176,81 @@ class RouteTopologyToolsTest {
         assertThat(result.message()).containsOnlyOnce(png.toAbsolutePath().toString());
     }
 
+    @Test
+    void anExistingFileThatIsNotATopologyKeepsItsContent(@TempDir Path dir) throws Exception {
+        // CAMEL-28885: a route source given as outputFile by mistake is not replaced
+        Path source = routes(dir);
+        String before = Files.readString(source);
+
+        for (String theme : new String[] { null, "ascii", "light" }) {
+            assertThatThrownBy(() -> tools.camel_render_route_topology(
+                    source.toString(), source.toString(), theme, null, null, null, null, null, null, null))
+                    .isInstanceOf(ToolCallException.class)
+                    .hasMessageContaining("already there")
+                    .hasMessageContaining("overwrite=true");
+        }
+        assertThat(Files.readString(source)).isEqualTo(before);
+    }
+
+    @Test
+    void anImageReplacesAnImage(@TempDir Path dir) throws Exception {
+        Path source = routes(dir);
+        Path png = dir.resolve("topology.png");
+        tools.camel_render_route_topology(source.toString(), png.toString(), "light", null, null, null, null, null, null,
+                null);
+
+        RouteTopologyTools.RouteTopologyResult again = tools.camel_render_route_topology(
+                source.toString(), png.toString(), "dark", null, null, null, null, null, null, null);
+
+        assertThat(again.success()).as(again.message()).isTrue();
+        assertThat(DiagramOutputFile.isPng(png)).isTrue();
+    }
+
+    @Test
+    void aTextTopologyNamedPngChecksTheTxtFileItWrites(@TempDir Path dir) throws Exception {
+        // the command writes a text topology named .png to the .txt file of that name
+        Path source = routes(dir);
+        Path txt = dir.resolve("notes.txt");
+        Files.writeString(txt, "my notes");
+
+        assertThatThrownBy(() -> tools.camel_render_route_topology(
+                source.toString(), dir.resolve("notes.png").toString(), "ascii", null, null, null, null, null, null, null))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessageContaining(txt.toAbsolutePath().toString());
+        assertThat(Files.readString(txt)).isEqualTo("my notes");
+    }
+
+    @Test
+    void aThemeInCapitalsIsText(@TempDir Path dir) throws Exception {
+        Path source = routes(dir);
+        Path txt = dir.resolve("notes.txt");
+        Files.writeString(txt, "my notes");
+
+        RouteTopologyTools.RouteTopologyResult result = render(source.toString(), "UNICODE", null, null);
+        assertThat(result.format()).isEqualTo("unicode");
+        assertThat(result.content()).contains("orders");
+        assertThatThrownBy(() -> tools.camel_render_route_topology(
+                source.toString(), dir.resolve("notes.png").toString(), "ASCII", null, null, null, null, null, null, null))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessageContaining(txt.toAbsolutePath().toString());
+        assertThat(Files.readString(txt)).isEqualTo("my notes");
+    }
+
+    @Test
+    void overwriteReplacesAnyFile(@TempDir Path dir) throws Exception {
+        Path source = routes(dir);
+        Path json = dir.resolve("topology.json");
+        Files.writeString(json, "{}");
+
+        RouteTopologyTools.RouteTopologyResult result = tools.camel_render_route_topology(
+                source.toString(), json.toString(), null, null, null, null, null, null, null, true);
+
+        assertThat(result.success()).as(result.message()).isTrue();
+        assertThat(Files.readString(json)).isEqualTo(result.content()).contains("orders");
+    }
+
     private RouteTopologyTools.RouteTopologyResult render(String sourceFiles, String theme, String zoom, Integer rows) {
-        return tools.camel_render_route_topology(sourceFiles, null, theme, null, null, null, zoom, rows, null);
+        return tools.camel_render_route_topology(sourceFiles, null, theme, null, null, null, zoom, rows, null, null);
     }
 
     private static Path routes(Path dir) throws Exception {
