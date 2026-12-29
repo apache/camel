@@ -18,7 +18,11 @@ package org.apache.camel.processor;
 
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.builder.RouteConfigurationBuilder;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A global onCompletion has no parent, so end() has no block to close on a route (CAMEL-28986).
@@ -72,6 +76,102 @@ public class OnCompletionGlobalEndTest extends ContextTestSupport {
 
         template.sendBody("direct:start", "Hello World");
         template.sendBody("direct:start", "Hello Camel");
+
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testChainedGlobalOnCompletionRejected() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                onCompletion().onCompleteOnly().to("mock:ok")
+                        .onCompletion().onFailureOnly().to("mock:fail");
+
+                from("direct:start").to("mock:result");
+            }
+        }));
+        assertTrue(e.getMessage().contains("cannot be nested inside another onCompletion"), e.getMessage());
+        assertTrue(e.getMessage().contains("own statement"), e.getMessage());
+    }
+
+    @Test
+    public void testChainedGlobalOnCompletionWithEndRejected() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                onCompletion().onCompleteOnly().to("mock:ok").end()
+                        .onCompletion().onFailureOnly().to("mock:fail");
+
+                from("direct:start").to("mock:result");
+            }
+        }));
+        assertTrue(e.getMessage().contains("cannot be nested inside another onCompletion"), e.getMessage());
+    }
+
+    @Test
+    public void testChainedRouteConfigurationOnCompletionRejected() {
+        IllegalArgumentException e
+                = assertThrows(IllegalArgumentException.class, () -> context.addRoutes(new RouteConfigurationBuilder() {
+                    @Override
+                    public void configuration() {
+                        routeConfiguration().onCompletion().onCompleteOnly().to("mock:ok")
+                                .onCompletion().onFailureOnly().to("mock:fail");
+                    }
+                }));
+        assertTrue(e.getMessage().contains("cannot be nested inside another onCompletion"), e.getMessage());
+    }
+
+    @Test
+    public void testChainedNamedRouteConfigurationOnCompletionWithEndRejected() {
+        IllegalArgumentException e
+                = assertThrows(IllegalArgumentException.class, () -> context.addRoutes(new RouteConfigurationBuilder() {
+                    @Override
+                    public void configuration() {
+                        routeConfiguration("cfg").onCompletion().onCompleteOnly().to("mock:ok").end()
+                                .onCompletion().onFailureOnly().to("mock:fail");
+                    }
+                }));
+        assertTrue(e.getMessage().contains("cannot be nested inside another onCompletion"), e.getMessage());
+    }
+
+    @Test
+    public void testChainedRouteOnCompletionWithoutEndRejected() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start")
+                        .onCompletion().onCompleteOnly().to("mock:ok")
+                        .onCompletion().onFailureOnly().to("mock:fail")
+                        .end()
+                        .to("mock:result");
+            }
+        }));
+        assertTrue(e.getMessage().contains("cannot be nested inside another onCompletion"), e.getMessage());
+    }
+
+    @Test
+    public void testSeparateGlobalOnCompletionsBothRun() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                onCompletion().onCompleteOnly().to("mock:ok");
+                onCompletion().onFailureOnly().to("mock:fail");
+
+                from("direct:start")
+                        .choice()
+                        .when(body().isEqualTo("boom")).throwException(new IllegalStateException("boom"))
+                        .otherwise().to("mock:result");
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:ok").expectedBodiesReceived("Hello");
+        getMockEndpoint("mock:result").expectedBodiesReceived("Hello");
+        getMockEndpoint("mock:fail").expectedBodiesReceived("boom");
+
+        template.sendBody("direct:start", "Hello");
+        template.send("direct:start", ex -> ex.getMessage().setBody("boom"));
 
         assertMockEndpointsSatisfied();
     }
