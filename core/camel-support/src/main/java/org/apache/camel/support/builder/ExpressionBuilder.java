@@ -1986,14 +1986,7 @@ public class ExpressionBuilder {
                         "expression: " + expression + " evaluated on " + exchange + " must return an java.util.Iterator");
                 // must use GroupTokenIterator in xml mode as we want to concat the xml parts into a single message
                 // the group can be a simple expression so evaluate it as a number
-                Integer parts = groupExp.evaluate(exchange, Integer.class);
-                if (parts == null) {
-                    throw new RuntimeExchangeException(
-                            "Group evaluated as null, must be evaluated as a positive Integer value from expression: " + group,
-                            exchange);
-                } else if (parts <= 0) {
-                    throw new RuntimeExchangeException("Group must be a positive number, was: " + parts, exchange);
-                }
+                int parts = evaluateGroup(groupExp, group, exchange);
                 return new GroupTokenIterator(exchange, it, null, parts, skipFirst);
             }
 
@@ -2024,14 +2017,7 @@ public class ExpressionBuilder {
                 ObjectHelper.notNull(it,
                         "expression: " + expression + " evaluated on " + exchange + " must return an java.util.Iterator");
                 // the group can be a simple expression so evaluate it as a number
-                Integer parts = groupExp.evaluate(exchange, Integer.class);
-                if (parts == null) {
-                    throw new RuntimeExchangeException(
-                            "Group evaluated as null, must be evaluated as a positive Integer value from expression: " + group,
-                            exchange);
-                } else if (parts <= 0) {
-                    throw new RuntimeExchangeException("Group must be a positive number, was: " + parts, exchange);
-                }
+                int parts = evaluateGroup(groupExp, group, exchange);
                 if (token != null) {
                     return new GroupTokenIterator(exchange, it, token, parts, skipFirst);
                 } else {
@@ -2052,6 +2038,27 @@ public class ExpressionBuilder {
                 return "group " + expression + " " + group + " times";
             }
         };
+    }
+
+    private static int evaluateGroup(Expression groupExp, String group, Exchange exchange) {
+        // evaluate once so an expression with side effects (such as a bean call) runs only once
+        Object value = groupExp.evaluate(exchange, Object.class);
+        if (value == null) {
+            throw new RuntimeExchangeException(
+                    "Group evaluated as null, must be evaluated as a positive Integer value from expression: " + group,
+                    exchange);
+        }
+        Integer parts = exchange.getContext().getTypeConverter().convertTo(Integer.class, exchange, value);
+        if (parts == null) {
+            throw new RuntimeExchangeException(
+                    "Group must be evaluated as a positive Integer value from expression: " + group
+                                               + ", but got type " + value.getClass().getName() + " (" + value + ")",
+                    exchange);
+        }
+        if (parts <= 0) {
+            throw new RuntimeExchangeException("Group must be a positive number, was: " + parts, exchange);
+        }
+        return parts;
     }
 
     public static Expression joinExpression(final Expression expression, final String separator, final String prefix) {
