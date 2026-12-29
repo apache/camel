@@ -331,7 +331,40 @@ public class MulticastProcessor extends BaseProcessorSupport
                 wrapInErrorHandler(route, exchange, processor);
             }
         }
+        warnIfAggregationStrategyIsReplaced();
         ServiceHelper.initService(processorExchangeFactory);
+    }
+
+    /**
+     * {@link #process(Exchange, AsyncCallback)} aggregates with a new instance of a
+     * {@link UseOriginalAggregationStrategy} per exchange, so a subclass that does not override newInstance itself is
+     * replaced by the parent class that does
+     */
+    private void warnIfAggregationStrategyIsReplaced() {
+        if (!(aggregationStrategy instanceof UseOriginalAggregationStrategy)
+                || aggregationStrategy.getClass() == UseOriginalAggregationStrategy.class) {
+            return;
+        }
+        Class<?> type = aggregationStrategy.getClass();
+        Class<?> declaredBy;
+        try {
+            declaredBy = type.getMethod("newInstance", Exchange.class).getDeclaringClass();
+        } catch (NoSuchMethodException | LinkageError e) {
+            // a native image without reflection metadata for the class: it cannot be checked, which must not fail the start
+            LOG.debug("Cannot check if {} overrides newInstance. This exception is ignored.", type.getName(), e);
+            return;
+        }
+        if (declaredBy == type) {
+            return;
+        }
+        // there are no ids outside a route, such as for the @RecipientList annotation
+        String location = id != null && routeId != null ? " of " + id + " in route " + routeId : "";
+        LOG.warn("The aggregation strategy {}{} extends {} without overriding"
+                 + " newInstance(Exchange), so its aggregate method is not used."
+                 + " Override newInstance(Exchange) to return a new instance of your class, created with the given exchange"
+                 + " as the original, or implement AggregationStrategy directly instead of extending"
+                 + " UseOriginalAggregationStrategy.",
+                type.getName(), location, declaredBy.getName());
     }
 
     @Override
