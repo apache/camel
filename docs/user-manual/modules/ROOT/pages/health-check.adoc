@@ -40,13 +40,33 @@ For example `context-health-check` is the ID but can also be used by its shortha
 The ID of the consumer health checks is the route id with `consumer:` as prefix, i.e. if the route
 is named foo, then the ID is `consumer:foo`.
 
-[summary="Checks serve readiness and liveness by default; isReadiness and isLiveness via HealthCheckHelper; override isReadiness to return false",summary-hash=9a5213d3]
+[summary="Checks serve readiness only by default, the context check also liveness; override isLiveness to return true, and isReadiness to return false for liveness only",summary-hash=a5c6fa3d]
 == Readiness and Liveness
 
 Readiness and Liveness probes serve distinct purposes. Readiness indicates whether the application is ready to serve requests or traffic.
-Liveness probes indicates whether the application is alive and functioning. A health check is by default usable for both readiness and liveness checks.
+Liveness probes indicates whether the application is alive and functioning.
 
-To check weather a health check is usable for readiness or liveness:
+A health check is by default used for readiness checks only. Of the checks that Camel provides, only `context` is also used
+for liveness.
+
+[cols="2,1,1,4",options="header"]
+|===
+| Health check | Readiness | Liveness | When it is DOWN on Kubernetes
+
+| `context`
+| Yes
+| Yes
+| The pod gets no traffic, and is restarted
+
+| All others, such as `routes` and `consumers`, and custom checks by default
+| Yes
+| No
+| The pod gets no traffic, but is not restarted
+|===
+
+So a broker or database that is not available does not restart the pod, which would not help.
+
+To check whether a health check is usable for readiness or liveness:
 
 [source,java]
 ----
@@ -56,14 +76,19 @@ System.out.println("Readiness=" + healthCheck.isReadiness());
 System.out.println("Live=" + healthCheck.isLiveness());
 ----
 
-To specify a custom health check as only usable for liveness checks,
-you would need to turn off readiness, by overriding the `isReadiness` method and return `false`.
+To use a custom health check for liveness, override `isLiveness` and return `true`. If it is for liveness only, also
+override `isReadiness` and return `false`. Do this only for a problem that a restart solves.
 
 [source,java]
 ----
 @Override
+public boolean isLiveness() {
+    return true; // the default is false
+}
+
+@Override
 public boolean isReadiness() {
-    return false;
+    return false; // the default is true
 }
 ----
 
