@@ -24,8 +24,10 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.regex.Pattern;
 
 import org.apache.camel.AsyncProcessor;
 import org.apache.camel.CamelContext;
@@ -71,6 +73,8 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
     private static final String STATE_KEY_DO_MARSHAL = "doMarshal";
     private static final String STATE_KEY_ACCEPT = "accept";
     private static final String STATE_KEY_REQUEST_CONTENT_TYPE = "requestContentType";
+    // an array of objects, texts or arrays, and not a text such as [ERROR] name is missing [a, b]
+    private static final Pattern JSON_ARRAY = Pattern.compile("\\[\\s*[{\"\\[].*]", Pattern.DOTALL);
     private static final String STATE_JSON = "json";
     private static final String STATE_XML = "xml";
 
@@ -263,8 +267,7 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
         // perform client request validation
         RestClientRequestValidator.ValidationError error = doClientRequestValidation(exchange);
         if (error != null) {
-            exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, error.statusCode());
-            exchange.getMessage().setBody(error.body());
+            setValidationError(exchange, error.statusCode(), error.body(), contentType);
             exchange.setRouteStop(true);
             return;
         }
@@ -316,8 +319,9 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
             }
             if (clientRequestValidation && exchange.isFailed()) {
                 // this is a bad request, the client included message body that cannot be parsed to json
-                exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 400);
-                exchange.getMessage().setBody("Invalid JSon payload.");
+                setValidationError(exchange, 400, "Invalid JSon payload.", contentType);
+                // the answer is not of the service, so do not bind or validate it
+                state.remove(STATE_KEY_DO_MARSHAL);
                 // clear exception
                 exchange.setException(null);
                 // stop routing and return
@@ -342,8 +346,9 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
             }
             if (clientRequestValidation && exchange.isFailed()) {
                 // this is a bad request, the client included message body that cannot be parsed to XML
-                exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 400);
-                exchange.getMessage().setBody("Invalid XML payload.");
+                setValidationError(exchange, 400, "Invalid XML payload.", contentType);
+                // the answer is not of the service, so do not bind or validate it
+                state.remove(STATE_KEY_DO_MARSHAL);
                 // clear exception
                 exchange.setException(null);
                 // stop routing and return
@@ -382,11 +387,43 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
 
         // perform client response validation (also when the response body was not marshalled, such as when binding
         // is off, the body is empty or binding was skipped for an error code)
+        String contentType = ExchangeHelper.getContentType(exchange);
         RestClientResponseValidator.ValidationError error = doClientResponseValidation(exchange);
         if (error != null) {
-            exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, error.statusCode());
-            exchange.getMessage().setBody(error.body());
+            setValidationError(exchange, error.statusCode(), error.body(), contentType);
         }
+    }
+
+    /**
+     * Answers with a validation error, and the Content-Type of its body: the Content-Type on the message is the one of
+     * the request (or of the response) that was refused (CAMEL-28984). A Content-Type that the validator has set is
+     * kept.
+     *
+     * @param contentType the Content-Type of what was refused
+     */
+    private static void setValidationError(Exchange exchange, int statusCode, String body, String contentType) {
+        Message message = exchange.getMessage();
+        message.setHeader(Exchange.HTTP_RESPONSE_CODE, statusCode);
+        message.setBody(body);
+        if (!Objects.equals(contentType, ExchangeHelper.getContentType(exchange))) {
+            return;
+        }
+        if (ObjectHelper.isEmpty(body)) {
+            message.removeHeader(Exchange.CONTENT_TYPE);
+        } else {
+            message.setHeader(Exchange.CONTENT_TYPE, detectContentType(body));
+        }
+    }
+
+    /** JSON and XML by how the body starts and ends, as a validator gives only the text of the error. */
+    private static String detectContentType(String body) {
+        String text = body.strip();
+        if (text.startsWith("{") && text.endsWith("}") || JSON_ARRAY.matcher(text).matches()) {
+            return "application/json";
+        } else if (text.startsWith("<") && text.endsWith(">")) {
+            return "application/xml";
+        }
+        return "text/plain";
     }
 
     private void doMarshal(Exchange exchange, Map<String, Object> state) {

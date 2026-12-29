@@ -979,6 +979,16 @@ The YAML DSL schema still does not allow `onException` as a step of a route: wri
 where it applies to all the routes of the file, or in a `routeConfiguration` that the route selects with
 `routeConfigurationId`.
 
+=== camel-core - Rest DSL: a refused request is answered with the Content-Type of the answer
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `clientRequestValidation`, the answer to a request that is refused had the `Content-Type` of the request, such as
+`application/json` for a reason in plain text. The `Content-Type` is now `text/plain`, or `application/json` for the JSON report
+of `camel-openapi-validator` (which a client gets with `Accept: application/json`). An answer without a body, such as a
+415, has no `Content-Type`. The same applies to the errors of `clientResponseValidation`. A `Content-Type` that a custom
+`RestClientRequestValidator` or `RestClientResponseValidator` sets is kept.
+
 === camel-core - Rest DSL: binding mode auto answers in a format the service has
 
 [.upgrade-impact-behavior]#Behavior change#
