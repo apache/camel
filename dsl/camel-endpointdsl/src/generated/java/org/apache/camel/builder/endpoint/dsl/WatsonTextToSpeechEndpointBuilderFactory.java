@@ -311,7 +311,8 @@ public interface WatsonTextToSpeechEndpointBuilderFactory {
          * The operation that the producer performs. It replaces the operation
          * option.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.ibm.watson.tts.WatsonTextToSpeechOperations} type.
          * 
          * Group: producer
          * 

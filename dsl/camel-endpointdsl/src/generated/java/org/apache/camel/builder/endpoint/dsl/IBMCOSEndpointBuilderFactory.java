@@ -2080,7 +2080,8 @@ public interface IBMCOSEndpointBuilderFactory {
         /**
          * The operation to perform, instead of the operation option.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.ibm.cos.IBMCOSOperations} type.
          * 
          * Group: common
          * 
