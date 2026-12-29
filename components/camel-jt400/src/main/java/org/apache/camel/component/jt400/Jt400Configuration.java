@@ -19,6 +19,7 @@ package org.apache.camel.component.jt400;
 import java.beans.PropertyVetoException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Arrays;
 
 import com.ibm.as400.access.AS400;
 import com.ibm.as400.access.AS400ConnectionPool;
@@ -588,10 +589,18 @@ public class Jt400Configuration {
                 LOG.debug("Getting an AS400 object for '{}/{}' from {}.", systemName, userID, connectionPool);
             }
 
-            if (isSecured()) {
-                system = connectionPool.getSecureConnection(systemName, userID, password);
-            } else {
-                system = connectionPool.getConnection(systemName, userID, password);
+            // the password is passed as a char[] (the String variants are deprecated), and cleared afterwards
+            char[] pwd = password != null ? password.toCharArray() : null;
+            try {
+                if (isSecured()) {
+                    system = connectionPool.getSecureConnection(systemName, userID, pwd);
+                } else {
+                    system = connectionPool.getConnection(systemName, userID, pwd);
+                }
+            } finally {
+                if (pwd != null) {
+                    Arrays.fill(pwd, '\0');
+                }
             }
 
             // the CCSID cannot be changed once the AS400 object has connected (its properties are then frozen),

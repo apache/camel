@@ -37,6 +37,11 @@ public class MockAS400SecureConnectionPool extends AS400ConnectionPool {
         return new AS400(systemName, userID, password.toCharArray());
     }
 
+    @Override
+    public AS400 getSecureConnection(String systemName, String userID, char[] password) {
+        return new AS400(systemName, userID, password);
+    }
+
     @Deprecated
     @Override
     public AS400 getSecureConnection(String systemName, String userID) {
@@ -78,6 +83,11 @@ public class MockAS400SecureConnectionPool extends AS400ConnectionPool {
 
     @Override
     public AS400 getConnection(String systemName, String userID, String password) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public AS400 getConnection(String systemName, String userID, char[] password) {
         throw new UnsupportedOperationException();
     }
 
