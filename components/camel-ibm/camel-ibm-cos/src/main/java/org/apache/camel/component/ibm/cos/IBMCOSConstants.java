@@ -107,7 +107,8 @@ public interface IBMCOSConstants {
     /**
      * The operation to perform, instead of the operation option
      */
-    @Metadata(description = "The operation to perform, instead of the operation option", javaType = "String")
+    @Metadata(description = "The operation to perform, instead of the operation option",
+              javaType = "org.apache.camel.component.ibm.cos.IBMCOSOperations")
     String COS_OPERATION = "CamelIBMCOSOperation";
     /**
      * Only list the objects whose key starts with this prefix, with the listObjects operation. The consumer uses the

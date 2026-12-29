@@ -27,7 +27,7 @@ public interface WatsonTextToSpeechConstants {
      * The operation that the producer performs. It replaces the operation option.
      */
     @Metadata(description = "The operation that the producer performs. It replaces the operation option.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.ibm.watson.tts.WatsonTextToSpeechOperations")
     String OPERATION = "CamelIBMWatsonTTSOperation";
 
     // Synthesis headers
