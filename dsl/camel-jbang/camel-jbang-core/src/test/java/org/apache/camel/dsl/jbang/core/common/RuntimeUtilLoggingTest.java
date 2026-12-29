@@ -52,6 +52,24 @@ class RuntimeUtilLoggingTest {
         assertThat(appenders()).contains("out");
     }
 
+    @Test
+    void commandAfterOneThatSwitchedTheLoggingLogsAsOnItsOwn() throws Exception {
+        // camel export
+        RuntimeUtil.newCommand();
+        RuntimeUtil.configureLog("info", false, false, false, true, null, null);
+        assertThat(appenders()).containsExactly("file");
+
+        // camel infra run has a logging configuration of its own
+        RuntimeUtil.newCommand();
+        RuntimeUtil.reconfigureLog("log4j2-infra.properties");
+        assertThat(appenders()).contains("pull");
+
+        // the next export logs to its log file only, also when that was the logging before infra run
+        RuntimeUtil.newCommand();
+        RuntimeUtil.configureLog("info", false, false, false, true, null, null);
+        assertThat(appenders()).containsExactly("file");
+    }
+
     private static Set<String> appenders() {
         LoggerContext context = (LoggerContext) LogManager.getContext(false);
         return new HashSet<>(context.getConfiguration().getAppenders().keySet());

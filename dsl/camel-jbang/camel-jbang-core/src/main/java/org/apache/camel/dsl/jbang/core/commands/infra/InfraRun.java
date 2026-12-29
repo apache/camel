@@ -20,7 +20,6 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -44,7 +43,6 @@ import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
 import org.apache.camel.dsl.jbang.core.common.EnvironmentHelper;
 import org.apache.camel.dsl.jbang.core.common.JsonOutput;
-import org.apache.camel.dsl.jbang.run.common.CliLogging;
 import org.apache.camel.dsl.jbang.run.common.Printer;
 import org.apache.camel.dsl.jbang.run.common.RuntimeUtil;
 import org.apache.camel.main.download.DependencyDownloaderClassLoader;
@@ -52,7 +50,6 @@ import org.apache.camel.main.download.MavenDependencyDownloader;
 import org.apache.camel.tooling.maven.MavenArtifact;
 import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonObject;
-import org.apache.logging.log4j.core.config.Configurator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -343,11 +340,7 @@ public class InfraRun extends InfraBaseCommand {
         if (!jsonOutput) {
             // show the progress of pulling the container image, which can take minutes the first time
             // (logging may have started already with the default configuration, so reconfigure it)
-            URL logConfig = InfraRun.class.getClassLoader().getResource("log4j2-infra.properties");
-            if (logConfig != null) {
-                Configurator.reconfigure(logConfig.toURI());
-                CliLogging.loggingConfigured();
-            }
+            RuntimeUtil.reconfigureLog("log4j2-infra.properties");
             String prefix = "";
             if (testServiceImplementation != null) {
                 prefix = " with implementation " + testServiceImplementation;

@@ -208,6 +208,24 @@ public final class RuntimeUtil {
         CliLogging.loggingConfigured();
     }
 
+    /**
+     * Switches a command that is running to a logging configuration of its own, also when the logging is configured
+     * already. The next command (see {@link #newCommand}) logs as it would on its own again.
+     *
+     * @param location the logging configuration on the classpath
+     */
+    public static void reconfigureLog(String location) throws URISyntaxException {
+        synchronized (RuntimeUtil.class) {
+            Configurator.reconfigure(toUri(location));
+            // log4j is configured, so the configuration that waits for something to log is not needed
+            System.clearProperty(CONFIGURATION_FILE);
+            deferred = null;
+            configured = location;
+            newCommand = false;
+        }
+        CliLogging.loggingConfigured();
+    }
+
     private static boolean isOff(String level, String location) {
         return "off".equalsIgnoreCase(level) && NO_COLOR_CONFIG.equals(location);
     }
