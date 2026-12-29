@@ -387,6 +387,15 @@ public class SimpleFunctionStart extends BaseSimpleNode implements BlockStart {
 
     private Expression doCreateCompositeExpression(CamelContext camelContext, String expression) {
         final SimpleToken token = getToken();
+        // check the text as it is written, as the values of the nested functions are not known yet (CAMEL-28680)
+        String written = buildTextFromNodes(block.getChildren(), camelContext);
+        if (findTernaryOperator(written, '?') < 0 && SimpleSyntaxHints.operatorsOutside(written) == null
+                && SimpleSyntaxHints.elvisOutside(written) == null) {
+            String arithmetic = SimpleSyntaxHints.arithmeticInside(written);
+            if (arithmetic != null) {
+                throw new SimpleParserException("${" + written + "}: " + arithmetic, token.getIndex());
+            }
+        }
         return new Expression() {
             @Override
             public <T> T evaluate(Exchange exchange, Class<T> type) {
@@ -437,7 +446,8 @@ public class SimpleFunctionStart extends BaseSimpleNode implements BlockStart {
                     return ternaryExp.evaluate(exchange, type);
                 }
 
-                SimpleFunctionExpression function = new SimpleFunctionExpression(token, cacheExpression, skipFileFunctions);
+                SimpleFunctionExpression function
+                        = new SimpleFunctionExpression(token, cacheExpression, skipFileFunctions, false);
                 function.addText(exp);
                 try {
                     return function.createExpression(camelContext, exp).evaluate(exchange, type);

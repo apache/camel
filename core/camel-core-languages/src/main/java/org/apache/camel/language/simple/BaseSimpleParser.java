@@ -502,6 +502,9 @@ public abstract class BaseSimpleParser {
             } else if (expect == TokenType.whiteSpace) {
                 // ${body.lines}.size(): a method after the closing brace of a function, rather than a missing space
                 String after = SimpleSyntaxHints.afterFunction(expression, previousIndex);
+                if (after == null) {
+                    after = SimpleSyntaxHints.arithmeticAfter(expression, previousIndex);
+                }
                 hint = after != null ? ": " + after : ": operators and values must be separated by a space";
             }
             throw new SimpleParserException(

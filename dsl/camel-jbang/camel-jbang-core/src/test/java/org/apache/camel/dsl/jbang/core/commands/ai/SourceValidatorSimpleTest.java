@@ -130,7 +130,8 @@ class SourceValidatorSimpleTest {
                 """;
         assertThat(SourceValidator.validateYamlSimple(log, catalog)).singleElement()
                 .satisfies(e -> assertThat(e).startsWith(
-                        "Line 5: simple has no + operator: ${exchangeProperty.CamelLoopIndex + 1} is a function"));
+                        "Line 5: Simple syntax error: ${exchangeProperty.CamelLoopIndex + 1}: simple has no arithmetic")
+                        .contains("${sum(${exchangeProperty.CamelLoopIndex},1)}"));
     }
 
     @Test

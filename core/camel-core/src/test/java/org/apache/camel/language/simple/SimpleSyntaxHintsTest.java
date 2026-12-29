@@ -433,7 +433,130 @@ public class SimpleSyntaxHintsTest extends ExchangeTestSupport {
         Exception e = assertThrows(Exception.class,
                 () -> context.resolveLanguage("simple").createExpression("${exchangeCounter % 3}"));
         assertThat(e.getMessage()).contains("Unknown function: exchangeCounter % 3")
-                .contains("simple has no arithmetic operators");
+                .contains("simple has no arithmetic operators")
+                .contains("${sum(${header.x},1)}").contains("${header.x}++").contains("groovy");
+    }
+
+    private Object evaluate(String text) {
+        return context.resolveLanguage("simple").createExpression(text).evaluate(exchange, Object.class);
+    }
+
+    private boolean matches(String text) {
+        return context.resolveLanguage("simple").createPredicate(text).matches(exchange);
+    }
+
+    private void setNumbers() {
+        exchange.getIn().setHeader("x", 5);
+        exchange.getIn().setHeader("total", 7);
+        exchange.setVariable("x", 5);
+        exchange.setProperty("x", 5);
+        exchange.getIn().setBody(List.of(1, 2, 3));
+    }
+
+    /** CAMEL-28680: these read a header named x + 1, or dropped the text after the parenthesis, without an error. */
+    @Test
+    public void testArithmeticInsideTheBracesFails() {
+        for (String text : List.of("${header.x * 2}", "${header.x*2}", "${header.x / 2}", "${header.x % 2}", "${header.x ** 2}",
+                "${header.x + header.total}", "${header.x - ${header.total}}", "${body.size() * 2}",
+                "${sum(1,2) * 2}", "${(header.x + 1) * 2}")) {
+            assertThat(expressionError(text)).as(text).contains("simple has no arithmetic operators (+ - * / %)")
+                    .contains("${sum(${header.x},1)} adds").contains("groovy");
+        }
+        assertThat(predicateError("${header.x * 2} > 5")).contains("simple has no arithmetic operators");
+    }
+
+    @Test
+    public void testArithmeticInsideTheBracesIsRewritten() {
+        setNumbers();
+        assertInsideRewritten("${header.x + 1}", "${sum(${header.x},1)}", 6);
+        assertInsideRewritten("${header.x+1}", "${sum(${header.x},1)}", 6);
+        assertInsideRewritten("${header.x - 1}", "${sum(${header.x},-1)}", 4);
+        assertInsideRewritten("${header.x -2}", "${sum(${header.x},-2)}", 3);
+        assertInsideRewritten("${header.x++}", "${header.x}++", 6);
+        assertInsideRewritten("${header.x--}", "${header.x}--", 4);
+        assertInsideRewritten("${variable.x + 1}", "${sum(${variable.x},1)}", 6);
+        assertInsideRewritten("${exchangeProperty.x + 1}", "${sum(${exchangeProperty.x},1)}", 6);
+        assertInsideRewritten("${header[x] + 1}", "${sum(${header[x]},1)}", 6);
+        assertInsideRewritten("${${header.x} + 1}", "${sum(${header.x},1)}", 6);
+        assertInsideRewritten("${sum(1,2) + 1}", "${sum(${sum(1,2)},1)}", 4);
+        assertInsideRewritten("${body.size() - 1}", "${sum(${body.size()},-1)}", 2);
+        exchange.getIn().setBody(5);
+        assertInsideRewritten("${body+1}", "${sum(${body},1)}", 6);
+        assertInsideRewritten("${body++}", "${body}++", 6);
+        assertInsideRewritten("${bodyAs(Integer) + 1}", "${sum(${bodyAs(Integer)},1)}", 6);
+    }
+
+    private void assertInsideRewritten(String text, String rewrite, int value) {
+        assertThat(expressionError(text)).as(text).contains(rewrite);
+        assertThat(((Number) evaluate(rewrite)).intValue()).as(rewrite).isEqualTo(value);
+    }
+
+    @Test
+    public void testArithmeticInsideTheBracesNamesTheBrackets() {
+        exchange.getIn().setHeader("x + 1", "named");
+        assertThat(expressionError("${header.x + 1}")).contains("in brackets: ${header[x + 1]}");
+        assertEquals("named", evaluate("${header[x + 1]}"));
+        assertThat(expressionError("${sum(1,2) + 1}")).doesNotContain("in brackets");
+    }
+
+    @Test
+    public void testWhatIsNoArithmeticIsKept() {
+        setNumbers();
+        exchange.getIn().setHeader("item-1", "a");
+        exchange.getIn().setHeader("Content-Length", 10);
+        exchange.getIn().setHeader("my - name", "b");
+        assertEquals("a", evaluate("${header.item-1}"));
+        assertEquals("b", evaluate("${header.my - name}"));
+        assertEquals(10, evaluate("${header.Content-Length}"));
+        assertEquals("5 + 1", evaluate("${header.x} + 1"));
+        assertEquals("a + 1", evaluate("${replace('5','a + 1','5')}"));
+        assertEquals(evaluate("${date:now-24h:yyyy}"), evaluate("${date:now - 24h:yyyy}"));
+        assertThat(matches("${header.x} == -1")).isFalse();
+        assertThat(matches("${header.x} > -1")).isTrue();
+        assertThat(matches("${header.x}++ > 5")).isTrue();
+    }
+
+    /** The check is on what is written, so a value of the message cannot make the expression fail. */
+    @Test
+    public void testArithmeticInAValueIsKept() {
+        exchange.getIn().setHeader("key", "x + 1");
+        exchange.getIn().setHeader("x + 1", "named");
+        assertEquals("named", evaluate("${header.${header.key}}"));
+        exchange.getIn().setHeader("key", "c++");
+        exchange.getIn().setHeader("c++", "language");
+        assertEquals("language", evaluate("${header.${header.key}}"));
+    }
+
+    @Test
+    public void testArithmeticInAPredicateIsRewritten() {
+        setNumbers();
+        assertPredicateRewritten("${header.x} + 1 > 5", "${sum(${header.x},1)}", "${sum(${header.x},1)} > 5");
+        assertPredicateRewritten("${header.x} + 1 > 5", "${header.x}++", "${header.x}++ > 5");
+        assertPredicateRewritten("${header.x}+1 > 5", "${sum(${header.x},1)}", "${sum(${header.x},1)} > 5");
+        assertPredicateRewritten("${header.x} +1 > 5", "${sum(${header.x},1)}", "${sum(${header.x},1)} > 5");
+        assertPredicateRewritten("${header.x} - 1 < 5", "${sum(${header.x},-1)}", "${sum(${header.x},-1)} < 5");
+        assertPredicateRewritten("${header.x} -1 < 5", "${header.x}--", "${header.x}-- < 5");
+        assertPredicateRewritten("${header.x} + 1.5 > 6", "${sum(${header.x},1.5)}", "${sum(${header.x},1.5)} > 6");
+        assertPredicateRewritten("(${header.x} + 1) > 5", "${sum(${header.x},1)}", "${sum(${header.x},1)} > 5");
+        assertPredicateRewritten("${header.x} < ${header.total} - 1", "${sum(${header.total},-1)}",
+                "${header.x} < ${sum(${header.total},-1)}");
+        assertPredicateRewritten("${header.x} < ${header.total}-1", "${sum(${header.total},-1)}",
+                "${header.x} < ${sum(${header.total},-1)}");
+        assertPredicateRewritten("${header.x} ++ > 5", "${header.x}++", "${header.x}++ > 5");
+    }
+
+    private void assertPredicateRewritten(String text, String hint, String rewrite) {
+        assertThat(predicateError(text)).as(text).contains(hint);
+        assertThat(matches(rewrite)).as(rewrite).isTrue();
+    }
+
+    @Test
+    public void testOtherArithmeticInAPredicate() {
+        for (String text : List.of("${header.x} * 2 > 5", "${header.x}*2 > 5", "${header.x} / 2 > 5", "${header.x} % 2 == 0",
+                "${header.x} ** 2 > 5", "${header.x} += 1", "${header.x} + ${header.total} > 5",
+                "${header.x} == 5 + 1", "${header.x} > ${header.total}*2")) {
+            assertThat(predicateError(text)).as(text).contains("${sum(${header.x},1)} adds").contains("groovy");
+        }
     }
 
     @Test

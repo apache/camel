@@ -46,11 +46,22 @@ public class SimpleFunctionExpression extends LiteralExpression {
     // use caches to avoid re-parsing the same expressions over and over again
     private final Map<String, Expression> cacheExpression;
     private final boolean skipFileFunctions;
+    private final boolean checkArithmetic;
 
     public SimpleFunctionExpression(SimpleToken token, Map<String, Expression> cacheExpression, boolean skipFileFunctions) {
+        this(token, cacheExpression, skipFileFunctions, true);
+    }
+
+    /**
+     * @param checkArithmetic whether arithmetic in the function fails; false when the text has values of the message in
+     *                        it, which are not what was written: ${header.${header.key}}
+     */
+    SimpleFunctionExpression(SimpleToken token, Map<String, Expression> cacheExpression, boolean skipFileFunctions,
+                             boolean checkArithmetic) {
         super(token);
         this.cacheExpression = cacheExpression;
         this.skipFileFunctions = skipFileFunctions;
+        this.checkArithmetic = checkArithmetic;
     }
 
     /**
@@ -201,6 +212,12 @@ public class SimpleFunctionExpression extends LiteralExpression {
         // predicate above, so a ! in ${!a && b} negates a and not the whole predicate (CAMEL-24984)
         if (function.length() > 1 && function.charAt(0) == '!') {
             return createNegatedExpression(camelContext, function);
+        }
+        // ${header.x + 1}: fail instead of reading a header of that name, or dropping the + 1 of ${sum(1,2) + 1}
+        // (CAMEL-28680)
+        String arithmetic = checkArithmetic ? SimpleSyntaxHints.arithmeticInside(function) : null;
+        if (arithmetic != null) {
+            throw new SimpleParserException("${" + function + "}: " + arithmetic, token.getIndex());
         }
         // return the function directly if we can create function without analyzing the prefix
         Expression answer = DIRECT_FACTORY.createFunction(camelContext, function, token.getIndex());
