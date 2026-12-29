@@ -43,7 +43,7 @@ pages=docs/user-manual/modules/ROOT/pages
 
 assert_eq true "$(printf '%s\n' "$pages/routes.adoc" | isDocsOnlyChange)" "a user manual page"
 assert_eq true "$(printf '%s\n' "$pages/routes.adoc" "$pages/camel-4x-upgrade-guide-4_25.adoc" \
-  docs/user-manual/modules/ROOT/nav.adoc docs/user-manual/modules/faq/pages/index.adoc | isDocsOnlyChange)" \
+  docs/user-manual/modules/ROOT/nav.adoc docs/user-manual/antora.yml | isDocsOnlyChange)" \
   "several user manual files"
 assert_eq true "$(printf '%s\n' "$pages/camel-maven-plugin.adoc" | isDocsOnlyChange)" \
   "a copied Maven plugin page: the docs build copies it again and the uncommitted changes check finds an edit"
