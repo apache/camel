@@ -25,7 +25,8 @@ public interface BedrockConstants {
     /**
      * The operation that the producer performs. It replaces the operation option.
      */
-    @Metadata(description = "The operation that the producer performs. It replaces the operation option.", javaType = "String")
+    @Metadata(description = "The operation that the producer performs. It replaces the operation option.",
+              javaType = "org.apache.camel.component.aws2.bedrock.runtime.BedrockOperations")
     String OPERATION = "CamelAwsBedrockOperation";
     /**
      * The MIME type of the request body of the invoke operations, usually application/json. The invoke operations fail
