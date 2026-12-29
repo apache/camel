@@ -17,6 +17,7 @@
 package org.apache.camel.main.download;
 
 import java.io.IOException;
+import java.lang.reflect.Proxy;
 import java.net.ServerSocket;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -26,6 +27,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
+import java.util.List;
 import java.util.Properties;
 
 import org.apache.camel.builder.RouteBuilder;
@@ -125,32 +127,31 @@ public class MainHttpServerFactoryTest {
     @Test
     void theRunSettingsOfAnotherRunDoNotChangeThePort() throws Exception {
         // another run in the same folder writes its port to .camel-jbang/camel-jbang-run.properties (CAMEL-26930)
-        Path settings = Path.of(".camel-jbang", "camel-jbang-run.properties");
-        Path backup = Files.exists(settings) ? Files.createTempFile("run-settings", ".properties") : null;
-        if (backup != null) {
-            Files.copy(settings, backup, StandardCopyOption.REPLACE_EXISTING);
-        }
-        boolean created = Files.notExists(settings.getParent());
-        Files.createDirectories(settings.getParent());
-        Files.writeString(settings, "camel.server.port=7777\n");
-        try {
-            Properties prop = new Properties();
-            prop.put("camel.server.port", "9090");
-            context.getPropertiesComponent().setInitialProperties(prop);
+        withRunSettings("camel.server.port=7777\n", settings -> {
+            setServerPort(9090);
 
             MainHttpServerFactory.setupHttpServer(context, false);
 
             assertEquals(9090, context.hasService(MainHttpServer.class).getPort());
-        } finally {
-            if (backup != null) {
-                Files.move(backup, settings, StandardCopyOption.REPLACE_EXISTING);
-            } else {
-                Files.deleteIfExists(settings);
-                if (created) {
-                    Files.deleteIfExists(settings.getParent());
-                }
-            }
-        }
+        });
+    }
+
+    @Test
+    void thePortOfAContractFirstRestIsKeptForTheExport() throws Exception {
+        // camel export runs silently with the components as stubs, where a contract-first rest-dsl only resolves
+        // rest-openapi and not platform-http (CAMEL-28993)
+        withRunSettings("camel.main.name=demo\n", settings -> {
+            Properties prop = new Properties();
+            prop.put("camel.server.port", "{{myPort}}");
+            prop.put("myPort", "9191");
+            context.getPropertiesComponent().setInitialProperties(prop);
+            context.addService(noDownloads());
+
+            new DependencyDownloaderComponentResolver(context, "*", true, false).resolveComponent("rest-openapi", context);
+
+            assertEquals(List.of("camel.main.name=demo", "camel.server.port=9191"), Files.readAllLines(settings));
+            assertNull(context.hasService(MainHttpServer.class));
+        });
     }
 
     @Test
@@ -262,5 +263,46 @@ public class MainHttpServerFactoryTest {
         try (ServerSocket socket = new ServerSocket(0)) {
             return socket.getLocalPort();
         }
+    }
+
+    /**
+     * Runs the test with the given content of .camel-jbang/camel-jbang-run.properties, and restores the file.
+     */
+    private static void withRunSettings(String content, RunSettingsTest test) throws Exception {
+        Path settings = Path.of(".camel-jbang", "camel-jbang-run.properties");
+        Path backup = Files.exists(settings) ? Files.createTempFile("run-settings", ".properties") : null;
+        if (backup != null) {
+            Files.copy(settings, backup, StandardCopyOption.REPLACE_EXISTING);
+        }
+        boolean created = Files.notExists(settings.getParent());
+        Files.createDirectories(settings.getParent());
+        Files.writeString(settings, content);
+        try {
+            test.run(settings);
+        } finally {
+            if (backup != null) {
+                Files.move(backup, settings, StandardCopyOption.REPLACE_EXISTING);
+            } else {
+                Files.deleteIfExists(settings);
+                if (created) {
+                    Files.deleteIfExists(settings.getParent());
+                }
+            }
+        }
+    }
+
+    @FunctionalInterface
+    private interface RunSettingsTest {
+        void run(Path settings) throws Exception;
+    }
+
+    private static DependencyDownloader noDownloads() {
+        return (DependencyDownloader) Proxy.newProxyInstance(MainHttpServerFactoryTest.class.getClassLoader(),
+                new Class<?>[] { DependencyDownloader.class }, (proxy, method, args) -> switch (method.getName()) {
+                    case "hashCode" -> System.identityHashCode(proxy);
+                    case "equals" -> proxy == args[0];
+                    case "toString" -> "NoDownloads";
+                    default -> method.getReturnType() == boolean.class ? Boolean.FALSE : null;
+                });
     }
 }
