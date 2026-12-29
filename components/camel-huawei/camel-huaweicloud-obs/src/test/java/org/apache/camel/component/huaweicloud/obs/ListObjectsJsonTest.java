@@ -74,7 +74,7 @@ public class ListObjectsJsonTest extends CamelTestSupport {
         object2.setObjectKey("Object 2");
         objects.add(object1);
         objects.add(object2);
-        ObjectListing listing = new ObjectListing(objects, null, null, false, null, null, 0, null, null, null);
+        ObjectListing listing = new ObjectListing.Builder().objectSummaries(objects).truncated(false).maxKeys(0).builder();
         Mockito.when(mockClient.listObjects(Mockito.any(ListObjectsRequest.class))).thenReturn(listing);
 
         MockEndpoint mock = getMockEndpoint("mock:list_objects_result");
