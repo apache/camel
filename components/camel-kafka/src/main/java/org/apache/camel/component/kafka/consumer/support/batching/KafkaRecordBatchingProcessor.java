@@ -373,19 +373,7 @@ final class KafkaRecordBatchingProcessor extends KafkaRecordProcessor {
             // For auto-commit mode with breakOnFirstError, we let the CommitSynchronization handle the commit
             // but we need to return the appropriate ProcessingResult to trigger the seek-back
             if (configuration.isBreakOnFirstError()) {
-                // Find the first exchange with data to provide context for the ProcessingResult
-                Exchange firstExchange = exchanges.isEmpty() ? null : exchanges.get(0);
-                if (firstExchange != null) {
-                    Message message = firstExchange.getMessage();
-                    String topic = (String) message.getHeader(KafkaConstants.TOPIC);
-                    Integer partition = (Integer) message.getHeader(KafkaConstants.PARTITION);
-                    Long offset = (Long) message.getHeader(KafkaConstants.OFFSET);
-                    if (topic != null && partition != null && offset != null) {
-                        return new ProcessingResult(true, true, topic, partition, offset);
-                    }
-                }
-                // Fallback if no record info available
-                return new ProcessingResult(true, true);
+                return breakOnErrorResult(exchanges);
             }
             // If breakOnFirstError is not enabled, let the CommitSynchronization.onFailure() handle it normally
         }
@@ -406,22 +394,25 @@ final class KafkaRecordBatchingProcessor extends KafkaRecordProcessor {
             ExceptionHandler exceptionHandler = camelKafkaConsumer.getExceptionHandler();
             boolean breakOnErrorHit = processException(exchange, exceptionHandler);
             if (breakOnErrorHit) {
-                // Find the first exchange with data to provide context
-                Exchange firstExchange = exchanges.isEmpty() ? null : exchanges.get(0);
-                if (firstExchange != null) {
-                    Message message = firstExchange.getMessage();
-                    String topic = (String) message.getHeader(KafkaConstants.TOPIC);
-                    Integer partition = (Integer) message.getHeader(KafkaConstants.PARTITION);
-                    Long offset = (Long) message.getHeader(KafkaConstants.OFFSET);
-                    if (topic != null && partition != null && offset != null) {
-                        return new ProcessingResult(true, true, topic, partition, offset);
-                    }
-                }
-                // Fallback if no record info available
-                return new ProcessingResult(true, true);
+                return breakOnErrorResult(exchanges);
             }
         }
         return ProcessingResult.newUnprocessed();
+    }
+
+    private ProcessingResult breakOnErrorResult(List<Exchange> exchanges) {
+        Map<TopicPartition, Long> firstOffsets = computeBatchOffsets(exchanges, Math::min);
+        Exchange firstExchange = exchanges.isEmpty() ? null : exchanges.get(0);
+        if (firstExchange != null) {
+            Message message = firstExchange.getMessage();
+            String topic = (String) message.getHeader(KafkaConstants.TOPIC);
+            Integer partition = (Integer) message.getHeader(KafkaConstants.PARTITION);
+            Long offset = (Long) message.getHeader(KafkaConstants.OFFSET);
+            if (topic != null && partition != null && offset != null) {
+                return new ProcessingResult(true, true, topic, partition, offset, firstOffsets);
+            }
+        }
+        return new ProcessingResult(true, true, null, 0, 0, firstOffsets);
     }
 
     private boolean processException(Exchange exchange, ExceptionHandler exceptionHandler) {

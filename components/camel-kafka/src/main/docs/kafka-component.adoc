@@ -107,7 +107,7 @@ The factory is invoked each time a consumer thread creates its Kafka consumer, s
 it when the endpoint runs more than one consumer thread (`consumersCount` > 1), or to decorate a built-in strategy by
 extending `org.apache.camel.component.kafka.consumer.errorhandler.DefaultPollExceptionStrategyFactory`.
 
-[summary="breakOnFirstError=true stops at the failed record and repolls from the committed offset; what each CommitManager commits at the break",summary-hash=3fd5dc71]
+[summary="breakOnFirstError=true stops at the failed record and repolls from the committed offset; what each CommitManager commits at the break",summary-hash=7d56bbe5]
 === Consumer error handling (advanced)
 
 By default, Camel will poll using the *ERROR_HANDLER* to process exceptions.
@@ -115,9 +115,9 @@ How Camel handles a message that results in an exception can be altered using th
 By default, a record that fails is logged and skipped, and the consumer continues with the next record.
 With `breakOnFirstError=true`, the consumer stops routing the records of the poll at the failed record.
 It keeps the same Kafka consumer, seeks back to the last committed offset, waits `breakOnFirstErrorDelayMs` (1000 ms by default), and polls again.
-A partition with no committed offset is seeked to the first record of the poll, so `autoOffsetReset=latest` does not skip it.
+A partition with no committed offset is seeked to the first record of the poll, or to the first record of the failed batch when that batch started in an earlier poll, so `autoOffsetReset=latest` does not skip it.
 With `offsetRepository` or a resume strategy, the consumer seeks to the stored offset instead of the Kafka committed offset.
-If the seek-back cannot work out the position, the consumer reconnects and starts from the committed offset.
+If the seek-back cannot work out the position, the consumer reconnects and starts from the committed offset. A partition with no committed offset then follows `autoOffsetReset`.
 So the record that failed is consumed again when its offset was not committed.
 The consumer does not leave the group, so a failed record does not trigger a rebalance.
 
@@ -244,7 +244,7 @@ Suspending the route pauses the Kafka consumers after the records of the current
 polling with the partitions paused, so the consumers stay in the group and the group does not rebalance. On resume,
 the consumers continue from the committed offsets.
 
-[summary="autoOffsetReset latest, earliest, none, by_duration only for groups without committed offsets; seekTo BEGINNING or END on first assignment",summary-hash=14d16211]
+[summary="autoOffsetReset latest, earliest, none, by_duration only for groups without committed offsets; seekTo BEGINNING or END on first assignment",summary-hash=d904a478]
 === Where a new consumer group starts reading
 
 The `autoOffsetReset` option controls where a Kafka consumer group begins reading when it has *no previously committed offset* for the topic partition, or when the committed offset is no longer available on the broker (e.g. it has been deleted by retention).
@@ -286,7 +286,7 @@ YAML::
 ----
 ====
 
-NOTE: If you want to reposition an *existing* consumer group on every restart, use the `seekTo` option (`BEGINNING` or `END`) instead. Unlike `autoOffsetReset`, `seekTo` applies unconditionally the first time a partition is assigned after the route starts, regardless of whether committed offsets exist. A later assignment of the same partition, after a rebalance or a reconnect, keeps the committed offset.
+NOTE: If you want to reposition an *existing* consumer group on every restart, use the `seekTo` option (`BEGINNING` or `END`) instead. Unlike `autoOffsetReset`, `seekTo` applies unconditionally when a partition is assigned after the route starts, regardless of whether committed offsets exist, until the first records of that partition have been polled. A later assignment of the same partition, after a rebalance or a reconnect, keeps the committed offset. If the partition moves to another consumer of the same route before that first poll, `seekTo` is applied again on the new owner.
 
 [summary="pausable EIP with KafkaConsumerListener and a check; seeks back to unprocessed records; consumersCount=1, manual commits; prefer RoutePolicy",summary-hash=bb2b264b]
 === Pausable Consumers

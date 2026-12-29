@@ -75,8 +75,9 @@ public class KafkaConsumer extends DefaultConsumer
     private ResumeStrategy resumeStrategy;
     private KafkaConsumerListener consumerListener;
     private boolean asynchronousHandoffTrackingRegistered;
-    // seekTo is applied only the first time a partition is assigned after the route starts: a later assignment, after
-    // a rebalance or a reconnect, keeps the committed offset (CAMEL-27892)
+    // seekTo is not applied again after the first records of a partition have been polled: a later assignment, after
+    // a rebalance or a reconnect, keeps the committed offset (CAMEL-27892). Until that poll, a rebalance that moves
+    // the partition applies seekTo again on the new owner
     private final Set<TopicPartition> seekToApplied = ConcurrentHashMap.newKeySet();
 
     public KafkaConsumer(KafkaEndpoint endpoint, Processor processor) {
@@ -362,8 +363,8 @@ public class KafkaConsumer extends DefaultConsumer
     }
 
     /**
-     * The partitions of this route for which {@code seekTo} has already been applied since the consumer started. Shared
-     * by every fetcher thread of the route.
+     * The partitions of this route whose first records have already been polled since the consumer started. Shared by
+     * every fetcher thread of the route. {@code seekTo} is not applied again for those partitions.
      */
     Set<TopicPartition> getSeekToApplied() {
         return seekToApplied;

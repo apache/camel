@@ -65,7 +65,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Seek-back of {@code breakOnFirstError}: a partition with no committed offset is read again from the first record of
- * the poll, {@code offsetRepository} and a resume strategy use their stored offsets, a failed {@code committed()}
+ * the poll, or from the first record of a failed batch when that batch was dispatched on an empty poll or spanned more
+ * than one poll. {@code offsetRepository} and a resume strategy use their stored offsets, a failed {@code committed()}
  * reconnects, two partitions of one poll are both seeked, and an asynchronous manual commit of another partition is
  * kept even when that commit is not visible until a later {@code commitSync}. A {@link MockConsumer} on a simulated log
  * replaces the broker.
@@ -88,6 +89,7 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
     private final Map<TopicPartition, OffsetAndMetadata> pendingCommits = new ConcurrentHashMap<>();
     private volatile LogMockConsumer current;
     private volatile boolean twoPartitions;
+    private volatile int maxRecordsPerPoll = Integer.MAX_VALUE;
 
     @BindToRegistry("offsetRepo")
     private final MemoryStateRepository offsetRepository = new MemoryStateRepository();
@@ -218,7 +220,7 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
     }
 
     @Test
-    void testNoneWithoutCommittedOffsetRetriesFailedRecord() throws Exception {
+    void testNoneUriWithoutCommittedOffsetRetriesFailedRecord() throws Exception {
         failOnce.add("a");
         startRoute("&autoOffsetReset=none");
         send(PARTITION, "a", "b", "c");
@@ -231,7 +233,7 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
     }
 
     @Test
-    void testByDurationWithoutCommittedOffsetRetriesFailedRecord() throws Exception {
+    void testByDurationUriWithoutCommittedOffsetRetriesFailedRecord() throws Exception {
         failOnce.add("a");
         startRoute("&autoOffsetReset=by_duration");
         send(PARTITION, "a", "b", "c");
@@ -289,6 +291,33 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
     }
 
     @Test
+    void testBatchingManualCommitRetriesBatchDispatchedOnEmptyPoll() throws Exception {
+        failOnce.add("a");
+        startRoute("&autoOffsetReset=latest&batching=true&allowManualCommit=true&maxPollRecords=5&pollTimeoutMs=50");
+        send(PARTITION, "a", "b");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("a", "b")), "failed batch must be routed again: " + routed);
+            assertEquals(1, failures.get());
+        });
+        assertEquals(1, consumersCreated.get(), "The break must keep the same Kafka consumer");
+    }
+
+    @Test
+    void testBatchingManualCommitRetriesBatchThatSpansPolls() throws Exception {
+        maxRecordsPerPoll = 1;
+        failOnce.add("a");
+        startRoute("&autoOffsetReset=latest&batching=true&allowManualCommit=true&maxPollRecords=2&pollTimeoutMs=50");
+        send(PARTITION, "a", "b");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("a", "b")), "failed batch must be routed again: " + routed);
+            assertEquals(1, failures.get());
+        });
+        assertEquals(1, consumersCreated.get(), "The break must keep the same Kafka consumer");
+    }
+
+    @Test
     void testStopDoesNotWaitForTheDelay() throws Exception {
         failOnce.add("a");
         startRoute("&autoOffsetReset=earliest&breakOnFirstErrorDelayMs=30000");
@@ -319,7 +348,8 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
             @Override
             public void configure() {
                 String uri = "kafka:" + TOPIC + "?brokers=localhost:9092&kafkaClientFactory=#logFactory"
-                             + "&groupId=" + GROUP + "&pollTimeoutMs=10"
+                             + "&groupId=" + GROUP
+                             + (routeOptions.contains("pollTimeoutMs") ? "" : "&pollTimeoutMs=10")
                              + "&autoCommitEnable=false&breakOnFirstError=true"
                              + (defaultDelay || routeOptions.contains("breakOnFirstErrorDelayMs")
                                      ? "" : "&breakOnFirstErrorDelayMs=0")
@@ -366,7 +396,19 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
     }
 
     private void process(Exchange exchange) {
-        String body = exchange.getMessage().getBody(String.class);
+        Object body = exchange.getMessage().getBody();
+        if (body instanceof List<?> batch) {
+            for (Object item : batch) {
+                if (item instanceof Exchange record) {
+                    processRecord(record.getMessage().getBody(String.class));
+                }
+            }
+            return;
+        }
+        processRecord(exchange.getMessage().getBody(String.class));
+    }
+
+    private void processRecord(String body) {
         if (failOnce.remove(body)) {
             failures.incrementAndGet();
             throw new IllegalStateException("Simulated failure of record " + body);
@@ -399,14 +441,16 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
             for (TopicPartition partition : partitions) {
                 List<String> partitionLog = log.getOrDefault(partition, List.of());
                 List<ConsumerRecord<Object, Object>> fetched = new ArrayList<>();
-                for (long offset = position(partition); offset < partitionLog.size(); offset++) {
+                int limit = Math.min(partitionLog.size(), (int) position(partition) + maxRecordsPerPoll);
+                for (long offset = position(partition); offset < limit; offset++) {
                     fetched.add(new ConsumerRecord<>(
                             TOPIC, partition.partition(), offset, null, partitionLog.get((int) offset)));
                 }
                 if (!fetched.isEmpty()) {
                     records.put(partition, fetched);
-                    nextOffsets.put(partition, new OffsetAndMetadata(partitionLog.size()));
-                    super.seek(partition, partitionLog.size());
+                    long next = fetched.get(fetched.size() - 1).offset() + 1;
+                    nextOffsets.put(partition, new OffsetAndMetadata(next));
+                    super.seek(partition, next);
                 }
             }
             if (records.isEmpty()) {

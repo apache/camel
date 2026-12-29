@@ -406,6 +406,10 @@ public class KafkaFetchRecords implements Runnable {
                 } finally {
                     polling = false;
                 }
+                // seekTo is not applied again after the first records of a partition are polled (CAMEL-27892)
+                if (allRecords != null && !allRecords.isEmpty()) {
+                    kafkaConsumer.getSeekToApplied().addAll(allRecords.partitions());
+                }
 
                 /*
                  * The processing of the polled records is under the lock: stop() waits for it to finish, including
@@ -436,7 +440,7 @@ public class KafkaFetchRecords implements Runnable {
                     // again, also when the consumer was just paused
                     if (result != null && result.isBreakOnErrorHit()) {
                         try {
-                            seekBackAfterBreak(allRecords);
+                            seekBackAfterBreak(allRecords, result);
                             breakOnError = true;
                         } catch (WakeupException | InterruptException e) {
                             throw e;
@@ -517,11 +521,13 @@ public class KafkaFetchRecords implements Runnable {
      * position it must read again, and lets the poll loop read the failed record again. No close and no group
      * rebalance. The wait of breakOnFirstErrorDelayMs happens after this, outside the lock.
      * <p>
-     * With {@code offsetRepository} or a resume strategy the offsets are not in Kafka: the assignment adapter of a
-     * reconnect is applied again. Otherwise the committed offsets of Kafka are used. A partition that has no committed
-     * offset is seeked to the first record of this poll, so {@code autoOffsetReset=latest} does not skip it.
+     * With {@code offsetRepository} the offsets are not in Kafka: the assignment adapter of a reconnect is applied
+     * again. With a resume strategy the consumer of this thread is seeked from the resume cache, so a second fetcher
+     * thread cannot point the shared adapter at its own consumer. Otherwise the committed offsets of Kafka are used. A
+     * partition that has no committed offset is seeked to the first record of this poll, or to the first record of the
+     * failed batch when that batch started in an earlier poll, so {@code autoOffsetReset=latest} does not skip it.
      */
-    private void seekBackAfterBreak(ConsumerRecords<Object, Object> allRecords) {
+    private void seekBackAfterBreak(ConsumerRecords<Object, Object> allRecords, ProcessingResult result) {
         // the asynchronous manual commits of this poll are done by the consumer thread before the next poll: commit
         // them now, otherwise discardRecordedOffset drops them and those records are read again
         commitManager.commitRequestedOffsets();
@@ -539,11 +545,11 @@ public class KafkaFetchRecords implements Runnable {
         KafkaConfiguration configuration = kafkaConsumer.getEndpoint().getConfiguration();
         StateRepository<String, String> offsetRepository = configuration.getOffsetRepository();
         if (offsetRepository != null) {
-            seekBackWithOffsetRepository(assignment, allRecords, offsetRepository);
+            seekBackWithOffsetRepository(assignment, allRecords, result, offsetRepository);
         } else if (kafkaConsumer.getResumeStrategy() != null) {
-            seekBackWithResumeStrategy(assignment, allRecords);
+            seekBackWithResumeStrategy(assignment, allRecords, result);
         } else {
-            seekBackToCommittedOffsets(assignment, allRecords);
+            seekBackToCommittedOffsets(assignment, allRecords, result);
         }
 
         for (TopicPartition partition : assignment) {
@@ -556,7 +562,7 @@ public class KafkaFetchRecords implements Runnable {
     }
 
     private void seekBackWithOffsetRepository(
-            Set<TopicPartition> assignment, ConsumerRecords<Object, Object> allRecords,
+            Set<TopicPartition> assignment, ConsumerRecords<Object, Object> allRecords, ProcessingResult result,
             StateRepository<String, String> offsetRepository) {
         OffsetPartitionAssignmentAdapter adapter = new OffsetPartitionAssignmentAdapter(offsetRepository);
         adapter.setConsumer(consumer);
@@ -570,22 +576,26 @@ public class KafkaFetchRecords implements Runnable {
         adapter.handlePartitionAssignment(assignment);
         for (TopicPartition partition : assignment) {
             if (!resumed.contains(partition)) {
-                seekToFirstRecordOfPoll(partition, allRecords);
+                seekToRetryOffset(partition, allRecords, result);
             }
         }
     }
 
     private void seekBackWithResumeStrategy(
-            Set<TopicPartition> assignment, ConsumerRecords<Object, Object> allRecords) {
+            Set<TopicPartition> assignment, ConsumerRecords<Object, Object> allRecords, ProcessingResult result) {
         ResumeStrategy resumeStrategy = kafkaConsumer.getResumeStrategy();
         KafkaResumeAdapter adapter = resumeStrategy.getAdapter(KafkaResumeAdapter.class);
-        adapter.setConsumer(consumer);
-        adapter.resume(assignment);
+        // seek this thread's consumer from the cache: the adapter is shared by the route, and setConsumer + resume
+        // can interleave with another fetcher thread when consumersCount > 1
         ResumeCache<?> cache = adapter.getCache();
         Set<TopicPartition> resumed = new HashSet<>();
         if (cache != null) {
             cache.forEach((key, value) -> {
-                if (key instanceof TopicPartition partition) {
+                if (key instanceof TopicPartition partition && assignment.contains(partition)
+                        && value instanceof Number offset) {
+                    LOG.debug("Seeking partition {} back to the resume offset {} after breakOnFirstError", partition,
+                            offset.longValue());
+                    consumer.seek(partition, offset.longValue());
                     resumed.add(partition);
                 }
                 return false;
@@ -593,13 +603,13 @@ public class KafkaFetchRecords implements Runnable {
         }
         for (TopicPartition partition : assignment) {
             if (!resumed.contains(partition)) {
-                seekToFirstRecordOfPoll(partition, allRecords);
+                seekToRetryOffset(partition, allRecords, result);
             }
         }
     }
 
     private void seekBackToCommittedOffsets(
-            Set<TopicPartition> assignment, ConsumerRecords<Object, Object> allRecords) {
+            Set<TopicPartition> assignment, ConsumerRecords<Object, Object> allRecords, ProcessingResult result) {
         Map<TopicPartition, OffsetAndMetadata> committed
                 = consumer.committed(assignment, Duration.ofMillis(getCloseTimeoutMs()));
         for (TopicPartition partition : assignment) {
@@ -609,23 +619,32 @@ public class KafkaFetchRecords implements Runnable {
                         offset.offset());
                 consumer.seek(partition, offset.offset());
             } else {
-                seekToFirstRecordOfPoll(partition, allRecords);
+                seekToRetryOffset(partition, allRecords, result);
             }
         }
     }
 
     /**
-     * A partition with no committed offset and with records in this poll is seeked to the first of those records. A
-     * partition with no records in this poll did not move.
+     * A partition with no committed offset is seeked to the first record that must be read again: the first record of
+     * this poll, or the first record of the failed batch when that batch started in an earlier poll or was dispatched
+     * on an empty poll. A partition with neither did not move.
      */
-    private void seekToFirstRecordOfPoll(TopicPartition partition, ConsumerRecords<Object, Object> allRecords) {
+    private void seekToRetryOffset(
+            TopicPartition partition, ConsumerRecords<Object, Object> allRecords, ProcessingResult result) {
+        Long offset = null;
         List<ConsumerRecord<Object, Object>> records = allRecords.records(partition);
-        if (records.isEmpty()) {
+        if (!records.isEmpty()) {
+            offset = records.get(0).offset();
+        }
+        Long batchOffset = result != null ? result.getBatchFirstOffsets().get(partition) : null;
+        if (batchOffset != null && (offset == null || batchOffset < offset)) {
+            offset = batchOffset;
+        }
+        if (offset == null) {
             return;
         }
-        long offset = records.get(0).offset();
         LOG.debug(
-                "Seeking partition {} back to the first record of the poll, offset {}, after breakOnFirstError: no committed offset",
+                "Seeking partition {} back to offset {} after breakOnFirstError: no committed offset",
                 partition, offset);
         consumer.seek(partition, offset);
     }

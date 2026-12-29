@@ -113,8 +113,10 @@ class ClassicRebalanceListenerTest {
         adapter.setConsumer(consumer);
 
         adapter.handlePartitionAssignment(List.of(ADDED));
-
         verify(consumer).seekToBeginning(List.of(ADDED));
+
+        adapter.handlePartitionAssignment(List.of(ADDED));
+        verify(consumer, times(1)).seekToBeginning(anyCollection());
     }
 
     @Test
@@ -126,6 +128,8 @@ class ClassicRebalanceListenerTest {
 
         first.onPartitionsAssigned(List.of(KEPT));
         verify(consumer).seekToBeginning(List.of(KEPT));
+        // the fetcher thread marks the partition after its first records are polled
+        seekToApplied.add(KEPT);
 
         first.onPartitionsAssigned(List.of(KEPT));
         verify(consumer, times(1)).seekToBeginning(anyCollection());
@@ -134,6 +138,58 @@ class ClassicRebalanceListenerTest {
                 "thread-2", configuration, mock(CommitManager.class), consumer, seekToApplied);
         otherThread.onPartitionsAssigned(List.of(KEPT, ADDED));
         verify(consumer).seekToBeginning(List.of(ADDED));
+    }
+
+    @Test
+    void seekToIsAppliedAgainWhenThePartitionMovesBeforeTheFirstPoll() {
+        configuration.setSeekTo(SeekPolicy.BEGINNING);
+        Set<TopicPartition> seekToApplied = ConcurrentHashMap.newKeySet();
+        Consumer<?, ?> firstConsumer = mock(Consumer.class);
+        Consumer<?, ?> secondConsumer = mock(Consumer.class);
+        ClassicRebalanceListener first = new ClassicRebalanceListener(
+                "thread-1", configuration, mock(CommitManager.class), firstConsumer, seekToApplied);
+        ClassicRebalanceListener second = new ClassicRebalanceListener(
+                "thread-2", configuration, mock(CommitManager.class), secondConsumer, seekToApplied);
+
+        first.onPartitionsAssigned(List.of(KEPT));
+        verify(firstConsumer).seekToBeginning(List.of(KEPT));
+        // rebalance before thread-1 polled any record of KEPT
+        first.onPartitionsRevoked(List.of(KEPT));
+
+        second.onPartitionsAssigned(List.of(KEPT));
+        verify(secondConsumer).seekToBeginning(List.of(KEPT));
+    }
+
+    @Test
+    void seekToIsNotAppliedAgainAfterThePartitionWasPolled() {
+        configuration.setSeekTo(SeekPolicy.BEGINNING);
+        Set<TopicPartition> seekToApplied = ConcurrentHashMap.newKeySet();
+        Consumer<?, ?> firstConsumer = mock(Consumer.class);
+        Consumer<?, ?> secondConsumer = mock(Consumer.class);
+        ClassicRebalanceListener first = new ClassicRebalanceListener(
+                "thread-1", configuration, mock(CommitManager.class), firstConsumer, seekToApplied);
+        ClassicRebalanceListener second = new ClassicRebalanceListener(
+                "thread-2", configuration, mock(CommitManager.class), secondConsumer, seekToApplied);
+
+        first.onPartitionsAssigned(List.of(KEPT));
+        verify(firstConsumer).seekToBeginning(List.of(KEPT));
+        seekToApplied.add(KEPT);
+        first.onPartitionsRevoked(List.of(KEPT));
+
+        second.onPartitionsAssigned(List.of(KEPT));
+        verify(secondConsumer, never()).seekToBeginning(anyCollection());
+    }
+
+    @Test
+    void fourArgumentListenerAppliesSeekToOnlyOnce() {
+        configuration.setSeekTo(SeekPolicy.BEGINNING);
+
+        ClassicRebalanceListener fourArg = listener();
+        fourArg.onPartitionsAssigned(List.of(KEPT));
+        verify(consumer).seekToBeginning(List.of(KEPT));
+
+        fourArg.onPartitionsAssigned(List.of(KEPT));
+        verify(consumer, times(1)).seekToBeginning(anyCollection());
     }
 
     @Test
@@ -156,6 +212,8 @@ class ClassicRebalanceListenerTest {
 
         listener.onPartitionsAssigned(List.of(KEPT, ADDED));
         verify(consumer).seekToBeginning(argThat(partitions -> Set.copyOf(partitions).equals(Set.of(KEPT, ADDED))));
+        seekToApplied.add(KEPT);
+        seekToApplied.add(ADDED);
 
         // the same partitions are assigned again after an eager rebalance: seekTo is not applied again
         listener.onPartitionsAssigned(List.of(KEPT, ADDED));
