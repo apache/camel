@@ -701,6 +701,11 @@ public final class DefaultConfigurationConfigurer {
             VaultConfiguration vault = camelContext.getVaultConfiguration();
             vault.setCyberArkVaultConfiguration(cyberark);
         }
+        SpringCloudConfigConfiguration springConfig = getSingleBeanOfType(registry, SpringCloudConfigConfiguration.class);
+        if (springConfig != null) {
+            VaultConfiguration vault = camelContext.getVaultConfiguration();
+            vault.setSpringCloudConfigConfiguration(springConfig);
+        }
         SqlVaultConfiguration sql = getSingleBeanOfType(registry, SqlVaultConfiguration.class);
         if (sql != null) {
             VaultConfiguration vault = camelContext.getVaultConfiguration();
