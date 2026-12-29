@@ -104,7 +104,7 @@ class QuarkusExporter extends Exporter {
 
         // the settings file has information what to export
         Path settings = runSettingsFile();
-        if (request.mavenResolver.fresh() || !request.files.isEmpty() || !Files.exists(settings)) {
+        if (!isRunDataReused()) {
             // allow to automatic build
             printer().println("Generating fresh run data");
             int silent = runSilently(request.ignoreLoadingError, request.lazyBean, request.verbose);
@@ -112,7 +112,7 @@ class QuarkusExporter extends Exporter {
                 return silent;
             }
         } else {
-            printer().println("Reusing existing run data");
+            printReusedRunData();
         }
 
         printer().println("Exporting as Quarkus project to: " + request.exportDir);

@@ -166,6 +166,11 @@ public class KubernetesExporter {
         if (request.baseDir == null) {
             request.baseDir = Paths.get(".");
         }
+        if (request.files.isEmpty()
+                && !ProjectExporter.hasRoutesIncludePattern(request.baseDir, request.profile)) {
+            // without files, the files of the directory are exported, unless application.properties names the routes
+            ExportHelper.dirToFiles(request.baseDir.toString(), request.files);
+        }
 
         printer.println("Exporting application ...");
 

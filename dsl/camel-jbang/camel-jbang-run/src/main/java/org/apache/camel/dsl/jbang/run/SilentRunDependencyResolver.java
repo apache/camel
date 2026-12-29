@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Properties;
 import java.util.stream.Collectors;
 
+import org.apache.camel.dsl.jbang.run.common.CamelJBangConstants;
 import org.apache.camel.dsl.jbang.run.common.ExportHelper;
 import org.apache.camel.dsl.jbang.run.common.MavenResolver;
 import org.apache.camel.dsl.jbang.run.common.Printer;
@@ -64,6 +65,8 @@ public class SilentRunDependencyResolver implements DependencyResolver {
         }
 
         RunPipeline.prepareWorkDir(request.workDir, printer);
+        // the run data is of an export, and not of what was last run
+        new RunSettings(request.workDir).write(CamelJBangConstants.EXPORT, "true");
 
         Logging logging = new Logging();
         Properties profileProperties = RunProfileProperties.load(request, logging::apply);
@@ -78,7 +81,7 @@ public class SilentRunDependencyResolver implements DependencyResolver {
                     request.workDir, request.files);
         }
         if (request.files.isEmpty()) {
-            RunPipeline.detectFiles(request.files, request.sourceDir, profileProperties, true);
+            RunPipeline.detectFiles(request.files, request.sourceDir, request.baseDir, profileProperties, true);
         }
         // filter out duplicate files
         if (!request.files.isEmpty()) {

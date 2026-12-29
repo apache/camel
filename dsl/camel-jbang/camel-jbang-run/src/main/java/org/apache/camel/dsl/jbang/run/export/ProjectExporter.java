@@ -17,6 +17,7 @@
 package org.apache.camel.dsl.jbang.run.export;
 
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -143,14 +144,18 @@ public class ProjectExporter {
             }
         }
 
+        // without files the export finds them itself (what was last run, or the files of the directory), and the property
+        // files are not the files to export, unless they name the routes
+        boolean detectFiles = request.files.isEmpty() && !hasRoutesIncludePattern(baseDir, request.profile);
+
         // auto-detect application.properties and include it
-        {
+        if (!detectFiles) {
             String name = baseDir.resolve("application.properties").toString();
             if (Files.exists(Paths.get(name)) && !request.files.contains(name)) {
                 request.files.add(name);
             }
         }
-        if (request.profile != null) {
+        if (request.profile != null && !detectFiles) {
             // need to include profile application properties if exists
             String name = baseDir.resolve("application-" + request.profile + ".properties").toString();
             if (Files.exists(Paths.get(name)) && !request.files.contains(name)) {
@@ -166,6 +171,21 @@ public class ProjectExporter {
         }
 
         return baseDir;
+    }
+
+    /**
+     * Whether application.properties, or the one of the profile, in the directory names the routes to load
+     * (camel.main.routesIncludePattern).
+     */
+    public static boolean hasRoutesIncludePattern(Path baseDir, String profile) throws IOException {
+        Properties prop = new CamelCaseOrderedProperties();
+        for (String name : List.of("application.properties", "application-" + profile + ".properties")) {
+            Path file = baseDir.resolve(name);
+            if (Files.exists(file)) {
+                RuntimeUtil.loadProperties(prop, file);
+            }
+        }
+        return prop.containsKey("camel.main.routesIncludePattern");
     }
 
     /**

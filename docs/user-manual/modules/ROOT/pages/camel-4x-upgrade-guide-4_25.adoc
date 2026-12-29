@@ -7025,6 +7025,23 @@ takes its value from the file. A value of the user configuration (`camel config 
 the file wins over it, with `camel export` and also with `camel run`, where in 4.24 the user configuration won over the
 file.
 
+=== Camel CLI - camel export without files has the routes of the directory
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel export` without files exports what was last run with `camel run` in the directory, or else the files of the
+directory, as `camel export .` does. This did not work in two cases:
+
+* With an `application.properties` in the directory, the exported project had no routes.
+* When the directory was exported before, the files and the options of that export were used again, so a route that was
+added since then, or an option such as `--observe`, was left out.
+
+Both now export the files of the directory. To export the files of the directory after a `camel run`, use
+`camel export .`. An export without files needs `--gav` or `--name`, or `camel.jbang.gav` in `application.properties`,
+also when there is an `application.properties`.
+
+`camel kubernetes export` without files had no routes, and now always exports the files of the directory.
+
 === Camel CLI - camel generate rest --openapi-version is deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
