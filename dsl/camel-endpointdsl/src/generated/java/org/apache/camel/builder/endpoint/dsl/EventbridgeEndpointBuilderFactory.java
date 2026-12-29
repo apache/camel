@@ -2738,7 +2738,9 @@ public interface EventbridgeEndpointBuilderFactory {
         /**
          * The operation to perform, which replaces the operation option.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.eventbridge.EventbridgeOperations}
+         * type.
          * 
          * Group: common
          * 

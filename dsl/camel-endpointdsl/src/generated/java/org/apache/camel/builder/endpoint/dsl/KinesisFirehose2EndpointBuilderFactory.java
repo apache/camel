@@ -682,7 +682,9 @@ public interface KinesisFirehose2EndpointBuilderFactory {
          * sendBatchRecord, createDeliveryStream, deleteDeliveryStream,
          * describeDeliveryStream or updateDestination.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.firehose.KinesisFirehose2Operations}
+         * type.
          * 
          * Group: producer
          * 

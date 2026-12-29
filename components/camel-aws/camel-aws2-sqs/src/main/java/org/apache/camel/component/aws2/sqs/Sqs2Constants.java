@@ -88,7 +88,8 @@ public interface Sqs2Constants {
     /**
      * The operation of the producer, which replaces the operation option.
      */
-    @Metadata(description = "The operation of the producer, which replaces the operation option.", javaType = "String")
+    @Metadata(description = "The operation of the producer, which replaces the operation option.",
+              javaType = "org.apache.camel.component.aws2.sqs.Sqs2Operations")
     String SQS_OPERATION = "CamelAwsSqsOperation";
     String SQS_DELETE_FILTERED = "CamelAwsSqsDeleteFiltered";
 

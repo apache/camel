@@ -26,7 +26,7 @@ public interface MQ2Constants {
      * The operation that the producer performs. It replaces the operation option.
      */
     @Metadata(label = "all", description = "The operation that the producer performs. It replaces the operation option.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.mq.MQ2Operations")
     String OPERATION = "CamelAwsMQOperation";
     /**
      * The maximum number of brokers in one page of listBrokers. Amazon MQ accepts a value from 5 to 100, and returns 20

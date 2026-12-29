@@ -32,7 +32,7 @@ public interface KinesisFirehose2Constants {
      */
     @Metadata(description = "The operation to perform, which overrides the operation option: sendBatchRecord,"
                             + " createDeliveryStream, deleteDeliveryStream, describeDeliveryStream or updateDestination.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.firehose.KinesisFirehose2Operations")
     String KINESIS_FIREHOSE_OPERATION = "CamelAwsKinesisFirehoseOperation";
     /**
      * The name of the delivery stream that the deleteDeliveryStream and describeDeliveryStream operations act on, when
