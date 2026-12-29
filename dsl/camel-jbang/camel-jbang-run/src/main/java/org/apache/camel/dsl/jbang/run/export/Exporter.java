@@ -114,6 +114,8 @@ abstract class Exporter {
     private Path sourceApplicationProperties;
     // the resources of the project that keep their folder, as the exported files refer to them by their path
     protected final Set<String> folderResources = new LinkedHashSet<>();
+    // the packages of the exported Java sources that are not in the package of the project, which it must scan too
+    protected final Set<String> otherPackages = new TreeSet<>();
 
     protected final ExportRequest request;
     protected final ExportContext exportContext;
@@ -741,6 +743,7 @@ abstract class Exporter {
         SubfolderResources subfolders = SubfolderResources.find(
                 request.baseDir != null ? request.baseDir : Path.of("."), exportedFiles(prop, profile));
         folderResources.clear();
+        otherPackages.clear();
         // the file of the project that each file of the export is copied to: two files must not end up as one
         Map<Path, Path> copied = new HashMap<>();
         // the application.properties of the project is written from the profile (see copySettingsAndProfile), so
@@ -894,6 +897,9 @@ abstract class Exporter {
                                 Path dir = srcJavaDirRoot.resolve(pn.replace('.', '/'));
                                 Files.createDirectories(dir);
                                 out = dir.resolve(source.getFileName());
+                                if (packageName != null && !(pn + ".").startsWith(packageName + ".")) {
+                                    otherPackages.add(pn);
+                                }
                             } else {
                                 throw new IOException("Cannot determine package name from source: " + source);
                             }

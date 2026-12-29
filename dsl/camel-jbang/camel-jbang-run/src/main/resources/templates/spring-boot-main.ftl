@@ -25,7 +25,11 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 [/#if]
 
+[#if ScanPackages??]
+@SpringBootApplication(scanBasePackages = { [=ScanPackages] })
+[#else]
 @SpringBootApplication
+[/#if]
 [#if War?? && War]
 public class [=MainClassname] extends SpringBootServletInitializer {
 [#else]

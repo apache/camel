@@ -361,6 +361,7 @@ public class RunPipeline {
                     } catch (IOException e) {
                         // Ignore
                     }
+                    files.addAll(ExportHelper.subfolderSources(Paths.get("")));
                 }
             }
         }
@@ -670,10 +671,11 @@ public class RunPipeline {
         }
 
         String openApiGeneratedFile = openApiGeneratedFile(request.workDir);
+        List<String> excludes = excludesOfDirectory(request.baseDir, request.excludes);
         for (String file : request.files) {
             if (file.startsWith("clipboard") && !(Files.exists(Paths.get(file)))) {
                 file = clipboard.load(file);
-            } else if (RunFiles.skipFile(file, request.excludes, openApiGeneratedFile)) {
+            } else if (RunFiles.skipFile(file, excludes, openApiGeneratedFile)) {
                 continue;
             } else if (RunFiles.isScriptFile(file)) {
                 // script files
@@ -1371,6 +1373,28 @@ public class RunPipeline {
             answer = answer.getParent();
         }
         return answer != null ? answer : a.getRoot();
+    }
+
+    /**
+     * The --exclude patterns, and those with a folder also from the directory of the integration: routes/** excludes
+     * the files of the folder app/routes in camel export app, as it does in camel run app (CAMEL-28996).
+     */
+    static List<String> excludesOfDirectory(Path dir, List<String> excludes) {
+        String base = dir != null ? dir.normalize().toString().replace('\\', '/') : "";
+        if (excludes == null || base.isEmpty()) {
+            return excludes;
+        }
+        List<String> answer = new ArrayList<>(excludes);
+        for (String pattern : excludes) {
+            pattern = pattern.trim().replace('\\', '/');
+            while (pattern.startsWith("./")) {
+                pattern = pattern.substring(2);
+            }
+            if (pattern.contains("/")) {
+                answer.add(base + "/" + pattern);
+            }
+        }
+        return answer;
     }
 
     /**

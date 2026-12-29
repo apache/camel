@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.run;
 
+import java.nio.file.Path;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -49,5 +50,15 @@ class RunPipelineExcludeTest {
                 RunPipeline.sourceDirReloadPattern(null) + RunPipeline.reloadExcludes(List.of("sub/**", "./skip.camel.yaml")))
                 .endsWith(",!sub/**,!skip.camel.yaml");
         assertThat(RunPipeline.reloadExcludes(null)).isEmpty();
+    }
+
+    /**
+     * CAMEL-28996: a pattern with a folder is from the directory of the integration, as it is for camel run.
+     */
+    @Test
+    void theExcludesAreAlsoFromTheDirectoryOfTheIntegration() {
+        assertThat(RunPipeline.excludesOfDirectory(Path.of("app"), List.of("./routes/**", "*.xml")))
+                .containsExactly("./routes/**", "*.xml", "app/routes/**");
+        assertThat(RunPipeline.excludesOfDirectory(Path.of("."), List.of("routes/**"))).containsExactly("routes/**");
     }
 }

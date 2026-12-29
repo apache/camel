@@ -6835,6 +6835,22 @@ serve the API on, as Camel Main and Spring Boot projects already got their HTTP 
 `src/main/resources/camel-groovy/hello.groovy`) when it was given to the export by name, so the exported application did
 not find it.
 
+=== Camel CLI - camel export of a directory has the routes of its subfolders
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When you export a directory, such as with `camel export .`, the routes, Kamelets and Java files in its subfolders are
+exported too, as `camel run .` runs them. Before, only the files of the directory itself were exported, without a
+warning. This also applies to `camel kubernetes`, to `camel dependency`, and to `camel run .` with Spring Boot or Quarkus.
+
+Hidden folders, `target`, the `test` folder of the directory, and folders with a Maven or Gradle project of their own are
+left out. Use `--exclude`, such as `--exclude='old/**'`, for other folders that are not for the project. The export fails
+when two route files have the same name, as they would be the same file of the project.
+
+When a Java file has a package that is not in the package of the project, the project now scans it for routes. Camel Main
+scans the package that both have in common, such as `com.acme` for `com.acme.demo` and `com.acme.routes`. Set
+`camel.main.basePackageScan` in `application.properties` to scan another package.
+
 === Camel CLI - camel export options win over application.properties
 
 [.upgrade-impact-behavior]#Behavior change#

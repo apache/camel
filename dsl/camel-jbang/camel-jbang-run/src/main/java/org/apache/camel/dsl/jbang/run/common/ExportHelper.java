@@ -20,11 +20,14 @@ package org.apache.camel.dsl.jbang.run.common;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.PathMatcher;
 import java.nio.file.Paths;
+import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -35,6 +38,7 @@ import java.util.Objects;
 import java.util.Properties;
 import java.util.stream.Stream;
 
+import org.apache.camel.dsl.jbang.run.RunFiles;
 import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.util.FileUtil;
 import org.apache.camel.util.IOHelper;
@@ -118,7 +122,9 @@ public final class ExportHelper {
     }
 
     /**
-     * Replaces the files with the (not hidden) files of the given directory.
+     * Replaces the files with those of the given directory that are exported: its (not hidden) files, and then the
+     * routes and Java sources of its subfolders, which camel run loads too (CAMEL-28996). See
+     * {@link #subfolderSources(Path)}.
      */
     public static void dirToFiles(String dir, List<String> files) {
         files.clear();
@@ -136,6 +142,70 @@ public final class ExportHelper {
                     .forEach(f -> files.add(base + f.getFileName()));
         } catch (IOException e) {
             // Ignore
+        }
+        subfolderSources(Paths.get(dir)).forEach(f -> files.add(base + f));
+    }
+
+    /**
+     * The Camel routes (and other Camel DSL files) and Java sources in the subfolders of the directory of an
+     * integration, sorted, by their path below the directory (with forward slashes).
+     * <p>
+     * Not those of a folder that is hidden, holds the build output (target), the tests (test), or is a Maven or Gradle
+     * project of its own, such as an earlier export. When the directory is such a project itself, its src folder is
+     * left out as well. Citrus tests are not run by an integration, in any folder.
+     */
+    public static List<String> subfolderSources(Path dir) {
+        List<String> answer = new ArrayList<>();
+        boolean project = isProject(dir);
+        try {
+            Files.walkFileTree(dir, new SimpleFileVisitor<>() {
+                @Override
+                public FileVisitResult preVisitDirectory(Path folder, BasicFileAttributes attrs) throws IOException {
+                    if (folder.equals(dir)) {
+                        return FileVisitResult.CONTINUE;
+                    }
+                    String name = folder.getFileName().toString();
+                    boolean top = dir.relativize(folder).getNameCount() == 1;
+                    boolean skip = isHidden(folder) || "target".equals(name) || top && "test".equals(name)
+                            || top && project && "src".equals(name) || isProject(folder);
+                    return skip ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+                    if (dir.relativize(file).getNameCount() > 1 && !isHidden(file) && isCamelSource(file)) {
+                        answer.add(dir.relativize(file).toString().replace('\\', '/'));
+                    }
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFileFailed(Path file, IOException e) {
+                    // a folder that cannot be read has no routes to export
+                    return FileVisitResult.CONTINUE;
+                }
+            });
+        } catch (IOException e) {
+            // Ignore
+        }
+        answer.sort(Comparator.naturalOrder());
+        return answer;
+    }
+
+    private static boolean isProject(Path dir) {
+        return Stream.of("pom.xml", "build.gradle", "build.gradle.kts").anyMatch(f -> Files.exists(dir.resolve(f)));
+    }
+
+    private static boolean isCamelSource(Path file) {
+        String ext = FileUtil.onlyExt(file.getFileName().toString(), true);
+        if (!SourceHelper.isAcceptedSourceFile(ext) || !Files.isRegularFile(file) || RunFiles.isCitrusTest(file)) {
+            return false;
+        }
+        try {
+            return RunFiles.knownFile(file.toString());
+        } catch (Exception e) {
+            // not a file that can be read as a route
+            return false;
         }
     }
 
