@@ -999,6 +999,15 @@ public class RestDefinition extends OptionalIdentifiedDefinition<RestDefinition>
         if (openApi.getRouteId() != null) {
             route.routeId(parseText(camelContext, openApi.getRouteId()));
         }
+        // the description is only documentation: it is not an option of the rest-openapi endpoint, which passes the options
+        // it does not know on to the HTTP server component (CAMEL-28979)
+        String description = openApi.getDescription();
+        if (description == null) {
+            description = getDescriptionText();
+        }
+        if (description != null) {
+            route.setDescription(parseText(camelContext, description));
+        }
         // the route must have an output so use a dummy stop
         route.getOutputs().add(new StopDefinition());
 
@@ -1042,15 +1051,6 @@ public class RestDefinition extends OptionalIdentifiedDefinition<RestDefinition>
         }
         if (openApi.getExternalReferences() != null) {
             options.put("externalReferences", parseText(camelContext, openApi.getExternalReferences()));
-        }
-
-        // include optional description
-        String description = openApi.getDescription();
-        if (description == null) {
-            description = getDescriptionText();
-        }
-        if (description != null) {
-            options.put("description", parseText(camelContext, description));
         }
 
         // create the from endpoint uri which is using the rest-openapi component

@@ -63,6 +63,37 @@ public class PlatformHttpRestOpenApiConsumerRestDslTest {
     }
 
     @Test
+    public void testRestOpenApiDescription() throws Exception {
+        final CamelContext context = VertxPlatformHttpEngineTest.createCamelContext();
+
+        try {
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    rest().description("My pets & more").openApi().specification("openapi-v3.json").routeId("pets")
+                            .missingOperation("ignore");
+
+                    from("direct:getPetById")
+                            .setBody().constant("{\"pet\": \"tony the tiger\"}");
+                }
+            });
+
+            VertxPlatformHttpEngineTest.startCamelContext(context);
+
+            assertEquals("My pets & more", context.getRoute("pets").getDescription());
+
+            given()
+                    .when()
+                    .get("/api/v3/pet/123")
+                    .then()
+                    .statusCode(200)
+                    .body(equalTo("{\"pet\": \"tony the tiger\"}"));
+        } finally {
+            context.stop();
+        }
+    }
+
+    @Test
     public void testRestOpenApiDevMode() throws Exception {
         final CamelContext context = VertxPlatformHttpEngineTest.createCamelContext();
         // run in developer mode
