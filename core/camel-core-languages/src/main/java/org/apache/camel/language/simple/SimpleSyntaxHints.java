@@ -117,13 +117,6 @@ public final class SimpleSyntaxHints {
 
     private static final String NO_ARITHMETIC = "simple has no arithmetic operators (+ - * / %): ";
 
-    /** What to write instead of arithmetic, when the expression does not tell a rewrite (CAMEL-28680). */
-    private static final String ARITHMETIC = NO_ARITHMETIC
-                                             + "${sum(${header.x},1)} adds, ${sum(${header.x},-1)} subtracts,"
-                                             + " ${header.x}++ and ${header.x}-- add and subtract one; compute any other"
-                                             + " value in a groovy expression (groovy: \"...\") or in a bean, and use the"
-                                             + " result here";
-
     private static final String NUMBER = "(?:\\d+(?:\\.\\d+)?|\\.\\d+)";
 
     /** A number as Java or Groovy writes it: 1, 1.5, .5, 1e3 or 1L. */
@@ -283,7 +276,7 @@ public final class SimpleSyntaxHints {
             String operator = text.substring(word, i);
             boolean value = "?".equals(operator) || "?:".equals(operator);
             if (value || PREDICATE_WORDS.contains(operator)) {
-                String hint = arithmeticInside(text.substring(from, word).strip());
+                String hint = arithmeticSide(text.substring(from, word).strip());
                 if (hint != null || value) {
                     return hint;
                 }
@@ -291,7 +284,14 @@ public final class SimpleSyntaxHints {
             }
             word = i + 1;
         }
-        return arithmeticInside(text.substring(from).strip());
+        return arithmeticSide(text.substring(from).strip());
+    }
+
+    /** One side of an operator: a function, which may be negated, or a group in parentheses. */
+    private static String arithmeticSide(String text) {
+        String side = text.startsWith("!") ? text.substring(1).strip() : text;
+        String group = groupInside(side);
+        return group != null ? arithmeticWritten(group.strip()) : arithmeticInside(side);
     }
 
     /**
@@ -312,7 +312,8 @@ public final class SimpleSyntaxHints {
             // ${exchangeCounter % 3}
             return null;
         }
-        String hint = known ? calculation(braces ? head : "${" + head + "}", function.substring(at), false) : ARITHMETIC;
+        String hint = known
+                ? calculation(braces ? head : "${" + head + "}", function.substring(at), false) : anyArithmetic(null);
         Matcher named = NAMED_VALUE.matcher(function);
         if (named.matches()) {
             hint += ". A name with an operator in it is written in brackets: ${" + named.group(1) + "[" + named.group(2)
@@ -327,7 +328,7 @@ public final class SimpleSyntaxHints {
      */
     private static boolean hasPrefix(String function) {
         String name = functionName(function);
-        return function.startsWith(":", name.length()) && !name.matches("(?:in\\.)?(?:headers?|variables?|exchangeProperty)");
+        return function.startsWith(":", name.length()) && !name.matches("!?(?:in\\.)?(?:headers?|variables?|exchangeProperty)");
     }
 
     /** The index where the first arithmetic at the top level starts, or -1. */
@@ -394,13 +395,24 @@ public final class SimpleSyntaxHints {
         }
         Matcher add = ADD_NUMBER.matcher(calculation);
         if (!add.matches()) {
-            return ARITHMETIC;
+            return anyArithmetic(function);
         }
         // - -1 adds one
         boolean minus = "-".equals(add.group(1)) != "-".equals(add.group(2));
         String number = add.group(3);
         return NO_ARITHMETIC + "write ${sum(" + function + "," + (minus ? "-" : "") + number + ")}"
                + (increment && "1".equals(number) ? " or " + function + (minus ? "--" : "++") : "");
+    }
+
+    /**
+     * What to write instead of arithmetic that has no rewrite, with the function, in its braces, as the example.
+     * Without a function that can be used the example is a header.
+     */
+    private static String anyArithmetic(String function) {
+        String f = function != null ? function : "${header.x}";
+        return NO_ARITHMETIC + "${sum(" + f + ",1)} adds, ${sum(" + f + ",-1)} subtracts, " + f + "++ and " + f
+               + "-- add and subtract one; compute any other value in a groovy expression (groovy: \"...\") or in a bean,"
+               + " and use the result here";
     }
 
     /** What to write for a word of a predicate that is arithmetic, as in ${header.x} + 1 > 10, or null. */
@@ -426,7 +438,7 @@ public final class SimpleSyntaxHints {
         int open = functionStart(before, before.length());
         if (open < 0) {
             // 5 + 1 is arithmetic too, but -1 on its own is a number
-            return operator && !before.isEmpty() ? ARITHMETIC : null;
+            return operator && !before.isEmpty() ? anyArithmetic(null) : null;
         }
         return calculation(before.substring(open), expression.substring(start), true);
     }
@@ -1004,7 +1016,7 @@ public final class SimpleSyntaxHints {
         }
         if (function.matches(".*\\S\\s+[-+*/%]\\s+\\S.*")) {
             // ${exchangeCounter % 3}: there is no arithmetic in simple
-            return ARITHMETIC;
+            return anyArithmetic(null);
         }
         String name = functionName(function);
         String rest = function.substring(name.length());
