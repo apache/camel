@@ -1,0 +1,173 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.camel.dsl.jbang.core.commands.mcp;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import io.quarkiverse.mcp.server.ToolCallException;
+import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.tooling.maven.MavenGav;
+import org.apache.camel.util.json.JsonArray;
+import org.apache.camel.util.json.JsonObject;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/**
+ * CAMEL-29024: camel_migration_check, with the data of the catalog and nothing downloaded.
+ */
+class UpgradeCheckToolsTest {
+
+    @TempDir
+    Path project;
+
+    @TempDir
+    Path repository;
+
+    private final List<String> downloaded = new ArrayList<>();
+    private final UpgradeCheckTools tools = new UpgradeCheckTools() {
+        @Override
+        String cliVersion() {
+            return "4.25.0-SNAPSHOT";
+        }
+
+        @Override
+        Path pom(MavenGav gav) {
+            Path pom = repository.resolve(gav.getArtifactId() + "-" + gav.getVersion() + ".pom");
+            return Files.exists(pom) ? pom : null;
+        }
+
+        @Override
+        CamelCatalog loadCatalog(String version) {
+            downloaded.add(version);
+            return new DefaultCamelCatalog(true);
+        }
+    };
+
+    @BeforeEach
+    void setUp() throws Exception {
+        pom("<properties><camel.version>4.18.2</camel.version></properties>",
+                "org.apache.camel.springboot", "camel-kafka-starter");
+    }
+
+    @Test
+    void theOverviewHasTheTitlesOfTheNotes() {
+        JsonObject answer = check("4.24.0", null);
+
+        assertThat(answer).containsEntry("from", "4.18.2").containsEntry("to", "4.24.0")
+                .containsEntry("versionFrom", "property camel.version in pom.xml")
+                .containsEntry("runtime", "spring-boot").containsEntry("needsNewerJava", true)
+                .doesNotContainKey("warning");
+        assertThat((JsonArray) answer.get("artifacts")).contains("camel-kafka");
+        assertThat((JsonArray) answer.get("advisories")).isNotEmpty();
+        assertThat(notes(answer, "notes")).isNotEmpty()
+                .allSatisfy(n -> assertThat(n).containsOnlyKeys("impact", "release", "title"));
+        assertThat(notes(answer, "camelBreakingNotes")).isNotEmpty()
+                .allSatisfy(n -> assertThat(n).containsEntry("impact", "breaking"));
+        assertThat(answer.getInteger("otherCamelNotes")).isPositive();
+        assertThat(answer.getString("nextStep")).contains("filter").contains("camel_migration_recipes");
+        assertThat(downloaded).isEmpty();
+    }
+
+    @Test
+    void theFilterGivesTheTextOfTheNotes() {
+        JsonObject answer = check("4.24.0", "Camel-Kafka");
+
+        List<JsonObject> notes = notes(answer, "notes");
+        assertThat(notes).hasSize(10).allSatisfy(n -> assertThat(n).containsKeys("title", "text", "url"));
+        assertThat(notes.size() + notes(answer, "moreNotes").size()).isEqualTo(answer.getInteger("found"));
+        assertThat(notes(answer, "moreNotes")).allSatisfy(n -> assertThat(n).doesNotContainKey("text"));
+        assertThat(answer).doesNotContainKey("advisories");
+
+        assertThat(check("4.24.0", "nothing-has-this")).containsEntry("found", 0)
+                .hasEntrySatisfying("nextStep", v -> assertThat(v).asString().contains("camel_migration_guide_search"));
+    }
+
+    @Test
+    void theDefaultTargetIsTheNewestKnownRelease() {
+        String to = check(null, null).getString("to");
+
+        assertThat(to).matches("4\\.\\d+\\.\\d+").isNotEqualTo("4.18.2");
+        assertThat(check("4.22", null).getString("to")).startsWith("4.22.").isNotEqualTo("4.22.0");
+    }
+
+    @Test
+    void aQuarkusProject() throws Exception {
+        Files.writeString(repository.resolve("quarkus-camel-bom-3.33.0.pom"),
+                "<project>" + managed("org.apache.camel", "camel-direct", "4.18.2", "") + "</project>");
+        pom(managed("io.quarkus.platform", "quarkus-camel-bom", "3.33.0", "<type>pom</type><scope>import</scope>"),
+                "org.apache.camel.quarkus", "camel-quarkus-kafka");
+
+        JsonObject answer = check("4.24.0", null);
+
+        assertThat(answer).containsEntry("from", "4.18.2").containsEntry("runtime", "quarkus");
+        assertThat((JsonArray) answer.get("artifacts")).contains("camel-kafka");
+    }
+
+    @Test
+    void aNewerReleaseIsReadFromItsCatalog() {
+        check("4.99.0", null);
+
+        assertThat(downloaded).containsExactly("4.99.0");
+    }
+
+    @Test
+    void wrongArguments() throws Exception {
+        assertError(() -> tools.camel_migration_check(null, null, null, null, null), "directory is required");
+        assertError(() -> tools.camel_migration_check(null, "orders", null, null, null), "must be an absolute path");
+        assertError(() -> tools.camel_migration_check(null, project.resolve("none").toString(), null, null, null),
+                "Not a directory");
+        assertError(() -> check("latest", null), "targetVersion must be a Camel version");
+        assertError(() -> check("4.14.0", null), "which is newer than 4.14.0");
+
+        pom("", "org.apache.camel", "camel-kafka");
+        assertError(() -> check("4.24.0", null), "have no Camel version: give the version in use as currentVersion");
+        assertThat(tools.camel_migration_check(null, project.toString(), "4.24.0", "4.22.0", null))
+                .containsEntry("from", "4.22.0");
+    }
+
+    private JsonObject check(String target, String filter) {
+        return tools.camel_migration_check(null, project.toString(), target, null, filter);
+    }
+
+    private static List<JsonObject> notes(JsonObject answer, String key) {
+        return ((JsonArray) answer.get(key)).stream().map(JsonObject.class::cast).toList();
+    }
+
+    private static void assertError(Runnable call, String message) {
+        assertThatThrownBy(call::run).isInstanceOf(ToolCallException.class).hasMessageContaining(message);
+    }
+
+    private void pom(String content, String groupId, String artifactId) throws Exception {
+        Files.writeString(project.resolve("pom.xml"),
+                "<project>" + content + "<dependencies><dependency><groupId>" + groupId + "</groupId><artifactId>"
+                                                      + artifactId + "</artifactId></dependency></dependencies></project>");
+    }
+
+    private static String managed(String groupId, String artifactId, String version, String more) {
+        return "<dependencyManagement><dependencies><dependency><groupId>" + groupId + "</groupId><artifactId>" + artifactId
+               + "</artifactId><version>" + version + "</version>" + more
+               + "</dependency></dependencies></dependencyManagement>";
+    }
+}

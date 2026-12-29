@@ -140,7 +140,10 @@ public class PromptDefinitions {
                         Java version and get the OpenRewrite Maven commands. For **quarkus**, also pass \
                         `quarkusPlatformVersion`: the Quarkus version `camel_version_list` with `runtime=quarkus` reports \
                         for the target version (otherwise the update goes to the latest Quarkus platform).
-                        5. **Breaking changes**: for each detected component, call `camel_migration_guide_search` \
+                        5. **Breaking changes**: when the project is in a directory you can name, call \
+                        `camel_migration_check` with `directory` and `targetVersion` for the notes of the upgrade \
+                        guides about what the project uses, and again with `filter` for the text of those that can apply. \
+                        Otherwise, for each detected component, call `camel_migration_guide_search` \
                         with the current and target Camel versions as `currentVersion` and `targetVersion` \
                         to find renames and API changes.
                         6. **Summary**: report current state, target state, blockers, breaking changes, \
