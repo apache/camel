@@ -2772,7 +2772,9 @@ public interface AWS2S3VectorsEndpointBuilderFactory {
          * The operation that the producer performs, instead of the operation
          * option.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.s3vectors.AWS2S3VectorsOperations}
+         * type.
          * 
          * Group: common
          * 

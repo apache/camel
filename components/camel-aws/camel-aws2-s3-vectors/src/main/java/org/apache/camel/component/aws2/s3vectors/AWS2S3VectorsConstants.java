@@ -27,7 +27,7 @@ public interface AWS2S3VectorsConstants {
      * The operation that the producer performs, instead of the operation option.
      */
     @Metadata(description = "The operation that the producer performs, instead of the operation option.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.s3vectors.AWS2S3VectorsOperations")
     String OPERATION = "CamelAwsS3VectorsOperation";
 
     // Vector Bucket and Index

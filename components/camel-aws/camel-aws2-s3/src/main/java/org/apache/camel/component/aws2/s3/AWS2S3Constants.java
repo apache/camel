@@ -251,7 +251,7 @@ public interface AWS2S3Constants {
      */
     @Metadata(description = "The operation that the producer performs, one of the values of the operation option, which"
                             + " this header replaces.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.s3.AWS2S3Operations")
     String S3_OPERATION = "CamelAwsS3Operation";
     /**
      * The server-side encryption of the object as S3 returns it, such as AES256 or aws:kms, set by the consumer and the
