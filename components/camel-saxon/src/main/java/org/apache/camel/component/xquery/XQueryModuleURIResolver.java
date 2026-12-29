@@ -37,6 +37,10 @@ public class XQueryModuleURIResolver implements ModuleURIResolver {
 
     @Override
     public StreamSource[] resolve(String moduleURI, String baseURI, String[] locations) throws XPathException {
+        if (locations == null || locations.length == 0) {
+            // Returning null tells Saxon to fall back to its default module resolution
+            return null;
+        }
         StreamSource[] ss = new StreamSource[locations.length];
         try {
             for (int i = 0; i < locations.length; i++) {
