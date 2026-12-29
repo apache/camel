@@ -23,7 +23,9 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlTransient;
 
 import org.apache.camel.AggregationStrategy;
+import org.apache.camel.builder.EndpointProducerBuilder;
 import org.apache.camel.model.language.ExpressionDefinition;
+import org.apache.camel.model.language.SimpleExpression;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
@@ -56,6 +58,8 @@ public class EnrichDefinition extends ExpressionNode
 
     @XmlTransient
     private AggregationStrategy aggregationStrategyBean;
+    @XmlTransient
+    private EndpointProducerBuilder endpointProducerBuilder;
 
     @XmlAttribute
     @Metadata(description = "To use a variable as the source for the message body to send."
@@ -122,6 +126,7 @@ public class EnrichDefinition extends ExpressionNode
     protected EnrichDefinition(EnrichDefinition source) {
         super(source);
         this.aggregationStrategyBean = source.aggregationStrategyBean;
+        this.endpointProducerBuilder = source.endpointProducerBuilder;
         this.variableSend = source.variableSend;
         this.variableReceive = source.variableReceive;
         this.aggregationStrategy = source.aggregationStrategy;
@@ -317,6 +322,27 @@ public class EnrichDefinition extends ExpressionNode
         return aggregationStrategyBean;
     }
 
+    /**
+     * The Endpoint DSL builder of the endpoint to enrich from, or null when the endpoint is given in another way.
+     *
+     * @since 4.25
+     */
+    public EndpointProducerBuilder getEndpointProducerBuilder() {
+        return endpointProducerBuilder;
+    }
+
+    /**
+     * Sets the Endpoint DSL builder of the endpoint to enrich from. With a builder, the expression becomes its raw uri,
+     * which the route model shows. The reifier resolves the builder, as it does for toD. A new expression that is set
+     * later replaces the builder.
+     *
+     * @since 4.25
+     */
+    public void setEndpointProducerBuilder(EndpointProducerBuilder endpointProducerBuilder) {
+        setExpression(new SimpleExpression(endpointProducerBuilder.getRawUri()));
+        this.endpointProducerBuilder = endpointProducerBuilder;
+    }
+
     @Override
     public String getAggregationStrategyRef() {
         return aggregationStrategy;
@@ -327,6 +353,8 @@ public class EnrichDefinition extends ExpressionNode
     public void setExpression(ExpressionDefinition expression) {
         // override to include javadoc what the expression is used for
         super.setExpression(expression);
+        // a new expression replaces the builder, as a uri does in SendDefinition
+        this.endpointProducerBuilder = null;
     }
 
     public String getAggregationStrategy() {

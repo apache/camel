@@ -257,6 +257,31 @@ The check for duplicate node ids now also looks at the steps inside a `transacte
 were not checked, so a custom id of a step inside a `transacted` (or `saga`) could repeat an id of the same route or of
 another route. Now this is rejected with `Duplicate id detected`, as for the other steps. Give such steps unique ids.
 
+=== camel-core - enrich, wireTap and saga keep the object-valued options of an Endpoint DSL builder
+
+[.upgrade-impact-breaking]#Breaking#
+
+`enrich` and `enrichWith` now resolve an Endpoint DSL builder as `toD` does. `saga`, and a `wireTap` that resolves its
+endpoint once, now resolve it as `to` does. For them, these are the main changes:
+
+* The builder binds an object-valued option to the registry under a name, and its uri refers to that name. An example is
+  the queue in `seda("orders").advanced().queue(myQueue)`. Before, these EIPs left out such an option, and that uri had
+  a `hash` parameter instead.
+* An option that a method of the builder sets to `{{?key}}`, an optional placeholder, can now take effect. Before, these
+  EIPs left out such an option.
+* The builder can now resolve the property placeholders in the values of its options itself. So a property value such as
+  `a+b` or `a%20b` can reach the endpoint as it is. Before, it could arrive as `a b`.
+* `enrich` and `enrichWith` now read the builder when Camel creates their processor. Before, they read it in the DSL
+  method, so a later change of the same builder object did not count.
+
+A route can now fail where these EIPs left out an option before. An option with the value `null` can now stop the route
+from starting, as for `to` (CAMEL-28997). `enrich` can fail for each message when a file endpoint has
+`fileName("{{?key}}")` and the property has a value. `toD` with such a builder can fail in the same way (CAMEL-28992).
+
+To leave out such an option as before, use a builder without it for these EIPs. For the third point, write `a b` into
+the property when the endpoint must still get `a b`. For the fourth point, do not change a builder after you pass it to
+`enrich` or `enrichWith`.
+
 === camel-core - global route configurations are replaced and removed
 
 [.upgrade-impact-behavior]#Behavior change#
