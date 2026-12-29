@@ -814,7 +814,8 @@ public class LocalCliConnector extends ServiceSupport
     /** The options of the send console from the send action, without the body and the headers. */
     private static Map<String, Object> sendOptions(JsonObject root) {
         final Map<String, Object> args = new LinkedHashMap<>();
-        for (String key : List.of("endpoint", "bodyEncoding", "exchangePattern", "poll", "pollTimeout")) {
+        for (String key : List.of("endpoint", "bodyEncoding", "exchangePattern", "poll", "pollTimeout",
+                "bodyMaxChars")) {
             String value = root.getString(key);
             if (value != null) {
                 args.put(key, value);

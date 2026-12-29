@@ -669,7 +669,7 @@ what is shown, and `--json` for a script.
 TIP: The endpoints that `camel run --stub` replaced are browsed with `camel cmd stub`
 (see xref:camel-jbang-tips.adoc[Tips]).
 
-[summary="Table of camel cmd actions: route and group control, processors, reset-stats, browse, send, logger, reload, diagrams, span, chaos, heap-dump, sql",summary-hash=73a4c175]
+[summary="Table of camel cmd actions: route and group control, processors, reset-stats, browse, send, replay, logger, reload, diagrams, span, chaos, heap-dump, sql",summary-hash=47b0d64f]
 == The camel cmd commands
 
 `camel cmd` performs an action in a running integration. The commands take the name or PID of the integration.
@@ -684,6 +684,7 @@ TIP: The endpoints that `camel run --stub` replaced are browsed with `camel cmd 
 | camel cmd browse | Show the messages waiting in endpoints (see <<Browsing pending messages>>)
 | camel cmd stub | Show the endpoints that `camel run --stub` replaced, and their messages
 | camel cmd send, receive | Send messages to endpoints, and receive messages from them (see xref:camel-jbang-devtools.adoc[Development Tools])
+| camel cmd replay | Send recorded messages again, and compare the answers (see <<Replaying recorded messages and comparing the answers>>)
 | camel cmd logger | Show or change the logging levels (see <<Configuring logging levels>>)
 | camel cmd reload, load | Reload the routes, or load more routes (see xref:camel-jbang-running.adoc[Running])
 | camel cmd route-diagram, route-topology | Draw the routes, and how they connect (see <<Visualizing routes>>)
@@ -1179,6 +1180,68 @@ The messages are real data: they may hold personal data and secrets. Keep the fo
 and edit the files before you commit them.
 
 A chaos experiment sends such a folder with `--body=file:<folder>` (see xref:next@components:others:chaos.adoc[Chaos]).
+
+[summary="camel trace --save --with-reply records answers; camel cmd replay sends the messages again and compares: --ignore JSON paths, stubs or --allow-remote, exit codes",summary-hash=25381373]
+=== Replaying recorded messages and comparing the answers
+
+Record what a route answers today, change the route, and check that it still answers the same. This also compares an
+application that you migrated with the behavior you recorded before.
+
+First record the messages with their answers. `--with-reply` saves what the route answered next to each message:
+`001.reply.json` has the body and `001.reply.properties` the headers. When the route failed, `001.reply.properties` has
+the exception:
+
+[source,bash]
+----
+camel run shop.camel.yaml --backlog-trace --stub=sql
+camel trace shop --save=recordings/orders --route=orders --with-reply --mask
+Saved 3 messages of route orders in recordings/orders
+Send them again: camel cmd send shop --endpoint=orders --body=file:recordings/orders
+Compare the answers: camel cmd replay shop --endpoint=orders --from=recordings/orders
+----
+
+Then change the route, run it again, and replay the messages:
+
+[source,bash]
+----
+camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/createdAt,/lines/*/id
+001  same
+002  same
+003  different
+     body /total
+       recorded  120.50
+       now       99.00
+2 of 3 the same
+----
+
+The command exits with `1` when an answer is different, and with `2` when it refuses to replay, so a build can use it.
+`--json` prints the outcome as JSON.
+
+* JSON is compared by its structure, so the order of the keys and the whitespace do not matter. Any other body is
+compared as text.
+* `--ignore` leaves out the values in a JSON answer that are different each time, such as a time or a generated id. A
+`*` stands for any key or index.
+* Of the headers, only `Content-Type` and the HTTP status code (`CamelHttpResponseCode`) are compared, when they were
+recorded.
+* When a route of the Rest DSL answers with an error, only the status code is compared, not the body.
+
+A replay really runs the route. The command therefore refuses when the route, or a route or Kamelet that it calls,
+sends to an external system that is not stubbed:
+
+[source,bash]
+----
+ERROR: Route orders calls systems that are not stubbed, and a replay would call them for real:
+  sql:insert into orders ...
+Start the integration with --stub=sql, or add --allow-remote to call them
+----
+
+The check reads the endpoints of the routes: it does not see what the code of a bean or a processor calls.
+
+The messages are sent to the route itself, so it must start from an endpoint that gives an answer: `direct`, `seda`, a
+route of the Rest DSL, or a stubbed endpoint, such as Kafka with `--stub=kafka`. A route that starts from a timer or
+from `platform-http` cannot be replayed to: replay to a route that it calls instead. A stubbed system gives no data
+back, so a route whose answer comes from that system answers differently than with the real one: use the same stubs when
+you record and when you replay.
 
 [summary="camel cmd span lists OpenTelemetry spans; --filter by trace, route, component or exchange; --trace waterfall; --flat",summary-hash=7300abc0]
 === OpenTelemetry spans

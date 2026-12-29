@@ -339,6 +339,7 @@ public class CamelJBangMain implements Command<CommandInvocation> {
                     .addSubcommand("logger", CommandTree.lazy(() -> cmd(new LoggerAction())))
                     .addSubcommand("receive", CommandTree.lazy(() -> cmd(new CamelReceiveAction())))
                     .addSubcommand("reload", CommandTree.lazy(() -> cmd(new CamelReloadAction())))
+                    .addSubcommand("replay", CommandTree.lazy(() -> cmd(new CamelReplayAction())))
                     .addSubcommand("reset-stats", CommandTree.lazy(() -> cmd(new CamelResetStatsAction())))
                     .addSubcommand("resume-route", CommandTree.lazy(() -> cmd(new CamelRouteResumeAction())))
                     .addSubcommand("route-diagram", CommandTree.lazy(() -> cmd(new CamelRouteDiagramAction())))

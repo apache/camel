@@ -48,6 +48,7 @@ camel trace [options]
 | `--tail` | The number of traces from the end of the trace to show. Use -1 to read from the beginning. Use 0 to read only new lines. Defaults to showing all traces from beginning. | -1 | int
 | `--timeout` | How long to wait for the integration to answer, in millis or as a duration such as 30s | 10000 | long
 | `--timestamp` | Print timestamp. | true | boolean
+| `--with-reply` | With --save, also save what the route answered to each message (001.reply.json), for camel cmd replay to compare with |  | boolean
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 

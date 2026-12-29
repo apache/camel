@@ -71,7 +71,8 @@ import org.jline.jansi.Ansi;
                            "Examples:",
                            "  camel trace hello",
                            "  camel trace *",
-                           "  camel trace hello --save=feeds/orders --route=orders --count=20 --mask" })
+                           "  camel trace hello --save=feeds/orders --route=orders --count=20 --mask",
+                           "  camel trace hello --save=recordings/orders --route=orders --with-reply" })
 public class CamelTraceAction extends ActionBaseCommand {
 
     private static final int NAME_MAX_WIDTH = 25;
@@ -218,6 +219,11 @@ public class CamelTraceAction extends ActionBaseCommand {
     @Option(name = "route", description = "The id of the route whose input messages --save saves")
     String route;
 
+    @Option(name = "with-reply", hasValue = false,
+            description = "With --save, also save what the route answered to each message (001.reply.json), for camel cmd"
+                          + " replay to compare with")
+    boolean withReply;
+
     @Option(name = "count", description = "The most messages --save saves", defaultValue = "20")
     int count = 20;
 
@@ -241,6 +247,9 @@ public class CamelTraceAction extends ActionBaseCommand {
         loggingColor = colorOutput(loggingColor);
         if (save != null) {
             return doSaveCall();
+        }
+        if (withReply) {
+            throw CliException.usage("--with-reply saves the answers next to the messages: give the folder with --save");
         }
         if ("dump".equals(action)) {
             return doDumpCall();
@@ -285,6 +294,9 @@ public class CamelTraceAction extends ActionBaseCommand {
 
         Set<String> seen = new HashSet<>();
         List<String> refused = new ArrayList<>();
+        // with the replies: the messages the route has not answered yet, and why an answer is not there
+        Map<String, TraceRecorder.Message> pending = new LinkedHashMap<>();
+        List<String> noReply = new ArrayList<>();
         int saved = 0;
         int linesRead = 0;
         CommandHelper.RunUntil running = follow ? CommandHelper.RunUntil.start(durationOption.getDuration()) : null;
@@ -297,15 +309,22 @@ public class CamelTraceAction extends ActionBaseCommand {
             }
             List<String> fresh = lines.subList(linesRead, lines.size());
             linesRead = lines.size();
-            for (TraceRecorder.Message m : TraceRecorder.messages(fresh, route, mask, seen)) {
+            List<TraceRecorder.Recorded> recorded = withReply
+                    ? TraceRecorder.exchanges(fresh, route, mask, seen, pending)
+                    : TraceRecorder.messages(fresh, route, mask, seen).stream()
+                            .map(m -> new TraceRecorder.Recorded(m, null)).toList();
+            for (TraceRecorder.Recorded r : recorded) {
                 if (saved >= count) {
                     break;
                 }
-                if (m.refused() != null) {
-                    refused.add(m.refused());
+                if (r.message().refused() != null) {
+                    refused.add(r.message().refused());
                 } else {
                     saved++;
-                    TraceRecorder.write(folder, saved, m);
+                    TraceRecorder.write(folder, saved, r.message());
+                    if (withReply) {
+                        saveReply(folder, saved, r.reply(), noReply);
+                    }
                 }
             }
             if (saved >= count || running == null || !running.isRunning()) {
@@ -317,6 +336,15 @@ public class CamelTraceAction extends ActionBaseCommand {
                 waiting = true;
             }
             Thread.sleep(250);
+        }
+
+        for (TraceRecorder.Message m : pending.values()) {
+            // the route was not done with these when the recording ended
+            if (saved < count && m.refused() == null) {
+                saved++;
+                TraceRecorder.write(folder, saved, m);
+                saveReply(folder, saved, null, noReply);
+            }
         }
 
         if (saved == 0) {
@@ -333,6 +361,16 @@ public class CamelTraceAction extends ActionBaseCommand {
                           + folder + refusedText(refused));
         printer().println("Send them again: camel cmd send " + integrationName(process) + " --endpoint=" + route
                           + " --body=file:" + folder);
+        if (withReply) {
+            if (!noReply.isEmpty()) {
+                printer().println(noReply.size() + " without the answer of the route: "
+                                  + String.join("; ", new LinkedHashSet<>(noReply)));
+            }
+            if (noReply.size() < saved) {
+                printer().println("Compare the answers: camel cmd replay " + integrationName(process) + " --endpoint="
+                                  + route + " --from=" + folder);
+            }
+        }
         printer().printWarn("The messages may hold personal data and secrets: do not commit " + folder
                             + (mask
                                     ? " (--mask hid the values of sensitive headers, not the data in a body)"
@@ -340,8 +378,19 @@ public class CamelTraceAction extends ActionBaseCommand {
         return 0;
     }
 
+    private static void saveReply(Path folder, int number, TraceRecorder.Reply reply, List<String> noReply)
+            throws IOException {
+        if (reply == null) {
+            noReply.add("the route was not done yet");
+        } else if (reply.refused() != null) {
+            noReply.add(reply.refused());
+        } else {
+            TraceRecorder.writeReply(folder, number, reply);
+        }
+    }
+
     /** The name of the integration as camel get names it: its CamelContext, else the name of the process. */
-    private static String integrationName(CamelProcess process) {
+    static String integrationName(CamelProcess process) {
         JsonObject status = process.status();
         if (status != null && status.get("context") instanceof JsonObject context) {
             String n = context.getString("name");

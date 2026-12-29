@@ -16,6 +16,8 @@
  */
 package org.apache.camel.dsl.jbang.core.common;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -30,6 +32,7 @@ import java.util.function.Consumer;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -370,6 +373,17 @@ class ChaosExperimentRunTest {
         assertThatThrownBy(() -> ChaosHttpFeed.target(new JsonObject(Map.of("routes", status.get("routes"))),
                 (JsonObject) routes.get(0), "payment"))
                 .hasMessageContaining("the port of the HTTP server of the integration is not known");
+    }
+
+    @Test
+    void anHttpFeedSendsTheMessagesOfARecording(@TempDir Path dir) throws Exception {
+        // CAMEL-28994: not the headers and the answers that camel trace --save wrote next to them
+        Files.writeString(dir.resolve("001.json"), "one");
+        Files.writeString(dir.resolve("001.properties"), "country=DK");
+        Files.writeString(dir.resolve("001.reply.json"), "answer");
+        Files.writeString(dir.resolve("002.json"), "two");
+
+        assertThat(ChaosHttpFeed.bodies("file:" + dir)).containsExactly("one", "two");
     }
 
     @Test

@@ -7007,6 +7007,14 @@ sharing archive.
 The scripts now also follow a `java` that is a symbolic link (such as `update-alternatives` on Linux, or Homebrew) to
 the `release` file of its JDK, to read the Java version without running `java -version`.
 
+=== Camel CLI - camel cmd send prefers the route with the exact id
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel cmd send --endpoint=orders`, and the `send` dev console, now send to the route with the id `orders`. Before, they
+sent to the first route whose id starts with `orders`, which could be `orders-eu`. A text that is not the id of a route
+still matches as a prefix.
+
 === Camel CLI - camel debug steps into the Kamelets of the integration
 
 [.upgrade-impact-behavior]#Behavior change#

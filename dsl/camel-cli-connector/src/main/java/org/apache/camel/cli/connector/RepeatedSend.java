@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.regex.Pattern;
 
 import org.apache.camel.console.DevConsole;
 import org.apache.camel.util.FileUtil;
@@ -41,9 +42,10 @@ import org.apache.camel.util.json.JsonObject;
  * between them, and answers with a summary when done (CAMEL-26767). It runs on a thread of its own, so the status and
  * the other actions of the connector go on meanwhile, and it stops when the client gives up the request.
  * <p>
- * The messages of a folder are its files in name order, one message per file, leaving out hidden files and the
- * {@code .properties} files: {@code 001.properties} has the headers of {@code 001.json}. The folder is read by the
- * integration, relative to its working directory, as the file of a single body is.
+ * The messages of a folder are its files in name order, one message per file, leaving out hidden files, the
+ * {@code .properties} files ({@code 001.properties} has the headers of {@code 001.json}) and the recorded answers
+ * ({@code 001.reply.json}). The folder is read by the integration, relative to its working directory, as the file of a
+ * single body is.
  */
 public final class RepeatedSend {
 
@@ -55,6 +57,7 @@ public final class RepeatedSend {
     // the name of the file a file endpoint writes a message to
     private static final String FILE_NAME = "CamelFileName";
     private static final int MAX_ERRORS = 5;
+    private static final Pattern REPLY_FILE = Pattern.compile("\\d+\\.reply\\.(json|xml|txt)");
 
     private RepeatedSend() {
     }
@@ -108,6 +111,14 @@ public final class RepeatedSend {
         return name.substring(0, dot) + "-" + number + name.substring(dot);
     }
 
+    /**
+     * Whether a file of a folder of messages is a message to send: not a hidden file, the headers of a message
+     * ({@code 001.properties}) or a recorded answer ({@code 001.reply.json}, see camel trace --with-reply).
+     */
+    public static boolean isMessage(String fileName) {
+        return !fileName.startsWith(".") && !fileName.endsWith(".properties") && !REPLY_FILE.matcher(fileName).matches();
+    }
+
     /** Whether the send action repeats, or sends a folder of messages, rather than one message. */
     static boolean isRepeated(JsonObject root) {
         return root.getLongOrDefault("repeat", 0) > 1 || folder(root.getString("body")) != null;
@@ -132,8 +143,7 @@ public final class RepeatedSend {
         if (folder == null) {
             return List.of(new Message(body, Map.of()));
         }
-        File[] files = folder.listFiles(f -> f.isFile() && !f.getName().startsWith(".")
-                && !f.getName().endsWith(".properties"));
+        File[] files = folder.listFiles(f -> f.isFile() && isMessage(f.getName()));
         if (files == null || files.length == 0) {
             throw new IllegalArgumentException("No messages in the folder " + folder);
         }

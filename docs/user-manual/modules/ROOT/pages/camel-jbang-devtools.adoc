@@ -106,7 +106,7 @@ choose what is shown of the reply, such as `--show-headers=false` or `--pretty`,
 xref:camel-jbang-debugging.adoc#_what_is_shown_of_a_message[What is shown of a message]. With `--json` the command
 prints the outcome as JSON: the status, the exchange id and, with `--reply`, the reply message.
 
-[summary="--repeat with --interval or a random range; numbered CamelFileName; body file: of a folder, one message per file with .properties headers",summary-hash=6409d857]
+[summary="--repeat with --interval or a random range; numbered CamelFileName; body file: of a folder, one message per file with .properties headers",summary-hash=027fec67]
 === Sending many messages
 
 `--repeat` sends the message that many times, with `--interval` between two (in millis, or a duration such as
@@ -127,7 +127,9 @@ endpoint writes one file per message rather than the same file again: `--header=
 
 A body of `file:<folder>` sends the files of the folder in name order, one message per file. A `.properties` file
 with the same name has the headers of a message: `001.properties` for `001.json`. With `--repeat` it goes round the
-files again, and the headers of `--header` go with every message:
+files again, and the headers of `--header` go with every message. The answers that `camel trace --with-reply` saved
+(`001.reply.json`) are not sent (see
+xref:camel-jbang-managing.adoc#_replaying_recorded_messages_and_comparing_the_answers[Replaying recorded messages and comparing the answers]):
 
 [source,bash]
 ----

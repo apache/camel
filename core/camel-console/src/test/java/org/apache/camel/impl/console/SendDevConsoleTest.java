@@ -52,6 +52,9 @@ public class SendDevConsoleTest extends AbstractDevConsoleTest {
         return new RouteBuilder() {
             @Override
             public void configure() {
+                // before myRoute, and its id starts with that id
+                from("direct:other").routeId("myRoute-eu")
+                        .to("mock:other");
                 from("direct:start").routeId("myRoute")
                         .to("mock:result");
                 from("direct:slow").routeId("slowRoute")
@@ -73,6 +76,14 @@ public class SendDevConsoleTest extends AbstractDevConsoleTest {
         JsonObject jsonOut = callJson(console, options);
         assertNotNull(jsonOut.getString("status"));
         assertNotNull(jsonOut.getString("endpoint"));
+    }
+
+    @Test
+    public void testTheRouteWithTheExactIdComesFirst() {
+        DevConsole console = startedSendConsole();
+
+        assertEquals("direct://start", callJson(console, createOptions("myRoute", "Hello")).getString("endpoint"));
+        assertEquals("direct://other", callJson(console, createOptions("myRoute-e", "Hello")).getString("endpoint"));
     }
 
     @Test

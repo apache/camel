@@ -336,7 +336,7 @@ public class CamelSendAction extends ActionBaseCommand {
             long count = repeat;
             File folder = folder();
             if (count <= 1 && folder != null) {
-                String[] files = folder.list((d, n) -> !n.startsWith(".") && !n.endsWith(".properties"));
+                String[] files = folder.list((d, n) -> RepeatedSend.isMessage(n));
                 count = files != null ? files.length : 1;
             }
             wait += count * (intervalMax + 1000);

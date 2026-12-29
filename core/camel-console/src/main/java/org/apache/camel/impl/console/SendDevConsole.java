@@ -408,13 +408,19 @@ public class SendDevConsole extends AbstractDevConsole {
     }
 
     /**
-     * The route to send to: the first route when no endpoint is given, or else the first route whose endpoint, or else
-     * whose id, matches the pattern (a text without a colon matches as a prefix).
+     * The route to send to: the first route when no endpoint is given, or else the route with that id, or else the
+     * first route whose endpoint, or else whose id, matches the pattern (a text without a colon matches as a prefix).
      */
     private Route findRoute(String endpoint) {
         List<Route> routes = getCamelContext().getRoutes();
         if (endpoint == null) {
             return routes.isEmpty() ? null : routes.get(0);
+        }
+        // the id of a route as it is comes first: orders is not a prefix that finds orders-eu
+        for (Route route : routes) {
+            if (endpoint.equals(route.getRouteId())) {
+                return route;
+            }
         }
         String pattern = endpoint.contains(":") ? endpoint : endpoint + "*";
         for (Route route : routes) {
