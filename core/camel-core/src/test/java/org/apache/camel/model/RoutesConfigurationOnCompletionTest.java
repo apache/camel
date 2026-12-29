@@ -130,6 +130,40 @@ public class RoutesConfigurationOnCompletionTest extends ContextTestSupport {
     }
 
     @Test
+    public void testGlobalAndLocalWithEnd() throws Exception {
+        // CAMEL-28986: the onCompletion of a route configuration has no parent. The named one is route scoped,
+        // so being route scoped does not mean that there is a parent.
+        context.addRoutes(new RouteConfigurationBuilder() {
+            @Override
+            public void configuration() {
+                routeConfiguration().onCompletion().to("mock:global").end();
+                routeConfiguration("mylocal").onCompletion().to("mock:local").end();
+            }
+        });
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start")
+                        .to("mock:result");
+
+                from("direct:start2").routeConfigurationId("mylocal")
+                        .to("mock:result2");
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:global").expectedBodiesReceived("Hello World");
+        getMockEndpoint("mock:local").expectedBodiesReceived("Bye World");
+        getMockEndpoint("mock:result").expectedBodiesReceived("Hello World");
+        getMockEndpoint("mock:result2").expectedBodiesReceived("Bye World");
+
+        template.sendBody("direct:start", "Hello World");
+        template.sendBody("direct:start2", "Bye World");
+
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
     public void testLocalConfigurationWithIndirectConsumer() throws Exception {
         // CAMEL-25135: onCompletion from a named routeConfiguration must fire even when
         // the opted-in route is not itself the consumer route (e.g. REST DSL → direct:).

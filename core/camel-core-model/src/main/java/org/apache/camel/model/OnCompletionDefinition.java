@@ -156,8 +156,11 @@ public class OnCompletionDefinition extends OutputDefinition<OnCompletionDefinit
     @Override
     public ProcessorDefinition<?> end() {
         // pop parent block, as we added our self as block to parent when
-        // synchronized was defined in the route
-        getParent().popBlock();
+        // synchronized was defined in the route (there is no parent when
+        // global, or in a route configuration)
+        if (getParent() != null) {
+            getParent().popBlock();
+        }
         return super.end();
     }
 
