@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.google.pubsub;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.Metadata;
 
 public final class GooglePubsubConstants {
@@ -44,6 +45,13 @@ public final class GooglePubsubConstants {
     @Metadata(label = "consumer", description = "The time at which the message was published.",
               javaType = "com.google.protobuf.Timestamp")
     public static final String PUBLISH_TIME = "CamelGooglePubsubPublishTime";
+    /**
+     * The time at which the message was published, in milliseconds since the epoch.
+     */
+    @Metadata(label = "consumer",
+              description = "The time at which the message was published, in milliseconds since the epoch.",
+              javaType = "long")
+    public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
     /**
      * The attributes of the message, as a map. Deprecated: the consumer also sets each attribute as a header, and the
      * producer sends the headers as attributes.

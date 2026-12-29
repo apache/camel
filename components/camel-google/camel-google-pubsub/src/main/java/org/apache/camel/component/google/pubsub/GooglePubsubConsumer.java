@@ -39,6 +39,7 @@ import com.google.cloud.pubsub.v1.Subscriber;
 import com.google.cloud.pubsub.v1.SubscriptionAdminClient;
 import com.google.cloud.pubsub.v1.stub.SubscriberStub;
 import com.google.common.base.Strings;
+import com.google.protobuf.util.Timestamps;
 import com.google.pubsub.v1.DeadLetterPolicy;
 import com.google.pubsub.v1.ProjectSubscriptionName;
 import com.google.pubsub.v1.PubsubMessage;
@@ -506,6 +507,10 @@ public class GooglePubsubConsumer extends DefaultConsumer implements ShutdownAwa
                         exchange.getIn().setHeader(GooglePubsubConstants.MESSAGE_ID, pubsubMessage.getMessageId());
                         exchange.getIn().setHeader(GooglePubsubConstants.SUBSCRIPTION_NAME, endpoint.getDestinationName());
                         exchange.getIn().setHeader(GooglePubsubConstants.PUBLISH_TIME, pubsubMessage.getPublishTime());
+                        if (pubsubMessage.hasPublishTime()) {
+                            exchange.getIn().setHeader(GooglePubsubConstants.MESSAGE_TIMESTAMP,
+                                    Timestamps.toMillis(pubsubMessage.getPublishTime()));
+                        }
                         // Deprecated:  replaced by headerFilterStrategy
                         exchange.getIn().setHeader(GooglePubsubConstants.ATTRIBUTES, pubsubMessage.getAttributesMap());
 
