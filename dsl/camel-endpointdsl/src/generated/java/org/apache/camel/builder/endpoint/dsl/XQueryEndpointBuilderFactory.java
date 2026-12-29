@@ -410,7 +410,7 @@ public interface XQueryEndpointBuilderFactory {
          * endpoint takes precedence over the moduleURIResolver of the component
          * and over a resolver on a supplied staticQueryContext. If no resolver
          * is set on the endpoint, a resolver on a supplied staticQueryContext
-         * takes precedence over the component default.
+         * takes precedence over the component resolver.
          * 
          * The option is a: <code>net.sf.saxon.lib.ModuleURIResolver</code>
          * type.
@@ -430,7 +430,7 @@ public interface XQueryEndpointBuilderFactory {
          * endpoint takes precedence over the moduleURIResolver of the component
          * and over a resolver on a supplied staticQueryContext. If no resolver
          * is set on the endpoint, a resolver on a supplied staticQueryContext
-         * takes precedence over the component default.
+         * takes precedence over the component resolver.
          * 
          * The option will be converted to a
          * <code>net.sf.saxon.lib.ModuleURIResolver</code> type.
@@ -553,7 +553,7 @@ public interface XQueryEndpointBuilderFactory {
          * namespacePrefixes adds to its namespaces and a moduleURIResolver set
          * explicitly on the endpoint replaces its resolver; otherwise the
          * resolver of the supplied context is used instead of the component
-         * default. The Configuration of the supplied context decides the XML
+         * resolver. The Configuration of the supplied context decides the XML
          * parser settings, so the hardened ParseOptions are not applied to it.
          * 
          * The option is a: <code>net.sf.saxon.query.StaticQueryContext</code>
@@ -575,7 +575,7 @@ public interface XQueryEndpointBuilderFactory {
          * namespacePrefixes adds to its namespaces and a moduleURIResolver set
          * explicitly on the endpoint replaces its resolver; otherwise the
          * resolver of the supplied context is used instead of the component
-         * default. The Configuration of the supplied context decides the XML
+         * resolver. The Configuration of the supplied context decides the XML
          * parser settings, so the hardened ParseOptions are not applied to it.
          * 
          * The option will be converted to a
