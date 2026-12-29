@@ -22,9 +22,56 @@ which java classes (FQN) to allow for Object serialization. You can use `*` to a
 
 == Upgrading from 4.4.3 to 4.4.4
 
+=== camel-opentelemetry - span activation and deactivation fixed
+// upgrade-guide-change: 4.9/camel-opentelemetry-span-activation-and-deactivation-fixed
+
+[.upgrade-impact-behavior]#Behavior change#
+
 The `camel-opentelemetry` component has had significant bug fixes to handle span activation/deactivations
 better when Camel route messages synchronously and asynchronously. This component should also work better
 on Spring Boot.
+
+== Upgrading from 4.4.2 to 4.4.3
+
+No changes
+
+== Upgrading from 4.4.1 to 4.4.2
+
+No changes
+
+== Upgrading from 4.4.0 to 4.4.1
+
+=== camel-core - Rest DSL: property placeholders are resolved eagerly
+// upgrade-guide-change: own
+
+[.upgrade-impact-behavior]#Behavior change#
+
+Rest DSL will now eagerly resolve property placeholders that are used during building the `rest:` endpoint.
+For example with a Rest DSL using a placeholder (`app.mypath = helloapp`) in the `path`:
+
+[source,yaml]
+----
+- rest:
+    path: "{{app.mypath}}"
+    post:
+      - to: direct:demo
+----
+
+The placeholder was not resolved in the `rest` endpoint, which could be seen during startup logging:
+
+[source,text]
+----
+Routes startup (total:2)
+Started demo (rest://post:%7B%7Bapp.mypath%7D%7D)
+----
+
+The placeholder is now resolved eagerly, and you will see startup logs such as:
+
+[source,text]
+----
+Routes startup (total:2)
+Started demo (rest://post:helloapp)
+----
 
 == Upgrading Camel 4.3 to 4.4
 

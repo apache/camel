@@ -281,6 +281,18 @@ Added a Cookie Handler allowing the addition, retrieval and expiry of Cookies.
 
 Upgraded Apache Shiro from 1.13 to 2.0.
 
+=== camel-spring-boot - the camel.springboot.xxx options are deprecated
+
+[.upgrade-impact-deprecation]#Deprecation#
+
+The autoconfiguration with `camel.springboot.xxx` properties has been harmonized to use same naming for
+all the Camel runtimes (`camel-main`, `camel-quarkus`, and `camel-spring-boot`). These options have been marked
+as deprecated, and you can migrate to use `camel.main.xxx` naming instead.
+
+For example, `camel.springboot.name = Foo` to `camel.main.name = Foo`.
+
+Only the special Spring Boot options are still named `camel.springboot.xxx`.
+
 === camel-spring-rabbitmq - autoDeclare defaults to true
 
 [.upgrade-impact-breaking]#Breaking#
@@ -319,14 +331,3 @@ You can run with `--profile=prod` to turn off all of this, which makes Camel run
 The command `camel generate rest` have removed all the shorthand arguments `such as `-i -o` instead use the long names `--input --output`.
 
 The shorthand `-p` option from `run` and `script` command has been removed. Use `--prop` instead.
-
-
-== Camel Spring Boot
-
-The autoconfiguration with `camel.springboot.xxx` properties has been harmonized to use same naming for
-all the Camel runtimes (`camel-main`, `camel-quarkus`, and `camel-spring-boot`). These options have been marked
-as deprecated, and you can migrate to use `camel.main.xxx` naming instead.
-
-For example, `camel.springboot.name = Foo` to `camel.main.name = Foo`.
-
-Only the special Spring Boot options are still named `camel.springboot.xxx`.

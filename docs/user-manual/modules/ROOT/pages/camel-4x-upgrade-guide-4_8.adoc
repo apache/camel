@@ -11,7 +11,15 @@ Note that manual migration is still required.
 See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 ====
 
-== Upgrading from 4.8.4 to 4.8.7
+== Upgrading from 4.8.8 to 4.8.9
+
+No changes
+
+== Upgrading from 4.8.7 to 4.8.8
+
+No changes
+
+== Upgrading from 4.8.6 to 4.8.7
 
 === camel-core - JsonLibrary: the unused Johnzon value is removed
 
@@ -19,6 +27,18 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 Removed unused `Johnzon` in `org.apache.camel.model.dataformat.JsonLibrary` enum as `camel-johnzon` is not supported
 in Camel v4. This removal also means `johnzon` was removed from XSD and YAML DSL schemas.
+
+== Upgrading from 4.8.5 to 4.8.6
+
+No changes
+
+== Upgrading from 4.8.4 to 4.8.5
+
+No changes
+
+== Upgrading from 4.8.3 to 4.8.4
+
+No changes
 
 == Upgrading from 4.8.2 to 4.8.3
 
@@ -51,6 +71,11 @@ have been moved to a dedicated package which is `org.apache.camel.component.debe
 everything under the root package `org.apache.camel.component.debezium`.
 
 == Upgrading from 4.8.0 to 4.8.1
+
+=== camel-opentelemetry - span activation and deactivation fixed
+// upgrade-guide-change: 4.9/camel-opentelemetry-span-activation-and-deactivation-fixed
+
+[.upgrade-impact-breaking]#Breaking#
 
 The `camel-opentelemetry` component has had significant bug fixes to handle span activation/deactivations
 better when Camel route messages synchronously and asynchronously. This component should also work better
