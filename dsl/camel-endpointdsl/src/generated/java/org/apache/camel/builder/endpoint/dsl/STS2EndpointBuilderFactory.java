@@ -613,7 +613,8 @@ public interface STS2EndpointBuilderFactory {
          * The operation to perform, which replaces the operation option:
          * assumeRole, getSessionToken or getFederationToken.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.sts.STS2Operations} type.
          * 
          * Group: producer
          * 

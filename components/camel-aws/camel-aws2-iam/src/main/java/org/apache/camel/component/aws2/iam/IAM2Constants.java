@@ -26,7 +26,7 @@ public interface IAM2Constants {
      * The operation that the producer performs. It replaces the operation option.
      */
     @Metadata(description = "The operation that the producer performs. It replaces the operation option.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.iam.IAM2Operations")
     String OPERATION = "CamelAwsIAMOperation";
     /**
      * The name of the IAM user. createUser, deleteUser, getUser, addUserToGroup, removeUserFromGroup, attachUserPolicy
