@@ -17,7 +17,9 @@
 package org.apache.camel.component.undertow;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.ObjectOutputStream;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
@@ -28,6 +30,7 @@ import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 
+import jakarta.activation.DataSource;
 import jakarta.activation.FileDataSource;
 
 import io.undertow.client.ClientExchange;
@@ -46,7 +49,9 @@ import io.undertow.util.StatusCodes;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.TypeConverter;
+import org.apache.camel.attachment.AttachmentHelper;
 import org.apache.camel.attachment.AttachmentMessage;
+import org.apache.camel.attachment.ByteArrayDataSource;
 import org.apache.camel.attachment.DefaultAttachment;
 import org.apache.camel.attachment.DefaultAttachmentMessage;
 import org.apache.camel.http.base.HttpHelper;
@@ -135,20 +140,26 @@ public class DefaultUndertowHttpBinding implements UndertowHttpBinding {
         FormData formData = httpExchange.getAttachment(FormDataParser.FORM_DATA);
         if (formData != null) {
             Map<String, Object> body = new HashMap<>();
-            formData.forEach(key -> {
-                formData.get(key).forEach(value -> {
-                    if (value.isFile()) {
-                        DefaultAttachment attachment = new DefaultAttachment(new FilePartDataSource(value));
-                        AttachmentMessage am = new DefaultAttachmentMessage(result);
-                        am.addAttachmentObject(key, attachment);
-                        body.put(key, attachment.getDataHandler());
+            AttachmentMessage am = new DefaultAttachmentMessage(result);
+            int size = 0;
+            for (String key : formData) {
+                for (FormValue value : formData.get(key)) {
+                    if (value.isFileItem()) {
+                        DefaultAttachment attachment = new DefaultAttachment(createDataSource(key, value));
+                        // several files can have the same field name, such as the files of <input type="file" multiple>
+                        am.addAttachmentObject(AttachmentHelper.uniqueAttachmentName(am, key), attachment);
+                        UndertowHelper.appendHeader(body, key, attachment.getDataHandler());
+                        size++;
                     } else if (headerFilterStrategy != null
                             && !headerFilterStrategy.applyFilterToExternalHeaders(key, value.getValue(), exchange)) {
                         UndertowHelper.appendHeader(result.getHeaders(), key, value.getValue());
                         UndertowHelper.appendHeader(body, key, value.getValue());
                     }
-                });
-            });
+                }
+            }
+            if (size > 0) {
+                result.setHeader(UndertowConstants.ATTACHMENTS_SIZE, size);
+            }
             result.setBody(body);
         } else {
             //extract body by myself if undertow parser didn't handle and the request has one
@@ -504,14 +515,33 @@ public class DefaultUndertowHttpBinding implements UndertowHttpBinding {
         }
     }
 
+    private static DataSource createDataSource(String key, FormValue value) throws IOException {
+        // a file input with no file chosen has an empty file name
+        String fileName = value.getFileName();
+        String name = fileName != null && !fileName.isEmpty() ? fileName : key;
+        String contentType = value.getHeaders().getFirst(Headers.CONTENT_TYPE);
+        if (value.getFileItem().isInMemory()) {
+            // undertow does not save an empty file to disk
+            try (InputStream content = value.getFileItem().getInputStream()) {
+                return new ByteArrayDataSource(name, content.readAllBytes()) {
+                    @Override
+                    public String getContentType() {
+                        return contentType;
+                    }
+                };
+            }
+        }
+        return new FilePartDataSource(value.getFileItem().getFile().toFile(), name, contentType);
+    }
+
     static class FilePartDataSource extends FileDataSource {
         private final String name;
         private final String contentType;
 
-        FilePartDataSource(FormValue value) {
-            super(value.getPath().toFile());
-            this.name = value.getFileName();
-            this.contentType = value.getHeaders().getFirst(Headers.CONTENT_TYPE);
+        FilePartDataSource(File file, String name, String contentType) {
+            super(file);
+            this.name = name;
+            this.contentType = contentType;
         }
 
         @Override
