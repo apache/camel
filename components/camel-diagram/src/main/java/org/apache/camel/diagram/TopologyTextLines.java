@@ -21,22 +21,26 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutEdge;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutNode;
 
 /**
- * Finds the way of the lines of a topology that is drawn with characters, as {@link TopologyEdgeRouter} does for the
- * image: a line goes down from its route, sideways in the middle, and down to its target. When there is a box in that
- * way, or the target is not below the route, the line goes around the boxes, as it otherwise looks as if it belongs to
- * them (CAMEL-29006).
+ * Finds the way of the lines of a topology. A line goes down from its route, sideways between the layers, and down to
+ * its target. When there is a box in that way, or the target is not below the route, the line goes around the boxes, as
+ * it otherwise looks as if it belongs to them (CAMEL-29006). The calls of different routes cross without joining
+ * ({@link TopologyTracks}).
  * <p>
- * All is in rows and columns of the terminal. The text topology and the TUI draw their lines with this.
+ * All is in rows and columns of cells: those of the terminal for the text topology and the TUI, and the space of a line
+ * for the image ({@link TopologyEdgeRouter}).
  */
 public final class TopologyTextLines {
 
@@ -49,8 +53,11 @@ public final class TopologyTextLines {
     // by the directions in which the lines go on from a cell: the sum of the above
     private static final String UNICODE = " │││─┘┐┤─└┌├─┴┬┼";
 
-    /** The rows of the lanes, from a route or to its target, that a line around the boxes can take. */
+    /** The least rows above the first layer that a line around the boxes can take. */
     private static final int LANES = 3;
+
+    /** How often the lines that go around are drawn, in another order, until each has a way of its own. */
+    private static final int MAX_TRIES = 8;
 
     /**
      * Where a route is drawn: its first and last row and column, and the column where its lines meet it.
@@ -67,6 +74,11 @@ public final class TopologyTextLines {
     public record Line(TopologyLayoutEdge edge, List<int[]> cells, int[] head) {
     }
 
+    /** Lines that are joined, and the cells in which they go sideways. */
+    private record Joined(Set<TopologyLayoutEdge> edges, List<Integer> cells) {
+        private static final Joined NONE = new Joined(Set.of(), List.of());
+    }
+
     private final Map<TopologyLayoutNode, Box> boxes = new LinkedHashMap<>();
     // the boxes, and the links of routes to themselves
     private final List<Box> taken = new ArrayList<>();
@@ -79,13 +91,18 @@ public final class TopologyTextLines {
     private final List<Line> lines = new ArrayList<>();
     // the directions in which each line goes on from a cell
     private final Map<Integer, Map<TopologyLayoutEdge, Integer>> cells = new HashMap<>();
+    // the lines that are joined with those that go sideways in a cell
+    private final Map<Integer, Joined> joined = new HashMap<>();
+    // the lines that found no way without a part of the lines of other routes
+    private final Set<TopologyLayoutEdge> withOthers = new LinkedHashSet<>();
+    private final TopologyTracks tracks;
     private final Predicate<TopologyLayoutEdge> dashed;
 
     /**
      * @param nodes  the routes
      * @param edges  the edges between them; the link of a route to itself has no line here
      * @param box    where a route is drawn
-     * @param loop   where the link of a route to itself is drawn
+     * @param loop   where the link of a route to itself is drawn, or null when it is not
      * @param dashed whether the line of an edge is dashed
      */
     public TopologyTextLines(List<TopologyLayoutNode> nodes, List<TopologyLayoutEdge> edges,
@@ -98,11 +115,16 @@ public final class TopologyTextLines {
         taken.addAll(boxes.values());
         for (TopologyLayoutEdge edge : edges) {
             if (edge.selfLoop) {
-                taken.add(loop.apply(edge.from));
+                Box drawn = loop.apply(edge.from);
+                if (drawn != null) {
+                    taken.add(drawn);
+                }
             }
         }
         columns = taken.stream().mapToInt(Box::right).max().orElse(0) + 4 + 2 * edges.size();
-        int rows = taken.stream().mapToInt(Box::bottom).max().orElse(0) + 2 + LANES;
+        tracks = new TopologyTracks(nodes, edges);
+        int below = tracks.gaps().stream().mapToInt(TopologyTracks.Gap::exits).max().orElse(0);
+        int rows = taken.stream().mapToInt(Box::bottom).max().orElse(0) + 4 + below;
         takenInRow = new int[rows][columns + 1];
         takenInColumn = new int[columns][rows + 1];
         count(rows);
@@ -117,21 +139,69 @@ public final class TopologyTextLines {
                 }
             }
         }
-        for (Map.Entry<TopologyLayoutEdge, List<int[]>> e : corners.entrySet()) {
-            if (e.getValue() == null) {
-                e.setValue(around(e.getKey()));
-                occupy(e.getKey(), e.getValue());
-            }
-        }
+        goAround(corners);
         corners.forEach((edge, points) -> {
             List<int[]> way = way(points);
             lines.add(new Line(edge, way.subList(0, way.size() - 1), way.get(way.size() - 1)));
         });
     }
 
+    /**
+     * Finds the way of the lines that go around. A line that finds none for itself, as others took it, goes first in
+     * the next try.
+     */
+    private void goAround(Map<TopologyLayoutEdge, List<int[]>> corners) {
+        List<TopologyLayoutEdge> direct = corners.keySet().stream().filter(e -> corners.get(e) != null).toList();
+        LinkedList<TopologyLayoutEdge> order
+                = corners.keySet().stream().filter(e -> corners.get(e) == null)
+                        .collect(Collectors.toCollection(LinkedList::new));
+        List<TopologyLayoutEdge> best = null;
+        int least = Integer.MAX_VALUE;
+        // a large topology is drawn often in the TUI, so there are fewer tries
+        int tries = Math.max(1, Math.min(MAX_TRIES, 150 / Math.max(1, order.size())));
+        for (int i = 0; i < tries; i++) {
+            goAround(corners, direct, order);
+            List<TopologyLayoutEdge> stuck = withOthers.stream().filter(e -> !tracks.isCrowded(e)).toList();
+            if (stuck.isEmpty()) {
+                return;
+            }
+            if (stuck.size() < least) {
+                least = stuck.size();
+                best = List.copyOf(order);
+            }
+            order.removeAll(stuck);
+            order.addAll(0, stuck);
+        }
+        if (tries > 1) {
+            goAround(corners, direct, best);
+        }
+    }
+
+    private void goAround(
+            Map<TopologyLayoutEdge, List<int[]>> corners, List<TopologyLayoutEdge> direct, List<TopologyLayoutEdge> order) {
+        if (order.stream().anyMatch(e -> corners.get(e) != null)) {
+            // not the first try
+            cells.clear();
+            joined.clear();
+            heads.clear();
+            withOthers.clear();
+            direct.forEach(e -> occupy(e, corners.get(e)));
+        }
+        for (TopologyLayoutEdge edge : order) {
+            List<int[]> way = around(edge);
+            corners.put(edge, way);
+            occupy(edge, way);
+        }
+    }
+
     /** The lines, in the order of the edges. */
     public List<Line> lines() {
         return lines;
+    }
+
+    /** Whether the line shares its way, as there are too many for each to have its own. */
+    boolean isShared(TopologyLayoutEdge edge) {
+        return tracks.isShared(edge) || withOthers.contains(edge) && tracks.isCrowded(edge);
     }
 
     /** The first column right of the lines. */
@@ -176,24 +246,46 @@ public final class TopologyTextLines {
 
     // the corners of a line are cells: the first below its route, the last (the head) above its target
 
+    /** The line on its track, or null when it goes around. */
     private List<int[]> direct(TopologyLayoutEdge edge) {
         Box from = boxes.get(edge.from);
         Box to = boxes.get(edge.to);
         int start = from.bottom() + 1;
         int head = to.top() - 1;
-        if (start > head) {
-            return null;
+        List<int[]> line = null;
+        if (tracks.isStraight(edge) && start <= head) {
+            line = points(start, from.anchor(), head, to.anchor());
+        } else if (tracks.track(edge) != null) {
+            int row = row(tracks.track(edge));
+            if (row >= start && row < head) {
+                line = points(start, from.anchor(), row, from.anchor(), row, to.anchor(), head, to.anchor());
+            }
         }
-        if (from.anchor() == to.anchor()) {
-            return isFree(start, head, from.anchor(), from.anchor()) ? points(start, from.anchor(), head, to.anchor()) : null;
+        return line != null && isFree(line) && (tracks.isShared(edge) || isAlone(edge, line)) ? line : null;
+    }
+
+    /** The row of a track: around the middle of the gap, with room for the lines that go around when there is. */
+    private int row(TopologyTracks.Track track) {
+        TopologyTracks.Gap gap = track.gap();
+        int top = 0;
+        int bottom = Integer.MAX_VALUE;
+        for (Map.Entry<TopologyLayoutNode, Box> e : boxes.entrySet()) {
+            if (e.getKey().y == gap.upperY()) {
+                top = Math.max(top, e.getValue().bottom() + 1);
+            } else if (e.getKey().y > gap.upperY()) {
+                bottom = Math.min(bottom, e.getValue().top());
+            }
         }
-        int middle = Math.min(start + (to.top() - start) / 2, head - 1);
-        if (middle < start || !isFree(start, middle, from.anchor(), from.anchor())
-                || !isFree(middle, middle, from.anchor(), to.anchor())
-                || !isFree(middle, head, to.anchor(), to.anchor())) {
-            return null;
-        }
-        return points(start, from.anchor(), middle, from.anchor(), middle, to.anchor(), head, to.anchor());
+        // without the row of the heads
+        int rows = bottom - top - 1;
+        int free = rows - gap.exits() - gap.entries();
+        // with a row in between when there is room
+        int step = gap.tracks() > 1 && 2 * gap.tracks() - 1 <= free - 1 ? 2 : 1;
+        int height = step * (gap.tracks() - 1) + 1;
+        int first = (rows + 1) / 2 - (height - 1) / 2;
+        first = Math.min(first, rows - gap.entries() - height);
+        first = Math.max(first, Math.min(gap.exits(), rows - height));
+        return top + Math.max(0, first) + step * track.index();
     }
 
     /**
@@ -205,24 +297,33 @@ public final class TopologyTextLines {
         Box to = boxes.get(edge.to);
         int start = from.bottom() + 1;
         int head = to.top() - 1;
+        // the rows between the layers, as the names of the bare routes are not boxes to go around
+        int below = boxes.entrySet().stream().filter(e -> e.getKey().y > edge.from.y)
+                .mapToInt(e -> e.getValue().top() - 1).min().orElse(start + tracks.below(edge.from).exits() + 1);
+        int above = boxes.entrySet().stream().filter(e -> e.getKey().y < edge.to.y)
+                .mapToInt(e -> e.getValue().bottom() + 1).max()
+                .orElse(Math.max(0, head - 1 - Math.max(LANES, tracks.entriesAtTheTop())));
         List<Integer> exits = new ArrayList<>();
-        for (int row = start; row < start + LANES; row++) {
+        for (int row = start; row < Math.max(start + 1, below); row++) {
             exits.add(row);
         }
         List<Integer> entries = new ArrayList<>();
-        // the row above the head is where the direct lines go sideways: rather not that one
-        for (int row = head - 2; row >= Math.max(0, head - 1 - LANES); row--) {
+        // the row above the head is where the direct lines go sideways when there are few: rather not that one
+        for (int row = head - 2; row >= above; row--) {
             entries.add(row);
         }
-        entries.add(Math.max(0, head - 1));
+        // but below the lines that leave there
+        entries.add(tracks.above(edge.to).exits() > 0 ? 0 : entries.size(), Math.max(0, head - 1));
 
         int right = columns - 1;
-        int left = Math.min(from.anchor(), to.anchor());
         int between = Math.abs(from.anchor() - to.anchor());
         List<int[]> answer = null;
         // when there is no way without a line of other routes, then one that has no box in it
         for (int attempt = 0; attempt < 2 && answer == null; attempt++) {
             boolean alone = attempt == 0;
+            if (!alone) {
+                withOthers.add(edge);
+            }
             List<int[]> ins = entries.stream().map(row -> reach(edge, row, to.anchor(), alone)).toList();
             int best = Integer.MAX_VALUE;
             for (int e = 0; e < exits.size(); e++) {
@@ -246,8 +347,7 @@ public final class TopologyTextLines {
                         if (length >= best) {
                             break;
                         }
-                        int col = i <= between ? left + i
-                                : (i - between) % 2 == 1 ? left + between + away : left - away;
+                        int col = column(i, from.anchor(), to.anchor());
                         if (col < first || col > last || !isFree(exit, entry, col, col)) {
                             continue;
                         }
@@ -271,6 +371,23 @@ public final class TopologyTextLines {
                     to.anchor(), head, to.anchor());
         }
         return answer;
+    }
+
+    /**
+     * The columns in the order in which a line looks for its way down: that of the route and of its target, those
+     * between them from the middle on, and then further and further away on either side.
+     */
+    private static int column(int i, int from, int to) {
+        int left = Math.min(from, to);
+        int between = Math.abs(from - to);
+        if (i > between) {
+            int away = (i - between + 1) / 2;
+            return (i - between) % 2 == 1 ? left + between + away : left - away;
+        }
+        if (i < 2) {
+            return i == 0 ? from : to;
+        }
+        return left + between / 2 + (i % 2 == 0 ? i / 2 - 1 : -(i / 2));
     }
 
     /** The first and the last column that a line can get to in a row, from the column of its route or its target. */
@@ -312,9 +429,21 @@ public final class TopologyTextLines {
         return true;
     }
 
-    /** A line rather has a space between it and the boxes that it passes. */
+    /** A line rather has a space between it and the boxes that it passes, and other lines. */
     private int beside(int top, int bottom, int col) {
-        return isFree(top, bottom, col - 1, col - 1) && (col + 1 >= columns || isFree(top, bottom, col + 1, col + 1)) ? 0 : 4;
+        if (!isFree(top, bottom, col - 1, col - 1) || col + 1 < columns && !isFree(top, bottom, col + 1, col + 1)) {
+            return 4;
+        }
+        for (int row = Math.min(top, bottom); row <= Math.max(top, bottom); row++) {
+            if (goesDown(row, col - 1) || goesDown(row, col + 1)) {
+                return 2;
+            }
+        }
+        return 0;
+    }
+
+    private boolean goesDown(int row, int col) {
+        return cells.getOrDefault(key(row, col), Map.of()).values().stream().anyMatch(d -> (d & VERTICAL) != 0);
     }
 
     private void count(int rows) {
@@ -354,13 +483,22 @@ public final class TopologyTextLines {
 
     /**
      * Whether a line is not on a line between other routes: they can cross, but not share a part or a corner, nor go
-     * over an arrow head.
+     * over an arrow head. It can only be joined with lines when it does not look as if a route calls what it does not
+     * call ({@link TopologyTracks#canJoin}).
      */
     private boolean isAlone(TopologyLayoutEdge edge, List<int[]> points) {
         List<int[]> way = way(points);
         for (int i = 0; i < way.size(); i++) {
             if (!isAlone(edge, key(way.get(i)[0], way.get(i)[1]), directions(way, i), i == way.size() - 1)) {
                 return false;
+            }
+        }
+        for (List<Integer> row : rows(way)) {
+            Set<TopologyLayoutEdge> all = joinedInRow(edge, way, row);
+            for (TopologyLayoutEdge a : all) {
+                if (!all.stream().allMatch(b -> tracks.canJoin(a, b))) {
+                    return false;
+                }
             }
         }
         return true;
@@ -374,22 +512,72 @@ public final class TopologyTextLines {
         if (!head && heads.contains(cell)) {
             return false;
         }
-        for (Map.Entry<TopologyLayoutEdge, Integer> other : here.entrySet()) {
-            boolean related = other.getKey().from == edge.from || other.getKey().to == edge.to;
-            boolean crossing = directions == VERTICAL && other.getValue() == HORIZONTAL
-                    || directions == HORIZONTAL && other.getValue() == VERTICAL;
-            if (!related && !crossing) {
-                return false;
+        if (isCrossing(directions) && here.values().stream().allMatch(TopologyTextLines::isCrossing)) {
+            return here.entrySet().stream()
+                    .allMatch(other -> other.getValue() != directions || tracks.canJoin(edge, other.getKey()));
+        }
+        return here.keySet().stream().allMatch(other -> tracks.canJoin(edge, other)
+                && here.keySet().stream().allMatch(o -> tracks.canJoin(other, o)))
+                && joined.getOrDefault(cell, Joined.NONE).edges().stream().allMatch(other -> tracks.canJoin(edge, other));
+    }
+
+    /** Whether a line goes straight on in a cell, so others can cross it. */
+    private static boolean isCrossing(int directions) {
+        return directions == VERTICAL || directions == HORIZONTAL;
+    }
+
+    /** The parts of a way that go sideways, as the positions of their cells in it. */
+    private static List<List<Integer>> rows(List<int[]> way) {
+        List<List<Integer>> answer = new ArrayList<>();
+        for (int i = 0; i < way.size(); i++) {
+            if ((directions(way, i) & HORIZONTAL) != 0) {
+                if (i == 0 || answer.isEmpty() || way.get(i - 1)[0] != way.get(i)[0]) {
+                    answer.add(new ArrayList<>());
+                }
+                answer.get(answer.size() - 1).add(i);
             }
         }
-        return true;
+        return answer;
+    }
+
+    /** The lines that a part of a way that goes sideways is joined with, and itself. */
+    private Set<TopologyLayoutEdge> joinedInRow(TopologyLayoutEdge edge, List<int[]> way, List<Integer> row) {
+        Set<TopologyLayoutEdge> answer = new LinkedHashSet<>();
+        answer.add(edge);
+        for (int i : row) {
+            int cell = key(way.get(i)[0], way.get(i)[1]);
+            answer.addAll(joined.getOrDefault(cell, Joined.NONE).edges());
+            Map<TopologyLayoutEdge, Integer> here = cells.getOrDefault(cell, Map.of());
+            if (!isCrossing(directions(way, i)) || !here.values().stream().allMatch(TopologyTextLines::isCrossing)) {
+                answer.addAll(here.keySet());
+            }
+        }
+        return answer;
     }
 
     private void occupy(TopologyLayoutEdge edge, List<int[]> points) {
         List<int[]> way = way(points);
+        for (List<Integer> row : rows(way)) {
+            Joined all = new Joined(joinedInRow(edge, way, row), new ArrayList<>());
+            for (int i : row) {
+                int cell = key(way.get(i)[0], way.get(i)[1]);
+                Joined before = joined.get(cell);
+                if (before == null) {
+                    joined.put(cell, all);
+                    all.cells().add(cell);
+                } else if (before != all) {
+                    before.cells().forEach(c -> joined.put(c, all));
+                    all.cells().addAll(before.cells());
+                }
+            }
+        }
         for (int i = 0; i < way.size(); i++) {
-            cells.computeIfAbsent(key(way.get(i)[0], way.get(i)[1]), k -> new LinkedHashMap<>())
-                    .merge(edge, directions(way, i), (a, b) -> a | b);
+            int cell = key(way.get(i)[0], way.get(i)[1]);
+            cells.computeIfAbsent(cell, k -> new LinkedHashMap<>()).merge(edge, directions(way, i), (a, b) -> a | b);
+            // a line that goes down through one that goes sideways, and is joined with it
+            if (joined.containsKey(cell) && !cells.get(cell).values().stream().allMatch(TopologyTextLines::isCrossing)) {
+                joined.get(cell).edges().addAll(cells.get(cell).keySet());
+            }
         }
         int[] head = way.get(way.size() - 1);
         heads.add(key(head[0], head[1]));

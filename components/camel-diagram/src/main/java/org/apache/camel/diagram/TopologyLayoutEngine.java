@@ -17,6 +17,7 @@
 package org.apache.camel.diagram;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -26,6 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -307,19 +309,56 @@ public class TopologyLayoutEngine {
             Map<String, List<String>> successors,
             Map<String, List<String>> predecessors) {
 
-        // Barycenter heuristic: order nodes by average position of neighbors in adjacent layer
-        for (int pass = 0; pass < 4; pass++) {
-            // Forward pass
-            for (int i = 1; i < layerGroups.size(); i++) {
-                orderByBarycenter(layerGroups.get(i), layerGroups.get(i - 1), predecessors);
+        // Barycenter heuristic: order nodes by average position of neighbors in adjacent layer, and take the best order
+        // on the way: the last one is not always, as each pass looks at the layer on one side only
+        List<List<String>> best = null;
+        long[] fewest = null;
+        for (int pass = 0; pass < 8; pass++) {
+            boolean forward = pass % 2 == 0;
+            for (int n = 1; n < layerGroups.size(); n++) {
+                int i = forward ? n : layerGroups.size() - 1 - n;
+                orderByBarycenter(
+                        layerGroups.get(i), layerGroups.get(forward ? i - 1 : i + 1), forward ? predecessors : successors);
                 keepCallOrders(layerGroups.get(i), callOrders.get(i));
             }
-            // Backward pass
-            for (int i = layerGroups.size() - 2; i >= 0; i--) {
-                orderByBarycenter(layerGroups.get(i), layerGroups.get(i + 1), successors);
-                keepCallOrders(layerGroups.get(i), callOrders.get(i));
+            long[] crossings = crossings(layerGroups, successors);
+            if (best == null || Arrays.compare(crossings, fewest) < 0) {
+                fewest = crossings;
+                best = layerGroups.stream().map(l -> (List<String>) new ArrayList<>(l)).toList();
             }
         }
+        for (int i = 0; i < layerGroups.size(); i++) {
+            Collections.copy(layerGroups.get(i), best.get(i));
+        }
+    }
+
+    /** How many lines cross between the layers next to each other, and then how far they go sideways. */
+    private static long[] crossings(List<List<String>> layerGroups, Map<String, List<String>> successors) {
+        long crossings = 0;
+        long sideways = 0;
+        for (int i = 1; i < layerGroups.size(); i++) {
+            List<String> upper = layerGroups.get(i - 1);
+            List<String> lower = layerGroups.get(i);
+            Map<String, Integer> positions = new HashMap<>();
+            for (int p = 0; p < lower.size(); p++) {
+                positions.put(lower.get(p), p);
+            }
+            // how many lines end at each position, of the routes left of this one
+            long[] ends = new long[lower.size()];
+            for (int p = 0; p < upper.size(); p++) {
+                List<Integer> targets = successors.get(upper.get(p)).stream().distinct()
+                        .map(positions::get).filter(Objects::nonNull).toList();
+                for (int target : targets) {
+                    for (int t = target + 1; t < ends.length; t++) {
+                        crossings += ends[t];
+                    }
+                    // the layers are centered
+                    sideways += Math.abs(2 * target - lower.size() - 2 * p + upper.size());
+                }
+                targets.forEach(target -> ends[target]++);
+            }
+        }
+        return new long[] { crossings, sideways };
     }
 
     private void orderByBarycenter(

@@ -20,9 +20,12 @@ import java.awt.image.BufferedImage;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.apache.camel.diagram.RouteDiagramRenderer.DiagramColors;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyEdgeInfo;
@@ -112,8 +115,9 @@ class TopologyImageTest {
             List<int[]> line = lines.get(edge);
             int middle = (edge.from.y + edge.from.height + edge.to.y) / 2;
             assertEquals(4, line.size());
-            assertEquals(middle, line.get(1)[1]);
-            assertEquals(middle, line.get(2)[1]);
+            // on the grid of the lines
+            assertEquals(middle, line.get(1)[1], 6 * TopologyLayoutEngine.SCALE);
+            assertEquals(line.get(1)[1], line.get(2)[1]);
         }
     }
 
@@ -193,8 +197,36 @@ class TopologyImageTest {
                 .map(n -> n.routeId).toList();
     }
 
+    /** The corners of the lines in rows and columns, where a row or column is a position that one of the lines has. */
+    private static Map<TopologyLayoutEdge, List<int[]>> cells(Map<TopologyLayoutEdge, List<int[]>> lines) {
+        List<Integer> xs = lines.values().stream().flatMap(List::stream).map(p -> p[0]).distinct().sorted().toList();
+        List<Integer> ys = lines.values().stream().flatMap(List::stream).map(p -> p[1]).distinct().sorted().toList();
+        Map<TopologyLayoutEdge, List<int[]>> answer = new HashMap<>();
+        lines.forEach((edge, line) -> {
+            List<int[]> way = new ArrayList<>();
+            for (int[] p : line) {
+                int[] to = { ys.indexOf(p[1]), xs.indexOf(p[0]) };
+                int[] c = way.isEmpty() ? to : way.get(way.size() - 1);
+                if (way.isEmpty()) {
+                    way.add(to);
+                }
+                while (c[0] != to[0] || c[1] != to[1]) {
+                    c = new int[] { c[0] + Integer.signum(to[0] - c[0]), c[1] + Integer.signum(to[1] - c[1]) };
+                    way.add(c);
+                }
+            }
+            answer.put(edge, way);
+        });
+        return answer;
+    }
+
     private static void assertNoLineBehindABox(TopologyLayoutResult result) {
-        Map<TopologyLayoutEdge, List<int[]>> lines = new TopologyEdgeRouter(result.nodes, result.edges).lines();
+        TopologyEdgeRouter router = new TopologyEdgeRouter(result.nodes, result.edges);
+        Map<TopologyLayoutEdge, List<int[]>> lines = router.lines();
+        Map<TopologyLayoutEdge, List<int[]>> own = new HashMap<>(lines);
+        own.keySet().removeIf(router::isShared);
+        Set<String> calls = result.edges.stream().map(e -> e.from.routeId + ">" + e.to.routeId).collect(Collectors.toSet());
+        TopologyTextLinesTest.assertNoSharedLines(cells(own), calls, calls.toString());
         for (TopologyLayoutEdge edge : result.edges) {
             if (edge.selfLoop) {
                 continue;

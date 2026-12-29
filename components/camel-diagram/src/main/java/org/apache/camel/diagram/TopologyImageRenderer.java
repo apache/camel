@@ -131,6 +131,16 @@ public class TopologyImageRenderer {
 
         width = Math.max(width, nodeWidth * scale + RouteDiagramLayoutEngine.PADDING * 2);
         height = Math.max(height, 100 * scale);
+        // a line can go around the boxes
+        TopologyEdgeRouter router = new TopologyEdgeRouter(result.nodes, result.edges);
+        int above = 0;
+        for (List<int[]> line : router.lines().values()) {
+            for (int[] corner : line) {
+                above = Math.max(above, RouteDiagramLayoutEngine.PADDING / 4 - corner[1]);
+                width = Math.max(width, corner[0] + RouteDiagramLayoutEngine.PADDING / 2);
+                height = Math.max(height, corner[1] + RouteDiagramLayoutEngine.PADDING / 2);
+            }
+        }
         if (frame != null && frame.routeIds().isEmpty()) {
             frame = null;
         }
@@ -149,6 +159,8 @@ public class TopologyImageRenderer {
             measure.dispose();
         }
 
+        height += above;
+
         Color bgColor = colors.getBg();
 
         int imageType = bgColor != null ? BufferedImage.TYPE_INT_RGB : BufferedImage.TYPE_INT_ARGB;
@@ -163,6 +175,7 @@ public class TopologyImageRenderer {
             g.setColor(bgColor);
             g.fillRect(0, 0, image.getWidth(), image.getHeight());
         }
+        g.translate(0, above);
 
         int fontSizeScaled = fontSize * scale;
         Font font = new Font(Font.SANS_SERIF, Font.PLAIN, fontSizeScaled);
@@ -177,7 +190,7 @@ public class TopologyImageRenderer {
         if (frame != null) {
             drawErrorFrame(g, frame, colors, fm, image.getWidth(), result.totalHeight, arc, strokeWidth);
         }
-        drawEdges(g, result, colors, strokeWidth, arrowSize);
+        drawEdges(g, router, colors, strokeWidth, arrowSize);
         drawNodes(g, result, colors, font, fm, nw, arc, strokeWidth, metrics, showDescription);
         if (frame != null) {
             drawErrorLines(g, result, frame, colors, fm);
@@ -230,10 +243,9 @@ public class TopologyImageRenderer {
     }
 
     private static void drawEdges(
-            Graphics2D g, TopologyLayoutResult result, DiagramColors colors,
+            Graphics2D g, TopologyEdgeRouter router, DiagramColors colors,
             float strokeWidth, int arrowSize) {
 
-        TopologyEdgeRouter router = new TopologyEdgeRouter(result.nodes, result.edges);
         for (Map.Entry<TopologyLayoutEdge, List<int[]>> entry : router.lines().entrySet()) {
             TopologyLayoutEdge edge = entry.getKey();
             List<int[]> line = entry.getValue();
