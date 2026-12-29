@@ -165,7 +165,7 @@ class KafkaConsumerBreakOnFirstErrorCommitTimeoutTest extends CamelTestSupport {
             public void configure() {
                 from("kafka:" + TOPIC + "?brokers=localhost:9092&kafkaClientFactory=#logFactory"
                      + "&groupId=break-commit-timeout&pollTimeoutMs=10&autoOffsetReset=earliest"
-                     + "&autoCommitEnable=false&breakOnFirstError=true&breakOnFirstErrorDelay=0&pollOnError="
+                     + "&autoCommitEnable=false&breakOnFirstError=true&breakOnFirstErrorDelayMs=0&pollOnError="
                      + pollOnError
                      + "&exceptionHandler=#commitErrors"
                      + "&allowManualCommit=true&kafkaManualCommitFactory=#class:"

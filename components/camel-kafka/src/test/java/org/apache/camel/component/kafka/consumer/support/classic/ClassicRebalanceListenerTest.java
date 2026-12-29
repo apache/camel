@@ -108,6 +108,16 @@ class ClassicRebalanceListenerTest {
     }
 
     @Test
+    void seekPolicyAdapterKeepsTheOneArgumentConstructor() {
+        SeekPolicyPartitionAssignmentAdapter adapter = new SeekPolicyPartitionAssignmentAdapter(SeekPolicy.BEGINNING);
+        adapter.setConsumer(consumer);
+
+        adapter.handlePartitionAssignment(List.of(ADDED));
+
+        verify(consumer).seekToBeginning(List.of(ADDED));
+    }
+
+    @Test
     void seekToIsAppliedOnlyOnTheFirstAssignmentOfAPartition() {
         configuration.setSeekTo(SeekPolicy.BEGINNING);
         Set<TopicPartition> seekToApplied = ConcurrentHashMap.newKeySet();

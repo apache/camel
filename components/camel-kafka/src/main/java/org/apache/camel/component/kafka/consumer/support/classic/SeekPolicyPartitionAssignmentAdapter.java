@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.camel.component.kafka.SeekPolicy;
 import org.apache.kafka.clients.consumer.Consumer;
@@ -37,6 +38,10 @@ public class SeekPolicyPartitionAssignmentAdapter implements PartitionAssignment
     private final SeekPolicy seekPolicy;
     private final Set<TopicPartition> seekToApplied;
     private Consumer<?, ?> consumer;
+
+    public SeekPolicyPartitionAssignmentAdapter(SeekPolicy seekPolicy) {
+        this(seekPolicy, ConcurrentHashMap.newKeySet());
+    }
 
     public SeekPolicyPartitionAssignmentAdapter(SeekPolicy seekPolicy, Set<TopicPartition> seekToApplied) {
         this.seekPolicy = seekPolicy;

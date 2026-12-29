@@ -107,14 +107,17 @@ The factory is invoked each time a consumer thread creates its Kafka consumer, s
 it when the endpoint runs more than one consumer thread (`consumersCount` > 1), or to decorate a built-in strategy by
 extending `org.apache.camel.component.kafka.consumer.errorhandler.DefaultPollExceptionStrategyFactory`.
 
-[summary="breakOnFirstError=true stops at the failed record and repolls from the committed offset; what each CommitManager commits at the break",summary-hash=133558a5]
+[summary="breakOnFirstError=true stops at the failed record and repolls from the committed offset; what each CommitManager commits at the break",summary-hash=3fd5dc71]
 === Consumer error handling (advanced)
 
 By default, Camel will poll using the *ERROR_HANDLER* to process exceptions.
 How Camel handles a message that results in an exception can be altered using the `breakOnFirstError` attribute in the configuration.
 By default, a record that fails is logged and skipped, and the consumer continues with the next record.
 With `breakOnFirstError=true`, the consumer stops routing the records of the poll at the failed record.
-It keeps the same Kafka consumer, seeks back to the last committed offset, waits `breakOnFirstErrorDelay` (1000 ms by default), and polls again.
+It keeps the same Kafka consumer, seeks back to the last committed offset, waits `breakOnFirstErrorDelayMs` (1000 ms by default), and polls again.
+A partition with no committed offset is seeked to the first record of the poll, so `autoOffsetReset=latest` does not skip it.
+With `offsetRepository` or a resume strategy, the consumer seeks to the stored offset instead of the Kafka committed offset.
+If the seek-back cannot work out the position, the consumer reconnects and starts from the committed offset.
 So the record that failed is consumed again when its offset was not committed.
 The consumer does not leave the group, so a failed record does not trigger a rebalance.
 
@@ -138,13 +141,13 @@ Or using configuration properties:
 [source,properties]
 ----
 camel.component.kafka.break-on-first-error=true
-camel.component.kafka.break-on-first-error-delay=1000
+camel.component.kafka.break-on-first-error-delay-ms=1000
 ----
 
 It is recommended that you read the section below "Manual commits with the Kafka consumer" to understand how `breakOnFirstError`
 will work based on the `CommitManager` that is configured.
 
-[summary="Redeliveries run on the consumer thread within maxPollIntervalMs and maxPollRecords; poison records; Dead Letter Channel to a Kafka DLQ topic",summary-hash=bcd9c9a3]
+[summary="Redeliveries run on the consumer thread within maxPollIntervalMs and maxPollRecords; poison records; Dead Letter Channel to a Kafka DLQ topic",summary-hash=25a38c4f]
 ==== Retrying a failed record
 
 A consumer thread routes the records of a poll one at a time, and waits for each exchange to complete. The
@@ -154,7 +157,7 @@ to route all the records of one poll below it, redeliveries included: a poll ret
 default) records. Otherwise Kafka considers the consumer failed and rebalances the group, and the records whose offset
 was not committed are consumed again.
 
-With `breakOnFirstError=true`, the same Kafka consumer seeks back and waits `breakOnFirstErrorDelay` (1000 ms by default)
+With `breakOnFirstError=true`, the same Kafka consumer seeks back and waits `breakOnFirstErrorDelayMs` (1000 ms by default)
 before it polls again. A record that always fails (a poison record) is then consumed again and again, and the records
 after it in the partition are not processed. Use the error handler to retry with a longer delay, and a Dead Letter
 Channel to move such a record out of the way. After the last redelivery, the Dead Letter Channel sends the record to
@@ -241,7 +244,7 @@ Suspending the route pauses the Kafka consumers after the records of the current
 polling with the partitions paused, so the consumers stay in the group and the group does not rebalance. On resume,
 the consumers continue from the committed offsets.
 
-[summary="autoOffsetReset latest, earliest, none, by_duration only for groups without committed offsets; seekTo BEGINNING or END on every start",summary-hash=a8ae3cf5]
+[summary="autoOffsetReset latest, earliest, none, by_duration only for groups without committed offsets; seekTo BEGINNING or END on first assignment",summary-hash=14d16211]
 === Where a new consumer group starts reading
 
 The `autoOffsetReset` option controls where a Kafka consumer group begins reading when it has *no previously committed offset* for the topic partition, or when the committed offset is no longer available on the broker (e.g. it has been deleted by retention).

@@ -164,7 +164,7 @@ class KafkaConsumerCloseTest extends CamelTestSupport {
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from(kafkaUri("&autoCommitEnable=false&breakOnFirstError=true&breakOnFirstErrorDelay=0"))
+                from(kafkaUri("&autoCommitEnable=false&breakOnFirstError=true&breakOnFirstErrorDelayMs=0"))
                         .routeId("kafka")
                         .process(e -> {
                             failed.set(true);

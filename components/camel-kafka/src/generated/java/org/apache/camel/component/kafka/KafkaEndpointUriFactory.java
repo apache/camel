@@ -34,7 +34,7 @@ public class KafkaEndpointUriFactory extends org.apache.camel.support.component.
         props.add("batching");
         props.add("batchingIntervalMs");
         props.add("breakOnFirstError");
-        props.add("breakOnFirstErrorDelay");
+        props.add("breakOnFirstErrorDelayMs");
         props.add("bridgeErrorHandler");
         props.add("brokers");
         props.add("bufferMemorySize");

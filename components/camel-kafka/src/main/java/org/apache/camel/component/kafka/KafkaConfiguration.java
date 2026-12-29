@@ -239,7 +239,7 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
                             + " kafkaManualCommitFactory is DefaultKafkaManualCommitFactory or"
                             + " DefaultKafkaManualAsyncCommitFactory; without it, only with offsetRepository; otherwise"
                             + " nothing is committed), seeks the same Kafka consumer back to the last committed offset, waits"
-                            + " breakOnFirstErrorDelay, and polls again: the failed record is consumed again, and so are the"
+                            + " breakOnFirstErrorDelayMs, and polls again: the failed record is consumed again, and so are the"
                             + " records after the last commit. A record that always fails is consumed again and again, so"
                             + " handle such errors with the Camel error handler. In batching mode, nothing is committed with"
                             + " allowManualCommit; without it the offset of the first record of the failed batch is"
@@ -259,7 +259,7 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
                             + " A record that always fails is retried after every delay, so handle such errors with the Camel"
                             + " error handler. The delay must stay below max.poll.interval.ms, otherwise the consumer leaves"
                             + " the group.")
-    private long breakOnFirstErrorDelay = 1000;
+    private long breakOnFirstErrorDelayMs = 1000;
     @UriParam(label = "consumer", defaultValue = "ERROR_HANDLER", enums = "DISCARD,ERROR_HANDLER,RECONNECT,RETRY,STOP",
               description = "What to do when the Kafka consumer throws an exception while polling, for example for a record"
                             + " that cannot be deserialized. DISCARD logs it and polls again. ERROR_HANDLER routes the"
@@ -881,7 +881,7 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
      * with the next record. If true, Camel commits the offsets of the records before the failed record (with
      * allowManualCommit, only when kafkaManualCommitFactory is DefaultKafkaManualCommitFactory or
      * DefaultKafkaManualAsyncCommitFactory; without it, only with offsetRepository; otherwise nothing is committed),
-     * seeks the same Kafka consumer back to the last committed offset, waits breakOnFirstErrorDelay, and polls again:
+     * seeks the same Kafka consumer back to the last committed offset, waits breakOnFirstErrorDelayMs, and polls again:
      * the failed record is consumed again, and so are the records after the last commit. A record that always fails is
      * consumed again and again, so handle such errors with the Camel error handler. In batching mode, nothing is
      * committed with allowManualCommit; without it the offset of the first record of the failed batch is committed, so
@@ -891,8 +891,8 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
         this.breakOnFirstError = breakOnFirstError;
     }
 
-    public long getBreakOnFirstErrorDelay() {
-        return breakOnFirstErrorDelay;
+    public long getBreakOnFirstErrorDelayMs() {
+        return breakOnFirstErrorDelayMs;
     }
 
     /**
@@ -902,8 +902,8 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
      * delay, so handle such errors with the Camel error handler. The delay must stay below max.poll.interval.ms,
      * otherwise the consumer leaves the group.
      */
-    public void setBreakOnFirstErrorDelay(long breakOnFirstErrorDelay) {
-        this.breakOnFirstErrorDelay = breakOnFirstErrorDelay;
+    public void setBreakOnFirstErrorDelayMs(long breakOnFirstErrorDelayMs) {
+        this.breakOnFirstErrorDelayMs = breakOnFirstErrorDelayMs;
     }
 
     public String getCompressionCodec() {

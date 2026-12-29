@@ -851,7 +851,7 @@ public interface KafkaEndpointBuilderFactory {
          * DefaultKafkaManualAsyncCommitFactory; without it, only with
          * offsetRepository; otherwise nothing is committed), seeks the same
          * Kafka consumer back to the last committed offset, waits
-         * breakOnFirstErrorDelay, and polls again: the failed record is
+         * breakOnFirstErrorDelayMs, and polls again: the failed record is
          * consumed again, and so are the records after the last commit. A
          * record that always fails is consumed again and again, so handle such
          * errors with the Camel error handler. In batching mode, nothing is
@@ -882,7 +882,7 @@ public interface KafkaEndpointBuilderFactory {
          * DefaultKafkaManualAsyncCommitFactory; without it, only with
          * offsetRepository; otherwise nothing is committed), seeks the same
          * Kafka consumer back to the last committed offset, waits
-         * breakOnFirstErrorDelay, and polls again: the failed record is
+         * breakOnFirstErrorDelayMs, and polls again: the failed record is
          * consumed again, and so are the records after the last commit. A
          * record that always fails is consumed again and again, so handle such
          * errors with the Camel error handler. In batching mode, nothing is
@@ -917,11 +917,11 @@ public interface KafkaEndpointBuilderFactory {
          * Default: 1000
          * Group: consumer
          * 
-         * @param breakOnFirstErrorDelay the value to set
+         * @param breakOnFirstErrorDelayMs the value to set
          * @return the dsl builder
          */
-        default KafkaEndpointConsumerBuilder breakOnFirstErrorDelay(long breakOnFirstErrorDelay) {
-            doSetProperty("breakOnFirstErrorDelay", breakOnFirstErrorDelay);
+        default KafkaEndpointConsumerBuilder breakOnFirstErrorDelayMs(long breakOnFirstErrorDelayMs) {
+            doSetProperty("breakOnFirstErrorDelayMs", breakOnFirstErrorDelayMs);
             return this;
         }
         /**
@@ -939,11 +939,11 @@ public interface KafkaEndpointBuilderFactory {
          * Default: 1000
          * Group: consumer
          * 
-         * @param breakOnFirstErrorDelay the value to set
+         * @param breakOnFirstErrorDelayMs the value to set
          * @return the dsl builder
          */
-        default KafkaEndpointConsumerBuilder breakOnFirstErrorDelay(String breakOnFirstErrorDelay) {
-            doSetProperty("breakOnFirstErrorDelay", breakOnFirstErrorDelay);
+        default KafkaEndpointConsumerBuilder breakOnFirstErrorDelayMs(String breakOnFirstErrorDelayMs) {
+            doSetProperty("breakOnFirstErrorDelayMs", breakOnFirstErrorDelayMs);
             return this;
         }
         /**

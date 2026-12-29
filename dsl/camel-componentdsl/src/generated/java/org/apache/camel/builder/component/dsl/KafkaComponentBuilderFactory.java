@@ -545,7 +545,7 @@ public interface KafkaComponentBuilderFactory {
          * DefaultKafkaManualAsyncCommitFactory; without it, only with
          * offsetRepository; otherwise nothing is committed), seeks the same
          * Kafka consumer back to the last committed offset, waits
-         * breakOnFirstErrorDelay, and polls again: the failed record is
+         * breakOnFirstErrorDelayMs, and polls again: the failed record is
          * consumed again, and so are the records after the last commit. A
          * record that always fails is consumed again and again, so handle such
          * errors with the Camel error handler. In batching mode, nothing is
@@ -582,11 +582,11 @@ public interface KafkaComponentBuilderFactory {
          * Default: 1000
          * Group: consumer
          * 
-         * &#64;param breakOnFirstErrorDelay the value to set
+         * &#64;param breakOnFirstErrorDelayMs the value to set
          * &#64;return the dsl builder
          */
-        default KafkaComponentBuilder breakOnFirstErrorDelay(long breakOnFirstErrorDelay) {
-            doSetProperty("breakOnFirstErrorDelay", breakOnFirstErrorDelay);
+        default KafkaComponentBuilder breakOnFirstErrorDelayMs(long breakOnFirstErrorDelayMs) {
+            doSetProperty("breakOnFirstErrorDelayMs", breakOnFirstErrorDelayMs);
             return this;
         }
     
@@ -3020,7 +3020,7 @@ public interface KafkaComponentBuilderFactory {
             case "batching": getOrCreateConfiguration((KafkaComponent) component).setBatching((boolean) value); return true;
             case "batchingIntervalMs": getOrCreateConfiguration((KafkaComponent) component).setBatchingIntervalMs((java.lang.Integer) value); return true;
             case "breakOnFirstError": getOrCreateConfiguration((KafkaComponent) component).setBreakOnFirstError((boolean) value); return true;
-            case "breakOnFirstErrorDelay": getOrCreateConfiguration((KafkaComponent) component).setBreakOnFirstErrorDelay((long) value); return true;
+            case "breakOnFirstErrorDelayMs": getOrCreateConfiguration((KafkaComponent) component).setBreakOnFirstErrorDelayMs((long) value); return true;
             case "bridgeErrorHandler": ((KafkaComponent) component).setBridgeErrorHandler((boolean) value); return true;
             case "checkCrcs": getOrCreateConfiguration((KafkaComponent) component).setCheckCrcs((java.lang.Boolean) value); return true;
             case "commitTimeoutMs": getOrCreateConfiguration((KafkaComponent) component).setCommitTimeoutMs((java.lang.Long) value); return true;

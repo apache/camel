@@ -69,7 +69,7 @@ import org.apache.kafka.common.record.TimestampType;
  * called ... during a rebalance operation when the consumer has to give up some partitions" (eager: every partition is
  * revoked, then the new assignment is given to onPartitionsAssigned). "Rebalance will not preserve the pause/resume
  * state" (pause). After an assignment the position of a partition is its committed offset, else auto.offset.reset
- * (earliest in this world).</li>
+ * (earliest or latest, as the seed of this world picks).</li>
  * <li>[A] enable.auto.commit: "the committed offset will be the position", committed "with a frequency controlled by
  * the config auto.commit.interval.ms" while the consumer polls, before a rebalance revokes the partitions, and when it
  * closes. ("you must consume all data returned from each call to poll(Duration) before any subsequent calls, or before
@@ -449,7 +449,14 @@ final class FakeKafka {
             owned.addAll(assigned);
             for (TopicPartition tp : owned) {
                 Long c = committed.get(tp.partition());
-                position.put(tp, c != null ? c : 0L);
+                if (c != null) {
+                    position.put(tp, c);
+                } else if ("latest".equals(autoOffsetReset)) {
+                    // [G] no committed offset: auto.offset.reset=latest starts at the end of the log
+                    position.put(tp, (long) log.get(tp.partition()).size());
+                } else {
+                    position.put(tp, 0L);
+                }
             }
             generation = gen;
             dst.trace("fake: " + name + " assigned " + owned + " (generation " + gen + ") " + positions());
@@ -492,6 +499,11 @@ final class FakeKafka {
                 timeout = d.toMillis();
             }
             checkCommittable(offsets);
+            if (offsets.isEmpty()) {
+                // [S] an empty map commits nothing; pending async callbacks were already invoked above
+                dst.block(commitLatency(), name + " commitSync {}");
+                return;
+            }
             long latency = commitLatency();
             if ((faults && dst.chance(commitFailRate)) || latency > timeout) {
                 // [S] the timeout expires: the broker may or may not have applied the commit
@@ -578,6 +590,10 @@ final class FakeKafka {
             // [R] a remote call: reads take effect at the end of their latency
             dst.block(dst.chance(0.2) ? dst.between(100, 2000) : dst.between(1, 30), name + " committed");
             checkWakeup();
+            if (faults && dst.chance(committedFailRate)) {
+                ledger.record("committedFault", "c", name);
+                throw Dst.injected(new TimeoutException("dst: committed timed out"));
+            }
             Map<TopicPartition, OffsetAndMetadata> answer = new TreeMap<>(FakeKafka::compare);
             for (TopicPartition tp : partitions) {
                 Long c = committed.get(tp.partition());
@@ -677,7 +693,10 @@ final class FakeKafka {
     double createFailRate;
     double pollFailRate;
     double commitFailRate;
+    double committedFailRate;
     boolean slowCommits;
+    /** auto.offset.reset of a partition with no committed offset: earliest or latest. */
+    String autoOffsetReset = "earliest";
     boolean faults = true;
     /** Since when the route is suspended (virtual time), or -1. */
     long suspendedSince = -1;
@@ -843,5 +862,15 @@ final class FakeKafka {
             names.add(m.name);
         }
         return names.toString();
+    }
+
+    /** A member of the group has partitions, so a latest assignment no longer skips records published later. */
+    boolean hasAssignment() {
+        for (Member m : open) {
+            if (!m.owned.isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -364,8 +364,6 @@ public class KafkaConsumer extends DefaultConsumer
     /**
      * The partitions of this route for which {@code seekTo} has already been applied since the consumer started. Shared
      * by every fetcher thread of the route.
-     *
-     * @since 4.25
      */
     Set<TopicPartition> getSeekToApplied() {
         return seekToApplied;

@@ -3786,7 +3786,7 @@ the route, for example send them to a dead letter topic, so the batch can comple
 
 [.upgrade-impact-behavior]#Behavior change#
 
-With `breakOnFirstError=true`, a failed record no longer closes the Kafka consumer and creates a new one. The same consumer seeks back to the last committed offset, waits `breakOnFirstErrorDelay` milliseconds (default 1000), and polls again. The failed record is still consumed again, and a record that always fails is still retried. The consumer stays in the group, so a break does not trigger a rebalance. Set `breakOnFirstErrorDelay=0` to poll again at once. The delay must stay below `max.poll.interval.ms`.
+With `breakOnFirstError=true`, a failed record no longer closes the Kafka consumer and creates a new one. The same consumer seeks back to the last committed offset, waits `breakOnFirstErrorDelayMs` milliseconds (default 1000), and polls again. A partition with no committed offset is seeked to the first record of the poll. With `offsetRepository` or a resume strategy, the consumer seeks to the stored offset. If the seek-back cannot work out the position, the consumer reconnects. The failed record is still consumed again, and a record that always fails is still retried. The consumer stays in the group, so a break does not trigger a rebalance. Set `breakOnFirstErrorDelayMs=0` to poll again at once. The delay must stay below `max.poll.interval.ms`.
 
 === camel-kafka - closing the consumer waits at most commitTimeoutMs
 

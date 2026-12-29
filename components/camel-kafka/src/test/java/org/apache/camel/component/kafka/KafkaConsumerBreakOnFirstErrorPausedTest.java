@@ -229,7 +229,7 @@ class KafkaConsumerBreakOnFirstErrorPausedTest extends CamelTestSupport {
             public void configure() {
                 RouteDefinition route = from("kafka:" + TOPIC + "?brokers=localhost:9092&kafkaClientFactory=#logFactory"
                                              + "&groupId=" + GROUP + "&pollTimeoutMs=10&autoOffsetReset=earliest"
-                                             + "&autoCommitEnable=false&breakOnFirstError=true&breakOnFirstErrorDelay=0"
+                                             + "&autoCommitEnable=false&breakOnFirstError=true&breakOnFirstErrorDelayMs=0"
                                              + options)
                         .routeId("kafka");
                 if (circuitBreaker) {

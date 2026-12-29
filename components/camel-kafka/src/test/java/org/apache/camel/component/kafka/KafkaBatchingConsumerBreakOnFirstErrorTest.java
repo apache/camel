@@ -97,7 +97,7 @@ class KafkaBatchingConsumerBreakOnFirstErrorTest extends CamelTestSupport {
             public void configure() {
                 from("kafka:" + TOPIC + "?brokers=localhost:9092&kafkaClientFactory=#logFactory&groupId=batching-break"
                      + "&autoOffsetReset=latest&batching=true&maxPollRecords=2&pollTimeoutMs=10&breakOnFirstError=true"
-                     + "&breakOnFirstErrorDelay=0")
+                     + "&breakOnFirstErrorDelayMs=0")
                         .routeId("kafka")
                         .process(this::process);
             }
