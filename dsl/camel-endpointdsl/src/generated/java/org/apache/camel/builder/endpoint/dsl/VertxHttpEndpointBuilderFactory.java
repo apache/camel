@@ -1073,7 +1073,7 @@ public interface VertxHttpEndpointBuilderFactory {
         }
         /**
          * The content type of the request body, and of the response body on the
-         * response message, such as text/html.
+         * response message, such as `text/html`.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1125,7 +1125,7 @@ public interface VertxHttpEndpointBuilderFactory {
             return "CamelHttpPath";
         }
         /**
-         * The content encoding of the request or response body, such as gzip.
+         * The content encoding of the request or response body, such as `gzip`.
          * 
          * The option is a: {@code String} type.
          * 

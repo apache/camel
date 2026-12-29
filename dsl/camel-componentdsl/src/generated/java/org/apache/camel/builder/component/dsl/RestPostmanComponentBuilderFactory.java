@@ -53,7 +53,7 @@ public interface RestPostmanComponentBuilderFactory {
     interface RestPostmanComponentBuilder extends ComponentBuilder<RestPostmanComponent> {
     
         /**
-         * The base path of the API, for example &quot;/v2&quot;, in front of
+         * The base path of the API, for example &quot;`/v2`&quot;, in front of
          * the path of every request, and the path the consumer serves the
          * requests under. If not set, the context path of the REST
          * configuration is used, or else the path that the host of the request
@@ -130,7 +130,7 @@ public interface RestPostmanComponentBuilderFactory {
         }
     
         /**
-         * The media type accepted in the response, sent as the Accept HTTP
+         * The media type accepted in the response, sent as the `Accept` HTTP
          * header. If not set, the Accept header of the request in the
          * collection is used, when it has one. A Postman collection does not
          * describe responses, so there is nothing else to infer it from. The
@@ -170,7 +170,7 @@ public interface RestPostmanComponentBuilderFactory {
         }
     
         /**
-         * The media type of the request body, sent as the Content-Type HTTP
+         * The media type of the request body, sent as the `Content-Type` HTTP
          * header. If not set, the Content-Type header of the request in the
          * collection is used, or else a type inferred from its body mode, such
          * as application/json for a raw JSON body. The consumer accepts
@@ -365,7 +365,7 @@ public interface RestPostmanComponentBuilderFactory {
     
         /**
          * The scheme, host name and port to send the requests to, in the form
-         * http[s]://hostname[:port]. If set, it replaces the host of every
+         * `http[s]://hostname[:port]`. If set, it replaces the host of every
          * request URL in the collection. If not set, the host comes from the
          * request URL, then from the REST configuration, and for a collection
          * loaded over HTTP from the address it was loaded from.

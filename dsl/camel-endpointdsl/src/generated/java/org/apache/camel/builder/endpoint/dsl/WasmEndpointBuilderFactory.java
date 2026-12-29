@@ -478,8 +478,8 @@ public interface WasmEndpointBuilderFactory {
         public static final WasmHeaderNameBuilder INSTANCE = new WasmHeaderNameBuilder();
 
         /**
-         * The exit code of the module: 0 when it returned from its _start
-         * function, otherwise the value it passed to proc_exit. Not set when
+         * The exit code of the module: 0 when it returned from its `_start`
+         * function, otherwise the value it passed to `proc_exit`. Not set when
          * the module trapped, timed out or exceeded maxOutputSize.
          * 
          * The option is a: {@code Integer} type.

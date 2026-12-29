@@ -22,7 +22,9 @@ import java.util.List;
 
 import org.apache.camel.tooling.model.JsonMapper;
 import org.apache.camel.tooling.model.MainModel;
+import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -118,23 +120,24 @@ public class PrepareCamelMainMojoTest {
         }
     }
 
+    // runs the generator on the sources of camel-main and camel-api, and writes only to the temporary directory
     @Test
-    void generatedMainMetadata() throws Exception {
-        Path metadata
-                = Path.of("../../../core/camel-main/src/generated/resources/META-INF/camel-main-configuration-metadata.json");
-        MainModel model = JsonMapper.generateMainModel(Files.readString(metadata));
-        String prefix = "camel.vault.springConfig.";
-        var spring = model.findGroup(prefix + "label");
-        assertNotNull(spring);
-        assertEquals("camel.vault.springConfig", spring.getName());
-        assertEquals(List.of("label", "password", "profile", "refreshEnabled", "refreshPeriod", "token", "uris", "username"),
-                model.getGroupOptions(spring).stream().map(o -> o.getName().substring(prefix.length())).sorted().toList());
-        var kubernetes = model.findGroup("camel.vault.kubernetes.secrets");
-        assertEquals(List.of("camel.vault.kubernetes.refreshEnabled", "camel.vault.kubernetes.secrets"),
-                model.getGroupOptions(kubernetes).stream().map(MainModel.MainOptionModel::getName).sorted().toList());
-        assertEquals("camel.vault.kubernetescm", model.findGroup("camel.vault.kubernetescm.configmaps").getName());
+    void generatedMainMetadata(@TempDir Path out) throws Exception {
+        MavenProject project = new MavenProject();
+        project.setFile(Path.of("../../../core/camel-main/pom.xml").toAbsolutePath().normalize().toFile());
+        project.getBuild().setOutputDirectory(out.resolve("classes").toString());
+        PrepareCamelMainMojo mojo = new PrepareCamelMainMojo(null, null);
+        mojo.project = project;
+        mojo.outFolder = out.resolve("generated").toFile();
+        mojo.execute();
+
+        MainModel model = JsonMapper.generateMainModel(
+                Files.readString(out.resolve("generated/META-INF/camel-main-configuration-metadata.json")));
+        // an option without a group is in no table of main.adoc
+        assertEquals(List.of(), model.getOptions().stream().map(MainModel.MainOptionModel::getName)
+                .filter(name -> model.findGroup(name) == null).toList());
+        assertEquals("camel.vault.springConfig", model.findGroup("camel.vault.springConfig.label").getName());
         assertEquals(List.of("allLocalIp", "localIp", "localHostName", "none"),
-                model.getOptions().stream().filter(o -> "camel.rest.hostNameResolver".equals(o.getName()))
-                        .findFirst().orElseThrow().getEnums());
+                option(model.getOptions(), "camel.rest.hostNameResolver").getEnums());
     }
 }

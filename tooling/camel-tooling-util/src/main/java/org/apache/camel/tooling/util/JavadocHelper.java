@@ -31,6 +31,8 @@ public final class JavadocHelper {
     // the double quote and the at sign are kept, such as in "true" or in user@host (CAMEL-28308)
     private static final String VALID_CHARS = ".,-='/\\!&%():;#${}?*+[]|<>~`\"@";
 
+    private static final Pattern LEADING_PUNCTUATION = Pattern.compile("[.,;:!?]+(?:\\s|$)");
+
     // what the sanitizer removes as a tag: everything between angle brackets
     private static final Pattern TAG = Pattern.compile("<.*?>");
     // an HTML start, end or empty element tag, such as <p>, </p>, <br/> or <a href="...">
@@ -154,8 +156,9 @@ public final class JavadocHelper {
                 continue;
             }
 
-            // we are starting from a new line, so add a whitespace
-            if (!first && (line.isEmpty() || ".,;:!?".indexOf(line.charAt(0)) < 0)) {
+            // we are starting from a new line, so add a whitespace, unless the line starts with the punctuation that
+            // ends the previous one (but not with a word such as .xml)
+            if (!first && !LEADING_PUNCTUATION.matcher(line).lookingAt()) {
                 sb.append(' ');
             }
 

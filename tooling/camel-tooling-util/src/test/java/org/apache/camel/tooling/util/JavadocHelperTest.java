@@ -207,6 +207,8 @@ public class JavadocHelperTest {
     void preservesSpecialCharactersAndWrappedPunctuation() {
         Assertions.assertEquals("Use `~/files/*`, email \"user@host\".",
                 JavadocHelper.sanitizeDescription("Use {@code `~/files/*`}\n * , email \"user@host\".", false));
+        Assertions.assertEquals("Files such as .xml or :name.",
+                JavadocHelper.sanitizeDescription("Files such as\n * .xml or\n * :name\n * .", false));
         Assertions.assertEquals("Match files*", JavadocHelper.sanitizeDescription("Match files*", false));
     }
 }
