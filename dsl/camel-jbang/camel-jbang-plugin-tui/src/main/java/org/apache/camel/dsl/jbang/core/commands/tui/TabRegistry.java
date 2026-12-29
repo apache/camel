@@ -76,6 +76,7 @@ class TabRegistry {
     private CircuitBreakerTab circuitBreakerTab;
     private ChaosTab chaosTab;
     private TestsTab testsTab;
+    private ReplayTab replayTab;
     private TimelineTab timelineTab;
     private ErrorsTab errorsTab;
     private MetricsTab metricsTab;
@@ -149,6 +150,7 @@ class TabRegistry {
         circuitBreakerTab = new CircuitBreakerTab(ctx, dataService.metrics());
         chaosTab = new ChaosTab(ctx);
         testsTab = new TestsTab(ctx);
+        replayTab = new ReplayTab(ctx);
         timelineTab = new TimelineTab(ctx);
         errorsTab = new ErrorsTab(ctx);
         metricsTab = new MetricsTab(ctx);
@@ -269,6 +271,10 @@ class TabRegistry {
                         mavenDependenciesTab,
                         "Project"),
                 new MoreTab(
+                        TuiIcons.TAB_REPLAY, "Replay", "&Replay", replayTab, "Project", List.of(), null,
+                        // listed once recorded messages were replayed (F2, Replay Messages)
+                        () -> !ctx.messageReplays.isEmpty()),
+                new MoreTab(
                         TuiIcons.TAB_TESTS, "Tests", "&Tests", testsTab, "Project", List.of(), null,
                         // listed once a Citrus test was run from the run options form
                         () -> !ctx.citrusTestRuns.isEmpty()),
@@ -374,6 +380,7 @@ class TabRegistry {
             selectMoreTab(moreTabIndex("Transform"));
             transformTab.trySample(sample);
         };
+        ctx.showReplay = () -> selectMoreTab(moreTabIndex("Replay"));
         ctx.openFromAbout = target -> {
             if (target.endpoint() != null) {
                 handleTabKey(TAB_ENDPOINTS);

@@ -20,7 +20,7 @@ See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages
 == Actions Menu (F2)
 
 Press `F2` to open the actions menu with the operations that are not tied to one tab. Entries that need a selected
-integration (Send Message, Browse Files) are dimmed when none is selected.
+integration (Send Message, Replay Messages, Browse Files) are dimmed when none is selected.
 
 [cols="2,5",options="header"]
 |===
@@ -30,6 +30,8 @@ integration (Send Message, Browse Files) are dimmed when none is selected.
 | Switch Integration (F3) | Select another running integration.
 | Send Message | Send a test message to a route, with a body, headers and exchange pattern (see
 <<_sending_test_messages,Sending Test Messages>>).
+| Replay Messages... | Send recorded messages to a route again, and compare what it does with the recording (see
+xref:camel-jbang-tui-observe.adoc#_replay[Replay]).
 | Run an Example... | Browse and launch the built-in Camel examples (see
 xref:camel-jbang-tui-getting-started.adoc#_option_2_built_in_examples[Built-in Examples]).
 | Browse Recipes... | Browse the integration-pattern recipes of the catalog (see

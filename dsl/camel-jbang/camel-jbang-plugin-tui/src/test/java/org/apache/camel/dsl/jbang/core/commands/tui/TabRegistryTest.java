@@ -245,9 +245,10 @@ class TabRegistryTest {
     void allTabEntriesExposeDigitsIconsAndMoreShortcuts() {
         List<TabRegistry.TabEntry> entries = registry.allTabEntries();
         // the Ollama tab is listed only while a server answers, and this registry has no monitor; the Tests tab once a
-        // Citrus test was run, and none was
-        assertEquals(registry.moreTabs().size() - 2, registry.activeMoreTabs(null).size());
+        // Citrus test was run, and none was, as the Replay tab once messages were replayed
+        assertEquals(registry.moreTabs().size() - 3, registry.activeMoreTabs(null).size());
         assertTrue(registry.activeMoreTabs(null).stream().noneMatch(t -> "Tests".equals(t.name())));
+        assertTrue(registry.activeMoreTabs(null).stream().noneMatch(t -> "Replay".equals(t.name())));
         assertEquals(9 + registry.activeMoreTabs(null).size(), entries.size());
 
         // Primary tabs: digit shortcuts 1-9, moreIndex -1, icon indexed by tabIndex.

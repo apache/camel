@@ -279,7 +279,6 @@ final class CitrusTestSteps {
             return Line.from(Span.styled(" No steps yet", Theme.muted()));
         }
         List<List<Span>> segments = new ArrayList<>();
-        List<Integer> widths = new ArrayList<>();
         int focus = steps.size() - 1;
         for (int i = 0; i < steps.size(); i++) {
             Step step = steps.get(i);
@@ -296,22 +295,32 @@ final class CitrusTestSteps {
             spans.add(Span.styled(icon(step.state()) + " ", style));
             spans.add(Span.styled(step.name(), step.state() == State.RUNNING ? style.bold() : style));
             segments.add(spans);
-            widths.add(spans.stream().mapToInt(s -> CharWidth.of(s.content())).sum());
         }
+        return fit(segments, focus, width);
+    }
+
+    /**
+     * Steps as one line of the given width: each with the arrow into it, but the first. When they do not fit, the step
+     * in focus stays in sight, and the first steps fall out on the left (…).
+     */
+    static Line fit(List<List<Span>> segments, int focus, int width) {
+        List<Integer> widths = segments.stream()
+                .map(spans -> spans.stream().mapToInt(s -> CharWidth.of(s.content())).sum()).toList();
+        int count = segments.size();
         String more = " …";
         int moreWidth = CharWidth.of(more);
         int avail = Math.max(1, width - 1);
         // the step in focus and the next one, then as many steps before them as fit (the first fall out), and the
         // room left for more steps to come
         int from = 0;
-        int to = Math.min(steps.size(), focus + 2);
+        int to = Math.min(count, focus + 2);
         while (from < focus && fits(widths, from, to, moreWidth) > avail) {
             from++;
         }
         while (to > focus + 1 && fits(widths, from, to, moreWidth) > avail) {
             to--;
         }
-        while (to < steps.size() && fits(widths, from, to + 1, moreWidth) <= avail) {
+        while (to < count && fits(widths, from, to + 1, moreWidth) <= avail) {
             to++;
         }
         List<Span> line = new ArrayList<>();
@@ -323,7 +332,7 @@ final class CitrusTestSteps {
         for (int i = from; i < to; i++) {
             line.addAll(segments.get(i));
         }
-        if (to < steps.size()) {
+        if (to < count) {
             line.add(Span.styled(more, Theme.muted()));
         }
         return Line.from(line);

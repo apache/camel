@@ -37,12 +37,14 @@ import org.apache.camel.util.json.JsonObject;
  * @param changes     the calls that are no longer made, or were not recorded
  * @param notRestored what the route did not get as it was recorded
  * @param gone        the endpoints of the recorded calls that were not made
+ * @param steps       every call, recorded or new
  */
-record CallsComparison(
-        List<ReplyComparison.Difference> differences, List<Change> changes, List<String> notRestored, Set<String> gone) {
+public record CallsComparison(
+        List<ReplyComparison.Difference> differences, List<Change> changes, List<String> notRestored, Set<String> gone,
+        List<Step> steps) {
 
     /** How the calls to an endpoint are not as recorded. */
-    enum Kind {
+    public enum Kind {
         /** It is called, and was not. */
         NEW("now calls %s, which was not recorded"),
         /** It was called, and is not. */
@@ -57,9 +59,26 @@ record CallsComparison(
         }
     }
 
-    record Change(String endpoint, Kind kind) {
+    /** How a call went. */
+    public enum State {
+        SAME,
+        /** It was sent something else than recorded. */
+        DIFFERENT,
+        /** It was not recorded. */
+        NEW,
+        /** It is no longer made. */
+        GONE
+    }
 
-        String text() {
+    /** A call to an external system. */
+    public record Step(String endpoint, State state) {
+    }
+
+    /** The calls to an endpoint that are not as recorded. */
+    public record Change(String endpoint, Kind kind) {
+
+        /** What changed, as a sentence. */
+        public String text() {
             return kind.text.formatted(show(endpoint));
         }
     }
@@ -76,6 +95,7 @@ record CallsComparison(
         List<ReplyComparison.Difference> differences = new ArrayList<>();
         Set<Change> changes = new LinkedHashSet<>();
         List<String> notRestored = new ArrayList<>(texts(played, "notRestored"));
+        List<Step> added = new ArrayList<>();
         for (JsonObject jo : objects(played, "notRecorded")) {
             String endpoint = jo.getString("endpoint");
             if (calls.size() >= BacklogTracerCalls.MAX_CALLS) {
@@ -84,6 +104,7 @@ record CallsComparison(
             } else if (external.test(endpoint.replaceFirst("^stub:(//)?", "").replaceFirst(":.*$", ""))) {
                 // also when the calls are ignored, as the route got no answer
                 changes.add(new Change(endpoint, jo.getBooleanOrDefault("again", false) ? Kind.MORE : Kind.NEW));
+                added.add(new Step(endpoint, State.NEW));
             }
         }
         Set<Integer> notCalled = new LinkedHashSet<>();
@@ -92,6 +113,7 @@ record CallsComparison(
         }
         Set<String> gone = new LinkedHashSet<>();
         notCalled.forEach(i -> gone.add(((JsonObject) calls.get(i)).getString("endpoint")));
+        Set<Integer> different = new LinkedHashSet<>();
         if (!comparison.isIgnoreCalls()) {
             Set<String> called = new LinkedHashSet<>();
             for (int i = 0; i < calls.size(); i++) {
@@ -104,10 +126,22 @@ record CallsComparison(
             for (JsonObject jo : objects(played, "changed")) {
                 int index = jo.getInteger("call");
                 JsonObject call = (JsonObject) calls.get(index);
-                differences.addAll(comparison.compareCall(call.getMap("request"), jo, address(calls, index)));
+                List<ReplyComparison.Difference> found
+                        = comparison.compareCall(call.getMap("request"), jo, address(calls, index));
+                if (!found.isEmpty()) {
+                    different.add(index);
+                    differences.addAll(found);
+                }
             }
         }
-        return new CallsComparison(differences, List.copyOf(changes), notRestored, gone);
+        List<Step> steps = new ArrayList<>();
+        for (int i = 0; i < calls.size(); i++) {
+            steps.add(new Step(
+                    address(calls, i),
+                    notCalled.contains(i) ? State.GONE : different.contains(i) ? State.DIFFERENT : State.SAME));
+        }
+        steps.addAll(added);
+        return new CallsComparison(differences, List.copyOf(changes), notRestored, gone, List.copyOf(steps));
     }
 
     boolean isSame() {
@@ -115,7 +149,7 @@ record CallsComparison(
     }
 
     /** The endpoint as text to read: sql://select * from item for sql://select%20*%20from%20item. */
-    static String show(String endpoint) {
+    public static String show(String endpoint) {
         String text = endpoint;
         try {
             text = URLDecoder.decode(endpoint.replace("+", "%2B"), StandardCharsets.UTF_8);

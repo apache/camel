@@ -40,7 +40,7 @@ import org.apache.camel.util.json.Jsoner;
  * text. Of the headers, only those that are a part of the answer count, and only when they were recorded: the content
  * type and the status code of HTTP. Of an exception, the type and the message.
  */
-final class ReplyComparison {
+public final class ReplyComparison {
 
     private static final List<String> HEADERS = List.of("Content-Type", TraceRecorder.HTTP_CODE);
     private static final Pattern STATUS_CODE = Pattern.compile("statusCode: (\\d{3})");
@@ -50,15 +50,29 @@ final class ReplyComparison {
     // to leave out a header, and all that is sent to other systems
     private static final String IGNORE_HEADER = "header:";
     private static final String IGNORE_CALLS = "calls";
+    // where a difference is
+    private static final String HEADER = "header ";
+    private static final String BODY = "body ";
 
     /**
      * Something that is not the same: where, and what it was and is; and the endpoint of the external system it was
      * sent to, or null for the answer of the route.
      */
-    record Difference(String where, String recorded, String now, String call) {
+    public record Difference(String where, String recorded, String now, String call) {
 
         Difference(String where, String recorded, String now) {
             this(where, recorded, now, null);
+        }
+
+        /**
+         * What to ignore to leave this out, for any index of a list; null when it cannot be: a body that is not JSON.
+         */
+        public String ignore() {
+            if (where.startsWith(HEADER)) {
+                return IGNORE_HEADER + where.substring(HEADER.length());
+            }
+            return where.startsWith(BODY) && where.length() > BODY.length() + 1
+                    ? where.substring(BODY.length()).replaceAll("/\\d+(?=/|$)", "/*") : null;
         }
     }
 
@@ -86,6 +100,25 @@ final class ReplyComparison {
         }
         this.ignored = List.copyOf(pointers);
         this.ignoreCalls = calls;
+    }
+
+    /** Whether a difference that was found is one to leave out. */
+    boolean isIgnored(Difference d) {
+        if (d.where().startsWith(HEADER)) {
+            return ignoredHeaders.contains(d.where().substring(HEADER.length()));
+        }
+        if (!d.where().startsWith(BODY)) {
+            return false;
+        }
+        String path = d.where().substring(BODY.length());
+        // a value in something that is ignored is ignored as well
+        for (int i = path.length(); i > 0; i = path.lastIndexOf('/', i - 1)) {
+            String parent = path.substring(0, i);
+            if (ignored.stream().anyMatch(p -> p.matcher(parent).matches())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether to leave out what the route sends to other systems. */
@@ -131,7 +164,7 @@ final class ReplyComparison {
             String before = header(recorded.headers(), header);
             String after = header(now.headers(), header);
             if (before != null && !before.equalsIgnoreCase(after) && !ignoredHeaders.contains(header)) {
-                answer.add(new Difference("header " + header, before, after != null ? after : NONE));
+                answer.add(new Difference(HEADER + header, before, after != null ? after : NONE));
             }
         }
         compareBody(recorded.body(), now.body(), answer);
@@ -221,7 +254,7 @@ final class ReplyComparison {
                     current = headerText(TraceRecorder.mask(name, TraceRecorder.value(header)));
                 }
                 if (!ignoredHeaders.contains(name) && !recorded.equals(current)) {
-                    found.add(new Difference("header " + name, recorded, current));
+                    found.add(new Difference(HEADER + name, recorded, current));
                 }
             }
         }
@@ -315,7 +348,7 @@ final class ReplyComparison {
                         i < after.size(), i < after.size() ? after.get(i) : null, answer);
             }
         } else if (!sameValue(recorded, now)) {
-            answer.add(new Difference("body " + (path.isEmpty() ? "/" : path), text(recorded), text(now)));
+            answer.add(new Difference(BODY + (path.isEmpty() ? "/" : path), text(recorded), text(now)));
         }
     }
 
@@ -324,7 +357,7 @@ final class ReplyComparison {
         if (inRecorded && inNow) {
             compareJson(path, recorded, now, answer);
         } else if (ignored.stream().noneMatch(p -> p.matcher(path).matches())) {
-            answer.add(new Difference("body " + path, inRecorded ? text(recorded) : NONE, inNow ? text(now) : NONE));
+            answer.add(new Difference(BODY + path, inRecorded ? text(recorded) : NONE, inNow ? text(now) : NONE));
         }
     }
 
