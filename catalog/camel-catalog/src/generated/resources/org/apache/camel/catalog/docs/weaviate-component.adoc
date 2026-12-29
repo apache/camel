@@ -18,7 +18,7 @@ The Weaviate Component provides support for interacting with the https://weaviat
 
 include::partial$maven-dependencies.adoc[]
 
-[summary="weaviate:collection names a Weaviate collection of objects with properties and a vector; the tables of options and headers",summary-hash=23052b89]
+[summary="weaviate:collection names a Weaviate collection of objects with properties and a vector; the tables of options and headers",summary-hash=891ac8c2]
 == URI format
 
 ----
@@ -28,13 +28,7 @@ weaviate:collection[?options]
 Where *collection* is the name of a Weaviate collection: a set of objects, each with properties and a vector.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-[summary="action option or CamelWeaviateAction header; YAML for CREATE_COLLECTION, CREATE with CamelWeaviateProperties, BM25_QUERY; vector body types",summary-hash=4150beb0]
+[summary="action option or CamelWeaviateAction header; YAML for CREATE_COLLECTION, CREATE with CamelWeaviateProperties, BM25_QUERY; vector body types",summary-hash=098b8a90]
 == Usage
 
 The `action` option of the endpoint, such as `weaviate:myCollection?action=BM25_QUERY`, or the `CamelWeaviateAction` header selects the operation; the header, when set, wins over the option. Without either, the producer fails. The weaviate:embeddings data type transformer runs before the endpoint, so it reads the header only. The routes below create a collection, add an object with its vector (the message body) and its properties (the `CamelWeaviateProperties` header), and run a keyword (BM25) search for the text in the message body:
@@ -99,3 +93,9 @@ The `action` option of the endpoint, such as `weaviate:myCollection?action=BM25_
 ----
 
 The vector of CREATE, UPDATE_BY_ID and QUERY is the message body, and the optional vector of HYBRID_QUERY is the `CamelWeaviateQueryVector` header. Either is a List of numbers, such as the List of Double a JSON array unmarshals to, or a `float[]` or a `double[]`; each number is converted to a float. Another body fails, and so does a List with an element that is not a number.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

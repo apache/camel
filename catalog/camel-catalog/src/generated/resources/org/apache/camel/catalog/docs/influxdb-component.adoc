@@ -38,7 +38,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="The influxdb://beanName URI, a connection bean in the registry used with the native Java driver; tables of options and headers",summary-hash=befe6a11]
+[summary="The influxdb://beanName URI, a connection bean in the registry used with the native Java driver; tables of options and headers",summary-hash=84b035b9]
 == URI format
 
 -------------------------------
@@ -46,12 +46,6 @@ influxdb://beanName?[options]
 -------------------------------
 
 The producer allows sending messages to an InfluxDB configured in the registry, using the native java driver.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="operation insert (default), query with camelInfluxDB.query header or query option, ping; query errors fail with CamelInfluxDbException",summary-hash=2110e90a]
 == Operations
@@ -65,7 +59,7 @@ InfluxDB answers a query it cannot run, such as a query on a database that does 
 result instead of an error status, so the client returns that result. An error in the result of the query, or of one
 of its statements, fails the exchange with a `CamelInfluxDbException` whose message holds the error of the server.
 
-[summary="Storing a point with influxdb://connectionBean and databaseName, in Java, XML and YAML",summary-hash=d4b2537c]
+[summary="Storing a point with influxdb://connectionBean and databaseName, in Java, XML and YAML",summary-hash=af7cbd50]
 == Example
 
 Below is an example route that stores a point into the db (taking the db name from the URI)
@@ -105,3 +99,9 @@ YAML::
               databaseName: myTimeSeriesDB
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

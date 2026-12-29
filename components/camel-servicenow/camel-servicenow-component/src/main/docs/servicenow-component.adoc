@@ -28,19 +28,13 @@ for this component:
 </dependency>
 ----
 
-[summary="servicenow://instanceName URI; options and headers tables; Fuji and Helsinki API mappings of CamelServiceNowResource, Action and ActionSubject",summary-hash=13d82260]
+[summary="servicenow://instanceName URI; options and headers tables; Fuji and Helsinki API mappings of CamelServiceNowResource, Action and ActionSubject",summary-hash=34f85912]
 == URI format
 
 ----
 servicenow://instanceName?[options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [[ServiceNow-Fuji]]
 [cols="10%a,10%a,10%a,70%a", options="header"]
@@ -128,7 +122,7 @@ http://wiki.servicenow.com/index.php?title=REST_API#Available_APIs[Fuji REST API
 https://docs.servicenow.com/bundle/helsinki-servicenow-platform/page/integrate/inbound-rest/reference/r_RESTResources.html[Helsinki REST API Documentation]
 ====
 
-[summary="Retrieve 10 incidents: Java with FluentProducerTemplate and ServiceNowConstants headers; YAML with CamelServiceNowAction and CamelServiceNowLimit",summary-hash=327dc9f5]
+[summary="Retrieve 10 incidents: Java with FluentProducerTemplate and ServiceNowConstants headers; YAML with CamelServiceNowAction and CamelServiceNowLimit",summary-hash=f6feb815]
 == Examples:
  
 ._Java-only: retrieving 10 Incidents with FluentProducerTemplate_
@@ -187,3 +181,9 @@ In YAML, the route sets the action and the limit as headers, and the resource an
         - log:
             message: "${body}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

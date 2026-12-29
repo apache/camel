@@ -36,7 +36,7 @@ https://docs.microsoft.com/azure/[Azure Documentation Portal].
 ----
 
 
-[summary="azure-cosmosdb://databaseName/containerName URI; which names the consumer and each producer operation level need; tables of options and headers",summary-hash=04307a65]
+[summary="azure-cosmosdb://databaseName/containerName URI; which names the consumer and each producer operation level need; tables of options and headers",summary-hash=7b40d28f]
 == URI Format
 
 [source,text]
@@ -50,12 +50,6 @@ of operation being requested in container level, e.g: readItem, then `databaseNa
 
 You can append query options to the URI in the following format, `?options=value&option2=value&`...
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Authentication, connection mode, async consumer and producer, consumer health check, and the producer operations by level",summary-hash=e3b0c442]
 == Usage
@@ -886,7 +880,7 @@ YAML::
 ----
 ====
 
-[summary="Run integration tests with mvn verify against a Floci AZ container; tests needing a real account, with -Dendpoint and -DaccessKey",summary-hash=bb911dd4]
+[summary="Run integration tests with mvn verify against a Floci AZ container; tests needing a real account, with -Dendpoint and -DaccessKey",summary-hash=2973a7d4]
 == Important Development Notes
 
 When developing on this component, in addition to the mocked unit tests,
@@ -911,3 +905,9 @@ mvn verify -Dendpoint={{dbaddress}} -DaccessKey={{accessKey}}
 ----
 
 Whereby `endpoint` is your Azure CosmosDB endpoint name and `accessKey` is the access key being generated from Azure CosmosDB portal.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

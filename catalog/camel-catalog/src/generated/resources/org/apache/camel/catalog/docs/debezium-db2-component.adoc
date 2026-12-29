@@ -65,7 +65,7 @@ for this component.
 </dependency>
 ----
 
-[summary="debezium-db2:name; the Db2 JDBC driver com.ibm.db2:jcc must be added (Camel CLI downloads it); tables of options and headers; Debezium links",summary-hash=93fe57f3]
+[summary="debezium-db2:name; the Db2 JDBC driver com.ibm.db2:jcc must be added (Camel CLI downloads it); tables of options and headers; Debezium links",summary-hash=daaec873]
 == URI format
 
 ----
@@ -89,12 +89,6 @@ The JDBC driver of Db2 is not included, as its license is not the Apache license
 The Camel CLI downloads the driver by itself when a route uses this component, and `camel export` adds it to the
 exported project.
 ====
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 For more information about configuration:
 https://debezium.io/documentation/reference/1.18/operations/embedded.html#engine-properties[https://debezium.io/documentation/reference/1.8/operations/embedded.html#engine-properties]
@@ -144,7 +138,7 @@ xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not ap
 [summary="A consumer route that logs Debezium events, their headers and the Struct schema",summary-hash=e3b0c442]
 == Examples
 
-[summary="Route logging CamelDebeziumIdentifier, CamelDebeziumSourceMetadata, CamelDebeziumOperation, Key, Before (Java, XML, YAML); Struct to Map; Schema",summary-hash=fadcbffe]
+[summary="Route logging CamelDebeziumIdentifier, CamelDebeziumSourceMetadata, CamelDebeziumOperation, Key, Before (Java, XML, YAML); Struct to Map; Schema",summary-hash=5646bbec]
 === Consuming events
 
 Here is a basic route that you can use to listen to Debezium events from the db2 connector:
@@ -242,3 +236,9 @@ This component is a thin wrapper around Debezium Engine as mentioned.
 Therefore, before using this component in production, you need to understand how Debezium works and how configurations can reflect the expected behavior.
 This is especially true in regard to https://debezium.io/documentation/reference/1.8/operations/embedded.html#_handling_failures[handling failures].
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

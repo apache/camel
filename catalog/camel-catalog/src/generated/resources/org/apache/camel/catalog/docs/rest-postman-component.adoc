@@ -38,7 +38,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
-[summary="rest-postman:[collectionSource#]requestId; classpath, file, http or cloud uid sources; request, folder or id selectors; option tables",summary-hash=c628432c]
+[summary="rest-postman:[collectionSource#]requestId; classpath, file, http or cloud uid sources; request, folder or id selectors; option tables",summary-hash=42dea28c]
 == URI format
 
 ----
@@ -64,12 +64,6 @@ the uid of a collection to fetch from the Postman cloud. It defaults to `postman
 This component's endpoint URI is lenient, which means that in addition to message headers you can specify a request's
 parameters as endpoint parameters. These will be constant for all subsequent invocations, so it makes sense to use
 this feature only for parameters that are indeed constant for all invocations.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer and consumer use: naming requests, invoking one request, running folders or collections, contract-first serving, variables",summary-hash=e3b0c442]
 == Usage
@@ -412,7 +406,7 @@ those on the delegate HTTP component instead. `collectionAuth=fail` rejects any 
 On the consumer side the collection's auth block describes what a client must present, and is *not* enforced. Use
 `oauthProfile`, or the delegate consumer component's own authentication, for that.
 
-[summary="apiContextPath serves the collection with auth blocks removed and secret variables, credential headers, cookies and URL passwords masked",summary-hash=f18befab]
+[summary="apiContextPath serves the collection with auth blocks removed and secret variables, credential headers, cookies and URL passwords masked",summary-hash=656b4d66]
 === Serving the collection document
 
 When `apiContextPath` is set, the collection is served on that path with the credentials removed or masked with `+***+`.
@@ -435,5 +429,11 @@ names such as `user` and `clientId`), or when it contains `token`, `password` or
 A value that is only a Postman variable reference, such as `+{{apiKey}}+` or `+Bearer {{token}}+`, is a placeholder and
 is served as it is, so a client can see which variable to provide. The variable it refers to is masked where the
 collection defines it, when it holds a literal value.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END
 
 include::spring-boot:partial$starter.adoc[]

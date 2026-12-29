@@ -28,7 +28,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
-[summary="alibaba-oss:bucketName URI; the operation option picks putObject, getObject, listObjects and so on; tables of options and headers",summary-hash=fe0f51ce]
+[summary="alibaba-oss:bucketName URI; the operation option picks putObject, getObject, listObjects and so on; tables of options and headers",summary-hash=a379de35]
 == URI Format
 
 ----
@@ -36,12 +36,6 @@ alibaba-oss:bucketName[?options]
 ----
 
 The `operation` query parameter selects the OSS operation to perform (for example `putObject`, `getObject`, `listObjects`).
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Supported operations, object naming, metadata and last-modified headers, listing, operation results, consumer and streaming",summary-hash=e3b0c442]
 == Usage
@@ -308,7 +302,7 @@ YAML::
 ----
 ====
 
-[summary="getObject with includeBody=false and stream caching disabled, written to a file without loading into memory; Java and YAML",summary-hash=60dae9af]
+[summary="getObject with includeBody=false and stream caching disabled, written to a file without loading into memory; Java and YAML",summary-hash=4f3d1da9]
 === Get a large object as a stream
 
 With `includeBody=false` and stream caching disabled for the route, `getObject` gives the stream of the object, and the file producer writes it to a file named after its key, without reading the object into memory:
@@ -347,3 +341,9 @@ YAML::
             uri: file:/data/objects
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

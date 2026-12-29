@@ -18,13 +18,6 @@ The OpenShift Build Config component is one of xref:kubernetes-summary.adoc[Kube
 provides a producer to execute Openshift Build Configs operations.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
 [summary="Producer operations and how they pick the namespace and label selector headers",summary-hash=e3b0c442]
 == Usage
 
@@ -42,7 +35,7 @@ Without a namespace, `listBuildConfigs` and `listBuildConfigsByLabels` list the 
 [summary="Producer examples listing build configs, all or by labels",summary-hash=e3b0c442]
 == Examples
 
-[summary="listBuildConfigs route in Java, XML and YAML; listBuildConfigsByLabels in Java with a Map in CamelKubernetesBuildConfigsLabels",summary-hash=0e2832af]
+[summary="listBuildConfigs route in Java, XML and YAML; listBuildConfigsByLabels in Java with a Map in CamelKubernetesBuildConfigsLabels",summary-hash=b4b9778f]
 === Openshift Build Configs Producer Examples
 
 - `listBuilds`: this operation lists the build configs on an Openshift cluster
@@ -105,4 +98,8 @@ from("direct:listByLabels")
 
 This operation returns a list of build configs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
 
-
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

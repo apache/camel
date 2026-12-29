@@ -35,7 +35,7 @@ for this component:
     </dependency>
 ----
 
-[summary="wasm:module loads the .wasm resource from classpath:, file: or http:; use a static URI, not toD, pick modules with Choice; tables of options",summary-hash=de60175c]
+[summary="wasm:module loads the .wasm resource from classpath:, file: or http:; use a static URI, not toD, pick modules with Choice; tables of options",summary-hash=fbe692cc]
 == URI format
 
 ----
@@ -50,12 +50,6 @@ WARNING: Use a static URI. With a dynamic one, such as `toD("wasm:${header.modul
 program that runs, including a module downloaded from an `http:` location, and the module is loaded and parsed again
 for every new URI (0.2 to 0.4 seconds for a Go program). To choose between known modules, use a
 xref:eips:choice-eip.adoc[Choice] with one static `wasm` endpoint per module.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Writing and running WASI modules: access to stdin, args and env, limits, errors, the body after a failure, and compile=true performance",summary-hash=e3b0c442]
 == Usage
@@ -274,7 +268,7 @@ Endive also has a https://endive.run/docs/execution/build-time-compiler[build-ti
 built, so that nothing is compiled when it runs. The `wasm` endpoint does not use such classes: it loads the module
 from its location, and interprets it or compiles it as described above.
 
-[summary="Java, XML and YAML routes running upper.wasm with timeout and maxMemoryPages; Java and YAML with args, environment.LOG_LEVEL and environmentHeaders",summary-hash=3fe29cb3]
+[summary="Java, XML and YAML routes running upper.wasm with timeout and maxMemoryPages; Java and YAML with args, environment.LOG_LEVEL and environmentHeaders",summary-hash=0b5f9d41]
 == Examples
 
 A route that upper-cases the message body with the module `upper.wasm` from the classpath:
@@ -346,3 +340,9 @@ YAML::
             uri: kafka:normalized-orders
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

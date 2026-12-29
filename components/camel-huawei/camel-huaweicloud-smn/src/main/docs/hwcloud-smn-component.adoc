@@ -29,7 +29,7 @@ for this component:
 </dependency>
 ----
 
-[summary="The hwcloud-smn:service URI to send a notification; the tables of component options, endpoint options and headers",summary-hash=8b881770]
+[summary="The hwcloud-smn:service URI to send a notification; the tables of component options, endpoint options and headers",summary-hash=198d5a20]
 == URI format
 
 To send a notification.
@@ -37,13 +37,6 @@ To send a notification.
 ----
 hwcloud-smn:service[?options]
 ----
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Producer details: exchange properties read and set, message body, services and operations, route examples, ServiceKeys bean",summary-hash=e3b0c442]
@@ -195,7 +188,7 @@ from("direct:triggerRoute")
 .to("hwcloud-smn:publishMessageService?operation=publishAsTemplatedMessage&accessKey=*********&secretKey=********&projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&region=cn-north-4")
 ----
 
-[summary="Keep accessKey and secretKey out of the URI with a ServiceKeys bean in the registry, referenced by the serviceKeys option",summary-hash=80719312]
+[summary="Keep accessKey and secretKey out of the URI with a ServiceKeys bean in the registry, referenced by the serviceKeys option",summary-hash=cd2ca0a4]
 === Using ServiceKey configuration Bean
 
 Access key and secret keys are required to authenticate against cloud smn service. You can avoid having them being exposed
@@ -220,3 +213,9 @@ from("direct:triggerRoute")
  .setProperty(SmnProperties.NOTIFICATION_TTL, constant(60))
  .to("hwcloud-smn:publishMessageService?operation=publishAsTextMessage&projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&region=cn-north-4&serviceKeys=#myServiceKeyConfig")
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

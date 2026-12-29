@@ -30,7 +30,7 @@ for this component:
 </dependency>
 ----
 
-[summary="string-template:templateName, a classpath resource or the URL of a remote template; the tables of options and headers",summary-hash=fb5bc6f6]
+[summary="string-template:templateName, a classpath resource or the URL of a remote template; the tables of options and headers",summary-hash=130c5653]
 == URI format
 
 ----
@@ -39,13 +39,6 @@ string-template:templateName[?options]
 
 Where *templateName* is the classpath-local URI of the template to
 invoke; or the complete URL of the remote template.
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Headers, attributes from the exchange, hot reloading, dynamic templates and a custom attribute map",summary-hash=e3b0c442]
@@ -161,7 +154,7 @@ YAML::
 ----
 ====
 
-[summary="A StringTemplate order confirmation email using headers.lastName, headers.firstName, headers.item and body in angle brackets",summary-hash=abe2066b]
+[summary="A StringTemplate order confirmation email using headers.lastName, headers.firstName, headers.item and body in angle brackets",summary-hash=dabcc750]
 === The Email Example
 
 In this sample, we want to use a string template to send an order
@@ -176,3 +169,9 @@ Thanks for the order of <headers.item>.
 Regards Camel Riders Bookstore
 <body>
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

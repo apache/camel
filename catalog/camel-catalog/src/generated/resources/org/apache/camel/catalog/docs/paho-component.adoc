@@ -31,7 +31,7 @@ for this component:
 </dependency>
 ----
 
-[summary="paho:topic with options; the tables of component and endpoint options and headers",summary-hash=063fd8d1]
+[summary="paho:topic with options; the tables of component and endpoint options and headers",summary-hash=f69c97fb]
 == URI format
 
 ----
@@ -39,13 +39,6 @@ paho:topic[?options]
 ----
 
 Where `topic` is the name of the topic.
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Payload handling of the Paho component: binary byte[] payloads by default and Camel type conversion",summary-hash=e3b0c442]
@@ -83,7 +76,7 @@ producerTemplate.sendBody("paho:topic", payload);
 ----
 
 
-[summary="Consume from a local or remote broker (brokerUrl), produce, and set a dynamic topic with CamelPahoOverrideTopic; Java, XML and YAML",summary-hash=fe4481f9]
+[summary="Consume from a local or remote broker (brokerUrl), produce, and set a dynamic topic with CamelPahoOverrideTopic; Java, XML and YAML",summary-hash=aaa74409]
 == Examples
 
 For example, the following snippet reads messages from the MQTT broker
@@ -235,3 +228,9 @@ YAML::
             uri: paho:some/target/queue
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

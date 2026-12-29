@@ -63,7 +63,7 @@ for this component.
 </dependency>
 ----
 
-[summary="debezium-mysql:name URI; add the mysql-connector-j dependency (the Camel CLI downloads it); options and headers tables; Debezium property links",summary-hash=d1454a3c]
+[summary="debezium-mysql:name URI; add the mysql-connector-j dependency (the Camel CLI downloads it); options and headers tables; Debezium property links",summary-hash=d6f9cc2d]
 == URI format
 
 ----
@@ -86,12 +86,6 @@ Due to licensing issues, you will need to add the dependency for `mysql-connecto
 The Camel CLI downloads the driver by itself when a route uses this component, and `camel export` adds it to the
 exported project.
 ====
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 For more information about configuration:
 https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine-properties[https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine-properties]
@@ -141,7 +135,7 @@ xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not ap
 [summary="Consuming MySQL change events and reading their headers, Struct and Schema",summary-hash=e3b0c442]
 == Examples
 
-[summary="Route logging CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before, DdlSQL (Java, XML, YAML); Struct to Map converter, Struct schema",summary-hash=9445e1eb]
+[summary="Route logging CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before, DdlSQL (Java, XML, YAML); Struct to Map converter, Struct schema",summary-hash=55588371]
 === Consuming events
 
 Here is a basic route that you can use to listen to Debezium events from MySQL connector.
@@ -245,3 +239,8 @@ Therefore, before using this component in production, you need to understand how
 This is especially true in regard to https://debezium.io/documentation/reference/1.9/operations/embedded.html#_handling_failures[handling failures].
 ====
 
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

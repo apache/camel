@@ -30,7 +30,7 @@ for this component:
 </dependency>
 ----
 
-[summary="velocity:templateName, classpath or file URL; tables of options and headers; headers set in the template, $headers.put, allowContextMapAll",summary-hash=4162ac2f]
+[summary="velocity:templateName, classpath or file URL; tables of options and headers; headers set in the template, $headers.put, allowContextMapAll",summary-hash=4c5348e7]
 == URI format
 
 ----
@@ -41,12 +41,6 @@ Where *templateName* is the classpath-local URI of the template to
 invoke; or the complete URL of the remote template (e.g.:
 `\file://folder/myfile.vm`).
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 Headers set during the Velocity evaluation are kept on the message, so a
 template can return values to the route as headers.
@@ -489,7 +483,7 @@ YAML::
 ----
 ====
 
-[summary="Order confirmation letter.vm template using headers and body, with a Java unit test and MockEndpoint assertions",summary-hash=954a115d]
+[summary="Order confirmation letter.vm template using headers and body, with a Java unit test and MockEndpoint assertions",summary-hash=23cddd06]
 === The Email Example
 
 In this sample, we want to use Velocity templating for an order
@@ -536,3 +530,9 @@ And the java code (from an unit test):
         .to("velocity:org/apache/camel/component/velocity/letter.vm")
         .to("mock:result");
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

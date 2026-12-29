@@ -23,7 +23,7 @@ Vector stores enable:
 * Metadata-based filtering
 * Document management (add, upsert, delete)
 
-[summary="spring-ai-vector-store:storeId URI, where storeId names the endpoint; the tables of options and headers",summary-hash=fbcb623c]
+[summary="spring-ai-vector-store:storeId URI, where storeId names the endpoint; the tables of options and headers",summary-hash=9c06246a]
 == URI format
 
 ----
@@ -32,12 +32,6 @@ spring-ai-vector-store:storeId[?options]
 
 Where *storeId* can be any string to uniquely identify the endpoint
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The ADD, UPSERT, DELETE and SIMILARITY_SEARCH operations, and when to choose ADD or UPSERT",summary-hash=ce936174]
 == Operations
@@ -531,10 +525,16 @@ from("direct:start")
 
 IMPORTANT: Make sure your vector store is configured with an embedding model to enable automatic embedding generation when using the ADD operation with text input.
 
-[summary="topK, similarityThreshold, filterExpression (SIMILARITY_SEARCH only) and searchByVector with their defaults",summary-hash=7835d17c]
+[summary="topK, similarityThreshold, filterExpression (SIMILARITY_SEARCH only) and searchByVector with their defaults",summary-hash=9fa2259b]
 === Search Parameters
 
 * `topK` - Maximum number of results (default: 5)
 * `similarityThreshold` - Minimum similarity score 0-1 (default: 0.0)
 * `filterExpression` - Metadata-based filter expression (SIMILARITY_SEARCH only, DELETE does not use it)
 * `searchByVector` - Search with the `float[]` body instead of the text of the `CamelSpringAiEmbeddingInputText` header (default: false)
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

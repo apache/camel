@@ -35,18 +35,12 @@ Maven users will need to add the following dependency to their `pom.xml`.
 where `${camel-version`} must be replaced by the actual version of Camel.
 
 
-[summary="The openstack-glance URI with the host URL; the tables of options and headers",summary-hash=5cfd9691]
+[summary="The openstack-glance URI with the host URL; the tables of options and headers",summary-hash=77e921d6]
 == URI Format
 
 ----------------------------
 openstack-glance://hosturl[?options]
 ----------------------------
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Table of operations: reserve, create, update, upload, get, getAll and delete of images",summary-hash=eba353c2]
 == Usage
@@ -70,7 +64,7 @@ include::partial$component-endpoint-headers.adoc[]
 |`delete` | Delete the image.
 |=========================================================================
 
-[summary="YAML route listing images with getAll against the Keystone address; username, password and project as property placeholders",summary-hash=f7eeedcf]
+[summary="YAML route listing images with getAll against the Keystone address; username, password and project as property placeholders",summary-hash=b49c44f4]
 === Example
 
 The following route lists the images.
@@ -92,3 +86,9 @@ The endpoint is the address of the identity service (Keystone), and the credenti
         - log:
             message: "Found ${body.size()} images"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

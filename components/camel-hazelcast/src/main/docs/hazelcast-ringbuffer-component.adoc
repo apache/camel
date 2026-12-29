@@ -18,13 +18,6 @@ The http://www.hazelcast.com/[Hazelcast] ringbuffer component is one of Camel Ha
 Ringbuffer is a distributed data structure where the data is stored in a ring-like structure. You can think of it as a circular array with a certain capacity. 
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
 [summary="The producer operations: add, readOnceHead, readOnceTail, remainingCapacity and capacity",summary-hash=25871528]
 == ringbuffer cache producer 
 
@@ -82,7 +75,7 @@ YAML::
 ----
 ====
 
-[summary="Reading the head item with CamelHazelcastOperationType=readOnceHead and sending it to seda, in Java, XML and YAML",summary-hash=82e60e1c]
+[summary="Reading the head item with CamelHazelcastOperationType=readOnceHead and sending it to seda, in Java, XML and YAML",summary-hash=77508d64]
 === Example for *readonce from head*:
 
 [tabs]
@@ -128,3 +121,9 @@ YAML::
             uri: seda:out
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -36,19 +36,12 @@ for this component:
 </dependency>
 ----
 
-[summary="The whatsapp:phoneNumberId URI; the tables of options and headers",summary-hash=14acb1ec]
+[summary="The whatsapp:phoneNumberId URI; the tables of options and headers",summary-hash=4fc3114c]
 == URI format
 
 ----
 whatsapp:phoneNumberId[?options]
 ----
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="The WhatsApp component supports only producer endpoints",summary-hash=5575c2b3]
@@ -107,7 +100,7 @@ In YAML, a Groovy expression builds the request:
 
 For more information you can refer to https://developers.facebook.com/docs/whatsapp/cloud-api/reference[Cloud API Reference], Supported API are: https://developers.facebook.com/docs/whatsapp/cloud-api/reference/messages[Messages] and https://developers.facebook.com/docs/whatsapp/cloud-api/reference/media[Media]
 
-[summary="webhook:whatsapp with camel-netty-http; webhookVerifyToken, webhookSecret checks X-Hub-Signature-256 (403), webhookVerification=false",summary-hash=d90c6a8e]
+[summary="webhook:whatsapp with camel-netty-http; webhookVerifyToken, webhookSecret checks X-Hub-Signature-256 (403), webhookVerification=false",summary-hash=ff21345a]
 === Webhook Mode
 
 The WhatsApp component supports usage in the *webhook mode* using the *camel-webhook* component.
@@ -163,3 +156,9 @@ HTTP 200. A webhook route without `webhookSecret` fails to start. To accept the 
 signature, for example in development, set `webhookVerification` to `false`.
 
 Refer to the xref:webhook-component.adoc[camel-webhook component] documentation for instructions on how to set it.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -27,7 +27,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="xmpp URI with login, hostname, port and participant; room and private chats, producer and consumer; tables of options and headers",summary-hash=39af81aa]
+[summary="xmpp URI with login, hostname, port and participant; room and private chats, producer and consumer; tables of options and headers",summary-hash=003f1618]
 == URI format
 
 ------------------------------------------------------
@@ -40,12 +40,6 @@ conversations. +
 from XMPP or send messages to XMPP). Consumer mode supports rooms
 starting.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Shared connections, STARTTLS and certificates, which chat messages a consumer receives, and headers with Subject and Language",summary-hash=e3b0c442]
 == Usage
@@ -108,7 +102,7 @@ headers.
 The *Subject* and *Language* of the XMPP message are also set if they
 are provided as IN headers.
 
-[summary="URIs to join a room or chat with a user; timer producer, private chat and room consumers, short room name, Google serviceName; Java, XML, YAML",summary-hash=a471b38b]
+[summary="URIs to join a room or chat with a user; timer producer, private chat and room consumers, short room name, Google serviceName; Java, XML, YAML",summary-hash=610e256b]
 == Examples
 
 User `superman` to join room `krypton` at `jabber` server with password,
@@ -328,3 +322,9 @@ YAML::
 ====
 
  
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -29,7 +29,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="The mvel URI names the template on the classpath or a remote URL such as file://; the tables of options and headers",summary-hash=d94b51e8]
+[summary="The mvel URI names the template on the classpath or a remote URL such as file://; the tables of options and headers",summary-hash=03bc68a1]
 == URI format
 
 ---------------------------
@@ -39,12 +39,6 @@ mvel:templateName[?options]
 Where *templateName* is the classpath-local URI of the template to
 invoke; or the complete URL of the remote template (e.g.: `\file://folder/myfile.mvel`).
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The MVEL context entries, hot reloading of templates and dynamic templates from headers",summary-hash=e3b0c442]
 == Usage
@@ -93,7 +87,7 @@ location for a template, or the template content itself. If any of these
 headers is set, and the endpoint has `allowTemplateFromHeader=true`, then Camel uses this
 over the endpoint configured resource. This allows you to provide a dynamic template at runtime.
 
-[summary="mvel response template in Java, XML, YAML; CamelMvelResourceUri and CamelMvelTemplate headers with allowTemplateFromHeader=true",summary-hash=3d20355f]
+[summary="mvel response template in Java, XML, YAML; CamelMvelResourceUri and CamelMvelTemplate headers with allowTemplateFromHeader=true",summary-hash=2994e7d8]
 == Examples
 
 For example, you could use something like
@@ -227,3 +221,9 @@ YAML::
               allowTemplateFromHeader: true
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

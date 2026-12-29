@@ -31,7 +31,7 @@ for this component:
 </dependency>
 ----
 
-[summary="apicurio-registry:groupId/artifactId URI, both optional; group IDs with a slash via CamelApicurioRegistryGroupId; tables of options and headers",summary-hash=e3191963]
+[summary="apicurio-registry:groupId/artifactId URI, both optional; group IDs with a slash via CamelApicurioRegistryGroupId; tables of options and headers",summary-hash=5e4ae646]
 == URI format
 
 ----
@@ -44,12 +44,6 @@ operations that do not require them (e.g., `searchArtifacts`, `createGroup`).
 The first `/` separates the group ID from the artifact ID. Group IDs containing `/`
 cannot be represented in the URI path. Producers can instead supply the group ID using
 the `CamelApicurioRegistryGroupId` header, which overrides the URI value.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="createArtifact, updateArtifact, deleteArtifact, getArtifactContent, listVersions, validate, testCompatibility; content type detection; result headers",summary-hash=d3319d81]
 == Producer Operations
@@ -286,7 +280,7 @@ For HTTPS registries that use a private CA or require client certificates (mTLS)
 `sslContextParameters`. Use `proxyHost`, `proxyPort`, `proxyUsername` and `proxyPassword` to go
 through an HTTP proxy. Both settings also apply to the OAuth2 token endpoint.
 
-[summary="No HTTP redirects; producer is blocking, not on a Vert.x event loop; authType none, basic or oidc with tokenEndpoint, clientId, clientSecret",summary-hash=aab8b683]
+[summary="No HTTP redirects; producer is blocking, not on a Vert.x event loop; authType none, basic or oidc with tokenEndpoint, clientId, clientSecret",summary-hash=44e58652]
 == Authentication
 
 The component never follows HTTP redirects, so credentials are never sent to another host. Configure
@@ -313,3 +307,9 @@ from("direct:secured")
         + "&tokenEndpoint=http://keycloak:8080/realms/registry/protocol/openid-connect/token"
         + "&clientId=registry-client&clientSecret=secret");
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

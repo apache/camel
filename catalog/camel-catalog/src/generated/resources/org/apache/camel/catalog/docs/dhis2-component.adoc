@@ -26,18 +26,12 @@ Maven users will need to add the following dependency to their `+pom.xml+`.
 </dependency>
 ----
 
-[summary="dhis2://operation/method URI; tables of options and headers; Camel-prefixed headers override call parameters, removeHeaders for untrusted senders",summary-hash=dc7728c5]
+[summary="dhis2://operation/method URI; tables of options and headers; Camel-prefixed headers override call parameters, removeHeaders for untrusted senders",summary-hash=fb7772e6]
 == URI Format
 
 ....
 dhis2://operation/method[?options]
 ....
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [NOTE]
 ====
@@ -59,7 +53,7 @@ resource with the delete.
 The `get/collection` consumer sends one message per item of the collection, a `Dhis2Resource`, which is a `Map` of
 the JSON fields of the item.
 
-[summary="get/resource, get/collection with arrayName, fields, filter; post, put, delete, resourceTables/analytics, client bean, CamelDhis2.queryParams",summary-hash=03656d2b]
+[summary="get/resource, get/collection with arrayName, fields, filter; post, put, delete, resourceTables/analytics, client bean, CamelDhis2.queryParams",summary-hash=2afe9a30]
 == Examples
 
 * Fetch an organisation unit by ID:
@@ -481,3 +475,9 @@ YAML::
               client: "#dhis2Client"
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -29,7 +29,7 @@ for this component:
 </dependency>
 ----
 
-[summary="thymeleaf:templateName via the resolver; classpath:, file: or ref: names with templateMode; tables of options; headers set in a template stay",summary-hash=6f951500]
+[summary="thymeleaf:templateName via the resolver; classpath:, file: or ref: names with templateMode; tables of options; headers set in a template stay",summary-hash=4e8a18ce]
 == URI format
 
 ----
@@ -46,12 +46,6 @@ itself and renders it with the `templateMode` option, whatever the resolver, exc
 thymeleaf:classpath:templates/letter.html?templateMode=TEXT
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 Headers set during the Thymeleaf evaluation stay on the message,
 thus making it possible to return values from Thymeleaf to the Message.
@@ -402,7 +396,7 @@ YAML::
 ----
 ====
 
-[summary="An order confirmation letter template using headers.lastName, headers.firstName, headers.item and body, with a Java unit test and route",summary-hash=55ab2c23]
+[summary="An order confirmation letter template using headers.lastName, headers.firstName, headers.item and body, with a Java unit test and route",summary-hash=dcd00851]
 === The Email Example
 
 In this sample, we want to use Thymeleaf templating for an order
@@ -449,3 +443,9 @@ And the java code (from a unit test):
         .to("thymeleaf:org/apache/camel/component/thymeleaf/letter.txt")
         .to("mock:result");
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

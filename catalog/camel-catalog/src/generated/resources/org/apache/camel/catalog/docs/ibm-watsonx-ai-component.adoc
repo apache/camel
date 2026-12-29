@@ -34,7 +34,7 @@ To use this component, you need:
 4. A project ID or deployment space ID
 5. (optional) IBM Content Object Storage connection to watsonx
 
-[summary="ibm-watsonx-ai:label URI with query options; the tables of options and headers",summary-hash=0d3dd486]
+[summary="ibm-watsonx-ai:label URI with query options; the tables of options and headers",summary-hash=c752399a]
 == URI Format
 
 ----
@@ -44,12 +44,6 @@ ibm-watsonx-ai:label[?options]
 You can append query options to the URI in the following format:
 
 `?option=value&option2=value&...`
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="apiKey (or oauthProfile, authenticator), regional baseUrl, projectId or spaceId, modelId; documentConnectionId, documentBucket, cosUrl, wxUrl",summary-hash=b0927f51]
 == Required watsonx.ai component options
@@ -498,7 +492,7 @@ The Connection ID is what you use for the `documentConnectionId` and `resultConn
 * For more information about how to create the *IBM Cloud Object Storage connection*, see the https://dataplatform.cloud.ibm.com/docs/content/wsj/manage-data/conn-cos.html?context=wx&locale=en[IBM watsonx.ai COS connection documentation].
 * To find the *bucket name* and COS endpoint for your region, see the https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-endpoints[IBM Cloud Object Storage buckets documentation].
 
-[summary="Maven dependency camel-ibm-watsonx-ai; brings watsonx-ai-jackson3, do not add watsonx-ai-jackson2",summary-hash=4c446fcc]
+[summary="Maven dependency camel-ibm-watsonx-ai; brings watsonx-ai-jackson3, do not add watsonx-ai-jackson2",summary-hash=ade89040]
 == Dependencies
 
 Maven users will need to add the following dependency to their `pom.xml`.
@@ -521,3 +515,9 @@ The component brings the JSON binding of the watsonx.ai SDK for Jackson 3 (`com.
 The SDK accepts exactly one binding, so do not add `com.ibm.watsonx:watsonx-ai-jackson2` as well.
 
 // TODO restore once Spring Boot partials are released
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

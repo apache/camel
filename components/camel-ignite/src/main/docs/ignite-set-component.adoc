@@ -19,13 +19,7 @@ The Ignite Sets endpoint is one of camel-ignite endpoints that allows you to int
 `ADD`, `CONTAINS`, `REMOVE` and `RETAIN_ALL` use the body as the element, and fail without a body.
 The operation is the `operation` option, or the `CamelIgniteSetsOperation` header; without either, the producer fails.
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-[summary="Ignite node via ignite-configuration in application.properties, --add-opens on Java 17+; YAML route with operation ADD then SIZE on a set",summary-hash=4b2c79ca]
+[summary="Ignite node via ignite-configuration in application.properties, --add-opens on Java 17+; YAML route with operation ADD then SIZE on a set",summary-hash=40730fa6]
 == Usage
 
 The component needs an Ignite node: xref:ignite-summary.adoc[Ignite] describes the ways to give it one.
@@ -57,3 +51,9 @@ camel.component.ignite-set.ignite-configuration = #class:org.apache.ignite.confi
         - log:
             message: "Pages visited: ${body}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

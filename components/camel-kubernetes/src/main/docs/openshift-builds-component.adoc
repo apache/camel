@@ -18,13 +18,6 @@ The Openshift Builds component is one of xref:kubernetes-summary.adoc[Kubernetes
 provides a producer to execute Openshift builds operations.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
 [summary="Producer operations listBuilds, listBuildsByLabels, getBuild and how the namespace and label headers are used",summary-hash=e3b0c442]
 == Usage
 
@@ -42,7 +35,7 @@ Without a namespace, `listBuilds` and `listBuildsByLabels` list the builds of al
 [summary="Producer examples of listing OpenShift builds, all or by labels",summary-hash=e3b0c442]
 == Examples
 
-[summary="listBuilds route in Java, XML and YAML; listBuildsByLabels in Java with a Map in the CamelKubernetesBuildsLabels header",summary-hash=4aa2110f]
+[summary="listBuilds route in Java, XML and YAML; listBuildsByLabels in Java with a Map in the CamelKubernetesBuildsLabels header",summary-hash=01744232]
 === Openshift Builds Producer Examples
 
 - `listBuilds`: this operation lists the builds on an Openshift cluster
@@ -105,4 +98,8 @@ from("direct:listByLabels")
 
 This operation returns a list of builds from your cluster using a label selector (with key1 and key2, with value value1 and value2)
 
-
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

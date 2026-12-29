@@ -29,7 +29,7 @@ for this component:
 </dependency>
 ----
 
-[summary="The http URI with hostname, port and resourceUri; default ports 80 and 443; the tables of options and headers",summary-hash=d240a97c]
+[summary="The http URI with hostname, port and resourceUri; default ports 80 and 443; the tables of options and headers",summary-hash=2d4bb5e5]
 == URI format
 
 ----
@@ -38,12 +38,6 @@ http:hostname[:port][/resourceUri][?options]
 
 Will by default use port 80 for HTTP and 443 for HTTPS.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer details: HTTP method, request body and headers, response, URIs and queries, timeouts, proxy, auth, OAuth2, SSL",summary-hash=e3b0c442]
 == Usage
@@ -1593,7 +1587,7 @@ camel.component.https.use-global-ssl-context-parameters=true
 When the component or the endpoint has a `clientConnectionManager`, Camel uses that connection manager as it is, and
 `sslContextParameters` is not applied.
 
-[summary="CamelHttpUri, CamelHttpPath, CamelHttpQuery, CamelHttpMethod from a consumer change the call; removeHeaders, skipControlHeaders, bridgeEndpoint",summary-hash=96bf74c1]
+[summary="CamelHttpUri, CamelHttpPath, CamelHttpQuery, CamelHttpMethod from a consumer change the call; removeHeaders, skipControlHeaders, bridgeEndpoint",summary-hash=d910edf2]
 == Removing http protocol headers in the Camel Message
 
 The HTTP consumers put the request line of the incoming request on the message as headers. This applies to
@@ -1663,3 +1657,9 @@ YAML::
 ----
 
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

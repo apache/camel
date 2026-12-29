@@ -60,7 +60,7 @@ component, for example with
 `camel.component.google-speech-to-text.serviceAccountKey=file:/home/user/Downloads/my-key.json`.
 
 
-[summary="google-speech-to-text://operation URI with query options; recognize example in Java, XML, YAML; tables of options and headers",summary-hash=509b2069]
+[summary="google-speech-to-text://operation URI with query options; recognize example in Java, XML, YAML; tables of options and headers",summary-hash=0ae2edaf]
 == URI Format
 
 ----
@@ -106,13 +106,6 @@ YAML::
               serviceAccountKey: file:/home/user/Downloads/my-key.json
 ----
 ====
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Message body, the recognize operation and its header override, a custom SpeechClient, and recognize examples",summary-hash=e3b0c442]
@@ -175,7 +168,7 @@ YAML::
 ----
 ====
 
-[summary="recognize with encoding LINEAR16 or FLAC, sampleRateHertz, languageCode; RecognizeRequest with pojoRequest; operation header; response object header",summary-hash=f12a9369]
+[summary="recognize with encoding LINEAR16 or FLAC, sampleRateHertz, languageCode; RecognizeRequest with pojoRequest; operation header; response object header",summary-hash=fad38a89]
 === Google Cloud Speech To Text Producer Operation examples
 
 - `recognize`: this operation transcribes audio data to text. The message body should contain the audio data as a `byte[]`.
@@ -355,3 +348,9 @@ YAML::
             uri: mock:result
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

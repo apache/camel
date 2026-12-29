@@ -24,7 +24,7 @@ signed up to use Amazon EKS. More information is available at
 https://aws.amazon.com/eks/[Amazon EKS].
 
 
-[summary="The aws2-eks://label URI with query options; tables of options and headers; eksClient in the registry or accessKey and secretKey required",summary-hash=49dfcaea]
+[summary="The aws2-eks://label URI with query options; tables of options and headers; eksClient in the registry or accessKey and secretKey required",summary-hash=7a30c9dd]
 == URI Format
 
 ----
@@ -34,13 +34,6 @@ aws2-eks://label[?options]
 You can append query options to the URI in the following format:
 
 `?options=value&option2=value&...`
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 Required EKS component options
@@ -142,7 +135,7 @@ from("direct:start")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
-[summary="The camel-aws2-eks Maven dependency for pom.xml",summary-hash=b0a07630]
+[summary="The camel-aws2-eks Maven dependency for pom.xml",summary-hash=32d0a2ab]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.
@@ -159,3 +152,9 @@ Maven users will need to add the following dependency to their pom.xml.
 ----
 
 where `$\{camel-version}` must be replaced by the actual version of Camel.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

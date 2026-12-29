@@ -35,7 +35,7 @@ for this component:
 </dependency>
 ----
 
-[summary="The dns://operation form; the tables of component options, endpoint options and headers",summary-hash=d40333fd]
+[summary="The dns://operation form; the tables of component options, endpoint options and headers",summary-hash=1673a571]
 == URI format
 
 The URI scheme for a DNS component is as follows
@@ -44,12 +44,6 @@ The URI scheme for a DNS component is as follows
 dns://operation[?options]
 -------------------------
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The ip, lookup and dig operations in Java, XML and YAML, and DnsActivationPolicy to start and stop routes by DNS state",summary-hash=e3b0c442]
 == Examples
@@ -182,7 +176,7 @@ the query, such as `MX`, and defaults to `A` when it is not set or not a known t
 `"CamelDnsClass"` header sets the DNS class, and defaults to `IN`.
 
 
-[summary="DnsActivationPolicy starts or stops routes when hostname resolves to resolvesTo, for region failover; ttl, stopRoutesOnException; Java, XML, YAML",summary-hash=1284c14a]
+[summary="DnsActivationPolicy starts or stops routes when hostname resolves to resolvesTo, for region failover; ttl, stopRoutesOnException; Java, XML, YAML",summary-hash=34d8fba6]
 === Dns Activation Policy
 
 The `DnsActivationPolicy` can be used to dynamically start and stop routes based on dns state.
@@ -240,3 +234,9 @@ YAML::
             uri: "..."
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

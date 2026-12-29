@@ -34,7 +34,7 @@ Since RocketMQ 5.x API is compatible with 4.x, this component works with both Ro
 Users could change RocketMQ dependencies on their own.
 ====
 
-[summary="rocketmq:topicName names the topic to send to or subscribe to; push consumer by default; the tables of options and headers",summary-hash=fed458ff]
+[summary="rocketmq:topicName names the topic to send to or subscribe to; push consumer by default; the tables of options and headers",summary-hash=769390da]
 == URI format
 
 ----
@@ -45,12 +45,6 @@ The topic name determines the topic to which the produced
 messages will be sent to. In the case of consumers, the topic name 
 determines the topic will be subscribed.
 This component uses RocketMQ push consumer by default.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Request-reply over a reply topic, and how the consumer acknowledges or redelivers failed messages",summary-hash=e3b0c442]
 == Usage
@@ -91,7 +85,7 @@ an increasing delay, up to the maximum reconsume times of the consumer group (16
 goes to the dead letter queue of the consumer group. To acknowledge a message whose processing failed, handle the
 exception in the route, for example with `onException(...).handled(true)`.
 
-[summary="Topic to topic routes with namesrvAddr and groups; CamelRocketMQOverrideTopicName, OverrideTag, OverrideMessageKey headers; Java, XML, YAML",summary-hash=0a9269ef]
+[summary="Topic to topic routes with namesrvAddr and groups; CamelRocketMQOverrideTopicName, OverrideTag, OverrideMessageKey headers; Java, XML, YAML",summary-hash=9cc46ab1]
 == Examples
 
 Receive messages from a topic named `from_topic`, route to `to_topic`.
@@ -199,3 +193,9 @@ YAML::
             uri: log:RocketRoute?showAll=true
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -17,13 +17,6 @@ Camel component for the https://developer.wordpress.org/rest-api/reference/[Word
 Currently only the **Posts** and **Users** operations are supported.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
 Most of the parameters
 needed when performing a read operation mirrors from the official https://developer.wordpress.org/rest-api/reference/[API].
 When performing search operations, the `criteria.` prefix is needed.
@@ -106,7 +99,7 @@ as the `Post` or `User` that WordPress answers (for example `first_name` for a u
 It is converted to the `Post` or `User` class with Jackson.
 Any other body fails with an `InvalidPayloadException`.
 
-[summary="Write operations need an authenticated user; only Basic Authentication with the Basic-Auth plugin, user and password options; use TLS",summary-hash=4bd3c360]
+[summary="Write operations need an authenticated user; only Basic Authentication with the Basic-Auth plugin, user and password options; use TLS",summary-hash=8e3c7759]
 === Authentication
 
 Producers that perform write operations, e.g., creating a new post,
@@ -126,3 +119,9 @@ you must install the https://github.com/WP-API/Basic-Auth[Basic-Auth WordPress p
 
 
 **It's not recommended to use Basic Authentication in production without TLS!!**
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

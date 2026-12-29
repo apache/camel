@@ -29,19 +29,13 @@ for this component:
 </dependency>
 ----
 
-[summary="The couchbase:url URI; tables of component and endpoint options and of message headers",summary-hash=85f07cfa]
+[summary="The couchbase:url URI; tables of component and endpoint options and of message headers",summary-hash=d50a03be]
 == URI format
 
 ----
 couchbase:url
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Scheme selects TLS: couchbases or https with TLS, couchbase or http without; connectionString overrides hostname, port, additionalHosts",summary-hash=86606f4c]
 == Secure connection (TLS)
@@ -292,7 +286,7 @@ The `operation` option is one of the following; any other value fails when the p
 | A JSON document, serialized by the SDK
 |===
 
-[summary="Collections and scopes need Couchbase Server 7.0+; Java SDK 3.x; bucket name and password now read as username and password",summary-hash=8c773a84]
+[summary="Collections and scopes need Couchbase Server 7.0+; Java SDK 3.x; bucket name and password now read as username and password",summary-hash=8868ea01]
 == Couchbase SDK compatibility
 
 Using collections and scopes is supported only for Couchbase Server 7.0 and later.
@@ -302,3 +296,9 @@ Check the compatibility https://docs.couchbase.com/java-sdk/current/project-docs
 
  * The value formerly interpreted as a bucket-name is now interpreted as a username. The username must correspond to a user defined on the cluster that is being accessed.
  * The value formerly interpreted as a bucket-password is now interpreted as the password of the defined user.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

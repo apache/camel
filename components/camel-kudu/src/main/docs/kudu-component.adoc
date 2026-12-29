@@ -27,17 +27,10 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="A running Apache Kudu instance is required",summary-hash=3f979ccd]
+[summary="A running Apache Kudu instance is required",summary-hash=809e016f]
 == Prerequisites
 
 You must have a valid Kudu instance running. More information is available at https://kudu.apache.org/[Apache Kudu].
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Body formats for write operations and scan, a YAML example, and the KuduRowErrorException on row errors",summary-hash=e3b0c442]
@@ -93,7 +86,7 @@ The first route inserts a row from a JSON message, which the JSON data format tu
             message: "Rows: ${body}"
 ----
 
-[summary="KuduRowErrorException and getRowError() for rejected rows (duplicate key, missing row; use upsert) or failed requests such as timeouts",summary-hash=5e797ed0]
+[summary="KuduRowErrorException and getRowError() for rejected rows (duplicate key, missing row; use upsert) or failed requests such as timeouts",summary-hash=cd53f161]
 === Row errors
 
 The producer fails the exchange with a `KuduRowErrorException` when the answer to an insert, delete, update or upsert
@@ -104,3 +97,9 @@ error. There are two cases:
 that is not in the table. The row was not written. Use the `upsert` operation to write a row whether it exists or not.
 * a request that failed, for example because it timed out or because no tablet server could be reached. The Kudu
 client reports it the same way. In this case it is not known whether the row was written.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

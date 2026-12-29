@@ -29,7 +29,7 @@ for this component:
 </dependency>
 ----
 
-[summary="fhir://endpoint-prefix/endpoint, prefixes such as create, read, search, update, validate; options tables; removeHeaders for untrusted Camel headers",summary-hash=536a301f]
+[summary="fhir://endpoint-prefix/endpoint, prefixes such as create, read, search, update, validate; options tables; removeHeaders for untrusted Camel headers",summary-hash=a027d387]
 == URI Format
 
 The FHIR Component uses the following URI format:
@@ -55,12 +55,6 @@ Endpoint prefix can be one of:
 * validate
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [NOTE]
 ====
 This is an API-based component, so per-call parameters can be supplied through `Camel`-prefixed
@@ -70,7 +64,7 @@ producers, strip these internal headers at the trust boundary -- for example wit
 override the API call. See xref:manual::security-model.adoc[the Camel security model] for details.
 ====
 
-[summary="API and method in the URI, CamelFhir. headers as parameters, inBody; YAML create, read by id, searchByUrl; MethodOutcome or Bundle result",summary-hash=a66aa9fe]
+[summary="API and method in the URI, CamelFhir. headers as parameters, inBody; YAML create, read by id, searchByUrl; MethodOutcome or Bundle result",summary-hash=824ecaf6]
 == Usage
 
 The URI names the API and its method, such as `fhir://read/resourceById`. The parameters of the method are endpoint options, or headers that start with `CamelFhir.`, such as `CamelFhir.stringId`. The routes below create a patient from JSON, read a patient by its id, and search patients by family name:
@@ -131,3 +125,9 @@ the parameter. Without `inBody` the body is not used.
 After the call the message body is the result of the method: a `MethodOutcome` for create, update, patch, delete and
 validate, and a HAPI FHIR model object for the others, such as the `Bundle` of a search or the resource of a read. Marshal
 a resource or a `Bundle` with `fhirJson` or `fhirXml` to get text.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

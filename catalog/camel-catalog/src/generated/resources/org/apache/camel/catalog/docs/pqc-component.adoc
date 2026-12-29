@@ -25,7 +25,7 @@ The PQC component supports signing and verifying payload using Post Quantum Cryp
 
 Prerequisites
 
-[summary="pqc://label URI syntax with query options; the tables of component options, endpoint options and message headers",summary-hash=a134723b]
+[summary="pqc://label URI syntax with query options; the tables of component options, endpoint options and message headers",summary-hash=4b0753a5]
 == URI Format
 
 -------------------------
@@ -36,12 +36,6 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&...`
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Signature algorithms ML-DSA, SLH-DSA, LMS, HSS, XMSS, XMSSMT; experimental Dilithium, Falcon, SNOVA, MAYO, SPHINCS+ (mapped to ML-DSA, SLH-DSA)",summary-hash=9239ccb8]
 == Supported Algorithms
@@ -682,7 +676,7 @@ With this approach the component will use the class `org.apache.camel.component.
 
 The Spec used for the KeyPair will be, in this case, `ML-KEM-512`.
 
-[summary="Java route: extractSecretKeyFromEncapsulation sets the CryptoDataFormat.KEY header to encrypt with AES; the PQC DataFormat as a simpler way",summary-hash=a5dac1b7]
+[summary="Java route: extractSecretKeyFromEncapsulation sets the CryptoDataFormat.KEY header to encrypt with AES; the PQC DataFormat as a simpler way",summary-hash=ddd7dbf6]
 === Extract Secret Key from Encapsulation for downstream usage
 
 Once you have the encapsulation you're able to decapsulate the secret key by using private key.
@@ -714,3 +708,9 @@ from("direct:encapsulate")
 This could be used to generate a secret key, protect it through Encapsulation and KEM approach and re-use it once extracted.
 
 TIP: For a simplified approach to KEM-based encryption, consider using the xref:dataformats:pqc-dataformat.adoc[PQC DataFormat] which handles all KEM operations internally with a single marshal/unmarshal call.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

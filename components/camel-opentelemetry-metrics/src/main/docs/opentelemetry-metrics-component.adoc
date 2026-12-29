@@ -28,19 +28,12 @@ To get started, Maven users need to add the following dependency to their `pom.x
 </dependency>
 ----
 
-[summary="opentelemetry-metrics: with counter, summary or timer and a metric name; the tables of options and headers",summary-hash=fd5f7bb9]
+[summary="opentelemetry-metrics: with counter, summary or timer and a metric name; the tables of options and headers",summary-hash=d6d66da7]
 == URI format
 
 ----
 opentelemetry-metrics:[ counter | summary | timer ]:metricname[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Producer usage: meters, counter, distribution summary and timer, event notifiers, route policy, message history factory",summary-hash=e3b0c442]
 == Usage
@@ -835,9 +828,15 @@ java -javaagent:path/to/opentelemetry-javaagent.jar \
      -jar myapp.jar
 ----
 
-[summary="camel-opentelemetry-metrics-starter enables metrics capture automatically when an OpenTelemetry Meter is available",summary-hash=4d80cc58]
+[summary="camel-opentelemetry-metrics-starter enables metrics capture automatically when an OpenTelemetry Meter is available",summary-hash=435741cb]
 === Using Camel OpenTelemetry Metrics with Spring Boot
 
 When you use `camel-opentelemetry-metrics-starter` with Spring Boot, then Spring Boot autoconfiguration will automatically enable metrics capture if a `io.opentelemetry.api.metrics.Meter` is available.
 
 See the following table for options to specify what metrics to capture, or to turn it off.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

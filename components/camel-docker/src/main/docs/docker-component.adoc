@@ -19,7 +19,7 @@ https://github.com/docker-java/docker-java[docker-java] via the
 https://docs.docker.com/reference/api/docker_remote_api[Docker Remote API].
 
 
-[summary="docker://operation URI naming the action to perform on Docker; the tables of component options, endpoint options and headers",summary-hash=34b281fd]
+[summary="docker://operation URI naming the action to perform on Docker; the tables of component options, endpoint options and headers",summary-hash=12dd06d3]
 == URI format
 
 ------------------------------
@@ -27,12 +27,6 @@ docker://[operation]?[options]
 ------------------------------
 
 Where *operation* is the specific action to perform on Docker.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Connection and usage details: daemon over TCP or socket, TLS, header strategy, registry authentication, streaming operations",summary-hash=e3b0c442]
 == Usage
@@ -220,7 +214,7 @@ YAML::
 ====
 
 
-[summary="The camel-docker Maven dependency to add to the pom.xml",summary-hash=7b76c6e9]
+[summary="The camel-docker Maven dependency to add to the pom.xml",summary-hash=5e82b5b0]
 == Dependencies
 
 To use Docker in your Camel routes, you need to add a dependency on
@@ -238,3 +232,9 @@ the download page for the latest versions).
   <version>x.x.x</version>
 </dependency>
 -------------------------------------
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

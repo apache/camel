@@ -27,19 +27,13 @@ for this component:
 </dependency>
 ----
 
-[summary="The vertx-websocket URI with hostname, port and resource URI; the tables of options and headers",summary-hash=939f0112]
+[summary="The vertx-websocket URI with hostname, port and resource URI; the tables of options and headers",summary-hash=10dc10df]
 == URI format
 
 ----
 vertx-websocket://hostname[:port][/resourceUri][?options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Echo server route in Java, XML, YAML; consumeAsClient, parallelProcessing, connectMessage; extra query parameters to the server, RAW values",summary-hash=d5dfeee2]
 == Usage
@@ -442,7 +436,7 @@ YAML::
 ----
 ====
 
-[summary="wss: with the JVM default trust; sslContextParameters for clients and wss servers; same instance per host and port; signature schemes not applied",summary-hash=f0209821]
+[summary="wss: with the JVM default trust; sslContextParameters for clients and wss servers; same instance per host and port; signature schemes not applied",summary-hash=a003591e]
 === SSL
 
 By default, the `ws://` protocol is used. A producer, or a consumer with `consumeAsClient=true`, connects with TLS when the
@@ -461,3 +455,9 @@ Vert.x creates its own TLS engine from the `sslContextParameters`: the key and t
 authentication, the cipher suites, the protocols and the named groups (including the post-quantum preference of
 `SSLContextParameters`) are applied. Vert.x has no setting for the signature schemes, which are not applied, and a
 `WARN` is logged when they are configured.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

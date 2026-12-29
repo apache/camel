@@ -30,7 +30,7 @@ their `pom.xml` for this component:
 ----
  
 
-[summary="jsonata:specName names the JSONata expression on the classpath or as a URL such as file:; the tables of options and headers",summary-hash=caf41a4b]
+[summary="jsonata:specName names the JSONata expression on the classpath or as a URL such as file:; the tables of options and headers",summary-hash=0b06c25d]
 == URI format
 
 ----
@@ -41,12 +41,6 @@ Where *specName* is the classpath-local URI of the specification to
 invoke; or the complete URL of the remote specification
 (e.g.: `\file://folder/myfile.vm`).
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="How the body is read and the result returned (inputType, outputType), and loading the expression from an http URL",summary-hash=e3b0c442]
 == Usage
@@ -168,7 +162,7 @@ YAML::
 ----
 ====
 
-[summary="frameBinding=#customBindings with a custom JsonataFrameBinding that binds functions, e.g. env for environment variables",summary-hash=a483ee27]
+[summary="frameBinding=#customBindings with a custom JsonataFrameBinding that binds functions, e.g. env for environment variables",summary-hash=c8202bbe]
 === Frame bindings
 
 It is possible to configure custom functions that can be called from Jsonata. For example you might want to be able to
@@ -229,3 +223,9 @@ public class CustomJsonataFrameBinding implements JsonataFrameBinding {
   }
 }
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

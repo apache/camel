@@ -35,7 +35,7 @@ for this component:
 
 *Be aware* Spring WS version 4.x does not support Axiom anymore (because Axiom does not support Jakarta JEE 9)
 
-[summary="spring-ws:[mapping-type:]address; mapping types rootqname, soapaction, uri, uripath, xpathresult, beanname; tables of options and headers",summary-hash=b5aa710e]
+[summary="spring-ws:[mapping-type:]address; mapping types rootqname, soapaction, uri, uripath, xpathresult, beanname; tables of options and headers",summary-hash=86f9bdb4]
 == URI format
 
 The URI scheme for this component is as follows
@@ -77,13 +77,6 @@ As a consumer, the *address* should contain a value relevant to the
 specified mapping-type (e.g. a SOAP action, XPath expression). As a
 producer, the address should be set to the URI of the web service your
 calling upon.
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Calling services, HTTPS, SOAP faults, SOAP and WS-Addressing actions, SOAP headers, attachments, message filters, observability, exposing services",summary-hash=e3b0c442]
@@ -940,7 +933,7 @@ An example of a route using `beanname`:
 <bean id="FutureEndpointDispatcher" class="org.apache.camel.component.spring.ws.bean.CamelEndpointDispatcher" />
 ----
 
-[summary="JAXB data format to marshal requests and unmarshal responses, for both calling and exposing web services (Java)",summary-hash=b5df9139]
+[summary="JAXB data format to marshal requests and unmarshal responses, for both calling and exposing web services (Java)",summary-hash=9435e571]
 === POJO (un)marshalling
 
 Camel's pluggable data formats offer support for
@@ -972,4 +965,8 @@ from("spring-ws:rootqname:{http://example.com/}GetFoo?endpointMapping=#endpointM
     .marshal(jaxb);
 ----
 
-
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

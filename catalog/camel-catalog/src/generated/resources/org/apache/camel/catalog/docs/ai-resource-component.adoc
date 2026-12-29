@@ -34,7 +34,7 @@ for this component:
 </dependency>
 ----
 
-[summary="resourceName and resourceUri, or uriTemplate (RFC 6570 level 1) with its matching and dot-segment rules; tables of options and headers",summary-hash=646bba85]
+[summary="resourceName and resourceUri, or uriTemplate (RFC 6570 level 1) with its matching and dot-segment rules; tables of options and headers",summary-hash=fcea65e0]
 == URI format
 
 ----
@@ -58,12 +58,6 @@ Fixed resources take precedence over a matching template when the same concrete 
 Tagged templates in one CamelContext must not overlap, even when they belong to different tags;
 a conflicting route fails startup rather than depending on registration order. A fixed
 `resourceUri` must not contain raw `{` or `}`; use `uriTemplate` for variable paths.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The route gets an empty body and returns the content; read with aws2-s3 getObject or pollEnrich, always with a timeout; noop and idempotent=false",summary-hash=23d3f3c9]
 == Usage
@@ -193,9 +187,15 @@ then receives a generic read error. Take the caller from these properties only, 
 variables, which come from the client. Without an authenticated caller, as over stdio, the properties are not set.
 The resource has no `allowedRoles` or `authorizationPolicy` option.
 
-[summary="Registered on route start or resume, deregistered on stop or suspend; adapters send notifications/resources/list_changed",summary-hash=cd945b9b]
+[summary="Registered on route start or resume, deregistered on stop or suspend; adapters send notifications/resources/list_changed",summary-hash=529298ba]
 == Lifecycle
 
 A resource is registered when its route starts or resumes and deregistered when the route stops or suspends.
 Adapters that support it turn those events into `notifications/resources/list_changed`, so clients see the
 resource list follow the routes.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -27,7 +27,7 @@ If you use Maven, you must add the following dependency to your `pom.xml`:
 </dependency>
 ----
 
-[summary="infinispan://cacheName URI; producer and consumer use the HotRod protocol on a remote cache; the tables of options and headers",summary-hash=1d497028]
+[summary="infinispan://cacheName URI; producer and consumer use the HotRod protocol on a remote cache; the tables of options and headers",summary-hash=3d3b26c5]
 == URI format
 
 ----
@@ -36,12 +36,6 @@ infinispan://cacheName?[options]
 
 The producer allows sending messages to a remote cache using the HotRod protocol.
 The consumer allows listening for events from a remote cache using the HotRod protocol.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer details: the cache operations with their required and optional headers, and the key and cache name headers",summary-hash=e3b0c442]
 == Usage
@@ -631,7 +625,7 @@ YAML::
 <3> Set the repository to the route
 ====
 
-[summary="camel-langchain4j-embeddings, infinispan:embeddings data type, embeddingStoreDimension, embeddingStoreDistance (kNN k); List of Object[] result",summary-hash=f0d34528]
+[summary="camel-langchain4j-embeddings, infinispan:embeddings data type, embeddingStoreDimension, embeddingStoreDistance (kNN k); List of Object[] result",summary-hash=1ef20ad2]
 === Embedding store support with camel-langchain4j-embeddings
 
 This component provides the capability to store and query vector embeddings.
@@ -706,3 +700,9 @@ The result of the query operation is `List<Object[]>`. The elements of the `Obje
 With the release of Infinispan 11, it is required to set the encoding configuration on any cache created. This is critical for consuming events too.
 For more information, have a look at https://infinispan.org/docs/stable/titles/developing/developing.html#data_encoding[Data Encoding and MediaTypes] in the official Infinispan documentation.
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

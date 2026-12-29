@@ -27,7 +27,7 @@ You only have to include additional Camel
 components if the language of choice mandates it, such as using
 xref:languages:groovy-language.adoc[Groovy] or xref:languages:js-language.adoc[JavaScript] languages.
 
-[summary="language://languageName[:script], or a script loaded from an external resource:scheme:location; the tables of options and headers",summary-hash=63a2deb6]
+[summary="language://languageName[:script], or a script loaded from an external resource:scheme:location; the tables of options and headers",summary-hash=5a23e60b]
 == URI format
 
 ----
@@ -41,12 +41,6 @@ xref:language-component.adoc[Language]s in Camel
 ----
 language://languageName:resource:scheme:location][?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Simple as Message Translator, bodyAs conversion, Groovy body * 2 (Java, XML, YAML); script in Exchange.LANGUAGE_SCRIPT with allowTemplateFromHeader",summary-hash=7b43631e]
 == Examples
@@ -304,7 +298,7 @@ YAML::
 ----
 ====
 
-[summary="binary=true returns the resource as a java.io.InputStream instead of evaluating it, e.g. an image; with or without resource: prefix",summary-hash=ef427b16]
+[summary="binary=true returns the resource as a java.io.InputStream instead of evaluating it, e.g. an image; with or without resource: prefix",summary-hash=b8255894]
 === Binary content
 
 With `binary=true`, the content of the resource is not evaluated as a script, but is the result as a stream
@@ -348,3 +342,9 @@ YAML::
             uri: mock:result
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

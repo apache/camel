@@ -37,19 +37,13 @@ for this component:
 This component can only be used to define producer endpoints, which
 means that you cannot use the JDBC component in a `from()` statement.
 
-[summary="The jdbc:dataSourceName URI; the tables of component and endpoint options and headers",summary-hash=a180fc86]
+[summary="The jdbc:dataSourceName URI; the tables of component and endpoint options and headers",summary-hash=dc00d25f]
 == URI format
 
 ----
 jdbc:dataSourceName[?options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer details: result types, generated keys, named and ? parameters, database timeouts",summary-hash=e3b0c442]
 == Usage
@@ -93,15 +87,14 @@ The `SQL` of the message body is mandatory: a message without a body fails with 
 The `transacted` option is not used (and deprecated). To take part in a Spring transaction, use the
 xref:spring-jdbc-component.adoc[Spring JDBC Component].
 
-[summary="CamelRetrieveGeneratedKeys=true returns auto generated keys of an INSERT in headers; CamelGeneratedKeysRows",summary-hash=4021b85b]
+[summary="CamelRetrieveGeneratedKeys=true returns auto generated keys of an INSERT in headers; CamelGeneratedKeysRows",summary-hash=9c21948c]
 === Generated keys
 
 If you insert data using SQL INSERT, then the RDBMS may support auto
 generated keys. You can instruct the xref:jdbc-component.adoc[JDBC] producer to
 return the generated keys in headers. +
  To do that set the header `CamelRetrieveGeneratedKeys=true`. Then the
-generated keys will be provided as headers with the keys listed in the
-table above.
+generated keys will be provided as headers, see <<_message_headers>>.
 
 The generated keys in the header `CamelGeneratedKeysRows` are a `List` of `Map` objects with the key columns,
 whatever the `outputClass` and `readSize` of the endpoint.
@@ -526,7 +519,7 @@ YAML::
 ----
 ====
 
-[summary="SecretRotationAware evicts pool connections on reload: HikariCP softEvictConnections, Agroal flush; native reflection; credentials not updated",summary-hash=7cbf6e15]
+[summary="SecretRotationAware evicts pool connections on reload: HikariCP softEvictConnections, Agroal flush; native reflection; credentials not updated",summary-hash=c3f9d159]
 == Secret Rotation
 
 The JDBC component implements `SecretRotationAware`. When a secret rotation event is triggered
@@ -562,3 +555,9 @@ the pool will re-open connections using the _old_ credentials.
 This feature works out of the box only with pools that resolve credentials dynamically,
 such as `HikariCredentialsProvider` (HikariCP 7.0 or later), the AWS JDBC wrapper secrets plugin,
 or a custom `DataSource` that fetches credentials from a vault at connect time.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

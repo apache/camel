@@ -18,7 +18,7 @@ The Pinecone Component provides support for interacting with the https://pinecon
 
 include::partial$maven-dependencies.adoc[]
 
-[summary="pinecone:collection names the collection for CREATE_COLLECTION and DELETE_COLLECTION; others use indexName; tables of options and headers",summary-hash=3e017f2b]
+[summary="pinecone:collection names the collection for CREATE_COLLECTION and DELETE_COLLECTION; others use indexName; tables of options and headers",summary-hash=fdcb8abd]
 == URI format
 
 ----
@@ -28,13 +28,7 @@ pinecone:collection[?options]
 Where *collection* is the name of the Pinecone collection, a static copy of an index, that CREATE_COLLECTION creates and DELETE_COLLECTION deletes. The other actions work on the index of the `indexName` option or the `CamelPineconeIndexName` header, and do not use it.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-[summary="action or CamelPineconeAction, CamelPineconeQueryTopK; vector body, CamelPineconeIndexId, CamelPineconeMetadata; pinecone:embeddings and pinecone:rag",summary-hash=5e8eb067]
+[summary="action or CamelPineconeAction, CamelPineconeQueryTopK; vector body, CamelPineconeIndexId, CamelPineconeMetadata; pinecone:embeddings and pinecone:rag",summary-hash=5974b6a9]
 == Usage
 
 The `action` option, or the `CamelPineconeAction` header, selects the operation. The first route below creates a serverless index. The second route queries the index with a vector, and the `CamelPineconeQueryTopK` header sets how many matches it returns (10 without it):
@@ -85,3 +79,9 @@ UPSERT stores the `CamelPineconeMetadata` header, a `com.google.protobuf.Struct`
 The `pinecone:embeddings` data type transformer turns the embedding of the `CamelLangChain4jEmbeddingsVector` header, which the langchain4j-embeddings component sets, into the vector of the message body, and fails when the header is missing. It puts the text of a LangChain4j `TextSegment` or `String` body in the `text_segment` field of the `CamelPineconeMetadata` header, and keeps the other fields of that header. Without the `CamelPineconeIndexId` header, it sets it to a random UUID. It leaves the `CamelPineconeIndexName` header unset when the route does not set it, so that the producer uses the `indexName` option of its endpoint.
 
 The `pinecone:rag` data type transformer turns the result of a QUERY or QUERY_BY_ID into the List of the texts of its matches, read from their `text_segment` metadata, which the query returns when the `CamelPineconeQueryIncludeMetadata` header is `true`.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

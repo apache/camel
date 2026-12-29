@@ -23,7 +23,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Textract. More information is available at
 https://aws.amazon.com/textract/[Amazon Textract].
 
-[summary="The aws2-textract://label URI and query options; tables of options and headers; textractClient in the registry, or accessKey and secretKey",summary-hash=9e093e94]
+[summary="The aws2-textract://label URI and query options; tables of options and headers; textractClient in the registry, or accessKey and secretKey",summary-hash=331bb46e]
 == URI Format
 
 -------------------------
@@ -33,13 +33,6 @@ aws2-textract://label[?options]
 You can append query options to the URI in the following format:
 
 `?options=value&option2=value&...`
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 Required Textract component options
@@ -152,7 +145,7 @@ The following route detects the text of an image in S3. Without `s3Bucket` and `
             message: "${body}"
 ----
 
-[summary="The camel-aws2-textract Maven dependency for pom.xml",summary-hash=66027128]
+[summary="The camel-aws2-textract Maven dependency for pom.xml",summary-hash=6583e163]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.
@@ -169,3 +162,9 @@ Maven users will need to add the following dependency to their pom.xml.
 ---------------------------------------
 
 where `$\{camel-version}` must be replaced by the actual version of Camel.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

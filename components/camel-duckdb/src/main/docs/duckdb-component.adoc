@@ -32,7 +32,7 @@ Maven users will need to add the following dependency to their `pom.xml`:
 </dependency>
 ----
 
-[summary="duckdb:databasePath as :memory: or a file path; table option, jdbcUrl override or an autowired DataSource; tables of options and headers",summary-hash=bfcbf02e]
+[summary="duckdb:databasePath as :memory: or a file path; table option, jdbcUrl override or an autowired DataSource; tables of options and headers",summary-hash=fedc138b]
 == URI format
 
 ----
@@ -43,12 +43,6 @@ Configure `databasePath` as `:memory:` or a file path, either relative (`analyti
 (`/data/analytics.db`). The default table for `insert` and `copy` is set with the `table` option.
 Alternatively set `jdbcUrl=jdbc:duckdb:...` to override the built URL, or autowire a shared
 `javax.sql.DataSource`.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="execute, query (List of Map or resultFormat=JSON), insert of Map rows, copy, ping; name quoting; SQL from CamelDuckDbQuery, query or body",summary-hash=892014da]
 == Operations
@@ -149,7 +143,7 @@ the `databasePath`, `jdbcUrl` or `DataSource` of the endpoint, and DuckDB create
 When the messages come from an untrusted producer through a consumer that does not filter out `Camel*` headers,
 remove these headers with `removeHeaders("CamelDuckDb*")` before the `duckdb` endpoint.
 
-[summary="insert with batchSize, copy of CSV files from a file consumer, a timer query with resultFormat=JSON; JSON value types; Java and YAML",summary-hash=2647690d]
+[summary="insert with batchSize, copy of CSV files from a file consumer, a timer query with resultFormat=JSON; JSON value types; Java and YAML",summary-hash=68fd1bf2]
 == Example
 
 [tabs]
@@ -229,3 +223,9 @@ objects. A DuckDB `JSON` column is a string that holds the JSON text, not a nest
         - log:
             message: "${body}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

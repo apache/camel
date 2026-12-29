@@ -33,7 +33,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="influxdb2://connectionBean URI, an InfluxDB client in the registry, producer only; the tables of options and headers",summary-hash=9f2b35ab]
+[summary="influxdb2://connectionBean URI, an InfluxDB client in the registry, producer only; the tables of options and headers",summary-hash=c5a5af42]
 == URI format
 
 -------------------------------
@@ -41,12 +41,6 @@ influxdb2://connectionBean?[options]
 -------------------------------
 
 The producer allows sending messages to an InfluxDB configured in the registry, using the native java driver.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer route writing a point with org=myOrg and bucket=myBucket; Java, XML and YAML",summary-hash=1fa72529]
 == Example
@@ -106,7 +100,7 @@ at all, or only fields whose value is `null`, NaN or infinite) instead of writin
 from a `Map` or one of the points of a `Points` body, fails the exchange with a `CamelInfluxDb2Exception`, and nothing
 is written.
 
-[summary="autoCreateOrg and autoCreateBucket (default true) look up or create them at start; both false skip InfluxDB at startup, missing ones fail the write",summary-hash=cab99e69]
+[summary="autoCreateOrg and autoCreateBucket (default true) look up or create them at start; both false skip InfluxDB at startup, missing ones fail the write",summary-hash=22e7213c]
 == Organization and bucket at startup
 
 When `autoCreateOrg` is `true` (the default), the endpoint looks the organization up when it starts and creates it when
@@ -117,3 +111,9 @@ otherwise the endpoint fails to start.
 A write names the organization and the bucket, so the endpoint does not need them to be looked up: with
 `autoCreateOrg=false` and `autoCreateBucket=false` it does not call InfluxDB when it starts, and the route starts while
 InfluxDB is down. An organization or a bucket that does not exist then fails the write, and so the exchange.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

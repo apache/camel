@@ -28,7 +28,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="pg-replication-slot://host:port/database/slot:plugin URI; the tables of options and headers",summary-hash=0cb0542e]
+[summary="pg-replication-slot://host:port/database/slot:plugin URI; the tables of options and headers",summary-hash=36b5532f]
 == URI format
 
 The pg-replication-slot component uses the following two styles of endpoint URI
@@ -37,12 +37,6 @@ notation:
 -------------------------------------------------
 pg-replication-slot://host:port/database/slot:plugin[?parameters]
 -------------------------------------------------
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Tips on empty transactions, duplicates and LSNs, and TLS settings for the replication connection",summary-hash=e3b0c442]
 == Usage
@@ -79,7 +73,7 @@ password). The PostgreSQL JDBC driver accepts the key as PKCS-8 in DER format, a
 or a file that starts with `-----BEGIN PRIVATE KEY-----`), or as a PKCS-12 file (`.p12` or `.pfx`) that holds the
 certificate and the key.
 
-[summary="Consume a test_decoding slot with user, password and slotOptions.skip-empty-xacts, slotOptions.include-xids in Java, XML, YAML",summary-hash=c0136a0e]
+[summary="Consume a test_decoding slot with user, password and slotOptions.skip-empty-xacts, slotOptions.include-xids in Java, XML, YAML",summary-hash=9641fc9b]
 == Examples
 
 .Example route
@@ -121,3 +115,9 @@ YAML::
             uri: mock:result
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

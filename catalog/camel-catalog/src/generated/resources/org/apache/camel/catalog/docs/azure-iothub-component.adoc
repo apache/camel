@@ -41,19 +41,13 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="azure-iothub:deviceId URI; tables of options and headers",summary-hash=e209222f]
+[summary="azure-iothub:deviceId URI; tables of options and headers",summary-hash=1e4090c5]
 == URI Format
 
 [source]
 ------------------------------------------------------------
 azure-iothub:deviceId[?options]
 ------------------------------------------------------------
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="deliveryMode TELEMETRY, TWIN (Map of reported properties) or BOTH with CamelAzureIoTHubTwinProperties; twin needs MQTT or AMQPS, not protocol=HTTPS",summary-hash=d7c6c3e3]
 == Usage
@@ -113,7 +107,7 @@ component makes it reusable across tenants, avoids coupling a hot data path to a
 one-time control path, and keeps environment-specific security details out of the
 component.
 
-[summary="Java: telemetry to a fixed device with a RAW connectionString; TWIN to dynamic devices via CamelAzureIoTHubDeviceId and connection string headers",summary-hash=bc350c91]
+[summary="Java: telemetry to a fixed device with a RAW connectionString; TWIN to dynamic devices via CamelAzureIoTHubDeviceId and connection string headers",summary-hash=241cc931]
 === Example
 
 Send telemetry to a fixed device:
@@ -139,3 +133,9 @@ from("direct:dynamic")
 The connection string is secret and should not be logged or propagated downstream unless
 it is strictly required. Prefer configuring it on the endpoint when possible.
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

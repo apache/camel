@@ -17,15 +17,8 @@
 The http://www.hazelcast.com/[Hazelcast] Multimap component is one of Camel Hazelcast Components which allows you to access Hazelcast distributed multimap.
 
 
-[summary="The tables of component options, endpoint options and message headers",summary-hash=2bbd05c3]
+[summary="The tables of component options, endpoint options and message headers",summary-hash=e3b0c442]
 == Options
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Multimap stores many values per key; producer operations put, get, removevalue, delete, containsKey, containsValue, clear, valueCount",summary-hash=97d3ba6c]
 == multimap cache producer - to("hazelcast-multimap:foo")
@@ -244,7 +237,7 @@ You can call them in your test class with:
 template.sendBodyAndHeader("direct:[put|get|removevalue|delete]", "my-foo", "CamelHazelcastObjectId", "4711");
 ----
 
-[summary="Same listeners as the map consumer without update and eviction; choice on CamelHazelcastListenerAction added or removed; Java, XML, YAML",summary-hash=baf2348a]
+[summary="Same listeners as the map consumer without update and eviction; choice on CamelHazelcastListenerAction added or removed; Java, XML, YAML",summary-hash=893091eb]
 == multimap cache consumer - from("hazelcast-multimap:foo")
 
 For the multimap cache this component provides the same listeners /
@@ -326,3 +319,9 @@ YAML::
                     message: "fail!"
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

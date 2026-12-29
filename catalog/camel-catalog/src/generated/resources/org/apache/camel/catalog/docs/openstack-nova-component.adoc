@@ -35,18 +35,12 @@ Maven users will need to add the following dependency to their `pom.xml`.
 where `${camel-version`} must be replaced by the actual version of Camel.
 
 
-[summary="openstack-nova://hosturl with options; the tables of options and headers",summary-hash=feb9d9b0]
+[summary="openstack-nova://hosturl with options; the tables of options and headers",summary-hash=54975aba]
 == URI Format
 
 ----------------------------
 openstack-nova://hosturl[?options]
 ----------------------------
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Operations per subsystem: flavors, servers and key pairs, and a YAML example listing servers",summary-hash=cf56469d]
 == Usage
@@ -116,7 +110,7 @@ If you need more precise server settings, you can create a new object of the typ
 
 |=========================================================================
 
-[summary="YAML route listing servers with subsystem=servers, operation=getAll against the Keystone address, credentials as placeholders",summary-hash=ad24fe15]
+[summary="YAML route listing servers with subsystem=servers, operation=getAll against the Keystone address, credentials as placeholders",summary-hash=1cd86a47]
 === Example
 
 The following route lists the servers.
@@ -139,3 +133,9 @@ The endpoint is the address of the identity service (Keystone), and the credenti
         - log:
             message: "Found ${body.size()} servers"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

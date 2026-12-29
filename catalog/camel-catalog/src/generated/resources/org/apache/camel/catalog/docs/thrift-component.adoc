@@ -28,19 +28,13 @@ for this component:
 </dependency>
 ----
 
-[summary="thrift://host:port/service URI; the tables of options and headers",summary-hash=875f9aac]
+[summary="thrift://host:port/service URI; the tables of options and headers",summary-hash=bc8526a9]
 == URI format
 
 ----
 thrift://host:port/service[?options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Parameters as a List body with all types (struct, binary, list, set, map); one argument as plain body; consumer result body and TApplicationException",summary-hash=2eee1412]
 == Thrift method parameters mapping
@@ -233,8 +227,14 @@ Any other exception is sent as a generic `TApplicationException` of type `INTERN
 exception, as long as the `muteException` option is enabled (the default). Set `muteException=false` to send the
 message of the exception to the client.
 
-[summary="Links to the Thrift project on GitHub and the Apache Thrift Java tutorial",summary-hash=ebcf9cf8]
+[summary="Links to the Thrift project on GitHub and the Apache Thrift Java tutorial",summary-hash=c6548df8]
 == For more information, see these resources
 
 https://github.com/apache/thrift/[Thrift project GitHub]
 https://thrift.apache.org/tutorial/java [Apache Thrift Java tutorial]
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

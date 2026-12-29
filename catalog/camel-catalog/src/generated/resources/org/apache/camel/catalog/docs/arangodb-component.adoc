@@ -28,18 +28,12 @@ for this component:
 ----
 
 
-[summary="arangodb:database URI; tables of options and headers; the operation option is required, no default, else the route fails to start",summary-hash=3ca0f08f]
+[summary="arangodb:database URI; tables of options and headers; the operation option is required, no default, else the route fails to start",summary-hash=ddf849db]
 == URI format
 
 ----
 arangodb:database[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 The `operation` option must be set, on the endpoint or on the component configuration: there is no default
 operation, and a route that sends to an arangodb endpoint without it fails to start.
@@ -100,7 +94,7 @@ myObject.addAttribute("b", 42);
 A `Collection` body, such as a `List` of documents, saves each of them as a document, with or without the
 `CamelArangoDbMultiInsert` header, and the body after the operation is a `MultiDocumentEntity`.
 
-[summary="operation=AQL_QUERY in Java, XML, YAML; ProducerTemplate setting the AQL_QUERY and AQL_QUERY_BIND_PARAMETERS headers with bind variables",summary-hash=d27f65c7]
+[summary="operation=AQL_QUERY in Java, XML, YAML; ProducerTemplate setting the AQL_QUERY and AQL_QUERY_BIND_PARAMETERS headers with bind variables",summary-hash=a3c18143]
 ==== Query a collection
 
 [tabs]
@@ -152,3 +146,9 @@ Exchange result = template.request("direct:query", exchange -> {
     exchange.getMessage().setHeader(AQL_QUERY_BIND_PARAMETERS, bindVars);
 });
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

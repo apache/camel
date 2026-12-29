@@ -18,12 +18,6 @@ The Kubernetes Event component is one of xref:kubernetes-summary.adoc[Kubernetes
 provides a producer to execute Kubernetes Event operations and a consumer to consume events related to Event objects.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [summary="The producer operations of the kubernetes-events endpoint",summary-hash=e3b0c442]
 == Usage
 
@@ -268,7 +262,7 @@ This operation removes an existing event from your cluster. It returns a `boolea
 
 This operation expects two message headers which are `CamelKubernetesNamespaceName` and `CamelKubernetesEventName`, the first one needs to be set to the name of the target namespace and second one needs to be set to the target name of event.
 
-[summary="Watching events with oauthToken (Java, XML, YAML); CamelKubernetesEventAction, EventTimestamp headers; labelKey, labelValue, namespace, resourceName",summary-hash=bf556fdd]
+[summary="Watching events with oauthToken (Java, XML, YAML); CamelKubernetesEventAction, EventTimestamp headers; labelKey, labelValue, namespace, resourceName",summary-hash=13646d05]
 === Kubernetes Events Consumer Example
 
 [tabs]
@@ -317,3 +311,9 @@ You can narrow the scope of the consumer using the following query parameter com
 - `namespace` - Watch all Events in the specified namespace.
 - `namespace` + `resourceName` - Watch the Event with the specified name in the given namespace.
 - `namespace` + `labelKey` + `labelValue` - Watch Events with the specified label in the given namespace.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -29,19 +29,13 @@ for this component:
 </dependency>
 ----
 
-[summary="alibaba-eventbridge:operation URI syntax; the tables of component options, endpoint options and message headers",summary-hash=7d822bb3]
+[summary="alibaba-eventbridge:operation URI syntax; the tables of component options, endpoint options and message headers",summary-hash=2ab2dd3b]
 == URI format
 
 [source]
 ----
 alibaba-eventbridge:operation[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer details: HTTPS, headers, Map body keys, validation and caching, untrusted ingress, allowedEventSources, response, operations",summary-hash=e3b0c442]
 == Usage
@@ -512,7 +506,7 @@ from("direct:start")
     .to("alibaba-eventbridge:putEvents?region=cn-hangzhou&endpoint=12345.eventbridge.cn-hangzhou.aliyuncs.com&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)");
 ----
 
-[summary="Headers EVENT_BUS_NAME, VALIDATE_EVENT_SOURCE, VALIDATE_EVENT_TYPE and ALLOWED_EVENT_SOURCES overriding endpoint options; Java and YAML",summary-hash=916ad154]
+[summary="Headers EVENT_BUS_NAME, VALIDATE_EVENT_SOURCE, VALIDATE_EVENT_TYPE and ALLOWED_EVENT_SOURCES overriding endpoint options; Java and YAML",summary-hash=b985f418]
 === Dynamic Header and Property Overrides
 
 [tabs]
@@ -575,3 +569,9 @@ YAML::
 ====
 
 For more examples, see the unit tests in the `camel-alibaba-eventbridge` module.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

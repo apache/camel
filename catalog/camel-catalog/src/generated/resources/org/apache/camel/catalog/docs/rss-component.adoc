@@ -30,7 +30,7 @@ for this component:
 
 NOTE: The component currently only supports consuming feeds.
 
-[summary="The rss URI names the feedUri of the RSS feed to poll; the tables of options and headers",summary-hash=024065e3]
+[summary="The rss URI names the feedUri of the RSS feed to poll; the tables of options and headers",summary-hash=4de1a6f1]
 == URI format
 
 ----
@@ -38,13 +38,6 @@ rss:feedUri
 ----
 
 Where `feedUri` is the URI of the RSS feed to poll.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="The body types of the exchange: a ROME SyndFeed with one entry or all entries, by splitEntries",summary-hash=e3b0c442]
 == Usage
@@ -182,7 +175,7 @@ The Camel RSS component does not natively support proxy configuration. However, 
 Alternative Approach: Using the HTTP Component with Proxy
 Instead of directly using `from("rss:...")`, you can configure an HTTP client with proxy settings and fetch the RSS feed via the HTTP component. Then, zhe RSS dataformat can be used to parse the raw response into a structured RSS feed.
 
-[summary="Java HttpClientConfigurer with DefaultProxyRoutePlanner and proxy credentials, then unmarshal(new RssDataFormat())",summary-hash=43815f03]
+[summary="Java HttpClientConfigurer with DefaultProxyRoutePlanner and proxy credentials, then unmarshal(new RssDataFormat())",summary-hash=6658c165]
 === Configuring Proxy for HTTP Component and Processing RSS
 
 Below is an example that sets up an HTTP client with a proxy (including authentication support) and uses it to retrieve and process an RSS feed:
@@ -229,3 +222,9 @@ protected RoutesBuilder createRouteBuilder() throws Exception {
         .to("mock:result");
 }
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

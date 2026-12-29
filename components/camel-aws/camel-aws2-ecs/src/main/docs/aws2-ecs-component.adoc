@@ -23,7 +23,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon ECS. More information is available at
 https://aws.amazon.com/ecs/[Amazon ECS].
 
-[summary="The aws2-ecs://label form; the tables of options and headers; an amazonECSClient in the registry, or accessKey and secretKey, is required",summary-hash=4523de94]
+[summary="The aws2-ecs://label form; the tables of options and headers; an amazonECSClient in the registry, or accessKey and secretKey, is required",summary-hash=a94f4d61]
 == URI Format
 
 ----
@@ -34,12 +34,6 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&...`
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 Required ECS component options
 
@@ -137,7 +131,7 @@ from("direct:start")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
-[summary="The camel-aws2-ecs Maven dependency for pom.xml",summary-hash=54855366]
+[summary="The camel-aws2-ecs Maven dependency for pom.xml",summary-hash=37b13a3b]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.
@@ -154,3 +148,9 @@ Maven users will need to add the following dependency to their pom.xml.
 ----
 
 where `$\{camel-version}` must be replaced by the actual version of Camel.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

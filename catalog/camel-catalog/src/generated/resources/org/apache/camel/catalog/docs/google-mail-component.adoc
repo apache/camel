@@ -48,7 +48,7 @@ for this component:
 </dependency>
 ----
 
-[summary="The google-mail://endpoint-prefix/endpoint form; options tables; Camel-prefixed headers override API params, strip them with removeHeaders",summary-hash=ff12a76b]
+[summary="The google-mail://endpoint-prefix/endpoint form; options tables; Camel-prefixed headers override API params, strip them with removeHeaders",summary-hash=8f7b0324]
 == URI Format
 
 The GoogleMail Component uses the following URI format:
@@ -56,12 +56,6 @@ The GoogleMail Component uses the following URI format:
 ----
 google-mail://endpoint-prefix/endpoint?[options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [NOTE]
 ====
@@ -329,8 +323,14 @@ XML::
 ====
 
 
-[summary="Points to the Gmail API reference for the endpoints and options",summary-hash=74916f6c]
+[summary="Points to the Gmail API reference for the endpoints and options",summary-hash=bd1a75b2]
 == More Information
 
 For more information on the endpoints and options see API documentation
 at: https://developers.google.com/gmail/api/v1/reference/[https://developers.google.com/gmail/api/v1/reference/]
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

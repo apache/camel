@@ -28,7 +28,7 @@ for this component:
 </dependency>
 ----
 
-[summary="sjms:[queue:|topic:]destinationName URI; queue by default, topic: prefix required for topics; the tables of options and headers",summary-hash=d63231a5]
+[summary="sjms:[queue:|topic:]destinationName URI; queue by default, topic: prefix required for topics; the tables of options and headers",summary-hash=24385d6a]
 == URI format
 
 ----
@@ -56,12 +56,6 @@ example, to connect to the topic, `Stocks.Prices`, use:
 sjms:topic:Stocks.Prices
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="SJMS rework since 3.8, lightweight without Spring; omitted Spring JMS features, no Spring or JTA transactions, local transactions only",summary-hash=b6b44292]
 == Usage
@@ -359,7 +353,7 @@ When the _InOut_ consumer cannot send the reply (for example, as its body cannot
 incoming message fails as if the route had failed: it is rolled back when `transacted=true` (or recovered with
 `CLIENT_ACKNOWLEDGE`), and the error is logged. No reply is sent, so the caller waits until its `requestTimeout`.
 
-[summary="batching=true gives a List of exchanges, CamelSjmsBatchSize; batchSize, batchInterval, acknowledgement and redelivery, eagerPoisonBody, shutdown",summary-hash=f3006779]
+[summary="batching=true gives a List of exchanges, CamelSjmsBatchSize; batchSize, batchInterval, acknowledgement and redelivery, eagerPoisonBody, shutdown",summary-hash=d0638bff]
 === Batch consuming
 
 The consumer can be configured to receive messages in batches instead of one at a time, by setting
@@ -422,3 +416,9 @@ With `concurrentConsumers` greater than 1, each consumer collects and routes its
 batches are processed in parallel.
 
 The batch consumer never sends a reply, so a `JMSReplyTo` on the incoming messages is ignored.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

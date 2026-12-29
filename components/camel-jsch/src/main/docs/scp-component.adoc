@@ -31,7 +31,7 @@ for this component:
 </dependency>
 ----
 
-[summary="scp://host[:port]/destination; the file name from the path or the CamelFileName header; the tables of options and headers",summary-hash=bb3ac775]
+[summary="scp://host[:port]/destination; the file name from the path or the CamelFileName header; the tables of options and headers",summary-hash=ee22b11d]
 == URI format
 
 ----
@@ -42,12 +42,6 @@ The file name can be specified either in the <path> part of the URI or
 as a "CamelFileName" header on the message (`Exchange.FILE_NAME` if used
 in code).
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Copy files to /upload (YAML); the remote directory must exist; names with line feed or NUL refused; strictHostKeyChecking; keyboard-interactive",summary-hash=5d25a726]
 == Usage
@@ -125,7 +119,7 @@ YAML::
 
 See the xref:sftp-component.adoc[SFTP component] documentation for more details on certificate authentication options.
 
-[summary="Producer only; the file size is sent first: File, byte[] and stream cache sized directly, other bodies stream cached; size mismatch fails",summary-hash=942c4581]
+[summary="Producer only; the file size is sent first: File, byte[] and stream cache sized directly, other bodies stream cached; size mismatch fails",summary-hash=d2d8bf5f]
 == Limitations
 
 Currently, camel-jsch only supports a
@@ -141,3 +135,9 @@ large body is held in memory unless spooling to disk is enabled. See xref:manual
 Exactly that many bytes are sent: a body with fewer or more bytes (such as a file that changed after its size was
 read) fails the transfer. The remote scp keeps what it has written, so a failed transfer can leave a partial file on
 the remote host.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

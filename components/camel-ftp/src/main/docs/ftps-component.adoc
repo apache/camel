@@ -29,12 +29,6 @@ for this component:
 -----------------------------------------------------------------------
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [summary="FTPS is FTP over TLS: securityProtocol, implicit, sslContextParameters; key and trust store file paths; YAML download and upload routes",summary-hash=41a77c14]
 == Usage
 
@@ -119,7 +113,13 @@ A custom client is used as it is: Camel does not apply the `sslContextParameters
 `implicit`, `hostnameVerification` and `ftpClient.keyStore.*` / `ftpClient.trustStore.*` options to it,
 so configure TLS on the client itself. All the consumers and producers of the endpoint use this same client.
 
-[summary="See the FTP component for more information",summary-hash=6ace909e]
+[summary="See the FTP component for more information",summary-hash=e9f523be]
 == More Information
 
 For more information, you can look at xref:ftp-component.adoc[FTP component].
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

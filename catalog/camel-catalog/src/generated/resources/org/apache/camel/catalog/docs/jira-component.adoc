@@ -50,7 +50,7 @@ Keep this in mind as Maven will then use this repository to download the JIRA cl
 Which allows Atlassian to track these downloads by their servers.
 ====
 
-[summary="Types: consumers newIssues, newComments, watchUpdates; producers addIssue, addComment, attach, deleteIssue, updateIssue, transitionIssue, watchers",summary-hash=b5d57c4c]
+[summary="Types: consumers newIssues, newComments, watchUpdates; producers addIssue, addComment, attach, deleteIssue, updateIssue, transitionIssue, watchers",summary-hash=ba1cb771]
 == URI format
 
 -------------------------
@@ -76,13 +76,6 @@ For producers:
 * watchers: add/remove watchers of a given issue
 
 As Jira is fully customizable, you must ensure the field IDs exist for the project and workflow, as they can change between different Jira servers.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Client factory, authentication, JQL for consumers, YAML examples and the headers of each producer operation and the JSON transformer",summary-hash=e3b0c442]
 == Usage
@@ -321,7 +314,7 @@ All messages also contain the following headers that add additional info about t
 * `changed`: name of the updated field (i.e., Status)
 * `watchedIssues`: list of all issue keys that are watched in the time of update
 
-[summary="jira:application-json transformer: Issue, Comment or lists of them to JSON with Content-Type; fields, nulls, pass-through bodies; YAML example",summary-hash=ea9096ba]
+[summary="jira:application-json transformer: Issue, Comment or lists of them to JSON with Content-Type; fields, nulls, pass-through bodies; YAML example",summary-hash=e0ff5349]
 === JSON data type transformer
 
 The `jira:application-json` data type transformer converts Jira payloads to JSON strings. It accepts:
@@ -371,3 +364,9 @@ and a comment produces:
 ----
 {"id":10001,"body":"Looks good to me","author":"Jane Doe","created":"2026-01-15T10:30:00.000Z","updated":"2026-02-20T14:45:30.123Z"}
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

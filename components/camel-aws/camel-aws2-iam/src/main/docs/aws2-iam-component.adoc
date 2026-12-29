@@ -24,7 +24,7 @@ signed up to use Amazon IAM. More information is available at
 https://aws.amazon.com/iam/[Amazon IAM].
 
 
-[summary="aws2-iam://label URI; works on the aws-global region (the default); tables of options and headers; iamClient or accessKey and secretKey required",summary-hash=c0978a9a]
+[summary="aws2-iam://label URI; works on the aws-global region (the default); tables of options and headers; iamClient or accessKey and secretKey required",summary-hash=5f0a01a3]
 == URI Format
 
 ----
@@ -39,13 +39,6 @@ You can append query options to the URI in the following format:
 ====
 The AWS2 IAM component works on the aws-global region, and it has aws-global as the default region
 ====
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 Required IAM component options
@@ -1356,7 +1349,7 @@ from("direct:createUser")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
-[summary="Maven dependency camel-aws2-iam for pom.xml",summary-hash=132636aa]
+[summary="Maven dependency camel-aws2-iam for pom.xml",summary-hash=743702dd]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.
@@ -1373,3 +1366,9 @@ Maven users will need to add the following dependency to their pom.xml.
 ----
 
 where `$\{camel-version}` must be replaced by the actual version of Camel.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

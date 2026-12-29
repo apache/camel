@@ -38,13 +38,6 @@ If the file is located in another location, you will need to configure
 the `configurationUri` option on the `MyBatisComponent` component.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
 [summary="What the mybatis-bean component sets as the message body after calling the mapper method",summary-hash=e3b0c442]
 == Usage
 
@@ -59,7 +52,7 @@ leaves the body as it was, which allows you to continue routing with the
 original body. With the `outputHeader` option the result is stored in that
 header instead, and the body is not changed.
 
-[summary="JMS queue to mybatis-bean:AccountService:insertBeanAccount in Java, XML and YAML; typeAlias config; Select and Insert annotations",summary-hash=27fb4743]
+[summary="JMS queue to mybatis-bean:AccountService:insertBeanAccount in Java, XML and YAML; typeAlias config; Select and Insert annotations",summary-hash=29f2415f]
 == Examples
 
 For example, if you wish to consume beans from a JMS queue and insert
@@ -133,3 +126,9 @@ public interface AccountService {
 
 }
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -26,7 +26,7 @@ The xref:seda-component.adoc[SEDA] component provides asynchronous invocation of
 any consumers when a producer sends a message exchange.
 ====
 
-[summary="direct:someId URI, where someId uniquely identifies the endpoint; the tables of options and headers",summary-hash=68a3b8b7]
+[summary="direct:someId URI, where someId uniquely identifies the endpoint; the tables of options and headers",summary-hash=376382b9]
 == URI format
 
 ----
@@ -35,12 +35,6 @@ direct:someId[?options]
 
 Where _someId_ can be any string to uniquely identify the endpoint.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The consuming route runs in the producer thread like a method call; requestBody of ProducerTemplate; input endpoints are not calls",summary-hash=f7444312]
 == Usage
@@ -102,7 +96,7 @@ component is stopping, the producer stops waiting and the exchange fails with `R
 NOTE: A `ProducerTemplate` sends only once the CamelContext has started. Sending earlier, for example from a Spring
 `@PostConstruct` method, fails with another exception, before any direct endpoint is called.
 
-[summary="Link two routes with direct:processOrder, in Java, XML and YAML",summary-hash=3be5da51]
+[summary="Link two routes with direct:processOrder, in Java, XML and YAML",summary-hash=a67b3121]
 == Examples
 
 In the route below, we use the direct component to link the two routes together:
@@ -168,3 +162,9 @@ YAML::
 ====
 
 See also samples from the xref:seda-component.adoc[SEDA] component, how they can be used together.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

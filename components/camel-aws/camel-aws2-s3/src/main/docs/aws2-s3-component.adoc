@@ -23,7 +23,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon S3. More information is available at
 https://aws.amazon.com/s3[Amazon S3].
 
-[summary="The aws2-s3://bucketNameOrArn URI; options, headers; requires amazonS3Client in the registry or accessKey and secretKey",summary-hash=996f1f1c]
+[summary="The aws2-s3://bucketNameOrArn URI; options, headers; requires amazonS3Client in the registry or accessKey and secretKey",summary-hash=ea557bc3]
 == URI Format
 
 ----
@@ -35,13 +35,6 @@ The bucket will be created if it doesn't already exist.
 You can append query options to the URI in the following format:
 
 `?options=value&option2=value&...`
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 Required S3 component options
@@ -465,7 +458,7 @@ For more details on specific features, see:
 * xref:others:aws2-s3-streaming.adoc[Streaming Upload] - Streaming upload mode, naming strategies, and timestamp grouping
 * xref:others:aws2-s3-consumer-examples.adoc[Consumer Examples] - Consumer patterns including prefix filtering, polling strategies, and done files
 
-[summary="The camel-aws2-s3 Maven dependency for pom.xml",summary-hash=e02a92db]
+[summary="The camel-aws2-s3 Maven dependency for pom.xml",summary-hash=6e6c01c4]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.
@@ -483,3 +476,8 @@ Maven users will need to add the following dependency to their pom.xml.
 
 where `$\{camel-version}` must be replaced by the actual version of Camel.
 
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

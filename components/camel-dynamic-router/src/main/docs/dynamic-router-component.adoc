@@ -47,7 +47,7 @@ under some condition(s).
 For some use cases, the core Dynamic Router will be more appropriate.  In other cases, the Dynamic Router Component will
 be a better fit.
 
-[summary="dynamic-router:channel URI; channels keep messaging apart, each with participant subscriptions; the reserved control channel; options tables",summary-hash=e9ed96f1]
+[summary="dynamic-router:channel URI; channels keep messaging apart, each with participant subscriptions; the reserved control channel; options tables",summary-hash=6e8efd9a]
 == URI format
 
 ----
@@ -57,12 +57,6 @@ dynamic-router:channel[?options]
 The `channel` is the routing channel that allows messaging to be logically separate from other channels.  Any string that can be included in a URI is a valid channel name.  Each channel can have a set of participant subscriptions, and can consume messages to be routed to appropriate recipients.  The only reserved channel is the `control` channel.  This is a single channel that handles control messages for participants to subscribe or unsubscribe for messaging over a desired channel.
 
 These messages will be described in greater detail below, with examples.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Maven and Gradle dependency for camel-dynamic-router; sending to a dynamic-router:orders channel in Java, XML and YAML",summary-hash=ebcfd2a3]
 == Usage
@@ -454,7 +448,7 @@ In the `camel-spring-boot-examples` project, the `dynamic-router-eip-multimodule
 in this category that you can run and/or experiment with to get a practical feel for how you might use this in your own
 multi-JVM application stack.
 
-[summary="JMX subscribeWithPredicateExpression, Bean and Instance, removeSubscription, getSubscriptionsMap, getSubscriptionsStatisticsMap; their errors",summary-hash=ce85819f]
+[summary="JMX subscribeWithPredicateExpression, Bean and Instance, removeSubscription, getSubscriptionsMap, getSubscriptionsStatisticsMap; their errors",summary-hash=79620119]
 === JMX Control and Monitoring Operations
 
 The Dynamic Router Control component supports some JMX operations that allow you to control and monitor the component.
@@ -549,3 +543,9 @@ Map<String, List<PrioritizedFilterStatistics>> getSubscriptionsStatisticsMap()
 This operation provides the ability to get the subscriptions statistics map.  The map is keyed by channel name, and the
 values are a list of prioritized filter statistics, including the number of messages that have matched the filter, and
 had the exchange sent to the destination URI.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

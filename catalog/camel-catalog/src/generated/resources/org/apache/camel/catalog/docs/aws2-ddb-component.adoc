@@ -24,7 +24,7 @@ signed up to use Amazon DynamoDB. More information is available at
 https://aws.amazon.com/dynamodb[Amazon DynamoDB].
 
 
-[summary="aws2-ddb://tableName; the CamelAwsDdbTableName header overrides the table; options and headers tables; amazonDDBClient or accessKey/secretKey required",summary-hash=bf766f77]
+[summary="aws2-ddb://tableName; the CamelAwsDdbTableName header overrides the table; options and headers tables; amazonDDBClient or accessKey/secretKey required",summary-hash=2bbbf05b]
 == URI Format
 
 ----
@@ -38,12 +38,6 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&...`
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 Required DDB component options
 
@@ -220,7 +214,7 @@ where `$\{camel-version}` must be replaced by the actual version of Camel.
 [summary="Producer examples of the DynamoDB operations in YAML and Java",summary-hash=e3b0c442]
 == Examples
 
-[summary="DescribeTable in YAML; Java with AttributeValue maps for PutItem, UpdateItem, GetItem, DeleteItem, PartiQL ExecuteStatement, Transact and Batch writes",summary-hash=b9407403]
+[summary="DescribeTable in YAML; Java with AttributeValue maps for PutItem, UpdateItem, GetItem, DeleteItem, PartiQL ExecuteStatement, Transact and Batch writes",summary-hash=d9ab1ce2]
 === Producer Examples
 
 In YAML, an operation that needs no AWS SDK objects is set with the `operation` option, such as DescribeTable.
@@ -419,4 +413,8 @@ from("direct:batchWrite")
   .to("aws2-ddb://" + tableName + "?amazonDDBClient=#client");
 ----
 
-
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

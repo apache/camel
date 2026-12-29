@@ -30,7 +30,7 @@ for this component:
 ----
 
 
-[summary="json-validator:resourceUri names the JSON Schema on the classpath, file system or a URL; the tables of options and headers",summary-hash=3f54ba6e]
+[summary="json-validator:resourceUri names the JSON Schema on the classpath, file system or a URL; the tables of options and headers",summary-hash=9d40cc48]
 == URI format
 
 ----
@@ -41,13 +41,6 @@ Where *resourceUri* is some URL to a local resource on the classpath or a
 full URL to a remote resource or resource on the file system which contains 
 the JSON Schema to validate against.
  
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Validate against myschema.json from the classpath in Java, XML, YAML; schema version from $schema, default 2019-09; relative $ref",summary-hash=814a7033]
 == Example
@@ -209,7 +202,7 @@ YAML::
 ----
 ====
 
-[summary="JsonValidationException and getErrors() with getInstanceLocation and getMessage; onException puts them in a header",summary-hash=b4383b77]
+[summary="JsonValidationException and getErrors() with getInstanceLocation and getMessage; onException puts them in a header",summary-hash=c7adc712]
 === Reading the validation errors
 
 When the JSON is not valid, the endpoint throws a `JsonValidationException`. Its message lists all the errors, and
@@ -239,3 +232,9 @@ from("direct:start")
 ----
 
 An entry of the header reads like `/customer: required property 'name' not found`.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

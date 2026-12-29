@@ -61,7 +61,7 @@ The above simulates the [Exclusive Consumers](http://activemq.apache.org/exclusi
 ActiveMQ; but on any third party JMS provider that maybe doesn't support exclusive consumers.
 
 
-[summary="zookeeper-master:name:endpoint runs any endpoint in master/slave mode; the tables of options and headers",summary-hash=2716ffbd]
+[summary="zookeeper-master:name:endpoint runs any endpoint in master/slave mode; the tables of options and headers",summary-hash=eb657cf3]
 == URI format
 
 ----
@@ -69,13 +69,6 @@ zookeeper-master:name:endpoint[?options]
 ----
 
 Where endpoint is any Camel endpoint, you want to run in master/slave mode.
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Consume files on one active node in Java, XML, YAML; zooKeeperUrl default localhost:2181, ZOOKEEPER_URL env, zookeeper.password property",summary-hash=267d3cc8]
@@ -140,7 +133,7 @@ export ZOOKEEPER_URL="myzookeeper:2181"
 
 When no `zooKeeperPassword` is configured, the password can also be set with the `zookeeper.password` system property.
 
-[summary="MasterRoutePolicy with zooKeeperUrl and groupName on a route with noAutoStartup, to start and stop it as master; Java example",summary-hash=f1d557ab]
+[summary="MasterRoutePolicy with zooKeeperUrl and groupName on a route with noAutoStartup, to start and stop it as master; Java example",summary-hash=3985e062]
 === Master RoutePolicy
 
 You can also use a `RoutePolicy` to control routes in master/slave mode.
@@ -171,3 +164,9 @@ from("file:target/inbox?delete=true").noAutoStartup()
     .log(name + " - Done file:     ${file:name}")
     .to("file:target/outbox");
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

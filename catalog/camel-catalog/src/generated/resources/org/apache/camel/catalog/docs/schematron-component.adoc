@@ -27,19 +27,13 @@ written in a way that Schematron rules are loaded at the start of the
 endpoint (only once) this is to minimize the overhead of instantiating a
 Java Templates object representing the rules.
 
-[summary="schematron://path with options; the tables of options and headers",summary-hash=4f07ee12]
+[summary="schematron://path with options; the tables of options and headers",summary-hash=37bcb52a]
 == URI format
 
 ---------------------------
 schematron://path?[options]
 ---------------------------
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The XML document to validate: String, Source, byte[], InputStream or file; XML declaration encoding or CamelCharsetName; InvalidPayloadException",summary-hash=3b059468]
 == Message body
@@ -244,7 +238,7 @@ from("direct:start")
 When the rules are on the file system, you can instead resolve the `href` against the `base` URI,
 for example with `URI.create(base).resolve(href)`, and return a `StreamSource` for the result.
 
-[summary="A sample Schematron rules file and an SVRL report with failed-assert entries; links to Schematron resources",summary-hash=fec61361]
+[summary="A sample Schematron rules file and an SVRL report with failed-assert entries; links to Schematron resources",summary-hash=550558cb]
 === Schematron rules and report examples
 
 Here is an example of schematron rules
@@ -299,3 +293,9 @@ to get you started on Schematron.
 * http://www.schematron.com[Schematron official site]. This contains
 links to other resources
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

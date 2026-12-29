@@ -52,7 +52,7 @@ Generic media type labels require media-specific payload fields, `bytes`, or an 
 File and document parts require file-specific payload fields (such as `file_data` or `file_url`)
 or a structured `source` with an explicit `type: base64` and `data`, or `type: url` and `url`.
 
-[summary="typesafe-ai:name URI, name not sent to the model; one HTTP client, pool and executor per endpoint; the tables of options and headers",summary-hash=558cb447]
+[summary="typesafe-ai:name URI, name not sent to the model; one HTTP client, pool and executor per endpoint; the tables of options and headers",summary-hash=d3a2029c]
 == URI format
 
 [source,text]
@@ -66,12 +66,6 @@ Each endpoint owns one HTTP client, connection pool, and default executor. Reuse
 endpoint URI when its configuration is shared. Camel manages its lifecycle and cancels
 in-flight requests on stop. Java 21 and later also close the HTTP client explicitly;
 on Java 17, the JDK reclaims its remaining resources after it becomes unreachable.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="apiKey via placeholders or vault, baseUrl default api.typesafe.ai, apiPath, no redirects, HTTPS; model default jev-latest, pin a version",summary-hash=5bcdee11]
 == Configuration
@@ -339,7 +333,7 @@ cannot leave a stale result. The input request map is not mutated.
 For category routing, submit one Choice question and route on its `choice` field. Independent
 Noul conditions instead preserve Camel Choice's first-matching-branch semantics.
 
-[summary="Synchronous calls, no cache or retry; requestTimeout gives TimeoutException; TypeSafeAiHttpException with status, request ID, Retry-After",summary-hash=b69afb6a]
+[summary="Synchronous calls, no cache or retry; requestTimeout gives TimeoutException; TypeSafeAiHttpException with status, request ID, Retry-After",summary-hash=2d33dc99]
 == Timeouts and errors
 
 Producer and language evaluations are synchronous. Each evaluation blocks the calling thread
@@ -360,5 +354,11 @@ become a non-match. Endpoint stop cancels in-flight calls and rejects new evalua
 
 Only submit data permitted for the configured service. Test model decisions and thresholds
 against your application; structured output does not establish correctness.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END
 
 include::spring-boot:partial$starter.adoc[]

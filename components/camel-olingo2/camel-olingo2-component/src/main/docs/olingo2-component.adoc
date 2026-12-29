@@ -53,18 +53,12 @@ for this component:
 </dependency>
 ----
 
-[summary="olingo2://endpoint/resource-path URI; tables of options and headers; strip Camel-prefixed headers such as removeHeaders(Camel*) from untrusted senders",summary-hash=835d2bb9]
+[summary="olingo2://endpoint/resource-path URI; tables of options and headers; strip Camel-prefixed headers such as removeHeaders(Camel*) from untrusted senders",summary-hash=06d8a143]
 == URI format
 
 ----
 olingo2://endpoint/<resource-path>?[options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [NOTE]
 ====
@@ -141,7 +135,7 @@ from("direct:start")
     .to("olingo2://read/Manufacturers?entityProviderReadProperties=#readProperties");
 ----
 
-[summary="Read with CamelOlingo2.$top and $orderby, read by CamelOlingo2.keyPredicate, create from a Map body, poll a delta feed with !deltatoken",summary-hash=fb30db94]
+[summary="Read with CamelOlingo2.$top and $orderby, read by CamelOlingo2.keyPredicate, create from a Map body, poll a delta feed with !deltatoken",summary-hash=487259f7]
 == Examples
 
 The following route reads top 5 entries from the Manufacturer feed
@@ -246,3 +240,9 @@ YAML::
             uri: bean:blah
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

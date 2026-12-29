@@ -38,7 +38,7 @@ djl:application
 
 Where `application` represents the https://javadoc.io/doc/ai.djl/api/latest/ai/djl/Application.html[application] in the context of DJL, the common functional signature for a group of deep learning models.
 
-[summary="Table of applications (cv/image_classification, nlp/question_answer, audio, timeseries/forecasting, ...) with their input and output body types",summary-hash=1000d54b]
+[summary="Table of applications (cv/image_classification, nlp/question_answer, audio, timeseries/forecasting, ...) with their input and output body types",summary-hash=746780a5]
 === Supported applications
 
 Currently, the component supports the following applications.
@@ -186,12 +186,6 @@ File`
 | The output type of the translator
 
 |===
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Model zoo tables of pre-trained models per application, and adding the PyTorch, TensorFlow or MXNet engine dependency",summary-hash=e3b0c442]
 == Usage
@@ -523,7 +517,7 @@ It will automatically determine the appropriate jars for your system based on th
 More information about https://docs.djl.ai/engines/mxnet/index.html[MXNet engine installation]
 
 
-[summary="MNIST image classification with artifactId in Java, XML and YAML; a custom Model and translator bound in the registry (model, translator)",summary-hash=e1100df2]
+[summary="MNIST image classification with artifactId in Java, XML and YAML; a custom Model and translator bound in the registry (model, translator)",summary-hash=55e89ff7]
 == Examples
 
 .MNIST image classification from file
@@ -623,3 +617,9 @@ from("file:/data/mnist/0/10.png")
 
 The `model` and `translator` beans are looked up in the registry once, at the first message, and are kept until
 the route is stopped. A missing bean fails the message with a `NoSuchBeanException` that names the bean.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

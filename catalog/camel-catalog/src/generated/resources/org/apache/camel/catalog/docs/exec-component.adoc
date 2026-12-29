@@ -31,7 +31,7 @@ Maven users need to add the following dependency to their `pom.xml`
 
 Where `${camel-version`} must be replaced by the actual version of Camel.
 
-[summary="exec://executable with a command name on the system path or a file path; the tables of options and headers",summary-hash=f9304281]
+[summary="exec://executable with a command name on the system path or a file path; the tables of options and headers",summary-hash=4f867228]
 == URI format
 
 ----
@@ -41,12 +41,6 @@ exec://executable[?options]
 Where `executable` is the name, or file path, of the system command that
 will be executed. If executable name is used (e.g. `exec:java`), the
 executable must be in the system path.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Control headers that override URI options (allowControlHeaders) and the message body: stdin input and the ExecResult result",summary-hash=e3b0c442]
 == Usage
@@ -353,7 +347,7 @@ YAML::
 ----
 ====
 
-[summary="Shell built-ins such as echo and dir need the command interpreter: exec:cmd?args=/C echo, in Java, XML and YAML",summary-hash=b22ae76e]
+[summary="Shell built-ins such as echo and dir need the command interpreter: exec:cmd?args=/C echo, in Java, XML and YAML",summary-hash=d789306d]
 === Executing `echo` (Windows)
 
 Commands such as `echo` and `dir` can be executed only with the command
@@ -394,3 +388,9 @@ YAML::
               args: "/C echo echoString"
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

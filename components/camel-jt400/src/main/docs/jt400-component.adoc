@@ -29,7 +29,7 @@ for this component:
 </dependency>
 ----
 
-[summary="jt400 URIs for .DTAQ data queues, .MSGQ message queues, .PGM programs and .SRVPGM service programs; userID, password=RAW(), user info; options",summary-hash=b71cd88a]
+[summary="jt400 URIs for .DTAQ data queues, .MSGQ message queues, .PGM programs and .SRVPGM service programs; userID, password=RAW(), user info; options",summary-hash=2c2fed07]
 == URI format
 
 To send or receive data from a data queue
@@ -69,13 +69,6 @@ They can also be given in the user info before the system name, as in
 `jt400://bob:secret@mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ`, or mixed, as in
 `jt400://bob@mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ?password=RAW(secret)`. The endpoint fails to start when the user
 profile or the password is missing, or when the user info and the option give different values for it.
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Data queue and message queue consumers and producers: String or byte[] body, only new messages, informational messages only, no inquiry",summary-hash=83e2f384]
@@ -404,7 +397,7 @@ YAML::
 ----
 ====
 
-[summary="sendingReply=true consumer, choice on CamelJt400MessageType equal to AS400Message.INQUIRY, reply sent back to the queue; Java only",summary-hash=91ffac7c]
+[summary="sendingReply=true consumer, choice on CamelJt400MessageType equal to AS400Message.INQUIRY, reply sent back to the queue; Java only",summary-hash=93efdc95]
 === Replying to an inquiry message on a message queue
 
 ._Java-only: uses Java constants, lambda expression, and choice with header() predicate_
@@ -419,3 +412,9 @@ from("jt400://username:password@localhost/qsys.lib/qusrsys.lib/myq.msgq?sendingR
         })
         .to("jt400://username:password@localhost/qsys.lib/qusrsys.lib/myq.msgq");
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

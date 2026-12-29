@@ -29,7 +29,7 @@ for this component:
 </dependency>
 ----
 
-[summary="microsoft-teams:teamId/channelId with the Microsoft Graph IDs of team and channel, both required; tables of options and headers",summary-hash=cd213b59]
+[summary="microsoft-teams:teamId/channelId with the Microsoft Graph IDs of team and channel, both required; tables of options and headers",summary-hash=2fe44c7c]
 == URI format
 
 ----
@@ -38,12 +38,6 @@ microsoft-teams:teamId/channelId[?options]
 
 The `teamId` and the `channelId` are the IDs that Microsoft Graph uses, such as `19:abc...@thread.tacv2` for a
 channel. Both are required.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Authentication choices, component-level credentials, posting via Graph or a Workflows webhook, and polling a channel with the consumer",summary-hash=e3b0c442]
 == Usage
@@ -134,7 +128,7 @@ response only means that the webhook accepted the request; the workflow can stil
 history shows. Teams also limits the size (28 KB) and the rate of the messages. A workflow belongs to a user, so add
 co-owners to keep it working when that user leaves.
 
-[summary="Polls the Graph delta query every delay; no history, in-memory position, edits resent, maxMessagesPerPoll, 429 Retry-After, CamelMicrosoftTeamsFromId",summary-hash=07f27ee6]
+[summary="Polls the Graph delta query every delay; no history, in-memory position, edits resent, maxMessagesPerPoll, 429 Retry-After, CamelMicrosoftTeamsFromId",summary-hash=73779bf4]
 === Consumer
 
 The consumer polls the
@@ -178,3 +172,9 @@ wait for the next poll. With 0 or less there is no limit.
 * *Throttling is honored.* When Microsoft Graph answers `429 Too Many Requests`, the consumer waits for the time of
 the `Retry-After` header (30 seconds when there is none, 1 hour at most) before it polls again.
 * A suspended route sends no more messages of the batch in progress; they are sent after the resume.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -34,19 +34,13 @@ for this component:
 </dependency>
 ----
 
-[summary="ai-guardrail URI with a name, type=input or output, tags, order, implicitSuccess, timeout, or a configuration bean; the tables of options and headers",summary-hash=badf7a88]
+[summary="ai-guardrail URI with a name, type=input or output, tags, order, implicitSuccess, timeout, or a configuration bean; the tables of options and headers",summary-hash=5263cf30]
 == URI format
 
 ----
 ai-guardrail:name?type=input|output&tags=tag1,tag2[&order=10][&implicitSuccess=true][&timeout=30000]
 ai-guardrail:name?configuration=#bean
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The checked text is the body; CamelAiGuardrail* properties; CamelAiGuardrailOutcome success, rewrite, failure, fatal, retry, reprompt; Java, YAML",summary-hash=2515731d]
 == Usage
@@ -268,7 +262,7 @@ the answer with the tags that have an `output` route. A route of a type that a t
 call. A tag with no route at all fails the startup when the agent starts with the context; the calls of an agent route
 added later fail until the tag has a route.
 
-[summary="Mistakes that let text pass: throwExceptionOnFailure=false, unconditional success, doCatch or continued defaults, masking route ordered first",summary-hash=180d282e]
+[summary="Mistakes that let text pass: throwExceptionOnFailure=false, unconditional success, doCatch or continued defaults, masking route ordered first",summary-hash=390b4f1e]
 === Pitfalls
 
 The component cannot detect these, and the text passes:
@@ -277,3 +271,9 @@ The component cannot detect these, and the text passes:
 * a `success` set unconditionally, or before a step whose failure a `doCatch` catches: set the outcome last;
 * a fallback, `doCatch` or `continued(true)` that returns a valid-looking default with an explicit outcome;
 * a masking route ordered before a blocking route hides the text from the blocker: give the blocker the lower `order`.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

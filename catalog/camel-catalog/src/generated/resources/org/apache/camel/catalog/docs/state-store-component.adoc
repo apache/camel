@@ -37,7 +37,7 @@ Use State Store when:
 * Your use case is limited to *put, get, delete, contains, keys* operations.
 * You want a *single backend* to serve state store, idempotent consumer, and aggregation patterns.
 
-[summary="state-store:storeName URI; endpoints with the same storeName share a backend in a CamelContext; tables of options and headers",summary-hash=8210badb]
+[summary="state-store:storeName URI; endpoints with the same storeName share a backend in a CamelContext; tables of options and headers",summary-hash=75bc275b]
 == URI Format
 
 ----
@@ -49,12 +49,6 @@ share the same backend instance within the same `CamelContext`.
 
 // component-configure options: START
 // component-configure options: END
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 // endpoint options: START
 // endpoint options: END
@@ -221,7 +215,7 @@ for the State Store component, the Idempotent Consumer, the Aggregator, and the 
 See the KeyValueRepository section in the User Manual for the full list of available
 backends, configuration examples, and instructions for writing a custom backend.
 
-[summary="Shared backends prefix keys with statestore: and the store name so clear, keys and size stay scoped; namespaced=false to opt out",summary-hash=44a891ad]
+[summary="Shared backends prefix keys with statestore: and the store name so clear, keys and size stay scoped; namespaced=false to opt out",summary-hash=61e72d9f]
 == Namespace Isolation
 
 When using a shared `KeyValueRepository` (such as a single bean auto-discovered from the registry or referenced via `backend=#shared`), `state-store` automatically isolates entries per store name under the prefix `statestore:<storeName>:`.
@@ -237,3 +231,9 @@ To opt out of namespacing (for example, to read existing un-namespaced keys writ
 ----
 state-store:orders?namespaced=false
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

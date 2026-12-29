@@ -40,7 +40,7 @@ for this component:
 </dependency>
 ----
 
-[summary="reactive-streams://stream, a logical stream name binding routes to external stream processing; the tables of options and headers",summary-hash=e2c4d372]
+[summary="reactive-streams://stream, a logical stream name binding routes to external stream processing; the tables of options and headers",summary-hash=12fe9e7a]
 == URI format
 
 ----
@@ -49,13 +49,6 @@ reactive-streams://stream?[options]
 
 Where *stream* is a logical stream name used to bind Camel routes to the
 external stream processing systems.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="The four modes: get data from routes, send data to routes, request a transformation, process route data in a reactive step",summary-hash=e0268fda]
 == Usage
@@ -612,7 +605,7 @@ The number of concurrent consumers (threads) can also be set as endpoint option 
 When using 1 consumer (the default), the order of items in the source stream is maintained.
 When this value is increased, items will be processed concurrently by multiple threads (so not preserving the order).
 
-[summary="Suspend via route controller, JMX, ThrottlingInflightRoutePolicy or graceful shutdown; queued items routed on resume or stop; backpressure off",summary-hash=6355829f]
+[summary="Suspend via route controller, JMX, ThrottlingInflightRoutePolicy or graceful shutdown; queued items routed on resume or stop; backpressure off",summary-hash=abff755f]
 ==== Suspending the consumer
 
 The consumer can be suspended: by suspending its route (route controller, JMX), by a route policy such as
@@ -628,3 +621,9 @@ as a `direct` or `seda` route. No more items are requested from the publisher.
 
 When backpressure is disabled (`maxInflightExchanges` not positive), a suspended consumer cannot limit what the
 publisher sends: the items it receives while suspended are kept in memory until it is resumed or stopped.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

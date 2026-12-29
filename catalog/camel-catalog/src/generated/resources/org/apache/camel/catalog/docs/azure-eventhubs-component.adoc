@@ -35,7 +35,7 @@ for this component:
 </dependency>
 ----
 
-[summary="azure-eventhubs://namespace/eventHubName URI; connectionString makes namespace and eventHubName unneeded; tables of options and headers",summary-hash=e878b492]
+[summary="azure-eventhubs://namespace/eventHubName URI; connectionString makes namespace and eventHubName unneeded; tables of options and headers",summary-hash=395d1ad8]
 == URI Format
 
 [source,text]
@@ -46,12 +46,6 @@ azure-eventhubs://[namespace/eventHubName][?options]
 When providing a `connectionString`, the `namespace` and `eventHubName` options are not required as they are already included
 in the `connectionString`
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Credential types, the checkpoint store, the byte[] body and auto-detection of the producer client",summary-hash=e3b0c442]
 == Usage
@@ -231,7 +225,7 @@ from("direct:start")
     .to("azure-eventhubs:namespace/eventHubName?tokenCredential=#myTokenCredential&credentialType=TOKEN_CREDENTIAL");
 ----
 
-[summary="Running the integration tests with mvn verify against a local Floci AZ container, or against Azure with connectionString and blob options",summary-hash=d20b3d1b]
+[summary="Running the integration tests with mvn verify against a local Floci AZ container, or against Azure with connectionString and blob options",summary-hash=a69947a5]
 == Important Development Notes
 
 When developing on this component, in addition to the mocked unit tests,
@@ -252,3 +246,9 @@ mvn verify -DconnectionString=string -DblobAccountName=blob -DblobAccessKey=key
 ----
 
 Whereby `blobAccountName` is your Azure account name and `blobAccessKey` is the access key being generated from Azure portal and `connectionString` is the eventHub connection string.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

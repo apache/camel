@@ -18,13 +18,7 @@ The Ignite Events endpoint is one of camel-ignite endpoints which allows you to 
 
 The Exchanges created by this consumer put the received Event object into the body of the _IN_ message.
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-[summary="Needs an Ignite node; events lists EventType names such as EVT_CACHE_OBJECT_PUT, comma separated; includeEventTypes must enable them; YAML",summary-hash=92f3b9b2]
+[summary="Needs an Ignite node; events lists EventType names such as EVT_CACHE_OBJECT_PUT, comma separated; includeEventTypes must enable them; YAML",summary-hash=7170ef8c]
 == Usage
 
 The component needs an Ignite node: xref:ignite-summary.adoc[Ignite] describes the ways to give it one.
@@ -44,3 +38,9 @@ of the `IgniteConfiguration`):
         - log:
             message: "Event: ${body}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -68,7 +68,7 @@ quickfix:config.cfg?sessionID=FIX.4.2:MyTradingCompany->SomeExchange
 quickfix:config.cfg?sessionID=FIX.4.2:MyTradingCompany->SomeExchange&lazyCreateEngine=true
 ----
 
-[summary="FIX sessions as endpoints: one session or all of an engine; without sessionID the producer must set session fields; options tables",summary-hash=11a8dac4]
+[summary="FIX sessions as endpoints: one session or all of an engine; without sessionID the producer must set session fields; options tables",summary-hash=e90df1d1]
 == Endpoints
 
 FIX sessions are endpoints for the quickfix component. An endpoint URI
@@ -84,12 +84,6 @@ producer does not specify a session in the endpoint URI, then it must
 include the session-related fields in the FIX message being sent. If a
 session is specified in the URI, then the component will automatically
 inject the session-related fields into the FIX message.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The DataDictionary exchange property (DATA_DICTIONARY_KEY) to parse string messages with repeating groups, as instance or FIX44.xml",summary-hash=4d68620b]
 == Usage
@@ -520,7 +514,7 @@ YAML::
 
 The type of an ExecutionReport is `8`.
 
-[summary="RequestReplyExample: HTTP order status request to FIX OrderStatusRequest with correlation criteria, JSON response",summary-hash=dcd81d2c]
+[summary="RequestReplyExample: HTTP order status request to FIX OrderStatusRequest with correlation criteria, JSON response",summary-hash=c34c2efc]
 === Additional Examples
 
 The source code contains an example called `RequestReplyExample` that
@@ -533,3 +527,9 @@ correlation criteria, and is then routed to a quickfix endpoint. The
 response is then converted to a
 JSON-formatted string and sent back to the HTTP server endpoint to be
 provided as the web response.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

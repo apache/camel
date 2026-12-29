@@ -28,7 +28,7 @@ their `pom.xml` for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="caffeine-loadcache://cacheName with query options and bean references; options and headers tables",summary-hash=b6743bf1]
+[summary="caffeine-loadcache://cacheName with query options and bean references; options and headers tables",summary-hash=605fa294]
 == URI format
 
 -----------------------------
@@ -38,13 +38,7 @@ caffeine-loadcache://cacheName[?options]
 You can append query options to the URI in the following format: `?option=value&option=#beanRef&...`
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-[summary="cacheLoader loads a missing key on the first GET; cache shared by name; Groovy loader bean and CamelCaffeineKey YAML example",summary-hash=4aaa064e]
+[summary="cacheLoader loads a missing key on the first GET; cache shared by name; Groovy loader bean and CamelCaffeineKey YAML example",summary-hash=4d791ba1]
 == Usage
 
 A loading cache has a `cacheLoader`, which makes the value of a key that is not in the cache yet.
@@ -79,3 +73,9 @@ In this example, the loader is a Groovy closure, and the key comes from the `Cam
 ----
 
 The operations and their result headers are the same as for the xref:caffeine-cache-component.adoc[Caffeine Cache] component.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

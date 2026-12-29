@@ -28,12 +28,6 @@ for this component:
 ----
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [NOTE]
 ====
 This is an API-based component, so per-call parameters can be supplied through `Camel`-prefixed
@@ -76,7 +70,7 @@ Available endpoints differ depending on the endpoint prefixes.
 For more information on the endpoints and options,
 see https://www.twilio.com/docs/libraries/reference/twilio-java/index.html[Twilio API documentation].
 
-[summary="username, password and account-sid component options; YAML route making a call with twilio:call/create, RAW phone numbers and a TwiML url",summary-hash=e8995f09]
+[summary="username, password and account-sid component options; YAML route making a call with twilio:call/create, RAW phone numbers and a TwiML url",summary-hash=a447e3ac]
 === Example
 
 The account and its auth token are component options, for example in `application.properties`:
@@ -107,3 +101,9 @@ The body of the reply is the `Call` resource of the Twilio API:
         - log:
             message: "Call ${body.sid} is ${body.status}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

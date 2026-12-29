@@ -22,7 +22,7 @@ https://min.io/[Minio] service.
 You must have valid credentials for authorized access to the buckets/folders. More information is available at
 https://min.io/[Minio].
 
-[summary="The minio://bucketName URI with accessKey, secretKey, objectName example (Java, XML, YAML); option and header tables; minioClient in the registry",summary-hash=d905136a]
+[summary="The minio://bucketName URI with accessKey, secretKey, objectName example (Java, XML, YAML); option and header tables; minioClient in the registry",summary-hash=093b2dca]
 == URI Format
 
 ----
@@ -70,13 +70,6 @@ YAML::
             uri: file:/var/downloaded
 ----
 ====
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 NOTE: You have to provide the minioClient in the Registry or your `accessKey` and `secretKey` to access
 the https://min.io/[Minio].
@@ -725,7 +718,7 @@ from("direct:minio")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
-[summary="The camel-minio Maven dependency to add to the pom",summary-hash=3fa0a6cc]
+[summary="The camel-minio Maven dependency to add to the pom",summary-hash=b3cd438a]
 == Dependencies
 
 Maven users will need to add the following dependency to their `pom.xml`.
@@ -742,3 +735,9 @@ Maven users will need to add the following dependency to their `pom.xml`.
 ----
 
 where `$\{camel-version}` must be replaced by the actual version of Camel.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

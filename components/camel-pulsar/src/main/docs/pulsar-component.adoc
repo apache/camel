@@ -25,18 +25,12 @@ their `pom.xml` for this component.
 </dependency>
 ------------------------------------------------------------
 
-[summary="The pulsar:persistent or non-persistent://tenant/namespace/topic URI; the tables of options and headers",summary-hash=7f0bdec6]
+[summary="The pulsar:persistent or non-persistent://tenant/namespace/topic URI; the tables of options and headers",summary-hash=6f7d3554]
 == URI format
 
 ----------------------
 pulsar:[persistent|non-persistent]://tenant/namespace/topic
 ----------------------
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="camel.component.pulsar.service-url; YAML routes that send to a topic every five seconds and consume it with subscriptionName",summary-hash=44730104]
 == Usage
@@ -139,7 +133,7 @@ from("pulsar:persistent://public/default/orders?subscriptionName=order-processor
     });
 ----
 
-[summary="With producerName and broker deduplication, sequence ids continue after restart; initialSequenceId restarts from a value, leave unset",summary-hash=42868102]
+[summary="With producerName and broker deduplication, sequence ids continue after restart; initialSequenceId restarts from a value, leave unset",summary-hash=a9e94fc6]
 === Producer sequence ids and deduplication
 
 With a `producerName` and deduplication enabled on the broker, the producer continues the sequence ids after the
@@ -147,3 +141,9 @@ last sequence id the broker stored for that producer name, also after a restart,
 messages of the new run as duplicates. Set `initialSequenceId` only to start from a given sequence id: every start
 then begins after that value again, so with a `producerName` and deduplication the broker drops the messages until
 their sequence ids pass the last one it stored. Leave the option unset to let the client continue.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

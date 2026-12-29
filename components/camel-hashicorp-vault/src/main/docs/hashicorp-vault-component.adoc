@@ -15,7 +15,7 @@
 The hashicorp-vault component that integrates https://www.vaultproject.io/[HashiCorp Vault].
 
 
-[summary="Only the camel-hashicorp-vault Maven dependency, no URI syntax; the tables of options and headers",summary-hash=061de62b]
+[summary="Only the camel-hashicorp-vault Maven dependency, no URI syntax; the tables of options and headers",summary-hash=015ba8c7]
 == URI Format
 
 [source,xml]
@@ -28,12 +28,6 @@ The hashicorp-vault component that integrates https://www.vaultproject.io/[Hashi
 </dependency>
 ------------------------------------------------------------
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer operations createSecret, getSecret, deleteSecret and listSecrets, against an on-premise or HashiCorp Cloud (Enterprise) Vault",summary-hash=30abe934]
 == Authentication and HashiCorp Vault on-premise vs HashiCorp Cloud
@@ -889,7 +883,7 @@ If the reload fails (for example a route cannot start because the system it conn
 This polling approach works with all HashiCorp Vault deployments (on-premise, cloud, enterprise, and open-source) without requiring additional infrastructure.
 
 
-[summary="camel.component.hashicorp-vault.early-resolve-properties=true; logs in once with the same settings, revokes its token; one-use AppRole secret IDs",summary-hash=ff95401c]
+[summary="camel.component.hashicorp-vault.early-resolve-properties=true; logs in once with the same settings, revokes its token; one-use AppRole secret IDs",summary-hash=dae809be]
 === Using HashiCorp Vault Property Function in Spring Boot for Early resolving properties
 
 HashiCorp Vault Spring Boot component starter offers the ability to early resolve properties, so the end user could resolve properties directly in the application.properties before both Spring Boot runtime and Camel context will start.
@@ -918,3 +912,9 @@ Once the properties are resolved, it revokes the token of its login (a token giv
 The properties function of the CamelContext, and the secret refresh task when it is enabled, log in again with the same
 settings when they first read a secret. So an AppRole secret ID that can be used only once (`secret_id_num_uses=1`) is
 used up by the early resolution, and that later login fails.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

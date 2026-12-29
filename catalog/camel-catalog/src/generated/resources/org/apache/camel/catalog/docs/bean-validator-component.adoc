@@ -32,7 +32,7 @@ for this component:
 </dependency>
 ----
 
-[summary="The bean-validator:label URI and query options; the tables of component options, endpoint options and headers",summary-hash=2132b351]
+[summary="The bean-validator:label URI and query options; the tables of component options, endpoint options and headers",summary-hash=58f1a818]
 == URI format
 
 ----
@@ -42,12 +42,6 @@ bean-validator:label[?options]
 Where *label* is an arbitrary text value describing the endpoint.
 You can append query options to the URI in the following format: `?option=value&option=value&...`
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="validationProviderResolver option referring to a HibernateValidationProviderResolver bean, in Java and XML",summary-hash=3f9aa2ee]
 === Using HibernateValidationProviderResolver
@@ -70,7 +64,7 @@ XML::
 ----
 ====
 
-[summary="Validation groups with the group option, @GroupSequence, messageInterpolator, traversableResolver, META-INF/validation.xml; Java, XML, YAML",summary-hash=922ea5f9]
+[summary="Validation groups with the group option, @GroupSequence, messageInterpolator, traversableResolver, META-INF/validation.xml; Java, XML, YAML",summary-hash=5d98882f]
 == Example
 
 Assumed we have a java bean with the following annotations
@@ -365,3 +359,9 @@ YAML::
               group: org.apache.camel.component.bean.validator.OrderedChecks
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

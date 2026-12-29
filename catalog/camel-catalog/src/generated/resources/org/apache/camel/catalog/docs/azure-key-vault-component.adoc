@@ -34,20 +34,13 @@ for this component:
 </dependency>
 ----
 
-[summary="azure-key-vault://vaultName with options; the tables of options and headers",summary-hash=2fd9da0d]
+[summary="azure-key-vault://vaultName with options; the tables of options and headers",summary-hash=05a501b9]
 == URI Format
 
 [source,text]
 ----
 azure-key-vault://vaultName[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Connecting with credentials or a SecretClient, the azure: properties function, context reload on secret refresh, producer operations",summary-hash=e3b0c442]
 == Usage
@@ -813,7 +806,7 @@ YAML::
 ====
 
 
-[summary="camel.component.azure-key-vault.early-resolve-properties=true resolves azure: properties in application.properties before startup",summary-hash=8a4ff87e]
+[summary="camel.component.azure-key-vault.early-resolve-properties=true resolves azure: properties in application.properties before startup",summary-hash=0eae9f24]
 === Using Azure Key Vault Property Function in Spring Boot for Early resolving properties
 
 Azure Key Vault Spring Boot component starter offers the ability to early resolve properties, so the end user could resolve properties directly in the application.properties before both Spring Boot runtime and Camel context will start.
@@ -831,3 +824,9 @@ This will enable the feature, so you'll be able to resolve properties, in your a
 ----
 foo = azure:databaseprod#password
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -42,7 +42,7 @@ for this component:
 </dependency>
 ----
 
-[summary="couchdb:http://hostname:port/database (5984); options and headers tables; CamelCouchDbMethod UPDATE, DELETE, GET; why consumer to producer fails",summary-hash=24a6e19f]
+[summary="couchdb:http://hostname:port/database (5984); options and headers tables; CamelCouchDbMethod UPDATE, DELETE, GET; why consumer to producer fails",summary-hash=cbb34061]
 == URI format
 
 ----
@@ -52,12 +52,6 @@ couchdb:http://hostname[:port]/database?[options]
 Where *hostname* is the hostname of the running couchdb instance. Port
 is optional and if not specified, then defaults to 5984.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 Headers are set by the consumer once the message is received. The
 producer will also set the headers for downstream processors once the
@@ -131,7 +125,7 @@ The transformer sets the `Content-Type` header to `application/json` when it con
             message: "JSON result: ${body}"
 ----
 
-[summary="Consume all changes or only deletes (updates=false), insert the body as a document; Java, XML, YAML; consumer starts at the current update sequence",summary-hash=d275adf4]
+[summary="Consume all changes or only deletes (updates=false), insert the body as a document; Java, XML, YAML; consumer starts at the current update sequence",summary-hash=70c37d7a]
 == Examples
 
 For example, if you wish to consume all inserts, updates and deletes from
@@ -246,3 +240,9 @@ YAML::
 The consumer starts at the current update sequence of the database, which it reads when it is created, and
 receives only the changes made after it. It does not read the older changes of the database, nor the changes made
 while the application was not running.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

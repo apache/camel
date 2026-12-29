@@ -72,7 +72,7 @@ Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
-[summary="google-bigquery://project-id:datasetId[:tableId]; component projectId and datasetId as defaults for empty URI parts; tables of options and headers",summary-hash=5d22d53f]
+[summary="google-bigquery://project-id:datasetId[:tableId]; component projectId and datasetId as defaults for empty URI parts; tables of options and headers",summary-hash=d9de36bc]
 == URI Format
 
 ----
@@ -82,12 +82,6 @@ google-bigquery://project-id:datasetId[:tableId]?[options]
 The `projectId` and `datasetId` options of the component are the defaults of the endpoints that leave them empty in
 the URI: with both set on the component, `google-bigquery:::mytable` inserts into `mytable` of that project and
 dataset, and `google-bigquery::mydataset:mytable` uses only the project of the component.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer inserts of single and grouped exchanges, template tables, partition decorators and insert ids",summary-hash=e3b0c442]
 == Usage
@@ -159,7 +153,7 @@ Partitioning is specified when creating a table and if set data will be automati
 separate tables. When inserting data a specific partition can be specified by setting the
 `GoogleBigQueryConstants.PARTITION_DECORATOR` header on the exchange.
 
-[summary="INSERT_ID header for a single row, useAsInsertId query parameter when the payload is a list",summary-hash=e93f98e1]
+[summary="INSERT_ID header for a single row, useAsInsertId query parameter when the payload is a list",summary-hash=dd0cd81e]
 === Ensuring data consistency
 
 Reference: https://cloud.google.com/bigquery/streaming-data-into-bigquery#dataconsistency
@@ -169,3 +163,9 @@ query parameter `useAsInsertId`. As an insert id need to be specified per row in
 be used when the payload is a list.
 If the payload is a list the `GoogleBigQueryConstants.INSERT_ID` will
 be ignored. In that case use the query parameter `useAsInsertId`.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

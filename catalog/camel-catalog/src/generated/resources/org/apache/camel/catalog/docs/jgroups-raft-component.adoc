@@ -38,14 +38,8 @@ jgroups-raft:clusterName[?options]
 Where *clusterName* represents the name of the JGroups-raft cluster, the
 component should connect to.
 
-[summary="The tables of component and endpoint options and headers",summary-hash=2bbd05c3]
+[summary="The tables of component and endpoint options and headers",summary-hash=e3b0c442]
 == Options
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="channelProperties and the default raft.xml sample (UDP multicast, no AUTH, member A); production: AUTH, SYM_ENCRYPT, members, raft_id",summary-hash=99fe79db]
 == Channel configuration
@@ -206,7 +200,7 @@ The role change is forwarded as a `LEADER` or `FOLLOWER` event. A `Learner` (a n
 log but cannot vote or become leader) is reported as a `FOLLOWER` event, so a route may receive consecutive `FOLLOWER`
 events, for example when a node steps down from leader to learner and again when it becomes a voting follower.
 
-[summary="JGroupsRaftClusterService with master: route for a singleton jetty consumer; one RaftHandle and leader for all namespaces; Java only",summary-hash=da117351]
+[summary="JGroupsRaftClusterService with master: route for a singleton jetty consumer; one RaftHandle and leader for all namespaces; Java only",summary-hash=b2b94d12]
 === Keeping singleton route within the cluster
 
 The snippet below demonstrates how to keep the singleton consumer route
@@ -232,3 +226,9 @@ from("master:mycluster:jetty:http://localhost:8080/orders").to("jms:orders");
 NOTE: All the namespaces of a node share one Raft member: the `JGroupsRaftClusterService` connects one `RaftHandle`
 (with the raft id of the service) for the cluster views of all namespaces. So the Raft leader is the leader of every
 namespace, and the master routes of all namespaces run on that node. Raft does not elect a leader per namespace.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

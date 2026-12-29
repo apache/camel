@@ -33,19 +33,12 @@ for this component:
 ----
 
 
-[summary="The stitch: URI with the target table name; the tables of component options, endpoint options and headers",summary-hash=40d5fe5d]
+[summary="The stitch: URI with the target table name; the tables of component options, endpoint options and headers",summary-hash=273e69e0]
 == URI format
 
 ----
 stitch:[tableName]//[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Producer details: account prerequisites, async producer, accepted body types and examples per body type",summary-hash=e3b0c442]
 == Usage
@@ -259,7 +252,7 @@ from("direct:sendStitch")
 .to("stitch:table_1?token=RAW({{token}})");
 ----
 
-[summary="Contributors must run the integration tests with a Stitch token on every change: mvn verify -Dtoken=stitchToken",summary-hash=e05f26fe]
+[summary="Contributors must run the integration tests with a Stitch token on every change: mvn verify -Dtoken=stitchToken",summary-hash=4a1c0a09]
 == Development Notes (Important)
 
 When developing on this component, you will need to obtain a Stitch token to run the integration tests.
@@ -273,3 +266,9 @@ mvn verify -Dtoken=stitchToken
 ----
 
 Whereby `token` is your Stitch token generated for Stitch Import API integration.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

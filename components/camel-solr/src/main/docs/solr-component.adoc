@@ -28,7 +28,7 @@ for this component:
 </dependency>
 ----
 
-[summary="solr:host[:port][/basePath] URI; host default, port 8983; /solr/collection/requestHandler paths set collection and requestHandler; options table",summary-hash=4c288b21]
+[summary="solr:host[:port][/basePath] URI; host default, port 8983; /solr/collection/requestHandler paths set collection and requestHandler; options table",summary-hash=2cfca4ca]
 == URI format
 
 ----
@@ -47,13 +47,6 @@ The path after the port is read in one of these forms:
   requests to the collection `products` with the request handler `/update/json`.
 * Any other path is the base path of the Solr server, for example `solr:localhost:8983/search`. Set the collection
   and the request handler with the options of the same name.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Solr operations and bodies, the JSON data type transformer, HTTPS and HTTP basic authentication",summary-hash=e3b0c442]
 == Usage
@@ -195,7 +188,7 @@ as the credentials of HTTP basic authentication. Set both options: when only one
 startup, as the client would send no credentials. These options do not apply to a client that is set with the
 `solrClient` option.
 
-[summary="INSERT, DELETE and SEARCH routes with CamelSolrOperation and CamelSolrField.id in Java, XML, YAML; CamelSolrParam.commit via ProducerTemplate",summary-hash=66774c08]
+[summary="INSERT, DELETE and SEARCH routes with CamelSolrOperation and CamelSolrField.id in Java, XML, YAML; CamelSolrParam.commit via ProducerTemplate",summary-hash=8e95b036]
 == Example
 
 Below is a simple `INSERT`, `DELETE` and `SEARCH` example
@@ -309,3 +302,9 @@ template.sendBody("direct:search", "id:1234");
 For more information:
 
 https://solr.apache.org/guide/solr/latest/[Apache Solr Reference Guide]
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

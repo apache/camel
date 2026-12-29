@@ -29,19 +29,13 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="hwcloud-frs:operation; options and headers tables; use RAW() for imageBase64 and videoBase64 values",summary-hash=ea6f6e21]
+[summary="hwcloud-frs:operation; options and headers tables; use RAW() for imageBase64 and videoBase64 values",summary-hash=269adbf6]
 == URI format
 
 [source,text]
 ------------------------
 hwcloud-frs:operation[?options]
 ------------------------
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [NOTE]
 ====
@@ -201,7 +195,7 @@ YAML::
 ----
 ====
 
-[summary="faceLiveDetection with CamelHwCloudFrsVideoFilePath and CamelHwCloudFrsVideoActions 1,3,2 properties; Java, XML, YAML",summary-hash=e6427a9b]
+[summary="faceLiveDetection with CamelHwCloudFrsVideoFilePath and CamelHwCloudFrsVideoActions 1,3,2 properties; Java, XML, YAML",summary-hash=877e2fc8]
 ==== faceLiveDetection
 
 [tabs]
@@ -259,3 +253,9 @@ YAML::
               region: cn-north-4
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END
