@@ -25,327 +25,171 @@ include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
 
-[summary="Symmetric encrypt with marshal, decrypt with unmarshal using a shared DES key; Java KeyGenerator, Spring XML crypto, YAML Groovy key bean",summary-hash=99c39486]
+[summary="AES/CBC with a shared key, inline=true for a random vector per message, macAlgorithm=HmacSHA256; key from a property; do not use DES",summary-hash=3ca13e4a]
 == Basic Usage
 
-At its most basic, all that is required to encrypt/decrypt an exchange is a shared secret key.
-If one or more instances of the Crypto data format are configured with this key, the format can
-be used to encrypt the payload in one route (or part of one) and decrypted in another.
-For example, using the Java DSL as follows:
+Both sides need the same secret key. `marshal` encrypts the message body and `unmarshal` decrypts it.
 
-._Java-only: programmatic CryptoDataFormat configuration with KeyGenerator_
+Use AES in the CBC mode with these options, on both sides:
+
+[cols="2,5a",options="header"]
+|===
+| Option | Why
+
+| `algorithm=AES/CBC/PKCS5Padding`
+| AES is the standard cipher today. Always give the mode too: `AES` alone means the ECB mode, in which the same text always
+gives the same encrypted data, so others can see which messages are equal.
+
+| `inline=true`
+| Camel makes a new random initialization vector for each message, and sends it with the message.
+
+| `macAlgorithm=HmacSHA256`
+| Changed messages are rejected when they are decrypted. The default is `HmacSHA1`.
+|===
+
+WARNING: Do not use `DES` or `DESede` (Triple DES) for new data. A DES key is so short that it can be found by trying all of
+them. Use them only to read data from a system that cannot be changed.
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-KeyGenerator generator = KeyGenerator.getInstance("DES");
+byte[] bytes = Base64.getDecoder().decode(getContext().resolvePropertyPlaceholders("{{my.aes.key}}"));
+SecretKey key = new SecretKeySpec(bytes, "AES");
 
-CryptoDataFormat cryptoFormat = new CryptoDataFormat("DES", generator.generateKey());
+CryptoDataFormat aes = new CryptoDataFormat("AES/CBC/PKCS5Padding", key);
+aes.setInline(true);
+aes.setMacAlgorithm("HmacSHA256");
 
-from("direct:basic-encryption")
-    .marshal(cryptoFormat)
+from("direct:encrypt")
+    .marshal(aes)
     .to("mock:encrypted")
-    .unmarshal(cryptoFormat)
-    .to("mock:unencrypted");
+    .unmarshal(aes)
+    .to("mock:decrypted");
 ----
 
-
-In Spring the dataformat is configured first and then used in routes
-
-._XML-only: Spring XML data format configuration_
+XML::
++
 [source,xml]
 ----
-<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-  <dataFormats>
-    <crypto id="basic" algorithm="DES" key="desKey" />
-  </dataFormats>
-    ...
+<camel>
+  <bean name="aesKey" type="javax.crypto.SecretKey" scriptLanguage="groovy">
+    <script>new javax.crypto.spec.SecretKeySpec('{{my.aes.key}}'.decodeBase64(), 'AES')</script>
+  </bean>
+
   <route>
-    <from uri="direct:basic-encryption" />
-    <marshal><custom ref="basic"/></marshal>
-    <to uri="mock:encrypted" />
-    <unmarshal><custom ref="basic"/></unmarshal>
-    <to uri="mock:unencrypted" />
+    <from uri="direct:encrypt"/>
+    <marshal>
+      <crypto algorithm="AES/CBC/PKCS5Padding" key="aesKey" inline="true" macAlgorithm="HmacSHA256"/>
+    </marshal>
+    <to uri="mock:encrypted"/>
+    <unmarshal>
+      <crypto algorithm="AES/CBC/PKCS5Padding" key="aesKey" inline="true" macAlgorithm="HmacSHA256"/>
+    </unmarshal>
+    <to uri="mock:decrypted"/>
   </route>
-</camelContext>
+</camel>
 ----
 
-In the YAML DSL, the key is a bean that the data format refers to by name.
-Here the bean is a new DES key, made by a Groovy script when the application starts:
-
+YAML::
++
 [source,yaml]
 ----
 - beans:
-    - name: desKey
+    - name: aesKey
       type: javax.crypto.SecretKey
       scriptLanguage: groovy
-      script: "javax.crypto.KeyGenerator.getInstance('DES').generateKey()"
+      script: "new javax.crypto.spec.SecretKeySpec('{{my.aes.key}}'.decodeBase64(), 'AES')"
 - route:
     from:
-      uri: direct:basic-encryption
+      uri: direct:encrypt
       steps:
         - marshal:
             crypto:
-              algorithm: DES
-              key: desKey
+              algorithm: AES/CBC/PKCS5Padding
+              key: aesKey
+              inline: true
+              macAlgorithm: HmacSHA256
         - to:
             uri: mock:encrypted
         - unmarshal:
             crypto:
-              algorithm: DES
-              key: desKey
+              algorithm: AES/CBC/PKCS5Padding
+              key: aesKey
+              inline: true
+              macAlgorithm: HmacSHA256
         - to:
-            uri: mock:unencrypted
+            uri: mock:decrypted
+----
+====
+
+In XML and YAML the key is a bean that the data format refers to by name. Here a Groovy script makes it (this needs
+`camel-groovy`) from the property `my.aes.key`, which is the key in Base64. Make a key of 256 bits with:
+
+[source,bash]
+----
+openssl rand -base64 32
 ----
 
+Keep the key out of the source code, for example in a xref:manual::security.adoc[vault].
 
-[summary="Set the JCE algorithm name with a compatible key; Java example; link to the Java 21 standard algorithm names",summary-hash=d7960a29]
+[summary="Set the JCE algorithm name with a compatible key; the GCM mode cannot be used; link to the Java standard algorithm names",summary-hash=e07aafa5]
 == Specifying the Encryption Algorithm
 
-Changing the algorithm is a matter of supplying the JCE algorithm name. If you change the algorithm, you will need to use a compatible key.
+The `algorithm` is the name of a cipher in the Java Cryptography Extension (JCE), and the key must be a key for that cipher.
+The names are in the https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html[Java Security Standard Algorithm Names].
 
-._Java-only: programmatic CryptoDataFormat with custom algorithm and HMAC_
-[source,java]
-----
-KeyGenerator generator = KeyGenerator.getInstance("DES");
+The GCM mode (`AES/GCM/NoPadding`) cannot be used with a vector per message, as the data format makes a vector for the CBC
+mode. Use the CBC mode, and leave `shouldAppendHMAC` on, so a changed message is rejected.
 
-CryptoDataFormat cryptoFormat = new CryptoDataFormat("DES", generator.generateKey());
-cryptoFormat.setShouldAppendHMAC(true);
-cryptoFormat.setMacAlgorithm("HmacMD5");
-
-from("direct:hmac-algorithm")
-    .marshal(cryptoFormat)
-    .to("mock:encrypted")
-    .unmarshal(cryptoFormat)
-    .to("mock:unencrypted");
-----
-
-A list of the available algorithms in Java 21 is available via the https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html[Java Security Standard Algorithm Names] documentation.
-
-
-[summary="initVector byte array for DES/CBC/PKCS5Padding; inline=true writes the IV into the ciphertext; Java, Spring XML, YAML",summary-hash=3f4ef238]
+[summary="CBC needs an initialization vector: use inline=true, random per message; without it the data cannot be decrypted; fixed initVector only for other systems",summary-hash=e5c28270]
 == Specifying an Initialization Vector
 
-Some crypto algorithms, particularly block algorithms, require configuration with an initial block of data known as an Initialization Vector.
-In the JCE this is passed as an AlgorithmParameterSpec when the Cipher is initialized.
-To use such a vector with the CryptoDataFormat, you can configure it with a byte[] containing the required data, e.g.
+The CBC mode needs some random bytes to start with, the initialization vector (IV), and needs the same bytes to decrypt. The
+vector is not a secret, but it must be new for each message.
 
-._Java-only: programmatic CryptoDataFormat with initialization vector_
-[source,java]
-----
-KeyGenerator generator = KeyGenerator.getInstance("DES");
-byte[] initializationVector = new byte[] {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07};
+[cols="3,5a",options="header"]
+|===
+| Configuration | What happens
 
-CryptoDataFormat cryptoFormat = new CryptoDataFormat("DES/CBC/PKCS5Padding", generator.generateKey());
-cryptoFormat.setInitializationVector(initializationVector);
+| `inline=true`
+| Camel makes a random vector for each message and writes it in front of the encrypted data. `unmarshal` with `inline=true`
+reads it from there. **Use this.**
 
-from("direct:init-vector")
-    .marshal(cryptoFormat)
-    .to("mock:encrypted")
-    .unmarshal(cryptoFormat)
-    .to("mock:unencrypted");
-----
+| `inline=true` and `initVector`
+| The vector you give is used for all messages. Messages that start with the same text then start with the same encrypted data.
 
-or with spring, supplying a reference to a byte[]
+| `initVector`
+| As above, but the vector is not in the message. The receiver must have the same `initVector`.
 
-[source,xml]
-----
-<crypto id="initvector" algorithm="DES/CBC/PKCS5Padding" key="desKey" initVector="initializationVector" />
-----
+| None of the two
+| `marshal` works, but the vector is lost, and `unmarshal` fails with the message _Parameters missing_. **The data cannot be
+decrypted any more.**
+|===
 
-The same vector is required in both the encryption and decryption phases. As it is not necessary to keep the IV a secret, the DataFormat allows for it to be inlined into the encrypted data and subsequently read out in the decryption phase to initialize the Cipher. To inline the IV set the `Inline` flag.
+Set a fixed `initVector`, a bean of the type `byte[]`, only when the other system demands it.
 
+The data of `inline=true` starts with the length of the vector (4 bytes) and the vector. Another system that decrypts the
+message must read these first.
 
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-KeyGenerator generator = KeyGenerator.getInstance("DES");
-byte[] initializationVector = new byte[] {0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07};
-SecretKey key = generator.generateKey();
-
-CryptoDataFormat cryptoFormat = new CryptoDataFormat("DES/CBC/PKCS5Padding", key);
-cryptoFormat.setInitializationVector(initializationVector);
-cryptoFormat.setShouldInlineInitializationVector(true);
-CryptoDataFormat decryptFormat = new CryptoDataFormat("DES/CBC/PKCS5Padding", key);
-decryptFormat.setShouldInlineInitializationVector(true);
-
-from("direct:inline")
-    .marshal(cryptoFormat)
-    .to("mock:encrypted")
-    .unmarshal(decryptFormat)
-    .to("mock:unencrypted");
-----
-
-Spring XML::
-+
-[source,xml]
-----
-<crypto id="inline" algorithm="DES/CBC/PKCS5Padding" key="desKey" initVector="initializationVector"
-  inline="true" />
-<crypto id="inline-decrypt" algorithm="DES/CBC/PKCS5Padding" key="desKey" inline="true" />
-----
-
-YAML::
-+
-[source,yaml]
-----
-- beans:
-    - name: initializationVector
-      scriptLanguage: groovy
-      script: "[0, 1, 2, 3, 4, 5, 6, 7] as byte[]"
-- dataFormats:
-    - crypto:
-        id: inline
-        algorithm: DES/CBC/PKCS5Padding
-        key: desKey
-        initVector: initializationVector
-        inline: true
-    - crypto:
-        id: inline-decrypt
-        algorithm: DES/CBC/PKCS5Padding
-        key: desKey
-        inline: true
-- route:
-    from:
-      uri: direct:inline
-      steps:
-        - marshal:
-            custom:
-              ref: inline
-        - to:
-            uri: mock:encrypted
-        - unmarshal:
-            custom:
-              ref: inline-decrypt
-        - to:
-            uri: mock:unencrypted
-----
-
-====
-
-For more information about the use of Initialization Vectors, consult
-
-* http://en.wikipedia.org/wiki/Initialization_vector
-* http://www.herongyang.com/Cryptography/
-* http://en.wikipedia.org/wiki/Block_cipher_mode_of_operation
-
-
-[summary="shouldAppendHMAC appends a MAC verified on decrypt; HmacSHA1 default, macAlgorithm=HmacMD5; Java, Spring XML, YAML",summary-hash=c96f621b]
+[summary="On by default: the MAC of the plain text is encrypted with it and verified on decrypt; HmacSHA1 default, set macAlgorithm=HmacSHA256 on both sides",summary-hash=4be9836a]
 == Hashed Message Authentication Codes (HMAC)
-To avoid attacks against the encrypted data while it is in transit, the CryptoDataFormat can also calculate a Message Authentication Code for the encrypted exchange contents based on a configurable MAC algorithm. The calculated HMAC is appended to the stream after encryption. It is separated from the stream in the decryption phase. The MAC is recalculated and verified against the transmitted version to ensure nothing was tampered with in transit. For more information on Message Authentication Codes see http://en.wikipedia.org/wiki/HMAC
 
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-KeyGenerator generator = KeyGenerator.getInstance("DES");
+Encryption hides the text, but does not show that somebody changed the encrypted data. For that Camel adds a message
+authentication code (HMAC). This is on by default (`shouldAppendHMAC=true`).
 
-CryptoDataFormat cryptoFormat = new CryptoDataFormat("DES", generator.generateKey());
-cryptoFormat.setShouldAppendHMAC(true);
+* `marshal` calculates the HMAC of the plain text with the same key, and encrypts it together with the text.
+* `unmarshal` calculates it again and compares. When they are not the same, the exchange fails.
 
-from("direct:hmac")
-    .marshal(cryptoFormat)
-    .to("mock:encrypted")
-    .unmarshal(cryptoFormat)
-    .to("mock:unencrypted");
-----
+Set `macAlgorithm=HmacSHA256` on both sides, as in <<_basic_usage>>. The default is `HmacSHA1`, for compatibility with data
+that is already encrypted. `HmacMD5` should not be used.
 
-Spring XML::
-+
-[source,xml]
-----
-<crypto id="hmac" algorithm="DES" key="desKey" shouldAppendHMAC="true" />
-----
+`shouldAppendHMAC` and `macAlgorithm` must be the same on both sides. Turn it off only when the other system does not know
+the HMAC, as changed messages are not detected then.
 
-YAML::
-+
-[source,yaml]
-----
-- dataFormats:
-    - crypto:
-        id: hmac
-        algorithm: DES
-        key: desKey
-        shouldAppendHMAC: true
-- route:
-    from:
-      uri: direct:hmac
-      steps:
-        - marshal:
-            custom:
-              ref: hmac
-        - to:
-            uri: mock:encrypted
-        - unmarshal:
-            custom:
-              ref: hmac
-        - to:
-            uri: mock:unencrypted
-----
-
-====
-
-By default, the HMAC is calculated using the HmacSHA1 mac algorithm, though this can be easily changed by supplying a different algorithm name. See here for how to check what algorithms are available through the configured security providers
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-KeyGenerator generator = KeyGenerator.getInstance("DES");
-
-CryptoDataFormat cryptoFormat = new CryptoDataFormat("DES", generator.generateKey());
-cryptoFormat.setShouldAppendHMAC(true);
-cryptoFormat.setMacAlgorithm("HmacMD5");
-
-from("direct:hmac-algorithm")
-    .marshal(cryptoFormat)
-    .to("mock:encrypted")
-    .unmarshal(cryptoFormat)
-    .to("mock:unencrypted");
-----
-
-Spring XML::
-+
-[source,xml]
-----
-<crypto id="hmac-algorithm" algorithm="DES" key="desKey" macAlgorithm="HmacMD5" shouldAppendHMAC="true" />
-----
-
-YAML::
-+
-[source,yaml]
-----
-- dataFormats:
-    - crypto:
-        id: hmac-algorithm
-        algorithm: DES
-        key: desKey
-        macAlgorithm: HmacMD5
-        shouldAppendHMAC: true
-- route:
-    from:
-      uri: direct:hmac-algorithm
-      steps:
-        - marshal:
-            custom:
-              ref: hmac-algorithm
-        - to:
-            uri: mock:encrypted
-        - unmarshal:
-            custom:
-              ref: hmac-algorithm
-        - to:
-            uri: mock:unencrypted
-----
-
-====
-
-[summary="Per-exchange key in the CamelCryptoKey header (CryptoDataFormat.KEY), removed after use so it does not leak; Java, XML, YAML",summary-hash=428a3c73]
+[summary="Per-exchange key in the CamelCryptoKey header (CryptoDataFormat.KEY), removed after use so it does not leak; Java, XML, YAML",summary-hash=229d1a53]
 == Supplying Keys Dynamically
 
 When using a Recipient list or similar EIP, the recipient of an exchange can vary dynamically.
@@ -362,30 +206,45 @@ Java::
 +
 [source,java]
 ----
-CryptoDataFormat cryptoFormat = new CryptoDataFormat("DES", null);
-/**
- * Note: the header containing the key should be cleared after
- * marshaling to stop it from leaking by accident and
- * potentially being compromised. The processor version below is
- * arguably better as the key is left in the header when you use
- * the DSL leaks the fact that camel encryption was used.
- */
+CryptoDataFormat aes = new CryptoDataFormat("AES/CBC/PKCS5Padding", null);
+aes.setInline(true);
+aes.setMacAlgorithm("HmacSHA256");
+
+// remove the key after use, so it is not sent on with the message
 from("direct:key-in-header-encrypt")
-    .marshal(cryptoFormat)
+    .marshal(aes)
     .removeHeader(CryptoDataFormat.KEY)
     .to("mock:encrypted");
 
-from("direct:key-in-header-decrypt").unmarshal(cryptoFormat).process(exchange -> {
-    exchange.getIn().getHeaders().remove(CryptoDataFormat.KEY);
-    exchange.getMessage().copyFrom(exchange.getIn());
-}).to("mock:unencrypted");
+from("direct:key-in-header-decrypt")
+    .unmarshal(aes)
+    .removeHeader(CryptoDataFormat.KEY)
+    .to("mock:decrypted");
 ----
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-<crypto id="nokey" algorithm="DES" />
+<camel>
+  <route>
+    <from uri="direct:key-in-header-encrypt"/>
+    <marshal>
+      <crypto algorithm="AES/CBC/PKCS5Padding" inline="true" macAlgorithm="HmacSHA256"/>
+    </marshal>
+    <!-- remove the key after use, so it is not sent on with the message -->
+    <removeHeader name="CamelCryptoKey"/>
+    <to uri="mock:encrypted"/>
+  </route>
+  <route>
+    <from uri="direct:key-in-header-decrypt"/>
+    <unmarshal>
+      <crypto algorithm="AES/CBC/PKCS5Padding" inline="true" macAlgorithm="HmacSHA256"/>
+    </unmarshal>
+    <removeHeader name="CamelCryptoKey"/>
+    <to uri="mock:decrypted"/>
+  </route>
+</camel>
 ----
 
 YAML::
@@ -398,8 +257,10 @@ YAML::
       steps:
         - marshal:
             crypto:
-              algorithm: DES
-        # remove the key so it does not leak with the message
+              algorithm: AES/CBC/PKCS5Padding
+              inline: true
+              macAlgorithm: HmacSHA256
+        # remove the key after use, so it is not sent on with the message
         - removeHeader:
             name: CamelCryptoKey
         - to:
@@ -410,13 +271,14 @@ YAML::
       steps:
         - unmarshal:
             crypto:
-              algorithm: DES
+              algorithm: AES/CBC/PKCS5Padding
+              inline: true
+              macAlgorithm: HmacSHA256
         - removeHeader:
             name: CamelCryptoKey
         - to:
-            uri: mock:unencrypted
+            uri: mock:decrypted
 ----
-
 ====
 
 [summary="Maven dependency camel-crypto",summary-hash=63cb4d7c]
