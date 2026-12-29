@@ -195,7 +195,7 @@ class TraceRecorderTest {
 
     @Test
     void theMessagesWithWhatTheRouteAnswered() {
-        Map<String, TraceRecorder.Message> pending = new LinkedHashMap<>();
+        Map<String, TraceRecorder.Entered> pending = new LinkedHashMap<>();
         Set<String> seen = new HashSet<>();
 
         List<TraceRecorder.Recorded> first = TraceRecorder.exchanges(List.of(

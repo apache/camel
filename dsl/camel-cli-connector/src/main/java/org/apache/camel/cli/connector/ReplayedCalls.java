@@ -28,7 +28,10 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 import org.apache.camel.CamelContext;
@@ -43,6 +46,7 @@ import org.apache.camel.spi.CamelEvent;
 import org.apache.camel.spi.SendHook;
 import org.apache.camel.support.EventNotifierSupport;
 import org.apache.camel.support.MessageHelper;
+import org.apache.camel.util.StopWatch;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.URISupport;
 import org.apache.camel.util.json.JsonArray;
@@ -56,6 +60,9 @@ import org.apache.camel.util.json.Jsoner;
  * It travels with the exchange as a {@link SafeCopyProperty}, so it is also there in the routes the message goes to and
  * in its copies (a split, a multicast), which share it: each recorded call is used once. A call is matched by its
  * endpoint, and when the endpoint is called more than once, by what is sent to it.
+ * <p>
+ * It also tells what the route sent that is not as it was recorded, for the command to compare (CAMEL-29029); also for
+ * a real system, which is then called and gives its own answer.
  */
 final class ReplayedCalls implements SafeCopyProperty {
 
@@ -64,24 +71,37 @@ final class ReplayedCalls implements SafeCopyProperty {
     // the value of an expression, in the endpoint of a call that a component keeps for all of its values
     private static final Pattern EXPRESSION = Pattern.compile("\\$\\{[^}]*}");
     private static final Pattern FILE_NAME = Pattern.compile("([?&])fileName=[^&]*&?");
+    // a wire tap can make its call after the route is done
+    private static final long WAIT_FOR_CALLS = 1000;
+    private static final long WAIT_FOR_CALLS_AGAIN = 100;
+    // Camel makes a new one for each message
+    private static final String BREADCRUMB = "breadcrumbId";
 
     private final List<Call> calls = new ArrayList<>();
     private final double delay;
     private final Map<Exchange, Call> running = new IdentityHashMap<>();
+    // the headers the route got: a call can have them too, but it is not the route that sends them
+    private Map<String, Object> incoming = Map.of();
     // what to tell about the replay
-    private final Set<String> notRecorded = new LinkedHashSet<>();
-    private final Set<String> changed = new LinkedHashSet<>();
+    private final Set<JsonObject> notRecorded = new LinkedHashSet<>();
+    private final JsonArray changed = new JsonArray();
     private final Set<String> notRestored = new LinkedHashSet<>();
 
     /** A recorded call; used once it is played back. */
     private static final class Call {
+        private final int index;
         private final JsonObject json;
         private final List<Pattern> endpoints;
         private boolean used;
 
-        private Call(JsonObject json) {
+        private Call(int index, JsonObject json) {
+            this.index = index;
             this.json = json;
             this.endpoints = endpoints(json);
+        }
+
+        private boolean isTo(String uri) {
+            return endpoints.stream().anyMatch(p -> p.matcher(uri).matches());
         }
     }
 
@@ -90,16 +110,21 @@ final class ReplayedCalls implements SafeCopyProperty {
      * @param delay how long to wait for an answer: 1 is the time the system took, 0 is not at all
      */
     ReplayedCalls(Collection<?> calls, double delay) {
+        int index = 0;
         for (Object call : calls) {
             if (call instanceof JsonObject jo && jo.getString("endpoint") != null) {
-                this.calls.add(new Call(jo));
+                this.calls.add(new Call(index, jo));
             }
+            index++;
         }
         this.delay = delay;
     }
 
     /** Plays the calls back for the exchange. */
     void start(Exchange exchange) {
+        synchronized (this) {
+            incoming = new LinkedHashMap<>(exchange.getMessage().getHeaders());
+        }
         exchange.getContext().getCamelContextExtension().addSendHook(Hook.INSTANCE);
         exchange.getExchangeExtension().setSafeCopyProperty(KEY, this);
     }
@@ -118,16 +143,53 @@ final class ReplayedCalls implements SafeCopyProperty {
         return answer;
     }
 
-    /** What went differently than recorded: empty when nothing did. */
-    synchronized JsonObject report() {
+    /**
+     * What went differently than recorded: empty when nothing did.
+     * <ul>
+     * <li>notRecorded: the endpoints that were called and have no recorded call, or no more of them (again)</li>
+     * <li>changed: the calls, by their index, that were sent another body or other headers, with what they were
+     * sent</li>
+     * <li>notCalled: the index of the calls that were not made</li>
+     * <li>notRestored: what the route was not given as it was recorded</li>
+     * </ul>
+     *
+     * @param gone the endpoints that the route is known not to call anymore, which are not waited for as long
+     */
+    synchronized JsonObject report(Collection<?> gone) {
+        awaitCalls(gone);
         JsonObject answer = new JsonObject();
         put(answer, "notRecorded", notRecorded);
         put(answer, "changed", changed);
+        put(answer, "notCalled", notCalled().stream().map(c -> c.index).toList());
         put(answer, "notRestored", notRestored);
         return answer;
     }
 
-    private static void put(JsonObject answer, String key, Set<String> values) {
+    private List<Call> notCalled() {
+        return calls.stream().filter(c -> !c.used).toList();
+    }
+
+    /** The route does not wait for a wire tap: gives the calls that are missing a moment to be made. */
+    private synchronized void awaitCalls(Collection<?> gone) {
+        StopWatch watch = new StopWatch();
+        List<Call> missing = notCalled();
+        while (!missing.isEmpty()) {
+            boolean known = gone != null && missing.stream().allMatch(c -> gone.contains(c.json.getString("endpoint")));
+            long left = (known ? WAIT_FOR_CALLS_AGAIN : WAIT_FOR_CALLS) - watch.taken();
+            if (left <= 0) {
+                return;
+            }
+            try {
+                wait(left);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+            missing = notCalled();
+        }
+    }
+
+    private static void put(JsonObject answer, String key, Collection<?> values) {
         if (!values.isEmpty()) {
             answer.put(key, new JsonArray(values));
         }
@@ -146,16 +208,67 @@ final class ReplayedCalls implements SafeCopyProperty {
         synchronized (this) {
             Call call = find(uri, message);
             if (call == null) {
-                notRecorded.add(text(endpoint));
+                JsonObject jo = new JsonObject();
+                jo.put("endpoint", text(endpoint));
+                if (calls.stream().anyMatch(c -> c.isTo(uri))) {
+                    jo.put("again", true);
+                }
+                notRecorded.add(jo);
                 return SendHook.PROCEED;
             }
             call.used = true;
-            running.put(exchange, call);
-            if (call.json.get("request") instanceof JsonObject request && !isSameBody(request, message)) {
-                changed.add(text(endpoint));
+            notifyAll();
+            if (call.json.get("request") instanceof JsonObject request) {
+                JsonObject other = changed(request, message, exchange.getMessage().getHeaders());
+                if (!other.isEmpty()) {
+                    other.put("call", call.index);
+                    changed.add(other);
+                }
             }
+            if (!isStub(endpoint)) {
+                // the real system answers
+                return SendHook.PROCEED;
+            }
+            running.put(exchange, call);
             return Math.round(call.json.getLongOrDefault("elapsed", 0) * delay);
         }
+    }
+
+    /**
+     * What is sent now that is not what was recorded: the body, and of the headers those that the route has set,
+     * changed or removed, now or when it was recorded. The others came with the message, such as the Host of an HTTP
+     * request. A header that is not there now has a name only.
+     */
+    private JsonObject changed(JsonObject request, JsonObject message, Map<String, Object> now) {
+        JsonObject answer = new JsonObject();
+        if (!isSameBody(request, message)) {
+            answer.put("body", message.get("body"));
+        }
+        Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        if (request.get("changedHeaders") instanceof JsonArray recorded) {
+            recorded.forEach(name -> names.add(name.toString()));
+        }
+        for (Map<String, Object> headers : List.of(now, incoming)) {
+            headers.keySet().stream().filter(k -> !Objects.deepEquals(now.get(k), incoming.get(k))).forEach(names::add);
+        }
+        names.remove(BREADCRUMB);
+        Map<String, String> before = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        if (request.get("headers") instanceof JsonObject headers) {
+            headers.forEach((key, value) -> before.put(key, text(value)));
+        }
+        Map<String, JsonObject> after = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        after.putAll(headers(message));
+        JsonArray headers = new JsonArray();
+        for (String name : names) {
+            JsonObject header = after.get(name);
+            if (!Objects.equals(before.get(name), header != null ? text(header.get("value")) : null)) {
+                headers.add(header != null ? header : new JsonObject(Map.of("key", name)));
+            }
+        }
+        if (!headers.isEmpty()) {
+            answer.put("headers", headers);
+        }
+        return answer;
     }
 
     /** The first call to the endpoint with the same message, or else with the same body, or else the first. */
@@ -163,7 +276,7 @@ final class ReplayedCalls implements SafeCopyProperty {
         Call sameBody = null;
         Call first = null;
         for (Call call : calls) {
-            if (call.used || call.endpoints.stream().noneMatch(p -> p.matcher(uri).matches())) {
+            if (call.used || !call.isTo(uri)) {
                 continue;
             }
             if (call.json.get("request") instanceof JsonObject request && isSameBody(request, message)) {
@@ -197,17 +310,23 @@ final class ReplayedCalls implements SafeCopyProperty {
     }
 
     private static boolean isSameHeaders(JsonObject request, JsonObject message) {
-        Map<String, String> now = new LinkedHashMap<>();
+        Map<String, JsonObject> now = headers(message);
+        // a header that is there now only does not tell the calls apart
+        return !(request.get("headers") instanceof JsonObject recorded)
+                || recorded.entrySet().stream().allMatch(e -> now.containsKey(e.getKey())
+                        && text(e.getValue()).equals(text(now.get(e.getKey()).get("value"))));
+    }
+
+    private static Map<String, JsonObject> headers(JsonObject message) {
+        Map<String, JsonObject> answer = new LinkedHashMap<>();
         if (message.get("headers") instanceof JsonArray headers) {
             for (Object o : headers) {
                 if (o instanceof JsonObject header) {
-                    now.put(header.getString("key"), text(header.get("value")));
+                    answer.put(header.getString("key"), header);
                 }
             }
         }
-        // a header that is there now only does not tell the calls apart
-        return !(request.get("headers") instanceof JsonObject recorded)
-                || recorded.entrySet().stream().allMatch(e -> text(e.getValue()).equals(now.get(e.getKey())));
+        return answer;
     }
 
     private static String text(Object value) {
@@ -399,6 +518,12 @@ final class ReplayedCalls implements SafeCopyProperty {
         return uri != null && uri.startsWith("stub:") || "StubEndpoint".equals(endpoint.getClass().getSimpleName());
     }
 
+    /** A real external system, as the tracer records them: the calls that a Kamelet makes, and not the Kamelet. */
+    private static boolean isRemote(Endpoint endpoint) {
+        return endpoint.isRemote() && endpoint.getEndpointUri() != null
+                && !endpoint.getEndpointUri().startsWith("kamelet:");
+    }
+
     /** Gives a stub the recorded answer. It does nothing for an exchange that is not a replay. */
     private static final class Hook implements SendHook, Ordered {
 
@@ -426,7 +551,7 @@ final class ReplayedCalls implements SafeCopyProperty {
 
         private static ReplayedCalls calls(Exchange exchange, Endpoint endpoint) {
             ReplayedCalls calls = exchange.getExchangeExtension().getSafeCopyProperty(KEY, ReplayedCalls.class);
-            return calls != null && isStub(endpoint) ? calls : null;
+            return calls != null && (isStub(endpoint) || isRemote(endpoint)) ? calls : null;
         }
     }
 
@@ -445,9 +570,15 @@ final class ReplayedCalls implements SafeCopyProperty {
             setIgnoreExchangeCreatedEvent(false);
         }
 
-        JsonObject stop(CamelContext context) {
+        JsonObject stop(CamelContext context, Collection<?> gone) {
             context.getManagementStrategy().removeEventNotifier(this);
-            return calls.report();
+            synchronized (this) {
+                if (!started) {
+                    // the route did not get the request, so there is nothing to tell
+                    return new JsonObject();
+                }
+            }
+            return calls.report(gone);
         }
 
         @Override
