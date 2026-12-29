@@ -15,7 +15,7 @@ xref:components::index.adoc[components] of Camel.
 | xref:getting-started.adoc[Getting Started]
 
 | Know if Camel fits your project
-| xref:faq:what-is-camel.adoc[What is Camel?]
+| link:/what-is-apache-camel/[What is Camel?]
 
 | Connect to a system, such as Kafka or a database
 | xref:components::index.adoc[Components]
@@ -69,11 +69,11 @@ The manual has the same parts as the menu on the left:
 * xref:camel-jbang-tui.adoc[Camel TUI]: edit, run and observe integrations in the terminal.
 * xref:camel-maven-plugin.adoc[Camel Maven Plugin], xref:camel-console.adoc[Camel Developer Console] and xref:camel-catalog.adoc[Camel Catalog].
 
-[summary="Links to upgrade guides and recipes, extending Camel, contributing, reference and FAQ",summary-hash=3150c9b7]
+[summary="Links to upgrade guides and recipes, extending Camel, contributing and reference",summary-hash=6d7ed8dd]
 == More
 
 * xref:migration-and-upgrade.adoc[Upgrading]: the xref:camel-4x-upgrade-guide.adoc[Camel 4.x Upgrade Guide] with the notes for each release, and xref:camel-upgrade-recipes-tool.adoc[Camel Upgrade Recipes] to update a project automatically.
 * xref:extending-camel.adoc[Extending Camel]: extension points, and xref:writing-components.adoc[Writing Components].
 * xref:contributing.adoc[Contributing]: report a bug, xref:building.adoc[build Camel from source], or xref:improving-the-documentation.adoc[improve the documentation].
 * xref:reference.adoc[Reference]: components, data formats, languages, EIPs, commands and API documentation.
-* xref:faq:index.adoc[FAQ] and https://github.com/apache/camel/blob/main/NOTICE.txt[Legal Notice]
+* https://github.com/apache/camel/blob/main/NOTICE.txt[Legal Notice]

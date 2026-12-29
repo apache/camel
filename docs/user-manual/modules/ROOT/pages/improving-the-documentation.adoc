@@ -9,17 +9,22 @@ and built with the https://antora.org[Antora] static site generator. The other p
 download, community) are written in Markdown and built with Hugo in the
 https://github.com/apache/camel-website[camel-website] repository.
 
-[summary="Fix a typo with the Edit this page button; not for copied or generated pages; bigger changes follow the rest of the page",summary-hash=0d8c194e]
+[summary="Fix a typo with the Edit this page button; not for copied or generated pages; bigger changes follow the rest of the page",summary-hash=d9aba58a]
 == Simple changes
 
-To fix a typo or reword a sentence, use the *Edit this page* button at the top of the page, as described in
-xref:faq:how-do-i-edit-the-website.adoc[How do I edit the website].
+To fix a typo or reword a sentence, you only need a browser and a GitHub account:
+
+. Click *Edit this Page* at the top of the page. It opens the source of the page on GitHub.
+. Make your change, and look at it in the *Preview* tab.
+. Click *Commit changes*, describe what you changed and why, and propose the change.
+. Create the pull request that GitHub then offers.
+
 This does not work for a page that is copied or generated: such a page starts with a comment that says so.
 
 For anything bigger, such as changing xrefs, adding, removing or renaming pages, or reorganizing content, follow the
 rest of this page.
 
-[summary="Where to edit pages: src/main/docs of components, EIPs in camel-core-engine, docs/user-manual, Spring Boot, Quarkus, Kamelets",summary-hash=4cb35b59]
+[summary="Where to edit pages: src/main/docs of components, EIPs in camel-core-engine, docs/user-manual, Spring Boot, Quarkus, Kamelets",summary-hash=6c708cf1]
 == Where the documentation lives
 
 The pages are `.adoc` files in the Camel repositories. Most pages you edit directly. The documentation of components is
@@ -39,7 +44,7 @@ change them you change the code.
 | Core languages
 | `core/camel-core-languages/src/main/docs` (many other languages are under `components`)
 
-| User manual and FAQ
+| User manual
 | `docs/user-manual`
 
 | Camel Spring Boot

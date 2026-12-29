@@ -35,14 +35,13 @@ fi
 ROOT="$1"
 cd "$ROOT"
 
-# The 6 destination roots the mojo writes into. Keep in sync with sources() in
+# The 5 destination roots the mojo writes into. Keep in sync with sources() in
 # PrepareDocSymlinksMojo. nav.adoc files live next to (parent of) each pages dir.
 ROOTS=(
     "docs/components/modules/ROOT"
     "docs/components/modules/dataformats"
     "docs/components/modules/languages"
     "docs/components/modules/others"
-    "docs/user-manual/modules/faq/examples"
     "core/camel-core-engine/src/main/docs/modules/eips"
 )
 

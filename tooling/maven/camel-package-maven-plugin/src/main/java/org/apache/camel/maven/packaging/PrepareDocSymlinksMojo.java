@@ -828,12 +828,6 @@ public class PrepareDocSymlinksMojo extends AbstractMojo {
                 null, "core/camel-core-engine/src/main/docs/modules/eips/examples/json", null, "eip", null);
         list.add(eips);
 
-        DocGroup faq = new DocGroup("manual:faq");
-        faq.example = new KindSpec(
-                List.of("docs/user-manual/modules/faq/**/*.adoc"),
-                null, "docs/user-manual/modules/faq/examples", List.of("json", "js"), null, null);
-        list.add(faq);
-
         return list;
     }
 
