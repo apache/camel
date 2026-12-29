@@ -305,7 +305,8 @@ public class DefaultRouteDiagramDumper extends ServiceSupport implements CamelCo
             }
         }
 
-        TopologyLayoutEngine engine = new TopologyLayoutEngine(nodeWidth);
+        TopologyLayoutEngine engine = new TopologyLayoutEngine(
+                nodeWidth, TopologyImageRenderer.nodeHeight(nodes, fontSize, nodeWidth, false));
         TopologyLayoutEngine.TopologyLayoutResult result;
         TopologyErrorFrame frame = null;
         if (errors) {

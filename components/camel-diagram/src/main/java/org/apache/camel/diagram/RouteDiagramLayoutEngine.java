@@ -573,6 +573,11 @@ public class RouteDiagramLayoutEngine {
     }
 
     private List<String> wrapLabel(String label, int maxTextWidth, int maxLines) {
+        return wrapLabel(fontMetrics, label, maxTextWidth, maxLines);
+    }
+
+    /** The label wrapped to the width; the last line has the rest of it, so it may need to be cut. */
+    static List<String> wrapLabel(FontMetrics fontMetrics, String label, int maxTextWidth, int maxLines) {
         if (fontMetrics.stringWidth(label) <= maxTextWidth) {
             return List.of(label);
         }
