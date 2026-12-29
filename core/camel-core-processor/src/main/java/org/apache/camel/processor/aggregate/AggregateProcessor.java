@@ -115,6 +115,7 @@ public class AggregateProcessor extends BaseProcessorSupport
     private static final String NOT_STORED = "CamelAggregatedNotStored";
     private volatile Lock lock;
     private final AtomicBoolean aggregateRepositoryWarned = new AtomicBoolean();
+    private final AtomicBoolean batchSizeWarned = new AtomicBoolean();
     private final CamelContext camelContext;
     private final ReactiveExecutor reactiveExecutor;
     private final AsyncProcessor processor;
@@ -943,6 +944,15 @@ public class AggregateProcessor extends BaseProcessorSupport
                 // batch consumer is complete then reset the counter
                 batchConsumerCounter.set(0);
                 return COMPLETED_BY_CONSUMER;
+            }
+            if (size <= 0 && batchSizeWarned.compareAndSet(false, true)) {
+                LOG.warn("Aggregator {} (route: {}) uses completionFromBatchConsumer, but the exchange has no {} property,"
+                         + " so completionFromBatchConsumer cannot complete the group on this exchange. If the exchanges are"
+                         + " from a batch consumer that sets the property (such as file, ftp or jpa), then enable"
+                         + " eagerCheckCompletion, as the AggregationStrategy or the AggregationRepository may not keep it."
+                         + " Otherwise set the property in the route, at least on the last exchange of the batch, or use"
+                         + " another completion. This is only logged once per aggregator.",
+                        getId(), getRouteId(), Exchange.BATCH_SIZE);
             }
         }
 
