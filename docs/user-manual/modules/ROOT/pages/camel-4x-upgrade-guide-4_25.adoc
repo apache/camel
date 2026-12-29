@@ -7225,6 +7225,9 @@ Before, their routes were started as well, or the run failed with `Duplicate rou
 copy of a route. To run the routes of one of these folders, name it, such as `camel run test`, or move the routes to a
 folder with another name.
 
+When `application.properties` has `camel.main.routesExcludePattern`, `--exclude` now also applies to a directory. Before,
+it had no effect then.
+
 === Camel CLI - camel run --profile=prod of an existing Maven project runs with the prod profile
 
 [.upgrade-impact-behavior]#Behavior change#

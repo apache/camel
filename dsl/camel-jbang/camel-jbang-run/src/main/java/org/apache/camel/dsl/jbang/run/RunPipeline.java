@@ -809,6 +809,10 @@ public class RunPipeline {
             // the folders that are not run are no setting of the user, so an export of the run does not have them
             sjExcluded.add(sourceDirExcludePattern(request.sourceDir, sourceDirOtherFolders(request.sourceDir)));
             main.addInitialProperty("camel.main.routesExcludePattern", sjExcluded.toString());
+            if (existing != null) {
+                // the one of the application properties would win over the initial property
+                main.addOverrideProperty("camel.main.routesExcludePattern", sjExcluded.toString());
+            }
         } else if (js.length() > 0) {
             main.addInitialProperty("camel.main.routesIncludePattern", js.toString());
             writeSettings("camel.main.routesIncludePattern", js.toString());

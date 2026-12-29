@@ -86,7 +86,8 @@ class RunPipelineTest {
         assertThat(new RunPipeline(request).configure(main, profile)).isZero();
 
         String base = "file:" + request.sourceDir.replace('\\', '/');
-        assertThat(main.getInitialProperties().getProperty("camel.main.routesExcludePattern"))
+        // the application properties win over an initial property, so the pattern is an override property
+        assertThat(main.getOverrideProperties().getProperty("camel.main.routesExcludePattern"))
                 .isEqualTo("file:**/draft.yaml," + base + "/old/**," + base + "/**/target/**," + base + "/test/**");
     }
 
