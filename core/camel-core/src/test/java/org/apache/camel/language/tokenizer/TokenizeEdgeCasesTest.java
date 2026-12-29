@@ -18,12 +18,14 @@ package org.apache.camel.language.tokenizer;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
 import org.apache.camel.FailedToCreateRouteException;
+import org.apache.camel.RuntimeExchangeException;
 import org.apache.camel.builder.Builder;
 import org.apache.camel.builder.LanguageBuilderFactory;
 import org.apache.camel.builder.RouteBuilder;
@@ -177,5 +179,113 @@ public class TokenizeEdgeCasesTest extends ContextTestSupport {
         assertThat(bodies(mock)).containsExactly(
                 "<?xml version=\"1.0\"?><root name=\"æøå\"><order>1</order></root>",
                 "<?xml version=\"1.0\"?><root name=\"æøå\"><order>2</order></root>");
+    }
+
+    private Exception splitError(Expression expression, Object body, String header, Object value) throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start").split(expression).to("mock:split");
+            }
+        });
+        context.start();
+        Exchange out = template.send("direct:start", e -> {
+            e.getMessage().setBody(body);
+            if (header != null) {
+                e.getMessage().setHeader(header, value);
+            }
+        });
+        return out.getException();
+    }
+
+    @Test
+    public void testGroupNullReportsNull() throws Exception {
+        Exception e = splitError(lang().tokenize().token(",").group("${header.groups}").end(), "a,b,c", null, null);
+        assertThat(e).isInstanceOf(RuntimeExchangeException.class)
+                .hasMessageContaining("Group evaluated as null")
+                .hasMessageContaining("${header.groups}");
+    }
+
+    @Test
+    public void testGroupNonNumericTypeReportsType() throws Exception {
+        List<String> groups = List.of("a", "b");
+        Exception e = splitError(lang().tokenize().token(",").group("${header.groups}").end(), "a,b,c", "groups", groups);
+        assertThat(e).isInstanceOf(RuntimeExchangeException.class)
+                .hasMessageContaining(groups.getClass().getName())
+                .hasMessageContaining("${header.groups}")
+                .hasMessageNotContaining("evaluated as null");
+    }
+
+    @Test
+    public void testGroupNonPositiveReportsValue() throws Exception {
+        Exception e = splitError(lang().tokenize().token(",").group("${header.groups}").end(), "a,b,c", "groups", 0);
+        assertThat(e).isInstanceOf(RuntimeExchangeException.class)
+                .hasMessageContaining("Group must be a positive number, was: 0");
+    }
+
+    @Test
+    public void testXmlGroupNullReportsNull() throws Exception {
+        Exception e = splitError(lang().tokenize().token("order").xml(true).group("${header.groups}").end(),
+                "<root><order>1</order><order>2</order></root>", null, null);
+        assertThat(e).isInstanceOf(RuntimeExchangeException.class)
+                .hasMessageContaining("Group evaluated as null")
+                .hasMessageContaining("${header.groups}");
+    }
+
+    @Test
+    public void testXmlGroupNonNumericTypeReportsType() throws Exception {
+        List<String> groups = List.of("a", "b");
+        Exception e = splitError(lang().tokenize().token("order").xml(true).group("${header.groups}").end(),
+                "<root><order>1</order><order>2</order></root>", "groups", groups);
+        assertThat(e).isInstanceOf(RuntimeExchangeException.class)
+                .hasMessageContaining(groups.getClass().getName())
+                .hasMessageContaining("${header.groups}")
+                .hasMessageNotContaining("evaluated as null");
+    }
+
+    @Test
+    public void testXmlGroupNonPositiveReportsValue() throws Exception {
+        Exception e = splitError(lang().tokenize().token("order").xml(true).group("${header.groups}").end(),
+                "<root><order>1</order><order>2</order></root>", "groups", -1);
+        assertThat(e).isInstanceOf(RuntimeExchangeException.class)
+                .hasMessageContaining("Group must be a positive number, was: -1");
+    }
+
+    @Test
+    public void testGroupExpressionEvaluatedOnce() throws Exception {
+        AtomicInteger calls = new AtomicInteger();
+        List<String> value = List.of("x");
+        context.getRegistry().bind("groupBean", new Object() {
+            @SuppressWarnings("unused")
+            public Object next() {
+                calls.incrementAndGet();
+                return value;
+            }
+        });
+
+        Exception e = splitError(lang().tokenize().token(",").group("${bean:groupBean?method=next}").end(),
+                "a,b,c", null, null);
+        assertThat(e).isInstanceOf(RuntimeExchangeException.class)
+                .hasMessageContaining(value.getClass().getName());
+        assertThat(calls).hasValue(1);
+    }
+
+    @Test
+    public void testXmlGroupExpressionEvaluatedOnce() throws Exception {
+        AtomicInteger calls = new AtomicInteger();
+        List<String> value = List.of("x");
+        context.getRegistry().bind("groupBean", new Object() {
+            @SuppressWarnings("unused")
+            public Object next() {
+                calls.incrementAndGet();
+                return value;
+            }
+        });
+
+        Exception e = splitError(lang().tokenize().token("order").xml(true).group("${bean:groupBean?method=next}").end(),
+                "<root><order>1</order><order>2</order></root>", null, null);
+        assertThat(e).isInstanceOf(RuntimeExchangeException.class)
+                .hasMessageContaining(value.getClass().getName());
+        assertThat(calls).hasValue(1);
     }
 }
