@@ -18,6 +18,7 @@ package org.apache.camel.component.discord;
 
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
+import org.apache.camel.MultipleConsumersSupport;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
 import org.apache.camel.spi.UriEndpoint;
@@ -29,7 +30,7 @@ import org.apache.camel.support.DefaultEndpoint;
  */
 @UriEndpoint(firstVersion = "4.25.0", scheme = "discord", title = "Discord", syntax = "discord:channelId",
              category = { Category.CHAT }, headersClass = DiscordConstants.class)
-public class DiscordEndpoint extends DefaultEndpoint {
+public class DiscordEndpoint extends DefaultEndpoint implements MultipleConsumersSupport {
 
     @UriParam
     private final DiscordConfiguration configuration;
@@ -49,6 +50,12 @@ public class DiscordEndpoint extends DefaultEndpoint {
         DiscordConsumer consumer = new DiscordConsumer(this, processor);
         configureConsumer(consumer);
         return consumer;
+    }
+
+    // each consumer gets its own copy of a message
+    @Override
+    public boolean isMultipleConsumersSupported() {
+        return true;
     }
 
     @Override

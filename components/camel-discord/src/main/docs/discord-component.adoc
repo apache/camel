@@ -104,7 +104,8 @@ the user name when there is no display name, and it can be changed.
 === Posting messages
 
 The producer posts the body of the message, converted to a String, to the channel of the endpoint. The header
-`CamelDiscordOverrideChannelId` chooses another channel for one message. After the message is posted, its ID is set in
+`CamelDiscordOverrideChannelId` chooses another channel for one message: the producer removes the header, so that later
+posts of the route are not redirected. After the message is posted, its ID is set in
 the header `CamelDiscordMessageId`. The body is not changed. The producer does not block the calling thread while it
 waits for Discord: the route continues on a thread pool of the producer.
 
@@ -180,13 +181,17 @@ YAML::
 Each `to` in a route has a producer of its own. Two of them that post to the same channel do not wait for each other,
 so together they can go over the limit. Their messages are then sent again, as described in <<Errors and retries>>.
 
+Each producer also has its own HTTP client and thread pool. To post to many different channels, use one `to` with the
+header `CamelDiscordOverrideChannelId`, not `toD`, which creates a producer for each channel.
+
 The steps after a post run on a pool of at most 10 threads that belongs to the producer. Do not call a route from such a
 step and wait for it when that route posts through the same `to`: when 10 exchanges do this at once, they wait for each
 other forever.
 
 === Replying to a message
 
-Set the header `CamelDiscordReplyToMessageId` to post the message as a reply. When the original message no longer
+Set the header `CamelDiscordReplyToMessageId` to post the message as a reply. The producer removes the header, so that
+later posts of the route are not replies too. When the original message no longer
 exists, Discord posts a normal message.
 
 [tabs]
@@ -265,14 +270,15 @@ webhooks are ignored too, unless `ignoreBots=false`; take care then that two bot
 * *The order is kept.* Each consumer routes one message after the other on a thread of its own, and waits for an
 asynchronous route to finish before the next one.
 * *The queue has no limit.* When the route is slower than the channel, the waiting messages make the memory grow.
-* *Stopping the route.* The waiting messages are not in-flight exchanges for the graceful shutdown of Camel. On stop,
-the message being routed and the waiting messages together get the shutdown timeout of the Camel thread pools (10
-seconds by default). After that, the running one is interrupted and the rest are dropped, with a warning.
+* *Stopping or suspending the route.* The consumer first leaves the gateway, so that nothing new arrives. The graceful
+shutdown of Camel then waits for the message being routed and for the waiting messages, up to its timeout (45 seconds by
+default). When a stop reaches the timeout, the running one is interrupted and the rest are dropped, with a warning.
 * *Messages are not stored.* Messages posted while the route is stopped or suspended are not received.
 * *One connection is shared.* Consumers of the component with the same `token`, `messageContent`, `restBaseUrl` and
-`gatewayUrl` share one gateway session.
+`gatewayUrl` share one gateway session. Several routes can consume the same channel: each gets every message.
 * *A lost connection is made again.* The consumer waits longer after each failure, up to 60 seconds. When the daily
-limit of session starts is used up, it waits for the time that Discord gives, which can be hours. After a short
+limit of session starts is used up, or when Discord limits the rate of the requests for the gateway URL, it waits for the
+time that Discord gives, which can be hours. After a short
 disconnection the session is resumed, and Discord sends the missed messages. When Discord does not accept the resume,
 a new session starts, and the messages posted in between are lost.
 * *Longer problems are logged.* A short disconnection is only logged at `DEBUG` level. There is one warning when the
@@ -283,6 +289,8 @@ when Discord refuses it.
 * *Some errors end the session.* For example, Discord can reject the token or the intents while the route runs. The
 error then goes to the exception handler of the consumer, which logs it by default (see `bridgeErrorHandler`). The
 route stays started but receives nothing until it is restarted.
+* *A fatal error of the JVM stops the consumer.* After an error such as an `OutOfMemoryError` that the route does not
+catch, the consumer leaves the gateway, drops the waiting messages, and receives nothing until the route is restarted.
 * *Take care with automatic restarts.* With a supervising route controller, a route that fails to start is started again
 and again. An error that stays, such as a missing intent (close code 4014), then starts a new session each time, and can
 use up the daily limit of session starts of the bot (1000 by default). Use a long back-off, for example
@@ -291,7 +299,7 @@ use up the daily limit of session starts of the bot (1000 by default). Use a lon
 === Health check
 
 The consumer has a readiness health check. It reports the route `DOWN` while the gateway session is not connected,
-including after an error that ended the session, with the last problem in its message.
+including after an error that ended the session or stopped the consumer, with the last problem in its message.
 
 === Errors and retries
 

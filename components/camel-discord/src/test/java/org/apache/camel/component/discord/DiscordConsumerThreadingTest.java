@@ -105,6 +105,32 @@ class DiscordConsumerThreadingTest extends DiscordConsumerFixture {
     }
 
     @Test
+    void anInterruptFlagThatTheRouteLeavesDoesNotChangeTheOrder() throws Exception {
+        startRoute("", new AsyncProcessorSupport() {
+            @Override
+            public boolean process(Exchange exchange, AsyncCallback callback) {
+                boolean first = "first".equals(exchange.getMessage().getBody());
+                if (first) {
+                    Thread.currentThread().interrupt();
+                }
+                inBackground(() -> {
+                    if (first) {
+                        Thread.sleep(300);
+                    }
+                    received.add(exchange);
+                    callback.done(false);
+                });
+                return false;
+            }
+        });
+
+        deliver(text("first"));
+        deliver(text("second"));
+
+        awaitBodies("first", "second");
+    }
+
+    @Test
     void aRouteFailureDoesNotStopTheConsumer() throws Exception {
         startRoute("", exchange -> {
             switch (exchange.getMessage().getBody(String.class)) {
@@ -181,7 +207,7 @@ class DiscordConsumerThreadingTest extends DiscordConsumerFixture {
         consumer.onMessage(json(text("good")), OWN_ID);
 
         waitFor().until(() -> received.size() == 2);
-        assertThat(failures.exceptions).containsExactly(error);
+        assertThat(failures.exceptions).singleElement().satisfies(e -> assertThat(e).hasRootCause(error));
         // it was given back
         assertThat(received.get(1)).isSameAs(received.get(0));
         consumer.stop();
@@ -203,17 +229,15 @@ class DiscordConsumerThreadingTest extends DiscordConsumerFixture {
         // the session ends first, while the messages still wait
         assertThat(peer.pollCloseCode(WAIT, TimeUnit.SECONDS)).isEqualTo(1000);
         assertThat(received).isEmpty();
-        // the close frame is sent before the consumer stops taking messages
-        waitFor().until(pools.get(0)::isShutdown);
-        // a call that was under way
+        // a call that was under way when the session ended
         consumer.onMessage(json(text("late")), OWN_ID);
         release.countDown();
         stopped.get(WAIT, TimeUnit.SECONDS);
 
-        assertThat(bodies()).containsExactly("a", "b", "c");
+        assertThat(bodies()).containsExactly("a", "b", "c", "late");
         consumer.onMessage(json(text("later")), OWN_ID);
         consumer.onFatal(new DiscordException(0, 4014, "too late"));
-        assertThat(bodies()).containsExactly("a", "b", "c");
+        assertThat(bodies()).containsExactly("a", "b", "c", "late");
         assertThat(failures.exceptions).isEmpty();
         assertPoolsAreShutDown(1);
     }

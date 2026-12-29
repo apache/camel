@@ -18,10 +18,13 @@ package org.apache.camel.component.discord;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.IntStream;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.discord.client.RawWebSocketServer.Peer;
 import org.apache.camel.impl.engine.PooledExchangeFactory;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
@@ -210,5 +213,23 @@ class DiscordConsumerTest extends DiscordConsumerFixture {
 
     private static Map.Entry<String, Object> header(String name, Object value) {
         return Map.entry(name, value);
+    }
+
+    @Test
+    void severalRoutesCanConsumeTheSameChannel() throws Exception {
+        List<Object> other = new CopyOnWriteArrayList<>();
+        addRoute(true, "", received::add);
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from(uri("1", "&exceptionHandler=#failures")).process(e -> other.add(e.getMessage().getBody()));
+            }
+        });
+        Peer peer = connect(context::start);
+
+        send(peer, text("a"));
+
+        awaitBodies("a");
+        waitFor().untilAsserted(() -> assertThat(other).containsExactly("a"));
     }
 }

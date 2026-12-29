@@ -193,6 +193,10 @@ public final class DiscordGateway {
             String reason = cause instanceof DiscordException ? cause.getMessage() : cause.getClass().getSimpleName();
             if (cause instanceof DiscordException e && isRejection(e)) {
                 fatal(e);
+            } else if (cause instanceof RateLimitedException e) {
+                // there is no session here that could be lost
+                reconnect("Asking Discord for the gateway URL failed: " + reason, false, null,
+                        Math.max(e.getRetryAfter(), retries.nextDelay(true)));
             } else {
                 lost("Asking Discord for the gateway URL failed: " + reason);
             }

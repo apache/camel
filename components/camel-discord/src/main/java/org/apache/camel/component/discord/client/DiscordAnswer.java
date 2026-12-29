@@ -44,7 +44,7 @@ record DiscordAnswer(JsonObject value, DiscordException error, long retryAfter, 
     private static final long DEFAULT_RETRY_AFTER = 1_000;
     /** Longer waits are cut, which makes no difference to posts, as they give up much earlier. */
     private static final double MAX_WAIT_SECONDS = 24 * 60 * 60;
-    private static final int TOO_MANY_REQUESTS = 429;
+    static final int TOO_MANY_REQUESTS = 429;
     private static final Set<Integer> RETRIED_SERVER_ERRORS = Set.of(500, 502, 503, 504);
 
     /**

@@ -140,9 +140,16 @@ public class DiscordProducer extends DefaultAsyncProducer {
         }
     }
 
+    // removes the header, which is meant for one post only and not for a later one of the route
+    private static String takeHeader(Exchange exchange, String name) {
+        String value = exchange.getIn().getHeader(name, String.class);
+        exchange.getIn().removeHeader(name);
+        return value;
+    }
+
     // a header that is present but empty is an error, not the same as no header
     private String channelId(Exchange exchange) {
-        String override = exchange.getIn().getHeader(DiscordConstants.OVERRIDE_CHANNEL_ID, String.class);
+        String override = takeHeader(exchange, DiscordConstants.OVERRIDE_CHANNEL_ID);
         if (override == null) {
             return endpoint.getConfiguration().getChannelId();
         }
@@ -166,7 +173,7 @@ public class DiscordProducer extends DefaultAsyncProducer {
             allowedMentions.put("parse", new JsonArray());
             message.put("allowed_mentions", allowedMentions);
         }
-        String replyTo = exchange.getIn().getHeader(DiscordConstants.REPLY_TO_MESSAGE_ID, String.class);
+        String replyTo = takeHeader(exchange, DiscordConstants.REPLY_TO_MESSAGE_ID);
         if (replyTo != null) {
             JsonObject reference = new JsonObject();
             reference.put("message_id",

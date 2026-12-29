@@ -17,6 +17,7 @@
 package org.apache.camel.component.discord;
 
 import java.io.IOException;
+import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -112,7 +113,8 @@ class DiscordProducerThreadingTest {
         Post post = new Post();
 
         assertThat(post.thread()).contains("DiscordProducer");
-        assertThat(post.exchange.getException()).hasCauseInstanceOf(TimeoutException.class);
+        // which of the two timeouts comes first depends on the Java version
+        assertThat(post.exchange.getException().getCause()).isInstanceOfAny(TimeoutException.class, HttpTimeoutException.class);
     }
 
     @Test

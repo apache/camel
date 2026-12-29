@@ -65,14 +65,17 @@ public final class DiscordRestClient {
     }
 
     /**
-     * Asks where the gateway is. It is asked once: the gateway has its own retries.
+     * Asks where the gateway is. It is asked once: the gateway has its own retries. After a rate limit it fails with a
+     * {@link RateLimitedException}.
      */
     public CompletableFuture<JsonObject> getGatewayBot() {
         CompletableFuture<JsonObject> result = new CompletableFuture<>();
         try {
             send(request("/gateway/bot", null)).whenComplete((response, failure) -> {
                 DiscordAnswer answer = DiscordAnswer.of(response, failure, 0);
-                if (answer.error() != null) {
+                if (answer.error() != null && answer.error().getStatus() == DiscordAnswer.TOO_MANY_REQUESTS) {
+                    result.completeExceptionally(new RateLimitedException(answer.error(), answer.retryAfter()));
+                } else if (answer.error() != null) {
                     result.completeExceptionally(answer.error());
                 } else {
                     result.complete(answer.value());

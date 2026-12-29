@@ -29,6 +29,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.Producer;
 import org.apache.camel.ProducerTemplate;
+import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.discord.MockDiscordServer.Request;
 import org.apache.camel.component.discord.MockDiscordServer.Response;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -114,6 +115,39 @@ class DiscordProducerTest {
         send("hello", Map.of(DiscordConstants.OVERRIDE_CHANNEL_ID, "456"));
 
         assertThat(singleRequest().uri()).isEqualTo("/channels/456/messages");
+    }
+
+    @Test
+    void theHeadersOfAPostDoNotReachTheNextOne() throws Exception {
+        addRoute(0);
+
+        Exchange exchange = template.send("direct:in", e -> {
+            e.getIn().setBody("hello");
+            e.getIn().setHeader(DiscordConstants.OVERRIDE_CHANNEL_ID, "456");
+            e.getIn().setHeader(DiscordConstants.REPLY_TO_MESSAGE_ID, "7");
+        });
+
+        assertThat(exchange.getException()).isNull();
+        assertThat(server.requests()).extracting(Request::uri)
+                .containsExactly("/channels/456/messages", "/channels/2/messages");
+        assertThat(posted(server.requests().get(0))).containsKey("message_reference");
+        assertThat(posted(server.requests().get(1))).doesNotContainKey("message_reference");
+    }
+
+    @Test
+    void aRedeliveryKeepsTheHeaders() throws Exception {
+        server.enqueue(new Response(400, "{}"));
+        addRoute(1);
+
+        template.send("direct:in", e -> {
+            e.getIn().setBody("hello");
+            e.getIn().setHeader(DiscordConstants.OVERRIDE_CHANNEL_ID, "456");
+            e.getIn().setHeader(DiscordConstants.REPLY_TO_MESSAGE_ID, "7");
+        });
+
+        assertThat(server.requests()).extracting(Request::uri)
+                .containsExactly("/channels/456/messages", "/channels/456/messages", "/channels/2/messages");
+        assertThat(posted(server.requests().get(1))).containsKey("message_reference");
     }
 
     @Test
@@ -224,6 +258,18 @@ class DiscordProducerTest {
         producer.stop();
 
         assertThat(client.isTerminated()).isTrue();
+    }
+
+    // posts to channel 1 and then to channel 2
+    private void addRoute(int redeliveries) throws Exception {
+        String options = "?token=test-token&restBaseUrl=" + server.baseUrl();
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                errorHandler(defaultErrorHandler().maximumRedeliveries(redeliveries).redeliveryDelay(0));
+                from("direct:in").to("discord:1" + options).to("discord:2" + options);
+            }
+        });
     }
 
     private String uri() {

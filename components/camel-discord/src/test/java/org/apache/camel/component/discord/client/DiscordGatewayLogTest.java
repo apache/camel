@@ -24,6 +24,7 @@ import org.apache.logging.log4j.Level;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -32,6 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * What an operator sees of the session at the default log level.
  */
+@Isolated("captures the logger of the gateway, which other tests use too")
 class DiscordGatewayLogTest extends DiscordGatewayFixture {
 
     private static final String CONTENT = "private words";

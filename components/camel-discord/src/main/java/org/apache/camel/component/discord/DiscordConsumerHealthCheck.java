@@ -38,8 +38,9 @@ public class DiscordConsumerHealthCheck extends AbstractHealthCheck {
 
     @Override
     protected void doCall(HealthCheckResultBuilder builder, Map<String, Object> options) {
+        Throwable fatalError = consumer.getFatalError();
         DiscordConnection connection = consumer.getConnection();
-        if (connection != null && connection.isReady()) {
+        if (fatalError == null && connection != null && connection.isReady()) {
             builder.up();
             return;
         }
@@ -47,6 +48,11 @@ public class DiscordConsumerHealthCheck extends AbstractHealthCheck {
         builder.detail("channel.id", consumer.channelId());
         if (routeId != null) {
             builder.detail("route.id", routeId);
+        }
+        if (fatalError != null) {
+            builder.message("The consumer stopped after a fatal error. Restart the route to start it again.");
+            builder.error(fatalError);
+            return;
         }
         DiscordException failure = connection != null ? connection.failure() : null;
         if (failure != null) {

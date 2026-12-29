@@ -18,7 +18,6 @@ package org.apache.camel.component.discord.connection;
 
 import java.net.http.HttpClient;
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.component.discord.DiscordComponent;
@@ -64,7 +63,6 @@ class DiscordConnectionResourcesTest extends DiscordConnectionFixture {
 
     @Test
     void stoppingTheComponentEndsTheSessionAndItsThreads() throws Exception {
-        Set<Thread> before = Thread.getAllStackTraces().keySet();
         try (MockDiscordServer rest = new MockDiscordServer();
              RawWebSocketServer server = new RawWebSocketServer();
              DefaultCamelContext context = new DefaultCamelContext()) {
@@ -81,23 +79,22 @@ class DiscordConnectionResourcesTest extends DiscordConnectionFixture {
                 peer.sendText(HELLO);
                 peer.sendText(READY);
                 assertThat(acquire.get().isReady()).isTrue();
-                assertThat(sessionThreads(before)).hasSize(2);
+                assertThat(sessionThreads(context)).hasSize(1);
 
                 component.stop();
 
                 assertThat(peer.pollCloseCode(WAIT, TimeUnit.SECONDS)).isEqualTo(1000);
-                waitFor().untilAsserted(() -> assertThat(sessionThreads(before)).isEmpty());
+                waitFor().untilAsserted(() -> assertThat(sessionThreads(context)).isEmpty());
                 component.start();
             }
         }
     }
 
-    // the thread of the gateway and the one of the HTTP client
-    private static List<String> sessionThreads(Set<Thread> before) {
+    // the threads of the gateway: those of the HTTP client are virtual in newer Java versions, see the test above for it
+    private static List<String> sessionThreads(DefaultCamelContext context) {
         return Thread.getAllStackTraces().keySet().stream()
-                .filter(thread -> !before.contains(thread))
                 .map(Thread::getName)
-                .filter(name -> name.endsWith("DiscordGateway") || name.endsWith("SelectorManager"))
+                .filter(name -> name.contains("(" + context.getName() + ")") && name.endsWith("DiscordGateway"))
                 .toList();
     }
 }

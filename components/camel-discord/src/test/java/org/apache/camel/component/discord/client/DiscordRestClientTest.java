@@ -27,6 +27,7 @@ import java.net.Socket;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.net.http.HttpClient;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
@@ -148,7 +149,8 @@ class DiscordRestClientTest {
             DiscordException error = failure(client.getGatewayBot());
 
             assertThat(error.getStatus()).isZero();
-            assertThat(error).hasCauseInstanceOf(TimeoutException.class);
+            // which of the two timeouts comes first depends on the Java version
+            assertThat(error.getCause()).isInstanceOfAny(TimeoutException.class, HttpTimeoutException.class);
             assertThat(closedByClient.get(10, TimeUnit.SECONDS)).isTrue();
         }
     }

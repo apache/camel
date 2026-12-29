@@ -18,6 +18,7 @@ package org.apache.camel.component.discord.client;
 
 import java.io.IOException;
 import java.net.http.HttpClient;
+import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -133,8 +134,10 @@ class DiscordRestClientRateLimitTest {
         List<CompletableFuture<JsonObject>> posts = post(client, "123", 2);
 
         Throwable failure = posts.get(0).handle((value, error) -> error).get(WAIT, TimeUnit.SECONDS);
-        assertThat(failure).isInstanceOf(DiscordException.class).hasCauseInstanceOf(
-                ending == Ending.DROPPED ? IOException.class : TimeoutException.class);
+        assertThat(failure).isInstanceOf(DiscordException.class);
+        // which of the two timeouts comes first depends on the Java version, and an HttpTimeoutException is an IOException
+        assertThat(failure.getCause()).isInstanceOfAny(
+                ending == Ending.DROPPED ? IOException.class : TimeoutException.class, HttpTimeoutException.class);
         assertThat(posts.get(1).get(WAIT, TimeUnit.SECONDS)).containsEntry("id", "9");
         assertThat(server.requests()).extracting(DiscordRestClientRateLimitTest::content).containsExactly("0", "1");
     }
