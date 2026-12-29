@@ -25,7 +25,8 @@ public interface EKS2Constants {
     /**
      * The operation that the producer performs. It replaces the operation option.
      */
-    @Metadata(description = "The operation that the producer performs. It replaces the operation option.", javaType = "String")
+    @Metadata(description = "The operation that the producer performs. It replaces the operation option.",
+              javaType = "org.apache.camel.component.aws2.eks.EKS2Operations")
     String OPERATION = "CamelAwsEKSOperation";
     /**
      * The maximum number of clusters that listClusters returns in one page, from 1 to 100. If not set, Amazon EKS

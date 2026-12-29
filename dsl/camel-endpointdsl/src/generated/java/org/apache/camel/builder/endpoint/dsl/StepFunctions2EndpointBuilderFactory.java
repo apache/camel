@@ -651,7 +651,8 @@ public interface StepFunctions2EndpointBuilderFactory {
          * The operation that the producer performs, as text or as a
          * StepFunctions2Operations. It replaces the operation option.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.stepfunctions.StepFunctions2Operations} type.
          * 
          * Group: producer
          * 

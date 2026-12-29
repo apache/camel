@@ -27,7 +27,7 @@ public interface Lambda2Constants {
      * The operation to perform. It replaces the operation option of the endpoint.
      */
     @Metadata(label = "all", description = "The operation to perform. It replaces the operation option of the endpoint.",
-              javaType = "String", required = true)
+              javaType = "org.apache.camel.component.aws2.lambda.Lambda2Operations", required = true)
     String OPERATION = "CamelAwsLambdaOperation";
     /**
      * The name of the Amazon S3 bucket that holds the deployment package (the .zip file) of the function, used together

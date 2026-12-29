@@ -26,7 +26,7 @@ public interface StepFunctions2Constants {
      */
     @Metadata(description = "The operation that the producer performs, as text or as a StepFunctions2Operations. It replaces"
                             + " the operation option.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.stepfunctions.StepFunctions2Operations")
     String OPERATION = "CamelAwsStepFunctionsOperation";
 
     /**

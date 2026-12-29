@@ -739,7 +739,8 @@ public interface Lambda2EndpointBuilderFactory {
          * The operation to perform. It replaces the operation option of the
          * endpoint.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.lambda.Lambda2Operations} type.
          * 
          * Required: true
          * Group: all
