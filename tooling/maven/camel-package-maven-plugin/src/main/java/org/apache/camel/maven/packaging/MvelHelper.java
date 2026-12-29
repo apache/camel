@@ -16,6 +16,7 @@
  */
 package org.apache.camel.maven.packaging;
 
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.camel.tooling.model.ApiMethodModel;
@@ -29,6 +30,10 @@ public final class MvelHelper {
 
     private static final Pattern URL_ESCAPE = Pattern.compile("(?<!href=\")(http(:?s)?://|(:?s)?ftp(?:s)?://)");
 
+    private static final Pattern ASTERISK_ESCAPE = Pattern.compile("(?<!\\\\)\\*");
+    // A pair of stars around a word can also be a wildcard (such as *foo*).
+    private static final Pattern EMPHASIS_OR_STAR = Pattern.compile(
+            "(?<![\\\\\\w/])(\\*{1,2})\\w+(?: +\\w+)*\\1(?!\\w)|(?<!\\\\)\\*");
     private static final Pattern PIPE_ESCAPE = Pattern.compile("(?<!\\\\)\\|");
 
     private MvelHelper() {
@@ -46,7 +51,10 @@ public final class MvelHelper {
         // pipes the description already escapes are left alone
         final String escapedPipes = PIPE_ESCAPE.matcher(escapedCurlyBrackets).replaceAll("\\\\|");
 
-        return URL_ESCAPE.matcher(escapedPipes).replaceAll("\\\\$1");
+        Pattern stars = raw.contains("wildcard") ? ASTERISK_ESCAPE : EMPHASIS_OR_STAR;
+        String escapedStars = stars.matcher(escapedPipes)
+                .replaceAll(match -> match.group().equals("*") ? "\\\\*" : Matcher.quoteReplacement(match.group()));
+        return URL_ESCAPE.matcher(escapedStars).replaceAll("\\\\$1");
     }
 
     /**

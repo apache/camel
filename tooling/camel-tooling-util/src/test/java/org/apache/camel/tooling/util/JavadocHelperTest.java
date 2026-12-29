@@ -202,4 +202,11 @@ public class JavadocHelperTest {
         Assertions.assertEquals("Provides methods to interact with Transactions. E.g. sales, credits, refunds, searches, etc.",
                 s3);
     }
+
+    @Test
+    void preservesSpecialCharactersAndWrappedPunctuation() {
+        Assertions.assertEquals("Use `~/files/*`, email \"user@host\".",
+                JavadocHelper.sanitizeDescription("Use {@code `~/files/*`}\n * , email \"user@host\".", false));
+        Assertions.assertEquals("Match files*", JavadocHelper.sanitizeDescription("Match files*", false));
+    }
 }

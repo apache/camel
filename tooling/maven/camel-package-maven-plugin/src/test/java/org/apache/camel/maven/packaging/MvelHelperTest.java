@@ -78,4 +78,12 @@ public class MvelHelperTest {
                         "the '\\|' sign, then you have to mask it, like '\\|'"),
                 arguments("none|log and '\\|'", "none\\|log and '\\|'"));
     }
+
+    @Test
+    void escapesWildcardsOnce() {
+        assertThat(MvelHelper.escape("wildcard *foo* or **/*.xml")).isEqualTo("wildcard \\*foo\\* or \\*\\*/\\*.xml");
+        String expected = "foo\\* or bar\\* and \\*.txt \\| *bold*";
+        assertThat(MvelHelper.escape("foo* or bar* and *.txt | *bold*")).isEqualTo(expected);
+        assertThat(MvelHelper.escape(expected)).isEqualTo(expected);
+    }
 }

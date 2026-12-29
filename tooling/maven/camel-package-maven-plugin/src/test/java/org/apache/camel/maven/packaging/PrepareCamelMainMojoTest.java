@@ -20,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import org.apache.camel.tooling.model.JsonMapper;
 import org.apache.camel.tooling.model.MainModel;
 import org.junit.jupiter.api.Test;
 
@@ -115,5 +116,25 @@ public class PrepareCamelMainMojoTest {
         } catch (ClassNotFoundException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    @Test
+    void generatedMainMetadata() throws Exception {
+        Path metadata
+                = Path.of("../../../core/camel-main/src/generated/resources/META-INF/camel-main-configuration-metadata.json");
+        MainModel model = JsonMapper.generateMainModel(Files.readString(metadata));
+        String prefix = "camel.vault.springConfig.";
+        var spring = model.findGroup(prefix + "label");
+        assertNotNull(spring);
+        assertEquals("camel.vault.springConfig", spring.getName());
+        assertEquals(List.of("label", "password", "profile", "refreshEnabled", "refreshPeriod", "token", "uris", "username"),
+                model.getGroupOptions(spring).stream().map(o -> o.getName().substring(prefix.length())).sorted().toList());
+        var kubernetes = model.findGroup("camel.vault.kubernetes.secrets");
+        assertEquals(List.of("camel.vault.kubernetes.refreshEnabled", "camel.vault.kubernetes.secrets"),
+                model.getGroupOptions(kubernetes).stream().map(MainModel.MainOptionModel::getName).sorted().toList());
+        assertEquals("camel.vault.kubernetescm", model.findGroup("camel.vault.kubernetescm.configmaps").getName());
+        assertEquals(List.of("allLocalIp", "localIp", "localHostName", "none"),
+                model.getOptions().stream().filter(o -> "camel.rest.hostNameResolver".equals(o.getName()))
+                        .findFirst().orElseThrow().getEnums());
     }
 }

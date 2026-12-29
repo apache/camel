@@ -29,7 +29,7 @@ public final class JavadocHelper {
 
     // a lone < or > is kept, such as in an operator (> 0), as the text between angle brackets is removed before
     // the double quote and the at sign are kept, such as in "true" or in user@host (CAMEL-28308)
-    private static final String VALID_CHARS = ".,-='/\\!&%():;#${}?*+[]|<>~\"@";
+    private static final String VALID_CHARS = ".,-='/\\!&%():;#${}?*+[]|<>~`\"@";
 
     // what the sanitizer removes as a tag: everything between angle brackets
     private static final Pattern TAG = Pattern.compile("<.*?>");
@@ -155,7 +155,7 @@ public final class JavadocHelper {
             }
 
             // we are starting from a new line, so add a whitespace
-            if (!first) {
+            if (!first && (line.isEmpty() || ".,;:!?".indexOf(line.charAt(0)) < 0)) {
                 sb.append(' ');
             }
 
