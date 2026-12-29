@@ -1044,7 +1044,7 @@ public class RouteDiagramRenderer {
     }
 
     /** The text cut with an ellipsis when it is wider than the given width. */
-    private static String fit(FontMetrics fm, String text, int maxWidth) {
+    static String fit(FontMetrics fm, String text, int maxWidth) {
         if (fm.stringWidth(text) <= maxWidth) {
             return text;
         }

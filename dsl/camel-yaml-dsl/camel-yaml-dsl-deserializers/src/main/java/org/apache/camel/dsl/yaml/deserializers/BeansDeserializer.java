@@ -151,6 +151,11 @@ public class BeansDeserializer extends YamlDeserializerSupport implements Constr
 
         String name = def.getName();
         String type = def.getType();
+        if (def.getScript() != null && isModelOnly(camelContext)) {
+            // the script is not for this process to run, and its language is a stub (CAMEL-28974)
+            addToModel(camelContext, def);
+            return;
+        }
         try {
             // only do lazy bean on 2nd pass as 1st pass may work
             if (!delayIfFailed && lazy != null && lazy.test(null)) {
@@ -168,12 +173,29 @@ public class BeansDeserializer extends YamlDeserializerSupport implements Constr
         } catch (Exception e) {
             if (delayIfFailed) {
                 delayedRegistrations.add(def);
+            } else if (isModelOnly(camelContext)) {
+                // such as a class that is not on the classpath
+                addToModel(camelContext, def);
             } else {
                 String msg
                         = name != null ? "Error creating bean: " + name + " of type: " + type : "Error creating bean: " + type;
                 throw new RuntimeException(msg + classNotFoundHint(camelContext, e), e);
             }
         }
+    }
+
+    /**
+     * Whether the routes are only loaded to work on the model, such as to write them in another format: beans and
+     * processors are not called.
+     */
+    private static boolean isModelOnly(CamelContext camelContext) {
+        // the option of ProcessorReifier.DISABLE_BEAN_OR_PROCESS_PROCESSORS
+        return "true".equalsIgnoreCase(camelContext.getGlobalOption("DisableBeanOrProcessProcessors"));
+    }
+
+    private static void addToModel(CamelContext camelContext, BeanFactoryDefinition<?> def) {
+        Model model = camelContext.getCamelContextExtension().getContextPlugin(Model.class);
+        model.addCustomBean(def);
     }
 
     private class BeansCustomizer implements CamelContextCustomizer {

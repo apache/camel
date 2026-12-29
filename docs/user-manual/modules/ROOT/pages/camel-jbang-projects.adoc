@@ -288,6 +288,20 @@ camel export --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT --dep=camel:manag
 camel export --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT --dep=camel:cli-connector
 ----
 
+[summary="files in subfolders that the routes name by their path are exported with their folder; computed names need --resource-dir; routes in subfolders are not exported",summary-hash=7c927459]
+=== Including files in subfolders
+
+The files in subfolders that your integration refers to by their path are exported with their folder. For example, a
+route with `resource:classpath:map/hello.groovy` gives the project `src/main/resources/map/hello.groovy`. The same
+applies to the files that these files refer to, such as a type in another file of an OpenAPI specification, the
+stylesheets that a stylesheet includes, or the modules that a DataWeave script imports.
+
+The path must be written in full. For a name that is computed when the route runs, such as `classpath:map/${header.name}.groovy`,
+include the whole directory with `--resource-dir=map`.
+
+NOTE: When you export a directory, the routes in its subfolders are not exported. Give them by name, such as
+`camel export hello.camel.yaml routes/orders.camel.yaml`.
+
 [summary="--resource-dir copies directories such as soap into src/main/resources keeping the structure; comma list, .. paths, no absolute paths, 1000 files",summary-hash=c82d76a0]
 === Including resource directories
 

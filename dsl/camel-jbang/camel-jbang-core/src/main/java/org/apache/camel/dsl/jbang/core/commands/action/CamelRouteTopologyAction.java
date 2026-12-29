@@ -385,7 +385,8 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
         List<TopologyEdgeInfo> edges = TopologyHelper.parseEdges(jo);
         TopologyHelper.addExternalEndpoints(nodes, edges, jo);
 
-        TopologyLayoutEngine engine = new TopologyLayoutEngine(boxWidth);
+        TopologyLayoutEngine engine = new TopologyLayoutEngine(
+                boxWidth, TopologyImageRenderer.nodeHeight(nodes, fontSize, boxWidth, description));
         TopologyLayoutResult result;
         TopologyErrorFrame frame = null;
         if (errors) {

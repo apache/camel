@@ -243,6 +243,9 @@ class QuarkusExporter extends Exporter {
             }
         }
 
+        // the resources that keep their folder
+        folderResources.forEach(sj2::add);
+
         String routes = sj.length() > 0 ? sj.toString() : null;
         String extra = sj2.length() > 0 ? sj2.toString() : null;
 

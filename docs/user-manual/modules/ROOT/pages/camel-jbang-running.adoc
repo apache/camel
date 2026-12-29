@@ -321,7 +321,7 @@ The REST DSL uses the same server. At startup, the log lists the HTTP endpoints 
 NOTE: A component with an HTTP server of its own, such as `jetty`, starts that server on the port of its endpoint.
 `camel-servlet` needs a servlet container, which `camel run` does not have: use `platform-http` instead.
 
-[summary="--port (0 for a random free port) for the HTTP server; management endpoints health and metrics on 9876, changed with --management-port",summary-hash=3518afe7]
+[summary="--port (0 for a random free port) for the HTTP server; management endpoints health and metrics on 9876, changed with --management-port",summary-hash=9957aad7]
 === HTTP server and management port
 
 `--port` sets the port of the embedded HTTP server, and turns the server on also when no route needs it. Use
@@ -332,8 +332,11 @@ NOTE: A component with an HTTP server of its own, such as `jetty`, starts that s
 camel run server.yaml --port=8081
 ----
 
+Without `--port`, the server uses the port of `camel.server.port` in `application.properties`, or else 8080, and
+starts when a route needs it.
+
 The management endpoints (health, metrics, the developer console with `--observe`) are served on a port of their own,
-9876 by default, which `--management-port` changes:
+9876 by default, which `--management-port` changes. The routes are not served there:
 
 [source,text]
 ----

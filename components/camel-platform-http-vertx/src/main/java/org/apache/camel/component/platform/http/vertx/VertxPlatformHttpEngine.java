@@ -127,7 +127,12 @@ public class VertxPlatformHttpEngine extends ServiceSupport implements PlatformH
                 VertxPlatformHttpRouter router
                         = CamelContextHelper.findSingleByType(camelContext, VertxPlatformHttpRouter.class);
                 if (router != null && router.getServer() != null && router.getServer().getServer() != null) {
-                    port = router.getServer().getServer().actualPort();
+                    int actualPort = router.getServer().getServer().actualPort();
+                    if (router.isManagementServer()) {
+                        // not kept, as the main server can be started later, when the first route needs it
+                        return actualPort;
+                    }
+                    port = actualPort;
                 }
             }
             // When there are multiple servers (e.g., main server and management server),

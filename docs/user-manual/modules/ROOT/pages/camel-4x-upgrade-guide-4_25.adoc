@@ -3742,6 +3742,23 @@ the polled exchange is done, instead of leaving it open. With `pollEnrich` this 
 completes. With a `ConsumerTemplate`, call `doneUoW(exchange)` when you are done with the received exchange, as for any
 other polled endpoint.
 
+=== camel-jq - the header, property and variable functions return a Map, a List and a JSON object or array as JSON
+
+[.upgrade-impact-breaking]#Breaking#
+
+The jq functions `header`, `property` and `variable` returned every value as text. A `Map` was returned as
+`{name=Ann}`, and a JSON object (`JsonNode`) as the text of its JSON. These functions now return a `Map`, a `List` and a
+JSON object or array as JSON, so `variable("student").name` works. All other values are returned as text, as before,
+also JSON that is stored as text.
+
+If you parse a JSON object or array from such a function with `fromjson`, then remove the `fromjson`. To get the text of
+it as before, use `tojson`:
+
+[source,text]
+----
+variable("student") | tojson
+----
+
 === camel-jslt - the CamelJsltString header is removed after use
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -6723,6 +6740,16 @@ does. Before, it had the path of the specification as given to the export, which
 exported project, so the application could not load the specification. A Quarkus project now also gets the `camel-quarkus-platform-http` extension to
 serve the API on, as Camel Main and Spring Boot projects already got their HTTP server.
 
+=== Camel CLI - camel export keeps the folder of the files that the routes refer to by their path
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel export` now also exports the files in subfolders that the routes refer to by their path, such as
+`map/hello.groovy` in `resource:classpath:map/hello.groovy`. Such a file is exported with its folder, to
+`src/main/resources/map/hello.groovy`. Before, it was left out, or exported to `src/main/resources/hello.groovy` (or
+`src/main/resources/camel-groovy/hello.groovy`) when it was given to the export by name, so the exported application did
+not find it.
+
 === Camel CLI - camel export options win over application.properties
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -6832,6 +6859,21 @@ component, such as `camel-openai` or `camel-langchain4j-chat`, was declared as a
 `camel.jbang.dependencies`). It is now also added when such a component is downloaded because a route uses it, so the
 model calls of these routes have spans and metrics, and `camel get genai` shows them.
 `camel.aiObservability.enabled=false` still turns GenAI observability off. `camel export` is unchanged.
+
+=== Camel CLI - camel run --observe and --console serve the routes on the port of camel.server.port
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel run --observe` served the routes that use `platform-http` (and the Rest DSL) on the management port, `9876`, and
+`camel run --console` served them on port `8080`, whatever `camel.server.port` said. The routes are now served on the
+port of `camel.server.port`, or else `8080`, as without these options, and the management endpoints stay on the
+management port.
+
+If you call your routes on port `9876` when running with `--observe`, then use port `8080` (or the one you configured)
+instead. To have both on one port, set `--management-port` and `--port` to the same port.
+
+`camel export` also exports the port of `camel.server.port` (as `server.port` with Spring Boot, and `quarkus.http.port`
+with Quarkus) when used with `--observe` or `--console`, or with `camel.server.enabled=true`.
 
 === Camel CLI - camel run --profile=prod of an existing Maven project runs with the prod profile
 
