@@ -1363,6 +1363,59 @@ public final class JsonMapper {
         return model;
     }
 
+    public static JsonObject asJsonObject(UpgradeGuideEntryModel model) {
+        JsonObject json = new JsonObject();
+        putIfNotEmpty(json, "id", model.getId());
+        putIfNotEmpty(json, "change", model.getChange());
+        putIfNotEmpty(json, "guide", model.getGuide());
+        putIfNotEmpty(json, "from", model.getFrom());
+        putIfNotEmpty(json, "to", model.getTo());
+        putIfNotEmpty(json, "title", model.getTitle());
+        putIfNotEmpty(json, "group", model.getGroup());
+        if (!model.getComponents().isEmpty()) {
+            json.put("components", new JsonArray(model.getComponents()));
+        }
+        if (!model.getEips().isEmpty()) {
+            json.put("eips", new JsonArray(model.getEips()));
+        }
+        putIfNotEmpty(json, "kind", model.getKind());
+        putIfNotEmpty(json, "impact", model.getImpact());
+        json.put("breaking", model.isBreaking());
+        putIfNotEmpty(json, "summary", model.getSummary());
+        putIfNotEmpty(json, "text", model.getText());
+        putIfNotEmpty(json, "url", model.getUrl());
+        return json;
+    }
+
+    public static UpgradeGuideEntryModel generateUpgradeGuideEntryModel(JsonObject obj) {
+        UpgradeGuideEntryModel model = new UpgradeGuideEntryModel();
+        model.setId(obj.getString("id"));
+        model.setChange(obj.getString("change"));
+        model.setGuide(obj.getString("guide"));
+        model.setFrom(obj.getString("from"));
+        model.setTo(obj.getString("to"));
+        model.setTitle(obj.getString("title"));
+        model.setGroup(obj.getString("group"));
+        addStrings(obj, "components", model.getComponents());
+        addStrings(obj, "eips", model.getEips());
+        model.setKind(obj.getString("kind"));
+        model.setImpact(obj.getString("impact"));
+        model.setBreaking(obj.getBooleanOrDefault("breaking", false));
+        model.setSummary(obj.getString("summary"));
+        model.setText(obj.getString("text"));
+        model.setUrl(obj.getString("url"));
+        return model;
+    }
+
+    private static void addStrings(JsonObject obj, String key, List<String> target) {
+        JsonArray arr = (JsonArray) obj.get(key);
+        if (arr != null) {
+            for (Object o : arr) {
+                target.add(String.valueOf(o));
+            }
+        }
+    }
+
     public static String createJsonSchema(MainModel model) {
         JsonObject wrapper = asJsonObject(model);
         return serialize(wrapper);
