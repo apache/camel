@@ -182,7 +182,8 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
         boolean parentIsRoute = RouteDefinition.class.isAssignableFrom(this.getClass())
                 || AdviceWithDefinition.class.isAssignableFrom(this.getClass());
         boolean parentIsAlreadyTop = this.isTopLevelOnly();
-        if (output.isTopLevelOnly() && !parentIsRoute && !parentIsAlreadyTop) {
+        boolean nestedOnCompletion = output instanceof OnCompletionDefinition && this instanceof OnCompletionDefinition;
+        if (nestedOnCompletion || (output.isTopLevelOnly() && !parentIsRoute && !parentIsAlreadyTop)) {
             throw new IllegalArgumentException(RouteDefinitionHelper.topLevelViolationMessage(this, output));
         }
 
