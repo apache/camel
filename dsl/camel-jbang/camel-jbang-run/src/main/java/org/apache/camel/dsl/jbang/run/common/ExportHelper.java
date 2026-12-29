@@ -268,6 +268,18 @@ public final class ExportHelper {
         return Stream.of("pom.xml", "build.gradle", "build.gradle.kts").anyMatch(f -> Files.exists(dir.resolve(f)));
     }
 
+    /**
+     * The Camel routes (and other Camel DSL files) and Java sources of the directory of an integration, by their path
+     * below the directory (with forward slashes): first those of the directory itself, and then those of its
+     * subfolders, see {@link #subfolderSources(Path)}.
+     */
+    public static List<String> camelSources(Path dir) {
+        List<String> answer = new ArrayList<>();
+        dirToFiles(dir.toString(), answer);
+        return answer.stream().map(Path::of).filter(ExportHelper::isCamelSource)
+                .map(f -> dir.normalize().relativize(f.normalize()).toString().replace('\\', '/')).toList();
+    }
+
     private static boolean isCamelSource(Path file) {
         String ext = FileUtil.onlyExt(file.getFileName().toString(), true);
         if (!SourceHelper.isAcceptedSourceFile(ext) || !Files.isRegularFile(file) || RunFiles.isCitrusTest(file)) {
