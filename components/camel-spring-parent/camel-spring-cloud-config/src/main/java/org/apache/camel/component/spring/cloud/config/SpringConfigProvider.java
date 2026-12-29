@@ -38,6 +38,7 @@ import org.springframework.cloud.config.client.ConfigClientRequestTemplateFactor
 import org.springframework.cloud.config.client.ConfigServerConfigDataLoader;
 import org.springframework.cloud.config.client.ConfigServerConfigDataLocationResolver;
 import org.springframework.cloud.config.client.ConfigServerConfigDataResource;
+import org.springframework.core.NestedExceptionUtils;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.util.StringUtils;
@@ -92,6 +93,20 @@ public class SpringConfigProvider {
      * @param environment the Spring environment of the application, or null if there is none
      */
     ConfigData getConfigData(CamelContext camelContext, Environment environment) {
+        String reason;
+        try {
+            return load(camelContext, environment);
+        } catch (ConfigClientFailFastException e) {
+            reason = reason(e);
+        } catch (RuntimeException e) {
+            // such as TLS settings that are not valid
+            reason = "cannot create the client due to " + NestedExceptionUtils.getMostSpecificCause(e).getClass().getName();
+        }
+        // do not keep the exception as cause, as its message can have the URIs, which can have a password
+        throw new RuntimeCamelException("Cannot retrieve any config data from Spring Config: " + reason);
+    }
+
+    private static ConfigData load(CamelContext camelContext, Environment environment) {
         ConfigServerConfigDataLoader configServerConfigDataLoader = new ConfigServerConfigDataLoader(new DeferredLogs());
         ConfigClientProperties configClientProperties = createConfigClientProperties(camelContext, environment);
 
@@ -114,12 +129,7 @@ public class SpringConfigProvider {
         ConfigServerConfigDataResource configServerConfigDataResource
                 = new ConfigServerConfigDataResource(configClientProperties, false, null);
 
-        try {
-            return configServerConfigDataLoader.doLoad(configDataLoaderContext, configServerConfigDataResource);
-        } catch (ConfigClientFailFastException e) {
-            // do not keep the exception as cause, as its message has the URIs, which can have a password
-            throw new RuntimeCamelException("Cannot retrieve any config data from Spring Config: " + reason(e));
-        }
+        return configServerConfigDataLoader.doLoad(configDataLoaderContext, configServerConfigDataResource);
     }
 
     private static ConfigClientProperties createConfigClientProperties(CamelContext camelContext, Environment environment) {
@@ -162,7 +172,9 @@ public class SpringConfigProvider {
         if (configuration.getLabel() != null) {
             answer.setLabel(configuration.getLabel());
         }
-        if (configuration.getProfile() != null) {
+        // Spring takes the default profile as not set, and then uses the active profiles
+        if (configuration.getProfile() != null
+                && (environment == null || !ConfigClientProperties.DEFAULT_PROFILE.equals(configuration.getProfile()))) {
             answer.setProfile(configuration.getProfile());
         }
         return answer;

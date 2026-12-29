@@ -128,7 +128,7 @@ YAML::
 ----
 ====
 
-[summary="A periodic task watches the Spring Cloud Config properties and reloads the CamelContext when values change; refresh-enabled, refresh-period, Spring Boot",summary-hash=ab275f11]
+[summary="A periodic task watches the Spring Cloud Config properties and reloads the CamelContext when values change; refresh-enabled, refresh-period, Spring Boot, request timeouts",summary-hash=7b26a49b]
 == Automatic Configuration Reload
 
 The component includes a periodic task that monitors Spring Cloud Config properties for changes and triggers a Camel context reload when property values have changed.
@@ -159,9 +159,16 @@ configuration of the application that is named as the `CamelContext` (`camel.mai
 On Spring Boot, it uses the same settings as Spring Boot: the server in `spring.config.import` and the
 `spring.cloud.config` options, such as `username`, `password`, `token`, `name`, `profile` and `label`, or else
 `spring.application.name` and the active profiles. The `camel.vault.spring-config` options win when they are set to
-another value than their default. When `camel.vault.spring-config.uris` is another server than the one of Spring Boot,
-Camel does not send it the credentials, token and headers of Spring Boot, so set them for Camel too. To use `http://localhost:8888`, which is the default of
+another value than their default. A profile of `default` counts as not set, as in Spring Boot. When
+`camel.vault.spring-config.uris` is another server than the one of Spring Boot, Camel does not send it the credentials,
+token and headers of Spring Boot, so set them for Camel too. To use `http://localhost:8888`, which is the default of
 `camel.vault.spring-config.uris`, when Spring Boot uses another server, write it as `http://127.0.0.1:8888`.
+
+A request to the Config Server has a timeout of 10 seconds to connect and 30 seconds to read. On Spring Boot, set
+`spring.cloud.config.request-connect-timeout` and `spring.cloud.config.request-read-timeout` (in milliseconds) to change
+them.
+
+The refresh does not support OAuth2 for the requests to the Config Server, also when Spring Boot uses it at startup.
 
 Camel does not decrypt `\{cipher}` values, so let the Config Server decrypt them.
 

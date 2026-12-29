@@ -77,7 +77,7 @@ public class SpringCloudConfigReloadTriggerTask extends ServiceSupport implement
             if (!Objects.equals(value, entry.getValue())) {
                 // also when removed, so that it is seen as a change when it is added again
                 function.updateResolvedProperty(entry.getKey(), value);
-                if (value != null) {
+                if (value != null && !function.isInUse(properties, value, entry.getValue())) {
                     reloadPending = true;
                     failedReloads = 0;
                 }

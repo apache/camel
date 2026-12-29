@@ -5891,6 +5891,18 @@ the `CamelContext` is stopped, as before, because the web server keeps the JVM r
 running with Camel stopped or restarted needs something other than the run controller to keep the JVM running, such as
 that web server.
 
+=== camel-spring-cloud-config - a request to the Config Server has a timeout and fails with an exception
+
+[.upgrade-impact-breaking]#Breaking#
+
+This applies when Camel asks the Config Server itself, such as with Camel Main, also when refresh is disabled:
+
+* A request to the Config Server now has a timeout of 10 seconds to connect and 30 seconds to read. Before, there was no
+timeout, so a placeholder now fails when the server takes longer to answer.
+* The public method `SpringConfigProvider.getConfigData(CamelContext)` now throws a `RuntimeCamelException` with the
+reason when the configuration cannot be retrieved. Before, it returned `null`.
+* The class `SpringConfigRemaindersCache` is removed, as each `CamelContext` now keeps its own values.
+
 === camel-spring-cloud-config - refresh asks the Config Server before the Spring Environment
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -5912,15 +5924,8 @@ again at the next checks, up to 10 times. Before, it reloaded at every check whe
 sources with different values, or was not a string. With refresh enabled, the configuration is read once and kept until
 the next check, so a placeholder that is resolved for each message uses a changed value only after that check.
 
-The following also changes without a Spring `Environment`, such as with Camel Main, and when refresh is disabled:
-
-* A request to the Config Server now has a timeout of 10 seconds to connect and 30 seconds to read. Before, there was no
-timeout, so a placeholder now fails when the server takes longer to answer.
-* The public method `SpringConfigProvider.getConfigData(CamelContext)` now throws a `RuntimeCamelException` with the
-reason when the configuration cannot be retrieved. Before, it returned `null`.
-
 The values of the `spring-config:` placeholders are now masked in the logs and in the developer console, as the ones of
-the vaults. The class `SpringConfigRemaindersCache` is removed, as each `CamelContext` now keeps its own values.
+the vaults.
 
 === camel-spring-jdbc - the connection of a Spring transaction is left to the transaction manager
 

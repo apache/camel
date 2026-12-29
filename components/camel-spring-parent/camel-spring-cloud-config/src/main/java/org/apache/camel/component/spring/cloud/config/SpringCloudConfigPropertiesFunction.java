@@ -65,8 +65,9 @@ public class SpringCloudConfigPropertiesFunction extends ServiceSupport
     // the last configuration read from the server when refresh is enabled
     private volatile SpringConfigProperties properties;
 
-    // the value on the server (null if it has none) of each property that was resolved, which the reload task compares
-    // with the current one; only that task replaces a value, so that it does not miss a change
+    // the value on the server (null if it has none) of each property that was resolved, or the one of the environment if
+    // the server could not be reached, which the reload task compares with the current one; only that task replaces a
+    // value, so that it does not miss a change
     private final Map<String, String> resolved = new HashMap<>();
 
     /**
@@ -100,9 +101,10 @@ public class SpringCloudConfigPropertiesFunction extends ServiceSupport
             throw new RuntimeCamelException(e.getMessage() + " for property " + remainder);
         }
         String result = current != null ? current.getProperty(remainder) : null;
+        String known = current != null ? result : environment.getProperty(remainder);
         synchronized (resolved) {
             if (!resolved.containsKey(remainder)) {
-                resolved.put(remainder, result);
+                resolved.put(remainder, known);
             }
         }
 
@@ -155,6 +157,22 @@ public class SpringCloudConfigPropertiesFunction extends ServiceSupport
     void updateResolvedProperty(String name, String value) {
         synchronized (resolved) {
             resolved.put(name, value);
+        }
+    }
+
+    /**
+     * Whether a new value on the server gives the text that is already in use, such as the value from startup that was
+     * used while the server could not be reached.
+     */
+    boolean isInUse(SpringConfigProperties current, String value, String used) {
+        if (environment == null) {
+            return false;
+        }
+        try {
+            return current.resolvePlaceholders(value, environment).equals(used);
+        } catch (IllegalArgumentException e) {
+            // a circular placeholder, which the reload reports
+            return false;
         }
     }
 

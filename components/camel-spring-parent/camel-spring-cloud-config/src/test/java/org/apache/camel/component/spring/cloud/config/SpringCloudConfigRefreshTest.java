@@ -225,6 +225,50 @@ public class SpringCloudConfigRefreshTest {
         assertEquals("server", function.apply("greeting"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "startup", "${other}" })
+    void failedRequestDoesNotReloadWhenTheServerHasTheStartupValue(String value) {
+        status = 401;
+        assertEquals("startup", function.apply("greeting"));
+
+        status = 200;
+        server("{\"greeting\": \"" + value + "\", \"other\": \"startup\"}");
+        task.run();
+        assertEquals(0, reloads, "the routes already use this value");
+
+        server("""
+                {"greeting": "changed"}""");
+        task.run();
+        assertEquals(1, reloads);
+    }
+
+    @Test
+    void circularPlaceholderDoesNotStopTheCheck() {
+        function.apply("greeting");
+        server("""
+                {"greeting": "${greeting}"}""");
+
+        task.run();
+
+        assertEquals(1, reloads);
+    }
+
+    @Test
+    void clientThatCannotBeCreatedUsesTheEnvironment() {
+        environment.getPropertySources().addFirst(new MapPropertySource(
+                "boot", Map.of("spring.cloud.config.tls.enabled", "true",
+                        "spring.cloud.config.tls.trust-store", "file:target/does-not-exist.p12")));
+
+        assertEquals("startup", function.apply("greeting"));
+        task.run();
+
+        assertEquals(0, requests.get());
+        assertEquals(0, reloads);
+        RuntimeCamelException e = assertThrows(RuntimeCamelException.class, function::loadProperties);
+        assertTrue(e.getMessage().contains("cannot create the client due to"), e.getMessage());
+        assertNull(e.getCause());
+    }
+
     @Test
     void failedRequestKeepsTheLastValueOfTheServer() {
         server("""
@@ -502,6 +546,18 @@ public class SpringCloudConfigRefreshTest {
         environment.getPropertySources().addFirst(new MapPropertySource(
                 "boot", Map.of("spring.application.name", "orders", "spring.profiles.active", "prod",
                         "spring.cloud.config.name", "application", "spring.cloud.config.profile", "default")));
+
+        function.apply("greeting");
+
+        assertEquals("/orders/prod", requestPath);
+    }
+
+    @Test
+    void defaultProfileOfTheVaultIsTakenAsNotSet() {
+        // as the starter copies the option to spring.cloud.config.profile
+        environment.getPropertySources().addFirst(new MapPropertySource(
+                "boot", Map.of("spring.application.name", "orders", "spring.profiles.active", "prod")));
+        context.getVaultConfiguration().springConfig().setProfile("default");
 
         function.apply("greeting");
 
