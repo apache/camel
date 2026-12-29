@@ -210,6 +210,16 @@ public @interface Metadata {
     boolean supportSimpleExpression() default false;
 
     /**
+     * Whether only the producer evaluates the option as a Simple expression (see {@link #supportSimpleExpression()}),
+     * while the consumer uses the value as it is.
+     *
+     * Set this on an option that the consumer uses as well. A dynamic endpoint uri for a consumer (such as with
+     * pollEnrich) then gives the consumer the value that is computed from the message, and not the text of the
+     * expression that is written in the uri.
+     */
+    boolean simpleExpressionProducerOnly() default false;
+
+    /**
      * If the option is some specific language such as SQL, XSLT, XML, JavaScript or something else.
      *
      * This can be used to help tooling to provide a better user experience.

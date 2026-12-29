@@ -1282,6 +1282,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                     option.setConfigurationField(nestedFieldName);
                     option.setSupportFileReference(supportFileReference);
                     option.setSupportSimpleExpression(supportSimpleExpression);
+                    option.setSimpleExpressionProducerOnly(metadata != null && metadata.simpleExpressionProducerOnly());
                     option.setLargeInput(largeInput);
                     option.setInputLanguage(inputLanguage);
                     option.setImportant(important);
@@ -1623,6 +1624,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
         option.setEndpointIdentity(endpointIdentity);
         option.setSupportFileReference(supportFileReference);
         option.setSupportSimpleExpression(supportSimpleExpression);
+        option.setSimpleExpressionProducerOnly(metadata != null && metadata.simpleExpressionProducerOnly());
         option.setImportant(important);
         if (componentOption) {
             // a setter of the component class replaces the option of the same name of its configuration class, also
@@ -1827,6 +1829,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
             option.setConfigurationField(nestedFieldName);
             option.setSupportFileReference(supportFileReference);
             option.setSupportSimpleExpression(supportSimpleExpression);
+            option.setSimpleExpressionProducerOnly(metadata != null && metadata.simpleExpressionProducerOnly());
             option.setLargeInput(largeInput);
             option.setInputLanguage(inputLanguage);
             option.setImportant(important);

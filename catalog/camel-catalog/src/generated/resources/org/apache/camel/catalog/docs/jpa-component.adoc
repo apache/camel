@@ -728,7 +728,7 @@ YAML::
 If you use the native query option without specifying `resultClass`, you will receive an object array in
 the message body.
 
-[summary="Named parameters: parameters.name option or CamelJpaParameters header; Simple on the producer, literal on the consumer and pollEnrich",summary-hash=cf2e221a]
+[summary="Named parameters: parameters.name option or CamelJpaParameters header; Simple on the producer, literal on the consumer, computed by a dynamic pollEnrich",summary-hash=a615dc67]
 === Passing parameters to the query
 
 Use named parameters in the query, such as `:name`, instead of putting values from the message into the text of the
@@ -779,10 +779,10 @@ expression for each message, so `${header.x}` is the value of the header `x`.
 * On the consumer, the values of the `parameters` option are used as they are, as there is no message yet when the query
 runs: `${header.x}` is then the text `${header.x}`.
 * With xref:eips:pollEnrich-eip.adoc[Poll Enrich], which uses a consumer, the values of the `parameters` option are also
-used as they are. Known issue: this is also the case when its URI is dynamic, where `${header.x}` should be replaced with
-the header of the message that is enriched (https://issues.apache.org/jira/browse/CAMEL-28884[CAMEL-28884]). Until this
-is fixed, call the endpoint as a producer to use values of that message, for example with
-xref:eips:enrich-eip.adoc[Enrich].
+used as they are. When its URI is dynamic, the URI is computed from the message that is enriched before the consumer gets
+it, so `${header.x}` is the value of the header `x` of that message. As part of a URI, such a value is always a String,
+which the JPA provider can reject for a parameter of another type, such as a number. To keep the type of the value, call
+the endpoint as a producer, for example with xref:eips:enrich-eip.adoc[Enrich].
 * The values of the `CamelJpaParameters` header are used as they are, also a String value such as `${header.x}`. Only the
 producer reads this header.
 

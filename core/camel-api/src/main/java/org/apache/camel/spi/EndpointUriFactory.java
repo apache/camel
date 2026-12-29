@@ -101,6 +101,19 @@ public interface EndpointUriFactory extends CamelContextAware {
     }
 
     /**
+     * Returns the names of the {@link #expressionPropertyNames()} that only the producer evaluates as an expression,
+     * while the consumer uses the value as it is.
+     * <p>
+     * A dynamic endpoint uri for a consumer (such as <tt>pollEnrich</tt>) gives these properties the value that is
+     * computed from the message, as the consumer would otherwise use the text of the expression.
+     *
+     * @since 4.25
+     */
+    default Set<String> producerExpressionPropertyNames() {
+        return Collections.emptySet();
+    }
+
+    /**
      * The syntax of the path of the endpoint uri (what follows the scheme), such as <tt>:metricsType:metricsName</tt>,
      * when one of the path properties is evaluated as an expression for each message (see
      * {@link #expressionPropertyNames()}), or <tt>null</tt> otherwise. A dynamic endpoint uri keeps the text that is

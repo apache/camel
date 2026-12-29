@@ -148,8 +148,10 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
     @UriParam(label = "advanced", multiValue = true, prefix = "parameters.",
               description = "The parameters of the query: a Map of the names of the named parameters of the query to "
                             + "their values. The producer evaluates a String value as a Simple expression, so a value can "
-                            + "come from the message body or headers; the consumer uses the values as they are.")
-    @Metadata(supportSimpleExpression = true)
+                            + "come from the message body or headers; the consumer uses the values as they are. With a "
+                            + "dynamic pollEnrich, the uri is computed from the message first, so the consumer gets the "
+                            + "computed value.")
+    @Metadata(supportSimpleExpression = true, simpleExpressionProducerOnly = true)
     private Map<String, Object> parameters;
     @UriParam(description = "The class of the results of a nativeQuery (EntityManager.createNativeQuery(nativeQuery, "
                             + "resultClass)), usually an entity class. Without it, each result is an Object array (or the "
@@ -579,7 +581,8 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
     /**
      * The parameters of the query: a Map of the names of the named parameters of the query to their values. The
      * producer evaluates a String value as a Simple expression, so a value can come from the message body or headers;
-     * the consumer uses the values as they are.
+     * the consumer uses the values as they are. With a dynamic pollEnrich, the uri is computed from the message first,
+     * so the consumer gets the computed value.
      */
     public void setParameters(Map<String, Object> parameters) {
         this.parameters = parameters;
