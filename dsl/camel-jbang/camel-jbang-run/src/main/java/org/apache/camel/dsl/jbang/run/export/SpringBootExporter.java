@@ -536,6 +536,7 @@ class SpringBootExporter extends Exporter {
         // camel run serves a cxf consumer with camel-cxf-platform-http (camel-main); the runtime serves it with its
         // CXF starter or extension
         removeCamelArtifact(answer, "camel-cxf-platform-http");
+        removeCamelMainHttpServer(answer, profile);
 
         boolean http = hasCamelArtifact(answer, "camel-platform-http")
                 || hasCamelArtifact(answer, "camel-platform-http-vertx");

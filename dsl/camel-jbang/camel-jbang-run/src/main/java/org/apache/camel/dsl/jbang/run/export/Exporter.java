@@ -104,6 +104,8 @@ abstract class Exporter {
     private static final Set<String> EXCLUDED_GROUP_IDS = Set.of("org.fusesource.jansi", "org.apache.logging.log4j");
 
     private Printer quietPrinter;
+    // the dependencies of the export (--dep) before the silent run adds its own, or null when there is no silent run
+    private List<String> askedDependencies;
     private Set<PluginExporter> pluginExporters;
     // Map to store deferred symbolic links: target path in the build dir → original source path
     private Map<Path, Path> deferredSymlinks = new HashMap<>();
@@ -300,6 +302,8 @@ abstract class Exporter {
         silent.ignoreLoadingError = ignoreLoadingError;
         silent.lazyBean = lazyBean;
         silent.verbose = verbose;
+        // the silent run adds the dependencies it needs itself to the same list
+        askedDependencies = List.copyOf(request.dependencies);
         return exportContext.getDependencyResolver().resolve(silent, exportContext);
     }
 
@@ -633,6 +637,49 @@ abstract class Exporter {
      */
     protected static void removeCamelArtifact(Set<String> deps, String artifactId) {
         deps.removeIf(d -> isCamelArtifact(d, artifactId));
+    }
+
+    /**
+     * Removes the modules of the HTTP server of Camel Main, which the silent run (that is Camel Main) has downloaded,
+     * for a runtime that has an HTTP server of its own. A module that the user asks for is kept.
+     */
+    protected void removeCamelMainHttpServer(Set<String> deps, Path profile) throws Exception {
+        List<String> asked = new ArrayList<>(askedDependencies != null ? askedDependencies : request.dependencies);
+        if (profile != null && Files.exists(profile)) {
+            Properties prop = new CamelCaseOrderedProperties();
+            RuntimeUtil.loadProperties(prop, profile);
+            for (String key : List.of(DEPENDENCIES,
+                    request.runtime == RuntimeType.quarkus ? DEPENDENCIES_QUARKUS : DEPENDENCIES_SPRING_BOOT)) {
+                asked.addAll(Arrays.asList(prop.getProperty(key, "").split(",")));
+            }
+        }
+        Set<String> keep = new HashSet<>();
+        for (String dep : asked) {
+            if (!dep.isBlank()) {
+                MavenGav gav = MavenGav.parseGav(normalizeDependency(dep.trim()));
+                keep.add(gav.getGroupId() + ":" + gav.getArtifactId());
+            }
+        }
+
+        List<String> remove = new ArrayList<>(
+                List.of("org.apache.camel:camel-platform-http-main", "org.apache.camel:camel-platform-http-vertx",
+                        "org.apache.camel:camel-platform-http-jolokia"));
+        if (hasCamelArtifact(deps, "camel-observability-services")) {
+            // the starter and the extension have the metrics of the runtime
+            remove.add("org.apache.camel:camel-micrometer-prometheus");
+            remove.add("io.micrometer:micrometer-core");
+        }
+        remove.removeAll(keep);
+
+        boolean http = hasCamelArtifact(deps, "camel-platform-http-main")
+                || hasCamelArtifact(deps, "camel-platform-http-vertx");
+        deps.removeIf(d -> {
+            MavenGav gav = MavenGav.parseGav(d);
+            return remove.contains(gav.getGroupId() + ":" + gav.getArtifactId());
+        });
+        if (http && !hasCamelArtifact(deps, "camel-platform-http")) {
+            deps.add("mvn:org.apache.camel:camel-platform-http");
+        }
     }
 
     private static boolean isCamelArtifact(String dep, String artifactId) {

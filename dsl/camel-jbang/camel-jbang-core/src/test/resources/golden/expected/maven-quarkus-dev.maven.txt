@@ -36,9 +36,6 @@ dependency org.apache.camel.quarkus:camel-quarkus-management
 dependency org.apache.camel.quarkus:camel-quarkus-platform-http
 dependency org.apache.camel.quarkus:camel-quarkus-timer
 dependency org.apache.camel.quarkus:camel-quarkus-yaml-dsl
-dependency org.apache.camel:camel-platform-http-jolokia
-dependency org.apache.camel:camel-platform-http-main
-dependency org.apache.camel:camel-platform-http-vertx
 dependency io.quarkus:quarkus-junit (test)
 plugin ${quarkus.platform.group-id}:quarkus-maven-plugin
 plugin org.apache.maven.plugins:maven-compiler-plugin
