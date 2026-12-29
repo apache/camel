@@ -574,7 +574,7 @@ public class Harden extends CamelCommand {
                 "Implement authentication; validate input; set security headers";
             case "ldap" -> "Use LDAPS; prevent LDAP injection";
             case "mongodb", "spring-redis" -> "Enable authentication; use TLS";
-            case "jms", "activemq", "amqp" -> "Enable authentication; use SSL/TLS";
+            case "jms", "activemq", "amqp", "spring-rabbitmq" -> "Enable authentication; use SSL/TLS";
             case "aws2-s3", "aws2-sqs", "aws2-sns" -> "Use IAM roles; enable server-side encryption";
             case "azure-storage-blob" -> "Use managed identities; enable encryption";
             case "smtp", "imap" -> "Use TLS (SMTPS/IMAPS); authenticate securely";

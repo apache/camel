@@ -172,6 +172,7 @@ class HardenTest extends CamelCommandBaseTestSupport {
         assertThat(prompt)
                 .contains("- vertx-websocket: ")
                 .contains("- spring-rabbitmq: ")
+                .contains("[Security: Enable authentication; use SSL/TLS]")
                 .contains("- cql: ")
                 .contains("- spring-redis: ")
                 .contains("[Security: Enable authentication; use TLS]")
