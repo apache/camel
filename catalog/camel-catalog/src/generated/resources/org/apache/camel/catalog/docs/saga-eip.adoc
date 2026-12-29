@@ -13,7 +13,7 @@ Although their main purpose is similar, Sagas are different from classical ACID 
 That is because the status of the different participating services is guaranteed to be consistent
 only at the end of the Saga and not in any intermediate step (lack of isolation).
 
-image::eip/SagaPattern.png[image]
+image::eip/SagaPattern.png["A distributed transaction over the order and customer services becomes a saga: a local transaction in each service, connected by messages or events"]
 
 Conversely, Sagas are suitable for many use cases where usage of distributed transactions is discouraged.
 For example, services participating in a Saga are allowed to use any kind of datastore: classical databases or even NoSQL non-transactional databases.
@@ -538,7 +538,7 @@ This completes the example. It can be run with both implementations of the Saga 
 
 Further, options will be shown next.
 
-[summary="Saga block: AUTO completion completes or compensates at its end; joining vs starting blocks; end() in Java; nested sagas; transacted",summary-hash=259b1cee]
+[summary="Saga block: AUTO completion completes or compensates at its end; joining vs starting blocks; end() in Java; nested sagas; transacted",summary-hash=5d808655]
 === Scope of a Saga
 
 A saga is a block, as the xref:circuitBreaker-eip.adoc[Circuit Breaker] EIP: it covers only the steps nested in it.
@@ -619,6 +619,10 @@ YAML::
             uri: direct:notify # not part of the saga
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-saga.png["Diagram: from direct:order to a saga with direct:reserveCredit and direct:reserveStock in it, and then to direct:notify",268]
 
 A saga must have at least one nested step, otherwise the route fails to start.
 

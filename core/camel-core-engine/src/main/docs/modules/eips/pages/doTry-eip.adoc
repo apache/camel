@@ -34,7 +34,7 @@ The reason is that
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="A route with doTry, doCatch for IOException and IllegalStateException, and doFinally, in Java, XML and YAML",summary-hash=c6116887]
+[summary="A route with doTry, doCatch for IOException and IllegalStateException, and doFinally, in Java, XML and YAML",summary-hash=b39ded2a]
 == Using doTry ... doCatch ... doFinally
 
 In the route below we have all of them in action:
@@ -105,6 +105,10 @@ YAML::
                         uri: mock:finally
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-doTry.png["Diagram: from direct:start to a doTry with three columns: the process step and mock:result below each other, doCatch with mock:catch, and doFinally with mock:finally",760]
 
 [summary="doCatch with an onWhen predicate on the exception message, plus a second doCatch for CamelExchangeException; Java, XML, YAML",summary-hash=6445aa06]
 === Using onWhen with doCatch

@@ -11,7 +11,7 @@ http://www.enterpriseintegrationpatterns.com/ContentBasedRouter.html[Content-Bas
 patterns] allows you to route messages to the correct destination based
 on the contents of the message exchanges.
 
-image::eip/ContentBasedRouter.gif[image]
+image::eip/ContentBasedRouter.gif["A new order goes through a router, which sends it to the widget inventory or to the gadget inventory"]
 
 TIP: For a decision table based on the literal value of one expression, use
 xref:switch-eip.adoc[Switch]. Each Switch case sends to one endpoint, with no inline
@@ -33,7 +33,7 @@ include::partial$eip-options.adoc[]
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
-[summary="choice with when predicates in Simple on header values and otherwise, shown in Java, XML and YAML",summary-hash=1cbc4651]
+[summary="choice with when predicates in Simple on header values and otherwise, shown in Java, XML and YAML",summary-hash=08cc00ee]
 == Example
 
 The Camel xref:languages:simple-language.adoc[Simple] language
@@ -106,6 +106,10 @@ YAML::
                     uri: direct:d
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-choice.png["Diagram: from direct:a to a choice with three branches: header foo is bar goes to direct:b, header foo is cheese goes to direct:c, and otherwise to direct:d",760]
 
 [summary="Java DSL end() closes the whole Choice; nested Choice needs end().endChoice() since 4.10.4/4.12; Wire Tap, Recipient List own end()",summary-hash=5ccdd957]
 === Closing a Choice in the Java DSL

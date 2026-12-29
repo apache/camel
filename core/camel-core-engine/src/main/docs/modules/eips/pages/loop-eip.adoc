@@ -190,7 +190,7 @@ YAML::
 ====
 
 
-[summary="loop(3).copy() and copy=true: each iteration starts from a copy of the input, so mock:loop gets AB each time; Java, XML, YAML",summary-hash=02e3a578]
+[summary="loop(3).copy() and copy=true: each iteration starts from a copy of the input, so mock:loop gets AB each time; Java, XML, YAML",summary-hash=1d9abb16]
 == Using copy mode
 
 Now suppose we send a message to direct:start endpoint containing the letter A.
@@ -254,6 +254,10 @@ YAML::
             uri: mock:result
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-loop.png["Diagram: from direct:start to a loop of 3 with a transform and mock:loop in it, and then to mock:result",268]
 
 However, if we do *not* enable copy mode, then mock:loop will receive `_"AB"_`, `_"ABB"_`, `_"ABBB"_`, etc. messages.
 

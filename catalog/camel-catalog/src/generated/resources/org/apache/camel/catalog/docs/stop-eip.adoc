@@ -8,7 +8,7 @@
 
 How can I stop routing a message?
 
-image::eip/MessageExpirationIcon.gif[image]
+image::eip/MessageExpirationIcon.gif["A clock: the icon of the Message Expiration pattern"]
 
 Use a special filter to mark the message to be stopped.
 
@@ -26,7 +26,7 @@ include::partial$eip-options.adoc[]
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
-[summary="stop inside a choice when the body contains Bye, so mock:result is not reached; Java stop(), XML stop element, YAML empty stop node",summary-hash=e7a25830]
+[summary="stop inside a choice when the body contains Bye, so mock:result is not reached; Java stop(), XML stop element, YAML empty stop node",summary-hash=a5160032]
 == Using Stop
 
 We want to stop routing a message if the message body contains the word Bye.
@@ -60,12 +60,14 @@ XML::
     </when>
     <when>
       <simple>${body} contains 'Bye'</simple>
+      <to uri="mock:bye"/>
       <stop/>
     </when>
     <otherwise>
       <to uri="mock:other"/>
     </otherwise>
   </choice>
+  <to uri="mock:result"/>
 </route>
 ----
 
@@ -81,11 +83,15 @@ In YAML you use an empty `stop: {}` node as shown:
       steps:
         - choice:
             when:
-              - simple: "${body} contains 'Hello'"
+              - expression:
+                  simple:
+                    expression: "${body} contains 'Hello'"
                 steps:
                   - to:
                       uri: mock:hello
-              - simple: "${body} contains 'Bye'"
+              - expression:
+                  simple:
+                    expression: "${body} contains 'Bye'"
                 steps:
                   - to:
                       uri: mock:bye
@@ -98,6 +104,10 @@ In YAML you use an empty `stop: {}` node as shown:
             uri: mock:result
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-stop.png["Diagram: from direct:start to a choice with three branches: Hello goes to mock:hello, Bye goes to mock:bye and then stop, and otherwise to mock:other; after the choice to mock:result",760]
 
 [summary="Mark the exchange to stop routing from Java code with exchange.setRouteStop(true)",summary-hash=9f5caee2]
 === Stopping Exchange from Java code

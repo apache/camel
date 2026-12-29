@@ -7,7 +7,7 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 How can the sender broadcast an event to all interested receivers?
 
-image::eip/PublishSubscribeSolution.gif[image]
+image::eip/PublishSubscribeSolution.gif["A publisher sends one address changed message to a publish-subscribe channel, and each of the three subscribers gets a copy"]
 
 Send the event on a Publish-Subscribe Channel, which delivers a copy of a particular event to each receiver.
 
@@ -22,7 +22,7 @@ There is also messaging based in the cloud from cloud providers such as Amazon, 
 
 TIP: See also the related xref:point-to-point-channel.adoc[Point to Point Channel] EIP
 
-[summary="One route sends to the JMS topic jms:topic:cheese and two routes consume it into bean:foo and bean:bar, in Java, XML and YAML",summary-hash=a47fd4cc]
+[summary="One route sends to the JMS topic jms:topic:cheese and two routes consume it into bean:foo and bean:bar, in Java, XML and YAML",summary-hash=35af847f]
 == Example
 
 The following example demonstrates publish subscriber messaging using
@@ -88,3 +88,7 @@ YAML::
             uri: bean:bar
 ----
 ====
+
+How the routes above are connected, drawn by Camel:
+
+image::eip/route-publish-subscribe-channel.png["Diagram: the route from direct:start leads to two routes that both consume from the topic cheese, one to bean foo and one to bean bar",480]

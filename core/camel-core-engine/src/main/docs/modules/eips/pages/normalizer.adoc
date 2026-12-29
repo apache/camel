@@ -7,13 +7,13 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns] book.
 The normalizer pattern is used to process messages that are semantically equivalent,
 but arrive in different formats. The normalizer transforms the incoming messages into a common format.
 
-image::eip/NormalizerDetail.gif[image]
+image::eip/NormalizerDetail.gif["Messages in different formats go through a router to a translator for their format, and come out in a common format"]
 
 In Apache Camel, you can implement the normalizer pattern by combining a xref:choice-eip.adoc[Content-Based Router],
 which detects the incoming message's format, with a collection of different xref:message-translator.adoc[Message Translators],
 which transform the different incoming formats into a common format.
 
-[summary="choice with xpath routing two XML formats to a MyNormalizer bean using @XPath parameters; Java, XML, YAML; toD for many formats",summary-hash=3ca2660f]
+[summary="choice with xpath routing two XML formats to a MyNormalizer bean using @XPath parameters; Java, XML, YAML; toD for many formats",summary-hash=97bf38ef]
 == Example
 
 This example shows a Message Normalizer that converts two types of XML messages into a common format.
@@ -90,6 +90,10 @@ YAML::
             uri: mock:result
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-normalizer.png["Diagram: from direct:start to a choice with two branches, for an employee and for a customer, each with a bean that makes a person of it, and then to mock:result",638]
 
 In this case, we're using a Java xref:ROOT:bean-component.adoc[Bean] as the normalizer.
 

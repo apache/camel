@@ -9,9 +9,9 @@ using components, such as the xref:ROOT:jms-component.adoc[JMS] or
 xref:ROOT:kafka-component.adoc[Kafka] component, which supports publish & subscribe
 using topics with support for non-durable and durable subscribers.
 
-image::eip/DurableSubscriptionSolution.gif[image]
+image::eip/DurableSubscriptionSolution.gif["A publisher sends to a publish-subscribe channel with two receivers: a durable subscriber and a non-durable subscriber"]
 
-[summary="Durable subscribers to a JMS topic with clientId and durableSubscriptionName on activemq:topic consumers, in Java, XML and YAML",summary-hash=f35e1b78]
+[summary="Durable subscribers to a JMS topic with clientId and durableSubscriptionName on activemq:topic consumers, in Java, XML and YAML",summary-hash=dd14f899]
 == Example
 
 Here is a simple example of creating durable subscribers to a JMS topic:
@@ -84,3 +84,7 @@ YAML::
             uri: mock:result2
 ----
 ====
+
+How the routes above are connected, drawn by Camel:
+
+image::eip/route-durable-subscriber.png["Diagram: the route from direct:start leads to two routes that both consume from the topic foo, one to mock:result1 and one to mock:result2",480]

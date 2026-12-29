@@ -9,7 +9,7 @@
 Camel supports the http://www.enterpriseintegrationpatterns.com/PipesAndFilters.html[Pipes and Filters]
 from the xref:enterprise-integration-patterns.adoc[EIP patterns] in various ways.
 
-image::eip/PipesAndFilters.gif[image]
+image::eip/PipesAndFilters.gif["An incoming order goes through the filters decrypt, authenticate and de-dup, connected by pipes, and comes out as a clean order"]
 
 With Camel, you can separate your processing across multiple independent
 xref:manual::endpoint.adoc[Endpoints] which can then be chained
@@ -137,7 +137,7 @@ sequentially in the pipeline where the output from the previous step is input to
 The same principle
 from the Linux shell with chaining commands together with pipe (`|`).
 
-[summary="Group several steps into one output: two pipeline blocks inside a multicast, closed with end(), in Java, XML and YAML",summary-hash=74d009d8]
+[summary="Group several steps into one output: two pipeline blocks inside a multicast, closed with end(), in Java, XML and YAML",summary-hash=a29ad09d]
 === When using a pipeline is necessary
 
 Using a pipeline becomes necessary when you need to group together a series of steps into a single logical step.
@@ -217,3 +217,7 @@ YAML::
             uri: log:result
 ----
 ====
+
+The route above, drawn by Camel:
+
+image::eip/route-pipeline.png["Diagram: from the queue SomeQueue to a multicast with two pipelines next to each other, each with its own steps below each other, and then to log:result",566]
