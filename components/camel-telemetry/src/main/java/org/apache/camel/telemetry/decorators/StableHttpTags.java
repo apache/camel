@@ -27,8 +27,6 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.StreamCache;
 import org.apache.camel.spi.InterceptSendToEndpoint;
-import org.apache.camel.spi.PropertyConfigurerGetter;
-import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.support.http.HttpUtil;
 import org.apache.camel.telemetry.Span;
@@ -37,6 +35,8 @@ import org.apache.camel.telemetry.TagConstants;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.URISupport;
 import org.apache.camel.util.UnsafeUriCharactersEncoder;
+
+import static org.apache.camel.telemetry.decorators.AbstractSpanDecorator.getOption;
 
 /**
  * Sets the tags of an HTTP span as the stable
@@ -145,6 +145,7 @@ final class StableHttpTags {
                 && exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE) != span.getState()
                 && (code / 100 == 5 || code / 100 == 4 && !server)) {
             span.setTag(TagConstants.ERROR_TYPE, code.toString());
+            span.setError(true);
         }
     }
 
@@ -378,17 +379,6 @@ final class StableHttpTags {
 
     private static boolean isOptionEnabled(Endpoint endpoint, String name) {
         return Boolean.TRUE.equals(getOption(endpoint, name));
-    }
-
-    /**
-     * The value of an option of the endpoint, from the endpoint URI or set in another way (such as on the component).
-     *
-     * @return the value, or <tt>null</tt> when it is not set or when the endpoint does not have the option
-     */
-    private static Object getOption(Endpoint endpoint, String name) {
-        return endpoint instanceof DefaultEndpoint defaultEndpoint && defaultEndpoint.getComponent() != null
-                && defaultEndpoint.getComponent().getEndpointPropertyConfigurer() instanceof PropertyConfigurerGetter getter
-                        ? getter.getOptionValue(endpoint, name, true) : null;
     }
 
     private static String withQuery(String url, String query) {

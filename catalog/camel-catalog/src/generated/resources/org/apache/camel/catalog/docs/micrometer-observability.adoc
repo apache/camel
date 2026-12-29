@@ -20,7 +20,7 @@ NOTE: this component has slight differences compared to the `camel-observation` 
 
 Mind that the framework is an abstraction layer, therefore it is expected that the integration developers configure the Registry and the Context Propagation mechanisms (more info in a dedicated chapter later) adding the concrete technology (Opentelemetry, Brave/Zipkin) of choice.
 
-[summary="Options enabled, traceProcessors, disableCoreProcessors, excludePatterns, includePatterns, traceHeadersInclusion, stableSemanticConventions",summary-hash=fd78a5c3]
+[summary="Options enabled, traceProcessors, disableCoreProcessors, excludePatterns, includePatterns, traceHeadersInclusion, stableSemanticConventions",summary-hash=98df78b2]
 == Configuration
 
 The configuration properties for the component are:
@@ -34,7 +34,7 @@ The configuration properties for the component are:
 | `excludePatterns` | | A comma-separated list of patterns (e.g., `log*,direct*,setBody*`) to exclude from tracing. Spans matching these patterns will be disabled. If nothing is specified, no processors are excluded by default.
 | `includePatterns` | | A comma-separated list of patterns (e.g., `log*,direct*,setBody*`) to explicitly include in a trace. Spans matching these patterns will be enabled. If nothing is specified, all processors are included by default.
 |`traceHeadersInclusion`| false | Add the generated telemetry `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` Exchange headers. The ids of the current span are also kept on the exchange, so camel-mdc still has them when the message has lost the headers.
-|`stableSemanticConventions`| | A comma-separated list of the areas for which the spans get the attribute names of the stable OpenTelemetry semantic conventions. The supported area is `http`: the spans of the HTTP components then have names such as `http.request.method` and `url.full` instead of `http.method` and `http.url`, see xref:others:telemetry.adoc#_stable_http_semantic_conventions[Stable HTTP semantic conventions]. If nothing is specified, the attribute names do not change.
+|`stableSemanticConventions`| | A comma-separated list of the areas for which the spans get the attribute names of the stable OpenTelemetry semantic conventions. The supported areas are `http` and `database`. With `http`, the spans of the HTTP components have names such as `http.request.method` and `url.full` instead of `http.method` and `http.url`, see xref:others:telemetry.adoc#_stable_http_semantic_conventions[Stable HTTP semantic conventions]. With `database`, the spans of the database components have names such as `db.system.name` instead of `db.system`, see xref:others:telemetry.adoc#_stable_database_semantic_conventions[Stable database semantic conventions]. If nothing is specified, the attribute names do not change.
 |=======================================================================
 
 

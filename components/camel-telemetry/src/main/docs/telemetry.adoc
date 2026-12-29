@@ -19,7 +19,7 @@ Tracing an application in a distributed deployment is an important feature suppo
 
 Using any of the concrete implementations above will instrument your Camel application with the tooling required to generate and expose traces to be collected from an external system (typically a trace collector via an agent to be run when executing the application). However, this is hidden to the abstract implementation and must be delegated to the concrete implementation instead.
 
-[summary="Table of traceProcessors, disableCoreProcessors, traceCustomIdOnly, exclude/includePatterns, traceHeadersInclusion, stableSemanticConventions",summary-hash=36e9d5d3]
+[summary="Table of traceProcessors, disableCoreProcessors, traceCustomIdOnly, exclude/includePatterns, traceHeadersInclusion, stableSemanticConventions",summary-hash=23cb2506]
 == Configuration
 
 The configuration properties for the Telemetry component are:
@@ -33,7 +33,7 @@ The configuration properties for the Telemetry component are:
 | `excludePatterns` | | A comma-separated list of patterns (e.g., `log*,direct*,setBody*`) to exclude from tracing. Spans matching these patterns will be disabled. If nothing is specified, no processors are excluded by default.
 | `includePatterns` | | A comma-separated list of patterns (e.g., `log*,direct*,setBody*`) to explicitly include in a trace. Spans matching these patterns will be enabled. If nothing is specified, all processors are included by default.
 |`traceHeadersInclusion`| false | Add the generated telemetry `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` Exchange headers. The ids of the current span are also kept on the exchange, so camel-mdc still has them when the message has lost the headers.
-|`stableSemanticConventions`| | A comma-separated list of the areas for which the spans get the attribute names of the stable OpenTelemetry semantic conventions. The supported area is `http`, see <<_stable_http_semantic_conventions>>. If nothing is specified, the attribute names do not change.
+|`stableSemanticConventions`| | A comma-separated list of the areas for which the spans get the attribute names of the stable OpenTelemetry semantic conventions. The supported areas are `http`, see <<_stable_http_semantic_conventions>>, and `database`, see <<_stable_database_semantic_conventions>>. If nothing is specified, the attribute names do not change.
 |=======================================================================
 
 [summary="Trace and Span concepts; which spans a timer route with log, direct and http produces, shown as a span tree",summary-hash=6b504f37]
@@ -107,7 +107,7 @@ The tracer writes the headers when the span of a route or an endpoint begins, an
 
 The component automatically includes certain useful parameter out of the box for the different components you may use within Camel. As an example, if you're using the Kafka component (`camel-kafka`), then, it will include in the Kafka endpoint span a few useful information such as *partition* or *offset* which you will be able to verify later in the trace collector.
 
-[summary="stableSemanticConventions=http: http.request.method, http.response.status_code, url.full, url.scheme/path/query, server.address/port, error.type",summary-hash=54ecf661]
+[summary="stableSemanticConventions=http: http.request.method, http.response.status_code, url.full, url.scheme/path/query, server.address/port, error.type",summary-hash=46a71905]
 ==== Stable HTTP semantic conventions
 
 By default, the spans of the HTTP components have the attribute names of an earlier version of the OpenTelemetry semantic conventions. Set `stableSemanticConventions=http` to get the names of the https://opentelemetry.io/docs/specs/semconv/http/http-spans/[stable HTTP semantic conventions] instead:
@@ -120,7 +120,7 @@ By default, the spans of the HTTP components have the attribute names of an earl
 |`http.url` |`url.full` | Client spans only: the URL that is called.
 |`http.url` |`url.scheme`, `url.path`, `url.query` | Server spans only: the parts of the URL of the request. By default, all spans have these attributes, with the scheme, path and options of the Camel endpoint URI. They are still in the `camel.uri` attribute.
 |`server.address` |`server.address`, `server.port` | By default, the service URL of the endpoint. With the stable names, the name or IP address of the host, and the port as a number. Client spans have those of the URL that is called, with the default port of the scheme when the URL has none. Server spans have those of the URL of the request, from its `Host` header. When it has no port, the span has no `server.port`: behind a proxy that ends the TLS connection, the default port of the scheme can be the wrong one. The headers of a proxy, such as `Forwarded` and `X-Forwarded-Host`, are only used when the HTTP server applies them to the URL of the request.
-|`error.type` |`error.type` | By default, only a call that fails with an exception has it. With the stable names, a response with an error status code has it also without an exception, for example with `throwExceptionOnFailure=false`: it is then the status code, as text. For client spans, 4xx and 5xx are errors, and for server spans only 5xx.
+|`error.type` |`error.type` | By default, only a call that fails with an exception has it. With the stable names, a response with an error status code has it also without an exception, for example with `throwExceptionOnFailure=false`: it is then the status code, as text. For client spans, 4xx and 5xx are errors, and for server spans only 5xx. Such a response also marks the span as failed, as an exception does: the span has the attribute `error`, and with `camel-opentelemetry2` also the status `Error`.
 |=======================================================================
 
 Secrets in the URL are masked, including the user name and the signatures and keys of signed URLs that the conventions list. Camel masks them with `xxxxxx`, as in its other attributes, where the conventions ask for `REDACTED`. The list of known methods cannot be changed: the environment variable `OTEL_INSTRUMENTATION_HTTP_KNOWN_METHODS` is not read.
@@ -136,7 +136,35 @@ In some cases, not all values of the request or the response are known:
 * `variableReceive`: the headers of the response are stored in the variable. The span has no `http.response.status_code`, or the one that the message had before the call.
 * Server spans: the status code is determined when the route ends. The client gets another one when the consumer cannot write the response after that, for example when it cannot convert the message body.
 
-[summary="Extend AbstractSpanDecorator or the internal, HTTP or messaging variant; getComponent, beforeTracingEvent; META-INF/services SpanDecorator file",summary-hash=f1875ea4]
+[summary="stableSemanticConventions=database: db.system.name, db.namespace, db.collection.name for jdbc, sql, cql, mongodb, elasticsearch, aws2 components",summary-hash=d5863410]
+==== Stable database semantic conventions
+
+Set `stableSemanticConventions=database` to have the names of the https://opentelemetry.io/docs/specs/semconv/db/[database semantic conventions] on the spans of the components in the table, or `stableSemanticConventions=http,database` for both areas. The attributes are then `db.system.name`, `db.namespace` and `db.collection.name`, and not `db.system`, `db.name` and `db.statement`:
+
+[width="100%",cols="16%,18%,33%,33%",options="header",]
+|=======================================================================
+|Component |`db.system.name` |`db.namespace` |`db.collection.name`
+|`jdbc`, `sql` |`other_sql` | |
+|`cql` |`cassandra` | The keyspace in the endpoint URI. A session from the registry has its own keyspace: with a bean or the `session` option in the URI, the attribute is not set. |
+|`mongodb` |`mongodb` | The `database` option, or the header `CamelMongoDbDatabase` with `dynamicity=true`. | The `collection` option, or the header `CamelMongoDbCollection` with `dynamicity=true`.
+|`elasticsearch` |`elasticsearch` | | The index: the header `CamelElasticsearchIndexName`, or the `indexName` option.
+|`aws2-ddb` |`aws.dynamodb` | | The table: the header `CamelAwsDdbTableName`, or the table in the endpoint URI.
+|`aws2-athena` |`aws.athena` | The header `CamelAwsAthenaDatabase`, or the `database` option. |
+|`aws2-redshift-data` |`aws.redshift` | The header `CamelAwsRedshiftDataDatabase`. |
+|`aws2-timestream` |`aws.timestream` | The header `CamelAwsTimestreamDatabaseName`. | The header `CamelAwsTimestreamTableName`.
+|=======================================================================
+
+The names of the spans and the other attributes do not change. There are some limits:
+
+* `db.namespace` and `db.collection.name` are only set for the operations that use the header or option in the table. For example, there is no collection for `getDbStats` and `command` of `mongodb` and for `Ping` and `MultiSearch` of `elasticsearch`, no table for the batches, transactions and statements of `aws2-ddb`, and a database of `aws2-athena` only for `startQueryExecution`. With `pojoRequest=true`, they are not set, as the request in the message body has the names.
+* `other_sql` is the value of the conventions for an SQL database whose product is not known. The tracer does not open a connection to find out the product or the name of the database.
+* `db.query.text` is not set, as the tracer does not parse the queries to replace the literals in them.
+* `db.operation.name` is not set, as many operations of the components have other names than the commands of the databases.
+* `elasticsearch`: the index is the one of the header or the option, also when a request object in the message body, such as an `IndexRequest`, has another one.
+
+OpenTelemetry can still change the conventions that are specific to Cassandra, MongoDB, Elasticsearch and DynamoDB.
+
+[summary="Extend AbstractSpanDecorator or the internal, HTTP or messaging variant; getComponent, beforeTracingEvent; META-INF/services SpanDecorator file",summary-hash=9442311c]
 ==== Implement a new component decorator
 
 You can customize each component by adding or updating the specific decorator class contained in this package. Each class should extend either `AbstractSpanDecorator`, `AbstractInternalSpanDecorator`, `AbstractHttpSpanDecorator` or `AbstractMessagingSpanDecorator`, depending on the component kind (for example, the components dealing with messaging should extend the abstract messaging class).
@@ -155,7 +183,7 @@ Additionally you can alter the trace extending the following methods:
 
 These methods are the ones in charge to alter the trace before and after it reaches the telemetry endpoint (hence, altering it accordingly).
 
-A decorator that extends `AbstractHttpSpanDecorator` supports the `stableSemanticConventions` option. If your decorator sets HTTP attributes itself, use `SemanticConvention.HTTP.isStable(span)` to know which names to use. The decorators are shared by all tracers, so do not keep the answer in a field. With the option, the span that the decorator gets is a `StableConventionsSpan`, which writes to the span of the tracer: do not cast it to the class of that span.
+A decorator that extends `AbstractHttpSpanDecorator` supports the `stableSemanticConventions` option. If your decorator sets HTTP or database attributes itself, use `SemanticConvention.HTTP.isStable(span)` or `SemanticConvention.DATABASE.isStable(span)` to know which names to use. The decorators are shared by all tracers, so do not keep the answer in a field. With the option, the span that the decorator gets is a `StableConventionsSpan`, which writes to the span of the tracer: do not cast it to the class of that span.
 
 Beside that you will need to include the fully qualified name in the `resources/META-INF/services/org.apache.camel.telemetry.SpanDecorator` service provider file. This is the mechanism used by the telemetry component to load dynamically the available decorators which will be matched by the component fully qualified class name.
 

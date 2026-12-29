@@ -21,8 +21,10 @@ import java.util.Map;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
+import org.apache.camel.telemetry.SemanticConvention;
 import org.apache.camel.telemetry.Span;
 import org.apache.camel.telemetry.TagConstants;
+import org.apache.camel.util.StringHelper;
 
 public class CqlSpanDecorator extends AbstractSpanDecorator {
 
@@ -43,6 +45,13 @@ public class CqlSpanDecorator extends AbstractSpanDecorator {
     @Override
     public void beforeTracingEvent(Span span, Exchange exchange, Endpoint endpoint) {
         super.beforeTracingEvent(span, exchange, endpoint);
+
+        if (SemanticConvention.DATABASE.isStable(span)) {
+            span.setTag(TagConstants.DB_SYSTEM_NAME, CASSANDRA_DB_TYPE);
+            StableDatabaseTags.setTag(span, TagConstants.DB_NAMESPACE, getSessionKeyspace(endpoint));
+            return;
+        }
+
         span.setTag(TagConstants.DB_SYSTEM, CASSANDRA_DB_TYPE);
         URI uri = URI.create(endpoint.getEndpointUri());
         if (uri.getPath() != null && !uri.getPath().isEmpty()) {
@@ -59,6 +68,18 @@ public class CqlSpanDecorator extends AbstractSpanDecorator {
                 span.setTag(TagConstants.DB_STATEMENT, queryParameters.get("cql"));
             }
         }
+    }
+
+    /**
+     * The keyspace of the endpoint URI, or <tt>null</tt> when it is not the one of the session: a session from the
+     * registry has its own keyspace.
+     */
+    private static String getSessionKeyspace(Endpoint endpoint) {
+        String uri = endpoint.getEndpointUri();
+        boolean givenSession = stripSchemeAndOptions(uri).startsWith("bean:")
+                || toQueryParameters(uri).keySet().stream().anyMatch("session"::equalsIgnoreCase);
+        String path = URI.create(uri).getPath();
+        return givenSession || path == null ? null : StringHelper.afterLast(path, "/");
     }
 
 }

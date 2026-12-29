@@ -20,12 +20,19 @@ import java.util.Map;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
+import org.apache.camel.telemetry.SemanticConvention;
 import org.apache.camel.telemetry.Span;
 import org.apache.camel.telemetry.TagConstants;
 
 public class ElasticsearchSpanDecorator extends AbstractSpanDecorator {
 
     public static final String ELASTICSEARCH_DB_TYPE = "elasticsearch";
+
+    /**
+     * Constants copied from {@link org.apache.camel.component.es.ElasticsearchConstants}
+     */
+    static final String PARAM_OPERATION = "CamelElasticsearchOperation";
+    static final String PARAM_INDEX_NAME = "CamelElasticsearchIndexName";
 
     @Override
     public String getComponent() {
@@ -49,6 +56,17 @@ public class ElasticsearchSpanDecorator extends AbstractSpanDecorator {
     @Override
     public void beforeTracingEvent(Span span, Exchange exchange, Endpoint endpoint) {
         super.beforeTracingEvent(span, exchange, endpoint);
+
+        if (SemanticConvention.DATABASE.isStable(span)) {
+            span.setTag(TagConstants.DB_SYSTEM_NAME, ELASTICSEARCH_DB_TYPE);
+            // these operations do not use the index of the header or the option
+            if (!StableDatabaseTags.isOperation(exchange, PARAM_OPERATION, endpoint, "MultiSearch", "Ping")) {
+                StableDatabaseTags.setTag(span, TagConstants.DB_COLLECTION_NAME,
+                        StableDatabaseTags.getHeaderOrOption(exchange, PARAM_INDEX_NAME, endpoint, "indexName"));
+            }
+            return;
+        }
+
         span.setTag(TagConstants.DB_SYSTEM, ELASTICSEARCH_DB_TYPE);
 
         Map<String, String> queryParameters = toQueryParameters(endpoint.getEndpointUri());

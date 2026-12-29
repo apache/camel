@@ -24,6 +24,7 @@ import java.util.List;
 
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
+import org.apache.camel.dsl.jbang.run.common.CamelJBangConstants;
 import org.apache.camel.dsl.jbang.run.common.ExportHelper;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.maven.model.Dependency;
@@ -140,6 +141,7 @@ class QuarkusPlatformLookupTest extends CamelCommandBaseTestSupport {
         Export main = export(RuntimeType.main, dir.resolve("main"), List.of(unreachableRegistry(dir)), ROUTE,
                 greeter(dir).toString());
         assertThat(main.doCall()).isZero();
+        asLastRun();
 
         // an export without files reuses the run data
         Export quarkus = export(RuntimeType.quarkus, dir.resolve("quarkus"),
@@ -157,6 +159,7 @@ class QuarkusPlatformLookupTest extends CamelCommandBaseTestSupport {
         Export main = export(RuntimeType.main, dir.resolve("main"),
                 List.of(unreachableRegistry(dir), "--dep=io.quarkus:quarkus-given-to-the-run:1.0"), ROUTE);
         assertThat(main.doCall()).isZero();
+        asLastRun();
 
         // given to the export, which has no files and reuses the run data
         Export quarkus = export(RuntimeType.quarkus, dir.resolve("quarkus"),
@@ -167,6 +170,14 @@ class QuarkusPlatformLookupTest extends CamelCommandBaseTestSupport {
         Model pom = readPom(dir.resolve("quarkus/pom.xml"));
         assertThat(quarkusDependency(pom, "quarkus-given-to-the-run").getVersion()).isEqualTo("1.0");
         assertThat(quarkusDependency(pom, "quarkus-given-to-the-export").getVersion()).isEqualTo("2.0");
+    }
+
+    /** Makes the run data of the export that of camel run, which an export without files reuses. */
+    private static void asLastRun() throws Exception {
+        Path settings = CommandLineHelper.getWorkDir().resolve(ExportHelper.RUN_SETTINGS_FILE);
+        List<String> lines = Files.readAllLines(settings);
+        assertThat(lines).contains(CamelJBangConstants.EXPORT + "=true");
+        Files.write(settings, lines.stream().filter(l -> !l.startsWith(CamelJBangConstants.EXPORT + "=")).toList());
     }
 
     private static Model readPom(Path pom) throws Exception {

@@ -83,8 +83,9 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
 
     @Metadata(description = "The areas of the OpenTelemetry semantic conventions for which the spans get the stable attribute"
                             + " names, separated by commas. Supported: http, where the spans of the HTTP components get names"
-                            + " such as http.request.method and url.full instead of http.method and http.url. The names are"
-                            + " not changed when not set.")
+                            + " such as http.request.method and url.full instead of http.method and http.url, and database,"
+                            + " where the spans of the database components get names such as db.system.name instead of"
+                            + " db.system. The names are not changed when not set.")
     private String stableSemanticConventions;
 
     public Otel2ConfigurationProperties(MainConfigurationProperties parent) {
@@ -230,7 +231,8 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
     /**
      * The areas of the OpenTelemetry semantic conventions for which the spans get the stable attribute names, separated
      * by commas. Supported: http, where the spans of the HTTP components get names such as http.request.method and
-     * url.full instead of http.method and http.url. The names are not changed when not set.
+     * url.full instead of http.method and http.url, and database, where the spans of the database components get names
+     * such as db.system.name instead of db.system. The names are not changed when not set.
      */
     public void setStableSemanticConventions(String stableSemanticConventions) {
         this.stableSemanticConventions = stableSemanticConventions;

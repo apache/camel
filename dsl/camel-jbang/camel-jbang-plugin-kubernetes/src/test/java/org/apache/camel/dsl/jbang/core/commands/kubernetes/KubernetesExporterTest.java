@@ -16,6 +16,8 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.kubernetes;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
@@ -27,6 +29,7 @@ import org.apache.maven.model.Model;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * The Kubernetes export with the Java API, without the command.
@@ -68,6 +71,29 @@ class KubernetesExporterTest extends KubernetesExportBaseTestSupport {
         Deployment deployment = getDeployment(RuntimeType.main);
         Assertions.assertEquals("route", deployment.getMetadata().getName());
         Assertions.assertTrue(printer.getOutput().contains("Project export successful!"), printer.getOutput());
+    }
+
+    @Test
+    void shouldExportTheFilesOfTheDirectoryWithoutFiles(@TempDir Path dir) throws Exception {
+        Files.writeString(dir.resolve("application.properties"), "my.key=1\n");
+        Files.writeString(dir.resolve("hello.camel.yaml"), """
+                - route:
+                    from:
+                      uri: timer:hello
+                      steps:
+                        - log:
+                            message: Hello
+                """);
+        KubernetesExportRequest request = request();
+        request.files.clear();
+        request.baseDir = dir;
+        request.gav = "examples:route:1.0.0";
+
+        Assertions.assertEquals(0, exporter().export(request), printer.getOutput());
+
+        Path resources = Path.of(request.exportDir).resolve("src/main/resources");
+        Assertions.assertTrue(Files.exists(resources.resolve("camel/hello.camel.yaml")));
+        Assertions.assertTrue(Files.readString(resources.resolve("application.properties")).contains("my.key=1"));
     }
 
     @Test

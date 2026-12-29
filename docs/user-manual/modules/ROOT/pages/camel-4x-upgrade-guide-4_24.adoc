@@ -1306,6 +1306,35 @@ with `--include-input` for case/bulk requests that need captured input. Existing
 
 Camel is upgraded to Spring Boot 4.2 and Spring Framework 7.1.
 
+==== camel-platform-http-starter, camel-servlet-starter - the Forwarded and X-Forwarded-Prefix headers are ignored by default
+
+Behind a proxy, Spring Boot can take the scheme, the host and the path prefix of the original request from the headers
+that the proxy sets. Spring Boot 4.2 deprecates `server.forward-headers-strategy` for
+`server.request.header.forwarded.strategy`, where `native` is named `web-server`. An application that sets both fails to
+start.
+
+With the `framework` strategy, also when it is set with the deprecated property:
+
+* The `Forwarded` header (RFC 7239) is ignored. Before, it was used first, and `X-Forwarded-Proto`, `X-Forwarded-Host`
+  and `X-Forwarded-Port` only without it. If your proxy sets `Forwarded`, set
+  `server.request.header.forwarded.naming=rfc-7239`, and it is used instead of these headers.
+* `X-Forwarded-Prefix` is ignored. If your proxy sets it, set `server.request.header.forwarded.use-prefix=true`.
+
+Without these settings, `CamelHttpUrl` has the internal scheme and host when the proxy sets only `Forwarded`, and
+`CamelHttpUrl` and `CamelHttpUri` do not have the prefix. A route that builds links from these headers then gives links
+that do not work outside of the proxy. `CamelHttpPath` and the path parameters are the same with and without the prefix.
+
+Enable a header only if the proxy sets it itself, and removes the one that a client sends. Keep the `framework` strategy
+for these settings: with `web-server`, the application fails to start with `use-prefix=true` on Tomcat and Jetty, and
+with `naming=rfc-7239` on Tomcat.
+
+==== camel-spring - a SpEL expression can have at most 200 nested levels
+
+Spring Framework 7.1 limits how deep a SpEL expression can be nested, for example with parentheses, inline lists and
+maps, or ternary operators. A route with a `spel` expression that is nested more than 200 levels deep now fails to start
+with `SpEL expression nesting depth exceeds the threshold of 200`. The limit cannot be changed in Camel. This mostly
+affects expressions that are generated: split such an expression into smaller ones, or use a bean.
+
 ==== camel-spring-rabbitmq-starter - the RabbitMQ connection factory comes from spring-boot-rabbitmq
 
 In Spring Boot 4.2 the RabbitMQ (AMQP 0.9.1) auto-configuration moved from `spring-boot-amqp` to the new

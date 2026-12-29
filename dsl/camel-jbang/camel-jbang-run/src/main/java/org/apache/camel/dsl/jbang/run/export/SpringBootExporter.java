@@ -136,7 +136,7 @@ class SpringBootExporter extends Exporter {
 
         // the settings file has information what to export
         Path settings = runSettingsFile();
-        if (request.mavenResolver.fresh() || !request.files.isEmpty() || !Files.exists(settings)) {
+        if (!isRunDataReused()) {
             // allow to automatic build
             printer().println("Generating fresh run data");
             int silent = runSilently(request.ignoreLoadingError, request.lazyBean, request.verbose);
@@ -144,7 +144,7 @@ class SpringBootExporter extends Exporter {
                 return silent;
             }
         } else {
-            printer().println("Reusing existing run data");
+            printReusedRunData();
         }
 
         // Never place TLS private keys or certificates inside the Tomcat webapps
@@ -538,6 +538,7 @@ class SpringBootExporter extends Exporter {
         // camel run serves a cxf consumer with camel-cxf-platform-http (camel-main); the runtime serves it with its
         // CXF starter or extension
         removeCamelArtifact(answer, "camel-cxf-platform-http");
+        removeCamelMainHttpServer(answer, profile);
 
         boolean http = hasCamelArtifact(answer, "camel-platform-http")
                 || hasCamelArtifact(answer, "camel-platform-http-vertx");

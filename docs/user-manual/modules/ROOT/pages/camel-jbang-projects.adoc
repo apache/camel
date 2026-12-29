@@ -25,7 +25,7 @@ image::camel-cli-export-flow.svg["From prototype to production: camel export tur
 | camel update | Upgrade a Maven project to a newer Camel version with OpenRewrite (<<Automated updates (OpenRewrite)>>)
 |===
 
-[summary="camel export --runtime=camel-main, spring-boot or quarkus with --gav; exported layout with mvnw, readme.md, AGENTS.md; --dir, --clean-dir",summary-hash=87473f5a]
+[summary="camel export --runtime=camel-main, spring-boot or quarkus with --gav; exported layout with mvnw, readme.md, AGENTS.md; --dir, --clean-dir",summary-hash=a4e7d828]
 == Creating projects
 
 Export the files of your integration to a Maven project for Camel Main, Spring Boot (JAR or WAR packaging) or Quarkus:
@@ -37,6 +37,9 @@ camel export --runtime=spring-boot --gav=com.foo:acme:1.0-SNAPSHOT
 camel export --runtime=spring-boot --packaging=war --gav=com.foo:acme:1.0-SNAPSHOT
 camel export --runtime=quarkus --gav=com.foo:acme:1.0-SNAPSHOT
 ----
+
+Without files, as here, the export has what was last run with `camel run` in the directory, or else all the files of
+the directory. Use `camel export .` to export the files of the directory in any case, or name the files.
 
 The exported project builds and runs with the Maven Wrapper that comes with it (`./mvnw package`), and its `readme.md`
 tells how to run it and build a container image. For example, a Camel Main export of one YAML route has:

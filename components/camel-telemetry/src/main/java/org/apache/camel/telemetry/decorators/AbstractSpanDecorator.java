@@ -21,6 +21,9 @@ import java.util.*;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.spi.EndpointServiceLocation;
+import org.apache.camel.spi.InterceptSendToEndpoint;
+import org.apache.camel.spi.PropertyConfigurerGetter;
+import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.telemetry.Span;
 import org.apache.camel.telemetry.SpanContextPropagationExtractor;
@@ -187,6 +190,20 @@ public abstract class AbstractSpanDecorator implements SpanDecorator {
      */
     boolean hasUrlTagsOfEndpoint(Span span) {
         return true;
+    }
+
+    /**
+     * The value of an option of the endpoint, from the endpoint URI or set in another way (such as on the component).
+     *
+     * @return the value, or <tt>null</tt> when it is not set or when the endpoint does not have the option
+     */
+    static Object getOption(Endpoint endpoint, String name) {
+        while (endpoint instanceof InterceptSendToEndpoint intercepted) {
+            endpoint = intercepted.getOriginalEndpoint();
+        }
+        return endpoint instanceof DefaultEndpoint defaultEndpoint && defaultEndpoint.getComponent() != null
+                && defaultEndpoint.getComponent().getEndpointPropertyConfigurer() instanceof PropertyConfigurerGetter getter
+                        ? getter.getOptionValue(endpoint, name, true) : null;
     }
 
     @Override

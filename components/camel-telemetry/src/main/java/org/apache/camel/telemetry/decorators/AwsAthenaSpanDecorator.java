@@ -18,8 +18,10 @@ package org.apache.camel.telemetry.decorators;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
+import org.apache.camel.telemetry.SemanticConvention;
 import org.apache.camel.telemetry.Span;
 import org.apache.camel.telemetry.TagConstants;
+import org.apache.camel.util.ObjectHelper;
 
 public class AwsAthenaSpanDecorator extends AbstractSpanDecorator {
 
@@ -52,7 +54,12 @@ public class AwsAthenaSpanDecorator extends AbstractSpanDecorator {
     public void beforeTracingEvent(Span span, Exchange exchange, Endpoint endpoint) {
         super.beforeTracingEvent(span, exchange, endpoint);
 
-        span.setTag(TagConstants.DB_SYSTEM, "athena");
+        boolean stable = SemanticConvention.DATABASE.isStable(span);
+        if (stable) {
+            span.setTag(TagConstants.DB_SYSTEM_NAME, "aws.athena");
+        } else {
+            span.setTag(TagConstants.DB_SYSTEM, "athena");
+        }
 
         Object operation = exchange.getIn().getHeader(OPERATION);
         if (operation != null) {
@@ -62,7 +69,9 @@ public class AwsAthenaSpanDecorator extends AbstractSpanDecorator {
         String database = exchange.getIn().getHeader(DATABASE, String.class);
         if (database != null) {
             span.setTag(ATHENA_DATABASE, database);
-            span.setTag(TagConstants.DB_NAME, database);
+            if (!stable) {
+                span.setTag(TagConstants.DB_NAME, database);
+            }
         }
 
         String queryExecutionId = exchange.getIn().getHeader(QUERY_EXECUTION_ID, String.class);
@@ -78,6 +87,12 @@ public class AwsAthenaSpanDecorator extends AbstractSpanDecorator {
         Object queryExecutionState = exchange.getIn().getHeader(QUERY_EXECUTION_STATE);
         if (queryExecutionState != null) {
             span.setTag(ATHENA_QUERY_EXECUTION_STATE, queryExecutionState.toString());
+        }
+
+        // the other operations use the id of a query or a workgroup
+        if (stable && StableDatabaseTags.isOperation(exchange, OPERATION, endpoint, "startQueryExecution")) {
+            StableDatabaseTags.setTag(span, TagConstants.DB_NAMESPACE,
+                    ObjectHelper.isNotEmpty(database) ? database : StableDatabaseTags.getOption(endpoint, "database"));
         }
     }
 

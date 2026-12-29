@@ -45,9 +45,6 @@ public class TopologyAsciiRenderer {
     private static final char UNI_TR = '┐';
     private static final char UNI_BL = '└';
     private static final char UNI_BR = '┘';
-    private static final char UNI_T_DOWN = '┬';
-    private static final char UNI_T_UP = '┴';
-    private static final char UNI_CROSS = '┼';
     private static final char UNI_ARROW = '▼';
     private static final char UNI_DASH_V = '┆';
     private static final char UNI_DASH_H = '┄';
@@ -135,6 +132,10 @@ public class TopologyAsciiRenderer {
         // a bare route is a mark and its name, which can reach past the column of a box
         int gridWidth = toCol(result.totalWidth) + boxWidth + (density.boxed() ? 4 : 8);
         int gridHeight = toRow(result.totalHeight) + 10;
+        // a line can go around the boxes
+        TopologyTextLines lines = lines(result);
+        gridWidth = Math.max(gridWidth, lines.width() + 1);
+        gridHeight = Math.max(gridHeight, lines.height());
         gridWidth = Math.max(gridWidth, 40);
         gridHeight = Math.max(gridHeight, 10);
         if (frame != null && frame.routeIds().isEmpty()) {
@@ -160,11 +161,7 @@ public class TopologyAsciiRenderer {
         }
 
         // Draw edges first (behind nodes)
-        for (TopologyLayoutEdge edge : result.edges) {
-            if (!edge.selfLoop) {
-                drawEdge(grid, edge);
-            }
-        }
+        drawEdges(grid, lines);
 
         // Draw self-loops
         for (TopologyLayoutEdge edge : result.edges) {
@@ -431,9 +428,7 @@ public class TopologyAsciiRenderer {
         }
         boolean ext = isExternalNode(node);
         String count = count(node);
-        // up to half way to the next route of the layer
-        int room = Math.max(4, boxWidth + 4 - 3 - (count.isEmpty() ? 0 : count.length() + 1));
-        String label = fit(label(node), room);
+        String label = bareLabel(node, count);
         setChar(grid, row, col + 1, ext ? (unicode ? UNI_EXTERNAL_MARK : 'o') : (unicode ? UNI_MARK : '*'));
         drawText(grid, row, col + 3, label);
         if (ext) {
@@ -446,6 +441,11 @@ public class TopologyAsciiRenderer {
             end += count.length() + 1;
         }
         nodeBoxes.add(new NodeBox(node.routeId, row, row, col, end - 1, node.layer));
+    }
+
+    /** The label of a bare route: up to half way to the next route of the layer, with its count. */
+    private String bareLabel(TopologyLayoutNode node, String count) {
+        return fit(label(node), Math.max(4, boxWidth + 4 - 3 - (count.isEmpty() ? 0 : count.length() + 1)));
     }
 
     /** The text cut to the given width, with ... at the end when it is cut. */
@@ -464,53 +464,44 @@ public class TopologyAsciiRenderer {
         return density.boxed() ? toCol(node.x + node.width / 2) : toCol(node.x) + 1;
     }
 
-    private void drawEdge(char[][] grid, TopologyLayoutEdge edge) {
-        int fromCx = anchorCol(edge.from);
-        int fromBottom = toRow(edge.from.y) + boxHeight(edge.from);
-        int toCx = anchorCol(edge.to);
-        int toTop = toRow(edge.to.y);
+    /** The lines between the routes, around the boxes that are in their way. */
+    TopologyTextLines lines(TopologyLayoutResult result) {
+        return new TopologyTextLines(result.nodes, result.edges, this::box, this::loop, this::isDashed);
+    }
 
-        if (fromBottom >= toTop) {
-            return;
+    /** Where a route is drawn. */
+    private TopologyTextLines.Box box(TopologyLayoutNode node) {
+        int col = toCol(node.x);
+        int row = toRow(node.y);
+        int right = col + boxWidth - 1;
+        if (!density.boxed()) {
+            String count = count(node);
+            right = col + 2 + bareLabel(node, count).length() + (count.isEmpty() ? 0 : count.length() + 1);
         }
+        return new TopologyTextLines.Box(row, row + boxHeight(node) - 1, col, right, anchorCol(node));
+    }
 
-        boolean dashed = isExternalNode(edge.from) || isExternalNode(edge.to);
-        char v = dashed ? (unicode ? UNI_DASH_V : ':') : (unicode ? UNI_V : '|');
-        char h = dashed ? (unicode ? UNI_DASH_H : '-') : (unicode ? UNI_H : '-');
-        char arrow = unicode ? UNI_ARROW : 'v';
+    /** Where the link of a route to itself is drawn: right of its box. */
+    private TopologyTextLines.Box loop(TopologyLayoutNode node) {
+        int col = toCol(node.x) + boxWidth;
+        int row = toRow(node.y) + 1;
+        return new TopologyTextLines.Box(row, row + 2, col, col + 2, col);
+    }
 
-        if (fromCx == toCx) {
-            for (int r = fromBottom; r < toTop - 1; r++) {
-                plotLine(grid, r, fromCx, v);
+    private boolean isDashed(TopologyLayoutEdge edge) {
+        return isExternalNode(edge.from) || isExternalNode(edge.to);
+    }
+
+    private void drawEdges(char[][] grid, TopologyTextLines lines) {
+        for (TopologyTextLines.Line line : lines.lines()) {
+            for (int[] cell : line.cells()) {
+                setChar(grid, cell[0], cell[1], lines.symbol(cell, unicode));
             }
-            setChar(grid, toTop - 1, toCx, arrow);
-        } else {
-            int midRow = fromBottom + (toTop - fromBottom) / 2;
-
-            for (int r = fromBottom; r < midRow; r++) {
-                plotLine(grid, r, fromCx, v);
-            }
-
-            int minC = Math.min(fromCx, toCx);
-            int maxC = Math.max(fromCx, toCx);
-            for (int c = minC; c <= maxC; c++) {
-                plotLine(grid, midRow, c, h);
-            }
-
-            if (unicode) {
-                setChar(grid, midRow, fromCx, UNI_T_UP);
-                setChar(grid, midRow, toCx, UNI_T_DOWN);
-            } else {
-                setChar(grid, midRow, fromCx, '+');
-                setChar(grid, midRow, toCx, '+');
-            }
-
-            for (int r = midRow + 1; r < toTop - 1; r++) {
-                plotLine(grid, r, toCx, v);
-            }
-            setChar(grid, toTop - 1, toCx, arrow);
         }
-
+        // the heads last, so no line is drawn over them
+        for (TopologyTextLines.Line line : lines.lines()) {
+            setChar(grid, line.head()[0], line.head()[1], unicode ? UNI_ARROW : 'v');
+        }
     }
 
     private void drawSelfLoop(char[][] grid, TopologyLayoutEdge edge) {
@@ -592,30 +583,6 @@ public class TopologyAsciiRenderer {
     private void setChar(char[][] grid, int row, int col, char ch) {
         if (row >= 0 && row < grid.length && col >= 0 && col < grid[0].length) {
             grid[row][col] = ch;
-        }
-    }
-
-    private char getChar(char[][] grid, int row, int col) {
-        if (row >= 0 && row < grid.length && col >= 0 && col < grid[0].length) {
-            return grid[row][col];
-        }
-        return ' ';
-    }
-
-    private boolean isVertical(char ch) {
-        return ch == '|' || ch == UNI_V || ch == ':' || ch == UNI_DASH_V;
-    }
-
-    private boolean isHorizontal(char ch) {
-        return ch == '-' || ch == UNI_H || ch == UNI_DASH_H;
-    }
-
-    private void plotLine(char[][] grid, int row, int col, char ch) {
-        char current = getChar(grid, row, col);
-        if ((isVertical(current) && isHorizontal(ch)) || (isHorizontal(current) && isVertical(ch))) {
-            setChar(grid, row, col, unicode ? UNI_CROSS : '+');
-        } else {
-            setChar(grid, row, col, ch);
         }
     }
 

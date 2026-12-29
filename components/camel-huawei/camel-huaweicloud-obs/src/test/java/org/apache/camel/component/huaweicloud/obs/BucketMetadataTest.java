@@ -19,6 +19,7 @@ package org.apache.camel.component.huaweicloud.obs;
 import com.obs.services.ObsClient;
 import com.obs.services.model.BucketMetadataInfoRequest;
 import com.obs.services.model.BucketMetadataInfoResult;
+import com.obs.services.model.BucketTypeEnum;
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
@@ -63,8 +64,11 @@ public class BucketMetadataTest extends CamelTestSupport {
 
     @Test
     public void testGetBucketMetadata() throws Exception {
-        BucketMetadataInfoResult result
-                = new BucketMetadataInfoResult(null, null, 12, null, null, null, "location-13", null, null);
+        BucketMetadataInfoResult result = new BucketMetadataInfoResult.Builder()
+                .maxAge(12)
+                .location("location-13")
+                .bucketType(BucketTypeEnum.OBJECT)
+                .build();
         Mockito.when(mockClient.getBucketMetadata(Mockito.any(BucketMetadataInfoRequest.class))).thenReturn(result);
 
         MockEndpoint mock = getMockEndpoint("mock:bucket_metadata_result");

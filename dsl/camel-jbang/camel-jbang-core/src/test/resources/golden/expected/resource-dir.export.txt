@@ -1,4 +1,5 @@
 # run settings
+camel.jbang.export=true
 camel.main.modeline=true
 camel.jbang.lazyBean=true
 camel.jbang.compileWorkDir=.camel-jbang/compile
