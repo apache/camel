@@ -639,7 +639,7 @@ image::jbang/camel-tui-observe-maven-dependencies.png["The Maven Dependencies ta
 The same check is a command, `camel dependency outdated` (see
 xref:camel-jbang-projects.adoc#_checking_for_outdated_dependencies[Checking for outdated dependencies]).
 
-[summary="Upgrade tab: what a newer Camel version brings for the integration, as camel update check; t target, a all notes, / filter, Shift+F8 plan with AI",summary-hash=c3e2fe27]
+[summary="Upgrade tab: what a newer Camel version brings for the integration or an opened project (key 3), as camel update check; t target, a all notes, / filter, Shift+F8 plan with AI",summary-hash=8e5370b7]
 === Upgrade
 
 The Upgrade tab (under More > Project) tells what an upgrade of the selected integration to a newer Camel version
@@ -668,16 +668,23 @@ image::jbang/camel-tui-observe-upgrade.png["The Upgrade tab for an integration o
 `Shift+F8` asks the AI to plan the upgrade: which of the notes apply to the routes and the configuration, and the
 changes to make. It changes no file unless you agree.
 
-For a project, the same check is a command, `camel update check` (see
+The project does not have to run. Open it with `F2` > _Open Project..._ or `camel tui <directory>`, and press `3`. The
+version in use is then read from its `pom.xml` (also from a parent or an imported BOM, which can need a lookup in the
+Maven repositories) or from `application.properties`, and what it uses from its dependencies and route files. When you
+change the version in the project, the tab checks it again.
+
+image::jbang/camel-tui-observe-upgrade-project.png["The Upgrade tab of an opened Spring Boot project that is not running, on Camel 4.18.2 and the target 4.24.0, filtered to the breaking changes, such as Spring Boot 4 and those of camel-ftp and camel-kafka"]
+
+The same check is a command, `camel update check` (see
 xref:camel-jbang-projects.adoc#_checking_an_update[Checking an update]), and `camel update run` does the upgrade.
 
-[summary="Tests tab: Citrus test runs with outcome, action steps as arrows, error and logs; camel test run --json, one at a time; r rerun, c clear",summary-hash=0e815b9a]
+[summary="Tests tab: Citrus test runs with outcome, action steps as arrows, error and logs; camel test run --json, one at a time; r rerun, c clear",summary-hash=7f683865]
 === Tests
 
 The Tests tab (under More > Project) has the xref:camel-jbang-test.adoc[Citrus tests] run from the run options form,
 as the Chaos tab has the reports of chaos: each run with its outcome (passed, failed, error when no test ran, or
-timeout), how long it took and the action that failed. The tab is listed once a test was run, also next to Overview
-and Source of an opened project (key `0`).
+timeout), how long it took and the action that failed. The tab is listed once a test was run, also next to Overview,
+Source and Upgrade of an opened project (key `0`).
 
 Below the table, the selected run starts with the steps of the test, the actions it runs, on one line: a green arrow
 into an action that passed, a red one into the action that failed, and a dotted one into the actions still to come

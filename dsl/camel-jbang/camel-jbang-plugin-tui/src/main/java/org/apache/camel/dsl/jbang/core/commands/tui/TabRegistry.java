@@ -408,6 +408,22 @@ class TabRegistry {
         return tabsState.selected() == TAB_MORE && activeMoreTab == testsTab;
     }
 
+    /** Whether a tab under More is shown that an opened project has too: Upgrade and Tests. */
+    boolean isOpenedProjectMoreTab() {
+        return isTestsSelected() || isUpgradeSelected();
+    }
+
+    /** Whether the Upgrade tab is shown. */
+    boolean isUpgradeSelected() {
+        return tabsState.selected() == TAB_MORE && activeMoreTab == upgradeTab;
+    }
+
+    /** Shows the Upgrade tab. */
+    boolean selectUpgrade() {
+        selectMoreTab(moreTabIndex("Upgrade"));
+        return true;
+    }
+
     /** Shows the Tests tab. */
     boolean selectTests() {
         selectMoreTab(moreTabIndex("Tests"));
@@ -415,21 +431,37 @@ class TabRegistry {
     }
 
     /**
-     * The tabs of an opened project: Overview and Source, and Tests (key 0) once a test ran, as the tests of a project
-     * are run from its run options.
+     * The tabs of an opened project: Overview, Source and Upgrade, which need no running integration, and Tests (key 0)
+     * once a test ran, as the tests of a project are run from its run options.
      */
     static Line[] openedProjectTabLabels(boolean withTests) {
         Line overview = Line.from(TuiIcons.primaryTabHeader(TuiIcons.TAB_OVERVIEW, "1", "Overview"));
         Line source = Line.from(TuiIcons.primaryTabHeader(TuiIcons.TAB_SOURCE, "2", "Source"));
+        Line upgrade = Line.from(TuiIcons.primaryTabHeader(TuiIcons.TAB_UPGRADE, "3", "Upgrade"));
         return withTests
-                ? new Line[] { overview, source, Line.from(TuiIcons.primaryTabHeader(TuiIcons.TAB_TESTS, "0", "Tests")) }
-                : new Line[] { overview, source };
+                ? new Line[] {
+                        overview, source, upgrade,
+                        Line.from(TuiIcons.primaryTabHeader(TuiIcons.TAB_TESTS, "0", "Tests")) }
+                : new Line[] { overview, source, upgrade };
     }
 
-    /** Shows the tab of an opened project at the index of its label: Overview, Source or Tests. */
+    /** The index of the label of the tab an opened project shows, see {@link #openedProjectTabLabels(boolean)}. */
+    int openedProjectTabIndex() {
+        if (isTestsSelected()) {
+            return 3;
+        }
+        if (isUpgradeSelected()) {
+            return 2;
+        }
+        return tabsState.selected() == TAB_SOURCE ? 1 : 0;
+    }
+
+    /** Shows the tab of an opened project at the index of its label: Overview, Source, Upgrade or Tests. */
     void selectOpenedProjectTab(int index) {
-        if (index == 2) {
+        if (index == 3) {
             selectTests();
+        } else if (index == 2) {
+            selectUpgrade();
         } else {
             handleTabKey(index == 1 ? TAB_SOURCE : TAB_OVERVIEW);
         }

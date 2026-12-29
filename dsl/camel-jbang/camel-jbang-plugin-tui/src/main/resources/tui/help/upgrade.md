@@ -5,10 +5,20 @@ newer Camel version brings. It has the same report as
 `camel update check`, for what the running integration uses. It only
 reads: no file is changed.
 
+The project does not have to run: open it with `F2` > Open Project, or
+with `camel tui <directory>`, and press `3`.
+
 The report is made from the Camel catalog: the releases, the security
-advisories, and the upgrade guides of Camel 4.x. Nothing is looked up
-online. What the integration uses is found from its endpoints, its
-dependencies, and the `pom.xml` and route files of a Maven project.
+advisories, and the upgrade guides of Camel 4.x. What the integration
+uses is found from its endpoints, its dependencies, and the `pom.xml`
+and route files of a Maven project.
+
+For an opened project that is not running, everything is read from its
+files. The Camel version is the one in the `pom.xml`, its parents or
+the BOMs it imports, or in `application.properties`. A parent or a BOM
+that is not in the local Maven repository is downloaded; nothing else
+is looked up online. When the version in the project changes, the tab
+checks it again.
 
 ## Target Version
 

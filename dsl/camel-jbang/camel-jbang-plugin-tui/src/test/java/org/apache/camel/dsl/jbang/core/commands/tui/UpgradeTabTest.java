@@ -256,6 +256,82 @@ class UpgradeTabTest {
                 .containsExactly("camel-kafka", "camel-kamelet", "camel-kamelets");
     }
 
+    @Test
+    void anOpenedProjectIsCheckedFromItsFiles(@TempDir Path dir, @TempDir Path repository) throws Exception {
+        Path bom = Files.writeString(repository.resolve("bom.pom"), """
+                <project>
+                  <dependencyManagement>
+                    <dependencies>
+                      <dependency>
+                        <groupId>org.apache.camel</groupId>
+                        <artifactId>camel-direct</artifactId>
+                        <version>4.18.2</version>
+                      </dependency>
+                    </dependencies>
+                  </dependencyManagement>
+                </project>
+                """);
+        Files.writeString(dir.resolve("pom.xml"), """
+                <project>
+                  <dependencyManagement>
+                    <dependencies>
+                      <dependency>
+                        <groupId>io.quarkus.platform</groupId>
+                        <artifactId>quarkus-camel-bom</artifactId>
+                        <version>3.33.0</version>
+                        <type>pom</type>
+                        <scope>import</scope>
+                      </dependency>
+                    </dependencies>
+                  </dependencyManagement>
+                  <dependencies>
+                    <dependency>
+                      <groupId>org.apache.camel.quarkus</groupId>
+                      <artifactId>camel-quarkus-kafka</artifactId>
+                    </dependency>
+                  </dependencies>
+                </project>
+                """);
+
+        UpgradeTab.Result result = UpgradeTab.projectReport(dir, null, "4.24.0", gav -> bom);
+        assertThat(result.error()).isNull();
+        assertThat(result.report().from()).isEqualTo("4.18.2");
+        assertThat(result.report().to()).isEqualTo("4.24.0");
+        assertThat(result.report().artifacts()).containsExactly("camel-kafka");
+        assertThat(result.targets()).contains("4.24.0");
+        assertThat(result.items()).isNotEmpty();
+
+        String patch = result.targets().get(0);
+        assertThat(UpgradeTab.projectReport(dir, patch, "4.24.0", gav -> bom).report().to()).isEqualTo(patch)
+                .startsWith("4.18.");
+
+        assertThat(UpgradeTab.projectReport(dir, null, "4.24.0", gav -> null).error())
+                .isEqualTo("No Camel version in the pom.xml, its parents and the BOMs it imports");
+    }
+
+    @Test
+    void anOpenedProjectWithoutACamelVersion(@TempDir Path dir) throws Exception {
+        UpgradeTab.Result result = UpgradeTab.projectReport(dir, null, "4.24.0", gav -> null);
+        tab.show(result);
+
+        assertThat(TuiTestHelper.renderToString(tab, 150, 40))
+                .contains("The project sets no Camel version: it runs with the one of the Camel CLI, 4.24.0");
+
+        Files.writeString(dir.resolve("application.properties"), "camel.jbang.camel-version=4.22.0\n");
+        assertThat(UpgradeTab.projectReport(dir, null, "4.24.0", gav -> null).report().from()).isEqualTo("4.22.0");
+    }
+
+    @Test
+    void planTheUpgradeOfAnOpenedProjectWithAi() {
+        info.phantom = true;
+        info.sourceDir = "/work/orders";
+        load(null);
+        tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.F8, KeyModifiers.SHIFT));
+
+        assertThat(asked).singleElement().asString()
+                .startsWith("Plan the upgrade of the project orders in /work/orders from Camel 4.18.2 to 4.24.0.\n");
+    }
+
     private void load(String target) {
         tab.show(UpgradeTab.report(info.camelVersion, target, "4.25.0-SNAPSHOT", Set.of("camel-kafka"), catalog,
                 new UpgradeData(releases, advisories, entries)));

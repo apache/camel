@@ -125,13 +125,22 @@ class TabRegistryTest {
         registry.handleTabKey(TabRegistry.TAB_SOURCE);
         assertFalse(registry.isTestsSelected());
 
-        // an opened project: Overview and Source, and Tests once a test ran; a click on its label shows it
-        assertEquals(2, TabRegistry.openedProjectTabLabels(false).length);
-        assertTrue(TabRegistry.openedProjectTabLabels(true)[2].toString().contains("Tests"));
-        registry.selectOpenedProjectTab(2);
+        // an opened project: Overview, Source and Upgrade, and Tests once a test ran; a click on its label shows it
+        assertEquals(3, TabRegistry.openedProjectTabLabels(false).length);
+        assertTrue(TabRegistry.openedProjectTabLabels(false)[2].toString().contains("Upgrade"));
+        assertTrue(TabRegistry.openedProjectTabLabels(true)[3].toString().contains("Tests"));
+        registry.selectOpenedProjectTab(3);
         assertTrue(registry.isTestsSelected());
+        assertTrue(registry.isOpenedProjectMoreTab());
+        assertEquals(3, registry.openedProjectTabIndex());
+        registry.selectOpenedProjectTab(2);
+        assertTrue(registry.isUpgradeSelected());
+        assertTrue(registry.isOpenedProjectMoreTab());
+        assertEquals(2, registry.openedProjectTabIndex());
         registry.selectOpenedProjectTab(1);
         assertEquals(TabRegistry.TAB_SOURCE, registry.selectedTabIndex());
+        assertFalse(registry.isOpenedProjectMoreTab());
+        assertEquals(1, registry.openedProjectTabIndex());
     }
 
     @Test
