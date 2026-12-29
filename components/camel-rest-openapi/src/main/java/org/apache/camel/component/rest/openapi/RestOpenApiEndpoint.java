@@ -20,12 +20,14 @@ import java.io.InputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -72,6 +74,7 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.Resource;
 import org.apache.camel.spi.RestConfiguration;
 import org.apache.camel.spi.RestOpenApiConsumerFactory;
+import org.apache.camel.spi.RouteTopologyTargets;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
@@ -115,7 +118,7 @@ import static org.apache.camel.util.StringHelper.before;
            producerOut = @BodyType(value = { Carrier.BYTES, Carrier.STREAM, Carrier.NULL }, dependsOn = "componentName",
                                    description = "The response body, as the http component gives it: a byte array or the"
                                                  + " stream cache; null for a response without a body"))
-public final class RestOpenApiEndpoint extends DefaultEndpoint {
+public final class RestOpenApiEndpoint extends DefaultEndpoint implements RouteTopologyTargets {
 
     private static final Logger LOG = LoggerFactory.getLogger(RestOpenApiEndpoint.class);
 
@@ -254,6 +257,7 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint {
     private String oauthProfile;
 
     private volatile RestOpenApiProcessor openApiProcessor;
+    private volatile List<String> operationIds;
 
     public RestOpenApiEndpoint() {
         // help tooling instantiate endpoint
@@ -290,10 +294,48 @@ public final class RestOpenApiEndpoint extends DefaultEndpoint {
         return (RestOpenApiComponent) super.getComponent();
     }
 
+    /**
+     * The endpoints that the operations of the specification are sent to, for the route topology.
+     */
+    @Override
+    public Collection<String> getRouteTopologyTargets() {
+        RestOpenapiProcessorStrategy strategy = restOpenapiProcessorStrategy;
+        if (strategy == null && getComponent() != null) {
+            strategy = getComponent().getRestOpenapiProcessorStrategy();
+        }
+        if (strategy == null) {
+            strategy = new DefaultRestOpenapiProcessorStrategy();
+        }
+        List<String> ids = operationIds;
+        if (ids == null) {
+            // the consumer is not created yet
+            try {
+                ids = operationIds(loadSpecificationFrom(getCamelContext(), specificationUri, externalReferences));
+                operationIds = ids;
+            } catch (Exception e) {
+                LOG.debug("Cannot read the operations of {} due to {}. This exception is ignored.", specificationUri,
+                        e.getMessage(), e);
+                return List.of();
+            }
+        }
+        return ids.stream().map(strategy::getOperationEndpointUri).filter(Objects::nonNull).toList();
+    }
+
+    private static List<String> operationIds(OpenAPI doc) {
+        List<String> answer = new ArrayList<>();
+        if (doc.getPaths() != null) {
+            doc.getPaths().forEach((path, item) -> item.readOperationsMap().forEach((method, operation) -> answer.add(
+                    operation.getOperationId() != null
+                            ? operation.getOperationId() : RestOpenApiHelper.generateOperationId(path, method))));
+        }
+        return answer;
+    }
+
     @Override
     public Consumer createConsumer(final Processor processor) throws Exception {
         OpenAPI doc = loadSpecificationFrom(getCamelContext(), specificationUri, externalReferences);
         String path = determineBasePath(doc);
+        operationIds = operationIds(doc);
 
         RestOpenapiProcessorStrategy strategy = this.restOpenapiProcessorStrategy;
         RestOpenApiComponent component = getComponent();
