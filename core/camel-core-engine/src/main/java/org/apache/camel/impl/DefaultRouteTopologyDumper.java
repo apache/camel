@@ -45,6 +45,7 @@ import org.apache.camel.model.errorhandler.NoErrorHandlerDefinition;
 import org.apache.camel.model.language.ConstantExpression;
 import org.apache.camel.spi.EndpointUriFactory;
 import org.apache.camel.spi.RouteTopologyDumper;
+import org.apache.camel.spi.RouteTopologyTargets;
 import org.apache.camel.spi.annotations.JdkService;
 import org.apache.camel.support.EndpointHelper;
 import org.apache.camel.util.URISupport;
@@ -84,6 +85,12 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
                     ? rd.getErrorHandlerFactory() : context.getCamelContextExtension().getErrorHandlerFactory();
             // with no error handler a failure goes back to the caller, whose error handler acts: no error paths here
             boolean handlesFailures = !(eh instanceof NoErrorHandlerDefinition);
+            // what the consumer calls by itself, such as the operations of a contract-first Rest DSL
+            if (inputEndpoint(context, rd) instanceof RouteTopologyTargets targets) {
+                for (String uri : targets.getRouteTopologyTargets()) {
+                    addEdges(context, edges, inputUriToRouteIds, rd.getRouteId(), uri, EDGE_CALL, null, null, true);
+                }
+            }
             for (ProcessorDefinition<?> output : rd.getOutputs()) {
                 // an onException clause (a global one is copied into every route) sends only when handling a failure
                 boolean onException = output instanceof OnExceptionDefinition;
@@ -120,6 +127,12 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
         List<TopologyExternalEndpoint> externalEndpoints = computeExternalEndpoints(context, routeDefs, inputUriToRouteIds);
 
         return new TopologyResult(nodes, edges, externalEndpoints);
+    }
+
+    /** The endpoint a route consumes from, or null when it does not exist (yet). */
+    private static Endpoint inputEndpoint(CamelContext context, RouteDefinition route) {
+        Route running = route.getRouteId() != null ? context.getRoute(route.getRouteId()) : null;
+        return running != null ? running.getEndpoint() : context.hasEndpoint(route.getInput().getEndpointUri());
     }
 
     private static void addEdges(

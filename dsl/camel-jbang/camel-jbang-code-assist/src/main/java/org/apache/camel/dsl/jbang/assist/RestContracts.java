@@ -23,6 +23,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -92,10 +94,10 @@ public final class RestContracts {
             }
             for (Map.Entry<?, ?> o : ops.entrySet()) {
                 String method = String.valueOf(o.getKey()).toLowerCase(Locale.ROOT);
-                if (!METHODS.contains(method) || !(o.getValue() instanceof Map<?, ?> op)
-                        || !(op.get("operationId") instanceof String operationId)) {
+                if (!METHODS.contains(method) || !(o.getValue() instanceof Map<?, ?> op)) {
                     continue;
                 }
+                String operationId = operationId(String.valueOf(p.getKey()), method, op);
                 List<Endpoint> produces = new ArrayList<>();
                 produces.add(ProjectRoutes.endpoint("direct:" + operationId, null, false, catalog));
                 Object summary = op.get("summary");
@@ -105,6 +107,53 @@ public final class RestContracts {
                         ProjectRoutes.joinPath(base, String.valueOf(p.getKey())), false, null));
             }
         }
+        return answer;
+    }
+
+    /** The id of an operation; one without is given an id as RestOpenApiHelper.generateOperationId does at runtime. */
+    private static String operationId(String path, String method, Map<?, ?> operation) {
+        return operation.get("operationId") instanceof String id
+                ? id
+                : "GENOPID_" + method.toUpperCase(Locale.ROOT) + path.replace('/', '.').replaceAll("[{}]", "_");
+    }
+
+    /**
+     * The ids of the operations of a contract, in the order of the contract; none when it cannot be read.
+     *
+     * @param dir           the directory the application runs in
+     * @param routeFiles    the route files, one of which has the REST DSL that serves the contract
+     * @param specification the contract, as in the REST DSL
+     */
+    public static List<String> operationIds(Path dir, Collection<Path> routeFiles, String specification) {
+        Path base = dir.toAbsolutePath().normalize();
+        Set<Path> dirs = new LinkedHashSet<>();
+        dirs.add(base);
+        for (Path file : routeFiles) {
+            Path parent = file.toAbsolutePath().normalize().getParent();
+            // beside the route, or in a directory above it (such as src/main/resources) up to that of the application
+            do {
+                dirs.add(parent);
+                parent = parent.getParent();
+            } while (parent != null && parent.startsWith(base));
+        }
+        Map<?, ?> spec = null;
+        for (Path d : dirs) {
+            spec = spec == null ? read(d, null, specification) : spec;
+        }
+        if (spec == null || !(spec.get("paths") instanceof Map<?, ?> paths)) {
+            return List.of();
+        }
+        List<String> answer = new ArrayList<>();
+        paths.forEach((path, item) -> {
+            if (item instanceof Map<?, ?> operations) {
+                operations.forEach((key, value) -> {
+                    String method = String.valueOf(key).toLowerCase(Locale.ROOT);
+                    if (METHODS.contains(method) && value instanceof Map<?, ?> operation) {
+                        answer.add(operationId(String.valueOf(path), method, operation));
+                    }
+                });
+            }
+        });
         return answer;
     }
 

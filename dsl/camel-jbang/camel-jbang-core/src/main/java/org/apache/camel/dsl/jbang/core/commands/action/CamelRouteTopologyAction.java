@@ -39,11 +39,13 @@ import org.apache.camel.diagram.TopologyLayoutEngine.TopologyEdgeInfo;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutResult;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyNodeInfo;
 import org.apache.camel.diagram.TopologyText;
+import org.apache.camel.dsl.jbang.assist.RestContracts;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.ProcessFinder;
 import org.apache.camel.dsl.jbang.core.common.ProcessFinder.CamelProcess;
 import org.apache.camel.dsl.jbang.run.common.PathUtils;
+import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
@@ -229,12 +231,49 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
                                            + " the timeout; try --ignore-loading-error or check the logs)");
             }
 
+            addContractFirstEdges(jo, sourceFiles);
             if (!sourceExternal) {
                 jo.remove("externalEndpoints");
             }
             return renderTopology(jo);
         } finally {
             PathUtils.deleteDirectory(dump.workDir());
+        }
+    }
+
+    /**
+     * Adds the calls from a contract-first Rest DSL to the routes of its operations, as a running integration has them:
+     * these are in the OpenAPI specification, which is not loaded when the routes are dumped from the source.
+     */
+    static void addContractFirstEdges(JsonObject jo, List<String> sourceFiles) {
+        JsonArray nodes = jo.getJsonArray("nodes");
+        JsonArray edges = jo.getJsonArray("edges");
+        if (nodes == null || edges == null) {
+            return;
+        }
+        List<Path> files = sourceFiles.stream().map(Path::of).toList();
+        for (int i = 0; i < nodes.size(); i++) {
+            JsonObject contract = nodes.getJsonObject(i);
+            String from = contract.getString("from");
+            if (from == null || !"rest-openapi".equals(contract.getString("fromScheme"))) {
+                continue;
+            }
+            String specification = StringHelper.after(from, "rest-openapi:").replaceFirst("^//", "");
+            for (String operationId : RestContracts.operationIds(Path.of(""), files, specification)) {
+                String endpoint = "direct:" + operationId;
+                for (int j = 0; j < nodes.size(); j++) {
+                    if (endpoint.equals(nodes.getJsonObject(j).getString("from"))) {
+                        JsonObject edge = new JsonObject();
+                        edge.put("fromRouteId", contract.getString("routeId"));
+                        edge.put("toRouteId", nodes.getJsonObject(j).getString("routeId"));
+                        edge.put("endpoint", endpoint);
+                        edge.put("connectionType", "internal");
+                        edge.put("kind", "call");
+                        edge.put("reply", true);
+                        edges.add(edge);
+                    }
+                }
+            }
         }
     }
 

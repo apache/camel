@@ -171,6 +171,12 @@ public class DefaultRestOpenapiProcessorStrategy extends ServiceSupport
     }
 
     @Override
+    public String getOperationEndpointUri(String operationId) {
+        // a subclass can send it somewhere else
+        return getClass() == DefaultRestOpenapiProcessorStrategy.class ? component + ":" + operationId : null;
+    }
+
+    @Override
     public boolean processApiSpecification(String specificationUri, Exchange exchange, AsyncCallback callback) {
         try {
             Resource res = PluginHelper.getResourceLoader(camelContext).resolveResource(specificationUri);

@@ -66,6 +66,16 @@ public interface RestOpenapiProcessorStrategy {
     }
 
     /**
+     * The uri of the endpoint that an operation is sent to, for tooling such as the route topology.
+     *
+     * @param  operationId the id of the operation
+     * @return             the uri such as {@code direct:getOrder}, or null when the strategy does not tell
+     */
+    default String getOperationEndpointUri(String operationId) {
+        return null;
+    }
+
+    /**
      * Strategy for processing the Rest DSL operation
      *
      * @param  openAPI   the openapi specification
