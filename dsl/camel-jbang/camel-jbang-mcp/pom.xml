@@ -316,7 +316,7 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- Copy migration guide .adoc files into the uber-JAR for runtime search -->
+            <!-- Copy the migration guides before 4.1 into the uber-JAR for runtime search (the entries of the 4.x upgrade guides are in camel-catalog) -->
             <plugin>
                 <artifactId>maven-resources-plugin</artifactId>
                 <executions>
@@ -336,7 +336,6 @@
                                         <include>camel-3-migration-guide.adoc</include>
                                         <include>camel-4-migration-guide.adoc</include>
                                         <include>camel-3x-upgrade-guide-3_*.adoc</include>
-                                        <include>camel-4x-upgrade-guide-4_*.adoc</include>
                                     </includes>
                                 </resource>
                             </resources>
@@ -357,7 +356,9 @@
                         <configuration>
                             <target>
                                 <fileset id="guide-files" dir="${project.build.outputDirectory}/migration-guides">
-                                    <include name="*.adoc"/>
+                                    <include name="camel-3-migration-guide.adoc"/>
+                                    <include name="camel-4-migration-guide.adoc"/>
+                                    <include name="camel-3x-upgrade-guide-3_*.adoc"/>
                                 </fileset>
                                 <pathconvert property="guide-list" refid="guide-files" pathsep="${line.separator}">
                                     <flattenmapper/>
