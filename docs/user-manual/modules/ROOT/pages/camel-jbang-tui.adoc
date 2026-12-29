@@ -76,7 +76,7 @@ services. Start here.
 | 7 | Endpoints | All registered endpoints with usage statistics, their documentation, and the WSDL of a `cxf` endpoint.
 | 8 | Inspect | Message history and tracing -- step through exchanges processor by processor.
 | 9 | Errors | Failures with stack traces and exchange context.
-| 0 | More | 38 more tabs in six groups (see below).
+| 0 | More | 40 more tabs in six groups (see below).
 |===
 
 An opened project that is not running yet has only the Overview and Source tabs (and Tests, once a Citrus test was
@@ -86,7 +86,7 @@ The tab headers have badges with live counts: the number of running integrations
 the endpoints on Endpoints, the kept exchanges on Inspect (`(*)` while tracing), the errors on Errors (in red), and
 the open circuit breakers on More (`(1 OPEN)`, in red).
 
-[summary="More menu (key 0) with groups Routing, Observability, AI, Data, JVM, Project and when each tab is listed; F6 embedded shell, F8 AI panel",summary-hash=38127e67]
+[summary="More menu (key 0) with groups Routing, Observability, AI, Data, JVM, Project and when each tab is listed; F6 embedded shell, F8 AI panel",summary-hash=7c8dfb35]
 === The More tabs
 
 Key `0` opens the _More_ menu, a popup with the other tabs in six groups. Press the highlighted letter of a tab to open
@@ -140,12 +140,13 @@ xref:next@components:languages:semantic-language.adoc[Semantic language]
 | Startup | always
 | Threads | always
 
-.9+| Project
+.10+| Project
 | Beans | always
 | Catalog | always
 | Configuration | always
 | CVE Audit | always
 | Maven Dependencies | always
+| Replay | recorded messages were replayed (`F2`, Replay Messages)
 | Tests | a Citrus test was run from the run options form
 | Type Converters | always
 | Transformers | the integration has data type transformers

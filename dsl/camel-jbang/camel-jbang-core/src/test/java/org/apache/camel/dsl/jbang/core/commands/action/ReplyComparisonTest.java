@@ -76,6 +76,22 @@ class ReplyComparisonTest {
     }
 
     @Test
+    void whatToIgnoreToLeaveADifferenceOut() {
+        assertThat(new ReplyComparison.Difference("body /items/0/id", "1", "2").ignore()).isEqualTo("/items/*/id");
+        assertThat(new ReplyComparison.Difference("header region", "EU", "US").ignore()).isEqualTo("header:region");
+        // no value of its own
+        assertThat(new ReplyComparison.Difference("body", "a", "b").ignore()).isNull();
+        assertThat(new ReplyComparison.Difference("body /", "a", "b").ignore()).isNull();
+        assertThat(new ReplyComparison.Difference("status code", "200", "500").ignore()).isNull();
+
+        ReplyComparison comparison = new ReplyComparison(List.of("/items/*", "header:region"));
+        assertThat(comparison.isIgnored(new ReplyComparison.Difference("body /items/0/id", "1", "2"))).isTrue();
+        assertThat(comparison.isIgnored(new ReplyComparison.Difference("body /item", "1", "2"))).isFalse();
+        assertThat(comparison.isIgnored(new ReplyComparison.Difference("header region", "EU", "US"))).isTrue();
+        assertThat(comparison.isIgnored(new ReplyComparison.Difference("status code", "200", "500"))).isFalse();
+    }
+
+    @Test
     void otherBodiesAreComparedAsText() {
         assertThat(compare("one\r\ntwo\n", "one\ntwo")).isEmpty();
         assertThat(compare("<a/>", "<b/>")).containsExactly(new ReplyComparison.Difference("body", "<a/>", "<b/>"));
