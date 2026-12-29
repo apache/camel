@@ -18,12 +18,14 @@ package org.apache.camel.dsl.jbang.core.commands.action;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.camel.cli.connector.RepeatedSend;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
@@ -247,6 +249,58 @@ class TraceRecorderTest {
         message.put("body", body);
 
         assertThat(TraceRecorder.reply(message, null, false).body()).isEqualTo("{\"qty\":2}");
+    }
+
+    @Test
+    void whatTheSourceGave() throws Exception {
+        Map<String, Object> headers = new LinkedHashMap<>();
+        headers.put("CamelAwsSqsMessageId", "abc");
+        headers.put("CamelMessageTimestamp", 1735689600000L);
+        headers.put("CamelAwsSqsAttributes", new JsonObject(Map.of("SentTimestamp", "17", "apiKey", "k1")));
+        headers.put("CamelKafkaManualCommit", "org.foo.Commit@1b2c3d");
+        headers.put("country", "DK");
+        headers.put("lines", 3);
+        headers.put("tenant", new JsonArray(List.of(65, 66)));
+        headers.put("raw", new JsonArray(List.of(-1, 66)));
+        JsonObject trace = trace(true, "orders", "E1", "{TOTAL=5}", headers);
+        JsonObject traced = trace.getMap("message");
+        for (Object o : traced.<Collection<Object>> getCollection("headers")) {
+            if (o instanceof JsonObject h && "CamelKafkaManualCommit".equals(h.getString("key"))) {
+                h.put("type", "org.foo.Commit");
+            } else if (o instanceof JsonObject h && h.get("value") instanceof JsonArray) {
+                h.put("type", "byte[]");
+            }
+        }
+        JsonObject body = traced.getMap("body");
+        body.put("type", "org.springframework.util.LinkedCaseInsensitiveMap");
+        body.put("json", new JsonObject(Map.of("TOTAL", 5)));
+        body.put("jsonTypes", new JsonObject(Map.of("/TOTAL", "java.math.BigDecimal")));
+
+        TraceRecorder.Message message = TraceRecorder.messages(List.of(line(trace)), "orders", true, new HashSet<>()).get(0);
+        TraceRecorder.write(dir, 1, message);
+        TraceRecorder.writeSource(dir, 1, message.source());
+
+        assertThat(dir.resolve("001.json")).hasContent("{\"TOTAL\":5}");
+        // the text of a message is as before
+        assertThat(TraceRecorder.readProperties(dir.resolve("001.properties"))).containsOnly(Map.entry("country", "DK"),
+                Map.entry("lines", "3"), Map.entry("tenant", "AB"), Map.entry("raw", "[-1, 66]"));
+        TraceRecorder.Source source = TraceRecorder.readSource(dir, "001");
+        assertThat(source.headers().keySet()).containsExactlyInAnyOrder("CamelAwsSqsMessageId", "CamelMessageTimestamp",
+                "CamelAwsSqsAttributes", "raw");
+        assertThat(source.headers().getLong("CamelMessageTimestamp")).isEqualTo(1735689600000L);
+        assertThat(source.headers().get("CamelAwsSqsAttributes")).isEqualTo(Map.of("SentTimestamp", "17", "apiKey", "xxxxxx"));
+        assertThat(source.types()).containsEntry("body", "CaseInsensitiveMap")
+                .containsEntry("body/TOTAL", "java.math.BigDecimal")
+                .containsEntry("header/CamelMessageTimestamp", "java.lang.Long")
+                .containsEntry("header/CamelAwsSqsAttributes", "Map")
+                .containsEntry("header/tenant", "byte[]").containsEntry("header/raw", "byte[]")
+                .containsEntry("header/lines", "java.lang.Integer")
+                // it has no text, so a replay says that it is not there
+                .containsEntry("header/CamelKafkaManualCommit", "org.foo.Commit")
+                .doesNotContainKey("header/country");
+        assertThat(TraceRecorder.hasMessages(dir)).isTrue();
+        assertThat(RepeatedSend.isMessage("001.source.json")).isFalse();
+        assertThat(TraceRecorder.readSource(dir, "002")).isNull();
     }
 
     /** The event as a message comes in over HTTP. */

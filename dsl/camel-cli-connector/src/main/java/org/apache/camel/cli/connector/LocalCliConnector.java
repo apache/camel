@@ -68,6 +68,7 @@ import org.apache.camel.builder.ModelRoutesBuilder;
 import org.apache.camel.builder.ThreadPoolBuilder;
 import org.apache.camel.console.DevConsole;
 import org.apache.camel.console.DevConsoleRegistry;
+import org.apache.camel.impl.console.SendDevConsole;
 import org.apache.camel.model.HasExpressionType;
 import org.apache.camel.model.ProcessorDefinition;
 import org.apache.camel.model.ProcessorDefinitionHelper;
@@ -796,10 +797,17 @@ public class LocalCliConnector extends ServiceSupport
 
         final Map<String, Object> args = sendOptions(root);
         String body = root.getString("body");
-        if (body != null) {
-            args.put("body", body);
+        if (root.get("types") instanceof JsonObject types) {
+            // a recorded message (camel cmd replay), with the types its body and headers had
+            RecordedTypes recorded = new RecordedTypes(types);
+            args.put("body", new SendDevConsole.Input(
+                    recorded.body(body), recorded.headers(root.getCollection("headers"))));
+        } else {
+            if (body != null) {
+                args.put("body", body);
+            }
+            args.putAll(sendHeaders(root));
         }
-        args.putAll(sendHeaders(root));
         return (JsonObject) dc.call(DevConsole.MediaType.JSON, args);
     }
 
