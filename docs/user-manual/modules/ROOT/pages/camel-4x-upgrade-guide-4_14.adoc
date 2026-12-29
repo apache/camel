@@ -50,6 +50,34 @@ Ordinary application headers are unaffected.
 NOTE: The filter was not installed in 4.14.9, so the producer still copied every header. It is applied from
 4.18.5, 4.22.2 and 4.23.0 (CAMEL-25227).
 
+=== camel-azure-storage-blob, camel-azure-storage-datalake - download contained within fileDir
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When `fileDir` is configured, the Azure Storage Blob and DataLake consumers now ensure the downloaded
+local file stays within the configured directory, so a remote object name containing `../` sequences
+can no longer resolve to a path outside it. This is consistent with the containment already performed
+by the file-based consumers.
+
+Ordinary object names are unaffected. A name that resolves outside `fileDir` is now rejected with an
+`IllegalArgumentException`.
+
+=== camel-google-storage - downloads are confined to the configured directory
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When the consumer is configured with `downloadFileName` pointing at a directory, the
+remote object name is appended to that directory to build the local file to write.
+The resolved path is now verified to stay within the configured directory, and an
+`IllegalArgumentException` is thrown if it does not.
+
+Object names are still allowed to contain `/` and are mapped to sub-directories of the
+download directory as before, so nested object names keep working unchanged. Only names
+that resolve outside the configured directory are rejected.
+
+If `downloadFileName` is configured with an expression (i.e. it contains `$`), the local
+path is built by that expression as before and is not subject to this check.
+
 === camel-ironmq - message envelope header filtering
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -87,13 +115,85 @@ the message, consistent with the inbound header filtering already performed by t
 Ordinary application headers are unaffected. If a route relied on `Camel*` headers being propagated from the MIME
 content, set them explicitly after unmarshalling.
 
-== Upgrading from 4.14.3 to 4.14.8
+=== camel-undertow - UndertowHeaderFilterStrategy is now the endpoint default
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`UndertowEndpoint` defaulted its `headerFilterStrategy` to the base
+`HttpHeaderFilterStrategy`, and pushed that strategy into the `DefaultUndertowHttpBinding`
+it creates lazily, overwriting the `UndertowHeaderFilterStrategy` that the binding installs
+in its own constructor. The undertow-specific filtering was therefore not applied on
+endpoint-configured routes.
+
+The endpoint now defaults to `UndertowHeaderFilterStrategy`, which makes two already
+documented behaviours take effect:
+
+* The legacy `websocket.*` Exchange-header prefix, added to the in and out filters in
+  4.14.8 / 4.18.3 / 4.21.0 (see the 4.14.8 section), is now filtered at the undertow
+  transport boundary as described there.
+* Header names that undertow does not accept (those for which
+  `io.undertow.util.HttpString.tryFromString` returns `null`) are skipped when mapping
+  external headers in, rather than being mapped onto the message.
+
+Ordinary application headers are unaffected, and Rest DSL consumers already used an
+undertow-specific strategy (`UndertowRestHeaderFilterStrategy`) so their behaviour does not
+change. Routes that relied on `websocket.*` headers crossing the undertow boundary in either
+direction, and routes that relied on undertow-invalid header names being mapped, can restore
+the previous behaviour by configuring `headerFilterStrategy` explicitly on the endpoint:
+
+[source,java]
+----
+from("undertow:http://0.0.0.0:8080/foo?headerFilterStrategy=#myStrategy")
+----
+
+Routes that already supply a custom `headerFilterStrategy` or a custom `undertowHttpBinding`
+are unaffected.
+
+== Upgrading from 4.14.7 to 4.14.8
 
 === camel-core - DefaultHeaderFilterStrategy: lowercase defaults to true
+// upgrade-guide-change: own
 
 [.upgrade-impact-behavior]#Behavior change#
 
 The `org.apache.camel.support.DefaultHeaderFilterStrategy` changed default setting for lowercase from `false` to `true`.
+
+=== camel-core - default ObjectInputFilter denies java.net classes
+
+[.upgrade-impact-breaking]#Breaking#
+
+The default `ObjectInputFilter` pattern that ships with the components listed below has been tightened
+to explicitly deny classes under `+java.net.**+` before allowing the rest of `+java.**+`, `+javax.**+` and
+`+org.apache.camel.**+`. The previous default did not deny `+java.net.**+`, which meant classes whose
+`hashCode`/`equals` methods perform network I/O (notably `java.net.URL` and `java.net.InetAddress`)
+could be deserialized by the in-code default.
+
+Affected components:
+
+* `camel-jms`, `camel-sjms`, `camel-amqp`, `camel-mina`, `camel-netty-http`,
+`camel-vertx-http`, `camel-infinispan`
+* The aggregation repository components: `camel-leveldb`, `camel-cassandraql`, `camel-consul`,
+`camel-sql` (JDBC aggregation repository)
+
+The new default is:
+
+[source,text]
+----
+!java.net.**;java.**;javax.**;org.apache.camel.**;!*
+----
+
+(or `+!java.net.**;java.**;org.apache.camel.**;!*+` for the aggregation repository components, which
+do not include `+javax.**+`).
+
+The endpoint-level option `deserializationFilter` and the JVM-wide system property
+`-Djdk.serialFilter` continue to override this default. Applications that have a legitimate need to
+deserialize `java.net.URL` or other `java.net.*` types must configure an explicit filter.
+
+For production deployments handling untrusted serialized payloads, the in-code filter is intended as
+defense-in-depth only. The primary mitigation should be configured at the messaging provider:
+
+* ActiveMQ Artemis: `deserializationAllowList` / `deserializationDenyList` (see the Artemis docs)
+* ActiveMQ Classic: the `org.apache.activemq.SERIALIZABLE_PACKAGES` system property
 
 === camel-arangodb - the key and ResultClassType header names renamed
 
@@ -125,6 +225,160 @@ changes. Routes that set the header by its literal string value (for example
 As a consequence, the generated Endpoint DSL header accessors on
 `ArangoDbHeaderNameBuilder` have been renamed: `key()` -> `arangoDbKey()` and
 `resultClassType()` -> `arangoDbResultClassType()`.
+
+=== camel-atmosphere-websocket - consumer filters WebSocket query parameters
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `atmosphere-websocket` consumer now applies the endpoint `HeaderFilterStrategy` to the
+WebSocket query parameters before mapping them into the Camel message headers. The inherited
+default `HttpHeaderFilterStrategy` filters headers starting with `Camel` / `camel`
+(case-insensitive). Routes that relied on receiving `Camel`-prefixed header names from WebSocket
+query parameters can supply a custom `headerFilterStrategy` to restore the previous behaviour.
+
+=== camel-aws2-sns - Sns2HeaderFilterStrategy also configures an inbound filter
+// upgrade-guide-change: own
+
+[.upgrade-impact-info]#Good to know#
+
+The outbound filter of `Sns2HeaderFilterStrategy` is unchanged: headers starting with `Camel` /
+`camel` (case-insensitive), `breadcrumbId` and `org.apache.camel.*` are not sent as SNS message attributes.
+The strategy now also configures the same inbound filter as `camel-aws2-sqs`, but this has no
+effect, as the `aws2-sns` component cannot consume messages.
+
+=== camel-aws2-sqs - Sqs2HeaderFilterStrategy filters inbound Camel headers
+// upgrade-guide-change: own
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`Sqs2HeaderFilterStrategy` now also configures an inbound filter, as the other components do
+(`camel-kafka`, `camel-mail`, `camel-coap`, `camel-google-pubsub`, ...): headers starting with
+`Camel` / `camel` (case-insensitive) are no longer mapped from inbound SQS messages. The outbound
+filter is unchanged and still drops `breadcrumbId` and `org.apache.camel.*` as well; inbound, these two are
+still received. Routes that relied on receiving `Camel`-prefixed header names from inbound SQS
+messages can supply a custom `headerFilterStrategy` to restore the previous behaviour.
+
+=== camel-couchbase - header names renamed
+
+[.upgrade-impact-breaking]#Breaking#
+
+The Exchange header values exposed by `CouchbaseConstants` have been renamed to follow the standard
+Camel naming convention. The field names are unchanged, so routes referencing the constants
+(e.g. `CouchbaseConstants.HEADER_ID`, `CouchbaseConstants.HEADER_TTL`) continue to work
+without modification. However, routes that set or read these headers using the raw string values
+must be updated:
+
+* `CCB_KEY` -> `CamelCouchbaseKey`
+* `CCB_ID` -> `CamelCouchbaseId`
+* `CCB_TTL` -> `CamelCouchbaseTtl`
+* `CCB_DDN` -> `CamelCouchbaseDesignDocumentName`
+* `CCB_VN` -> `CamelCouchbaseViewName`
+
+As a consequence, the generated Endpoint DSL header accessors on `CouchbaseHeaderNameBuilder`
+have been renamed accordingly:
+
+* `ccbKey()` -> `couchbaseKey()`
+* `ccbId()` -> `couchbaseId()`
+* `ccbTtl()` -> `couchbaseTtl()`
+* `ccbDdn()` -> `couchbaseDesignDocumentName()`
+* `ccbVn()` -> `couchbaseViewName()`
+
+=== camel-couchdb - header names renamed
+
+[.upgrade-impact-breaking]#Breaking#
+
+The Exchange header values exposed by `CouchDbConstants` have been renamed to follow the standard
+Camel naming convention. The field names are unchanged, so routes referencing the constants
+(e.g. `CouchDbConstants.HEADER_METHOD`, `CouchDbConstants.HEADER_DOC_ID`) continue to work
+without modification. However, routes that set or read these headers using the raw string values
+must be updated:
+
+* `CouchDbDatabase` -> `CamelCouchDbDatabase`
+* `CouchDbSeq` -> `CamelCouchDbSeq`
+* `CouchDbId` -> `CamelCouchDbId`
+* `CouchDbRev` -> `CamelCouchDbRev`
+* `CouchDbMethod` -> `CamelCouchDbMethod`
+
+The generated Endpoint DSL header accessors on `CouchDbHeaderNameBuilder` retain the same method names
+but now return the updated `CamelCouchDb*` values. No code changes are needed if you use these accessors.
+
+=== camel-cxf - operationName and operationNamespace header names renamed
+// upgrade-guide-change: 4.21/camel-cxf-header-names-renamed
+
+[.upgrade-impact-breaking]#Breaking#
+
+The Exchange header constants in `CxfConstants` (module `camel-cxf-common`, shared
+by `camel-cxf` and `camel-cxfrs`) have been renamed to follow the Camel naming
+convention used across the rest of the component catalog. The Java field names are
+unchanged; only the header string values have changed:
+
+[options="header"]
+|===
+| Constant | Previous value | New value
+| `CxfConstants.OPERATION_NAME` | `operationName` | `CamelCxfOperationName`
+| `CxfConstants.OPERATION_NAMESPACE` | `operationNamespace` | `CamelCxfOperationNamespace`
+|===
+
+Routes that reference the constant symbolically (for example
+`setHeader(CxfConstants.OPERATION_NAME, ...)`) continue to work without changes.
+Routes that set the header by its literal string value (for example
+`setHeader("operationName", ...)`) must be updated to use the new value
+(`setHeader("CamelCxfOperationName", ...)`).
+
+In particular, the documented `cxfrs` `SimpleConsumer` dispatch idiom that routes
+on the operation name by its literal header name must be updated:
+
+._Java-only: updating CXF operation name header reference_
+[source,java]
+----
+// before
+from("cxfrs:bean:rsServer?bindingStyle=SimpleConsumer")
+    .recipientList(simple("direct:${header.operationName}"));
+
+// after
+from("cxfrs:bean:rsServer?bindingStyle=SimpleConsumer")
+    .recipientList(simple("direct:${header.CamelCxfOperationName}"));
+----
+
+==== Behaviour change: cross-transport propagation of the operation header
+
+Because the renamed header value now begins with `Camel`, it is filtered by the
+standard transport `HeaderFilterStrategy` (`JmsHeaderFilterStrategy`,
+`HttpHeaderFilterStrategy`, etc.) when crossing a transport boundary, by design
+— `Camel*` headers are framework-internal and are not propagated over the wire.
+
+Routes that bridge an external transport (JMS, HTTP, ...) into a `cxf:` producer
+and select the SOAP operation from a header supplied by the sender must
+therefore carry the operation in a non-`Camel`-prefixed application header and
+map it to `CxfConstants.OPERATION_NAME` (`CamelCxfOperationName`) in the route
+between the transport `from` and the `cxf:` `to`:
+
+[source,xml]
+----
+<!-- before -->
+<route>
+    <from uri="jms:queue:bridge.cxf"/>
+    <to uri="cxf://bean:serviceEndpoint"/>
+</route>
+<!-- caller sets the header keyed by the pre-rename value:
+     setHeader("operationName", "greetMe") -->
+
+<!-- after -->
+<route>
+    <from uri="jms:queue:bridge.cxf"/>
+    <setHeader name="CamelCxfOperationName">
+        <simple>${header.operationName}</simple>
+    </setHeader>
+    <to uri="cxf://bean:serviceEndpoint"/>
+</route>
+<!-- caller sets a non-Camel-prefixed application carrier header (any name
+     that is not stripped by the transport HeaderFilterStrategy works);
+     the route restores the CXF operation header after the transport hop. -->
+----
+
+The same pattern applies to HTTP-based bridges (`platform-http`/`jetty`/`netty
+-http`/`http` -> `cxf:`) and any other transport whose default
+`HeaderFilterStrategy` filters `Camel*` headers.
 
 === camel-dapr - default DaprHeaderFilterStrategy, consumer no longer sets pubsubName and topic
 
@@ -161,6 +415,63 @@ Because a `dapr-pubsub` consumer subscribes to a single, fixed `pubSubName` / `t
 the removed headers were redundant with the endpoint configuration. Routes that relied
 on reading `CamelDaprPubSubName` / `CamelDaprTopic` from a consumed exchange should read
 the configured destination from the endpoint URI instead.
+
+=== camel-dns - header names renamed
+
+[.upgrade-impact-breaking]#Breaking#
+
+The Exchange header constants in `DnsConstants` have been renamed to follow the
+Camel naming convention used across the rest of the component catalog. The Java
+field names are unchanged; only the header string values have changed:
+
+[options="header"]
+|===
+| Constant | Previous value | New value
+| `DnsConstants.DNS_CLASS`  | `dns.class`  | `CamelDnsClass`
+| `DnsConstants.DNS_NAME`   | `dns.name`   | `CamelDnsName`
+| `DnsConstants.DNS_DOMAIN` | `dns.domain` | `CamelDnsDomain`
+| `DnsConstants.DNS_SERVER` | `dns.server` | `CamelDnsServer`
+| `DnsConstants.DNS_TYPE`   | `dns.type`   | `CamelDnsType`
+| `DnsConstants.TERM`       | `term`       | `CamelDnsTerm`
+|===
+
+Routes that reference the constant symbolically (for example
+`setHeader(DnsConstants.DNS_SERVER, ...)`) continue to work without changes.
+Routes that set the header by its literal string value (for example
+`setHeader("dns.server", ...)` or `setHeader("term", ...)`) must be updated to
+use the new value:
+
+._Java-only: updating DNS header literal string values_
+[source,java]
+----
+// before
+from("direct:start")
+    .setHeader("dns.name", constant("www.example.com"))
+    .setHeader("dns.type", constant("A"))
+    .to("dns:lookup");
+
+// after
+from("direct:start")
+    .setHeader("CamelDnsName", constant("www.example.com"))
+    .setHeader("CamelDnsType", constant("A"))
+    .to("dns:lookup");
+----
+
+==== Behaviour change: cross-transport propagation of dns.* headers
+
+Because the renamed header values now begin with `Camel`, they are filtered by
+the standard transport `HeaderFilterStrategy` (`JmsHeaderFilterStrategy`,
+`HttpHeaderFilterStrategy`, etc.) when crossing a transport boundary, by design
+— `Camel*` headers are framework-internal and are not propagated over the wire.
+
+Routes that bridge an external transport (HTTP, JMS, ...) into a `dns:`
+producer and let the sender choose the DNS operation parameters via headers
+must therefore carry those parameters in non-`Camel`-prefixed application
+headers and map them to the corresponding `DnsConstants` value in the route
+between the transport `from` and the `dns:` `to`. Allowing untrusted senders
+to drive `DnsConstants.DNS_SERVER` (the recursive resolver target in
+`dns:dig`) without such a mapping step is not the intended use of the
+component.
 
 === camel-elasticsearch, camel-opensearch - header names renamed
 
@@ -247,6 +558,7 @@ work without changes. Routes that set the header by its literal string value
 new value (`setHeader("CamelElasticsearchSearchQuery", ...)`).
 
 === camel-ftp, camel-azure-files, camel-smb - download contained within localWorkDirectory
+// upgrade-guide-change: 4.21/camel-ftp-camel-mina-sftp-camel-azure-files-camel-smb-the-local-work-file-stays-within-localworkdirectory
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -257,6 +569,7 @@ resolve to a path outside it. The containment check honours the existing `jailSt
 local work directory is rejected with a `GenericFileOperationFailedException`.
 
 === camel-google-functions, camel-google-secret-manager - header names renamed
+// upgrade-guide-change: 4.21/camel-google-functions-camel-google-secret-manager-camel-google-vision-camel-google-text-to-speech-camel-google-speech-to-text-header-names-renamed
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -410,6 +723,30 @@ typing is enabled, Jackson refuses unsafe base types (such as `Object`, `Seriali
 This only affects routes that enable polymorphic / default typing on an unsafe base type; ordinary
 marshalling and unmarshalling are unchanged. If you rely on that behaviour, supply your own `XmlMapper`
 (via the `xmlMapper` option) configured without this feature.
+
+=== camel-jgroups - header names renamed
+
+[.upgrade-impact-breaking]#Breaking#
+
+The Exchange header constants in `JGroupsConstants` have been renamed to follow
+the Camel naming convention used across the rest of the component catalog. The
+Java field names are unchanged; only the header string values have changed:
+
+[options="header"]
+|===
+| Constant | Previous value | New value
+| `JGroupsConstants.HEADER_JGROUPS_CHANNEL_ADDRESS` | `JGROUPS_CHANNEL_ADDRESS` | `CamelJGroupsChannelAddress`
+| `JGroupsConstants.HEADER_JGROUPS_DEST` | `JGROUPS_DEST` | `CamelJGroupsDest`
+| `JGroupsConstants.HEADER_JGROUPS_SRC` | `JGROUPS_SRC` | `CamelJGroupsSrc`
+| `JGroupsConstants.HEADER_JGROUPS_ORIGINAL_MESSAGE` | `JGROUPS_ORIGINAL_MESSAGE` | `CamelJGroupsOriginalMessage`
+|===
+
+This is a breaking change for routes that read or write these headers by
+their literal string value. Routes that reference the constant symbolically
+(for example `setHeader(JGroupsConstants.HEADER_JGROUPS_DEST, ...)`) continue
+to work without changes. Routes that set the header by its literal string
+value (for example `setHeader("JGROUPS_DEST", ...)`) must be updated to use
+the new value (`setHeader("CamelJGroupsDest", ...)`).
 
 === camel-jgroups-raft - header names renamed
 
@@ -567,6 +904,79 @@ As a consequence, the generated Endpoint DSL header accessors on
 `Jt400HeaderNameBuilder` have been renamed: `kEY()` -> `jt400Key()` and
 `senderInformation()` -> `jt400SenderInformation()`.
 
+=== camel-kafka - header names renamed
+
+[.upgrade-impact-breaking]#Breaking#
+
+The Exchange header constants in `KafkaConstants` used header values in the
+lowercase / dotted `kafka.*` namespace, outside the `Camel` namespace, and were
+therefore not filtered by the default `HeaderFilterStrategy` on upstream HTTP /
+REST consumers. They have been renamed to follow the Camel naming convention
+used across the rest of the component catalog. The Java field names are
+unchanged; only the header string values have changed:
+
+[options="header"]
+|===
+| Constant | Previous value | New value
+| `KafkaConstants.PARTITION_KEY` | `kafka.PARTITION_KEY` | `CamelKafkaPartitionKey`
+| `KafkaConstants.PARTITION` | `kafka.PARTITION` | `CamelKafkaPartition`
+| `KafkaConstants.KEY` | `kafka.KEY` | `CamelKafkaKey`
+| `KafkaConstants.TOPIC` | `kafka.TOPIC` | `CamelKafkaTopic`
+| `KafkaConstants.OVERRIDE_TOPIC` | `kafka.OVERRIDE_TOPIC` | `CamelKafkaOverrideTopic`
+| `KafkaConstants.OFFSET` | `kafka.OFFSET` | `CamelKafkaOffset`
+| `KafkaConstants.HEADERS` | `kafka.HEADERS` | `CamelKafkaHeaders`
+| `KafkaConstants.LAST_RECORD_BEFORE_COMMIT` | `kafka.LAST_RECORD_BEFORE_COMMIT` | `CamelKafkaLastRecordBeforeCommit`
+| `KafkaConstants.LAST_POLL_RECORD` | `kafka.LAST_POLL_RECORD` | `CamelKafkaLastPollRecord`
+| `KafkaConstants.TIMESTAMP` | `kafka.TIMESTAMP` | `CamelKafkaTimestamp`
+| `KafkaConstants.OVERRIDE_TIMESTAMP` | `kafka.OVERRIDE_TIMESTAMP` | `CamelKafkaOverrideTimestamp`
+| `KafkaConstants.KAFKA_RECORD_META` | `kafka.RECORD_META` | `CamelKafkaRecordMeta`
+|===
+
+`KafkaConstants.MANUAL_COMMIT` was already `Camel`-prefixed
+(`CamelKafkaManualCommit`) and is unchanged.
+
+Routes that reference the constants symbolically (for example
+`setHeader(KafkaConstants.OVERRIDE_TOPIC, ...)`) continue to work without
+changes. Routes that set or read the headers by their literal string values
+(for example `setHeader("kafka.OVERRIDE_TOPIC", ...)` or Simple expressions such
+as `${headers[kafka.TOPIC]}`) must be updated to use the new values:
+
+._Java-only: updating Kafka header literal string values_
+[source,java]
+----
+// before
+from("platform-http:/api/events")
+    .setHeader("kafka.OVERRIDE_TOPIC", constant("events.topic"))
+    .to("kafka:default?brokers=localhost:9092");
+
+// after
+from("platform-http:/api/events")
+    .setHeader(KafkaConstants.OVERRIDE_TOPIC, constant("events.topic"))
+    .to("kafka:default?brokers=localhost:9092");
+----
+
+The generated Endpoint DSL header accessors on `KafkaEndpointBuilderFactory`
+keep their method names (`kafkaOverrideTopic()`, `kafkaTopic()`,
+`kafkaPartitionKey()`, ...); only the returned string value reflects the new
+`CamelKafka*` convention.
+
+==== Behaviour change: cross-transport propagation of kafka.* headers
+// upgrade-guide-change: own
+
+Because the renamed header values now begin with `Camel`, they are filtered by
+the standard transport `HeaderFilterStrategy` (`HttpHeaderFilterStrategy`,
+`JmsHeaderFilterStrategy`, etc.) when crossing a transport boundary, by design
+— `Camel*` headers are framework-internal and are not propagated over the wire.
+
+Routes that bridge an external transport (HTTP, JMS, ...) into a `kafka:`
+producer and let the sender choose the destination topic via the
+`kafka.OVERRIDE_TOPIC` header must therefore carry that value in a
+non-`Camel`-prefixed application header and map it to
+`KafkaConstants.OVERRIDE_TOPIC` in the route between the transport `from` and
+the `kafka:` `to`. Allowing untrusted senders to drive
+`KafkaConstants.OVERRIDE_TOPIC` (which redirects the producer's target topic)
+without such a mapping step is not the intended use of the component.
+
 === camel-lucene - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
@@ -587,6 +997,7 @@ have been renamed accordingly:
 * `returnLuceneDocs()` -> `luceneReturnLuceneDocs()`
 
 === camel-mail - SMTP producer ignores mail.smtp.* headers by default
+// upgrade-guide-change: own
 
 [.upgrade-impact-breaking]#Breaking#
 
@@ -678,7 +1089,20 @@ have been renamed accordingly:
 * `gridfsObjectid()` -> `gridFsObjectId()`
 * `gridfsFileid()` -> `gridFsFileId()`
 
+=== camel-nats - default NatsHeaderFilterStrategy filters Camel headers
+// upgrade-guide-change: own
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The default `headerFilterStrategy` is now a new `NatsHeaderFilterStrategy` that filters headers
+starting with `Camel` / `camel` (case-insensitive) in both the inbound and outbound directions,
+aligning the component with the rest of the Camel component catalog (`camel-kafka`, `camel-mail`,
+`camel-coap`, `camel-google-pubsub`, ...). Routes that relied on passing through these header
+names from NATS messages can supply a custom `headerFilterStrategy` to restore the previous
+behaviour.
+
 === camel-neo4j - match property names are validated
+// upgrade-guide-change: own
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -718,6 +1142,7 @@ components must now also set `muteException=false` for the serialized exception 
 returned in the response.
 
 === camel-oauth - UserProfile token verification fails closed without a JWK set
+// upgrade-guide-change: own
 
 [.upgrade-impact-behavior]#Behavior change#
 
@@ -900,6 +1325,97 @@ As a consequence, the generated Endpoint DSL header accessors on
 * `decryptionMaterial()` -> `pdfDecryptionMaterial()`
 * `filesToMerge()` -> `pdfFilesToMerge()`
 
+=== camel-salesforce - header names renamed
+
+[.upgrade-impact-breaking]#Breaking#
+
+The Exchange header constants in `SalesforceEndpointConfig` have been renamed to
+follow the Camel naming convention used across the rest of the component catalog,
+so that they are governed by the default `HeaderFilterStrategy` (which only filters
+`Camel`/`camel`-prefixed headers). The Java field names are unchanged; only the
+header string values have changed.
+
+These parameters are dual-use: they can be supplied either as endpoint options (for
+example `salesforce:query?sObjectQuery=...`) or as message headers. *The endpoint
+option spelling is unchanged* -- only the *header* name has changed.
+
+[options="header"]
+|===
+| Constant | Previous value | New value
+| `SalesforceEndpointConfig.SOBJECT_NAME` | `sObjectName` | `CamelSalesforceSObjectName`
+| `SalesforceEndpointConfig.SOBJECT_ID` | `sObjectId` | `CamelSalesforceSObjectId`
+| `SalesforceEndpointConfig.SOBJECT_IDS` | `sObjectIds` | `CamelSalesforceSObjectIds`
+| `SalesforceEndpointConfig.SOBJECT_FIELDS` | `sObjectFields` | `CamelSalesforceSObjectFields`
+| `SalesforceEndpointConfig.SOBJECT_EXT_ID_NAME` | `sObjectIdName` | `CamelSalesforceSObjectIdName`
+| `SalesforceEndpointConfig.SOBJECT_EXT_ID_VALUE` | `sObjectIdValue` | `CamelSalesforceSObjectIdValue`
+| `SalesforceEndpointConfig.SOBJECT_BLOB_FIELD_NAME` | `sObjectBlobFieldName` | `CamelSalesforceSObjectBlobFieldName`
+| `SalesforceEndpointConfig.SOBJECT_CLASS` | `sObjectClass` | `CamelSalesforceSObjectClass`
+| `SalesforceEndpointConfig.SOBJECT_QUERY` | `sObjectQuery` | `CamelSalesforceSObjectQuery`
+| `SalesforceEndpointConfig.STREAM_QUERY_RESULT` | `streamQueryResult` | `CamelSalesforceStreamQueryResult`
+| `SalesforceEndpointConfig.SOBJECT_SEARCH` | `sObjectSearch` | `CamelSalesforceSObjectSearch`
+| `SalesforceEndpointConfig.APEX_METHOD` | `apexMethod` | `CamelSalesforceApexMethod`
+| `SalesforceEndpointConfig.APEX_URL` | `apexUrl` | `CamelSalesforceApexUrl`
+| `SalesforceEndpointConfig.APEX_QUERY_PARAM_PREFIX` | `apexQueryParam.` | `CamelSalesforceApexQueryParam.`
+| `SalesforceEndpointConfig.COMPOSITE_METHOD` | `compositeMethod` | `CamelSalesforceCompositeMethod`
+| `SalesforceEndpointConfig.LIMIT` | `limit` | `CamelSalesforceLimit`
+| `SalesforceEndpointConfig.ALL_OR_NONE` | `allOrNone` | `CamelSalesforceAllOrNone`
+| `SalesforceEndpointConfig.EVENT_NAME` | `eventName` | `CamelSalesforceEventName`
+| `SalesforceEndpointConfig.EVENT_SCHEMA_ID` | `eventSchemaId` | `CamelSalesforceEventSchemaId`
+| `SalesforceEndpointConfig.EVENT_SCHEMA_FORMAT` | `eventSchemaFormat` | `CamelSalesforceEventSchemaFormat`
+| `SalesforceEndpointConfig.CONTENT_TYPE` | `contentType` | `CamelSalesforceContentType`
+| `SalesforceEndpointConfig.JOB_ID` | `jobId` | `CamelSalesforceJobId`
+| `SalesforceEndpointConfig.BATCH_ID` | `batchId` | `CamelSalesforceBatchId`
+| `SalesforceEndpointConfig.RESULT_ID` | `resultId` | `CamelSalesforceResultId`
+| `SalesforceEndpointConfig.QUERY_LOCATOR` | `queryLocator` | `CamelSalesforceQueryLocator`
+| `SalesforceEndpointConfig.LOCATOR` | `locator` | `CamelSalesforceLocator`
+| `SalesforceEndpointConfig.MAX_RECORDS` | `maxRecords` | `CamelSalesforceMaxRecords`
+| `SalesforceEndpointConfig.PK_CHUNKING` | `pkChunking` | `CamelSalesforcePkChunking`
+| `SalesforceEndpointConfig.PK_CHUNKING_CHUNK_SIZE` | `pkChunkingChunkSize` | `CamelSalesforcePkChunkingChunkSize`
+| `SalesforceEndpointConfig.PK_CHUNKING_PARENT` | `pkChunkingParent` | `CamelSalesforcePkChunkingParent`
+| `SalesforceEndpointConfig.PK_CHUNKING_START_ROW` | `pkChunkingStartRow` | `CamelSalesforcePkChunkingStartRow`
+| `SalesforceEndpointConfig.REPORT_ID` | `reportId` | `CamelSalesforceReportId`
+| `SalesforceEndpointConfig.INCLUDE_DETAILS` | `includeDetails` | `CamelSalesforceIncludeDetails`
+| `SalesforceEndpointConfig.REPORT_METADATA` | `reportMetadata` | `CamelSalesforceReportMetadata`
+| `SalesforceEndpointConfig.INSTANCE_ID` | `instanceId` | `CamelSalesforceInstanceId`
+| `SalesforceEndpointConfig.RAW_PATH` | `rawPath` | `CamelSalesforceRawPath`
+| `SalesforceEndpointConfig.RAW_METHOD` | `rawMethod` | `CamelSalesforceRawMethod`
+| `SalesforceEndpointConfig.RAW_QUERY_PARAMETERS` | `rawQueryParameters` | `CamelSalesforceRawQueryParameters`
+| `SalesforceEndpointConfig.RAW_HTTP_HEADERS` | `rawHttpHeaders` | `CamelSalesforceRawHttpHeaders`
+|===
+
+Routes that reference the constants symbolically (for example
+`setHeader(SalesforceEndpointConfig.SOBJECT_QUERY, ...)`) continue to work without
+changes. Routes that set the value as a *header* by its literal string (for example
+`setHeader("sObjectQuery", ...)`) must be updated to the new value
+(`setHeader("CamelSalesforceSObjectQuery", ...)`), or preferably switch to the
+symbolic constant. The `apexQueryParam.` header prefix is likewise renamed to
+`CamelSalesforceApexQueryParam.`, so a header such as `apexQueryParam.foo` must now
+be set as `CamelSalesforceApexQueryParam.foo`.
+
+The configuration-only options that are never read from a message header --
+`apiVersion`, `format`, `rawPayload`, `defaultReplayId`, `fallBackReplayId`,
+`initialReplayIdMap`, `replayPreset`, `pubSubDeserializeType`, `pubSubPojoClass`,
+`notFoundBehaviour` and `fallbackToLatestReplayId` -- are unchanged, as is the
+Approval API `approval` / `approval.<property>` mechanism (whose endpoint-option and
+header spellings are intentionally identical and bound to the `approval` endpoint
+parameter name).
+
+==== Behaviour change: cross-transport propagation
+
+Because the renamed header values now begin with `Camel`, they are filtered by the
+standard transport `HeaderFilterStrategy` (`HttpHeaderFilterStrategy`,
+`JmsHeaderFilterStrategy`, etc.) when crossing a transport boundary, by design --
+`Camel*` headers are framework-internal and are not propagated over the wire.
+
+Routes that bridge an external transport (HTTP, JMS, ...) into a `salesforce:`
+producer and let the sender choose, for example, the SOQL query, the target SObject
+or the Apex endpoint via these headers must carry those values in
+non-`Camel`-prefixed application headers and map them to the corresponding
+`SalesforceEndpointConfig` constants in the route between the transport `from` and
+the `salesforce:` `to`. As defence-in-depth, strip inbound Camel-internal headers
+arriving from untrusted producers with `removeHeaders("CamelSalesforce*")` (or the
+broader `removeHeaders("Camel*")`) before the producer.
+
 === camel-schematron - secure processing when compiling rules
 
 [.upgrade-impact-breaking]#Breaking#
@@ -1057,6 +1573,80 @@ that namespace are no longer propagated as `Exchange` headers. Routes that relie
 header names from inbound SOAP headers can supply a custom `headerFilterStrategy` (via the new
 `headerFilterStrategy` endpoint option) to restore the previous behaviour.
 
+=== camel-undertow - UndertowHeaderFilterStrategy filters websocket.* headers
+
+[.upgrade-impact-breaking]#Breaking#
+
+[NOTE]
+====
+The behaviour described in this section did not take effect in 4.14.8 on
+endpoint-configured routes. `UndertowEndpoint` defaulted its
+`headerFilterStrategy` to the base `HttpHeaderFilterStrategy` and pushed that
+into the `UndertowHttpBinding` it creates lazily, discarding the
+`UndertowHeaderFilterStrategy` this section describes. The filtering takes
+effect from 4.14.9 onwards; see the entry
+`camel-undertow - UndertowHeaderFilterStrategy is now the endpoint default`
+of the 4.14.9 section.
+====
+
+`UndertowHeaderFilterStrategy` now also filters the legacy `+websocket.*+`
+Exchange-header prefix (in addition to the `+Camel*+` / `+camel*+` /
+`+org.apache.camel.*+` prefixes it already filtered). This applies to both the
+in (wire -> exchange) and out (exchange -> wire) directions and follows the
+dedicated-filter-strategy shape used by CAMEL-23532 for
+`camel-vertx-websocket` / `camel-atmosphere-websocket` / `camel-iggy`.
+
+The constants in `UndertowConstants` (`CONNECTION_KEY`, `CONNECTION_KEY_LIST`,
+`SEND_TO_ALL`, `EVENT_TYPE`, `EVENT_TYPE_ENUM`, `CHANNEL`, `EXCHANGE`) keep
+their existing string values (`websocket.connectionKey`,
+`websocket.connectionKey.list`, `websocket.sendToAll`, etc.) because they are
+part of the undertow component's externally-visible API contract; routes
+referencing them (symbolically or by literal value) continue to work
+unchanged within an undertow route.
+
+The behaviour change applies at undertow's transport boundary:
+
+* Outbound (exchange -> wire): if an exchange ends up at an undertow producer
+  carrying an Exchange header whose name starts with `websocket.`, that
+  header will no longer be propagated onto the outbound HTTP/websocket
+  request as a wire-level header.
+* Inbound (wire -> exchange): if an undertow consumer receives a request
+  whose wire-level headers include a name starting with `websocket.`, that
+  header will no longer be mapped into the resulting Camel exchange.
+
+Note that the `HeaderFilterStrategy` only governs the transport boundary; it
+does not prevent cross-component header injection (for example, an
+`http -> undertow` route where the HTTP consumer maps an attacker-supplied
+`websocket.connectionKey` header into the exchange and the undertow producer
+then reads it via `in.getHeader(...)` to dispatch to a specific peer). For
+defence in depth at the trust boundary, route authors should explicitly strip
+these headers from untrusted inbound traffic, for example:
+
+._Java-only: stripping websocket headers from untrusted inbound traffic_
+[source,java]
+----
+from("jetty:http://0.0.0.0:8080/api")
+    .removeHeaders("websocket.*")
+    .to("undertow:ws://internal-broker/notifications");
+----
+
+Routes that intentionally relied on undertow mapping `websocket.*` wire
+headers in or out can supply a custom `headerFilterStrategy` endpoint option
+to restore the previous behaviour.
+
+=== camel-vertx-websocket - consumer filters WebSocket query and path parameters
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `vertx-websocket` consumer now applies a `HeaderFilterStrategy` to the WebSocket query and
+path parameters before mapping them into the Camel message headers. The new default
+`VertxWebsocketHeaderFilterStrategy` filters headers starting with `Camel` / `camel`
+(case-insensitive) in both the inbound and outbound directions, aligning the component with the
+rest of the Camel component catalog (`camel-coap`, `camel-kafka`, `camel-nats`, ...). A new
+`headerFilterStrategy` endpoint option is available; routes that relied on receiving
+`Camel`-prefixed header names from WebSocket query or path parameters can supply a custom
+`headerFilterStrategy` to restore the previous behaviour.
+
 === camel-web3j - header names renamed
 
 [.upgrade-impact-breaking]#Breaking#
@@ -1179,6 +1769,56 @@ callbacks via the new `webhookSecret` endpoint option. When set, event callbacks
 `X-Hub-Signature-256` HMAC-SHA256 signature is missing or invalid are rejected with HTTP 403; when
 the option is not set, behaviour is unchanged.
 
+=== camel-xmpp - default XmppHeaderFilterStrategy filters Camel headers
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The default `headerFilterStrategy` is now a new `XmppHeaderFilterStrategy` that filters headers
+starting with `Camel` / `camel` (case-insensitive) in both the inbound and outbound directions,
+aligning the component with the rest of the Camel component catalog (`camel-kafka`, `camel-mail`,
+`camel-coap`, `camel-google-pubsub`, ...). Routes that relied on passing through these header
+names from XMPP messages can supply a custom `headerFilterStrategy` to restore the previous
+behaviour.
+
+== Upgrading from 4.14.6 to 4.14.7
+
+No changes
+
+== Upgrading from 4.14.5 to 4.14.6
+
+=== camel-kafka - the consumers start after the CamelContext
+// upgrade-guide-change: own
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The Kafka consumers are now started after the `CamelContext` is fully started, and no longer during its startup. Camel
+therefore only receives messages from the Kafka brokers when all routes and services are ready.
+
+=== camel-platform-http-main - the default authenticationPath is /*
+
+[.upgrade-impact-breaking]#Breaking#
+
+When `authenticationEnabled` is set to `true` and no explicit `authenticationPath` is configured,
+the default authentication path is now `/*`. This means all subpaths under the configured context path
+are protected by authentication.
+
+Previously, the authentication path defaulted to the value of `path` (e.g. `/api`), which only covered
+that exact path. If you relied on this behavior and need selective path protection, set
+`authenticationPath` explicitly:
+
+[source,properties]
+----
+camel.server.authenticationPath=/secure/*
+----
+
+== Upgrading from 4.14.4 to 4.14.5
+
+No changes
+
+== Upgrading from 4.14.3 to 4.14.4
+
+No changes
+
 == Upgrading from 4.14.2 to 4.14.3
 
 === camel-tika - Tika 3, textMain removed from tikaParseOutputFormat
@@ -1196,7 +1836,7 @@ Upgraded to Tika v3, and removed `textMain` from `tikaParseOutputFormat` option.
 The kamelet component is now parsing endpoint parameters using _raw mode_ to ensure when using sensitive parameters
 such as access keys, passwords etc. they are not URI encoded.
 
-== Upgrading from 4.10.0 to 4.10.1
+== Upgrading from 4.14.0 to 4.14.1
 
 No changes
 
@@ -1254,130 +1894,11 @@ The default HTTP endpoints has changed in some management services as listed bel
 | /q/jolokia | /observe/jolokia
 |===
 
-=== camel-atmosphere-websocket - consumer filters WebSocket query parameters
-
-[.upgrade-impact-behavior]#Behavior change#
-
-The `atmosphere-websocket` consumer now applies the endpoint `HeaderFilterStrategy` to the
-WebSocket query parameters before mapping them into the Camel message headers. The inherited
-default `HttpHeaderFilterStrategy` filters headers starting with `Camel` / `camel`
-(case-insensitive). Routes that relied on receiving `Camel`-prefixed header names from WebSocket
-query parameters can supply a custom `headerFilterStrategy` to restore the previous behaviour.
-
-=== camel-aws2-sns - Sns2HeaderFilterStrategy also configures an inbound filter
-
-[.upgrade-impact-info]#Good to know#
-
-The outbound filter of `Sns2HeaderFilterStrategy` is unchanged: headers starting with `Camel` /
-`camel` (case-insensitive), `breadcrumbId` and `org.apache.camel.*` are not sent as SNS message attributes.
-The strategy now also configures the same inbound filter as `camel-aws2-sqs`, but this has no
-effect, as the `aws2-sns` component cannot consume messages.
-
-=== camel-aws2-sqs - Sqs2HeaderFilterStrategy filters inbound Camel headers
-
-[.upgrade-impact-behavior]#Behavior change#
-
-`Sqs2HeaderFilterStrategy` now also configures an inbound filter, as the other components do
-(`camel-kafka`, `camel-mail`, `camel-coap`, `camel-google-pubsub`, ...): headers starting with
-`Camel` / `camel` (case-insensitive) are no longer mapped from inbound SQS messages. The outbound
-filter is unchanged and still drops `breadcrumbId` and `org.apache.camel.*` as well; inbound, these two are
-still received. Routes that relied on receiving `Camel`-prefixed header names from inbound SQS
-messages can supply a custom `headerFilterStrategy` to restore the previous behaviour.
-
-=== camel-azure-storage-blob, camel-azure-storage-datalake - download contained within fileDir
-
-[.upgrade-impact-behavior]#Behavior change#
-
-When `fileDir` is configured, the Azure Storage Blob and DataLake consumers now ensure the downloaded
-local file stays within the configured directory, so a remote object name containing `../` sequences
-can no longer resolve to a path outside it. This is consistent with the containment already performed
-by the file-based consumers.
-
-Ordinary object names are unaffected. A name that resolves outside `fileDir` is now rejected with an
-`IllegalArgumentException`.
-
 === camel-consul - the nodeMeta and tags options are a String
 
 [.upgrade-impact-breaking]#Breaking#
 
 The nodeMeta and the tags parameter for camel-consul has been defined as String instead of List<String>. For the migration users will need to, eventually, define nodeMeta as a comma separated list of nodeMeta instead of a List or Set instance. For more information the related issue is CAMEL-17339.
-
-=== camel-cxf - operationName and operationNamespace header names renamed
-
-[.upgrade-impact-breaking]#Breaking#
-
-The Exchange header constants in `CxfConstants` (module `camel-cxf-common`, shared
-by `camel-cxf` and `camel-cxfrs`) have been renamed to follow the Camel naming
-convention used across the rest of the component catalog. The Java field names are
-unchanged; only the header string values have changed:
-
-[options="header"]
-|===
-| Constant | Previous value | New value
-| `CxfConstants.OPERATION_NAME` | `operationName` | `CamelCxfOperationName`
-| `CxfConstants.OPERATION_NAMESPACE` | `operationNamespace` | `CamelCxfOperationNamespace`
-|===
-
-Routes that reference the constant symbolically (for example
-`setHeader(CxfConstants.OPERATION_NAME, ...)`) continue to work without changes.
-Routes that set the header by its literal string value (for example
-`setHeader("operationName", ...)`) must be updated to use the new value
-(`setHeader("CamelCxfOperationName", ...)`).
-
-In particular, the documented `cxfrs` `SimpleConsumer` dispatch idiom that routes
-on the operation name by its literal header name must be updated:
-
-._Java-only: updating CXF operation name header reference_
-[source,java]
-----
-// before
-from("cxfrs:bean:rsServer?bindingStyle=SimpleConsumer")
-    .recipientList(simple("direct:${header.operationName}"));
-
-// after
-from("cxfrs:bean:rsServer?bindingStyle=SimpleConsumer")
-    .recipientList(simple("direct:${header.CamelCxfOperationName}"));
-----
-
-==== Behaviour change: cross-transport propagation of the operation header
-
-Because the renamed header value now begins with `Camel`, it is filtered by the
-standard transport `HeaderFilterStrategy` (`JmsHeaderFilterStrategy`,
-`HttpHeaderFilterStrategy`, etc.) when crossing a transport boundary, by design
-— `Camel*` headers are framework-internal and are not propagated over the wire.
-
-Routes that bridge an external transport (JMS, HTTP, ...) into a `cxf:` producer
-and select the SOAP operation from a header supplied by the sender must
-therefore carry the operation in a non-`Camel`-prefixed application header and
-map it to `CxfConstants.OPERATION_NAME` (`CamelCxfOperationName`) in the route
-between the transport `from` and the `cxf:` `to`:
-
-[source,xml]
-----
-<!-- before -->
-<route>
-    <from uri="jms:queue:bridge.cxf"/>
-    <to uri="cxf://bean:serviceEndpoint"/>
-</route>
-<!-- caller sets the header keyed by the pre-rename value:
-     setHeader("operationName", "greetMe") -->
-
-<!-- after -->
-<route>
-    <from uri="jms:queue:bridge.cxf"/>
-    <setHeader name="CamelCxfOperationName">
-        <simple>${header.operationName}</simple>
-    </setHeader>
-    <to uri="cxf://bean:serviceEndpoint"/>
-</route>
-<!-- caller sets a non-Camel-prefixed application carrier header (any name
-     that is not stripped by the transport HeaderFilterStrategy works);
-     the route restores the CXF operation header after the transport hop. -->
-----
-
-The same pattern applies to HTTP-based bridges (`platform-http`/`jetty`/`netty
--http`/`http` -> `cxf:`) and any other transport whose default
-`HeaderFilterStrategy` filters `Camel*` headers.
 
 === camel-dapr - the configKeys option is a String
 
@@ -1385,288 +1906,17 @@ The same pattern applies to HTTP-based bridges (`platform-http`/`jetty`/`netty
 
 The configKeys parameter for camel-dapr has been defined as String instead of List<String>. For the migration users will need to, eventually, define configKeys as a comma separated list of config Keys instead of a List instance. For more information the related issue is CAMEL-17339.
 
-=== camel-dns - header names renamed
-
-[.upgrade-impact-breaking]#Breaking#
-
-The Exchange header constants in `DnsConstants` have been renamed to follow the
-Camel naming convention used across the rest of the component catalog. The Java
-field names are unchanged; only the header string values have changed:
-
-[options="header"]
-|===
-| Constant | Previous value | New value
-| `DnsConstants.DNS_CLASS`  | `dns.class`  | `CamelDnsClass`
-| `DnsConstants.DNS_NAME`   | `dns.name`   | `CamelDnsName`
-| `DnsConstants.DNS_DOMAIN` | `dns.domain` | `CamelDnsDomain`
-| `DnsConstants.DNS_SERVER` | `dns.server` | `CamelDnsServer`
-| `DnsConstants.DNS_TYPE`   | `dns.type`   | `CamelDnsType`
-| `DnsConstants.TERM`       | `term`       | `CamelDnsTerm`
-|===
-
-Routes that reference the constant symbolically (for example
-`setHeader(DnsConstants.DNS_SERVER, ...)`) continue to work without changes.
-Routes that set the header by its literal string value (for example
-`setHeader("dns.server", ...)` or `setHeader("term", ...)`) must be updated to
-use the new value:
-
-._Java-only: updating DNS header literal string values_
-[source,java]
-----
-// before
-from("direct:start")
-    .setHeader("dns.name", constant("www.example.com"))
-    .setHeader("dns.type", constant("A"))
-    .to("dns:lookup");
-
-// after
-from("direct:start")
-    .setHeader("CamelDnsName", constant("www.example.com"))
-    .setHeader("CamelDnsType", constant("A"))
-    .to("dns:lookup");
-----
-
-==== Behaviour change: cross-transport propagation of dns.* headers
-
-Because the renamed header values now begin with `Camel`, they are filtered by
-the standard transport `HeaderFilterStrategy` (`JmsHeaderFilterStrategy`,
-`HttpHeaderFilterStrategy`, etc.) when crossing a transport boundary, by design
-— `Camel*` headers are framework-internal and are not propagated over the wire.
-
-Routes that bridge an external transport (HTTP, JMS, ...) into a `dns:`
-producer and let the sender choose the DNS operation parameters via headers
-must therefore carry those parameters in non-`Camel`-prefixed application
-headers and map them to the corresponding `DnsConstants` value in the route
-between the transport `from` and the `dns:` `to`. Allowing untrusted senders
-to drive `DnsConstants.DNS_SERVER` (the recursive resolver target in
-`dns:dig`) without such a mapping step is not the intended use of the
-component.
-
 === camel-google-calendar, camel-google-drive, camel-google-mail, camel-google-sheets - scopes option is a String
 
 [.upgrade-impact-breaking]#Breaking#
 
 The scopes parameter for camel-google-calendar, camel-google-calendar-streams, camel-google-drive, camel-google-mail, camel-google-mail-streams and camel-google-sheets-streams has been defined as String instead of Collection<String>. For the migration users will need to, eventually, define scopes as a comma separated list of scopes instead of a Collection instance. For more information the related issue is CAMEL-22247.
 
-=== camel-google-storage - downloads are confined to the configured directory
-
-[.upgrade-impact-behavior]#Behavior change#
-
-When the consumer is configured with `downloadFileName` pointing at a directory, the
-remote object name is appended to that directory to build the local file to write.
-The resolved path is now verified to stay within the configured directory, and an
-`IllegalArgumentException` is thrown if it does not.
-
-Object names are still allowed to contain `/` and are mapped to sub-directories of the
-download directory as before, so nested object names keep working unchanged. Only names
-that resolve outside the configured directory are rejected.
-
-If `downloadFileName` is configured with an expression (i.e. it contains `$`), the local
-path is built by that expression as before and is not subject to this check.
-
-=== camel-huawei-dms - the availableZones option is a String
+=== camel-huaweicloud-dms - the availableZones option is a String
 
 [.upgrade-impact-breaking]#Breaking#
 
 The availableZones parameter for camel-huawei-dms has been defined as String instead of List<String>. For the migration users will need to, eventually, define availableZones as a comma separated list of available zones instead of a List instance. For more information the related issue is CAMEL-17339.
-
-=== camel-jgroups - header names renamed
-
-[.upgrade-impact-breaking]#Breaking#
-
-The Exchange header constants in `JGroupsConstants` have been renamed to follow
-the Camel naming convention used across the rest of the component catalog. The
-Java field names are unchanged; only the header string values have changed:
-
-[options="header"]
-|===
-| Constant | Previous value | New value
-| `JGroupsConstants.HEADER_JGROUPS_CHANNEL_ADDRESS` | `JGROUPS_CHANNEL_ADDRESS` | `CamelJGroupsChannelAddress`
-| `JGroupsConstants.HEADER_JGROUPS_DEST` | `JGROUPS_DEST` | `CamelJGroupsDest`
-| `JGroupsConstants.HEADER_JGROUPS_SRC` | `JGROUPS_SRC` | `CamelJGroupsSrc`
-| `JGroupsConstants.HEADER_JGROUPS_ORIGINAL_MESSAGE` | `JGROUPS_ORIGINAL_MESSAGE` | `CamelJGroupsOriginalMessage`
-|===
-
-This is a breaking change for routes that read or write these headers by
-their literal string value. Routes that reference the constant symbolically
-(for example `setHeader(JGroupsConstants.HEADER_JGROUPS_DEST, ...)`) continue
-to work without changes. Routes that set the header by its literal string
-value (for example `setHeader("JGROUPS_DEST", ...)`) must be updated to use
-the new value (`setHeader("CamelJGroupsDest", ...)`).
-
-=== camel-kafka - header names renamed
-
-[.upgrade-impact-breaking]#Breaking#
-
-The Exchange header constants in `KafkaConstants` used header values in the
-lowercase / dotted `kafka.*` namespace, outside the `Camel` namespace, and were
-therefore not filtered by the default `HeaderFilterStrategy` on upstream HTTP /
-REST consumers. They have been renamed to follow the Camel naming convention
-used across the rest of the component catalog. The Java field names are
-unchanged; only the header string values have changed:
-
-[options="header"]
-|===
-| Constant | Previous value | New value
-| `KafkaConstants.PARTITION_KEY` | `kafka.PARTITION_KEY` | `CamelKafkaPartitionKey`
-| `KafkaConstants.PARTITION` | `kafka.PARTITION` | `CamelKafkaPartition`
-| `KafkaConstants.KEY` | `kafka.KEY` | `CamelKafkaKey`
-| `KafkaConstants.TOPIC` | `kafka.TOPIC` | `CamelKafkaTopic`
-| `KafkaConstants.OVERRIDE_TOPIC` | `kafka.OVERRIDE_TOPIC` | `CamelKafkaOverrideTopic`
-| `KafkaConstants.OFFSET` | `kafka.OFFSET` | `CamelKafkaOffset`
-| `KafkaConstants.HEADERS` | `kafka.HEADERS` | `CamelKafkaHeaders`
-| `KafkaConstants.LAST_RECORD_BEFORE_COMMIT` | `kafka.LAST_RECORD_BEFORE_COMMIT` | `CamelKafkaLastRecordBeforeCommit`
-| `KafkaConstants.LAST_POLL_RECORD` | `kafka.LAST_POLL_RECORD` | `CamelKafkaLastPollRecord`
-| `KafkaConstants.TIMESTAMP` | `kafka.TIMESTAMP` | `CamelKafkaTimestamp`
-| `KafkaConstants.OVERRIDE_TIMESTAMP` | `kafka.OVERRIDE_TIMESTAMP` | `CamelKafkaOverrideTimestamp`
-| `KafkaConstants.KAFKA_RECORD_META` | `kafka.RECORD_META` | `CamelKafkaRecordMeta`
-|===
-
-`KafkaConstants.MANUAL_COMMIT` was already `Camel`-prefixed
-(`CamelKafkaManualCommit`) and is unchanged.
-
-Routes that reference the constants symbolically (for example
-`setHeader(KafkaConstants.OVERRIDE_TOPIC, ...)`) continue to work without
-changes. Routes that set or read the headers by their literal string values
-(for example `setHeader("kafka.OVERRIDE_TOPIC", ...)` or Simple expressions such
-as `${headers[kafka.TOPIC]}`) must be updated to use the new values:
-
-._Java-only: updating Kafka header literal string values_
-[source,java]
-----
-// before
-from("platform-http:/api/events")
-    .setHeader("kafka.OVERRIDE_TOPIC", constant("events.topic"))
-    .to("kafka:default?brokers=localhost:9092");
-
-// after
-from("platform-http:/api/events")
-    .setHeader(KafkaConstants.OVERRIDE_TOPIC, constant("events.topic"))
-    .to("kafka:default?brokers=localhost:9092");
-----
-
-The generated Endpoint DSL header accessors on `KafkaEndpointBuilderFactory`
-keep their method names (`kafkaOverrideTopic()`, `kafkaTopic()`,
-`kafkaPartitionKey()`, ...); only the returned string value reflects the new
-`CamelKafka*` convention.
-
-==== Behaviour change: cross-transport propagation of kafka.* headers
-
-Because the renamed header values now begin with `Camel`, they are filtered by
-the standard transport `HeaderFilterStrategy` (`HttpHeaderFilterStrategy`,
-`JmsHeaderFilterStrategy`, etc.) when crossing a transport boundary, by design
-— `Camel*` headers are framework-internal and are not propagated over the wire.
-
-Routes that bridge an external transport (HTTP, JMS, ...) into a `kafka:`
-producer and let the sender choose the destination topic via the
-`kafka.OVERRIDE_TOPIC` header must therefore carry that value in a
-non-`Camel`-prefixed application header and map it to
-`KafkaConstants.OVERRIDE_TOPIC` in the route between the transport `from` and
-the `kafka:` `to`. Allowing untrusted senders to drive
-`KafkaConstants.OVERRIDE_TOPIC` (which redirects the producer's target topic)
-without such a mapping step is not the intended use of the component.
-
-=== camel-nats - default NatsHeaderFilterStrategy filters Camel headers
-
-[.upgrade-impact-behavior]#Behavior change#
-
-The default `headerFilterStrategy` is now a new `NatsHeaderFilterStrategy` that filters headers
-starting with `Camel` / `camel` (case-insensitive) in both the inbound and outbound directions,
-aligning the component with the rest of the Camel component catalog (`camel-kafka`, `camel-mail`,
-`camel-coap`, `camel-google-pubsub`, ...). Routes that relied on passing through these header
-names from NATS messages can supply a custom `headerFilterStrategy` to restore the previous
-behaviour.
-
-=== camel-salesforce - header names renamed
-
-[.upgrade-impact-breaking]#Breaking#
-
-The Exchange header constants in `SalesforceEndpointConfig` have been renamed to
-follow the Camel naming convention used across the rest of the component catalog,
-so that they are governed by the default `HeaderFilterStrategy` (which only filters
-`Camel`/`camel`-prefixed headers). The Java field names are unchanged; only the
-header string values have changed.
-
-These parameters are dual-use: they can be supplied either as endpoint options (for
-example `salesforce:query?sObjectQuery=...`) or as message headers. *The endpoint
-option spelling is unchanged* -- only the *header* name has changed.
-
-[options="header"]
-|===
-| Constant | Previous value | New value
-| `SalesforceEndpointConfig.SOBJECT_NAME` | `sObjectName` | `CamelSalesforceSObjectName`
-| `SalesforceEndpointConfig.SOBJECT_ID` | `sObjectId` | `CamelSalesforceSObjectId`
-| `SalesforceEndpointConfig.SOBJECT_IDS` | `sObjectIds` | `CamelSalesforceSObjectIds`
-| `SalesforceEndpointConfig.SOBJECT_FIELDS` | `sObjectFields` | `CamelSalesforceSObjectFields`
-| `SalesforceEndpointConfig.SOBJECT_EXT_ID_NAME` | `sObjectIdName` | `CamelSalesforceSObjectIdName`
-| `SalesforceEndpointConfig.SOBJECT_EXT_ID_VALUE` | `sObjectIdValue` | `CamelSalesforceSObjectIdValue`
-| `SalesforceEndpointConfig.SOBJECT_BLOB_FIELD_NAME` | `sObjectBlobFieldName` | `CamelSalesforceSObjectBlobFieldName`
-| `SalesforceEndpointConfig.SOBJECT_CLASS` | `sObjectClass` | `CamelSalesforceSObjectClass`
-| `SalesforceEndpointConfig.SOBJECT_QUERY` | `sObjectQuery` | `CamelSalesforceSObjectQuery`
-| `SalesforceEndpointConfig.STREAM_QUERY_RESULT` | `streamQueryResult` | `CamelSalesforceStreamQueryResult`
-| `SalesforceEndpointConfig.SOBJECT_SEARCH` | `sObjectSearch` | `CamelSalesforceSObjectSearch`
-| `SalesforceEndpointConfig.APEX_METHOD` | `apexMethod` | `CamelSalesforceApexMethod`
-| `SalesforceEndpointConfig.APEX_URL` | `apexUrl` | `CamelSalesforceApexUrl`
-| `SalesforceEndpointConfig.APEX_QUERY_PARAM_PREFIX` | `apexQueryParam.` | `CamelSalesforceApexQueryParam.`
-| `SalesforceEndpointConfig.COMPOSITE_METHOD` | `compositeMethod` | `CamelSalesforceCompositeMethod`
-| `SalesforceEndpointConfig.LIMIT` | `limit` | `CamelSalesforceLimit`
-| `SalesforceEndpointConfig.ALL_OR_NONE` | `allOrNone` | `CamelSalesforceAllOrNone`
-| `SalesforceEndpointConfig.EVENT_NAME` | `eventName` | `CamelSalesforceEventName`
-| `SalesforceEndpointConfig.EVENT_SCHEMA_ID` | `eventSchemaId` | `CamelSalesforceEventSchemaId`
-| `SalesforceEndpointConfig.EVENT_SCHEMA_FORMAT` | `eventSchemaFormat` | `CamelSalesforceEventSchemaFormat`
-| `SalesforceEndpointConfig.CONTENT_TYPE` | `contentType` | `CamelSalesforceContentType`
-| `SalesforceEndpointConfig.JOB_ID` | `jobId` | `CamelSalesforceJobId`
-| `SalesforceEndpointConfig.BATCH_ID` | `batchId` | `CamelSalesforceBatchId`
-| `SalesforceEndpointConfig.RESULT_ID` | `resultId` | `CamelSalesforceResultId`
-| `SalesforceEndpointConfig.QUERY_LOCATOR` | `queryLocator` | `CamelSalesforceQueryLocator`
-| `SalesforceEndpointConfig.LOCATOR` | `locator` | `CamelSalesforceLocator`
-| `SalesforceEndpointConfig.MAX_RECORDS` | `maxRecords` | `CamelSalesforceMaxRecords`
-| `SalesforceEndpointConfig.PK_CHUNKING` | `pkChunking` | `CamelSalesforcePkChunking`
-| `SalesforceEndpointConfig.PK_CHUNKING_CHUNK_SIZE` | `pkChunkingChunkSize` | `CamelSalesforcePkChunkingChunkSize`
-| `SalesforceEndpointConfig.PK_CHUNKING_PARENT` | `pkChunkingParent` | `CamelSalesforcePkChunkingParent`
-| `SalesforceEndpointConfig.PK_CHUNKING_START_ROW` | `pkChunkingStartRow` | `CamelSalesforcePkChunkingStartRow`
-| `SalesforceEndpointConfig.REPORT_ID` | `reportId` | `CamelSalesforceReportId`
-| `SalesforceEndpointConfig.INCLUDE_DETAILS` | `includeDetails` | `CamelSalesforceIncludeDetails`
-| `SalesforceEndpointConfig.REPORT_METADATA` | `reportMetadata` | `CamelSalesforceReportMetadata`
-| `SalesforceEndpointConfig.INSTANCE_ID` | `instanceId` | `CamelSalesforceInstanceId`
-| `SalesforceEndpointConfig.RAW_PATH` | `rawPath` | `CamelSalesforceRawPath`
-| `SalesforceEndpointConfig.RAW_METHOD` | `rawMethod` | `CamelSalesforceRawMethod`
-| `SalesforceEndpointConfig.RAW_QUERY_PARAMETERS` | `rawQueryParameters` | `CamelSalesforceRawQueryParameters`
-| `SalesforceEndpointConfig.RAW_HTTP_HEADERS` | `rawHttpHeaders` | `CamelSalesforceRawHttpHeaders`
-|===
-
-Routes that reference the constants symbolically (for example
-`setHeader(SalesforceEndpointConfig.SOBJECT_QUERY, ...)`) continue to work without
-changes. Routes that set the value as a *header* by its literal string (for example
-`setHeader("sObjectQuery", ...)`) must be updated to the new value
-(`setHeader("CamelSalesforceSObjectQuery", ...)`), or preferably switch to the
-symbolic constant. The `apexQueryParam.` header prefix is likewise renamed to
-`CamelSalesforceApexQueryParam.`, so a header such as `apexQueryParam.foo` must now
-be set as `CamelSalesforceApexQueryParam.foo`.
-
-The configuration-only options that are never read from a message header --
-`apiVersion`, `format`, `rawPayload`, `defaultReplayId`, `fallBackReplayId`,
-`initialReplayIdMap`, `replayPreset`, `pubSubDeserializeType`, `pubSubPojoClass`,
-`notFoundBehaviour` and `fallbackToLatestReplayId` -- are unchanged, as is the
-Approval API `approval` / `approval.<property>` mechanism (whose endpoint-option and
-header spellings are intentionally identical and bound to the `approval` endpoint
-parameter name).
-
-==== Behaviour change: cross-transport propagation
-
-Because the renamed header values now begin with `Camel`, they are filtered by the
-standard transport `HeaderFilterStrategy` (`HttpHeaderFilterStrategy`,
-`JmsHeaderFilterStrategy`, etc.) when crossing a transport boundary, by design --
-`Camel*` headers are framework-internal and are not propagated over the wire.
-
-Routes that bridge an external transport (HTTP, JMS, ...) into a `salesforce:`
-producer and let the sender choose, for example, the SOQL query, the target SObject
-or the Apex endpoint via these headers must carry those values in
-non-`Camel`-prefixed application headers and map them to the corresponding
-`SalesforceEndpointConfig` constants in the route between the transport `from` and
-the `salesforce:` `to`. As defence-in-depth, strip inbound Camel-internal headers
-arriving from untrusted producers with `removeHeaders("CamelSalesforce*")` (or the
-broader `removeHeaders("Camel*")`) before the producer.
 
 === camel-spring-batch - jobLauncher and jobRegistry are autowired
 
@@ -1674,114 +1924,6 @@ broader `removeHeaders("Camel*")`) before the producer.
 
 The `jobLauncher` and `jobRegistry` is now autowired on the component if there is a single instance pre-configured in the application.
 This avoids having to wire this into the Camel component or endpoints.
-
-=== camel-undertow - UndertowHeaderFilterStrategy filters websocket.* headers
-
-[.upgrade-impact-breaking]#Breaking#
-
-[NOTE]
-====
-The behaviour described in this section did not take effect in 4.14.8 on
-endpoint-configured routes. `UndertowEndpoint` defaulted its
-`headerFilterStrategy` to the base `HttpHeaderFilterStrategy` and pushed that
-into the `UndertowHttpBinding` it creates lazily, discarding the
-`UndertowHeaderFilterStrategy` this section describes. The filtering takes
-effect from 4.14.9 onwards; see the
-`camel-undertow - UndertowHeaderFilterStrategy is now the endpoint default`
-entry below.
-====
-
-`UndertowHeaderFilterStrategy` now also filters the legacy `+websocket.*+`
-Exchange-header prefix (in addition to the `+Camel*+` / `+camel*+` /
-`+org.apache.camel.*+` prefixes it already filtered). This applies to both the
-in (wire -> exchange) and out (exchange -> wire) directions and follows the
-dedicated-filter-strategy shape used by CAMEL-23532 for
-`camel-vertx-websocket` / `camel-atmosphere-websocket` / `camel-iggy`.
-
-The constants in `UndertowConstants` (`CONNECTION_KEY`, `CONNECTION_KEY_LIST`,
-`SEND_TO_ALL`, `EVENT_TYPE`, `EVENT_TYPE_ENUM`, `CHANNEL`, `EXCHANGE`) keep
-their existing string values (`websocket.connectionKey`,
-`websocket.connectionKey.list`, `websocket.sendToAll`, etc.) because they are
-part of the undertow component's externally-visible API contract; routes
-referencing them (symbolically or by literal value) continue to work
-unchanged within an undertow route.
-
-The behaviour change applies at undertow's transport boundary:
-
-* Outbound (exchange -> wire): if an exchange ends up at an undertow producer
-  carrying an Exchange header whose name starts with `websocket.`, that
-  header will no longer be propagated onto the outbound HTTP/websocket
-  request as a wire-level header.
-* Inbound (wire -> exchange): if an undertow consumer receives a request
-  whose wire-level headers include a name starting with `websocket.`, that
-  header will no longer be mapped into the resulting Camel exchange.
-
-Note that the `HeaderFilterStrategy` only governs the transport boundary; it
-does not prevent cross-component header injection (for example, an
-`http -> undertow` route where the HTTP consumer maps an attacker-supplied
-`websocket.connectionKey` header into the exchange and the undertow producer
-then reads it via `in.getHeader(...)` to dispatch to a specific peer). For
-defence in depth at the trust boundary, route authors should explicitly strip
-these headers from untrusted inbound traffic, for example:
-
-._Java-only: stripping websocket headers from untrusted inbound traffic_
-[source,java]
-----
-from("jetty:http://0.0.0.0:8080/api")
-    .removeHeaders("websocket.*")
-    .to("undertow:ws://internal-broker/notifications");
-----
-
-Routes that intentionally relied on undertow mapping `websocket.*` wire
-headers in or out can supply a custom `headerFilterStrategy` endpoint option
-to restore the previous behaviour.
-
-=== camel-undertow - UndertowHeaderFilterStrategy is now the endpoint default
-
-[.upgrade-impact-behavior]#Behavior change#
-
-`UndertowEndpoint` defaulted its `headerFilterStrategy` to the base
-`HttpHeaderFilterStrategy`, and pushed that strategy into the `DefaultUndertowHttpBinding`
-it creates lazily, overwriting the `UndertowHeaderFilterStrategy` that the binding installs
-in its own constructor. The undertow-specific filtering was therefore not applied on
-endpoint-configured routes.
-
-The endpoint now defaults to `UndertowHeaderFilterStrategy`, which makes two already
-documented behaviours take effect:
-
-* The legacy `websocket.*` Exchange-header prefix, added to the in and out filters in
-  4.14.8 / 4.18.3 / 4.21.0 (see above), is now filtered at the undertow
-  transport boundary as described there.
-* Header names that undertow does not accept (those for which
-  `io.undertow.util.HttpString.tryFromString` returns `null`) are skipped when mapping
-  external headers in, rather than being mapped onto the message.
-
-Ordinary application headers are unaffected, and Rest DSL consumers already used an
-undertow-specific strategy (`UndertowRestHeaderFilterStrategy`) so their behaviour does not
-change. Routes that relied on `websocket.*` headers crossing the undertow boundary in either
-direction, and routes that relied on undertow-invalid header names being mapped, can restore
-the previous behaviour by configuring `headerFilterStrategy` explicitly on the endpoint:
-
-[source,java]
-----
-from("undertow:http://0.0.0.0:8080/foo?headerFilterStrategy=#myStrategy")
-----
-
-Routes that already supply a custom `headerFilterStrategy` or a custom `undertowHttpBinding`
-are unaffected.
-
-=== camel-vertx-websocket - consumer filters WebSocket query and path parameters
-
-[.upgrade-impact-behavior]#Behavior change#
-
-The `vertx-websocket` consumer now applies a `HeaderFilterStrategy` to the WebSocket query and
-path parameters before mapping them into the Camel message headers. The new default
-`VertxWebsocketHeaderFilterStrategy` filters headers starting with `Camel` / `camel`
-(case-insensitive) in both the inbound and outbound directions, aligning the component with the
-rest of the Camel component catalog (`camel-coap`, `camel-kafka`, `camel-nats`, ...). A new
-`headerFilterStrategy` endpoint option is available; routes that relied on receiving
-`Camel`-prefixed header names from WebSocket query or path parameters can supply a custom
-`headerFilterStrategy` to restore the previous behaviour.
 
 === camel-weather - the ids option is a String
 
@@ -1794,17 +1936,6 @@ The ids parameter for camel-weather has been defined as String instead of List<S
 [.upgrade-impact-breaking]#Breaking#
 
 The addresses, privateFor and Topics parameters for camel-web3j have been defined as String instead of List<String>. For the migration users will need to, eventually, define addresses, privateFor or topics  as a comma separated list of addresses, privateFor or topics instead of a List instance. For more information the related issue is CAMEL-17339.
-
-=== camel-xmpp - default XmppHeaderFilterStrategy filters Camel headers
-
-[.upgrade-impact-behavior]#Behavior change#
-
-The default `headerFilterStrategy` is now a new `XmppHeaderFilterStrategy` that filters headers
-starting with `Camel` / `camel` (case-insensitive) in both the inbound and outbound directions,
-aligning the component with the rest of the Camel component catalog (`camel-kafka`, `camel-mail`,
-`camel-coap`, `camel-google-pubsub`, ...). Routes that relied on passing through these header
-names from XMPP messages can supply a custom `headerFilterStrategy` to restore the previous
-behaviour.
 
 === Camel CLI - Java 21 by default, and export changes
 

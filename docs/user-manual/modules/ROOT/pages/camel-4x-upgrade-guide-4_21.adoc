@@ -73,7 +73,7 @@ uses a custom O(1) hash table with zero-allocation lookups and header key dedupl
 cedarsoftware `java-util` dependency unnecessary. Simply remove the `camel-headersmap` dependency from your
 project — the core implementation now provides equivalent or better performance.
 
-=== camel-iec-60870 - deprecated
+=== camel-iec60870 - deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
 
@@ -2600,7 +2600,7 @@ to restore the previous behaviour.
 
 Some deprecated API usage has been removed from the camel-vertx components to help make the future transition to Vert.x 5 simpler.
 
-==== camel-vertx-websocket clientOptions type changed from HttpClientOptions to WebSocketClientOptions
+==== camel-vertx-websocket - clientOptions type changed from HttpClientOptions to WebSocketClientOptions
 
 The `clientOptions` configuration property on the `vertx-websocket` endpoint has changed type from `io.vertx.core.http.HttpClientOptions` to `io.vertx.core.http.WebSocketClientOptions`. 
 Both classes share the same base class (`ClientOptionsBase`) so SSL, proxy, and timeout options carry over. 
@@ -2868,13 +2868,13 @@ the matching `*_doc` tool. The default `limit` for `camel_catalog_components` an
 `camel_catalog_dataformats` is also lowered from 50 to 20; pass an explicit `limit` to restore the
 previous behaviour.
 
-==== camel-jbang plugin commands
+==== Camel CLI - camel plugin get --all is deprecated
 
 The `camel plugin get --all` option is deprecated. Use the new `camel plugin list` command instead,
 which lists all available plugins (installed, bundled, and known 3rd party).
 The `camel plugin get` command now only shows installed plugins.
 
-==== camel-jbang plugins
+==== Camel CLI - plugins are loaded lazily
 
 Plugins are now loaded lazily. Built-in commands that do not consume plugins
 (for example `camel get`, `camel version`, `camel ps`, `camel stop`) skip plugin
