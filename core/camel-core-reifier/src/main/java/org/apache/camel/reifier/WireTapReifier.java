@@ -84,7 +84,13 @@ public class WireTapReifier extends ToDynamicReifier<WireTapDefinition<?>> {
             dynamicSendProcessor.setPattern(ExchangePattern.InOnly);
         } else {
             // static so we can use a plain send processor
-            Endpoint endpoint = CamelContextHelper.resolveEndpoint(camelContext, uri, null);
+            Endpoint endpoint;
+            if (definition.getEndpointProducerBuilder() != null) {
+                // the builder binds its object-valued options, as for to
+                endpoint = definition.getEndpointProducerBuilder().resolve(camelContext);
+            } else {
+                endpoint = CamelContextHelper.resolveEndpoint(camelContext, uri, null);
+            }
             LineNumberAware.trySetLineNumberAware(endpoint, definition);
             sendProcessor = new SendProcessor(endpoint);
             sendProcessor.setVariableSend(parseString(definition.getVariableSend()));

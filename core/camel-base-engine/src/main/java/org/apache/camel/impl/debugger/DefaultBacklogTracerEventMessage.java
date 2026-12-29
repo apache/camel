@@ -72,6 +72,9 @@ public final class DefaultBacklogTracerEventMessage implements BacklogTracerEven
     private volatile JsonObject exceptionAsJsonObject;
     private volatile String exceptionAsXml;
     private volatile String exceptionAsJSon;
+    // how many calls the exchange had made when it entered the route, and those it made in the route
+    private int callsStart;
+    private JsonArray calls;
     private long duration;
     private boolean done;
 
@@ -254,6 +257,19 @@ public final class DefaultBacklogTracerEventMessage implements BacklogTracerEven
     @Override
     public boolean hasException() {
         return exception != null;
+    }
+
+    public int getCallsStart() {
+        return callsStart;
+    }
+
+    public void setCallsStart(int callsStart) {
+        this.callsStart = callsStart;
+    }
+
+    /** The calls to external systems made in the route, on its last event (see {@link BacklogTracerCalls}). */
+    public void setCalls(JsonArray calls) {
+        this.calls = calls;
     }
 
     @Override
@@ -687,6 +703,9 @@ public final class DefaultBacklogTracerEventMessage implements BacklogTracerEven
             jo.put("endpointService", es);
         }
         jo.put("message", data.getMap("message"));
+        if (calls != null) {
+            jo.put("calls", calls);
+        }
         if (exception != null) {
             if (exceptionAsJsonObject == null) {
                 try {

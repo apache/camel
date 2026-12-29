@@ -28,6 +28,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlTransient;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.NamedNode;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
@@ -74,6 +75,11 @@ public class OnFallbackDefinition extends OptionalIdentifiedDefinition<OnFallbac
     @Override
     public OnFallbackDefinition copyDefinition() {
         return new OnFallbackDefinition(this);
+    }
+
+    @Override
+    public List<NamedNode> getChildren() {
+        return new ArrayList<>(outputs);
     }
 
     public List<ProcessorDefinition<?>> getOutputs() {

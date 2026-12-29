@@ -94,14 +94,23 @@ public class RouteDiagramRenderer {
               + ":card=#ffffff:cardBorder=#d0d7de:cardText=#1f2328:cardDetail=#59636e"
               + ":warning=#d4a72c:warningBg=#fff8c5:warningText=#7d4e00:badgeText=#1f2328";
 
+    // for documentation: the cards and the blocks are tinted with the color of the kind of step
+    private static final String COLORFUL_COLORS
+            = "bg=#ffffff:text=#ffffff:arrow=#6b7280:label=#211c17:from=#1a8f4c:to=#1769e0:eip=#7c3aed"
+              + ":choice=#c2620a:default=#475569:transform=#0e7f84:processor=#c42d7c"
+              + ":card=#ffffff:cardBorder=#d0d7de:cardText=#211c17:cardDetail=#3f4753:tint=12"
+              + ":warning=#d4a72c:warningBg=#fff8c5:warningText=#7d4e00:badgeText=#1f2328";
+
     private static final Map<String, String> COLOR_PRESETS = Map.of(
             "dark", DARK_COLORS,
+            "colorful", COLORFUL_COLORS,
             "light", LIGHT_COLORS,
             "transparent", TRANSPARENT_COLORS);
 
     /** The size of the icon inside its circle on a card. */
     private static final int CARD_ICON_GLYPH = 14 * SCALE;
     private static final float CARD_ICON_STROKE_WIDTH = 1.4f * SCALE;
+    private static final int ENDPOINT_ICON = 15 * SCALE;
     private static final Color CARD_SHADOW = new Color(0, 0, 0, 22);
     private static final Color CARD_SHADOW_SOFT = new Color(0, 0, 0, 10);
 
@@ -165,10 +174,11 @@ public class RouteDiagramRenderer {
         private Color warningBg;
         private Color warningText;
         private Color badgeText;
+        private int tint;
 
         /**
-         * The colors of a theme: a preset (dark, light, transparent) or a spec of {@code key=color} pairs separated by
-         * colons, on top of the dark theme.
+         * The colors of a theme: a preset (dark, light, colorful, transparent) or a spec of {@code key=color} pairs
+         * separated by colons, on top of the dark theme.
          */
         public static DiagramColors parse(String spec) {
             // no spec is the dark theme (the presets are an immutable map, which cannot look up null)
@@ -209,7 +219,16 @@ public class RouteDiagramRenderer {
             c.warningBg = parseColor(map.getOrDefault("warningBg", "#272115"));
             c.warningText = parseColor(map.getOrDefault("warningText", "#e3b341"));
             c.badgeText = parseColor(map.getOrDefault("badgeText", "#1f2328"));
+            c.tint = parseTint(map.get("tint"));
             return c;
+        }
+
+        private static int parseTint(String value) {
+            try {
+                return value == null ? 0 : Math.max(0, Math.min(100, Integer.parseInt(value.trim())));
+            } catch (NumberFormatException e) {
+                return 0;
+            }
         }
 
         private static Color parseColor(String value) {
@@ -312,6 +331,14 @@ public class RouteDiagramRenderer {
 
         public Color getWarningText() {
             return warningText;
+        }
+
+        /**
+         * How much of the color of the kind of step is in the background of its card, in percent, and half of it in the
+         * background of its block; 0 for cards without a tint.
+         */
+        public int getTint() {
+            return tint;
         }
 
         public Color getBadgeText() {
@@ -609,6 +636,15 @@ public class RouteDiagramRenderer {
 
     private void drawScopeBox(Graphics2D g, LayoutNode scopeNode, DiagramColors colors) {
         Bounds box = scopeBox(scopeNode);
+        if (colors.getTint() > 0) {
+            Color kind = getNodeColor(scopeNode.type, colors);
+            g.setColor(mix(colors.getCardBg(), kind, colors.getTint() / 2));
+            g.fillRoundRect(box.minX, box.minY, box.maxX - box.minX, box.maxY - box.minY, ARC, ARC);
+            g.setColor(new Color(kind.getRed(), kind.getGreen(), kind.getBlue(), 140));
+            g.setStroke(new BasicStroke(BORDER_STROKE_WIDTH));
+            g.drawRoundRect(box.minX, box.minY, box.maxX - box.minX, box.maxY - box.minY, ARC, ARC);
+            return;
+        }
         Color c = colors.getArrow();
         g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), 140));
         g.setStroke(DASHED_STROKE);
@@ -752,9 +788,9 @@ public class RouteDiagramRenderer {
             if (node.layoutNode != null) {
                 ends.add(node.layoutNode);
             }
-        } else if (RouteDiagramLayoutEngine.isBranchingEip(node.info.type)) {
-            for (TreeNode child : node.children) {
-                blockEnds(child, ends);
+        } else if (RouteDiagramLayoutEngine.isBranching(node)) {
+            for (List<TreeNode> column : RouteDiagramLayoutEngine.columns(node)) {
+                blockEnds(column.get(column.size() - 1), ends);
             }
         } else {
             blockEnds(node.children.get(node.children.size() - 1), ends);
@@ -800,6 +836,9 @@ public class RouteDiagramRenderer {
         // the icon of the kind of step, in a circle of its color
         int d = RouteDiagramLayoutEngine.CARD_ICON_SIZE;
         drawIcon(g, node, colors, x + RouteDiagramLayoutEngine.CARD_PAD, y + (h - d) / 2, d);
+        if (colors.getTint() > 0) {
+            drawEndpointIcon(g, node, colors);
+        }
 
         // the title, and the detail below it, centered in the height of the card
         List<String> lines = node.wrappedLines;
@@ -831,16 +870,45 @@ public class RouteDiagramRenderer {
         g.fillRoundRect(x - SCALE, y + SCALE, nodeWidth + 2 * SCALE, h + 2 * SCALE, ARC + 2 * SCALE, ARC + 2 * SCALE);
         g.setColor(CARD_SHADOW);
         g.fillRoundRect(x, y + SCALE, nodeWidth, h, ARC, ARC);
-        g.setColor(colors.getCardBg());
+        Color kind = getNodeColor(node.type, colors);
+        g.setColor(mix(colors.getCardBg(), kind, colors.getTint()));
         g.fillRoundRect(x, y, nodeWidth, h, ARC, ARC);
         if (highlightFail) {
             g.setColor(HIGHLIGHT_FAIL_COLOR);
             g.setStroke(new BasicStroke(HIGHLIGHT_STROKE_WIDTH));
         } else {
-            g.setColor(colors.getCardBorder());
+            g.setColor(colors.getTint() > 0 ? kind : colors.getCardBorder());
             g.setStroke(new BasicStroke(BORDER_STROKE_WIDTH));
         }
         g.drawRoundRect(x, y, nodeWidth, h, ARC, ARC);
+    }
+
+    /** A color with the given percentage of another color in it. */
+    private static Color mix(Color base, Color other, int percent) {
+        return new Color(
+                base.getRed() + (other.getRed() - base.getRed()) * percent / 100,
+                base.getGreen() + (other.getGreen() - base.getGreen()) * percent / 100,
+                base.getBlue() + (other.getBlue() - base.getBlue()) * percent / 100);
+    }
+
+    /**
+     * What an endpoint talks to (a queue, a file, a database, ...), as a small icon in the top right corner of its
+     * card.
+     */
+    private void drawEndpointIcon(Graphics2D g, LayoutNode node, DiagramColors colors) {
+        Shape icon = node.wrappedLines.size() < 2
+                ? null : RouteDiagramIcons.endpointIcon(node.type, node.wrappedLines.get(1));
+        if (icon == null) {
+            return;
+        }
+        double scale = (double) ENDPOINT_ICON / RouteDiagramIcons.GRID;
+        AffineTransform at = AffineTransform.getTranslateInstance(
+                node.x + nodeWidth - ENDPOINT_ICON - 8.0 * SCALE, node.y + 7.0 * SCALE);
+        at.scale(scale, scale);
+        g.setColor(getNodeColor(node.type, colors));
+        g.setStroke(new BasicStroke(CARD_ICON_STROKE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(at.createTransformedShape(icon));
+        g.setStroke(new BasicStroke(STROKE_WIDTH));
     }
 
     /** The icon of the kind of step in a circle of the color of the kind, of the given diameter. */
@@ -1107,14 +1175,15 @@ public class RouteDiagramRenderer {
         return switch (type) {
             case "from" -> colors.getNodeFrom();
             case "to", "toD", "wireTap", "enrich", "pollEnrich" -> colors.getNodeTo();
-            case "choice", "when", "otherwise" -> colors.getNodeChoice();
+            case "choice", "when", "otherwise", "switch", "case" -> colors.getNodeChoice();
             case "marshal", "unmarshal", "transform", "setBody", "setHeader", "setProperty",
                     "convertBodyTo", "removeHeader", "removeHeaders", "removeProperty", "removeProperties" ->
                 colors.getNodeTransform();
             case "bean", "process", "log", "script", "delay" -> colors.getNodeProcessor();
             case "filter", "split", "aggregate", "multicast", "recipientList",
                     "routingSlip", "dynamicRouter", "loadBalance",
-                    "circuitBreaker", "saga", "doTry", "doCatch", "doFinally",
+                    "circuitBreaker", "onFallback", "saga", "idempotentConsumer", "cache", "step", "doTry", "doCatch",
+                    "doFinally",
                     "onException", "onCompletion", "intercept",
                     "loop", "resequence", "throttle", "kamelet", "pipeline", "threads" ->
                 colors.getNodeEip();

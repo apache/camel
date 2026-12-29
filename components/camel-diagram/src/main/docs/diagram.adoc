@@ -12,14 +12,14 @@
 The Diagram module provides route diagram rendering capabilities for Apache Camel routes.
 It can generate visual route diagrams as PNG images or plain ASCII art text representations from route structure data.
 
-[summary="PNG images with colored nodes and scope boxes, ASCII art text, all EIPs, dark, light, transparent or custom themes, path highlighting",summary-hash=252e3089]
+[summary="PNG images with colored nodes and scope boxes, ASCII art text, all EIPs, dark, light, colorful, transparent or custom themes, path highlighting",summary-hash=740c34de]
 == Features
 
 * Render route diagrams as PNG images with colored nodes and scope boxes
 * Render route diagrams as plain ASCII art text for terminal output
 * Support for all Camel EIPs: choice, doTry/doCatch, filter, split, loop, multicast, and more
 * Scope boxes visually group branching and scoping EIPs
-* Multiple color themes: dark, light, transparent, or custom (PNG only)
+* Multiple color themes: dark, light, colorful, transparent, or custom (PNG only)
 * Highlight specific paths through routes (e.g., error paths or message traces) with colored arrows
 
 [summary="Using camel-diagram: as a library with the Camel or standalone Java API, the Camel CLI, and the route-diagram developer console",summary-hash=e3b0c442]
@@ -137,14 +137,21 @@ frame below its steps, and in topology mode the routes reached only on error in 
 <<_error_handling_in_a_route_diagram,Error Handling in a Route Diagram>> and
 <<_error_handling_in_the_topology,Error Handling in the Topology>>.
 
-[summary="Built-in dark, light and transparent themes; custom color spec with bg, from, to, eip, choice, card, cardBorder, cardText; --theme",summary-hash=f13f8276]
+[summary="Built-in dark, light, colorful and transparent themes; what the colors and icons of colorful mean; custom color spec with bg, from, to, eip, choice, card, cardBorder, cardText, tint; --theme",summary-hash=06507c91]
 == Color Themes
 
 The following built-in themes are available:
 
 * `dark` - dark background, dark cards (default)
 * `light` - light background, white cards
+* `colorful` - white background, and each step in the color of its kind: for documentation and presentations
 * `transparent` - transparent background, white cards
+
+In the `colorful` theme the frame of an EIP with steps in it, such as a split, has the color of the EIP. A small icon in
+the top corner of an endpoint shows what it talks to: messaging, files, HTTP, a database, a cloud service, a timer, or
+another route.
+
+image::ROOT:route-diagram-colorful.png[Diagram in the colorful theme of a route from Kafka that splits an order: green for from, purple for split, orange for choice, and blue for to, with an icon for Kafka, the database and JMS,560]
 
 Custom colors can be specified using the format:
 
@@ -160,6 +167,9 @@ A custom spec is on top of the `dark` theme. The colors of the cards are set wit
 ----
 bg=#ffffff:card=#fafafa:cardBorder=#d0d7de:cardText=#1f2328:cardDetail=#59636e
 ----
+
+With `tint`, a percentage, the cards and frames get some of the color of the kind of step, and the endpoints get their
+icon, as in the `colorful` theme (`tint=12`).
 
 Color values can be `#hex` codes or ANSI color names (e.g., `seagreen`, `steelblue`).
 

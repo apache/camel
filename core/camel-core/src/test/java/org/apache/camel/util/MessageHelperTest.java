@@ -17,6 +17,8 @@
 package org.apache.camel.util;
 
 import java.io.OutputStream;
+import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -306,7 +308,7 @@ public class MessageHelperTest {
         message.setBody("[1,2]".getBytes());
         assertNull(body(message, 1000).get("json"));
         // a Map with a value JSON cannot hold: the text says it
-        message.setBody(Map.of("when", new Date()));
+        message.setBody(Map.of("when", new Object()));
         assertNull(body(message, 1000).get("json"));
         // larger than bodyMaxChars: JSON cut short is no JSON
         message.setBody(List.of("abcdefghij", "abcdefghij"));
@@ -315,6 +317,39 @@ public class MessageHelperTest {
         // an array of objects
         message.setBody(new String[] { "a", "b" });
         assertEquals("[\"a\",\"b\"]", Jsoner.serialize(body(message, 1000).get("json")));
+        context.stop();
+    }
+
+    /** The Java types that JSON does not have are next to it, such as those of the rows of a database (CAMEL-29020). */
+    @Test
+    public void testMessageDumpBodyAsJsonWithTypes() {
+        CamelContext context = new DefaultCamelContext();
+        context.start();
+        message = new DefaultExchange(context).getIn();
+        Map<String, Object> row = new CaseInsensitiveMap();
+        row.put("ID", 7);
+        row.put("TOTAL", new BigDecimal("12.50"));
+        row.put("CREATED", Timestamp.valueOf("2026-12-29 10:11:12.5"));
+        row.put("a/b", new Date(0));
+        row.put("NOTE", null);
+        message.setBody(List.of(row, Map.of("ID", 8, "TOTAL", 5)));
+
+        JsonObject body = body(message, 1000);
+
+        JsonObject first = (JsonObject) ((List<?>) body.get("json")).get(0);
+        assertEquals("2026-12-29 10:11:12.5", first.getString("CREATED"));
+        assertEquals("1970-01-01T00:00:00Z", first.getString("a/b"));
+        assertEquals("12.50", first.getString("TOTAL"));
+        // TOTAL and the kind of Map are not the same for every row
+        assertEquals(Map.of("/*/CREATED", "java.sql.Timestamp", "/*/a~1b", "java.util.Date"), body.get("jsonTypes"));
+
+        message.setBody(row);
+        body = body(message, 1000);
+        assertEquals("org.apache.camel.util.CaseInsensitiveMap", body.getString("type"));
+        assertEquals("java.math.BigDecimal", body.<JsonObject> getMap("jsonTypes").get("/TOTAL"));
+
+        message.setBody(Map.of("sku", "MUG", "qty", 2));
+        assertNull(body(message, 1000).get("jsonTypes"));
         context.stop();
     }
 

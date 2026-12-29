@@ -115,6 +115,10 @@ These rules apply to ALL AI agents working on this codebase.
   modules (`camel-api`, `camel-core`, `camel-main`, `camel-support`, ...), then the other modules A-Z by the module that
   starts the title (`camel-kafka - ...`), then the Camel CLI and tooling (`camel-jbang`, `camel-jbang-mcp`, Maven
   plugins, `camel-test-infra`). Refer to another entry by its title, never with "above" or "below".
+- An entry of a patch release goes in the section of that patch release, with the same title as the entry of the minor
+  release where the change landed on `main`. When the title differs, name that entry in a comment under the heading:
+  `// upgrade-guide-change: 4.24/<title-in-lower-case-with-dashes>`, or `own` when no minor entry has all of the change.
+  The build checks this.
 - Start a new upgrade guide entry with its impact, as the first paragraph under the heading, one of
   `[.upgrade-impact-breaking]#Breaking#`, `[.upgrade-impact-behavior]#Behavior change#`,
   `[.upgrade-impact-deprecation]#Deprecation#` or `[.upgrade-impact-info]#Good to know#`: what happens to an
@@ -208,6 +212,8 @@ Camel is a large, long-lived project — code often looks "wrong" but exists for
    [`cli-short-commands.adoc`](design/cli-short-commands.adoc) (proposed resident daemon for the short commands of
    the Camel CLI, and why not a native front),
    [`cedar.adoc`](design/cedar.adoc) (proposed `camel-cedar`, embedded Cedar authorization),
+   [`replay-answers.adoc`](design/replay-answers.adoc) (`camel cmd replay` with the recorded answers of external
+   systems, and what it is not made for),
    [`upgrade-guides-as-data.adoc`](design/upgrade-guides-as-data.adoc) (proposed upgrade guides as JSON in the
    catalog, which entries apply to an upgrade).
 5. **Understand the broader context**: if a module replaced another (e.g. `camel-opentelemetry2`), understand what was

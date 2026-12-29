@@ -47,8 +47,11 @@ public interface GenericFileProcessStrategy<T> {
             throws Exception;
 
     /**
-     * Called when a begin is aborted, for example to release any resources which may have been acquired during the
-     * {@link #begin(GenericFileOperations, GenericFileEndpoint, org.apache.camel.Exchange, GenericFile)} operation.
+     * Called when the file is given up without a commit or rollback, for example to release any resources which may
+     * have been acquired during the
+     * {@link #begin(GenericFileOperations, GenericFileEndpoint, org.apache.camel.Exchange, GenericFile)} operation: the
+     * begin was aborted, the file could not be retrieved, or a route stop cut off the exchange. The file must stay in
+     * place, to be polled again.
      *
      * @param  operations file operations
      * @param  endpoint   the endpoint

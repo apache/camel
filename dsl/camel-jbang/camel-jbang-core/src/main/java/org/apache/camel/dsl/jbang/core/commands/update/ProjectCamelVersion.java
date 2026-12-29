@@ -97,6 +97,8 @@ final class ProjectCamelVersion {
     private final Path root;
     private final Set<Path> visited = new HashSet<>();
     private final List<Found> found = new ArrayList<>();
+    // the Camel dependencies of the project, as groupId:artifactId
+    private final Set<String> artifacts = new LinkedHashSet<>();
 
     private ProjectCamelVersion(Path root) {
         this.root = root;
@@ -121,6 +123,19 @@ final class ProjectCamelVersion {
             }
         }
         return Optional.ofNullable(answer);
+    }
+
+    /**
+     * The Camel dependencies that the project declares, as {@code groupId:artifactId}, without the ones that are only
+     * managed (in dependencyManagement). They are read from the same files as the version.
+     *
+     * @param pom the pom.xml of the project
+     */
+    static Set<String> dependencies(Path pom) {
+        Path path = pom.toAbsolutePath().normalize();
+        ProjectCamelVersion detector = new ProjectCamelVersion(path.getParent());
+        detector.scan(path, 0);
+        return detector.artifacts;
     }
 
     private void scan(Path pom, int depth) {
@@ -198,6 +213,12 @@ final class ProjectCamelVersion {
                     dependencies(base.getDependencyManagement().getDependencies(), properties, file);
                 }
                 dependencies(base.getDependencies(), properties, file);
+                for (Dependency d : base.getDependencies()) {
+                    String g = resolve(properties, d.getGroupId());
+                    if (g != null && g.startsWith("org.apache.camel")) {
+                        artifacts.add(g + ":" + resolve(properties, d.getArtifactId()));
+                    }
+                }
                 BuildBase build = base instanceof Model m ? m.getBuild() : ((Profile) base).getBuild();
                 if (build != null) {
                     plugins(build.getPlugins(), properties, file);

@@ -865,6 +865,8 @@ After:
 
 == Removed deprecated components
 
+[.upgrade-impact-breaking]#Breaking#
+
 The following deprecated components has been removed:
 
 - `camel-nitrite`

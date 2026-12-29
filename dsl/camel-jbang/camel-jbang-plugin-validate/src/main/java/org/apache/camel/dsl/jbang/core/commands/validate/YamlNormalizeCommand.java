@@ -66,6 +66,9 @@ public class YamlNormalizeCommand extends CamelCommand {
     // (CAMEL-28472), and those of the model that are not dumped (CAMEL-28974)
     private static final Set<String> KEPT = Set.of("semantic", "restConfiguration", "sslContextParameters",
             "templatedRoute", "transformers", "validators");
+    // the kept blocks that the dump has too (the restConfiguration since CAMEL-28995): the copy from the input file is
+    // written, with its comments, so they are removed from the dump (CAMEL-29012)
+    private static final Set<String> DUMPED_KEPT = Set.of("restConfiguration");
     // the key of a top-level entry, as route in "- route:"
     private static final Pattern ENTRY_KEY = Pattern.compile("- ([\\w-]+):");
 
@@ -191,6 +194,7 @@ public class YamlNormalizeCommand extends CamelCommand {
                                + " (see the errors above)");
             return 1;
         }
+        normalized = withoutBlocks(normalized, DUMPED_KEPT);
 
         // the dump has one item per routeTemplate, route, rest...: those of the Kamelets go back into their files
         Map<String, String> kameletOutput = new LinkedHashMap<>();
@@ -219,7 +223,7 @@ public class YamlNormalizeCommand extends CamelCommand {
         StringBuilder allKept = new StringBuilder();
         for (String n : matched) {
             if (!kamelets.containsKey(n)) {
-                String text = readFile(perFileDir.resolve(names.get(sourcePath(n))).toString());
+                String text = withoutBlocks(readFile(perFileDir.resolve(names.get(sourcePath(n))).toString()), DUMPED_KEPT);
                 String content = readFile(n);
                 String kept = content != null ? keptBlocks(content) : "";
                 allKept.append(kept);
@@ -244,7 +248,7 @@ public class YamlNormalizeCommand extends CamelCommand {
                 Files.writeString(outPath.resolve(names.get(sourcePath(e.getKey()))), e.getValue());
             }
             // what was not loaded from one of the input files
-            String other = readFile(perFileDir.resolve(unattributed).toString());
+            String other = withoutBlocks(readFile(perFileDir.resolve(unattributed).toString()), DUMPED_KEPT);
             if (other != null) {
                 other = KameletNormalizer.withoutTemplates(other, kameletIds);
                 if (!other.isBlank()) {
@@ -387,6 +391,30 @@ public class YamlNormalizeCommand extends CamelCommand {
             }
         }
         appendBlock(answer, block);
+        return answer.toString();
+    }
+
+    /**
+     * A YAML dump without its top-level entries of the given kinds, as {@code - restConfiguration:}, or null when the
+     * dump is null.
+     */
+    static String withoutBlocks(String yaml, Set<String> kinds) {
+        if (yaml == null) {
+            return null;
+        }
+        StringBuilder answer = new StringBuilder();
+        boolean skip = false;
+        for (String line : yaml.split("\n", -1)) {
+            if (line.startsWith("- ") || line.startsWith("---") || line.startsWith("...")) {
+                Matcher m = ENTRY_KEY.matcher(line);
+                skip = m.lookingAt() && kinds.contains(m.group(1));
+            }
+            if (!skip) {
+                answer.append(line).append('\n');
+            }
+        }
+        // split with -1 gives an empty last item for the line end at the end of the dump
+        answer.setLength(Math.max(0, answer.length() - 1));
         return answer.toString();
     }
 

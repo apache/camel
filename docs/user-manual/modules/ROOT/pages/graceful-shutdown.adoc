@@ -216,12 +216,11 @@ JMX console. This allows to adjust the strategy at runtime.
 
 TIP: The timeout settings can also be changed on the `CamelContextMBean`.
 
-[summary="Routes shut down in their startup order; link to Configuring route startup ordering and autostartup",summary-hash=d467ff04]
+[summary="Routes shut down in the reverse of their startup order; link to Configuring route startup ordering and autostartup",summary-hash=8409ddeb]
 == Controlling ordering of routes
 
-You can configure the order in which routes should be started, and thus
-also the same order they are being shutdown.
- See more at
+You can configure the order in which routes are started. They are shut down in
+the reverse order: the route that started last is stopped first. See more at
 xref:configuring-route-startup-ordering-and-autostartup.adoc[Configuring
 route startup ordering and autostartup].
 

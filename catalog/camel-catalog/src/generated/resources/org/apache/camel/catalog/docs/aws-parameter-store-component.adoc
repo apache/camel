@@ -35,14 +35,14 @@ You can append query options to the URI in the following format:
 `?options=value&option2=value&...`
 
 
-[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one kind at a time",summary-hash=2c87bbd3]
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one kind at a time",summary-hash=297ddbac]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
 
 The order of evaluation for Default Credentials Provider is the following:
 
- - Java system properties - `aws.accessKeyId` and `aws.secretKey`.
+ - Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
  - Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
  - Web Identity Token from AWS STS.
  - The shared credentials and config files.

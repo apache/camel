@@ -67,6 +67,7 @@ import org.apache.camel.dsl.jbang.core.commands.plugin.PluginGet;
 import org.apache.camel.dsl.jbang.core.commands.plugin.PluginList;
 import org.apache.camel.dsl.jbang.core.commands.plugin.PluginUpdate;
 import org.apache.camel.dsl.jbang.core.commands.process.*;
+import org.apache.camel.dsl.jbang.core.commands.update.UpdateCheck;
 import org.apache.camel.dsl.jbang.core.commands.update.UpdateCommand;
 import org.apache.camel.dsl.jbang.core.commands.update.UpdateList;
 import org.apache.camel.dsl.jbang.core.commands.update.UpdateRun;
@@ -535,6 +536,7 @@ public class CamelJBangMain implements Command<CommandInvocation> {
         }
         if (shouldCreate(only, "update")) {
             commandLine.addSubcommand("update", new CommandTree(cmd(new UpdateCommand()))
+                    .addSubcommand("check", CommandTree.lazy(() -> cmd(new UpdateCheck())))
                     .addSubcommand("list", CommandTree.lazy(() -> cmd(new UpdateList())))
                     .addSubcommand("run", CommandTree.lazy(() -> cmd(new UpdateRun()))));
         }

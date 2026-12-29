@@ -40,7 +40,11 @@ public class EnrichReifier extends ExpressionReifier<EnrichDefinition> {
     public Processor createProcessor() throws Exception {
         Expression exp;
         String uri;
-        if (definition.getExpression() instanceof ConstantExpression) {
+        if (definition.getEndpointProducerBuilder() != null) {
+            // the builder binds its object-valued options, as for toD
+            uri = definition.getEndpointProducerBuilder().getRawUri();
+            exp = definition.getEndpointProducerBuilder().expr(camelContext);
+        } else if (definition.getExpression() instanceof ConstantExpression) {
             exp = createExpression(definition.getExpression());
             Exchange ex = new DefaultExchange(camelContext);
             uri = exp.evaluate(ex, String.class);

@@ -26,13 +26,15 @@ The guides on this page list these changes, release by release.
 | xref:camel-3-migration-guide.adoc[Camel 2.x to 3.0 Migration Guide].
 |===
 
-[summary="Steps: read every guide in between, LTS lines like 4.18.x and 4.22.x, Camel Upgrade Recipes with camel update run, then fix and test; AI assistants",summary-hash=448c8e5e]
+[summary="Steps: read every guide in between, LTS lines like 4.18.x and 4.22.x, Camel Upgrade Recipes with camel update run, then fix and test; AI assistants",summary-hash=59255138]
 == How to upgrade
 
 . Read every guide between the release you use and the release you upgrade to. Some releases are LTS releases (such
   as 4.18.x and 4.22.x) with patch releases of their own; the
   xref:camel-4x-upgrade-guide.adoc#_upgrading_across_several_releases[Camel 4.x Upgrade Guide] shows how to upgrade
-  from one LTS line to the next.
+  from one LTS line to the next. The command `camel update check` of the Camel CLI lists the entries of the 4.x guides
+  that are about the components your project uses, see
+  xref:camel-jbang-projects.adoc#_checking_an_update[Checking an update].
 . Run the xref:camel-upgrade-recipes-tool.adoc[Camel Upgrade Recipes] (OpenRewrite) to make part of the changes
   automatically, for example with `camel update run` of the Camel CLI.
 . Make the remaining changes by hand, then build and test your application.

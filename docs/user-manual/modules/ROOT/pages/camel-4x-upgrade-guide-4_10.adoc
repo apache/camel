@@ -11,6 +11,10 @@ Note that manual migration is still required.
 See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 ====
 
+== Upgrading from 4.10.8 to 4.10.9
+
+No changes
+
 == Upgrading from 4.10.7 to 4.10.8
 
 === camel-tika - Tika 3, textMain removed from tikaParseOutputFormat
@@ -19,7 +23,7 @@ See the xref:camel-upgrade-recipes-tool.adoc[documentation] page for details.
 
 Upgraded to Tika v3, and removed `textMain` from `tikaParseOutputFormat` option.
 
-== Upgrading from 4.10.5 to 4.10.7
+== Upgrading from 4.10.6 to 4.10.7
 
 === camel-file, camel-ftp, camel-smb, camel-azure-files - starting directory creation is retried
 
@@ -29,6 +33,10 @@ The consumers (`camel-ftp`, `camel-smb`, and `camel-azure-files`) will now in ca
 on startup, keep attempting to create the directory on polling, until its successfully created.
 Previously in case of error creating the starting directory then this could cause the consumer to not be able to recover,
 and you would have to restart the route to attempt again.
+
+== Upgrading from 4.10.5 to 4.10.6
+
+No changes
 
 == Upgrading from 4.10.4 to 4.10.5
 

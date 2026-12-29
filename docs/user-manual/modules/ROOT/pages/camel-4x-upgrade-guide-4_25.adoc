@@ -273,6 +273,24 @@ the bean or change the text.
 A `factoryBean` that refers to an existing bean by its id can now use an instance (non-static) factory method of that
 bean; before, only static methods were called.
 
+=== camel-core - the fallback of a circuit breaker is part of the route model, and a saga has its own name
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `onFallback` of a Circuit Breaker EIP is now among the children of the circuit breaker, as `when` and `otherwise` are
+of a choice. So Camel no longer passes over the steps in it:
+
+* A custom id in the fallback that repeats the id of another step is rejected with `Duplicate id detected`. Give such
+steps unique ids.
+* `adviceWith` also finds the steps in the fallback. If a test selects steps by type, uri or `toString`, check that it
+still selects the ones you want.
+* In the Java DSL an `id` after a step in the fallback is the id of that step. Before, it was given to the last step
+before `onFallback`.
+* The route structure and the route topology, and the diagrams made of them, have the fallback and its steps.
+
+A Saga EIP is now called `saga` in the route structure, JMX and the developer consoles, and not `output`. So the id that
+Camel gives to a saga without an id of its own is, for example, `saga1` and not `output1`.
+
 === camel-core - duplicate node ids inside transacted and saga are detected
 
 [.upgrade-impact-breaking]#Breaking#
@@ -280,6 +298,31 @@ bean; before, only static methods were called.
 The check for duplicate node ids now also looks at the steps inside a `transacted` and a `saga`. Before, these steps
 were not checked, so a custom id of a step inside a `transacted` (or `saga`) could repeat an id of the same route or of
 another route. Now this is rejected with `Duplicate id detected`, as for the other steps. Give such steps unique ids.
+
+=== camel-core - enrich, wireTap and saga keep the object-valued options of an Endpoint DSL builder
+
+[.upgrade-impact-breaking]#Breaking#
+
+`enrich` and `enrichWith` now resolve an Endpoint DSL builder as `toD` does. `saga`, and a `wireTap` that resolves its
+endpoint once, now resolve it as `to` does. For them, these are the main changes:
+
+* The builder binds an object-valued option to the registry under a name, and its uri refers to that name. An example is
+  the queue in `seda("orders").advanced().queue(myQueue)`. Before, these EIPs left out such an option, and that uri had
+  a `hash` parameter instead.
+* An option that a method of the builder sets to `{{?key}}`, an optional placeholder, can now take effect. Before, these
+  EIPs left out such an option.
+* The builder can now resolve the property placeholders in the values of its options itself. So a property value such as
+  `a+b` or `a%20b` can reach the endpoint as it is. Before, it could arrive as `a b`.
+* `enrich` and `enrichWith` now read the builder when Camel creates their processor. Before, they read it in the DSL
+  method, so a later change of the same builder object did not count.
+
+A route can now fail where these EIPs left out an option before. An option with the value `null` can now stop the route
+from starting, as for `to` (CAMEL-28997). `enrich` can fail for each message when a file endpoint has
+`fileName("{{?key}}")` and the property has a value. `toD` with such a builder can fail in the same way (CAMEL-28992).
+
+To leave out such an option as before, use a builder without it for these EIPs. For the third point, write `a b` into
+the property when the endpoint must still get `a b`. For the fourth point, do not change a builder after you pass it to
+`enrich` or `enrichWith`.
 
 === camel-core - global route configurations are replaced and removed
 
@@ -2955,6 +2998,30 @@ The `camel-fhir` component has the following behavior changes in Camel 4.25:
   Remove the `username`/`password` options if `accessToken` is set.
 
 * The `deferModelScanning` option has no effect when a user-provided `fhirContext` is set. The user controls the performance options of their own context.
+
+=== camel-file - a file cut off by a route stop is not moved to moveFailed
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When a route, or the `CamelContext`, is stopped or reloaded and the timeout of the graceful shutdown cuts off the
+exchange of a file (it fails with `RouteStoppingException`, or with the `InterruptedException` of a step that is
+interrupted by the stop), the consumer no longer moves the file to `moveFailed`. The file stays in place, with its done
+file (`doneFileName`), and is consumed again when the route is started again. One WARN line names the file. This applies
+to the `file` consumer, and to the consumers based on it: `ftp`, `ftps`, `sftp`, `mina-sftp`, `azure-files` and `smb`.
+
+The steps that were done before the stop run again for such a file. A file that always takes longer than the shutdown
+timeout is therefore tried again after every restart, as it was before without `moveFailed`.
+
+The same applies when only another route that the route of the file calls, such as with `direct`, is stopped or reloaded.
+The route of the file is still running then, so the file is consumed again at the next poll.
+
+With an idempotent read lock of the `file` consumer (`readLock=idempotent`, `idempotent-changed` or
+`idempotent-rename`), the key of such a file is removed, also with `readLockRemoveOnRollback=false`. A custom
+`processStrategy` gets a call to `abort` instead of `rollback` for it. A custom `exclusiveReadLockStrategy` gets a call to
+`releaseExclusiveReadLockOnAbort` instead of `releaseExclusiveReadLockOnRollback`, so it must release its lock there too,
+otherwise the file stays locked.
+
+With `preMove`, nothing changes: the file is rolled back, and moved to `moveFailed` if set.
 
 === camel-file - a resume offset past the end of the file no longer fails a conversion that does not use the offset
 

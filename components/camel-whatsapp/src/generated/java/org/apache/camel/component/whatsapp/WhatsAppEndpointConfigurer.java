@@ -36,6 +36,7 @@ public class WhatsAppEndpointConfigurer extends PropertyConfigurerSupport implem
         case "httpClient": target.setHttpClient(property(camelContext, java.net.http.HttpClient.class, value)); return true;
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
+        case "recipient": target.getConfiguration().setRecipient(property(camelContext, java.lang.String.class, value)); return true;
         case "requesttimeout":
         case "requestTimeout": target.getConfiguration().setRequestTimeout(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "webhookpath":
@@ -71,6 +72,7 @@ public class WhatsAppEndpointConfigurer extends PropertyConfigurerSupport implem
         case "httpClient": return java.net.http.HttpClient.class;
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
+        case "recipient": return java.lang.String.class;
         case "requesttimeout":
         case "requestTimeout": return long.class;
         case "webhookpath":
@@ -107,6 +109,7 @@ public class WhatsAppEndpointConfigurer extends PropertyConfigurerSupport implem
         case "httpClient": return target.getHttpClient();
         case "lazystartproducer":
         case "lazyStartProducer": return target.isLazyStartProducer();
+        case "recipient": return target.getConfiguration().getRecipient();
         case "requesttimeout":
         case "requestTimeout": return target.getConfiguration().getRequestTimeout();
         case "webhookpath":

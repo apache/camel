@@ -1060,7 +1060,7 @@ reported as errors. No value of a property is repeated in `summary`, `notChecked
 
 | `camel_render_route_diagram`
 | Generate a diagram of Camel routes from a source file (YAML, XML, Java). Supports image themes (dark, light,
-  transparent) written as PNG, and text themes (ascii, unicode) returned directly. A diagram takes a `zoom` level
+  colorful, transparent) written as PNG, and text themes (ascii, unicode) returned directly. A diagram takes a `zoom` level
   (`compact`, `bare`, `overview`, or `fit` with `rows` for text and `height` for an image) to draw a large route
   smaller, so it fits in an answer. Useful
   for visualizing route structure for review, documentation, or troubleshooting.
@@ -1129,7 +1129,7 @@ followed but listed as a warning, and the samples of the elements in a schema th
   where the route finds the WSDL at runtime (default `classpath:service.wsdl`).
 |===
 
-[summary="camel_migration_recipes (OpenRewrite, LTS recipe of an LTS patch release, Quarkus update, javaVersion check), camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=b4e20228]
+[summary="camel_migration_recipes (OpenRewrite, LTS recipe of an LTS patch release, Quarkus update, javaVersion check), camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=8c76c276]
 === Migration
 
 [cols="1,3",options="header"]
@@ -1156,10 +1156,14 @@ followed but listed as a warning, and the samples of the elements in a schema th
 | Searches Camel migration and upgrade guides for a specific term or component name. Each result is one topic
   entry of a release (e.g. `Upgrading Camel 4.20 to 4.21 / camel-cxf`) with the lines around the best match,
   version info and URL. Results are ranked by relevance with typo tolerance, generic words such as camel, migration
-  or upgrade are ignored, and no results are returned when nothing is relevant. The optional `currentVersion` and
-  `targetVersion` arguments (e.g. `2.25` and `4.22`) restrict the search to the guides of that migration and rank
-  the 2.x to 3.0 and 3.x to 4.0 migration guides higher. Use this instead of web search when looking up
-  migration-related changes, removed components, API renames, or breaking changes.
+  or upgrade are ignored, and no results are returned when nothing is relevant. An entry of a 4.x upgrade guide also
+  has its `components`, `kind` (`change`, `deprecation` or `removal`), `impact` (`breaking`, `behavior`, `deprecation`
+  or `info`) and `releases`: the minor release and the patch releases that have the change. A change that was
+  backported is returned once. The optional `currentVersion` and `targetVersion` arguments (e.g. `4.18.2` and `4.22.3`)
+  restrict the search to the changes that this upgrade brings, without the ones that were backported to the current
+  version, and rank the 2.x to 3.0 and 3.x to 4.0 migration guides higher. A target with no patch number (`4.22`) is
+  the newest patch release of its line. Use this instead of web search when looking up migration-related changes,
+  removed components, API renames, or breaking changes.
 
 | `camel_migration_wildfly_karaf`
 | Provides migration guidance for Camel projects running on WildFly, Karaf, or WAR-based application servers.

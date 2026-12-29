@@ -1,0 +1,186 @@
+---
+title: Replay with the answers of external systems
+authors:
+  - "@davsclaus"
+reviewers: []
+approvers: []
+creation-date: 2026-12-29
+last-updated: 2026-12-29
+status: accepted
+see-also:
+  - "CAMEL-28994"
+  - "CAMEL-29019"
+  - "CAMEL-29020"
+  - "CAMEL-29022"
+replaces: []
+superseded-by: []
+---
+
+== Summary
+
+`camel trace --save --with-reply` records the messages of a route, and `camel cmd replay` sends them again and compares
+the answers. The source of the route can be a stub. The systems that the route _calls_ can be stubs too, but such a stub
+gives nothing back: a route that looks up a customer then goes on without the customer.
+
+This design records what each called system answered, and how long it took. On a replay the stub gives the same answer
+after the same time. A route can then be replayed on a laptop or in CI without its database, queue or HTTP services.
+
+Step 1 (see <<Steps>>) is built with CAMEL-29022.
+
+== Purpose
+
+The replay is a tool for development. It runs the same messages over and over again, without the real systems, so that:
+
+* a developer can check a change or a migration, and repeat a problem on a laptop
+* an AI agent can work on a problem with the same data each time: change the route, replay, read what is different
+
+It is not designed to cover every route, and that is on purpose. A case that needs much code, or that would make a normal
+run slower, is left out and documented as a limit. It is no integration test: the real components, their connections and
+their transactions do not run.
+
+== What was found first
+
+A test with a small route against a real HTTP server and an H2 database showed:
+
+* The trace alone is not enough. It has the message before each step, so the answer of a `to` is in the next step. The
+answer of an `enrich` is only seen after the aggregation strategy has changed it. A `recipientList` has one step for all
+of its calls.
+* A `SendHook` (since 4.24) runs around the sends of `to`, `toD`, `enrich`, `multicast`, `recipientList` and `wireTap`. It
+sees the message before and after the call, and can delay the call and change the outcome.
+* `pollEnrich` does not run the hook.
+* For a dynamic HTTP call the producer can have a shorter endpoint (`http://host` instead of `http://host/b`), as Camel
+reuses one producer and sends the path as a header.
+* A stub without a consumer keeps the message for browsing, and the route goes on with the message it had.
+
+== Recording
+
+`BacklogTracerSendHook` in camel-base-engine is installed while the backlog tracer is enabled, and removed when it is
+disabled, so a normal run pays nothing. It adds the calls of a message to the last trace event of the route
+(`BacklogTracerCalls`). The calls are kept on the exchange as a `SafeCopyProperty`, which its copies share.
+`camel trace --save --with-reply` writes those to external systems next to the message, as `001.calls.json`:
+
+[source,json]
+----
+[
+  {
+    "step": "lookup",
+    "endpoint": "sql:select * from customer where id = :#id",
+    "request": { "body": "7", "headers": { "id": "7" } },
+    "elapsed": 38,
+    "answer": {
+      "body": [ { "ID": 7, "NAME": "Ann" } ],
+      "headers": { "CamelSqlRowCount": 1 },
+      "types": { "body": "List", "body/*": "CaseInsensitiveMap" }
+    }
+  },
+  {
+    "step": "charge",
+    "endpoint": "http://payments/charge",
+    "request": { "body": "{\"total\": 5}" },
+    "elapsed": 5003,
+    "exception": { "type": "java.net.SocketTimeoutException", "message": "Read timed out" }
+  }
+]
+----
+
+* The types are those of `001.source.json`, so a row has its decimals and dates again.
+* Of the headers, only those that the call added, changed or removed are recorded. A header that the changed route sets
+itself is then not overwritten.
+* Passwords in an endpoint are masked, as in the rest of the CLI. `--mask` also hides sensitive headers here.
+* A body that the tracer did not read in full (cut, or a stream) is recorded as missing, with the reason.
+
+== Playing back
+
+`camel cmd replay` sends the recorded calls together with the message. They travel with the exchange (`ReplayedCalls` in
+camel-cli-connector), also into `direct` routes and the copies of a `split` or `multicast`. A `SendHook` gives the
+recorded answer after the stub was called, so the stub component itself is not changed, and still keeps the message for
+browsing. It does nothing for an exchange that is not a replay.
+
+An HTTP request cannot carry the calls. The command gives them to the application before the request, for the next
+exchange of that route.
+
+=== Which answer
+
+The route may have changed since the recording, so the id of a step is only a hint. For a call, the stub takes the first
+recorded call, not used yet, that has:
+
+. the same endpoint and the same request
+. the same endpoint, with another request: the answer is given, and the replay reports the changed request
+. otherwise none
+
+A dynamic call can have been recorded with a shorter endpoint than its stub gets. So the recorded endpoint is completed
+with the path and the query in the headers (HTTP), an expression in it stands for any value (Kafka, JMS), and the name of
+a file is left out.
+
+Without a recorded answer the message is reported as different, with the reason, such as _called
+sql:select * from address, which has no recorded answer_. Going on without an answer would only move the error to a later
+step.
+
+=== The time it took
+
+The stub waits as long as the real system took before it gives the answer, or the exception. The time is part of how a
+route behaves:
+
+* a circuit breaker, a `multicast` with a timeout and `parallelProcessing` act as they did
+* a timeout of the real system comes after the same wait
+* the total time of a replay is close to the real one
+
+The thread of the route waits, as with most real calls. The `--timeout` of the replay is extended by the recorded times,
+so a slow recording does not time out.
+
+`--delay` changes it: `recorded` (default), `none` for a fast run in CI, or a factor such as `0.5` or `3`, to see how the
+route acts when a system is three times as slow.
+
+The recorded time includes the network, and is in whole milliseconds. It is one sample: a first call that opened a
+connection stays slow in every replay.
+
+=== Exceptions
+
+`onException` and `doCatch` select on the class, so the stub should throw the same class. It does when the class is an
+`Exception` that the application already has, with a constructor that takes a message, or is the
+`HttpOperationFailedException` with its status code. Otherwise it is the nearest class that it extends and that can be
+made, so `onException` on a base class still works, or else a general exception with the type and the message in its text.
+The replay says so. The causes are made in the same way. No class that is not an exception is created by its name.
+
+== What a route sends
+
+The recorded requests also tell what the route sent to other systems. Many routes answer nothing, and end with a send to
+Kafka or an insert. The replay can compare these as well:
+
+----
+003  different
+     call kafka:shipping
+       body /country
+         recorded  "DK"
+         now       (none)
+     no longer calls sql:insert into audit
+----
+
+This makes replay useful for routes that only send. It needs `--ignore` for values that are new each time.
+
+== Steps
+
+. Record the calls with answer and time. Play them back for `to`, `toD`, `enrich`, `multicast` and `recipientList`, with
+`--delay`.
+. Compare what the route sends.
+. `pollEnrich`, and an option of `camel run` that gives the recorded answers without a replay, to develop without the real
+systems.
+
+== Limits
+
+* What the code of a bean or a processor calls by itself is not recorded.
+* A call that is made after the route was done, such as after an `aggregate`, is not recorded.
+* Calls at the same time, with the same endpoint and the same request, can get each other's answer.
+* The application must run with Camel 4.25 or newer, for the recording and for the replay.
+* The recording has real data of more systems than today, so the warning not to commit it counts even more.
+
+== Alternatives
+
+* *Read the answers from the trace.* No change in the core, but `enrich` and `recipientList` cannot be recorded.
+* *Record from the `ExchangeSent` event.* It has the endpoint, the answer and the time, but the message as it was sent is
+gone by then.
+* *Give the answer in the stub component.* The hook does it for every stub without a dependency between the two.
+* *Record at the network level.* Tools such as WireMock do this for HTTP. They do not cover SQL, Kafka or the cloud
+SDKs, and the user has to point each endpoint at them.
+* *Load the answers when the application starts.* The stub then has to guess which message a call belongs to. Useful
+later for development (step 3).

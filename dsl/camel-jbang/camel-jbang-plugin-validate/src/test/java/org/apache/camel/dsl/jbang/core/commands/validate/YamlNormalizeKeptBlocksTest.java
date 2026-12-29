@@ -21,6 +21,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Set;
 
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
@@ -119,7 +120,9 @@ class YamlNormalizeKeptBlocksTest {
 
         assertThat(normalize(file.toString())).isZero();
 
-        assertThat(printer.getOutput()).containsOnlyOnce(block)
+        // the entry once: the dump has the restConfiguration too (CAMEL-29012)
+        String entry = block.lines().filter(l -> l.startsWith("- ")).findFirst().orElseThrow();
+        assertThat(printer.getOutput()).containsOnlyOnce(block).containsOnlyOnce(entry)
                 .containsOnlyOnce("id: hello").containsOnlyOnce("id: tick");
     }
 
@@ -144,6 +147,42 @@ class YamlNormalizeKeptBlocksTest {
         assertThat(normalize("--output=" + out, rest.toString(), routes.toString())).isZero();
         assertThat(Files.readString(out.resolve("rest.yaml"))).isEqualTo(REST_CONFIGURATION);
         assertThat(Files.readString(out.resolve("routes.yaml"))).contains("id: hello").doesNotContain("restConfiguration");
+    }
+
+    /**
+     * CAMEL-29012: the dump has the restConfiguration since CAMEL-28995, and the copy from the file is written instead.
+     */
+    @Test
+    void theRestConfigurationOfTheDumpIsLeftOut() throws Exception {
+        Path rest = Files.writeString(dir.resolve("rest.yaml"), REST_CONFIGURATION);
+        Path routes = Files.writeString(dir.resolve("routes.yaml"), ROUTES);
+
+        assertThat(normalize(rest.toString(), routes.toString())).isZero();
+        assertThat(printer.getOutput()).startsWith(REST_CONFIGURATION).containsOnlyOnce("- restConfiguration:")
+                .containsOnlyOnce("id: hello");
+    }
+
+    @Test
+    void withoutBlocks() {
+        String dump = """
+                - restConfiguration:
+                    clientRequestValidation: true
+                - route:
+                    id: hello
+                - restConfiguration:
+                    bindingMode: json
+                - rest:
+                    path: /api
+                """;
+
+        assertThat(YamlNormalizeCommand.withoutBlocks(dump, Set.of("restConfiguration"))).isEqualTo("""
+                - route:
+                    id: hello
+                - rest:
+                    path: /api
+                """);
+        assertThat(YamlNormalizeCommand.withoutBlocks(dump, Set.of("sslContextParameters"))).isEqualTo(dump);
+        assertThat(YamlNormalizeCommand.withoutBlocks(null, Set.of("restConfiguration"))).isNull();
     }
 
     /**

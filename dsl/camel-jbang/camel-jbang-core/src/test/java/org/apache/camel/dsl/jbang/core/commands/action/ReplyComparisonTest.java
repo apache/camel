@@ -128,4 +128,59 @@ class ReplyComparisonTest {
         // the route itself failed on a call to a service
         assertThat(comparison.compare(recorded, e422, false)).hasSize(1);
     }
+
+    private static List<ReplyComparison.Difference> response(
+            TraceRecorder.Reply recorded, int code, String body, String contentType, String method) {
+        Map<String, String> headers = contentType != null
+                ? Map.of("CamelHttpResponseCode", "" + code, "Content-Type", contentType)
+                : Map.of("CamelHttpResponseCode", "" + code);
+        return new ReplyComparison(List.of("/at")).compareResponse(recorded, body(body, headers), method);
+    }
+
+    @Test
+    void anHttpResponse() {
+        TraceRecorder.Reply json = body("{\"id\": 1, \"at\": 1}", Map.of("Content-Type", "application/json"));
+
+        assertThat(response(json, 200, "{\"at\":2,\"id\":1}", "application/json;charset=UTF-8", "GET")).isEmpty();
+        assertThat(response(json, 200, "{\"id\":2}", "text/plain", "GET")).containsExactly(
+                new ReplyComparison.Difference("header Content-Type", "application/json", "text/plain"),
+                new ReplyComparison.Difference("body /id", "1", "2"));
+        assertThat(response(json, 200, "{\"id\":1}", null, "GET")).containsExactly(
+                new ReplyComparison.Difference("header Content-Type", "application/json", "(none)"));
+        // an error is another answer as a whole
+        assertThat(response(json, 400, "{\"error\":1}", "application/json", "GET")).containsExactly(
+                new ReplyComparison.Difference("status code", "200", "400"),
+                new ReplyComparison.Difference("body", "{\"id\": 1, \"at\": 1}", "{\"error\":1}"));
+        // the body of an answer with an error status is compared too
+        TraceRecorder.Reply error = body("no", Map.of("CamelHttpResponseCode", "422"));
+        assertThat(response(error, 422, "no", null, "GET")).isEmpty();
+        assertThat(response(error, 422, "yes", null, "GET"))
+                .containsExactly(new ReplyComparison.Difference("body", "no", "yes"));
+        assertThat(response(json, 200, "", "application/json", "HEAD")).isEmpty();
+    }
+
+    @Test
+    void anHttpResponseWithoutABody() {
+        TraceRecorder.Reply empty = body("", Map.of("Content-Type", "application/json"));
+
+        assertThat(response(empty, 204, "", null, "DELETE")).isEmpty();
+        assertThat(response(empty, 200, "", null, "DELETE")).isEmpty();
+        assertThat(response(empty, 200, "x", null, "DELETE"))
+                .containsExactly(new ReplyComparison.Difference("body", "(an empty body)", "x"));
+        assertThat(response(body("x"), 204, "", null, "DELETE")).extracting(ReplyComparison.Difference::where)
+                .containsExactly("status code", "body");
+    }
+
+    @Test
+    void anHttpResponseOfAnException() {
+        assertThat(response(failed("a.B", "boom"), 500, "a stack trace", "text/plain", "GET")).isEmpty();
+        assertThat(response(failed("a.B", "boom"), 200, "ok", null, "GET"))
+                .containsExactly(new ReplyComparison.Difference("status code", "500", "200"));
+    }
+
+    @Test
+    void theBindingOfTheRestDslWritesTheAnswer() {
+        assertThat(response(body("Order \"3\""), 200, "\"Order \\\"3\\\"\"", "application/json", "GET")).isEmpty();
+        assertThat(response(body("Order 3"), 200, "\"Order 4\"", "application/json", "GET")).hasSize(1);
+    }
 }

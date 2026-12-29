@@ -18,12 +18,14 @@ package org.apache.camel.dsl.jbang.core.commands.action;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.camel.cli.connector.RepeatedSend;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
@@ -250,11 +252,150 @@ class TraceRecorderTest {
     }
 
     @Test
+    void whatTheSourceGave() throws Exception {
+        Map<String, Object> headers = new LinkedHashMap<>();
+        headers.put("CamelAwsSqsMessageId", "abc");
+        headers.put("CamelMessageTimestamp", 1735689600000L);
+        headers.put("CamelAwsSqsAttributes", new JsonObject(Map.of("SentTimestamp", "17", "apiKey", "k1")));
+        headers.put("CamelKafkaManualCommit", "org.foo.Commit@1b2c3d");
+        headers.put("country", "DK");
+        headers.put("lines", 3);
+        headers.put("tenant", new JsonArray(List.of(65, 66)));
+        headers.put("raw", new JsonArray(List.of(-1, 66)));
+        JsonObject trace = trace(true, "orders", "E1", "{TOTAL=5}", headers);
+        JsonObject traced = trace.getMap("message");
+        for (Object o : traced.<Collection<Object>> getCollection("headers")) {
+            if (o instanceof JsonObject h && "CamelKafkaManualCommit".equals(h.getString("key"))) {
+                h.put("type", "org.foo.Commit");
+            } else if (o instanceof JsonObject h && h.get("value") instanceof JsonArray) {
+                h.put("type", "byte[]");
+            }
+        }
+        JsonObject body = traced.getMap("body");
+        body.put("type", "org.springframework.util.LinkedCaseInsensitiveMap");
+        body.put("json", new JsonObject(Map.of("TOTAL", 5)));
+        body.put("jsonTypes", new JsonObject(Map.of("/TOTAL", "java.math.BigDecimal")));
+
+        TraceRecorder.Message message = TraceRecorder.messages(List.of(line(trace)), "orders", true, new HashSet<>()).get(0);
+        TraceRecorder.write(dir, 1, message);
+        TraceRecorder.writeSource(dir, 1, message.source());
+
+        assertThat(dir.resolve("001.json")).hasContent("{\"TOTAL\":5}");
+        // the text of a message is as before
+        assertThat(TraceRecorder.readProperties(dir.resolve("001.properties"))).containsOnly(Map.entry("country", "DK"),
+                Map.entry("lines", "3"), Map.entry("tenant", "AB"), Map.entry("raw", "[-1, 66]"));
+        TraceRecorder.Source source = TraceRecorder.readSource(dir, "001");
+        assertThat(source.headers().keySet()).containsExactlyInAnyOrder("CamelAwsSqsMessageId", "CamelMessageTimestamp",
+                "CamelAwsSqsAttributes", "raw");
+        assertThat(source.headers().getLong("CamelMessageTimestamp")).isEqualTo(1735689600000L);
+        assertThat(source.headers().get("CamelAwsSqsAttributes")).isEqualTo(Map.of("SentTimestamp", "17", "apiKey", "xxxxxx"));
+        assertThat(source.types()).containsEntry("body", "CaseInsensitiveMap")
+                .containsEntry("body/TOTAL", "java.math.BigDecimal")
+                .containsEntry("header/CamelMessageTimestamp", "java.lang.Long")
+                .containsEntry("header/CamelAwsSqsAttributes", "Map")
+                .containsEntry("header/tenant", "byte[]").containsEntry("header/raw", "byte[]")
+                .containsEntry("header/lines", "java.lang.Integer")
+                // it has no text, so a replay says that it is not there
+                .containsEntry("header/CamelKafkaManualCommit", "org.foo.Commit")
+                .doesNotContainKey("header/country");
+        assertThat(TraceRecorder.hasMessages(dir)).isTrue();
+        assertThat(RepeatedSend.isMessage("001.source.json")).isFalse();
+        assertThat(TraceRecorder.readSource(dir, "002")).isNull();
+    }
+
+    /** The event as a message comes in over HTTP. */
+    private static JsonObject request(String exchangeId, String body, Map<String, Object> headers) {
+        JsonObject jo = trace(true, "orders", exchangeId, body, headers);
+        jo.put("endpointUri", "platform-http:///orders/%7Bid%7D");
+        return jo;
+    }
+
+    @Test
+    void theRequestOfAMessageThatCameInOverHttp() throws Exception {
+        JsonObject direct = trace(true, "orders", "E4", "x", Map.of("CamelHttpMethod", "GET", "CamelHttpUri", "/web"));
+        direct.put("endpointUri", "direct://orders");
+        List<String> lines = List.of(line(
+                request("E1", null, Map.of("CamelHttpMethod", "GET", "CamelHttpUri", "/orders/a%20b?full=true&token=abc",
+                        "CamelHttpRawQuery", "full=true&token=abc", "CamelHttpQuery", "decoded")),
+                request("E2", "{}", Map.of("CamelHttpMethod", "PUT", "CamelHttpUri", "/orders/1")),
+                request("E3", "{}", Map.of("CamelHttpMethod", "PUT", "CamelHttpUri", "/orders/1", "CamelHttpQuery", "a=b")),
+                // called by an HTTP route: the request is not one of this route
+                direct));
+
+        List<TraceRecorder.Message> messages = TraceRecorder.messages(lines, "orders", false, new HashSet<>());
+
+        assertThat(messages).extracting(TraceRecorder.Message::request).containsExactly(
+                new TraceRecorder.Request("GET", "/orders/a%20b", "full=true&token=abc"),
+                new TraceRecorder.Request("PUT", "/orders/1", null),
+                new TraceRecorder.Request("PUT", "/orders/1", "a=b"), null);
+        TraceRecorder.Message masked = TraceRecorder.messages(lines, "orders", true, new HashSet<>()).get(0);
+        assertThat(masked.request().query()).isEqualTo("full=true&token=" + TraceRecorder.MASKED);
+
+        TraceRecorder.write(dir, 1, messages.get(0));
+        TraceRecorder.write(dir, 2, messages.get(3));
+        assertThat(dir.resolve("001.request.properties"))
+                .hasContent("method=GET\npath=/orders/a%20b\nquery=full\\=true&token\\=abc");
+        assertThat(TraceRecorder.readRequest(dir, "001")).isEqualTo(messages.get(0).request());
+        assertThat(dir.resolve("002.request.properties")).doesNotExist();
+        assertThat(TraceRecorder.readRequest(dir, "002")).isNull();
+    }
+
+    @Test
+    void aFormIsSavedAsTheClientSentIt() {
+        JsonObject trace
+                = request("E1", "{name=Bo, tag=[a, b&c]}", Map.of("CamelHttpMethod", "POST", "CamelHttpUri", "/orders/1",
+                        "Content-Type", "application/x-www-form-urlencoded",
+                        "name", "Bo K\u00f8ge", "a b", "50%", "token", "abc"));
+        Map<String, Object> fields = new LinkedHashMap<>();
+        // as Spring Boot has it: not decoded, but the headers are
+        fields.put("name", "Bo+K%C3%B8ge");
+        fields.put("a+b", "50%25");
+        fields.put("token", "abc");
+        fields.put("tag", List.of("a", "b&c"));
+        JsonObject message = trace.getMap("message");
+        JsonObject body = message.getMap("body");
+        body.put("type", "java.util.HashMap");
+        body.put("json", new JsonObject(fields));
+
+        assertThat(TraceRecorder.messages(List.of(line(trace)), "orders", false, new HashSet<>()).get(0).body())
+                .isEqualTo("name=Bo+K%C3%B8ge&a+b=50%25&token=abc&tag=a&tag=b%26c");
+        assertThat(TraceRecorder.messages(List.of(line(trace)), "orders", true, new HashSet<>()).get(0).body())
+                .contains("token=" + TraceRecorder.MASKED);
+        // an older version does not trace the fields
+        body.remove("json");
+        assertThat(TraceRecorder.messages(List.of(line(trace)), "orders", false, new HashSet<>()).get(0).refused())
+                .contains("does not have the fields of its form");
+    }
+
+    @Test
+    void anObjectWithoutTextIsRefused() {
+        JsonObject message = trace(false, "orders", "E1", "com.foo.Order@1b2c3d", Map.of()).getMap("message");
+
+        assertThat(TraceRecorder.reply(message, null, false).refused())
+                .isEqualTo("its body is an object that has no text (com.foo.Order)");
+        message = trace(false, "orders", "E1", "me@cafe", Map.of()).getMap("message");
+        assertThat(TraceRecorder.reply(message, null, false).body()).isEqualTo("me@cafe");
+    }
+
+    @Test
+    void theStatusCodeOfAnError() throws Exception {
+        TraceRecorder.Reply reply = TraceRecorder.reply(
+                last("orders", "E1", null, Map.of("CamelHttpResponseCode", 404, "a", "b"), "x").getMap("message"),
+                new JsonObject(Map.of("type", "a.B", "message", "No order")), false);
+
+        TraceRecorder.writeReply(dir, 1, reply);
+
+        assertThat(reply.headers()).containsOnly(Map.entry("CamelHttpResponseCode", "404"));
+        assertThat(TraceRecorder.readReply(dir, "001")).isEqualTo(reply);
+    }
+
+    @Test
     void theAnswerIsReadAsItWasWritten() throws Exception {
         Files.createDirectories(dir);
         TraceRecorder.Reply ok
                 = new TraceRecorder.Reply("{\"a\": 1}", Map.of("Content-Type", "application/json"), null, null, null);
-        TraceRecorder.Reply failed = new TraceRecorder.Reply(null, Map.of(), "java.io.IOException", "a = b", null);
+        TraceRecorder.Reply failed
+                = new TraceRecorder.Reply(null, Map.of(), "java.io.IOException", "a = b \u00f8 \u20ac", null);
 
         TraceRecorder.writeReply(dir, 1, ok);
         TraceRecorder.writeReply(dir, 2, failed);

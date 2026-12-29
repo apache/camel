@@ -1406,7 +1406,8 @@ Send recorded messages to a route again and compare the answers with the
 recorded ones
 Usage: camel cmd replay [-h] --endpoint=<endpoint> --from=<from>
                          [--ignore=<ignore>] [--allow-remote]
-                         [--timeout=<timeout>] [--json] [<name>]
+                         [--timeout=<timeout>] [--delay=<delay>] [--json]
+                         [<name>]
 
 Options:
   -h, --help                Display this help and exit
@@ -1423,6 +1424,11 @@ Options:
       --timeout=<timeout>   Timeout waiting for the answer to a message, in
                             millis or as a duration such as 30s
                             Default: 20000
+      --delay=<delay>       How long the stub of an external system waits before
+                            it gives the recorded answer: recorded (as long as
+                            the real system took), none, or a factor of that
+                            time such as 0.5 or 3
+                            Default: recorded
       --json                Output in JSON Format
   <name>                    Name or pid of running Camel integration
 
@@ -1430,6 +1436,10 @@ Record the messages and the answers first: camel trace --save --with-reply.
 The replay really runs the route, so it refuses when the route calls external
 systems that are not stubbed. The exit code is 1 when an answer is different,
 and 2 when it refuses.
+A route that starts from platform-http, or is one of the Rest DSL, gets the
+recorded request over HTTP.
+The stub of an external system gives the answer that was recorded, after the
+time the real system took (see --delay).
 
 Examples:
   camel trace shop --save=recordings/orders --route=orders --with-reply
@@ -1490,8 +1500,8 @@ Options:
                             Default: 0
       --output=<output>     Save diagram to a file (PNG for image themes, text
                             for ascii theme)
-      --theme=<theme>       Color theme preset (dark, light, transparent, ascii,
-                            unicode) or custom colors (e.g.
+      --theme=<theme>       Color theme preset (dark, light, colorful,
+                            transparent, ascii, unicode) or custom colors (e.g.
                             bg=#1e1e1e:from=#2e7d32:to=#1565c0). Values can be
                             #hex or ANSI color names (e.g.
                             from=seagreen:to=steelblue). Use bg= for
@@ -1653,8 +1663,8 @@ Usage: camel cmd route-topology [-h] [--json] [--theme=<theme>]
 Options:
   -h, --help                Display this help and exit
       --json                Output in JSON Format
-      --theme=<theme>       Color theme preset (dark, light, transparent, ascii,
-                            unicode) or custom colors (e.g.
+      --theme=<theme>       Color theme preset (dark, light, colorful,
+                            transparent, ascii, unicode) or custom colors (e.g.
                             bg=#1e1e1e:from=#2e7d32:to=#1565c0). Use
                             ascii/unicode for plain text output.
       --output=<output>     Save diagram to a file (PNG for image themes, text
@@ -4844,7 +4854,7 @@ Options:
       --diagram             Display a route diagram with the error path
                             highlighted
       --theme=<theme>       Diagram color theme (ascii, unicode, dark, light,
-                            transparent, or custom)
+                            colorful, transparent, or custom)
                             Default: unicode
       --watch               Execute periodically and showing output fullscreen
       --json                Output in JSON Format
@@ -5041,7 +5051,7 @@ Options:
       --diagram             Display a route diagram with the message path
                             highlighted
       --theme=<theme>       Diagram color theme (ascii, unicode, dark, light,
-                            transparent, or custom)
+                            colorful, transparent, or custom)
                             Default: unicode
       --timeout=<timeout>   How long to wait for the integration to answer, in
                             millis or as a duration such as 30s
@@ -7331,7 +7341,9 @@ Options:
                             as the tracer traced them, as a folder that camel
                             cmd send --body=file:<folder> sends again: 001.json
                             (or .xml, .txt) with the body and 001.properties
-                            with the headers. The messages may hold personal
+                            with the headers. Of a message that came in over
+                            HTTP also the request, as 001.request.properties,
+                            for camel cmd replay. The messages may hold personal
                             data and secrets: use --mask, and do not commit the
                             folder
       --route=<route>       The id of the route whose input messages --save
@@ -7529,8 +7541,51 @@ Options:
   -h, --help  Display this help and exit
 
 update commands:
-    list  List available update versions for Camel and its runtime variants
-    run   Update Camel project
+    check  Check what an update of a Camel project to a newer version brings,
+           without changing the project
+    list   List available update versions for Camel and its runtime variants
+    run    Update Camel project
+
+== camel update check --help
+Check what an update of a Camel project to a newer version brings, without
+changing the project
+Usage: camel update check [-h] [--all] [--details] [--download]
+                           [--fail-on=<fail-on>] [--fresh] [--from=<from>]
+                           [--json] [--repo=<repo>] [<version>]
+
+Options:
+      --all                 Lists all the notes about Camel itself (such as
+                            camel-core), not only the breaking changes
+      --details             Prints the whole text of the notes, with their links
+      --download            Whether to allow automatic downloading JAR
+                            dependencies (over the internet)
+                            Default: true
+      --fail-on=<fail-on>   Exits 1 when the Camel version in use has a security
+                            advisory for what the project uses (security), is
+                            past its end of life (eol), or either of them (any)
+                            Default: none
+      --fresh               Make sure we use fresh (i.e. non-cached) resources
+                            Default: false
+      --from=<from>         The Camel version in use. By default it is read from
+                            the pom.xml, or from camel.jbang.camel-version in
+                            application.properties.
+  -h, --help                Display this help and exit
+      --json                Output in JSON Format
+      --repo, --repos=<repo>
+                            Additional maven repositories for download on-demand
+                            (Use commas to separate multiple repositories)
+  <version>                 The Camel version to update to, such as 4.22.3, or
+                            4.22 for its newest known release. The default is
+                            the Camel version of the Camel CLI.
+
+Exits 1 when --fail-on finds something, so a CI job fails.
+
+Examples:
+  camel update check
+  camel update check 4.22.3
+  camel update check 4.24.0 --from=4.18.2 --all
+  camel update check --fail-on=security
+  camel update check --json --details
 
 == camel update list --help
 List available update versions for Camel and its runtime variants

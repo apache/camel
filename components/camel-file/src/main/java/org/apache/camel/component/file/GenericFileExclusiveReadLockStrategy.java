@@ -60,7 +60,8 @@ public interface GenericFileExclusiveReadLockStrategy<T> {
 
     /**
      * Releases the exclusive read lock granted by the <code>acquireExclusiveReadLock</code> method due an abort
-     * operation (acquireExclusiveReadLock returned false).
+     * operation (acquireExclusiveReadLock returned false, or the file was given up after the lock was acquired, such as
+     * when a route stop cut off the exchange).
      *
      * @param  operations generic file operations
      * @param  file       the file

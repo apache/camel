@@ -60,6 +60,7 @@ public class OpenTelemetryTracer extends org.apache.camel.telemetry.Tracer {
     // the Java agent (and the agents based on it) puts its classes on the boot class path
     private static final String AGENT_CLASS = "io.opentelemetry.javaagent.OpenTelemetryAgent";
     private static final String AGENT_PACKAGE = "io.opentelemetry.javaagent.";
+    private static final String JAVA_AGENT = "-javaagent:";
     private static final String GLOBAL_AUTOCONFIGURE_ENABLED = "otel.java.global.autoconfigure.enabled";
 
     private Tracer tracer;
@@ -259,8 +260,40 @@ public class OpenTelemetryTracer extends org.apache.camel.telemetry.Tracer {
     }
 
     private boolean isOpenTelemetryAgentPresent() {
-        return ManagementFactory.getRuntimeMXBean().getInputArguments().stream()
-                .anyMatch(arg -> arg.startsWith("-javaagent") && arg.contains("opentelemetry"));
+        return isAgentClassPresent() || ManagementFactory.getRuntimeMXBean().getInputArguments().stream()
+                .anyMatch(OpenTelemetryTracer::isOpenTelemetryAgentArgument);
+    }
+
+    /**
+     * Whether the classes of the Java agent are on the boot class path, also when its jar has another name, as the
+     * javaagent.jar that the OpenTelemetry Operator of Kubernetes attaches.
+     */
+    private static boolean isAgentClassPresent() {
+        try {
+            Class.forName(AGENT_CLASS, false, null);
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Whether a JVM argument attaches the OpenTelemetry Java agent: a -javaagent whose jar has opentelemetry in its
+     * file name, as opentelemetry-javaagent.jar. The directory and the options of the agent are not looked at, as
+     * another agent can have opentelemetry there, such as JaCoCo writing to the target directory of
+     * camel-opentelemetry2.
+     */
+    static boolean isOpenTelemetryAgentArgument(String arg) {
+        if (!arg.startsWith(JAVA_AGENT)) {
+            return false;
+        }
+        String jar = arg.substring(JAVA_AGENT.length());
+        int options = jar.indexOf('=');
+        if (options != -1) {
+            jar = jar.substring(0, options);
+        }
+        String name = jar.substring(Math.max(jar.lastIndexOf('/'), jar.lastIndexOf('\\')) + 1);
+        return name.toLowerCase(Locale.ROOT).contains("opentelemetry");
     }
 
     void setTracer(Tracer tracer) {

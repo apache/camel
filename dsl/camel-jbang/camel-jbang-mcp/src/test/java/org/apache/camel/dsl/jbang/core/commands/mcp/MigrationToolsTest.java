@@ -230,6 +230,21 @@ class MigrationToolsTest {
     }
 
     @Test
+    void guideSearchHasTheDataOfAnUpgradeGuideEntry() {
+        MigrationTools.GuideSearchResult result = tools.camel_migration_guide_search(
+                "sftp uses remote file and directory names as given", 1, "4.18.2", "4.22.3");
+
+        assertThat(result.results()).singleElement().satisfies(hit -> {
+            assertThat(hit.sectionTitle()).startsWith("Upgrading from 4.22.2 to 4.22.3 / camel-ftp - ");
+            assertThat(hit.components()).containsExactly("camel-ftp");
+            assertThat(hit.kind()).isEqualTo("change");
+            assertThat(hit.impact()).isEqualTo("breaking");
+            assertThat(hit.releases()).containsExactly("4.18.6", "4.22.3", "4.24");
+            assertThat(hit.url()).startsWith("https://camel.apache.org/manual/camel-4x-upgrade-guide-4_22.html#_camel_ftp");
+        });
+    }
+
+    @Test
     void guideSearchNoMatchHintAndInvalidVersion() {
         MigrationTools.GuideSearchResult result
                 = tools.camel_migration_guide_search("xyznonexistent12345", null, null, null);

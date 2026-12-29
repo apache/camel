@@ -61,7 +61,7 @@ public class RouteTopologyTools {
                         + "the most reliable form to reason about. For text themes (ascii, unicode) the topology is "
                         + "returned as text; use 'zoom' to draw a topology of many routes smaller, such as 'fit' for "
                         + "the most detailed level that fits in 'rows' rows. For image themes (light, dark, "
-                        + "transparent) the PNG is written to disk and the absolute path is returned. "
+                        + "colorful, transparent) the PNG is written to disk and the absolute path is returned. "
                         + "Use 'errors' to also see the routes reached only on error (dead letter channels, "
                         + "onException) and where their failures come from.")
     public RouteTopologyResult camel_render_route_topology(
@@ -73,7 +73,8 @@ public class RouteTopologyTools {
                                    + "as returned.",
                      required = false) String outputFile,
             @ToolArg(description = "Not set (default) for the topology as JSON; 'ascii' (plain ASCII art) or 'unicode' "
-                                   + "(box-drawing characters) for text; 'light', 'dark', 'transparent', or a custom spec "
+                                   + "(box-drawing characters) for text; 'light', 'dark', 'colorful', 'transparent', or a "
+                                   + "custom spec "
                                    + "like 'bg=#1e1e1e:from=#2e7d32:to=#1565c0' for a PNG image.",
                      required = false) String theme,
             @ToolArg(description = "Whether to include the external systems, such as Kafka or HTTP, the routes consume "

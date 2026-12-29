@@ -36,7 +36,14 @@ public interface RouteDiagramDumper {
     enum Theme {
         DARK,
         LIGHT,
-        TRANSPARENT
+        TRANSPARENT,
+        /**
+         * For documentation: each step in the color of its kind, each block in the color of its EIP, and an icon of
+         * what an endpoint talks to.
+         *
+         * @since 4.25
+         */
+        COLORFUL
     }
 
     /**

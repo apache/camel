@@ -52,7 +52,7 @@ The WhatsApp component supports only producer endpoints.
 [summary="Sending a message through the Business Cloud API, and receiving events in webhook mode",summary-hash=e3b0c442]
 == Examples
 
-[summary="Send a TextMessageRequest with authorizationToken, in Java with a processor and in YAML with a Groovy expression; Messages and Media APIs",summary-hash=020b223b]
+[summary="Send a TextMessageRequest in Java or a plain-text message in YAML; Messages and Media APIs",summary-hash=61ebfcd2]
 === Producer Example
 
 The following is a basic example of how to send a message to a WhatsApp chat through the
@@ -75,7 +75,7 @@ from("direct:start")
 	.to("whatsapp:123456789:insertYourPhoneNumberIdHere?authorizationToken=123456789:insertYourAuthorizationTokenHere");
 ----
 
-In YAML, a Groovy expression builds the request:
+In YAML, a plain-text body can be sent without scripting by setting the `recipient` endpoint option:
 
 [source,yaml]
 ----
@@ -84,19 +84,17 @@ In YAML, a Groovy expression builds the request:
       uri: direct:start
       steps:
         - setBody:
-            expression:
-              groovy:
-                expression: |
-                  def request = new org.apache.camel.component.whatsapp.model.TextMessageRequest()
-                  request.to = '{{whatsapp.recipient}}'
-                  request.text = new org.apache.camel.component.whatsapp.model.TextMessage()
-                  request.text.body = 'This is an auto-generated message from Camel'
-                  request
+            constant: "This is an auto-generated message from Camel"
         - to:
             uri: "whatsapp:{{whatsapp.phone-number-id}}"
             parameters:
               authorizationToken: "{{whatsapp.authorization-token}}"
+              recipient: "{{whatsapp.recipient}}"
 ----
+
+For a recipient that changes per exchange, use the `CamelWhatsAppRecipientPhoneNumberId` message header.
+It takes precedence over the `recipient` endpoint option for plain-text bodies. Existing structured message
+requests continue to use their own `to` field.
 
 For more information you can refer to https://developers.facebook.com/docs/whatsapp/cloud-api/reference[Cloud API Reference], Supported API are: https://developers.facebook.com/docs/whatsapp/cloud-api/reference/messages[Messages] and https://developers.facebook.com/docs/whatsapp/cloud-api/reference/media[Media]
 

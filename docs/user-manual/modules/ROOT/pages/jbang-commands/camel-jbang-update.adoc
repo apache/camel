@@ -18,6 +18,7 @@ camel update [options]
 [cols="2,5",options="header"]
 |===
 | Subcommand | Description
+| xref:jbang-commands/camel-jbang-update-check.adoc[check] | Check what an update of a Camel project to a newer version brings, without changing the project
 | xref:jbang-commands/camel-jbang-update-list.adoc[list] | List available update versions for Camel and its runtime variants
 | xref:jbang-commands/camel-jbang-update-run.adoc[run] | Update Camel project
 |===
