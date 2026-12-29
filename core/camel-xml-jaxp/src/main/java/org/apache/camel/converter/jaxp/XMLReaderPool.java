@@ -38,10 +38,16 @@ import org.xml.sax.SAXNotRecognizedException;
 import org.xml.sax.SAXNotSupportedException;
 import org.xml.sax.XMLReader;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Manages a pool of XMLReader (and associated SAXParser) instances for reuse.
  */
 public class XMLReaderPool {
+    private static final Logger LOG = LoggerFactory.getLogger(XMLReaderPool.class);
+    private static final String DISALLOW_DOCTYPE = "http://apache.org/xml/features/disallow-doctype-decl";
+
     private final Queue<WeakReference<XMLReader>> pool = new ConcurrentLinkedQueue<>();
     private final SAXParserFactory saxParserFactory;
 
@@ -80,11 +86,19 @@ public class XMLReaderPool {
     }
 
     /**
-     * Whether the given reader comes from a pool, and so was created by Camel and not supplied by the user. A feature
-     * that is set on such a reader is reset when the reader returns to its pool.
+     * Lets a reader that was handed out by a pool accept a DOCTYPE in its one parse. The settings for external entities
+     * and DTDs are not changed, and the pool restores the feature after the parse. Any other reader is left as it is.
+     *
+     * @param xmlReader the reader, can be null
      */
-    public static boolean isPooled(XMLReader xmlReader) {
-        return xmlReader instanceof OneTimeXMLReader;
+    public static void allowDoctype(XMLReader xmlReader) {
+        if (xmlReader instanceof OneTimeXMLReader) {
+            try {
+                xmlReader.setFeature(DISALLOW_DOCTYPE, false);
+            } catch (SAXException e) {
+                LOG.debug("XMLReader does not support the feature {}, due to {}.", DISALLOW_DOCTYPE, e.getMessage(), e);
+            }
+        }
     }
 
     /**
@@ -112,11 +126,14 @@ public class XMLReaderPool {
         private void release() {
             try {
                 // reset XMLReader to its initial state
+                boolean restored = true;
                 for (Map.Entry<String, Boolean> feature : initFeatures.entrySet()) {
                     try {
                         xmlReader.setFeature(feature.getKey(), feature.getValue().booleanValue());
                     } catch (Exception e) {
-                        // ignore
+                        LOG.debug("Cannot restore the XMLReader feature {}, due to {}. The reader is not used again.",
+                                feature.getKey(), e.getMessage(), e);
+                        restored = false;
                     }
                 }
                 for (Map.Entry<String, Object> property : initProperties.entrySet()) {
@@ -131,8 +148,10 @@ public class XMLReaderPool {
                 xmlReader.setEntityResolver(initEntityResolver);
                 xmlReader.setErrorHandler(initErrorHandler);
 
-                // return the wrapped instance to the pool
-                pool.offer(new WeakReference<>(xmlReader));
+                // return the wrapped instance to the pool, unless it may be less strict than a new one
+                if (restored) {
+                    pool.offer(new WeakReference<>(xmlReader));
+                }
             } finally {
                 readerInvalid = true;
             }

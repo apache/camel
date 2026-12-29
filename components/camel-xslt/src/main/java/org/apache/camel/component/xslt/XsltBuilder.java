@@ -540,14 +540,11 @@ public class XsltBuilder implements Processor {
                     return;
                 }
             }
-        } else if (XMLReaderPool.isPooled(reader)) {
-            // The entity resolver is only of use for a document with a DOCTYPE, which the reader that Camel creates
-            // refuses by default. External entities stay disabled, and a reader of the user is not changed.
-            try {
-                reader.setFeature("http://apache.org/xml/features/disallow-doctype-decl", false);
-            } catch (SAXException e) {
-                LOG.debug("XMLReader does not support the disallow-doctype-decl feature", e);
-            }
+        } else {
+            // An endpoint with an entity resolver keeps accepting a DOCTYPE, which the reader that Camel creates refuses
+            // by default. External entities stay disabled on that reader, so it skips them without calling the resolver.
+            // The features of a reader of the user are not changed.
+            XMLReaderPool.allowDoctype(reader);
         }
         reader.setEntityResolver(this.entityResolver);
     }

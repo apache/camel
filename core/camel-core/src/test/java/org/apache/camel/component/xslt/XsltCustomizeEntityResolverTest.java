@@ -33,6 +33,7 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.spi.Registry;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -70,6 +71,21 @@ public class XsltCustomizeEntityResolverTest extends ContextTestSupport {
     }
 
     @Test
+    public void testExternalEntityIsNotReadWhenDoctypeIsAccepted(@TempDir Path dir) throws Exception {
+        Path secret = Files.writeString(dir.resolve("secret.txt"), "TOP-SECRET-CONTENT");
+        MockEndpoint mock = getMockEndpoint("mock:resultNullResolver");
+        mock.expectedMessageCount(1);
+
+        // the resolver returns null, which tells a parser that reads external entities to read the file itself
+        template.sendBody("direct:nullResolver",
+                "<!DOCTYPE A [<!ENTITY ok \"internal\"><!ENTITY ext SYSTEM \"" + secret.toUri() + "\">]><A>&ok;&ext;</A>");
+
+        assertMockEndpointsSatisfied();
+        String body = mock.getReceivedExchanges().get(0).getIn().getBody(String.class);
+        assertTrue(body.contains("<A>internal</A>"), body);
+    }
+
+    @Test
     public void testReaderOfTheUserKeepsItsFeatures() throws Exception {
         getMockEndpoint("mock:resultURIResolverDirect").expectedMessageCount(0);
 
@@ -103,6 +119,10 @@ public class XsltCustomizeEntityResolverTest extends ContextTestSupport {
                         .to("xslt:xslt/common/copy.xsl?output=string&entityResolver=#customEntityResolver")
                         .to("mock:resultURIResolverDirect");
 
+                from("direct:nullResolver")
+                        .to("xslt:xslt/common/copy.xsl?output=string&entityResolver=#nullEntityResolver")
+                        .to("mock:resultNullResolver");
+
                 from("direct:noResolver")
                         .to("xslt:xslt/common/copy.xsl?output=string")
                         .to("mock:resultNoResolver");
@@ -119,6 +139,7 @@ public class XsltCustomizeEntityResolverTest extends ContextTestSupport {
         Registry registry = super.createCamelRegistry();
         EntityResolver customEntityResolver = getCustomEntityResolver();
         registry.bind("customEntityResolver", customEntityResolver);
+        registry.bind("nullEntityResolver", (EntityResolver) (publicId, systemId) -> null);
         return registry;
     }
 }

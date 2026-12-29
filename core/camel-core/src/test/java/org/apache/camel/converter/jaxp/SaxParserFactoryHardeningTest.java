@@ -21,15 +21,25 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 import javax.xml.XMLConstants;
+import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 import javax.xml.transform.sax.SAXSource;
 
+import org.xml.sax.InputSource;
+import org.xml.sax.SAXNotSupportedException;
 import org.xml.sax.SAXParseException;
+import org.xml.sax.XMLReader;
+import org.xml.sax.helpers.DefaultHandler;
 
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * The SAX factory and the DOM factory in {@link XmlConverter} are both reachable from a converted message body, so they
@@ -91,6 +101,42 @@ class SaxParserFactoryHardeningTest {
 
         assertThat(converter.toString(converter.toSAXSource(stream("<foo>bar</foo>"), null), null))
                 .isEqualTo("<foo>bar</foo>");
+    }
+
+    @Test
+    void pooledReaderRefusesADoctypeAgainAfterTheParse() throws Exception {
+        XmlConverter converter = new XmlConverter();
+        XMLReader first = converter.createXMLReader();
+        XMLReaderPool.allowDoctype(first);
+        first.parse(new InputSource(stream(XML_WITH_DOCTYPE)));
+
+        XMLReader second = converter.createXMLReader();
+        // proves that both wrap the same pooled reader, and keeps it reachable, as the pool only has a weak reference
+        DefaultHandler marker = new DefaultHandler();
+        second.setContentHandler(marker);
+        assertThat(first.getContentHandler()).isSameAs(marker);
+
+        assertThat(second.getFeature(DISALLOW_DOCTYPE)).isTrue();
+    }
+
+    @Test
+    void readerThatCannotBeRestoredIsNotUsedAgain() throws Exception {
+        XMLReader stuck = mock(XMLReader.class);
+        when(stuck.getFeature(DISALLOW_DOCTYPE)).thenReturn(true);
+        doThrow(new SAXNotSupportedException("stuck")).when(stuck).setFeature(DISALLOW_DOCTYPE, true);
+        SAXParser parser = mock(SAXParser.class);
+        when(parser.getXMLReader()).thenReturn(stuck);
+        SAXParserFactory factory = mock(SAXParserFactory.class);
+        when(factory.newSAXParser()).thenReturn(parser);
+
+        XMLReaderPool pool = new XMLReaderPool(factory);
+        XMLReader first = pool.createXMLReader();
+        XMLReaderPool.allowDoctype(first);
+        first.parse(new InputSource(stream(XML_WITH_DOCTYPE)));
+        pool.createXMLReader();
+
+        // the second reader is a new one, and not the first one that still accepts a DOCTYPE
+        verify(factory, times(2)).newSAXParser();
     }
 
     private static InputStream stream(String xml) {
