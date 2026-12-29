@@ -117,6 +117,13 @@ public final class UndertowConstants {
               javaType = "String")
     public static final String HTTP_RAW_QUERY = Exchange.HTTP_RAW_QUERY;
     /**
+     * The number of files that a multipart/form-data request uploads. Not set when it has none.
+     */
+    @Metadata(label = "consumer",
+              description = "The number of files that a multipart/form-data request uploads. Not set when it has none.",
+              javaType = "Integer")
+    public static final String ATTACHMENTS_SIZE = Exchange.ATTACHMENTS_SIZE;
+    /**
      * The URL of the request, with the scheme, host and port, without the query string.
      */
     @Metadata(label = "consumer", description = "The URL of the request, with the scheme, host and port, without the query"

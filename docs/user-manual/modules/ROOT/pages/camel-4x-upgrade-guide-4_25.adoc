@@ -6694,6 +6694,19 @@ The rest-dsl consumers now apply the `headerFilterStrategy` and `transferExcepti
 example set with `restConfiguration().endpointProperty(...)`. Before, only `muteException` was applied, and the
 default header filter strategy and `transferException=false` were used.
 
+=== camel-undertow - several uploaded files with the same field name are all bound, empty files
+
+[.upgrade-impact-behavior]#Behavior change#
+
+Files of a `multipart/form-data` request that have the same field name, such as the files of
+`<input type="file" name="files" multiple>`, used to replace each other, so the route got only the last one. Now the first
+one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on. A route that reads the attachment by
+the field name gets the first file instead of the last one. In the `Map` body, `files` is a `List` of the `DataHandler` of
+each file when there are several, and still the `DataHandler` when there is one.
+
+A form with an empty file, or with a file input that has no file chosen, is now accepted, with the empty file as an
+attachment. Before, the consumer answered `500`. The `CamelAttachmentsSize` header is now set to the number of files.
+
 === camel-undertow - the producer fails a QUERY or a WebDAV request with a body that is not an HTTP body
 
 [.upgrade-impact-behavior]#Behavior change#

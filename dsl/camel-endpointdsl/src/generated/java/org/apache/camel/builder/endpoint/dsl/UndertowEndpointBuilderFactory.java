@@ -1937,6 +1937,19 @@ public interface UndertowEndpointBuilderFactory {
             return "CamelHttpRawQuery";
         }
         /**
+         * The number of files that a multipart/form-data request uploads. Not
+         * set when it has none.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code AttachmentsSize}.
+         */
+        public String attachmentsSize() {
+            return "CamelAttachmentsSize";
+        }
+        /**
          * The URL of the request, with the scheme, host and port, without the
          * query string.
          * 

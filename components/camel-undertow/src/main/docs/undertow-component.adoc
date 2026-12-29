@@ -212,6 +212,19 @@ sent, without the body.
 
 The producer gives a null body for a `204` or `304` response and for the response to a HEAD request.
 
+[summary="multipart/form-data gives a Map body, text fields as headers and files as attachments; files with one field name are name, name[1]; CamelAttachmentsSize",summary-hash=acb64e53]
+=== Multipart uploads
+
+The consumer reads a `multipart/form-data` request into a `Map` body, with the form fields by name. The text fields are also
+message headers, and each uploaded file is an attachment of the message, keyed by its form field name.
+
+When several files have the same field name, such as the files of `<input type="file" name="files" multiple>`, the first
+one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on. In the `Map` body, `files` is then
+a `List` of the `DataHandler` of each file. The `CamelAttachmentsSize` header is the number of files.
+
+`DataHandler.getName()` is the file name that the client sent, or the field name when it is empty, as when no file is
+chosen in the form. As the client chooses this name, do not use it as a file path without a check.
+
 [summary="localhost exposes the endpoint on the local interface only; use an interface IP or 0.0.0.0; Servlet component for an existing Servlet",summary-hash=c1cba77d]
 === Using localhost as host
 
