@@ -26,7 +26,7 @@ public interface ParameterStoreConstants {
      * The operation that the producer performs. It replaces the operation option.
      */
     @Metadata(description = "The operation that the producer performs. It replaces the operation option.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws.parameterstore.ParameterStoreOperations")
     String OPERATION = "CamelAwsParameterStoreOperation";
     /**
      * The maximum number of items in the response of getParametersByPath (1 to 10), describeParameters and

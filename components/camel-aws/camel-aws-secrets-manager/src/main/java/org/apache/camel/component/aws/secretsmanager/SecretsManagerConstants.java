@@ -28,7 +28,7 @@ public interface SecretsManagerConstants {
      */
     @Metadata(description = "The operation that the producer performs, as the name of one of the operations of the"
                             + " operation option, such as getSecret. It replaces the operation option.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws.secretsmanager.SecretsManagerOperations")
     String OPERATION = "CamelAwsSecretsManagerOperation";
     /**
      * The maximum number of secrets that listSecrets returns, from 1 to 100. The producer returns one page only: when

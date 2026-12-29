@@ -699,7 +699,8 @@ public interface SecretsManagerEndpointBuilderFactory {
          * operations of the operation option, such as getSecret. It replaces
          * the operation option.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws.secretsmanager.SecretsManagerOperations} type.
          * 
          * Group: producer
          * 
