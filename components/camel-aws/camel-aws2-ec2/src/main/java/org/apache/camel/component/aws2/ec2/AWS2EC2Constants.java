@@ -43,7 +43,7 @@ public interface AWS2EC2Constants {
      * The operation that the producer performs. This header replaces the operation option.
      */
     @Metadata(description = "The operation that the producer performs. This header replaces the operation option.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.ec2.AWS2EC2Operations")
     String OPERATION = "CamelAwsEC2Operation";
     /**
      * The minimum number of instances to launch, for createAndRunInstances, which requires it. If EC2 cannot launch

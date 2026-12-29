@@ -674,7 +674,8 @@ public interface AWS2EC2EndpointBuilderFactory {
          * The operation that the producer performs. This header replaces the
          * operation option.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.ec2.AWS2EC2Operations} type.
          * 
          * Group: producer
          * 

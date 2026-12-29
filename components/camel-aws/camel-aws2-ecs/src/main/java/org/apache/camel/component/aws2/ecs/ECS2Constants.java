@@ -26,7 +26,7 @@ public interface ECS2Constants {
      * The operation that the producer performs. It replaces the operation option.
      */
     @Metadata(label = "producer", description = "The operation that the producer performs. It replaces the operation option.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.ecs.ECS2Operations")
     String OPERATION = "CamelAwsECSOperation";
     /**
      * The maximum number of clusters that listClusters returns in one page, from 1 to 100. If not set, Amazon ECS

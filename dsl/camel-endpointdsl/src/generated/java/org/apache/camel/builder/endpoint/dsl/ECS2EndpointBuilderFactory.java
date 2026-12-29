@@ -647,7 +647,8 @@ public interface ECS2EndpointBuilderFactory {
          * The operation that the producer performs. It replaces the operation
          * option.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.ecs.ECS2Operations} type.
          * 
          * Group: producer
          * 
