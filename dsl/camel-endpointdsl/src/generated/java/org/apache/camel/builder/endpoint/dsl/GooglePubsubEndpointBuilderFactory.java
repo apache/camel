@@ -1160,6 +1160,19 @@ public interface GooglePubsubEndpointBuilderFactory {
             return "CamelGooglePubsubPublishTime";
         }
         /**
+         * The time at which the message was published, in milliseconds since
+         * the epoch.
+         * 
+         * The option is a: {@code long} type.
+         * 
+         * Group: consumer
+         * 
+         * @return the name of the header {@code MessageTimestamp}.
+         */
+        public String messageTimestamp() {
+            return "CamelMessageTimestamp";
+        }
+        /**
          * The attributes of the message, as a map. Deprecated: the consumer
          * also sets each attribute as a header, and the producer sends the
          * headers as attributes.
