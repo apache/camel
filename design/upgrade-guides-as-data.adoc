@@ -531,10 +531,18 @@ shown on the website, and does not change the anchor of the heading:
 // upgrade-guide-change: 4.24/camel-ftp-sftp-uses-remote-file-and-directory-names-as-given
 ----
 
-Today 384 of the 480 entries of patch sections match exactly one minor entry, none match several, and 96 match none.
-An entry with no match, or with several, is its own change: a tool lists it next to the minor entry, one entry too
-many rather than one too few. The goal warns about both, and the pass over the guides fixes them (see
-<<Checks in the build>>).
+The comment links an entry only when the patch entry has everything the minor entry says, as a tool hides the minor
+entry from a user who has read the patch entry. When the patch release has only a part of the change, or the change is
+on the maintenance branch only, the comment says that the entry is a change of its own:
+
+[source,asciidoc]
+----
+=== camel-kafka - the consumers start after the CamelContext
+// upgrade-guide-change: own
+----
+
+A tool lists such an entry next to the minor entry: one entry too many rather than one too few. An entry with no match,
+or with several, and no comment is a mistake in the guide (see <<Checks in the build>>).
 
 === Which catalog to read
 
@@ -556,12 +564,11 @@ the parser, so the website and the JSON say the same. The goal checks:
 * A heading whose components it cannot place: a name that starts with `camel-` and is neither an artifact id, an
   alias, nor a removed component.
 * A heading that starts with a component and goes on with no ` - ` before the summary (`=== camel-stomp removal`).
-* An entry of a patch section that matches no minor entry (96 today), or several (none today), see <<Backports>>. The
-  pass fixes those of the 4.14 guide and newer (89). In the older guides they stay a warning, also when the checks are
-  strict.
+* An entry of a patch section that matches no minor entry, or several, and has no `upgrade-guide-change` comment, see
+  <<Backports>>. In the guides before 4.14 it is no mistake: `-Dcamel.upgrade-guides.report=true` lists them.
 * Text in a release section that is under no heading of its own. It is in no entry.
 * A line of text that starts with `= `, which is a heading on the website.
-* An `upgrade-guide-change` comment that names no entry.
+* An `upgrade-guide-change` comment that names no entry and is not `own`.
 * In a 4.x upgrade guide: an entry with no impact marker (of its own, or of its group, see <<Impact>>), or with
   an unknown one, and an entry whose heading or group says it is a breaking change while its marker is not
   `Breaking`.
@@ -576,15 +583,15 @@ the parser, so the website and the JSON say the same. The goal checks:
 Some mistakes always fail the build, as they also break the page on the website: a delimited block that is not
 closed, and a guide that is not valid UTF-8. A heading with no text under it gives no entry, and a warning.
 
-The other checks start as warnings. The build says how many problems it found, `-Dcamel.upgrade-guides.report=true`
-lists each with its file and line, and `-Dcamel.upgrade-guides.strict=true` fails on them. Step 3 of <<Order of work>>, the pass over the guides, fixes what they find (see
-<<Mistakes in the guides today>>), and the last pull request of that step makes the build strict on `main`
-(`-Dcamel.upgrade-guides.strict=true` by default). From then on, a new mistake fails the pull request that brings it,
-as a missing generated file does today. Until then, nobody has to fix a warning before their pull request is merged.
+The other checks fail the build as well, and list each mistake with its file and line, so a new mistake fails the pull
+request that brings it, as a missing generated file does. A pull request that only changes the user manual runs the
+goal alone (`etc/scripts/regen-docs.sh`), without the full build. `-Dcamel.upgrade-guides.strict=false` turns the
+mistakes into warnings in a local build.
 
-=== Mistakes in the guides today
+=== Mistakes found in the guides
 
-The goal, run on the 4.x guides of `main` in December 2026 (2884 entries, 2863 with a component), found:
+The goal, run on the 4.x guides of `main` in December 2026 (2884 entries, 2863 with a component), found the mistakes
+below. The pass over the guides (step 3 of <<Order of work>>) fixed them:
 
 * The 4.14 guide has a section `== Upgrading from 4.10.0 to 4.10.1` ("No changes"), copied from the 4.10 guide. It
   should be 4.14.0 to 4.14.1. As it is, a tool would give the 4.10.1 release a section in the 4.14 guide.
@@ -606,7 +613,9 @@ The goal, run on the 4.x guides of `main` in December 2026 (2884 entries, 2863 w
 * Entries of Camel Spring Boot starters (`camel-jolokia-starter binds to loopback`, ...) in the guides of this
   repository. They keep their place, and get `runtime` `spring-boot` (see <<Open questions>>).
 
-The pass is one pull request per kind of fix, so each is easy to review.
+The pass also compared the guides with the release tags and the guides of the maintenance branches. 37 notes were only
+in the guide of a maintenance branch, 2 changes were in no guide of their patch release, and 40 changes of a patch
+release were listed under the minor release.
 
 === Conventions for guide authors
 
@@ -662,7 +671,7 @@ language reads the JSON from the `camel-catalog` JAR and follows the rule as wri
 1. This design.
 2. The goal, the JSON, the model and `CamelCatalog.camelUpgradeGuideEntries()`, with the checks as warnings.
 3. The pass over the guides: fix the sections, align the titles of backported entries, add the missing entries,
-   and fix the headings the goal cannot place. Then the checks become strict.
+   and fix the headings the goal cannot place. Then the checks are strict.
 4. The MCP server reads the entries from the catalog.
 5. The migration rules: the comment syntax, the checks, and rules for the mechanical entries of the newest guides,
    drafted with AI and reviewed. Then the benchmark of <<Measure first>>, before rules are added to the older guides.

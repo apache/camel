@@ -54,6 +54,10 @@ final class UpgradeGuideParser {
     private static final Pattern IMPACT = Pattern.compile("\\[\\.upgrade-impact-(\\w+)]#[^#]+#");
     private static final Set<String> IMPACTS = Set.of("breaking", "behavior", "deprecation", "info");
     private static final Pattern CHANGE_COMMENT = Pattern.compile("// *upgrade-guide-change: *(\\S+) *");
+    /** In the comment instead of an id: the entry is a change of its own, no entry of a minor release has all of it. */
+    private static final String OWN_CHANGE = "own";
+    /** The oldest guide whose backports must have an entry of a minor release. In older guides it is a warning only. */
+    private static final int BACKPORTS_CHECKED_SINCE = 14;
     private static final Pattern NAME = Pattern.compile("camel-[a-z0-9]+(?:-[a-z0-9]+)*");
     private static final Pattern REMOVED_COMPONENT = Pattern.compile("[*-] +`?(camel-[a-z0-9-]+)`?.*");
     private static final Pattern REMOVED = Pattern.compile("(?i)\\b(?:removed|removal)\\b");
@@ -68,10 +72,15 @@ final class UpgradeGuideParser {
             "camel-sftp", List.of("camel-ftp"),
             "camel-ftps", List.of("camel-ftp"),
             "camel-cxf", List.of("camel-cxf-soap", "camel-cxf-rest"),
+            "camel-cxfrs", List.of("camel-cxf-rest"),
+            "camel-google-calendar-stream", List.of("camel-google-calendar"),
             "camel-simple", List.of("camel-core-languages"));
     /** Artifacts of other repositories, and those of this repository that are not in the BOM. */
     private static final Pattern OTHER_ARTIFACT = Pattern.compile(
             "camel-(?:jbang(?:-.*)?|launcher|kamelets|archetypes|maven-plugin|test-infra.*|bom|spring-boot.*|.*-starter)");
+
+    /** The title of an entry about an artifact that is no longer there. */
+    private static final Pattern GONE = Pattern.compile(" - (?:removed|renamed to camel-|moved into camel-)");
 
     /** A section of a guide: an upgrade from one release to another. */
     record Section(String from, String to) {
@@ -94,6 +103,7 @@ final class UpgradeGuideParser {
     private final Map<UpgradeGuideEntryModel, String> locations = new HashMap<>();
     private final Map<UpgradeGuideEntryModel, String> changes = new HashMap<>();
     private final List<String> problems = new ArrayList<>();
+    private final List<String> warnings = new ArrayList<>();
 
     /**
      * @param artifacts the artifact ids of Camel, to find a name in a heading that is none
@@ -300,7 +310,7 @@ final class UpgradeGuideParser {
         }
         entry.setComponents(new ArrayList<>(
                 names.stream()
-                        .flatMap(n -> ALIASES.getOrDefault(n, List.of(n)).stream())
+                        .flatMap(n -> artifacts(n).stream())
                         .collect(Collectors.toCollection(LinkedHashSet::new))));
         entry.setEips(eips(title));
 
@@ -308,6 +318,19 @@ final class UpgradeGuideParser {
                 .ifPresent(m -> changes.put(entry, m.group(1)));
         locations.put(entry, page + ".adoc:" + heading.line);
         return entry;
+    }
+
+    /** The artifacts of a name in a heading: those of an alias, or of a family such as camel-aws and camel-debezium. */
+    private List<String> artifacts(String name) {
+        if (ALIASES.containsKey(name)) {
+            return ALIASES.get(name);
+        }
+        if (artifacts.contains(name)) {
+            return List.of(name);
+        }
+        List<String> family = artifacts.stream()
+                .filter(a -> a.startsWith(name + "-") || a.startsWith(name + "2-")).sorted().toList();
+        return family.isEmpty() ? List.of(name) : family;
     }
 
     /** The text of an entry, without the impact marker. */
@@ -412,7 +435,7 @@ final class UpgradeGuideParser {
                 if (!patch(entry)) {
                     minors.computeIfAbsent(slug(entry.getTitle()), k -> new ArrayList<>()).add(entry);
                 }
-                if (entry.getTitle().contains(" - removed")) {
+                if (GONE.matcher(entry.getTitle()).find()) {
                     removed.addAll(entry.getComponents());
                 }
             }
@@ -433,6 +456,9 @@ final class UpgradeGuideParser {
 
     private void link(UpgradeGuideEntryModel entry, Map<String, List<UpgradeGuideEntryModel>> minors) {
         String change = changes.get(entry);
+        if (OWN_CHANGE.equals(change)) {
+            return;
+        }
         if (change != null) {
             if (minors.values().stream().flatMap(List::stream).anyMatch(e -> e.getId().equals(change))) {
                 entry.setChange(change);
@@ -447,10 +473,14 @@ final class UpgradeGuideParser {
         if (found.size() == 1) {
             entry.setChange(found.get(0).getId());
         } else if (found.isEmpty()) {
-            problem(entry, "no entry of a newer minor release has the title: " + entry.getTitle());
+            unlinked(entry, "no entry of a newer minor release has the title: " + entry.getTitle());
         } else {
-            problem(entry, "several entries of newer minor releases have the title: " + entry.getTitle());
+            unlinked(entry, "several entries of newer minor releases have the title: " + entry.getTitle());
         }
+    }
+
+    private void unlinked(UpgradeGuideEntryModel entry, String text) {
+        (minor(entry.getGuide()) < BACKPORTS_CHECKED_SINCE ? warnings : problems).add(locations.get(entry) + ": " + text);
     }
 
     private void checkSections(String version, String page, List<Section> sections) {
@@ -494,5 +524,10 @@ final class UpgradeGuideParser {
     /** The mistakes found in the guides, each with the file and the line. */
     List<String> problems() {
         return problems;
+    }
+
+    /** What could be better in the old guides, and is not a mistake to fix. */
+    List<String> warnings() {
+        return warnings;
     }
 }

@@ -115,6 +115,10 @@ These rules apply to ALL AI agents working on this codebase.
   modules (`camel-api`, `camel-core`, `camel-main`, `camel-support`, ...), then the other modules A-Z by the module that
   starts the title (`camel-kafka - ...`), then the Camel CLI and tooling (`camel-jbang`, `camel-jbang-mcp`, Maven
   plugins, `camel-test-infra`). Refer to another entry by its title, never with "above" or "below".
+- An entry of a patch release goes in the section of that patch release, with the same title as the entry of the minor
+  release where the change landed on `main`. When the title differs, name that entry in a comment under the heading:
+  `// upgrade-guide-change: 4.24/<title-in-lower-case-with-dashes>`, or `own` when no minor entry has all of the change.
+  The build checks this.
 - Start a new upgrade guide entry with its impact, as the first paragraph under the heading, one of
   `[.upgrade-impact-breaking]#Breaking#`, `[.upgrade-impact-behavior]#Behavior change#`,
   `[.upgrade-impact-deprecation]#Deprecation#` or `[.upgrade-impact-info]#Good to know#`: what happens to an
