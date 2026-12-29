@@ -211,7 +211,8 @@ public class DiagramDevConsole extends AbstractDevConsole {
             } else if ("png".equalsIgnoreCase(format)) {
                 BufferedImage image = dumper.dumpRoutesAsImage(filter,
                         RouteDiagramDumper.Theme.valueOf(theme.toUpperCase(Locale.ROOT)),
-                        metric, RouteDiagramDumper.NodeLabelMode.valueOf(nodeLabel.toUpperCase(Locale.ROOT)), nodeWidth, fontSize,
+                        metric, RouteDiagramDumper.NodeLabelMode.valueOf(nodeLabel.toUpperCase(Locale.ROOT)), nodeWidth,
+                        fontSize,
                         errors, zoom(options), optionInt(options, HEIGHT, 0));
                 String base64 = dumper.imageToBase64(image);
                 String html = String.format(
@@ -276,7 +277,8 @@ public class DiagramDevConsole extends AbstractDevConsole {
             } else {
                 BufferedImage bufferedImage = dumper.dumpRoutesAsImage(filter,
                         RouteDiagramDumper.Theme.valueOf(theme.toUpperCase(Locale.ROOT)),
-                        metric, RouteDiagramDumper.NodeLabelMode.valueOf(nodeLabel.toUpperCase(Locale.ROOT)), nodeWidth, fontSize,
+                        metric, RouteDiagramDumper.NodeLabelMode.valueOf(nodeLabel.toUpperCase(Locale.ROOT)), nodeWidth,
+                        fontSize,
                         errors, zoom(options), optionInt(options, HEIGHT, 0));
                 image = dumper.imageToBase64(bufferedImage);
             }
@@ -311,7 +313,8 @@ public class DiagramDevConsole extends AbstractDevConsole {
             return dumper.dumpTopologyAsAsciiArt(nodeWidth, unicode, external, errors, zoom, rows);
         } else if ("png".equalsIgnoreCase(format)) {
             BufferedImage image = dumper.dumpTopologyAsImage(
-                    RouteDiagramDumper.Theme.valueOf(theme.toUpperCase(Locale.ROOT)), metric, nodeWidth, fontSize, external, errors);
+                    RouteDiagramDumper.Theme.valueOf(theme.toUpperCase(Locale.ROOT)), metric, nodeWidth, fontSize, external,
+                    errors);
             if (image == null) {
                 return "";
             }
@@ -342,7 +345,8 @@ public class DiagramDevConsole extends AbstractDevConsole {
             text = dumper.dumpTopologyAsAsciiArt(nodeWidth, isUnicodeTheme(theme), external, errors, zoom, rows);
         } else {
             BufferedImage bufferedImage = dumper.dumpTopologyAsImage(
-                    RouteDiagramDumper.Theme.valueOf(theme.toUpperCase(Locale.ROOT)), metric, nodeWidth, fontSize, external, errors);
+                    RouteDiagramDumper.Theme.valueOf(theme.toUpperCase(Locale.ROOT)), metric, nodeWidth, fontSize, external,
+                    errors);
             if (bufferedImage != null) {
                 image = dumper.imageToBase64(bufferedImage);
             }
