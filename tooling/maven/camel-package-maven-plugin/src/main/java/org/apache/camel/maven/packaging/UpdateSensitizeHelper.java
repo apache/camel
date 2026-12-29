@@ -95,6 +95,8 @@ public class UpdateSensitizeHelper extends AbstractGeneratorMojo {
                     "callbacksecret", "db_password",
                     // the login secrets of camel.vault.hashicorp, which are on the endpoint only in the component
                     "jwt", "roleid", "secretid",
+                    // the connection string of camel-mongodb, which is an option of the endpoint only
+                    "connectionuristring",
                     SECRET, "keystorePassword" };
 
     // the camel-main configuration options (camel.server, camel.vault and others), whose secret options are matched by

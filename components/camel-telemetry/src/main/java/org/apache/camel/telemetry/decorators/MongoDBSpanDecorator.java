@@ -16,6 +16,8 @@
  */
 package org.apache.camel.telemetry.decorators;
 
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.Endpoint;
@@ -25,6 +27,10 @@ import org.apache.camel.telemetry.Span;
 import org.apache.camel.telemetry.TagConstants;
 
 public class MongoDBSpanDecorator extends AbstractSpanDecorator {
+
+    // the endpoint options that describe the operation, in the order they have in the statement
+    private static final List<String> STATEMENT_OPTIONS
+            = List.of("operation", "database", "collection", "collectionIndex", "consumerType");
 
     /**
      * Constants copied from {@link org.apache.camel.component.mongodb.MongoDbConstants}
@@ -68,7 +74,16 @@ public class MongoDBSpanDecorator extends AbstractSpanDecorator {
         if (database != null) {
             span.setTag(TagConstants.DB_NAME, database);
         }
-        span.setTag(TagConstants.DB_STATEMENT, queryParameters.toString());
+        Map<String, String> statement = new LinkedHashMap<>();
+        for (String option : STATEMENT_OPTIONS) {
+            String value = queryParameters.get(option);
+            if (value != null) {
+                statement.put(option, value);
+            }
+        }
+        if (!statement.isEmpty()) {
+            span.setTag(TagConstants.DB_STATEMENT, statement.toString());
+        }
     }
 
     private static void setStableTags(Span span, Exchange exchange, Endpoint endpoint) {

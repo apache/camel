@@ -481,6 +481,17 @@ public class URISupportTest {
     }
 
     @Test
+    void testSanitizeConnectionUriString() {
+        String expected = "mongodb:myDb?collection=tickets&connectionUriString=xxxxxx&database=flights";
+        assertThat(URISupport.sanitizeUri(
+                "mongodb:myDb?collection=tickets&connectionUriString=mongodb://localhost:27017&database=flights"))
+                .isEqualTo(expected);
+        assertThat(URISupport.sanitizeUri(
+                "mongodb:myDb?collection=tickets&connectionUriString=RAW(mongodb://localhost:27017)&database=flights"))
+                .isEqualTo(expected);
+    }
+
+    @Test
     public void testSanitizeUriWithUserInfo() {
         String uri = "jt400://GEORGE:HARRISON@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ";
         String expected = "jt400://GEORGE:xxxxxx@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ";

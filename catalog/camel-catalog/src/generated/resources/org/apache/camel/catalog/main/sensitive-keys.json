@@ -33,6 +33,7 @@
   "clientsecret",
   "clientsecretcredential",
   "connectionstring",
+  "connectionuristring",
   "consumerkey",
   "consumersecret",
   "customerkeyid",

@@ -72,6 +72,7 @@ public final class SensitiveUtils {
                     "clientsecret",
                     "clientsecretcredential",
                     "connectionstring",
+                    "connectionuristring",
                     "consumerkey",
                     "consumersecret",
                     "customerkeyid",
@@ -235,6 +236,7 @@ public final class SensitiveUtils {
                                                     + "|\\Qclientsecret\\E"
                                                     + "|\\Qclientsecretcredential\\E"
                                                     + "|\\Qconnectionstring\\E"
+                                                    + "|\\Qconnectionuristring\\E"
                                                     + "|\\Qconsumerkey\\E"
                                                     + "|\\Qconsumersecret\\E"
                                                     + "|\\Qcustomerkeyid\\E"
