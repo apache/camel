@@ -212,7 +212,7 @@ You can configure the `SupervisingRouteController` using the following options:
 | UnhealthyOnRestarting | `true` | Whether to mark the route as unhealthy (down) when the route failed to initially start, and is being controlled for restarting (backoff). If setting this to false will make health checks ignore this problem and allow reporting the Camel application as UP.
 |===
 
-[summary="Keep a critical route fail fast by excluding it from supervision with excludeRoutes=aws*, matched on route id or uri; Java and properties",summary-hash=57f00bed]
+[summary="Keep a critical route fail fast by excluding it from supervision with excludeRoutes=aws*, matched on route id or uri; Java and properties",summary-hash=5378fa0d]
 === Filtering routes to fail fast
 
 When using supervising route controller, then all routes would by default be supervised
@@ -238,7 +238,7 @@ from("file:foo/cake")
 from("salesforce:cheese")
   .to("log:cheese");
 
-from("aws-s3:foo")
+from("aws2-s3:foo")
   .to("log:foo");
 ----
 
@@ -257,7 +257,7 @@ XML::
 </route>
 
 <route>
-    <from uri="aws-s3:foo"/>
+    <from uri="aws2-s3:foo"/>
     <to uri="log:foo"/>
 </route>
 ----
@@ -280,7 +280,7 @@ YAML::
             uri: log:cheese
 - route:
     from:
-      uri: aws-s3:foo
+      uri: aws2-s3:foo
       steps:
         - to:
             uri: log:foo
