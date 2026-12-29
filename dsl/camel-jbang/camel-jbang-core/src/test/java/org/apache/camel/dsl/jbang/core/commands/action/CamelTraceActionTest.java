@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.camel.cli.connector.RepeatedSend;
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
@@ -323,6 +324,30 @@ class CamelTraceActionTest extends ActionCommandTestSupport {
         CamelTraceAction noFolder = command("--with-reply");
         assertThatThrownBy(() -> callWithSingleProcess(noFolder)).isInstanceOf(CliException.class)
                 .hasMessageContaining("--save");
+    }
+
+    @Test
+    void saveTheCallsToExternalSystems(@TempDir Path dir) throws Exception {
+        // CAMEL-29022
+        writeStatusFile(TEST_PID, status(true, false));
+        JsonObject last = TraceRecorderTest.last("orders", "E1", "ok", Map.of(), null);
+        last.put("calls", new JsonArray(
+                List.of(
+                        RecordedCallsTest.traced("sql:lookup", "7", "{\"type\": \"java.lang.String\", \"value\": \"Ann\"}"),
+                        RecordedCallsTest.traced("http:shop", "7",
+                                "{\"type\": \"java.io.InputStream\", \"value\": \"[Body is instance of java.io.InputStream]\"}"))));
+        Files.writeString(CommandLineHelper.getCamelDir().resolve(TEST_PID + "-trace.json"),
+                TraceRecorderTest.line(TraceRecorderTest.trace(true, "orders", "E1", "7", Map.of()), last)
+                                                                                             + System.lineSeparator());
+
+        assertThat(callWithSingleProcess(
+                command("--save=" + dir.resolve("a"), "--route=orders", "--with-reply", "--follow=false"))).isZero();
+
+        assertThat(RecordedCalls.read(dir.resolve("a"), "001")).hasSize(2);
+        assertThat(printer.getStdout())
+                .contains("Without the answer of an external system: http:shop: the tracer did not read its body");
+        // it is no message to send
+        assertThat(RepeatedSend.isMessage("001.calls.json")).isFalse();
     }
 
     @Test

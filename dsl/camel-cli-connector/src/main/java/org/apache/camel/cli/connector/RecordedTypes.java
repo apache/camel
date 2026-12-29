@@ -149,13 +149,31 @@ public final class RecordedTypes {
         return value(value, type);
     }
 
+    /** The body as it was, when it is in the JSON itself, and not in a file. */
+    Object content(Object json) {
+        String type = types.get(BODY);
+        if (json == null || NULL.equals(type)) {
+            return null;
+        }
+        if (json instanceof JsonObject || json instanceof JsonArray) {
+            return data(json, BODY, type);
+        }
+        return type == null || !isKnown(type) || isData(type)
+                ? json.toString().getBytes(StandardCharsets.UTF_8) : value(json.toString(), type);
+    }
+
+    /** The header as it was. */
+    Object header(String name, Object json) {
+        return value(json, HEADER + name);
+    }
+
     /** The headers as they were. */
     Map<String, Object> headers(Collection<JsonObject> headers) {
         Map<String, Object> answer = new LinkedHashMap<>();
         if (headers != null) {
             for (JsonObject header : headers) {
                 String name = header.getString("key");
-                answer.put(name, value(header.get("value"), HEADER + name));
+                answer.put(name, header(name, header.get("value")));
             }
         }
         return answer;

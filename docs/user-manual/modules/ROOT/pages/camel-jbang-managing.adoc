@@ -1185,7 +1185,7 @@ and edit the files before you commit them.
 
 A chaos experiment sends such a folder with `--body=file:<folder>` (see xref:next@components:others:chaos.adoc[Chaos]).
 
-[summary="camel trace --save --with-reply records answers; camel cmd replay sends the messages again and compares: --ignore JSON paths, stubs or --allow-remote, exit codes",summary-hash=89d0b512]
+[summary="camel trace --save --with-reply records answers; camel cmd replay sends the messages again and compares: --ignore JSON paths, stubs or --allow-remote, exit codes",summary-hash=270cf8a0]
 === Replaying recorded messages and comparing the answers
 
 Record what a route answers today, change the route, and check that it still answers the same. This also compares an
@@ -1197,17 +1197,19 @@ the exception:
 
 [source,bash]
 ----
-camel run shop.camel.yaml --backlog-trace --stub=sql
+camel run shop.camel.yaml --backlog-trace
 camel trace shop --save=recordings/orders --route=orders --with-reply --mask
 Saved 3 messages of route orders in recordings/orders
 Send them again: camel cmd send shop --endpoint=orders --body=file:recordings/orders
 Compare the answers: camel cmd replay shop --endpoint=orders --from=recordings/orders
 ----
 
-Then change the route, run it again, and replay the messages:
+Then change the route, run it again with stubs in the place of the external systems that it calls, and replay the
+messages:
 
 [source,bash]
 ----
+camel run shop.camel.yaml --stub=sql
 camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/createdAt,/lines/*/id
 001  same
 002  same
@@ -1251,8 +1253,16 @@ integration with a stub in its place, such as `--stub=kafka`, and the message go
 (see <<Replaying messages of external systems>>).
 * A timer makes its own messages, so there is nothing to replay: replay to a route that it calls.
 
-A stubbed system gives no data back, so a route whose answer comes from that system answers differently than with the
-real one: use the same stubs when you record and when you replay.
+A stubbed system gives the answer that was recorded (see <<Replaying the answers of external systems>>).
+
+==== What the replay is for
+
+The replay is made to run the same messages over and over again: to check a change or a migration, to repeat a problem
+on your own machine, and to let an AI agent work on it with the same data each time, without the real systems.
+
+It is not made to cover every route. It does not run the real components and connections, some calls cannot be recorded,
+and a route that depends on the time, on random values or on the order of messages can answer differently each time. The
+sections below list the limits. Use it next to your tests, and not in the place of an integration test.
 
 [summary="camel cmd replay sends recorded HTTP requests to platform-http and Rest DSL routes: 001.request.properties, status code, Content-Type and body, credentials",summary-hash=c36f3d0b]
 === Replaying HTTP requests
@@ -1335,6 +1345,76 @@ different, the command lists these.
 message from the queue or to move the file.
 * Exchange properties, such as `CamelBatchIndex`, are not recorded.
 * The integration must run with Camel 4.25 or newer. An older one gets the text of the message only.
+
+[summary="001.calls.json has the answers of SQL, HTTP, Kafka calls and the time they took; stubs play them back on camel cmd replay; --delay; limits",summary-hash=4caaf1a2]
+=== Replaying the answers of external systems
+
+A route often needs what another system answers, such as a customer from a database. `--with-reply` therefore also saves
+the calls that the route made for each message as `001.calls.json`: what was sent, what the system answered, or the
+exception, and how long it took in milliseconds:
+
+[source,json]
+----
+[
+  {
+    "step": "lookup",
+    "endpoint": "sql://select%20*%20from%20customer%20where%20id%20=%20:%23id",
+    "request": { "headers": { "id": "7" }, "body": "7" },
+    "elapsed": 38,
+    "answer": {
+      "headers": { "CamelSqlRowCount": 1 },
+      "body": [ { "ID": 7, "NAME": "Ann" } ],
+      "types": {
+        "header/CamelSqlRowCount": "java.lang.Integer",
+        "body": "List",
+        "body/*": "org.springframework.util.LinkedCaseInsensitiveMap"
+      }
+    }
+  }
+]
+----
+
+Run the integration with stubs in the place of these systems. When you replay, each stub waits as long as the real system
+took, and then gives its answer or throws its exception. A circuit breaker, a timeout or a `multicast` with parallel
+processing then acts as it did. `--delay` changes the time:
+
+[source,bash]
+----
+camel run shop.camel.yaml --stub=sql,http
+camel cmd replay shop --endpoint=orders --from=recordings/orders
+camel cmd replay shop --endpoint=orders --from=recordings/orders --delay=none
+camel cmd replay shop --endpoint=orders --from=recordings/orders --delay=3
+----
+
+With `none` the stubs do not wait, for a fast run. A number is a factor: with `3` every system is three times as slow,
+which shows how the route copes with it.
+
+The route can have changed since the recording:
+
+* A stub gives the answer that was recorded for the same endpoint and the same message. When the route now sends something
+else to that endpoint, it gets the recorded answer, and the command tells that something else was sent.
+* When the route calls an endpoint that has no recorded answer, the message is reported as different:
+
+[source,bash]
+----
+001  different (called sql://select%20*%20from%20address, which has no recorded answer)
+----
+
+You can edit the file, or write it yourself, for example to see what the route does when a system fails.
+
+The limits are:
+
+* The calls of the steps that send are recorded, such as `to`, `toD`, `enrich`, `wireTap`, `multicast` and
+`recipientList`. A `poll` or `pollEnrich`, and what the code of a bean or a processor calls, are not.
+* A call that the route does not wait for, such as one after an `aggregate`, can be missing when the route was done
+before it.
+* An answer that the tracer did not read in full, such as a large one, is not recorded. The command says so when you
+record: raise `camel.trace.bodyMaxChars`.
+* An exception is thrown with its class when that class can be made of a message only, as most can, and else as the
+nearest class that it extends. When the message is then different, the command lists it.
+* Calls at the same time, with the same endpoint and the same message, can get the answer of each other.
+* Only passwords in an endpoint are hidden, and with `--mask` sensitive headers. The answers are real data of your
+systems: do not commit them.
 
 [summary="camel cmd span lists OpenTelemetry spans; --filter by trace, route, component or exchange; --trace waterfall; --flat",summary-hash=7300abc0]
 === OpenTelemetry spans

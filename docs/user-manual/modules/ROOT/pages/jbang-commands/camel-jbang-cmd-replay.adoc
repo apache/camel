@@ -20,6 +20,7 @@ camel cmd replay [options]
 |===
 | Option | Description | Default | Type
 | `--allow-remote` | Replay also when the route calls external systems that are not stubbed, which are then called for real |  | boolean
+| `--delay` | How long the stub of an external system waits before it gives the recorded answer: recorded (as long as the real system took), none, or a factor of that time such as 0.5 or 3 | recorded | String
 | `--endpoint,--uri` | The route to send the messages to: its id, or the endpoint it starts from |  | String
 | `--from` | The folder with the recorded messages and answers (see camel trace --save --with-reply) |  | String
 | `--ignore` | Values in a JSON answer that are different each time, as paths separated by comma, such as /createdAt,/items/*/id |  | String

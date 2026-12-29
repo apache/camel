@@ -57,7 +57,7 @@ public final class RepeatedSend {
     // the name of the file a file endpoint writes a message to
     private static final String FILE_NAME = "CamelFileName";
     private static final int MAX_ERRORS = 5;
-    private static final Pattern RECORDING_FILE = Pattern.compile("\\d+\\.(reply\\.(json|xml|txt)|source\\.json)");
+    private static final Pattern RECORDING_FILE = Pattern.compile("\\d+\\.(reply\\.(json|xml|txt)|(source|calls)\\.json)");
 
     private RepeatedSend() {
     }
