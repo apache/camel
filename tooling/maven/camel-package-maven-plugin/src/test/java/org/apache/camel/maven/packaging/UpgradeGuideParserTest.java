@@ -216,6 +216,22 @@ class UpgradeGuideParserTest {
     }
 
     @Test
+    void removedOrDeprecatedModuleIsNoFamily() {
+        UpgradeGuideParser parser = new UpgradeGuideParser(List.of("camel-splunk-hec"), Map.of(), List.of());
+        List<UpgradeGuideEntryModel> entries = parser.parse(
+                "4.24", "camel-4x-upgrade-guide-4_24",
+                "= Guide\n\n== Upgrading Camel 4.23 to 4.24\n\n=== camel-splunk - x" + BEHAVIOR + "A.\n\n"
+                                                       + "=== camel-splunk - removed" + BREAKING + "B.\n\n"
+                                                       + "=== camel-splunk - deprecated" + DEPRECATION + "B.\n\n"
+                                                       + "=== camel-splunk - removed, together with x" + BREAKING + "C.\n")
+                .entries();
+
+        assertThat(entries).extracting(UpgradeGuideEntryModel::getComponents).containsExactly(
+                List.of("camel-splunk-hec"), List.of("camel-splunk"), List.of("camel-splunk"),
+                List.of("camel-splunk"));
+    }
+
+    @Test
     void familyOfComponents() {
         UpgradeGuideParser parser = new UpgradeGuideParser(
                 List.of("camel-aws2-s3", "camel-aws-xray", "camel-awsome", "camel-fory"), Map.of(), List.of());

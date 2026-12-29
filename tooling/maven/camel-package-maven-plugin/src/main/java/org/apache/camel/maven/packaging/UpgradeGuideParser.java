@@ -80,6 +80,7 @@ final class UpgradeGuideParser {
             "camel-(?:jbang(?:-.*)?|launcher|kamelets|archetypes|maven-plugin|test-infra.*|bom|spring-boot.*|.*-starter)");
 
     /** The title of an entry about an artifact that is no longer there. */
+    private static final Pattern WHOLE_MODULE = Pattern.compile(".* - (?:removed|deprecated)(?:,.*)?");
     private static final Pattern GONE = Pattern.compile(" - (?:removed|renamed to camel-|moved into camel-)");
 
     /** A section of a guide: an upgrade from one release to another. */
@@ -310,7 +311,7 @@ final class UpgradeGuideParser {
         }
         entry.setComponents(new ArrayList<>(
                 names.stream()
-                        .flatMap(n -> artifacts(n).stream())
+                        .flatMap(n -> artifacts(n, WHOLE_MODULE.matcher(title).matches()).stream())
                         .collect(Collectors.toCollection(LinkedHashSet::new))));
         entry.setEips(eips(title));
 
@@ -320,12 +321,15 @@ final class UpgradeGuideParser {
         return entry;
     }
 
-    /** The artifacts of a name in a heading: those of an alias, or of a family such as camel-aws and camel-debezium. */
-    private List<String> artifacts(String name) {
+    /**
+     * The artifacts of a name in a heading: those of an alias, or of a family such as camel-aws and camel-debezium. A
+     * module that is removed or deprecated is no family: camel-splunk is not camel-splunk-hec, which is still there.
+     */
+    private List<String> artifacts(String name, boolean wholeModule) {
         if (ALIASES.containsKey(name)) {
             return ALIASES.get(name);
         }
-        if (artifacts.contains(name)) {
+        if (wholeModule || artifacts.contains(name)) {
             return List.of(name);
         }
         List<String> family = artifacts.stream()

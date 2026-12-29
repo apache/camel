@@ -7533,8 +7533,51 @@ Options:
   -h, --help  Display this help and exit
 
 update commands:
-    list  List available update versions for Camel and its runtime variants
-    run   Update Camel project
+    check  Check what an update of a Camel project to a newer version brings,
+           without changing the project
+    list   List available update versions for Camel and its runtime variants
+    run    Update Camel project
+
+== camel update check --help
+Check what an update of a Camel project to a newer version brings, without
+changing the project
+Usage: camel update check [-h] [--all] [--details] [--download]
+                           [--fail-on=<fail-on>] [--fresh] [--from=<from>]
+                           [--json] [--repo=<repo>] [<version>]
+
+Options:
+      --all                 Lists all the notes about Camel itself (such as
+                            camel-core), not only the breaking changes
+      --details             Prints the whole text of the notes, with their links
+      --download            Whether to allow automatic downloading JAR
+                            dependencies (over the internet)
+                            Default: true
+      --fail-on=<fail-on>   Exits 1 when the Camel version in use has a security
+                            advisory for what the project uses (security), is
+                            past its end of life (eol), or either of them (any)
+                            Default: none
+      --fresh               Make sure we use fresh (i.e. non-cached) resources
+                            Default: false
+      --from=<from>         The Camel version in use. By default it is read from
+                            the pom.xml, or from camel.jbang.camel-version in
+                            application.properties.
+  -h, --help                Display this help and exit
+      --json                Output in JSON Format
+      --repo, --repos=<repo>
+                            Additional maven repositories for download on-demand
+                            (Use commas to separate multiple repositories)
+  <version>                 The Camel version to update to, such as 4.22.3, or
+                            4.22 for its newest known release. The default is
+                            the Camel version of the Camel CLI.
+
+Exits 1 when --fail-on finds something, so a CI job fails.
+
+Examples:
+  camel update check
+  camel update check 4.22.3
+  camel update check 4.24.0 --from=4.18.2 --all
+  camel update check --fail-on=security
+  camel update check --json --details
 
 == camel update list --help
 List available update versions for Camel and its runtime variants
