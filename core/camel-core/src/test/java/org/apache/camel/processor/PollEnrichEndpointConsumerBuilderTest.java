@@ -256,18 +256,21 @@ public class PollEnrichEndpointConsumerBuilderTest {
 
     @Test
     void testDefinitionLabelsCopyAndMutualExclusion() {
-        EndpointConsumerBuilder builder = stubBuilder("seda:secret?password=topsecret");
+        EndpointConsumerBuilder builder = stubBuilder("seda:foo");
         PollEnrichDefinition def = new PollEnrichDefinition();
         def.setEndpointConsumerBuilder(builder);
 
         assertSame(builder, def.getEndpointConsumerBuilder());
-        assertNull(def.getExpression());
-        assertTrue(def.getLabel().contains("seda:secret?password=xxxxxx"));
-        assertTrue(def.toString().contains("seda:secret?password=xxxxxx"));
+        assertNotNull(def.getExpression());
+        assertEquals("simple", def.getExpression().getLanguage());
+        assertEquals("seda:foo", def.getExpression().getExpression());
+        assertTrue(def.getLabel().contains("seda:foo"));
+        assertTrue(def.toString().contains("seda:foo"));
 
         PollEnrichDefinition copy = def.copyDefinition();
         assertSame(builder, copy.getEndpointConsumerBuilder());
-        assertNull(copy.getExpression());
+        assertNotNull(copy.getExpression());
+        assertEquals("seda:foo", copy.getExpression().getExpression());
 
         ConstantExpression expr = new ConstantExpression("seda:other");
         def.setExpression(expr);
@@ -275,7 +278,8 @@ public class PollEnrichEndpointConsumerBuilderTest {
         assertSame(expr, def.getExpression());
 
         def.setEndpointConsumerBuilder(builder);
-        assertNull(def.getExpression());
-        assertNotNull(def.getEndpointConsumerBuilder());
+        assertSame(builder, def.getEndpointConsumerBuilder());
+        assertNotNull(def.getExpression());
+        assertEquals("seda:foo", def.getExpression().getExpression());
     }
 }

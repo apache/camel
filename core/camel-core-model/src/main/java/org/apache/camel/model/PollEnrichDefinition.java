@@ -25,12 +25,12 @@ import jakarta.xml.bind.annotation.XmlTransient;
 import org.apache.camel.AggregationStrategy;
 import org.apache.camel.builder.EndpointConsumerBuilder;
 import org.apache.camel.model.language.ExpressionDefinition;
+import org.apache.camel.model.language.SimpleExpression;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.DslArg;
-import org.apache.camel.util.URISupport;
 
 /**
  * Enriches messages with data polled from a secondary resource
@@ -136,7 +136,7 @@ public class PollEnrichDefinition extends ExpressionNode
 
     @Override
     public String toString() {
-        return "PollEnrich[" + describeExpression() + "]";
+        return "PollEnrich[" + getExpression() + "]";
     }
 
     @Override
@@ -146,14 +146,7 @@ public class PollEnrichDefinition extends ExpressionNode
 
     @Override
     public String getLabel() {
-        return "pollEnrich[" + describeExpression() + "]";
-    }
-
-    private Object describeExpression() {
-        if (getExpression() != null) {
-            return getExpression();
-        }
-        return endpointConsumerBuilder != null ? URISupport.sanitizeUri(endpointConsumerBuilder.getRawUri()) : null;
+        return "pollEnrich[" + getExpression() + "]";
     }
 
     // Fluent API
@@ -335,16 +328,30 @@ public class PollEnrichDefinition extends ExpressionNode
     @Metadata(required = true, description = "The expression to compute the endpoint URI to poll-enrich from.")
     public void setExpression(ExpressionDefinition expression) {
         // override to include javadoc what the expression is used for
-        this.endpointConsumerBuilder = null;
         super.setExpression(expression);
+        // a new expression replaces the builder, as a uri does in SendDefinition
+        this.endpointConsumerBuilder = null;
     }
 
+    /**
+     * Gets the endpoint consumer builder for this poll enricher, if configured via the endpoint DSL.
+     *
+     * @since 4.25
+     */
     public EndpointConsumerBuilder getEndpointConsumerBuilder() {
         return endpointConsumerBuilder;
     }
 
+    /**
+     * Sets the endpoint consumer builder for this poll enricher.
+     * <p>
+     * Also keeps a {@link SimpleExpression} with the raw URI so the model stays complete for route dumps and tooling,
+     * while the builder is resolved at reification time once the {@link org.apache.camel.CamelContext} is available.
+     *
+     * @since 4.25
+     */
     public void setEndpointConsumerBuilder(EndpointConsumerBuilder endpointConsumerBuilder) {
-        super.setExpression((ExpressionDefinition) null);
+        setExpression(new SimpleExpression(endpointConsumerBuilder.getRawUri()));
         this.endpointConsumerBuilder = endpointConsumerBuilder;
     }
 

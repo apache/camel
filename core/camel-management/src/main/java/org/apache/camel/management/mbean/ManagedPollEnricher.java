@@ -41,11 +41,7 @@ public class ManagedPollEnricher extends ManagedProcessor implements ManagedPoll
     public void init(ManagementStrategy strategy) {
         super.init(strategy);
         sanitize = strategy.getManagementAgent().getMask() != null ? strategy.getManagementAgent().getMask() : true;
-        if (getDefinition().getExpression() != null) {
-            uri = getDefinition().getExpression().getExpression();
-        } else {
-            uri = getProcessor().getUri();
-        }
+        uri = getDefinition().getExpression().getExpression();
         if (sanitize) {
             uri = URISupport.sanitizeUri(uri);
         }
@@ -81,10 +77,7 @@ public class ManagedPollEnricher extends ManagedProcessor implements ManagedPoll
 
     @Override
     public String getExpressionLanguage() {
-        if (getDefinition().getExpression() != null) {
-            return getDefinition().getExpression().getLanguage();
-        }
-        return getDefinition().getEndpointConsumerBuilder() != null ? "simple" : null;
+        return getDefinition().getExpression().getLanguage();
     }
 
     @Override
