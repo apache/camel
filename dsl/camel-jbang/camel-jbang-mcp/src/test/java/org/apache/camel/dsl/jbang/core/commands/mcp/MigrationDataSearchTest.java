@@ -24,10 +24,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Tests that the migration guide fuzzy search works end-to-end: loads the real .adoc guide files from the classpath,
- * indexes them per topic, and returns relevant results for exact, fuzzy, version-scoped and nonsense queries.
+ * Tests that the migration guide fuzzy search works end-to-end: loads the entries of the 4.x upgrade guides from the
+ * catalog and the older guides from the classpath, indexes them per topic, and returns relevant results for exact,
+ * fuzzy, version-scoped and nonsense queries.
  */
 class MigrationDataSearchTest {
+
+    /** A change of 4.24 that was backported to 4.18.6 and 4.22.3. */
+    private static final String SFTP_NAMES = "sftp uses remote file and directory names as given";
 
     private final MigrationData migrationData = new MigrationData();
 
@@ -68,6 +72,55 @@ class MigrationDataSearchTest {
         assertThat(migrationData.getGuideIndex())
                 .anyMatch(s -> s.sectionTitle().equals("Upgrading Camel 4.20 to 4.21 / camel-cxf - header names renamed"))
                 .allMatch(s -> s.content().lines().noneMatch(l -> l.startsWith("== ") || l.startsWith("=== ")));
+    }
+
+    @Test
+    void upgradeGuidesAreFromTheCatalogAndOlderGuidesFromTheJar() {
+        assertThat(migrationData.getGuideIndex()).filteredOn(s -> s.entry() != null)
+                .hasSizeGreaterThan(2500)
+                .allMatch(s -> s.version().startsWith("4.") && !s.version().equals("4.0"))
+                .allMatch(s -> s.url().contains(".html#_"));
+        assertThat(migrationData.getGuideIndex()).filteredOn(s -> s.entry() == null)
+                .extracting(MigrationData.GuideSection::version)
+                .contains("3.0", "3.1", "3.20", "4.0")
+                .noneMatch(v -> v.startsWith("4.") && !v.equals("4.0"));
+    }
+
+    @Test
+    void aBackportedChangeIsReturnedOnce() {
+        List<MigrationData.GuideSection> results = migrationData.searchGuides(SFTP_NAMES, 20);
+
+        assertThat(results).filteredOn(s -> s.sectionTitle().contains(SFTP_NAMES)).singleElement()
+                .satisfies(s -> {
+                    assertThat(s.entry().getComponents()).containsExactly("camel-ftp");
+                    assertThat(migrationData.releases(s)).containsExactly("4.18.6", "4.22.3", "4.24");
+                });
+    }
+
+    @Test
+    void versionRangeHasTheChangesThatTheUpgradeBrings() {
+        assertThat(releaseOfSftpNames("4.18.2", "4.22.3")).containsExactly("4.22.3");
+        assertThat(releaseOfSftpNames("4.18.2", "4.24")).containsExactly("4.24");
+        // a target with no patch number is the newest patch release
+        assertThat(releaseOfSftpNames("4.18.2", "4.22")).containsExactly("4.22.3");
+        // 4.22.2 does not have it yet, and 4.18.6 has it already
+        assertThat(releaseOfSftpNames("4.18.2", "4.22.2")).isEmpty();
+        assertThat(releaseOfSftpNames("4.18.6", "4.24")).isEmpty();
+        // within one line
+        assertThat(releaseOfSftpNames("4.22.2", "4.22.3")).containsExactly("4.22.3");
+        // only one end of the range
+        assertThat(releaseOfSftpNames("4.22.3", null)).isEmpty();
+        assertThat(releaseOfSftpNames("4.23.0", null)).containsExactly("4.24");
+        assertThat(releaseOfSftpNames(null, "4.18.6")).containsExactly("4.18.6");
+        assertThat(releaseOfSftpNames(null, "4.18.5")).isEmpty();
+    }
+
+    private List<String> releaseOfSftpNames(String currentVersion, String targetVersion) {
+        return migrationData.search(SFTP_NAMES, currentVersion, targetVersion, 50).stream()
+                .map(MigrationData.SearchHit::section)
+                .filter(s -> s.sectionTitle().contains(SFTP_NAMES))
+                .map(s -> s.entry().getTo())
+                .toList();
     }
 
     @Test
@@ -126,6 +179,9 @@ class MigrationDataSearchTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("currentVersion");
         assertThatThrownBy(() -> migrationData.search("cxf", "4.22", "3.20", 3))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("is after targetVersion");
+        assertThatThrownBy(() -> migrationData.search("cxf", "4.22.3", "4.22.1", 3))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("is after targetVersion");
     }

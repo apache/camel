@@ -36,8 +36,8 @@ This proposal adds a build step that turns the guides into JSON, one entry per c
   "title": "camel-ftp - sftp uses remote file and directory names as given",
   "components": ["camel-ftp"],
   "kind": "change",
-  "impact": "behavior",
-  "breaking": false,
+  "impact": "breaking",
+  "breaking": true,
   "summary": "The sftp component now uses a remote file or directory name exactly as given, also when it contains * or ?.",
   "text": "...the entry, as Markdown...",
   "url": "https://camel.apache.org/manual/camel-4x-upgrade-guide-4_22.html#_camel_ftp_sftp_uses_remote_file_and_directory_names_as_given"
@@ -330,7 +330,7 @@ AsciiDoc text span with a role:
 ----
 === camel-ftp - sftp uses remote file and directory names as given
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 The sftp component now uses a remote file or directory name exactly as given, ...
 ----
@@ -644,8 +644,10 @@ language reads the JSON from the `camel-catalog` JAR and follows the rule as wri
 
 === Who uses it
 
-* The MCP server reads the entries from the catalog instead of its own copy of the guides. Its search stays as it is,
-  over the entries, and its results gain the components and the link.
+* The MCP server reads the entries from the catalog instead of its own copy of the 4.x upgrade guides. Its search stays
+  as it is, over the entries. A search for an upgrade follows the rule of <<Which entries apply to an upgrade>>, a
+  backported change is returned once, and the results gain the components, the kind, the impact, the releases that have
+  the change and the link to the entry. The 3.x guides and the two migration guides stay in its JAR.
 * `camel update check` and the upgrade view of CAMEL-27352: the entries between the version in use and the target,
   the ones about the components the integration uses first.
 * The Camel Upgrade Recipes could name the `change` of the entries a recipe covers, so a tool can say which entries are
