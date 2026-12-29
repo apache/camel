@@ -178,6 +178,7 @@ final class TuiIcons {
     static final String TAB_SECRETS = "🔑";
     static final String TAB_TRANSFORMERS = "🔀";
     static final String TAB_TRANSFORM = "🧩";
+    static final String TAB_UPGRADE = "🆙";
 
     /** Icons for {@link TabRegistry#TAB_OVERVIEW}..{@link TabRegistry#TAB_MORE} (in order). */
     static final List<String> PRIMARY_TAB_ICONS = List.of(

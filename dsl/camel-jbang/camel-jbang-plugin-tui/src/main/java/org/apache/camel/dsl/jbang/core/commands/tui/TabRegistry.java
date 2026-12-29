@@ -88,6 +88,7 @@ class TabRegistry {
     private ClasspathTab classpathTab;
     private MavenDependenciesTab mavenDependenciesTab;
     private CveAuditTab cveAuditTab;
+    private UpgradeTab upgradeTab;
     private InflightTab inflightTab;
     private MemoryTab memoryTab;
     private HeapHistogramTab heapHistogramTab;
@@ -160,6 +161,7 @@ class TabRegistry {
         classpathTab = new ClasspathTab(ctx);
         mavenDependenciesTab = new MavenDependenciesTab(ctx);
         cveAuditTab = new CveAuditTab(ctx);
+        upgradeTab = new UpgradeTab(ctx);
         inflightTab = new InflightTab(ctx);
         memoryTab = new MemoryTab(ctx, dataService.metrics());
         threadsTab = new ThreadsTab(ctx);
@@ -276,7 +278,8 @@ class TabRegistry {
                 new MoreTab(
                         TuiIcons.TAB_TRANSFORMERS, "Transformers", "Trans&formers",
                         transformersTab, "Project",
-                        List.of(), info -> info.transformerCount > 0));
+                        List.of(), info -> info.transformerCount > 0),
+                new MoreTab(TuiIcons.TAB_UPGRADE, "Upgrade", "&Upgrade", upgradeTab, "Project"));
     }
 
     // ---- Tab access ----

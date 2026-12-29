@@ -1090,7 +1090,7 @@ cached; `--fresh` reads it again from the internet.
 
 TIP: Run `camel version list --help` for all options.
 
-[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=6fa32f40]
+[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=89627118]
 == Checking an update
 
 Before you upgrade, see what the newer Camel version brings for your project. The command only reads the project, and
@@ -1134,6 +1134,9 @@ camel update check 4.24.0 --from=4.18.2
 | --fail-on | Exits 1 when the version in use has a security advisory for what the project uses (`security`), is past its
   end of life (`eol`), or either of them (`any`), such as in a CI job.
 |===
+
+For a running integration, the xref:camel-jbang-tui-observe.adoc#_upgrade[Upgrade] tab of the Camel TUI has the same
+report.
 
 Everything comes from the catalog of the Camel CLI, so the check works offline. Only for a Camel version that was released
 after the Camel CLI, the catalog of that version is downloaded. Use `camel dependency audit` to also check the other
