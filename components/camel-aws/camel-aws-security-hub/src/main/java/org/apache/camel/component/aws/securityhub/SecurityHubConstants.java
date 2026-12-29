@@ -27,7 +27,8 @@ public interface SecurityHubConstants {
      * The operation that the producer performs. It replaces the operation option.
      */
     @Metadata(label = "all",
-              description = "The operation that the producer performs. It replaces the operation option.", javaType = "String")
+              description = "The operation that the producer performs. It replaces the operation option.",
+              javaType = "org.apache.camel.component.aws.securityhub.SecurityHubOperations")
     String OPERATION = "CamelAwsSecurityHubOperation";
 
     /**

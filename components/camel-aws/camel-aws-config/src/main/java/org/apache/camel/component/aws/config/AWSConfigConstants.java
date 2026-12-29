@@ -26,7 +26,7 @@ public interface AWSConfigConstants {
      * The operation that the producer performs. It replaces the operation option.
      */
     @Metadata(description = "The operation that the producer performs. It replaces the operation option.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws.config.AWSConfigOperations")
     String OPERATION = "CamelAwsConfigOperation";
     /**
      * The source identifier of the config rule that putConfigRule creates or updates. For an AWS managed rule it is the
