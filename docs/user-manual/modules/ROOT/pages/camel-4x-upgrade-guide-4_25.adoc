@@ -312,6 +312,25 @@ from `onException` in the same route went to the endpoint without the intercepto
 `skipSendToOriginalEndpoint`. A route that uses `interceptSendToEndpoint` on an endpoint that its `onException` sends
 to, such as a dead letter queue, now runs the interceptor for those sends too.
 
+=== camel-core - Java DSL: clearer errors for blocks that are not closed or are empty, and for a null Processor
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`process(processor)` with a `Processor` that is null now throws an `IllegalArgumentException` where the route is built.
+Before, it failed when the route was created, so a null processor was accepted in a route that is never created, such as
+an unused route template, or when `adviceWith` replaced the step before the `CamelContext` started. Pass a processor
+that does nothing instead, such as `exchange -> { }`.
+
+The other changes are to routes that failed before and still fail, with a message that says what to write instead:
+
+* `endDoTry()`, `endDoCatch()` and `endCircuitBreaker()` throw an `IllegalArgumentException`, and no longer a
+  `ClassCastException`, when they do not get back to their block: they are called outside it, or inner blocks are still
+  open. The message of `endChoice()` is new too.
+* The messages for an EIP without steps (`Definition has no children on ...`) and for a second `from` in a route
+  (`Only one input is allowed per route`) have a new text.
+
+A test or a log alert that checks the old messages or the exception type can need an update.
+
 === camel-core - java() of the bean factory DSL uses the java language
 
 [.upgrade-impact-deprecation]#Deprecation#

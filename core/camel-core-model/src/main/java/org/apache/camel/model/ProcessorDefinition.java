@@ -1212,7 +1212,8 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
      * For more details and examples see the
      * <a href="https://camel.apache.org/components/latest/eips/choice-eip.html">Choice EIP</a> documentation.
      *
-     * @return the choice builder
+     * @return                          the choice builder
+     * @throws IllegalArgumentException if ending the current block does not get back to a choice
      */
     public ChoiceDefinition endChoice() {
         ProcessorDefinition<?> def = this;
@@ -1233,15 +1234,40 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
         if (def instanceof ChoiceDefinition choice) {
             return choice;
         } else {
-            throw new IllegalArgumentException(
-                    "Cannot endChoice() to find current/parent choice DSL. If you have nested choice then you may need to end().endChoice() to go back to parent choice.");
+            throw wrongBlock("endChoice()", "choice", ChoiceDefinition.class, def);
         }
+    }
+
+    /**
+     * The error when an endXxx() method does not get back to its block: the block is further out, as only the current
+     * block is ended, or there is none (CAMEL-28621). Names only the EIP that was reached, as its steps can have values
+     * that do not belong in an error.
+     */
+    private static IllegalArgumentException wrongBlock(
+            String method, String block, Class<?> type, ProcessorDefinition<?> reached) {
+        if (isInside(type, reached)) {
+            return new IllegalArgumentException(
+                    method + " reached " + reached.getShortName() + ", which is not a " + block
+                                                + ": close the inner blocks with end() first, such as end()." + method);
+        }
+        return new IllegalArgumentException(
+                method + " has no " + block + " to go back to: call it only inside a " + block + " block");
+    }
+
+    private static boolean isInside(Class<?> type, ProcessorDefinition<?> definition) {
+        for (ProcessorDefinition<?> p = definition.getParent(); p != null; p = p.getParent()) {
+            if (type.isInstance(p)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
      * Ends the current block and returns back to the {@link TryDefinition doTry()} DSL.
      *
-     * @return the builder
+     * @return                          the builder
+     * @throws IllegalArgumentException if ending the current block does not get back to a doTry
      */
     public TryDefinition endDoTry() {
         ProcessorDefinition<?> def = this;
@@ -1249,22 +1275,27 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
         // are we already a try?
         if (def instanceof TryDefinition td) {
             // then we need special logic to end
-            return (TryDefinition) td.onEndDoTry();
+            def = td.onEndDoTry();
+        } else {
+            // okay end this and get back to the try
+            def = end();
+            if (def instanceof CatchDefinition || def instanceof FinallyDefinition) {
+                // we ended a block inside doCatch or doFinally, so go back to the try that owns it
+                def = def.getParent();
+            }
         }
-
-        // okay end this and get back to the try
-        def = end();
-        if (def instanceof CatchDefinition || def instanceof FinallyDefinition) {
-            // we ended a block inside doCatch or doFinally, so go back to the try that owns it
-            def = def.getParent();
+        if (def instanceof TryDefinition answer) {
+            return answer;
         }
-        return (TryDefinition) def;
+        throw wrongBlock("endDoTry()", "doTry", TryDefinition.class, def);
     }
 
     /**
-     * Ends the current block and returns back to the {@link CatchDefinition doCatch()} DSL.
+     * Ends the current block inside doCatch, such as a filter, and returns back to the {@link CatchDefinition
+     * doCatch()} DSL.
      *
-     * @return the builder
+     * @return                          the builder
+     * @throws IllegalArgumentException if ending the current block does not get back to a doCatch
      */
     public CatchDefinition endDoCatch() {
         ProcessorDefinition<?> def = this;
@@ -1274,27 +1305,40 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
             return catchDefinition;
         }
 
-        // okay end this and get back to the try
+        // okay end this and get back to the doCatch
         def = end();
-        return (CatchDefinition) def;
+        if (def instanceof CatchDefinition answer) {
+            return answer;
+        }
+        if (this instanceof TryDefinition && !isInside(CatchDefinition.class, def)) {
+            // doCatch() returns the doTry, so without an inner block endDoCatch() is called on the doTry itself
+            throw new IllegalArgumentException(
+                    "endDoCatch() closes a block inside doCatch, such as a filter, and no such block is open:"
+                                               + " remove endDoCatch(), and use end() to end the doTry");
+        }
+        throw wrongBlock("endDoCatch()", "doCatch", CatchDefinition.class, def);
     }
 
     /**
      * Ends the current block and returns back to the {@link CircuitBreakerDefinition circuitBreaker()} DSL.
      *
-     * @return the builder
+     * @return                          the builder
+     * @throws IllegalArgumentException if ending the current block does not get back to a circuitBreaker
      */
     public CircuitBreakerDefinition endCircuitBreaker() {
         ProcessorDefinition<?> def = this;
 
-        // are we already a try?
+        // are we already a circuit breaker?
         if (def instanceof CircuitBreakerDefinition circuitBreakerDefinition) {
             return circuitBreakerDefinition;
         }
 
-        // okay end this and get back to the try
+        // okay end this and get back to the circuit breaker
         def = end();
-        return (CircuitBreakerDefinition) def;
+        if (def instanceof CircuitBreakerDefinition answer) {
+            return answer;
+        }
+        throw wrongBlock("endCircuitBreaker()", "circuitBreaker", CircuitBreakerDefinition.class, def);
     }
 
     /**
@@ -2617,10 +2661,16 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
      * <a href="http://camel.apache.org/message-translator.html">Message Translator EIP:</a> Adds the custom processor
      * to this destination which could be a final destination, or could be a transformation in a pipeline
      *
-     * @param  processor the custom {@link Processor}
-     * @return           the builder
+     * @param  processor                the custom {@link Processor}
+     * @return                          the builder
+     * @throws IllegalArgumentException if the processor is null
      */
     public Type process(Processor processor) {
+        if (processor == null) {
+            // refused here, where the route is built, so the stack trace has the line of the route
+            throw new IllegalArgumentException(
+                    "process(Processor) needs a Processor, and it is null: set the field or variable before the route is built");
+        }
         ProcessDefinition answer = new ProcessDefinition(processor);
         addOutput(answer);
         return asType();

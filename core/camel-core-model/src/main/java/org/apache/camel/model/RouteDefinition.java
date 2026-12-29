@@ -966,7 +966,9 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     @Metadata(description = "The input (from) endpoint that starts this route and acts as the consumer that receives incoming messages.")
     public void setInput(FromDefinition input) {
         if (this.input != null && input != null && this.input != input) {
-            throw new IllegalArgumentException("Only one input is allowed per route. Cannot accept input: " + input);
+            throw new IllegalArgumentException(
+                    "Only one input is allowed per route. Cannot accept input: " + input
+                                               + ". Use a second route for it, and join the two routes with direct:");
         }
         // required = false: in rest-dsl you can embed an in-lined route which
         // does not have a <from> as it is implied to be the rest endpoint
