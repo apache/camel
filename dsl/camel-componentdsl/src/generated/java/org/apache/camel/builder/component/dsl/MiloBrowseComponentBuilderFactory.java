@@ -463,7 +463,7 @@ public interface MiloBrowseComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;java.lang.Double&lt;/code&gt; type.
          * 
-         * Default: 1_000.0
+         * Default: 1000.0
          * Group: client
          * 
          * &#64;param requestedPublishingInterval the value to set

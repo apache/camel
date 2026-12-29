@@ -724,7 +724,7 @@ public interface MiloClientEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.Double</code> type.
          * 
-         * Default: 1_000.0
+         * Default: 1000.0
          * Group: client
          * 
          * @param requestedPublishingInterval the value to set
@@ -742,7 +742,7 @@ public interface MiloClientEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>java.lang.Double</code> type.
          * 
-         * Default: 1_000.0
+         * Default: 1000.0
          * Group: client
          * 
          * @param requestedPublishingInterval the value to set
@@ -1578,7 +1578,7 @@ public interface MiloClientEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.Double</code> type.
          * 
-         * Default: 1_000.0
+         * Default: 1000.0
          * Group: client
          * 
          * @param requestedPublishingInterval the value to set
@@ -1596,7 +1596,7 @@ public interface MiloClientEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>java.lang.Double</code> type.
          * 
-         * Default: 1_000.0
+         * Default: 1000.0
          * Group: client
          * 
          * @param requestedPublishingInterval the value to set
@@ -2303,7 +2303,7 @@ public interface MiloClientEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.Double</code> type.
          * 
-         * Default: 1_000.0
+         * Default: 1000.0
          * Group: client
          * 
          * @param requestedPublishingInterval the value to set
@@ -2321,7 +2321,7 @@ public interface MiloClientEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>java.lang.Double</code> type.
          * 
-         * Default: 1_000.0
+         * Default: 1000.0
          * Group: client
          * 
          * @param requestedPublishingInterval the value to set
