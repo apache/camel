@@ -145,7 +145,7 @@ public class JpaEndpoint extends ScheduledPollEndpoint {
     @UriParam(label = "consumer", defaultValue = "PESSIMISTIC_WRITE",
               description = "The lock mode with which the consumer locks the entities (see consumeLockEntity).")
     private LockModeType lockModeType = LockModeType.PESSIMISTIC_WRITE;
-    @UriParam(label = "consumer,advanced", multiValue = true, prefix = "parameters.",
+    @UriParam(label = "advanced", multiValue = true, prefix = "parameters.",
               description = "The parameters of the query: a Map of the names of the named parameters of the query to "
                             + "their values. The producer evaluates a String value as a Simple expression, so a value can "
                             + "come from the message body or headers; the consumer uses the values as they are.")
