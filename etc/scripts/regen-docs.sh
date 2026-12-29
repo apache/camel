@@ -22,6 +22,7 @@
 #
 # - docs: copies the Maven plugin pages, prepares the doc symlinks and checks the xrefs
 # - camel-jbang-core: validates the YAML examples of the manual and writes eip-samples.json
+# - camel-catalog: checks the upgrade guides. A mistake in a guide exits with 2, as the full build finds it as well
 #
 # The two Maven plugins are built from this checkout, against the snapshots of
 # their dependencies. The caller runs the full build when this script fails, for
@@ -58,3 +59,17 @@ echo "✅ docs: Maven plugin pages copied, doc symlinks prepared, xrefs checked.
 
 mvn -pl dsl/camel-jbang/camel-jbang-core "${validator}:generate-doc-samples@generate-doc-samples"
 echo "✅ camel-jbang-core: YAML examples of the documentation validated, samples generated."
+
+# shellcheck disable=SC2086
+if ! ./mvnw --batch-mode -Papache-snapshots ${MAVEN_EXTRA_ARGS} -pl catalog/camel-catalog \
+  "${plugin}:prepare-upgrade-guides" >> "$log" 2>&1; then
+  if grep -q 'problems found in the upgrade guides' "$log"; then
+    echo "❌ Mistakes in the upgrade guides, see design/upgrade-guides-as-data.adoc (Checks in the build):"
+    grep -E '^\[ERROR\] camel-4x-upgrade-guide-' "$log"
+    exit 2
+  fi
+  echo "❌ The check of the upgrade guides failed. Last 50 lines of $log:"
+  tail -n 50 "$log"
+  exit 1
+fi
+echo "✅ camel-catalog: upgrade guides checked."

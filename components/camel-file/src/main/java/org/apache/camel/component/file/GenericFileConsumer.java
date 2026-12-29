@@ -652,6 +652,7 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
                 // inside processBatch, on the poll thread, as the field is not passed as a parameter
                 onCompletion.setLastOfDoneFile(lastOfDoneFile);
             }
+            onCompletion.setReadLockProperties(readLockProperties(exchange, target));
             exchange.getExchangeExtension().addOnCompletion(onCompletion);
 
             LOG.debug("About to process file: {} using exchange: {}", target, exchange);
@@ -683,6 +684,24 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
         }
 
         return true;
+    }
+
+    /**
+     * The exchange properties of the read lock of the file, whose keys start with the path of the file.
+     */
+    private Map<String, Object> readLockProperties(Exchange exchange, GenericFile<T> file) {
+        String readLock = endpoint.getReadLock();
+        if (readLock == null || "none".equals(readLock)) {
+            return Map.of();
+        }
+        String prefix = file.getAbsoluteFilePath() + "-";
+        Map<String, Object> answer = new HashMap<>();
+        exchange.getProperties().forEach((k, v) -> {
+            if (v != null && k.startsWith(prefix)) {
+                answer.put(k, v);
+            }
+        });
+        return answer;
     }
 
     /**

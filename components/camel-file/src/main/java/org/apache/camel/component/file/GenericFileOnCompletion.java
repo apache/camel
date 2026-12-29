@@ -16,11 +16,18 @@
  */
 package org.apache.camel.component.file;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Set;
+
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.RollbackExchangeException;
+import org.apache.camel.RouteStoppingException;
 import org.apache.camel.spi.ExceptionHandler;
 import org.apache.camel.spi.Synchronization;
+import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.LoggingExceptionHandler;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
@@ -44,6 +51,7 @@ public class GenericFileOnCompletion<T> implements Synchronization {
     private final String absoluteFileName;
     private GenericFileKeptDoneFiles.Batch keptDoneFiles;
     private boolean lastOfDoneFile;
+    private Map<String, Object> readLockProperties = Map.of();
 
     public GenericFileOnCompletion(GenericFileEndpoint<T> endpoint, GenericFileOperations<T> operations,
                                    GenericFileProcessStrategy processStrategy, GenericFile<T> file,
@@ -85,6 +93,13 @@ public class GenericFileOnCompletion<T> implements Synchronization {
         this.lastOfDoneFile = lastOfDoneFile;
     }
 
+    /**
+     * The properties of the read lock that the polled exchange acquired for the file.
+     */
+    void setReadLockProperties(Map<String, Object> readLockProperties) {
+        this.readLockProperties = readLockProperties;
+    }
+
     public ExceptionHandler getExceptionHandler() {
         return exceptionHandler;
     }
@@ -95,6 +110,13 @@ public class GenericFileOnCompletion<T> implements Synchronization {
 
     protected void onCompletion(Exchange exchange) {
         LOG.debug("Done processing file: {} using exchange: {}", file, exchange);
+
+        // with preMove the file is no longer where it is polled from, so roll back, as moveFailed can move it back
+        if (endpoint.getPreMove() == null && exchange.getException() != null
+                && isCutOffByRouteStop(exchange, exchange.getException(), Collections.newSetFromMap(new IdentityHashMap<>()))) {
+            releaseCutOff(exchange);
+            return;
+        }
 
         // commit or rollback
         boolean committed = false;
@@ -123,14 +145,60 @@ public class GenericFileOnCompletion<T> implements Synchronization {
     }
 
     /**
-     * The file was polled, but cannot be handed to anyone, so it was never started: abort it, and make it available to
-     * be polled again, as {@link GenericFileConsumer} does for a file it cannot begin to process. Unlike a rollback, a
-     * file is not moved by the moveFailed option.
+     * Releases the file of an exchange that was cut off by a route stop, so it stays in place to be polled again.
+     */
+    private void releaseCutOff(Exchange exchange) {
+        // the error handler does not always log a cut-off, and does not know the file
+        LOG.warn("File: {} is not moved or deleted, as its exchange was cut off by a route stop: {}", file,
+                exchange.getException().toString());
+        if (keptDoneFiles != null) {
+            // the last file of the poll may complete after this one, and must not delete the done file this one needs
+            keptDoneFiles.keep(endpoint.createDoneFileName(absoluteFileName));
+        }
+        // the completion can be handed over to another exchange (such as by pollEnrich) without the properties of the
+        // read lock, and the read lock is only released on abort when they say it was acquired
+        readLockProperties.forEach((k, v) -> {
+            if (exchange.getProperty(k) == null) {
+                exchange.setProperty(k, v);
+            }
+        });
+        abort(exchange);
+    }
+
+    /**
+     * Whether the exchange was cut off as its route, or the CamelContext, is being stopped, and nothing else failed: a
+     * suppressed exception that is not a cut-off is a failure, such as of another branch of a parallel multicast. A
+     * step that is interrupted while the route is being stopped is cut off too, otherwise an interruption is a failure.
+     *
+     * @param seen the exceptions checked so far, as a suppressed exception can have the exception it is added to as its
+     *             cause
+     */
+    private static boolean isCutOffByRouteStop(Exchange exchange, Throwable exception, Set<Throwable> seen) {
+        boolean cutOff = false;
+        for (Throwable cause : ObjectHelper.createExceptionIterable(exception)) {
+            cutOff |= cause instanceof RouteStoppingException
+                    || cause instanceof InterruptedException && ExchangeHelper.isRouteStopping(exchange);
+            if (seen.add(cause)) {
+                for (Throwable suppressed : cause.getSuppressed()) {
+                    if (!isCutOffByRouteStop(exchange, suppressed, seen)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return cutOff;
+    }
+
+    /**
+     * Gives up the file without a commit or rollback, and makes it available to be polled again, as
+     * {@link GenericFileConsumer} does for a file it cannot begin to process: either the file was polled but cannot be
+     * handed to anyone, so it was never started, or a route stop cut off its exchange. Unlike a rollback, the file is
+     * not moved by the moveFailed option.
      *
      * @param exchange the exchange of the file
      */
     void abort(Exchange exchange) {
-        LOG.debug("Aborting file: {} that was not started, using exchange: {}", file, exchange);
+        LOG.debug("Aborting file: {} using exchange: {}", file, exchange);
         try {
             processStrategy.abort(operations, endpoint, exchange, file);
         } catch (Exception e) {

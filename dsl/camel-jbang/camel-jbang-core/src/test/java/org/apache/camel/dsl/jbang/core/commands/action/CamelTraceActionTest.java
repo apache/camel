@@ -326,6 +326,34 @@ class CamelTraceActionTest extends ActionCommandTestSupport {
     }
 
     @Test
+    void saveTheHttpRequests(@TempDir Path dir) throws Exception {
+        // CAMEL-29019: a message cannot be sent to platform-http, but the request can be replayed
+        JsonObject status = status(true, false);
+        status.putAll(HttpRouteTest.status("http://0.0.0.0:8080", "Camel", Map.of("orders", "platform-http:///orders")));
+        writeStatusFile(TEST_PID, status);
+        JsonObject first = TraceRecorderTest.trace(true, "orders", "E1", "{\"id\": 1}",
+                Map.of("CamelHttpMethod", "POST", "CamelHttpUri", "/orders"));
+        first.put("endpointUri", "platform-http:///orders");
+        Files.writeString(CommandLineHelper.getCamelDir().resolve(TEST_PID + "-trace.json"),
+                TraceRecorderTest.line(first, TraceRecorderTest.last("orders", "E1", "ok", Map.of(), null))
+                                                                                             + System.lineSeparator());
+
+        assertThat(callWithSingleProcess(
+                command("--save=" + dir.resolve("a"), "--route=orders", "--with-reply", "--follow=false"))).isZero();
+
+        assertThat(dir.resolve("a/001.request.properties")).hasContent("method=POST\npath=/orders");
+        assertThat(printer.getStdout())
+                .contains("Compare the answers: camel cmd replay orders --endpoint=orders --from=" + dir.resolve("a"))
+                .doesNotContain("camel cmd send");
+
+        assertThat(callWithSingleProcess(
+                command("--save=" + dir.resolve("b"), "--route=orders", "--follow=false"))).isZero();
+
+        assertThat(printer.getStdout()).contains("record the answers too: add --with-reply")
+                .doesNotContain("camel cmd send");
+    }
+
+    @Test
     void saveWithoutTracesSaysToStartTracing(@TempDir Path dir) throws Exception {
         writeStatusFile(TEST_PID, status(false, true));
 

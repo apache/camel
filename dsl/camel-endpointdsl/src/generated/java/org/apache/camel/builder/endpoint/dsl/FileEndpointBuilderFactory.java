@@ -1370,7 +1370,9 @@ public interface FileEndpointBuilderFactory {
          * idempotent-changed or idempotent-rename): whether to remove the key
          * of the file from the idempotent repository when processing the file
          * failed (rollback), so the file can be picked up again. If false, the
-         * key is confirmed instead, as on a commit.
+         * key is confirmed instead, as on a commit. When a stop of the route
+         * cuts off the processing of the file, the key is always removed,
+         * unless preMove is used.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1389,7 +1391,9 @@ public interface FileEndpointBuilderFactory {
          * idempotent-changed or idempotent-rename): whether to remove the key
          * of the file from the idempotent repository when processing the file
          * failed (rollback), so the file can be picked up again. If false, the
-         * key is confirmed instead, as on a commit.
+         * key is confirmed instead, as on a commit. When a stop of the route
+         * cuts off the processing of the file, the key is always removed,
+         * unless preMove is used.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

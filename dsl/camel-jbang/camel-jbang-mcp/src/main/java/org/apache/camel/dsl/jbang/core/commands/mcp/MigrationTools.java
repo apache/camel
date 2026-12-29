@@ -34,6 +34,7 @@ import org.apache.camel.dsl.jbang.core.commands.update.RecipesReleases;
 import org.apache.camel.main.download.DownloadException;
 import org.apache.camel.main.download.MavenDependencyDownloader;
 import org.apache.camel.tooling.model.ReleaseModel;
+import org.apache.camel.tooling.model.UpgradeGuideEntryModel;
 
 /**
  * MCP Tools for Camel migration and upgrade workflows.
@@ -236,9 +237,10 @@ public class MigrationTools {
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
           description = "Search Camel migration and upgrade guides for a specific term or component name. "
                         + "Each result is one topic entry of a release (e.g. 'Upgrading Camel <major>.<minor> to <major>.<minor> / camel-cxf') "
-                        + "with the lines around the best match, version info and URL. "
-                        + "Pass currentVersion/targetVersion (<major>.<minor>) to search only the guides for that "
-                        + "migration, with the 2.x to 3.0 and 3.x to 4.0 migration guides ranked higher. "
+                        + "with the lines around the best match, version info and URL. From Camel 4.1 on, also with the "
+                        + "components, the kind, the impact and the releases that have the change (backports included). "
+                        + "Pass currentVersion/targetVersion to search only the changes that upgrade brings, "
+                        + "with the 2.x to 3.0 and 3.x to 4.0 migration guides ranked higher. "
                         + "Results are ranked by relevance with typo tolerance; generic words such as camel, "
                         + "migration or upgrade are ignored, and no results are returned when nothing is relevant. "
                         + "Use this instead of web search when looking up migration-related changes, "
@@ -248,10 +250,11 @@ public class MigrationTools {
                                    + "(e.g., direct-vm, getOut, camel-http4, cxf servlet, camel-mail subject header)") String query,
             @ToolArg(description = "Maximum number of results to return (default: 3)", required = false) Integer limit,
             @ToolArg(description = "Current Camel version, migrating from (<major>.<minor> or <major>.<minor>.<patch>). "
-                                   + "Guides for releases up to this version are omitted.",
+                                   + "Changes this version already has are omitted.",
                      required = false) String currentVersion,
             @ToolArg(description = "Target Camel version, migrating to (<major>.<minor> or <major>.<minor>.<patch>). "
-                                   + "Guides for releases after this version are omitted.",
+                                   + "Changes of later releases are omitted; without a patch number, the newest "
+                                   + "patch release is meant.",
                      required = false) String targetVersion) {
 
         if (query == null || query.isBlank()) {
@@ -269,8 +272,13 @@ public class MigrationTools {
         List<GuideSnippet> snippets = new ArrayList<>();
         for (MigrationData.SearchHit hit : hits) {
             MigrationData.GuideSection section = hit.section();
+            UpgradeGuideEntryModel entry = section.entry();
             snippets.add(new GuideSnippet(
                     section.guide(), section.version(), section.sectionTitle(),
+                    entry != null ? entry.getComponents() : null,
+                    entry != null ? entry.getKind() : null,
+                    entry != null ? entry.getImpact() : null,
+                    migrationData.releases(section),
                     migrationData.snippet(hit, SNIPPET_LINES), section.url()));
         }
 
@@ -486,10 +494,21 @@ public class MigrationTools {
             String nextStep) {
     }
 
+    /**
+     * @param components the Maven artifact ids the entry is about; this and the next three are null for the guides
+     *                   before 4.1
+     * @param kind       change, deprecation or removal
+     * @param impact     breaking, behavior, deprecation or info
+     * @param releases   the releases that bring the change, backports included
+     */
     public record GuideSnippet(
             String guide,
             String version,
             String sectionTitle,
+            List<String> components,
+            String kind,
+            String impact,
+            List<String> releases,
             String snippet,
             String url) {
     }

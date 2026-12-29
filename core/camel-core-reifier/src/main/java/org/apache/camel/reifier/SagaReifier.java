@@ -59,34 +59,30 @@ public class SagaReifier extends ProcessorReifier<SagaDefinition> {
         }
 
         // compensation
-        String uri;
-        if (definition.getCompensationEndpointProducerBuilder() != null) {
-            uri = definition.getCompensationEndpointProducerBuilder().getRawUri();
-        } else {
-            uri = definition.getCompensation();
-        }
+        String uri = definition.getCompensationEndpointProducerBuilder() != null ? null : definition.getCompensation();
         // route templates should pre parse uri as they have dynamic values as part of their template parameters
         RouteDefinition rd = ProcessorDefinitionHelper.getRoute(definition);
         if (uri != null && rd != null && rd.isTemplate() != null && rd.isTemplate()) {
             uri = EndpointHelper.resolveEndpointUriPropertyPlaceholders(camelContext, uri);
         }
         Endpoint compensationEndpoint = null;
-        if (uri != null) {
+        if (definition.getCompensationEndpointProducerBuilder() != null) {
+            // the builder binds its object-valued options, as for to
+            compensationEndpoint = definition.getCompensationEndpointProducerBuilder().resolve(camelContext);
+        } else if (uri != null) {
             compensationEndpoint = camelContext.getEndpoint(uri);
         }
 
         // completion
-        if (definition.getCompletionEndpointProducerBuilder() != null) {
-            uri = definition.getCompletionEndpointProducerBuilder().getRawUri();
-        } else {
-            uri = definition.getCompletion();
-        }
+        uri = definition.getCompletionEndpointProducerBuilder() != null ? null : definition.getCompletion();
         // route templates should pre parse uri as they have dynamic values as part of their template parameters
         if (uri != null && rd != null && rd.isTemplate() != null && rd.isTemplate()) {
             uri = EndpointHelper.resolveEndpointUriPropertyPlaceholders(camelContext, uri);
         }
         Endpoint completionEndpoint = null;
-        if (uri != null) {
+        if (definition.getCompletionEndpointProducerBuilder() != null) {
+            completionEndpoint = definition.getCompletionEndpointProducerBuilder().resolve(camelContext);
+        } else if (uri != null) {
             completionEndpoint = camelContext.getEndpoint(uri);
         }
 

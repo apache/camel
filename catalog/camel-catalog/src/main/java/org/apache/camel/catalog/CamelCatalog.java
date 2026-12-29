@@ -39,6 +39,7 @@ import org.apache.camel.tooling.model.PojoBeanModel;
 import org.apache.camel.tooling.model.ReleaseModel;
 import org.apache.camel.tooling.model.SecurityAdvisoryModel;
 import org.apache.camel.tooling.model.TransformerModel;
+import org.apache.camel.tooling.model.UpgradeGuideEntryModel;
 
 /**
  * Catalog of components, data formats, models (EIPs), languages, and more from this Apache Camel release.
@@ -846,6 +847,15 @@ public interface CamelCatalog {
      * @since 4.22
      */
     List<SecurityAdvisoryModel> camelSecurityAdvisories();
+
+    /**
+     * Load all entries of the Camel 4.x upgrade guides from catalog (the data behind the
+     * <a href="https://camel.apache.org/manual/camel-4x-upgrade-guide.html">upgrade guides</a>). Use
+     * {@link UpgradeGuideHelper} to find the entries that apply to an upgrade from one version to another.
+     *
+     * @since 4.25
+     */
+    List<UpgradeGuideEntryModel> camelUpgradeGuideEntries();
 
     /**
      * Checks whether two endpoint URIs refer to the same logical endpoint.

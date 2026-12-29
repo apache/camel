@@ -212,7 +212,8 @@ public class CamelTraceAction extends ActionBaseCommand {
     @Option(name = "save",
             description = "Save the messages that entered the route of --route, as the tracer traced them, as a folder that"
                           + " camel cmd send --body=file:<folder> sends again: 001.json (or .xml, .txt) with the body and"
-                          + " 001.properties with the headers. The messages may hold personal data and secrets: use --mask,"
+                          + " 001.properties with the headers. Of a message that came in over HTTP also the request, as"
+                          + " 001.request.properties, for camel cmd replay. The messages may hold personal data and secrets: use --mask,"
                           + " and do not commit the folder")
     String save;
 
@@ -323,6 +324,7 @@ public class CamelTraceAction extends ActionBaseCommand {
                     saved++;
                     TraceRecorder.write(folder, saved, r.message());
                     if (withReply) {
+                        TraceRecorder.writeSource(folder, saved, r.message().source());
                         saveReply(folder, saved, r.reply(), noReply);
                     }
                 }
@@ -343,6 +345,7 @@ public class CamelTraceAction extends ActionBaseCommand {
             if (saved < count && m.refused() == null) {
                 saved++;
                 TraceRecorder.write(folder, saved, m);
+                TraceRecorder.writeSource(folder, saved, m.source());
                 saveReply(folder, saved, null, noReply);
             }
         }
@@ -359,8 +362,14 @@ public class CamelTraceAction extends ActionBaseCommand {
         }
         printer().println("Saved " + saved + (saved == 1 ? " message" : " messages") + " of route " + route + " in "
                           + folder + refusedText(refused));
-        printer().println("Send them again: camel cmd send " + integrationName(process) + " --endpoint=" + route
-                          + " --body=file:" + folder);
+        if (!HttpRoute.isPlatformHttp(process.status(), route)) {
+            printer().println("Send them again: camel cmd send " + integrationName(process) + " --endpoint=" + route
+                              + " --body=file:" + folder);
+        } else if (!withReply) {
+            // a message cannot be sent to platform-http, only an HTTP request
+            printer()
+                    .println("To send the HTTP requests again with camel cmd replay, record the answers too: add --with-reply");
+        }
         if (withReply) {
             if (!noReply.isEmpty()) {
                 printer().println(noReply.size() + " without the answer of the route: "

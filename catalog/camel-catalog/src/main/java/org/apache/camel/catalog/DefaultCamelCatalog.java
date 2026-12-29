@@ -50,6 +50,7 @@ import org.apache.camel.tooling.model.PojoBeanModel;
 import org.apache.camel.tooling.model.ReleaseModel;
 import org.apache.camel.tooling.model.SecurityAdvisoryModel;
 import org.apache.camel.tooling.model.TransformerModel;
+import org.apache.camel.tooling.model.UpgradeGuideEntryModel;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
@@ -778,6 +779,26 @@ public class DefaultCamelCatalog extends AbstractCachingCamelCatalog implements 
                 for (Object o : arr) {
                     JsonObject jo = (JsonObject) o;
                     answer.add(JsonMapper.generateSecurityAdvisoryModel(jo));
+                }
+                return answer;
+            } catch (Exception e) {
+                return Collections.emptyList();
+            }
+        });
+    }
+
+    @Override
+    public List<UpgradeGuideEntryModel> camelUpgradeGuideEntries() {
+        return cache("camel-upgrade-guide-entries", () -> {
+            try {
+                List<UpgradeGuideEntryModel> answer = new ArrayList<>();
+                JsonObject index = JsonMapper.deserialize(CatalogHelper.loadText(loadResource("upgrade-guides", "index.json")));
+                for (Object o : index.getCollection("guides")) {
+                    String file = ((JsonObject) o).getString("file");
+                    String json = CatalogHelper.loadText(loadResource("upgrade-guides", file));
+                    for (Object entry : (JsonArray) Jsoner.deserialize(json)) {
+                        answer.add(JsonMapper.generateUpgradeGuideEntryModel((JsonObject) entry));
+                    }
                 }
                 return answer;
             } catch (Exception e) {

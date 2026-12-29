@@ -147,7 +147,12 @@ jobs:
         env:
           MAVEN_EXTRA_ARGS: ${{ matrix.maven_extra_args || '' }}
         run: |
-          if ! ./etc/scripts/regen-docs.sh; then
+          status=0
+          ./etc/scripts/regen-docs.sh || status=$?
+          if [[ "$status" -eq 2 ]]; then
+            echo "::error::Mistakes in the upgrade guides, see the log"
+            exit 1
+          elif [[ "$status" -ne 0 ]]; then
             echo "::warning::The build of the user manual failed, running the full build"
             ./etc/scripts/regen.sh
           fi

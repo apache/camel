@@ -58,12 +58,13 @@ import org.slf4j.LoggerFactory;
            consumerReply = @BodyType(value = Carrier.ANY,
                                      description = "The body at the end of the route is not sent: an event is answered with an"
                                                    + " empty 200, and the verification request with the hub.challenge"),
-           producerIn = @BodyType(value = { Carrier.POJO, Carrier.NULL },
-                                  description = "A request of org.apache.camel.component.whatsapp.model: a TextMessageRequest,"
-                                                + " MediaMessageRequest, LocationMessageRequest, ContactMessageRequest,"
-                                                + " InteractiveMessageRequest or TemplateMessageRequest to send a message, or an"
-                                                + " UploadMediaRequest to upload a media file. Text, bytes, a Map or another"
-                                                + " POJO fails: build the request. No body sends nothing"),
+           producerIn = @BodyType(value = { Carrier.TEXT, Carrier.POJO, Carrier.NULL },
+                                  description = "A String (or body convertible to String) sends a text message to the"
+                                                + " recipient endpoint option or CamelWhatsAppRecipientPhoneNumberId header."
+                                                + " Alternatively, provide a TextMessageRequest, MediaMessageRequest,"
+                                                + " LocationMessageRequest, ContactMessageRequest, InteractiveMessageRequest,"
+                                                + " TemplateMessageRequest or UploadMediaRequest. Existing request objects"
+                                                + " retain their own recipient. No body sends nothing"),
            producerOut = @BodyType(value = { Carrier.POJO, Carrier.UNCHANGED },
                                    description = "The org.apache.camel.component.whatsapp.model.MessageResponse of WhatsApp, with the ids of the messages sent, or the id"
                                                  + " of the media uploaded. No body is left as it is"))

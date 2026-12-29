@@ -31,6 +31,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -47,6 +48,9 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.catalog.UpgradeGuideHelper;
+import org.apache.camel.tooling.model.UpgradeGuideEntryModel;
 import org.apache.commons.text.similarity.LevenshteinDistance;
 
 /**
@@ -394,7 +398,7 @@ public class MigrationData {
     private volatile GuideIndex guideIndex;
 
     /**
-     * Get the guide index entries (one per {@code ===} topic of each release section), loading lazily on first access.
+     * Get the guide index entries (one per topic of each release section), loading lazily on first access.
      */
     public List<GuideSection> getGuideIndex() {
         return index().sections();
@@ -417,15 +421,20 @@ public class MigrationData {
     /**
      * Search the migration guides for the entries matching the query.
      * <p>
-     * Each entry is one {@code ===} topic (usually one component) of one release section of a guide. Entries are ranked
-     * with BM25 over the query terms (stop words such as camel, migration or upgrade removed), with a bonus for terms
-     * in the entry heading. A query term that does not occur verbatim also matches vocabulary terms within a small
-     * Levenshtein distance (typos) or containing it, at a reduced weight. Entries matching less than half of the query
-     * terms or scoring below {@link #MIN_SCORE} are dropped, so an unrelated query returns no results.
+     * Each entry is one topic (usually one component) of one release section of a guide: the entries of the 4.x upgrade
+     * guides come from the catalog, those of the older guides from the guides in this JAR. Entries are ranked with BM25
+     * over the query terms (stop words such as camel, migration or upgrade removed), with a bonus for terms in the
+     * entry heading. A query term that does not occur verbatim also matches vocabulary terms within a small Levenshtein
+     * distance (typos) or containing it, at a reduced weight. Entries matching less than half of the query terms or
+     * scoring below {@link #MIN_SCORE} are dropped, so an unrelated query returns no results.
      * <p>
-     * When {@code currentVersion} and/or {@code targetVersion} are given, only the guides for the releases after
-     * {@code currentVersion} up to {@code targetVersion} are searched, and the entries of the major migration guides
-     * (2.x to 3.0, 3.x to 4.0) in that range get a higher score.
+     * A change that was backported has an entry in several releases. It is returned once, with the best matching entry.
+     * <p>
+     * When {@code currentVersion} and/or {@code targetVersion} are given, only the changes that such an upgrade brings
+     * are searched (see {@link UpgradeGuideHelper}, and for the guides before 4.1 the guides for the releases after
+     * {@code currentVersion} up to {@code targetVersion}), and the entries of the major migration guides (2.x to 3.0,
+     * 3.x to 4.0) in that range get a higher score. A {@code currentVersion} with no patch number is the .0 release, a
+     * {@code targetVersion} with none the newest patch release of its line.
      *
      * @param  query                    the search query
      * @param  currentVersion           the Camel version migrated from (e.g. 2.25 or 3.20.1), or null
@@ -435,9 +444,9 @@ public class MigrationData {
      * @throws IllegalArgumentException if a version cannot be parsed or currentVersion is after targetVersion
      */
     public List<SearchHit> search(String query, String currentVersion, String targetVersion, int maxResults) {
-        int[] from = parseVersion(currentVersion, "currentVersion");
-        int[] to = parseVersion(targetVersion, "targetVersion");
-        if (from != null && to != null && compareMajorMinor(from, to) > 0) {
+        int[] from = parseVersion(currentVersion, "currentVersion", 0);
+        int[] to = parseVersion(targetVersion, "targetVersion", Integer.MAX_VALUE);
+        if (from != null && to != null && Arrays.compare(from, to) > 0) {
             throw new IllegalArgumentException(
                     "currentVersion " + currentVersion + " is after targetVersion " + targetVersion);
         }
@@ -455,9 +464,11 @@ public class MigrationData {
         }
         String phrase = query.toLowerCase(Locale.ROOT).trim();
 
+        Set<String> applicable = ranged ? applicableEntries(index.entries(), from, to) : Set.of();
         List<SearchHit> hits = new ArrayList<>();
         for (GuideSection section : index.sections()) {
-            if (ranged && !inRange(section, from, to)) {
+            if (ranged && !(section.entry() != null
+                    ? applicable.contains(section.entry().getId()) : inRange(section, from, to))) {
                 continue;
             }
             Set<String> matched = new LinkedHashSet<>();
@@ -498,6 +509,9 @@ public class MigrationData {
         }
 
         hits.sort(Comparator.comparingDouble(SearchHit::score).reversed());
+        // the entries of a backported change say the same: keep the best one
+        Set<String> changes = new HashSet<>();
+        hits.removeIf(hit -> hit.section().entry() != null && !changes.add(hit.section().entry().getChange()));
         return hits.size() > maxResults ? List.copyOf(hits.subList(0, maxResults)) : hits;
     }
 
@@ -616,10 +630,46 @@ public class MigrationData {
         return new ArrayList<>(terms);
     }
 
+    /**
+     * The ids of the entries of the 4.x upgrade guides that apply to an upgrade.
+     */
+    private static Set<String> applicableEntries(List<UpgradeGuideEntryModel> all, int[] from, int[] to) {
+        String current = from != null ? asString(from) : "0";
+        if (to != null) {
+            return UpgradeGuideHelper.entries(all, current, asString(to)).stream()
+                    .map(UpgradeGuideEntryModel::getId).collect(Collectors.toSet());
+        }
+        // to any later release, of the same line or a newer one: the later entries of the changes that current lacks
+        Set<String> present = UpgradeGuideHelper.entries(all, "0", current).stream()
+                .map(UpgradeGuideEntryModel::getChange).collect(Collectors.toSet());
+        return all.stream()
+                .filter(e -> !present.contains(e.getChange())
+                        && Arrays.compare(parseVersion(e.getTo(), "release", 0), from) > 0)
+                .map(UpgradeGuideEntryModel::getId).collect(Collectors.toSet());
+    }
+
+    private static String asString(int[] version) {
+        return version[0] + "." + version[1] + "." + version[2];
+    }
+
+    /**
+     * The releases that bring the change of the entry: the minor release and the patch releases it was backported to.
+     * Null for an entry of the guides before 4.1.
+     */
+    public List<String> releases(GuideSection section) {
+        if (section.entry() == null) {
+            return null;
+        }
+        return index().entries().stream()
+                .filter(e -> section.entry().getChange().equals(e.getChange()))
+                .map(UpgradeGuideEntryModel::getTo)
+                .toList();
+    }
+
     private static boolean inRange(GuideSection section, int[] from, int[] to) {
         int[] version;
         try {
-            version = parseVersion(section.version(), "guide version");
+            version = parseVersion(section.version(), "guide version", 0);
         } catch (IllegalArgumentException e) {
             // skip a guide whose version cannot be read rather than failing the whole search
             return false;
@@ -643,8 +693,10 @@ public class MigrationData {
 
     /**
      * Parse a version such as 2.25, 3.20.1, 4.22.1-SNAPSHOT or 4 into {major, minor, patch}, or null when blank.
+     *
+     * @param noPatch the patch number of a version that has none
      */
-    static int[] parseVersion(String version, String name) {
+    static int[] parseVersion(String version, String name, int noPatch) {
         if (version == null || version.isBlank()) {
             return null;
         }
@@ -656,7 +708,7 @@ public class MigrationData {
         return new int[] {
                 Integer.parseInt(m.group(1)),
                 m.group(2) != null ? Integer.parseInt(m.group(2)) : 0,
-                m.group(3) != null ? Integer.parseInt(m.group(3)) : 0 };
+                m.group(3) != null ? Integer.parseInt(m.group(3)) : noPatch };
     }
 
     private static final Pattern VERSION_PATTERN = Pattern.compile("(\\d+)(?:\\.(\\d+))?(?:\\.(\\d+))?");
@@ -671,7 +723,9 @@ public class MigrationData {
             totalLength += section.length();
         }
         double avg = sections.isEmpty() ? 1 : Math.max(1, (double) totalLength / sections.size());
-        return new GuideIndex(List.copyOf(sections), Map.copyOf(df), avg);
+        List<UpgradeGuideEntryModel> entries
+                = sections.stream().map(GuideSection::entry).filter(Objects::nonNull).toList();
+        return new GuideIndex(List.copyOf(sections), entries, Map.copyOf(df), avg);
     }
 
     private List<GuideSection> loadGuideSections() {
@@ -708,7 +762,25 @@ public class MigrationData {
             }
         }
 
+        // no caching in this catalog, as the index keeps what it needs
+        for (UpgradeGuideEntryModel entry : new DefaultCamelCatalog(false).camelUpgradeGuideEntries()) {
+            sections.add(section(entry));
+        }
+
         return sections;
+    }
+
+    /**
+     * An entry of a 4.x upgrade guide, with the release (and the group, if any) as context in its title as for the
+     * older guides.
+     */
+    private static GuideSection section(UpgradeGuideEntryModel entry) {
+        boolean patch = entry.getTo().chars().filter(c -> c == '.').count() > 1;
+        String release = (patch ? "Upgrading from " : "Upgrading Camel ") + entry.getFrom() + " to " + entry.getTo();
+        String topic = entry.getGroup() != null ? entry.getGroup() + " / " + entry.getTitle() : entry.getTitle();
+        return section(
+                "Camel " + entry.getGuide() + " Upgrade Guide", entry.getGuide(), release + " / " + topic, topic,
+                entry.getText(), entry.getUrl(), false, entry);
     }
 
     /**
@@ -764,9 +836,18 @@ public class MigrationData {
             // nothing but blank lines or document attributes
             return;
         }
-        List<String> tokens = tokenize(text);
-        // only the topic part of the title gets the heading boost; the release heading is shared by many entries
         String topic = title.contains(" / ") ? title.substring(title.lastIndexOf(" / ") + 3) : title;
+        sections.add(section(guideName, version, title, topic, text, url, major, null));
+    }
+
+    /**
+     * A searchable entry. Only the topic part of the title gets the heading boost, as the release heading is shared by
+     * many entries.
+     */
+    private static GuideSection section(
+            String guideName, String version, String title, String topic, String text, String url, boolean major,
+            UpgradeGuideEntryModel entry) {
+        List<String> tokens = tokenize(text);
         Set<String> titleTerms = new HashSet<>(tokenize(topic));
         Map<String, Integer> tf = new HashMap<>();
         for (String token : tokens) {
@@ -775,9 +856,9 @@ public class MigrationData {
         for (String token : titleTerms) {
             tf.merge(token, 1, Integer::sum);
         }
-        sections.add(new GuideSection(
+        return new GuideSection(
                 guideName, version, title, text, url, major, Map.copyOf(tf), Set.copyOf(titleTerms),
-                tokens.size() + titleTerms.size()));
+                tokens.size() + titleTerms.size(), entry);
     }
 
     /**
@@ -873,7 +954,9 @@ public class MigrationData {
     }
 
     /**
-     * One searchable entry: a {@code ===} topic of a release section of a guide.
+     * One searchable entry: a topic of a release section of a guide.
+     *
+     * @param entry the entry in the catalog, or null for the guides before 4.1
      */
     public record GuideSection(
             String guide,
@@ -884,7 +967,8 @@ public class MigrationData {
             boolean majorMigration,
             Map<String, Integer> termFrequencies,
             Set<String> titleTerms,
-            int length) {
+            int length,
+            UpgradeGuideEntryModel entry) {
     }
 
     /**
@@ -893,7 +977,11 @@ public class MigrationData {
     public record SearchHit(GuideSection section, double score, List<String> matchedTerms) {
     }
 
-    private record GuideIndex(List<GuideSection> sections, Map<String, Integer> documentFrequencies, double averageLength) {
+    private record GuideIndex(
+            List<GuideSection> sections,
+            List<UpgradeGuideEntryModel> entries,
+            Map<String, Integer> documentFrequencies,
+            double averageLength) {
     }
 
     /**

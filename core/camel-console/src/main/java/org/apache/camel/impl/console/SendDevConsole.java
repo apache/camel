@@ -77,6 +77,13 @@ public class SendDevConsole extends AbstractDevConsole {
             @Metadata(description = "The returned message, as an opaque JSON object (only present when polling, or sending InOut, returned a message)") Map<String, Object> message) {
     }
 
+    /**
+     * A message to send as it is, as the body option of a caller in this JVM (the CLI connector, CAMEL-29020): its body
+     * and headers can be of any type and name, where the other options are text.
+     */
+    public record Input(Object body, Map<String, Object> headers) {
+    }
+
     private ProducerTemplate producer;
     private ConsumerTemplate consumer;
 
@@ -186,10 +193,7 @@ public class SendDevConsole extends AbstractDevConsole {
 
         StopWatch watch = new StopWatch();
         String endpoint = optionString(options, ENDPOINT);
-        String body = optionString(options, BODY);
-        if (body == null) {
-            body = "";
-        }
+        Object body = body(options);
         String exchangePattern = optionString(options, EXCHANGE_PATTERN);
         boolean poll = optionBoolean(options, POLL, false);
         // bounds the send as well as the poll: a send to direct:nope waited for the 30 seconds of direct, longer than
@@ -253,10 +257,7 @@ public class SendDevConsole extends AbstractDevConsole {
         StopWatch watch = new StopWatch();
         long timestamp = System.currentTimeMillis();
         String endpoint = optionString(options, ENDPOINT);
-        String body = optionString(options, BODY);
-        if (body == null) {
-            body = "";
-        }
+        Object body = body(options);
         String exchangePattern = optionString(options, EXCHANGE_PATTERN);
         boolean poll = optionBoolean(options, POLL, false);
         // bounds the send as well as the poll: a send to direct:nope waited for the 30 seconds of direct, longer than
@@ -316,7 +317,7 @@ public class SendDevConsole extends AbstractDevConsole {
     }
 
     private Exchange findToTarget(
-            Endpoint target, boolean poll, int timeout, String exchangePattern, String body, Map<String, Object> options)
+            Endpoint target, boolean poll, int timeout, String exchangePattern, Object body, Map<String, Object> options)
             throws Exception {
         Exchange out = null;
         if (target != null) {
@@ -627,7 +628,20 @@ public class SendDevConsole extends AbstractDevConsole {
         return answer;
     }
 
-    private Object prepareBody(String body, String bodyEncoding) throws Exception {
+    /** The body option: a text, or the message of a caller in this JVM. */
+    private Object body(Map<String, Object> options) {
+        if (options.get(BODY) instanceof Input input) {
+            return input;
+        }
+        String text = optionString(options, BODY);
+        return text != null ? text : "";
+    }
+
+    private Object prepareBody(Object value, String bodyEncoding) throws Exception {
+        if (value instanceof Input input) {
+            return input.body();
+        }
+        String body = (String) value;
         if (bodyEncoding != null) {
             if (!"base64".equalsIgnoreCase(bodyEncoding)) {
                 throw new IllegalArgumentException("Unsupported bodyEncoding: " + bodyEncoding + " (supported: base64)");
@@ -644,6 +658,9 @@ public class SendDevConsole extends AbstractDevConsole {
     }
 
     private Map<String, Object> prepareHeaders(Map<String, Object> options) {
+        if (options.get(BODY) instanceof Input input) {
+            return new HashMap<>(input.headers());
+        }
         Map<String, Object> answer = new HashMap<>();
         options.forEach((k, v) -> {
             if (isCustomHeader(k)) {
