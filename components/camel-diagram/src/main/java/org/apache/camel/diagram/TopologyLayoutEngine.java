@@ -18,8 +18,12 @@ package org.apache.camel.diagram;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -144,8 +148,12 @@ public class TopologyLayoutEngine {
             layerGroups.get(layer).add(n.routeId);
         }
 
-        // Minimize crossings (barycenter heuristic)
-        minimizeCrossings(layerGroups, successors, predecessors);
+        // Minimize crossings (barycenter heuristic), but keep the routes that a route calls in the order of the calls
+        List<List<List<String>>> callOrders = new ArrayList<>();
+        for (List<String> layer : layerGroups) {
+            callOrders.add(callOrders(layer, nodeMap, successors, predecessors));
+        }
+        minimizeCrossings(layerGroups, callOrders, successors, predecessors);
 
         // Assign coordinates with extra gap between bands
         int externalInLayer = hasExternalIn ? 0 : -1;
@@ -257,8 +265,45 @@ public class TopologyLayoutEngine {
         way.remove(routeId);
     }
 
+    /**
+     * The nodes of a layer that are called by the same routes, in the order these are called. A node that no other node
+     * of the layer has its callers in common with is not included.
+     */
+    private static List<List<String>> callOrders(
+            List<String> layer, Map<String, TopologyNodeInfo> nodeMap,
+            Map<String, List<String>> successors, Map<String, List<String>> predecessors) {
+
+        Map<Set<String>, List<String>> byCallers = new LinkedHashMap<>();
+        for (String nodeId : layer) {
+            Set<String> callers = new LinkedHashSet<>(predecessors.get(nodeId));
+            callers.removeIf(c -> c.equals(nodeId) || "external-in".equals(nodeMap.get(c).nodeType));
+            if (!callers.isEmpty()) {
+                byCallers.computeIfAbsent(callers, k -> new ArrayList<>()).add(nodeId);
+            }
+        }
+        List<List<String>> answer = new ArrayList<>();
+        byCallers.forEach((callers, called) -> {
+            if (called.size() > 1) {
+                List<String> calls = successors.get(callers.iterator().next());
+                called.sort(Comparator.comparingInt(calls::indexOf));
+                answer.add(called);
+            }
+        });
+        return answer;
+    }
+
+    /** Puts the nodes in the order they are called, in the places that they have together. */
+    private static void keepCallOrders(List<String> layer, List<List<String>> callOrders) {
+        for (List<String> called : callOrders) {
+            Set<String> ids = new HashSet<>(called);
+            Iterator<String> next = called.iterator();
+            layer.replaceAll(id -> ids.contains(id) ? next.next() : id);
+        }
+    }
+
     private void minimizeCrossings(
             List<List<String>> layerGroups,
+            List<List<List<String>>> callOrders,
             Map<String, List<String>> successors,
             Map<String, List<String>> predecessors) {
 
@@ -267,10 +312,12 @@ public class TopologyLayoutEngine {
             // Forward pass
             for (int i = 1; i < layerGroups.size(); i++) {
                 orderByBarycenter(layerGroups.get(i), layerGroups.get(i - 1), predecessors);
+                keepCallOrders(layerGroups.get(i), callOrders.get(i));
             }
             // Backward pass
             for (int i = layerGroups.size() - 2; i >= 0; i--) {
                 orderByBarycenter(layerGroups.get(i), layerGroups.get(i + 1), successors);
+                keepCallOrders(layerGroups.get(i), callOrders.get(i));
             }
         }
     }
