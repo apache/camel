@@ -221,6 +221,7 @@
       "enum": [
         "dark",
         "light",
+        "colorful",
         "transparent",
         "ascii",
         "unicode"
@@ -229,7 +230,7 @@
       "autowired": false,
       "secret": false,
       "defaultValue": "transparent",
-      "description": "The theme: dark, light or transparent for an image, ascii or unicode for text. In the JSON output ascii and unicode give text, the others a PNG image"
+      "description": "The theme: dark, light, colorful or transparent for an image, ascii or unicode for text. In the JSON output ascii and unicode give text, the others a PNG image"
     },
     "zoom": {
       "index": 13,

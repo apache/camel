@@ -81,6 +81,28 @@ class RouteDiagramCardStyleTest {
     }
 
     @Test
+    void onlyTheColorfulThemeTintsTheCards() {
+        assertThat(DiagramColors.parse("dark").getTint()).isZero();
+        assertThat(DiagramColors.parse("light").getTint()).isZero();
+        assertThat(DiagramColors.parse("transparent").getTint()).isZero();
+        assertThat(DiagramColors.parse("colorful").getTint()).isPositive();
+        assertThat(DiagramColors.parse("bg=#ffffff:tint=20").getTint()).isEqualTo(20);
+        assertThat(DiagramColors.parse("bg=#ffffff:tint=500").getTint()).isEqualTo(100);
+        assertThat(DiagramColors.parse("bg=#ffffff:tint=much").getTint()).isZero();
+    }
+
+    @Test
+    void iconOfWhatAnEndpointTalksTo() {
+        assertThat(RouteDiagramIcons.endpointIcon("from", "kafka:orders")).isSameAs(RouteDiagramIcons.icon("mail"));
+        assertThat(RouteDiagramIcons.endpointIcon("to", "sql:select 1")).isSameAs(RouteDiagramIcons.icon("database"));
+        assertThat(RouteDiagramIcons.endpointIcon("to", "aws2-s3:prices")).isSameAs(RouteDiagramIcons.icon("cloud"));
+        // a scheme without an icon, a step that is not an endpoint, and a detail without a scheme
+        assertThat(RouteDiagramIcons.endpointIcon("to", "log:done")).isNull();
+        assertThat(RouteDiagramIcons.endpointIcon("setBody", "file:orders")).isNull();
+        assertThat(RouteDiagramIcons.endpointIcon("to", "orders")).isNull();
+    }
+
+    @Test
     void cardLabelSplitsKindAndDetail() {
         assertThat(RouteDiagramLayoutEngine.cardLabel(node("setBody", "setBody[groovy{body.items}]", 1),
                 NodeLabelMode.CODE)).containsExactly("setBody", "groovy: body.items");

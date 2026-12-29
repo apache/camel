@@ -47,12 +47,13 @@ public class DiagramDevConsole extends AbstractDevConsole {
     public static final String FILTER = "filter";
 
     /**
-     * The theme: dark, light or transparent for an image, ascii or unicode for text. In the JSON output ascii and
-     * unicode give text, the others a PNG image
+     * The theme: dark, light, colorful or transparent for an image, ascii or unicode for text. In the JSON output ascii
+     * and unicode give text, the others a PNG image
      */
     @Metadata(label = "query",
-              description = "The theme: dark, light or transparent for an image, ascii or unicode for text. In the JSON output ascii and unicode give text, the others a PNG image",
-              defaultValue = "transparent", javaType = "java.lang.String", enums = "dark,light,transparent,ascii,unicode")
+              description = "The theme: dark, light, colorful or transparent for an image, ascii or unicode for text. In the JSON output ascii and unicode give text, the others a PNG image",
+              defaultValue = "transparent", javaType = "java.lang.String",
+              enums = "dark,light,colorful,transparent,ascii,unicode")
     public static final String THEME = "theme";
 
     /**

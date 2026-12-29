@@ -75,9 +75,10 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
     @Option(name = "json", hasValue = false, description = "Output in JSON Format")
     boolean jsonOutput;
 
-    @Option(name = "theme", description = "Color theme preset (dark, light, transparent, ascii, unicode) or custom colors "
-                                          + "(e.g. bg=#1e1e1e:from=#2e7d32:to=#1565c0). "
-                                          + "Use ascii/unicode for plain text output.")
+    @Option(name = "theme",
+            description = "Color theme preset (dark, light, colorful, transparent, ascii, unicode) or custom colors "
+                          + "(e.g. bg=#1e1e1e:from=#2e7d32:to=#1565c0). "
+                          + "Use ascii/unicode for plain text output.")
     String theme;
 
     @Option(name = "output", description = "Save diagram to a file (PNG for image themes, text for ascii theme)")
@@ -179,7 +180,8 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
      *
      * @param  sourceFiles        the route source files (YAML, XML, Java, ...)
      * @param  outputFile         the file to write the text or image to; required for an image theme
-     * @param  theme              ascii, unicode, an image theme (light, dark, transparent or custom), or null for JSON
+     * @param  theme              ascii, unicode, an image theme (light, dark, colorful, transparent or custom), or null
+     *                            for JSON
      * @param  external           whether to include the external endpoints
      * @param  errors             whether to draw the error handling in a frame below the routes
      * @param  description        whether to prefer the route description over the route id

@@ -1492,8 +1492,8 @@ Options:
                             Default: 0
       --output=<output>     Save diagram to a file (PNG for image themes, text
                             for ascii theme)
-      --theme=<theme>       Color theme preset (dark, light, transparent, ascii,
-                            unicode) or custom colors (e.g.
+      --theme=<theme>       Color theme preset (dark, light, colorful,
+                            transparent, ascii, unicode) or custom colors (e.g.
                             bg=#1e1e1e:from=#2e7d32:to=#1565c0). Values can be
                             #hex or ANSI color names (e.g.
                             from=seagreen:to=steelblue). Use bg= for
@@ -1655,8 +1655,8 @@ Usage: camel cmd route-topology [-h] [--json] [--theme=<theme>]
 Options:
   -h, --help                Display this help and exit
       --json                Output in JSON Format
-      --theme=<theme>       Color theme preset (dark, light, transparent, ascii,
-                            unicode) or custom colors (e.g.
+      --theme=<theme>       Color theme preset (dark, light, colorful,
+                            transparent, ascii, unicode) or custom colors (e.g.
                             bg=#1e1e1e:from=#2e7d32:to=#1565c0). Use
                             ascii/unicode for plain text output.
       --output=<output>     Save diagram to a file (PNG for image themes, text
@@ -4846,7 +4846,7 @@ Options:
       --diagram             Display a route diagram with the error path
                             highlighted
       --theme=<theme>       Diagram color theme (ascii, unicode, dark, light,
-                            transparent, or custom)
+                            colorful, transparent, or custom)
                             Default: unicode
       --watch               Execute periodically and showing output fullscreen
       --json                Output in JSON Format
@@ -5043,7 +5043,7 @@ Options:
       --diagram             Display a route diagram with the message path
                             highlighted
       --theme=<theme>       Diagram color theme (ascii, unicode, dark, light,
-                            transparent, or custom)
+                            colorful, transparent, or custom)
                             Default: unicode
       --timeout=<timeout>   How long to wait for the integration to answer, in
                             millis or as a duration such as 30s
