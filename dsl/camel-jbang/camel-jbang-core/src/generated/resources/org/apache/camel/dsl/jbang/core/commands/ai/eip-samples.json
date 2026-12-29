@@ -886,7 +886,7 @@
   "onException": [
     {
       "source": "exception-clause.adoc",
-      "yaml": "- onException:\n    exception:\n      - org.apache.camel.ValidationException\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - to:\n          uri: activemq:validationFailed\n- route:\n    from:\n      uri: seda:inputA\n      steps:\n        - to:\n            uri: validation:foo\/bar.xsd\n        - to:\n            uri: activemq:someQueue\n- route:\n    from:\n      uri: seda:inputB\n      steps:\n        - to:\n            uri: direct:foo\n        - to:\n            uri: validator:mySchema.xsd\n        - to:\n            uri: activemq:anotherQueue\n"
+      "yaml": "- onException:\n    exception:\n      - org.apache.camel.ValidationException\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - to:\n          uri: activemq:validationFailed\n- route:\n    from:\n      uri: seda:inputA\n      steps:\n        - to:\n            uri: validator:foo\/bar.xsd\n        - to:\n            uri: activemq:someQueue\n- route:\n    from:\n      uri: seda:inputB\n      steps:\n        - to:\n            uri: direct:foo\n        - to:\n            uri: validator:mySchema.xsd\n        - to:\n            uri: activemq:anotherQueue\n"
     },
     {
       "source": "exception-clause.adoc",
