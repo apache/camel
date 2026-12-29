@@ -6720,6 +6720,16 @@ does. Before, it had the path of the specification as given to the export, which
 exported project, so the application could not load the specification. A Quarkus project now also gets the `camel-quarkus-platform-http` extension to
 serve the API on, as Camel Main and Spring Boot projects already got their HTTP server.
 
+=== Camel CLI - camel export keeps the folder of the files that the routes refer to by their path
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`camel export` now also exports the files in subfolders that the routes refer to by their path, such as
+`map/hello.groovy` in `resource:classpath:map/hello.groovy`. Such a file is exported with its folder, to
+`src/main/resources/map/hello.groovy`. Before, it was left out, or exported to `src/main/resources/hello.groovy` (or
+`src/main/resources/camel-groovy/hello.groovy`) when it was given to the export by name, so the exported application did
+not find it.
+
 === Camel CLI - camel export options win over application.properties
 
 [.upgrade-impact-behavior]#Behavior change#

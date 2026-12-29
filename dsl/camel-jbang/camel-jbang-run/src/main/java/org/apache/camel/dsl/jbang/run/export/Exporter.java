@@ -112,6 +112,8 @@ abstract class Exporter {
     // an application.properties given as a source file, which is not the profile: the export writes the
     // application.properties of the project from it, as from the profile
     private Path sourceApplicationProperties;
+    // the resources of the project that keep their folder, as the exported files refer to them by their path
+    protected final Set<String> folderResources = new LinkedHashSet<>();
 
     protected final ExportRequest request;
     protected final ExportContext exportContext;
@@ -735,6 +737,10 @@ abstract class Exporter {
         // expression): they stay at the resources root, where the reference resolves, instead of camel-groovy where
         // they would be compiled as scripts and be out of reach of the reference (CAMEL-24853)
         Set<String> resourceReferenced = resourceReferencedFiles(prop.getProperty("camel.main.routesIncludePattern"));
+        // the files in subfolders that the exported files refer to by their path keep their folder (CAMEL-28975)
+        SubfolderResources subfolders = SubfolderResources.find(
+                request.baseDir != null ? request.baseDir : Path.of("."), exportedFiles(prop, profile));
+        folderResources.clear();
         // the file of the project that each file of the export is copied to: two files must not end up as one
         Map<Path, Path> copied = new HashMap<>();
         // the application.properties of the project is written from the profile (see copySettingsAndProfile), so
@@ -790,6 +796,8 @@ abstract class Exporter {
                     boolean groovy = GROOVY_FILES.equals(k);
                     boolean tls = TLS_FILES.equals(k);
                     boolean web = ext != null && List.of("css", "html", "ico", "jpeg", "jpg", "js", "png").contains(ext);
+                    String location = groovy || CLASSPATH_FILES.equals(k)
+                            ? subfolders.classpathLocation(Paths.get(f)) : null;
                     Path targetDir;
                     if (java) {
                         targetDir = srcJavaDir;
@@ -799,6 +807,9 @@ abstract class Exporter {
                         targetDir = srcKameletsResourcesDir;
                     } else if (script) {
                         targetDir = srcJavaDirRoot.getParent().resolve("scripts");
+                    } else if (location != null && !isUnderResourceDir(f)) {
+                        targetDir = srcResourcesDir.resolve(location).getParent();
+                        folderResources.add(location);
                     } else if (groovy && isResourceReferenced(resourceReferenced, f)) {
                         targetDir = srcResourcesDir;
                     } else if (groovy) {
@@ -915,6 +926,20 @@ abstract class Exporter {
             }
         }
 
+        for (Map.Entry<String, Path> entry : subfolders.files().entrySet()) {
+            Path source = entry.getValue();
+            if (isExported(copied, source)) {
+                continue;
+            }
+            Path out = srcResourcesDir.resolve(entry.getKey());
+            Map<Path, Path> copies = copiesOf(out, source);
+            claim(copied, copies);
+            Files.createDirectories(out.getParent());
+            ExportHelper.safeCopy(source, out, true);
+            deferSymlinks(copies);
+            folderResources.add(entry.getKey());
+        }
+
         copyResourceDirs(srcResourcesDir);
 
         if (!request.skipPlugins) {
@@ -925,6 +950,39 @@ abstract class Exporter {
                         packageName, outPrinter());
             }
         }
+    }
+
+    /**
+     * The local files that are exported, which are read for the files that they refer to.
+     */
+    private static Set<Path> exportedFiles(Properties settings, Path profile) {
+        Set<Path> answer = new LinkedHashSet<>();
+        if (profile != null) {
+            answer.add(profile);
+        }
+        for (String k : SETTINGS_PROP_SOURCE_KEYS) {
+            // the entries of kamelet are names, not files
+            String files = "kamelet".equals(k) ? null : settings.getProperty(k);
+            if (files == null) {
+                continue;
+            }
+            for (String f : files.split(",")) {
+                String scheme = getScheme(f);
+                if (scheme != null && !"file".equals(scheme)) {
+                    continue;
+                }
+                try {
+                    answer.add(Paths.get(scheme != null ? f.substring(scheme.length() + 1) : f));
+                } catch (InvalidPathException e) {
+                    // not a file, such as a pattern
+                }
+            }
+        }
+        return answer;
+    }
+
+    private static boolean isExported(Map<Path, Path> copied, Path source) {
+        return copied.containsValue(source.toAbsolutePath().normalize());
     }
 
     private void copyResourceDirs(Path srcResourcesDir) throws Exception {
