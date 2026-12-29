@@ -26,7 +26,7 @@ The guides on this page list these changes, release by release.
 | xref:camel-3-migration-guide.adoc[Camel 2.x to 3.0 Migration Guide].
 |===
 
-[summary="Steps: read every guide in between, LTS lines like 4.18.x and 4.22.x, Camel Upgrade Recipes with camel update run, then fix and test; AI assistants",summary-hash=59255138]
+[summary="Steps: read every guide in between, LTS lines like 4.18.x and 4.22.x, Camel Upgrade Recipes with camel update run, then fix and test; AI assistants",summary-hash=044e59dd]
 == How to upgrade
 
 . Read every guide between the release you use and the release you upgrade to. Some releases are LTS releases (such
@@ -39,6 +39,7 @@ The guides on this page list these changes, release by release.
   automatically, for example with `camel update run` of the Camel CLI.
 . Make the remaining changes by hand, then build and test your application.
 
-TIP: The guides are written to be read by people and AI coding assistants alike. You can point an assistant at the
-guides between two releases and ask it to apply the entries that concern your project. See
+TIP: The guides are written to be read by people and AI coding assistants alike. You can let an assistant run
+`camel update check` with `--json`, or point it at the guides between two releases, and ask it to apply the entries that
+concern your project. See
 xref:camel-4x-upgrade-guide.adoc#_upgrading_with_an_ai_coding_assistant[Upgrading with an AI coding assistant].

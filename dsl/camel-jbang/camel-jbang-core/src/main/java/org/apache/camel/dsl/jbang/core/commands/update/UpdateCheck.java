@@ -16,19 +16,12 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.update;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
-import java.util.Properties;
-import java.util.Set;
-import java.util.TreeSet;
-import java.util.regex.Pattern;
 
 import com.github.freva.asciitable.AsciiTable;
 import com.github.freva.asciitable.Column;
@@ -38,24 +31,22 @@ import org.aesh.command.option.Argument;
 import org.aesh.command.option.Mixin;
 import org.aesh.command.option.Option;
 import org.apache.camel.catalog.CamelCatalog;
-import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.CamelCommand;
 import org.apache.camel.dsl.jbang.core.commands.MavenResolverMixin;
-import org.apache.camel.dsl.jbang.core.commands.ai.ProjectArtifacts;
+import org.apache.camel.dsl.jbang.core.commands.update.ProjectUpgradeCheck.InUse;
 import org.apache.camel.dsl.jbang.core.common.CamelTableColumns;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.JsonOutput;
 import org.apache.camel.dsl.jbang.core.common.TerminalWidthHelper;
 import org.apache.camel.dsl.jbang.core.common.outdated.Versions;
-import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeData;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport.Advisory;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport.Note;
-import org.apache.camel.dsl.jbang.run.RunProfileProperties;
 import org.apache.camel.dsl.jbang.run.common.CamelJBangConstants;
 import org.apache.camel.dsl.jbang.run.common.CatalogLoader;
 import org.apache.camel.dsl.jbang.run.common.VersionHelper;
+import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.tooling.model.UpgradeGuideEntryModel;
 import org.apache.camel.util.json.JsonObject;
 
@@ -78,7 +69,6 @@ import org.apache.camel.util.json.JsonObject;
                            "  camel update check --json --details" })
 public class UpdateCheck extends CamelCommand {
 
-    private static final Pattern VERSION = Pattern.compile("\\d+\\.\\d+(?:\\.\\d+\\S*)?");
     private static final List<String> FAIL_ON = List.of("security", "eol", "any", "none");
 
     @Argument(paramLabel = "version",
@@ -112,21 +102,16 @@ public class UpdateCheck extends CamelCommand {
     // the directory of the project to check
     Path projectDir = Path.of(".");
 
-    // the Camel version in use, and where it is found
-    private record InUse(String version, String where) {
-    }
-
     @Override
     public Integer doCall() throws Exception {
         failOn = failOn.toLowerCase(Locale.ROOT);
         if (!FAIL_ON.contains(failOn)) {
             throw CliException.usage("--fail-on must be one of " + String.join(", ", FAIL_ON) + ", was: " + failOn);
         }
-        CamelCatalog catalog = new DefaultCamelCatalog(true);
-        UpgradeData data = UpgradeData.of(catalog);
-
-        InUse inUse = versionInUse();
-        String to = target(data);
+        ProjectUpgradeCheck check = new ProjectUpgradeCheck(
+                projectDir, cliCamelVersion(), this::pom, this::loadCatalog);
+        InUse inUse = versionInUse(check);
+        String to = target(check);
         if (Versions.compare(inUse.version(), to) > 0) {
             throw CliException.failure("The project uses Camel " + inUse.version() + " (" + inUse.where()
                                        + "), which is newer than " + to
@@ -134,24 +119,9 @@ public class UpdateCheck extends CamelCommand {
                                        + ": give a newer version to update to");
         }
 
-        Path pom = projectDir.resolve("pom.xml");
-        Set<String> dependencies = Files.isRegularFile(pom) ? ProjectCamelVersion.dependencies(pom) : Set.of();
-        Set<String> artifacts = new TreeSet<>(ProjectArtifacts.of(projectDir, catalog));
-        dependencies.forEach(d -> artifacts.add(ProjectArtifacts.artifactOf(d)));
-
-        String warning = null;
-        if (!isKnown(to, data)) {
-            // released after this Camel CLI: only its own catalog knows its changes
-            catalog = loadCatalog(to);
-            UpgradeData newer = UpgradeData.of(catalog);
-            if (newer.entries().isEmpty()) {
-                warning = "The catalog of Camel " + to + " has no upgrade guides: changes that are newer than this Camel"
-                          + " CLI are not listed";
-            }
-            data = newer.with(data);
-        }
-
-        UpgradeReport report = UpgradeReport.of(inUse.version(), to, artifacts, catalog, data, today());
+        ProjectUpgradeCheck.Result result = check.report(inUse.version(), to, today());
+        UpgradeReport report = result.report();
+        String warning = result.warning();
         boolean failed = failed(report);
         if (json) {
             JsonObject doc = report.toJson(details);
@@ -167,9 +137,9 @@ public class UpdateCheck extends CamelCommand {
                 printer().printWarn(warning);
             }
             print(report, inUse);
-            if (Files.isRegularFile(pom) && !inUse.version().equals(to)) {
-                boolean springBoot = dependencies.stream().anyMatch(d -> d.startsWith("org.apache.camel.springboot:"));
-                printer().printTip("camel update run " + to + (springBoot ? " --runtime=spring-boot" : "")
+            if (check.hasPom() && !inUse.version().equals(to)) {
+                String runtime = "main".equals(check.runtime()) ? "" : " --runtime=" + check.runtime();
+                printer().printTip("camel update run " + to + runtime
                                    + " --dry-run shows what the update recipes change");
             }
         }
@@ -187,37 +157,21 @@ public class UpdateCheck extends CamelCommand {
         };
     }
 
-    /** The Camel version in use: the given one, else the one of the pom.xml or of application.properties. */
-    private InUse versionInUse() throws Exception {
+    /** The Camel version in use: the given one, else the one of the project. */
+    private InUse versionInUse(ProjectUpgradeCheck check) {
         if (from != null && !from.isBlank()) {
             return new InUse(checked("--from", from), "--from");
         }
-        Path pom = projectDir.resolve("pom.xml");
-        if (Files.isRegularFile(pom)) {
-            Optional<ProjectCamelVersion.Found> found = ProjectCamelVersion.detect(pom);
-            if (found.isPresent()) {
-                return new InUse(found.get().version(), found.get().where());
-            }
-            throw CliException.usage("Cannot find a Camel version in the pom.xml, such as in a Quarkus project or when a"
-                                     + " parent outside of the project has it: give it with --from, such as --from=4.18.2");
-        }
-        Properties properties = RunProfileProperties.load(projectDir, null, "dev", new HashSet<>(), p -> {
-        });
-        if (properties != null) {
-            for (String key : List.of(CamelJBangConstants.CAMEL_VERSION, "camel.jbang.camelVersion")) {
-                String value = properties.getProperty(key);
-                if (value != null && VERSION.matcher(value.trim()).matches()) {
-                    return new InUse(value.trim(), key + " in application.properties");
-                }
-            }
-        }
-        throw CliException.usage("Cannot find the Camel version in use, as there is no pom.xml and no "
-                                 + CamelJBangConstants.CAMEL_VERSION
-                                 + " in application.properties: give it with --from, such as --from=4.18.2");
+        return check.versionInUse().orElseThrow(() -> CliException.usage(check.hasPom()
+                ? "Cannot find a Camel version in the pom.xml, its parents and the BOMs it imports: give it with --from,"
+                  + " such as --from=4.18.2"
+                : "Cannot find the Camel version in use, as there is no pom.xml and no "
+                  + CamelJBangConstants.CAMEL_VERSION
+                  + " in application.properties: give it with --from, such as --from=4.18.2"));
     }
 
     /** The version to update to: by default the one of camel update run. */
-    private String target(UpgradeData data) {
+    private String target(ProjectUpgradeCheck check) {
         if (version == null || version.isBlank()) {
             version = null;
             String cli = cliCamelVersion();
@@ -228,28 +182,19 @@ public class UpdateCheck extends CamelCommand {
             }
             return cli.trim();
         }
-        String to = checked("The version to update to", version);
-        if (to.chars().filter(c -> c == '.').count() == 1) {
-            // a line: its newest release
-            return data.releases().stream().map(r -> r.getVersion())
-                    .filter(v -> Versions.isStable(v) && to.equals(Versions.lineOf(v)))
-                    .max(Versions::compare).orElse(to + ".0");
-        }
-        return to;
+        return check.release(checked("The version to update to", version));
     }
 
     private static String checked(String what, String value) {
-        if (!VERSION.matcher(value.trim()).matches()) {
+        if (!ProjectUpgradeCheck.isVersion(value)) {
             throw CliException.usage(what + " must be a Camel version, such as 4.22.3, was: " + value);
         }
         return value.trim();
     }
 
-    /** Whether the catalog of this Camel CLI has the changes of the version: its own one, and the releases before. */
-    private boolean isKnown(String to, UpgradeData data) {
-        String cli = cliCamelVersion();
-        return cli != null && to.equals(cli.trim().replace("-SNAPSHOT", ""))
-                || data.releases().stream().anyMatch(r -> to.equals(r.getVersion()));
+    /** A pom in the Maven repositories, or null when they do not have it. */
+    protected Path pom(MavenGav gav) {
+        return ProjectUpgradeCheck.poms(mavenResolver::downloader).apply(gav);
     }
 
     /** The catalog of a version that this Camel CLI does not know. */
