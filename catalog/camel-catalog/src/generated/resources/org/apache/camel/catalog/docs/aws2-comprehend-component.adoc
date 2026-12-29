@@ -60,14 +60,14 @@ the https://aws.amazon.com/comprehend/[Amazon Comprehend] service.
 [summary="Usage details: credentials providers, the list of producer operations, and when a language code is required",summary-hash=e3b0c442]
 == Usage
 
-[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one credentials mode at a time",summary-hash=867bfcc5]
+[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one credentials mode at a time",summary-hash=78234a7e]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
 
 The order of evaluation for Default Credentials Provider is the following:
 
- - Java system properties - `aws.accessKeyId` and `aws.secretKey`
+ - Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`
  - Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
  - Web Identity Token from AWS STS.
  - The shared credentials and config files.
