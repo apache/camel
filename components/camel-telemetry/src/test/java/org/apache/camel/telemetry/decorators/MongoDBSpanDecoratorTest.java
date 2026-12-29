@@ -27,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class MongoDBSpanDecoratorTest {
@@ -69,6 +70,45 @@ public class MongoDBSpanDecoratorTest {
         assertEquals("mongodb", span.tags().get(TagConstants.DB_SYSTEM));
         assertEquals("flights", span.tags().get(TagConstants.DB_NAME));
         assertTrue(span.tags().containsKey(TagConstants.DB_STATEMENT));
+    }
+
+    @Test
+    public void testStatementHasOperationOptionsOnly() {
+        MockSpanAdapter span = trace(
+                "mongodb:myDb?consumerType=changeStreams&maxPoolSize=10&collectionIndex=myIndex&collection=tickets"
+                                     + "&readPreference=primary&database=flights&operation=findOneByQuery&dynamicity=true");
+
+        assertEquals(
+                "{operation=findOneByQuery, database=flights, collection=tickets, collectionIndex=myIndex, consumerType=changeStreams}",
+                span.tags().get(TagConstants.DB_STATEMENT));
+    }
+
+    @Test
+    public void testStatementWithConnectionUriString() {
+        MockSpanAdapter span = trace(
+                "mongodb:myDb?connectionUriString=RAW(mongodb://localhost:27017)&database=flights&collection=tickets");
+
+        assertEquals("flights", span.tags().get(TagConstants.DB_NAME));
+        assertEquals("{database=flights, collection=tickets}", span.tags().get(TagConstants.DB_STATEMENT));
+    }
+
+    @Test
+    public void testNoStatementWithoutOperationOptions() {
+        MockSpanAdapter span = trace("mongodb:myDb?maxPoolSize=10");
+
+        assertEquals("mongodb", span.tags().get(TagConstants.DB_SYSTEM));
+        assertFalse(span.tags().containsKey(TagConstants.DB_STATEMENT));
+    }
+
+    private static MockSpanAdapter trace(String uri) {
+        Endpoint endpoint = Mockito.mock(Endpoint.class);
+        Exchange exchange = Mockito.mock(Exchange.class);
+        Mockito.when(endpoint.getEndpointUri()).thenReturn(uri);
+
+        SpanDecorator decorator = new MongoDBSpanDecorator();
+        MockSpanAdapter span = new MockSpanAdapter();
+        decorator.beforeTracingEvent(span, exchange, endpoint);
+        return span;
     }
 
 }
