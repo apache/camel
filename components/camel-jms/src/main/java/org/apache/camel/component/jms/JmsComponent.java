@@ -1383,8 +1383,8 @@ public class JmsComponent extends HeaderFilterStrategyComponent {
 
     /**
      * Allows derived classes to set the endpoint options that the configuration creates its connection factory with,
-     * and to remove them from the parameters. This is called before {@link #setProperties(Endpoint, Map)}, as the
-     * connection factory is already created there when the endpoint has a username and password.
+     * and to remove them from the parameters. {@link #setProperties(Endpoint, Map)} is too late for them: with a
+     * username and password, the connection factory is created before it, unless one is set.
      */
     protected void configureConnectionFactoryOptions(JmsEndpoint endpoint, Map<String, Object> parameters) throws Exception {
         // noop

@@ -172,6 +172,16 @@ public class ActiveMQCreatedConnectionFactoryCredentialsTest {
     }
 
     @Test
+    public void connectionOptionsOfTheEndpointDoNotReplaceTheSharedConnectionFactory() {
+        activemq.setUsername("camel");
+        activemq.setPassword("rider");
+        ConnectionFactory shared = activemq.getOrCreateConnectionFactory();
+
+        assertSame(shared, connectionFactory("activemq:queue:single?useSingleConnection=true"));
+        assertSame(shared, connectionFactory("activemq:queue:plain?usePooledConnection=false"));
+    }
+
+    @Test
     public void sharedConnectionFactoryWithOtherCredentialsIsWrapped() {
         activemq.setUsername("camel");
         activemq.setPassword("rider");
