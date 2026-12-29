@@ -16,6 +16,8 @@
 
 The Milvus Component provides support for interacting with the https://milvus.io/[Milvus Vector Database].
 
+include::partial$maven-dependencies.adoc[]
+
 [summary="milvus:collection URI; action option or CamelMilvusAction header, which wins; collection loaded before SEARCH, QUERY, DELETE; options and headers",summary-hash=2f3491ee]
 == URI format
 

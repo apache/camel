@@ -16,6 +16,8 @@
 
 The Pinecone Component provides support for interacting with the https://pinecone.io/[Pinecone Vector Database].
 
+include::partial$maven-dependencies.adoc[]
+
 [summary="pinecone:collection names the collection for CREATE_COLLECTION and DELETE_COLLECTION; others use indexName; tables of options and headers",summary-hash=3e017f2b]
 == URI format
 
