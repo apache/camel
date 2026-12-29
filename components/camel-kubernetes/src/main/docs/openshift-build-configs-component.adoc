@@ -17,6 +17,7 @@
 The OpenShift Build Config component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Openshift Build Configs operations.
 
+include::partial$maven-dependencies.adoc[]
 
 [summary="Producer operations and how they pick the namespace and label selector headers",summary-hash=e3b0c442]
 == Usage

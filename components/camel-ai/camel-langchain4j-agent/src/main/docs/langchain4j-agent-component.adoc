@@ -16,6 +16,8 @@
 
 The LangChain4j Agent component provides comprehensive AI agent capabilities by integrating with the https://github.com/langchain4j/langchain4j[LangChain4j library]. This component supports advanced AI agent patterns including tool calling, MCP (Model Context Protocol) integration, conversation memory, retrieval-augmented generation (RAG), and input/output guardrails.
 
+include::partial$maven-dependencies.adoc[]
+
 [summary="Feature list: Agent API, ai-tool route tools, MCP tools, conversation memory, RAG, guardrails, AgentConfiguration, multimodal files",summary-hash=eff48432]
 == Features
 

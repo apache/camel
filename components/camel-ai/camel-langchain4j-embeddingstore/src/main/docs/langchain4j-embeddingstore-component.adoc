@@ -16,6 +16,8 @@
 
 The LangChain4j Embedding Store component provides integration with https://github.com/langchain4j/langchain4j[LangChain4j] embedding stores for vector database operations. This component enables storing, retrieving, and searching embeddings across multiple vector database implementations through LangChain4j's unified interface.
 
+include::partial$maven-dependencies.adoc[]
+
 [summary="Add, remove and search embeddings; similarity search with score thresholds; metadata filters; Qdrant, Milvus, Weaviate, Neo4j; stores or factories",summary-hash=2831fa5b]
 == Features
 

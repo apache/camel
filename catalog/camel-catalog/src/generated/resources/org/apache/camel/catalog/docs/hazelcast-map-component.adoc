@@ -16,6 +16,7 @@
 
 The http://www.hazelcast.com/[Hazelcast] Map component is one of Camel Hazelcast Components which allows you to access a Hazelcast distributed map.
 
+include::partial$maven-dependencies.adoc[]
 
 [summary="The tables of component options, endpoint options and headers",summary-hash=e3b0c442]
 == Options
