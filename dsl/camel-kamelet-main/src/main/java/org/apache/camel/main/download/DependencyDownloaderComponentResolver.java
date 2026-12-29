@@ -137,6 +137,11 @@ public final class DependencyDownloaderComponentResolver extends DefaultComponen
             if (http != null) {
                 downloadLoader(http.getGroupId(), http.getArtifactId(), http.getVersion());
             }
+            if (silent) {
+                // a contract-first rest-dsl is served by platform-http, which the silent run of camel export does not
+                // create for it, so keep the configured port for the exported project here (CAMEL-28993)
+                MainHttpServerFactory.setupHttpServer(camelContext, true);
+            }
         }
         if ("cron".equals(name)) {
             // include camel-quartz when using cron
