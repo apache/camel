@@ -23,6 +23,7 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import org.apache.camel.dsl.jbang.run.common.CamelJBangConstants;
 import org.apache.camel.dsl.jbang.run.common.ExportHelper;
 import org.apache.camel.dsl.jbang.run.common.PluginExporter;
 import org.apache.camel.dsl.jbang.run.common.Printer;
@@ -157,6 +158,54 @@ class SilentRunDependencyResolverTest {
         assertThat(resources.resolve("camel/hello.camel.yaml")).exists();
         assertThat(resources.resolve("camel/other.camel.yaml")).doesNotExist();
         assertThat(resources.resolve("application.properties")).content().contains("my.key=1");
+    }
+
+    /**
+     * CAMEL-29016: the run of a directory has a pattern as its routes, and the exported project had none.
+     */
+    @Test
+    void anExportWithoutFilesHasTheRoutesOfTheDirectoryThatWasLastRun() throws Exception {
+        Path app = dir.resolve("app");
+        for (String name : List.of("top.camel.yaml", "sub/deep.camel.yaml", "old/old.camel.yaml", "target/built.camel.yaml")) {
+            Path file = app.resolve(name);
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, Files.readString(route));
+        }
+        Files.writeString(app.resolve("sub/data.yaml"), "a: 1\n");
+        Files.writeString(app.resolve("application.properties"), "my.key=app\n");
+        Files.writeString(dir.resolve("application.properties"), "my.key=other\n");
+        ExportRequest request = requestWithoutFiles();
+        request.quiet = false;
+        // as camel run app --exclude=old/** leaves it
+        Files.createDirectories(request.workDir);
+        String location = "file:" + app.toString().replace('\\', '/');
+        RunSettings settings = new RunSettings(request.workDir);
+        settings.write(CamelJBangConstants.SOURCE_DIR, app.toString());
+        settings.write("camel.main.routesIncludePattern", location + "/**?optional=true");
+        settings.write("camel.main.routesExcludePattern", location + "/old/**");
+        settings.write("dependency", "mvn:org.apache.camel:camel-timer:4.25.0");
+        String before = Files.readString(settings.getFile());
+
+        assertThat(export(request)).contains("Reusing existing run data: exporting what was last run");
+
+        Path resources = dir.resolve("export/src/main/resources");
+        assertThat(resources.resolve("camel")).isDirectoryContaining("glob:**/top.camel.yaml")
+                .isDirectoryContaining("glob:**/deep.camel.yaml")
+                .isDirectoryNotContaining("glob:**/{old,built}.camel.yaml")
+                .isDirectoryNotContaining("glob:**/data.yaml");
+        // the application properties of the directory, without the patterns of the run
+        assertThat(resources.resolve("application.properties")).content().contains("my.key=app")
+                .doesNotContain("routesIncludePattern").doesNotContain("routesExcludePattern");
+        assertThat(dir.resolve("export/pom.xml")).content().contains("<artifactId>camel-timer</artifactId>");
+        // the next export has the files that the directory has then
+        assertThat(settings.getFile()).content().isEqualTo(before);
+        Files.delete(app.resolve("top.camel.yaml"));
+
+        ExportRequest next = requestWithoutFiles();
+        export(next);
+
+        assertThat(resources.resolve("camel")).isDirectoryContaining("glob:**/deep.camel.yaml")
+                .isDirectoryNotContaining("glob:**/top.camel.yaml");
     }
 
     @Test

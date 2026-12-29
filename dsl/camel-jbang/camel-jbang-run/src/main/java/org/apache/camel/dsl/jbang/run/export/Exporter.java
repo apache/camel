@@ -198,22 +198,19 @@ abstract class Exporter {
 
     /**
      * Whether the project is exported with the data that camel run left in the work directory: an export without files
-     * exports what was last run. The data that an earlier export left is not reused, as the files, the application
-     * properties and the options of this export can be others.
+     * exports what was last run.
      */
     protected boolean isRunDataReused() throws IOException {
-        Path settings = runSettingsFile();
-        if (request.mavenResolver.fresh() || !request.files.isEmpty() || !Files.exists(settings)) {
-            return false;
-        }
-        Properties prop = new Properties();
-        RuntimeUtil.loadProperties(prop, settings);
-        return !"true".equals(prop.getProperty(EXPORT));
+        return LastRun.isReused(request);
     }
 
-    protected void printReusedRunData() {
+    /**
+     * The settings of the last run, which the project is exported with.
+     */
+    protected Path reuseRunData() throws IOException {
         printer().println("Reusing existing run data: exporting what was last run"
                           + " (to export the files of this directory use: camel export .)");
+        return LastRun.settings(request);
     }
 
     /**

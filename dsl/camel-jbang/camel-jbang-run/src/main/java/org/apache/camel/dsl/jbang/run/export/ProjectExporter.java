@@ -144,6 +144,12 @@ public class ProjectExporter {
             }
         }
 
+        // the export of a directory that was last run has the application properties of that directory
+        Path lastRun = LastRun.directory(request);
+        if (lastRun != null) {
+            baseDir = lastRun;
+        }
+
         // without files the export finds them itself (what was last run, or the files of the directory), and the property
         // files are not the files to export, unless they name the routes
         boolean detectFiles = request.files.isEmpty() && !hasRoutesIncludePattern(baseDir, request.profile);

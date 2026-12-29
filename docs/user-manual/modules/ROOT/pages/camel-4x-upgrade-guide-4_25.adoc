@@ -7099,6 +7099,9 @@ also when there is an `application.properties`.
 
 `camel kubernetes export` without files had no routes, and now always exports the files of the directory.
 
+After `camel run` of a directory, such as `camel run .`, an export without files also had no routes. It now has the routes
+of the directory that was run.
+
 === Camel CLI - camel generate rest --openapi-version is deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#

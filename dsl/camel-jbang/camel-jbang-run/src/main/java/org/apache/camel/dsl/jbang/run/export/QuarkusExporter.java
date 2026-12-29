@@ -103,16 +103,15 @@ class QuarkusExporter extends Exporter {
         Path profile = request.baseDir.resolve("application.properties");
 
         // the settings file has information what to export
-        Path settings = runSettingsFile();
-        if (!isRunDataReused()) {
+        boolean reused = isRunDataReused();
+        Path settings = reused ? reuseRunData() : runSettingsFile();
+        if (!reused) {
             // allow to automatic build
             printer().println("Generating fresh run data");
             int silent = runSilently(request.ignoreLoadingError, request.lazyBean, request.verbose);
             if (silent != 0) {
                 return silent;
             }
-        } else {
-            printReusedRunData();
         }
 
         printer().println("Exporting as Quarkus project to: " + request.exportDir);
