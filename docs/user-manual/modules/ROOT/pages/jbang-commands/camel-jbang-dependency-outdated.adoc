@@ -4,15 +4,37 @@
 
 Lists the dependencies with newer versions, or a version other than the one Camel brings
 
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
 == Usage
 
 [source,bash]
 ----
-camel dependency outdated [options]
+camel dependency outdated [options] [<files>...]
 ----
 
+STATUS: override = the project declares another version than the one the Camel dependencies bring, conflict = loaded twice or in another version than declared, mixed = a Camel JAR of another Camel version. NEWER is the latest release of the same major.minor line, LATEST the latest release.
 
+Exits 1 when a dependency is outdated (see --fail-on), so a CI job fails.
+
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<files>` | The Camel file(s) to export. If no files is specified then what was last run will be exported.
+|===
+
+== Examples
+
+[source,bash]
+----
+camel dependency outdated
+camel dependency outdated --transitive
+camel dependency outdated --integration=my-app
+camel dependency outdated --offline --fail-on=status
+camel dependency outdated --json
+----
 
 == Options
 
@@ -81,4 +103,8 @@ camel dependency outdated [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-dependency.adoc[camel dependency]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

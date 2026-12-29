@@ -4,17 +4,24 @@
 
 Validate any Camel source file: YAML, properties, Java, XSLT, XML
 
-NOTE: This command is provided by the `validate` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add validate` adds it ahead of time.
+Guide: xref:camel-jbang-validation.adoc[Camel CLI - Validation]
 
+NOTE: This command is provided by the `validate` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add validate` adds it ahead of time.
 
 == Usage
 
 [source,bash]
 ----
-camel validate source [options]
+camel validate source [options] <files>...
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<files>` _(required)_ | The source files to validate.
+|===
 
 == Options
 
@@ -34,4 +41,8 @@ camel validate source [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-validate.adoc[camel validate]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

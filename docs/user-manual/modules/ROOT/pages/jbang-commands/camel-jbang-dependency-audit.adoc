@@ -4,15 +4,37 @@
 
 Checks the dependencies for known vulnerabilities (CVEs) with OSV.dev and the Apache Camel security advisories
 
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
 == Usage
 
 [source,bash]
 ----
-camel dependency audit [options]
+camel dependency audit [options] [<files>...]
 ----
 
+Exits 1 when a vulnerability at or above --fail-on is found (default: any), so a CI job fails, and with --fail-on-error also when OSV.dev or the OSV database could not be used.
 
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<files>` | The Camel file(s) to export. If no files is specified then what was last run will be exported.
+|===
+
+== Examples
+
+[source,bash]
+----
+camel dependency audit
+camel dependency audit --by-artifact
+camel dependency audit --integration=my-app
+camel dependency audit --severity=high --fail-on=critical
+camel dependency audit --osv-database --fail-on-error
+camel dependency audit --osv-database-url=https://nexus.corp.com/repository/osv/Maven/all.zip
+camel dependency audit --json
+----
 
 == Options
 
@@ -85,4 +107,8 @@ camel dependency audit [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-dependency.adoc[camel dependency]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

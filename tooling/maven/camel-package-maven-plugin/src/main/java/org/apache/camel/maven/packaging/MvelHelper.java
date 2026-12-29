@@ -49,6 +49,13 @@ public final class MvelHelper {
         return URL_ESCAPE.matcher(escapedPipes).replaceAll("\\\\$1");
     }
 
+    /**
+     * Escapes a text that is not in a table, where a pipe is a plain character.
+     */
+    public static String escapeText(final String raw) {
+        return raw == null ? null : CURLY_BRACKET_ESCAPE.matcher(raw).replaceAll("\\\\$1\\}");
+    }
+
     public static String componentName(String scheme) {
         String text = SchemaHelper.dashToCamelCase(scheme);
         // first char should be upper cased

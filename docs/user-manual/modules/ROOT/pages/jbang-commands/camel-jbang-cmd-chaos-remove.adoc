@@ -4,24 +4,45 @@
 
 Remove a chaos rule of a running integration (camel-chaos, for development only)
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel cmd chaos-remove [options]
+camel cmd chaos-remove [options] [<name>]
 ----
 
+The rule stays in the report as removed. Use chaos-clear to remove all rules. Without a name or pid, it removes the rule of the only integration that runs, or of the only one with chaos switched on; when that is not clear, it fails with the list of the running integrations (exit code 2).
 
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of the running Camel integration (must match one); without it, the only one running, or the only one with chaos switched on
+|===
+
+== Examples
+
+[source,bash]
+----
+camel cmd chaos-remove --id=r1
+camel cmd chaos-remove myApp --id=r1
+----
 
 == Options
 
 [cols="2,5,1,2",options="header"]
 |===
 | Option | Description | Default | Type
-| `--id` | The id of the rule, such as r1 |  | String
+| `--id` _(required)_ | The id of the rule, such as r1 |  | String
 | `--timeout` | How long to wait for the integration to answer, in millis or as a duration such as 30s | 10000 | long
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-cmd.adoc[camel cmd]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

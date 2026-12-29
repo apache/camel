@@ -83,6 +83,14 @@ class AskToolsTest {
     }
 
     @Test
+    void theHelpOfACommandHasItsArgumentsAndExamples() {
+        String help = tools(true).executeTool("cli_command_help", new JsonObject(Map.of("command", "infra run")));
+
+        assertThat(help).contains("\"arguments\":[{", "\"name\":\"service\"", "\"required\":true", "\"examples\":",
+                "camel infra run");
+    }
+
+    @Test
     void theChaosPlaybookNamesToolsCamelAskServes() {
         // the playbook once named get_errors, a registry tool camel ask did not offer: the model was told to call a
         // tool it did not have. camel cmd chaos-explore hides chaos_explore_start (the exploration already runs)

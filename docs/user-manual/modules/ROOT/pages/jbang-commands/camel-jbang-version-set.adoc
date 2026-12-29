@@ -4,15 +4,31 @@
 
 Set/change current Camel version
 
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
 == Usage
 
 [source,bash]
 ----
-camel version set [options]
+camel version set [options] [<version>]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<version>` | Camel version
+|===
+
+== Examples
+
+[source,bash]
+----
+camel version set 4.10.0
+camel version set --runtime=spring-boot 4.10.0
+camel version set --reset
+----
 
 == Options
 
@@ -26,4 +42,8 @@ camel version set [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-version.adoc[camel version]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

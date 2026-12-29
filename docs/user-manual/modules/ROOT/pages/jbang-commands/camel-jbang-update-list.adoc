@@ -4,6 +4,7 @@
 
 List available update versions for Camel and its runtime variants
 
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
 == Usage
 
@@ -12,7 +13,12 @@ List available update versions for Camel and its runtime variants
 camel update list [options]
 ----
 
+== Examples
 
+[source,bash]
+----
+camel update list
+----
 
 == Options
 
@@ -25,4 +31,8 @@ camel update list [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-update.adoc[camel update]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

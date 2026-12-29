@@ -51,6 +51,26 @@ class CommandMetadataTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void argumentsFooterAndGroup() throws Exception {
+        List<Map<String, Object>> commands = CommandMetadata.commands();
+
+        Map<String, Object> run = command(commands, "run");
+        assertThat(run.get("group")).isEqualTo("Running");
+        assertThat((List<String>) run.get("footer")).startsWith("Examples:", "  camel run hello.java");
+        Map<String, Object> files = ((List<Map<String, Object>>) run.get("arguments")).get(0);
+        assertThat(files).containsEntry("name", "files").containsEntry("many", true).containsEntry("required", false);
+        assertThat((String) files.get("description")).startsWith("The Camel file(s) to run.");
+
+        // one value, that must be given; its label has brackets in the annotation or not, here it has none
+        Map<String, Object> infraRun = command(subcommands(command(commands, "infra")), "run");
+        assertThat(infraRun.get("group")).isNull();
+        Map<String, Object> service = ((List<Map<String, Object>>) infraRun.get("arguments")).get(0);
+        assertThat(service).containsEntry("name", "service").containsEntry("required", true);
+        assertThat((List<?>) command(commands, "completion").get("arguments")).isEmpty();
+    }
+
+    @Test
     void valuesAsWrittenInTheAnnotations() throws Exception {
         List<Map<String, Object>> commands = CommandMetadata.commands();
 

@@ -4,17 +4,25 @@
 
 Create a JSON schema for a given Camel component and Java Object
 
-NOTE: This command is provided by the `generate` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add generate` adds it ahead of time.
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
+NOTE: This command is provided by the `generate` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add generate` adds it ahead of time.
 
 == Usage
 
 [source,bash]
 ----
-camel generate schema [options]
+camel generate schema [options] <component> <class>
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<component>` _(required)_ | Camel component name (e.g., 'fhir', 'http', 'jms')
+| `<class>` _(required)_ | Fully qualified class name (e.g., 'org.hl7.fhir.r4.model.Patient')
+|===
 
 == Options
 
@@ -30,4 +38,8 @@ camel generate schema [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-generate.adoc[camel generate]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

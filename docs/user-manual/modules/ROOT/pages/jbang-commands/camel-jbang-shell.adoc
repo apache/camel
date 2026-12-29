@@ -4,6 +4,7 @@
 
 Interactive Camel CLI shell.
 
+Guide: xref:camel-jbang-getting-started.adoc[Camel CLI - Getting Started]
 
 == Usage
 
@@ -12,7 +13,14 @@ Interactive Camel CLI shell.
 camel shell [options]
 ----
 
+Press Ctrl-C to exit.
 
+== Examples
+
+[source,bash]
+----
+camel shell
+----
 
 == Options
 
@@ -22,4 +30,7 @@ camel shell [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

@@ -4,6 +4,7 @@
 
 Generate completion script for bash/zsh
 
+Guide: xref:camel-jbang-getting-started.adoc[Camel CLI - Getting Started]
 
 == Usage
 
@@ -12,7 +13,12 @@ Generate completion script for bash/zsh
 camel completion [options]
 ----
 
+== Examples
 
+[source,bash]
+----
+source <(camel completion)
+----
 
 == Options
 
@@ -22,4 +28,7 @@ camel completion [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

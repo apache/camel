@@ -4,15 +4,29 @@
 
 Updates dependencies in Maven pom.xml or Java source files (JBang style)
 
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
 == Usage
 
 [source,bash]
 ----
-camel dependency update [options]
+camel dependency update [options] [<files>...]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<files>` | The Camel file(s) to export. If no files is specified then what was last run will be exported.
+|===
+
+== Examples
+
+[source,bash]
+----
+camel dependency update
+----
 
 == Options
 
@@ -77,4 +91,8 @@ camel dependency update [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-dependency.adoc[camel dependency]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

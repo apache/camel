@@ -4,6 +4,7 @@
 
 Displays user configuration
 
+Guide: xref:camel-jbang-configuration.adoc[Camel CLI - Configuration]
 
 == Usage
 
@@ -12,7 +13,14 @@ Displays user configuration
 camel config list [options]
 ----
 
+== Examples
 
+[source,bash]
+----
+camel config list
+camel config list --global
+camel config list --json
+----
 
 == Options
 
@@ -24,4 +32,8 @@ camel config list [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-config.adoc[camel config]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

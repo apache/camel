@@ -4,15 +4,30 @@
 
 Attach Jolokia JVM Agent to a running Camel integration
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel jolokia [options]
+camel jolokia [options] <name>
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` _(required)_ | Name or pid of running Camel integration
+|===
+
+== Examples
+
+[source,bash]
+----
+camel jolokia myApp
+camel jolokia myApp --stop
+----
 
 == Options
 
@@ -24,4 +39,7 @@ camel jolokia [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

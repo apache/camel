@@ -4,16 +4,16 @@
 
 Validate Camel source code
 
-NOTE: This command is provided by the `validate` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add validate` adds it ahead of time.
+Guide: xref:camel-jbang-validation.adoc[Camel CLI - Validation]
 
+NOTE: This command is provided by the `validate` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add validate` adds it ahead of time.
 
 == Usage
 
 [source,bash]
 ----
-camel validate [options]
+camel validate <subcommand>
 ----
-
 
 == Subcommands
 
@@ -26,8 +26,6 @@ camel validate [options]
 | xref:jbang-commands/camel-jbang-validate-yaml.adoc[yaml] | Parse and validate YAML routes
 |===
 
-
-
 == Options
 
 [cols="2,5,1,2",options="header"]
@@ -36,4 +34,7 @@ camel validate [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

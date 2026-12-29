@@ -1,5 +1,3 @@
-== Examples
-
 The `camel harden` command uses AI/LLM to analyze Camel routes and provide security hardening recommendations.
 It supports multiple LLM providers including Ollama (local), OpenAI, Azure OpenAI, vLLM, LM Studio, and LocalAI.
 

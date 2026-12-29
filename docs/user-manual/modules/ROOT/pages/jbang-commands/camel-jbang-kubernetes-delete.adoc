@@ -4,8 +4,9 @@
 
 Delete Camel application from Kubernetes. This operation will delete all resources associated to this app, such as: Deployment, Routes, Services, etc. filtering by label "app.kubernetes.io/name=<name>".
 
-NOTE: This command is provided by the `kubernetes` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add kubernetes` adds it ahead of time.
+Guide: xref:camel-jbang-kubernetes.adoc[Camel CLI - Kubernetes Plugin]
 
+NOTE: This command is provided by the `kubernetes` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add kubernetes` adds it ahead of time.
 
 == Usage
 
@@ -13,8 +14,6 @@ NOTE: This command is provided by the `kubernetes` plugin. Run the command, and 
 ----
 camel kubernetes delete [options]
 ----
-
-
 
 == Options
 
@@ -27,4 +26,8 @@ camel kubernetes delete [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-kubernetes.adoc[camel kubernetes]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

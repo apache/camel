@@ -4,14 +4,14 @@
 
 Get and set user configuration values
 
+Guide: xref:camel-jbang-configuration.adoc[Camel CLI - Configuration]
 
 == Usage
 
 [source,bash]
 ----
-camel config [options]
+camel config <subcommand>
 ----
-
 
 == Subcommands
 
@@ -24,8 +24,6 @@ camel config [options]
 | xref:jbang-commands/camel-jbang-config-unset.adoc[unset] | Remove user configuration value
 |===
 
-
-
 == Options
 
 [cols="2,5,1,2",options="header"]
@@ -34,4 +32,7 @@ camel config [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

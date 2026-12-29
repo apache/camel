@@ -4,15 +4,34 @@
 
 Explain what a Camel route does using AI/LLM
 
+Guide: xref:camel-jbang-ai.adoc[Camel CLI - AI Tools]
 
 == Usage
 
 [source,bash]
 ----
-camel explain [options]
+camel explain [options] <files>...
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<files>` _(required)_ | Route file(s) to explain
+|===
+
+== Examples
+
+[source,bash]
+----
+camel explain hello.java
+camel explain hello.yaml --format=markdown
+camel explain hello.java --model=gpt-4
+camel explain hello.yaml --api-type=anthropic
+----
+
+include::partial$jbang-commands/examples/explain.adoc[]
 
 == Options
 
@@ -34,7 +53,7 @@ camel explain [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
-
-include::partial$jbang-commands/examples/explain.adoc[]
-
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

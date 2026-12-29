@@ -4,15 +4,30 @@
 
 Evaluates Camel expression
 
+Guide: xref:camel-jbang-transforming.adoc[Camel CLI - Data Transformation]
 
 == Usage
 
 [source,bash]
 ----
-camel eval expression [options]
+camel eval expression [options] [<name>]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of running Camel integration
+|===
+
+== Examples
+
+[source,bash]
+----
+camel eval expression --language=simple --template='${body}' --body='Hello World'
+camel eval expression myApp --language=simple --template='${header.foo}'
+----
 
 == Options
 
@@ -30,11 +45,15 @@ camel eval expression [options]
 | `--language` | Language to use | simple | String
 | `--predicate` | Whether to force evaluating as predicate | false | boolean
 | `--repo,--repos` | Additional maven repositories for download on-demand (Use commas to separate multiple repositories) |  | String
-| `--template` | The template to use for evaluating (prefix with file: to refer to loading template from file) |  | String
+| `--template` _(required)_ | The template to use for evaluating (prefix with file: to refer to loading template from file) |  | String
 | `--timeout` | Timeout waiting for evaluation to be done, in millis or as a duration such as 30s | 10000 | long
 | `--variable` | Exchange variable (key=value) |  | List
 | `--watch` | Execute periodically and showing output fullscreen |  | boolean
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-eval.adoc[camel eval]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

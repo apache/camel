@@ -4,15 +4,33 @@
 
 Search and display curated Camel integration-pattern recipes
 
+Guide: xref:camel-jbang-getting-started.adoc[Camel CLI - Getting Started]
 
 == Usage
 
 [source,bash]
 ----
-camel catalog recipe [options]
+camel catalog recipe [options] [<query>...]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<query>` | Text to search in recipe names, components, EIPs and descriptions
+|===
+
+== Examples
+
+[source,bash]
+----
+camel catalog recipe
+camel catalog recipe kafka
+camel catalog recipe --id=idempotent-consumer
+camel catalog recipe --id=idempotent-consumer --output=recipe.md
+camel catalog recipe --id=idempotent-consumer --json
+----
 
 == Options
 
@@ -30,4 +48,8 @@ camel catalog recipe [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-catalog.adoc[camel catalog]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

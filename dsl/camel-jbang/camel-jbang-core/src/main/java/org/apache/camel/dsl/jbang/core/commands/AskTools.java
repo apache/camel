@@ -489,6 +489,12 @@ public class AskTools {
         response.put("command", cmd.getString("fullName"));
         response.put("description", cmd.getString("description"));
 
+        for (String key : List.of("arguments", "notes", "examples")) {
+            if (cmd.get(key) != null) {
+                response.put(key, cmd.get(key));
+            }
+        }
+
         Object options = cmd.get("options");
         if (options instanceof Collection<?>) {
             List<JsonObject> opts = ((Collection<Object>) options).stream()

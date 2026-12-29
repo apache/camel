@@ -4,15 +4,32 @@
 
 Creates a new Camel integration
 
+Guide: xref:camel-jbang-getting-started.adoc[Camel CLI - Getting Started]
 
 == Usage
 
 [source,bash]
 ----
-camel init [options]
+camel init [options] [<file>]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<file>` | Name of integration file (or a github link)
+|===
+
+== Examples
+
+[source,bash]
+----
+camel init hello.java
+camel init hello.yaml
+camel init hello.xml
+camel init --list
+----
 
 == Options
 
@@ -29,4 +46,7 @@ camel init [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

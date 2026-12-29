@@ -4,6 +4,7 @@
 
 Checks the environment and reports potential issues
 
+Guide: xref:camel-jbang-launcher-install.adoc[Installing the Camel CLI Launcher]
 
 == Usage
 
@@ -12,7 +13,13 @@ Checks the environment and reports potential issues
 camel doctor [options]
 ----
 
+== Examples
 
+[source,bash]
+----
+camel doctor
+camel doctor --json
+----
 
 == Options
 
@@ -23,4 +30,7 @@ camel doctor [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

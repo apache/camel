@@ -4,15 +4,33 @@
 
 Ask a question about a running Camel application using AI
 
+Guide: xref:camel-jbang-ai.adoc[Camel CLI - AI Tools]
 
 == Usage
 
 [source,bash]
 ----
-camel ask [options]
+camel ask [options] [<question>...]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<question>` | Question to ask (omit for interactive chat mode)
+|===
+
+== Examples
+
+[source,bash]
+----
+camel ask "what routes are running?"
+camel ask "why is my route failing?" --name=myApp
+camel ask "show me the route structure" --api-type=anthropic
+camel ask "are there any blocked exchanges?" --model=gpt-4
+camel ask   # interactive chat
+----
 
 == Options
 
@@ -34,4 +52,7 @@ camel ask [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

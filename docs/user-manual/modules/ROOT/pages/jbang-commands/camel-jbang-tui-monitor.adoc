@@ -4,17 +4,24 @@
 
 Live dashboard for monitoring Camel integrations
 
-NOTE: This command is provided by the `tui` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add tui` adds it ahead of time.
+Guide: xref:camel-jbang-tui-getting-started.adoc[Camel TUI Getting Started]
 
+NOTE: This command is provided by the `tui` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add tui` adds it ahead of time.
 
 == Usage
 
 [source,bash]
 ----
-camel tui monitor [options]
+camel tui monitor [options] [<name>]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of a running Camel integration, or the directory of a project to open (it need not be running)
+|===
 
 == Options
 
@@ -36,4 +43,8 @@ camel tui monitor [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-tui.adoc[camel tui]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

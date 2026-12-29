@@ -4,14 +4,23 @@
 
 List semantic definitions and expert contracts
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel semantic [options]
+camel semantic [options] [<name>]
+camel semantic <subcommand>
 ----
 
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of a running Camel integration
+|===
 
 == Subcommands
 
@@ -24,7 +33,15 @@ camel semantic [options]
 | xref:jbang-commands/camel-jbang-semantic-monitoring.adoc[monitoring] | Read current semantic measurements
 |===
 
+== Examples
 
+[source,bash]
+----
+camel semantic my-app
+camel semantic get my-app --expert=guard
+camel semantic eval my-app --evaluation=safe --body='Sample message' --json
+camel semantic audit my-app --category=evaluation --json
+----
 
 == Options
 
@@ -37,4 +54,7 @@ camel semantic [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

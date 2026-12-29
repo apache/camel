@@ -1,5 +1,3 @@
-== Examples
-
 By default, routes are validated against the classic schema, which accepts both the shorthand and the explicit forms.
 Use `--canonical` to validate against the canonical schema, which rejects shorthands and implicit expressions.
 See xref:components:others:yaml-dsl.adoc[YAML DSL] for the differences between the classic and canonical schemas.

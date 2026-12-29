@@ -1,5 +1,3 @@
-== Examples
-
 The command parses YAML routes and rewrites them in canonical form, expanding all shorthands and
 implicit expressions. The normalized output is valid against both the classic and canonical schemas.
 See xref:components:others:yaml-dsl.adoc[YAML DSL] for the differences between the classic and canonical schemas.

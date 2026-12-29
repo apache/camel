@@ -4,17 +4,24 @@
 
 Runs tests on the agent server
 
-NOTE: This command is provided by the `test` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add test` adds it ahead of time.
+Guide: xref:camel-jbang-test.adoc[Camel CLI - Testing Plugin]
 
+NOTE: This command is provided by the `test` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add test` adds it ahead of time.
 
 == Usage
 
 [source,bash]
 ----
-camel test agent run [options]
+camel test agent run [options] [<file>]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<file>` | Path to the test file (or a github link)
+|===
 
 == Options
 
@@ -40,4 +47,8 @@ camel test agent run [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-test-agent.adoc[camel test agent]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

@@ -4,6 +4,7 @@
 
 List data type transformers from the Camel Catalog
 
+Guide: xref:camel-jbang-getting-started.adoc[Camel CLI - Getting Started]
 
 == Usage
 
@@ -12,7 +13,12 @@ List data type transformers from the Camel Catalog
 camel catalog transformer [options]
 ----
 
+== Examples
 
+[source,bash]
+----
+camel catalog transformer
+----
 
 == Options
 
@@ -37,4 +43,8 @@ camel catalog transformer [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-catalog.adoc[camel catalog]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

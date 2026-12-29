@@ -4,16 +4,17 @@
 
 Manage Camel applications running on Kubernetes
 
-NOTE: This command is provided by the `kubernetes` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add kubernetes` adds it ahead of time.
+Guide: xref:camel-jbang-kubernetes.adoc[Camel CLI - Kubernetes Plugin]
 
+NOTE: This command is provided by the `kubernetes` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add kubernetes` adds it ahead of time.
 
 == Usage
 
 [source,bash]
 ----
 camel kubernetes [options]
+camel kubernetes <subcommand>
 ----
-
 
 == Subcommands
 
@@ -27,8 +28,6 @@ camel kubernetes [options]
 | xref:jbang-commands/camel-jbang-kubernetes-traits.adoc[traits] | List the traits that configure the Kubernetes manifest, or the options of one trait
 |===
 
-
-
 == Options
 
 [cols="2,5,1,2",options="header"]
@@ -40,4 +39,7 @@ camel kubernetes [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI
