@@ -16,6 +16,9 @@
  */
 package org.apache.camel.processor.transformer;
 
+import java.io.InputStream;
+import java.util.Iterator;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
@@ -24,6 +27,7 @@ import org.apache.camel.spi.DataType;
 import org.apache.camel.spi.Transformer;
 import org.apache.camel.support.builder.OutputStreamBuilder;
 import org.apache.camel.support.service.ServiceHelper;
+import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,7 +66,16 @@ public class DataFormatTransformer extends Transformer {
         // Unmarshaling into Java Object
         if ((DataType.isAnyType(to) || to.isJavaType()) && (from.equals(getFrom()) || from.getScheme().equals(getName()))) {
             LOG.debug("Unmarshaling with: {}", dataFormat);
-            Object answer = dataFormat.unmarshal(exchange, message.getBody());
+            Object body = message.getBody();
+            Object answer = null;
+            try {
+                answer = dataFormat.unmarshal(exchange, body);
+            } finally {
+                // the Iterator will close the stream itself
+                if (body instanceof InputStream is && !(answer instanceof Iterator)) {
+                    IOHelper.close(is, "input stream");
+                }
+            }
             if (!DataType.isAnyType(to) && to.getName() != null) {
                 Class<?> toClass = context.getClassResolver().resolveClass(to.getName());
                 if (!toClass.isAssignableFrom(answer.getClass())) {
