@@ -26,6 +26,7 @@ import java.awt.geom.RoundRectangle2D;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The icons of the steps in the card style of a route diagram: Lucide icons (https://lucide.dev, ISC License; the same
@@ -37,6 +38,8 @@ final class RouteDiagramIcons {
     static final int GRID = 24;
 
     private static final Map<String, Shape> ICONS = new HashMap<>();
+    private static final Set<String> ENDPOINT_TYPES
+            = Set.of("from", "to", "toD", "wireTap", "enrich", "pollEnrich", "poll");
 
     static {
         ICONS.put("workflow", shape(rect(3, 3, 8, 8, 2), path("M7 11v4a2 2 0 0 0 2 2h4"), rect(13, 13, 8, 8, 2)));
@@ -73,6 +76,15 @@ final class RouteDiagramIcons {
         ICONS.put("box", shape(path("M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4"
                                     + "a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"),
                 path("m3.3 7 8.7 5 8.7-5"), path("M12 22V12")));
+        ICONS.put("mail", shape(rect(2, 4, 20, 16, 2), path("m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7")));
+        ICONS.put("folder", shape(path("M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9"
+                                       + "A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z")));
+        ICONS.put("globe", shape(circle(12, 12, 10), path("M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"),
+                path("M2 12h20")));
+        ICONS.put("database", shape(new Ellipse2D.Double(3, 2, 18, 6), path("M3 5V19A9 3 0 0 0 21 19V5"),
+                path("M3 12A9 3 0 0 0 21 12")));
+        ICONS.put("cloud", shape(path("M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z")));
+        ICONS.put("link", shape(path("M9 17H7A5 5 0 0 1 7 7h2"), path("M15 7h2a5 5 0 1 1 0 10h-2"), line(8, 12, 16, 12)));
     }
 
     private RouteDiagramIcons() {
@@ -120,6 +132,33 @@ final class RouteDiagramIcons {
             case "loop" -> "rotate-cw";
             default -> "box";
         };
+    }
+
+    /** The icon of what an endpoint talks to, by the scheme of its URI; null for a step or a scheme without one. */
+    static Shape endpointIcon(String type, String uri) {
+        int colon = uri.indexOf(':');
+        if (type == null || colon <= 0 || !ENDPOINT_TYPES.contains(type)) {
+            return null;
+        }
+        String scheme = uri.substring(0, colon);
+        String name = switch (scheme) {
+            case "kafka", "jms", "activemq", "activemq6", "amqp", "sjms", "sjms2", "spring-rabbitmq", "pulsar",
+                    "paho", "paho-mqtt5", "nats", "aws2-sqs", "aws2-sns", "google-pubsub", "azure-servicebus", "smtp",
+                    "smtps", "imap", "imaps" ->
+                "mail";
+            case "file", "ftp", "ftps", "sftp", "smb" -> "folder";
+            case "http", "https", "platform-http", "rest", "rest-openapi", "netty-http", "vertx-http", "undertow",
+                    "jetty", "servlet", "cxf", "cxfrs", "graphql", "grpc" ->
+                "globe";
+            case "sql", "sql-stored", "jdbc", "jpa", "mybatis", "mongodb", "cql", "couchdb", "elasticsearch",
+                    "opensearch", "neo4j", "spring-redis" ->
+                "database";
+            case "timer", "scheduler", "quartz", "cron" -> "clock";
+            case "direct", "seda", "disruptor" -> "link";
+            default -> scheme.startsWith("aws") || scheme.startsWith("azure-") || scheme.startsWith("google-")
+                    ? "cloud" : null;
+        };
+        return name == null ? null : ICONS.get(name);
     }
 
     private static Shape shape(Shape... parts) {

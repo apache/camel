@@ -90,12 +90,13 @@ public class CamelRouteDiagramAction extends ActionWatchCommand {
     @Option(name = "output", description = "Save diagram to a file (PNG for image themes, text for ascii theme)")
     String output;
 
-    @Option(name = "theme", description = "Color theme preset (dark, light, transparent, ascii, unicode) or custom colors "
-                                          + "(e.g. bg=#1e1e1e:from=#2e7d32:to=#1565c0). Values can be #hex or "
-                                          + "ANSI color names (e.g. from=seagreen:to=steelblue). "
-                                          + "Use bg= for transparent. Use ascii/unicode for plain text output. "
-                                          + "Can also be set via DIAGRAM_COLORS env var. "
-                                          + "Default: unicode in the terminal, and light when --output is a .png file.")
+    @Option(name = "theme",
+            description = "Color theme preset (dark, light, colorful, transparent, ascii, unicode) or custom colors "
+                          + "(e.g. bg=#1e1e1e:from=#2e7d32:to=#1565c0). Values can be #hex or "
+                          + "ANSI color names (e.g. from=seagreen:to=steelblue). "
+                          + "Use bg= for transparent. Use ascii/unicode for plain text output. "
+                          + "Can also be set via DIAGRAM_COLORS env var. "
+                          + "Default: unicode in the terminal, and light when --output is a .png file.")
     String theme;
 
     @Option(name = "zoom",
@@ -554,7 +555,7 @@ public class CamelRouteDiagramAction extends ActionWatchCommand {
      *
      * @param  sourceFile         path to the route source file (YAML, XML, Java, ...)
      * @param  outputFile         path to the PNG file to write
-     * @param  theme              color theme spec (e.g. "dark", "light", "transparent" or custom)
+     * @param  theme              color theme spec (e.g. "dark", "light", "colorful", "transparent" or custom)
      * @param  filter             optional route filter (route id or filename pattern)
      * @param  width              image width in pixels (0 = auto)
      * @param  ignoreLoadingError whether to ignore route loading and compilation errors

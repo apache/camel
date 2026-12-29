@@ -52,7 +52,7 @@ public class RouteDiagramTools {
                         + "are listed in the message. "
                         + "An image marks the steps that the checks of camel validate find a problem with, and says "
                         + "what the problem is beside the route. "
-                        + "For image themes (light, dark, transparent) the PNG is written to disk and the absolute path "
+                        + "For image themes (light, dark, colorful, transparent) the PNG is written to disk and the absolute path "
                         + "is returned. For text themes (ascii, unicode) the diagram is returned directly as text so "
                         + "it can be read and understood by the caller. "
                         + "A large route makes a long diagram: use 'zoom' to draw it smaller, such as 'fit' to "
@@ -64,7 +64,7 @@ public class RouteDiagramTools {
             @ToolArg(description = "Optional output file path. For image themes a PNG is written; for text themes a .txt "
                                    + "file is written. If not specified, a PNG goes to a temporary file, and a text diagram is only returned.",
                      required = false) String outputFile,
-            @ToolArg(description = "Color theme: 'light' (default), 'dark', 'transparent', 'ascii' (plain ASCII art), "
+            @ToolArg(description = "Color theme: 'light' (default), 'dark', 'colorful', 'transparent', 'ascii' (plain ASCII art), "
                                    + "'unicode' (box-drawing characters), or a custom spec like "
                                    + "'bg=#1e1e1e:from=#2e7d32:to=#1565c0'. "
                                    + "Use 'ascii' or 'unicode' to get a text diagram that can be read directly.",

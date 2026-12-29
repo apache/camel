@@ -107,7 +107,7 @@ public class ListError extends ProcessWatchCommand {
     @Option(name = "diagram", hasValue = false, description = "Display a route diagram with the error path highlighted")
     boolean diagram;
 
-    @Option(name = "theme", description = "Diagram color theme (ascii, unicode, dark, light, transparent, or custom)",
+    @Option(name = "theme", description = "Diagram color theme (ascii, unicode, dark, light, colorful, transparent, or custom)",
             defaultValue = "unicode")
     String theme = "unicode";
 
