@@ -983,6 +983,24 @@ was only there for the Spring XML support. The Spring annotations for dependency
 `@Autowired`, ...) are still downloaded on demand. Routes or beans that use other Spring classes must add the
 dependency, such as `camel.jbang.dependencies=org.springframework:spring-context:<version>`.
 
+=== camel-xml-jaxp - the SAX parser of XmlConverter refuses a DOCTYPE
+
+[.upgrade-impact-breaking]#Breaking#
+
+`XmlConverter.createSAXParserFactory()` now sets `http://apache.org/xml/features/disallow-doctype-decl` to `true`, as
+`createDocumentBuilderFactory()` already does. A document with a `<!DOCTYPE ...>` declaration, also one with only an
+internal DTD subset, now fails with a `SAXParseException` when it is parsed through a `SAXSource` that Camel creates.
+Before, it was parsed without its external entities.
+
+This affects the `xslt` component with a `String`, `byte[]` or `InputStream` body, other conversions of a message body
+to `SAXSource`, and stream caching of a `SAXSource` that has no `XMLReader`. Documents without a `DOCTYPE` are not
+affected.
+
+To parse trusted documents that have a `DOCTYPE`, set the message body to a `SAXSource` with your own `XMLReader`, for
+example in a `Processor` before the `xslt` step. Camel uses that reader as it is, so configure its access to external
+entities and DTDs yourself. An `xslt` endpoint with the `entityResolver` option still accepts
+a `DOCTYPE` in a `String`, `byte[]` or `InputStream` body, as before.
+
 === camel-yaml-dsl - a top-level errorHandler is for the routes of its own file
 
 [.upgrade-impact-breaking]#Breaking#

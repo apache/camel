@@ -80,6 +80,14 @@ public class XMLReaderPool {
     }
 
     /**
+     * Whether the given reader comes from a pool, and so was created by Camel and not supplied by the user. A feature
+     * that is set on such a reader is reset when the reader returns to its pool.
+     */
+    public static boolean isPooled(XMLReader xmlReader) {
+        return xmlReader instanceof OneTimeXMLReader;
+    }
+
+    /**
      * Wraps another XMLReader for single use only.
      */
     private final class OneTimeXMLReader implements XMLReader {

@@ -20,14 +20,23 @@ import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import javax.xml.parsers.SAXParserFactory;
+import javax.xml.transform.TransformerException;
+import javax.xml.transform.sax.SAXSource;
+
 import org.xml.sax.EntityResolver;
 import org.xml.sax.InputSource;
 
+import org.apache.camel.CamelExecutionException;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.spi.Registry;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class XsltCustomizeEntityResolverTest extends ContextTestSupport {
 
@@ -46,6 +55,40 @@ public class XsltCustomizeEntityResolverTest extends ContextTestSupport {
         assertMockEndpointsSatisfied();
     }
 
+    @Test
+    public void testDoctypeIsOnlyAcceptedWithTheEntityResolver() throws Exception {
+        String body = Files.readString(Path.of("src/test/data/xml_with_entity.xml"));
+
+        getMockEndpoint("mock:resultURIResolverDirect").expectedMessageCount(1);
+        getMockEndpoint("mock:resultNoResolver").expectedMessageCount(0);
+
+        template.sendBody("direct:start", body);
+        // the reader goes back to the shared pool, and must refuse a DOCTYPE again for an endpoint without the option
+        assertDoctypeRejected("direct:noResolver", body);
+
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testReaderOfTheUserKeepsItsFeatures() throws Exception {
+        getMockEndpoint("mock:resultURIResolverDirect").expectedMessageCount(0);
+
+        SAXParserFactory factory = SAXParserFactory.newInstance();
+        factory.setNamespaceAware(true);
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        InputSource input = new InputSource(new StringReader("<!DOCTYPE A [<!ELEMENT A (#PCDATA)>]><A>1</A>"));
+
+        assertDoctypeRejected("direct:userReader", new SAXSource(factory.newSAXParser().getXMLReader(), input));
+
+        assertMockEndpointsSatisfied();
+    }
+
+    private void assertDoctypeRejected(String uri, Object body) {
+        CamelExecutionException e = assertThrows(CamelExecutionException.class, () -> template.sendBody(uri, body));
+        assertInstanceOf(TransformerException.class, e.getCause());
+        assertTrue(e.getCause().getMessage().contains("disallow-doctype-decl"), e.getCause().getMessage());
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -54,6 +97,15 @@ public class XsltCustomizeEntityResolverTest extends ContextTestSupport {
                 from("direct:start")
                         .to("xslt:xslt/common/copy.xsl?output=string&entityResolver=#customEntityResolver")
                         .to("mock:resultURIResolverDirect");
+
+                // stream caching would parse the SAXSource before the xslt step
+                from("direct:userReader").noStreamCaching()
+                        .to("xslt:xslt/common/copy.xsl?output=string&entityResolver=#customEntityResolver")
+                        .to("mock:resultURIResolverDirect");
+
+                from("direct:noResolver")
+                        .to("xslt:xslt/common/copy.xsl?output=string")
+                        .to("mock:resultNoResolver");
             }
         };
     }

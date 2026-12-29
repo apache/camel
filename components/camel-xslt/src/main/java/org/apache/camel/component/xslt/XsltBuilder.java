@@ -53,6 +53,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
 import org.apache.camel.Message;
 import org.apache.camel.Processor;
+import org.apache.camel.converter.jaxp.XMLReaderPool;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.SynchronizationAdapter;
 import org.apache.camel.support.builder.xml.XMLConverterHelper;
@@ -538,6 +539,14 @@ public class XsltBuilder implements Processor {
                     source.setXMLReader(null);
                     return;
                 }
+            }
+        } else if (XMLReaderPool.isPooled(reader)) {
+            // The entity resolver is only of use for a document with a DOCTYPE, which the reader that Camel creates
+            // refuses by default. External entities stay disabled, and a reader of the user is not changed.
+            try {
+                reader.setFeature("http://apache.org/xml/features/disallow-doctype-decl", false);
+            } catch (SAXException e) {
+                LOG.debug("XMLReader does not support the disallow-doctype-decl feature", e);
             }
         }
         reader.setEntityResolver(this.entityResolver);

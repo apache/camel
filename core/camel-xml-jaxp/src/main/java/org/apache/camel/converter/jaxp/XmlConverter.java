@@ -1215,6 +1215,13 @@ public class XmlConverter {
                     XMLConstants.FEATURE_SECURE_PROCESSING, "true", e.getMessage());
         }
         try {
+            // disable DOCTYPE declaration
+            sfactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        } catch (Exception e) {
+            LOG.warn("SAXParser doesn't support the feature {} with value {}, due to {}.",
+                    "http://apache.org/xml/features/disallow-doctype-decl", true, e.getMessage());
+        }
+        try {
             sfactory.setFeature("http://xml.org/sax/features/external-general-entities", false);
         } catch (Exception e) {
             LOG.warn("SAXParser doesn't support the feature {} with value {}, due to {}.",
