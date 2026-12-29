@@ -36,6 +36,10 @@ public final class SpringTestExecutionListenerSorter {
             return Ordered.HIGHEST_PRECEDENCE + 4000;
         } else if (clazz == CamelSpringBootExecutionListener.class) {
             return Ordered.HIGHEST_PRECEDENCE + 3000;
+        } else if (clazz == CamelSpringBootExecutionListener.ReloadedContextListener.class) {
+            // after DirtiesContextBeforeModesTestExecutionListener (1500) and before
+            // DependencyInjectionTestExecutionListener (2000)
+            return 1750;
         } else if (clazz == CamelSpringTestContextLoaderTestExecutionListener.class) {
             return Ordered.HIGHEST_PRECEDENCE + 1000;
         }

@@ -36,6 +36,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 @TestExecutionListeners(value = {
         CamelSpringTestContextLoaderTestExecutionListener.class,
         CamelSpringBootExecutionListener.class,
+        CamelSpringBootExecutionListener.ReloadedContextListener.class,
         StopWatchTestExecutionListener.class
 },
                         mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
