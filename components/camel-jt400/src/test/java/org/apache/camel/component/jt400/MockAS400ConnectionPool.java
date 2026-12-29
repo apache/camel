@@ -48,6 +48,11 @@ public class MockAS400ConnectionPool extends AS400ConnectionPool {
 
     @Override
     public AS400 getConnection(String systemName, String userID, String password) {
+        return new AS400(systemName, userID, password.toCharArray());
+    }
+
+    @Override
+    public AS400 getConnection(String systemName, String userID, char[] password) {
         return new AS400(systemName, userID, password);
     }
 

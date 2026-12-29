@@ -61,11 +61,11 @@ public class Jt400ConfigurationConnectionTest extends Jt400TestSupport {
 
     @Test
     public void testCcsidWithReusedConnection() throws Exception {
-        AS400 pooled = new AS400("host", "USER", "password");
+        AS400 pooled = new AS400("host", "USER", "password".toCharArray());
         // a pool that hands back the same AS400 object, like a real pool does after it is returned
         MockAS400ConnectionPool pool = new MockAS400ConnectionPool() {
             @Override
-            public AS400 getConnection(String systemName, String userID, String password) {
+            public AS400 getConnection(String systemName, String userID, char[] password) {
                 return pooled;
             }
         };
