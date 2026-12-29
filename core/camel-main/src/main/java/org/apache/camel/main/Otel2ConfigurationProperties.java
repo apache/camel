@@ -81,6 +81,12 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
                             + " (log them with camel.mdc.customExchangeHeaders=CAMEL_TRACE_ID,CAMEL_SPAN_ID).")
     private boolean traceHeadersInclusion;
 
+    @Metadata(description = "The areas of the OpenTelemetry semantic conventions for which the spans get the stable attribute"
+                            + " names, separated by commas. Supported: http, where the spans of the HTTP components get names"
+                            + " such as http.request.method and url.full instead of http.method and http.url. The names are"
+                            + " not changed when not set.")
+    private String stableSemanticConventions;
+
     public Otel2ConfigurationProperties(MainConfigurationProperties parent) {
         this.parent = parent;
     }
@@ -217,6 +223,19 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
         this.traceHeadersInclusion = traceHeadersInclusion;
     }
 
+    public String getStableSemanticConventions() {
+        return stableSemanticConventions;
+    }
+
+    /**
+     * The areas of the OpenTelemetry semantic conventions for which the spans get the stable attribute names, separated
+     * by commas. Supported: http, where the spans of the HTTP components get names such as http.request.method and
+     * url.full instead of http.method and http.url. The names are not changed when not set.
+     */
+    public void setStableSemanticConventions(String stableSemanticConventions) {
+        this.stableSemanticConventions = stableSemanticConventions;
+    }
+
     /**
      * Not used: camel-opentelemetry2 always names the instrumentation scope camel, and has no such option to set.
      *
@@ -288,6 +307,11 @@ public class Otel2ConfigurationProperties implements BootstrapCloseable {
 
     public Otel2ConfigurationProperties withTraceHeadersInclusion(boolean traceHeadersInclusion) {
         this.traceHeadersInclusion = traceHeadersInclusion;
+        return this;
+    }
+
+    public Otel2ConfigurationProperties withStableSemanticConventions(String stableSemanticConventions) {
+        this.stableSemanticConventions = stableSemanticConventions;
         return this;
     }
 

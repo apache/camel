@@ -71,6 +71,8 @@ public class SpanStorageManagerExchange implements SpanStorageManager {
         // the trace and span id of the current span, computed once by the tracer: the stack is shared with the copies
         // of the exchange, and a second computation gives the same values, so a race between them is harmless
         private volatile String[] traceIds;
+        // the view of the current span for its decorator, only kept when it is not the span itself
+        private volatile Span decoratorSpan;
 
         public SpanWrapper(Span current, SpanWrapper parent) {
             this.current = current;
@@ -87,6 +89,14 @@ public class SpanStorageManagerExchange implements SpanStorageManager {
 
         void traceIds(String[] traceIds) {
             this.traceIds = traceIds;
+        }
+
+        Span decoratorSpan() {
+            return decoratorSpan != null ? decoratorSpan : current;
+        }
+
+        void decoratorSpan(Span decoratorSpan) {
+            this.decoratorSpan = decoratorSpan;
         }
     }
 

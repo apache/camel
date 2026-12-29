@@ -46,6 +46,7 @@ import org.apache.camel.dsl.jbang.core.common.ProcessFinder.CamelProcess;
 import org.apache.camel.dsl.jbang.core.common.ProcessHelper;
 import org.apache.camel.dsl.jbang.core.common.RowSort;
 import org.apache.camel.dsl.jbang.core.common.TerminalWidthHelper;
+import org.apache.camel.dsl.jbang.core.common.genai.SpanEntry;
 import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -264,9 +265,9 @@ public class CamelSpanAction extends ActionBaseCommand {
                     if (eid != null) {
                         exchangeIds.add(eid.toString());
                     }
-                    Object scheme = r.attributes.get("url.scheme");
-                    if (scheme != null && isRemoteScheme(scheme.toString())) {
-                        remoteSchemes.add(scheme.toString());
+                    String scheme = SpanEntry.componentScheme(r.attributes);
+                    if (isRemoteScheme(scheme)) {
+                        remoteSchemes.add(scheme);
                     }
                 }
                 ts.spanCount++;

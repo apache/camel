@@ -781,9 +781,9 @@ class SpansTab extends AbstractTab {
                     if (eid != null) {
                         exchangeIds.add(eid.toString());
                     }
-                    Object scheme = s.attributes().get("url.scheme");
-                    if (scheme != null && isRemoteScheme(scheme.toString())) {
-                        remoteSchemes.add(scheme.toString());
+                    String scheme = SpanEntry.componentScheme(s.attributes());
+                    if (isRemoteScheme(scheme)) {
+                        remoteSchemes.add(scheme);
                     }
                 }
             }

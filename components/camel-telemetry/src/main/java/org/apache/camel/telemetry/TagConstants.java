@@ -29,6 +29,7 @@ public class TagConstants {
 
     // General attributes
     public static final String SERVER_ADDRESS = "server.address";
+    public static final String SERVER_PORT = "server.port";
     public static final String SERVER_PROTOCOL = "server.protocol";
     public static final String SERVER_REGION = "server.region";
 
@@ -40,6 +41,12 @@ public class TagConstants {
     public static final String HTTP_STATUS = "http.status_code";
     public static final String HTTP_METHOD = "http.method";
     public static final String HTTP_URL = "http.url";
+    // HTTP attributes of the stable OpenTelemetry semantic conventions
+    public static final String HTTP_REQUEST_METHOD = "http.request.method";
+    public static final String HTTP_REQUEST_METHOD_ORIGINAL = "http.request.method_original";
+    public static final String HTTP_RESPONSE_STATUS_CODE = "http.response.status_code";
+    public static final String URL_FULL = "url.full";
+    // URL attributes: taken from the endpoint, or from the request for the server spans of the stable HTTP conventions
     public static final String URL_SCHEME = "url.scheme";
     public static final String URL_PATH = "url.path";
     public static final String URL_QUERY = "url.query";

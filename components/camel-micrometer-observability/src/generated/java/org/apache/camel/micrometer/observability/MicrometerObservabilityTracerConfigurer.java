@@ -32,6 +32,8 @@ public class MicrometerObservabilityTracerConfigurer extends org.apache.camel.su
         case "propagator": target.setPropagator(property(camelContext, io.micrometer.tracing.propagation.Propagator.class, value)); return true;
         case "spanlifecyclemanager":
         case "spanLifecycleManager": target.setSpanLifecycleManager(property(camelContext, org.apache.camel.telemetry.SpanLifecycleManager.class, value)); return true;
+        case "stablesemanticconventions":
+        case "stableSemanticConventions": target.setStableSemanticConventions(property(camelContext, java.lang.String.class, value)); return true;
         case "tracecustomidonly":
         case "traceCustomIdOnly": target.setTraceCustomIdOnly(property(camelContext, boolean.class, value)); return true;
         case "traceheadersinclusion":
@@ -59,6 +61,8 @@ public class MicrometerObservabilityTracerConfigurer extends org.apache.camel.su
         case "propagator": return io.micrometer.tracing.propagation.Propagator.class;
         case "spanlifecyclemanager":
         case "spanLifecycleManager": return org.apache.camel.telemetry.SpanLifecycleManager.class;
+        case "stablesemanticconventions":
+        case "stableSemanticConventions": return java.lang.String.class;
         case "tracecustomidonly":
         case "traceCustomIdOnly": return boolean.class;
         case "traceheadersinclusion":
@@ -87,6 +91,8 @@ public class MicrometerObservabilityTracerConfigurer extends org.apache.camel.su
         case "propagator": return target.getPropagator();
         case "spanlifecyclemanager":
         case "spanLifecycleManager": return target.getSpanLifecycleManager();
+        case "stablesemanticconventions":
+        case "stableSemanticConventions": return target.getStableSemanticConventions();
         case "tracecustomidonly":
         case "traceCustomIdOnly": return target.isTraceCustomIdOnly();
         case "traceheadersinclusion":

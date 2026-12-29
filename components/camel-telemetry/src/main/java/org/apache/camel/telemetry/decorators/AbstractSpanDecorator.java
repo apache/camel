@@ -127,8 +127,12 @@ public abstract class AbstractSpanDecorator implements SpanDecorator {
     public void beforeTracingEvent(Span span, Exchange exchange, Endpoint endpoint) {
         String name = getComponentName(endpoint);
         span.setComponent(ProcessorSpanDecorator.CAMEL_COMPONENT + name);
-        String scheme = getSchemeName(endpoint);
-        span.setTag(TagConstants.URL_SCHEME, scheme);
+        // written in this order, as a limit on the number of attributes drops the last ones
+        boolean endpointUrl = hasUrlTagsOfEndpoint(span);
+        if (endpointUrl) {
+            String scheme = getSchemeName(endpoint);
+            span.setTag(TagConstants.URL_SCHEME, scheme);
+        }
         span.setTag(TagConstants.EXCHANGE_ID, exchange.getExchangeId());
 
         final String routeId;
@@ -140,16 +144,18 @@ public abstract class AbstractSpanDecorator implements SpanDecorator {
         // have been provided, for subsequent analysis
         String uri = endpoint.toString(); // toString will sanitize
         span.setTag("camel.uri", uri);
-        span.setTag(TagConstants.URL_PATH, getUrlPath(endpoint));
-        String query = URISupport.extractQuery(uri);
-        if (query != null) {
-            span.setTag(TagConstants.URL_QUERY, query);
+        if (endpointUrl) {
+            span.setTag(TagConstants.URL_PATH, getUrlPath(endpoint));
+            String query = URISupport.extractQuery(uri);
+            if (query != null) {
+                span.setTag(TagConstants.URL_QUERY, query);
+            }
         }
 
         // enrich with server location details
         if (endpoint instanceof EndpointServiceLocation ela) {
             String adr = ela.getServiceUrl();
-            if (adr != null) {
+            if (adr != null && endpointUrl) {
                 // the address is presented the same way as the camel.uri tag
                 span.setTag(TagConstants.SERVER_ADDRESS, URISupport.sanitizeUri(adr));
             }
@@ -173,6 +179,14 @@ public abstract class AbstractSpanDecorator implements SpanDecorator {
                 }
             }
         }
+    }
+
+    /**
+     * Whether the <tt>url.*</tt> tags are the scheme, path and options of the endpoint URI, and <tt>server.address</tt>
+     * is the service URL of the endpoint.
+     */
+    boolean hasUrlTagsOfEndpoint(Span span) {
+        return true;
     }
 
     @Override

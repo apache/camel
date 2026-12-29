@@ -64,7 +64,9 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
     private boolean disableCoreProcessors;
     private boolean traceCustomIdOnly;
     private boolean traceHeadersInclusion;
+    private String stableSemanticConventions;
 
+    private volatile Set<SemanticConvention> stableAreas = Set.of();
     private final Set<String> customIdRoutes = ConcurrentHashMap.newKeySet();
     private final TracingEventNotifier eventNotifier = new TracingEventNotifier();
     private final SpanStorageManagerExchange spanStorageManager = new SpanStorageManagerExchange();
@@ -139,6 +141,24 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
 
     public void setTraceCustomIdOnly(boolean traceCustomIdOnly) {
         this.traceCustomIdOnly = traceCustomIdOnly;
+    }
+
+    @ManagedAttribute
+    public String getStableSemanticConventions() {
+        return stableSemanticConventions;
+    }
+
+    /**
+     * The areas of the OpenTelemetry semantic conventions for which the spans get the stable attribute names, as a
+     * comma-separated list. The supported area is <tt>http</tt>. By default, no area is used, and the attributes keep
+     * the names they had before.
+     *
+     * @throws IllegalArgumentException if an area is not supported
+     * @since                           4.25
+     */
+    public void setStableSemanticConventions(String stableSemanticConventions) {
+        this.stableAreas = SemanticConvention.parse(stableSemanticConventions);
+        this.stableSemanticConventions = stableSemanticConventions;
     }
 
     public SpanLifecycleManager getSpanLifecycleManager() {
@@ -360,10 +380,15 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
                 spanDecorator.getExtractor(exchange));
         span.setTag(TagConstants.OP, op.toString());
 
-        spanDecorator.beforeTracingEvent(span, exchange, endpoint);
+        Span decoratorSpan = toDecoratorSpan(span, spanKind);
+        spanDecorator.beforeTracingEvent(decoratorSpan, exchange, endpoint);
 
         spanLifecycleManager.activate(span);
         spanStorageManager.push(exchange, span);
+        if (decoratorSpan != span) {
+            // the same view when the span ends, also when the option has changed in the meantime
+            spanStorageManager.peekWrapper(exchange).decoratorSpan(decoratorSpan);
+        }
         SpanContextPropagationInjector injector = spanDecorator.getInjector(exchange);
         if (!traceHeadersInclusion) {
             spanLifecycleManager.inject(span, injector, false);
@@ -389,6 +414,27 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
             }
         }
         LOG.debug("Started event span: {}", span);
+    }
+
+    /**
+     * The span that the decorator gets: the span itself, or a view of it that tells the decorator which areas of the
+     * semantic conventions must be stable.
+     */
+    private Span toDecoratorSpan(Span span, String spanKind) {
+        Set<SemanticConvention> areas = stableAreas;
+        return areas.isEmpty() ? span : new StableConventionsSpan(withTypedTags(span), spanKind, areas);
+    }
+
+    /**
+     * The span that gets the tags of the stable semantic conventions, some of which are numbers. A tracer with spans
+     * that store all tags as text can return one here that keeps the numbers.
+     *
+     * @param  span the span that the tracer has created
+     * @return      the span itself, or another one that writes to the same span
+     * @since       4.25
+     */
+    protected Span withTypedTags(Span span) {
+        return span;
     }
 
     /**
@@ -465,6 +511,7 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
     }
 
     protected void endEventSpan(Exchange exchange, Endpoint endpoint) throws Exception {
+        SpanStorageManagerExchange.SpanWrapper top = spanStorageManager.peekWrapper(exchange);
         Span span = spanStorageManager.pull(exchange);
         storeTraceIds(exchange);
         if (span == null) {
@@ -472,7 +519,7 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
             return;
         }
         SpanDecorator spanDecorator = spanDecoratorManager.get(endpoint);
-        spanDecorator.afterTracingEvent(span, exchange);
+        spanDecorator.afterTracingEvent(top.decoratorSpan(), exchange);
         spanLifecycleManager.deactivate(span);
         spanLifecycleManager.close(span);
         LOG.debug("Stopped event span: {}", span);
