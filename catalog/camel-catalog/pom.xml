@@ -189,6 +189,8 @@
                             <goal>update-test-infra-metadata</goal>
                             <!-- update the table of DST worlds in camel-test-dst from the catalog -->
                             <goal>update-dst-worlds-doc</goal>
+                            <!-- generate the entries of the upgrade guides as json (in the JAR only, not committed) -->
+                            <goal>prepare-upgrade-guides</goal>
                         </goals>
                         <phase>generate-resources</phase>
                     </execution>

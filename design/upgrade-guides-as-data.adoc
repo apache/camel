@@ -5,7 +5,7 @@ authors:
 reviewers: []
 approvers: []
 creation-date: 2026-11-21
-last-updated: 2026-12-25
+last-updated: 2026-12-29
 status: proposed
 see-also:
   - "CAMEL-27359"
@@ -121,11 +121,11 @@ than one per tool.
 
 A new goal of `camel-package-maven-plugin`, `prepare-upgrade-guides`, runs in the normal `camel-catalog` build, next to
 `prepare-catalog`. Unlike the releases and the advisories, which are synced from camel-website by a profile, the
-guides live in this repository, so the JSON is generated in every build and committed like the other generated
-catalog files:
+guides live in this repository, so the JSON is generated in every build. It goes into the JAR of the catalog only, and
+is not committed (see <<Alternatives considered>>):
 
 ----
-catalog/camel-catalog/src/generated/resources/org/apache/camel/catalog/upgrade-guides/
+org/apache/camel/catalog/upgrade-guides/
   index.json
   camel-4x-upgrade-guide-4_1.json
   ...
@@ -157,8 +157,8 @@ catalog/camel-catalog/src/generated/resources/org/apache/camel/catalog/upgrade-g
 }
 ----
 
-Each guide file is a JSON array of entries. The 4.x guides are 2 MB of AsciiDoc. The JSON, with the text as Markdown,
-is about 2 MB too, and about 600 KB as stored (compressed) in the JAR.
+Each guide file is a JSON array of entries, from the oldest guide to the newest in the index. The JSON of the 4.1 to
+4.25 guides (2884 entries) is about 5 MB, and 1.2 MB as stored (compressed) in the JAR, which has 7 MB without it.
 
 === The entry
 
@@ -193,7 +193,7 @@ is about 2 MB too, and about 600 KB as stored (compressed) in the JAR.
 
 | `title`
 | string
-| The heading of the entry, as written.
+| The heading of the entry, as plain text: without the backticks and other markup.
 
 | `group`
 | string, optional
@@ -202,7 +202,7 @@ is about 2 MB too, and about 600 KB as stored (compressed) in the JAR.
 
 | `components`
 | array of strings
-| The Maven artifact ids the entry is about: `camel-ftp`, `camel-core`, `camel-yaml-dsl`. Empty for a general entry
+| The Maven artifact ids the entry is about: `camel-ftp`, `camel-core`, `camel-yaml-dsl`. Missing for a general entry
   (Java DSL, EIPs, Spring Boot).
 
 | `eips`
@@ -230,12 +230,13 @@ is about 2 MB too, and about 600 KB as stored (compressed) in the JAR.
 
 | `rules`
 | array of objects, optional
-| The migration rules of the entry, when it is a mechanical change (see <<Migration rules>>).
+| The migration rules of the entry, when it is a mechanical change (see <<Migration rules>>). Not in the first version.
 
 | `mechanical`
 | boolean
 | `true` when the `rules` describe everything a project must change for the entry, so a tool that applies the rules
-  is done with it. `false` (the default) when the entry also needs a person or an AI to read the text.
+  is done with it. `false` (the default) when the entry also needs a person or an AI to read the text. Not in the
+  first version.
 
 | `summary`
 | string
@@ -260,8 +261,7 @@ The goal reads each guide line by line, as `MigrationData` does today, and skips
 
 Sections::
 * `== Upgrading Camel X.Y to X.Z` is a minor section, `from` X.Y and `to` X.Z.
-* `== Upgrading from X.Y.A to X.Y.B` is a patch section. The versions are as written: `4.18.1 to 4.18.3` skips 4.18.2,
-  which was not released.
+* `== Upgrading from X.Y.A to X.Y.B` is a patch section. The versions are as written.
 * Any other `==` section belongs to the minor release of the guide.
 
 Entries::
@@ -270,15 +270,19 @@ Entries::
   its `group`. The text between the `===` heading and the first `====` heading, if any, is one more entry, titled as
   the group.
 * The list under `Removed deprecated components` (as a `==` or a `===` heading) gives one entry of kind `removal` per
-  component in the list.
+  component in the list, titled `camel-xxx - removed`, with the text and the URL of the list. The group is the heading
+  of the list.
 
 Components::
 * The part of the heading before ` - ` or ` (` is split at `,`, `/` and ` and `. Each part that is a Maven artifact id of
   this repository is a component of the entry: `=== camel-file / camel-aws2-s3 / camel-ibm-cos` names three.
-* A small alias file maps names that are not artifact ids: `camel-jbang` to the Camel CLI artifacts, `camel-sftp` and
-  `camel-ftps` to `camel-ftp`, `camel-cxf` to `camel-cxf-soap` and `camel-cxf-rest`. A removed component (`camel-irc`,
+* A small list of aliases maps names that are not artifact ids: `Camel CLI` to `camel-jbang`, `Kamelets` to
+  `camel-kamelets`, `camel-simple` to `camel-core-languages`, `camel-sftp` and `camel-ftps` to `camel-ftp`, `camel-cxf`
+  to `camel-cxf-soap` and `camel-cxf-rest`. A removed component (`camel-irc`,
   `camel-ironmq`) is not an artifact any more: its name is kept as written, as it is the name a project that still
   uses it has in its `pom.xml`.
+* When the part before the first ` - ` names no component, the next part is read: `=== Jackson 3 - camel-kafka - ...` is
+  about `camel-kafka`.
 * An entry of a group with no component in its own heading gets the components of the group heading:
   `==== Split EIP - ...` under `=== camel-core - Enterprise Integration Patterns (EIPs)` is about `camel-core`.
 
@@ -287,15 +291,18 @@ Impact::
   of `text` or `summary`.
 
 Kind::
-* `removal` for a heading or group with `(Removal)`, `Removed`, or the list of removed components.
-* `deprecation` for a heading or group with `(Deprecation)`, `(deprecated)`, `Deprecated` or ending in `deprecated`.
+* `removal` for an entry of a `Removed ...` group, one of the list of removed components, and a breaking entry whose
+  heading says `removed` or `removal`: a component, an option, a class or a header that is gone.
+* `deprecation` for an entry with the impact `deprecation`, one of a `Deprecated ...` group, and a heading with
+  `(Deprecation)` or `(deprecated)`, or that starts with `Deprecated` or ends in `deprecated`.
 * `change` for all other entries.
 
 URL::
 The anchor is the id Asciidoctor gives the heading on the website: `_` and the title in lower case, with the characters
 that are not a letter, a digit, a space, `-` or `.` removed, and each space, `-` or `.` replaced by `_`. A second
 heading with the same title on the page gets `_2`, as the second `=== camel-kafka` of the 4.19 guide does. A test
-checks the goal against the ids of a guide rendered with Asciidoctor.
+checks the goal against ids of the website, which Asciidoctor renders. All the ids of the 25 guides were compared once
+with the pages of the website, and are the same.
 
 The goal does not use a full AsciiDoc parser. The guides use a small part of AsciiDoc (headings, lists, source
 blocks, tables, admonitions, `xref:`), and the line reader that `MigrationData` uses has worked on all of them.
@@ -312,7 +319,7 @@ The AsciiDoc comments of an entry (`upgrade-guide-change`, `upgrade-guide-rule`,
 not part of `text`: they are in `change`, `rules` and `mechanical`.
 
 Markdown reads well in a terminal, in an IDE tooltip and in a prompt for an AI, and most tools can render it. The
-alternative, the raw AsciiDoc, is in <<Open questions>>.
+alternative, the raw AsciiDoc, is exact and needs no converter, but then each tool converts it or shows the markup.
 
 === Impact
 
@@ -352,6 +359,8 @@ website show it as a badge. The meanings are on the page `camel-4x-upgrade-guide
 `breaking` is kept, for the 3.x guides that have no marker, and as the field tools read today.
 
 === Migration rules
+
+NOTE: The first version of the format has no migration rules. They come later, see <<Order of work>>.
 
 Most entries need judgement: a changed behaviour, a removed feature that needs a replacement, a new way to configure
 something. Some are mechanical: an option, a header, a class or a property has a new name, or an option has a new
@@ -522,7 +531,7 @@ shown on the website, and does not change the anchor of the heading:
 // upgrade-guide-change: 4.24/camel-ftp-sftp-uses-remote-file-and-directory-names-as-given
 ----
 
-Today 242 of the 356 entries of patch sections match exactly one minor entry. 27 match several, and 87 match none.
+Today 384 of the 480 entries of patch sections match exactly one minor entry, none match several, and 96 match none.
 An entry with no match, or with several, is its own change: a tool lists it next to the minor entry, one entry too
 many rather than one too few. The goal warns about both, and the pass over the guides fixes them (see
 <<Checks in the build>>).
@@ -547,12 +556,16 @@ the parser, so the website and the JSON say the same. The goal checks:
 * A heading whose components it cannot place: a name that starts with `camel-` and is neither an artifact id, an
   alias, nor a removed component.
 * A heading that starts with a component and goes on with no ` - ` before the summary (`=== camel-stomp removal`).
-* An entry of a patch section that matches no minor entry (87 today), or several (27 today), see <<Backports>>.
+* An entry of a patch section that matches no minor entry (96 today), or several (none today), see <<Backports>>. The
+  pass fixes those of the 4.14 guide and newer (89). In the older guides they stay a warning, also when the checks are
+  strict.
+* Text in a release section that is under no heading of its own. It is in no entry.
+* A line of text that starts with `= `, which is a heading on the website.
 * An `upgrade-guide-change` comment that names no entry.
 * In a 4.x upgrade guide: an entry with no impact marker (of its own, or of its group, see <<Impact>>), or with
   an unknown one, and an entry whose heading or group says it is a breaking change while its marker is not
   `Breaking`.
-* Two entries with the same title in one section (5 today), which share an anchor on the website only by luck of
+* Two entries with the same title in one section (none today), which share an anchor on the website only by luck of
   order.
 * A migration rule of an unknown type, with a missing or an unknown key, or with a name the catalog does not know: a
   `scheme` that is neither a component nor a removed one, a `model` that is not a model. Where the catalog of the build
@@ -563,33 +576,35 @@ the parser, so the website and the JSON say the same. The goal checks:
 Some mistakes always fail the build, as they also break the page on the website: a delimited block that is not
 closed, and a guide that is not valid UTF-8. A heading with no text under it gives no entry, and a warning.
 
-The other checks start as warnings. Step 3 of <<Order of work>>, the pass over the guides, fixes what they find (see
+The other checks start as warnings. The build says how many problems it found, `-Dcamel.upgrade-guides.report=true`
+lists each with its file and line, and `-Dcamel.upgrade-guides.strict=true` fails on them. Step 3 of <<Order of work>>, the pass over the guides, fixes what they find (see
 <<Mistakes in the guides today>>), and the last pull request of that step makes the build strict on `main`
 (`-Dcamel.upgrade-guides.strict=true` by default). From then on, a new mistake fails the pull request that brings it,
 as a missing generated file does today. Until then, nobody has to fix a warning before their pull request is merged.
 
 === Mistakes in the guides today
 
-A prototype of the parser and the checks, run on the 4.x guides of `main` (2031 entries, 1702 with a component), found:
+The goal, run on the 4.x guides of `main` in December 2026 (2884 entries, 2863 with a component), found:
 
 * The 4.14 guide has a section `== Upgrading from 4.10.0 to 4.10.1` ("No changes"), copied from the 4.10 guide. It
   should be 4.14.0 to 4.14.1. As it is, a tool would give the 4.10.1 release a section in the 4.14 guide.
-* The 4.8 guide has no section from 4.8.3 to 4.8.4: it goes from `4.8.2 to 4.8.3` to `4.8.4 to 4.8.7`.
-* 87 of the 356 entries of patch sections match no minor entry, and 27 match several. Some are titles that changed
-  when the entry was copied, some are generic titles (`=== camel-kafka`). Some may be backports whose entry on the
-  minor guide is missing, which the pass checks one by one, against the commits.
-* Headings that name a component in a form the parser cannot split: `camel-stomp removal`,
-  `camel-vertx-websocket clientOptions type changed from HttpClientOptions to WebSocketClientOptions`,
-  `camel-opentelemetry2 — Embedded OTLP receiver ...` (an em dash), `camel-dynamic-router EIP component`.
-* Names that are not artifacts: `camel-simple` (the language is in `camel-core-languages`), `camel-cxfrs`,
-  `camel-aws`, `camel-aws2`, `camel-google`, `camel-tests`. Each becomes the artifact, or an alias when it is a family
-  of components.
+* 16 released patch versions have no section: 4.4.1 to 4.4.3, 4.8.4 to 4.8.6, 4.8.8, 4.8.9, 4.10.6, 4.10.9, 4.14.1,
+  4.14.4 to 4.14.7 and 4.18.2.
+* 96 of the 480 entries of patch sections match no minor entry (89 of them in the 4.14, 4.18 and 4.22 guides). Many are
+  titles that changed when the entry was copied. Some may be backports whose entry on the minor guide is missing, which
+  the pass checks one by one, against the commits.
+* 13 headings have no ` - ` after the component, such as
+  `camel-vertx-websocket clientOptions type changed from HttpClientOptions to WebSocketClientOptions`.
+* Names that are not artifacts: `camel-cxfrs`, `camel-aws`, `camel-debezium`, `camel-spring-ai`,
+  `camel-google-calendar-stream`. Each becomes the artifact, or an alias when it is a family of components.
+* The text of the sections 4.4.3 to 4.4.4 and 4.8.0 to 4.8.1 has no heading of its own, and four entries have no impact
+  marker.
+* A line of text in the 4.22 guide starts with `= `, and is a heading on the website.
+* Two headings say that a header of a message `is removed`, which is what the component does with the message, not a
+  removal: `camel-platform-http-main, camel-netty-http, camel-undertow - the Authorization header is removed after ...`
+  and `Kamelets - the component headers of the incoming message are removed`.
 * Entries of Camel Spring Boot starters (`camel-jolokia-starter binds to loopback`, ...) in the guides of this
   repository. They keep their place, and get `runtime` `spring-boot` (see <<Open questions>>).
-* Five sections with two entries of the same title, such as the two `=== camel-kafka` of the 4.19 guide. Both are
-  merged into one, or each gets a summary in its title.
-
-The 4.18.6 and 4.22.3 sections are for releases still to come, which the check allows (the next patch of the line).
 
 The pass is one pull request per kind of fix, so each is easy to review.
 
@@ -672,6 +687,11 @@ The Camel Upgrade Recipes as the migration rules:: they need Java, OpenRewrite a
 so a plain `camel run` project, a tool in another language or an AI prompt cannot use them. The rules can feed the
 recipes instead (see <<Who uses it>>).
 
+The JSON committed, as the other generated files of the catalog:: every change of a guide would also change the JSON, and
+over 300 commits touched a 4.x guide in two weeks of December 2026. The pull request build does not regenerate files for
+a change of only the user manual, so the JSON on `main` would get out of date, and the next pull request with a full
+build would fail on it.
+
 The JSON published on the website only:: a tool without network access, or on an older version, could not read it,
 and the catalog is where Camel tools already look for release data.
 
@@ -682,8 +702,6 @@ The MCP server keeps its tool names and arguments when it moves to the catalog d
 
 == Open questions
 
-* `text` as Markdown (proposed) or the raw AsciiDoc. Markdown is easier for every reader, and needs a converter in the
-  build. AsciiDoc is exact and needs nothing, but each tool then converts it or shows the markup.
 * The 3.x guides and the 2.x to 3.0 and 3.x to 4.0 migration guides, which the MCP server also searches. They could use
   the same format, with fewer components found, as their headings are less regular.
 * Camel Spring Boot and Camel Quarkus have guides of their own. The same goal could run in their builds, so a tool

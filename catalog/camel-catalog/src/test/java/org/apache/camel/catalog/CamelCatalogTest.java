@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -48,6 +49,7 @@ import org.apache.camel.tooling.model.LanguageModel;
 import org.apache.camel.tooling.model.PojoBeanModel;
 import org.apache.camel.tooling.model.ReleaseModel;
 import org.apache.camel.tooling.model.SecurityAdvisoryModel;
+import org.apache.camel.tooling.model.UpgradeGuideEntryModel;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -2602,6 +2604,32 @@ public class CamelCatalogTest {
         Assertions.assertTrue(advisory.getFixed().contains("4.10.2"));
         Assertions.assertEquals("https://camel.apache.org/security/CVE-2025-27636.html", advisory.getUrl());
         Assertions.assertTrue(advisory.getComponents().contains("camel-bean"));
+    }
+
+    @Test
+    public void camelUpgradeGuideEntries() {
+        List<UpgradeGuideEntryModel> list = catalog.camelUpgradeGuideEntries();
+        Assertions.assertTrue(list.size() > 2500);
+        // the oldest guide first
+        Assertions.assertEquals("4.1", list.get(0).getGuide());
+        Assertions.assertEquals(list.size(), list.stream().map(UpgradeGuideEntryModel::getId).distinct().count());
+
+        String id = "4.21/camel-github2-producer-header-names-renamed";
+        UpgradeGuideEntryModel entry = list.stream().filter(e -> id.equals(e.getId())).findFirst().orElse(null);
+        Assertions.assertNotNull(entry);
+        Assertions.assertEquals(id, entry.getChange());
+        Assertions.assertEquals("4.20", entry.getFrom());
+        Assertions.assertEquals("4.21", entry.getTo());
+        Assertions.assertEquals(List.of("camel-github2"), entry.getComponents());
+        Assertions.assertEquals("change", entry.getKind());
+        Assertions.assertEquals("breaking", entry.getImpact());
+        Assertions.assertTrue(entry.isBreaking());
+        Assertions.assertTrue(entry.getText().contains("| Constant | Previous value | New value |"));
+        Assertions.assertTrue(entry.getUrl().endsWith("#_camel_github2_producer_header_names_renamed"));
+
+        // each change of a backport is an entry of the catalog
+        Set<String> ids = list.stream().map(UpgradeGuideEntryModel::getId).collect(Collectors.toSet());
+        Assertions.assertTrue(list.stream().allMatch(e -> ids.contains(e.getChange())));
     }
 
     @Test
