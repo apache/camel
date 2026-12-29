@@ -34,7 +34,13 @@ public enum SemanticConvention {
     /**
      * The spans of the HTTP components.
      */
-    HTTP;
+    HTTP,
+
+    /**
+     * The spans of the database components. There is no tag for the text of the query, as it can have values of the
+     * message.
+     */
+    DATABASE;
 
     /**
      * Whether a {@link SpanDecorator} must set the tags of this area with the stable names on the span.
@@ -44,7 +50,7 @@ public enum SemanticConvention {
     }
 
     /**
-     * The areas in a comma-separated list of names, such as <tt>http</tt>.
+     * The areas in a comma-separated list of names, such as <tt>http,database</tt>.
      */
     static Set<SemanticConvention> parse(String names) {
         Set<SemanticConvention> answer = EnumSet.noneOf(SemanticConvention.class);

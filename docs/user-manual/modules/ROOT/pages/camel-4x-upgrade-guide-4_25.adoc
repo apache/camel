@@ -6399,7 +6399,7 @@ HTTP proxy (set with `proxyHost` and `proxyPort`), and the Java HTTP client it u
 `SOCKS4` and `SOCKS5` were never applied. Remove the option from your endpoints. To use another kind of proxy, set the
 `client` option to a `java.net.http.HttpClient` that you configure yourself.
 
-=== camel-telemetry, camel-opentelemetry2, camel-micrometer-observability, camel-telemetry-dev - stable HTTP semantic conventions
+=== camel-telemetry, camel-opentelemetry2, camel-micrometer-observability, camel-telemetry-dev - stable HTTP and database semantic conventions
 
 [.upgrade-impact-info]#Good to know#
 
@@ -6413,6 +6413,10 @@ is then the host and not the service URL of the endpoint, and `server.port` is n
 ----
 camel.opentelemetry2.stableSemanticConventions = http
 ----
+
+Set it to `database` to give the spans of the database components, such as `sql`, `mongodb` and `aws2-ddb`, the attributes
+`db.system.name`, `db.namespace` and `db.collection.name` instead of `db.system`, `db.name` and `db.statement`. The
+attribute `db.query.text` is not set. Use `http,database` for both areas.
 
 Without the option, the attributes do not change. Before you set it, adapt the queries, dashboards and alerts that use the
 old names and values. See the xref:components:others:telemetry.adoc[camel-telemetry]

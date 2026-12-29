@@ -18,6 +18,7 @@ package org.apache.camel.telemetry.decorators;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
+import org.apache.camel.telemetry.SemanticConvention;
 import org.apache.camel.telemetry.Span;
 import org.apache.camel.telemetry.TagConstants;
 
@@ -36,6 +37,10 @@ public class AwsRedshiftDataSpanDecorator extends AbstractSpanDecorator {
     static final String DATABASE = "CamelAwsRedshiftDataDatabase";
     static final String STATEMENT_NAME = "CamelAwsRedshiftDataStatementName";
 
+    private static final String[] DATABASE_OPERATIONS = {
+            "batchExecuteStatement", "describeTable", "executeStatement", "listDatabases", "listSchemas", "listStatements",
+            "listTables" };
+
     @Override
     public String getComponent() {
         return "aws2-redshift-data";
@@ -50,7 +55,12 @@ public class AwsRedshiftDataSpanDecorator extends AbstractSpanDecorator {
     public void beforeTracingEvent(Span span, Exchange exchange, Endpoint endpoint) {
         super.beforeTracingEvent(span, exchange, endpoint);
 
-        span.setTag(TagConstants.DB_SYSTEM, "redshift");
+        boolean stable = SemanticConvention.DATABASE.isStable(span);
+        if (stable) {
+            span.setTag(TagConstants.DB_SYSTEM_NAME, "aws.redshift");
+        } else {
+            span.setTag(TagConstants.DB_SYSTEM, "redshift");
+        }
 
         String operation = exchange.getIn().getHeader(OPERATION, String.class);
         if (operation != null) {
@@ -65,12 +75,20 @@ public class AwsRedshiftDataSpanDecorator extends AbstractSpanDecorator {
         String database = exchange.getIn().getHeader(DATABASE, String.class);
         if (database != null) {
             span.setTag(REDSHIFTDATA_DATABASE, database);
-            span.setTag(TagConstants.DB_NAME, database);
+            if (!stable) {
+                span.setTag(TagConstants.DB_NAME, database);
+            }
         }
 
         String statementName = exchange.getIn().getHeader(STATEMENT_NAME, String.class);
         if (statementName != null) {
             span.setTag(REDSHIFTDATA_STATEMENT_NAME, statementName);
+        }
+
+        // the other operations use the id of a statement, and a request in the body has its own database
+        if (stable && StableDatabaseTags.isOperation(exchange, OPERATION, endpoint, DATABASE_OPERATIONS)
+                && !Boolean.TRUE.equals(getOption(endpoint, "pojoRequest"))) {
+            StableDatabaseTags.setTag(span, TagConstants.DB_NAMESPACE, database);
         }
     }
 

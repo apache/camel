@@ -62,6 +62,10 @@ public class TagConstants {
     public static final String DB_SYSTEM = "db.system";
     public static final String DB_NAME = "db.name";
     public static final String DB_STATEMENT = "db.statement";
+    // Database attributes of the stable OpenTelemetry semantic conventions
+    public static final String DB_SYSTEM_NAME = "db.system.name";
+    public static final String DB_NAMESPACE = "db.namespace";
+    public static final String DB_COLLECTION_NAME = "db.collection.name";
 
     // Exception attributes
     public static final String EXCEPTION_ESCAPED = "exception.escaped";

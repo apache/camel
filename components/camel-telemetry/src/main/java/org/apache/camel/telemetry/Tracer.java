@@ -150,8 +150,8 @@ public abstract class Tracer extends ServiceSupport implements CamelTracingServi
 
     /**
      * The areas of the OpenTelemetry semantic conventions for which the spans get the stable attribute names, as a
-     * comma-separated list. The supported area is <tt>http</tt>. By default, no area is used, and the attributes keep
-     * the names they had before.
+     * comma-separated list. The supported areas are <tt>http</tt> and <tt>database</tt>. By default, no area is used,
+     * and the attributes keep the names they had before.
      *
      * @throws IllegalArgumentException if an area is not supported
      * @since                           4.25
