@@ -68,6 +68,7 @@ import org.snakeyaml.engine.v2.nodes.MappingNode;
 import org.snakeyaml.engine.v2.nodes.Node;
 import org.snakeyaml.engine.v2.nodes.NodeTuple;
 import org.snakeyaml.engine.v2.nodes.NodeType;
+import org.snakeyaml.engine.v2.nodes.ScalarNode;
 import org.snakeyaml.engine.v2.nodes.SequenceNode;
 import org.snakeyaml.engine.v2.parser.Parser;
 import org.snakeyaml.engine.v2.parser.ParserImpl;
@@ -87,6 +88,8 @@ public class YamlRoutesBuilderLoader extends YamlRoutesBuilderLoaderSupport {
     public static final String[] SUPPORTED_EXTENSION = { EXTENSION, "camel.yaml" };
 
     private static final Logger LOG = LoggerFactory.getLogger(YamlRoutesBuilderLoader.class);
+
+    private static final Set<String> API_SPECIFICATIONS = Set.of("openapi", "swagger", "asyncapi");
 
     private final Map<String, Boolean> preparseDone = new ConcurrentHashMap<>();
 
@@ -156,9 +159,14 @@ public class YamlRoutesBuilderLoader extends YamlRoutesBuilderLoaderSupport {
                         boolean accepted = doConfigure(target);
                         if (!accepted) {
                             String loc = ctx.getResource() != null ? ctx.getResource().getLocation() : "";
-                            LOG.warn(
-                                    "Unsupported top-level YAML node in resource: {}. Ensure the YAML file uses a sequence (list) of route definitions.",
-                                    loc);
+                            if (isApiSpecification(target)) {
+                                // camel run . has all the files in the folder, also what the routes refer to
+                                LOG.debug("Skipping API specification: {}", loc);
+                            } else {
+                                LOG.warn(
+                                        "Unsupported top-level YAML node in resource: {}. Ensure the YAML file uses a sequence (list) of route definitions.",
+                                        loc);
+                            }
                         }
                     }
                 }
@@ -345,13 +353,8 @@ public class YamlRoutesBuilderLoader extends YamlRoutesBuilderLoaderSupport {
                             }
                         }
                     } else {
-                        boolean accepted = doConfiguration(target);
-                        if (!accepted) {
-                            String loc = ctx.getResource() != null ? ctx.getResource().getLocation() : "";
-                            LOG.warn(
-                                    "Unsupported top-level YAML node in resource: {}. Ensure the YAML file uses a sequence (list) of route definitions.",
-                                    loc);
-                        }
+                        // configure has the WARN when it is not supported, as both are called
+                        doConfiguration(target);
                     }
                 }
             }
@@ -365,6 +368,13 @@ public class YamlRoutesBuilderLoader extends YamlRoutesBuilderLoaderSupport {
                 return false;
             }
         };
+    }
+
+    /** Whether the file is an OpenAPI (Swagger) or AsyncAPI specification, and not a file with routes. */
+    private static boolean isApiSpecification(Object target) {
+        return target instanceof MappingNode mn
+                && mn.getValue().stream().anyMatch(nt -> nt.getKeyNode() instanceof ScalarNode key
+                        && API_SPECIFICATIONS.contains(key.getValue()));
     }
 
     private Object preConfigureNode(Node root, YamlDeserializationContext ctx, boolean preParse) {
