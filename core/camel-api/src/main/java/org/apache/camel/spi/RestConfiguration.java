@@ -218,6 +218,15 @@ public class RestConfiguration {
                             + " validation: the key is a validation message key, such as validation.request.body.missing, or"
                             + " defaultLevel, and the value is ERROR, WARN, INFO or IGNORE.")
     private @Nullable Map<String, String> validationLevels;
+    @Metadata(description = "The answers to the requests that Rest DSL refuses itself, instead of the default answers: the key"
+                            + " is the HTTP status code (400 to 499), or default for every other status code, and the value is"
+                            + " the body as a Simple template, or resource: to load the template from a file. The variables"
+                            + " CamelRestErrorStatus and CamelRestErrorReasons have the status code and the list of reasons.")
+    private @Nullable Map<String, String> clientError;
+    @Metadata(description = "The Content-Type of the answers that are configured with clientError, such as"
+                            + " application/problem+json. When not set, it is application/json, application/xml or"
+                            + " text/plain, depending on what the answer looks like.")
+    private @Nullable String clientErrorContentType;
 
     public @Nullable String getComponent() {
         return component;
@@ -688,5 +697,41 @@ public class RestConfiguration {
      */
     public void setValidationLevels(@Nullable Map<String, String> validationLevels) {
         this.validationLevels = validationLevels;
+    }
+
+    /**
+     * @since 4.25
+     */
+    public @Nullable Map<String, String> getClientError() {
+        return clientError;
+    }
+
+    /**
+     * The answers to the requests that Rest DSL refuses itself, instead of the default answers: the key is the HTTP
+     * status code (400 to 499), or default for every other status code, and the value is the body as a Simple template,
+     * or resource: to load the template from a file. The variables CamelRestErrorStatus and CamelRestErrorReasons have
+     * the status code and the list of reasons.
+     *
+     * @since 4.25
+     */
+    public void setClientError(@Nullable Map<String, String> clientError) {
+        this.clientError = clientError;
+    }
+
+    /**
+     * @since 4.25
+     */
+    public @Nullable String getClientErrorContentType() {
+        return clientErrorContentType;
+    }
+
+    /**
+     * The Content-Type of the answers that are configured with clientError, such as application/problem+json. When not
+     * set, it is application/json, application/xml or text/plain, depending on what the answer looks like.
+     *
+     * @since 4.25
+     */
+    public void setClientErrorContentType(@Nullable String clientErrorContentType) {
+        this.clientErrorContentType = clientErrorContentType;
     }
 }

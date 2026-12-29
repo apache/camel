@@ -48,6 +48,7 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
         setApiProperties(null);
         setCorsHeaders(null);
         setValidationLevels(null);
+        setClientError(null);
     }
 
     // getter and setters
@@ -369,6 +370,26 @@ public class RestConfigurationProperties extends RestConfiguration implements Bo
             setValidationLevels(new HashMap<>());
         }
         getValidationLevels().put(key, value);
+        return this;
+    }
+
+    /**
+     * The answer to the requests that Rest DSL refuses with the HTTP status code (400 to 499, or default), as a Simple
+     * template
+     */
+    public RestConfigurationProperties withClientError(String status, String template) {
+        if (getClientError() == null) {
+            setClientError(new HashMap<>());
+        }
+        getClientError().put(status, template);
+        return this;
+    }
+
+    /**
+     * The Content-Type of the answers that are configured with clientError
+     */
+    public RestConfigurationProperties withClientErrorContentType(String clientErrorContentType) {
+        setClientErrorContentType(clientErrorContentType);
         return this;
     }
 

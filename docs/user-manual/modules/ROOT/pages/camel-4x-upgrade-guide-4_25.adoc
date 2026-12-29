@@ -118,6 +118,15 @@ includes entries protected with an empty password; set `keyPassword` to an
 empty string in that case. An explicitly configured `keyPassword` continues
 to take precedence.
 
+=== camel-api - the validation error of RestClientRequestValidator has a list of reasons
+
+[.upgrade-impact-info]#Good to know#
+
+The record `RestClientRequestValidator.ValidationError` has a new component `reasons`, for the templates of the new
+`clientError` option of the rest configuration. The constructor with a status code and a body still works, and gives the
+body as the only reason. Only code that deconstructs the record in a pattern
+(`case ValidationError(int code, String body)`) must add the new component.
+
 === camel-api - the useHostIPAddress JMX option is deprecated
 
 [.upgrade-impact-deprecation]#Deprecation#
@@ -1005,7 +1014,8 @@ where it applies to all the routes of the file, or in a `routeConfiguration` tha
 With `clientRequestValidation`, the answer to a request that is refused had the `Content-Type` of the request, such as
 `application/json` for a reason in plain text. The `Content-Type` is now `text/plain`, or `application/json` for the JSON report
 of `camel-openapi-validator` (which a client gets with `Accept: application/json`). An answer without a body, such as a
-415, has no `Content-Type`. The same applies to the errors of `clientResponseValidation`. A `Content-Type` that a custom
+415, has no `Content-Type`. The same applies to the errors of `clientResponseValidation`. It also applies to the
+404, 405, 415 and 406 of contract-first Rest DSL with `unmatchedRequestHandling=camel`. A `Content-Type` that a custom
 `RestClientRequestValidator` or `RestClientResponseValidator` sets is kept.
 
 === camel-core - Rest DSL: binding mode auto answers in a format the service has

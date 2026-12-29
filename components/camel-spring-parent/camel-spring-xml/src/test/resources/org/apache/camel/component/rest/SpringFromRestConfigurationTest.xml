@@ -32,12 +32,13 @@
   <camelContext xmlns="http://camel.apache.org/schema/spring">
     <jmxAgent id="jmx" disabled="true"/>
 
-    <restConfiguration component="dummy-rest" host="localhost" port="9090">
+    <restConfiguration component="dummy-rest" host="localhost" port="9090" clientErrorContentType="text/x-error">
       <componentProperty key="foo" value="bar"/>
       <componentProperty key="other" value="stuff"/>
       <endpointProperty key="size" value="200"/>
       <consumerProperty key="pollTimeout" value="1000"/>
       <consumerProperty key="dummy" value="#myDummy"/>
+      <clientError status="400"><![CDATA[{"code": "BAD"}]]></clientError>
     </restConfiguration>
 
     <rest path="/say/hello">

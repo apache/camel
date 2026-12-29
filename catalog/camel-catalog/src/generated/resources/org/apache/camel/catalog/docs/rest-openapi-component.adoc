@@ -405,7 +405,7 @@ If any of the validation checks fail, then a `RestOpenApiValidationException` is
 has a `getValidationErrors` method that returns the error messages from the validator.
 
 
-[summary="404, 405, 415 and 406 answers; unmatchedRequestHandling=camel catch-all, Spring Boot and nested base paths, RestUnmatchedRequestHandler",summary-hash=fec76798]
+[summary="404, 405, 415 and 406 answers; unmatchedRequestHandling=camel catch-all, Spring Boot and nested base paths, RestUnmatchedRequestHandler",summary-hash=5eb833d6]
 == Unmatched requests
 
 By default, an incoming request that does not match any operation in the OpenAPI specification is answered by the
@@ -463,6 +463,10 @@ YAML::
       unmatchedRequestHandling: camel
 ----
 ====
+
+The answer has only the status code, and the `Allow` header for a 405. To give it a body, set `clientError` on the rest
+configuration, which is a template for each status code, such as `camel.rest.client-error[404]` (see
+xref:manual::rest-dsl-validation.adoc[Rest DSL validation]), or use a bean, as shown below.
 
 The option is supported by the built-in `platform-http` consumer component: Camel Main when using
 xref:platform-http-component.adoc[Platform HTTP], and Spring Boot when using the platform-http starter

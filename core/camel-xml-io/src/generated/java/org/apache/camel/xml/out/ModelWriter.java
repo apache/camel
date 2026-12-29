@@ -747,6 +747,9 @@ public class ModelWriter extends BaseWriter {
     public void writeRestBindingDefinition(RestBindingDefinition def) throws IOException {
         doWriteRestBindingDefinition("restBinding", def);
     }
+    public void writeRestClientErrorDefinition(RestClientErrorDefinition def) throws IOException {
+        doWriteRestClientErrorDefinition("clientError", def);
+    }
     public void writeRestConfigurationDefinition(RestConfigurationDefinition def) throws IOException {
         doWriteRestConfigurationDefinition("restConfiguration", def);
     }
@@ -3506,6 +3509,12 @@ public class ModelWriter extends BaseWriter {
         doWriteAttribute("component", def.getComponent(), null);
         endElement(name);
     }
+    protected void doWriteRestClientErrorDefinition(String name, RestClientErrorDefinition def) throws IOException {
+        startElement(name);
+        doWriteAttribute("status", def.getStatus(), null);
+        doWriteValue(def.getBody());
+        endElement(name);
+    }
     protected void doWriteRestConfigurationDefinition(String name, RestConfigurationDefinition def) throws IOException {
         startElement(name);
         doWriteAttribute("component", def.getComponent(), null);
@@ -3532,6 +3541,8 @@ public class ModelWriter extends BaseWriter {
         doWriteAttribute("inlineRoutes", def.getInlineRoutes(), "true");
         doWriteAttribute("jsonDataFormat", def.getJsonDataFormat(), "jackson");
         doWriteAttribute("xmlDataFormat", def.getXmlDataFormat(), "jaxb");
+        doWriteAttribute("clientErrorContentType", def.getClientErrorContentType(), null);
+        doWriteList(null, "clientError", def.getClientErrors(), this::doWriteRestClientErrorDefinition);
         doWriteList(null, "consumerProperty", def.getConsumerProperties(), this::doWriteRestPropertyDefinition);
         doWriteList(null, "componentProperty", def.getComponentProperties(), this::doWriteRestPropertyDefinition);
         doWriteList(null, "apiProperty", def.getApiProperties(), this::doWriteRestPropertyDefinition);

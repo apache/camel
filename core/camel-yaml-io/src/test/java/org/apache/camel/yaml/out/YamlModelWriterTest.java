@@ -1114,6 +1114,17 @@ public class YamlModelWriterTest {
     }
 
     @Test
+    public void testRestConfigurationClientError() {
+        YamlModelWriter writer = new YamlModelWriter();
+
+        RestConfigurationDefinition rc = new RestConfigurationDefinition()
+                .clientError("default", "resource:classpath:errors/default.json");
+        String out = writer.printAsYaml(List.of(writer.writeRestConfigurationDefinition(rc)));
+        Assertions.assertTrue(out.contains("- status: default"), out);
+        Assertions.assertTrue(out.contains("body: resource:classpath:errors/default.json"), out);
+    }
+
+    @Test
     public void testRestSkipBindingOnErrorCodeFalse() {
         // skipBindingOnErrorCode defaults to true, so false set explicitly must be kept
         YamlModelWriter writer = new YamlModelWriter();

@@ -178,6 +178,10 @@ public class RestBindingAdviceFactory {
                 bc.getQueryDefaultValues(), bc.getQueryAllowedValues(), bc.isRequiredBody(), bc.getRequiredQueryParameters(),
                 bc.getRequiredHeaders(), bc.getResponseCodes(), bc.getResponseHeaders(), requestValidator, responseValidator);
         advice.setResponseCodeHeaders(bc.getResponseCodeHeaders());
+        if (bc.isClientRequestValidation()) {
+            boolean custom = CamelContextHelper.findSingleByType(camelContext, RestClientRequestValidator.class) != null;
+            advice.setClientErrorTemplates(RestClientErrorTemplates.create(camelContext), custom);
+        }
         return advice;
     }
 

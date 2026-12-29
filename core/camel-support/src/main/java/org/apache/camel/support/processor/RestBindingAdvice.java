@@ -22,6 +22,7 @@ import java.nio.ByteBuffer;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -101,6 +102,8 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
     private final Map<String, String> responseCodes;
     private final Set<String> responseHeaders;
     private Map<String, Set<String>> responseCodeHeaders;
+    private RestClientErrorTemplates clientErrorTemplates;
+    private boolean customRequestValidator;
 
     /**
      * Use {@link RestBindingAdviceFactory} to create.
@@ -267,7 +270,10 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
         // perform client request validation
         RestClientRequestValidator.ValidationError error = doClientRequestValidation(exchange);
         if (error != null) {
-            setValidationError(exchange, error.statusCode(), error.body(), contentType);
+            // a custom validator gives its own answer
+            if (customRequestValidator || !answerWithTemplate(exchange, error.statusCode(), error.reasons())) {
+                setValidationError(exchange, error.statusCode(), error.body(), contentType);
+            }
             exchange.setRouteStop(true);
             return;
         }
@@ -319,7 +325,10 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
             }
             if (clientRequestValidation && exchange.isFailed()) {
                 // this is a bad request, the client included message body that cannot be parsed to json
-                setValidationError(exchange, 400, "Invalid JSon payload.", contentType);
+                String reason = "Invalid JSon payload.";
+                if (!answerWithTemplate(exchange, 400, List.of(reason))) {
+                    setValidationError(exchange, 400, reason, contentType);
+                }
                 // the answer is not of the service, so do not bind or validate it
                 state.remove(STATE_KEY_DO_MARSHAL);
                 // clear exception
@@ -346,7 +355,10 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
             }
             if (clientRequestValidation && exchange.isFailed()) {
                 // this is a bad request, the client included message body that cannot be parsed to XML
-                setValidationError(exchange, 400, "Invalid XML payload.", contentType);
+                String reason = "Invalid XML payload.";
+                if (!answerWithTemplate(exchange, 400, List.of(reason))) {
+                    setValidationError(exchange, 400, reason, contentType);
+                }
                 // the answer is not of the service, so do not bind or validate it
                 state.remove(STATE_KEY_DO_MARSHAL);
                 // clear exception
@@ -394,6 +406,10 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
         }
     }
 
+    private boolean answerWithTemplate(Exchange exchange, int statusCode, List<String> reasons) {
+        return clientErrorTemplates != null && clientErrorTemplates.answer(exchange, statusCode, reasons);
+    }
+
     /**
      * Answers with a validation error, and the Content-Type of its body: the Content-Type on the message is the one of
      * the request (or of the response) that was refused (CAMEL-28984). A Content-Type that the validator has set is
@@ -416,7 +432,7 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
     }
 
     /** JSON and XML by how the body starts and ends, as a validator gives only the text of the error. */
-    private static String detectContentType(String body) {
+    static String detectContentType(String body) {
         String text = body.strip();
         if (text.startsWith("{") && text.endsWith("}") || JSON_ARRAY.matcher(text).matches()) {
             return "application/json";
@@ -824,6 +840,17 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
      */
     public void setResponseCodeHeaders(Map<String, Set<String>> responseCodeHeaders) {
         this.responseCodeHeaders = responseCodeHeaders;
+    }
+
+    /**
+     * The answers to the requests that are refused, instead of the default answers
+     *
+     * @param customRequestValidator whether the client request validator is one that the user has added to the
+     *                               registry, which gives its own answer
+     */
+    void setClientErrorTemplates(RestClientErrorTemplates clientErrorTemplates, boolean customRequestValidator) {
+        this.clientErrorTemplates = clientErrorTemplates;
+        this.customRequestValidator = customRequestValidator;
     }
 
     @Override

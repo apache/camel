@@ -300,6 +300,8 @@ public class YamlModelWriter extends YamlModelWriterSupport {
             #set( $value = $mojo.getValues($mojo.getClassAndSuper($clazz)).findFirst() )
             #if( $value.isPresent() && $name == "ValueDefinition" )
         doWriteAttribute(jo, "value", def.${value.get().getter}(), null);
+            #elseif( $value.isPresent() && $name == "RestClientErrorDefinition" )
+        doWriteAttribute(jo, "body", def.${value.get().getter}(), null);
             #elseif( $value.isPresent() && $name == "MethodCallExpression" )
         doWriteNonEmptyValue(jo, def.${value.get().getter}());
             #elseif( $value.isPresent() )

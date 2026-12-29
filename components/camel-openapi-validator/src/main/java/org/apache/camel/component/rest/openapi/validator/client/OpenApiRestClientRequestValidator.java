@@ -174,11 +174,24 @@ public class OpenApiRestClientRequestValidator implements RestClientRequestValid
             }
             LOG.debug("Client Request Validation: {}", msg);
             if (report.hasErrors()) {
-                return new ValidationError(400, msg);
+                List<String> reasons = report.getMessages().stream()
+                        .filter(m -> m.getLevel() == ValidationReport.Level.ERROR)
+                        .map(m -> withoutSource(m.getMessage()))
+                        .toList();
+                return new ValidationError(400, msg, reasons);
             }
         }
 
         return null;
+    }
+
+    /**
+     * Without the second line of a JSON parser error (at [Source: ...]), which is about the parser and not for a
+     * client.
+     */
+    private static String withoutSource(String message) {
+        int pos = message.indexOf("\n at [Source");
+        return pos > 0 ? message.substring(0, pos) : message;
     }
 
     private OpenApiInteractionValidator getOrCreateValidator(OpenAPI openAPI, Map<String, String> levels) {

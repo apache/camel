@@ -101,6 +101,7 @@ import org.apache.camel.model.loadbalancer.FailoverLoadBalancerDefinition;
 import org.apache.camel.model.loadbalancer.StickyLoadBalancerDefinition;
 import org.apache.camel.model.loadbalancer.WeightedLoadBalancerDefinition;
 import org.apache.camel.model.rest.ResponseHeaderDefinition;
+import org.apache.camel.model.rest.RestClientErrorDefinition;
 import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.apache.camel.model.rest.RestDefinition;
 import org.apache.camel.model.rest.RestPropertyDefinition;
@@ -1167,6 +1168,10 @@ public abstract class JavaDslModelWriterSupport {
                 writeRestProperties(sb, key, list);
                 return;
             }
+            if (list.get(0) instanceof RestClientErrorDefinition) {
+                writeRestClientErrors(sb, list);
+                return;
+            }
             if (("bean".equals(key) || "templateBean".equals(key)) && list.get(0) instanceof BeanFactoryDefinition) {
                 writeBeanDefinitions(sb, list);
                 return;
@@ -1181,6 +1186,14 @@ public abstract class JavaDslModelWriterSupport {
                     indentLevel--;
                 }
             }
+        }
+    }
+
+    private <T> void writeRestClientErrors(StringBuilder sb, List<T> list) {
+        for (T item : list) {
+            RestClientErrorDefinition error = (RestClientErrorDefinition) item;
+            sb.append(NL).append(indent()).append("    .clientError(").append(quote(error.getStatus())).append(", ")
+                    .append(quote(error.getBody())).append(")");
         }
     }
 

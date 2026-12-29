@@ -18,6 +18,7 @@ ResponseHeaderDefinition
 ResponseMessageDefinition
 RestBindingDefinition
 RestBindingMode
+RestClientErrorDefinition
 RestConfigurationDefinition
 RestDefinition
 RestHostNameResolver
