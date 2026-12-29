@@ -126,6 +126,15 @@ public class TransformRoute extends CamelCommand {
         if ("java".equals(format)) {
             return transformToJava();
         }
+        // a Kamelet is only in YAML: it would be written as a route template, without its definition
+        List<String> kamelets = files.stream().filter(f -> f.endsWith(".kamelet.yaml")).toList();
+        if (!kamelets.isEmpty()) {
+            printer().printWarn("Not transformed, as a Kamelet is only in YAML: " + String.join(", ", kamelets));
+            files = files.stream().filter(f -> !kamelets.contains(f)).toList();
+            if (files.isEmpty()) {
+                return 0;
+            }
+        }
 
         Path parent = CommandLineHelper.getWorkDir();
         Files.createDirectories(parent);
@@ -160,7 +169,7 @@ public class TransformRoute extends CamelCommand {
                 protected void doAddInitialProperty(KameletMain main) {
                     main.addInitialProperty("camel.main.dumpRoutes", format);
                     main.addInitialProperty("camel.main.dumpRoutesInclude",
-                            "routes,rests,routeConfigurations,beans,dataFormats");
+                            "routes,rests,routeConfigurations,routeTemplates,beans,dataFormats");
                     main.addInitialProperty("camel.main.dumpRoutesLog", "false");
                     main.addInitialProperty("camel.main.dumpRoutesResolvePlaceholders", Boolean.toString(resolvePlaceholders));
                     main.addInitialProperty("camel.main.dumpRoutesUriAsParameters", Boolean.toString(uriAsParameters));
@@ -191,6 +200,13 @@ public class TransformRoute extends CamelCommand {
             }
             if (exit != null && exit != 0) {
                 return exit;
+            }
+            for (String file : files) {
+                Path path = ResourceHelper.hasScheme(file) ? null : Path.of(file);
+                if (path != null && Files.isRegularFile(path)) {
+                    RouteDslConverter.notCarriedOver(path.getFileName().toString(), Files.readString(path))
+                            .forEach(printer()::printWarn);
+                }
             }
 
             return printDump(target, transformed);

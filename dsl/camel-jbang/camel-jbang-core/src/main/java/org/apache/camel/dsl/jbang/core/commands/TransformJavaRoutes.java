@@ -139,7 +139,8 @@ public final class TransformJavaRoutes {
             }
             if (result.routes().getRoutes().isEmpty() && result.rests().getRests().isEmpty()
                     && result.routeTemplates().getRouteTemplates().isEmpty()
-                    && result.routeConfigurations().getRouteConfigurations().isEmpty()) {
+                    && result.routeConfigurations().getRouteConfigurations().isEmpty()
+                    && result.restConfigurations().isEmpty()) {
                 if (complete) {
                     return Read.failed(f + " has no routes the parser can read", List.of());
                 }
@@ -184,6 +185,10 @@ public final class TransformJavaRoutes {
                 r.routeTemplates().getRouteTemplates().forEach(d -> d.setResource(resource));
                 r.routeConfigurations().getRouteConfigurations().forEach(d -> d.setResource(resource));
                 context.addRouteConfigurations(r.routeConfigurations().getRouteConfigurations());
+                r.restConfigurations().forEach(d -> {
+                    d.setResource(resource);
+                    context.addRestConfigurationDefinition(d);
+                });
                 context.addRestDefinitions(r.rests().getRests(), false);
                 context.addRouteTemplateDefinitions(r.routeTemplates().getRouteTemplates());
                 context.addRouteDefinitions(r.routes().getRoutes());
@@ -202,7 +207,7 @@ public final class TransformJavaRoutes {
             }
             DefaultDumpRoutesStrategy dumper = new DefaultDumpRoutesStrategy();
             dumper.setCamelContext(context);
-            dumper.setInclude("routes,rests,routeConfigurations,beans,dataFormats");
+            dumper.setInclude("routes,rests,routeConfigurations,routeTemplates,beans,dataFormats");
             dumper.setLog(false);
             dumper.setResolvePlaceholders(false);
             dumper.setUriAsParameters(uriAsParameters);

@@ -1123,6 +1123,11 @@ public abstract class RouteBuilder extends BuilderSupport implements RoutesBuild
         // setup rest configuration before adding the rests
         if (restConfiguration != null) {
             restConfiguration.asRestConfiguration(getContext(), camelContext.getRestConfiguration());
+            if (restConfiguration.getResource() == null) {
+                restConfiguration.setResource(getResource());
+            }
+            camelContext.getCamelContextExtension().getContextPlugin(Model.class)
+                    .addRestConfigurationDefinition(restConfiguration);
         }
 
         // cannot add rests as routes yet as we need to initialize this

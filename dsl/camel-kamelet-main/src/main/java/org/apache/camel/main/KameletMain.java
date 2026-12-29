@@ -87,6 +87,7 @@ import org.apache.camel.main.util.ExtraClassesClassLoader;
 import org.apache.camel.main.util.ExtraFilesClassLoader;
 import org.apache.camel.main.util.ThirdPartyVersions;
 import org.apache.camel.model.OnExceptionDefinition;
+import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.apache.camel.reifier.OnExceptionReifier;
 import org.apache.camel.reifier.ProcessorReifier;
 import org.apache.camel.spi.ClassResolver;
@@ -527,6 +528,8 @@ public class KameletMain extends MainCommandLineSupport {
         if (transform) {
             // we just want to transform, so disable custom bean or processors as they may use code that does not work
             answer.getGlobalOptions().put(ProcessorReifier.DISABLE_BEAN_OR_PROCESS_PROCESSORS, "true");
+            // the rest configuration is part of what is transformed, and is not for this context
+            answer.getGlobalOptions().put(RestConfigurationDefinition.DISABLE_REST_CONFIGURATION, "true");
             // stub everything
             this.stubPattern = "*";
             // turn off inlining routes

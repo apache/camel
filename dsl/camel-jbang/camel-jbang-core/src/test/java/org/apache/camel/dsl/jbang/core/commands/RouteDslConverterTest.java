@@ -260,4 +260,85 @@ class RouteDslConverterTest {
                 """;
         assertThat(RouteDslConverter.withoutBeans(xml)).doesNotContain("Foo", "property").contains("<bean ref=\"x\"/>");
     }
+
+    @Test
+    void everythingBesideTheRoutesIsKept() {
+        String yaml = """
+                - restConfiguration:
+                    component: platform-http
+                    port: "{{api.port}}"
+                    bindingMode: json
+                    inlineRoutes: true
+                    apiProperty:
+                      - key: api.title
+                        value: Hello API
+                    corsHeaders:
+                      - key: Access-Control-Allow-Origin
+                        value: "*"
+                - errorHandler:
+                    deadLetterChannel:
+                      deadLetterUri: direct:dead
+                - routeTemplate:
+                    id: tick
+                    parameters:
+                      - name: name
+                    from:
+                      uri: "timer:{{name}}"
+                      steps:
+                        - log: tick
+                - rest:
+                    path: /api
+                    get:
+                      - path: /hello
+                        to: direct:hello
+                - route:
+                    id: hello
+                    from:
+                      uri: direct:hello
+                      steps:
+                        - log: Hello Camel
+                    """;
+        RouteDslConverter.Result java = convert("api.camel.yaml", yaml, "java");
+        assertThat(java.refused()).isNull();
+        assertThat(java.notes()).isEmpty();
+        assertThat(java.content()).containsSubsequence("restConfiguration()", ".port(\"{{api.port}}\")",
+                ".apiProperty(\"api.title\", \"Hello API\")",
+                ".corsHeaderProperty(\"Access-Control-Allow-Origin\", \"*\");\n\n",
+                "rest(\"/api\")", ".to(\"direct:hello\");\n\n", "routeTemplate(\"tick\")", "deadLetterChannel(\"direct:dead\")",
+                ".log(\"tick\");\n\n",
+                // the route that the rest calls was left out (CAMEL-28995)
+                "from(\"direct:hello\")", "deadLetterChannel(\"direct:dead\")");
+
+        RouteDslConverter.Result xml = convert("Api.java", java.content(), "xml");
+        assertThat(xml.refused()).isNull();
+        assertThat(xml.content()).contains("<restConfiguration ", "port=\"{{api.port}}\"", "<route id=\"hello\">");
+        assertThat(convert("api.camel.yaml", yaml, "xml").content()).isEqualTo(xml.content());
+        assertThat(convert("api.camel.xml", xml.content(), "java").content())
+                .isEqualTo(java.content());
+        assertThat(convert("api.camel.xml", xml.content(), "yaml").content()).contains("- restConfiguration:", "- rest:",
+                "- routeTemplate:", "- route:");
+    }
+
+    @Test
+    void whatIsNotKeptIsSaid() {
+        String route = """
+                - route:
+                    from:
+                      uri: direct:a
+                      steps:
+                        - log: a
+                """;
+        assertThat(convert("a.camel.yaml", """
+                - validators:
+                    endpointValidator:
+                      uri: direct:x
+                      type: a
+                """ + route, "java").notes()).anyMatch(n -> n.contains("Not carried over") && n.endsWith(": validators"));
+        assertThat(convert("a.camel.yaml", route, "java").notes()).isEmpty();
+        // only an element is, not a comment about it
+        assertThat(RouteDslConverter.notCarriedOver("a.camel.xml", "<camel><!-- <templatedRoute> --><route/></camel>"))
+                .isEmpty();
+        assertThat(RouteDslConverter.notCarriedOver("a.camel.xml", "<camel><sslContextParameters id=\"x\"/></camel>"))
+                .singleElement().asString().contains("sslContextParameters");
+    }
 }

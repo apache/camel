@@ -24,9 +24,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -45,6 +47,7 @@ import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.RouteTemplateDefinition;
 import org.apache.camel.model.TemplatedRouteDefinition;
 import org.apache.camel.model.app.BeansDefinition;
+import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.apache.camel.model.rest.RestDefinition;
 import org.apache.camel.spi.Resource;
 import org.apache.camel.support.PluginHelper;
@@ -245,11 +248,12 @@ public final class RouteDslConverter {
             Model model = context.getCamelContextExtension().getContextPlugin(Model.class);
             if (model.getRouteDefinitions().isEmpty() && model.getRestDefinitions().isEmpty()
                     && model.getRouteTemplateDefinitions().isEmpty() && model.getRouteConfigurationDefinitions().isEmpty()
-                    && model.getCustomBeans().isEmpty()) {
+                    && model.getRestConfigurationDefinitions().isEmpty() && model.getCustomBeans().isEmpty()) {
                 return Result.refuse(fileName + " has no routes, rests, route configurations, templates or beans");
             }
             if ("java".equals(format) && model.getRouteDefinitions().isEmpty() && model.getRestDefinitions().isEmpty()
-                    && model.getRouteTemplateDefinitions().isEmpty()) {
+                    && model.getRouteTemplateDefinitions().isEmpty()
+                    && model.getRestConfigurationDefinitions().isEmpty()) {
                 return Result.refuse(fileName + " has only beans, which Java declares in code (such as with"
                                      + " @BindToRegistry)");
             }
@@ -271,6 +275,7 @@ public final class RouteDslConverter {
             if (COMMENT.matcher(content).find()) {
                 notes.add("The comments of " + fileName + " are not carried over");
             }
+            notes.addAll(notCarriedOver(fileName, content));
             String target = targetName(fileName, format);
             if ("java".equals(format)) {
                 if (!model.getCustomBeans().isEmpty()) {
@@ -381,6 +386,10 @@ public final class RouteDslConverter {
         r.routeTemplates().getRouteTemplates().forEach(d -> d.setResource(resource));
         r.routeConfigurations().getRouteConfigurations().forEach(d -> d.setResource(resource));
         context.addRouteConfigurations(r.routeConfigurations().getRouteConfigurations());
+        r.restConfigurations().forEach(d -> {
+            d.setResource(resource);
+            context.addRestConfigurationDefinition(d);
+        });
         context.addRestDefinitions(r.rests().getRests(), false);
         context.addRouteTemplateDefinitions(r.routeTemplates().getRouteTemplates());
         context.addRouteDefinitions(r.routes().getRoutes());
@@ -400,11 +409,13 @@ public final class RouteDslConverter {
         List<RouteTemplateDefinition> templates = new ArrayList<>();
         List<TemplatedRouteDefinition> templated = new ArrayList<>();
         List<BeanFactoryDefinition> beans = new ArrayList<>();
+        List<RestConfigurationDefinition> restConfigurations = new ArrayList<>();
         switch (root) {
             case "camel", "beans" -> {
                 BeansDefinition b = parser.parseBeansDefinition().orElse(null);
                 if (b != null) {
                     routes.addAll(b.getRoutes());
+                    restConfigurations.addAll(b.getRestConfigurations());
                     rests.addAll(b.getRests());
                     configurations.addAll(b.getRouteConfigurations());
                     templates.addAll(b.getRouteTemplates());
@@ -428,6 +439,10 @@ public final class RouteDslConverter {
         rests.forEach(d -> d.setResource(resource));
         configurations.forEach(d -> d.setResource(resource));
         templates.forEach(d -> d.setResource(resource));
+        restConfigurations.forEach(d -> {
+            d.setResource(resource);
+            context.addRestConfigurationDefinition(d);
+        });
         context.addRouteConfigurations(configurations);
         context.addRestDefinitions(rests, false);
         context.addRouteTemplateDefinitions(templates);
@@ -443,6 +458,34 @@ public final class RouteDslConverter {
         return null;
     }
 
+    // the parts of a file that are not in the route model, so no writer has them (such as sslContextParameters)
+    private static final Pattern YAML_NOT_CARRIED_OVER = Pattern.compile(
+            "(?m)^-\\s+(templatedRoute|sslContextParameters|transformers|validators|semantic)\\s*:");
+    private static final Pattern XML_NOT_CARRIED_OVER = Pattern.compile(
+            "<(?:[\\w.-]+:)?(templatedRoute|sslContextParameters|component-scan)[\\s>/]");
+    private static final Pattern XML_COMMENT = Pattern.compile("(?s)<!--.*?-->");
+
+    /**
+     * What a YAML or XML file has beside its routes that is not written when it is transformed, one note for the file.
+     */
+    static List<String> notCarriedOver(String fileName, String content) {
+        String format = formatOf(fileName);
+        Matcher m;
+        if ("yaml".equals(format)) {
+            m = YAML_NOT_CARRIED_OVER.matcher(content);
+        } else if ("xml".equals(format)) {
+            m = XML_NOT_CARRIED_OVER.matcher(XML_COMMENT.matcher(content).replaceAll(""));
+        } else {
+            return List.of();
+        }
+        Set<String> names = new LinkedHashSet<>();
+        while (m.find()) {
+            names.add(m.group(1));
+        }
+        return names.isEmpty()
+                ? List.of() : List.of("Not carried over from " + fileName + ", add it yourself: " + String.join(", ", names));
+    }
+
     private static final Pattern YAML_SEMANTIC = Pattern.compile("(?m)^-\\s+semantic\\s*:");
     private static final Pattern JAVA_SEMANTIC = Pattern.compile("\\bsemanticEvaluations\\s*\\(");
 
@@ -455,6 +498,9 @@ public final class RouteDslConverter {
         if (YAML_SEMANTIC.matcher(content).find()) {
             return SEMANTIC_REFUSED;
         }
+        // the rest configuration is not for this context, and a route that a rest calls stays a route of its own
+        context.getGlobalOptions().put(RestConfigurationDefinition.DISABLE_REST_CONFIGURATION, "true");
+        context.getRestConfiguration().setInlineRoutes(false);
         // the beans are taken out and read as definitions: the YAML DSL would create them, running code of the project
         StringBuilder routes = new StringBuilder();
         StringBuilder beans = new StringBuilder();

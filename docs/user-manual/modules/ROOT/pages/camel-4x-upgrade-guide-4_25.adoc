@@ -199,6 +199,21 @@ route input: the `Failed delivery ... at` log, and the `CamelFailureNodeId` and 
 properties, name the route id and the line of its `from`. Before, they named the first step of the route, which did
 not run.
 
+=== camel-core - a route dump has the rest configuration, and the error handler of all the routes
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A route dump (`camel.main.dumpRoutes`) that includes `rests` or `all` now starts with the `restConfiguration`, which was
+left out before. A dump as XML or Java also has the error handler that is set for all the routes, written in each route
+and route template, as these formats had no error handler unless the route has its own. A dump as YAML had it already.
+A tool that compares or reads the dumps may have to be updated.
+
+`camel transform route` of the Camel CLI uses the route dump, and now also keeps the `restConfiguration`, the
+`errorHandler` and the route templates. It warns about what it does not write, such as `sslContextParameters`.
+
+`org.apache.camel.model.Model` has the new methods `getRestConfigurationDefinitions` and
+`addRestConfigurationDefinition`, which a custom implementation of `Model` must have.
+
 === camel-core - adviceWith no longer merges the route configurations into the route a second time
 
 [.upgrade-impact-behavior]#Behavior change#
