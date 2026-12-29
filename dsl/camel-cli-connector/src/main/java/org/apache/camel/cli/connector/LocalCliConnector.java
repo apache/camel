@@ -138,6 +138,7 @@ public class LocalCliConnector extends ServiceSupport
     private ExecutorService auditExecutor;
     private ExecutorService sendExecutor;
     private ExecutorService singleSendExecutor;
+    private ReplayedCalls.Start replayStart;
     private final AtomicLong semanticConsoleLookup = new AtomicLong(System.nanoTime() - SEMANTIC_CONSOLE_RETRY_NANOS);
     private ProducerTemplate producer;
     private ConsumerTemplate consumer;
@@ -451,6 +452,8 @@ public class LocalCliConnector extends ServiceSupport
                 doActionStubTask(root);
             } else if ("send".equals(action)) {
                 doActionSendTask(root);
+            } else if ("replay-calls".equals(action)) {
+                doActionReplayCallsTask(root);
             } else if ("transform".equals(action)) {
                 doActionTransformTask(root);
             } else if ("bean".equals(action)) {
@@ -800,8 +803,16 @@ public class LocalCliConnector extends ServiceSupport
         if (root.get("types") instanceof JsonObject types) {
             // a recorded message (camel cmd replay), with the types its body and headers had
             RecordedTypes recorded = new RecordedTypes(types);
+            // and the answers of the external systems it calls
+            ReplayedCalls calls = replayedCalls(root);
             args.put("body", new SendDevConsole.Input(
-                    recorded.body(body), recorded.headers(root.getCollection("headers"))));
+                    recorded.body(body), recorded.headers(root.getCollection("headers")),
+                    calls != null ? calls::start : null));
+            JsonObject answer = (JsonObject) dc.call(DevConsole.MediaType.JSON, args);
+            if (calls != null) {
+                answer.put("calls", calls.report());
+            }
+            return answer;
         } else {
             if (body != null) {
                 args.put("body", body);
@@ -809,6 +820,29 @@ public class LocalCliConnector extends ServiceSupport
             args.putAll(sendHeaders(root));
         }
         return (JsonObject) dc.call(DevConsole.MediaType.JSON, args);
+    }
+
+    private static ReplayedCalls replayedCalls(JsonObject root) {
+        return root.get("calls") instanceof JsonArray calls
+                ? new ReplayedCalls(calls, root.getDoubleOrDefault("callsDelay", 1)) : null;
+    }
+
+    /**
+     * The recorded calls for a message that is not sent with the send action, as it is an HTTP request: with a route,
+     * for the next exchange of that route, and without, to end it and answer what went differently.
+     */
+    private void doActionReplayCallsTask(JsonObject root) throws Exception {
+        JsonObject answer = new JsonObject();
+        if (replayStart != null) {
+            answer.put("calls", replayStart.stop(camelContext));
+            replayStart = null;
+        }
+        String route = root.getString("route");
+        ReplayedCalls calls = replayedCalls(root);
+        if (route != null && calls != null) {
+            replayStart = calls.startNext(camelContext, route);
+        }
+        writeOutput(answer);
     }
 
     private void waitUntilStarted() throws InterruptedException {

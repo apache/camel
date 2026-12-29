@@ -79,9 +79,10 @@ public class SendDevConsole extends AbstractDevConsole {
 
     /**
      * A message to send as it is, as the body option of a caller in this JVM (the CLI connector, CAMEL-29020): its body
-     * and headers can be of any type and name, where the other options are text.
+     * and headers can be of any type and name, where the other options are text; and what to do with the exchange
+     * before it is sent (or null).
      */
-    public record Input(Object body, Map<String, Object> headers) {
+    public record Input(Object body, Map<String, Object> headers, java.util.function.Consumer<Exchange> prepare) {
     }
 
     private ProducerTemplate producer;
@@ -335,6 +336,9 @@ public class SendDevConsole extends AbstractDevConsole {
                 if (isDirectWithoutConsumer(target)) {
                     // direct waits 30 seconds for a consumer by default: no route will start to consume it now
                     throw new CamelExchangeException("No consumers available on endpoint: " + target, exchange);
+                }
+                if (body instanceof Input input && input.prepare() != null) {
+                    input.prepare().accept(exchange);
                 }
                 CompletableFuture<Exchange> future = producer.asyncSend(target, exchange);
                 try {

@@ -1406,7 +1406,8 @@ Send recorded messages to a route again and compare the answers with the
 recorded ones
 Usage: camel cmd replay [-h] --endpoint=<endpoint> --from=<from>
                          [--ignore=<ignore>] [--allow-remote]
-                         [--timeout=<timeout>] [--json] [<name>]
+                         [--timeout=<timeout>] [--delay=<delay>] [--json]
+                         [<name>]
 
 Options:
   -h, --help                Display this help and exit
@@ -1423,6 +1424,11 @@ Options:
       --timeout=<timeout>   Timeout waiting for the answer to a message, in
                             millis or as a duration such as 30s
                             Default: 20000
+      --delay=<delay>       How long the stub of an external system waits before
+                            it gives the recorded answer: recorded (as long as
+                            the real system took), none, or a factor of that
+                            time such as 0.5 or 3
+                            Default: recorded
       --json                Output in JSON Format
   <name>                    Name or pid of running Camel integration
 
@@ -1432,6 +1438,8 @@ systems that are not stubbed. The exit code is 1 when an answer is different,
 and 2 when it refuses.
 A route that starts from platform-http, or is one of the Rest DSL, gets the
 recorded request over HTTP.
+The stub of an external system gives the answer that was recorded, after the
+time the real system took (see --delay).
 
 Examples:
   camel trace shop --save=recordings/orders --route=orders --with-reply

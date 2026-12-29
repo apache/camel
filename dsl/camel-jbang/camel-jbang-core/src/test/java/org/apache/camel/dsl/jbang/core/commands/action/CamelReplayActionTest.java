@@ -32,6 +32,7 @@ import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
+import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.BeforeEach;
@@ -54,6 +55,8 @@ class CamelReplayActionTest extends ActionCommandTestSupport {
 
     // the messages the integration got
     private final List<JsonObject> sent = new ArrayList<>();
+    // what the integration tells about the recorded calls
+    private final JsonObject played = new JsonObject();
     private JsonObject structure = ExternalCallsTest.structure(
             ExternalCallsTest.route("orders", "direct:orders", ExternalCallsTest.to("log:x")));
 
@@ -72,8 +75,15 @@ class CamelReplayActionTest extends ActionCommandTestSupport {
                 return structure;
             }
             sent.add(action);
+            if ("replay-calls".equals(action.getString("action"))) {
+                return new JsonObject(Map.of("calls", played));
+            }
             String name = Path.of(action.getString("body").substring(5)).getFileName().toString();
-            return answer(answers.get(name));
+            JsonObject answer = answer(answers.get(name));
+            if (!played.isEmpty()) {
+                answer.put("calls", played);
+            }
+            return answer;
         });
     }
 
@@ -155,6 +165,61 @@ class CamelReplayActionTest extends ActionCommandTestSupport {
         replay(Map.of("001.json", "ok"), "shop", "--endpoint=orders", "--from=" + dir);
         assertThat(sent.get(0).get("types")).isNull();
         assertThat(sent.get(0).getCollection("headers").toString()).doesNotContain("CamelFileLength");
+    }
+
+    private void recordCalls(int number) throws Exception {
+        RecordedCalls.write(dir, number, RecordedCalls.of(new JsonArray(
+                List.of(RecordedCallsTest.traced("sql:lookup", "7", "{\"type\": \"java.lang.String\", \"value\": \"Ann\"}"))),
+                false));
+    }
+
+    /** The stubs answer what the real systems did, after the same time (CAMEL-29022). */
+    @Test
+    void theCallsToExternalSystems() throws Exception {
+        record(1, "7", "ok");
+        recordCalls(1);
+
+        assertThat(replay(Map.of("001.txt", "ok"), "shop", "--endpoint=orders", "--from=" + dir)).isEqualTo(CliExitCode.OK);
+
+        assertThat((JsonArray) sent.get(0).get("calls")).hasSize(1);
+        assertThat(sent.get(0).getDouble("callsDelay")).isEqualTo(1);
+        // the time of the call comes on top
+        assertThat(sent.get(0).getLong("pollTimeout")).isEqualTo(20038);
+
+        replay(Map.of("001.txt", "ok"), "shop", "--endpoint=orders", "--from=" + dir, "--delay=none");
+        assertThat(sent.get(1).getDouble("callsDelay")).isZero();
+        assertThat(sent.get(1).getLong("pollTimeout")).isEqualTo(20000);
+
+        replay(Map.of("001.txt", "ok"), "shop", "--endpoint=orders", "--from=" + dir, "--delay=2.5");
+        assertThat(sent.get(2).getDouble("callsDelay")).isEqualTo(2.5);
+        assertThat(sent.get(2).getLong("pollTimeout")).isEqualTo(20095);
+
+        for (String delay : List.of("-1", "slow", "1e9")) {
+            assertThatThrownBy(
+                    () -> replay(Map.of(), "shop", "--endpoint=orders", "--from=" + dir, "--delay=" + delay))
+                    .as(delay).isInstanceOf(CliException.class).hasMessageContaining("--delay must be");
+        }
+    }
+
+    @Test
+    void theRouteCallsSomethingElse() throws Exception {
+        record(1, "7", "ok");
+        recordCalls(1);
+        played.put("changed", new JsonArray(List.of("sql:lookup")));
+
+        assertThat(replay(Map.of("001.txt", "ok"), "shop", "--endpoint=orders", "--from=" + dir)).isEqualTo(CliExitCode.OK);
+        assertThat(printer.getStdout().lines()).containsExactly("001  same",
+                "     sent something else than recorded to: sql:lookup", "1 of 1 the same");
+
+        played.put("notRecorded", new JsonArray(List.of("sql:other")));
+        played.put("notRestored", new JsonArray(List.of("the exception of sql:lookup (a.B)")));
+
+        assertThat(replay(Map.of("001.txt", "ok"), "shop", "--endpoint=orders", "--from=" + dir))
+                .isEqualTo(CliExitCode.FAILURE);
+        assertThat(printer.getStdout().lines().skip(3)).containsExactly(
+                "001  different (called sql:other, which has no recorded answer)",
+                "     not given to the route as it was recorded: the exception of sql:lookup (a.B)",
+                "     sent something else than recorded to: sql:lookup", "0 of 1 the same");
     }
 
     private void withVersion(String version) throws Exception {
@@ -285,6 +350,14 @@ class CamelReplayActionTest extends ActionCommandTestSupport {
             assertThat(requests).containsExactly("GET /orders/a%20b?full=a%7Cb  DK false", "POST /orders/2 bad DK true",
                     "POST /orders/3 {} DK true");
             assertThat(sent).isEmpty();
+
+            // an HTTP request cannot carry the recorded calls: the integration gets them before it (CAMEL-29022)
+            recordCalls(1);
+            replay(Map.of(), "shop", "--endpoint=orders", "--from=" + dir);
+            assertThat(sent).hasSize(2);
+            assertThat(sent.get(0).getString("route")).isEqualTo("orders");
+            assertThat((JsonArray) sent.get(0).get("calls")).hasSize(1);
+            assertThat(sent.get(1).keySet()).doesNotContain("route", "calls");
         } finally {
             server.stop(0);
         }

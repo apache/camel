@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -65,6 +66,8 @@ import org.apache.camel.util.json.JsonObject;
                            "and 2 when it refuses.",
                            "A route that starts from platform-http, or is one of the Rest DSL, gets the",
                            "recorded request over HTTP.",
+                           "The stub of an external system gives the answer that was recorded, after the",
+                           "time the real system took (see --delay).",
                            "",
                            "Examples:",
                            "  camel trace shop --save=recordings/orders --route=orders --with-reply",
@@ -103,8 +106,16 @@ public class CamelReplayAction extends ActionBaseCommand {
             defaultValue = "20000", converter = TimeoutConverter.class)
     long timeout = 20000;
 
+    @Option(name = "delay",
+            description = "How long the stub of an external system waits before it gives the recorded answer: recorded (as"
+                          + " long as the real system took), none, or a factor of that time such as 0.5 or 3",
+            defaultValue = "recorded")
+    String delay = "recorded";
+
     @Option(name = "json", hasValue = false, description = "Output in JSON Format")
     boolean jsonOutput;
+
+    private double factor = 1;
 
     /** The route to replay to, and whether a message is sent to it in memory (through direct, seda or a stub). */
     private record Target(String route, boolean inMemory) {
@@ -114,21 +125,43 @@ public class CamelReplayAction extends ActionBaseCommand {
      * How the replay of a message went.
      *
      * @param notRestored what the route did not get as it was recorded, when the answer is different
+     * @param changed     the external systems that were called with something else than recorded
      */
     private record Result(String message, String status, List<ReplyComparison.Difference> differences, String reason,
-            String request, List<String> notRestored) {
+            String request, List<String> notRestored, List<String> changed) {
 
         static final String SAME = "same";
         static final String DIFFERENT = "different";
         static final String SKIPPED = "skipped";
 
         Result(String message, String status, List<ReplyComparison.Difference> differences, String reason) {
-            this(message, status, differences, reason, null, List.of());
+            this(message, status, differences, reason, null, List.of(), List.of());
         }
 
         /** The same result, of a message that is an HTTP request. */
         Result of(TraceRecorder.Request r) {
-            return new Result(message, status, differences, reason, r.method() + " " + r.path(), notRestored);
+            return new Result(message, status, differences, reason, r.method() + " " + r.path(), notRestored, changed);
+        }
+
+        /** The result with what the integration tells about the calls to external systems. */
+        Result with(JsonObject calls) {
+            List<String> notRecorded = texts(calls, "notRecorded");
+            List<String> all = new ArrayList<>(notRestored);
+            all.addAll(texts(calls, "notRestored"));
+            if (notRecorded.isEmpty()) {
+                return new Result(
+                        message, status, differences, reason, request, SAME.equals(status) ? List.of() : all,
+                        texts(calls, "changed"));
+            }
+            // the route went another way than recorded, also when the answer is the same
+            String called = "called " + String.join(", ", notRecorded) + ", which has no recorded answer";
+            return new Result(
+                    message, DIFFERENT, differences, reason != null ? reason + "; " + called : called, request, all,
+                    texts(calls, "changed"));
+        }
+
+        private static List<String> texts(JsonObject jo, String key) {
+            return jo.get(key) instanceof JsonArray array ? array.stream().map(String::valueOf).toList() : List.of();
         }
     }
 
@@ -137,6 +170,7 @@ public class CamelReplayAction extends ActionBaseCommand {
         if (timeout <= 0) {
             throw CliException.usage("--timeout must be more than 0, was: " + timeout);
         }
+        factor = factor(delay);
         ReplyComparison comparison;
         try {
             comparison = new ReplyComparison(
@@ -176,6 +210,19 @@ public class CamelReplayAction extends ActionBaseCommand {
         }
         // when every message was skipped, nothing tells that the route answers the same
         return different > 0 || same == 0 ? CliExitCode.FAILURE : CliExitCode.OK;
+    }
+
+    private static double factor(String delay) {
+        if (delay == null || "recorded".equals(delay)) {
+            return 1;
+        }
+        if ("none".equals(delay)) {
+            return 0;
+        }
+        if (delay.matches("\\d{1,4}(\\.\\d{1,4})?")) {
+            return Double.parseDouble(delay);
+        }
+        throw CliException.usage("--delay must be recorded, none or a factor such as 0.5 or 3, was: " + delay);
     }
 
     private static long count(List<Result> results, String status) {
@@ -246,8 +293,23 @@ public class CamelReplayAction extends ActionBaseCommand {
         return new Target(route, http == null && !calls.from(route).startsWith("rest:"));
     }
 
+    /** Replays a message, together with the calls that the route made for it to external systems. */
     private Result replay(
             CamelProcess process, Target target, HttpRoute http, HttpClient client, Path message, ReplyComparison comparison)
+            throws IOException, InterruptedException {
+        // a message that is sent through the Rest DSL without its HTTP server known cannot carry them
+        JsonArray calls = takesTypes(process) && (http != null || target.inMemory())
+                ? RecordedCalls.read(message.toAbsolutePath().getParent(), name(message)) : null;
+        // the stubs take that much longer
+        long wait = timeout + (calls != null ? Math.round(RecordedCalls.elapsed(calls) * factor) : 0);
+        AtomicReference<JsonObject> played = new AtomicReference<>();
+        Result result = replay(process, target, http, client, message, comparison, calls, wait, played);
+        return played.get() != null && !Result.SKIPPED.equals(result.status()) ? result.with(played.get()) : result;
+    }
+
+    private Result replay(
+            CamelProcess process, Target target, HttpRoute http, HttpClient client, Path message, ReplyComparison comparison,
+            JsonArray calls, long wait, AtomicReference<JsonObject> played)
             throws IOException, InterruptedException {
         String route = target.route();
         String number = name(message);
@@ -257,7 +319,16 @@ public class CamelReplayAction extends ActionBaseCommand {
         }
         TraceRecorder.Request request = TraceRecorder.readRequest(message.toAbsolutePath().getParent(), number);
         if (http != null && request != null) {
-            return request(route, http, client, message, request, recorded, comparison).of(request);
+            if (calls == null) {
+                return request(route, http, client, message, request, recorded, comparison, wait).of(request);
+            }
+            // an HTTP request cannot carry them: they are for the next request of the route
+            replayCalls(process, route, calls);
+            try {
+                return request(route, http, client, message, request, recorded, comparison, wait).of(request);
+            } finally {
+                played.set(replayCalls(process, null, null));
+            }
         }
         if (http != null && http.isPlatformHttp()) {
             return new Result(
@@ -271,22 +342,30 @@ public class CamelReplayAction extends ActionBaseCommand {
         ActionResult result = ActionClient.execute(process, "send", root -> {
             root.put("endpoint", route);
             root.put("exchangePattern", "InOut");
-            root.put("pollTimeout", timeout);
+            root.put("pollTimeout", wait);
             root.put("bodyMaxChars", "0");
             root.put("body", "file:" + message.toAbsolutePath());
             root.put("headers", headers);
             if (source != null) {
                 root.put("types", source.types());
             }
-        }, timeout + 10000);
+            if (calls != null) {
+                root.put("calls", calls);
+                root.put("callsDelay", factor);
+                if (source == null) {
+                    root.put("types", new JsonObject(Map.of(RecordedTypes.BODY, RecordedTypes.TEXT)));
+                }
+            }
+        }, wait + 10000);
         JsonObject jo = result.reply();
         if (jo == null) {
             // the integration stopped, or does not answer: the next messages would fail as well
             throw new CliException(result.exitCode(), result.error());
         }
+        played.set(jo.getMap("calls"));
         String status = jo.getString("status");
         if ("timeout".equals(status)) {
-            return new Result(number, Result.DIFFERENT, List.of(), "no answer within " + timeout + " millis");
+            return new Result(number, Result.DIFFERENT, List.of(), "no answer within " + wait + " millis");
         }
         JsonObject exception = jo.getMap("exception");
         if (exception == null && !"success".equals(status)) {
@@ -300,7 +379,7 @@ public class CamelReplayAction extends ActionBaseCommand {
         boolean rest = sentTo != null && sentTo.startsWith("rest:");
         List<ReplyComparison.Difference> differences = comparison.compare(recorded, now, rest);
         if (!differences.isEmpty()) {
-            return new Result(number, Result.DIFFERENT, differences, null, null, notRestored(source));
+            return new Result(number, Result.DIFFERENT, differences, null, null, notRestored(source), List.of());
         }
         Integer code = rest && now.isFailed() ? ReplyComparison.statusCode(now) : null;
         return new Result(
@@ -308,10 +387,26 @@ public class CamelReplayAction extends ActionBaseCommand {
                 code != null ? "status code " + code + ", the body is not compared" : null);
     }
 
+    /**
+     * Gives the integration the recorded calls for the next request of the route, or without a route, ends that.
+     *
+     * @return what went differently than recorded, or null
+     */
+    private JsonObject replayCalls(CamelProcess process, String route, JsonArray calls) {
+        ActionResult result = ActionClient.execute(process, "replay-calls", root -> {
+            if (route != null) {
+                root.put("route", route);
+                root.put("calls", calls);
+                root.put("callsDelay", factor);
+            }
+        }, ActionClient.DEFAULT_TIMEOUT);
+        return result.reply() != null ? result.reply().getMap("calls") : null;
+    }
+
     /** Sends the recorded HTTP request to the route, and compares the response. */
     private Result request(
             String route, HttpRoute http, HttpClient client, Path message, TraceRecorder.Request request,
-            TraceRecorder.Reply recorded, ReplyComparison comparison)
+            TraceRecorder.Reply recorded, ReplyComparison comparison, long wait)
             throws IOException, InterruptedException {
         String number = name(message);
         if (!http.serves(request)) {
@@ -326,11 +421,11 @@ public class CamelReplayAction extends ActionBaseCommand {
         }
         TraceRecorder.Reply response;
         try {
-            response = http.send(client, request, headers, Files.readAllBytes(message), timeout);
+            response = http.send(client, request, headers, Files.readAllBytes(message), wait);
         } catch (HttpConnectTimeoutException e) {
             throw noConnection(http, e);
         } catch (HttpTimeoutException e) {
-            return new Result(number, Result.DIFFERENT, List.of(), "no answer within " + timeout + " millis");
+            return new Result(number, Result.DIFFERENT, List.of(), "no answer within " + wait + " millis");
         } catch (IOException e) {
             throw noConnection(http, e);
         }
@@ -401,6 +496,10 @@ public class CamelReplayAction extends ActionBaseCommand {
         if (!result.notRestored().isEmpty()) {
             printer().println("     not given to the route as it was recorded: " + String.join(", ", result.notRestored()));
         }
+        if (!result.changed().isEmpty()) {
+            printer().println("     sent something else than recorded to: "
+                              + String.join(", ", result.changed()));
+        }
         if (result.differences().size() > MAX_DIFFERENCES) {
             printer().println("     ... and " + (result.differences().size() - MAX_DIFFERENCES)
                               + " more (use --json to see all)");
@@ -443,6 +542,9 @@ public class CamelReplayAction extends ActionBaseCommand {
             }
             if (!r.notRestored().isEmpty()) {
                 jo.put("notRestored", new JsonArray(r.notRestored()));
+            }
+            if (!r.changed().isEmpty()) {
+                jo.put("changedCalls", new JsonArray(r.changed()));
             }
             list.add(jo);
         }

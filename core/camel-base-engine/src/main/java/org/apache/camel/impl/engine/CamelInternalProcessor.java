@@ -42,6 +42,7 @@ import org.apache.camel.Route;
 import org.apache.camel.RouteStoppingException;
 import org.apache.camel.StatefulService;
 import org.apache.camel.impl.debugger.BacklogTracer;
+import org.apache.camel.impl.debugger.BacklogTracerCalls;
 import org.apache.camel.impl.debugger.DefaultBacklogTracerEventMessage;
 import org.apache.camel.spi.BacklogDebugger;
 import org.apache.camel.spi.CamelEvent;
@@ -894,6 +895,11 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
                         && !backlogTracer.isRouteTraced(fromRouteId)) {
                     first.setFromUntracedRoute(true);
                 }
+                if (backlogTracer.isEnabled()) {
+                    first.setCallsStart(BacklogTracerCalls.start(exchange));
+                }
+                // now, and not when it is done: the traces are read while a slow route still runs
+                setEndpoint(first);
                 backlogTracer.traceEvent(first);
                 return first;
             }
@@ -916,7 +922,7 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
                 boolean includeExchangeProperties = backlogTracer.isIncludeExchangeProperties();
                 boolean includeExchangeVariables = backlogTracer.isIncludeExchangeVariables();
                 boolean includeAttachments = backlogTracer.isIncludeAttachments();
-                JsonObject data = MessageHelper.dumpAsJSonObject(exchange.getIn(), includeExchangeProperties,
+                JsonObject data = MessageHelper.dumpAsJSonObject(exchange.getMessage(), includeExchangeProperties,
                         includeExchangeVariables, includeAttachments, true,
                         true, backlogTracer.isBodyIncludeStreams(), backlogTracer.isBodyIncludeFiles(),
                         backlogTracer.getBodyMaxChars());
@@ -936,18 +942,31 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
                     last.setEndpointServiceProtocol(esl.getServiceProtocol());
                     last.setEndpointServiceMetadata(esl.getServiceMetadata());
                 }
-                backlogTracer.traceEvent(last);
+                last.setCalls(BacklogTracerCalls.since(exchange, first.getCallsStart()));
                 doneProcessing(exchange, last);
                 doneProcessing(exchange, first);
                 // to not be confused then lets store duration on first/last as (first = 0, last = total time to process)
                 last.setElapsed(first.getElapsed());
                 first.setElapsed(0);
+                // when it is complete, as the traces can be read at any time
+                backlogTracer.traceEvent(last);
             }
         }
 
         private void doneProcessing(Exchange exchange, DefaultBacklogTracerEventMessage data) {
             data.doneProcessing();
+            setEndpoint(data);
 
+            if (!data.isFirst() && backlogTracer.isIncludeException()) {
+                // we want to capture if there was an exception
+                Throwable e = exchange.getException();
+                if (e != null) {
+                    data.setException(e);
+                }
+            }
+        }
+
+        private void setEndpoint(DefaultBacklogTracerEventMessage data) {
             String uri = null;
             boolean remote = true;
             Endpoint endpoint = null;
@@ -975,14 +994,6 @@ public class CamelInternalProcessor extends DelegateAsyncProcessor implements In
                 data.setEndpointServiceUrl(esl.getServiceUrl());
                 data.setEndpointServiceProtocol(esl.getServiceProtocol());
                 data.setEndpointServiceMetadata(esl.getServiceMetadata());
-            }
-
-            if (!data.isFirst() && backlogTracer.isIncludeException()) {
-                // we want to capture if there was an exception
-                Throwable e = exchange.getException();
-                if (e != null) {
-                    data.setException(e);
-                }
             }
         }
     }

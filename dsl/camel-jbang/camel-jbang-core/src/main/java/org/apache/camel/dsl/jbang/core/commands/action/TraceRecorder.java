@@ -55,7 +55,8 @@ import org.apache.camel.util.json.Jsoner;
  * send does (such as CamelHttpUri, where an HTTP producer sends to). Of a message that came in over HTTP, the method,
  * the path and the query are saved apart, as {@code 001.request.properties}, for {@code camel cmd replay}
  * (CAMEL-29019). With the answers, {@code 001.source.json} has the headers of Camel and the Java types of the message,
- * so a replay through a stub gives the route what the real component gave it (CAMEL-29020).
+ * so a replay through a stub gives the route what the real component gave it (CAMEL-29020), and {@code 001.calls.json}
+ * has the calls the route made to external systems (see {@link RecordedCalls}).
  */
 final class TraceRecorder {
 
@@ -67,7 +68,7 @@ final class TraceRecorder {
     private static final Pattern PLACEHOLDER = Pattern.compile("\\[Body is (?!null\\]).*\\]", Pattern.DOTALL);
     private static final String CLIPPED = "... [Body clipped after ";
     private static final Pattern MESSAGE_FILE
-            = Pattern.compile("\\d+(\\.reply|\\.request|\\.source)?\\.(json|xml|txt|properties)");
+            = Pattern.compile("\\d+(\\.reply|\\.request|\\.source|\\.calls)?\\.(json|xml|txt|properties)");
 
     /** The status code of an answer over HTTP: the one header of Camel that is a part of the answer. */
     static final String HTTP_CODE = "CamelHttpResponseCode";
@@ -118,8 +119,11 @@ final class TraceRecorder {
         }
     }
 
-    /** A message that entered the route, and what the route answered (null when it had not answered yet). */
-    record Recorded(Message message, Reply reply) {
+    /**
+     * A message that entered the route, what the route answered (null when it had not answered yet), and the calls it
+     * made to external systems.
+     */
+    record Recorded(Message message, Reply reply, JsonArray calls) {
     }
 
     private TraceRecorder() {
@@ -175,7 +179,9 @@ final class TraceRecorder {
                     // an event written before it was complete may lack the exception
                     Reply reply = trace.getBooleanOrDefault("done", true)
                             ? reply(m, trace.getMap("exception"), mask) : null;
-                    answer.add(new Recorded(message, reply));
+                    answer.add(new Recorded(
+                            message, reply,
+                            RecordedCalls.of(trace.get("calls") instanceof JsonArray calls ? calls : null, mask)));
                 }
             }
         }
@@ -228,16 +234,7 @@ final class TraceRecorder {
     private static Source source(JsonObject message, boolean mask) {
         JsonObject headers = new JsonObject();
         JsonObject types = new JsonObject();
-        if (message.get("body") instanceof JsonObject body) {
-            Object json = body.get("json");
-            String type = json != null ? dataType(json, body.getString("type")) : body.getString("type");
-            if (type != null) {
-                types.put(RecordedTypes.BODY, type);
-            }
-            if (json != null && body.get("jsonTypes") instanceof JsonObject values) {
-                values.forEach((path, t) -> types.put(RecordedTypes.BODY + path, t));
-            }
-        }
+        bodyTypes(message, types);
         if (message.get("headers") instanceof JsonArray list) {
             for (Object o : list) {
                 if (o instanceof JsonObject h && h.getString("key") != null) {
@@ -248,12 +245,32 @@ final class TraceRecorder {
         return new Source(headers, types);
     }
 
+    /** Adds the types of the body and of the values in it. */
+    static void bodyTypes(JsonObject message, JsonObject types) {
+        if (message.get("body") instanceof JsonObject body) {
+            Object json = body.get("json");
+            String type = json != null ? dataType(json, body.getString("type")) : body.getString("type");
+            if (type != null) {
+                types.put(RecordedTypes.BODY, type);
+            }
+            if (json != null && body.get("jsonTypes") instanceof JsonObject values) {
+                values.forEach((path, t) -> types.put(RecordedTypes.BODY + path, t));
+            }
+        }
+    }
+
+    /** The type of a header with that value. */
+    static String headerType(JsonObject header, Object value) {
+        boolean data = value instanceof JsonObject || value instanceof JsonArray;
+        return value == null
+                ? RecordedTypes.NULL : data ? dataType(value, header.getString("type")) : header.getString("type");
+    }
+
     private static void source(JsonObject header, boolean mask, JsonObject headers, JsonObject types) {
         String key = header.getString("key");
         Object value = value(header);
         boolean data = value instanceof JsonObject || value instanceof JsonArray;
-        String type = value == null
-                ? RecordedTypes.NULL : data ? dataType(value, header.getString("type")) : header.getString("type");
+        String type = headerType(header, value);
         if (type != null && !RecordedTypes.TEXT.equals(type)) {
             types.put(RecordedTypes.HEADER + key, type);
         }
@@ -264,7 +281,7 @@ final class TraceRecorder {
     }
 
     /** The value of a header; bytes that are text, as the headers of Kafka are, as that text. */
-    private static Object value(JsonObject header) {
+    static Object value(JsonObject header) {
         Object value = header.get("value");
         if (value instanceof JsonArray array && RecordedTypes.BYTES.equals(header.getString("type"))) {
             byte[] bytes = new byte[array.size()];
@@ -294,7 +311,7 @@ final class TraceRecorder {
         return text.contains(CLIPPED) || PLACEHOLDER.matcher(text).matches() || OBJECT.matcher(text).matches();
     }
 
-    private static Object mask(String key, Object value) {
+    static Object mask(String key, Object value) {
         if (SensitiveUtils.isSensitiveHeader(key)) {
             return MASKED;
         }
@@ -446,11 +463,11 @@ final class TraceRecorder {
     }
 
     /** The text of a body, or why it was refused. */
-    private record Body(String text, String refused) {
+    record Body(String text, String refused) {
     }
 
     /** The body of a message; a Map or a List as JSON, rather than as its text. */
-    private static Body body(JsonObject message) {
+    static Body body(JsonObject message) {
         String body = null;
         String refused = null;
         if (message.get("body") instanceof JsonObject b) {
@@ -575,9 +592,12 @@ final class TraceRecorder {
         if (!source.types().isEmpty()) {
             jo.put("types", source.types());
         }
+        writeJson(folder.resolve(String.format("%03d.source.json", number)), jo.toJson());
+    }
+
+    static void writeJson(Path file, String json) throws IOException {
         // a / needs no escape in JSON, and reads better without
-        Files.writeString(folder.resolve(String.format("%03d.source.json", number)),
-                Jsoner.prettyPrint(jo.toJson(), 2).replace("\\/", "/").strip() + "\n");
+        Files.writeString(file, Jsoner.prettyPrint(json, 2).replace("\\/", "/").strip() + "\n");
     }
 
     /**

@@ -62,6 +62,7 @@ public class BacklogTracer extends ServiceSupport implements org.apache.camel.sp
     public static final int MAX_BACKLOG_SIZE = 1000;
     private final CamelContext camelContext;
     private final Language simple;
+    private final BacklogTracerSendHook sendHook = new BacklogTracerSendHook(this);
     // Fields below marked volatile are writable at runtime via JMX/management APIs
     // while routing threads read them in shouldTrace() and traceEvent().
     private volatile boolean enabled;
@@ -382,6 +383,15 @@ public class BacklogTracer extends ServiceSupport implements org.apache.camel.sp
     @Override
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
+        try {
+            if (enabled) {
+                camelContext.getCamelContextExtension().addSendHook(sendHook);
+            } else {
+                camelContext.getCamelContextExtension().removeSendHook(sendHook);
+            }
+        } catch (UnsupportedOperationException e) {
+            // a CamelContext without send hooks: the calls to external systems are not in the traces
+        }
     }
 
     @Override

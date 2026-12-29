@@ -298,6 +298,8 @@ public class CamelTraceAction extends ActionBaseCommand {
         // with the replies: the messages the route has not answered yet, and why an answer is not there
         Map<String, TraceRecorder.Message> pending = new LinkedHashMap<>();
         List<String> noReply = new ArrayList<>();
+        // the answers of external systems that a replay cannot give
+        Set<String> notInFull = new LinkedHashSet<>();
         int saved = 0;
         int linesRead = 0;
         CommandHelper.RunUntil running = follow ? CommandHelper.RunUntil.start(durationOption.getDuration()) : null;
@@ -313,7 +315,7 @@ public class CamelTraceAction extends ActionBaseCommand {
             List<TraceRecorder.Recorded> recorded = withReply
                     ? TraceRecorder.exchanges(fresh, route, mask, seen, pending)
                     : TraceRecorder.messages(fresh, route, mask, seen).stream()
-                            .map(m -> new TraceRecorder.Recorded(m, null)).toList();
+                            .map(m -> new TraceRecorder.Recorded(m, null, null)).toList();
             for (TraceRecorder.Recorded r : recorded) {
                 if (saved >= count) {
                     break;
@@ -325,6 +327,8 @@ public class CamelTraceAction extends ActionBaseCommand {
                     TraceRecorder.write(folder, saved, r.message());
                     if (withReply) {
                         TraceRecorder.writeSource(folder, saved, r.message().source());
+                        RecordedCalls.write(folder, saved, r.calls());
+                        notInFull.addAll(RecordedCalls.missing(r.calls()));
                         saveReply(folder, saved, r.reply(), noReply);
                     }
                 }
@@ -374,6 +378,9 @@ public class CamelTraceAction extends ActionBaseCommand {
             if (!noReply.isEmpty()) {
                 printer().println(noReply.size() + " without the answer of the route: "
                                   + String.join("; ", new LinkedHashSet<>(noReply)));
+            }
+            if (!notInFull.isEmpty()) {
+                printer().println("Without the answer of an external system: " + String.join("; ", notInFull));
             }
             if (noReply.size() < saved) {
                 printer().println("Compare the answers: camel cmd replay " + integrationName(process) + " --endpoint="
