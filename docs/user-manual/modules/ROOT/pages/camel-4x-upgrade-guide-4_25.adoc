@@ -6391,7 +6391,8 @@ HTTP proxy (set with `proxyHost` and `proxyPort`), and the Java HTTP client it u
 The tracers have a new option `stableSemanticConventions`. Set it to `http` to give the spans of the HTTP components the
 attribute names of the stable OpenTelemetry semantic conventions, such as `http.request.method`,
 `http.response.status_code` and `url.full` instead of `http.method`, `http.status_code` and `http.url`. `server.address`
-is then the host and not the service URL of the endpoint, and `server.port` is new. For example, with
+is then the host and not the service URL of the endpoint, and `server.port` is new. A response with an error status code
+then marks the span as failed and sets `error.type`, also without an exception. For example, with
 `camel-opentelemetry2`:
 
 [source,properties]

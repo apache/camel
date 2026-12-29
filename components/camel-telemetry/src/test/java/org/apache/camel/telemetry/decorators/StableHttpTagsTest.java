@@ -605,11 +605,31 @@ public class StableHttpTagsTest {
     }
 
     @Test
+    public void testError() {
+        assertNull(error("CLIENT", 200, null));
+        assertNull(error("CLIENT", 302, null));
+        assertEquals("true", error("CLIENT", 404, null));
+        assertEquals("true", error("CLIENT", 503, null));
+        assertNull(error("CLIENT", null, null));
+
+        assertNull(error("SERVER", 200, null));
+        // an error of the client
+        assertNull(error("SERVER", 404, null));
+        assertEquals("true", error("SERVER", 503, null));
+        assertNull(error("SERVER", null, null));
+
+        for (String kind : List.of("CLIENT", "SERVER")) {
+            assertEquals("true", error(kind, null, new IllegalStateException("Forced")));
+        }
+    }
+
+    @Test
     public void testErrorTypeIsNotThatOfAnEarlierCall() {
         // still on the message after the call, as with variableReceive
         exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 503);
 
         assertNull(errorType("CLIENT", null, null));
+        assertNull(error("CLIENT", null, null));
     }
 
     @Test
@@ -634,6 +654,10 @@ public class StableHttpTagsTest {
 
     private String errorType(String kind, Integer header, Exception exception) {
         return response(kind, header, exception).getTag(TagConstants.ERROR_TYPE);
+    }
+
+    private String error(String kind, Integer header, Exception exception) {
+        return response(kind, header, exception).getTag(TagConstants.ERROR);
     }
 
     @Test

@@ -145,6 +145,7 @@ final class StableHttpTags {
                 && exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE) != span.getState()
                 && (code / 100 == 5 || code / 100 == 4 && !server)) {
             span.setTag(TagConstants.ERROR_TYPE, code.toString());
+            span.setError(true);
         }
     }
 

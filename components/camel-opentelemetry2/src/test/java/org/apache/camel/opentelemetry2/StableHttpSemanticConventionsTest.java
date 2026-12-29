@@ -20,11 +20,13 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
 
 import io.opentelemetry.sdk.trace.data.SpanData;
+import io.opentelemetry.sdk.trace.data.StatusData;
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.Exchange;
@@ -175,6 +177,8 @@ public class StableHttpSemanticConventionsTest extends OpenTelemetryTracerTestSu
         assertEquals("404", attributes(Op.EVENT_SENT, "GET").get("error.type"));
         // an error of the client
         assertNull(attributes(Op.EVENT_RECEIVED, "GET").get("error.type"));
+        assertEquals(StatusData.error(), span(Op.EVENT_SENT, "GET").getStatus());
+        assertEquals(StatusData.unset(), span(Op.EVENT_RECEIVED, "GET").getStatus());
     }
 
     @Test
@@ -184,14 +188,30 @@ public class StableHttpSemanticConventionsTest extends OpenTelemetryTracerTestSu
 
         assertEquals("503", attributes(Op.EVENT_SENT, "GET").get("error.type"));
         assertEquals("503", attributes(Op.EVENT_RECEIVED, "GET").get("error.type"));
+        assertEquals(StatusData.error(), span(Op.EVENT_SENT, "GET").getStatus());
+        assertEquals(StatusData.error(), span(Op.EVENT_RECEIVED, "GET").getStatus());
+    }
+
+    @Test
+    void noErrorOfASuccessfulResponse() {
+        tracer.setStableSemanticConventions("http");
+        template.sendBodyAndHeader("direct:noException", null, "status", 202);
+
+        for (Op op : List.of(Op.EVENT_SENT, Op.EVENT_RECEIVED)) {
+            assertNull(attributes(op, "GET").get("error"));
+            assertEquals(StatusData.unset(), span(op, "GET").getStatus());
+        }
     }
 
     @Test
     void noErrorTypeWithoutAnExceptionByDefault() {
         template.sendBodyAndHeader("direct:noException", null, "status", 503);
 
-        assertNull(attributes(Op.EVENT_SENT, "GET").get("error.type"));
-        assertNull(attributes(Op.EVENT_RECEIVED, "GET").get("error.type"));
+        for (Op op : List.of(Op.EVENT_SENT, Op.EVENT_RECEIVED)) {
+            assertNull(attributes(op, "GET").get("error.type"));
+            assertNull(attributes(op, "GET").get("error"));
+            assertEquals(StatusData.unset(), span(op, "GET").getStatus());
+        }
     }
 
     @Test
@@ -262,14 +282,17 @@ public class StableHttpSemanticConventionsTest extends OpenTelemetryTracerTestSu
      * The attributes of the only span with this operation and name, without the id of the exchange.
      */
     private Map<String, Object> attributes(Op op, String name) {
+        Map<String, Object> answer = asMap(span(op, name));
+        answer.remove("exchangeId");
+        return answer;
+    }
+
+    private SpanData span(Op op, String name) {
         // the server span ends after the response has been sent
-        SpanData span = await().atMost(10, TimeUnit.SECONDS)
+        return await().atMost(10, TimeUnit.SECONDS)
                 .until(() -> otelExtension.getSpans().stream()
                         .filter(s -> name.equals(s.getName()) && op.name().equals(asMap(s).get("op")))
                         .findFirst().orElse(null), s -> s != null);
-        Map<String, Object> answer = asMap(span);
-        answer.remove("exchangeId");
-        return answer;
     }
 
     private static Map<String, Object> asMap(SpanData span) {
