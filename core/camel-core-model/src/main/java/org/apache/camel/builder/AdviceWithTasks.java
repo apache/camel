@@ -148,6 +148,8 @@ public final class AdviceWithTasks {
                 if (exp != null) {
                     String uri = exp.getExpression();
                     return PatternHelper.matchPattern(uri, toUri);
+                } else if (pollEnrichDefinition.getEndpointConsumerBuilder() != null) {
+                    return PatternHelper.matchPattern(pollEnrichDefinition.getEndpointConsumerBuilder().getRawUri(), toUri);
                 }
             }
             return false;

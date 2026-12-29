@@ -23,12 +23,14 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlTransient;
 
 import org.apache.camel.AggregationStrategy;
+import org.apache.camel.builder.EndpointConsumerBuilder;
 import org.apache.camel.model.language.ExpressionDefinition;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.DslArg;
+import org.apache.camel.util.URISupport;
 
 /**
  * Enriches messages with data polled from a secondary resource
@@ -54,6 +56,8 @@ public class PollEnrichDefinition extends ExpressionNode
 
     @XmlTransient
     private AggregationStrategy aggregationStrategyBean;
+    @XmlTransient
+    private EndpointConsumerBuilder endpointConsumerBuilder;
 
     @XmlAttribute
     @Metadata(description = "To use a variable to store the received message body (only body, not headers)."
@@ -116,6 +120,7 @@ public class PollEnrichDefinition extends ExpressionNode
     protected PollEnrichDefinition(PollEnrichDefinition source) {
         super(source);
         this.aggregationStrategyBean = source.aggregationStrategyBean;
+        this.endpointConsumerBuilder = source.endpointConsumerBuilder;
         this.variableReceive = source.variableReceive;
         this.aggregationStrategy = source.aggregationStrategy;
         this.aggregationStrategyMethodName = source.aggregationStrategyMethodName;
@@ -131,7 +136,7 @@ public class PollEnrichDefinition extends ExpressionNode
 
     @Override
     public String toString() {
-        return "PollEnrich[" + getExpression() + "]";
+        return "PollEnrich[" + describeExpression() + "]";
     }
 
     @Override
@@ -141,7 +146,14 @@ public class PollEnrichDefinition extends ExpressionNode
 
     @Override
     public String getLabel() {
-        return "pollEnrich[" + getExpression() + "]";
+        return "pollEnrich[" + describeExpression() + "]";
+    }
+
+    private Object describeExpression() {
+        if (getExpression() != null) {
+            return getExpression();
+        }
+        return endpointConsumerBuilder != null ? URISupport.sanitizeUri(endpointConsumerBuilder.getRawUri()) : null;
     }
 
     // Fluent API
@@ -323,7 +335,17 @@ public class PollEnrichDefinition extends ExpressionNode
     @Metadata(required = true, description = "The expression to compute the endpoint URI to poll-enrich from.")
     public void setExpression(ExpressionDefinition expression) {
         // override to include javadoc what the expression is used for
+        this.endpointConsumerBuilder = null;
         super.setExpression(expression);
+    }
+
+    public EndpointConsumerBuilder getEndpointConsumerBuilder() {
+        return endpointConsumerBuilder;
+    }
+
+    public void setEndpointConsumerBuilder(EndpointConsumerBuilder endpointConsumerBuilder) {
+        super.setExpression((ExpressionDefinition) null);
+        this.endpointConsumerBuilder = endpointConsumerBuilder;
     }
 
     @Override
