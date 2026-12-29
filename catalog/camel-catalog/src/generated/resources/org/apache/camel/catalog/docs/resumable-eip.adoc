@@ -20,24 +20,23 @@ offset to resume operations.
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="resumable with a KafkaResumeStrategyConfigurationBuilder in Java; resumeStrategy bean reference in XML and YAML (SingleNodeKafkaResumeStrategy)",summary-hash=d940044d]
+[summary="resumable with a resumeStrategy bean, on a file consumer; the CamelOffset header must be set by the route; Java, XML and YAML",summary-hash=b5c540cf]
 == Example
 
+This route reads only the lines that were added to a file since the last time, also after a restart:
+
 [tabs]
 ====
 Java::
 +
 [source,java]
 ----
-KafkaResumeStrategyConfigurationBuilder kafkaConfigurationBuilder =
-    KafkaResumeStrategyConfigurationBuilder.newBuilder()
-        .withBootstrapServers("kafka-address:9092")
-        .withTopic("offset")
-        .withResumeCache(new MyChoiceOfResumeCache<>(100));
-
-from("some:component")
-    .resumable().configuration(kafkaConfigurationBuilder)
-    .process(this::process);
+from("file:{{log.dir}}?fileName=app.log&noop=true&idempotent=false&delay=5000")
+    .resumable("fileOffsets")
+    .process("readNewLines")
+    .filter(simple("${body} != ''"))
+        .log("New lines: ${body}")
+    .end();
 ----
 
 XML::
@@ -45,9 +44,13 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="some:component"/>
-    <resumable resumeStrategy="kafkaResumeStrategy"/>
-    <process ref="myProcessor"/>
+  <from uri="file:{{log.dir}}?fileName=app.log&amp;noop=true&amp;idempotent=false&amp;delay=5000"/>
+  <resumable resumeStrategy="fileOffsets"/>
+  <process ref="readNewLines"/>
+  <filter>
+    <simple>${body} != ''</simple>
+    <log message="New lines: ${body}"/>
+  </filter>
 </route>
 ----
 
@@ -57,64 +60,34 @@ YAML::
 ----
 - route:
     from:
-      uri: some:component
+      uri: file:{{log.dir}}
+      parameters:
+        fileName: app.log
+        noop: true
+        idempotent: false
+        delay: 5000
       steps:
         - resumable:
-            resumeStrategy: kafkaResumeStrategy
+            resumeStrategy: fileOffsets
         - process:
-            ref: myProcessor
+            ref: readNewLines
+        - filter:
+            expression:
+              simple:
+                expression: "${body} != ''"
+            steps:
+              - log:
+                  message: "New lines: ${body}"
 ----
 ====
 
-NOTE: The configuration builder is only available in the Java DSL.
-In XML and YAML, the `resumeStrategy` option refers to a resume strategy bean by its name.
-In this example, `kafkaResumeStrategy` is a `SingleNodeKafkaResumeStrategy` bean set up with the same configuration.
+`fileOffsets` is the resume strategy, which stores the offsets, and `readNewLines` is a processor that sets the
+`CamelOffset` header to the new offset. Both are in
+xref:resume-strategies.adoc#_example_read_only_what_was_added_to_a_file[the complete example], with the list of the
+components that support resume.
 
-[summary="intermittent=true to avoid updating the offset for every exchange, with a custom resumeStrategy; Java, XML and YAML",summary-hash=e58f84cc]
-=== Intermittent Mode
-
-Enable intermittent mode to avoid updating the offset for every exchange:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("some:component")
-    .resumable().resumeStrategy(new MyTestResumeStrategy()).intermittent(true)
-    .process(this::process);
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="some:component"/>
-    <resumable resumeStrategy="testResumeStrategy" intermittent="true"/>
-    <process ref="myProcessor"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: some:component
-      steps:
-        - resumable:
-            resumeStrategy: testResumeStrategy
-            intermittent: true
-        - process:
-            ref: myProcessor
-- beans:
-    - name: testResumeStrategy
-      type: com.foo.MyTestResumeStrategy
-----
-====
+NOTE: Without the `CamelOffset` header, the exchange fails with a `NoOffsetException`. Set `intermittent` to `true` if the
+route sets the offset only now and then: see xref:resume-strategies.adoc#_intermittent_mode[Intermittent Mode].
 
 [summary="Links to Resume Strategies and the Pausable EIP",summary-hash=13365df1]
 == See Also

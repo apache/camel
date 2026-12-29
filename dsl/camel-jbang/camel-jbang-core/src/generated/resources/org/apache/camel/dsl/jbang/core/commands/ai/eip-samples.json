@@ -640,7 +640,7 @@
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- beans:\n    - name: jcacheKvr\n      type: org.apache.camel.component.jcache.processor.JCacheKeyValueRepository\n      properties:\n        cacheName: products\n        configuration: \"#bean:jcacheConfig\"\n"
+      "yaml": "- beans:\n    - name: jcacheKvr\n      type: org.apache.camel.component.jcache.processor.JCacheKeyValueRepository\n      properties:\n        configuration.cacheName: products\n"
     },
     {
       "source": "keyValueRepository.adoc",
@@ -648,7 +648,7 @@
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- beans:\n    - name: redisKvr\n      type: org.apache.camel.component.redis.RedisKeyValueRepository\n      properties:\n        endpoint: \"redis:\/\/localhost:6379\"\n        keyPrefix: \"myapp:\"\n"
+      "yaml": "- beans:\n    - name: redisKvr\n      type: org.apache.camel.component.redis.RedisKeyValueRepository\n      properties:\n        endpoint: \"localhost:6379\"\n        keyPrefix: \"myapp:\"\n"
     },
     {
       "source": "keyValueRepository.adoc",
@@ -660,7 +660,7 @@
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- beans:\n    - name: jpaKvr\n      type: org.apache.camel.processor.keyvalue.jpa.JpaKeyValueRepository\n      properties:\n        entityManagerFactory: \"#bean:emf\"\n        joinTransaction: false\n"
+      "yaml": "- beans:\n    - name: jpaKvr\n      type: org.apache.camel.processor.keyvalue.jpa.JpaKeyValueRepository\n      properties:\n        entityManagerFactory: \"#bean:emf\"\n        joinTransaction: false\n        sharedEntityManager: true\n"
     },
     {
       "source": "keyValueRepository.adoc",
@@ -788,7 +788,7 @@
     },
     {
       "source": "message-history.adoc",
-      "yaml": "- route:\n    messageHistory: true\n    from:\n      uri: jms:cheese\n      steps:\n        - to:\n            uri: bean:validate\n        - to:\n            uri: bean:transform\n        - to:\n            uri: jms:wine\n"
+      "yaml": "- route:\n    messageHistory: false\n    from:\n      uri: jms:cheese\n      steps:\n        - to:\n            uri: bean:validate\n        - to:\n            uri: bean:transform\n        - to:\n            uri: jms:wine\n"
     },
     {
       "source": "message-history.adoc",
@@ -891,6 +891,16 @@
     {
       "source": "exception-clause.adoc",
       "yaml": "- onException:\n    exception:\n      - org.apache.camel.ValidationException\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - to:\n          uri: activemq:validationFailed\n- onException:\n    exception:\n      - com.foo.ShipOrderException\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - to:\n          uri: activemq:shipFailed\n- route:\n    from:\n      uri: seda:order\n      steps:\n        - to:\n            uri: bean:processOrder\n"
+    }
+  ],
+  "onFallback": [
+    {
+      "source": "onFallback-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:price\n      steps:\n        - circuitBreaker:\n            steps:\n              - to:\n                  uri: http:supplier\/price\n            onFallback:\n              steps:\n                - setBody:\n                    expression:\n                      constant:\n                        expression: \"9.95\"\n        - log:\n            message: \"Price: ${body}\"\n"
+    },
+    {
+      "source": "onFallback-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:price\n      steps:\n        - circuitBreaker:\n            steps:\n              - to:\n                  uri: http:supplier\/price\n            onFallback:\n              steps:\n                - circuitBreaker:\n                    steps:\n                      - to:\n                          uri: http:backup-supplier\/price\n                    onFallback:\n                      steps:\n                        - setBody:\n                            expression:\n                              constant:\n                                expression: \"9.95\"\n        - log:\n            message: \"Price: ${body}\"\n"
     }
   ],
   "pausable": [
@@ -1238,25 +1248,17 @@
   "resumable": [
     {
       "source": "resumable-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: some:component\n      steps:\n        - resumable:\n            resumeStrategy: kafkaResumeStrategy\n        - process:\n            ref: myProcessor\n"
-    },
-    {
-      "source": "resumable-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: some:component\n      steps:\n        - resumable:\n            resumeStrategy: testResumeStrategy\n            intermittent: true\n        - process:\n            ref: myProcessor\n- beans:\n    - name: testResumeStrategy\n      type: com.foo.MyTestResumeStrategy\n"
+      "yaml": "- route:\n    from:\n      uri: file:{{log.dir}}\n      parameters:\n        fileName: app.log\n        noop: true\n        idempotent: false\n        delay: 5000\n      steps:\n        - resumable:\n            resumeStrategy: fileOffsets\n        - process:\n            ref: readNewLines\n        - filter:\n            expression:\n              simple:\n                expression: \"${body} != ''\"\n            steps:\n              - log:\n                  message: \"New lines: ${body}\"\n"
     }
   ],
   "resumeStrategies": [
     {
       "source": "resume-strategies.adoc",
-      "yaml": "- beans:\n    - name: testResumeStrategy\n      type: com.foo.MyTestResumeStrategy\n    - name: resumeCache\n      type: com.foo.MyChoiceOfResumeCache\n      constructors:\n        0: 100\n- route:\n    from:\n      uri: some:component\n      steps:\n        - resumable:\n            resumeStrategy: testResumeStrategy\n        - process:\n            ref: myProcessor\n"
+      "yaml": "- route:\n    from:\n      uri: file:{{log.dir}}\n      parameters:\n        fileName: app.log\n        noop: true\n        idempotent: false\n        delay: 5000\n      steps:\n        - resumable:\n            resumeStrategy: fileOffsets\n        - process:\n            ref: readNewLines\n        - filter:\n            expression:\n              simple:\n                expression: \"${body} != ''\"\n            steps:\n              - log:\n                  message: \"New lines: ${body}\"\n"
     },
     {
       "source": "resume-strategies.adoc",
-      "yaml": "- beans:\n    - name: resumeCache\n      type: com.foo.MyChoiceOfResumeCache\n      constructors:\n        0: 100\n- route:\n    from:\n      uri: some:component\n      steps:\n        - resumable:\n            resumeStrategy: \"#class:com.foo.MyTestResumeStrategy\"\n        - process:\n            ref: myProcessor\n"
-    },
-    {
-      "source": "resume-strategies.adoc",
-      "yaml": "- route:\n    from:\n      uri: some:component\n      steps:\n        - resumable:\n            resumeStrategy: testResumeStrategy\n            intermittent: true\n        - process:\n            ref: myProcessor\n- beans:\n    - name: testResumeStrategy\n      type: com.foo.MyTestResumeStrategy\n"
+      "yaml": "- route:\n    from:\n      uri: file:\/var\/log\/app\n      parameters:\n        fileName: app.log\n        noop: true\n        idempotent: false\n      steps:\n        - resumable:\n            resumeStrategy: fileOffsets\n            intermittent: true\n        - process:\n            ref: readNewLines\n"
     },
     {
       "source": "resume-strategies.adoc",

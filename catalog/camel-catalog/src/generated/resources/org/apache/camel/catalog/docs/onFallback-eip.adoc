@@ -6,9 +6,160 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-If you are using *onFallback* then that is intended to be local processing only where you can do a message transformation or call a bean or something as the fallback.
+The On Fallback EIP is the second half of the xref:circuitBreaker-eip.adoc[Circuit Breaker]: the steps that run instead,
+when the protected steps fail, take too long, or are not called because the breaker is open. The route then goes on after the
+circuit breaker as if nothing went wrong, with the message that the fallback made.
 
-If you need to call an external service over the network, then you should use *onFallbackViaNetwork* that runs in another independent *HystrixCommand* that uses its own thread pool to not exhaust the first command.
+[summary="circuitBreaker around an HTTP call with an onFallback that sets a default price, in Java, XML and YAML; message and exception in the fallback",summary-hash=7268c951]
+== Example
+
+The route asks a supplier for a price. When that fails, it answers with a default price:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:price")
+    .circuitBreaker()
+        .to("http:supplier/price")
+    .onFallback()
+        .setBody(constant("9.95"))
+    .end()
+    .log("Price: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:price"/>
+  <circuitBreaker>
+    <to uri="http:supplier/price"/>
+    <onFallback>
+      <setBody>
+        <constant>9.95</constant>
+      </setBody>
+    </onFallback>
+  </circuitBreaker>
+  <log message="Price: ${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:price
+      steps:
+        - circuitBreaker:
+            steps:
+              - to:
+                  uri: http:supplier/price
+            onFallback:
+              steps:
+                - setBody:
+                    expression:
+                      constant:
+                        expression: "9.95"
+        - log:
+            message: "Price: ${body}"
+----
+====
+
+In the fallback:
+
+* The message is the one that the circuit breaker got, not what the failed steps made of it.
+* The exception is available, for example as `${exception.message}` in the xref:languages:simple-language.adoc[Simple] language.
+* The exchange properties tell whether the call failed, timed out or was never made. See
+xref:circuitBreaker-eip.adoc#_exchange_properties[the properties of the Circuit Breaker].
+
+[summary="A fallback should not depend on the network; a backup service in a fallback needs its own nested circuitBreaker; onFallbackViaNetwork is not supported",summary-hash=caaf1803]
+== Calling a backup service in the fallback
+
+A fallback should be something that cannot fail, such as a default or the last known value. Nothing protects its steps: if
+the fallback fails, the exchange fails.
+
+To try another service first, put a second circuit breaker in the fallback. The backup service then has its own timeout and
+its own state, and there is still a value when both are down:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:price")
+    .circuitBreaker()
+        .to("http:supplier/price")
+    .onFallback()
+        .circuitBreaker()
+            .to("http:backup-supplier/price")
+        .onFallback()
+            .setBody(constant("9.95"))
+        .end()
+    .end()
+    .log("Price: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:price"/>
+  <circuitBreaker>
+    <to uri="http:supplier/price"/>
+    <onFallback>
+      <circuitBreaker>
+        <to uri="http:backup-supplier/price"/>
+        <onFallback>
+          <setBody>
+            <constant>9.95</constant>
+          </setBody>
+        </onFallback>
+      </circuitBreaker>
+    </onFallback>
+  </circuitBreaker>
+  <log message="Price: ${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:price
+      steps:
+        - circuitBreaker:
+            steps:
+              - to:
+                  uri: http:supplier/price
+            onFallback:
+              steps:
+                - circuitBreaker:
+                    steps:
+                      - to:
+                          uri: http:backup-supplier/price
+                    onFallback:
+                      steps:
+                        - setBody:
+                            expression:
+                              constant:
+                                expression: "9.95"
+        - log:
+            message: "Price: ${body}"
+----
+====
+
+NOTE: The older `onFallbackViaNetwork` (the option `fallbackViaNetwork`) is not supported by any circuit breaker of Camel:
+the route does not start with it. It is deprecated and will be removed.
 
 [summary="The table of options of the On Fallback EIP",summary-hash=a2c40cd3]
 == Options
@@ -24,11 +175,9 @@ include::partial$eip-options.adoc[]
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
-[summary="onFallback runs the fallback route of a Circuit Breaker; links to the FaultTolerance EIP and the Resilience4j EIP pages",summary-hash=78fef326]
-== Using fallback
+[summary="Links to the Circuit Breaker, Resilience4j and Fault Tolerance EIP pages",summary-hash=f1cb1d75]
+== See Also
 
-The *onFallback* is used by xref:circuitBreaker-eip.adoc[Circuit Breaker] EIPs to execute a fallback route.
-For example, how to use this see the various Circuit Breaker implementations:
-
-- xref:fault-tolerance-eip.adoc[FaultTolerance EIP] - MicroProfile Fault Tolerance Circuit Breaker
-- xref:resilience4j-eip.adoc[Resilience4j EIP] - Resilience4j Circuit Breaker
+* xref:circuitBreaker-eip.adoc[Circuit Breaker]
+* xref:resilience4j-eip.adoc[Resilience4j EIP]
+* xref:fault-tolerance-eip.adoc[Fault Tolerance EIP]

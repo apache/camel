@@ -6,180 +6,241 @@
 :supportlevel: Experimental
 :tabs-sync-option:
 
-The resume strategies allow users to implement strategies that point the consumer part of the routes to the last point of consumption. This allows Camel to skip reading and processing data that has already been consumed.
+A resume strategy remembers how far a route has read, so that after a restart the consumer goes on from there instead of
+starting again. The position is called the _offset_: a byte position in a file, a record in a Kafka partition, or the last
+row read from a database.
 
-The resume strategies can be used to allow quicker stop and resume operations when consuming large data sources.
-For instance, imagine a scenario where the file consumer is reading a large file.
-Without a resume strategy,
-stopping and starting Camel would cause the consumer in the File component
-to read all the bytes of the given file at the initial offset (that is,
-offset 0). The resume strategy allows integrations can point the consumer to the exact offset to resume the operations.
+The work is divided in three:
 
-Support for resume varies according to the component. Initially, the support is available for the following components:
+* The route has the xref:resumable-eip.adoc[Resumable] EIP, which points to a resume strategy.
+* The *resume strategy* stores the offsets, for example in a Kafka topic, and loads them when the route starts.
+* The *consumer* asks the strategy where to start. Only the components in the table below do this.
 
-* xref:components::atom-component.adoc[camel-atom]
-* xref:components::aws2-kinesis-component.adoc[camel-aws2-kinesis]
-* xref:components::cql-component.adoc[camel-cassandracql]
-* xref:components::couchbase-component.adoc[camel-couchbase]
-* xref:components::couchdb-component.adoc[camel-couchdb]
-* xref:components::file-component.adoc[camel-file]
-* xref:components::kafka-component.adoc[camel-kafka]
-* xref:components::mongodb-component.adoc[camel-mongodb]
-* xref:components::rss-component.adoc[camel-rss]
+Each time an exchange completes, Camel takes the offset from the `CamelOffset` header of the message and gives it to the
+strategy. If the exchange fails, the offset is not stored, so the data is read again after a restart.
 
-The resume strategies comes in three parts:
+TIP: Look for a simpler solution first. A Kafka consumer with a `groupId` already goes on where it stopped, and to skip files
+that were already read, a persistent xref:idempotentConsumer-eip.adoc[idempotent repository] on the file endpoint is enough.
+A resume strategy is for the positions these cannot remember, such as the place inside a large or growing file.
 
-* A DSL method that marks the route as supporting resume operations and points to an instance of a strategy implementation.
-* A set of core infrastructure that allows integrations to implement different types of strategies
-* Basic strategies implementations that can be extended to implement the specific resume strategies required by the integrations
+[summary="Components with resume support: what is stored, who sets the CamelOffset header, and the ResumeAction bean names for databases and Kinesis",summary-hash=2ebfbf2b]
+== Which components support it
 
-[summary="resumable() with configuration, e.g. a KafkaResumeStrategyConfigurationBuilder with topic, producer properties and resume cache; or resumeStrategy",summary-hash=16e461b9]
+[cols="1,2,3",options="header"]
+|===
+| Component | What is stored | What you do in the route
+
+| xref:components::file-component.adoc[File]
+| The byte position in a file (a `Long`), or the files of a directory that were read (a `File`)
+| Set the `CamelOffset` header, as in the example below
+
+| xref:components::kafka-component.adoc[Kafka]
+| The offset of each partition
+| Set the `CamelOffset` header to `KafkaResumable.of(exchange)`, from the package
+`org.apache.camel.component.kafka.consumer.support.resume`. After a restart, the last record is read again.
+
+| xref:components::mongodb-component.adoc[MongoDB]
+| The resume token of the change stream
+| Nothing: the consumer sets the header. See xref:components::mongodb-component.adoc#_change_streams_resume[Change Streams Resume].
+
+| xref:components::aws2-kinesis-component.adoc[AWS Kinesis]
+| The sequence number of each shard
+| Add a `KinesisConsumerOffsetProcessor` to the route, which sets the header, and see
+xref:components::aws2-kinesis-component.adoc#_custom_resume_action[Custom Resume Action]
+
+| xref:components::cql-component.adoc[Cassandra CQL]
+| What you choose, such as the last key
+| Set the header, and register a `ResumeAction` bean named `CamelCqlResumeAction`
+
+| xref:components::couchbase-component.adoc[Couchbase]
+| What you choose, such as the last key
+| Set the header, and register a `ResumeAction` bean named `CamelCqlResumeQuery`
+
+| xref:components::couchdb-component.adoc[CouchDB]
+| What you choose, such as the last sequence
+| Set the header, and register a `ResumeAction` bean named `CamelCouchDbResumeAction`
+|===
+
+For the databases, only you know how an offset changes the query. Camel calls the `ResumeAction` for every stored offset
+when the consumer starts, with its key and value, and your code uses them to set where the query starts.
+
+The xref:components::master-component.adoc[Master] component passes the strategy on to the consumer it wraps, so a route
+that moves to another node goes on with the offsets of the first one.
+
+[summary="Complete example that reads only the new lines of a growing file: Kafka strategy, processor that sets CamelOffset, route in Java, XML, YAML",summary-hash=3461e4ca]
+== Example: read only what was added to a file
+
+This route reads a log file that keeps growing. Each poll reads only the lines added since the last one, also when Camel was
+stopped in between. The offsets are stored in a Kafka topic. The example needs `camel-kafka` and `camel-caffeine`; start a
+local Kafka with `camel infra run kafka`.
+
+First, the resume strategy. The cache holds the offsets in memory while Camel runs:
+
+._Java-only: a resume strategy that stores the offsets in Kafka_
+[source,java]
+----
+import org.apache.camel.CamelConfiguration;
+import org.apache.camel.CamelContext;
+import org.apache.camel.component.caffeine.resume.CaffeineCache;
+import org.apache.camel.processor.resume.kafka.KafkaResumeStrategyConfigurationBuilder;
+import org.apache.camel.processor.resume.kafka.SingleNodeKafkaResumeStrategy;
+
+public class FileOffsets implements CamelConfiguration {
+
+    @Override
+    public void configure(CamelContext context) {
+        var configuration = KafkaResumeStrategyConfigurationBuilder.newBuilder()
+                .withBootstrapServers("localhost:9092")
+                .withTopic("file-offsets")
+                .withResumeCache(new CaffeineCache<>(1000))
+                .build();
+        context.getRegistry().bind("fileOffsets", new SingleNodeKafkaResumeStrategy(configuration));
+    }
+}
+----
+
+Then the processor. It reads the rest of the file, and sets the new offset, which is where it started plus the number of
+bytes it read:
+
+._Java-only: a processor that sets the offset_
+[source,java]
+----
+import java.io.File;
+import java.io.InputStream;
+
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.Exchange;
+import org.apache.camel.Message;
+import org.apache.camel.Processor;
+import org.apache.camel.resume.Resumable;
+import org.apache.camel.support.resume.Resumables;
+
+@BindToRegistry("readNewLines")
+public class ReadNewLines implements Processor {
+
+    @Override
+    public void process(Exchange exchange) throws Exception {
+        Message message = exchange.getMessage();
+        File file = message.getBody(File.class);
+        Resumable start = message.getHeader("CamelFileInitialOffset", Resumable.class);
+
+        byte[] added;
+        try (InputStream in = message.getBody(InputStream.class)) {
+            added = in.readAllBytes();
+        }
+        long end = start.getLastOffset().getValue(Long.class) + added.length;
+
+        message.setBody(new String(added));
+        message.setHeader(Exchange.OFFSET, Resumables.of(file, end));
+    }
+}
+----
+
+The route uses both by name:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:{{log.dir}}?fileName=app.log&noop=true&idempotent=false&delay=5000")
+    .resumable("fileOffsets")
+    .process("readNewLines")
+    .filter(simple("${body} != ''"))
+        .log("New lines: ${body}")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:{{log.dir}}?fileName=app.log&amp;noop=true&amp;idempotent=false&amp;delay=5000"/>
+  <resumable resumeStrategy="fileOffsets"/>
+  <process ref="readNewLines"/>
+  <filter>
+    <simple>${body} != ''</simple>
+    <log message="New lines: ${body}"/>
+  </filter>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:{{log.dir}}
+      parameters:
+        fileName: app.log
+        noop: true
+        idempotent: false
+        delay: 5000
+      steps:
+        - resumable:
+            resumeStrategy: fileOffsets
+        - process:
+            ref: readNewLines
+        - filter:
+            expression:
+              simple:
+                expression: "${body} != ''"
+            steps:
+              - log:
+                  message: "New lines: ${body}"
+----
+====
+
+Start it with a file of two lines, stop it, add a third line and start it again. The second time, only the third line is read:
+
+[source,text]
+----
+New lines: line 1
+line 2
+----
+
+[source,text]
+----
+New lines: line 3
+----
+
+Things to know about this example:
+
+* `noop=true` leaves the file in place, and `idempotent=false` lets the consumer read the same file again.
+* The directory must be an *absolute path*. Camel stores the offset under the absolute path of the file, and does not find it
+again when the endpoint has a relative one: it then reads the whole file every time, without a warning.
+* Read the content as an `InputStream`, as the offset counts bytes. See <<_known_limitations>>.
+* Every poll gives a message, also when nothing was added, so the filter drops the empty ones.
+* If the file becomes shorter than the stored offset, for example when the log is rotated, the exchange fails.
+
+[summary="resumable() with a strategy bean by name in all DSLs, or with a configuration builder inline in Java",summary-hash=de693951]
 == The DSL method
 
-The route needs to use the `resumable()` method followed by passing a strategy configuration using `configuration`.
-It is also possible to use the `resumeStrategy` to point to an instance of the resume strategy in use, although
-this is much more complex. The vast majority of the cases should use a `configuration`, in which case Camel will do
-the heavy-lifting for you.
+There are two ways to give the route its strategy:
 
-Using the resume API with the configuration should look like this:
+* By name, with `resumeStrategy`, as in the example above. This works in all DSLs.
+* With a configuration, in Java only. Camel then creates the strategy for you:
 
-._Java-only: configuring resume strategy with KafkaResumeStrategyConfigurationBuilder_
+._Java-only: a resume strategy from its configuration_
 [source,java]
 ----
-KafkaResumeStrategyConfigurationBuilder kafkaConfigurationBuilder = KafkaResumeStrategyConfigurationBuilder.newBuilder()
-    .withBootstrapServers("kafka-address:9092")
-    .withTopic("offset")
-    .withProducerProperty("max.block.ms", "10000")
-    .withMaxInitializationDuration(Duration.ofSeconds(5))
-    .withResumeCache(new MyChoiceOfResumeCache<>(100));
-
-from("some:component")
-    .resumable().configuration(kafkaConfigurationBuilder)
-    .process(this::process);
+from("file:/var/log/app?fileName=app.log&noop=true&idempotent=false")
+    .resumable().configuration(KafkaResumeStrategyConfigurationBuilder.newBuilder()
+        .withBootstrapServers("localhost:9092")
+        .withTopic("file-offsets")
+        .withResumeCache(new CaffeineCache<>(1000)))
+    .process("readNewLines");
 ----
 
-[summary="Bind the resume strategy and resume cache as beans and refer to them with resumable resumeStrategy, or #class:; Java, XML, YAML; Resumables, Offsets",summary-hash=edef2674]
-=== Configuring via beans
-
-This instance can be bound in the Context registry as follows:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-getCamelContext().getRegistry().bind("testResumeStrategy", new MyTestResumeStrategy());
-getCamelContext().getRegistry().bind("resumeCache", new MyChoiceOfResumeCache<>(100));
-
-from("some:component")
-    .resumable("testResumeStrategy")
-    .process(this::process);
-----
-
-XML::
-+
-[source,xml]
-----
-<bean name="testResumeStrategy" type="com.foo.MyTestResumeStrategy"/>
-<bean name="resumeCache" type="com.foo.MyChoiceOfResumeCache">
-    <constructors>
-        <constructor index="0" value="100"/>
-    </constructors>
-</bean>
-
-<route>
-    <from uri="some:component"/>
-    <resumable resumeStrategy="testResumeStrategy"/>
-    <process ref="myProcessor"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- beans:
-    - name: testResumeStrategy
-      type: com.foo.MyTestResumeStrategy
-    - name: resumeCache
-      type: com.foo.MyChoiceOfResumeCache
-      constructors:
-        0: 100
-- route:
-    from:
-      uri: some:component
-      steps:
-        - resumable:
-            resumeStrategy: testResumeStrategy
-        - process:
-            ref: myProcessor
-----
-====
-
-Or the instance can be constructed as follows:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-getCamelContext().getRegistry().bind("resumeCache", new MyChoiceOfResumeCache<>(100));
-
-from("some:component")
-    .resumable(new MyTestResumeStrategy())
-    .process(this::process);
-----
-
-XML::
-+
-[source,xml]
-----
-<bean name="resumeCache" type="com.foo.MyChoiceOfResumeCache">
-    <constructors>
-        <constructor index="0" value="100"/>
-    </constructors>
-</bean>
-
-<route>
-    <from uri="some:component"/>
-    <resumable resumeStrategy="#class:com.foo.MyTestResumeStrategy"/>
-    <process ref="myProcessor"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- beans:
-    - name: resumeCache
-      type: com.foo.MyChoiceOfResumeCache
-      constructors:
-        0: 100
-- route:
-    from:
-      uri: some:component
-      steps:
-        - resumable:
-            resumeStrategy: "#class:com.foo.MyTestResumeStrategy"
-        - process:
-            ref: myProcessor
-----
-====
-
-In some circumstances, such as when dealing with File I/O, it may be necessary to set the offset manually. There are
-*supporting classes* that can help work with resumables:
-
-* `org.apache.camel.support.Resumables` - resumables handling support
-* `org.apache.camel.support.Offsets` - offset handling support
-
-[summary="intermittent=true so missing offsets do not cause an exception, when not updating the offset per exchange; Java, XML and YAML",summary-hash=ca70374a]
+[summary="An exchange without the CamelOffset header fails with NoOffsetException, unless intermittent=true; Java, XML and YAML",summary-hash=2753115a]
 === Intermittent Mode
 
-In some cases, it may be necessary to avoid updating the offset for every exchange.
-You can enable the intermittent mode to modify the route behavior so that missing offsets will not cause an exception:
+When an exchange completes without a `CamelOffset` header, it fails with a `NoOffsetException`, as a forgotten offset would
+otherwise go unnoticed. If the route sets the offset only now and then, such as after every 100 records, turn on the
+intermittent mode, so a missing offset is ignored:
 
 [tabs]
 ====
@@ -187,9 +248,9 @@ Java::
 +
 [source,java]
 ----
-from("some:component")
-    .resumable().resumeStrategy(new MyTestResumeStrategy()).intermittent(true)
-    .process(this::process);
+from("file:/var/log/app?fileName=app.log&noop=true&idempotent=false")
+    .resumable().resumeStrategy("fileOffsets").intermittent(true)
+    .process("readNewLines");
 ----
 
 XML::
@@ -197,9 +258,9 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="some:component"/>
-    <resumable resumeStrategy="testResumeStrategy" intermittent="true"/>
-    <process ref="myProcessor"/>
+  <from uri="file:/var/log/app?fileName=app.log&amp;noop=true&amp;idempotent=false"/>
+  <resumable resumeStrategy="fileOffsets" intermittent="true"/>
+  <process ref="readNewLines"/>
 </route>
 ----
 
@@ -209,54 +270,66 @@ YAML::
 ----
 - route:
     from:
-      uri: some:component
+      uri: file:/var/log/app
+      parameters:
+        fileName: app.log
+        noop: true
+        idempotent: false
       steps:
         - resumable:
-            resumeStrategy: testResumeStrategy
+            resumeStrategy: fileOffsets
             intermittent: true
         - process:
-            ref: myProcessor
-- beans:
-    - name: testResumeStrategy
-      type: com.foo.MyTestResumeStrategy
+            ref: readNewLines
 ----
 ====
 
-[summary="SingleNodeKafkaResumeStrategy and MultiNodeKafkaResumeStrategy from camel-kafka, storing offsets in Kafka for single node or clustered integrations",summary-hash=bac5d9ed]
+[summary="SingleNodeKafkaResumeStrategy, MongoDbResumeStrategy, WriteAheadResumeStrategy and TransientResumeStrategy: where each stores the offsets",summary-hash=04f3aa86]
 == Builtin Resume Strategies
 
-Camel comes with a few builtin strategies that can be used to store, retrieve and update the offsets. The following strategies are available:
+[cols="2,1,3",options="header"]
+|===
+| Strategy | Module | Where the offsets are stored
 
-* `SingleNodeKafkaResumeStrategy`: a resume strategy from the `camel-kafka` component that uses Kafka as the store for the offsets and is suitable for single node integrations.
-* `MultiNodeKafkaResumeStrategy`: a resume strategy from the `camel-kafka` component that uses Kafka as the store for the offsets and is suitable for multi node integrations (i.e.: integrations running on clusters using the xref:components::master-component.adoc[camel-master] component.
+| `SingleNodeKafkaResumeStrategy`
+| `camel-kafka`
+| In a Kafka topic. Use one topic per route, with one node writing to it at a time.
 
-[summary="Build a KafkaResumeStrategyConfiguration with KafkaResumeStrategyConfigurationBuilder: bootstrap servers and topic",summary-hash=2bb9f9c7]
+| `MongoDbResumeStrategy`
+| `camel-mongodb`
+| In a `StateRepository` of your choice. Only for the change streams of MongoDB.
+
+| `WriteAheadResumeStrategy`
+| `camel-wal`
+| In a local log file first, and then in another strategy that it wraps, so no offset is lost when Camel crashes. See
+xref:others:wal.adoc[Write Ahead Log].
+
+| `TransientResumeStrategy`
+| `camel-core`
+| Nowhere: it only holds an adapter, for tests.
+|===
+
+[summary="KafkaResumeStrategyConfigurationBuilder options: bootstrap servers, topic, resume cache, maximum initialization duration, producer and consumer properties",summary-hash=a348ca5d]
 === Configuring the Strategies
 
-Some of the builtin strategies may need additional configuration. This can be done using the configuration builders
-available for each strategy. For instance, to configure either one of the Kafka strategies mentioned earlier, the
-`KafkaResumeStrategyConfiguration` needs to be used. It can be created using a code similar to the following:
+The Kafka strategy is configured with the `KafkaResumeStrategyConfigurationBuilder`. The bootstrap servers, the topic and the
+resume cache are needed. These are optional:
 
-._Java-only: building KafkaResumeStrategyConfiguration_
-[source,java]
-----
-    KafkaResumeStrategyConfiguration resumeStrategyConfiguration = KafkaResumeStrategyConfigurationBuilder.newBuilder()
-            .withBootstrapServers(bootStrapAddress)
-            .withTopic(kafkaTopic)
-            .build();
-----
+* `withMaxInitializationDuration`: how long to wait at most for the stored offsets to load when the route starts (default 10
+seconds). The route then starts without the offsets that are not loaded yet.
+* `withProducerProperty` and `withConsumerProperty`: any Kafka client setting, such as those for authentication.
 
 [summary="Implement the ResumeStrategy interface; SingleNodeKafkaResumeStrategy as reference",summary-hash=6044cd76]
 === Implementing New Builtin Resume Strategies
 
 New builtin resume strategies can be created by implementing the `ResumeStrategy` interface. Check the code for `SingleNodeKafkaResumeStrategy` for implementation details.
 
-[summary="Sample local resume cache based on Caffeine: org.apache.camel.component.caffeine.resume.CaffeineCache",summary-hash=489d4d2e]
+[summary="A resume cache holds the offsets in memory: org.apache.camel.component.caffeine.resume.CaffeineCache from camel-caffeine, or your own ResumeCache",summary-hash=d720c1df]
 == Local Cache Support
 
-A sample local cache implemented using https://github.com/ben-manes/caffeine[Caffeine].
-
-* `org.apache.camel.component.caffeine.resume.CaffeineCache`
+The strategy keeps the offsets it loaded in a resume cache. Use `org.apache.camel.component.caffeine.resume.CaffeineCache`
+from `camel-caffeine`, with the maximum number of entries, or implement `org.apache.camel.resume.cache.ResumeCache`. Make it
+large enough for all the keys, such as all the files of a directory.
 
 [summary="File consumer with convertBodyTo Reader versus InputStream: skip counts characters on a Reader but bytes on an InputStream; Java, XML, YAML",summary-hash=126ccf48]
 == Known Limitations
