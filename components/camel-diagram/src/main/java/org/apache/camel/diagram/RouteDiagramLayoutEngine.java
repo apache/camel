@@ -116,6 +116,12 @@ public class RouteDiagramLayoutEngine {
     public static final Set<String> BRANCH_CHILD_TYPES = Set.of(
             "when", "otherwise", "doCatch", "doFinally", "onFallback");
 
+    /**
+     * The branching EIPs with steps of their own beside the branches: the steps run one after the other, and a branch
+     * (a doCatch, a doFinally, an onFallback) only when they failed or are done.
+     */
+    private static final Set<String> STEPS_AND_BRANCHES_EIPS = Set.of("doTry", "circuitBreaker");
+
     static final Set<String> STRUCTURAL_TYPES = Set.of(
             "route", "from");
 
@@ -124,6 +130,12 @@ public class RouteDiagramLayoutEngine {
      * endpoint, its cases are alternatives (not steps after each other) and can be many.
      */
     public static final Set<String> TABLE_EIPS = Set.of("switch");
+
+    /**
+     * The cases of a Switch, with the otherwise, drawn next to each other when it is not a table; the cases of a longer
+     * one are below each other, as an image has a largest width.
+     */
+    static final int MAX_SWITCH_COLUMNS = 5;
 
     /** The rows of a table shown at once; the rest are reached by scrolling the table. */
     public static final int MAX_TABLE_ROWS = 8;
@@ -333,8 +345,8 @@ public class RouteDiagramLayoutEngine {
     }
 
     /**
-     * Draws the {@link #TABLE_EIPS} as one wide node with a row per child instead of a chain of boxes. Off by default:
-     * a renderer turns it on when it draws the rows ({@link LayoutNode#tableRow}).
+     * Draws the {@link #TABLE_EIPS} as one wide node with a row per child instead of a box per child. Off by default: a
+     * renderer turns it on when it draws the rows ({@link LayoutNode#tableRow}).
      */
     public void setTableLayout(boolean tableLayout) {
         this.tableLayout = tableLayout;
@@ -798,7 +810,7 @@ public class RouteDiagramLayoutEngine {
         }
         int lineHeight = fontMetrics.getHeight();
         // a bare step or a cell has no room beside it for a callout
-        lr.problemList = cardStyle && !density.boxed() || lr.nodes.stream().anyMatch(ln -> isBranchingEip(ln.type));
+        lr.problemList = cardStyle && !density.boxed() || lr.nodes.stream().anyMatch(ln -> isBranching(ln.treeNode));
         if (!lr.problemList) {
             // a column of callouts beside the route, each at the height of its step, below the one above it
             int x = lr.maxX + CALLOUT_GAP;
@@ -877,13 +889,17 @@ public class RouteDiagramLayoutEngine {
             return node.subtreeWidth;
         }
 
-        if (isBranchingEip(node.info.type)) {
+        if (isBranching(node)) {
             int totalWidth = 0;
-            for (int i = 0; i < node.children.size(); i++) {
-                if (i > 0) {
+            for (List<TreeNode> column : columns(node)) {
+                if (totalWidth > 0) {
                     totalWidth += hGap;
                 }
-                totalWidth += computeSubtreeWidth(node.children.get(i));
+                int columnWidth = 0;
+                for (TreeNode child : column) {
+                    columnWidth = Math.max(columnWidth, computeSubtreeWidth(child));
+                }
+                totalWidth += columnWidth;
             }
             node.subtreeWidth = Math.max(nodeWidth, totalWidth);
         } else {
@@ -929,30 +945,23 @@ public class RouteDiagramLayoutEngine {
 
         if (node.parent != null && node.parent.layoutNode != null) {
             TreeNode parentNode = node.parent;
-            if (!isBranchingEip(parentNode.info.type)) {
-                int myIndex = parentNode.children.indexOf(node);
-                if (myIndex > 0) {
-                    TreeNode prevSibling = parentNode.children.get(myIndex - 1);
-                    if (hasScope(prevSibling)) {
-                        ln.connectFromMerge = true;
-                        Bounds boxBounds = new Bounds(
-                                prevSibling.layoutNode.x, prevSibling.layoutNode.y,
-                                prevSibling.layoutNode.x + nodeWidth,
-                                prevSibling.layoutNode.y + prevSibling.layoutNode.height);
-                        for (TreeNode c : prevSibling.children) {
-                            expandBoundsForBox(c, boxBounds, nodeWidth, scopePad());
-                        }
-                        ln.mergeY = boxBounds.maxY + scopePad();
-                        ln.mergeCx = prevSibling.layoutNode.x + nodeWidth / 2;
-                        ln.parentNode = prevSibling.layoutNode;
-                    } else {
-                        ln.parentNode = findLastLayoutNode(prevSibling);
-                    }
-                } else {
-                    ln.parentNode = parentNode.layoutNode;
-                }
-            } else {
+            TreeNode prevSibling = previousStep(node);
+            if (prevSibling == null) {
                 ln.parentNode = parentNode.layoutNode;
+            } else if (hasScope(prevSibling)) {
+                ln.connectFromMerge = true;
+                Bounds boxBounds = new Bounds(
+                        prevSibling.layoutNode.x, prevSibling.layoutNode.y,
+                        prevSibling.layoutNode.x + nodeWidth,
+                        prevSibling.layoutNode.y + prevSibling.layoutNode.height);
+                for (TreeNode c : prevSibling.children) {
+                    expandBoundsForBox(c, boxBounds, nodeWidth, scopePad());
+                }
+                ln.mergeY = boxBounds.maxY + scopePad();
+                ln.mergeCx = prevSibling.layoutNode.x + nodeWidth / 2;
+                ln.parentNode = prevSibling.layoutNode;
+            } else {
+                ln.parentNode = findLastLayoutNode(prevSibling);
             }
         }
 
@@ -985,42 +994,82 @@ public class RouteDiagramLayoutEngine {
 
         int childY = y + ln.height + stepGap;
 
-        if (isBranchingEip(node.info.type)) {
+        if (isBranching(node)) {
             int childX = x + (availableWidth - node.subtreeWidth) / 2;
-            for (TreeNode child : node.children) {
-                int adjustedY = childY;
-                if (!child.children.isEmpty() && !BRANCH_CHILD_TYPES.contains(child.info.type)) {
-                    adjustedY += scopePad();
-                }
-                assignPositions(child, childX, adjustedY, child.subtreeWidth, lr);
-                childX += child.subtreeWidth + hGap;
+            for (List<TreeNode> column : columns(node)) {
+                int columnWidth = column.stream().mapToInt(c -> c.subtreeWidth).max().orElse(nodeWidth);
+                assignStepPositions(column, childX, childY, columnWidth, lr);
+                childX += columnWidth + hGap;
             }
         } else {
-            int curY = childY;
-            for (int i = 0; i < node.children.size(); i++) {
-                TreeNode child = node.children.get(i);
-                int adjustedY = hasScope(child) ? curY + scopePad() : curY;
-                assignPositions(child, x, adjustedY, availableWidth, lr);
-                if (hasScope(child)) {
-                    Bounds cb = new Bounds(
-                            child.layoutNode.x, child.layoutNode.y,
-                            child.layoutNode.x + nodeWidth, child.layoutNode.y + child.layoutNode.height);
-                    for (TreeNode c : child.children) {
-                        expandBoundsForBox(c, cb, nodeWidth, scopePad());
-                    }
-                    curY = cb.maxY + scopePad() + stepGap;
-                } else {
-                    curY = findMaxY(child) + stepGap;
+            assignStepPositions(node.children, x, childY, availableWidth, lr);
+        }
+    }
+
+    /** The positions of steps that run one after the other: below each other. */
+    private void assignStepPositions(List<TreeNode> steps, int x, int y, int availableWidth, LayoutRoute lr) {
+        int curY = y;
+        for (TreeNode step : steps) {
+            int adjustedY = hasScope(step) ? curY + scopePad() : curY;
+            assignPositions(step, x, adjustedY, availableWidth, lr);
+            if (hasScope(step)) {
+                Bounds cb = new Bounds(
+                        step.layoutNode.x, step.layoutNode.y,
+                        step.layoutNode.x + nodeWidth, step.layoutNode.y + step.layoutNode.height);
+                for (TreeNode c : step.children) {
+                    expandBoundsForBox(c, cb, nodeWidth, scopePad());
+                }
+                curY = cb.maxY + scopePad() + stepGap;
+            } else {
+                curY = findMaxY(step) + stepGap;
+            }
+        }
+    }
+
+    /**
+     * The children of a step in the columns they are drawn in, each with the steps that run one after the other: the
+     * branches of a branching EIP are next to each other, with the own steps of a doTry and a circuitBreaker in a
+     * column before them, and any other step has its children in one column.
+     */
+    static List<List<TreeNode>> columns(TreeNode node) {
+        if (!isBranching(node)) {
+            return node.children.isEmpty() ? List.of() : List.of(node.children);
+        }
+        List<List<TreeNode>> answer = new ArrayList<>();
+        List<TreeNode> steps = null;
+        for (TreeNode child : node.children) {
+            boolean step = STEPS_AND_BRANCHES_EIPS.contains(node.info.type)
+                    && !BRANCH_CHILD_TYPES.contains(child.info.type);
+            if (step && steps != null) {
+                steps.add(child);
+            } else {
+                List<TreeNode> column = new ArrayList<>();
+                column.add(child);
+                answer.add(column);
+                if (step) {
+                    steps = column;
                 }
             }
         }
+        return answer;
+    }
+
+    /** The step that runs before the given one in the same column, or null for the first one. */
+    private static TreeNode previousStep(TreeNode node) {
+        for (List<TreeNode> column : columns(node.parent)) {
+            int index = column.indexOf(node);
+            if (index >= 0) {
+                return index > 0 ? column.get(index - 1) : null;
+            }
+        }
+        return null;
     }
 
     private static LayoutNode findLastLayoutNode(TreeNode node) {
         if (node.children.isEmpty() || node.table) {
             return node.layoutNode;
         }
-        if (isBranchingEip(node.info.type)) {
+        if (isBranching(node)) {
             return node.layoutNode;
         }
         return findLastLayoutNode(node.children.get(node.children.size() - 1));
@@ -1039,6 +1088,12 @@ public class RouteDiagramLayoutEngine {
 
     public static boolean isBranchingEip(String type) {
         return type != null && BRANCHING_EIPS.contains(type);
+    }
+
+    /** Whether the children of the step are drawn next to each other: a branching EIP, or a Switch with a few cases. */
+    static boolean isBranching(TreeNode node) {
+        return isBranchingEip(node.info.type)
+                || !node.table && TABLE_EIPS.contains(node.info.type) && node.children.size() <= MAX_SWITCH_COLUMNS;
     }
 
     public static boolean hasScope(TreeNode node) {

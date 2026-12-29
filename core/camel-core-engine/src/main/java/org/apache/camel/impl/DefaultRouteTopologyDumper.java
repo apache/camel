@@ -29,6 +29,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
 import org.apache.camel.ErrorHandlerFactory;
 import org.apache.camel.ExchangePattern;
+import org.apache.camel.NamedNode;
 import org.apache.camel.Route;
 import org.apache.camel.model.EndpointRequiredDefinition;
 import org.apache.camel.model.ExpressionSubElementDefinition;
@@ -104,7 +105,7 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
                         = ProcessorDefinitionHelper.filterTypeInOutputs(List.of(output), EndpointRequiredDefinition.class);
                 for (EndpointRequiredDefinition erd : sends) {
                     // an error path ends there: what it sends to is no answer the route waits for
-                    boolean reply = !onException && waitsForAnswer(context, rd, (ProcessorDefinition<?>) erd,
+                    boolean reply = !onException && waitsForAnswer(context, rd, (NamedNode) erd,
                             erd.getEndpointUri());
                     addEdges(context, edges, inputUriToRouteIds, rd.getRouteId(), erd.getEndpointUri(), kind, via,
                             handling, reply);
@@ -155,7 +156,7 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
      * InOnly), else the pattern of the message the route consumed (InOut from platform-http, InOnly from a timer).
      * Direct always runs the target before the route goes on.
      */
-    static boolean waitsForAnswer(CamelContext context, RouteDefinition route, ProcessorDefinition<?> send, String uri) {
+    static boolean waitsForAnswer(CamelContext context, RouteDefinition route, NamedNode send, String uri) {
         if (uri == null || send instanceof WireTapDefinition) {
             // a wire tap sends a copy on another thread: the route goes on without its answer
             return false;

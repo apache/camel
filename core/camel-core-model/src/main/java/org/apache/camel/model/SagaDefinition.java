@@ -124,6 +124,11 @@ public class SagaDefinition extends OutputDefinition<SagaDefinition> {
     }
 
     @Override
+    public String getShortName() {
+        return "saga";
+    }
+
+    @Override
     public String getLabel() {
         String desc = description();
         if (ObjectHelper.isEmpty(desc)) {

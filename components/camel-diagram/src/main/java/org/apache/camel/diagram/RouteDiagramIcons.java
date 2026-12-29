@@ -103,7 +103,7 @@ final class RouteDiagramIcons {
             case "to", "toD", "wireTap", "enrich", "pollEnrich", "kamelet" -> "log-out";
             case "log" -> "file-text";
             case "choice", "switch" -> "git-branch";
-            case "when", "otherwise" -> "corner-down-right";
+            case "when", "otherwise", "case", "onFallback" -> "corner-down-right";
             case "doTry" -> "shield";
             case "doCatch", "onException" -> "alert-triangle";
             case "doFinally", "onCompletion" -> "flag";

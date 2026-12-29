@@ -99,8 +99,9 @@ public class DefaultModelToStructureDumper implements ModelToStructureDumper {
                 }
                 String kind = output.getShortName();
                 String id = output.getId();
-                boolean choice = "choice".equals(kind);
-                String code = choice || brief ? output.getShortName() : output.getLabel();
+                // the label of these has the steps in it, which have lines of their own
+                boolean kindOnly = "choice".equals(kind) || "onFallback".equals(kind);
+                String code = kindOnly || brief ? output.getShortName() : output.getLabel();
                 String endpointUri = null;
                 boolean remote = false;
                 if (output instanceof EndpointRequiredDefinition erd) {

@@ -752,9 +752,9 @@ public class RouteDiagramRenderer {
             if (node.layoutNode != null) {
                 ends.add(node.layoutNode);
             }
-        } else if (RouteDiagramLayoutEngine.isBranchingEip(node.info.type)) {
-            for (TreeNode child : node.children) {
-                blockEnds(child, ends);
+        } else if (RouteDiagramLayoutEngine.isBranching(node)) {
+            for (List<TreeNode> column : RouteDiagramLayoutEngine.columns(node)) {
+                blockEnds(column.get(column.size() - 1), ends);
             }
         } else {
             blockEnds(node.children.get(node.children.size() - 1), ends);
@@ -1107,14 +1107,15 @@ public class RouteDiagramRenderer {
         return switch (type) {
             case "from" -> colors.getNodeFrom();
             case "to", "toD", "wireTap", "enrich", "pollEnrich" -> colors.getNodeTo();
-            case "choice", "when", "otherwise" -> colors.getNodeChoice();
+            case "choice", "when", "otherwise", "switch", "case" -> colors.getNodeChoice();
             case "marshal", "unmarshal", "transform", "setBody", "setHeader", "setProperty",
                     "convertBodyTo", "removeHeader", "removeHeaders", "removeProperty", "removeProperties" ->
                 colors.getNodeTransform();
             case "bean", "process", "log", "script", "delay" -> colors.getNodeProcessor();
             case "filter", "split", "aggregate", "multicast", "recipientList",
                     "routingSlip", "dynamicRouter", "loadBalance",
-                    "circuitBreaker", "saga", "doTry", "doCatch", "doFinally",
+                    "circuitBreaker", "onFallback", "saga", "idempotentConsumer", "cache", "step", "doTry", "doCatch",
+                    "doFinally",
                     "onException", "onCompletion", "intercept",
                     "loop", "resequence", "throttle", "kamelet", "pipeline", "threads" ->
                 colors.getNodeEip();
