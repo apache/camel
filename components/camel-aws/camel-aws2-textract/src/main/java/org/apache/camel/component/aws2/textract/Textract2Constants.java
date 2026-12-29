@@ -26,7 +26,7 @@ public interface Textract2Constants {
      * The operation to perform. It replaces the operation option.
      */
     @Metadata(label = "producer", description = "The operation to perform. It replaces the operation option.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.textract.Textract2Operations")
     String OPERATION = "CamelAwsTextractOperation";
     /**
      * The name of the S3 bucket of the document, used only when the s3Bucket option is not set. When the bucket and the

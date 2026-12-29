@@ -56,6 +56,6 @@ public interface Translate2Constants {
      */
     @Metadata(description = "The operation that the producer performs, which replaces the operation option. The only"
                             + " value is translateText.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.translate.Translate2Operations")
     String OPERATION = "CamelAwsTranslateOperation";
 }

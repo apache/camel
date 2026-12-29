@@ -711,7 +711,8 @@ public interface Textract2EndpointBuilderFactory {
         /**
          * The operation to perform. It replaces the operation option.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.textract.Textract2Operations} type.
          * 
          * Group: producer
          * 

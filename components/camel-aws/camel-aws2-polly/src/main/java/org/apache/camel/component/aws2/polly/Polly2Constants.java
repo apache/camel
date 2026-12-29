@@ -25,7 +25,8 @@ public interface Polly2Constants {
     /**
      * The operation to perform. It replaces the operation option.
      */
-    @Metadata(description = "The operation to perform. It replaces the operation option.", javaType = "String")
+    @Metadata(description = "The operation to perform. It replaces the operation option.",
+              javaType = "org.apache.camel.component.aws2.polly.Polly2Operations")
     String OPERATION = "CamelAwsPollyOperation";
     /**
      * The ID of the voice that speaks the text, such as Joanna, for synthesizeSpeech and startSpeechSynthesisTask. It
