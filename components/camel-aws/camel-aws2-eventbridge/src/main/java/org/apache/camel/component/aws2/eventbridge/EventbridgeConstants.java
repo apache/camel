@@ -25,7 +25,8 @@ public interface EventbridgeConstants {
     /**
      * The operation to perform, which replaces the operation option.
      */
-    @Metadata(description = "The operation to perform, which replaces the operation option.", javaType = "String")
+    @Metadata(description = "The operation to perform, which replaces the operation option.",
+              javaType = "org.apache.camel.component.aws2.eventbridge.EventbridgeOperations")
     String OPERATION = "CamelAwsEventbridgeOperation";
     /**
      * The name of the rule, for the putRule, putTargets, removeTargets, deleteRule, enableRule, disableRule,

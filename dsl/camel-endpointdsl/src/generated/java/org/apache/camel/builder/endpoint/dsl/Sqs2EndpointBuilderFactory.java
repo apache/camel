@@ -3914,7 +3914,8 @@ public interface Sqs2EndpointBuilderFactory {
         /**
          * The operation of the producer, which replaces the operation option.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.aws2.sqs.Sqs2Operations} type.
          * 
          * Group: common
          * 

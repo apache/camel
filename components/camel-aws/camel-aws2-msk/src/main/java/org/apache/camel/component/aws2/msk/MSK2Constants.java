@@ -25,7 +25,8 @@ public interface MSK2Constants {
     /**
      * The operation that the producer performs. It replaces the operation option.
      */
-    @Metadata(description = "The operation that the producer performs. It replaces the operation option.", javaType = "String")
+    @Metadata(description = "The operation that the producer performs. It replaces the operation option.",
+              javaType = "org.apache.camel.component.aws2.msk.MSK2Operations")
     String OPERATION = "CamelAwsMSKOperation";
     /**
      * A prefix of the cluster names for listClusters: Amazon MSK lists only the clusters whose names start with it.
