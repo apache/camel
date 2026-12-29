@@ -19,6 +19,9 @@ It is recommended to use SpEL in Spring runtimes.
 Although you can use SpEL in other runtimes, there is some functionality that SpEL can only do in a Spring runtime.
 ====
 
+An expression can be nested at most 200 levels deep, for example with parentheses or ternary operators. This is a limit
+of Spring Framework 7.1 and newer. A route with an expression that is nested deeper fails to start.
+
 [summary="The table of options of the SpEL language",summary-hash=2817f056]
 == SpEL Options
 
