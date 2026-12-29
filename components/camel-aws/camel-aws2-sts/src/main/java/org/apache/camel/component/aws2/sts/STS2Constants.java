@@ -27,7 +27,7 @@ public interface STS2Constants {
      */
     @Metadata(description = "The operation to perform, which replaces the operation option: assumeRole, getSessionToken or"
                             + " getFederationToken.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.sts.STS2Operations")
     String OPERATION = "CamelAwsStsOperation";
     /**
      * The Amazon Resource Name (ARN) of the role to assume, such as arn:aws:iam::123456789012:role/demo. The assumeRole

@@ -26,7 +26,7 @@ public interface KMS2Constants {
      * The operation that the producer performs. It replaces the operation option.
      */
     @Metadata(description = "The operation that the producer performs. It replaces the operation option.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.aws2.kms.KMS2Operations")
     String OPERATION = "CamelAwsKMSOperation";
     /**
      * The maximum number of keys in one page of results of listKeys. KMS accepts 1 to 1000, returns at most 100 keys
