@@ -716,6 +716,15 @@ one of them failed the start (unless `camel.main.autoConfigurationFailFast=false
 `camel.opentelemetry2` options on the tracer. Now they are ignored, with a WARN. Remove them from
 `application.properties`.
 
+=== camel-main - connectionUriString is a sensitive key
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `camel.security.secretPolicy` check now also reports a property named `connectionUriString` (such as
+`camel.beans.myOptions.connectionUriString`) when it is configured as plain text: a warning by default, and the startup
+fails with `camel.main.profile=prod`. Configure it with a property placeholder or a vault reference instead. The option
+in the endpoint URI of a route is not checked.
+
 === camel-main - durationMaxIdleSeconds counts completion and failure events as activity, also without durationMaxMessages
 
 [.upgrade-impact-behavior]#Behavior change#
