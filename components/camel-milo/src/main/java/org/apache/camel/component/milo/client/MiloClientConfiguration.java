@@ -154,7 +154,7 @@ public class MiloClientConfiguration implements Cloneable {
                             + " endpoint URI. Use it when the server reports a port that the client cannot reach.")
     private boolean overridePort;
 
-    @UriParam(label = "client", defaultValue = "1_000.0",
+    @UriParam(label = "client", defaultValue = "1000.0",
               description = "The publishing interval in milliseconds that the client requests for the subscription of its"
                             + " connection, which carries the values of the monitored nodes. Endpoints with different values"
                             + " use different connections.")
