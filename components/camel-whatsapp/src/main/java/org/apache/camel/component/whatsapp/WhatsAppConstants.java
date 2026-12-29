@@ -32,10 +32,10 @@ public final class WhatsAppConstants {
     public static final String WHATSAPP_PHONE_NUMBER_ID = "CamelWhatsAppPhoneNumberId";
 
     /**
-     * Recipient WhatsApp ID or phone number for plain-text messages. Overrides the recipient endpoint option
+     * Recipient WhatsApp ID or phone number for plain-text messages. Overrides the recipient endpoint option.
      */
     @Metadata(label = "producer", javaType = "String",
-              description = "Recipient WhatsApp ID or phone number for plain-text messages. Overrides the recipient endpoint option")
+              description = "Recipient WhatsApp ID or phone number for plain-text messages. Overrides the recipient endpoint option.")
     public static final String WHATSAPP_RECIPIENT_PHONE_NUMBER_ID = "CamelWhatsAppRecipientPhoneNumberId";
 
     /**

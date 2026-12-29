@@ -16,13 +16,16 @@
  */
 package org.apache.camel.component.whatsapp;
 
+import java.io.InputStream;
+import java.io.Reader;
+
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.Exchange;
+import org.apache.camel.StreamCache;
 import org.apache.camel.component.whatsapp.model.BaseMessage;
 import org.apache.camel.component.whatsapp.model.TextMessage;
 import org.apache.camel.component.whatsapp.model.TextMessageRequest;
 import org.apache.camel.support.DefaultAsyncProducer;
-import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,25 +44,57 @@ public class WhatsAppProducer extends DefaultAsyncProducer {
 
     @Override
     public boolean process(Exchange exchange, AsyncCallback callback) {
-        if (exchange.getIn().getBody() == null) {
-            // fail fast
+        Object rawBody = exchange.getIn().getBody();
+
+        if (rawBody == null) {
             LOG.debug("Received exchange with empty body, skipping");
             callback.done(true);
             return true;
         }
 
-        // Keep existing structured requests unchanged, including their own recipient.
-        BaseMessage message = exchange.getIn().getBody(BaseMessage.class);
+        // Only WhatsApp requests and actual text content can be sent.
+        // Reject arbitrary objects before Camel converts them with toString().
+        if (!(rawBody instanceof BaseMessage
+                || rawBody instanceof CharSequence
+                || rawBody instanceof byte[]
+                || rawBody instanceof InputStream
+                || rawBody instanceof Reader
+                || rawBody instanceof StreamCache)) {
+            exchange.setException(new IllegalArgumentException(
+                    "The body must be text content or a request of org.apache.camel.component.whatsapp.model, but was "
+                                                               + rawBody.getClass().getName()));
+            callback.done(true);
+            return true;
+        }
+
+        // Preserve structured WhatsApp requests, including their own recipient.
+        BaseMessage message = rawBody instanceof BaseMessage ? (BaseMessage) rawBody : null;
+
         if (message == null) {
-            // Also accept bodies which Camel can convert to text.
             String body = exchange.getIn().getBody(String.class);
-            ObjectHelper.notNull(body, "message");
+
+            if (body == null) {
+                exchange.setException(new IllegalArgumentException(
+                        "Cannot convert WhatsApp text body of type "
+                                                                   + rawBody.getClass().getName() + " to String"));
+                callback.done(true);
+                return true;
+            }
+
+            if (body.isEmpty()) {
+                exchange.setException(new IllegalArgumentException(
+                        "WhatsApp plain-text message body must not be empty"));
+                callback.done(true);
+                return true;
+            }
 
             String recipient = exchange.getIn().getHeader(
                     WhatsAppConstants.WHATSAPP_RECIPIENT_PHONE_NUMBER_ID, String.class);
+
             if (recipient == null || recipient.isBlank()) {
                 recipient = endpoint.getConfiguration().getRecipient();
             }
+
             if (recipient == null || recipient.isBlank()) {
                 exchange.setException(new IllegalArgumentException(
                         "WhatsApp recipient is required for plain-text messages; set the recipient endpoint option or "
@@ -70,9 +105,11 @@ public class WhatsAppProducer extends DefaultAsyncProducer {
 
             TextMessage text = new TextMessage();
             text.setBody(body);
+
             TextMessageRequest request = new TextMessageRequest();
             request.setTo(recipient);
             request.setText(text);
+
             message = request;
         }
 

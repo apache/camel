@@ -59,7 +59,7 @@ The WhatsApp component supports only producer endpoints.
 [summary="Sending a message through the Business Cloud API, and receiving events in webhook mode",summary-hash=e3b0c442]
 == Examples
 
-[summary="Send a TextMessageRequest in Java or a plain-text message in YAML; Messages and Media APIs",summary-hash=020b223b]
+[summary="Send a TextMessageRequest in Java or a plain-text message in YAML; Messages and Media APIs",summary-hash=61ebfcd2]
 === Producer Example
 
 The following is a basic example of how to send a message to a WhatsApp chat through the
