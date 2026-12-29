@@ -16,15 +16,19 @@
  */
 package org.apache.camel.cli.connector;
 
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Timestamp;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.Message;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.spi.CliConnectorFactory;
@@ -113,6 +117,41 @@ class LocalCliConnectorSendActionTest {
         request.put("exchangePattern", "InOnly");
         request.put("body", body);
         return request;
+    }
+
+    /** A recorded row of a database, through the route as the database gave it (CAMEL-29020). */
+    @Test
+    void aRecordedMessageWithItsTypes() throws Exception {
+        Path file = dir.resolve("001.json");
+        Files.writeString(file, "{\"id\": 7, \"total\": 12.50, \"created\": \"2026-12-29 10:11:12.5\"}");
+        AtomicReference<Message> message = new AtomicReference<>();
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:rows").process(e -> message.set(e.getMessage().copy())).setBody(simple("${body[ID]}"));
+            }
+        });
+        JsonObject request = request("file:" + file);
+        request.put("endpoint", "direct:rows");
+        request.put("exchangePattern", "InOut");
+        request.put("headers", new JsonArray(
+                List.of(new JsonObject(Map.of("key", "CamelFileLength", "value", 42)),
+                        new JsonObject(Map.of("key", "CamelHttpPath", "value", "/orders/7")),
+                        new JsonObject(Map.of("key", "endpoint", "value", "EU")),
+                        new JsonObject(Map.of("key", "country", "value", "DK")))));
+        request.put("types", new JsonObject(
+                Map.of("body", "CaseInsensitiveMap", "body/total", "java.math.BigDecimal", "body/created",
+                        "java.sql.Timestamp", "header/CamelFileLength", "java.lang.Long")));
+
+        JsonObject answer = send(request);
+
+        assertThat(answer.getString("status")).as(answer.toJson()).isEqualTo("success");
+        assertThat(answer.<JsonObject> getMap("message").get("body").toString()).contains("7");
+        assertThat(message.get().getBody(Map.class)).containsEntry("id", 7).containsEntry("total", new BigDecimal("12.50"))
+                .containsEntry("created", Timestamp.valueOf("2026-12-29 10:11:12.5"));
+        assertThat(message.get().getHeaders()).containsEntry("CamelFileLength", 42L).containsEntry("country", "DK")
+                // also a name that is an option of the send console
+                .containsEntry("CamelHttpPath", "/orders/7").containsEntry("endpoint", "EU");
     }
 
     @Test

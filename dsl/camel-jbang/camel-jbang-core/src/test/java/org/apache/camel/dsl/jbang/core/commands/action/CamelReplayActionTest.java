@@ -123,6 +123,46 @@ class CamelReplayActionTest extends ActionCommandTestSupport {
         assertThat(first.getCollection("headers").toString()).contains("country").contains("DK");
     }
 
+    /** Through direct, seda or a stub, the route gets what the real component gave (CAMEL-29020). */
+    @Test
+    void whatTheSourceGaveIsGivenBack() throws Exception {
+        record(1, "{\"ID\": 1}", "ok");
+        TraceRecorder.writeSource(dir, 1, new TraceRecorder.Source(
+                new JsonObject(Map.of("CamelFileLength", 42)),
+                new JsonObject(
+                        Map.of("body", "Map", "header/CamelFileLength", "java.lang.Long", "header/CamelKafkaManualCommit",
+                                "org.foo.Commit"))));
+
+        int exit = replay(Map.of("001.json", "no"), "shop", "--endpoint=orders", "--from=" + dir);
+
+        assertThat(exit).isEqualTo(CliExitCode.FAILURE);
+        assertThat(sent).hasSize(1);
+        assertThat(sent.get(0).getCollection("headers").toString()).contains("country", "CamelFileLength", "42");
+        assertThat(sent.get(0).<JsonObject> getMap("types")).containsEntry("body", "Map");
+        assertThat(printer.getStdout())
+                .contains("not given to the route as it was recorded: header CamelKafkaManualCommit (org.foo.Commit)");
+
+        // a snapshot counts as that version
+        for (String version : List.of("4.25.0", "4.25.0-SNAPSHOT", "4.26.0")) {
+            withVersion(version);
+            replay(Map.of("001.json", "ok"), "shop", "--endpoint=orders", "--from=" + dir);
+            assertThat(sent.get(sent.size() - 1).get("types")).as(version).isNotNull();
+        }
+
+        // an older integration has no way to make them
+        sent.clear();
+        withVersion("4.24.0");
+        replay(Map.of("001.json", "ok"), "shop", "--endpoint=orders", "--from=" + dir);
+        assertThat(sent.get(0).get("types")).isNull();
+        assertThat(sent.get(0).getCollection("headers").toString()).doesNotContain("CamelFileLength");
+    }
+
+    private void withVersion(String version) throws Exception {
+        JsonObject status = ExternalCallsTest.status(Map.of(), Map.of());
+        status.put("context", new JsonObject(Map.of("name", "shop", "version", version)));
+        writeStatusFile(TEST_PID, status);
+    }
+
     @Test
     void otherAnswers() throws Exception {
         record(1, "{\"id\": 1}", "{\"total\": 120.50}");
@@ -257,7 +297,7 @@ class CamelReplayActionTest extends ActionCommandTestSupport {
     private void recordRequest(int number, String message, TraceRecorder.Request request, String reply) throws Exception {
         record(number, message, reply);
         TraceRecorder.write(dir, number, new TraceRecorder.Message(
-                "E" + number, message, Map.of("country", "DK", "full", "a|b", "id", "x"), null, request));
+                "E" + number, message, Map.of("country", "DK", "full", "a|b", "id", "x"), null, request, null));
     }
 
     @Test

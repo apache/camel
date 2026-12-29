@@ -57,7 +57,7 @@ public final class RepeatedSend {
     // the name of the file a file endpoint writes a message to
     private static final String FILE_NAME = "CamelFileName";
     private static final int MAX_ERRORS = 5;
-    private static final Pattern REPLY_FILE = Pattern.compile("\\d+\\.reply\\.(json|xml|txt)");
+    private static final Pattern RECORDING_FILE = Pattern.compile("\\d+\\.(reply\\.(json|xml|txt)|source\\.json)");
 
     private RepeatedSend() {
     }
@@ -113,10 +113,12 @@ public final class RepeatedSend {
 
     /**
      * Whether a file of a folder of messages is a message to send: not a hidden file, the headers of a message
-     * ({@code 001.properties}) or a recorded answer ({@code 001.reply.json}, see camel trace --with-reply).
+     * ({@code 001.properties}), a recorded answer ({@code 001.reply.json}) or what a replay needs
+     * ({@code 001.source.json}, see camel trace --with-reply).
      */
     public static boolean isMessage(String fileName) {
-        return !fileName.startsWith(".") && !fileName.endsWith(".properties") && !REPLY_FILE.matcher(fileName).matches();
+        return !fileName.startsWith(".") && !fileName.endsWith(".properties")
+                && !RECORDING_FILE.matcher(fileName).matches();
     }
 
     /** Whether the send action repeats, or sends a folder of messages, rather than one message. */

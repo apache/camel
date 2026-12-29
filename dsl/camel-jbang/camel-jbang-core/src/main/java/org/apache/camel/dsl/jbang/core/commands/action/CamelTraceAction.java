@@ -324,6 +324,7 @@ public class CamelTraceAction extends ActionBaseCommand {
                     saved++;
                     TraceRecorder.write(folder, saved, r.message());
                     if (withReply) {
+                        TraceRecorder.writeSource(folder, saved, r.message().source());
                         saveReply(folder, saved, r.reply(), noReply);
                     }
                 }
@@ -344,6 +345,7 @@ public class CamelTraceAction extends ActionBaseCommand {
             if (saved < count && m.refused() == null) {
                 saved++;
                 TraceRecorder.write(folder, saved, m);
+                TraceRecorder.writeSource(folder, saved, m.source());
                 saveReply(folder, saved, null, noReply);
             }
         }
