@@ -22,6 +22,7 @@ import java.util.TreeSet;
 
 import org.apache.camel.tooling.model.BaseOptionModel;
 import org.apache.camel.util.SensitiveUtils;
+import org.apache.camel.util.URISupport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -33,6 +34,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SecretOptionsAreSensitiveKeysTest {
 
     private static final CamelCatalog CATALOG = new DefaultCamelCatalog();
+
+    // flagged secret, but no secret on their own, so they stay readable in a URI (see UpdateSensitizeHelper)
+    private static final Set<String> NOT_MASKED_IN_URI = Set.of(
+            "caCertData", "caCertFile", "certBytes", "certFile", "certUri", "clientCertData", "clientCertFile",
+            "clientKeyAlgo", "clientKeyFile", "privacyProtocol", "publicKey", "ciphertextBlob", "securityName", "expireIn",
+            "sdd", "se", "si", "sip", "sp", "spr", "sr", "srt", "ss", "st", "sv");
 
     @Test
     void everySecretMainOptionIsASensitiveKey() {
@@ -59,6 +66,25 @@ class SecretOptionsAreSensitiveKeysTest {
         }
 
         assertTrue(missing.isEmpty(), "Secret options missing from the sensitive keys: " + missing);
+    }
+
+    @Test
+    void everySecretEndpointOptionIsMaskedInAUri() {
+        Set<String> missing = new TreeSet<>();
+        for (String name : CATALOG.findComponentNames()) {
+            for (BaseOptionModel option : CATALOG.componentModel(name).getEndpointParameterOptions()) {
+                boolean secret = option.isSecret() || "secret".equals(option.getSecurity());
+                if (secret && !NOT_MASKED_IN_URI.contains(option.getName())) {
+                    String key = option.isMultiValue() ? option.getPrefix() + "foo" : option.getName();
+                    String uri = name + ":foo?" + key + "=";
+                    if (!(uri + "xxxxxx").equals(URISupport.sanitizeUri(uri + "bar"))) {
+                        missing.add("component:" + name + " " + option.getName());
+                    }
+                }
+            }
+        }
+
+        assertTrue(missing.isEmpty(), "Secret endpoint options that are not masked in a URI: " + missing);
     }
 
     private static void collectMissing(String owner, List<? extends BaseOptionModel> options, Set<String> missing) {
