@@ -1090,7 +1090,7 @@ cached; `--fresh` reads it again from the internet.
 
 TIP: Run `camel version list --help` for all options.
 
-[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=4f93e7e7]
+[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=de61349f]
 == Checking an update
 
 Before you upgrade, see what the newer Camel version brings for your project. The command only reads the project, and
@@ -1141,8 +1141,8 @@ report. An AI coding assistant gets it with the `camel_migration_check` tool of 
 xref:camel-jbang-mcp.adoc[Camel MCP server].
 
 What the upgrade brings comes from the catalog of the Camel CLI, so the check works offline when the project has its
-Camel version. Only for a Camel version that was released after the Camel CLI, the catalog of that version is downloaded. Use `camel dependency audit` to also check the other
-libraries of the project for known vulnerabilities.
+Camel version. Only for a Camel version that was released after the Camel CLI, the catalog of that version is downloaded.
+Use `camel dependency audit` to also check the other libraries of the project for known vulnerabilities.
 
 [summary="camel update list and run with Camel Upgrade Recipes or LTS recipes; no downgrade, --download=false, --dry-run, rewrite-maven-plugin version",summary-hash=e4f75670]
 == Automated updates (OpenRewrite)
