@@ -131,6 +131,30 @@ class UpgradeCheckToolsTest {
     }
 
     @Test
+    void theProjectIsOnTheTargetVersionAlready() throws Exception {
+        pom("<properties><camel.version>4.24.0</camel.version></properties>",
+                "org.apache.camel.springboot", "camel-kafka-starter");
+
+        for (String filter : new String[] { null, "camel-kafka" }) {
+            JsonObject answer = check("4.24.0", filter);
+            assertThat(answer.getString("nextStep")).startsWith("The project is on Camel 4.24.0 already")
+                    .contains("currentVersion").doesNotContain("targetVersion");
+            assertThat(answer).doesNotContainKey("tests");
+        }
+        assertThat(check(null, null).getString("nextStep")).contains("give targetVersion");
+
+        // the version before the upgrade gives the notes
+        JsonObject answer = tools.camel_migration_check(null, project.toString(), "4.24.0", "4.18.2", "camel-kafka");
+        assertThat(notes(answer, "notes")).isNotEmpty();
+    }
+
+    @Test
+    void passingTestsDoNotRuleOutANote() {
+        assertThat(check("4.24.0", null).getString("tests")).startsWith("Passing tests do not show");
+        assertThat(check("4.24.0", "camel-kafka").getString("tests")).startsWith("Passing tests do not show");
+    }
+
+    @Test
     void theDefaultTargetIsTheNewestKnownRelease() {
         String to = check(null, null).getString("to");
 
