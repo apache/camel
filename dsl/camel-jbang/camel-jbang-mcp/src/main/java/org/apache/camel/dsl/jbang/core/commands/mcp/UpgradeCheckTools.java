@@ -64,6 +64,12 @@ import org.apache.camel.util.json.JsonObject;
 @ApplicationScoped
 public class UpgradeCheckTools {
 
+    /**
+     * For the description of a version. A model that reads "as x.y.z" there makes 4.18.0 of the 4.18 of the user, and
+     * does not tell (local-model benchmark, Dec 2026). The error for 4.18 has the releases to choose from.
+     */
+    static final String AS_GIVEN = "exactly as the user gave it, also when it is only x.y: do not add a patch number";
+
     // the most notes that come with their text
     private static final int MAX_TEXTS = 10;
 
@@ -83,10 +89,10 @@ public class UpgradeCheckTools {
     public JsonObject camel_migration_check(
             Roots roots,
             @ToolArg(description = "Project directory with the pom.xml (absolute path)", required = false) String directory,
-            @ToolArg(description = "Target Camel version, as x.y.z (default: the newest release this server "
-                                   + "knows)",
+            @ToolArg(description = "Target Camel version, " + AS_GIVEN
+                                   + " (default: the newest release this server knows)",
                      required = false) String targetVersion,
-            @ToolArg(description = "Current Camel version, as x.y.z (default: read from the project)",
+            @ToolArg(description = "Current Camel version, " + AS_GIVEN + " (default: read from the project)",
                      required = false) String currentVersion,
             @ToolArg(description = "The text of the notes with this in the component, title, text, release or impact, "
                                    + "e.g. camel-kafka, or a header, option or method the project uses",
@@ -162,12 +168,12 @@ public class UpgradeCheckTools {
                      required = false) String cves,
             @ToolArg(description = "Project directory with the pom.xml (absolute path)", required = false) String directory,
             // no example version: a model copies one into the call
-            @ToolArg(description = "The Camel version in use, as x.y.z (default: read from the project)",
+            @ToolArg(description = "The Camel version in use, " + AS_GIVEN + " (default: read from the project)",
                      required = false) String camelVersion,
             @ToolArg(description = "Without a project: the Camel components in use, separated by comma, e.g. kafka,http",
                      required = false) String components,
-            @ToolArg(description = "The Camel version to upgrade to, as x.y.z (default: the newest release this server "
-                                   + "knows)",
+            @ToolArg(description = "The Camel version to upgrade to, " + AS_GIVEN
+                                   + " (default: the newest release this server knows)",
                      required = false) String targetVersion) {
 
         List<String> ids = "all".equalsIgnoreCase(cves != null ? cves.trim() : null) ? List.of() : list(cves);
@@ -287,9 +293,11 @@ public class UpgradeCheckTools {
                 = new ProjectUpgradeCheck(List.of(), cliVersion(), this::loadCatalog).data().advisories();
         List<String> parts = new ArrayList<>();
         boolean unknown = false;
+        boolean ofCamel = false;
         for (String id : ids) {
             String known = UpgradeCves.ofCamel(id, advisories);
             unknown |= known == null;
+            ofCamel |= known != null;
             parts.add(id + ": " + (known != null
                     ? known : "not a CVE of Camel itself, but can be one of a library that a component brings") + ".");
         }
@@ -301,6 +309,13 @@ public class UpgradeCheckTools {
                               : "which was not given: call this tool again with directory when there is a project, or ask"
                                 + " the user for the Camel version and the components in use.")
                       + " Do not guess the version.");
+        }
+        // what the advisories say looks like a complete answer
+        if (ofCamel && unknown) {
+            parts.add(0, "This is only a part of the answer.");
+        } else if (ofCamel && !project) {
+            parts.add("No project was checked: when there is one, call this tool again with directory to tell whether it is"
+                      + " affected.");
         }
         JsonObject answer = new JsonObject();
         answer.put("answer", String.join(" ", parts));

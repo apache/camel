@@ -250,6 +250,7 @@ class UpgradeCheckToolsTest {
 
     @Test
     void theComponentsOfACveCheck() throws Exception {
+        vulnerable = true;
         // names of a data format, a language, an artifact and a removed component, and some that Camel does not have
         JsonObject answer = tools.camel_cve_check(null, "CVE-2020-1", null, "4.18.2",
                 "netty-http,jacksonXml,jsonpath,camel-main,log4j2 oauth5", "4.18.6");
@@ -261,7 +262,9 @@ class UpgradeCheckToolsTest {
                 .doesNotContain("Only the core");
 
         assertThat(tools.camel_cve_check(null, "CVE-2020-1", null, "4.18.2", "log4j2", "4.18.6").getString("answer"))
-                .contains("so not checked: log4j2.", "Only the core of Camel was checked.");
+                .contains("none of the libraries that the core of Camel brings has it", "so not checked: log4j2.",
+                        "Only the core of Camel was checked.")
+                .doesNotContain("components in use bring", "does not change it");
 
         // the project has its components
         pom("<properties><camel.version>4.18.2</camel.version></properties>", "org.apache.camel", "camel-netty-http");
@@ -290,7 +293,10 @@ class UpgradeCheckToolsTest {
     void aCveWithoutAVersion() throws Exception {
         JsonObject answer = tools.camel_cve_check(null, "CVE-2026-115689", null, null, null, null);
         assertThat(answer.getString("answer")).startsWith("CVE-2026-115689: of camel-netty-http, fixed in ");
-        assertThat(answer.getString("answer")).doesNotContain("guess");
+        assertThat(answer.getString("answer")).contains("No project was checked").doesNotContain("guess");
+        assertThat(tools.camel_cve_check(null, "CVE-2026-115689,CVE-2020-1", null, null, null, null).getString("answer"))
+                .startsWith("This is only a part of the answer. CVE-2026-115689: of camel-netty-http")
+                .contains("call this tool again with directory");
 
         answer = tools.camel_cve_check(null, "CVE-2020-1", null, null, null, null);
         assertThat(answer.getString("answer")).contains("not a CVE of Camel itself");

@@ -200,7 +200,7 @@ public record UpgradeCves(
                 List<String> same = found.values().stream().filter(f -> f.is(id)).map(f -> f.id).toList();
                 if (same.isEmpty()) {
                     String advisory = ofCamel(id, advisories);
-                    notFound.put(id.toUpperCase(Locale.ROOT), notFound(advisory, !libraries.isEmpty()));
+                    notFound.put(id.toUpperCase(Locale.ROOT), notFound(advisory, !libraries.isEmpty(), artifacts.isEmpty()));
                 }
                 keep.addAll(same);
             }
@@ -234,9 +234,13 @@ public record UpgradeCves(
     }
 
     /** Why a vulnerability that was asked for is not in any of the releases. */
-    private static String notFound(String advisory, boolean libraries) {
+    private static String notFound(String advisory, boolean libraries, boolean onlyCore) {
         if (advisory != null) {
             return advisory + ": not in these releases for the components in use";
+        }
+        if (libraries && onlyCore) {
+            return "not a CVE of Camel itself, and none of the libraries that the core of Camel brings has it in these"
+                   + " releases";
         }
         return "not a CVE of Camel itself, and "
                + (libraries
