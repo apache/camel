@@ -65,7 +65,8 @@ import static org.apache.camel.dsl.jbang.core.commands.tui.TuiHelper.*;
  * The Upgrade tab: what an upgrade of the integration to a newer Camel version brings, as {@code camel update check}
  * tells it for a project. The release in use, the security advisories the upgrade fixes, the components that are gone,
  * and the notes of the upgrade guides about what the integration uses (CAMEL-27352). An opened project that is not
- * running is checked from its files (CAMEL-29027). It only reads.
+ * running is checked from its files (CAMEL-29027). It only reads. With {@code c} it compares the CVEs of the releases
+ * ({@link UpgradeCvesView}).
  */
 class UpgradeTab extends AbstractTableTab {
 
@@ -89,6 +90,10 @@ class UpgradeTab extends AbstractTableTab {
     private int load;
     // the files the report of an opened project is from, to see that they changed
     private String projectFiles;
+    // the CVEs view (c), whether it is on screen, and its data for the target of the report, null until it is loaded
+    private boolean cvesView;
+    private boolean cvesLoading;
+    private UpgradeCvesView.Result cves;
 
     UpgradeTab(MonitorContext ctx) {
         super(ctx, "impact", "release", "about");
@@ -128,6 +133,9 @@ class UpgradeTab extends AbstractTableTab {
         if (errorMessage != null) {
             return errorMessage;
         }
+        if (cvesView) {
+            return cves != null ? cves.error() : null;
+        }
         return report != null && items.isEmpty() ? "Nothing to tell about Camel " + report.from() : null;
     }
 
@@ -147,6 +155,10 @@ class UpgradeTab extends AbstractTableTab {
         targets = List.of();
         report = null;
         items = List.of();
+        // not kept for the next integration: it is only loaded when asked for
+        cvesView = false;
+        cvesLoading = false;
+        cves = null;
         toFirstRow();
     }
 
@@ -180,6 +192,53 @@ class UpgradeTab extends AbstractTableTab {
                 }
             });
         });
+    }
+
+    /** Compares the CVEs of the releases up to the target of the report, on the background thread. */
+    private void loadCves() {
+        IntegrationInfo info = ctx.findSelectedIntegration();
+        if (info == null || report == null || ctx.runner == null) {
+            return;
+        }
+        cves = null;
+        cvesLoading = true;
+        UpgradeReport of = report;
+        ctx.backgroundExecutor.execute(() -> {
+            UpgradeCvesView.Result result;
+            try {
+                result = UpgradeCvesView.load(info, of);
+            } catch (Exception e) {
+                result = UpgradeCvesView.Result.failed("The CVEs could not be compared: " + e.getMessage());
+            }
+            UpgradeCvesView.Result r = result;
+            ctx.runner.runOnRenderThread(() -> {
+                // another target or integration can be selected by now
+                if (of == report) {
+                    showCves(r);
+                }
+            });
+        });
+    }
+
+    /** Shows the result of a load of the CVEs. */
+    void showCves(UpgradeCvesView.Result result) {
+        cvesLoading = false;
+        cves = result;
+        if (cvesView) {
+            toFirstRow();
+        }
+    }
+
+    private void toggleCves() {
+        if (report == null) {
+            return;
+        }
+        cvesView = !cvesView;
+        toFirstRow();
+        // again when a server could not be reached the last time
+        if (cvesView && !cvesLoading && (cves == null || !cves.isComplete())) {
+            loadCves();
+        }
     }
 
     /** What a load gives: the versions to upgrade to, and the report of one of them with its rows. */
@@ -287,7 +346,12 @@ class UpgradeTab extends AbstractTableTab {
         report = result.report();
         items = result.items();
         errorMessage = result.error();
+        cves = null;
+        cvesLoading = false;
         toFirstRow();
+        if (cvesView) {
+            loadCves();
+        }
     }
 
     // ---- Keys ----
@@ -305,7 +369,11 @@ class UpgradeTab extends AbstractTableTab {
             nextTarget(-1);
             return true;
         }
-        if (ke.isChar('a')) {
+        if (ke.isChar('c')) {
+            toggleCves();
+            return true;
+        }
+        if (ke.isChar('a') && !cvesView) {
             all = !all;
             toFirstRow();
             return true;
@@ -324,7 +392,7 @@ class UpgradeTab extends AbstractTableTab {
     protected boolean handleTabKeyEvent(KeyEvent ke) {
         if (ke.isKey(KeyCode.F8) && ke.hasShift()) {
             if (canAskAi()) {
-                ctx.askAiCallback.ask(UpgradeAiPrompt.of(ctx.findSelectedIntegration(), report));
+                ctx.askAiCallback.ask(UpgradeAiPrompt.of(ctx.findSelectedIntegration(), report, cves));
             }
             return true;
         }
@@ -361,7 +429,14 @@ class UpgradeTab extends AbstractTableTab {
 
     @Override
     public boolean handleEscape() {
-        return filter.handleEscape();
+        if (filter.handleEscape()) {
+            return true;
+        }
+        if (cvesView) {
+            toggleCves();
+            return true;
+        }
+        return false;
     }
 
     @Override
@@ -388,11 +463,19 @@ class UpgradeTab extends AbstractTableTab {
 
     // ---- Rows ----
 
+    /** The rows of the view on screen: of the report, or of the CVEs. */
+    private List<UpgradeItem> items() {
+        if (!cvesView) {
+            return items;
+        }
+        return cves != null ? cves.items() : List.of();
+    }
+
     /** The rows the filter lets through, in the order of the sort. */
     List<UpgradeItem> visibleItems() {
         String term = filter.term() != null ? filter.term().toLowerCase(Locale.ROOT) : null;
         List<UpgradeItem> answer = new ArrayList<>();
-        for (UpgradeItem item : items) {
+        for (UpgradeItem item : items()) {
             if ((all || !isHidden(item)) && (term == null || item.matches(term))) {
                 answer.add(item);
             }
@@ -437,11 +520,18 @@ class UpgradeTab extends AbstractTableTab {
             return;
         }
         List<Rect> chunks = Layout.vertical()
-                .constraints(Constraint.length(SUMMARY_HEIGHT), Constraint.fill(), Constraint.percentage(45))
+                .constraints(
+                        Constraint.length(cvesView
+                                ? Math.min(UpgradeCvesView.height(cves), Math.max(3, area.height() / 2)) : SUMMARY_HEIGHT),
+                        Constraint.fill(), Constraint.percentage(cvesView ? 30 : 45))
                 .split(area);
-        frame.renderWidget(
-                Paragraph.builder().text(Text.from(summary().toArray(Line[]::new))).block(block(summaryTitle())).build(),
-                chunks.get(0));
+        if (cvesView) {
+            UpgradeCvesView.render(frame, chunks.get(0), cves, block(summaryTitle()));
+        } else {
+            frame.renderWidget(
+                    Paragraph.builder().text(Text.from(summary().toArray(Line[]::new))).block(block(summaryTitle())).build(),
+                    chunks.get(0));
+        }
         renderTable(frame, chunks.get(1));
         renderDetail(frame, chunks.get(2));
     }
@@ -451,11 +541,13 @@ class UpgradeTab extends AbstractTableTab {
     }
 
     private String summaryTitle() {
+        String name = cvesView ? " Upgrade CVEs " : " Upgrade ";
         if (targets.isEmpty()) {
-            return " Upgrade ";
+            return name;
         }
-        return " Upgrade " + report.from() + " " + TuiIcons.KEY_RIGHT + " " + report.to() + " (" +
-               (targets.indexOf(report.to()) + 1) + " of " + targets.size() + ")" + (loading ? " ..." : "") + " ";
+        return name + report.from() + " " + TuiIcons.KEY_RIGHT + " " + report.to() + " (" +
+               (targets.indexOf(report.to()) + 1) + " of " + targets.size() + ")" + (loading || cvesLoading ? " ..." : "")
+               + " ";
     }
 
     private List<Line> summary() {
@@ -513,7 +605,7 @@ class UpgradeTab extends AbstractTableTab {
                     Cell.from(item.title())));
         }
         if (rows.isEmpty()) {
-            rows.add(emptyRow(items.isEmpty() ? "Nothing to tell" : "No matching rows", 4, 3));
+            rows.add(emptyRow(emptyText(), 4, 3));
         }
         Table table = Table.builder()
                 .rows(rows)
@@ -522,7 +614,8 @@ class UpgradeTab extends AbstractTableTab {
                         Cell.from(Span.styled(sortLabel("RELEASE", "release"), sortStyle("release"))),
                         Cell.from(Span.styled(sortLabel("ABOUT", "about"), sortStyle("about"))),
                         Cell.from(Span.styled("NOTE", Style.EMPTY.dim()))))
-                .widths(Constraint.length(17), Constraint.length(9), Constraint.percentage(22), Constraint.fill())
+                .widths(Constraint.length(17), Constraint.length(9), Constraint.percentage(cvesView ? 32 : 22),
+                        Constraint.fill())
                 .highlightStyle(Theme.selectionBg())
                 .highlightSpacing(Table.HighlightSpacing.ALWAYS)
                 .block(block(tableTitle(visible.size())))
@@ -532,12 +625,22 @@ class UpgradeTab extends AbstractTableTab {
         renderScrollbar(frame, table, visible.size());
     }
 
+    private String emptyText() {
+        if (!items().isEmpty()) {
+            return "No matching rows";
+        }
+        if (cvesView) {
+            return cves == null ? "Loading..." : cves.error() != null ? "" : "No known CVEs";
+        }
+        return "Nothing to tell";
+    }
+
     private String tableTitle(int visible) {
-        StringBuilder sb = new StringBuilder(" ").append(visible).append(" of ").append(items.size());
+        StringBuilder sb = new StringBuilder(" ").append(visible).append(" of ").append(items().size());
         if (filter.term() != null) {
             sb.append(" filter: ").append(filter.term());
         }
-        long hidden = all ? 0 : items.stream().filter(UpgradeTab::isHidden).count();
+        long hidden = all ? 0 : items().stream().filter(UpgradeTab::isHidden).count();
         if (hidden > 0) {
             sb.append(" - ").append(hidden).append(" about Camel itself are not breaking (a to list)");
         }
@@ -556,9 +659,14 @@ class UpgradeTab extends AbstractTableTab {
         if (item.group() == UpgradeItem.Group.SECURITY) {
             return CveAuditTab.severityStyle(item.impact().toUpperCase(Locale.ROOT));
         }
+        if (item.group() == UpgradeItem.Group.CVE) {
+            // the ones that the upgrade fixes are the good news
+            return item.impact().endsWith(" fixed")
+                    ? Theme.success() : CveAuditTab.severityStyle(item.impact().split(" ")[0].toUpperCase(Locale.ROOT));
+        }
         return switch (item.impact()) {
             case "removed", "breaking" -> Theme.error();
-            case "deprecated", "deprecation", "behavior" -> Theme.warning();
+            case "deprecated", "deprecation", "behavior", "major step" -> Theme.warning();
             default -> Style.EMPTY.dim();
         };
     }
@@ -589,9 +697,12 @@ class UpgradeTab extends AbstractTableTab {
         if (filter.renderEditingFooter(spans)) {
             return;
         }
-        hint(spans, "Esc", filter.escapeLabel());
+        hint(spans, "Esc", cvesView && filter.term() == null ? "report" : filter.escapeLabel());
         hint(spans, "t", "target");
-        hint(spans, "a", all ? "less" : "all");
+        hint(spans, "c", cvesView ? "report" : "CVEs");
+        if (!cvesView) {
+            hint(spans, "a", all ? "less" : "all");
+        }
         filter.renderHint(spans);
         hintLast(spans, "s", "sort");
     }
@@ -627,7 +738,7 @@ class UpgradeTab extends AbstractTableTab {
 
     @Override
     public JsonObject getTableDataAsJson() {
-        if (report == null) {
+        if (report == null || cvesView && cves == null) {
             return null;
         }
         JsonObject result = new JsonObject();
@@ -642,6 +753,15 @@ class UpgradeTab extends AbstractTableTab {
         result.put("artifacts", new JsonArray(report.artifacts()));
         if (filter.term() != null) {
             result.put("filter", filter.term());
+        }
+        if (cvesView && cves.cves() != null) {
+            result.put("view", "cves");
+            JsonObject compared = cves.cves().toJson();
+            for (String key : List.of("runtime", "releases", "withoutLibraries", "versionFromProject", "managedBy")) {
+                if (compared.containsKey(key)) {
+                    result.put(key, compared.get(key));
+                }
+            }
         }
         JsonArray rows = new JsonArray();
         for (UpgradeItem item : visibleItems()) {
