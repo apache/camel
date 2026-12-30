@@ -18,7 +18,7 @@ camel.management.port = 9876                 <3>
 With Spring Boot and Quarkus, the `camel.main` and `camel.routecontroller` options are the same. The runtime serves health
 and metrics there, with its own options for the port.
 
-[summary="Table of what to check before production, the setting for it and the section that explains it",summary-hash=7b79ea3c]
+[summary="Table of what to check before production, the setting for it and the section that explains it",summary-hash=7ed7ca15]
 == Checklist
 
 [cols="3,4",options="header"]
@@ -56,7 +56,7 @@ and metrics there, with its own options for the port.
 | Port `9876` is not in the Service or Ingress
 
 | Secrets are not in the image
-| xref:security.adoc#_configuration_security_using_vaults[Vaults], or Kubernetes Secrets as environment variables
+| xref:vaults.adoc[Vaults], or Kubernetes Secrets as environment variables
 |===
 
 [summary="CAMEL_MAIN_PROFILE=prod or camel.main.profile=prod; insecure settings then stop the startup; application-prod.properties",summary-hash=96d62ea7]

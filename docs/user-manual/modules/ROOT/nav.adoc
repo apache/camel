@@ -164,6 +164,7 @@
 * xref:security.adoc[Security]
 ** xref:security-model.adoc[Security Model]
 ** xref:security-policy.adoc[Security Policy Enforcement]
+** xref:vaults.adoc[Secrets and Vaults]
 ** xref:tls.adoc[TLS]
 *** xref:camel-configuration-utilities.adoc[JSSE Utility]
 ** xref:authorization-observability.adoc[Authorization Observations]
