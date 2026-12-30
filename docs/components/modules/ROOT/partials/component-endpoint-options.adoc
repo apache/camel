@@ -11,7 +11,8 @@ include::jsonpath$example$json/{shortname}.json[query='$.component',formats='nam
 include::jsonpathcount$example$json/{shortname}.json[queries='componentoptioncount=nodes$.componentProperties.*,pathparametercount=nodes$.properties[?(@.kind=="path")],queryparametercount=nodes$.properties[?(@.kind=="parameter")],apicount=nodes$.apis.*']
 
 // endpoint options: START
-== Endpoint Options
+// the anchor is for component-options-links: the id of the title goes to a section of the page with the same title
+== [[_generated_endpoint]]Endpoint Options
 
 The {doctitle} endpoint is configured using URI syntax:
 
@@ -54,7 +55,8 @@ ifeval::[{queryparametercount} != 0]
 jsonpathTable::example$json/{shortname}.json['nodes$.properties[?(@.kind=="parameter")]','{endpoint-query-option-name}{last-cell-formats}',{requires}]
 endif::[]
 
-== Component Options
+// the anchor is for component-options-links: the id of the title goes to a section of the page with the same title
+== [[_generated_component]]Component Options
 
 These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them.
 In `application.properties` the name of an option starts with `camel.component.{shortname}.`

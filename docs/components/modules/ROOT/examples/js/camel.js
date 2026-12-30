@@ -178,7 +178,7 @@ module.exports = {
     const secrets = Object.keys(properties).filter((name) => properties[name].secret)
     Object.keys(componentProperties).filter((name) => componentProperties[name].secret && !secrets.includes(name))
       .forEach((name) => secrets.push(name))
-    rows.push(...secretsRow(secrets, option, '_endpoint_options'))
+    rows.push(...secretsRow(secrets, option, '_generated_endpoint'))
 
     if (componentProperties.healthCheckConsumerEnabled) {
       rows.push(['Health checks', 'xref:manual::health-check.adoc[Supported]'])
@@ -255,25 +255,26 @@ module.exports = {
 
   status: (page) => [(page.supportlevel || '').replace('-', ', '), page.since && `since ${page.since}`].filter(Boolean).join(', '),
 
-  // links to the tables of the page, which are far down, with how much is in each of them
+  // links to the tables of the page, which are far down, with how much is in each of them; to the anchors in the titles
+  // of the partials, as a page can have a section of its own with the same title
   optionsLinks: (model) => jumpTo([
-    ['_endpoint_options', 'Endpoint Options', model.properties],
-    ['_component_options', 'Component Options', model.componentProperties],
-    ['_message_headers', 'Message Headers', model.headers],
-    ['_message_body', 'Message Body', model.bodyTypes, true],
+    ['_generated_endpoint', 'Endpoint Options', model.properties],
+    ['_generated_component', 'Component Options', model.componentProperties],
+    ['_generated_headers', 'Message Headers', model.headers],
+    ['_generated_body', 'Message Body', model.bodyTypes, true],
   ]),
 
   dataFormatLinks: (model) => jumpTo([
     // the Bindy page has the annotations of the model classes instead
     ['_dataformat_options', 'Options', model.dataformat.modelName === 'bindy' ? {} : withoutId(model.properties)],
-    ['_message_body', 'Message Body', model.dataformat.modelName === 'bindy' ? {} : model.bodyTypes, true],
+    ['_generated_body', 'Message Body', model.dataformat.modelName === 'bindy' ? {} : model.bodyTypes, true],
   ]),
 
   languageLinks: (model) => jumpTo([
     ['_language_options', 'Options', Object.fromEntries(
       Object.entries(withoutId(model.properties)).filter(([name, option]) => option.kind === 'attribute'))],
     ['_language_configuration', 'Language Configuration', model.languageProperties],
-    ['_message_body', 'Message Body', model.bodyTypes, true],
+    ['_generated_body', 'Message Body', model.bodyTypes, true],
   ]),
 
   // milliseconds, or a duration such as 60000, as people read them
