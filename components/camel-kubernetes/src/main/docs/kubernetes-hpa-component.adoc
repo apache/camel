@@ -14,6 +14,8 @@
 The Kubernetes HPA component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute kubernetes Horizontal Pod Autoscaler operations and a consumer to consume events related to Horizontal Pod Autoscaler objects.
 
+See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
@@ -34,7 +36,7 @@ include::partial$component-options-links.adoc[]
 [summary="Producer examples listing HPAs, and a consumer of HPA events",summary-hash=e3b0c442]
 == Examples
 
-[summary="listHPA with kubernetesClient in Java, XML and YAML; listHPAByLabels with a Map in the CamelKubernetesHPALabels header (Java)",summary-hash=a338111a]
+[summary="listHPA in Java, XML and YAML; listHPAByLabels with a Map in the CamelKubernetesHPALabels header (Java)",summary-hash=a52ca487]
 === Kubernetes HPA Producer Examples
 
 - `listHPA`: this operation lists the HPAs on a kubernetes cluster
@@ -46,7 +48,7 @@ Java::
 [source,java]
 ----
 from("direct:list")
-    .to("kubernetes-hpa:///?kubernetesClient=#kubernetesClient&operation=listHPA")
+    .to("kubernetes-hpa:local?operation=listHPA")
     .to("mock:result");
 ----
 
@@ -56,7 +58,7 @@ XML::
 ----
 <route>
   <from uri="direct:list"/>
-  <to uri="kubernetes-hpa:///?kubernetesClient=#kubernetesClient&amp;operation=listHPA"/>
+  <to uri="kubernetes-hpa:local?operation=listHPA"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -70,9 +72,8 @@ YAML::
       uri: direct:list
       steps:
         - to:
-            uri: kubernetes-hpa:///
+            uri: kubernetes-hpa:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listHPA
         - to:
             uri: mock:result
@@ -91,13 +92,13 @@ from("direct:listByLabels")
         exchange.getIn().setHeader("CamelKubernetesHPALabels",
             Map.of("key1", "value1", "key2", "value2"));
     })
-    .to("kubernetes-hpa:///?kubernetesClient=#kubernetesClient&operation=listHPAByLabels")
+    .to("kubernetes-hpa:local?operation=listHPAByLabels")
     .to("mock:result");
 ----
 
 This operation returns a List of HPAs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
 
-[summary="Consumer of HPA events with oauthToken in Java, XML, YAML; narrow it with labelKey and labelValue, namespace, resourceName",summary-hash=adbcf102]
+[summary="Consumer of HPA events in Java, XML, YAML; narrow it with labelKey and labelValue, namespace, resourceName",summary-hash=c1c22ee0]
 === Kubernetes HPA Consumer Example
 
 [tabs]
@@ -106,7 +107,7 @@ Java::
 +
 [source,java]
 ----
-from("kubernetes-hpa://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
+from("kubernetes-hpa:local")
     .to("log:result");
 ----
 
@@ -115,7 +116,7 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="kubernetes-hpa://{{kubernetes-host}}?oauthToken={{kubernetes-token}}"/>
+  <from uri="kubernetes-hpa:local"/>
   <to uri="log:result"/>
 </route>
 ----
@@ -126,9 +127,7 @@ YAML::
 ----
 - route:
     from:
-      uri: kubernetes-hpa://{{kubernetes-host}}
-      parameters:
-        oauthToken: "{{kubernetes-token}}"
+      uri: kubernetes-hpa:local
       steps:
         - to:
             uri: log:result

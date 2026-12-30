@@ -100,6 +100,24 @@ class SecurityUtilsTest {
     }
 
     @Test
+    void testIsPlainTextSecretKeyMaterial() {
+        // all the content comes from placeholders
+        assertFalse(SecurityUtils.isPlainTextSecret("pem:{{env:TLS_CRT}}"));
+        assertFalse(SecurityUtils.isPlainTextSecret("pem:{{env:TLS_CRT}}{{env:TLS_KEY}}"));
+        assertFalse(SecurityUtils.isPlainTextSecret("pem:{{env:TLS_CRT}}\n{{env:TLS_KEY}}\n"));
+        assertFalse(SecurityUtils.isPlainTextSecret("pem-base64:{{aws:tls-client#pem}}"));
+        assertFalse(SecurityUtils.isPlainTextSecret("base64:{{aws:tls-client#keystore}}"));
+
+        // some or all of the content is in the value
+        assertTrue(SecurityUtils.isPlainTextSecret("pem:-----BEGIN PRIVATE KEY-----"));
+        assertTrue(SecurityUtils.isPlainTextSecret("pem:{{env:TLS_CRT}}-----BEGIN PRIVATE KEY-----"));
+        assertTrue(SecurityUtils.isPlainTextSecret("pem:-----BEGIN PRIVATE KEY-----{{env:TLS_CRT}}"));
+        assertTrue(SecurityUtils.isPlainTextSecret("pem:{{env:TLS_CRT}}secret{{env:TLS_KEY}}"));
+        assertTrue(SecurityUtils.isPlainTextSecret("base64:c2VjcmV0"));
+        assertTrue(SecurityUtils.isPlainTextSecret("pem:"));
+    }
+
+    @Test
     void testGetSecurityOption() {
         // full property key of a component that has this security option
         SecurityUtils.SecurityOption opt = SecurityUtils.getSecurityOption("camel.component.aws2-s3.trustAllCertificates");
