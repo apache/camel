@@ -86,7 +86,7 @@ YAML::
 This is a basic example that only uses basic functionality of the xref:recipientList-eip.adoc[Recipient List].
 For more details on how the aggregation works, see the xref:recipientList-eip.adoc[Recipient List] documentation.
 
-[summary="Best beer quote: recipientList over the listOfVendors header, vendor beans with @Produce, aggregate by quoteRequestId with completionTimeout",summary-hash=1d3f8e70]
+[summary="Best beer quote: recipientList over the listOfVendors header, vendor beans with @Produce, aggregate by quoteRequestId with completionTimeout",summary-hash=79e27be3]
 == Using Recipient List and Aggregate EIP
 
 In this example, we want to get the best quote for beer from several vendors.
@@ -206,28 +206,32 @@ public class MyVendor {
 }
 ----
 
-And are loaded up in Spring XML like this:
+The beans are defined in XML like this:
 
-._XML-only: Spring XML bean definitions for vendor and aggregation strategy_
+._XML-only: bean definitions for vendor and aggregation strategy_
 [source,xml]
 ----
-<beans>
+<camel>
+  <bean name="aggregatorStrategy" type="org.apache.camel.spring.processor.scattergather.LowestQuoteAggregationStrategy"/>
 
-    <bean id="aggregatorStrategy" class="org.apache.camel.spring.processor.scattergather.LowestQuoteAggregationStrategy"/>
+  <bean name="vendor1" type="org.apache.camel.spring.processor.scattergather.MyVendor">
+    <constructors>
+      <constructor index="0" value="1"/>
+    </constructors>
+  </bean>
 
-    <bean id="vendor1" class="org.apache.camel.spring.processor.scattergather.MyVendor">
-      <constructor-arg><value>1</value></constructor-arg>
-    </bean>
+  <bean name="vendor2" type="org.apache.camel.spring.processor.scattergather.MyVendor">
+    <constructors>
+      <constructor index="0" value="2"/>
+    </constructors>
+  </bean>
 
-    <bean id="vendor2" class="org.apache.camel.spring.processor.scattergather.MyVendor">
-      <constructor-arg><value>2</value></constructor-arg>
-    </bean>
-
-    <bean id="vendor3" class="org.apache.camel.spring.processor.scattergather.MyVendor">
-      <constructor-arg><value>3</value></constructor-arg>
-    </bean>
-
-</beans>
+  <bean name="vendor3" type="org.apache.camel.spring.processor.scattergather.MyVendor">
+    <constructors>
+      <constructor index="0" value="3"/>
+    </constructors>
+  </bean>
+</camel>
 ----
 
 Each bean is loaded with a different price for beer. When the message is sent to each bean endpoint,

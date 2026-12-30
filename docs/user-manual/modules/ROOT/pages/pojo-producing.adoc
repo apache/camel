@@ -1,4 +1,5 @@
-= POJO producing
+= POJO Producing
+:page-aliases: using-exchange-pattern-annotations.adoc
 
 There are two different ways to send messages to any Camel xref:endpoint.adoc[Endpoint] from a POJO:
 
@@ -38,7 +39,7 @@ TIP: See xref:pojo-consuming.adoc[POJO Consuming] for how to use a property
 on the bean as endpoint configuration, e.g., using the `property`
 attribute on `@Produce` or `@EndpointInject`.
 
-[summary="@Produce on a business interface injects a proxy that sends calls as InOut messages; @InOnly for one-way methods; ProxyBuilder",summary-hash=e90e1c6b]
+[summary="@Produce on a business interface injects a proxy that sends calls as InOut messages; @InOnly for one-way methods; ProxyBuilder",summary-hash=402f3793]
 == Hiding the Camel APIs From Your Code
 
 You can hide Camel APIs from your application code.
@@ -90,13 +91,125 @@ public interface MyListener {
 }
 ----
 
-See xref:using-exchange-pattern-annotations.adoc[Using Exchange Pattern Annotations] for more.
+See <<_exchange_pattern_annotations>> for more.
 
 To create such a proxy without the annotation, for example in a Spring `@Bean` method, use `ProxyBuilder`:
 
 [source,java]
 ----
 MyListener listener = new ProxyBuilder(camelContext).endpoint("activemq:foo").build(MyListener.class);
+----
+
+[summary="@InOnly and @InOut on the methods, the interface or your own annotation decide if a call waits for a reply",summary-hash=9e652c22]
+== Exchange pattern annotations
+
+When you send messages through an interface, each method uses an xref:exchange-pattern.adoc[exchange pattern]:
+
+* InOut, the default, is for xref:components:eips:requestReply-eip.adoc[request/reply]. The caller waits until the
+endpoint returns a result.
+* InOnly is for xref:next@components:eips:requestReply-eip.adoc#_event_message[event messages], also called "fire and forget", like sending a JMS
+message without waiting for a reply.
+
+[summary="InOut is the default, also for void methods; @InOnly on an interface method makes it a one-way call; Java example",summary-hash=424f1b72]
+=== Specifying InOnly and InOut methods
+
+InOut is the default, also for a `void` method. Use the `@InOnly` annotation to make a method one-way. For instance:
+
+[source,java]
+----
+public interface Foo {
+
+  Object someInOutMethod(String input);
+  String anotherInOutMethod(Cheese input);
+
+  @InOnly
+  void someInOnlyMethod(Document input);
+}
+----
+
+The above code shows three methods on an interface:
+
+* the first two use the default InOut mechanism
+* the third one, `someInOnlyMethod` uses the `@InOnly` annotation to specify it as being a one-way method call.
+
+[summary="@InOnly on an interface sets the pattern of all its methods; Camel detects annotations on base classes and interfaces",summary-hash=b47afb86]
+=== Class level annotations
+
+You can also use class level annotations to default all methods in an
+interface to a pattern:
+
+[source,java]
+----
+@InOnly
+public interface Foo {
+  void someInOnlyMethod(Document input);
+  void anotherInOnlyMethod(String input);
+}
+----
+
+Camel detects the annotations on base classes and interfaces. For instance, suppose you have the following class:
+
+[source,java]
+----
+public class MyFoo implements Foo {
+  ...
+}
+----
+
+In this case, the methods inherited from Foo would all be `@InOnly`.
+
+[summary="@InOut on one method overrides a class level @InOnly for that method only; Java example",summary-hash=d9ef6f4c]
+==== Overriding a class level annotation
+
+You can override a class level annotation on specific methods. Suppose you have a class or interface with many `@InOnly` methods, but you want to annotate just one or two methods as `@InOut`.
+You can do it like this:
+
+[source,java]
+----
+@InOnly
+public interface Foo {
+  void someInOnlyMethod(Document input);
+  void anotherInOnlyMethod(String input);
+
+  @InOut
+  String someInOutMethod(String input);
+}
+----
+
+In the above `Foo` interface only the `someInOutMethod` will be `@InOut`, and all the others will be `@InOnly`.
+
+[summary="Meta-annotate your own annotation, such as @MyAsyncService, with @Pattern(ExchangePattern.InOnly) to set the exchange pattern",summary-hash=6dc41587]
+=== Using your own annotations for exchange patterns
+
+You might want to create your own annotations to represent a group of
+different bits of metadata; such as combining synchrony, concurrency and
+transaction behavior.
+
+In this case you can annotate your annotation with the `@Pattern` annotation to the default exchange pattern you wish to use.
+
+For example, let's say we want to create our own annotation called `@MyAsyncService`:
+
+[source,java]
+----
+@Retention(RetentionPolicy.RUNTIME)
+@Target({ElementType.TYPE, ElementType.METHOD})
+// specify the message pattern
+@Pattern(ExchangePattern.InOnly)
+public @interface MyAsyncService {
+}
+----
+
+Now we can use this annotation, and Camel will figure out the correct exchange pattern. In the following interface,
+`someAsyncMethod` is InOnly:
+
+[source,java]
+----
+public interface Foo {
+  String someInOutMethod(String input);
+
+  @MyAsyncService
+  void someAsyncMethod(String input);
+}
 ----
 
 [summary="Link to the POJO Consuming page",summary-hash=f401b9e1]

@@ -637,7 +637,7 @@ You can alternatively set the exchange property (or message header)
 `Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE` to `true` to trigger
 completion of all groups after processing the current message.
 
-[summary="aggregateController with DefaultAggregateController; forceCompletionOfGroup and forceCompletionOfAllGroups; JMX; Java, XML, YAML",summary-hash=70ec1a00]
+[summary="aggregateController with DefaultAggregateController; forceCompletionOfGroup and forceCompletionOfAllGroups; JMX; Java, XML, YAML",summary-hash=297cbc01]
 === Using a controller to force the aggregator to complete
 
 The `org.apache.camel.processor.aggregate.AggregateController` allows
@@ -670,20 +670,20 @@ XML::
 +
 [source,xml]
 ----
-<bean id="myController" class="org.apache.camel.processor.aggregate.DefaultAggregateController"/>
+<camel>
+  <bean name="myController" type="org.apache.camel.processor.aggregate.DefaultAggregateController"/>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:start"/>
-        <aggregate id="myAggregator" aggregationStrategy="myAppender" completionSize="10"
-                   aggregateController="myController">
-            <correlationExpression>
-                <header>id</header>
-            </correlationExpression>
-            <to uri="mock:result"/>
-        </aggregate>
-    </route>
-</camelContext>
+  <route>
+    <from uri="direct:start"/>
+    <aggregate id="myAggregator" aggregationStrategy="myAppender" completionSize="10"
+               aggregateController="myController">
+      <correlationExpression>
+        <header>id</header>
+      </correlationExpression>
+      <to uri="mock:result"/>
+    </aggregate>
+  </route>
+</camel>
 ----
 
 YAML::
@@ -730,7 +730,7 @@ int groups = controller.forceCompletionOfAllGroups();
 
 There is also JMX API on the aggregator which is available under the processors node in the Camel JMX tree.
 
-[summary="Bean method conventions with paired body, headers and properties parameters; AggregationStrategies.bean, aggregationStrategyMethodName",summary-hash=08b94d64]
+[summary="Bean method conventions with paired body, headers and properties parameters; AggregationStrategies.bean, aggregationStrategyMethodName",summary-hash=ca11e200]
 == Aggregating with Beans
 
 To use the `AggregationStrategy` you had to implement the
@@ -830,19 +830,19 @@ XML::
 +
 [source,xml]
 ----
-<bean id="myAppender" class="com.foo.MyBodyAppender"/>
+<camel>
+  <bean name="myAppender" type="com.foo.MyBodyAppender"/>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:start"/>
-        <aggregate aggregationStrategy="myAppender" aggregationStrategyMethodName="append" completionSize="3">
-            <correlationExpression>
-                <constant>true</constant>
-            </correlationExpression>
-            <to uri="mock:result"/>
-        </aggregate>
-    </route>
-</camelContext>
+  <route>
+    <from uri="direct:start"/>
+    <aggregate aggregationStrategy="myAppender" aggregationStrategyMethodName="append" completionSize="3">
+      <correlationExpression>
+        <constant>true</constant>
+      </correlationExpression>
+      <to uri="mock:result"/>
+    </aggregate>
+  </route>
+</camel>
 ----
 
 YAML::
@@ -986,7 +986,7 @@ public class MyBodyAppender {
 }
 ----
 
-[summary="aggregationStrategyMethodAllowNull and AggregationStrategies.beanAllowNull call the bean on a null body; pollEnrich example; Java, XML, YAML",summary-hash=919985cf]
+[summary="aggregationStrategyMethodAllowNull and AggregationStrategies.beanAllowNull call the bean on a null body; pollEnrich example; Java, XML, YAML",summary-hash=490a0a27]
 === Aggregating when no data
 
 When using bean as `AggregationStrategy`, then the method is
@@ -1097,20 +1097,18 @@ XML::
 +
 [source,xml]
 ----
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:start"/>
-        <aggregate aggregationStrategy="myAppender"
-                   aggregationStrategyMethodName="append"
-                   aggregationStrategyMethodAllowNull="true"
-                   completionSize="3">
-            <correlationExpression>
-                <constant>true</constant>
-            </correlationExpression>
-            <to uri="mock:result"/>
-        </aggregate>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <aggregate aggregationStrategy="myAppender"
+               aggregationStrategyMethodName="append"
+               aggregationStrategyMethodAllowNull="true"
+               completionSize="3">
+        <correlationExpression>
+            <constant>true</constant>
+        </correlationExpression>
+        <to uri="mock:result"/>
+    </aggregate>
+</route>
 ----
 
 YAML::

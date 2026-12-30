@@ -203,7 +203,11 @@ public class MethodInfo {
 
                         annotations.putIfAbsent(at, a);
 
-                        aep |= at == Pattern.class || at == InOnly.class || at == InOut.class;
+                        Annotation pattern = findPatternAnnotation(a);
+                        if (pattern != null) {
+                            aep = true;
+                            annotations.putIfAbsent(pattern.annotationType(), pattern);
+                        }
                     }
                 }
             }
@@ -212,15 +216,28 @@ public class MethodInfo {
                 // look for this on class level
                 for (Annotation a : searchType.getAnnotations()) {
                     // favour existing annotation so only add if not exists
-                    Class<?> at = a.annotationType();
-                    boolean valid = at == Pattern.class || at == InOnly.class || at == InOut.class;
-                    if (valid && !annotations.containsKey(at)) {
+                    Annotation pattern = findPatternAnnotation(a);
+                    if (pattern != null && !annotations.containsKey(pattern.annotationType())) {
                         aep = true;
-                        annotations.put(at, a);
+                        annotations.put(pattern.annotationType(), pattern);
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Finds the annotation that sets the exchange pattern: the given annotation when it is @Pattern, @InOut or @InOnly,
+     * or the @Pattern on a custom annotation.
+     *
+     * @return the annotation, or <tt>null</tt> if the given annotation does not set an exchange pattern
+     */
+    private static Annotation findPatternAnnotation(Annotation annotation) {
+        Class<? extends Annotation> type = annotation.annotationType();
+        if (type == Pattern.class || type == InOnly.class || type == InOut.class) {
+            return annotation;
+        }
+        return type.getAnnotation(Pattern.class);
     }
 
     @Override

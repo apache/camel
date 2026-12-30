@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: csv
 
-*Since Camel {since}*
-
 The xref:ROOT:flatpack-component.adoc[Flatpack] component ships with the Flatpack data
 format that can be used to format between fixed width or delimited text
 messages to a `List` of rows as `Map`.
@@ -26,6 +24,8 @@ Splitter.
 
 *Notice:* The Flatpack library does currently not support header and
 trailers for the marshal operation.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options of the Flatpack data format",summary-hash=6a8a9705]
 == Options
@@ -116,21 +116,3 @@ the key, and the corresponding value. This structure can be created
 in Java code from e.g., a processor. We marshal the data according to the
 Flatpack format and convert the result as a `String` object and store it
 on a JMS queue.
-
-[summary="The camel-flatpack Maven dependency to add to the pom.xml",summary-hash=f74fce64]
-== Dependencies
-
-To use Flatpack in your camel routes, you need to add a dependency on
-*camel-flatpack* which implements this data format.
-
-If you use maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest release.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-flatpack</artifactId>
-  <version>x.x.x</version>
-</dependency>
-----

@@ -8,9 +8,9 @@
 :tabs-sync-option:
 :category: finance,xml
 
-*Since Camel {since}*
-
 The SWIFT MX data format is used to encode and decode SWIFT MX messages. The data format leverages the library https://github.com/prowide/prowide-iso20022[Prowide ISO 20022] to encode and decode SWIFT MX messages.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options; a swiftMx data format with writeInJson in Spring XML used by reference, or inline marshal swiftMx, in Java, XML and YAML",summary-hash=55491319]
 == Options
@@ -221,20 +221,3 @@ such as `MxPacs00800108` in your own bean or processor, and marshal the result w
 The other direction works the same way, starting with SWIFT MX.
 
 Translation that follows the official SWIFT mapping rules is outside the scope of Camel. Use a dedicated translation product or service for that.
-
-[summary="Maven dependency on camel-swift, which implements the SWIFT MX data format",summary-hash=386617c9]
-== Dependencies
-
-To use SWIFT MX in your Camel routes, you need to add a dependency on
-*camel-swift* which implements this data format.
-
-If you use Maven, you can add the following to your pom.xml:
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-swift</artifactId>
-  <version>x.x.x</version>  <!-- use the same version as your Camel core version -->
-</dependency>
-----

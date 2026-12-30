@@ -484,7 +484,7 @@ Route: tick	Source: file:shop.camel.yaml:19 Total: 10 Mean: 0 Max: 0 Min: 0 Last
   21:             - to:
 ----
 
-[summary="camel cmd route-diagram in the terminal, --theme=ascii, --output=diagram.png, --errors, from source files; camel cmd route-topology --external",summary-hash=32a60158]
+[summary="camel cmd route-diagram in the terminal, --theme=ascii, --output=diagram.png, --errors, from source files; camel cmd route-topology --external",summary-hash=6d0589ac]
 == Visualizing routes
 
 Render a visual diagram of routes in a running integration:
@@ -515,7 +515,9 @@ camel cmd route-topology myApp
 camel cmd route-topology myApp --external
 ----
 
-The `--external` flag includes external systems (Kafka, databases, etc.) as nodes in the graph.
+The `--external` flag includes external systems (Kafka, databases, etc.) as nodes in the graph. They are in the order
+of the routes that use them, so that few lines cross.
+
 With a `--theme`, the `--description` flag shows the description of a route instead of its id. An external system then
 has the description of the `to` (or `toD`, `wireTap`, `poll`) that sends to it, or of the `from` of the route, instead
 of its address. This helps when the address is a property placeholder:
@@ -532,6 +534,9 @@ of its address. This helps when the address is a property placeholder:
             uri: "{{payment.url}}"
             description: Payment provider
 ----
+
+In an image (`--output=topology.png`), an external system has an icon for what it is, such as HTTP, messaging or a
+database, and its protocol below its description.
 
 With a `--theme`, the `--errors` flag also draws the error handling: the routes reached only while a failure is
 handled (such as the target of a dead letter channel), in a frame of their own below the routes, with where their

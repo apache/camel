@@ -147,7 +147,7 @@ public class DependencyDownloaderPropertiesFunctionResolverTest {
      * artifactId, version)} calls and reports nothing as already on the classpath, so the download branch is exercised.
      * Implemented as a dynamic proxy to avoid stubbing the whole downloader SPI.
      */
-    private static DependencyDownloader recordingDownloader(SimpleCamelContext context, List<String> downloaded) {
+    static DependencyDownloader recordingDownloader(SimpleCamelContext context, List<String> downloaded) {
         return (DependencyDownloader) Proxy.newProxyInstance(
                 DependencyDownloaderPropertiesFunctionResolverTest.class.getClassLoader(),
                 new Class[] { DependencyDownloader.class },

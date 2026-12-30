@@ -230,7 +230,7 @@ YAML::
 
 TIP: See the `cacheSize` option for more details on _how much cache_ to use depending on how many or few unique endpoints are used.
 
-[summary="Custom AggregationStrategy merging original and resource exchange (resource may be null), with the aggregationStrategy option; Java, XML, YAML",summary-hash=2056e881]
+[summary="Custom AggregationStrategy merging original and resource exchange (resource may be null), with the aggregationStrategy option; Java, XML, YAML",summary-hash=3dad0b8d]
 === Using Poll Enrich
 
 The content enricher (`pollEnrich`) retrieves additional data from a _resource endpoint_ in order to enrich an incoming message (contained in the _original exchange_).
@@ -282,15 +282,17 @@ XML::
 +
 [source,xml]
 ----
-<bean id="myStrategy" class="com.foo.ExampleAggregationStrategy"/>
+<camel>
+  <bean name="myStrategy" type="com.foo.ExampleAggregationStrategy"/>
 
-<route>
-  <from uri="direct:start"/>
-  <pollEnrich timeout="10000" aggregationStrategy="myStrategy">
-    <constant>file:inbox?fileName=data.txt</constant>
-  </pollEnrich>
-  <to uri="mock:result"/>
-</route>
+  <route>
+    <from uri="direct:start"/>
+    <pollEnrich timeout="10000" aggregationStrategy="myStrategy">
+      <constant>file:inbox?fileName=data.txt</constant>
+    </pollEnrich>
+    <to uri="mock:result"/>
+  </route>
+</camel>
 ----
 
 YAML::

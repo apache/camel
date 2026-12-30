@@ -220,7 +220,7 @@ public class TopologyAsciiRenderer {
     }
 
     private static boolean isExternalNode(TopologyLayoutNode node) {
-        return "external-in".equals(node.nodeType) || "external-out".equals(node.nodeType);
+        return node.nodeType != null && node.nodeType.startsWith("external");
     }
 
     /** The first line of a box: the description, else the uri of an external system or the id of a route. */

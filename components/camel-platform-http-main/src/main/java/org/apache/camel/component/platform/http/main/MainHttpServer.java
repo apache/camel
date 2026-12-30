@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import io.vertx.core.Handler;
+import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.MimeMapping;
 import io.vertx.ext.web.Route;
 import io.vertx.ext.web.RoutingContext;
@@ -295,53 +296,38 @@ public class MainHttpServer extends ServiceSupport implements CamelContextAware,
         web.consumes("*");
         web.order(Integer.MAX_VALUE); // run this last so all other are served first
 
+        // the context path is not part of the name of the file
+        final String prefix = normalizePath(configuration.getPath())
+                              + normalizePath(path.substring(0, path.length() - 1));
+
         Handler<RoutingContext> handler = new Handler<RoutingContext>() {
             @Override
             public void handle(RoutingContext ctx) {
                 String u = ctx.normalizedPath();
-                if (u.isBlank() || u.endsWith("/") || u.equals("index.html")) {
-                    u = "index.html";
+                String name = u.startsWith(prefix + "/") ? u.substring(prefix.length()) : u;
+
+                byte[] data;
+                if (name.isBlank() || name.endsWith("/")) {
+                    name = name + "index.html";
+                    data = loadStatic(name);
+                    if (data == null) {
+                        data = loadStatic("index.html");
+                    }
                 } else {
-                    u = FileUtil.stripLeadingSeparator(u);
+                    data = loadStatic(name);
+                    if (data == null && !name.equals(u)) {
+                        // the file may also be in a directory with the name of the context path
+                        data = loadStatic(u);
+                    }
                 }
 
-                InputStream is = null;
-                // When a source dir is configured, serve from it rather than falling back to it: resolving
-                // against the process working directory first meant an explicitly configured directory was
-                // consulted only for files the working directory did not already happen to hold.
-                File f = staticSourceDir != null ? containedIn(staticSourceDir, u) : new File(u);
-                if (f != null && f.exists()) {
-                    // load directly from file system first
-                    try {
-                        is = new FileInputStream(f);
-                    } catch (Exception e) {
-                        // ignore
-                    }
-                } else {
-                    is = camelContext.getClassResolver().loadResourceAsStream(u);
-                    if (is == null) {
-                        // common folder for java app servers like quarkus and spring-boot
-                        is = camelContext.getClassResolver().loadResourceAsStream("META-INF/resources/" + u);
-                    }
-                    if (is == null && staticSourceDir != null) {
-                        is = camelContext.getClassResolver().loadResourceAsStream(staticSourceDir + "/" + u);
-                    }
-                }
-                if (is != null) {
-                    String mime = MimeMapping.mimeTypeForFilename(u);
+                if (data != null) {
+                    String mime = MimeMapping.mimeTypeForFilename(name);
                     if (mime != null) {
                         ctx.response().putHeader("content-type", mime);
                     }
-                    String text = null;
-                    try {
-                        text = IOHelper.loadText(is);
-                    } catch (Exception e) {
-                        // ignore
-                    } finally {
-                        IOHelper.close(is);
-                    }
                     ctx.response().setStatusCode(200);
-                    ctx.end(text);
+                    ctx.end(Buffer.buffer(data));
                 } else {
                     ctx.response().setStatusCode(404);
                     ctx.end();
@@ -353,6 +339,47 @@ public class MainHttpServer extends ServiceSupport implements CamelContextAware,
         web.blockingHandler(handler);
 
         platformHttpComponent.addHttpEndpoint(staticContextPath, null, null, null, null);
+    }
+
+    /**
+     * Loads a static file from the file system, or else from the classpath. Returns null when there is no such file.
+     */
+    private byte[] loadStatic(String name) {
+        String u = FileUtil.stripLeadingSeparator(name);
+
+        InputStream is = null;
+        // When a source dir is configured, serve from it rather than falling back to it: resolving
+        // against the process working directory first meant an explicitly configured directory was
+        // consulted only for files the working directory did not already happen to hold.
+        File f = staticSourceDir != null ? containedIn(staticSourceDir, u) : new File(u);
+        if (f != null && f.exists()) {
+            // load directly from file system first
+            try {
+                is = new FileInputStream(f);
+            } catch (Exception e) {
+                // ignore
+            }
+        } else {
+            is = camelContext.getClassResolver().loadResourceAsStream(u);
+            if (is == null) {
+                // common folder for java app servers like quarkus and spring-boot
+                is = camelContext.getClassResolver().loadResourceAsStream("META-INF/resources/" + u);
+            }
+            if (is == null && staticSourceDir != null) {
+                is = camelContext.getClassResolver().loadResourceAsStream(staticSourceDir + "/" + u);
+            }
+        }
+        if (is == null) {
+            return null;
+        }
+        try {
+            return is.readAllBytes();
+        } catch (IOException e) {
+            LOG.debug("Unable to read static file {}", u, e);
+            return null;
+        } finally {
+            IOHelper.close(is);
+        }
     }
 
     protected PlatformHttpPluginRegistry resolvePlatformHttpPluginRegistry() {

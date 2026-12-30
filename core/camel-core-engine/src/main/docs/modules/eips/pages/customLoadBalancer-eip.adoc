@@ -12,7 +12,7 @@ This EIP allows you to use your own xref:loadBalance-eip.adoc[Load Balancer] imp
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="loadBalance with a custom balancer over seda endpoints: new MyLoadBalancer() in Java, customLoadBalancer ref in XML and YAML",summary-hash=9cafb503]
+[summary="loadBalance with a custom balancer over seda endpoints: new MyLoadBalancer() in Java, customLoadBalancer ref in XML and YAML",summary-hash=a7aec5a1]
 == Example
 
 An example using Java DSL:
@@ -36,10 +36,10 @@ XML::
 +
 [source,xml]
 ----
-<!-- this is the implementation of our custom load balancer -->
-<bean id="myBalancer" class="com.foo.MyLoadBalancer"/>
+<camel>
+  <!-- this is the implementation of our custom load balancer -->
+  <bean name="myBalancer" type="com.foo.MyLoadBalancer"/>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
   <route>
     <from uri="direct:start"/>
     <loadBalance>
@@ -51,7 +51,7 @@ XML::
       <to uri="seda:z"/>
     </loadBalance>
   </route>
-</camelContext>
+</camel>
 ----
 
 YAML::

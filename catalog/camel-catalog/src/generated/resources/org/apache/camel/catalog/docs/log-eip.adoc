@@ -386,7 +386,7 @@ If such an instance exists, then this logger is used
 if not the behavior defaults to creating a new instance of logger.
 
 
-[summary="Global log name instead of the route id: Exchange.LOG_EIP_NAME, globalOption CamelLogEipName, camel.main.globalOptions",summary-hash=f32ee553]
+[summary="Global log name instead of the route id: Exchange.LOG_EIP_NAME, globalOption CamelLogEipName, camel.main.globalOptions",summary-hash=480efc74]
 === Configuring logging name globally
 
 You can configure a global log name that is used instead of the route id,
@@ -405,17 +405,6 @@ Java::
 camelContext.getGlobalOptions().put(Exchange.LOG_EIP_NAME, "com.foo.myapp");
 ----
 
-Spring XML::
-+
-[source,xml]
-----
-<camelContext>
-  <globalOptions>
-    <globalOption key="CamelLogEipName" value="com.foo.myapp"/>
-  </globalOptions>
-</camelContext>
-----
-
 Application Properties::
 +
 It is often easier to configure this in the `application.properties` file:
@@ -426,7 +415,7 @@ camel.main.globalOptions[CamelLogEipName] = com.foo.myapp
 ----
 ====
 
-[summary="logMask=true on CamelContext, camel.main.logMask or per route with logMask(); also affects the Log component",summary-hash=ccefcbb5]
+[summary="logMask=true on CamelContext, camel.main.logMask or per route with logMask(); also affects the Log component",summary-hash=81269600]
 == Masking sensitive information like password
 
 You can enable security masking for logging by setting `logMask` flag to `true`.
@@ -442,17 +431,6 @@ To enable mask in Java DSL at CamelContext level:
 [source,java]
 ----
 camelContext.setLogMask(true);
-----
-
-Spring XML::
-+
-And in XML you set the option on `<camelContext>`:
-+
-[source,xml]
-----
-<camelContext logMask="true">
-
-</camelContext>
 ----
 
 Application Properties::

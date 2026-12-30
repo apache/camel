@@ -131,12 +131,12 @@ public class MyRouteBuilder extends RouteBuilder {
 [summary="Route, endpoint, component, EIP, CamelContext, exchange and processor, each explained from the project",summary-hash=e3b0c442]
 == The concepts, from the code
 
-[summary="from and steps in the configure method of a RouteBuilder; Java, YAML or XML DSL",summary-hash=8dc81df3]
+[summary="from and steps in the configure method of a RouteBuilder; Java, YAML or XML DSL",summary-hash=e79acf8f]
 === Route
 
 A xref:routes.adoc[route] moves a message, step by step, from one source to zero or more destinations. It starts with
 `from`, and each call after it is a step. You write routes in a class that extends
-xref:route-builder.adoc[RouteBuilder], in its `configure` method.
+xref:java-dsl.adoc[RouteBuilder], in its `configure` method.
 
 This route is written in the xref:java-dsl.adoc[Java DSL]. The same route can be written in YAML or XML, see
 xref:dsl.adoc[DSL].

@@ -85,8 +85,8 @@ header. A Camel application that receives the message, and has breadcrumbs enabl
 
 With xref:mdc.adoc[MDC logging], the breadcrumb is in the MDC as `camel.breadcrumbId`.
 
-[summary="Links to the Message Exchange Pattern page and to Using Message Exchange Pattern Annotations",summary-hash=626dfcd2]
+[summary="Links to the Message Exchange Pattern page and to Using Message Exchange Pattern Annotations",summary-hash=f87e510e]
 == Learn More About Exchanges
 
 * xref:manual::exchange-pattern.adoc[Message Exchange Pattern]
-* xref:manual::using-exchange-pattern-annotations.adoc[Using Message Exchange Pattern Annotations]
+* xref:pojo-producing.adoc#_exchange_pattern_annotations[Exchange pattern annotations]

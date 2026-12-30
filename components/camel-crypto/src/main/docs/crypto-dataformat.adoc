@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: security
 
-*Since Camel {since}*
-
 The Crypto Data Format integrates the Java
 Cryptographic Extension into Camel, allowing simple and flexible
 encryption and decryption of messages using Camel's familiar marshall
@@ -17,6 +15,8 @@ and unmarshal formatting mechanism. It assumes marshaling to mean
 encryption to ciphertext and unmarshalling to mean decryption back to
 the original plaintext. This data format implements only symmetric
 (shared-key) encryption and decryption.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options of the Crypto data format",summary-hash=6a8a9705]
 == CryptoDataFormat Options
@@ -281,19 +281,3 @@ YAML::
             uri: mock:decrypted
 ----
 ====
-
-[summary="Maven dependency camel-crypto",summary-hash=63cb4d7c]
-== Dependencies
-
-To use the xref:ROOT:crypto-component.adoc[Crypto] dataformat in your camel routes, you
-need to add the following dependency to your pom.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-crypto</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-----

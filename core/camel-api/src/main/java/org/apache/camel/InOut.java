@@ -24,13 +24,13 @@ import java.lang.annotation.Target;
 
 /**
  * Marks a method as being {@link ExchangePattern#InOut} when a class or interface has been annotated with
- * {@link InOnly} when using <a href="https://camel.apache.org/bean-integration.html">Bean Integration</a>.
+ * {@link InOnly} when using <a href="https://camel.apache.org/manual/bean-integration.html">Bean Integration</a>.
  *
  * This annotation is only intended to be used on methods which the class or interface has been annotated with a default
  * exchange pattern annotation such as {@link InOnly} or {@link Pattern}
  *
- * See the <a href="using-exchange-pattern-annotations.html">using exchange pattern annotations</a> for more details on
- * how the overloading rules work.
+ * See the <a href="https://camel.apache.org/manual/pojo-producing.html#_exchange_pattern_annotations">using exchange
+ * pattern annotations</a> for more details on how the overloading rules work.
  *
  * @see org.apache.camel.ExchangePattern
  * @see org.apache.camel.Exchange#getPattern()

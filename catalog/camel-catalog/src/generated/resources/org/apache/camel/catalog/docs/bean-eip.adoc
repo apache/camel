@@ -52,7 +52,7 @@ When using `prototype` scope, then the bean will be looked up or created per cal
 to the bean registry such as Spring or CDI (if in use), which depends on their configuration can act as either singleton or prototype scope.
 However, when using `prototype` then behaviour is dependent on the delegated registry (such as Spring, Quarkus or CDI).
 
-[summary="Calling a bean by ref with or without method, by bean instance, or by beanType class, in Java, XML and YAML (beans declared in Spring XML or YAML)",summary-hash=979b03d8]
+[summary="Calling a bean by ref with or without method, by bean instance, or by beanType class, in Java, XML and YAML (beans declared in XML or YAML)",summary-hash=127538de]
 == Example
 
 The Bean EIP can be used directly in the routes as shown below:
@@ -70,27 +70,23 @@ from("direct:foo").bean("myBean", "myMethod");
 from("direct:bar").bean("myBean");
 ----
 
-XML:: With Spring XML you can declare the bean using `<bean>` as shown:
+XML::
 +
 [source,xml]
 ----
-<bean id="myBean" class="com.foo.ExampleBean"/>
-----
-+
-And in XML DSL you can call this bean:
-+
-[source,xml]
-----
-<routes>
-    <route>
-      <from uri="direct:foo"/>
-      <bean ref="myBean" method="myMethod"/>
-    </route>
-    <route>
-      <from uri="direct:bar"/>
-      <bean ref="myBean"/>
-    </route>
-</routes>
+<camel>
+  <bean name="myBean" type="com.foo.ExampleBean"/>
+
+  <route>
+    <from uri="direct:foo"/>
+    <bean ref="myBean" method="myMethod"/>
+  </route>
+
+  <route>
+    <from uri="direct:bar"/>
+    <bean ref="myBean"/>
+  </route>
+</camel>
 ----
 
 YAML::

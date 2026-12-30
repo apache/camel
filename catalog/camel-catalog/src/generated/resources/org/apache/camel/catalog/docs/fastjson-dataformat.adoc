@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: json
 
-*Since Camel {since}*
-
 Fastjson is a Data Format that uses the
 https://github.com/alibaba/fastjson[Fastjson Library]
 
@@ -51,6 +49,8 @@ YAML::
 ----
 ====
 
+include::partial$dataformat-facts.adoc[]
+
 [summary="The table of options of the Fastjson data format",summary-hash=6a8a9705]
 == Fastjson Options
 
@@ -69,22 +69,3 @@ with `{` and ends with `}`, or `[` and `]`). So `marshal: json` after reading a 
 JSON with a template or a Simple expression, sends that JSON unchanged. Any other `String` is written as a JSON
 string, and POJOs, maps and lists are marshalled as usual. The Jackson, Gson, Jsonb and Fastjson JSON data formats
 do the same.
-
-[summary="Maven dependency camel-fastjson",summary-hash=5a43e4f8]
-== Dependencies
-
-To use Fastjson in your camel routes, you need to add the dependency
-on *camel-fastjson* which implements this data format.
-
-If you use maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest & greatest release.
-
-[source,xml]
-----------------------------------------------------------
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-fastjson</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-----------------------------------------------------------
