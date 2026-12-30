@@ -3844,7 +3844,7 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
      * @see                org.apache.camel.processor.PollEnricher
      */
     public Type pollEnrich(EndpointConsumerBuilder resourceUri) {
-        return pollEnrich(resourceUri.expr(getCamelContext()), -1, (String) null, false);
+        return pollEnrich(resourceUri, -1, (String) null, false);
     }
 
     /**
@@ -4070,7 +4070,13 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
     public Type pollEnrich(
             @AsEndpointUri EndpointConsumerBuilder resourceUri, long timeout, AggregationStrategy aggregationStrategy,
             boolean aggregateOnException) {
-        return pollEnrich(resourceUri.expr(getCamelContext()), timeout, aggregationStrategy, aggregateOnException);
+        PollEnrichDefinition pollEnrich = new PollEnrichDefinition();
+        pollEnrich.setEndpointConsumerBuilder(resourceUri);
+        pollEnrich.setTimeout(Long.toString(timeout));
+        pollEnrich.setAggregationStrategy(aggregationStrategy);
+        pollEnrich.setAggregateOnException(Boolean.toString(aggregateOnException));
+        addOutput(pollEnrich);
+        return asType();
     }
 
     /**
@@ -4097,7 +4103,13 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
     public Type pollEnrich(
             @AsEndpointUri EndpointConsumerBuilder resourceUri, long timeout, String aggregationStrategyRef,
             boolean aggregateOnException) {
-        return pollEnrich(resourceUri.expr(getCamelContext()), timeout, aggregationStrategyRef, aggregateOnException);
+        PollEnrichDefinition pollEnrich = new PollEnrichDefinition();
+        pollEnrich.setEndpointConsumerBuilder(resourceUri);
+        pollEnrich.setTimeout(Long.toString(timeout));
+        pollEnrich.setAggregationStrategy(aggregationStrategyRef);
+        pollEnrich.setAggregateOnException(Boolean.toString(aggregateOnException));
+        addOutput(pollEnrich);
+        return asType();
     }
 
     /**

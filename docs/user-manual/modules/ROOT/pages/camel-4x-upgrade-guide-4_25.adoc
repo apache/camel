@@ -313,8 +313,8 @@ endpoint once, now resolve it as `to` does. For them, these are the main changes
   EIPs left out such an option.
 * The builder can now resolve the property placeholders in the values of its options itself. So a property value such as
   `a+b` or `a%20b` can reach the endpoint as it is. Before, it could arrive as `a b`.
-* `enrich` and `enrichWith` now read the builder when Camel creates their processor. Before, they read it in the DSL
-  method, so a later change of the same builder object did not count.
+* `enrich`, `enrichWith`, `pollEnrich` and `pollEnrichWith` now read the builder when Camel creates their processor.
+  Before, they read it in the DSL method, so a later change of the same builder object did not count.
 
 A route can now fail where these EIPs left out an option before. An option with the value `null` can now stop the route
 from starting, as for `to` (CAMEL-28997). `enrich` can fail for each message when a file endpoint has
@@ -322,7 +322,7 @@ from starting, as for `to` (CAMEL-28997). `enrich` can fail for each message whe
 
 To leave out such an option as before, use a builder without it for these EIPs. For the third point, write `a b` into
 the property when the endpoint must still get `a b`. For the fourth point, do not change a builder after you pass it to
-`enrich` or `enrichWith`.
+`enrich`, `enrichWith`, `pollEnrich` or `pollEnrichWith`.
 
 === camel-core - global route configurations are replaced and removed
 
