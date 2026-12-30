@@ -7,7 +7,7 @@ development features left on in production.
 NOTE: The security policy is a configuration check at startup, not a runtime sandbox. It does not look at the
 messages that flow through the routes. See xref:security-model.adoc[Security Model] for what Camel protects at runtime.
 
-[summary="secret, insecure:ssl, insecure:serialization, insecure:dev; additionalSensitiveKeywords; beans of route files checked; endpoint URIs not checked",summary-hash=fd6e37ea]
+[summary="secret, insecure:ssl, insecure:serialization, insecure:dev; additionalSensitiveKeywords; beans of route files checked; endpoint URIs not checked",summary-hash=08928fe9]
 == Security categories
 
 Camel checks four categories:
@@ -37,6 +37,9 @@ Camel checks four categories:
 A property belongs to the `secret` category when its name is a sensitive keyword (the same keywords that Camel masks
 in logs), or when its value starts with `RAW(`, `pem:`, `base64:` or `pem-base64:`. Add your own keywords with
 `camel.main.additionalSensitiveKeywords` (see xref:security.adoc#_masking_sensitive_values[Masking sensitive values]).
+
+Key material that comes only from placeholders, such as `pem:{{env:TLS_CRT}}{{env:TLS_KEY}}`, is not plain text and is
+not reported.
 
 The insecure options are the options of components, data formats and languages that are marked with a security
 category in their metadata. A property that configures a component, data format or language (such as

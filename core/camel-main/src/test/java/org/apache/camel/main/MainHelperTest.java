@@ -220,4 +220,40 @@ class MainHelperTest {
                 MainHelper.envVariableToKey("CAMEL_VAULT_GCP_UNKNOWN_OPTION"));
     }
 
+    @Test
+    void testEnvVariablesOfPortOptions() {
+        Map<String, String> env = Map.of(
+                "CAMEL_SERVER_PORT", "8081",
+                "CAMEL_MANAGEMENT_PORT", "9877",
+                "CAMEL_REST_PORT", "8082",
+                "CAMEL_VAULT_HASHICORP_PORT", "8200",
+                "CAMEL_VAULT_HASHICORP_HOST", "localhost",
+                "OTHER_PORT", "1234");
+        Properties prop = MainHelper.loadEnvironmentVariablesAsProperties(env,
+                new String[] { "camel.server.", "camel.management.", "camel.rest.", "camel.vault." });
+        Assertions.assertEquals("8081", prop.getProperty("camel.server.port"));
+        Assertions.assertEquals("9877", prop.getProperty("camel.management.port"));
+        Assertions.assertEquals("8082", prop.getProperty("camel.rest.port"));
+        Assertions.assertEquals("8200", prop.getProperty("camel.vault.hashicorp.port"));
+        Assertions.assertEquals("localhost", prop.getProperty("camel.vault.hashicorp.host"));
+        Assertions.assertEquals(5, prop.size());
+    }
+
+    @Test
+    void testEnvVariablesOfKubernetesServicesAreSkipped() {
+        // what Kubernetes injects for a service named camel-server
+        Map<String, String> env = Map.of(
+                "CAMEL_SERVER_SERVICE_HOST", "10.0.0.11",
+                "CAMEL_SERVER_SERVICE_PORT", "8080",
+                "CAMEL_SERVER_SERVICE_PORT_HTTP", "8080",
+                "CAMEL_SERVER_PORT", "tcp://10.0.0.11:8080",
+                "CAMEL_SERVER_PORT_8080_TCP", "tcp://10.0.0.11:8080",
+                "CAMEL_SERVER_PORT_8080_TCP_PROTO", "tcp",
+                "CAMEL_SERVER_PORT_8080_TCP_PORT", "8080",
+                "CAMEL_SERVER_PORT_8080_TCP_ADDR", "10.0.0.11");
+        Properties prop
+                = MainHelper.loadEnvironmentVariablesAsProperties(env, new String[] { "camel.server." });
+        Assertions.assertTrue(prop.isEmpty(), "Should be empty but was: " + prop);
+    }
+
 }

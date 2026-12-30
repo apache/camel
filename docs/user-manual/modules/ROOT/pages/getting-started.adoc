@@ -155,7 +155,7 @@ generator, which has great support with Camel.
 [summary="Other ways to start: add Camel to an existing project, IDE wizards, visual designers, Maven archetypes, cloning examples",summary-hash=e3b0c442]
 == Alternative ways of getting started with Camel
 
-[summary="Import camel-bom and declare Camel dependencies without a version; mixed versions fail with NoSuchMethodError; camel-spring-boot-bom",summary-hash=d3a8578f]
+[summary="Import camel-bom and declare Camel dependencies without a version; mixed versions fail with NoSuchMethodError; camel-spring-boot-bom",summary-hash=c1daed67]
 === Adding Camel to an existing project
 
 You can add Camel to any Java project, such as adding the necessary Camel dependencies
@@ -194,7 +194,7 @@ The BOM also sets the version of the Camel JARs that other dependencies bring in
 not third-party libraries.
 
 Add the artifact of each feature you use. For example, the `org.apache.camel.main.Main` class is in `camel-main`,
-and the xref:component-dsl.adoc[Component DSL] is in `camel-componentdsl`.
+and the xref:java-dsl-builders.adoc#_component_dsl[Component DSL] is in `camel-componentdsl`.
 
 Camel JARs of different versions on the classpath fail at runtime, with errors such as `NoSuchMethodError`,
 `AbstractMethodError` or `NoClassDefFoundError` between Camel classes. The `camel dependency outdated` command

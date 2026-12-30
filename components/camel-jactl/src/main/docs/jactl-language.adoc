@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: script
 
-*Since Camel {since}*
-
 Camel has support for using https://jactl.io[Jactl].
 
 Jactl is a scripting language with syntax borrowed from Groovy with a little Perl mixed in.
@@ -22,28 +20,14 @@ are permitted, to provide fine-grained control over what the scripts are allowed
 If no security is required, users can open it up so that Jactl scripts have access to all
 classes.
 
+include::partial$language-facts.adoc[]
+
 [summary="The table of Jactl language options",summary-hash=2817f056]
 == Jactl Options
 
 // language options: START
 include::partial$language-options.adoc[]
 // language options: END
-
-[summary="The camel-jactl Maven dependency for pom.xml",summary-hash=48554d39]
-== Dependency
-
-To enable the use of Jactl scripts in your Camel routes you will need to add a dependency
-on *camel-jactl*.
-
-For example with Maven, in the `dependencies` section of your `pom.xml`:
-[source,xml]
-----
-<dependency>
- <groupId>org.apache.camel</groupId>
- <artifactId>camel-jactl</artifactId>
- <version>x.y.z</version>
-</dependency>
-----
 
 [summary="A jactl filter predicate on body fields in Java, XML and YAML; createPredicate and createExpression via resolveLanguage",summary-hash=d1829471]
 == Usage

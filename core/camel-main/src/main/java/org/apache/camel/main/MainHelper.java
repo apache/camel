@@ -121,6 +121,10 @@ public final class MainHelper {
     }
 
     public static Properties loadEnvironmentVariablesAsProperties(String[] prefixes) {
+        return loadEnvironmentVariablesAsProperties(System.getenv(), prefixes);
+    }
+
+    static Properties loadEnvironmentVariablesAsProperties(Map<String, String> env, String[] prefixes) {
         Properties answer = new OrderedProperties();
         if (prefixes == null || prefixes.length == 0) {
             return answer;
@@ -129,16 +133,12 @@ public final class MainHelper {
         for (String prefix : prefixes) {
             final String pk = prefix.toUpperCase(Locale.US).replaceAll("[^\\w]", "-");
             final String pk2 = pk.replace('-', '_');
-            System.getenv().forEach((k, v) -> {
+            env.forEach((k, v) -> {
                 k = k.toUpperCase(Locale.US);
-                // kubernetes ENV injected services should be skipped
-                // (https://learn.microsoft.com/en-us/visualstudio/bridge/kubernetes-environment-variables#environment-variables-table)
-                boolean k8s = k.endsWith("_SERVICE_HOST") || k.endsWith("_SERVICE_PORT") || k.endsWith("_PORT")
-                        || k.contains("_PORT_");
-                if (k8s) {
-                    LOG.trace("Skipping Kubernetes Service OS environment variable: {}", k);
-                } else {
-                    if (k.startsWith(pk) || k.startsWith(pk2)) {
+                if (k.startsWith(pk) || k.startsWith(pk2)) {
+                    if (isKubernetesServiceVariable(k, v)) {
+                        LOG.trace("Skipping Kubernetes Service OS environment variable: {}", k);
+                    } else {
                         answer.put(envVariableToKey(k), v);
                     }
                 }
@@ -146,6 +146,23 @@ public final class MainHelper {
         }
 
         return answer;
+    }
+
+    /**
+     * Whether the OS environment variable is one that Kubernetes injects for a service, which should be skipped
+     * (https://kubernetes.io/docs/concepts/services-networking/service/#environment-variables).
+     * <p/>
+     * A camel-main option can have such a name too: {@code CAMEL_SERVER_PORT} is {@code camel.server.port}, and also
+     * what Kubernetes injects for a service named camel-server. Kubernetes sets it to an url, such as
+     * {@code tcp://10.0.0.11:8080}, which is never the value of a port option.
+     */
+    private static boolean isKubernetesServiceVariable(String name, String value) {
+        boolean k8s = name.endsWith("_SERVICE_HOST") || name.endsWith("_SERVICE_PORT") || name.endsWith("_PORT")
+                || name.contains("_PORT_");
+        if (k8s && MainOptionKeys.KEYS.containsKey(normalizeEnvName(name))) {
+            return value.contains("://");
+        }
+        return k8s;
     }
 
     /**

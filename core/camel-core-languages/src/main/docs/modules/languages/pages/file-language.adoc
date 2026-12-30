@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: core,java
 
-*Since Camel {since}*
-
 The File Expression Language is an extension to the
 xref:simple-language.adoc[Simple] language, adding file related capabilities.
 These capabilities are related to common use cases working with file
@@ -21,6 +19,7 @@ NOTE: The file language is merged with
 xref:simple-language.adoc[Simple] language, which means you can use all the file
 syntax directly within the simple language.
 
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the File language",summary-hash=2817f056]
 == File Language options
@@ -223,8 +222,3 @@ Of course, all this can be combined in one expression where you can
 use the xref:file-language.adoc[File Language], xref:file-language.adoc[Simple]
 and the xref:components::bean-component.adoc[Bean] language in one combined expression. This
 is pretty powerful for those common file path patterns.
-
-[summary="The File language is part of camel-core",summary-hash=faa443f5]
-== Dependencies
-
-The File language is part of *camel-core*.

@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: javascript,script
 
-*Since Camel {since}*
-
 The QuickJS language evaluates JavaScript as an xref:manual::expression.adoc[Expression] or
 xref:manual::predicate.adoc[Predicate] in Camel routes.
 
@@ -25,6 +23,8 @@ scripting APIs and Exchange bindings are different.
 
 For example, you can use QuickJS in a xref:manual::predicate.adoc[Predicate] with the
 xref:eips:choice-eip.adoc[Content-Based Router] EIP.
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the QuickJS language",summary-hash=2817f056]
 == QuickJS Options
@@ -333,22 +333,7 @@ input such as message headers or query parameters. A path taken from untrusted
 data can cause Camel to load and evaluate an unexpected JavaScript file.
 ====
 
-[summary="Maven dependency on camel-quickjs; QuickJS4J is Apache License 2.0",summary-hash=d38653c9]
+[summary="QuickJS4J is Apache License 2.0 (ASF Category A)",summary-hash=cd6101fb]
 == Dependencies
 
-To use QuickJS in your Camel routes, you need to add the dependency on
-*camel-quickjs*.
-
 QuickJS4J is licensed under Apache License 2.0 (ASF Category A).
-
-If you use Maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest release.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-quickjs</artifactId>
-  <version>x.x.x</version>
-</dependency>
-----
