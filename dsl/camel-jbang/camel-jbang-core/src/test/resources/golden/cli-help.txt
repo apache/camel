@@ -1689,8 +1689,8 @@ Options:
       --font-size=<font-size>
                             Font size in logical pixels for node text
                             Default: 12
-      --description         Prefer route description over route id in node
-                            labels
+      --description         Prefer the description over the id of a route, and
+                            over the uri of an external system, in node labels
       --metric              Whether to include live metrics (only possible for a
                             running Camel application)
                             Default: true
