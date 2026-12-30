@@ -14,6 +14,8 @@
 This component allows you to interact with http://infinispan.org/[Infinispan] distributed data grid / cache using the Hot Rod protocol.
 Infinispan is an extremely scalable, highly available key/value data store and data grid platform written in Java.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_remembering_something[Which one should I use] for caches.
+
 include::partial$component-facts.adoc[]
 
 [summary="infinispan://cacheName URI; producer and consumer use the HotRod protocol on a remote cache; the tables of options and headers",summary-hash=bd2694df]

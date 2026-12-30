@@ -13,6 +13,8 @@ The HTTP component provides HTTP-based endpoints
 for calling external HTTP resources (as a client to call external
 servers using HTTP).
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_http[Which one should I use] for HTTP.
+
 include::partial$component-facts.adoc[]
 
 [summary="The http URI with hostname, port and resourceUri; default ports 80 and 443; the tables of options and headers",summary-hash=b3cc5d7e]

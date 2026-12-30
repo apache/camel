@@ -8,9 +8,6 @@
 :tabs-sync-option:
 :category: binary
 
-*Since Camel {since}*
-
-
 Camel provides a Data Format to serialize between
 Java and the https://thrift.apache.org/[Apache Thrift].
 Apache Thrift is language-neutral and
@@ -18,6 +15,8 @@ platform-neutral, so messages produced by your Camel routes may be
 consumed by other language implementations.
 
 NOTE: Check the https://github.com/apache/thrift[Apache Thrift Implementation] for additional details.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options of the Thrift data format",summary-hash=6a8a9705]
 == Thrift Options
@@ -203,19 +202,3 @@ YAML::
             uri: mock:result
 ----
 ====
-
-[summary="The Maven dependency camel-thrift to add to pom.xml",summary-hash=201abc4b]
-== Dependencies
-
-To use Thrift in your Camel routes, you need to add a dependency on
-*camel-thrift*, which implements this data format.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-thrift</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-----

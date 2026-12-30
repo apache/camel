@@ -12,6 +12,8 @@
 The Platform HTTP is used to allow Camel to use the existing HTTP server from the runtime.
 For example, when running Camel on Spring Boot, Quarkus, or other runtimes.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_http[Which one should I use] for HTTP.
+
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]

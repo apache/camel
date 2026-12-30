@@ -31,6 +31,8 @@ you need to access the body multiple times
 Stream caching or convert the message body to
 a `String` which is safe to be re-read multiple times.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_http[Which one should I use] for HTTP.
+
 include::partial$component-facts.adoc[]
 
 [summary="The jetty:http://hostname[:port][/resourceUri][?options] URI; the tables of component and endpoint options and headers",summary-hash=44e53a69]

@@ -15,12 +15,13 @@ into a Java object; or some other representation according to the data format be
 
 image::data-format-marshal-unmarshal.svg["A data format converts the message body in both directions: marshal turns a Java object into bytes or text such as JSON, and unmarshal turns bytes or text back into a Java object."]
 
-[summary="More than 40 data formats for XML, CSV, JSON, YAML, Avro, Protobuf and more; link to the list of data formats",summary-hash=998e8bb7]
+[summary="More than 40 data formats for XML, CSV, JSON, YAML, Avro, Protobuf and more; link to the list of data formats",summary-hash=386a6043]
 == Supported data formats
 
 There are more than 40 different data formats that
 support formats such as XML, CSV, JSON, YAML, Avro, Protobuf, and many more.
 See the list of xref:components:dataformats:index.adoc[Data Formats].
+See xref:choosing.adoc#_data_formats[Which one should I use] for help to pick one.
 
 [summary="JSON data formats of several libraries: Jackson 3, Jackson 2, Gson, JSON-B and Fastjson",summary-hash=4d5c263a]
 === JSON

@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: csv
 
-*Since Camel {since}*
-
 This xref:manual::data-format.adoc[Data
 Format] uses https://www.univocity.com/pages/univocity_parsers_tutorial.html[uniVocity-parsers]
 for reading and writing three kinds of tabular data text files:
@@ -22,17 +20,7 @@ tabulation
 
 Thus, there are three data formats based on uniVocity-parsers.
 
-If you use Maven, you can add the following to your `pom.xml`,
-substituting the version number for the latest release.
-
-[source,xml]
-----------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-univocity-parsers</artifactId>
-    <version>x.x.x</version>
-</dependency>
-----------------------------------------------------
+include::partial$dataformat-facts.adoc[]
 
 [summary="Most uniVocity-parsers settings are options of the CSV, fixed-width and TSV data formats, which share common options; link to their docs",summary-hash=995f0ff0]
 == Options

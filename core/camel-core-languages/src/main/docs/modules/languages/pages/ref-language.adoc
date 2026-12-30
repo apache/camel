@@ -8,12 +8,12 @@
 :tabs-sync-option:
 :category: core
 
-*Since Camel {since}*
-
 The Ref Expression Language is really just a way to lookup a custom
 `Expression` or `Predicate` from the xref:manual:ROOT:registry.adoc[Registry].
 
 This is particular useable in XML DSLs.
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the Ref language",summary-hash=2817f056]
 == Ref Language options
@@ -75,8 +75,3 @@ In this case, the message coming from the seda:a
 endpoint will be split using a custom
 `Expression` which has the id `myExpression` in the
 xref:manual:ROOT:registry.adoc[Registry].
-
-[summary="The Ref language is part of camel-core; no extra dependency",summary-hash=f9387744]
-== Dependencies
-
-The Ref language is part of *camel-core*.

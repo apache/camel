@@ -1920,7 +1920,7 @@ known non-findings and the triage dispositions is published alongside this page
 as `security-model.yaml` (an attachment); it is a derived index for automated
 triage and this prose page remains canonical.
 
-[summary="Operator checklist: prod profile, vaults, SSLContextParameters, removeHeaders Camel*, no Java serialization, loopback management, egress limits",summary-hash=c3a7970b]
+[summary="Operator checklist: prod profile, vaults, SSLContextParameters, removeHeaders Camel*, no Java serialization, loopback management, egress limits",summary-hash=2361f8ab]
 == Deployment hardening
 
 Operators are responsible for the following. None of these are framework
@@ -1939,7 +1939,7 @@ vulnerabilities if skipped; all of them reduce the attack surface materially.
   _Configuration variants that change the model_ and the https://github.com/apache/camel/blob/main/design/security.adoc[`design/security.adoc`]
   design document for details.
 * *Resolve secrets through a vault.* Use one of the
-  xref:security.adoc#_configuration_security_using_vaults[supported backends]
+  xref:vaults.adoc[supported backends]
   (AWS Secrets Manager, AWS Systems Manager Parameter Store, Azure Key Vault,
   CyberArk Conjur, Google Secret Manager, HashiCorp Vault, IBM Secrets
   Manager, Kubernetes Secrets and ConfigMaps, Spring Cloud Config, or a SQL

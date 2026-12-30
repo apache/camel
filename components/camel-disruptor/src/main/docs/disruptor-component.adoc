@@ -51,6 +51,8 @@ joiners only get new exchanges published after they've joined.
 * When a producer blocks on a full Disruptor, it does not respond to
 thread interrupts.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_from_one_route_to_another[Which one should I use] for calls between routes.
+
 include::partial$component-facts.adoc[]
 
 [summary="The disruptor:someId URI, where someId uniquely identifies the endpoint within the CamelContext",summary-hash=e2dcb914]

@@ -8,10 +8,10 @@
 :tabs-sync-option:
 :category: xml
 
-*Since Camel {since}*
-
 JAXB is a Data Format which uses the JAXB XML marshalling standard to unmarshal an XML
 payload into Java objects or to marshal Java objects into an XML payload.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of the JAXB data format options, included from the catalog",summary-hash=6a8a9705]
 == Options
@@ -621,22 +621,4 @@ The converter marshals with pretty print. To turn it off, set the global option 
 [source,properties]
 ----
 camel.main.globalOptions[CamelJaxbPrettyPrint] = false
-----
-
-[summary="Maven dependency camel-jaxb for the JAXB data format",summary-hash=003949bf]
-== Dependencies
-
-To use JAXB in your Camel routes, you need to add a dependency on
-*camel-jaxb*, which implements this data format.
-
-If you use Maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest & greatest release.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-jaxb</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ----
