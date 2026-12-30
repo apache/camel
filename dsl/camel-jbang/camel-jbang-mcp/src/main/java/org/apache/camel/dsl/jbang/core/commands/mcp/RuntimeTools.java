@@ -59,6 +59,8 @@ public class RuntimeTools {
             = "Name or PID of the Camel process. Leave empty to auto-detect: the only Camel process running, else the"
               + " only one with chaos switched on";
 
+    private static final String RECORDING_DIRECTORY_DESC = "Project directory (default: where the integration runs)";
+
     private static final Set<String> MEMORY_LEAK_COMMANDS = Set.of("start", "stop", "status", "query", "compare");
     private static final int SINGLE_DEFAULT_DURATION = 60;
     private static final int DUAL_DEFAULT_DURATION = 30;
@@ -720,6 +722,75 @@ public class RuntimeTools {
     public JsonObject camel_runtime_trace_dump(
             @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid) {
         return delegateToRegistry("trace_control", nameOrPid, Map.of("action", "dump"));
+    }
+
+    @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
+          description = """
+                  Record the messages of a route of the running Camel application to a new folder (as camel trace --save \
+                  --with-reply), with what the route answered, and what it sent to external systems and got back. Replay \
+                  them after a change with camel_runtime_replay. It takes the messages traced so far, oldest first: turn \
+                  tracing on (camel_runtime_trace) and send the messages first. Or give seconds to record the messages \
+                  that come in from outside in that time. The files have real data: do not commit them.""")
+    public JsonObject camel_runtime_record(
+            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
+            @ToolArg(description = "The id of the route") String routeId,
+            @ToolArg(description = "The folder to write to, relative to the directory, without messages (default: a new"
+                                   + " one, such as recordings/orders)",
+                     required = false) String folder,
+            @ToolArg(description = RECORDING_DIRECTORY_DESC, required = false) String directory,
+            @ToolArg(description = "The most messages to record (default 20, at most 999)", required = false) Integer count,
+            @ToolArg(description = "How long to wait for messages (default 0, at most 120). Tracing is turned on for that"
+                                   + " time",
+                     required = false) Integer seconds,
+            @ToolArg(description = "Hide the values of sensitive headers, such as Authorization (default true). Give false"
+                                   + " only when the user agrees: the files then have the secrets",
+                     required = false) Boolean mask) {
+        return delegateToRegistry("record_messages", nameOrPid,
+                given("routeId", routeId, "folder", folder, "directory", directory, "count", count, "seconds", seconds,
+                        "mask", mask));
+    }
+
+    @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = true, openWorldHint = false),
+          description = """
+                  Send recorded messages to a route of the running Camel application again, one after the other, and \
+                  compare what the route answers and sends to external systems with the recording (as camel cmd replay): \
+                  how many are the same or different, and the differences. Use it after a change of the route. The \
+                  external systems must be stubbed (camel_run with stub), and then answer what was recorded; else it \
+                  refuses and says what to stub.""")
+    public JsonObject camel_runtime_replay(
+            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
+            @ToolArg(description = "The route to send to: its id, or the endpoint it starts from") String routeId,
+            @ToolArg(description = "The folder with the recording, relative to the directory") String folder,
+            @ToolArg(description = RECORDING_DIRECTORY_DESC, required = false) String directory,
+            @ToolArg(description = "Which messages, such as 003, or 001,021-040 (default all). One message gives its"
+                                   + " differences in full",
+                     required = false) String messages,
+            @ToolArg(description = "What is different each time, comma-separated: the path of a value in JSON such as"
+                                   + " /createdAt or /items/*/id, a header such as header:orderTime, or calls to compare"
+                                   + " the answers only",
+                     required = false) String ignore,
+            @ToolArg(description = "How long a stub waits before it answers: recorded (default, as long as the real system"
+                                   + " took), none for a faster replay, or a factor such as 0.5",
+                     required = false) String delay,
+            @ToolArg(description = "How long to wait for the answer to a message, in millis (default 20000)",
+                     required = false) Integer timeout) {
+        return delegateToRegistry("replay_messages", nameOrPid,
+                given("routeId", routeId, "folder", folder, "directory", directory, "messages", messages,
+                        "ignore", ignore, "delay", delay, "timeout", timeout));
+    }
+
+    /** The arguments the call gave, by name, as the shared tools take them. */
+    static Map<String, String> given(Object... namesAndValues) {
+        Map<String, String> args = new HashMap<>();
+        for (int i = 0; i + 1 < namesAndValues.length; i += 2) {
+            Object value = namesAndValues[i + 1];
+            if (value != null && !value.toString().isBlank()) {
+                args.put(namesAndValues[i].toString(), value.toString());
+            }
+        }
+        return args;
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
