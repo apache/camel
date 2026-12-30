@@ -31,11 +31,9 @@ function addExternalEndpoints(nodes, edges, data) {
     const ext = data.externalEndpoints;
     if (!ext) return;
     for (const ep of ext) {
-        const colonIdx = ep.uri.indexOf(':');
-        const desc = colonIdx > 0 ? ep.uri.substring(colonIdx + 1) : ep.uri;
         nodes.push({
             routeId: ep.id,
-            description: desc,
+            description: ep.description ?? null,
             from: ep.uri,
             fromScheme: ep.scheme,
             nodeType: ep.direction === 'in' ? 'external-in' : 'external-out',
@@ -74,7 +72,6 @@ function expandExternalEdges(nodes, edges) {
             routeId: 'ext-' + idx++,
             from: uri,
             nodeType: 'external',
-            description: colonIdx > 0 ? uri.substring(colonIdx + 1) : uri,
             fromScheme: colonIdx > 0 ? uri.substring(0, colonIdx) : undefined,
             exchangesTotal: 0,
             exchangesFailed: 0,
@@ -824,15 +821,17 @@ class CamelTopologyDiagram extends HTMLElement {
             const metricWidth = measureWidth(metricText, 9, fontFamily) ?? 36;
             labelMax = NODE_W - 8 - metricWidth - 6 - 30;
         }
-        const fullLabel = ext ? node.from : (node.description ?? node.routeId);
+        const fullLabel = node.description ?? (ext ? node.from : node.routeId);
         const label = fitText(fullLabel, labelMax, 11, false, fontFamily);
         const subLabel = ext ? null : fitText(node.from, NODE_W - 38, 9, true, fontFamily);
 
         // Only attach a hover tooltip when text was actually trimmed (the label ends with the ellipsis, or the
         // parenthesised sub-label ends with one). Show the full description and the full from-uri.
-        const trimmed = label.endsWith('…') || (!!subLabel && subLabel.endsWith('…)'));
+        // An external system with a description always has one, as its uri is not in the box.
+        const describedExt = ext && !!node.description;
+        const trimmed = describedExt || label.endsWith('…') || (!!subLabel && subLabel.endsWith('…)'));
         let titleText = trimmed ? (fullLabel ?? '') : null;
-        if (titleText != null && !ext && node.from) {
+        if (titleText != null && (!ext || describedExt) && node.from) {
             titleText += `\n(${node.from})`;
         }
         const title = titleText != null ? `<title>${esc(titleText)}</title>` : '';

@@ -78,6 +78,7 @@ public class RouteTopologyDevConsole extends AbstractDevConsole {
             @Metadata(description = "The endpoint scheme") String scheme,
             @Metadata(description = "in when the route consumes from the external system, out when it sends to it") String direction,
             @Metadata(description = "The ID of the route that uses the endpoint") String routeId,
+            @Metadata(description = "The description of the EIP that sends to the endpoint, or of the from of the route (only present when it has one)") String description,
             @Metadata(description = "Total number of exchanges (only present when metrics were requested and available)") Long exchangesTotal,
             @Metadata(description = "Number of failed exchanges (only present when metrics were requested and available)") Long exchangesFailed) {
     }
@@ -168,8 +169,9 @@ public class RouteTopologyDevConsole extends AbstractDevConsole {
         if (external && !result.externalEndpoints().isEmpty()) {
             sb.append(String.format("%nExternal Endpoints:%n"));
             for (TopologyExternalEndpoint ep : result.externalEndpoints()) {
-                sb.append(String.format("  [%s] %s (%s) route=%s%n",
-                        ep.direction(), ep.uri(), ep.scheme(), ep.routeId()));
+                sb.append(String.format("  [%s] %s (%s) route=%s%s%n",
+                        ep.direction(), ep.uri(), ep.scheme(), ep.routeId(),
+                        ep.description() != null ? " - " + ep.description() : ""));
             }
         }
 
@@ -243,7 +245,8 @@ public class RouteTopologyDevConsole extends AbstractDevConsole {
                 }
 
                 externalEndpoints.add(new ExternalEndpointEntry(
-                        ep.id(), ep.uri(), ep.scheme(), ep.direction(), ep.routeId(), exchangesTotal, exchangesFailed));
+                        ep.id(), ep.uri(), ep.scheme(), ep.direction(), ep.routeId(), ep.description(), exchangesTotal,
+                        exchangesFailed));
             }
         }
 

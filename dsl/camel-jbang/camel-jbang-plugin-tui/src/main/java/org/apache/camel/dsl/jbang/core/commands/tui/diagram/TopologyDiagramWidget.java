@@ -151,6 +151,13 @@ public class TopologyDiagramWidget implements Widget {
         return ai != null && !ai.isBlank() ? AI_MARK + ai : null;
     }
 
+    /** Whether an external system shows its description instead of its uri. */
+    private boolean describedSystem(TopologyLayoutNode node) {
+        // a system between two routes (external) has the path of its uri as description
+        return showDescription && !"external".equals(node.nodeType)
+                && node.description != null && !node.description.isBlank();
+    }
+
     /** A description as a box shows it: at most two lines, cut with an ellipsis. */
     private List<String> labelLines(String label) {
         List<String> wrapped = wrapText(label, boxWidth - 4);
@@ -174,8 +181,9 @@ public class TopologyDiagramWidget implements Widget {
     private TextLines textLines(TopologyLayoutNode node, boolean ext) {
         String line1;
         String ai = aiDescription(node);
+        boolean describedSystem = ext && describedSystem(node);
         if (ext) {
-            line1 = node.from;
+            line1 = describedSystem ? node.description : node.from;
         } else if (ai != null) {
             line1 = ai;
         } else if (showDescription && node.description != null && !node.description.isBlank()) {
@@ -186,7 +194,7 @@ public class TopologyDiagramWidget implements Widget {
         // a route in the error frame needs no group tag: the frame says what it is
         NodeLine tag = ext || node.routeId == null || inFrame(node) ? null : groupTags.get(node.routeId);
 
-        List<String> lines = new ArrayList<>(wrapText(line1, boxWidth - 4));
+        List<String> lines = new ArrayList<>(describedSystem ? labelLines(line1) : wrapText(line1, boxWidth - 4));
         int aiLines = ai != null ? lines.size() : 0;
         int idLine = -1;
         boolean labelled = !ext && !line1.equals(node.routeId);
@@ -798,14 +806,7 @@ public class TopologyDiagramWidget implements Widget {
         if (own != null) {
             return 2 + own.size();
         }
-        if (isExternal(node)) {
-            int lines = 1;
-            if (showMetrics && node.exchangesTotal > 0) {
-                lines++;
-            }
-            return 2 + lines;
-        }
-        return 2 + textLines(node, false).lines().size();
+        return 2 + textLines(node, isExternal(node)).lines().size();
     }
 
     private void setChar(Buffer buffer, Rect area, int gridRow, int gridCol, char ch, Style style) {
