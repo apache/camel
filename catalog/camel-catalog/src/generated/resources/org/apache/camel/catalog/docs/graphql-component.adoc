@@ -15,6 +15,60 @@ include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
+[summary="accessToken, or username and password, on the graphql endpoint; Java, XML and YAML; statusCode 401; a query that ends with two braces and a placeholder",summary-hash=42accd26]
+== Connect and log in
+
+The login is on the endpoint. The component has no options for it. Keep the token in `application.properties`, and refer to it:
+
+[source,properties]
+----
+graphql.token = {{env:GRAPHQL_TOKEN}}
+----
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:books")
+    .to("graphql:https://api.example.com/graphql?accessToken=RAW({{graphql.token}})&query={ books { id } }");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:books"/>
+    <to uri="graphql:https://api.example.com/graphql?accessToken=RAW({{graphql.token}})&amp;query={ books { id } }"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:books
+      steps:
+        - to:
+            uri: graphql:https://api.example.com/graphql
+            parameters:
+              accessToken: "{{graphql.token}}"
+              query: "{ books { id } }"
+----
+====
+
+For a user name and password, set `username` and `password` in place of `accessToken`. They are sent only after the server has asked for them, so the server
+sees each request twice.
+
+With a wrong login, or without one, the message fails with `HTTP operation failed ... with statusCode: 401`.
+
+NOTE: Write a space between the braces at the end of the query, as here. When the endpoint also has a property placeholder, Camel takes `}}` for the end
+of one, and the route fails with `Missing {{ from the text`.
+
 [summary="Body is the query when query, queryFile, queryHeader are unset; a Map body gives the variables; response is the JSON String, errors do not fail",summary-hash=8ff1aa1d]
 == Message Body
 
