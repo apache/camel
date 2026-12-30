@@ -221,6 +221,14 @@ const SPACED_ARITHMETIC = new RegExp('\\s+(?:\\*\\*|[-+*/%]=?)\\s*(?:[-+]?' + NU
 const GLUED_ARITHMETIC = new RegExp('[+*](?:' + NUMBER + '(?=[-+*/%\\s]|$)|\\$\\{|body$|(\\w+)[.(\\[])|[-+*/%]=?\\s+'
   + NUMBER + '(?=\\s|$)|(?:\\+\\+|--)$', 'y');
 
+// Names from older Camel versions or other languages, which SimpleSyntaxHints.ALIASES of the Java parser knows too
+const ALIASES = ['property', 'var', 'prop', 'json', 'upper', 'toUpperCase', 'lower', 'toLowerCase', 'padding', 'now',
+  'timestamp', 'avg', 'count'];
+
+function isKnownFunction(name) {
+  return name in FUNCTIONS || ALIASES.includes(name);
+}
+
 // The index where arithmetic starts, as SimpleSyntaxHints.arithmeticIndex of the Java parser finds it, or -1
 function arithmeticIndex(text) {
   const top = topLevel(text);
@@ -236,7 +244,7 @@ function arithmeticIndex(text) {
       const pattern = space ? SPACED_ARITHMETIC : GLUED_ARITHMETIC;
       pattern.lastIndex = i;
       const m = pattern.exec(text);
-      if (m && (m[1] === undefined || m[1] in FUNCTIONS)) return i;
+      if (m && (m[1] === undefined || isKnownFunction(m[1]))) return i;
     }
     if (!space) before = text[i];
   }
@@ -250,7 +258,7 @@ function arithmeticHint(part) {
   const at = arithmeticIndex(part);
   if (at <= 0) return null;
   const head = part.substring(0, at).trim();
-  const known = head.startsWith('${') || extractBaseName(head) in FUNCTIONS;
+  const known = head.startsWith('${') || isKnownFunction(extractBaseName(head));
   // the name is unknown too, which is another message
   if (!known && /^[\w\s]+$/.test(head)) return null;
   const fn = !known ? '${header.x}' : head.startsWith('${') ? head : '${' + head + '}';

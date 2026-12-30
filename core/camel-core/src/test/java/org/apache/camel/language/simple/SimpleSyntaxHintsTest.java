@@ -530,7 +530,9 @@ public class SimpleSyntaxHintsTest extends ExchangeTestSupport {
                 "${uppercase(${header.total + 1})}", "${uppercase('${header.total + 1}')}",
                 "${uppercase(\"${header.total + 1}\")}", "${sum(${header.total + 1},2)}",
                 "${uppercase(${lowercase(${header.total + 1})})}",
-                "${iif(${header.x} > 5,${header.total + 1},0)}", "${${header.x} > 5 ? ${header.total + 1} : 0}")) {
+                "${iif(${header.x} > 5,${header.total + 1},0)}", "${${header.x} > 5 ? ${header.total + 1} : 0}",
+                "${uppercase(${header.x > 0 ? header.total + 1 : 0})}",
+                "${uppercase(${header.x > 0 ? 0 : header.total + 1})}")) {
             assertThat(expressionError(text)).as(text).contains("${sum(${header.total},1)}").doesNotContain(GENERAL_HINT);
         }
     }
@@ -593,9 +595,15 @@ public class SimpleSyntaxHintsTest extends ExchangeTestSupport {
         exchange.getIn().setHeader("key", "x + 1");
         exchange.getIn().setHeader("x + 1", "named");
         assertEquals("named", evaluate("${header.${header.key}}"));
+        exchange.getIn().setHeader("key", "c++");
+        exchange.getIn().setHeader("c++", "language");
+        assertEquals("language", evaluate("${header.${header.key}}"));
         // also when the value would close the quote and the parenthesis around it
         exchange.getIn().setHeader("key", "a') - b ('c");
         assertEquals("A') - B ('C", evaluate("${uppercase('${header.key}')}"));
+        // and text in quotes as a value of a ternary in a nested function
+        exchange.getIn().setHeader("x", 5);
+        assertEquals("A + 1", evaluate("${uppercase(${header.x > 0 ? 'a + 1' : 'b'})}"));
     }
 
     @Test

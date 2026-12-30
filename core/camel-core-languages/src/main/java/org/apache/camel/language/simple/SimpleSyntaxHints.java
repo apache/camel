@@ -259,8 +259,9 @@ public final class SimpleSyntaxHints {
 
     /**
      * As {@link #arithmeticInside(String)}, for the text of a function as it is written, which may be a predicate, or
-     * have a ternary or elvis operator: each side of an operator is checked on its own. What follows ? or ?: is a
-     * value, which may be plain text, so it is not checked.
+     * have a ternary or elvis operator: each side of an operator, and each value of a ternary, is checked on its own.
+     * The value after ?: is not checked, nor is a value of a ternary in quotes, or one in a function that has a nested
+     * function, as it may be plain text.
      */
     public static String arithmeticWritten(String text) {
         if (hasPrefix(text)) {
@@ -269,22 +270,30 @@ public final class SimpleSyntaxHints {
         boolean[] top = topLevel(text);
         int from = 0;
         int word = 0;
+        boolean ternary = false;
         for (int i = 0; i < text.length(); i++) {
             if (!top[i] || !Character.isWhitespace(text.charAt(i))) {
                 continue;
             }
             String operator = text.substring(word, i);
-            boolean value = "?".equals(operator) || "?:".equals(operator);
-            if (value || PREDICATE_WORDS.contains(operator)) {
-                String hint = arithmeticSide(text.substring(from, word).strip());
-                if (hint != null || value) {
+            boolean question = "?".equals(operator);
+            boolean last = "?:".equals(operator) || question && text.contains("${");
+            if (last || question || ternary && ":".equals(operator) || PREDICATE_WORDS.contains(operator)) {
+                String hint = arithmeticPart(text.substring(from, word).strip(), ternary);
+                if (hint != null || last) {
                     return hint;
                 }
+                ternary |= question;
                 from = i + 1;
             }
             word = i + 1;
         }
-        return arithmeticSide(text.substring(from).strip());
+        return arithmeticPart(text.substring(from).strip(), ternary);
+    }
+
+    /** One side of an operator, or a value of a ternary, which is text when it is in quotes. */
+    private static String arithmeticPart(String text, boolean value) {
+        return value && text.matches("(?s)(['\"]).*\\1") ? null : arithmeticSide(text);
     }
 
     /** One side of an operator: a function, which may be negated, or a group in parentheses. */
