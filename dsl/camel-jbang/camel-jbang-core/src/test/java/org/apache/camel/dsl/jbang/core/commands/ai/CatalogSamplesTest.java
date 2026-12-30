@@ -224,9 +224,12 @@ public class CatalogSamplesTest {
         assertThat(o.getString("placement")).contains("step");
         assertThat(((JsonObject) ((JsonArray) o.get("samples")).get(0)).getString("yaml")).contains("onFallback");
 
+        // a part whose page has examples gives these, and still says what it is a part of
         o = CatalogSamples.sample("onFallback", 1);
-        assertThat(o.getString("name")).isEqualTo("circuitBreaker");
+        assertThat(o.getString("name")).isEqualTo("onFallback");
         assertThat(o.getString("partOf")).isEqualTo("circuitBreaker");
+        assertThat(o.getString("placement")).contains("written inside circuitBreaker");
+        assertThat(yaml(o, 0)).contains("circuitBreaker:", "onFallback:");
     }
 
     @Test
@@ -257,8 +260,11 @@ public class CatalogSamplesTest {
         assertThat((JsonArray) dedup.get("samples")).isNotEmpty();
         assertThat(CatalogSamples.sample(catalog, "rate-limit", 1).getString("name")).isEqualTo("throttle");
         assertThat(CatalogSamples.sample(catalog, "router", 1).getString("name")).isEqualTo("choice");
-        // an aliased part of an EIP shows the whole
-        assertThat(CatalogSamples.sample(catalog, "fallback", 1).getString("name")).isEqualTo("circuitBreaker");
+        // an aliased part of an EIP shows the part inside the whole
+        JsonObject fallback = CatalogSamples.sample(catalog, "fallback", 1);
+        assertThat(fallback.getString("name")).isEqualTo("onFallback");
+        assertThat(fallback.getString("placement")).contains("written inside circuitBreaker");
+        assertThat(yaml(fallback, 0)).contains("circuitBreaker:", "onFallback:");
         // an exact name says nothing about a match
         assertThat(CatalogSamples.sample(catalog, "multicast", 1).get("note")).isNull();
         // without a catalog only the shipped names and intents resolve

@@ -932,6 +932,11 @@ public final class CatalogSamples {
         if (owner != null) {
             return "the settings of " + owner + ": written inside " + owner + " as " + key + ":, not as a step";
         }
+        // a part whose page has examples of its own, such as onFallback, is still not a step
+        String partOf = PART_OF.get(key);
+        if (partOf != null) {
+            return partOfPlacement(partOf);
+        }
         return "a step inside the steps of a route (or of another EIP)";
     }
 
@@ -948,13 +953,17 @@ public final class CatalogSamples {
         }
         String partOf = PART_OF.get(name);
         if (partOf != null) {
-            return "a part of " + partOf + ": written inside " + partOf + ", not as a step of its own";
+            return partOfPlacement(partOf);
         }
         String label = model.getLabel() != null ? model.getLabel() : "";
         if (model.isInput() && !List.of(label.split(",")).contains("rest")) {
             return placement(name);
         }
         return null;
+    }
+
+    private static String partOfPlacement(String partOf) {
+        return "a part of " + partOf + ": written inside " + partOf + ", not as a step of its own";
     }
 
     /**
@@ -1034,7 +1043,7 @@ public final class CatalogSamples {
 
     /**
      * Resolves a user given name through the catalog's EIP models: an alias (fan-out, dedup, rate-limit) or a word of
-     * the title, then the EIP an aliased part belongs to (fallback is a part of circuitBreaker).
+     * the title, then the EIP an aliased part without samples belongs to.
      */
     static String resolveAlias(CamelCatalog catalog, String given) {
         if (catalog == null) {
