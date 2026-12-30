@@ -2331,7 +2331,8 @@ public abstract class BaseMainSupport extends BaseService {
             String value = clusterProperties.getProperty(key);
             int dot = key.indexOf('.');
             if (dot > 0) {
-                String type = key.substring(0, dot);
+                // the keys have been turned into camel case, but the type is a name with dashes (jgroups-raft)
+                String type = StringHelper.camelCaseToDash(key.substring(0, dot));
                 String option = key.substring(dot + 1);
                 byType.computeIfAbsent(type, k -> new OrderedLocationProperties())
                         .put(loc, optionKey(option), value);
