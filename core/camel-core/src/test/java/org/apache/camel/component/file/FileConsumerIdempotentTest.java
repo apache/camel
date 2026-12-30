@@ -34,10 +34,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * Unit test for the idempotent=true option.
  */
 public class FileConsumerIdempotentTest extends ContextTestSupport {
-    // write through a temp file in a sub directory and rename it, so the consumer never polls a partly written file
-    // (it would add an idempotent key with a wrong size)
-    protected static final String PRODUCER_OPTIONS = "?tempFileName=tmp/${file:name}";
-
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -50,7 +46,7 @@ public class FileConsumerIdempotentTest extends ContextTestSupport {
 
     @Test
     public void testIdempotent() throws Exception {
-        template.sendBodyAndHeader(fileUri(PRODUCER_OPTIONS), "Hello World", Exchange.FILE_NAME, "report.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "report.txt");
 
         // consume the file the first time
         MockEndpoint mock = getMockEndpoint("mock:result");

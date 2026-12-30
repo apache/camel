@@ -36,7 +36,7 @@ public class FileConsumePollEnrichFileTest extends ContextTestSupport {
         mock.expectedFileExists(testFile("enrich/.done/AAA.fin"));
         mock.expectedFileExists(testFile("enrichdata/.done/AAA.dat"));
 
-        template.sendBodyAndHeader(fileUri("enrich"), "Start", Exchange.FILE_NAME,
+        template.sendBodyAndHeader(atomicFileUri("enrich"), "Start", Exchange.FILE_NAME,
                 "AAA.fin");
 
         // Wait for the file consumer to pick up the trigger file before writing
@@ -46,7 +46,7 @@ public class FileConsumePollEnrichFileTest extends ContextTestSupport {
                 .until(() -> getMockEndpoint("mock:start").getReceivedCounter() >= 1);
 
         log.info("Writing enrichdata file");
-        template.sendBodyAndHeader(fileUri("enrichdata"), "Big file",
+        template.sendBodyAndHeader(atomicFileUri("enrichdata"), "Big file",
                 Exchange.FILE_NAME, "AAA.dat");
         log.info("... write done");
 

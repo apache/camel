@@ -38,8 +38,8 @@ public class FileConsumeHiddenFilesTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceivedInAnyOrder("Report 123", "Hidden report 123");
 
-        template.sendBodyAndHeader(fileUri(), "Report 123", Exchange.FILE_NAME, "report.txt");
-        template.sendBodyAndHeader(fileUri(), "Hidden report 123", Exchange.FILE_NAME, ".report.hidden");
+        template.sendBodyAndHeader(atomicFileUri(), "Report 123", Exchange.FILE_NAME, "report.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hidden report 123", Exchange.FILE_NAME, ".report.hidden");
 
         assertMockEndpointsSatisfied();
 

@@ -34,9 +34,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Unit test for the FileRenameStrategy using preMove and move options
  */
 public class FileConsumerBeginAndCommitRenameStrategyTest extends ContextTestSupport {
-    // write through a temp file in a sub directory and rename it, so the consumer never polls a partly written (empty) file
-    private static final String PRODUCER_OPTIONS = "?tempFileName=tmp/${file:name}";
-
     @Test
     public void testRenameSuccess() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:report");
@@ -44,7 +41,7 @@ public class FileConsumerBeginAndCommitRenameStrategyTest extends ContextTestSup
         mock.expectedBodiesReceived("Hello Paris");
         mock.expectedFileExists(testFile("done/paris.txt"), "Hello Paris");
 
-        template.sendBodyAndHeader(fileUri("reports" + PRODUCER_OPTIONS), "Hello Paris", Exchange.FILE_NAME, "paris.txt");
+        template.sendBodyAndHeader(atomicFileUri("reports"), "Hello Paris", Exchange.FILE_NAME, "paris.txt");
 
         mock.assertIsSatisfied();
     }

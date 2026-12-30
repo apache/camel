@@ -56,7 +56,7 @@ public class GenericFileConverterTest extends ContextTestSupport {
         mock.expectedMessageCount(1);
         mock.message(0).body().isInstanceOf(File.class);
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
 
         assertTrue(mock.await(10, TimeUnit.SECONDS), "Timed out waiting for mock endpoint");
         assertMockEndpointsSatisfied();
@@ -77,7 +77,7 @@ public class GenericFileConverterTest extends ContextTestSupport {
         mock.message(0).body().isInstanceOf(String.class);
         mock.message(0).body().isEqualTo("Hello World");
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
 
         assertTrue(mock.await(10, TimeUnit.SECONDS), "Timed out waiting for mock endpoint");
         assertMockEndpointsSatisfied();
@@ -98,7 +98,7 @@ public class GenericFileConverterTest extends ContextTestSupport {
         mock.message(0).body().isInstanceOf(byte[].class);
         mock.message(0).body(String.class).isEqualTo("Hello World");
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
 
         assertTrue(mock.await(10, TimeUnit.SECONDS), "Timed out waiting for mock endpoint");
         assertMockEndpointsSatisfied();
@@ -119,7 +119,7 @@ public class GenericFileConverterTest extends ContextTestSupport {
         mock.message(0).body().isInstanceOf(Serializable.class);
         mock.message(0).body(String.class).isEqualTo("Hello World");
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
 
         assertTrue(mock.await(10, TimeUnit.SECONDS), "Timed out waiting for mock endpoint");
         assertMockEndpointsSatisfied();
@@ -140,7 +140,7 @@ public class GenericFileConverterTest extends ContextTestSupport {
         mock.message(0).body().isInstanceOf(InputStream.class);
         mock.message(0).body(String.class).isEqualTo("Hello World");
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
 
         assertTrue(mock.await(10, TimeUnit.SECONDS), "Timed out waiting for mock endpoint");
         assertMockEndpointsSatisfied();
@@ -167,7 +167,7 @@ public class GenericFileConverterTest extends ContextTestSupport {
         mock.message(0).body().isInstanceOf(InputStreamCache.class);
         mock.message(0).body(String.class).isEqualTo("Hello World");
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
 
         assertTrue(mock.await(10, TimeUnit.SECONDS), "Timed out waiting for mock endpoint");
         assertMockEndpointsSatisfied();
@@ -199,7 +199,7 @@ public class GenericFileConverterTest extends ContextTestSupport {
         mock.message(0).body().isInstanceOf(BufferedInputStream.class);
         mock.message(0).body(String.class).isEqualTo("Hello World");
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, TEST_FILE_NAME);
 
         assertTrue(mock.await(10, TimeUnit.SECONDS), "Timed out waiting for mock endpoint");
         assertMockEndpointsSatisfied();

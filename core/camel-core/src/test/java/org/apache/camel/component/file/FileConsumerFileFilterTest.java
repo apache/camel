@@ -40,7 +40,7 @@ public class FileConsumerFileFilterTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(0);
 
-        template.sendBodyAndHeader(fileUri(), "This is a file to be filtered",
+        template.sendBodyAndHeader(atomicFileUri(), "This is a file to be filtered",
                 Exchange.FILE_NAME,
                 "skipme.txt");
 
@@ -53,11 +53,11 @@ public class FileConsumerFileFilterTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceived("Hello World");
 
-        template.sendBodyAndHeader(fileUri(), "This is a file to be filtered",
+        template.sendBodyAndHeader(atomicFileUri(), "This is a file to be filtered",
                 Exchange.FILE_NAME,
                 "skipme.txt");
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME,
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME,
                 "hello.txt");
 
         mock.assertIsSatisfied();

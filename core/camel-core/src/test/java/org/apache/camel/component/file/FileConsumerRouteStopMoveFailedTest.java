@@ -162,7 +162,7 @@ public class FileConsumerRouteStopMoveFailedTest extends ContextTestSupport {
             }
         });
         context.start();
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
 
         await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> assertFileExists(testFile("error/hello.txt")));
         assertFileNotExists(testFile("hello.txt"));
@@ -214,7 +214,7 @@ public class FileConsumerRouteStopMoveFailedTest extends ContextTestSupport {
             }
         });
         FileEndpoint endpoint = (FileEndpoint) context.getRoute("foo").getEndpoint();
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
         assertTrue(started.await(20, TimeUnit.SECONDS), "the file must be in flight");
         String name = testFile("hello.txt").toFile().getPath();
 
@@ -428,7 +428,7 @@ public class FileConsumerRouteStopMoveFailedTest extends ContextTestSupport {
     }
 
     private void cutOff(String routeId) throws Exception {
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
         assertTrue(started.await(20, TimeUnit.SECONDS), "the file must be in flight");
 
         // the exchange is still in flight at the timeout, so the stop is forced

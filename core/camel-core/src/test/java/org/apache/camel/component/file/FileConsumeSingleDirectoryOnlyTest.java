@@ -32,9 +32,9 @@ public class FileConsumeSingleDirectoryOnlyTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceivedInAnyOrder("Hello World", "Bye World");
 
-        template.sendBodyAndHeader(fileUri("2008"), "2008 Report", Exchange.FILE_NAME, "report2008.txt");
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "report.txt");
-        template.sendBodyAndHeader(fileUri(), "Bye World", Exchange.FILE_NAME, "report2.txt");
+        template.sendBodyAndHeader(atomicFileUri("2008"), "2008 Report", Exchange.FILE_NAME, "report2008.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "report.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Bye World", Exchange.FILE_NAME, "report2.txt");
 
         assertMockEndpointsSatisfied();
     }

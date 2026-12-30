@@ -42,7 +42,7 @@ public class FileConsumerFailureHandledTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:valid");
         mock.expectedBodiesReceived("Hello Paris");
 
-        template.sendBodyAndHeader(fileUri(), "Paris", Exchange.FILE_NAME, "paris.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Paris", Exchange.FILE_NAME, "paris.txt");
         mock.assertIsSatisfied(2000);
 
         oneExchangeDone.matchesWaitTime();
@@ -56,7 +56,7 @@ public class FileConsumerFailureHandledTest extends ContextTestSupport {
         // we get the original input so its not Hello London but only London
         mock.expectedBodiesReceived("London");
 
-        template.sendBodyAndHeader(fileUri(), "London", Exchange.FILE_NAME, "london.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "London", Exchange.FILE_NAME, "london.txt");
         mock.assertIsSatisfied(2000);
 
         oneExchangeDone.matchesWaitTime();
@@ -71,7 +71,7 @@ public class FileConsumerFailureHandledTest extends ContextTestSupport {
         // we get the original input so its not Hello London but only London
         mock.expectedBodiesReceived("Dublin");
 
-        template.sendBodyAndHeader(fileUri(), "Dublin", Exchange.FILE_NAME, "dublin.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Dublin", Exchange.FILE_NAME, "dublin.txt");
         mock.assertIsSatisfied(2000);
 
         oneExchangeDone.matchesWaitTime();
@@ -86,7 +86,7 @@ public class FileConsumerFailureHandledTest extends ContextTestSupport {
         // we get the original input so its not Hello London but only London
         mock.expectedBodiesReceived("Madrid");
 
-        template.sendBodyAndHeader(fileUri(), "Madrid", Exchange.FILE_NAME, "madrid.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Madrid", Exchange.FILE_NAME, "madrid.txt");
         mock.assertIsSatisfied(2000);
 
         oneExchangeDone.matchesWaitTime();

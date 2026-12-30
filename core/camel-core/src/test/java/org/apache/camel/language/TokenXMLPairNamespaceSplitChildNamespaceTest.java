@@ -41,7 +41,7 @@ public class TokenXMLPairNamespaceSplitChildNamespaceTest extends ContextTestSup
                 .isEqualTo("<order id=\"4\" xmlns:foo=\"http:foo.com\" xmlns=\"http:acme.com\">DSL in Action</order>");
 
         String body = createBody();
-        template.sendBodyAndHeader(fileUri("pair"), body, Exchange.FILE_NAME, "orders.xml");
+        template.sendBodyAndHeader(atomicFileUri("pair"), body, Exchange.FILE_NAME, "orders.xml");
 
         assertMockEndpointsSatisfied();
     }
@@ -61,7 +61,7 @@ public class TokenXMLPairNamespaceSplitChildNamespaceTest extends ContextTestSup
                 .isEqualTo("<order id=\"4\" xmlns:foo=\"http:foo.com\" xmlns=\"http:acme.com\">DSL in Action</order>");
 
         String body = createBody();
-        template.sendBodyAndHeader(fileUri("pair2"), body, Exchange.FILE_NAME, "orders.xml");
+        template.sendBodyAndHeader(atomicFileUri("pair2"), body, Exchange.FILE_NAME, "orders.xml");
 
         assertMockEndpointsSatisfied();
     }

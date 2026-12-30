@@ -51,13 +51,13 @@ public class FileConsumerDirectoryFilterTest extends ContextTestSupport {
         mock.expectedMessageCount(1);
         mock.expectedBodiesReceived("Hello World");
 
-        template.sendBodyAndHeader(fileUri("skipDir/"), "This is a file to be filtered",
+        template.sendBodyAndHeader(atomicFileUri("skipDir/"), "This is a file to be filtered",
                 Exchange.FILE_NAME, "skipme.txt");
 
-        template.sendBodyAndHeader(fileUri("skipDir2/"), "This is a file to be filtered",
+        template.sendBodyAndHeader(atomicFileUri("skipDir2/"), "This is a file to be filtered",
                 Exchange.FILE_NAME, "skipme.txt");
 
-        template.sendBodyAndHeader(fileUri("okDir/"), "Hello World", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri("okDir/"), "Hello World", Exchange.FILE_NAME, "hello.txt");
 
         mock.assertIsSatisfied();
 

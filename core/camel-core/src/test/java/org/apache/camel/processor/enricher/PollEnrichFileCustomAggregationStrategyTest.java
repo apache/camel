@@ -38,14 +38,14 @@ public class PollEnrichFileCustomAggregationStrategyTest extends ContextTestSupp
         mock.expectedFileExists(testFile("enrich/.done/AAA.fin"));
         mock.expectedFileExists(testFile("enrichdata/.done/AAA.dat"));
 
-        template.sendBodyAndHeader(fileUri("enrich"), "Start",
+        template.sendBodyAndHeader(atomicFileUri("enrich"), "Start",
                 Exchange.FILE_NAME, "AAA.fin");
 
         context.getRouteController().startAllRoutes();
 
         assertTrue(getMockEndpoint("mock:start").await(10, TimeUnit.SECONDS), "Timed out waiting for mock:start");
         log.info("mock:start satisfied, writing enrichdata file");
-        template.sendBodyAndHeader(fileUri("enrichdata"), "Big file",
+        template.sendBodyAndHeader(atomicFileUri("enrichdata"), "Big file",
                 Exchange.FILE_NAME, "AAA.dat");
         log.info("... write done");
 
