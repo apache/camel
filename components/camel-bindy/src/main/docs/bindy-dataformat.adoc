@@ -85,7 +85,7 @@ financial messages),
 
 This section will describe them.
 
-[summary="@CsvRecord options table; separator cases (comma, semicolon, escaped pipe, quotes), skipFirstLine, generateHeaderColumns, crlf, isOrdered",summary-hash=e1322d3e]
+[summary="@CsvRecord options table; separator cases (comma, semicolon, escaped pipe, quotes), skipFirstLine, generateHeaderColumns, crlf, isOrdered",summary-hash=62df409e]
 === 1. CsvRecord
 
 The CsvRecord annotation is used to identify the root class of the
@@ -206,34 +206,10 @@ public class Order {
 }
 ----
 
-*case 4:separator = '\",\"'*
+*case 4: quoted fields*
 
-*Applies for Camel 2.8.2 or older*
-
-When the field to be parsed of the CSV record contains `,` or `;` which
-is also used as separator, we should find another strategy
-to tell camel bindy how to handle this case. To define the field
-containing the data with a comma, you will use single or double quotes
-as delimiter (e.g.: '10', 'Street 10, NY', 'USA' or "10", "Street 10,
-NY", "USA").
-
-[NOTE]
-====
-In this case, bindy will remove the first and last character of the line which is a single or double quotes.
-====
-
-----
-"10","J","Pauline"," M","XD12345678","Fortis Dynamic 15,15","2500","USD","08-01-2009"
-----
-
-._Java-only: Java annotation model class_
-[source,java]
-----
-@CsvRecord( separator = "\",\"" )
-public class Order {
-
-}
-----
+A field can contain the separator, such as `Fortis Dynamic 15,15` with a comma as separator. The fields of the record are
+then in single or double quotes.
 
 Bindy automatically detects if the
 record is enclosed with either single or double quotes and automatically removes those quotes when unmarshalling from CSV to Object. Therefore, do
@@ -1452,7 +1428,7 @@ message looks like (https://github.com/apache/camel/blob/main/components/camel-b
 Header classes
 (https://github.com/apache/camel/blob/main/components/camel-bindy/src/test/java/org/apache/camel/dataformat/bindy/model/fix/simple/Order.java[src/test/java/org/apache/camel/dataformat/bindy/model/fix/simple/Order.java]).
 
-[summary="@KeyValuePairField options: tag (numeric keys only, NumberFormatException on named keys), position for output order, pattern, precision",summary-hash=8f46f91b]
+[summary="@KeyValuePairField options: tag (numeric keys only, NumberFormatException on named keys), position for output order, pattern, precision",summary-hash=54a9d61d]
 === 6. KeyValuePairField
 
 The KeyValuePairField annotation defines the property of a key value

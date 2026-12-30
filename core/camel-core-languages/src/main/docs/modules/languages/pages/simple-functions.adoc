@@ -1246,7 +1246,7 @@ There is no `body` input: to use the message body, leave out the input, as in `$
 A function such as `${jsonpath(body, '$.id')}` does not read the body: the text `body, '$.id'` is
 then used as the expression, and it fails.
 
-[summary="attachmentContent, attachmentContentAsText, attachmentHeader, attachmentsKeys, attachments.size, setAttachment, clearAttachments",summary-hash=57960e92]
+[summary="attachmentContent, attachmentContentAsText, attachmentHeader, attachmentsKeys, attachments.size, setAttachment, clearAttachments",summary-hash=ae3989db]
 === Attachment Functions
 
 From *Camel 4.10* onwards then Camel has built-in attachment functions making it easy to obtain
@@ -1271,7 +1271,7 @@ This requires having `camel-attachments` JAR on the classpath.
 |`clearAttachments` | `null` | Removes all existing attachments on the message.
 |====
 
-The attachment functions are only used with components that supports `javax.attachments` APIs
+The attachment functions are only used with components that support attachments (`camel-attachments`),
 such as `camel-cxf`, `camel-http`, `camel-mail`, `camel-platform-http`, `camel-spring-ws`, etc.
 
 NOTE: The _key_ is the attachment filename such as `mydata.xml` or an `int` to lookup by index (0 = first).

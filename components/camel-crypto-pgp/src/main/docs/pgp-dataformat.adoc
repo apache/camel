@@ -351,13 +351,12 @@ successful as soon as one signature can be verified.
 then do not specify the signature key User IDs. In this case, all public
 keys in the public keyring are taken into account.
 
-[summary="Sign with several private keys by giving setSignatureKeyUserids on marshal; setSignaturePassword or setPassphraseAccessor; Java example",summary-hash=fbb7d7d9]
+[summary="Sign with several private keys by giving setSignatureKeyUserids on marshal; setSignaturePassword or setPassphraseAccessor; Java example",summary-hash=2fedf382]
 == Several Signatures in One PGP Data Format
 
 The PGP specification allows that one PGP data format can contain
-several signatures from different keys. Since Camel 2.13.3, it's been
-possible to create such kind of PGP content via specifying signature
-User IDs which relate to several private keys in the secret keyring.
+several signatures from different keys. To create such PGP content, give
+signature User IDs that relate to several private keys in the secret keyring.
 
 *Several Signatures*
 

@@ -1056,10 +1056,8 @@ The camel.cluster.infinispan supports 16 options, which are listed below.
 |===
 // main options: END
 
-[summary="Discover RouteBuilder, CamelConfiguration and @Converter classes from a base package set by option or the Main constructor",summary-hash=97df2985]
+[summary="Discover RouteBuilder, CamelConfiguration and @Converter classes from a base package set by option or the Main constructor",summary-hash=72ccfc59]
 == Package Scanning
-
-*Available since Camel 3.16*
 
 When running Camel standalone via `camel-main` JAR, then Camel will use package scanning to discover:
 
@@ -1135,13 +1133,13 @@ JVM system properties and OS environment variables override the values from the 
 For more ways to add properties, see the `camel.main.fileConfigurations` and `camel.main.cloudPropertiesLocation`
 options above.
 
-[summary="Configuration classes implementing CamelConfiguration with @BindToRegistry bean methods and an optional configure method",summary-hash=dbc52371]
+[summary="Configuration classes implementing CamelConfiguration with @BindToRegistry bean methods and an optional configure method",summary-hash=8c34935c]
 == Configuring Camel Main applications
 
 You can use _configuration_ classes to configure Camel Main applications from Java.
 
-IMPORTANT: In *Camel 3.16* onwards the configuration classes must either implement the interface `org.apache.camel.CamelConfiguration`,
-or be annotated with `@Configuration` (or both). In previous versions this was not required.
+IMPORTANT: The configuration classes must either implement the interface `org.apache.camel.CamelConfiguration`,
+or be annotated with `@Configuration` (or both).
 
 For example to configure a Camel application by creating custom beans you can do:
 

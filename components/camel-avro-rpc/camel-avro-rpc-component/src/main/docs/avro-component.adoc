@@ -11,7 +11,7 @@
 
 This component provides support for Apache Avro's rpc, by
 providing producers and consumers endpoint for using avro over netty or
-http. Before Camel 3.2 this functionality was a part of camel-avro component.
+http.
 
 include::partial$component-facts.adoc[]
 

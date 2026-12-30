@@ -50,11 +50,10 @@ You append query options to the URI using the following format,
 `?option=value&option=value&...`
 
 
-[summary="SJMS2 since 3.8 mirrors camel-jms without Spring; no shared request-reply queues, no Spring or JTA transactions, local transactions only",summary-hash=eba1aeab]
+[summary="SJMS2 mirrors camel-jms without Spring; no shared request-reply queues, no Spring or JTA transactions, local transactions only",summary-hash=147e88fb]
 == Usage
 
-The component was reworked from Camel 3.8 onwards
-to be similar to the existing Camel JMS component that is based on Spring JMS.
+The component is similar to the Camel JMS component, which is based on Spring JMS.
 
 The reason is to offer many of the same features and functionality from the JMS component,
 but for users that require lightweight without having to include the Spring Framework.

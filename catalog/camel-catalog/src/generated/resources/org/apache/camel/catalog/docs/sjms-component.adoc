@@ -47,11 +47,10 @@ sjms:topic:Stocks.Prices
 ----
 
 
-[summary="SJMS rework since 3.8, lightweight without Spring; omitted Spring JMS features, no Spring or JTA transactions, local transactions only",summary-hash=b6b44292]
+[summary="Similar to the JMS component, lightweight without Spring; omitted Spring JMS features, no Spring or JTA transactions, local transactions only",summary-hash=24760d7b]
 == Usage
 
-The component was reworked from Camel 3.8 onwards
-to be similar to the existing Camel JMS component that is based on Spring JMS.
+The component is similar to the Camel JMS component, which is based on Spring JMS.
 
 The reason is to offer many of the same features and functionality from the JMS component,
 but for users that require lightweight without having to include the Spring Framework.

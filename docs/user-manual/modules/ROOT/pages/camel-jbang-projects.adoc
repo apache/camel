@@ -117,18 +117,13 @@ Notes:
 - To find the dependencies, the export boots the integration with the profile of `--profile` (or the `dev` profile, as `camel run`, when none is given), so a component that only `application-<profile>.properties` uses is in the exported project.
 - For Spring Boot, you can override versions with `--camel-spring-boot-version`.
 
-[summary="--packaging=war with spring-boot: Tomcat 11 or 10.1, --camel-spring-boot-version 4.18.x for Spring Boot 3, SpringBootServletInitializer, ROOT.war",summary-hash=70cfb333]
+[summary="--packaging=war with spring-boot: Tomcat 11, SpringBootServletInitializer, ROOT.war",summary-hash=a7d1d521]
 === Packaging a Spring Boot application as a WAR
 
 Use `--packaging=war` with `--runtime=spring-boot` to generate a Spring Boot
 application packaged as a WAR. The default packaging remains `jar`.
 
-Spring Boot 4.x targets Tomcat 11. Spring Boot 3.x targets Tomcat 10.1 and
-requires a compatible Camel Spring Boot BOM. Camel Spring Boot 4.19 moved to
-Spring Boot 4, so select the latest compatible 4.18.x release explicitly with
-`--camel-spring-boot-version`.
-
-For a Spring Boot 4.x WAR:
+The WAR is for Tomcat 11:
 
 [source,bash]
 ----
@@ -142,17 +137,6 @@ To run the WAR through the Spring Boot Maven plugin with embedded Tomcat:
 [source,bash]
 ----
 camel run --runtime=spring-boot --packaging=war
-----
-
-For Spring Boot 3.x / Tomcat 10.1, specify a compatible Camel Spring Boot
-version explicitly:
-
-[source,bash]
-----
-# Set CAMEL_SPRING_BOOT_VERSION to the latest compatible 4.18.x release.
-: "${CAMEL_SPRING_BOOT_VERSION:?Set CAMEL_SPRING_BOOT_VERSION first}"
-camel export --runtime=spring-boot --packaging=war --spring-boot-version=3.5.0 \
-    --camel-spring-boot-version="${CAMEL_SPRING_BOOT_VERSION}" --gav=com.foo:acme:1.0-SNAPSHOT
 ----
 
 The generated main class extends `SpringBootServletInitializer`, the project
@@ -420,7 +404,7 @@ together, as one dependency graph, so the folder has one version of each library
 camel dependency copy
 ----
 
-[summary="camel dependency update pom.xml adds missing dependencies; --scan-routes with route files syncs them; camel dependency runtime",summary-hash=eafb9336]
+[summary="camel dependency update pom.xml adds missing dependencies; --scan-routes with route files syncs them; camel dependency runtime",summary-hash=61d809f6]
 == Keeping the dependencies of a project up to date
 
 When you add a component to the routes of an exported project, `camel dependency update` adds its dependency to the
@@ -657,7 +641,7 @@ default) a status to act on or any newer release, `patch` a status to act on or 
 `status` only a status to act on, and `none` never. The Maven Dependencies screen of the
 xref:camel-jbang-tui.adoc[Camel TUI] shows the same, with the CVEs of each dependency.
 
-[summary="camel plugin list, add, get, update, delete; Apache plugins and which are in the launcher, installed on first use; unknown names exit 3",summary-hash=5f38cc8a]
+[summary="camel plugin list, add, get, update, delete; Apache plugins and which are in the launcher, installed on first use; unknown names exit 3",summary-hash=97f64cbf]
 == Managing plugins
 
 Plugins add commands to the CLI. `camel plugin list` lists the plugins that can be added: those of the Apache Camel

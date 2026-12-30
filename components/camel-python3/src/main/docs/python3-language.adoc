@@ -201,7 +201,7 @@ input such as message headers or query parameters. A path taken from untrusted
 data can cause Camel to load and evaluate an unexpected Python script.
 ====
 
-[summary="The camel-python3 Maven dependency; GraalPy is 100+ MB, embeds CPython 3.12; JDK 17 interpreter-only, --enable-native-access on JDK 24+; licenses",summary-hash=2c60dd40]
+[summary="The camel-python3 Maven dependency; GraalPy is 100+ MB, embeds CPython 3.12; --enable-native-access on JDK 24+; licenses",summary-hash=f0a918a5]
 == Dependencies
 
 To use Python 3 in your Camel routes, you need to add the dependency on
@@ -222,8 +222,7 @@ substituting the version number for the latest release.
 </dependency>
 ----
 
-GraalPy 25.x embeds CPython 3.12. On JDK 17 it typically runs in interpreter-only mode;
-on JDK 21+ and on a GraalVM JDK it can use the optimizing runtime. On JDK 24+ you may
+GraalPy 25.x embeds CPython 3.12. On JDK 24+ you may
 need `--enable-native-access=ALL-UNNAMED` (the unit tests already set this).
 GraalPy is skipped on `s390x` and `ppc64le` in the same way as camel-javascript.
 

@@ -80,10 +80,8 @@ The `camel-cxfrs` producer supports overriding the service address by setting th
  exchange.getIn().setHeader(Exchange.DESTINATION_OVERRIDE_URL, getServiceAddress());
 ----
 
-[summary="SimpleConsumer: JAX-RS parameters as headers, entity as body, @Multipart parts as attachments or headers; response mapping, status code",summary-hash=5fc5cf40]
+[summary="SimpleConsumer: JAX-RS parameters as headers, entity as body, @Multipart parts as attachments or headers; response mapping, status code",summary-hash=ecf069da]
 === Consuming a REST Request - Simple Binding Style
-
-*Since Camel 2.11*
 
 The `Default` binding style is rather low-level, requiring the user to
 manually process the `MessageContentsList` object coming into the route.
