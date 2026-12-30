@@ -538,7 +538,7 @@ shows the same for a running integration, and explains a vulnerability with AI. 
 pipeline, the xref:camel-report-maven-plugin.adoc#_camel_reportaudit[camel-report:audit] goal does the same checks
 on the dependencies Maven resolved, fails the build on a severity, and writes a SARIF report.
 
-[summary="Catalog advisories merged with those published in camel-website, cached daily in ~/.camel/advisories; --advisories-url mirror, GITHUB_TOKEN",summary-hash=d2ec58f1]
+[summary="Catalog advisories merged with those published in camel-website, cached daily in ~/.camel/advisories; --advisories-url mirror, GITHUB_TOKEN",summary-hash=012e3445]
 === The Apache Camel security advisories
 
 The Apache Camel security advisories that ship with the Camel catalog are those published up to the release of the
@@ -548,6 +548,9 @@ CLI knows the advisories published after its release. They are checked once a da
 a check downloads only the advisories that are new or changed, and sends no coordinates of the project. When GitHub
 cannot be reached, the copy of the day before is used, else those of the catalog, with a warning. The `--json`
 document says how many came online (`camelAdvisories`).
+
+An advisory is checked for the components it is about, as listed on the security page of the Camel website, and not for
+the ones it only mentions. An advisory without such a list is checked for all the components in its text.
 
 A machine without access to GitHub can read them from a mirror: a JSON file in the format of the catalog
 (`camel-security-advisories.json`), such as one kept on the repository manager of the company, or a file on disk:

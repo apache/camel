@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -34,6 +35,7 @@ import io.quarkiverse.mcp.server.ToolGuardrails;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.ai.DependencyLookup;
 import org.apache.camel.dsl.jbang.core.commands.ai.RouteComponents;
+import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport;
 import org.apache.camel.dsl.jbang.run.common.VersionHelper;
 import org.apache.camel.tooling.model.ComponentModel;
 import org.apache.camel.tooling.model.SecurityAdvisoryModel;
@@ -267,9 +269,10 @@ public class DependencyCheckTools {
     }
 
     /**
-     * Check the declared dependencies, and the components the routes use, against the published Camel CVE advisories at
-     * the project's Camel version: the one of the pom.xml, else the camelVersion argument, else none, and then every
-     * advisory of a declared component is listed. The advisories ship with the catalog, so no network is used.
+     * Check the declared dependencies, the components the routes use, and Camel itself, against the published Camel CVE
+     * advisories at the project's Camel version: the one of the pom.xml, else the camelVersion argument, else none, and
+     * then every advisory of a declared component is listed. The advisories ship with the catalog, so no network is
+     * used.
      */
     private SecurityAudit auditSecurity(
             MigrationData.PomAnalysis pom, String camelVersion, boolean routesGiven, List<String> usedComponents,
@@ -307,7 +310,8 @@ public class DependencyCheckTools {
             audited.add(camelArtifact);
             List<AdvisoryService.AdvisoryView> matched = AdvisoryService.query(advisories, version, camelArtifact, null);
             if (!matched.isEmpty()) {
-                Boolean reachable = routesGiven ? isReachable(camelArtifact, usedComponents, catalog) : null;
+                Boolean reachable = routesGiven && !UpgradeReport.isCamelItself(camelArtifact)
+                        ? isReachable(camelArtifact, usedComponents, catalog) : null;
                 byArtifact.put(dep, new ArtifactAudit(dep, reachable, findings(matched)));
             }
         }
@@ -322,6 +326,24 @@ public class DependencyCheckTools {
             List<AdvisoryService.AdvisoryView> matched = AdvisoryService.query(advisories, version, artifactId, null);
             if (!matched.isEmpty()) {
                 byArtifact.put(artifactId, new ArtifactAudit(artifactId, true, findings(matched)));
+            }
+        }
+
+        // the modules of Camel itself: every project has them, mostly without declaring them (without a version, all of
+        // their advisories would be listed)
+        if (version != null && pom.dependencies().stream().anyMatch(d -> d.startsWith("camel-"))) {
+            Set<String> core = new TreeSet<>();
+            advisories.stream().filter(a -> a.getComponents() != null).flatMap(a -> a.getComponents().stream())
+                    .filter(UpgradeReport::isCamelItself).forEach(core::add);
+            for (String artifactId : core) {
+                if (audited.add(artifactId)) {
+                    List<AdvisoryService.AdvisoryView> matched
+                            = AdvisoryService.query(advisories, version, artifactId, null);
+                    if (!matched.isEmpty()) {
+                        // the routes do not tell whether they use the part the advisory is about
+                        byArtifact.put(artifactId, new ArtifactAudit(artifactId, null, findings(matched)));
+                    }
+                }
             }
         }
 
@@ -396,15 +418,20 @@ public class DependencyCheckTools {
         if (!routesGiven) {
             return "Pass the routes to tell which of them the routes use (reachable).";
         }
+        List<String> core = security.vulnerableArtifacts().stream().filter(a -> a.reachable() == null)
+                .map(ArtifactAudit::artifactId).toList();
+        String coreDetail = core.isEmpty()
+                ? "" : " The routes do not tell whether those of Camel itself (" + String.join(", ", core)
+                       + ") apply: read their advisories.";
         int reachable = security.reachableVulnerableArtifacts();
         if (reachable == 0) {
-            return "None of them is used by the routes; they are lower priority but should still be evaluated.";
+            return "None of them is used by the routes; they are lower priority but should still be evaluated." + coreDetail;
         }
         String detail = reachable + " of them are used by the routes (reachable): patch those first.";
         if (reachable < count) {
             detail += " The others are lower priority but should still be evaluated.";
         }
-        return detail;
+        return detail + coreDetail;
     }
 
     /**
@@ -597,7 +624,8 @@ public class DependencyCheckTools {
     }
 
     /**
-     * @param reachable whether the routes use the artifact's component; null when no routes were given
+     * @param reachable whether the routes use the artifact's component; null when no routes were given, and for a
+     *                  module of Camel itself
      */
     public record ArtifactAudit(String artifactId, Boolean reachable, List<VulnerabilityFinding> findings) {
     }

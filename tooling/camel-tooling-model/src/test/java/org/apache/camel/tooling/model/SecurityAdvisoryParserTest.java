@@ -19,6 +19,8 @@ package org.apache.camel.tooling.model;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
 
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
@@ -104,6 +106,58 @@ class SecurityAdvisoryParserTest {
                 "Camel-internal headers with non-Camel-prefixed names are Camel-specific.",
                 "The camel-side filter uses the Camel-namespace and camel-case naming on camel-kafka and camel-aws2-sqs."))
                 .containsExactly("camel-aws2-sqs", "camel-kafka");
+    }
+
+    @Test
+    void componentsThatAreOnlyMentionedAreNotListed() {
+        String advisory = """
+                ---
+                type: security-advisory
+                draft: false
+                cve: CVE-2099-10001
+                summary: "%s"
+                description: "The other consumers, camel-file and camel-ftp, already had the check."
+                %s
+                ---
+                body
+                """;
+
+        assertThat(SecurityAdvisoryParser.parse(advisory.formatted("Camel-Google-Storage: a path is not checked", ""))
+                .getComponents()).containsExactly("camel-google-storage");
+        assertThat(SecurityAdvisoryParser.parse(advisory.formatted("Apache Camel: Camel-SQL: a query is not checked", ""))
+                .getComponents()).containsExactly("camel-sql");
+        assertThat(SecurityAdvisoryParser.parse(advisory.formatted("Camel-CXF and Camel-Knative Header Injection", ""))
+                .getComponents()).containsExactly("camel-cxf", "camel-knative");
+        // the summary starts with none: all that the text names, so none is missed
+        assertThat(SecurityAdvisoryParser.parse(advisory.formatted("A path of camel-smb is not checked", ""))
+                .getComponents()).containsExactly("camel-file", "camel-ftp", "camel-smb");
+
+        Map<String, List<String>> corrections = Map.of("CVE-2099-10001", List.of("camel-cxf-soap"));
+        assertThat(SecurityAdvisoryParser.parse(advisory.formatted("Camel-CXF: an error is described", ""), corrections)
+                .getComponents()).containsExactly("camel-cxf-soap");
+        assertThat(SecurityAdvisoryParser.parse(
+                advisory.formatted("Camel-CXF: an error is described", "components: [camel-cxf-rest]"), corrections)
+                .getComponents()).containsExactly("camel-cxf-rest");
+    }
+
+    @Test
+    void readsTheCorrectionsOfTheWebsite() {
+        assertThat(SecurityAdvisoryParser.parseCorrections("""
+                # a comment
+                CVE-2099-10001:
+                  # why
+                  components: [camel-jms, camel-activemq]
+                CVE-2099-10002:
+                  affected_ranges:
+                    - {from: "4.0.0", before: "4.18.2"}
+                """)).containsOnlyKeys("CVE-2099-10001")
+                .containsEntry("CVE-2099-10001", List.of("camel-activemq", "camel-jms"));
+        assertThat(SecurityAdvisoryParser.parseCorrections("# no corrections")).isEmpty();
+
+        assertThat(SecurityAdvisoryParser.correctionsUrl(
+                "https://raw.githubusercontent.com/apache/camel-website/main/content/security/CVE-2099-10001.md"))
+                .isEqualTo("https://raw.githubusercontent.com/apache/camel-website/main/data/security-advisory-overrides.yaml");
+        assertThat(SecurityAdvisoryParser.correctionsUrl("https://example.com/raw/CVE-2099-10001.md")).isNull();
     }
 
     @Test

@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -43,6 +44,14 @@ public final class SecurityAdvisoryParser {
     /** The name of an advisory file, such as {@code CVE-2025-27636.md}. */
     public static final Pattern ADVISORY_FILE = Pattern.compile("CVE-\\d{4}-\\d{4,}\\.md");
 
+    private static final String ADVISORY_FOLDER = "content/security/";
+    private static final String CORRECTIONS_FILE = "data/security-advisory-overrides.yaml";
+
+    // the components a summary starts with: "Camel-AWS2-S3: ...", "Apache Camel: Camel-SQL: ...", "Camel-CXF and
+    // Camel-Knative ...", as scripts/security-advisory-data.js of camel-website reads them
+    private static final Pattern SUMMARY_COMPONENTS = Pattern.compile(
+            "^(?:Apache Camel:\\s*)?(Camel-[a-z0-9-]+(?:\\s+and\\s+Camel-[a-z0-9-]+)*)", Pattern.CASE_INSENSITIVE);
+
     // the first segment must start with a letter so that lowercased JIRA ids ("camel-12444") never match
     private static final Pattern COMPONENT_TOKEN = Pattern.compile("camel-[a-z][a-z0-9]+(?:-[a-z0-9]+)*");
 
@@ -64,6 +73,19 @@ public final class SecurityAdvisoryParser {
      * files without parseable front matter, so only published advisories are included.
      */
     public static SecurityAdvisoryModel parse(String content) {
+        return parse(content, Map.of());
+    }
+
+    /**
+     * Parse one advisory Markdown file, as {@link #parse(String)}, with the corrections of the website.
+     * <p>
+     * The components are, as on the website, those of the front matter, else of the corrections, else those the summary
+     * starts with. An advisory with none of them gets all the components its text names, also those it only mentions,
+     * so no component is missed.
+     *
+     * @param corrections the components by CVE id, see {@link #parseCorrections(String)}
+     */
+    public static SecurityAdvisoryModel parse(String content, Map<String, List<String>> corrections) {
         Map<String, Object> frontMatter = frontMatter(content);
         if (frontMatter == null) {
             return null;
@@ -101,9 +123,56 @@ public final class SecurityAdvisoryParser {
         }
         model.setUrl(url.trim());
 
-        model.setComponents(extractComponents(str(frontMatter.get("title")), model.getSummary(),
-                str(frontMatter.get("description")), model.getMitigation()));
+        List<String> components = componentList(frontMatter.get("components"));
+        if (components.isEmpty()) {
+            components = corrections.getOrDefault(model.getCve(), List.of());
+        }
+        if (components.isEmpty()) {
+            components = summaryComponents(model.getSummary());
+        }
+        if (components.isEmpty()) {
+            components = extractComponents(str(frontMatter.get("title")), model.getSummary(),
+                    str(frontMatter.get("description")), model.getMitigation());
+        }
+        model.setComponents(components);
         return model;
+    }
+
+    /**
+     * The URL of the file of the website with the corrections of the advisories, from the URL of an advisory; null when
+     * the advisory is not in the folder of the website. The advisories are signed, so what their text does not say well
+     * is corrected in a file of its own.
+     */
+    public static String correctionsUrl(String advisoryUrl) {
+        int pos = advisoryUrl.lastIndexOf('/' + ADVISORY_FOLDER);
+        return pos < 0 ? null : advisoryUrl.substring(0, pos + 1) + CORRECTIONS_FILE;
+    }
+
+    /**
+     * The components of the file with the corrections of the website, by CVE id. A CVE id without components (only its
+     * versions are corrected) is left out.
+     */
+    public static Map<String, List<String>> parseCorrections(String yaml) {
+        Map<String, List<String>> answer = new TreeMap<>();
+        if (new Load(LoadSettings.builder().build()).loadFromString(yaml) instanceof Map<?, ?> all) {
+            all.forEach((cve, fields) -> {
+                List<String> components = fields instanceof Map<?, ?> map ? componentList(map.get("components")) : List.of();
+                if (!components.isEmpty()) {
+                    answer.put(String.valueOf(cve), components);
+                }
+            });
+        }
+        return answer;
+    }
+
+    private static List<String> componentList(Object value) {
+        return value instanceof List<?> list
+                ? list.stream().map(String::valueOf).map(String::trim).distinct().sorted().toList() : List.of();
+    }
+
+    private static List<String> summaryComponents(String summary) {
+        Matcher matcher = SUMMARY_COMPONENTS.matcher(summary != null ? summary : "");
+        return matcher.find() ? extractComponents(matcher.group(1)) : List.of();
     }
 
     @SuppressWarnings("unchecked")

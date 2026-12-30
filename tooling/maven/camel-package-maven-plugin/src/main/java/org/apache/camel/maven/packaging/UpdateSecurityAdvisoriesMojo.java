@@ -22,6 +22,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -99,8 +100,12 @@ public class UpdateSecurityAdvisoriesMojo extends AbstractGeneratorMojo {
         List<SecurityAdvisoryModel> answer = new ArrayList<>();
 
         try (HttpClient hc = HttpClient.newHttpClient()) {
+            // the corrections of the website, such as the components that the text of an advisory does not say well
+            Map<String, List<String>> corrections = SecurityAdvisoryParser.parseCorrections(
+                    CamelWebsiteContent.download(hc, SecurityAdvisoryParser.correctionsUrl(urls.get(0))));
             for (String url : urls) {
-                SecurityAdvisoryModel model = SecurityAdvisoryParser.parse(CamelWebsiteContent.download(hc, url));
+                SecurityAdvisoryModel model
+                        = SecurityAdvisoryParser.parse(CamelWebsiteContent.download(hc, url), corrections);
                 if (model != null) {
                     answer.add(model);
                 }

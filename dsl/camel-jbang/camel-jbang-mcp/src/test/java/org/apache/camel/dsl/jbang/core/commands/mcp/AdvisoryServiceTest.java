@@ -70,7 +70,8 @@ class AdvisoryServiceTest {
         assertThat(known.getAffected()).contains("4.10.0 before 4.10.2");
         assertThat(known.getFixed()).contains("4.10.2");
         assertThat(known.getUrl()).isEqualTo("https://camel.apache.org/security/CVE-2025-27636.html");
-        assertThat(known.getComponents()).contains("camel-bean", "camel-undertow", "camel-kafka");
+        // the components as on the website: camel-kafka is only mentioned
+        assertThat(known.getComponents()).contains("camel-bean", "camel-undertow").doesNotContain("camel-kafka");
     }
 
     @Test
