@@ -60,6 +60,12 @@
             <artifactId>parquet-avro</artifactId>
             <version>${parquet-avro-version}</version>
         </dependency>
+        <!-- a newer version than the one brought in transitively, which has known CVEs -->
+        <dependency>
+            <groupId>org.xerial.snappy</groupId>
+            <artifactId>snappy-java</artifactId>
+            <version>${snappy-java-version}</version>
+        </dependency>
 
         <!-- parquet need hadoop -->
         <dependency>
