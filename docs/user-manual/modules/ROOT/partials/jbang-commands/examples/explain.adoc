@@ -1,5 +1,3 @@
-== Examples
-
 The `camel explain` command uses AI/LLM to explain Camel routes in plain English.
 It supports multiple LLM providers including Ollama (local), OpenAI, Azure OpenAI, vLLM, LM Studio, and LocalAI.
 

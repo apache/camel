@@ -25,11 +25,14 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.StringJoiner;
+import java.util.regex.Pattern;
 
 import javax.inject.Inject;
 
 import org.apache.camel.tooling.model.JBangCommandModel;
 import org.apache.camel.tooling.model.JBangCommandModel.JBangCommand;
+import org.apache.camel.tooling.model.JBangCommandModel.JBangCommandArgument;
 import org.apache.camel.tooling.model.JBangCommandModel.JBangCommandOption;
 import org.apache.camel.tooling.model.JsonMapper;
 import org.apache.maven.plugin.MojoExecutionException;
@@ -64,6 +67,8 @@ public class PrepareCamelJBangCommandsMojo extends AbstractGeneratorMojo {
 
     private static final String PLUGIN_FACTORY_DIR = "META-INF/services/org/apache/camel/camel-jbang-plugin";
     private static final String PLUGIN_PREFIX = "camel-jbang-plugin-";
+
+    private static final Pattern EXAMPLE_REMARK = Pattern.compile("^(camel .*?)\\s{3,}\\((.*)\\)$");
 
     @Parameter(defaultValue = "${project.basedir}/src/generated/resources")
     protected File outFolder;
@@ -198,6 +203,24 @@ public class PrepareCamelJBangCommandsMojo extends AbstractGeneratorMojo {
         cmd.setDeprecated((Boolean) command.get("deprecated"));
         cmd.setSourceClass((String) command.get("sourceClass"));
         cmd.setPlugin(plugin);
+        cmd.setGroup((String) command.get("group"));
+        cmd.setOrder((Integer) command.get("order"));
+        List<String> footer = (List<String>) command.get("footer");
+        if (footer != null) {
+            addFooter(cmd, footer);
+        }
+        List<Map<String, Object>> arguments = (List<Map<String, Object>>) command.get("arguments");
+        if (arguments != null) {
+            for (Map<String, Object> arg : arguments) {
+                JBangCommandArgument argument = new JBangCommandArgument();
+                argument.setName((String) arg.get("name"));
+                String text = description(arg);
+                argument.setDescription(text.isEmpty() ? null : text);
+                argument.setRequired((Boolean) arg.get("required"));
+                argument.setMany((Boolean) arg.get("many"));
+                cmd.addArgument(argument);
+            }
+        }
 
         for (Map<String, Object> opt : (List<Map<String, Object>>) command.get("options")) {
             if (!(Boolean) opt.get("hidden")) {
@@ -214,16 +237,55 @@ public class PrepareCamelJBangCommandsMojo extends AbstractGeneratorMojo {
         return cmd;
     }
 
+    /**
+     * Splits the footer of the help in the examples, and the text before and after them.
+     * <p>
+     * The examples are the indented lines after a line {@code Examples:}. The lines of the text are wrapped for a
+     * terminal, so the lines of a paragraph are joined.
+     */
+    static void addFooter(JBangCommand cmd, List<String> footer) {
+        StringJoiner examples = new StringJoiner("\n");
+        StringJoiner notes = new StringJoiner("\n\n");
+        StringJoiner paragraph = new StringJoiner(" ");
+        boolean inExamples = false;
+        for (String line : footer) {
+            line = line.stripTrailing();
+            if (line.equals("Examples:") || line.equals("Example:")) {
+                inExamples = true;
+            } else if (inExamples && line.startsWith("  ")) {
+                // a remark is written in brackets after the command
+                examples.add(EXAMPLE_REMARK.matcher(line.substring(2)).replaceFirst("$1   # $2"));
+            } else if (line.isEmpty()) {
+                if (paragraph.length() > 0) {
+                    notes.add(paragraph.toString());
+                    paragraph = new StringJoiner(" ");
+                }
+            } else {
+                inExamples = false;
+                paragraph.add(line.strip());
+            }
+        }
+        if (paragraph.length() > 0) {
+            notes.add(paragraph.toString());
+        }
+        cmd.setExamples(examples.length() > 0 ? examples.toString() : null);
+        cmd.setNotes(notes.length() > 0 ? notes.toString() : null);
+    }
+
     @SuppressWarnings("unchecked")
-    private static JBangCommandOption createOption(Map<String, Object> opt) {
-        JBangCommandOption option = new JBangCommandOption();
-        option.setNames((String) opt.get("names"));
-        String description = (String) opt.get("description");
-        List<String> candidates = (List<String>) opt.get("completionCandidates");
+    private static String description(Map<String, Object> option) {
+        String description = (String) option.get("description");
+        List<String> candidates = (List<String>) option.get("completionCandidates");
         if (candidates != null) {
             description = description.replace("${COMPLETION-CANDIDATES}", String.join(", ", candidates));
         }
-        description = sanitizeDescription(description);
+        return sanitizeDescription(description);
+    }
+
+    private static JBangCommandOption createOption(Map<String, Object> opt) {
+        JBangCommandOption option = new JBangCommandOption();
+        option.setNames((String) opt.get("names"));
+        String description = description(opt);
         option.setDescription(description.isEmpty() ? null : description);
         option.setDefaultValue(sanitizeDescription((String) opt.get("defaultValue")));
         String javaType = (String) opt.get("javaType");

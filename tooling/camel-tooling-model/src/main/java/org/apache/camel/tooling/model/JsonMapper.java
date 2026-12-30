@@ -34,6 +34,7 @@ import org.apache.camel.tooling.model.ComponentModel.EndpointOptionModel;
 import org.apache.camel.tooling.model.DataFormatModel.DataFormatOptionModel;
 import org.apache.camel.tooling.model.EipModel.EipOptionModel;
 import org.apache.camel.tooling.model.JBangCommandModel.JBangCommand;
+import org.apache.camel.tooling.model.JBangCommandModel.JBangCommandArgument;
 import org.apache.camel.tooling.model.JBangCommandModel.JBangCommandOption;
 import org.apache.camel.tooling.model.JBangModel.JBangGroupModel;
 import org.apache.camel.tooling.model.JBangModel.JBangOptionModel;
@@ -1456,6 +1457,22 @@ public final class JsonMapper {
         command.setSourceClass(obj.getString("sourceClass"));
         command.setExamples(obj.getString("examples"));
         command.setPlugin(obj.getString("plugin"));
+        command.setGroup(obj.getString("group"));
+        command.setOrder(obj.getInteger("order"));
+        command.setNotes(obj.getString("notes"));
+
+        JsonArray arguments = (JsonArray) obj.get("arguments");
+        if (arguments != null) {
+            for (Object argEntry : arguments) {
+                JsonObject argObj = (JsonObject) argEntry;
+                JBangCommandArgument argument = new JBangCommandArgument();
+                argument.setName(argObj.getString("name"));
+                argument.setDescription(argObj.getString("description"));
+                argument.setRequired(argObj.getBooleanOrDefault("required", false));
+                argument.setMany(argObj.getBooleanOrDefault("many", false));
+                command.addArgument(argument);
+            }
+        }
 
         JsonArray options = (JsonArray) obj.get("options");
         if (options != null) {
@@ -1527,6 +1544,34 @@ public final class JsonMapper {
         }
         if (cmd.getPlugin() != null) {
             json.put("plugin", cmd.getPlugin());
+        }
+        if (cmd.getGroup() != null) {
+            json.put("group", cmd.getGroup());
+        }
+        if (cmd.getOrder() != null) {
+            json.put("order", cmd.getOrder());
+        }
+        if (cmd.getNotes() != null) {
+            json.put("notes", cmd.getNotes());
+        }
+
+        if (cmd.hasArguments()) {
+            JsonArray arguments = new JsonArray();
+            for (JBangCommandArgument arg : cmd.getArguments()) {
+                JsonObject argument = new JsonObject();
+                argument.put("name", arg.getName());
+                if (arg.getDescription() != null) {
+                    argument.put("description", arg.getDescription());
+                }
+                if (arg.isRequired()) {
+                    argument.put("required", true);
+                }
+                if (arg.isMany()) {
+                    argument.put("many", true);
+                }
+                arguments.add(argument);
+            }
+            json.put("arguments", arguments);
         }
 
         if (cmd.hasOptions()) {

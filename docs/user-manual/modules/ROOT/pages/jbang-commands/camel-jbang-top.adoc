@@ -4,14 +4,15 @@
 
 Top status of Camel integrations
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
 camel top [options]
+camel top <subcommand>
 ----
-
 
 == Subcommands
 
@@ -25,7 +26,14 @@ camel top [options]
 | xref:jbang-commands/camel-jbang-top-source.adoc[source] | List top processors (source) in a running Camel integration
 |===
 
+== Examples
 
+[source,bash]
+----
+camel top
+camel top route
+camel top processor
+----
 
 == Options
 
@@ -36,4 +44,7 @@ camel top [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

@@ -4,15 +4,33 @@
 
 Get the chaos rules of running integrations, or their report (camel-chaos)
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel get chaos [options]
+camel get chaos [options] [<name>]
 ----
 
+Lists the current rules of the integrations that have camel-chaos switched on: id, version, state, matches, the faults that fired, the observed rate, when a rule last fired, the effect of its faults on the exchanges, and the rule with what it does in plain words. With --report it shows the report instead: the verdict, the seed, all rules (also the removed and replaced versions), the counts per route, the recent faults and the reasons of a FAIL.
 
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of running Camel integration
+|===
+
+== Examples
+
+[source,bash]
+----
+camel get chaos
+camel get chaos myApp --report
+camel get chaos myApp --report --json
+----
 
 == Options
 
@@ -27,4 +45,8 @@ camel get chaos [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-get.adoc[camel get]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

@@ -4,15 +4,35 @@
 
 Check what an update of a Camel project to a newer version brings, without changing the project
 
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
 == Usage
 
 [source,bash]
 ----
-camel update check [options]
+camel update check [options] [<version>]
 ----
 
+Exits 1 when --fail-on finds something, so a CI job fails.
 
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<version>` | The Camel version to update to, such as 4.22.3, or 4.22 for its newest known release. The default is the Camel version of the Camel CLI.
+|===
+
+== Examples
+
+[source,bash]
+----
+camel update check
+camel update check 4.22.3
+camel update check 4.24.0 --from=4.18.2 --all
+camel update check --fail-on=security
+camel update check --json --details
+----
 
 == Options
 
@@ -30,4 +50,8 @@ camel update check [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-update.adoc[camel update]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

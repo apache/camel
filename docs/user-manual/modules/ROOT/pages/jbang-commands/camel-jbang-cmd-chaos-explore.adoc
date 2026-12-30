@@ -4,15 +4,35 @@
 
 Let there be chaos: an AI explores by itself how a running integration copes with faults, for a time budget, and reports what held and what broke
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel cmd chaos-explore [options]
+camel cmd chaos-explore [options] [<name>]
 ----
 
+This command starts a chaos exploration with the budget (camel cmd chaos-explore-start), and hands it to the AI of camel ask with a playbook: read the suggestions, run one experiment per call (camel cmd chaos-experiment), read the verdicts, and go on while there is time. The AI asks nothing on the way: starting this command is the consent to the exploration, and camel-chaos removes every rule at the deadline. The AI never changes the routes. When it is done, the exploration is finished, and its report and the journal of the experiments are printed. The exit code is 1 when an experiment failed.
 
+The integration needs camel-chaos switched on (camel run --chaos), and remote endpoints are best stubbed (camel run --stub=remote), so the experiments do not reach real systems.
+
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of the running Camel integration (must match one); without it, the only one running, or the only one with chaos switched on
+|===
+
+== Examples
+
+[source,bash]
+----
+camel cmd chaos-explore
+camel cmd chaos-explore myApp --budget=30m --focus=refunds
+camel cmd chaos-explore --api-type=anthropic --budget=1h
+----
 
 == Options
 
@@ -35,4 +55,8 @@ camel cmd chaos-explore [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-cmd.adoc[camel cmd]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

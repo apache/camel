@@ -4,15 +4,35 @@
 
 Send messages to endpoints
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel cmd send [options]
+camel cmd send [options] [<name>]
 ----
 
+With --repeat the message is sent that many times, with --interval between two (a range such as 100..500 draws each pause at random), and a summary is printed instead of each reply. A body of file:<folder> sends the files of the folder in name order, one message per file; 001.properties has the headers of 001.json. With --repeat it goes round the files again.
 
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | The running Camel integration to send to (name or pid). Without it, the integration that runs, unless --endpoint is a system outside the integrations, such as kafka:topic, which the CLI sends to itself
+|===
+
+== Examples
+
+[source,bash]
+----
+camel cmd send --endpoint=kafka:myTopic --body='Hello World'
+camel cmd send hello --endpoint=direct:foo --body='Hello'
+camel cmd send --endpoint=kafka:refunds --body=file:refund.json --repeat=50 --interval=200ms
+camel cmd send --endpoint=kafka:refunds --body=file:refund.json --repeat=50 --interval=100..500
+camel cmd send --endpoint=kafka:refunds --body=file:test/chaos/refunds-fails/
+----
 
 == Options
 
@@ -45,4 +65,8 @@ camel cmd send [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-cmd.adoc[camel cmd]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

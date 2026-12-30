@@ -4,6 +4,7 @@
 
 Transform message from one format to another, in an empty Camel that it starts in the background
 
+Guide: xref:camel-jbang-transforming.adoc[Camel CLI - Data Transformation]
 
 == Usage
 
@@ -12,14 +13,21 @@ Transform message from one format to another, in an empty Camel that it starts i
 camel transform message [options]
 ----
 
+== Examples
 
+[source,bash]
+----
+camel transform message --body='Hello World' --language=simple --template='Bye ${body}'
+camel transform message --body=file:orders.csv --dataformat=csv --option=useMaps=true --compare
+camel transform message --body='[{"sku": "MUG"}]' --dataformat=jacksonXml --direction=marshal --compare
+----
 
 == Options
 
 [cols="2,5,1,2",options="header"]
 |===
 | Option | Description | Default | Type
-| `--body` | Message body to send (prefix with file: to refer to loading message body from file) |  | String
+| `--body` _(required)_ | Message body to send (prefix with file: to refer to loading message body from file) |  | String
 | `--camel-version` | To run using a different Camel version than the default version. |  | String
 | `--compare` | Show the input and the output message body side by side (one under the other in a narrow terminal), with the Java class of each |  | boolean
 | `--component` | The component to use for message transformation |  | String
@@ -47,4 +55,8 @@ camel transform message [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-transform.adoc[camel transform]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

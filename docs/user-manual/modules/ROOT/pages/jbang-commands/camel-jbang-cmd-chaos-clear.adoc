@@ -4,15 +4,33 @@
 
 Remove all chaos rules of running integrations (camel-chaos, for development only)
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel cmd chaos-clear [options]
+camel cmd chaos-clear [options] [<name>]
 ----
 
+The rules stay in the report as removed; with --reset the report starts again (no rules, counts or verdict). Without a name it acts on every running integration that has chaos switched on.
 
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of running Camel integration
+|===
+
+== Examples
+
+[source,bash]
+----
+camel cmd chaos-clear
+camel cmd chaos-clear myApp
+camel cmd chaos-clear myApp --reset
+----
 
 == Options
 
@@ -24,4 +42,8 @@ camel cmd chaos-clear [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-cmd.adoc[camel cmd]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

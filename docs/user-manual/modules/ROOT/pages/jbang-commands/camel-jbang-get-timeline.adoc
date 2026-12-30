@@ -4,15 +4,35 @@
 
 Get what the routes did per second, the errors, and the failed and slowest exchanges
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel get timeline [options]
+camel get timeline [options] [<name>]
 ----
 
+The integration records the last 5 minutes (the timeline dev console, on in profile dev).
 
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of running Camel integration
+|===
+
+== Examples
+
+[source,bash]
+----
+camel get timeline
+camel get timeline --seconds=300
+camel get timeline --exchanges --sort=elapsed
+camel get timeline --errors
+camel get timeline --filter=orders --watch
+----
 
 == Options
 
@@ -34,4 +54,8 @@ camel get timeline [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-get.adoc[camel get]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

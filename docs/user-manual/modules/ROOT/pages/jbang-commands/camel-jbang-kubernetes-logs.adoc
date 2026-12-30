@@ -4,17 +4,24 @@
 
 Print the logs of a Kubernetes pod
 
-NOTE: This command is provided by the `kubernetes` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add kubernetes` adds it ahead of time.
+Guide: xref:camel-jbang-kubernetes.adoc[Camel CLI - Kubernetes Plugin]
 
+NOTE: This command is provided by the `kubernetes` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add kubernetes` adds it ahead of time.
 
 == Usage
 
 [source,bash]
 ----
-camel kubernetes logs [options]
+camel kubernetes logs [options] [<file>]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<file>` | The Camel file to get logs from. Integration name is derived from the file name.
+|===
 
 == Options
 
@@ -30,4 +37,8 @@ camel kubernetes logs [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-kubernetes.adoc[camel kubernetes]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

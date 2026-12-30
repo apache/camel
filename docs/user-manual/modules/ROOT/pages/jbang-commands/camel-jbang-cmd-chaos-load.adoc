@@ -4,15 +4,37 @@
 
 Load a chaos scenario into a running integration (camel-chaos, for development only)
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel cmd chaos-load [options]
+camel cmd chaos-load [options] <file> [<name>]
 ----
 
+A scenario is a file of the project, such as test/chaos/outage.chaos, with one rule per line, # comments and an optional seed= line, which makes it fail the same messages each time. The phases of an experiment come from from= and until= of its rules. Loading it removes the rules there are and starts a new report, then adds the rules of the scenario, all or none: a line that is not valid is refused with its line number, and the rules there are stay.
 
+To start with a scenario: camel run --chaos=test/chaos/outage.chaos
+
+Without a name or pid, the scenario goes to the only integration that runs, or the only one with chaos switched on; when that is not clear, the command fails with the list of the running integrations (exit code 2).
+
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<file>` _(required)_ | The scenario file, such as test/chaos/outage.chaos
+| `<name>` | Name or pid of the running Camel integration (must match one); without it, the only one running, or the only one with chaos switched on
+|===
+
+== Examples
+
+[source,bash]
+----
+camel cmd chaos-load test/chaos/outage.chaos
+camel cmd chaos-load test/chaos/outage.chaos myApp
+----
 
 == Options
 
@@ -23,4 +45,8 @@ camel cmd chaos-load [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-cmd.adoc[camel cmd]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

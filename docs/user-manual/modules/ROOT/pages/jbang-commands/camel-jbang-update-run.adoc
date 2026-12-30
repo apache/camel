@@ -4,15 +4,30 @@
 
 Update Camel project
 
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
 == Usage
 
 [source,bash]
 ----
-camel update run [options]
+camel update run [options] [<version>]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<version>` | The version to which the Camel project should be updated: a release of the Camel upgrade recipes, or a patch release of an LTS line that their LTS recipes update to (camel update list shows them). The default is the Camel version of the Camel CLI; required with --runtime=quarkus.
+|===
+
+== Examples
+
+[source,bash]
+----
+camel update run
+camel update run 4.18.6 --runtime=spring-boot --dry-run
+----
 
 == Options
 
@@ -37,4 +52,8 @@ camel update run [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-update.adoc[camel update]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

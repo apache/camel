@@ -4,15 +4,32 @@
 
 Debug local Camel integration
 
+Guide: xref:camel-jbang-debugging.adoc[Camel CLI - Debugging]
 
 == Usage
 
 [source,bash]
 ----
-camel debug [options]
+camel debug [options] [<files>...]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<files>` | The Camel file(s) to run. If no files specified then application.properties is used as source for which files to run. A Citrus test is run with camel test run.
+|===
+
+== Examples
+
+[source,bash]
+----
+camel debug hello.java
+camel debug hello.yaml --breakpoint=myBreakpoint
+camel debug hello.yaml --templates=all
+camel debug hello.java --stop-on-exit=false
+----
 
 == Options
 
@@ -113,4 +130,7 @@ camel debug [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

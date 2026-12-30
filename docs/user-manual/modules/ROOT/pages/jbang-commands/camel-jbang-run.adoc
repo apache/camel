@@ -4,15 +4,38 @@
 
 Run as local Camel integration
 
+Guide: xref:camel-jbang-running.adoc[Camel CLI - Running Camel]
 
 == Usage
 
 [source,bash]
 ----
-camel run [options]
+camel run [options] [<files>...]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<files>` | The Camel file(s) to run. If no files specified then application.properties is used as source for which files to run. A Citrus test is run with camel test run.
+|===
+
+== Examples
+
+[source,bash]
+----
+camel run hello.java
+camel run hello.yaml
+camel run *
+camel run hello.java --dev
+camel run hello.java --port=8080
+camel run https://gist.github.com/user/123456
+camel run --example
+camel run --example=timer-log
+----
+
+include::partial$jbang-commands/examples/run.adoc[]
 
 == Options
 
@@ -96,7 +119,7 @@ camel run [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
-
-include::partial$jbang-commands/examples/run.adoc[]
-
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

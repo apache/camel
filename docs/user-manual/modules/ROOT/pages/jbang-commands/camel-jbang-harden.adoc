@@ -4,15 +4,33 @@
 
 Suggest security hardening for Camel routes using AI/LLM
 
+Guide: xref:camel-jbang-ai.adoc[Camel CLI - AI Tools]
 
 == Usage
 
 [source,bash]
 ----
-camel harden [options]
+camel harden [options] <files>...
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<files>` _(required)_ | Route file(s) to analyze for security hardening
+|===
+
+== Examples
+
+[source,bash]
+----
+camel harden hello.java
+camel harden hello.yaml --format=markdown
+camel harden hello.java --model=qwen3.6:35b-a3b
+----
+
+include::partial$jbang-commands/examples/harden.adoc[]
 
 == Options
 
@@ -34,7 +52,7 @@ camel harden [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
-
-include::partial$jbang-commands/examples/harden.adoc[]
-
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

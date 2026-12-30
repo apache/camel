@@ -4,17 +4,24 @@
 
 Check routes against crashes, graceful stops and failed calls, without running them (Preview)
 
-NOTE: This command is provided by the `verify` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add verify` adds it ahead of time.
+Guide: xref:camel-jbang-verify.adoc[Camel CLI - Verify (Preview)]
 
+NOTE: This command is provided by the `verify` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add verify` adds it ahead of time.
 
 == Usage
 
 [source,bash]
 ----
-camel verify [options]
+camel verify [options] <files>...
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<files>` _(required)_ | The Java and XML DSL route files, or directories with them
+|===
 
 == Options
 
@@ -36,4 +43,7 @@ camel verify [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

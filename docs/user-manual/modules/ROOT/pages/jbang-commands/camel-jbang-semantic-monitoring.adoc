@@ -4,15 +4,22 @@
 
 Read current semantic measurements
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel semantic monitoring [options]
+camel semantic monitoring [options] [<name>]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of a running Camel integration
+|===
 
 == Options
 
@@ -25,4 +32,8 @@ camel semantic monitoring [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-semantic.adoc[camel semantic]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

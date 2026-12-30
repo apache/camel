@@ -4,6 +4,7 @@
 
 Displays current Camel version
 
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
 == Usage
 
@@ -12,7 +13,12 @@ Displays current Camel version
 camel version get [options]
 ----
 
+== Examples
 
+[source,bash]
+----
+camel version get
+----
 
 == Options
 
@@ -23,4 +29,8 @@ camel version get [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-version.adoc[camel version]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

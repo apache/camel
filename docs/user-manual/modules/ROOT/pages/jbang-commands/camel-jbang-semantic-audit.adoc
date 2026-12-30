@@ -4,15 +4,31 @@
 
 Retrieve retained expert evaluations and related lifecycle records
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel semantic audit [options]
+camel semantic audit [options] [<name>]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of a running Camel integration
+|===
+
+== Examples
+
+[source,bash]
+----
+camel semantic audit my-app --category=evaluation --route-id=support
+camel semantic audit my-app --expert=guard --limit=20 --json
+camel semantic audit my-app --event-id=<event-id> --json
+----
 
 == Options
 
@@ -47,4 +63,8 @@ camel semantic audit [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-semantic.adoc[camel semantic]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

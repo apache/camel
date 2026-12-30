@@ -4,17 +4,36 @@
 
 List the services, ports and operations of a WSDL, or scaffold a cxf route in PAYLOAD mode
 
-NOTE: This command is provided by the `generate` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add generate` adds it ahead of time.
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
+NOTE: This command is provided by the `generate` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add generate` adds it ahead of time.
 
 == Usage
 
 [source,bash]
 ----
-camel generate wsdl [options]
+camel generate wsdl [options] <wsdl>
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<wsdl>` _(required)_ | The WSDL: a file or a http(s) URL
+|===
+
+== Examples
+
+[source,bash]
+----
+camel generate wsdl orders.wsdl
+camel generate wsdl orders.wsdl --json
+camel generate wsdl orders.wsdl --route=consumer --output=orders.camel.yaml
+camel generate wsdl orders.wsdl --samples --operation=getOrder
+camel generate wsdl orders.wsdl --samples --output=samples
+camel generate wsdl http://localhost:8080/orders?wsdl --route=producer --operation=getOrder
+----
 
 == Options
 
@@ -31,4 +50,8 @@ camel generate wsdl [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-generate.adoc[camel generate]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

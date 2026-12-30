@@ -4,14 +4,14 @@
 
 Displays all Camel dependencies required to run
 
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
 == Usage
 
 [source,bash]
 ----
-camel dependency [options]
+camel dependency <subcommand>
 ----
-
 
 == Subcommands
 
@@ -26,8 +26,6 @@ camel dependency [options]
 | xref:jbang-commands/camel-jbang-dependency-update.adoc[update] | Updates dependencies in Maven pom.xml or Java source files (JBang style)
 |===
 
-
-
 == Options
 
 [cols="2,5,1,2",options="header"]
@@ -36,4 +34,7 @@ camel dependency [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

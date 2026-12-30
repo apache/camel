@@ -148,6 +148,20 @@ public final class CommandTree {
     }
 
     /**
+     * The group of the command in the help of its parent, or null.
+     */
+    public String getHelpGroup() {
+        return helpGroup;
+    }
+
+    /**
+     * The place of the command in the help of its parent.
+     */
+    public int getHelpOrder() {
+        return helpOrder;
+    }
+
+    /**
      * Where aesh prints what it prints itself when it runs the command, such as the help of {@code --help}: the printer
      * of the CLI.
      */

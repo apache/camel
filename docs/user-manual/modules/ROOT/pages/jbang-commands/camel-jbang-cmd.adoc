@@ -4,14 +4,14 @@
 
 Performs commands in the running Camel integrations, such as start/stop route, or change logging levels.
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel cmd [options]
+camel cmd <subcommand>
 ----
-
 
 == Subcommands
 
@@ -58,8 +58,6 @@ camel cmd [options]
 | xref:jbang-commands/camel-jbang-cmd-thread-dump.adoc[thread-dump] | List threads in a running Camel integration
 |===
 
-
-
 == Options
 
 [cols="2,5,1,2",options="header"]
@@ -68,4 +66,7 @@ camel cmd [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

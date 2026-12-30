@@ -4,15 +4,33 @@
 
 Shuts down running Camel integrations
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel stop [options]
+camel stop [options] [<name>]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of running Camel integration(s). Without a name, the one integration that runs (use --all when several run)
+|===
+
+== Examples
+
+[source,bash]
+----
+camel stop hello
+camel stop --all
+camel stop 12345
+camel stop hello --timeout=2m
+camel stop hello --kill
+----
 
 == Options
 
@@ -26,4 +44,7 @@ camel stop [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

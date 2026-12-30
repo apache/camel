@@ -4,6 +4,7 @@
 
 List Kamelets from the Kamelet Catalog
 
+Guide: xref:camel-jbang-getting-started.adoc[Camel CLI - Getting Started]
 
 == Usage
 
@@ -12,7 +13,14 @@ List Kamelets from the Kamelet Catalog
 camel catalog kamelet [options]
 ----
 
+== Examples
 
+[source,bash]
+----
+camel catalog kamelet
+camel catalog kamelet --type=source
+camel catalog kamelet --filter=kafka
+----
 
 == Options
 
@@ -30,4 +38,8 @@ camel catalog kamelet [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-catalog.adoc[camel catalog]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

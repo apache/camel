@@ -4,15 +4,33 @@
 
 Export to other runtimes (Camel Main, Spring Boot, or Quarkus)
 
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
 == Usage
 
 [source,bash]
 ----
-camel export [options]
+camel export [options] [<files>...]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<files>` | The Camel file(s) to export. If no files is specified then what was last run will be exported.
+|===
+
+== Examples
+
+[source,bash]
+----
+camel export hello.java
+camel export --runtime=spring-boot hello.java
+camel export --runtime=quarkus *
+camel export --gav=com.example:myapp:1.0 hello.java
+camel export --dry-run hello.java
+----
 
 == Options
 
@@ -75,4 +93,7 @@ camel export [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

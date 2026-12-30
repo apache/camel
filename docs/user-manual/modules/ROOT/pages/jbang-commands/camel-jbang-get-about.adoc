@@ -4,15 +4,32 @@
 
 Get what an integration does and what has happened: its purpose, what comes in, its routes, what goes out, and the last minutes
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel get about [options]
+camel get about [options] [<name>]
 ----
 
+The purpose is the comment at the top of the main source file, else the descriptions of the routes. The last minutes come from the timeline the integration records (the timeline dev console, on in profile dev).
 
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of running Camel integration
+|===
+
+== Examples
+
+[source,bash]
+----
+camel get about
+camel get about myapp --json
+----
 
 == Options
 
@@ -25,4 +42,8 @@ camel get about [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-get.adoc[camel get]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

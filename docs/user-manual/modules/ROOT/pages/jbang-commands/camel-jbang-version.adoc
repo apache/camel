@@ -4,14 +4,14 @@
 
 Manage Camel versions
 
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
 == Usage
 
 [source,bash]
 ----
-camel version [options]
+camel version <subcommand>
 ----
-
 
 == Subcommands
 
@@ -23,8 +23,6 @@ camel version [options]
 | xref:jbang-commands/camel-jbang-version-set.adoc[set] | Set/change current Camel version
 |===
 
-
-
 == Options
 
 [cols="2,5,1,2",options="header"]
@@ -33,4 +31,7 @@ camel version [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI
