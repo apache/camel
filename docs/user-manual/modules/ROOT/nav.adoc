@@ -92,6 +92,7 @@
 ** xref:try-catch-finally.adoc[Try, Catch and Finally]
 ** xref:circuit-breaker-tuning.adoc[Tuning a Circuit Breaker]
 ** xref:error-registry.adoc[Error Registry]
+** xref:delivery-guarantees.adoc[Delivery Guarantees]
 * xref:configuration.adoc[Configuration]
 ** xref:using-propertyplaceholder.adoc[Property placeholders]
 *** xref:property-placeholder-functions.adoc[Property Placeholder Functions]

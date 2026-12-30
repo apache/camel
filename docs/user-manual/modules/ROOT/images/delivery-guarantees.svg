@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="446" viewBox="0 0 880 446" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>When the source forgets a message. Before that point a crash repeats the message, after it a crash loses it. JMS by default forgets it before the route runs; transacted JMS, Kafka and files after the route is done; a route that hands over to SEDA as soon as the message is in memory.</title>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="446" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">When does the source forget the message?</text>
+
+  <text x="230" y="64" font-size="11" fill="#6a6e73" text-anchor="middle">received</text>
+  <line x1="230" y1="72" x2="230" y2="376" stroke="#8a8d90" stroke-dasharray="3 4"/>
+  <text x="700" y="64" font-size="11" fill="#6a6e73" text-anchor="middle">route is done</text>
+  <line x1="700" y1="72" x2="700" y2="376" stroke="#8a8d90" stroke-dasharray="3 4"/>
+  <text x="24" y="101" font-size="13" font-weight="600" fill="#151515">JMS</text>
+  <text x="24" y="118" font-size="11" fill="#6a6e73">default</text>
+  <g filter="url(#shadow)"><rect x="230" y="86" width="3" height="36" rx="5" fill="#f0ab00"/></g>
+  <g filter="url(#shadow)"><rect x="233" y="86" width="467" height="36" rx="5" fill="#c9190b"/></g>
+  <text x="251" y="109" font-size="12" font-weight="600" fill="#ffffff">a crash loses it</text>
+  <line x1="233" y1="79" x2="233" y2="129" stroke="#151515" stroke-width="3"/>
+  <text x="714" y="108" font-size="11" fill="#151515">acknowledged first</text>
+  <text x="24" y="161" font-size="13" font-weight="600" fill="#151515">JMS</text>
+  <text x="24" y="178" font-size="11" fill="#6a6e73">transacted=true</text>
+  <g filter="url(#shadow)"><rect x="230" y="146" width="476" height="36" rx="5" fill="#f0ab00"/></g>
+  <text x="244" y="169" font-size="12" font-weight="600" fill="#151515">a crash repeats it</text>
+  <line x1="706" y1="139" x2="706" y2="189" stroke="#151515" stroke-width="3"/>
+  <text x="720" y="168" font-size="11" fill="#151515">committed</text>
+  <text x="24" y="221" font-size="13" font-weight="600" fill="#151515">Kafka</text>
+  <text x="24" y="238" font-size="11" fill="#6a6e73">default</text>
+  <g filter="url(#shadow)"><rect x="230" y="206" width="514" height="36" rx="5" fill="#f0ab00"/></g>
+  <text x="244" y="229" font-size="12" font-weight="600" fill="#151515">a crash repeats it</text>
+  <line x1="744" y1="199" x2="744" y2="249" stroke="#151515" stroke-width="3"/>
+  <text x="758" y="228" font-size="11" fill="#151515">offset committed</text>
+  <text x="24" y="281" font-size="13" font-weight="600" fill="#151515">File</text>
+  <text x="24" y="298" font-size="11" fill="#6a6e73">default</text>
+  <g filter="url(#shadow)"><rect x="230" y="266" width="476" height="36" rx="5" fill="#f0ab00"/></g>
+  <text x="244" y="289" font-size="12" font-weight="600" fill="#151515">a crash repeats it</text>
+  <line x1="706" y1="259" x2="706" y2="309" stroke="#151515" stroke-width="3"/>
+  <text x="720" y="288" font-size="11" fill="#151515">moved to .camel</text>
+  <text x="24" y="341" font-size="13" font-weight="600" fill="#151515">Any source</text>
+  <text x="24" y="358" font-size="11" fill="#6a6e73">then to a SEDA queue</text>
+  <g filter="url(#shadow)"><rect x="230" y="326" width="60" height="36" rx="5" fill="#f0ab00"/></g>
+  <g filter="url(#shadow)"><rect x="290" y="326" width="410" height="36" rx="5" fill="#c9190b"/></g>
+  <text x="308" y="349" font-size="12" font-weight="600" fill="#ffffff">a crash loses it</text>
+  <line x1="290" y1="319" x2="290" y2="369" stroke="#151515" stroke-width="3"/>
+  <text x="714" y="348" font-size="11" fill="#151515">in memory only</text>
+  <line x1="24" y1="392" x2="856" y2="392" stroke="#d2d2d2"/>
+  <line x1="32" y1="406" x2="32" y2="430" stroke="#151515" stroke-width="3"/>
+  <text x="44" y="423" font-size="12" fill="#151515">The source forgets the message here. A route is safe when this comes after its last step, and its steps can take the same message twice.</text>
+</svg>
