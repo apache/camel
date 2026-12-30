@@ -20,8 +20,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.Set;
@@ -29,6 +31,7 @@ import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
@@ -41,6 +44,9 @@ import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeLibraries;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport;
 import org.apache.camel.dsl.jbang.run.RunProfileProperties;
 import org.apache.camel.dsl.jbang.run.common.CamelJBangConstants;
+import org.apache.camel.dsl.jbang.run.common.QuarkusHelper;
+import org.apache.camel.dsl.jbang.run.common.QuarkusHelper.QuarkusPlatformBom;
+import org.apache.camel.dsl.jbang.run.common.QuarkusPlatform;
 import org.apache.camel.tooling.maven.MavenDownloader;
 import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.tooling.model.ComponentModel;
@@ -70,6 +76,24 @@ public final class ProjectUpgradeCheck {
     public record Result(UpgradeReport report, String warning, UpgradeData data) {
     }
 
+    /**
+     * Where the libraries of the Camel releases and their vulnerabilities come from.
+     *
+     * @param downloader      the Maven repositories
+     * @param vulnerabilities the known vulnerabilities, such as those of OSV.dev
+     * @param platforms       the newest Quarkus platform with a Camel version, or of its major.minor line, or null
+     */
+    public record Sources(
+            MavenDownloader downloader, VulnerabilitySource vulnerabilities,
+            Function<String, QuarkusPlatformBom> platforms) {
+
+        /** With the Quarkus platforms of the Quarkus Extension Registry. */
+        public Sources(MavenDownloader downloader, VulnerabilitySource vulnerabilities) {
+            this(downloader, vulnerabilities, version -> QuarkusHelper.findQuarkusPlatformBom(version,
+                    downloader::resolveArtifact, true, QuarkusPlatform.extensionRegistryBaseUri(null), false));
+        }
+    }
+
     private final Path projectDir;
     private final Path pom;
     private final String cliVersion;
@@ -79,8 +103,8 @@ public final class ProjectUpgradeCheck {
     private final Set<String> dependencies;
     // the libraries that the project gives a version itself, and what can manage the version of others
     private final Set<String> libraries;
-    private final Set<String> managedBy;
-    // of a project without a pom.xml
+    private final Map<String, String> managedBy;
+    // of a project without a pom.xml, or the runtime of some components
     private final Properties properties;
     private final InUse inUse;
 
@@ -110,7 +134,7 @@ public final class ProjectUpgradeCheck {
             });
             this.dependencies = Set.of();
             this.libraries = declaredLibraries();
-            this.managedBy = Set.of();
+            this.managedBy = declaredRuntime();
             this.inUse = fromProperties();
         }
     }
@@ -123,6 +147,21 @@ public final class ProjectUpgradeCheck {
      * @param catalogs   loads the catalog of a version that the catalog of the Camel CLI does not know
      */
     public ProjectUpgradeCheck(Collection<String> components, String cliVersion, CatalogSource catalogs) {
+        this(components, "main", null, cliVersion, catalogs);
+    }
+
+    /**
+     * For some components on a runtime, without a project, such as those of a running integration.
+     *
+     * @param components     the names or the artifacts of the components, such as kafka or camel-kafka
+     * @param runtime        main, spring-boot or quarkus
+     * @param runtimeVersion the version of Spring Boot or of the Quarkus platform in use, or null when not known
+     * @param cliVersion     the Camel version of the Camel CLI, which its catalog is of; may be null
+     * @param catalogs       loads the catalog of a version that the catalog of the Camel CLI does not know
+     */
+    public ProjectUpgradeCheck(
+                               Collection<String> components, String runtime, String runtimeVersion, String cliVersion,
+                               CatalogSource catalogs) {
         this.projectDir = null;
         this.pom = null;
         this.cliVersion = cliVersion != null && !cliVersion.isBlank() ? cliVersion.trim() : null;
@@ -134,8 +173,14 @@ public final class ProjectUpgradeCheck {
                     ? model.getArtifactId() : name.startsWith("camel-") ? name : "camel-" + name));
         }
         this.libraries = Set.of();
-        this.managedBy = Set.of();
-        this.properties = null;
+        this.properties = new Properties();
+        this.properties.setProperty(CamelJBangConstants.RUNTIME, runtime);
+        if (runtimeVersion != null && !"main".equals(runtime)) {
+            this.properties.setProperty("quarkus".equals(runtime)
+                    ? CamelJBangConstants.QUARKUS_VERSION : CamelJBangConstants.SPRING_BOOT_VERSION,
+                    runtimeVersion);
+        }
+        this.managedBy = declaredRuntime();
         this.inUse = null;
     }
 
@@ -228,56 +273,45 @@ public final class ProjectUpgradeCheck {
      * What the upgrade changes in the third-party libraries that the Camel components of the project bring. This reads
      * the POMs of both Camel versions from the Maven repositories, and looks up the vulnerabilities of the libraries.
      *
-     * @param  report          the report of the upgrade
-     * @param  downloader      the Maven repositories
-     * @param  vulnerabilities where the known vulnerabilities come from, such as OSV.dev
-     * @throws Exception       when the Maven repositories do not have one of the versions, or cannot be reached
+     * @param  report  the report of the upgrade
+     * @param  sources where the libraries and the known vulnerabilities come from
+     * @return         the comparison, or why the libraries cannot be compared
      */
-    public UpgradeLibraries libraries(
-            UpgradeReport report, MavenDownloader downloader, VulnerabilitySource vulnerabilities)
-            throws Exception {
+    public UpgradeLibraries libraries(UpgradeReport report, Sources sources) {
         if (report.from().equals(report.to())) {
             return UpgradeLibraries.skipped("The project uses Camel " + report.to() + " already: camel dependency audit"
                                             + " checks the libraries it uses");
         }
-        String why = librariesOfRuntime();
-        if (why != null) {
-            return UpgradeLibraries.skipped(why);
+        try {
+            return UpgradeLibraries.of(report.from(), report.to(), report.artifacts(), libraries, otherBoms(),
+                    new RuntimeLibraries(runtime(), report.from(), dependencies, managedBy, sources), catalog,
+                    sources.vulnerabilities());
+        } catch (Exception e) {
+            return UpgradeLibraries.skipped(UpgradeLibraries.describe(e, report.from() + " and " + report.to()));
         }
-        return UpgradeLibraries.of(report.from(), report.to(), report.artifacts(), libraries, managedBy,
-                resolver(downloader), catalog, vulnerabilities);
     }
 
     /**
      * The known vulnerabilities before and after the upgrade, of Camel and of the third-party libraries that its
      * components bring, also in the releases on the way.
      *
-     * @param  result          the report of the upgrade
-     * @param  ids             only these vulnerabilities, or empty for all
-     * @param  downloader      the Maven repositories
-     * @param  vulnerabilities where the known vulnerabilities of the libraries come from, such as OSV.dev
-     * @return                 the vulnerabilities; only those of Camel when the libraries cannot be compared
+     * @param  result  the report of the upgrade
+     * @param  ids     only these vulnerabilities, or empty for all
+     * @param  sources where the libraries and the known vulnerabilities come from
+     * @return         the vulnerabilities; only those of Camel when the libraries cannot be compared
      */
-    public UpgradeCves cves(
-            Result result, Collection<String> ids, MavenDownloader downloader, VulnerabilitySource vulnerabilities) {
+    public UpgradeCves cves(Result result, Collection<String> ids, Sources sources) {
         UpgradeReport report = result.report();
-        List<String> versions = UpgradeCves.releases(report.from(), report.to(), result.data().releases());
-        return UpgradeCves.of(versions, ids, report.artifacts(), result.data().advisories(), librariesOfRuntime(), libraries,
-                managedBy, resolver(downloader), catalog, vulnerabilities);
+        return UpgradeCves.of(report.from(), report.to(), result.data().releases(), ids, report.artifacts(),
+                result.data().advisories(), libraries, otherBoms(),
+                new RuntimeLibraries(runtime(), report.from(), dependencies, managedBy, sources), catalog,
+                sources.vulnerabilities());
     }
 
-    /** Why the libraries of Camel cannot be compared, or null when they can. */
-    private String librariesOfRuntime() {
-        String runtime = runtime();
-        return "main".equals(runtime)
-                ? null
-                : ("quarkus".equals(runtime) ? "Quarkus" : "Spring Boot")
-                  + " gives many libraries a version of its own, so those of Camel are not compared: camel dependency"
-                  + " audit checks the libraries the project uses";
-    }
-
-    private static UpgradeLibraries.Resolver resolver(MavenDownloader downloader) {
-        return gavs -> downloader.collectArtifacts(gavs, Set.of(), gavs.stream().anyMatch(g -> g.contains("SNAPSHOT")));
+    /** The BOMs and the parents of the project that are not of its runtime. */
+    private Set<String> otherBoms() {
+        return managedBy.keySet().stream().filter(b -> !RuntimeLibraries.isOfRuntime(b))
+                .collect(Collectors.toCollection(TreeSet::new));
     }
 
     /** Whether the catalog of the Camel CLI has the changes of the version: its own one, and the releases before. */
@@ -296,6 +330,24 @@ public final class ProjectUpgradeCheck {
                 if (parts.length >= 3) {
                     answer.add(parts[0] + ":" + parts[1]);
                 }
+            }
+        }
+        return answer;
+    }
+
+    /** The Spring Boot version or the Quarkus platform of application.properties. */
+    private Map<String, String> declaredRuntime() {
+        Map<String, String> answer = new HashMap<>();
+        if (properties != null) {
+            String springBoot = properties.getProperty(CamelJBangConstants.SPRING_BOOT_VERSION);
+            if (springBoot != null) {
+                answer.put("org.springframework.boot:spring-boot-dependencies", springBoot.trim());
+            }
+            String quarkus = properties.getProperty(CamelJBangConstants.QUARKUS_VERSION);
+            if (quarkus != null) {
+                answer.put(properties.getProperty(CamelJBangConstants.QUARKUS_GROUP_ID, QuarkusPlatform.DEFAULT_GROUP_ID)
+                           + ":quarkus-camel-bom",
+                        quarkus.trim());
             }
         }
         return answer;

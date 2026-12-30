@@ -388,10 +388,10 @@ Some components need another option first: the FTP components only report a fail
 * Kafka has its own `pollOnError` option, see
   xref:components::kafka-component.adoc#_consumer_error_handling[Consumer error handling].
 
-[summary="pollStrategy with PollingConsumerPollStrategy rollback; backoffErrorThreshold, backoffMultiplier and backoffIdleThreshold to skip polls",summary-hash=3819503f]
+[summary="pollStrategy with PollingConsumerPollStrategy rollback; backoffErrorThreshold, backoffMultiplier and backoffIdleThreshold to skip polls",summary-hash=73f09c12]
 === Retry and back off in a polling consumer
 
-A scheduled polling consumer (such as `file`, `ftp` or `sql`) has more options for errors of the poll:
+A xref:scheduled-polling.adoc[scheduled polling] consumer (such as `file`, `ftp` or `sql`) has more options for errors of the poll:
 
 * `pollStrategy` is a custom `org.apache.camel.spi.PollingConsumerPollStrategy`. Its `rollback` method gets the error of
   a failed poll. It returns `true` to poll again at once, or `false` (the default) to give the error to the exception

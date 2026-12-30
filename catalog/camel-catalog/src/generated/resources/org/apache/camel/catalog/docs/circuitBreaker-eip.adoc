@@ -12,7 +12,7 @@ The software-based circuit breaker works on the same notion, by encapsulating
 the operation and monitoring it for failures. The Circuit Breaker pattern operates in
 three states, as illustrated in the following figure:
 
-image::eip/CircuitBreaker.png["The states of a circuit breaker: closed goes to open when the breaker trips, open goes to half open to attempt a reset, and half open goes back to closed on a reset or to open when it trips again"]
+image::eip/circuit-breaker-states.svg["The states of a circuit breaker: closed goes to open when too many calls fail, open goes to half open after a wait, and half open goes to closed when the trial calls work or back to open when they fail"]
 
 The states are as follows:
 
@@ -23,6 +23,9 @@ The states are as follows:
 * *Half-Open*: After a short period in the open state, an operation is attempted to
   see whether it can complete successfully, and depending on the outcome, it will
   transfer to either open or closed state.
+
+IMPORTANT: With the default settings of Resilience4j, the circuit breaker opens at the earliest after 100 calls, and has no
+timeout. See xref:manual::circuit-breaker-tuning.adoc[Tuning a Circuit Breaker] for how to choose the settings.
 
 // eip options: START
 include::partial$eip-options.adoc[]

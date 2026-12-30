@@ -41,7 +41,7 @@ import org.apache.camel.util.json.Jsoner;
                            "Examples:",
                            "  camel get transformer",
                            "  camel get transformer --watch" })
-public class ListTransformer extends ProcessBaseCommand {
+public class ListTransformer extends ProcessWatchCommand {
 
     private static final RowSort<Row> ORDER = RowSort.<Row> integration(r -> r.pid, r -> r.name, r -> r.uptime);
 
@@ -52,11 +52,8 @@ public class ListTransformer extends ProcessBaseCommand {
             completer = PidNameAgeCompletionCandidates.class)
     String sort;
 
-    @Option(name = "json", hasValue = false, description = "Output in JSON Format")
-    boolean jsonOutput;
-
     @Override
-    public Integer doCall() throws Exception {
+    public Integer doProcessWatchCall() throws Exception {
         List<Row> rows = new ArrayList<>();
 
         forEachIntegration(name, (ph, root) -> {

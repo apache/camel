@@ -19,16 +19,31 @@ package org.apache.camel.dsl.jbang.core.commands.tui;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Stream;
 
 import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.KeyModifiers;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.catalog.cve.CveScan;
+import org.apache.camel.catalog.cve.Dependency;
+import org.apache.camel.catalog.cve.OsvClient;
+import org.apache.camel.catalog.cve.VulnerabilitySource;
+import org.apache.camel.dsl.jbang.core.commands.update.ProjectUpgradeCheck;
+import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeCves;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeData;
+import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeLibraries;
+import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport;
+import org.apache.camel.tooling.maven.MavenArtifactDescriptor;
+import org.apache.camel.tooling.maven.MavenDownloaderImpl;
+import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.tooling.model.ReleaseModel;
 import org.apache.camel.tooling.model.SecurityAdvisoryModel;
 import org.apache.camel.tooling.model.UpgradeGuideEntryModel;
@@ -330,6 +345,185 @@ class UpgradeTabTest {
 
         assertThat(asked).singleElement().asString()
                 .startsWith("Plan the upgrade of the project orders in /work/orders from Camel 4.18.2 to 4.24.0.\n");
+    }
+
+    @Test
+    void theCvesOfTheReleases() {
+        load(null);
+        tab.handleKeyEvent(KeyEvent.ofChar('c'));
+        assertThat(TuiTestHelper.renderToString(tab, 150, 40)).contains("Reading the libraries of each release");
+        // an MCP client waits for the data
+        assertThat(tab.getTableDataAsJson()).isNull();
+        assertThat(tab.dataLoadError()).isNull();
+
+        tab.showCves(cves("Spring Boot", null));
+
+        String screen = TuiTestHelper.renderToString(tab, 150, 40);
+        assertThat(screen).contains("Upgrade CVEs 4.18.2 → 4.24.0 (2 of 2)")
+                .containsPattern("RELEASE +SPRING BOOT +CVES +CAMEL +LIBRARIES +CRITICAL +HIGH +MEDIUM")
+                .containsPattern("4.18.2 +3.5.1 +2 +1 +1 +0 +2 +0").containsPattern("4.24.0 +4.2.0 +2 +0 +2 +1 +0 +1")
+                .containsPattern("critical left +org.a:client \\(\\+1\\) +CVE-2026-7 Overflow")
+                .containsPattern("high fixed +4.18.6 +camel-kafka +CVE-2026-1 Kafka headers")
+                .containsPattern("major step +4.24.0 +org.springframework:spring-core \\(\\+1\\) +6.2.1 -> 7.0.2")
+                .contains("org.a:client, org.a:common", "Left out, as the project gives them a version: org.p:pinned.")
+                .doesNotContain("The offset is a long");
+        assertThat(tab.visibleItems()).extracting(UpgradeItem::impact)
+                .containsExactly("critical left", "medium new", "high fixed", "major step");
+
+        tab.setFilter("fixed");
+        assertThat(tab.visibleItems()).hasSize(1);
+        assertThat(tab.handleEscape()).isTrue();
+        // Esc goes back to the report, and then to the Overview
+        assertThat(tab.handleEscape()).isTrue();
+        assertThat(TuiTestHelper.renderToString(tab, 150, 40)).contains("The offset is a long");
+        assertThat(tab.handleEscape()).isFalse();
+    }
+
+    @Test
+    void onlyTheCvesOfCamel() {
+        load(null);
+        tab.handleKeyEvent(KeyEvent.ofChar('c'));
+        tab.showCves(cves(null, "The Maven repositories do not have Camel 4.24.0"));
+
+        assertThat(TuiTestHelper.renderToString(tab, 150, 40))
+                .contains("Only the CVEs of Camel itself. The Maven repositories do not have Camel 4.24.0")
+                .doesNotContain("LIBRARIES");
+
+        tab.showCves(UpgradeCvesView.Result.failed("The CVEs could not be compared"));
+        assertThat(TuiTestHelper.renderToString(tab, 150, 40)).contains("The CVEs could not be compared");
+        assertThat(tab.dataLoadError()).isEqualTo("The CVEs could not be compared");
+    }
+
+    @Test
+    void theCvesAreDroppedWithTheReport() {
+        load(null);
+        tab.handleKeyEvent(KeyEvent.ofChar('c'));
+        tab.showCves(cves(null, null));
+        load("4.18.6");
+        assertThat(TuiTestHelper.renderToString(tab, 150, 40)).contains("Upgrade CVEs 4.18.2 → 4.18.6")
+                .doesNotContain("CVE-2026-7");
+
+        // not looked up for another integration without asking
+        tab.onIntegrationChanged();
+        load(null);
+        assertThat(TuiTestHelper.renderToString(tab, 150, 40)).doesNotContain("Upgrade CVEs");
+    }
+
+    @Test
+    void theCvesAsJsonAndForTheAi() {
+        load(null);
+        tab.handleKeyEvent(KeyEvent.ofChar('c'));
+        tab.showCves(cves("Spring Boot", null));
+
+        JsonObject json = tab.getTableDataAsJson();
+        assertThat(json).containsEntry("view", "cves").containsEntry("runtime", "Spring Boot").containsEntry("totalRows", 4);
+        assertThat((JsonArray) json.get("releases")).hasSize(2);
+
+        tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.F8, KeyModifiers.SHIFT));
+        assertThat(asked).singleElement().asString()
+                .contains("Known CVEs of Camel and of the libraries it brings: the upgrade fixes 1, and 2 are in the target:"
+                          + " CVE-2026-7 (org.a:client), CVE-2026-8 (org.b:other).\n")
+                .contains("Libraries with another major version: org.springframework:spring-core (+1) 6.2.1 to 7.0.2.\n");
+    }
+
+    @Test
+    void theRuntimeOfARunningIntegration() throws Exception {
+        load(null);
+        info.platformVersion = "3.5.1";
+        assertThat(runtimeOf(null)).isEqualTo("main");
+        assertThat(runtimeOf("JBang")).isEqualTo("main");
+        assertThat(runtimeOf("Spring Boot")).isEqualTo("spring-boot");
+        assertThat(runtimeOf("Quarkus")).isEqualTo("quarkus");
+    }
+
+    @Test
+    void comparesTheReleasesOfARunningSpringBootIntegration() throws Exception {
+        info.platform = "Spring Boot";
+        info.platformVersion = "3.5.1";
+        UpgradeReport report = UpgradeTab.report("4.18.2", "4.18.6", "4.24.0", Set.of("camel-kafka"), catalog,
+                new UpgradeData(releases, advisories, entries)).report();
+        List<String> boms = new ArrayList<>();
+        AtomicInteger lookups = new AtomicInteger();
+        VulnerabilitySource none = new VulnerabilitySource() {
+            @Override
+            public Map<String, List<OsvClient.Vulnerability>> queryBatch(List<Dependency> entries) {
+                lookups.incrementAndGet();
+                return Map.of();
+            }
+
+            @Override
+            public String lastError() {
+                return null;
+            }
+        };
+
+        try (MavenDownloaderImpl downloader = new MavenDownloaderImpl() {
+            @Override
+            public MavenArtifactDescriptor resolveArtifactDescriptor(String gav, Set<String> repos) {
+                return new MavenArtifactDescriptor(null, List.of(), Map.of("spring-boot-version", "3.5.16"));
+            }
+
+            @Override
+            public List<MavenGav> collectArtifacts(
+                    List<String> gavs, List<String> managed, Set<String> repos, boolean snapshots) {
+                boms.addAll(managed);
+                String version = MavenGav.parseGav(gavs.get(0)).getVersion();
+                return Stream.of("org.apache.camel:camel-api:" + version, "org.a:client:" + version.charAt(5) + ".0")
+                        .map(MavenGav::parseGav).toList();
+            }
+        }) {
+            UpgradeCvesView.Result result = UpgradeCvesView.load(UpgradeCvesView.check(info, report, downloader), report,
+                    new ProjectUpgradeCheck.Sources(downloader, none));
+
+            assertThat(result.isComplete()).isTrue();
+            // the version of the integration, and the one that the target is built with
+            assertThat(result.cves().releases()).first().extracting(UpgradeCves.Release::runtime).isEqualTo("3.5.1");
+            assertThat(result.cves().releases()).last().extracting(UpgradeCves.Release::runtime).isEqualTo("3.5.16");
+            assertThat(boms).contains("org.springframework.boot:spring-boot-dependencies:pom:3.5.1");
+            assertThat(result.items()).last().extracting(UpgradeItem::title).isEqualTo("2.0 -> 6.0");
+            assertThat(lookups).hasValue(1);
+        }
+    }
+
+    private String runtimeOf(String platform) throws Exception {
+        info.platform = platform;
+        UpgradeReport report = UpgradeTab.report("4.18.2", null, "4.24.0", Set.of("camel-kafka"), catalog,
+                new UpgradeData(releases, advisories, entries)).report();
+        return UpgradeCvesView.check(info, report, null).runtime();
+    }
+
+    private static UpgradeCvesView.Result cves(String runtime, String withoutLibs) {
+        boolean libraries = withoutLibs == null;
+        List<UpgradeCves.Cve> cves = new ArrayList<>();
+        if (libraries) {
+            cves.add(new UpgradeCves.Cve(
+                    "CVE-2026-7", "CRITICAL", false, List.of("org.a:client", "org.a:common"), "Overflow", true, true, null));
+            cves.add(new UpgradeCves.Cve(
+                    "CVE-2026-8", "MEDIUM", false, List.of("org.b:other"), "Another", false, true, null));
+        }
+        cves.add(new UpgradeCves.Cve(
+                "CVE-2026-1", "HIGH", true, List.of("camel-kafka"), "Kafka headers are not filtered", true, false, "4.18.6"));
+        return UpgradeCvesView.Result.of(
+                new UpgradeCves(
+                        List.of(new UpgradeCves.Release("4.18.2", runtime != null ? "3.5.1" : null, 1, 1, severities(0, 2, 0)),
+                                new UpgradeCves.Release("4.24.0", runtime != null ? "4.2.0" : null, 0, 2, severities(1, 0, 1))),
+                        cves, Map.of(), withoutLibs, libraries ? Set.of("org.p:pinned") : Set.of(), Set.of(), runtime),
+                libraries
+                        ? new UpgradeLibraries(
+                                null, 20, 9,
+                                List.of(new UpgradeLibraries.Step(
+                                        "org.springframework", List.of("spring-core", "spring-beans"), "6.2.1", "7.0.2")),
+                                null, null, Set.of(), Set.of(), runtime)
+                        : UpgradeLibraries.skipped(withoutLibs));
+    }
+
+    private static Map<String, Integer> severities(int critical, int high, int medium) {
+        Map<String, Integer> answer = new LinkedHashMap<>();
+        CveScan.SEVERITY_ORDER.forEach(s -> answer.put(s, 0));
+        answer.put("CRITICAL", critical);
+        answer.put("HIGH", high);
+        answer.put("MEDIUM", medium);
+        return answer;
     }
 
     private void load(String target) {

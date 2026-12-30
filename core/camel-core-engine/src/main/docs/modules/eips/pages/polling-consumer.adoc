@@ -27,6 +27,9 @@ method.
 
 - Use the xref:manual::consumertemplate.adoc[ConsumerTemplate] to poll on demand.
 
+NOTE: A consumer that polls on a schedule at the start of a route, such as `from("file:inbox")`, is something else: see
+xref:manual::scheduled-polling.adoc[Scheduled Polling].
+
 [summary="Which way to poll: Poll Enrich EIP inside a route, ConsumerTemplate programmatically, or a PollingConsumer instance from the low-level API",summary-hash=51205aef]
 == Using Polling Consumer
 

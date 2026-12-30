@@ -976,7 +976,7 @@ public class MavenDownloaderImpl extends ServiceSupport implements MavenDownload
 
     @Override
     public List<MavenGav> collectArtifacts(
-            List<String> dependencyGAVs, Set<String> extraRepositories, boolean useApacheSnapshots)
+            List<String> dependencyGAVs, List<String> bomGAVs, Set<String> extraRepositories, boolean useApacheSnapshots)
             throws MavenResolutionException {
         RepositorySystemSession session = preferLocal && !fresh ? getPreferLocalSession() : repositorySystemSession;
         List<RemoteRepository> repositories = resolutionRepositories(extraRepositories, useApacheSnapshots, session);
@@ -984,13 +984,34 @@ public class MavenDownloaderImpl extends ServiceSupport implements MavenDownload
         DefaultRepositorySystemSession collectSession = new DefaultRepositorySystemSession(session);
         // a POM that the repositories do not have is ignored, but not one that cannot be downloaded
         collectSession.setArtifactDescriptorPolicy(new SimpleArtifactDescriptorPolicy(true, true));
-
-        CollectRequest request = new CollectRequest();
-        for (String gav : dependencyGAVs) {
-            request.addDependency(new Dependency(new DefaultArtifact(gav), null));
+        if (!session.getConfigProperties().containsKey(ConfigurationProperties.HTTP_RETRY_HANDLER_SERVICE_UNAVAILABLE)) {
+            // hundreds of POMs: when the repository refuses more requests (429), waiting and retrying for each of them,
+            // which is the default, takes many minutes
+            collectSession.setConfigProperty(ConfigurationProperties.HTTP_RETRY_HANDLER_SERVICE_UNAVAILABLE,
+                    "502,503,504");
         }
-        request.setRepositories(repositories);
+
         try {
+            Map<String, Dependency> managed = new LinkedHashMap<>();
+            for (String bom : bomGAVs) {
+                for (Dependency d : managedDependencies(collectSession, repositories, bom)) {
+                    managed.putIfAbsent(ArtifactIdUtils.toVersionlessId(d.getArtifact()), d);
+                }
+            }
+            CollectRequest request = new CollectRequest();
+            for (String gav : dependencyGAVs) {
+                String[] parts = gav.split(":");
+                if (parts.length == 2) {
+                    Dependency d = managed.get(ArtifactIdUtils.toVersionlessId(parts[0], parts[1], "jar", ""));
+                    if (d != null) {
+                        request.addDependency(new Dependency(d.getArtifact(), null));
+                    }
+                } else {
+                    request.addDependency(new Dependency(new DefaultArtifact(gav), null));
+                }
+            }
+            request.setManagedDependencies(new ArrayList<>(managed.values()));
+            request.setRepositories(repositories);
             Map<String, MavenGav> result = new LinkedHashMap<>();
             Set<DependencyNode> visited = Collections.newSetFromMap(new IdentityHashMap<>());
             Deque<DependencyNode> nodes = new ArrayDeque<>();
@@ -1009,11 +1030,22 @@ public class MavenDownloaderImpl extends ServiceSupport implements MavenDownload
                 nodes.addAll(node.getChildren());
             }
             return new ArrayList<>(result.values());
-        } catch (DependencyCollectionException e) {
+        } catch (DependencyCollectionException | ArtifactDescriptorException e) {
             MavenResolutionException mre = new MavenResolutionException(e.getMessage(), e);
             repositories.forEach(r -> mre.getRepositories().add(r.getUrl()));
             throw mre;
         }
+    }
+
+    /** What a BOM manages, also through its parents and the BOMs it imports. */
+    private List<Dependency> managedDependencies(
+            RepositorySystemSession session, List<RemoteRepository> repositories, String bom)
+            throws ArtifactDescriptorException {
+        DefaultRepositorySystemSession bomSession = new DefaultRepositorySystemSession(session);
+        // fail on a missing or invalid BOM: without it the versions would be wrong
+        bomSession.setArtifactDescriptorPolicy(new SimpleArtifactDescriptorPolicy(false, false));
+        return repositorySystem.readArtifactDescriptor(bomSession,
+                new ArtifactDescriptorRequest(new DefaultArtifact(bom), repositories, null)).getManagedDependencies();
     }
 
     @Override
