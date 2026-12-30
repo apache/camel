@@ -1,5 +1,6 @@
 .Learn
 * xref:getting-started.adoc[Getting Started]
+** xref:first-integration.adoc[Your First Integration]
 ** xref:first-maven-project.adoc[Your First Maven Project]
 ** xref:what-are-the-dependencies.adoc[What are the dependencies?]
 ** link:/community/books/[Books]
