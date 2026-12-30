@@ -53,7 +53,7 @@ public class ThrottleDefinition extends ExpressionNode implements ExecutorServic
     @XmlAttribute
     @Metadata(javaType = "org.apache.camel.model.ThrottlingMode", defaultValue = "TotalRequests",
               enums = "TotalRequests,ConcurrentRequests",
-              description = "Sets the throttling mode. TotalRequests limits the total number of requests within a time period. ConcurrentRequests uses a leaky-bucket algorithm to limit the number of concurrent requests being processed at the same time.")
+              description = "Sets the throttling mode. TotalRequests limits the total number of requests within a time period. ConcurrentRequests limits the number of requests being processed at the same time.")
     private String mode;
     @XmlElement(name = "correlationExpression")
     @Metadata(description = "The correlation expression to use for throttle grouping. Exchanges with the same correlation key are throttled together.")
@@ -323,8 +323,7 @@ public class ThrottleDefinition extends ExpressionNode implements ExecutorServic
 
     /**
      * Sets the throttling mode. TotalRequests limits the total number of requests within a time period.
-     * ConcurrentRequests uses a leaky-bucket algorithm to limit the number of concurrent requests being processed at
-     * the same time.
+     * ConcurrentRequests limits the number of requests being processed at the same time.
      *
      * @param  mode The throttling mode as a string parameter. It currently accepts one of 'TotalRequests' or
      *              `ConcurrentRequests`
@@ -338,8 +337,7 @@ public class ThrottleDefinition extends ExpressionNode implements ExecutorServic
 
     /**
      * Sets the throttling mode. TotalRequests limits the total number of requests within a time period.
-     * ConcurrentRequests uses a leaky-bucket algorithm to limit the number of concurrent requests being processed at
-     * the same time.
+     * ConcurrentRequests limits the number of requests being processed at the same time.
      *
      * @param  mode The throttling mode as a string parameter. It currently accepts one of 'TotalRequests' or
      *              `ConcurrentRequests`

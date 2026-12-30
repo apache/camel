@@ -29,8 +29,7 @@ public enum ThrottlingMode {
     TotalRequests,
 
     /**
-     * Uses a throttling mode that uses a leaky-bucket algorithm to limit the outflow based on a maximum number of
-     * concurrent requests
+     * Uses a throttling mode that limits the number of requests being processed at the same time
      */
     ConcurrentRequests;
 

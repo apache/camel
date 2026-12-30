@@ -55,7 +55,7 @@ public class OnFallbackDefinition extends OptionalIdentifiedDefinition<OnFallbac
     @XmlAttribute
     @Metadata(label = "advanced", defaultValue = "false", javaType = "java.lang.Boolean",
               deprecationNote = "Not supported by any circuit breaker implementation.",
-              description = "Whether the fallback goes over the network. If so, the fallback is executed on a separate thread-pool to avoid exhausting the main thread-pool.")
+              description = "Not supported by any circuit breaker implementation: the route fails to start when this is enabled.")
     @Deprecated(since = "4.22", forRemoval = true)
     private String fallbackViaNetwork;
     @XmlElementRef

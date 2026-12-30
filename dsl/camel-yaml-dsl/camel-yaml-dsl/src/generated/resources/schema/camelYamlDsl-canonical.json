@@ -2657,7 +2657,7 @@
           "fallbackViaNetwork" : {
             "type" : "boolean",
             "title" : "Fallback Via Network",
-            "description" : "Whether the fallback goes over the network. If so, the fallback is executed on a separate thread-pool to avoid exhausting the main thread-pool.",
+            "description" : "Not supported by any circuit breaker implementation: the route fails to start when this is enabled.",
             "deprecated" : true,
             "default" : false
           },
@@ -5356,7 +5356,7 @@
           "mode" : {
             "type" : "string",
             "title" : "Mode",
-            "description" : "Sets the throttling mode. TotalRequests limits the total number of requests within a time period. ConcurrentRequests uses a leaky-bucket algorithm to limit the number of concurrent requests being processed at the same time.",
+            "description" : "Sets the throttling mode. TotalRequests limits the total number of requests within a time period. ConcurrentRequests limits the number of requests being processed at the same time.",
             "default" : "TotalRequests",
             "enum" : [ "TotalRequests", "ConcurrentRequests" ]
           },

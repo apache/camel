@@ -41,7 +41,7 @@ public final class SimpleSyntaxHints {
 
     /** Function names a model is likely to write, for the did-you-mean suggestion. */
     static final List<String> FUNCTIONS = List.of("body", "bodyAs", "mandatoryBodyAs", "bodyOneLine", "prettyBody",
-            "originalBody", "header", "headerAs", "headers", "exchangeProperty", "exchangePropertyAs",
+            "originalBody", "header", "headerAs", "headers", "exchangeProperty",
             "variable", "variableAs", "variables", "exception", "exchange", "camelContext",
             "camelId", "routeId", "routeGroup", "stepId", "id", "messageTimestamp", "threadName", "threadId",
             "hostname", "date", "date-with-timezone", "random", "skip", "collate", "join", "sum", "average", "min",

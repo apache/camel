@@ -253,33 +253,33 @@ public final class SimpleConstants {
      * The content of the attachment
      */
     @Metadata(description = "The content of the attachment", javaType = "Object", label = "attachment")
-    public static final String ATTACHMENTS_CONTENT = "attachmentsContent.name";
+    public static final String ATTACHMENTS_CONTENT = "attachmentContent(key)";
 
     /**
      * The content of the attachment, converted to the given type.
      */
     @Metadata(description = "The content of the attachment, converted to the given type.", javaType = "Object",
               label = "attachment")
-    public static final String ATTACHMENTS_CONTENT_AS = "attachmentsContentAs(name,type)";
+    public static final String ATTACHMENTS_CONTENT_AS = "attachmentContentAs(key,type)";
 
     /**
      * The content of the attachment as text (ie String).
      */
     @Metadata(description = "The content of the attachment as text (ie String).", javaType = "String", label = "attachment")
-    public static final String ATTACHMENTS_CONTENT_AS_TEXT = "attachmentsContentAsText.name";
+    public static final String ATTACHMENTS_CONTENT_AS_TEXT = "attachmentContentAsText(key)";
 
     /**
      * The attachment header with the given name.
      */
     @Metadata(description = "The attachment header with the given name.", javaType = "String", label = "attachment")
-    public static final String ATTACHMENTS_HEADER = "attachmentsHeader(key,name)";
+    public static final String ATTACHMENTS_HEADER = "attachmentHeader(key,name)";
 
     /**
      * The attachment header with the given name, converted to the given type.
      */
     @Metadata(description = "The attachment header with the given name, converted to the given type.", javaType = "Object",
               label = "attachment")
-    public static final String ATTACHMENTS_HEADER_AS = "attachmentsHeaderAs(key,name,type)";
+    public static final String ATTACHMENTS_HEADER_AS = "attachmentHeaderAs(key,name,type)";
 
     /**
      * All the attachment keys (filenames)
@@ -293,7 +293,7 @@ public final class SimpleConstants {
      */
     @Metadata(description = "The number of attachments. Is 0 if there are no attachments.", javaType = "int",
               label = "attachment")
-    public static final String ATTACHMENTS_SIZE = "attachmentsSize";
+    public static final String ATTACHMENTS_SIZE = "attachments.size";
 
     /**
      * Returns the average (mean) number from all the values.
