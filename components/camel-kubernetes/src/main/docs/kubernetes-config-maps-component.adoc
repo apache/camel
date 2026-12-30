@@ -197,7 +197,7 @@ Before the Kubernetes property placeholder functions can be used they need to be
 
 Camel will first use _mount paths_ (if configured) to lookup, and then fallback to use the `KubernetesClient`.
 
-[summary="configmap:myconfig/drink style placeholders in log messages in Java, XML and YAML; a default value after a colon",summary-hash=f3265bbe]
+[summary="configmap:myconfig/drink style placeholders in log messages in Java, XML and YAML; a default value after a colon",summary-hash=5525344d]
 === Using configmap with Kubernetes
 
 Given a configmap named `myconfig` in Kubernetes that has two entries:
@@ -225,13 +225,11 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-  <route>
-    <from uri="direct:start"/>
-    <log message="What {{configmap:myconfig/drink}} do you want?"/>
-    <log message="I want {{configmap:myconfig/first}}"/>
-  </route>
-</camelContext>
+<route>
+  <from uri="direct:start"/>
+  <log message="What {{configmap:myconfig/drink}} do you want?"/>
+  <log message="I want {{configmap:myconfig/first}}"/>
+</route>
 ----
 
 YAML::
