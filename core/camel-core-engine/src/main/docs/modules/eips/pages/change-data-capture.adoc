@@ -13,7 +13,7 @@ Camel integrates with https://debezium.io/[Debezium], which is a CDC system.
 There are a number of Camel Debezium
 components that work with different databases such as MySQL, Postgres, and MongoDB.
 
-[summary="Link to the Camel Debezium example in camel-examples",summary-hash=d5d7f443]
+[summary="Link to the Camel Debezium example in camel-examples",summary-hash=c45baa4a]
 == Example
 
-See the https://github.com/apache/camel-examples/tree/main/debezium[Camel Debezium Example] for more details.
+The https://github.com/apache/camel-examples/tree/main/debezium-eventhubs-blob[Debezium example] reads the changes of a MySQL database, and sends them through Azure Event Hubs to Azure Blob Storage.
