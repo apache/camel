@@ -202,6 +202,14 @@ public class CatalogSamplesTest {
         assertThat((JsonArray) o.get("samples")).isNotEmpty();
         assertThat(CatalogSamples.sample(catalog, "event-message", 1).getString("placement"))
                 .contains("there is no eventMessage: step in a route", "pattern: InOnly");
+        // a pattern that is described on the page of another one
+        for (String key : CatalogSamples.PATTERNS_ON_PAGE_OF.keySet()) {
+            JsonObject pattern = CatalogSamples.sample(catalog, "eip", key, 1);
+            assertThat(pattern.getString("name")).isEqualTo(key);
+            assertThat(pattern.getString("placement")).as(key).contains("there is no " + key + ": step in a route");
+            assertThat((JsonArray) pattern.get("samples")).as(key).isNotEmpty();
+            assertThat((JsonArray) CatalogSamples.sample(key, 1).get("samples")).as(key).isNotEmpty();
+        }
         // every pattern page with shipped samples, and none of the EIPs, top-level entries and settings
         for (String key : CatalogSamples.names()) {
             String placement = CatalogSamples.sample(catalog, "eip", key, 1).getString("placement");
