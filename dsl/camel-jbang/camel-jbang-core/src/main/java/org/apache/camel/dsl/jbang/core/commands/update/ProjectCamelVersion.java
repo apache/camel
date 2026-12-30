@@ -29,6 +29,7 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.function.Function;
 
+import org.apache.camel.dsl.jbang.core.common.outdated.Versions;
 import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.maven.artifact.versioning.ArtifactVersion;
 import org.apache.maven.artifact.versioning.ComparableVersion;
@@ -98,8 +99,16 @@ final class ProjectCamelVersion {
         }
     }
 
-    /** The newest Camel version of a project, and its Camel dependencies as {@code groupId:artifactId}. */
-    record Project(Optional<Found> version, Set<String> dependencies) {
+    /**
+     * What the poms of a project have.
+     *
+     * @param version      the newest Camel version
+     * @param dependencies the Camel dependencies, as {@code groupId:artifactId}
+     * @param libraries    the other dependencies, also the managed ones, as {@code groupId:artifactId}
+     * @param managedBy    the BOMs and the parents outside of the project that are not of Camel, as
+     *                     {@code groupId:artifactId}, which can manage the version of other libraries
+     */
+    record Project(Optional<Found> version, Set<String> dependencies, Set<String> libraries, Set<String> managedBy) {
     }
 
     // a pom.xml of the project, or a pom of a Maven repository, which has its coordinates
@@ -114,6 +123,9 @@ final class ProjectCamelVersion {
     private final List<Found> found = new ArrayList<>();
     // the Camel dependencies of the project, as groupId:artifactId
     private final Set<String> artifacts = new LinkedHashSet<>();
+    // the other dependencies of the project, and what can manage their version
+    private final Set<String> libraries = new LinkedHashSet<>();
+    private final Set<String> managedBy = new LinkedHashSet<>();
 
     // finds a pom in the Maven repositories, or null to only look at the files of the project
     private final Function<MavenGav, Path> repository;
@@ -140,7 +152,7 @@ final class ProjectCamelVersion {
             detector = new ProjectCamelVersion(path.getParent(), repository);
             detector.scan(path, 0);
         }
-        return new Project(detector.newest(), detector.artifacts);
+        return new Project(detector.newest(), detector.artifacts, detector.libraries, detector.managedBy);
     }
 
     /**
@@ -227,6 +239,10 @@ final class ProjectCamelVersion {
                 add(resolve(properties, value), "property " + key, file(definedIn(chain, key, active)));
             }
         }
+        Parent outside = chain.get(chain.size() - 1).model().getParent();
+        if (outside != null) {
+            manages(resolve(properties, outside.getGroupId()), outside.getArtifactId());
+        }
         for (Pom p : chain) {
             String file = file(p);
             Parent parent = p.model().getParent();
@@ -238,8 +254,10 @@ final class ProjectCamelVersion {
             for (ModelBase base : bases(p.model(), active.contains(p.path()))) {
                 if (base.getDependencyManagement() != null) {
                     dependencies(base.getDependencyManagement().getDependencies(), properties, file);
+                    libraries(base.getDependencyManagement().getDependencies(), properties);
                 }
                 dependencies(base.getDependencies(), properties, file);
+                libraries(base.getDependencies(), properties);
                 for (Dependency d : base.getDependencies()) {
                     String g = resolve(properties, d.getGroupId());
                     if (g != null && g.startsWith("org.apache.camel")) {
@@ -346,6 +364,25 @@ final class ProjectCamelVersion {
             if (g != null && (CAMEL_GROUP_IDS.contains(g) || (CAMEL_BOMS.contains(a) && g.contains("camel")))) {
                 add(resolve(properties, d.getVersion()), g + ":" + a, file);
             }
+        }
+    }
+
+    // the dependencies that are not of Camel: the project decides about their version
+    private void libraries(List<Dependency> dependencies, Properties properties) {
+        for (Dependency d : dependencies) {
+            String g = resolve(properties, d.getGroupId());
+            String a = resolve(properties, d.getArtifactId());
+            if ("import".equals(d.getScope())) {
+                manages(g, a);
+            } else if (g != null && !Versions.isCamel(g)) {
+                libraries.add(g + ":" + a);
+            }
+        }
+    }
+
+    private void manages(String groupId, String artifactId) {
+        if (groupId != null && !Versions.isCamel(groupId) && !CAMEL_BOMS.contains(artifactId)) {
+            managedBy.add(groupId + ":" + artifactId);
         }
     }
 
