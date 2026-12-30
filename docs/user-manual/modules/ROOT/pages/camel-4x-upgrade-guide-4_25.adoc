@@ -6163,6 +6163,25 @@ starts, the same error that was already raised when the endpoint was still activ
 queue was silently replaced with a fresh one,
 which caused the buffered messages to be discarded.
 
+=== camel-seda - failed multicast copies are reported to the consumer ExceptionHandler
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `multipleConsumers=true` (even with a single consumer), a multicast copy that still has an exception when the
+consumer finishes is now reported to that consumer's `ExceptionHandler`. Previously, the multicast had no aggregation
+strategy, so the original exchange never received the copy's exception and the consumer's `ExceptionHandler` was not
+called.
+
+This changes the runtime behavior in three cases:
+
+* `@Consume` and `noErrorHandler()` consumers now log a `WARN` where they were previously silent.
+* Routes using the default error handler now log a `WARN` with a stack trace after the `Failed delivery` `ERROR`,
+  matching the single-consumer path.
+* With `bridgeErrorHandler=true`, the failure is also bridged.
+
+Exceptions that are handled by an error handler (such as `onException().handled(true)` or a dead letter channel) are
+cleared from the exchange and are not reported. The single-consumer path is unchanged.
+
 === camel-seda - idle consumers no longer delay the shutdown
 
 [.upgrade-impact-behavior]#Behavior change#

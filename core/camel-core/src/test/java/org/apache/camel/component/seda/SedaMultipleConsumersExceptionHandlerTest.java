@@ -35,8 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * CAMEL-28722: with multipleConsumers=true, a failed copy in a consumer without an error handler (@Consume or
- * noErrorHandler) must be reported to that consumer's ExceptionHandler.
+ * CAMEL-28722: with multipleConsumers=true, a failed copy in a consumer (@Consume, noErrorHandler, or default error
+ * handler) must be reported once to that consumer's ExceptionHandler, while handled exceptions must not.
  */
 class SedaMultipleConsumersExceptionHandlerTest extends ContextTestSupport {
 
@@ -44,6 +44,8 @@ class SedaMultipleConsumersExceptionHandlerTest extends ContextTestSupport {
     private final RecordingExceptionHandler consumeOkHandler = new RecordingExceptionHandler();
     private final RecordingExceptionHandler noErrFailHandler = new RecordingExceptionHandler();
     private final RecordingExceptionHandler noErrOkHandler = new RecordingExceptionHandler();
+    private final RecordingExceptionHandler defaultErrFailHandler = new RecordingExceptionHandler();
+    private final RecordingExceptionHandler defaultErrOkHandler = new RecordingExceptionHandler();
     private final RecordingExceptionHandler handledHandler = new RecordingExceptionHandler();
     private final RecordingExceptionHandler handledOkHandler = new RecordingExceptionHandler();
 
@@ -72,10 +74,9 @@ class SedaMultipleConsumersExceptionHandlerTest extends ContextTestSupport {
         }
 
         getMockEndpoint("mock:consumeOk").expectedBodiesReceived("hello");
-        template.sendBody("seda:consume?multipleConsumers=true", "hello");
+        template.requestBody("seda:consume?multipleConsumers=true", "hello");
 
         assertMockEndpointsSatisfied();
-        await().atMost(10, TimeUnit.SECONDS).until(() -> !consumeFailHandler.errors.isEmpty());
 
         assertEquals(1, consumeFailHandler.errors.size());
         RecordedError error = consumeFailHandler.errors.get(0);
@@ -98,10 +99,9 @@ class SedaMultipleConsumersExceptionHandlerTest extends ContextTestSupport {
         }
 
         getMockEndpoint("mock:noErrOk").expectedBodiesReceived("hello");
-        template.sendBody("seda:noerr?multipleConsumers=true", "hello");
+        template.requestBody("seda:noerr?multipleConsumers=true", "hello");
 
         assertMockEndpointsSatisfied();
-        await().atMost(10, TimeUnit.SECONDS).until(() -> !noErrFailHandler.errors.isEmpty());
 
         assertEquals(1, noErrFailHandler.errors.size());
         RecordedError error = noErrFailHandler.errors.get(0);
@@ -109,6 +109,31 @@ class SedaMultipleConsumersExceptionHandlerTest extends ContextTestSupport {
         assertInstanceOf(IllegalStateException.class, error.cause());
         assertEquals("route boom", error.cause().getMessage());
         assertTrue(noErrOkHandler.errors.isEmpty());
+    }
+
+    @Test
+    void testDefaultErrorHandlerRouteFailureReportedToConsumerExceptionHandler() throws Exception {
+        SedaEndpoint endpoint = context.getEndpoint("seda:defaulterr?multipleConsumers=true", SedaEndpoint.class);
+        assertEquals(2, endpoint.getConsumers().size());
+        for (SedaConsumer consumer : endpoint.getConsumers()) {
+            if ("defaultErrFail".equals(consumer.getRouteId())) {
+                consumer.setExceptionHandler(defaultErrFailHandler);
+            } else {
+                consumer.setExceptionHandler(defaultErrOkHandler);
+            }
+        }
+
+        getMockEndpoint("mock:defaultErrOk").expectedBodiesReceived("hello");
+        template.requestBody("seda:defaulterr?multipleConsumers=true", "hello");
+
+        assertMockEndpointsSatisfied();
+
+        assertEquals(1, defaultErrFailHandler.errors.size());
+        RecordedError error = defaultErrFailHandler.errors.get(0);
+        assertEquals("Error processing exchange", error.message());
+        assertInstanceOf(IllegalStateException.class, error.cause());
+        assertEquals("default boom", error.cause().getMessage());
+        assertTrue(defaultErrOkHandler.errors.isEmpty());
     }
 
     @Test
@@ -125,7 +150,7 @@ class SedaMultipleConsumersExceptionHandlerTest extends ContextTestSupport {
 
         getMockEndpoint("mock:handled").expectedBodiesReceived("hello");
         getMockEndpoint("mock:handledOk").expectedBodiesReceived("hello");
-        template.sendBody("seda:handled?multipleConsumers=true", "hello");
+        template.requestBody("seda:handled?multipleConsumers=true", "hello");
 
         assertMockEndpointsSatisfied();
         assertTrue(handledHandler.errors.isEmpty());
@@ -149,6 +174,14 @@ class SedaMultipleConsumersExceptionHandlerTest extends ContextTestSupport {
                 from("seda:noerr?multipleConsumers=true")
                         .routeId("noErrOk")
                         .to("mock:noErrOk");
+
+                from("seda:defaulterr?multipleConsumers=true")
+                        .routeId("defaultErrFail")
+                        .throwException(new IllegalStateException("default boom"));
+
+                from("seda:defaulterr?multipleConsumers=true")
+                        .routeId("defaultErrOk")
+                        .to("mock:defaultErrOk");
 
                 from("seda:handled?multipleConsumers=true")
                         .routeId("handledFail")
