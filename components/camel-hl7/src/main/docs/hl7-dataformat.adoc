@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: health
 
-*Since Camel {since}*
-
 The HL7 component is used for working with the HL7 MLLP protocol and
 http://www.hl7.org/implement/standards/product_brief.cfm?product_id=185[HL7
 v2 messages] using the https://hapifhir.github.io/hapi-hl7v2/[HAPI library].
@@ -21,18 +19,7 @@ This component supports the following:
 * Type Converter from/to HAPI and String
 * HL7 DataFormat using the HAPI library
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-hl7</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$dataformat-facts.adoc[]
 
 [summary="MLLP codec options startByte, endByte1/2, charset, produceString, convertLFtoCR, maxFrameLength; ProtocolDecoderException, TooLongFrameException",summary-hash=b70f6da1]
 == HL7 MLLP protocol
@@ -501,11 +488,8 @@ that was used to parse the message`
 All headers except `CamelHL7Context` are `String` types. If a header
 value is missing, its value is `null`.
 
-[summary="camel-hl7 includes only hapi-base; add the hapi-structures library per HL7v2 version (v21 to v26) yourself, Maven example",summary-hash=e46de7b4]
+[summary="camel-hl7 includes only hapi-base; add the hapi-structures library per HL7v2 version (v21 to v26) yourself, Maven example",summary-hash=c3bec930]
 == Dependencies
-
-To use HL7 in your Camel routes, you'll need to add a dependency on
-*camel-hl7* listed above, which implements this data format.
 
 The HAPI library is split into a
 https://repo1.maven.org/maven2/ca/uhn/hapi/hapi-base[base library] and
@@ -539,13 +523,13 @@ versions 2.4 and 2.5, then the following dependencies must be added:
 <dependency>
     <groupId>ca.uhn.hapi</groupId>
     <artifactId>hapi-structures-v24</artifactId>
-    <version>2.2</version>
-    <!-- use the same version as your hapi-base version -->
+    <version>x.x.x</version>
+    <!-- use the same version as the hapi-base that camel-hl7 depends on -->
 </dependency>
 <dependency>
     <groupId>ca.uhn.hapi</groupId>
     <artifactId>hapi-structures-v25</artifactId>
-    <version>2.2</version>
-    <!-- use the same version as your hapi-base version -->
+    <version>x.x.x</version>
+    <!-- use the same version as the hapi-base that camel-hl7 depends on -->
 </dependency>
 ----

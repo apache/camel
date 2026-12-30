@@ -8,13 +8,13 @@
 :tabs-sync-option:
 :category: ai
 
-*Since Camel {since}*
-
 The Semantic language invokes named evaluations through provider-independent experts.
 Each expert owns its operations, accepted inputs, evaluation parameters and result meaning.
 Boolean evaluations produce decisions, choice evaluations produce category strings, score
 evaluations produce numbers, and classification evaluations produce sets of labels. Calls are synchronous and may block while
 inference runs. Provider errors propagate through normal Camel error handling.
+
+include::partial$language-facts.adoc[]
 
 [summary="camel-semantic plus a provider such as camel-semantic-typesafe-ai; an expert is a SemanticAdapter registry bean named by expert; default-state",summary-hash=f59d9408]
 == Dependencies and providers
@@ -935,7 +935,7 @@ support that vocabulary.
 Generated expert descriptors, expert-specific offline validation and Catalog API extensions are
 separate work. This contract does not add a new Camel Catalog model.
 
-[summary="SemanticAdapter validate, validateInput, validateState and evaluate; thread safety and lifecycle; TypeSafe AI mapping; the table of language options",summary-hash=fa2e1bb6]
+[summary="SemanticAdapter validate, validateInput, validateState and evaluate; thread safety and lifecycle; TypeSafe AI mapping",summary-hash=70fa3cb6]
 == Implementing an adapter
 
 Implement `org.apache.camel.semantic.SemanticAdapter`, annotate the class with `@SemanticExpert`,
@@ -959,6 +959,9 @@ For TypeSafe AI, boolean, choice and score map to Noul, Choice and Score respect
 adapter reuses the component endpoint's managed HTTP client, including timeout, concurrency
 and cancellation. Routine integration tests use deterministic adapters and local HTTP fixtures;
 they do not establish a model's classification quality.
+
+[summary="The table of options of the Semantic language and of camel.language.semantic",summary-hash=2817f056]
+== Semantic Options
 
 // language options: START
 include::partial$language-options.adoc[]

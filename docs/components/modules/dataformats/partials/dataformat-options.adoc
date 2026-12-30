@@ -4,6 +4,7 @@
 |util.pascalCase(value.type) \
 |util.description(value)'
 
+[#_dataformat_options]
 The {doctitle} dataformat supports the following options which are listed below.
 
 

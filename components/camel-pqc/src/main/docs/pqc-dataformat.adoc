@@ -8,11 +8,11 @@
 :tabs-sync-option:
 :category: security
 
-*Since Camel {since}*
-
 The PQC data format supports encrypting and decrypting payload using Post Quantum Cryptography algorithms.
 
 xref:ROOT:pqc-component.adoc[Back to PQC Component]
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options of the PQC data format",summary-hash=6a8a9705]
 == PGC DataFormat Options
@@ -566,35 +566,4 @@ Security.addProvider(new BouncyCastlePQCProvider());
 [source,java]
 ----
 from("file:large-files?noop=true").streamCache(true).marshal(pqcFormat)...
-----
-
-[summary="camel-pqc plus Bouncy Castle bcprov-jdk18on, bcpkix-jdk18on and bcpqc-jdk18on Maven dependencies",summary-hash=dae6d09c]
-== Dependencies
-
-The PQC DataFormat is included in the camel-pqc component. Ensure you have:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-pqc</artifactId>
-    <version>${camel.version}</version>
-</dependency>
-
-<!-- Bouncy Castle PQC provider -->
-<dependency>
-    <groupId>org.bouncycastle</groupId>
-    <artifactId>bcprov-jdk18on</artifactId>
-    <version>${bouncycastle.version}</version>
-</dependency>
-<dependency>
-    <groupId>org.bouncycastle</groupId>
-    <artifactId>bcpkix-jdk18on</artifactId>
-    <version>${bouncycastle.version}</version>
-</dependency>
-<dependency>
-    <groupId>org.bouncycastle</groupId>
-    <artifactId>bcpqc-jdk18on</artifactId>
-    <version>${bouncycastle.version}</version>
-</dependency>
 ----

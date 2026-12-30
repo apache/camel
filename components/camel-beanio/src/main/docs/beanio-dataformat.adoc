@@ -8,14 +8,14 @@
 :tabs-sync-option:
 :category: csv
 
-*Since Camel {since}*
-
 The BeanIO Data Format uses
 https://beanio.github.io/[BeanIO] to handle flat payloads (such as XML, CSV,
 delimited, or fixed length formats).
 
 BeanIO is configured using a mapping XML file where you define the mapping from the flat format to Objects
 (POJOs). This mapping file is mandatory to use.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options of the BeanIO data format",summary-hash=6a8a9705]
 == Options
@@ -136,22 +136,3 @@ The beanio mapper can be configured in `beanio.properties` file which can be loa
 See the https://beanio.github.io/docs/reference-guide#80-configuration[beanio documentation] for what can be configured.
 
 NOTE: This configuration is global for beanio
-
-[summary="The camel-beanio Maven dependency for pom.xml",summary-hash=9a0e5068]
-== Dependencies
-
-To use BeanIO in your Camel routes, you need to add a dependency on
-*camel-beanio* which implements this data format.
-
-If you use Maven, you can just add the following to your pom.xml,
-substituting the version number for the latest & greatest release (see
-the download page for the latest versions).
-
-[source,xml]
----------------------------------------
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-beanio</artifactId>
-  <version>4.4.0</version>
-</dependency>
----------------------------------------

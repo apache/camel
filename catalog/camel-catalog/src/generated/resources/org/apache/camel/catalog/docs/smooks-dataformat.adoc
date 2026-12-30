@@ -8,22 +8,10 @@
 :tabs-sync-option:
 :category: edi,xml,csv,json
 
-*Since Camel {since}*
-
 The Smooks Data Format uses https://www.smooks.org/[Smooks] to transform from one data format to another and back again. A configuration for a Smooks Data Format should not allocate system resources because the data format does not close those resources. Use this data format when you are primarily interested in transformation and binding; not other Smooks features like routing.
 The latter should be done with the xref:components::smooks-component.adoc[Smooks component].
 
-Maven users will need to add the following dependency to their `pom.xml` for this data format:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-smooks</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$dataformat-facts.adoc[]
 
 [summary="Unmarshal a CSV into a List of Customer beans with a Smooks config file, in Java and YAML; csv:reader and listBinding config",summary-hash=69374d26]
 == Usage
