@@ -162,7 +162,7 @@ file name that ends with `.camel.yaml` or `.camel.xml`:
 To generate once and then change the file by hand, use `src/main/resources/camel` as directory and run
 `mvn camel-restdsl-openapi:generate-yaml` yourself, without the `<goals>` in the `pom.xml`.
 
-[summary="Table of the options; they are set in the configuration of the pom.xml, -D on the command line has no effect",summary-hash=2dbefd90]
+[summary="Table of the options; they are set in the configuration of the pom.xml, -D on the command line has no effect",summary-hash=9d048d41]
 == Options
 
 Set the options in the `<configuration>` of the `pom.xml`. They cannot be set with `-D` on the command line.
