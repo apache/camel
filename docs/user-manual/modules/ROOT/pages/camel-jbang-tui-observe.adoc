@@ -228,6 +228,26 @@ step -- the same step-by-step view and diagram replay work here too.
 Use `s` to cycle sort order (time, route, elapsed, exchange) and `S` to reverse.
 Press `F5` to clear captured traces.
 
+[summary="Inspect r records the messages of a route with answers and external calls for a replay: route, folder, count, mask; turns tracing on; r stops",summary-hash=7bf230ae]
+=== Recording Messages
+
+Press `r` on the Inspect tab to record the messages of a route, for a <<_replay,replay>> after you changed it. The form
+has the route of the selected exchange, a new folder named after it (such as `recordings/orders`), the number of
+messages after which the recording ends (20), and whether to mask the values of sensitive headers. `Enter` starts it:
+
+image::jbang/camel-tui-record.png["The Inspect tab while it records: the traced exchanges of the orders route, and at the bottom of the list Recording orders: 3 of 20"]
+
+* Each message is saved with the answer of the route, and the calls the route made to external systems, as
+`camel trace --save --with-reply` does it (see
+xref:camel-jbang-managing.adoc#_replaying_recorded_messages_and_comparing_the_answers[Replaying recorded messages and comparing the answers]).
+* You do not need to turn tracing on: when it is off, the recording turns it on, and off again at the end. When it is on
+already, the messages traced so far are recorded too.
+* The recording goes on while you use other tabs. Press `r` again to end it, which takes a few seconds, as the last
+traces are on their way.
+
+The messages are real data: they may hold personal data and secrets, so keep the folder out of version control. The mask
+hides the values of headers such as `Authorization`, but not the data in a body.
+
 [summary="Errors tab (key 9): rows per kind with COUNT, [ and ] older exchanges, d diagram replay, ! chaos rule from an error, t Transform, Shift+F8 fix with AI",summary-hash=91b78cee]
 == Troubleshooting Errors
 
@@ -709,22 +729,18 @@ integration it started.
 * `c` clears the runs that have ended
 * `Tab` moves between the table and the detail, which `PgUp`/`PgDn` scroll
 
-[summary="Replay tab: F2 Replay Messages form (folder, route, delay, ignore), report per message, calls as steps, recorded and now; r again, i ignore, e change",summary-hash=ed8ced32]
+[summary="Replay tab: F2 Replay Messages form (folder, route, delay, ignore), report per message, calls as steps, recorded and now; r again, i ignore, e change",summary-hash=a5abaf6c]
 === Replay
 
 The Replay tab (under More > Project) sends recorded messages to a route again, and shows what the route does
 differently, as xref:camel-jbang-managing.adoc#_replaying_recorded_messages_and_comparing_the_answers[camel cmd replay]
 does. Use it while you change a route: record some messages once, and replay them after each change.
 
-Record the messages with their answers first:
-
-[source,bash]
-----
-camel trace shop --save=recordings/orders --route=orders --with-reply
-----
+Record the messages first: press `r` on the Inspect tab (see <<_recording_messages,Recording Messages>>), or run
+`camel trace` with `--save` and `--with-reply`.
 
 Then run the integration with stubs in the place of the external systems (such as `camel run --stub=sql,http`), and
-select _Replay Messages..._ from the `F2` menu. The form asks for the folder with the recording (`Ctrl+F` browses), the
+select _Replay Messages..._ from the `F2` menu. The form has the folder with the last recording (`Ctrl+F` browses), the
 route to send the messages to, how long the stubs wait before they give the recorded answer, and what to ignore as it
 is different each time. When the route calls a system that is not stubbed, nothing is sent, and the tab says which
 system to stub.
@@ -1095,7 +1111,7 @@ xref:camel-jbang-tui-diagram.adoc#_keyboard_shortcuts[Diagram] tab apply there)
 | `s` / `S` | Cycle the sort column / reverse it
 |===
 
-[summary="Inspect keys: Enter detail, b h p v toggles, w wrap, g waterfall, d diagram replay, zoom + - z, i panel, t Transform, f follow, F5 clear traces",summary-hash=8ae1463a]
+[summary="Inspect keys: Enter detail, b h p v toggles, w wrap, g waterfall, d diagram replay, zoom, i panel, t Transform, r record, f follow, F5 clear traces",summary-hash=8ae1463a]
 === Inspect Tab
 
 [cols="2,5",options="header"]
@@ -1113,6 +1129,7 @@ xref:camel-jbang-tui-diagram.adoc#_keyboard_shortcuts[Diagram] tab apply there)
 | `i` | Diagram replay: the size of the info panel (narrow, wide, full)
 | `n` | Toggle description labels
 | `t` | Try the message of the step in the <<_transform,Transform>> tab
+| `r` | <<_recording_messages,Record>> the messages of the route for a replay, or stop the recording
 | `f` | Follow the last completed message, or keep the one shown
 | `s` / `S` | Live tracing: cycle the sort column / reverse it
 | `Left/Right`, `PgUp/PgDn` | Scroll sideways, or a page

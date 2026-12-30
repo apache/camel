@@ -146,4 +146,16 @@ class ReplayFormTest {
         assertThat(press(KeyCode.ENTER)).isEqualTo(
                 new MessageReplays.Request("1234", "shop", "shipping", recording, "none", List.of("/id", "/at")));
     }
+
+    @Test
+    void opensWithWhatWasRecordedLast() throws Exception {
+        record("recordings/orders", 1);
+        Path recording = record("recordings/orders-2", 2);
+        form.recorded(new MessageRecordings.Request("1234", "shop", "orders", recording, "recordings/orders-2", 20, false));
+        form.open(info, (String) null);
+
+        MessageReplays.Request request = press(KeyCode.ENTER);
+        assertThat(request.route()).isEqualTo("orders");
+        assertThat(request.folder()).isEqualTo(recording);
+    }
 }

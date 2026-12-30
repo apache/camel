@@ -281,92 +281,42 @@ public class CamelTraceAction extends ActionBaseCommand {
         if (route == null || route.isBlank()) {
             throw CliException.usage("--save needs the id of the route whose input messages to save: --route=<id>");
         }
-        if (count < 1 || count > 999) {
+        if (count < 1 || count > MessageRecording.MAX_COUNT) {
             throw CliException.usage("--count must be from 1 to 999");
         }
         Path folder = Path.of(save);
-        if (TraceRecorder.hasMessages(folder)) {
-            throw CliException.usage("The folder " + folder + " has messages already: give an empty folder, so the"
-                                     + " recording does not mix with older messages");
-        }
+        MessageRecording.checkFolder(folder);
         CamelProcess process = findOne(name);
-        Path traceFile = getTraceFile(Long.toString(process.pid()));
         follow = isFollowing(follow, durationOption.getDuration());
 
-        Set<String> seen = new HashSet<>();
-        List<String> refused = new ArrayList<>();
-        // with the replies: the messages the route has not answered yet, and why an answer is not there
-        Map<String, TraceRecorder.Entered> pending = new LinkedHashMap<>();
-        List<String> noReply = new ArrayList<>();
-        // the answers of external systems that a replay cannot give
-        Set<String> notInFull = new LinkedHashSet<>();
-        int saved = 0;
-        int linesRead = 0;
+        MessageRecording recording = new MessageRecording(
+                process.pid(), new MessageRecording.Options(route, folder, count, withReply, mask));
         CommandHelper.RunUntil running = follow ? CommandHelper.RunUntil.start(durationOption.getDuration()) : null;
         boolean waiting = false;
         while (true) {
-            List<String> lines = Files.exists(traceFile) ? Files.readAllLines(traceFile) : List.of();
-            if (lines.size() < linesRead) {
-                // the trace file was cleared meanwhile
-                linesRead = 0;
-            }
-            List<String> fresh = lines.subList(linesRead, lines.size());
-            linesRead = lines.size();
-            List<TraceRecorder.Recorded> recorded = withReply
-                    ? TraceRecorder.exchanges(fresh, route, mask, seen, pending)
-                    : TraceRecorder.messages(fresh, route, mask, seen).stream()
-                            .map(m -> new TraceRecorder.Recorded(m, null, null)).toList();
-            for (TraceRecorder.Recorded r : recorded) {
-                if (saved >= count) {
-                    break;
-                }
-                if (r.message().refused() != null) {
-                    refused.add(r.message().refused());
-                } else {
-                    saved++;
-                    TraceRecorder.write(folder, saved, r.message());
-                    if (withReply) {
-                        TraceRecorder.writeSource(folder, saved, r.message().source());
-                        RecordedCalls.write(folder, saved, r.calls());
-                        notInFull.addAll(RecordedCalls.missing(r.calls()));
-                        saveReply(folder, saved, r.reply(), noReply);
-                    }
-                }
-            }
-            if (saved >= count || running == null || !running.isRunning()) {
+            if (recording.read() || running == null || !running.isRunning()) {
                 break;
             }
             if (!waiting) {
-                printer().println("Waiting for messages of route " + route + " (" + saved + " of " + count
+                printer().println("Waiting for messages of route " + route + " (" + recording.saved() + " of " + count
                                   + ", press enter to stop) ...");
                 waiting = true;
             }
             Thread.sleep(250);
         }
 
-        for (TraceRecorder.Entered entered : pending.values()) {
-            TraceRecorder.Message m = entered.message();
-            // the route was not done with these when the recording ended
-            if (saved < count && m.refused() == null) {
-                saved++;
-                TraceRecorder.write(folder, saved, m);
-                TraceRecorder.writeSource(folder, saved, m.source());
-                saveReply(folder, saved, null, noReply);
-            }
-        }
-
+        recording.finish();
+        int saved = recording.saved();
         if (saved == 0) {
-            JsonObject trace = process.status() != null ? process.status().getMap("trace") : null;
-            boolean enabled = trace != null && trace.getBooleanOrDefault("enabled", false);
             throw CliException.failure("No messages of route " + route + " in the traces of " + process.name()
-                                       + (enabled
+                                       + (MessageRecording.isTracing(process)
                                                ? "" : ": tracing is off, start it with camel trace " + process.name()
                                                       + " --action=start")
-                                       + (refused.isEmpty() ? ", then send messages to the route" : "")
-                                       + refusedText(refused));
+                                       + (recording.refused().isEmpty() ? ", then send messages to the route" : "")
+                                       + recording.refusedText());
         }
         printer().println("Saved " + saved + (saved == 1 ? " message" : " messages") + " of route " + route + " in "
-                          + folder + refusedText(refused));
+                          + folder + recording.refusedText());
         if (!HttpRoute.isPlatformHttp(process.status(), route)) {
             printer().println("Send them again: camel cmd send " + integrationName(process) + " --endpoint=" + route
                               + " --body=file:" + folder);
@@ -376,14 +326,15 @@ public class CamelTraceAction extends ActionBaseCommand {
                     .println("To send the HTTP requests again with camel cmd replay, record the answers too: add --with-reply");
         }
         if (withReply) {
+            List<String> noReply = recording.noReply();
             if (!noReply.isEmpty()) {
                 printer().println(noReply.size() + " without the answer of the route: "
                                   + String.join("; ", new LinkedHashSet<>(noReply)));
             }
-            if (!notInFull.isEmpty()) {
-                printer().println("Without the answer of an external system: " + String.join("; ", notInFull));
+            if (!recording.notInFull().isEmpty()) {
+                printer().println("Without the answer of an external system: " + String.join("; ", recording.notInFull()));
             }
-            if (noReply.size() < saved) {
+            if (recording.withReply() > 0) {
                 printer().println("Compare the answers: camel cmd replay " + integrationName(process) + " --endpoint="
                                   + route + " --from=" + folder);
             }
@@ -393,17 +344,6 @@ public class CamelTraceAction extends ActionBaseCommand {
                                     ? " (--mask hid the values of sensitive headers, not the data in a body)"
                                     : " (--mask hides the values of sensitive headers)"));
         return 0;
-    }
-
-    private static void saveReply(Path folder, int number, TraceRecorder.Reply reply, List<String> noReply)
-            throws IOException {
-        if (reply == null) {
-            noReply.add("the route was not done yet");
-        } else if (reply.refused() != null) {
-            noReply.add(reply.refused());
-        } else {
-            TraceRecorder.writeReply(folder, number, reply);
-        }
     }
 
     /** The name of the integration as camel get names it: its CamelContext, else the name of the process. */
@@ -416,14 +356,6 @@ public class CamelTraceAction extends ActionBaseCommand {
             }
         }
         return process.name();
-    }
-
-    private static String refusedText(List<String> refused) {
-        if (refused.isEmpty()) {
-            return "";
-        }
-        // each reason once
-        return " (" + refused.size() + " not saved: " + String.join("; ", new LinkedHashSet<>(refused)) + ")";
     }
 
     protected Integer doStatusCall() {

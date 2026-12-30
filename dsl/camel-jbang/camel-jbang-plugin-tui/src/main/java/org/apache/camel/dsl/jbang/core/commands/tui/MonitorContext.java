@@ -116,6 +116,10 @@ class MonitorContext {
     // opens the Replay screen, and the form of a replay with what was replayed, to change it
     Runnable showReplay;
     Consumer<MessageReplays.Request> changeReplay;
+    // the recording of messages for a replay (CAMEL-29035)
+    MessageRecordings messageRecordings = new MessageRecordings();
+    // r on the Inspect tab: opens the form of a recording with the route (or null), or stops the recording that runs
+    Consumer<String> recordMessages;
     // whether the integrations were ready and live, second by second, for the strip of the Health tab
     final HealthHistory healthHistory = new HealthHistory();
     BiConsumer<String, String> openMarkdownCallback;

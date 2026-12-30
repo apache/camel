@@ -22,12 +22,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import dev.tamboui.layout.Rect;
 import dev.tamboui.style.Overflow;
-import dev.tamboui.style.Style;
 import dev.tamboui.terminal.Frame;
 import dev.tamboui.text.Line;
 import dev.tamboui.text.Span;
@@ -60,17 +58,20 @@ final class ReplayForm {
     private static final int FIELDS = 4;
     private static final int LABEL_WIDTH = 9;
     private static final int HEIGHT = 13;
-    private static final String RECORDINGS = "recordings";
+    static final String RECORDINGS = "recordings";
 
     private static final String[] DESCRIPTIONS = {
-            "The folder that camel trace --save --with-reply recorded the messages to",
+            "The folder with the recorded messages, which r on the Inspect tab records",
             "The route to send the messages to",
             "How long a stub waits before it answers: recorded (as the real system did), none, or a factor such as 0.5",
             "What is different each time, separated by comma: /createdAt, /items/*/id, header:orderTime, or calls" };
 
     private final FolderBrowser browser = new FolderBrowser();
-    // the folder used last for an integration
-    private final Map<String, String> lastFolders = new HashMap<>();
+    // the folder recorded to or replayed last for an integration, and its route
+    private final Map<String, Last> last = new HashMap<>();
+
+    private record Last(String folder, String route) {
+    }
 
     private boolean visible;
     private String pid;
@@ -103,45 +104,43 @@ final class ReplayForm {
      */
     void open(IntegrationInfo info, String routeId) {
         start(info);
-        String last = lastFolders.get(info.name);
-        folder = field(last != null ? last : guessFolder(directory, routes, routeId));
-        route = Math.max(0, routes.indexOf(routeId != null ? routeId : routeOf(folder.text())));
-        delay = field("recorded");
-        ignore = field("");
+        Last l = last.get(info.name);
+        folder = FormHelper.field(l != null ? l.folder() : guessFolder(directory, routes, routeId));
+        route = Math.max(0, routes.indexOf(routeId != null ? routeId : l != null ? l.route() : routeOf(folder.text())));
+        delay = FormHelper.field("recorded");
+        ignore = FormHelper.field("");
+    }
+
+    /** Messages are recorded: the form has their folder and route when it opens the next time. */
+    void recorded(MessageRecordings.Request recording) {
+        last.put(recording.name(), new Last(recording.shortName(), recording.route()));
     }
 
     /** Opens the form with what was replayed, to change it. */
     void open(IntegrationInfo info, MessageReplays.Request request) {
         start(info);
-        folder = field(request.folder().toString());
+        folder = FormHelper.field(request.folder().toString());
         route = Math.max(0, routes.indexOf(request.route()));
-        delay = field(request.delay());
-        ignore = field(String.join(",", request.ignore()));
+        delay = FormHelper.field(request.delay());
+        ignore = FormHelper.field(String.join(",", request.ignore()));
         focus = IGNORE;
     }
 
     private void start(IntegrationInfo info) {
         pid = info.pid;
         name = info.name;
-        directory = Path.of(info.directory != null && !info.directory.isBlank()
-                ? info.directory : System.getProperty("user.dir"));
+        directory = FormHelper.directory(info);
         routes = info.routes.stream().map(r -> r.routeId).toList();
         focus = FOLDER;
         readFolder = null;
         problem = null;
         visible = true;
-        browser.setOnSelect(path -> folder = field(path));
-    }
-
-    private static TextInputState field(String text) {
-        TextInputState state = new TextInputState(text);
-        state.moveCursorToEnd();
-        return state;
+        browser.setOnSelect(path -> folder = FormHelper.field(path));
     }
 
     /** The route that the messages were recorded of, when the folder is named after it. */
     private String routeOf(String text) {
-        Path path = path(text);
+        Path path = FormHelper.path(directory, text);
         return path != null && path.getFileName() != null ? path.getFileName().toString() : null;
     }
 
@@ -170,22 +169,6 @@ final class ReplayForm {
         return RECORDINGS;
     }
 
-    /** The folder of the text: a relative one is in the folder of the integration. */
-    private Path path(String text) {
-        String s = text.strip();
-        if (s.isEmpty()) {
-            return null;
-        }
-        if (s.equals("~") || s.startsWith("~/")) {
-            s = System.getProperty("user.home") + s.substring(1);
-        }
-        try {
-            return directory.resolve(s).normalize();
-        } catch (InvalidPathException e) {
-            return null;
-        }
-    }
-
     /** Looks what the folder has, when its text has changed. */
     private void readFolder() {
         String text = folder.text();
@@ -195,7 +178,7 @@ final class ReplayForm {
         readFolder = text;
         messages = 0;
         problem = null;
-        Path path = path(text);
+        Path path = FormHelper.path(directory, text);
         try {
             if (path == null) {
                 problem = "Which folder has the recorded messages?";
@@ -222,39 +205,20 @@ final class ReplayForm {
         } else if (ke.isConfirm() || ke.isKey(KeyCode.F5)) {
             return confirm();
         } else if (ke.hasCtrl() && ke.isChar('f')) {
-            Path path = path(folder.text());
+            Path path = FormHelper.path(directory, folder.text());
             browser.open((path != null && path.toFile().isDirectory() ? path : directory).toString());
         } else if (ke.isUp()) {
             focus = Math.floorMod(focus - 1, FIELDS);
         } else if (ke.isDown() || ke.isKey(KeyCode.TAB)) {
             focus = (focus + 1) % FIELDS;
         } else if (focus == ROUTE) {
-            pickRoute(ke);
+            route = FormHelper.pick(ke, routes, route);
         } else {
             FormHelper.handleTextInput(ke, text(focus));
             problem = focus == FOLDER ? problem : null;
             readFolder = focus == FOLDER ? readFolder : null;
         }
         return null;
-    }
-
-    private void pickRoute(KeyEvent ke) {
-        if (routes.isEmpty()) {
-            return;
-        }
-        String typed = FormHelper.typedText(ke);
-        if (ke.isLeft() || ke.isRight()) {
-            route = Math.floorMod(route + (ke.isRight() ? 1 : -1), routes.size());
-        } else if (typed != null) {
-            // the next route that starts with the letter
-            for (int i = 1; i <= routes.size(); i++) {
-                int next = (route + i) % routes.size();
-                if (routes.get(next).toLowerCase(Locale.ROOT).startsWith(typed.toLowerCase(Locale.ROOT))) {
-                    route = next;
-                    return;
-                }
-            }
-        }
     }
 
     private MessageReplays.Request confirm() {
@@ -265,7 +229,7 @@ final class ReplayForm {
             return null;
         }
         MessageReplays.Request request = new MessageReplays.Request(
-                pid, name, routes.get(route), path(folder.text()), delay.text().strip(),
+                pid, name, routes.get(route), FormHelper.path(directory, folder.text()), delay.text().strip(),
                 MessageReplay.ignore(ignore.text()));
         try {
             // checks the options
@@ -274,7 +238,7 @@ final class ReplayForm {
             problem = e.getMessage().replaceFirst("^--", "");
             return null;
         }
-        lastFolders.put(name, folder.text().strip());
+        last.put(name, new Last(folder.text().strip(), request.route()));
         visible = false;
         return request;
     }
@@ -322,7 +286,7 @@ final class ReplayForm {
             FormHelper.renderLabel(frame, x, y, LABEL_WIDTH, label(i), selected);
             Rect at = new Rect(x + LABEL_WIDTH, y, fieldWidth, 1);
             if (i == ROUTE) {
-                renderRoute(frame, at, selected);
+                FormHelper.renderPick(frame, at, routes, route, selected);
             } else {
                 FormHelper.renderTextField(frame, at, text(i), selected, i == IGNORE ? "(nothing)" : null);
             }
@@ -336,16 +300,6 @@ final class ReplayForm {
                 : Span.styled(messages == 1 ? "1 recorded message" : messages + " recorded messages", Theme.success())));
         frame.renderWidget(Paragraph.builder().overflow(Overflow.WRAP_WORD).text(Text.from(lines)).build(),
                 new Rect(x, y, width, Math.max(1, inner.bottom() - y)));
-    }
-
-    private void renderRoute(Frame frame, Rect at, boolean selected) {
-        String text = routes.isEmpty() ? "(no routes)" : routes.get(route);
-        List<Span> spans = new ArrayList<>();
-        spans.add(Span.styled(text, selected ? Theme.selectionBg() : Style.EMPTY));
-        if (routes.size() > 1) {
-            spans.add(Span.styled("  ◂ ▸ " + (route + 1) + " of " + routes.size(), Theme.muted()));
-        }
-        frame.renderWidget(Paragraph.from(Line.from(spans)), at);
     }
 
     private static String label(int field) {
