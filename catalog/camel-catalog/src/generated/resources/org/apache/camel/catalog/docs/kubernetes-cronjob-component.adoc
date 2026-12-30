@@ -14,6 +14,8 @@
 The Kubernetes CronJob component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute kubernetes CronJob operations.
 
+See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
@@ -28,11 +30,10 @@ include::partial$component-options-links.adoc[]
 - `updateCronJob`
 - `deleteCronJob`
 
-[summary="YAML timer route running listCronJob every minute with a kubernetesClient bean, logging the number of cron jobs",summary-hash=828d1244]
+[summary="YAML timer route running listCronJob every minute, logging the number of cron jobs",summary-hash=8dcda626]
 == Example
 
-The following route lists the cron jobs of the cluster every minute.
-The `kubernetesClient` bean is the client of the cluster, as in the other Kubernetes components:
+The following route lists the cron jobs of the cluster every minute:
 
 [source,yaml]
 ----
@@ -43,9 +44,8 @@ The `kubernetesClient` bean is the client of the cluster, as in the other Kubern
         period: 60000
       steps:
         - to:
-            uri: kubernetes-cronjob:///
+            uri: kubernetes-cronjob:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listCronJob
         - log:
             message: "The cluster has ${body.size()} cron jobs"
