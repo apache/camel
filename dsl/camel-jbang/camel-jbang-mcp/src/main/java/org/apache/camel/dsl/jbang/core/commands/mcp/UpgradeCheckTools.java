@@ -210,10 +210,15 @@ public class UpgradeCheckTools {
         return term.equals(note.entry().getTo()) || term.equals(note.impact());
     }
 
-    /** Whether the title and the text have all the words, such as "tokenize regex". */
+    /** Whether the components, the title and the text have all the words, such as "camel-minio - CopySource". */
     private static boolean textHas(Note note, String term) {
-        String text = (note.entry().getTitle() + "\n" + note.entry().getText()).toLowerCase(Locale.ROOT);
-        return Stream.of(term.split("\\s+")).allMatch(text::contains);
+        UpgradeGuideEntryModel e = note.entry();
+        String text = (String.join(" ", e.getComponents()) + "\n" + e.getTitle() + "\n" + e.getText())
+                .toLowerCase(Locale.ROOT);
+        // a dash between the words is not a word
+        List<String> words = Stream.of(term.split("\\s+")).filter(w -> w.chars().anyMatch(Character::isLetterOrDigit))
+                .toList();
+        return !words.isEmpty() && words.stream().allMatch(text::contains);
     }
 
     private static JsonArray titles(List<Note> notes) {
