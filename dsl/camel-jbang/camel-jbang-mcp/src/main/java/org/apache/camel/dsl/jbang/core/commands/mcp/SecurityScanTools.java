@@ -36,7 +36,6 @@ import io.quarkiverse.mcp.server.ToolArg;
 import io.quarkiverse.mcp.server.ToolCallException;
 import io.quarkiverse.mcp.server.ToolGuardrails;
 import org.apache.camel.catalog.CamelCatalog;
-import org.apache.camel.dsl.jbang.assist.RouteModel;
 import org.apache.camel.dsl.jbang.core.commands.ai.RouteComponents;
 import org.apache.camel.tooling.model.ComponentModel;
 import org.apache.camel.tooling.model.SecurityAdvisoryModel;
@@ -392,18 +391,43 @@ public class SecurityScanTools {
                     && !hasHeaderFilterNearby(lines, e.line() - 1, i -> inputs.contains(i + 1))) {
                 findings.add(missingHeaderFilter(scheme, e.line()));
             }
-            if ("sql".equals(scheme) && isDynamic(SQL_EXPRESSION_PARAMETER.matcher(e.uri()).replaceAll("?"))) {
+            if (hasScheme(e, "sql") && isSqlFromMessage(e)) {
                 findings.add(sqlInjection(e.line()));
             }
-            if ("file".equals(scheme) && isDynamic(e.uri())) {
+            if (hasScheme(e, "file") && isDynamic(e.uri())) {
                 findings.add(pathTraversal(e.line()));
             }
         }
     }
 
-    /** Whether the text has a part only known when the route runs: an expression, or a value of the Java source. */
+    /** Whether the endpoint is of the component, or one of the endpoints when an expression gives several. */
+    private static boolean hasScheme(RouteEndpoints.Endpoint e, String scheme) {
+        return scheme.equals(e.scheme())
+                || e.dynamic() && containsScheme(e.uri().toLowerCase(Locale.ROOT), scheme);
+    }
+
+    /** Whether data of the message can be a part of the text of the query, instead of a parameter. */
+    private static boolean isSqlFromMessage(RouteEndpoints.Endpoint e) {
+        if (e.uri().contains("useMessageBodyForSql=true")) {
+            return true;
+        }
+        // a dynamic uri is evaluated before the sql component sees it, so nothing is left to bind
+        return e.dynamic()
+                ? isDynamic(e.uri()) || isSqlInCode(e.uri())
+                : isDynamic(SQL_EXPRESSION_PARAMETER.matcher(e.uri()).replaceAll("?"));
+    }
+
+    /**
+     * Whether the text has an expression, which can take data of the message. A value of the Java source that is not
+     * known is not one: it comes from the author of the route, who is trusted.
+     */
     private static boolean isDynamic(String text) {
-        return text.contains("${") || text.contains("$simple{") || RouteModel.hasUnknownValue(text);
+        return text.contains("${") || text.contains("$simple{");
+    }
+
+    /** Whether a language such as groovy makes the uri from a string of its code, without named parameters. */
+    private static boolean isSqlInCode(String text) {
+        return (text.contains("\"sql:") || text.contains("'sql:")) && !text.contains(":#") && !text.contains(":?");
     }
 
     private void scanMissingHeaderFilters(String[] lines, int i, List<Finding> findings) {

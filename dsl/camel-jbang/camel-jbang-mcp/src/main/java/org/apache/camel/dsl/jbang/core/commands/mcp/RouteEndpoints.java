@@ -23,10 +23,18 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.stream.XMLStreamConstants;
+import javax.xml.stream.XMLStreamException;
+import javax.xml.stream.XMLStreamReader;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.dsl.jbang.assist.RouteModel;
 import org.apache.camel.dsl.jbang.assist.RouteNodes;
+import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
@@ -49,10 +57,12 @@ record RouteEndpoints(List<Endpoint> endpoints, Set<Integer> unread) {
      * An endpoint of a route.
      *
      * @param consumer whether it is the input of a route
-     * @param uri      the uri, with the values of its YAML parameters after it
+     * @param dynamic  whether an expression makes the uri when the route runs: it may give several endpoints, and an
+     *                 expression in the query of an sql endpoint is a part of the text, not a bound parameter
+     * @param uri      the uri, with its YAML parameters after it
      * @param line     the line, from 1
      */
-    record Endpoint(boolean consumer, String uri, int line) {
+    record Endpoint(boolean consumer, boolean dynamic, String uri, int line) {
 
         String scheme() {
             String s = uri.strip();
@@ -72,6 +82,12 @@ record RouteEndpoints(List<Endpoint> endpoints, Set<Integer> unread) {
     private static final Set<String> YAML_EXPRESSION_KEYS
             = Set.of("enrich", "pollEnrich", "poll-enrich", "recipientList", "recipient-list", "routingSlip",
                     "routing-slip", "dynamicRouter", "dynamic-router");
+    /** EIPs with a uri that is a simple expression. */
+    private static final Set<String> DYNAMIC_EIPS = Set.of("toD", "wireTap");
+    private static final Set<String> YAML_DYNAMIC_KEYS = Set.of("toD", "to-d", "wireTap", "wire-tap");
+    private static final Set<String> XML_ROUTE_ELEMENTS = Set.of("route", "rest", "routeConfiguration");
+    /** A field or variable with a text: its name and the text. */
+    private static final Pattern JAVA_CONSTANT = Pattern.compile("([\\w$]+)\\s*= \"([^\"]*)\"");
     /** Keys with values of their own, where a key such as from or to is not an endpoint. */
     private static final Set<String> YAML_VALUE_KEYS = Set.of("parameters", "properties", "beans", "metadata");
 
@@ -98,16 +114,26 @@ record RouteEndpoints(List<Endpoint> endpoints, Set<Integer> unread) {
         List<RouteNodes.Node> nodes = RouteNodes.of(model, catalog);
         for (RouteNodes.Node n : nodes) {
             if (n.kind() == RouteNodes.Kind.ENDPOINT) {
-                endpoints.add(new Endpoint("from".equals(n.eip()), n.uri(), n.line()));
-            } else if (n.kind() == RouteNodes.Kind.EXPRESSION && n.text() != null && EXPRESSION_EIPS.contains(n.eip())) {
-                endpoints.add(new Endpoint(false, n.text(), n.line()));
+                endpoints.add(new Endpoint("from".equals(n.eip()), DYNAMIC_EIPS.contains(n.eip()), n.uri(), n.line()));
+            } else if (n.kind() == RouteNodes.Kind.EXPRESSION && n.text() != null && EXPRESSION_EIPS.contains(n.eip())
+                    && !isConstantUri(n)) {
+                endpoints.add(new Endpoint(false, true, n.text(), n.line()));
             }
         }
-        Set<Integer> unread = model.dsl() == RouteModel.Dsl.JAVA ? outsideRoutes(content, nodes, endpoints) : new HashSet<>();
-        addLines(unread, model.unread());
-        addLines(unread, model.notRoutes());
-        addLines(unread, model.unresolvedNotRoutes());
+        if (model.dsl() == RouteModel.Dsl.XML) {
+            return new RouteEndpoints(endpoints, outsideXmlRoutes(content));
+        }
+        Set<Integer> unread = outsideRoutes(content, nodes, endpoints);
+        int lineCount = content.split("\n", -1).length;
+        addLines(unread, model.unread(), nodes, lineCount);
+        addLines(unread, model.notRoutes(), nodes, lineCount);
+        addLines(unread, model.unresolvedNotRoutes(), nodes, lineCount);
         return new RouteEndpoints(endpoints, unread);
+    }
+
+    /** Whether the expression is the fixed uri of an enrich or pollEnrich, which is an endpoint node as well. */
+    private static boolean isConstantUri(RouteNodes.Node n) {
+        return "constant".equals(n.language()) && ("enrich".equals(n.eip()) || "pollEnrich".equals(n.eip()));
     }
 
     /**
@@ -131,76 +157,195 @@ record RouteEndpoints(List<Endpoint> endpoints, Set<Integer> unread) {
         }
         Set<Integer> answer = new HashSet<>();
         for (int i = 0; i < lines.length; i++) {
-            String line = lines[i];
-            if (!inside.contains(i + 1) && endpoints.stream().noneMatch(e -> line.contains("= \"" + e.uri() + '"'))) {
+            if (!inside.contains(i + 1)) {
                 answer.add(i + 1);
             }
         }
+        answer.removeAll(answer.stream().filter(i -> isUriOfReadEndpoint(lines, i, answer, endpoints)).toList());
         return answer;
     }
 
-    private static void addLines(Set<Integer> lines, List<RouteModel.Unread> parts) {
+    /** Whether the line has a constant with the uri of an endpoint that was read, which no other unread line uses. */
+    private static boolean isUriOfReadEndpoint(
+            String[] lines, int line, Set<Integer> unread, List<Endpoint> endpoints) {
+        Matcher m = JAVA_CONSTANT.matcher(lines[line - 1]);
+        if (!m.find() || endpoints.stream().noneMatch(e -> e.uri().equals(m.group(2)))) {
+            return false;
+        }
+        Pattern name = Pattern.compile("\\b" + Pattern.quote(m.group(1)) + "\\b");
+        return unread.stream().noneMatch(i -> i != line && name.matcher(lines[i - 1]).find());
+    }
+
+    /**
+     * The lines of an XML source outside its routes, rests and route configurations: a bean, a parameter of a route
+     * template or of a route made from one, an onException for all the routes. The dead letter channel of a route is
+     * one of them too, as it is not a step.
+     */
+    private static Set<Integer> outsideXmlRoutes(String content) {
+        Set<Integer> answer = new HashSet<>();
+        Set<Integer> deadLetter = new HashSet<>();
+        for (int i = 1; i <= content.split("\n", -1).length; i++) {
+            answer.add(i);
+        }
+        XMLInputFactory factory = XMLInputFactory.newInstance();
+        factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
+        factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
+        try {
+            XMLStreamReader reader = factory.createXMLStreamReader(new StringReader(content));
+            int depth = 0;
+            // the location of an event is its end, so an element starts where the event before it ended
+            int start = 1;
+            while (reader.hasNext()) {
+                int event = reader.next();
+                int end = reader.getLocation().getLineNumber();
+                boolean root = reader.hasName() && XML_ROUTE_ELEMENTS.contains(reader.getLocalName());
+                if (event == XMLStreamConstants.START_ELEMENT && (depth > 0 || root)) {
+                    depth++;
+                }
+                if (depth > 0) {
+                    for (int line = start; line <= end; line++) {
+                        answer.remove(line);
+                    }
+                }
+                if (event == XMLStreamConstants.START_ELEMENT && "deadLetterChannel".equals(reader.getLocalName())) {
+                    for (int line = start; line <= end; line++) {
+                        deadLetter.add(line);
+                    }
+                }
+                if (event == XMLStreamConstants.END_ELEMENT && depth > 0) {
+                    depth--;
+                }
+                start = end;
+            }
+        } catch (XMLStreamException e) {
+            throw new IllegalArgumentException(e);
+        }
+        answer.addAll(deadLetter);
+        return answer;
+    }
+
+    /**
+     * The lines of the parts that could not be read. The text of a part of a Java source has no line breaks, so the
+     * part may go on until the next step.
+     */
+    private static void addLines(
+            Set<Integer> lines, List<RouteModel.Unread> parts, List<RouteNodes.Node> nodes, int lineCount) {
         for (RouteModel.Unread u : parts) {
-            int count = u.text() != null ? u.text().split("\n", -1).length : 1;
-            for (int i = 0; i < count; i++) {
-                lines.add(u.line() + i);
+            int end = nodes.stream().mapToInt(RouteNodes.Node::line).filter(l -> l > u.line()).min().orElse(lineCount + 1);
+            for (int line = u.line(); line < end; line++) {
+                lines.add(line);
             }
         }
     }
 
     private static RouteEndpoints yaml(String content) {
-        List<Endpoint> endpoints = new ArrayList<>();
-        boolean[] rest = { false };
+        YamlReader reader = new YamlReader();
         for (Node doc : new Yaml(new SafeConstructor(new LoaderOptions())).composeAll(new StringReader(content))) {
-            walk(doc, endpoints, rest);
+            reader.walk(doc, false);
         }
-        return endpoints.isEmpty() && !rest[0] ? null : new RouteEndpoints(endpoints, Set.of());
+        return reader.endpoints.isEmpty() && !reader.rest ? null : new RouteEndpoints(reader.endpoints, reader.unread);
     }
 
-    private static void walk(Node node, List<Endpoint> endpoints, boolean[] rest) {
-        if (node instanceof SequenceNode seq) {
-            seq.getValue().forEach(n -> walk(n, endpoints, rest));
-        } else if (node instanceof MappingNode map) {
-            for (NodeTuple t : map.getValue()) {
-                String key = t.getKeyNode() instanceof ScalarNode k ? k.getValue() : "";
-                if (YAML_VALUE_KEYS.contains(key)) {
-                    continue;
+    /**
+     * Collects the endpoints of a YAML source. Each node is visited once by each method: aliases can repeat a node,
+     * also inside itself.
+     */
+    private static final class YamlReader {
+
+        private final List<Endpoint> endpoints = new ArrayList<>();
+        private final Set<Integer> unread = new HashSet<>();
+        private boolean rest;
+        private final Set<Node> walked = new HashSet<>();
+        private final Set<Node> expressions = new HashSet<>();
+        private final Set<Node> values = new HashSet<>();
+
+        /**
+         * @param endpoint whether the node is an endpoint that was read, with its parameters
+         */
+        private void walk(Node node, boolean endpoint) {
+            if (!walked.add(node)) {
+                return;
+            }
+            if (node instanceof SequenceNode seq) {
+                seq.getValue().forEach(n -> walk(n, false));
+            } else if (node instanceof MappingNode map) {
+                for (NodeTuple t : map.getValue()) {
+                    String key = t.getKeyNode() instanceof ScalarNode k ? k.getValue() : "";
+                    if (YAML_VALUE_KEYS.contains(key)) {
+                        if (!endpoint || !"parameters".equals(key)) {
+                            unreadValues(t.getValueNode());
+                        }
+                        continue;
+                    }
+                    boolean read = false;
+                    if (YAML_ENDPOINT_KEYS.contains(key)) {
+                        read = endpoint(key, t.getValueNode());
+                    } else if (YAML_EXPRESSION_KEYS.contains(key)) {
+                        expression(t.getValueNode());
+                    } else if ("rest".equals(key)) {
+                        rest = true;
+                    }
+                    walk(t.getValueNode(), read);
                 }
-                if (YAML_ENDPOINT_KEYS.contains(key)) {
-                    endpoint("from".equals(key), t.getValueNode(), endpoints);
-                } else if (YAML_EXPRESSION_KEYS.contains(key)) {
-                    scalars(t.getValueNode(), endpoints);
-                } else if ("rest".equals(key)) {
-                    rest[0] = true;
-                }
-                walk(t.getValueNode(), endpoints, rest);
             }
         }
-    }
 
-    /** The endpoint of a step: its uri as the value, or under uri with its options under parameters. */
-    private static void endpoint(boolean consumer, Node value, List<Endpoint> endpoints) {
-        if (value instanceof ScalarNode s) {
-            endpoints.add(new Endpoint(consumer, s.getValue(), line(s)));
-        } else if (value instanceof MappingNode map && child(map, "uri") instanceof ScalarNode uri) {
-            StringBuilder text = new StringBuilder(uri.getValue());
-            if (child(map, "parameters") instanceof MappingNode parameters) {
-                for (NodeTuple t : parameters.getValue()) {
-                    if (t.getValueNode() instanceof ScalarNode v) {
-                        text.append('\n').append(v.getValue());
+        /**
+         * Adds the endpoint of a step: its uri as the value, or under uri with its options under parameters.
+         *
+         * @return whether there was one
+         */
+        private boolean endpoint(String key, Node value) {
+            boolean consumer = "from".equals(key);
+            boolean dynamic = YAML_DYNAMIC_KEYS.contains(key);
+            if (value instanceof ScalarNode s) {
+                endpoints.add(new Endpoint(consumer, dynamic, s.getValue(), line(s)));
+                return true;
+            } else if (value instanceof MappingNode map && child(map, "uri") instanceof ScalarNode uri) {
+                StringBuilder text = new StringBuilder(uri.getValue());
+                if (child(map, "parameters") instanceof MappingNode parameters) {
+                    for (NodeTuple t : parameters.getValue()) {
+                        if (t.getKeyNode() instanceof ScalarNode k && t.getValueNode() instanceof ScalarNode v) {
+                            text.append('\n').append(k.getValue()).append('=').append(v.getValue());
+                        }
                     }
                 }
+                endpoints.add(new Endpoint(consumer, dynamic, text.toString(), line(uri)));
+                return true;
             }
-            endpoints.add(new Endpoint(consumer, text.toString(), line(uri)));
+            return false;
         }
-    }
 
-    /** Every value under an EIP whose endpoint is an expression: the language is a key, or the value of one. */
-    private static void scalars(Node node, List<Endpoint> endpoints) {
-        if (node instanceof ScalarNode s) {
-            endpoints.add(new Endpoint(false, s.getValue(), line(s)));
-        } else if (node instanceof MappingNode map) {
-            map.getValue().forEach(t -> scalars(t.getValueNode(), endpoints));
+        /** Every value under an EIP whose endpoint is an expression: the language is a key, or the value of one. */
+        private void expression(Node node) {
+            if (!expressions.add(node)) {
+                return;
+            }
+            if (node instanceof ScalarNode s) {
+                endpoints.add(new Endpoint(false, true, s.getValue(), line(s)));
+            } else if (node instanceof MappingNode map) {
+                map.getValue().forEach(t -> expression(t.getValueNode()));
+            }
+        }
+
+        /** The lines of the values under the node are not read. */
+        private void unreadValues(Node node) {
+            if (!values.add(node)) {
+                return;
+            }
+            if (node instanceof ScalarNode s) {
+                // a block scalar (| or >) ends at the start of the line after it
+                boolean block = s.getScalarStyle() == DumperOptions.ScalarStyle.LITERAL
+                        || s.getScalarStyle() == DumperOptions.ScalarStyle.FOLDED;
+                int end = s.getEndMark().getLine() + (block ? 0 : 1);
+                for (int line = line(s); line <= end; line++) {
+                    unread.add(line);
+                }
+            } else if (node instanceof SequenceNode seq) {
+                seq.getValue().forEach(this::unreadValues);
+            } else if (node instanceof MappingNode map) {
+                map.getValue().forEach(t -> unreadValues(t.getValueNode()));
+            }
         }
     }
 

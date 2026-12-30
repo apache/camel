@@ -20,6 +20,7 @@ import java.util.List;
 
 import io.quarkiverse.mcp.server.ToolCallException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -631,7 +632,7 @@ class SecurityScanToolsTest {
                 public class MyRoute extends RouteBuilder {
                     public void configure() {
                         from("direct:a")
-                            .to("sql:select * from orders where name = '" + System.getenv("NAME") + "'");
+                            .toD("sql:select * from orders where name = '${body}'");
                     }
                 }
                 """)).anyMatch(f -> f.category().equals("sql-injection"));
@@ -763,6 +764,252 @@ class SecurityScanToolsTest {
                 }
                 """)).filteredOn(f -> f.category().equals("sql-injection"))
                 .singleElement().satisfies(f -> assertThat(f.line()).isEqualTo(4));
+    }
+
+    @Test
+    void theCodeOfAMultiLineLambdaIsStillScannedAsText() {
+        // between two steps, and as the last step
+        assertThat(scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    public void configure() {
+                        from("direct:a")
+                            .process(e -> {
+                                String id = e.getMessage().getBody(String.class);
+                                template.sendBody("sql:select * from t where id = " + id, null);
+                            })
+                            .to("log:x");
+                        from("direct:b")
+                            .process(new Processor() {
+                                public void process(Exchange e) {
+                                    String id = e.getMessage().getBody(String.class);
+                                    template.sendBody("sql:delete from t where id = " + id, null);
+                                }
+                            });
+                    }
+                }
+                """)).filteredOn(f -> f.category().equals("sql-injection"))
+                .extracting(SecurityScanTools.Finding::line).containsExactly(6, 13);
+    }
+
+    @Test
+    void theFixedUriOfAnEnrichIsReportedOnce() {
+        assertThat(scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    public void configure() {
+                        from("direct:a").pollEnrich("file:inbox?fileName=${header.name}");
+                        from("direct:b").enrich("file:inbox?fileName=${header.name}");
+                    }
+                }
+                """)).filteredOn(f -> f.category().equals("path-traversal"))
+                .extracting(SecurityScanTools.Finding::line).containsExactly(3, 4);
+        assertThat(scan("xml", """
+                <route>
+                  <from uri="direct:a"/>
+                  <pollEnrich>
+                    <constant>file:inbox?fileName=${header.name}</constant>
+                  </pollEnrich>
+                </route>
+                """)).filteredOn(f -> f.category().equals("path-traversal")).hasSize(1);
+    }
+
+    @Test
+    void aValueOfTheRouteAuthorIsNotDataOfTheMessage() {
+        // the code of the route is trusted, also when the parser does not know the value
+        assertThat(scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    public void configure() {
+                        fromF("file:%s", inputDir)
+                            .toF("sql:select * from %s where id = :#id", Tables.ORDERS);
+                        from("file:" + inputDir)
+                            .to("sql:select * from " + Tables.ORDERS + " where id = :#id");
+                    }
+                }
+                """)).noneMatch(f -> f.category().equals("path-traversal") || f.category().equals("sql-injection"));
+    }
+
+    @Test
+    void whatAYamlSourceHasOutsideItsEndpointsIsStillScannedAsText() {
+        assertThat(scan("yaml", """
+                - route:
+                    from:
+                      uri: direct:a
+                      steps:
+                        - to:
+                            uri: log:x
+                            parameters:
+                              marker: "sql:not a query"
+                - templatedRoute:
+                    routeTemplateRef: query
+                    parameters:
+                      - name: uri
+                        value: "sql:select * from t where id = ${header.id}"
+                - beans:
+                    - name: mine
+                      type: com.acme.Mine
+                      properties:
+                        target: "file:out?fileName=${header.name}"
+                        script: |
+                          a
+                          "sql:select * from t where id = " + id
+                """)).filteredOn(f -> f.category().endsWith("injection") || f.category().equals("path-traversal"))
+                .extracting(SecurityScanTools.Finding::line).containsExactly(13, 21, 18);
+    }
+
+    @Test
+    void whatAnXmlSourceHasOutsideItsRoutesIsStillScannedAsText() {
+        assertThat(scan("xml", """
+                <camel>
+                  <bean name="mine" type="com.acme.Mine">
+                    <properties>
+                      <property key="target" value="file:out?fileName=${header.name}"/>
+                    </properties>
+                  </bean>
+                  <route>
+                    <from uri="direct:a"/>
+                    <to
+                      uri="jetty:http://partner:8080/api"/>
+                    <log message="Read file: ${header.CamelFileName}"/>
+                  </route>
+                  <templatedRoute routeTemplateRef="query">
+                    <parameter name="uri" value="sql:select * from t where id = ${header.id}"/>
+                  </templatedRoute>
+                </camel>
+                """)).filteredOn(f -> f.category().endsWith("injection") || f.category().equals("path-traversal"))
+                .extracting(SecurityScanTools.Finding::line).containsExactly(14, 4);
+        assertThat(scan("xml", """
+                <routes>
+                  <onException>
+                    <exception>java.lang.Exception</exception>
+                    <to uri="file:failed?fileName=${header.name}"/>
+                  </onException>
+                  <route>
+                    <from uri="direct:a"/>
+                    <to uri="direct:b"/>
+                  </route>
+                </routes>
+                """)).filteredOn(f -> f.category().equals("path-traversal"))
+                .singleElement().satisfies(f -> assertThat(f.line()).isEqualTo(4));
+    }
+
+    @Test
+    void everyEndpointOfAnExpressionIsChecked() {
+        for (String eip : new String[] { "recipientList", "routingSlip", "dynamicRouter" }) {
+            assertThat(scan("yaml", """
+                    - route:
+                        from:
+                          uri: direct:a
+                          steps:
+                            - %s:
+                                simple: "direct:audit,sql:select * from t where id = ${header.id}"
+                    """.formatted(eip))).as(eip).filteredOn(f -> f.category().equals("sql-injection"))
+                    .singleElement().satisfies(f -> assertThat(f.line()).isEqualTo(6));
+            assertThat(scan("xml", """
+                    <route>
+                      <from uri="direct:a"/>
+                      <%1$s>
+                        <simple>direct:audit,file:out?fileName=${header.name}</simple>
+                      </%1$s>
+                    </route>
+                    """.formatted(eip))).as(eip).filteredOn(f -> f.category().equals("path-traversal")).hasSize(1);
+        }
+        // a language that makes the uri in its code
+        assertThat(scan("yaml", """
+                - route:
+                    from:
+                      uri: direct:a
+                      steps:
+                        - recipientList:
+                            groovy: "'sql:select * from t where id = ' + body"
+                """)).filteredOn(f -> f.category().equals("sql-injection")).hasSize(1);
+        assertThat(scan("yaml", """
+                - route:
+                    from:
+                      uri: direct:a
+                      steps:
+                        - recipientList:
+                            simple: "direct:audit,sql:select * from t where id = :#id"
+                """)).noneMatch(f -> f.category().equals("sql-injection"));
+    }
+
+    @Test
+    void anExpressionParameterOfADynamicUriIsAnSqlInjection() {
+        // toD evaluates the expression into the text of the query, before the sql component can bind it
+        assertThat(scan("yaml", """
+                - route:
+                    from:
+                      uri: direct:a
+                      steps:
+                        - toD: "sql:select * from t where id = :#${body.id}"
+                """)).filteredOn(f -> f.category().equals("sql-injection")).hasSize(1);
+        assertThat(scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    public void configure() {
+                        from("direct:a")
+                            .toD("sql:select * from t where id = :#${body.id}")
+                            .to("sql:select * from t where id = :#${body.id}");
+                    }
+                }
+                """)).filteredOn(f -> f.category().equals("sql-injection"))
+                .singleElement().satisfies(f -> assertThat(f.line()).isEqualTo(4));
+    }
+
+    @Test
+    void theMessageBodyAsTheQueryIsAnSqlInjection() {
+        assertThat(scan("yaml", """
+                - route:
+                    from:
+                      uri: direct:a
+                      steps:
+                        - to:
+                            uri: sql:select 1
+                            parameters:
+                              useMessageBodyForSql: true
+                        - to: sql:select 1?useMessageBodyForSql=true
+                """)).filteredOn(f -> f.category().equals("sql-injection"))
+                .extracting(SecurityScanTools.Finding::line).containsExactly(6, 9);
+    }
+
+    @Test
+    void aConstantThatAnUnreadRouteUsesIsStillScannedAsText() {
+        assertThat(scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    static final String API = "jetty:http://0.0.0.0:8080/api";
+                    public void configure() {
+                        from("direct:a").to(API);
+                        api();
+                    }
+                    void api() {
+                        from(API).to("direct:a");
+                    }
+                }
+                """)).filteredOn(f -> f.category().equals("header-injection"))
+                .singleElement().satisfies(f -> assertThat(f.line()).isEqualTo(2));
+    }
+
+    @Test
+    void aDeadLetterChannelInsideAnXmlRouteIsStillScannedAsText() {
+        assertThat(scan("xml", """
+                <routeConfigurations>
+                  <routeConfiguration>
+                    <errorHandler>
+                      <deadLetterChannel deadLetterUri="file:dead?fileName=${header.name}"/>
+                    </errorHandler>
+                  </routeConfiguration>
+                </routeConfigurations>
+                """))
+                .filteredOn(f -> f.category().equals("path-traversal"))
+                .singleElement().satisfies(f -> assertThat(f.line()).isEqualTo(4));
+    }
+
+    @Test
+    @Timeout(30)
+    void repeatedYamlAliasesAreReadOnce() {
+        // half a million visits otherwise, with fewer aliases than SnakeYAML refuses
+        StringBuilder route = new StringBuilder("- a0: &a0 [{to: 'file:out?fileName=${header.name}'}]\n");
+        for (int i = 1; i < 20; i++) {
+            route.append("- a%1$d: &a%1$d [*a%2$d, *a%2$d]\n".formatted(i, i - 1));
+        }
+        assertThat(scan("yaml", route.toString())).filteredOn(f -> f.category().equals("path-traversal")).hasSize(1);
     }
 
     private List<SecurityScanTools.Finding> scan(String format, String route) {
