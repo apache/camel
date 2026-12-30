@@ -27,6 +27,8 @@ then use the camel-activemq 5.x component instead.
 See the JMS component for more documentation and examples
 ====
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_message_brokers[Which one should I use] for message brokers.
+
 include::partial$component-facts.adoc[]
 
 [summary="activemq6:[queue:|topic:]destinationName URI, queue by default; the tables of options and headers",summary-hash=33de5835]

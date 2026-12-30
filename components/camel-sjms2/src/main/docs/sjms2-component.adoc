@@ -14,6 +14,8 @@
 The Simple JMS Component is a JMS component that only uses JMS APIs
 and no third-party framework such as Spring JMS.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_message_brokers[Which one should I use] for message brokers.
+
 include::partial$component-facts.adoc[]
 
 [summary="sjms2:[queue:|topic:]destinationName URI; queue by default, topic: prefix required for topics; tables of options and headers",summary-hash=696aa35c]

@@ -14,6 +14,7 @@
 ** xref:exchange-pattern.adoc[Exchange Pattern]
 ** xref:processor.adoc[Processor]
 ** xref:registry.adoc[Registry]
+* xref:choosing.adoc[Which One Should I Use?]
 * xref:examples.adoc[Examples]
 
 .Build

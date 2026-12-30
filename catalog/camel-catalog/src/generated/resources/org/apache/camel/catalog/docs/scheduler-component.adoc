@@ -18,6 +18,8 @@ JDK `ScheduledExecutorService`, whereas the timer uses a JDK `Timer`.
 
 You can only consume events from this endpoint.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_something_that_runs_again_and_again[Which one should I use] for timers.
+
 include::partial$component-facts.adoc[]
 
 [summary="scheduler:name URI; endpoints with the same name share one thread pool; the body is null; the tables of options and headers",summary-hash=bbf05b11]

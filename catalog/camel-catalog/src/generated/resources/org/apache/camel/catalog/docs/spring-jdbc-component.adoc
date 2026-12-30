@@ -16,6 +16,8 @@ to integrate with Spring Transaction Manager.
 
 NOTE: For general use of this component, see the xref:jdbc-component.adoc[JDBC Component].
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_relational_databases[Which one should I use] for relational databases.
+
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
