@@ -89,6 +89,7 @@
 *** xref:exception-handling-patterns.adoc[Exception Clause handling patterns]
 *** xref:exception-advanced.adoc[Exception Clause advanced usage]
 ** xref:try-catch-finally.adoc[Try, Catch and Finally]
+** xref:circuit-breaker-tuning.adoc[Tuning a Circuit Breaker]
 ** xref:error-registry.adoc[Error Registry]
 * xref:configuration.adoc[Configuration]
 ** xref:using-propertyplaceholder.adoc[Property placeholders]
