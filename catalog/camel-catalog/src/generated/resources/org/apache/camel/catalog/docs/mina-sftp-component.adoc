@@ -328,7 +328,7 @@ YAML::
 ----
 ====
 
-[summary="localWorkDirectory streams downloads to a local .inprogress file; file producer renames and updates body handle; copies need convertBodyTo",summary-hash=735edd06]
+[summary="localWorkDirectory streams downloads to a local .inprogress file; file producer renames and updates body handle; copies need convertBodyTo",summary-hash=ec4c8c25]
 === Using Local Work Directory
 
 Camel supports consuming from remote SFTP servers and downloading the
@@ -389,8 +389,8 @@ is meant to be deleted anyway.
 
 IMPORTANT: After that rename, the first file producer updates the message body's `java.io.File` handle to the renamed
 target file and clears `CamelFileLocalWorkPath`, so a later step or second file producer in the same route pipeline can
-read the written file. However, another exchange copy created before that rename (for example from a `multicast`,
-`wireTap`, or `aggregate`) still refers to the moved local work file and fails — in a sequential `multicast`, with a
+read the written file. However, an exchange copy made before that rename (for example by a `multicast`, `wireTap`, or
+`aggregate`) still has the `CamelFileLocalWorkPath` header, so a file producer in that copy fails with a
 `GenericFileOperationFailedException` saying that the local work file does not exist (with `parallelProcessing`, the
 branches race and the losing branch may instead fail after falling back to streaming). For such copies, write the file
 once before branching or convert the body first, for example with `convertBodyTo(byte[].class)`:
