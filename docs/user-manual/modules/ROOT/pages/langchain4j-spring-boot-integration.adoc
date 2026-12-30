@@ -11,7 +11,7 @@
 The LangChain4j project has Spring Boot starters that create a model from the `application.properties`. The LangChain4j
 components of Camel find that model by themselves, so the route does not have to configure it.
 
-[summary="When to use the LangChain4j starters, and when the provider option of the Camel components is enough",summary-hash=ceb70930]
+[summary="When to use the LangChain4j starters, and when the provider option of the Camel components is enough",summary-hash=5140c34b]
 == Do you need the LangChain4j starters?
 
 There are two ways to give a Camel component its model on Spring Boot:
@@ -22,7 +22,7 @@ There are two ways to give a Camel component its model on Spring Boot:
 
 | The `provider` option of the Camel component
 | Only Camel uses the model. It needs no LangChain4j starter, and works the same on Spring Boot, Quarkus and with the
-Camel CLI. See xref:components::langchain4j-agent-component.adoc#_configuring_the_model_by_provider[Configuring the model by
+Camel CLI. See xref:next@components::langchain4j-agent-component.adoc#_configuring_the_model_by_provider[Configuring the model by
 provider].
 
 | A LangChain4j starter, as on this page
