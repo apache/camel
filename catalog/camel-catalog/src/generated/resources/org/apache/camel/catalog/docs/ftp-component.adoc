@@ -652,6 +652,15 @@ The `java.io.File` handle is then used as the Exchange body. The file producer l
 As Camel knows it's a local work file, it can optimize and use a rename instead of a file copy, as the work file is meant to be deleted anyway.
 ====
 
+[NOTE]
+====
+When the first `file` producer renames the local work file, it updates the body's `java.io.File` handle to the renamed
+target file and clears the `CamelFileLocalWorkPath` header, so a later `file` producer in the same route pipeline can
+copy from the written file. If the exchange is copied before that rename (for example by a `multicast`), a later branch
+still carries the old `CamelFileLocalWorkPath` header and fails with a `GenericFileOperationFailedException` saying that
+the local work file does not exist.
+====
+
 [summary="stepwise=true (CD per directory) vs stepwise=false (full paths), with FTP command traces of both modes",summary-hash=d10c1306]
 === Stepwise changing directories
 
