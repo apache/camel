@@ -746,7 +746,7 @@ In this example, the service listening to the `prepareOrder` JMS queue should be
 
 TIP: Check the xref:idempotentConsumer-eip.adoc[Idempotent Consumer EIP] for examples on how to handle duplicates.
 
-[summary="option CreditId with the body as a custom id, read as a header in the compensation route; propagation SUPPORTS, in Java, XML and YAML",summary-hash=4af415c6]
+[summary="option CreditId with the body as a custom id, read as a header in the compensation route; propagation SUPPORTS, in Java, XML and YAML",summary-hash=00f09c8e]
 === Using Custom Identifiers and Options
 
 The example shown so far uses the `Exchange.SAGA_LONG_RUNNING_ACTION` as identifier for the resources `order` and `credit`.
@@ -842,7 +842,8 @@ Notice the listing below is not using the `Long-Running-Action` header at all.
             option:
               - key: CreditId
                 expression:
-                  simple: "${body}"
+                  simple:
+                    expression: "${body}"
             compensation: direct:creditRefund
             steps:
               - bean:

@@ -169,7 +169,7 @@ YAML::
 ----
 ====
 
-[summary="The base64 property placeholder function: base64:my.key, base64:decode:value, optional base64:?key; decoded password in an ftp URI",summary-hash=c54530dd]
+[summary="The base64 property placeholder function: base64:my.key, base64:decode:value, optional base64:?key; decoded password in an ftp URI",summary-hash=2c8394d4]
 == Decoding a property value
 
 camel-base64 also adds the `base64` xref:manual::property-placeholder-functions.adoc[property placeholder function],
@@ -220,7 +220,9 @@ YAML::
       uri: direct:start
       steps:
         - to:
-            uri: "ftp://scott@myserver?password={{base64:my.password}}"
+            uri: "ftp://scott@myserver"
+            parameters:
+              password: "{{base64:my.password}}"
 ----
 ====
 

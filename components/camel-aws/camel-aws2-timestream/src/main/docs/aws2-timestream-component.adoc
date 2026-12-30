@@ -127,7 +127,7 @@ It is not written as a record of its own, so a request with only this header wri
 [summary="Examples: createDatabase and query, paging query and list results, AWS SDK requests as POJO body",summary-hash=e3b0c442]
 == Examples
 
-[summary="createDatabase with database name and KMS key headers, and a query with CamelAwsTimestreamQueryString; Java, XML and YAML",summary-hash=f389e0cf]
+[summary="createDatabase with database name and KMS key headers, and a query with CamelAwsTimestreamQueryString; Java, XML and YAML",summary-hash=d956d28f]
 === Producer Examples
 
 * Write Operation
@@ -171,10 +171,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsTimestreamDatabaseName
-            constant: testDb
+            expression:
+              constant:
+                expression: testDb
         - setHeader:
             name: CamelAwsTimestreamKmsKeyId
-            constant: testKmsKey
+            expression:
+              constant:
+                expression: testKmsKey
         - to:
             uri: aws2-timestream://write:test
             parameters:
@@ -220,7 +224,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsTimestreamQueryString
-            constant: "SELECT * FROM testDb.testTable ORDER BY time DESC LIMIT 10"
+            expression:
+              constant:
+                expression: "SELECT * FROM testDb.testTable ORDER BY time DESC LIMIT 10"
         - to:
             uri: aws2-timestream://query:test
             parameters:

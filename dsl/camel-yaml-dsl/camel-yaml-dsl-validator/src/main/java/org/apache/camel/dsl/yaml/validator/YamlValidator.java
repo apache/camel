@@ -2426,7 +2426,9 @@ public class YamlValidator {
             }
             for (EipModel.EipOptionModel option : model.getOptions()) {
                 List<String> oneOfs = option.getOneOfs();
-                if (oneOfs != null && !oneOfs.isEmpty() && "object".equals(option.getType())) {
+                // one alternative is nothing to pick from: the input of a route is only a from, and an input key elsewhere,
+                // such as in the audit of semantic, is something else
+                if (oneOfs != null && oneOfs.size() > 1 && "object".equals(option.getType())) {
                     groups.putIfAbsent(option.getName(), new OneOfGroup(new LinkedHashSet<>(oneOfs), option.isRequired()));
                 }
             }

@@ -31,7 +31,7 @@ include::partial$component-options-links.adoc[]
 
 All URI options can also be set as exchange headers.
 
-[summary="Java, XML and YAML: ETH_BLOCK_HASH_OBSERVABLE consumer, ETH_GET_BLOCK_BY_HASH with BLOCK_HASH and fullTransactionObjects, ETH_GET_BALANCE",summary-hash=f91941ea]
+[summary="Java, XML and YAML: ETH_BLOCK_HASH_OBSERVABLE consumer, ETH_GET_BLOCK_BY_HASH with BLOCK_HASH and fullTransactionObjects, ETH_GET_BALANCE",summary-hash=63e9dd95]
 == Examples
 
 Listen for new mined blocks and send the block hash to a jms queue:
@@ -107,7 +107,9 @@ YAML::
       steps:
         - setHeader:
             name: BLOCK_HASH
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
         - to:
             uri: "web3j://http://127.0.0.1:7545"
             parameters:

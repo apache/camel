@@ -127,7 +127,7 @@ registry.bind("load_dir", new File("src/test/resources/sources"));
 registry.bind("whitespaceAnalyzer", new WhitespaceAnalyzer());
 ----
 
-[summary="CamelLuceneQuery header with a query endpoint using analyzer, indexDir and maxHits=20, results to a bean, in Java, XML and YAML",summary-hash=2f5f7cc8]
+[summary="CamelLuceneQuery header with a query endpoint using analyzer, indexDir and maxHits=20, results to a bean, in Java, XML and YAML",summary-hash=7712d2aa]
 === Example 2: Performing searches using a Query Producer
 
 [tabs]
@@ -176,7 +176,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelLuceneQuery
-            constant: Seinfeld
+            expression:
+              constant:
+                expression: Seinfeld
         - to:
             uri: lucene:searchIndex:query
             parameters:

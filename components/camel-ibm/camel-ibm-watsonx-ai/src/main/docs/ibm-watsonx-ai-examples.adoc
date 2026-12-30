@@ -29,7 +29,7 @@ The examples read the endpoint URLs of your region from property placeholders, s
 The model IDs are those available in IBM Cloud at the time of writing. The models of a region can be listed with
 the `listModels` operation, as the available models change over time.
 
-[summary="operation=chat with a plain string body as the user message, apiKey, baseUrl, projectId and modelId, in Java, XML and YAML",summary-hash=a5a622b7]
+[summary="operation=chat with a plain string body as the user message, apiKey, baseUrl, projectId and modelId, in Java, XML and YAML",summary-hash=77474c54]
 === Simple Chat
 
 Chat with a simple string message (automatically converted to a user message):
@@ -69,7 +69,9 @@ YAML::
       uri: direct:simpleChat
       steps:
         - setBody:
-            constant: "What is the capital of France?"
+            expression:
+              constant:
+                expression: "What is the capital of France?"
         - to:
             uri: ibm-watsonx-ai:chat
             parameters:
@@ -83,7 +85,7 @@ YAML::
 ----
 ====
 
-[summary="CamelIBMWatsonxAiSystemMessage header to control the assistant, with operation=chat, in Java, XML and YAML",summary-hash=f6989f17]
+[summary="CamelIBMWatsonxAiSystemMessage header to control the assistant, with operation=chat, in Java, XML and YAML",summary-hash=f637f3ef]
 === Chat with System Message
 
 Use a system message to control the assistant's behavior:
@@ -129,9 +131,13 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMWatsonxAiSystemMessage
-            constant: "You are a helpful assistant. Keep your answers brief."
+            expression:
+              constant:
+                expression: "You are a helpful assistant. Keep your answers brief."
         - setBody:
-            constant: "What is the capital of Italy?"
+            expression:
+              constant:
+                expression: "What is the capital of Italy?"
         - to:
             uri: ibm-watsonx-ai:chat
             parameters:
@@ -341,7 +347,7 @@ This pattern enables building real-time chat applications where:
 
 NOTE: Requires the `camel-vertx-websocket` dependency. See the xref:ROOT:vertx-websocket-component.adoc[Vert.x WebSocket component documentation] for more details.
 
-[summary="Tool calling loop in Java and YAML: CamelIBMWatsonxAiTools, ToolRegistry, WikipediaTool, processToolCalls, CamelIBMWatsonxAiHasToolCalls; toolChoice",summary-hash=9f0dde6b]
+[summary="Tool calling loop in Java and YAML: CamelIBMWatsonxAiTools, ToolRegistry, WikipediaTool, processToolCalls, CamelIBMWatsonxAiHasToolCalls; toolChoice",summary-hash=dadbcb9c]
 === Chat with Tool Calling
 
 Enable the LLM to call external tools (like Wikipedia search) and incorporate results into the conversation.
@@ -409,13 +415,19 @@ YAML::
       steps:
       - setHeader:
           name: CamelIBMWatsonxAiSystemMessage
-          constant: "You are a helpful assistant. Use available tools when needed."
+          expression:
+            constant:
+              expression: "You are a helpful assistant. Use available tools when needed."
       - setHeader:
           name: CamelIBMWatsonxAiTools
-          simple: "${ref:tools}"
+          expression:
+            simple:
+              expression: "${ref:tools}"
       - setHeader:
           name: CamelIBMWatsonxAiToolRegistry
-          simple: "${ref:toolRegistry}"
+          expression:
+            simple:
+              expression: "${ref:toolRegistry}"
       - to:
           uri: ibm-watsonx-ai:chat
           parameters:
@@ -494,7 +506,7 @@ from("direct:embed")
   });
 ----
 
-[summary="Embedding one text and reading the CamelIBMWatsonxAiEmbeddings header, in Java, XML and YAML",summary-hash=47b733cd]
+[summary="Embedding one text and reading the CamelIBMWatsonxAiEmbeddings header, in Java, XML and YAML",summary-hash=661b1c06]
 === Single Text Embedding
 
 Generate embedding for a single text input:
@@ -534,7 +546,9 @@ YAML::
       uri: direct:embedSingle
       steps:
         - setBody:
-            constant: "Apache Camel makes integration easy"
+            expression:
+              constant:
+                expression: "Apache Camel makes integration easy"
         - to:
             uri: ibm-watsonx-ai:embed
             parameters:
@@ -647,7 +661,7 @@ from("direct:rerankTopN")
   .log("Top 3 results: ${body}");
 ----
 
-[summary="operation=tokenize with CamelIBMWatsonxAiTokenCount and CamelIBMWatsonxAiTokens headers, in Java, XML and YAML",summary-hash=3533b8e3]
+[summary="operation=tokenize with CamelIBMWatsonxAiTokenCount and CamelIBMWatsonxAiTokens headers, in Java, XML and YAML",summary-hash=7b353a2e]
 === Tokenization
 
 Count tokens in text (useful for context window management):
@@ -689,7 +703,9 @@ YAML::
       uri: direct:tokenize
       steps:
         - setBody:
-            constant: "Hello, how are you today?"
+            expression:
+              constant:
+                expression: "Hello, how are you today?"
         - to:
             uri: ibm-watsonx-ai:tokenize
             parameters:
@@ -705,7 +721,7 @@ YAML::
 ----
 ====
 
-[summary="operation=detect with detectPii=true; CamelIBMWatsonxAiDetected, DetectionCount and DetectionResults headers, in Java, XML and YAML",summary-hash=558735c3]
+[summary="operation=detect with detectPii=true; CamelIBMWatsonxAiDetected, DetectionCount and DetectionResults headers, in Java, XML and YAML",summary-hash=476cec08]
 === Content Detection (PII/HAP)
 
 Detect personally identifiable information (PII) and harmful/abusive/profane (HAP) content:
@@ -760,7 +776,9 @@ YAML::
       uri: direct:detect
       steps:
         - setBody:
-            constant: "Contact John Smith at john.smith@example.com or call 555-123-4567"
+            expression:
+              constant:
+                expression: "Contact John Smith at john.smith@example.com or call 555-123-4567"
         - to:
             uri: ibm-watsonx-ai:detect
             parameters:
@@ -771,7 +789,9 @@ YAML::
               detectPii: true
         - choice:
             when:
-              - simple: "${header.CamelIBMWatsonxAiDetected} == true"
+              - expression:
+                  simple:
+                    expression: "${header.CamelIBMWatsonxAiDetected} == true"
                 steps:
                   - log:
                       message: "PII detected! Count: ${header.CamelIBMWatsonxAiDetectionCount}"
@@ -784,7 +804,7 @@ YAML::
 ----
 ====
 
-[summary="detectContext and detectGenerated with governanceInstanceId and the DetectionPrompt and DetectionContext headers; detectors=faithfulness; YAML",summary-hash=14cdfc8f]
+[summary="detectContext and detectGenerated with governanceInstanceId and the DetectionPrompt and DetectionContext headers; detectors=faithfulness; YAML",summary-hash=d4fbe0ca]
 === Context and Answer Relevance (RAG guardrails)
 
 `detectContext` grades the documents a RAG route retrieved against the question of the body, and `detectGenerated` the
@@ -798,7 +818,9 @@ answer of the body against its prompt. Both need a watsonx.governance instance i
       steps:
         - setHeader:
             name: CamelIBMWatsonxAiDetectionPrompt
-            simple: "${variable.question}"
+            expression:
+              simple:
+                expression: "${variable.question}"
         - to:
             uri: ibm-watsonx-ai:detect
             parameters:
@@ -814,7 +836,7 @@ answer of the body against its prompt. Both need a watsonx.governance instance i
 For `detectContext`, the `CamelIBMWatsonxAiDetectionContext` header gives the documents (a `List` of texts or URLs), and
 `detectors=faithfulness` grades the body as an answer instead of a question.
 
-[summary="operation=detect with detectHap=true and detectionThreshold=0.5, in Java, XML and YAML",summary-hash=8decddf4]
+[summary="operation=detect with detectHap=true and detectionThreshold=0.5, in Java, XML and YAML",summary-hash=a0742bc8]
 === Content Detection with HAP Threshold
 
 Detect harmful content with a custom threshold:
@@ -867,7 +889,9 @@ YAML::
       uri: direct:detectHap
       steps:
         - setBody:
-            constant: "Some text that might contain harmful content"
+            expression:
+              constant:
+                expression: "Some text that might contain harmful content"
         - to:
             uri: ibm-watsonx-ai:detect
             parameters:
@@ -879,7 +903,9 @@ YAML::
               detectionThreshold: 0.5
         - choice:
             when:
-              - simple: "${header.CamelIBMWatsonxAiDetected} == true"
+              - expression:
+                  simple:
+                    expression: "${header.CamelIBMWatsonxAiDetected} == true"
                 steps:
                   - log:
                       message: "ALERT: Harmful content detected!"
@@ -920,7 +946,7 @@ The `CamelIBMWatsonxAiDetected` header is `true` when a detector found something
 low threshold also returns its answer `No` (a risk below 0.5) as a detection: such an answer is in the body and counted in
 `CamelIBMWatsonxAiDetectionCount`, but does not set `CamelIBMWatsonxAiDetected`.
 
-[summary="operation=textExtraction with cosUrl, documentConnectionId, documentBucket, resultConnectionId, resultBucket; the extraction ID; Java, XML, YAML",summary-hash=33223e81]
+[summary="operation=textExtraction with cosUrl, documentConnectionId, documentBucket, resultConnectionId, resultBucket; the extraction ID; Java, XML, YAML",summary-hash=ff50a370]
 === Text Extraction from Cloud Object Storage
 
 Extract text from documents stored in IBM Cloud Object Storage:
@@ -964,7 +990,9 @@ YAML::
       uri: direct:extract
       steps:
         - setBody:
-            constant: "documents/report.pdf"
+            expression:
+              constant:
+                expression: "documents/report.pdf"
         - to:
             uri: ibm-watsonx-ai:extract
             parameters:
@@ -984,7 +1012,7 @@ YAML::
 ----
 ====
 
-[summary="operation=textExtractionFetch with the CamelIBMWatsonxAiExtractionId header to poll the status, in Java, XML and YAML",summary-hash=e8268d68]
+[summary="operation=textExtractionFetch with the CamelIBMWatsonxAiExtractionId header to poll the status, in Java, XML and YAML",summary-hash=fdb4a473]
 === Fetch Text Extraction Results
 
 Poll for extraction completion and get results:
@@ -1025,7 +1053,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMWatsonxAiExtractionId
-            constant: "your-extraction-job-id"
+            expression:
+              constant:
+                expression: "your-extraction-job-id"
         - to:
             uri: ibm-watsonx-ai:extract
             parameters:
@@ -1145,7 +1175,7 @@ Text classification operations allow you to classify documents using IBM watsonx
 
 IMPORTANT: The COS connection in your watsonx.ai project must be configured with HMAC credentials (access_key_id and secret_access_key), not just IAM Service Credentials. See xref:ROOT:ibm-watsonx-ai-component.adoc#cos-connection-setup[COS Connection Setup] for details.
 
-[summary="operation=textClassification on a COS object path; CamelIBMWatsonxAiClassificationId header, in Java, XML and YAML",summary-hash=c584d27f]
+[summary="operation=textClassification on a COS object path; CamelIBMWatsonxAiClassificationId header, in Java, XML and YAML",summary-hash=b2c1da2a]
 ==== Classify Documents from Cloud Object Storage
 
 Classify documents already stored in Cloud Object Storage:
@@ -1185,7 +1215,9 @@ YAML::
       uri: direct:classify
       steps:
         - setBody:
-            constant: "documents/contract.pdf"
+            expression:
+              constant:
+                expression: "documents/contract.pdf"
         - to:
             uri: ibm-watsonx-ai:classify
             parameters:
@@ -1334,7 +1366,7 @@ from("azure-storage-blob://mycontainer?prefix=documents/")
   .log("Classified blob: ${header.CamelIBMWatsonxAiClassificationResult}");
 ----
 
-[summary="operation=textClassificationDeleteRequest with the job ID as body; CamelIBMWatsonxAiDeleteSuccess header, in Java, XML and YAML",summary-hash=268db942]
+[summary="operation=textClassificationDeleteRequest with the job ID as body; CamelIBMWatsonxAiDeleteSuccess header, in Java, XML and YAML",summary-hash=22966790]
 ==== Delete Classification Request
 
 Clean up a classification job:
@@ -1374,7 +1406,9 @@ YAML::
       uri: direct:deleteClassification
       steps:
         - setBody:
-            constant: "classification-job-id"
+            expression:
+              constant:
+                expression: "classification-job-id"
         - to:
             uri: ibm-watsonx-ai:classify
             parameters:
@@ -1413,7 +1447,7 @@ For complete details on supported file formats, see:
 
 For the latest list of supported models, see the https://cloud.ibm.com/apidocs/watsonx-ai#text-classification[IBM watsonx.ai Text Classification documentation].
 
-[summary="textGeneration with the input in the CamelIBMWatsonxAiInput header instead of the body, in Java, XML and YAML",summary-hash=c059db04]
+[summary="textGeneration with the input in the CamelIBMWatsonxAiInput header instead of the body, in Java, XML and YAML",summary-hash=6390930c]
 === Using Input Header
 
 Provide input via header instead of body:
@@ -1454,7 +1488,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMWatsonxAiInput
-            constant: "What is machine learning?"
+            expression:
+              constant:
+                expression: "What is machine learning?"
         - to:
             uri: ibm-watsonx-ai:gen
             parameters:
@@ -1468,7 +1504,7 @@ YAML::
 ----
 ====
 
-[summary="CamelIBMWatsonxAiInputTokenCount, OutputTokenCount and StopReason headers after textGeneration, in Java, XML and YAML",summary-hash=54073d4d]
+[summary="CamelIBMWatsonxAiInputTokenCount, OutputTokenCount and StopReason headers after textGeneration, in Java, XML and YAML",summary-hash=b60520d3]
 === Accessing Response Metadata
 
 Access token counts and stop reason from response headers:
@@ -1514,7 +1550,9 @@ YAML::
       uri: direct:metadata
       steps:
         - setBody:
-            constant: "Summarize the benefits of cloud computing"
+            expression:
+              constant:
+                expression: "Summarize the benefits of cloud computing"
         - to:
             uri: ibm-watsonx-ai:gen
             parameters:
@@ -1534,7 +1572,7 @@ YAML::
 ----
 ====
 
-[summary="operation=forecast with InputSchema and ForecastData headers in Java, or Maps from JSON in YAML; predictionLength; deploymentForecast future data",summary-hash=04b63304]
+[summary="operation=forecast with InputSchema and ForecastData headers in Java, or Maps from JSON in YAML; predictionLength; deploymentForecast future data",summary-hash=ffcc24e9]
 === Time Series Forecasting
 
 Generate time series forecasts:
@@ -1587,10 +1625,14 @@ from JSON:
             json: {}
         - setHeader:
             name: CamelIBMWatsonxAiForecastInputSchema
-            simple: "${body[schema]}"
+            expression:
+              simple:
+                expression: "${body[schema]}"
         - setHeader:
             name: CamelIBMWatsonxAiForecastData
-            simple: "${body[data]}"
+            expression:
+              simple:
+                expression: "${body[data]}"
         - to:
             uri: ibm-watsonx-ai:forecast
             parameters:
@@ -1706,7 +1748,7 @@ YAML::
 ----
 ====
 
-[summary="operation=deploymentChat with a deploymentId instead of projectId and modelId, in Java, XML and YAML",summary-hash=f6f7ea62]
+[summary="operation=deploymentChat with a deploymentId instead of projectId and modelId, in Java, XML and YAML",summary-hash=631416a4]
 === Deployment Chat
 
 Chat using a deployed model:
@@ -1746,7 +1788,9 @@ YAML::
       uri: direct:deploymentChat
       steps:
         - setBody:
-            constant: "What is the capital of France?"
+            expression:
+              constant:
+                expression: "What is the capital of France?"
         - to:
             uri: ibm-watsonx-ai:deploy
             parameters:

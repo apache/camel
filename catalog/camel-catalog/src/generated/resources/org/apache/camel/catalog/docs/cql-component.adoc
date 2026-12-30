@@ -29,10 +29,65 @@ include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
+[summary="username and password on the cql endpoint with hosts; wrong login gives AllNodesFailedException; own CqlSession bean",summary-hash=6755a3dd]
+== Connect and log in
+
+The nodes are in the URI, and the login is on the endpoint. The component has no options for it. Keep the values in `application.properties`, and
+refer to them:
+
+[source,properties]
+----
+cassandra.username = orders
+cassandra.password = {{env:CASSANDRA_PASSWORD}}
+----
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:save")
+    .to("cql:cassandra1,cassandra2/shop?cql=insert into orders(id) values (?)"
+        + "&username={{cassandra.username}}&password=RAW({{cassandra.password}})");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:save"/>
+    <to uri="cql:cassandra1,cassandra2/shop?cql=insert into orders(id) values (?)&amp;username={{cassandra.username}}&amp;password=RAW({{cassandra.password}})"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:save
+      steps:
+        - to:
+            uri: cql:cassandra1,cassandra2/shop
+            parameters:
+              cql: "insert into orders(id) values (?)"
+              username: "{{cassandra.username}}"
+              password: "{{cassandra.password}}"
+----
+====
+
+For TLS, or other settings of the driver, make a `CqlSession` bean and use `cql:bean:ordersSession`.
+
+With a wrong login, the route does not start. The error looks like a problem of the network: `AllNodesFailedException: Could not reach any contact point`. The reason
+is at the end of the same line, such as `AuthenticationException`.
+
 [summary="Using the cql endpoint: connection URIs, message body and headers, streaming results, the JSON transformer, idempotent and aggregation repositories",summary-hash=e3b0c442]
 == Usage
 
-[summary="URI forms: single or multiple hosts, custom port, keyspace, cql:bean:sessionRef for an existing Session; own Cluster for SSL and pooling",summary-hash=1844ee55]
+[summary="URI forms: single or multiple hosts, custom port, keyspace, cql:bean:sessionRef for an existing Session; own Cluster for SSL and pooling",summary-hash=a6832511]
 === Endpoint Connection Syntax
 
 The endpoint can initiate the Cassandra connection or use an existing
@@ -50,7 +105,7 @@ one.
 
 To fine-tune the Cassandra connection (SSL options, pooling options,
 load balancing policy, retry policy, reconnection policy...), create
-your own Cluster instance and give it to the Camel endpoint.
+your own `CqlSession` and give it to the Camel endpoint.
 
 [summary="Message details: binding the body to CQL markers, the CamelCqlQuery header, results per resultSetConversionStrategy, streaming rows",summary-hash=e3b0c442]
 === Messages

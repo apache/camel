@@ -101,7 +101,7 @@ Common language codes: `en` (English), `es` (Spanish), `fr` (French), `de` (Germ
 [summary="Route examples per operation, POJO requests, headers, static credentials, and moderation and feedback pipelines",summary-hash=e3b0c442]
 == Examples
 
-[summary="detectDominantLanguage in Java, XML and YAML; body is a list of DominantLanguage, CamelAwsComprehendDetectedLanguage header set",summary-hash=f84182a6]
+[summary="detectDominantLanguage in Java, XML and YAML; body is a list of DominantLanguage, CamelAwsComprehendDetectedLanguage header set",summary-hash=7e238758]
 === Detect Dominant Language
 
 Automatically detect the language of the input text:
@@ -141,7 +141,9 @@ YAML::
       uri: direct:detectLanguage
       steps:
         - setBody:
-            constant: "This is a sample text written in English."
+            expression:
+              constant:
+                expression: "This is a sample text written in English."
         - to:
             uri: aws2-comprehend://test
             parameters:
@@ -156,7 +158,7 @@ YAML::
 The result body will contain a list of `DominantLanguage` objects with language codes and confidence scores.
 The detected language code and score are also set as message headers.
 
-[summary="detectEntities with languageCode=en in Java, XML and YAML, splitting the entity list and logging text, type and score",summary-hash=9172494d]
+[summary="detectEntities with languageCode=en in Java, XML and YAML, splitting the entity list and logging text, type and score",summary-hash=6f1341b3]
 === Detect Entities
 
 Extract named entities from text:
@@ -202,7 +204,9 @@ YAML::
       uri: direct:detectEntities
       steps:
         - setBody:
-            constant: "Amazon was founded by Jeff Bezos in Seattle, Washington in 1994."
+            expression:
+              constant:
+                expression: "Amazon was founded by Jeff Bezos in Seattle, Washington in 1994."
         - to:
             uri: aws2-comprehend://test
             parameters:
@@ -213,7 +217,9 @@ YAML::
         - log:
             message: "Found ${body.size()} entities"
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - log:
                   message: "Entity: ${body.text} - Type: ${body.type} - Score: ${body.score}"
@@ -227,7 +233,7 @@ This will detect entities like:
 * Washington (LOCATION)
 * 1994 (DATE)
 
-[summary="detectSentiment in Java, XML and YAML; CamelAwsComprehendDetectedSentiment (POSITIVE, NEGATIVE, NEUTRAL, MIXED) and the score header",summary-hash=fa0b52e8]
+[summary="detectSentiment in Java, XML and YAML; CamelAwsComprehendDetectedSentiment (POSITIVE, NEGATIVE, NEUTRAL, MIXED) and the score header",summary-hash=6c706da2]
 === Detect Sentiment
 
 Analyze the sentiment of text:
@@ -269,7 +275,9 @@ YAML::
       uri: direct:analyzeSentiment
       steps:
         - setBody:
-            constant: "I love this product! It works perfectly and exceeded my expectations."
+            expression:
+              constant:
+                expression: "I love this product! It works perfectly and exceeded my expectations."
         - to:
             uri: aws2-comprehend://test
             parameters:
@@ -286,7 +294,7 @@ YAML::
 
 The sentiment will be one of: POSITIVE, NEGATIVE, NEUTRAL, or MIXED.
 
-[summary="detectKeyPhrases in Java, XML and YAML, splitting the result and logging each phrase text and score",summary-hash=7ab0b324]
+[summary="detectKeyPhrases in Java, XML and YAML, splitting the result and logging each phrase text and score",summary-hash=7346fa3f]
 === Detect Key Phrases
 
 Extract key phrases from text:
@@ -330,7 +338,9 @@ YAML::
       uri: direct:detectKeyPhrases
       steps:
         - setBody:
-            constant: "Apache Camel is an open source integration framework that provides rule-based routing and mediation."
+            expression:
+              constant:
+                expression: "Apache Camel is an open source integration framework that provides rule-based routing and mediation."
         - to:
             uri: aws2-comprehend://test
             parameters:
@@ -339,14 +349,16 @@ YAML::
               useDefaultCredentialsProvider: true
               region: us-east-1
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - log:
                   message: "Key phrase: ${body.text} (score: ${body.score})"
 ----
 ====
 
-[summary="detectPiiEntities in Java, XML and YAML, logging PII type and begin and end offsets; types such as EMAIL, PHONE, SSN",summary-hash=4991e695]
+[summary="detectPiiEntities in Java, XML and YAML, logging PII type and begin and end offsets; types such as EMAIL, PHONE, SSN",summary-hash=c1f13164]
 === Detect PII Entities
 
 Identify personally identifiable information in text:
@@ -390,7 +402,9 @@ YAML::
       uri: direct:detectPii
       steps:
         - setBody:
-            constant: "Contact John at john.doe@example.com or call 555-123-4567. His SSN is 123-45-6789."
+            expression:
+              constant:
+                expression: "Contact John at john.doe@example.com or call 555-123-4567. His SSN is 123-45-6789."
         - to:
             uri: aws2-comprehend://test
             parameters:
@@ -399,7 +413,9 @@ YAML::
               useDefaultCredentialsProvider: true
               region: us-east-1
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - log:
                   message: "PII found: ${body.type} at position ${body.beginOffset}-${body.endOffset}"
@@ -408,7 +424,7 @@ YAML::
 
 This detects PII types such as EMAIL, PHONE, SSN, CREDIT_DEBIT_NUMBER, etc.
 
-[summary="detectSyntax in Java, XML and YAML, logging each token and its partOfSpeech tag such as NOUN, VERB, ADJ, DET",summary-hash=2bb3409a]
+[summary="detectSyntax in Java, XML and YAML, logging each token and its partOfSpeech tag such as NOUN, VERB, ADJ, DET",summary-hash=5b0831a3]
 === Detect Syntax (Part-of-Speech Tagging)
 
 Analyze the grammatical structure of text:
@@ -452,7 +468,9 @@ YAML::
       uri: direct:detectSyntax
       steps:
         - setBody:
-            constant: "The quick brown fox jumps over the lazy dog."
+            expression:
+              constant:
+                expression: "The quick brown fox jumps over the lazy dog."
         - to:
             uri: aws2-comprehend://test
             parameters:
@@ -461,7 +479,9 @@ YAML::
               useDefaultCredentialsProvider: true
               region: us-east-1
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - log:
                   message: "Token: ${body.text} - POS: ${body.partOfSpeech.tag}"
@@ -470,7 +490,7 @@ YAML::
 
 Returns part-of-speech tags like NOUN, VERB, ADJ (adjective), DET (determiner), etc.
 
-[summary="detectToxicContent in Java, XML and YAML; toxicity scores for PROFANITY, HATE_SPEECH, VIOLENCE_OR_THREAT, INSULT",summary-hash=4b3a7a6f]
+[summary="detectToxicContent in Java, XML and YAML; toxicity scores for PROFANITY, HATE_SPEECH, VIOLENCE_OR_THREAT, INSULT",summary-hash=03b4c417]
 === Detect Toxic Content
 
 Analyze text for toxic content:
@@ -510,7 +530,9 @@ YAML::
       uri: direct:detectToxic
       steps:
         - setBody:
-            constant: "This is a friendly and polite message."
+            expression:
+              constant:
+                expression: "This is a friendly and polite message."
         - to:
             uri: aws2-comprehend://test
             parameters:
@@ -558,7 +580,7 @@ from("direct:dynamicOperation")
     .log("Detected entities: ${body}");
 ----
 
-[summary="accessKey, secretKey and region on the endpoint for detectDominantLanguage, in Java, XML and YAML",summary-hash=683cb2ca]
+[summary="accessKey, secretKey and region on the endpoint for detectDominantLanguage, in Java, XML and YAML",summary-hash=3e1a0eec]
 === Using with Static Credentials
 
 If you need to use explicit credentials:
@@ -598,7 +620,9 @@ YAML::
       uri: direct:withCredentials
       steps:
         - setBody:
-            constant: "Bonjour, comment allez-vous?"
+            expression:
+              constant:
+                expression: "Bonjour, comment allez-vous?"
         - to:
             uri: aws2-comprehend://test
             parameters:

@@ -109,7 +109,7 @@ You can specify the operation either as a URI parameter or via a message header 
 [summary="Examples of property placeholders, JSON field lookup, getSecret and createSecret in Java, XML and YAML",summary-hash=e3b0c442]
 === Examples
 
-[summary="cyberark: property placeholder for a secret, with a default value after a colon; Java, XML and YAML",summary-hash=d4c1c1fa]
+[summary="cyberark: property placeholder for a secret, with a default value after a colon; Java, XML and YAML",summary-hash=4fc4c723]
 ==== Property Placeholders
 
 At this point, you can access secrets using property placeholders in your routes:
@@ -148,7 +148,9 @@ YAML::
       steps:
         - setHeader:
             name: DatabasePassword
-            simple: "{{cyberark:db/password}}"
+            expression:
+              simple:
+                expression: "{{cyberark:db/password}}"
         - to:
             uri: direct:next
 ----
@@ -190,13 +192,15 @@ YAML::
       steps:
         - setHeader:
             name: Password
-            simple: "{{cyberark:db/password:defaultPassword}}"
+            expression:
+              simple:
+                expression: "{{cyberark:db/password:defaultPassword}}"
         - to:
             uri: direct:next
 ----
 ====
 
-[summary="Extract a field of a JSON secret with the cyberark:secret#field placeholder; Java, XML and YAML",summary-hash=49576783]
+[summary="Extract a field of a JSON secret with the cyberark:secret#field placeholder; Java, XML and YAML",summary-hash=c6be3db0]
 ==== Retrieve JSON Field from Secret
 
 If your secret contains JSON data, you can extract specific fields:
@@ -239,16 +243,20 @@ YAML::
       steps:
         - setHeader:
             name: Username
-            simple: "{{cyberark:database#username}}"
+            expression:
+              simple:
+                expression: "{{cyberark:database#username}}"
         - setHeader:
             name: Password
-            simple: "{{cyberark:database#password}}"
+            expression:
+              simple:
+                expression: "{{cyberark:database#password}}"
         - to:
             uri: direct:next
 ----
 ====
 
-[summary="getSecret with secretId URI parameter, CamelCyberArkVaultSecretId header, CamelCyberArkVaultSecretVersion; warning on header-chosen secret IDs",summary-hash=a0e4a9fe]
+[summary="getSecret with secretId URI parameter, CamelCyberArkVaultSecretId header, CamelCyberArkVaultSecretVersion; warning on header-chosen secret IDs",summary-hash=ecdaba00]
 ==== Retrieve a Secret (getSecret)
 
 You can retrieve a secret using the component endpoint:
@@ -337,7 +345,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelCyberArkVaultSecretId
-            simple: "${header.secretName}"
+            expression:
+              simple:
+                expression: "${header.secretName}"
         - to:
             uri: cyberark-vault:secret
             parameters:
@@ -392,7 +402,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelCyberArkVaultSecretVersion
-            constant: "3"
+            expression:
+              constant:
+                expression: "3"
         - to:
             uri: cyberark-vault:secret
             parameters:
@@ -406,7 +418,7 @@ YAML::
 ----
 ====
 
-[summary="createSecret with value in the body or CamelCyberArkVaultSecretValue header, dynamic secret ID; Java, XML, YAML; header risk note",summary-hash=60ffd559]
+[summary="createSecret with value in the body or CamelCyberArkVaultSecretValue header, dynamic secret ID; Java, XML, YAML; header risk note",summary-hash=4e460640]
 ==== Create or Update a Secret (createSecret)
 
 To create or update a secret, use the createSecret operation with the secret value in the message body or header:
@@ -448,7 +460,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: mySecretValue123
+            expression:
+              constant:
+                expression: mySecretValue123
         - to:
             uri: cyberark-vault:secret
             parameters:
@@ -505,10 +519,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelCyberArkVaultSecretValue
-            constant: myNewPassword
+            expression:
+              constant:
+                expression: myNewPassword
         - setHeader:
             name: CamelCyberArkVaultSecretId
-            constant: db/password
+            expression:
+              constant:
+                expression: db/password
         - to:
             uri: cyberark-vault:secret
             parameters:
@@ -563,10 +581,14 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            simple: "${header.newSecretValue}"
+            expression:
+              simple:
+                expression: "${header.newSecretValue}"
         - setHeader:
             name: CamelCyberArkVaultSecretId
-            simple: "${header.secretPath}"
+            expression:
+              simple:
+                expression: "${header.secretPath}"
         - to:
             uri: cyberark-vault:secret
             parameters:

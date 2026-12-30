@@ -784,10 +784,15 @@ public class DefaultShutdownStrategy extends ServiceSupport implements ShutdownS
                         LOG.trace("{} inflight and pending exchanges for route: {}", inflight, routeId);
                     }
                 }
-                // an exchange that is in several routes (one route calls another) is counted in each of them, so
-                // the total of the inflight exchanges is at most the number of exchanges inflight in Camel
-                long size = Math.min(inflightSum, context.getInflightRepository().size()) + pendingSum;
-                if (size > 0) {
+                // the counts of the routes decide whether to wait. For the log line, the loop reads the number of
+                // exchanges inflight in Camel after them. In between, an exchange can end and leave a pending exchange
+                // behind, such as in an aggregator. So that number must not end the wait
+                if (inflightSum + pendingSum > 0) {
+                    // an exchange that is in several routes (one route calls another) is counted in each of them, so
+                    // the total of the inflight exchanges is at most the number of exchanges inflight in Camel
+                    long inflightTotal = Math.min(inflightSum, context.getInflightRepository().size());
+                    // the sum below can be 0, when the counted exchanges have ended. The log line says at least 1
+                    long size = Math.max(1, inflightTotal + pendingSum);
                     try {
                         // build a message with inflight per route
                         StringJoiner inflightsBuilder = new StringJoiner(", ", " Inflights per route: [", "]");

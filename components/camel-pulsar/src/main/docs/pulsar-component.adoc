@@ -22,6 +22,26 @@ pulsar:[persistent|non-persistent]://tenant/namespace/topic
 
 include::partial$component-options-links.adoc[]
 
+[summary="serviceUrl, authenticationClass AuthenticationToken with authenticationParams token:, pulsar+ssl and tlsTrustCertsFilePath; Failed to authenticate",summary-hash=abea8d64]
+== Connect and log in
+
+Set the cluster and the token once, in `application.properties`. All endpoints use them:
+
+[source,properties]
+----
+camel.component.pulsar.serviceUrl = pulsar://pulsar.example.com:6650
+camel.component.pulsar.authenticationClass = org.apache.pulsar.client.impl.auth.AuthenticationToken
+camel.component.pulsar.authenticationParams = token:{{env:PULSAR_TOKEN}}
+----
+
+The class and the parameters belong together: one without the other does nothing. For another way to log in, such as OAuth 2.0, use the class of
+that https://pulsar.apache.org/docs/security-overview/[authentication plugin of Pulsar], and the parameters it expects.
+
+For TLS, use `pulsar+ssl://pulsar.example.com:6651`. When the certificate comes from a private authority, give its certificate as a PEM file with
+`tlsTrustCertsFilePath`.
+
+With a wrong token, or without one, the route does not start: `PulsarClientException$AuthenticationException: Failed to authenticate`.
+
 [summary="camel.component.pulsar.service-url; YAML routes that send to a topic every five seconds and consume it with subscriptionName",summary-hash=44730104]
 == Usage
 

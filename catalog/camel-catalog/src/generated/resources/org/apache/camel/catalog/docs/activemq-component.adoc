@@ -93,7 +93,7 @@ The `username` and `password` options cannot be used with a Spring `CachingConne
 
 The following examples connect to the broker of the `brokerURL` component option, see "Connecting to the broker".
 
-[summary="A timer route sending HELLO from Camel! to activemq:queue:HELLO.WORLD; Java, XML, YAML",summary-hash=dc803b04]
+[summary="A timer route sending HELLO from Camel! to activemq:queue:HELLO.WORLD; Java, XML, YAML",summary-hash=45b8772e]
 === Producer Example
 
 [tabs]
@@ -131,7 +131,9 @@ YAML::
         period: 5000
       steps:
         - setBody:
-            constant: "HELLO from Camel!"
+            expression:
+              constant:
+                expression: "HELLO from Camel!"
         - to:
             uri: activemq:queue:HELLO.WORLD
 ----

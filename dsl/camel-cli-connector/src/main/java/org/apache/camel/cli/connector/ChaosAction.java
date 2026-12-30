@@ -128,12 +128,18 @@ final class ChaosAction {
                     output.error("The id of the rule is required");
                     return;
                 }
-                if (!Boolean.TRUE.equals(call(type, chaos, "removeRule", id))) {
+                if (Boolean.TRUE.equals(call(type, chaos, "removeRule", id))) {
+                    answer.put("id", id);
+                    answer.put("removed", 1);
+                } else if (Boolean.TRUE.equals(call(type, chaos, "wasRemoved", id))) {
+                    // a remove sent again, such as after a lost answer: the rule is gone, as asked
+                    answer.put("id", id);
+                    answer.put("removed", 0);
+                    answer.put("alreadyRemoved", true);
+                } else {
                     output.notFound("There is no chaos rule " + id);
                     return;
                 }
-                answer.put("id", id);
-                answer.put("removed", 1);
             } else if ("clear".equals(command)) {
                 // reset also starts a new report: the removed rules, the counts per route and the verdict are gone
                 boolean reset = root.getBooleanOrDefault("reset", false);

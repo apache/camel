@@ -115,7 +115,7 @@ xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not ap
 [summary="Consuming MongoDB change events and unmarshalling them to JSON",summary-hash=e3b0c442]
 == Examples
 
-[summary="debezium-mongodb route logging CamelDebeziumOperation, SourceMetadata and Key, unmarshal JSON for c, u, r; d gives null; Java, XML, YAML",summary-hash=5f141f2f]
+[summary="debezium-mongodb route logging CamelDebeziumOperation, SourceMetadata and Key, unmarshal JSON for c, u, r; d gives null; Java, XML, YAML",summary-hash=7a440b99]
 === Consuming events
 
 Here is a basic route that you can use to listen to Debezium events from MongoDB connector:
@@ -192,7 +192,9 @@ YAML::
             message: "    with the key ${headers.CamelDebeziumKey}"
         - choice:
             when:
-              - simple: "${headers.CamelDebeziumOperation} in 'c,u,r'"
+              - expression:
+                  simple:
+                    expression: "${headers.CamelDebeziumOperation} in 'c,u,r'"
                 steps:
                   - unmarshal:
                       json: {}

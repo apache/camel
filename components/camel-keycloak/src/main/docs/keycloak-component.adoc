@@ -83,7 +83,7 @@ template.sendBodyAndHeader("direct:protected", "message",
     "Authorization", "Bearer " + accessToken);
 ----
 
-[summary="Routes protected with .policy(adminPolicy), userPolicy and a rest: route with documentsPolicy, in Java and YAML",summary-hash=6ba0ea9f]
+[summary="Routes protected with .policy(adminPolicy), userPolicy and a rest: route with documentsPolicy, in Java and YAML",summary-hash=9340bcf8]
 === Route Examples
 
 [tabs]
@@ -118,7 +118,9 @@ YAML::
         - policy:
             ref: adminPolicy
         - transform:
-            constant: "Admin access granted"
+            expression:
+              constant:
+                expression: "Admin access granted"
         - to:
             uri: mock:admin
 
@@ -129,7 +131,9 @@ YAML::
         - policy:
             ref: userPolicy
         - transform:
-            constant: "User access granted"
+            expression:
+              constant:
+                expression: "User access granted"
         - to:
             uri: mock:user
 
@@ -144,7 +148,7 @@ YAML::
 ----
 ====
 
-[summary="addFederatedIdentity, removeFederatedIdentity, getFederatedIdentities with CamelKeycloakIdentityProvider and FederatedUserId headers",summary-hash=aeacb3b1]
+[summary="addFederatedIdentity, removeFederatedIdentity, getFederatedIdentities with CamelKeycloakIdentityProvider and FederatedUserId headers",summary-hash=c39d5fca]
 === Federated Identity Operations
 
 Federated identity operations manage the links between a Keycloak user and an external identity provider account
@@ -194,18 +198,28 @@ YAML::
       steps:
         - setHeader:
             name: CamelKeycloakRealmName
-            constant: "myrealm"
+            expression:
+              constant:
+                expression: "myrealm"
         - setHeader:
             name: CamelKeycloakUserId
-            constant: "user-uuid"
+            expression:
+              constant:
+                expression: "user-uuid"
         - setHeader:
             name: CamelKeycloakIdentityProvider
-            constant: "google"
+            expression:
+              constant:
+                expression: "google"
         - setHeader:
             name: CamelKeycloakFederatedUserId
-            constant: "google-account-id"
+            expression:
+              constant:
+                expression: "google-account-id"
         - to:
-            uri: keycloak:admin?operation=addFederatedIdentity
+            uri: keycloak:admin
+            parameters:
+              operation: addFederatedIdentity
 ----
 ====
 
@@ -238,7 +252,7 @@ YAML::
 * Use the principle of least privilege when assigning roles and permissions
 * Consider token expiration and refresh strategies
 
-[summary="CamelAuthorizationException for missing or invalid tokens, missing roles or permissions, unreachable server; onException with 403",summary-hash=0a92625e]
+[summary="CamelAuthorizationException for missing or invalid tokens, missing roles or permissions, unreachable server; onException with 403",summary-hash=3a147e2a]
 == Error Handling
 
 The component throws `CamelAuthorizationException` when:
@@ -274,9 +288,13 @@ YAML::
     steps:
       - setHeader:
           name: "CamelHttpResponseCode"
-          constant: "403"
+          expression:
+            constant:
+              expression: "403"
       - transform:
-          constant: "Access denied"
+          expression:
+            constant:
+              expression: "Access denied"
 ----
 ====
 

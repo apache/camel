@@ -221,7 +221,7 @@ public class Bar {
 }
 ----
 
-[summary="Method option values: booleans, numbers, quoted Strings, null, Simple expressions like the body, headers and OGNL; doSomething(*, true)",summary-hash=41e2920f]
+[summary="Method option values: booleans, numbers, quoted Strings, null, Simple expressions like the body, headers and OGNL; doSomething(*, true)",summary-hash=d7af50a9]
 == Parameter binding using method option
 
 Camel uses the following rules to determine if it's a parameter value in
@@ -306,12 +306,13 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: direct:start
-    steps:
-      - bean:
-          beanType: com.foo.OrderService
-          method: "doSomething(${body}, true)"
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - bean:
+            beanType: com.foo.OrderService
+            method: "doSomething(${body}, true)"
 ----
 ====
 

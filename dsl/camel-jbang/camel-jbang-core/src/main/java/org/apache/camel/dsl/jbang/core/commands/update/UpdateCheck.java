@@ -168,7 +168,7 @@ public class UpdateCheck extends CamelCommand {
         String warning = result.warning();
         if (onlyCves) {
             boolean failed = failed(report);
-            UpgradeCves found = check.cves(result, ids, downloader(), vulnerabilities());
+            UpgradeCves found = check.cves(result, ids, sources());
             if (json) {
                 JsonObject doc = new JsonObject();
                 doc.put("from", report.from());
@@ -183,7 +183,7 @@ public class UpdateCheck extends CamelCommand {
             }
             return failed ? CliExitCode.FAILURE : CliExitCode.OK;
         }
-        UpgradeLibraries compared = libraries ? libraries(check, report) : null;
+        UpgradeLibraries compared = libraries ? check.libraries(report, sources()) : null;
         boolean failed = failed(report);
         if (json) {
             JsonObject doc = report.toJson(details);
@@ -299,15 +299,9 @@ public class UpdateCheck extends CamelCommand {
         }
     }
 
-    private UpgradeLibraries libraries(ProjectUpgradeCheck check, UpgradeReport report) {
-        try {
-            return check.libraries(report, downloader(), vulnerabilities());
-        } catch (Exception e) {
-            // the rest of the report does not need the libraries. Not the message of the exception, which lists the
-            // repository URLs: they can have credentials
-            return UpgradeLibraries.skipped("The libraries of Camel " + report.from() + " and " + report.to()
-                                            + " could not be read from the Maven repositories");
-        }
+    /** Where the libraries and their known vulnerabilities come from. */
+    protected ProjectUpgradeCheck.Sources sources() {
+        return new ProjectUpgradeCheck.Sources(downloader(), vulnerabilities());
     }
 
     /** The Maven repositories that the libraries are read from. */
@@ -385,6 +379,10 @@ public class UpdateCheck extends CamelCommand {
         printer().println();
         List<ColumnData<UpgradeCves.Release>> data = new ArrayList<>();
         data.add(new Column().header("RELEASE").dataAlign(HorizontalAlign.LEFT).with(UpgradeCves.Release::version));
+        if (found.runtime() != null && found.withoutLibs() == null) {
+            data.add(new Column().header(found.runtime().toUpperCase(Locale.ROOT)).dataAlign(HorizontalAlign.LEFT)
+                    .with(UpgradeCves.Release::runtime));
+        }
         data.add(number("CVES", UpgradeCves.Release::total));
         data.add(number("CAMEL", UpgradeCves.Release::camel));
         if (found.withoutLibs() == null) {
@@ -462,6 +460,9 @@ public class UpdateCheck extends CamelCommand {
         if (compared.skipped() != null) {
             printer().println("  " + compared.skipped());
             return;
+        }
+        if (compared.runtime() != null) {
+            printer().println("  With " + compared.runtime());
         }
         printer().println("  " + compared.libraries() + " in " + report.to() + ", " + compared.changed()
                           + " with another version than in " + report.from() + ", "

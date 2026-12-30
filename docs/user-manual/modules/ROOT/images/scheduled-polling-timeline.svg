@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="402" viewBox="0 0 880 402" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>When a scheduled polling consumer polls with a delay of 2 seconds: by default the next poll starts 2 seconds after the previous one ended, at a fixed rate every 2 seconds, greedy at once while there are messages, and with a backoff it skips polls after two empty ones</title>
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="402" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">When a consumer polls, with delay=2s</text>
+
+  <!-- time axis -->
+  <line x1="250" y1="70" x2="250" y2="328" stroke="#d2d2d2"/>
+  <text x="250" y="64" font-size="11" fill="#6a6e73" text-anchor="middle">0s</text>
+  <line x1="304" y1="70" x2="304" y2="328" stroke="#d2d2d2" stroke-dasharray="2 4"/>
+  <text x="304" y="64" font-size="11" fill="#6a6e73" text-anchor="middle">1s</text>
+  <line x1="358" y1="70" x2="358" y2="328" stroke="#d2d2d2" stroke-dasharray="2 4"/>
+  <text x="358" y="64" font-size="11" fill="#6a6e73" text-anchor="middle">2s</text>
+  <line x1="412" y1="70" x2="412" y2="328" stroke="#d2d2d2" stroke-dasharray="2 4"/>
+  <text x="412" y="64" font-size="11" fill="#6a6e73" text-anchor="middle">3s</text>
+  <line x1="466" y1="70" x2="466" y2="328" stroke="#d2d2d2" stroke-dasharray="2 4"/>
+  <text x="466" y="64" font-size="11" fill="#6a6e73" text-anchor="middle">4s</text>
+  <line x1="520" y1="70" x2="520" y2="328" stroke="#d2d2d2" stroke-dasharray="2 4"/>
+  <text x="520" y="64" font-size="11" fill="#6a6e73" text-anchor="middle">5s</text>
+  <line x1="574" y1="70" x2="574" y2="328" stroke="#d2d2d2" stroke-dasharray="2 4"/>
+  <text x="574" y="64" font-size="11" fill="#6a6e73" text-anchor="middle">6s</text>
+  <line x1="628" y1="70" x2="628" y2="328" stroke="#d2d2d2" stroke-dasharray="2 4"/>
+  <text x="628" y="64" font-size="11" fill="#6a6e73" text-anchor="middle">7s</text>
+  <line x1="682" y1="70" x2="682" y2="328" stroke="#d2d2d2" stroke-dasharray="2 4"/>
+  <text x="682" y="64" font-size="11" fill="#6a6e73" text-anchor="middle">8s</text>
+  <line x1="736" y1="70" x2="736" y2="328" stroke="#d2d2d2" stroke-dasharray="2 4"/>
+  <text x="736" y="64" font-size="11" fill="#6a6e73" text-anchor="middle">9s</text>
+  <line x1="790" y1="70" x2="790" y2="328" stroke="#d2d2d2" stroke-dasharray="2 4"/>
+  <text x="790" y="64" font-size="11" fill="#6a6e73" text-anchor="middle">10s</text>
+  <line x1="844" y1="70" x2="844" y2="328" stroke="#d2d2d2" stroke-dasharray="2 4"/>
+  <text x="844" y="64" font-size="11" fill="#6a6e73" text-anchor="middle">11s</text>
+
+  <!-- Default -->
+  <rect x="16" y="80" width="848" height="52" rx="6" fill="#ffffff" fill-opacity="0.7" stroke="#d2d2d2"/>
+  <text x="28" y="104" font-size="13" font-weight="600" fill="#151515">Default</text>
+  <text x="28" y="120" font-size="11" fill="#6a6e73" font-family="'Red Hat Mono', Menlo, monospace">delay=2s</text>
+  <rect x="304" y="92" width="54" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+  <rect x="466" y="92" width="54" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+  <rect x="628" y="92" width="54" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+  <rect x="790" y="92" width="54" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+
+  <!-- Fixed rate -->
+  <rect x="16" y="144" width="848" height="52" rx="6" fill="#ffffff" fill-opacity="0.7" stroke="#d2d2d2"/>
+  <text x="28" y="168" font-size="13" font-weight="600" fill="#151515">Fixed rate</text>
+  <text x="28" y="184" font-size="11" fill="#6a6e73" font-family="'Red Hat Mono', Menlo, monospace">useFixedDelay=false</text>
+  <rect x="304" y="156" width="54" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+  <rect x="412" y="156" width="54" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+  <rect x="520" y="156" width="54" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+  <rect x="628" y="156" width="54" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+  <rect x="736" y="156" width="54" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+
+  <!-- Greedy -->
+  <rect x="16" y="208" width="848" height="52" rx="6" fill="#ffffff" fill-opacity="0.7" stroke="#d2d2d2"/>
+  <text x="28" y="232" font-size="13" font-weight="600" fill="#151515">Greedy</text>
+  <text x="28" y="248" font-size="11" fill="#6a6e73" font-family="'Red Hat Mono', Menlo, monospace">greedy=true</text>
+  <rect x="304" y="220" width="54" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+  <rect x="358" y="220" width="54" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+  <rect x="412" y="220" width="54" height="28" rx="4" fill="#0066cc" stroke="#004080"/>
+  <rect x="466" y="220" width="10.8" height="28" rx="4" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  <rect x="584.8" y="220" width="10.8" height="28" rx="4" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  <rect x="703.6" y="220" width="10.8" height="28" rx="4" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  <rect x="822.4" y="220" width="10.8" height="28" rx="4" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+
+  <!-- Backoff -->
+  <rect x="16" y="272" width="848" height="52" rx="6" fill="#ffffff" fill-opacity="0.7" stroke="#d2d2d2"/>
+  <text x="28" y="292" font-size="13" font-weight="600" fill="#151515">Backoff</text>
+  <text x="28" y="306" font-size="11" fill="#6a6e73" font-family="'Red Hat Mono', Menlo, monospace">backoffIdleThreshold=2</text>
+  <text x="28" y="319" font-size="11" fill="#6a6e73" font-family="'Red Hat Mono', Menlo, monospace">backoffMultiplier=3</text>
+  <rect x="304" y="284" width="10.8" height="28" rx="4" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  <rect x="422.8" y="284" width="10.8" height="28" rx="4" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  <rect x="541.6" y="284" width="10.8" height="28" rx="4" fill="#f5f6f7" stroke="#8a8d90" stroke-dasharray="3 2"/>
+  <rect x="649.6" y="284" width="10.8" height="28" rx="4" fill="#f5f6f7" stroke="#8a8d90" stroke-dasharray="3 2"/>
+  <rect x="757.6" y="284" width="10.8" height="28" rx="4" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+
+  <!-- legend -->
+  <rect x="250" y="363" width="12" height="14" rx="3" fill="#0066cc" stroke="#004080"/>
+  <text x="270" y="374" font-size="12" fill="#151515">Poll that routes messages</text>
+  <rect x="450" y="363" width="12" height="14" rx="3" fill="#ffffff" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="470" y="374" font-size="12" fill="#151515">Poll that finds nothing</text>
+  <rect x="635" y="363" width="12" height="14" rx="3" fill="#f5f6f7" stroke="#8a8d90" stroke-dasharray="3 2"/>
+  <text x="655" y="374" font-size="12" fill="#151515">Skipped poll</text>
+</svg>

@@ -265,7 +265,7 @@ Several namespaces can also be given inline in one string, with the `namespaceMa
 `namespaceMappings: "c=http://acme.com/cheese,w=http://acme.com/wine"`. See the
 xref:xpath-language.adoc#_several_namespaces_in_one_string[XPath] language for the syntax.
 
-[summary="Register a Namespaces bean with namespaces[prefix] properties and refer to it with namespacesRef in Java, XML and YAML; inline namespaces win",summary-hash=8b2f0ec9]
+[summary="Register a Namespaces bean with namespaces[prefix] properties and refer to it with namespacesRef in Java, XML and YAML; inline namespaces win",summary-hash=926dcd63]
 === Sharing namespaces via a registry bean
 
 Declaring the prefixes on the XML root tag only works when the route itself is written in XML.
@@ -332,7 +332,8 @@ YAML::
                 expression: "/c:person[@name='James']"
                 namespacesRef: "myNamespaces"
             steps:
-              - to: "mock:result"
+              - to:
+                  uri: "mock:result"
 ----
 ====
 

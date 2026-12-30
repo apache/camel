@@ -19,7 +19,7 @@ include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
-[summary="Consumer fires when a cache instance joins or leaves the cluster; choice on CamelHazelcastListenerAction added or removed in Java, XML, YAML",summary-hash=bdc3838f]
+[summary="Consumer fires when a cache instance joins or leaves the cluster; choice on CamelHazelcastListenerAction added or removed in Java, XML, YAML",summary-hash=2868eded]
 == instance consumer - from("hazelcast-instance:foo")
 
 The instance consumer fires if a new cache instance joins or leaves the cluster.
@@ -76,7 +76,9 @@ YAML::
             message: "instance..."
         - choice:
             when:
-              - simple: "${header.CamelHazelcastListenerAction} == 'added'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'added'"
                 steps:
                   - log:
                       message: "...added"
