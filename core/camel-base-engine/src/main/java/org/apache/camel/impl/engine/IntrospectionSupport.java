@@ -514,9 +514,8 @@ final class IntrospectionSupport {
                 try {
                     // If the type is null or it matches the needed type, just use the value directly
                     if (value == null || ObjectHelper.isAssignableFrom(parameterType, ref.getClass())) {
-                        // we may want to set options on classes that has package view visibility, so override the accessible
-                        setter.setAccessible(true);
-                        setter.invoke(target, ref);
+                        // we may want to set options on classes that has package view visibility
+                        invokeMethodSafe(setter, target, ref);
                         if (LOG.isTraceEnabled()) {
                             // hide sensitive data
                             String val = ref != null ? ref.toString() : "";
@@ -540,9 +539,8 @@ final class IntrospectionSupport {
                         }
                         Object convertedValue
                                 = typeConverter != null ? typeConverter.mandatoryConvertTo(parameterType, ref) : ref;
-                        // we may want to set options on classes that has package view visibility, so override the accessible
-                        setter.setAccessible(true);
-                        setter.invoke(target, convertedValue);
+                        // we may want to set options on classes that has package view visibility
+                        invokeMethodSafe(setter, target, convertedValue);
                         if (LOG.isTraceEnabled()) {
                             // hide sensitive data
                             String val = ref.toString();

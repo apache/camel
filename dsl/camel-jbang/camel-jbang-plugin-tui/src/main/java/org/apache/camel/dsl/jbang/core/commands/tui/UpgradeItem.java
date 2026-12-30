@@ -95,7 +95,7 @@ record UpgradeItem(Group group, String impact, String release, String about, Str
         if (!from.equals(to)) {
             line(sb, "In " + to, cve.left() ? "yes" : "no");
         }
-        line(sb, "First release without it", cve.fixedIn());
+        line(sb, "First compared release without it", cve.fixedIn());
         line(sb, "Link", "https://osv.dev/vulnerability/" + cve.id());
         String more = cve.affects().size() > 1 ? " (+" + (cve.affects().size() - 1) + ")" : "";
         return new UpgradeItem(

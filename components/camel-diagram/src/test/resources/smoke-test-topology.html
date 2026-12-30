@@ -112,6 +112,28 @@
         ],
       },
 
+      /* Loops: the lines that go back up have to go around the boxes. */
+      '/mock/topology/loops': {
+        nodes: [
+          { routeId: 'orders', from: 'kafka:orders', fromScheme: 'kafka',  nodeType: 'route' },
+          { routeId: 'check',  from: 'direct:check', fromScheme: 'direct', nodeType: 'route' },
+          { routeId: 'stock',  from: 'direct:stock', fromScheme: 'direct', nodeType: 'route' },
+          { routeId: 'pay',    from: 'direct:pay',   fromScheme: 'direct', nodeType: 'route' },
+          { routeId: 'wait',   from: 'direct:wait',  fromScheme: 'direct', nodeType: 'route' },
+          { routeId: 'ship',   from: 'direct:ship',  fromScheme: 'direct', nodeType: 'route' },
+        ],
+        edges: [
+          { fromRouteId: 'orders', toRouteId: 'check',  endpoint: 'direct:check', connectionType: 'internal' },
+          { fromRouteId: 'check',  toRouteId: 'stock',  endpoint: 'direct:stock', connectionType: 'internal' },
+          { fromRouteId: 'check',  toRouteId: 'pay',    endpoint: 'direct:pay',   connectionType: 'internal' },
+          { fromRouteId: 'stock',  toRouteId: 'wait',   endpoint: 'direct:wait',  connectionType: 'internal' },
+          { fromRouteId: 'wait',   toRouteId: 'stock',  endpoint: 'direct:stock', connectionType: 'internal' },
+          { fromRouteId: 'pay',    toRouteId: 'ship',   endpoint: 'direct:ship',  connectionType: 'internal' },
+          { fromRouteId: 'wait',   toRouteId: 'check',  endpoint: 'direct:check', connectionType: 'internal' },
+          { fromRouteId: 'ship',   toRouteId: 'orders', endpoint: 'kafka:orders', connectionType: 'external' },
+        ],
+      },
+
       /* 5. Live metrics — per-route exchange counters rendered top-right of each box (metric="true").
        *    Long descriptions exercise the ellipsis truncation and the hover tooltip. */
       '/mock/topology/metrics': {
@@ -422,6 +444,7 @@
     <a href="#external">External</a>
     <a href="#interlink">Interlink</a>
     <a href="#metrics">Metrics</a>
+    <a href="#loops">Loops</a>
   </nav>
   <div class="theme-switch" role="group" aria-label="Diagram theme">
     <button type="button" data-theme="light" aria-pressed="false">Light</button>
@@ -629,6 +652,28 @@
       </div>
       <div class="card-body diagram-scroll themed-diagram">
         <camel-topology-diagram src="/mock/topology/metrics-heavy" external="false" metric="true"></camel-topology-diagram>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════
+       SECTION 6 — Loops
+       ══════════════════════════════════════════════════════ -->
+  <section id="loops" class="section">
+    <div class="section-header">
+      <h2>Loops</h2>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h3>Three routes that send the message back up</h3>
+        <p>
+          <strong>wait</strong> calls <strong>stock</strong> and <strong>check</strong> again, and
+          <strong>ship</strong> sends back to <strong>orders</strong>. These lines go around the boxes, next to each
+          other, and none is behind a box. Verifies <code>routeLoops</code>.
+        </p>
+      </div>
+      <div class="card-body diagram-scroll themed-diagram">
+        <camel-topology-diagram src="/mock/topology/loops" external="false" metric="false"></camel-topology-diagram>
       </div>
     </div>
   </section>

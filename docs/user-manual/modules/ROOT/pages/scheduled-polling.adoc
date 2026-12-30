@@ -63,7 +63,7 @@ component show which kind it is: a consumer that polls has the options `delay` a
 | The xref:components:eips:pollEnrich-eip.adoc[Poll Enrich] EIP, which needs no schedule
 |===
 
-[summary="initialDelay 1 second, delay 500 ms counted from the end of the poll; useFixedDelay=false, repeatCount, startScheduler; do not combine 10s with timeUnit",summary-hash=02f9bca2]
+[summary="initialDelay 1 second, delay 500 ms counted from the end of the poll; useFixedDelay=false, repeatCount, startScheduler; do not combine 10s with timeUnit",summary-hash=0d1131f2]
 == When does it poll?
 
 The first poll is one second after the route started. The next poll is half a second after the previous one ended,
@@ -92,7 +92,7 @@ as soon as it is done.
 | `repeatCount`
 | `0`
 | Poll only this many times. `0` is without a limit. The route stays started after the last poll. To stop the
-application when the work is done, see xref:next@components:others:main.adoc#_running_until_the_work_is_done[Camel Main].
+application when the work is done, see xref:camel-main.adoc#_running_until_the_work_is_done[Camel Main].
 
 | `startScheduler`
 | `true`

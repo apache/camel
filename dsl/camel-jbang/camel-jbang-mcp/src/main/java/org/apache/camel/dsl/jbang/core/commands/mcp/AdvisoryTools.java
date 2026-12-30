@@ -17,6 +17,7 @@
 package org.apache.camel.dsl.jbang.core.commands.mcp;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -25,6 +26,7 @@ import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.ToolArg;
 import io.quarkiverse.mcp.server.ToolCallException;
 import io.quarkiverse.mcp.server.ToolGuardrails;
+import org.apache.camel.dsl.jbang.core.commands.update.ProjectUpgradeCheck;
 import org.apache.camel.tooling.model.SecurityAdvisoryModel;
 
 /**
@@ -44,16 +46,18 @@ public class AdvisoryTools {
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
           description = "List published Apache Camel CVE security advisories (the data behind "
-                        + "https://camel.apache.org/security/), optionally filtered by Camel version, component and "
-                        + "severity. When camelVersion is set, advisories whose parsed affected ranges exclude that "
-                        + "version are dropped; advisories whose ranges cannot be parsed are kept with "
+                        + "https://camel.apache.org/security/), optionally filtered by CVE id, Camel version, "
+                        + "component and severity. For which Camel release fixes a CVE, also one of a library, use "
+                        + "camel_cve_check. When camelVersion is set, advisories whose parsed affected ranges exclude "
+                        + "that version are dropped; advisories whose ranges cannot be parsed are kept with "
                         + "affectsGivenVersion unset - judge those from the 'affected' text. The advisory data ships "
                         + "with the Camel catalog (synced from the published advisories when Camel is released), so "
                         + "advisories published after this Camel version was released are not included - check the "
                         + "web page for the very latest.")
     public AdvisoriesResult camel_security_advisories(
             // no example version: a model copies one into the calls of other tools (local-model benchmark, Dec 2026)
-            @ToolArg(description = "The Camel version the project runs, to check (optional)",
+            @ToolArg(description = "The Camel version the project runs, to check, " + UpgradeCheckTools.AS_GIVEN
+                                   + " (optional)",
                      required = false) String camelVersion,
             @ToolArg(description = "Component to filter by, e.g. kafka or camel-kafka (optional; best-effort match "
                                    + "against components named in the advisory text - older advisories may not name "
@@ -61,11 +65,25 @@ public class AdvisoryTools {
                      required = false) String component,
             @ToolArg(description = "Severity to filter by: LOW, MEDIUM, HIGH, or CRITICAL "
                                    + "(optional)",
-                     required = false) String severity) {
+                     required = false) String severity,
+            @ToolArg(description = "Only these CVE ids, separated by comma (optional)", required = false) String cves) {
+
+        List<String> ids = cves == null
+                ? List.of() : Stream.of(cves.split("[,\\s]+")).filter(s -> !s.isEmpty()).toList();
         try {
+            if (blankToNull(camelVersion) != null && !ProjectUpgradeCheck.isVersion(camelVersion)) {
+                throw new ToolCallException(
+                        ProjectUpgradeCheck.notVersion("camelVersion", camelVersion, advisoryService.releases())
+                                            + ". Ask the user which one is in use, do not guess it",
+                        null);
+            }
             List<SecurityAdvisoryModel> advisories = advisoryService.advisories();
             List<AdvisoryService.AdvisoryView> matches
-                    = AdvisoryService.query(advisories, camelVersion, component, severity);
+                    = AdvisoryService.query(
+                            advisories.stream().filter(a -> ids.isEmpty() || isOneOf(a, ids)).toList(), camelVersion,
+                            component, severity);
+            List<String> notOfCamel = ids.stream()
+                    .filter(id -> advisories.stream().noneMatch(a -> isOneOf(a, List.of(id)))).toList();
             return new AdvisoriesResult(
                     AdvisoryService.SECURITY_PAGE_URL,
                     advisories.size(),
@@ -73,6 +91,10 @@ public class AdvisoryTools {
                     blankToNull(camelVersion),
                     blankToNull(component),
                     blankToNull(severity),
+                    notOfCamel.isEmpty()
+                            ? null
+                            : "Not a CVE of Camel itself: " + String.join(", ", notOfCamel)
+                              + ". It can be one of a library that Camel brings: camel_cve_check checks those.",
                     matches);
         } catch (AdvisoryService.AdvisoriesUnavailableException e) {
             throw new ToolCallException(e.getMessage(), e);
@@ -84,6 +106,10 @@ public class AdvisoryTools {
         }
     }
 
+    private static boolean isOneOf(SecurityAdvisoryModel advisory, List<String> ids) {
+        return ids.stream().anyMatch(id -> id.equalsIgnoreCase(advisory.getCve()));
+    }
+
     private static String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }
@@ -92,6 +118,6 @@ public class AdvisoryTools {
 
     public record AdvisoriesResult(
             String source, int totalPublished, int matched, String camelVersion, String component, String severity,
-            List<AdvisoryService.AdvisoryView> advisories) {
+            String note, List<AdvisoryService.AdvisoryView> advisories) {
     }
 }
