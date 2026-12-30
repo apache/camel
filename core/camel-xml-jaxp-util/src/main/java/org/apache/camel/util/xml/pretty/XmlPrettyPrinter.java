@@ -24,7 +24,7 @@ import javax.xml.parsers.SAXParserFactory;
 
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
-import org.xml.sax.helpers.DefaultHandler;
+import org.xml.sax.ext.DefaultHandler2;
 
 public final class XmlPrettyPrinter {
 
@@ -105,9 +105,10 @@ public final class XmlPrettyPrinter {
         parser = factory.newSAXParser();
 
         final StringBuilder sb = new StringBuilder(256);
-        final DefaultHandler handler = new DefaultHandler() {
+        final DefaultHandler2 handler = new DefaultHandler2() {
+            // the parser can report a text in several pieces, so collect it until the next tag
+            final StringBuilder text = new StringBuilder();
             int indent;
-            boolean inElement;
 
             @Override
             public void declaration(String version, String encoding, String standalone) throws SAXException {
@@ -121,7 +122,7 @@ public final class XmlPrettyPrinter {
                         lb.append(" encoding=\"").append(encoding).append("\"");
                     }
                     if (standalone != null) {
-                        lb.append(" standalone=\"").append(encoding).append("\"");
+                        lb.append(" standalone=\"").append(standalone).append("\"");
                     }
                     lb.append("?>");
 
@@ -133,7 +134,7 @@ public final class XmlPrettyPrinter {
 
             @Override
             public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
-                inElement = true;
+                flushText();
                 sb.append(XmlPrettyPrinter.padString(indent, blanks));
 
                 StringBuilder lb = new StringBuilder(256);
@@ -151,7 +152,7 @@ public final class XmlPrettyPrinter {
                     lb.setLength(0);
                     for (int i = 0; i < attributes.getLength(); i++) {
                         String k = color.color(ColorPrintElement.ATTRIBUTE_KEY, attributes.getQName(i));
-                        String v = color.color(ColorPrintElement.ATTRIBUTE_VALUE, attributes.getValue(i));
+                        String v = color.color(ColorPrintElement.ATTRIBUTE_VALUE, escape(attributes.getValue(i), true));
                         String eq = color.color(ColorPrintElement.ATTRIBUTE_EQUAL, "=");
                         String quote = color.color(ColorPrintElement.ATTRIBUTE_QUOTE, "\"");
                         lb.append(" ").append(k).append(eq).append(quote).append(v).append(quote);
@@ -167,7 +168,7 @@ public final class XmlPrettyPrinter {
 
             @Override
             public void endElement(String uri, String localName, String qName) throws SAXException {
-                inElement = false;
+                flushText();
                 --indent;
 
                 StringBuilder lb = new StringBuilder(256);
@@ -185,20 +186,41 @@ public final class XmlPrettyPrinter {
 
             @Override
             public void characters(char[] ch, int start, int length) throws SAXException {
-                if (inElement && indent > 1) {
-                    char[] chars = new char[length];
-                    System.arraycopy(ch, start, chars, 0, length);
-                    String value = color.color(ColorPrintElement.VALUE, new String(chars));
+                text.append(ch, start, length);
+            }
 
-                    sb.append(XmlPrettyPrinter.padString(indent, blanks));
-                    sb.append(value);
-                    sb.append("\n");
+            @Override
+            public void comment(char[] ch, int start, int length) throws SAXException {
+                flushText();
+                appendLine(color.color(ColorPrintElement.VALUE, "<!--" + new String(ch, start, length) + "-->"));
+            }
+
+            private void flushText() {
+                String value = text.toString().strip();
+                text.setLength(0);
+                if (!value.isEmpty()) {
+                    appendLine(color.color(ColorPrintElement.VALUE, escape(value, false)));
+                }
+            }
+
+            private void appendLine(String value) {
+                // a comment can also come after the root element
+                if (indent == 0 && !sb.isEmpty() && sb.charAt(sb.length() - 1) != '\n') {
+                    sb.append("\n").append(value);
+                } else {
+                    sb.append(XmlPrettyPrinter.padString(indent, blanks)).append(value).append("\n");
                 }
             }
         };
 
+        parser.setProperty("http://xml.org/sax/properties/lexical-handler", handler);
         parser.parse(new ByteArrayInputStream(xml.getBytes()), handler);
         return sb.toString();
+    }
+
+    private static String escape(String value, boolean attribute) {
+        String answer = value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+        return attribute ? answer.replace("\"", "&quot;") : answer;
     }
 
 }
