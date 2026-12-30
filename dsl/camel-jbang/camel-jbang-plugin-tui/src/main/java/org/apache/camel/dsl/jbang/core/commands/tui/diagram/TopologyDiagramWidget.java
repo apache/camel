@@ -213,10 +213,10 @@ public class TopologyDiagramWidget implements Widget {
             aiLines = ai != null ? lines.size() : 0;
             idLine = lines.size();
             // that it is only reached on an error says more than its id
-            lines.add(node.onError != null ? ERROR_MARK + node.onError : node.routeId);
+            lines.add(node.onError != null ? onErrorLine(node) : node.routeId);
         }
         if (!ext && !showDescription) {
-            String line2 = node.onError != null ? ERROR_MARK + node.onError : "(" + node.from + ")";
+            String line2 = node.onError != null ? onErrorLine(node) : "(" + node.from + ")";
             List<String> fromLines = wrapText(line2, boxWidth - 4);
             if (tag != null) {
                 // room for the group: the endpoint on one line, no spacer
@@ -257,6 +257,11 @@ public class TopologyDiagramWidget implements Widget {
             lines.remove(lines.size() - 1);
         }
         return new TextLines(lines, aiLines, idLine, tagLine < lines.size() ? tagLine : -1, tag);
+    }
+
+    /** Where the failures of the route come from, short enough for the number of routes to be in the box. */
+    private static String onErrorLine(TopologyLayoutNode node) {
+        return ERROR_MARK + node.onError.replace("on error, from ", "errors: ");
     }
 
     private List<NodeLine> ownLines(TopologyLayoutNode node) {

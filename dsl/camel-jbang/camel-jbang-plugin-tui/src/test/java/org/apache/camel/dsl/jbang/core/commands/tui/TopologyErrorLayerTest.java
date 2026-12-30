@@ -157,7 +157,7 @@ class TopologyErrorLayerTest {
 
         // on the row of the first route
         assertThat(screen.lines().filter(l -> l.contains("checkout")).findFirst().orElseThrow()).contains("parked");
-        assertThat(screen).contains("! on error, from").doesNotContain("(direct:parked)");
+        assertThat(screen).contains("! errors: checkout").doesNotContain("(direct:parked)");
     }
 
     @Test
