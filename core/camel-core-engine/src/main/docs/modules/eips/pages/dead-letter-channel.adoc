@@ -391,7 +391,7 @@ body object in place, for example by calling a setter on a POJO or adding to a `
 the change too. Set a new body instead of changing it in place, or keep a copy of it in an exchange property.
 
 
-[summary="onRedelivery processor runs before each redelivery attempt to alter the message; onRedeliveryRef in XML and YAML; onRedeliver on onException",summary-hash=3c49755b]
+[summary="onRedelivery processor runs before each redelivery attempt to alter the message; onRedeliveryRef in XML and YAML; onRedeliver on onException",summary-hash=02f2210a]
 === Calling a processor before redelivery using OnRedelivery
 
 When the Dead Letter Channel is doing redelivery, it's possible to configure a xref:manual::processor.adoc[Processor]
@@ -442,7 +442,7 @@ YAML::
 
 TIP: Camel also supports xref:manual::exception-clause.adoc[onException] to use `onRedeliver`.
 This means you can do special on redelivery for different exceptions, as opposed to `onRedelivery` set on
-Dead Letter Channel (or xref:manual::defaulterrorhandler.adoc[Default Error Handler]) can be viewed as global scoped.
+Dead Letter Channel (or xref:manual::error-handler.adoc#_defaulterrorhandler[Default Error Handler]) can be viewed as global scoped.
 
 
 [summary="onPrepareFailure processor prepares the exchange, e.g. a FailedBecause header; onPrepareFailureRef; if it throws, deadLetterHandleNewException",summary-hash=ddb9d692]
