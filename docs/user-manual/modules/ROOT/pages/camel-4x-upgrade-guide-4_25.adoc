@@ -1338,6 +1338,19 @@ If a route relied on such a header on the message to authenticate to the remote 
 credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header); other headers that it sets are
 not added to the request.
 
+=== camel-activemq, camel-activemq6 - useSingleConnection and usePooledConnection on an endpoint with credentials
+
+[.upgrade-impact-breaking]#Breaking#
+
+The options `useSingleConnection` and `usePooledConnection` in the URI of an endpoint, such as
+`activemq:queue:orders?useSingleConnection=true`, were ignored when `username` and `password` were set on the component
+or on the endpoint: the endpoint used the kind of connection that the component is configured with. They now take
+effect, as they already did without credentials. As before, they are not used when a `connectionFactory` is set.
+
+An endpoint that worked because the option was ignored can now fail: a consumer with a `clientId` and
+`useSingleConnection=true` cannot connect, and `usePooledConnection=true` needs the `org.messaginghub:pooled-jms` JAR
+on the classpath. Remove the option from the URI to keep the connection as it was.
+
 === camel-ai-tool - enum values are written in the type of the parameter
 
 [.upgrade-impact-breaking]#Breaking#
