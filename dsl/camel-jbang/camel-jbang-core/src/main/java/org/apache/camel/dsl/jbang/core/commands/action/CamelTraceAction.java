@@ -293,10 +293,7 @@ public class CamelTraceAction extends ActionBaseCommand {
                 process.pid(), new MessageRecording.Options(route, folder, count, withReply, mask));
         CommandHelper.RunUntil running = follow ? CommandHelper.RunUntil.start(durationOption.getDuration()) : null;
         boolean waiting = false;
-        while (true) {
-            if (recording.read() || running == null || !running.isRunning()) {
-                break;
-            }
+        while (!recording.read() && running != null && running.isRunning()) {
             if (!waiting) {
                 printer().println("Waiting for messages of route " + route + " (" + recording.saved() + " of " + count
                                   + ", press enter to stop) ...");
@@ -304,6 +301,8 @@ public class CamelTraceAction extends ActionBaseCommand {
             }
             Thread.sleep(250);
         }
+        // the last messages, or their answers, may not be in the trace file yet
+        recording.readLast(() -> ProcessHandle.of(process.pid()).map(ProcessHandle::isAlive).orElse(false));
 
         recording.finish();
         int saved = recording.saved();
