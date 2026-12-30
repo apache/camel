@@ -7,7 +7,7 @@ The Endpoint DSL is exclusively available as part of the Java DSL.
 The DSL can be accessed in several ways, but the main one is to switch to using an `EndpointRouteBuilder` instead of the usual
 `RouteBuilder`. This builder provides access to all of Camel endpoint builders which are defined through inheritance on the `org.apache.camel.builder.endpoint.EndpointRouteBuilder`.
 
-[summary="FTP route as a string URI vs EndpointRouteBuilder with ftp() builder methods; no RAW() needed, + and % wrapped in RAW() since 4.18.4/4.22.0",summary-hash=b925152b]
+[summary="FTP route as a string URI vs EndpointRouteBuilder with ftp() builder methods; no RAW() needed, + and % wrapped in RAW() since 4.18.4/4.22.0; a null option counts as not set",summary-hash=6a59aec9]
 == Using Endpoint DSL
 
 The following is an example of an FTP route using the standard `RouteBuilder` Java DSL:
@@ -48,6 +48,7 @@ The builder methods take the value as it is, so you do not need `RAW(...)` in an
 For example a password with a `+` or a `%` is written as is: `.password("sec+ret%42")`.
 From Camel 4.18.4 and 4.22.0, the builder wraps a value that has a `+` or a `%` in `RAW()` for you.
 On older versions, wrap such a value yourself: `.password("RAW(sec+ret%42)")`.
+An option set to `null` counts as not set and is left out of the endpoint URI.
 
 [summary="Like the Component DSL, a fluent DSL per component generated from the JSON meta-model, giving type-safe parameters",summary-hash=086c2aee]
 === Type Safety

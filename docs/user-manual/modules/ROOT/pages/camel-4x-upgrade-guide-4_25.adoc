@@ -321,9 +321,9 @@ endpoint once, now resolve it as `to` does. For them, these are the main changes
 * `enrich`, `enrichWith`, `pollEnrich` and `pollEnrichWith` now read the builder when Camel creates their processor.
   Before, they read it in the DSL method, so a later change of the same builder object did not count.
 
-A route can now fail where these EIPs left out an option before. An option with the value `null` can now stop the route
-from starting, as for `to` (CAMEL-28997). `enrich` can fail for each message when a file endpoint has
-`fileName("{{?key}}")` and the property has a value. `toD` with such a builder can fail in the same way (CAMEL-28992).
+A route can now fail where these EIPs left out an option before. `enrich` can fail for each message when a file
+endpoint has `fileName("{{?key}}")` and the property has a value. `toD` with such a builder can fail in the same way
+(CAMEL-28992).
 
 To leave out such an option as before, use a builder without it for these EIPs. For the third point, write `a b` into
 the property when the endpoint must still get `a b`. For the fourth point, do not change a builder after you pass it to
@@ -3078,6 +3078,13 @@ documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized,
 `allowDocumentClassFromHeader` endpoint option is set to `true`. Without it, the producer uses the `documentClass`
 option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set
 `allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
+
+=== camel-endpointdsl - an option with the value null is left out
+
+[.upgrade-impact-behavior]#Behavior change#
+
+An Endpoint DSL option set to `null`, such as `file(dir).fileName(name)` with a `null` name, now counts as not set
+and is left out of the endpoint uri. Before, it stopped the route from starting with a `NullPointerException`.
 
 === camel-exec - an invalid exitValues fails at startup
 
