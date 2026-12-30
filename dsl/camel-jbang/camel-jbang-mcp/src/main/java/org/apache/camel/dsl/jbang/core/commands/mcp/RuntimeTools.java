@@ -1224,7 +1224,9 @@ public class RuntimeTools {
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true,
                                           openWorldHint = false),
-          description = "Remove a chaos rule of the Camel application: its faults stop, and the report keeps what it did.")
+          description = """
+                  Remove a chaos rule of the Camel application: its faults stop, and the report keeps what it did. \
+                  A rule that is already removed answers removed=0 and alreadyRemoved=true.""")
     public JsonObject camel_runtime_chaos_remove(
             @ToolArg(description = CHAOS_NAME_OR_PID_DESC, required = false) String nameOrPid,
             @ToolArg(description = "The id of the rule, such as r1 (camel_runtime_chaos_list shows them)") String id) {

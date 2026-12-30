@@ -53,6 +53,9 @@ public class CamelChaosRemoveAction extends CamelChaosAction {
 
     @Override
     protected String describe(JsonObject answer) {
+        if (answer.getBooleanOrDefault("alreadyRemoved", false)) {
+            return "Chaos rule " + answer.getString("id") + " was already removed";
+        }
         return "Removed chaos rule " + answer.getString("id");
     }
 }

@@ -122,6 +122,25 @@ class ChaosReportTest extends ChaosTestSupport {
     }
 
     @Test
+    void aRemovedRuleIsKnownAsRemoved() {
+        String removed = chaos().addRule("endpoint=mock:kafka drop");
+        String changed = chaos().addRule("endpoint=mock:kafka error");
+        chaos().changeRule(changed, "endpoint=mock:other error");
+        assertThat(chaos().removeRule(removed)).isTrue();
+
+        // a remove sent again finds no rule, and the report says the rule was there
+        assertThat(chaos().removeRule(removed)).isFalse();
+        assertThat(chaos().wasRemoved(removed)).isTrue();
+        // a changed rule is still in place, under its id
+        assertThat(chaos().wasRemoved(changed)).isFalse();
+        assertThat(chaos().wasRemoved("r9")).isFalse();
+
+        // a reset starts a new report: the removed rule is gone from it too
+        chaos().reset();
+        assertThat(chaos().wasRemoved(removed)).isFalse();
+    }
+
+    @Test
     void theEntriesOfAChangedRuleDifferByVersion() {
         String id = chaos().addRule("endpoint=mock:kafka error");
         send(1);

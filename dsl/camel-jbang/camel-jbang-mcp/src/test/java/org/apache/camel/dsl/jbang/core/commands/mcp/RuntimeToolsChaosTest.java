@@ -234,6 +234,10 @@ class RuntimeToolsChaosTest {
         JsonObject removed = tools.camel_runtime_chaos_remove("shop", "r2");
         assertThat(removed.getString("id")).isEqualTo("r2");
         assertThat(removed.getInteger("removed")).isEqualTo(1);
+        // a retry after a lost answer is not an error
+        JsonObject again = tools.camel_runtime_chaos_remove("shop", "r2");
+        assertThat(again.getInteger("removed")).isZero();
+        assertThat(again.getBoolean("alreadyRemoved")).isTrue();
         assertThat(rules(awaitList(l -> rules(l).size() == 1)))
                 .containsExactly("r1 v2 endpoint=direct:target delay duration=1ms");
 

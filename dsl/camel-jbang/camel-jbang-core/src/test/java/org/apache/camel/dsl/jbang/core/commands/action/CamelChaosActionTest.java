@@ -431,6 +431,16 @@ class CamelChaosActionTest extends ActionCommandTestSupport {
     }
 
     @Test
+    void removeSentAgain() throws Exception {
+        writeStatusFile(TEST_PID, "orders");
+
+        assertThat(callWithResponse(command(main().command(new CamelChaosRemoveAction()), "orders", "--id=r1"),
+                new JsonObject(Map.of("id", "r1", "removed", 0, "alreadyRemoved", true)))).isZero();
+
+        assertThat(printer.getLines()).containsExactly("Chaos rule r1 was already removed");
+    }
+
+    @Test
     void withoutANameIntegrationsWithChaosOffAreNotAsked() throws Exception {
         writeChaosStatus(false);
 
