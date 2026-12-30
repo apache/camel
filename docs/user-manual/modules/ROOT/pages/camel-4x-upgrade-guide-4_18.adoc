@@ -458,6 +458,19 @@ has elapsed. A failed attempt counts as an attempt.
 The cached keys are refreshed on a request once they are older than the new option `jwksRefreshInterval`, in seconds
 and `300` by default. There is no background refresh.
 
+=== camel-keycloak - the CamelKeycloakOperation header needs the allowOperationHeader option
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `CamelKeycloakOperation` header took the place of the `operation` of the `keycloak` endpoint, so a message could
+make the endpoint run another operation than the one it is configured with. The header is now ignored unless the
+endpoint sets the new `allowOperationHeader=true` option (disabled by default), and the endpoint runs its configured
+`operation`. A route that picks the operation with the header must set `allowOperationHeader=true` on the endpoint, or
+on the component (`camel.component.keycloak.allowOperationHeader=true`) for all its endpoints.
+
+An endpoint without an `operation`, which took the operation from the header, now fails with an
+`IllegalArgumentException` that asks for the operation, unless it sets `allowOperationHeader=true`.
+
 === camel-netty-http - an ambiguous request path is rejected when a security constraint is configured
 
 [.upgrade-impact-breaking]#Breaking#
