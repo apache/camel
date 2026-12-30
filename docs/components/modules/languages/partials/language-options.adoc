@@ -4,6 +4,7 @@
 |util.pascalCase(value.type) \
 |util.description(value)'
 
+[#_language_options]
 The {doctitle} language supports the following options which are listed below.
 
 
@@ -17,6 +18,7 @@ jsonpathTable::example$json/{shortname}.json['nodes$.properties[?(@.kind=="attri
 include::jsonpathcount$example$json/{shortname}.json[queries='languagepropertycount=nodes$.languageProperties.*']
 
 ifeval::[{languagepropertycount} != 0]
+[#_language_configuration]
 === Configuring the language
 
 The {doctitle} language itself has the following options, which apply to all its expressions.

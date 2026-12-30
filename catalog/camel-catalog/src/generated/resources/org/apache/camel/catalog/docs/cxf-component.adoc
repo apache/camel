@@ -164,7 +164,7 @@ Global system property: you can add a system property of
 That sets the global default, but setting the endpoint property above
 will override this value for that endpoint.
 
-[summary="Dispatch mode for arbitrary payloads by omitting wsdlURL and serviceClass, in Java (Quarkus) and Spring XML; set the SOAPAction header",summary-hash=c2008421]
+[summary="Dispatch mode for arbitrary payloads by omitting wsdlURL and serviceClass, in Java (Quarkus) and XML; set the SOAPAction header",summary-hash=75686fe6]
 === Using the generic CXF Dispatch mode
 
 The Camel CXF component supports the generic
@@ -196,15 +196,16 @@ CxfEndpoint dispatchEndpoint() {
 }
 ----
 
-XML (Spring)::
+XML::
 +
 [source,xml]
 ----
-<cxf:cxfEndpoint id="dispatchEndpoint" address="http://localhost:9000/SoapContext/SoapAnyPort">
-    <cxf:properties>
-        <entry key="dataFormat" value="PAYLOAD"/>
-    </cxf:properties>
-</cxf:cxfEndpoint>
+<bean name="dispatchEndpoint" type="org.apache.camel.component.cxf.jaxws.CxfEndpoint">
+  <properties>
+    <property key="address" value="http://localhost:9000/SoapContext/SoapAnyPort"/>
+    <property key="dataFormat" value="PAYLOAD"/>
+  </properties>
+</bean>
 ----
 ====
 
@@ -214,7 +215,7 @@ a specific `SOAPAction` value, it is supplied in the Camel header using
 the key `SOAPAction` (case-insensitive).
 
 [#cxf-loggingout-interceptor-in-message-mode]
-[summary="Add org.apache.cxf.ext.logging.LoggingOutInterceptor to the out interceptors in RAW mode; SLF4J INFO logger names; Java and Spring XML",summary-hash=8a2da198]
+[summary="Add org.apache.cxf.ext.logging.LoggingOutInterceptor to the out interceptors in RAW mode; SLF4J INFO logger names; Java and XML",summary-hash=625589e8]
 ==== How to enable CXF's LoggingOutInterceptor in RAW mode
 
 CXF's `org.apache.cxf.ext.logging.LoggingOutInterceptor` (from `cxf-rt-features-logging`) writes the outbound
@@ -254,21 +255,28 @@ CxfEndpoint soapMtomEnabledServerPayloadModeEndpoint() {
 }
 ----
 
-The same configuration in Spring XML:
+The same configuration in XML:
 
+._XML-only: an endpoint with an interceptor_
 [source,xml]
 ----
-<bean id="loggingOutInterceptor" class="org.apache.cxf.ext.logging.LoggingOutInterceptor"/>
+<camel>
+  <bean name="loggingOutInterceptor" type="org.apache.cxf.ext.logging.LoggingOutInterceptor"/>
 
-<cxf:cxfEndpoint id="serviceEndpoint" address="http://localhost:${LoggingInterceptorInMessageModeTest.port2}/LoggingInterceptorInMessageModeTest/helloworld"
-    serviceClass="org.apache.camel.component.cxf.HelloService">
-    <cxf:outInterceptors>
-        <ref bean="loggingOutInterceptor"/>
-    </cxf:outInterceptors>
-    <cxf:properties>
-        <entry key="dataFormat" value="RAW"/>
-    </cxf:properties>
-</cxf:cxfEndpoint>
+  <bean name="serviceEndpoint" type="org.apache.camel.component.cxf.jaxws.CxfEndpoint">
+    <properties>
+      <property key="address" value="/helloworld"/>
+      <property key="serviceClass" value="com.foo.HelloService"/>
+      <property key="dataFormat" value="RAW"/>
+      <property key="outInterceptors[0]" value="#bean:loggingOutInterceptor"/>
+    </properties>
+  </bean>
+
+  <route>
+    <from uri="cxf:bean:serviceEndpoint"/>
+    <to uri="direct:hello"/>
+  </route>
+</camel>
 ----
 
 [summary="The consumer returns reply headers except filtered Camel and common request headers (Authorization, Cookie); removeHeaders; isHttpRequestHeader",summary-hash=b1d86ef9]

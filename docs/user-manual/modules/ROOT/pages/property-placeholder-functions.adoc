@@ -18,8 +18,7 @@ Other components add functions of their own, such as `base64` from camel-base64,
 xref:components:dataformats:base64-dataformat.adoc[Base64].
 
 The vault components add functions to look up secrets: `aws:`, `aws-parameterstore:`, `azure:`, `cyberark:`,
-`gcp:`, `hashicorp:`, `ibm:` and `sql:`, see xref:security.adoc#_configuration_security_using_vaults[Configuration
-Security using Vaults].
+`gcp:`, `hashicorp:`, `ibm:` and `sql:`, see xref:vaults.adoc[Secrets and Vaults].
 
 These functions are intended to make it easy to lookup values from the environment, as shown in the example below:
 

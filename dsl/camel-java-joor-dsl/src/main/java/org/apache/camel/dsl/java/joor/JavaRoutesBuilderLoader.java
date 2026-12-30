@@ -30,8 +30,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 import org.apache.camel.BindToRegistry;
+import org.apache.camel.CamelConfiguration;
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
+import org.apache.camel.Configuration;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.api.management.ManagedResource;
@@ -50,6 +52,7 @@ import org.apache.camel.spi.ResourceAware;
 import org.apache.camel.spi.annotations.RoutesLoader;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.RouteWatcherReloadStrategy;
+import org.apache.camel.support.compile.BindToRegistryCompilePostProcessor;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
@@ -176,7 +179,7 @@ public class JavaRoutesBuilderLoader extends ExtendedRouteBuilderLoaderSupport {
             if (obj instanceof RouteBuilder) {
                 RouteBuilder builder = (RouteBuilder) obj;
                 answer.add(builder);
-            } else if (obj != null && beanPostProcessor != null) {
+            } else if (obj != null && beanPostProcessor != null && !isPostProcessed(clazz, obj)) {
                 // we may have discovered pojo classes which we need to perform bean post-processing
                 // as they may have @BindToRegistry
                 beanPostProcessor.postProcessBeforeInitialization(obj, obj.getClass().getName());
@@ -185,6 +188,22 @@ public class JavaRoutesBuilderLoader extends ExtendedRouteBuilderLoaderSupport {
         }
 
         return answer;
+    }
+
+    /**
+     * Whether a {@link CompilePostProcessor} has done the bean post-processing already. Doing it again would for
+     * example add a second consumer for a method with @Consume, and call the methods with @BindToRegistry a second
+     * time.
+     */
+    private boolean isPostProcessed(Class<?> clazz, Object bean) {
+        for (CompilePostProcessor pp : getCompilePostProcessors()) {
+            if (pp instanceof BindToRegistryCompilePostProcessor && (clazz.isAnnotationPresent(BindToRegistry.class)
+                    || clazz.isAnnotationPresent(Configuration.class) || bean instanceof CamelConfiguration)) {
+                return true;
+            }
+        }
+        // bound by another post-processor, such as for @Component of Spring or @ApplicationScoped of Quarkus
+        return getCamelContext().getRegistry().findByType(clazz).stream().anyMatch(b -> b == bean);
     }
 
     protected CompilationUnit.Result compileResources(Collection<Resource> resources) throws Exception {

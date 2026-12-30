@@ -16,6 +16,8 @@ http://www.amqp.org/[AMQP 1.0 protocol]
 using the JMS Client API of the http://qpid.apache.org/[Qpid]
 project.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_message_brokers[Which one should I use] for message brokers.
+
 include::partial$component-facts.adoc[]
 
 [summary="amqp:[queue:|topic:]destinationName URI with an AMQP 1.0 address; no exchange or routing key (use spring-rabbitmq); options and headers",summary-hash=099fa775]

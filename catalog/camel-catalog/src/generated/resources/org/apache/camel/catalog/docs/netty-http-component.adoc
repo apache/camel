@@ -36,6 +36,8 @@ and the part of the body that the route did not read is discarded. When the repl
 back, as it is or in another stream); such a reply reads it on the I/O thread, so the body must be received already.
 ====
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_http[Which one should I use] for HTTP.
+
 include::partial$component-facts.adoc[]
 
 [summary="The netty-http:http://0.0.0.0:8080 URI; endpoint options are removed from the target URL, query params stay; inherits Netty options",summary-hash=26967363]

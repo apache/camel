@@ -16,6 +16,10 @@
  */
 package org.apache.camel.component.bean;
 
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.List;
@@ -113,6 +117,22 @@ public class BeanInfoTest {
     }
 
     @Test
+    public void testMethodPatternUsingCustomAnnotationOnMethod() throws Exception {
+        BeanInfo info = createBeanInfo(CustomAnnotationOnMethod.class);
+
+        assertMethodPattern(info, "inOutMethod", ExchangePattern.InOut);
+        assertMethodPattern(info, "inOnlyMethod", ExchangePattern.InOnly);
+    }
+
+    @Test
+    public void testMethodPatternUsingCustomAnnotationOnInterface() throws Exception {
+        BeanInfo info = createBeanInfo(CustomAnnotationOnInterface.class);
+
+        assertMethodPattern(info, "inOnlyMethod", ExchangePattern.InOnly);
+        assertMethodPattern(info, "inOutMethod", ExchangePattern.InOut);
+    }
+
+    @Test
     public void testImplementLevel2InterfaceMethodInPackagePrivateClass() {
         BeanInfo info = createBeanInfo(PackagePrivateClassImplementingLevel2InterfaceMethod.class);
         List<MethodInfo> mis = info.getMethods();
@@ -176,6 +196,27 @@ public class BeanInfoTest {
         void inOnlyMethod();
 
         @SuppressWarnings("Unused")
+        @InOut
+        Object inOutMethod();
+    }
+
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target({ ElementType.TYPE, ElementType.METHOD })
+    @Pattern(ExchangePattern.InOnly)
+    public @interface MyAsyncService {
+    }
+
+    public interface CustomAnnotationOnMethod {
+        Object inOutMethod();
+
+        @MyAsyncService
+        void inOnlyMethod();
+    }
+
+    @MyAsyncService
+    public interface CustomAnnotationOnInterface {
+        void inOnlyMethod();
+
         @InOut
         Object inOutMethod();
     }

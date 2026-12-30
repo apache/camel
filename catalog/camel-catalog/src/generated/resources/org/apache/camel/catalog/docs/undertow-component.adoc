@@ -20,6 +20,8 @@ Since the component also supports WebSocket
 connections, it can serve as a drop-in replacement for the Camel websocket
 component or atmosphere-websocket component.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_http[Which one should I use] for HTTP.
+
 include::partial$component-facts.adoc[]
 
 [summary="undertow:http, https, ws and wss URIs; https and wss need sslContextParameters or useGlobalSslContextParameters; shared host and port; options tables",summary-hash=0fa02516]

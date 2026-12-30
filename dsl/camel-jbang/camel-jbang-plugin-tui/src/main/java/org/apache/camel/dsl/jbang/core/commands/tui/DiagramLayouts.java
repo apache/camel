@@ -180,4 +180,36 @@ final class DiagramLayouts {
         lr.labelY -= shift;
         lr.maxY -= shift;
     }
+
+    /**
+     * The index of the box to select in a topology that is laid out again: the one of the route, the first when it is
+     * gone; without a route the one selected, else the one at the top left; -1 when there are no boxes.
+     */
+    static int selectedBox(List<TopologyAsciiRenderer.NodeBox> boxes, String routeId, int selected) {
+        if (boxes.isEmpty()) {
+            return -1;
+        }
+        if (routeId == null) {
+            return selected < 0 ? findTopLeftNode(boxes) : selected;
+        }
+        for (int i = 0; i < boxes.size(); i++) {
+            if (routeId.equals(boxes.get(i).routeId())) {
+                return i;
+            }
+        }
+        return 0;
+    }
+
+    private static int findTopLeftNode(List<TopologyAsciiRenderer.NodeBox> boxes) {
+        int bestIdx = 0;
+        for (int i = 1; i < boxes.size(); i++) {
+            TopologyAsciiRenderer.NodeBox nb = boxes.get(i);
+            TopologyAsciiRenderer.NodeBox best = boxes.get(bestIdx);
+            if (nb.startRow() < best.startRow()
+                    || (nb.startRow() == best.startRow() && nb.startCol() < best.startCol())) {
+                bestIdx = i;
+            }
+        }
+        return bestIdx;
+    }
 }

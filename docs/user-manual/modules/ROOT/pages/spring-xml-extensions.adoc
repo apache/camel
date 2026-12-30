@@ -109,10 +109,10 @@ eg (`activemq`). Then you can refer to the component using `activemq:destination
 
 This works by the Camel lazily fetching components from the Spring context for the scheme name you use for Endpoint xref:uris.adoc[URI]s.
 
-[summary="Define a RouteBuilder as a Spring bean and reference it with routeBuilder ref in the camelContext",summary-hash=19002784]
+[summary="Define a RouteBuilder as a Spring bean and reference it with routeBuilder ref in the camelContext",summary-hash=d0ceeb6c]
 == Using Java DSL with Spring XML files
 
-You can use Java Code to define your xref:route-builder.adoc[RouteBuilder] implementations. These can be defined as beans in spring and then referenced in your camel context e.g.
+You can use Java Code to define your xref:java-dsl.adoc[RouteBuilder] implementations. These can be defined as beans in spring and then referenced in your camel context e.g.
 
 [source,xml]
 ----

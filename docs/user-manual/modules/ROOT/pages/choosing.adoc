@@ -1,0 +1,210 @@
+= Which One Should I Use?
+
+Camel often has several components, languages or data formats for the same job. This page helps you to pick one.
+Where a row says that it is the default, start with it. Take another one only when its reason is yours.
+
+[summary="http to call, platform-http to serve; when vertx-http, netty-http, undertow, jetty, servlet, rest-openapi or the Rest DSL is the better choice",summary-hash=1d45f2c9]
+== HTTP
+
+To call an HTTP server:
+
+[cols="1,3",options="header"]
+|===
+| Use | When
+| xref:components::http-component.adoc[http] | The default. It is based on Apache HttpClient.
+| xref:components::vertx-http-component.adoc[vertx-http] | Many calls at the same time: a call does not block a thread. Or Vert.x is in your application already.
+| xref:components::rest-openapi-component.adoc[rest-openapi] | You have the OpenAPI specification of the server, and want to call an operation by its name.
+|===
+
+To serve HTTP:
+
+[cols="1,3",options="header"]
+|===
+| Use | When
+| xref:rest-dsl.adoc[Rest DSL] | A REST API with several operations. It uses one of the components below, by default `platform-http`.
+| xref:components::platform-http-component.adoc[platform-http] | The default for a single endpoint. It uses the HTTP server that your runtime has already: of Spring Boot, Quarkus or Camel Main.
+| xref:components::servlet-component.adoc[servlet] | You deploy a WAR file to a servlet container.
+| xref:components::netty-http-component.adoc[netty-http], xref:components::undertow-component.adoc[undertow], xref:components::jetty-component.adoc[jetty] | You need a server of its own, next to the one of the runtime, or a feature of exactly this server.
+|===
+
+[summary="jms by default, sjms2 without Spring, amqp for AMQP 1.0, activemq and activemq6 for ActiveMQ Classic, spring-rabbitmq for RabbitMQ",summary-hash=81c93f6b]
+== Message brokers
+
+[cols="1,3",options="header"]
+|===
+| Use | When
+| xref:components::jms-component.adoc[jms] | The default for a broker with a JMS client, such as ActiveMQ Artemis or IBM MQ. It uses Spring JMS, also outside of Spring Boot.
+| xref:components::activemq6-component.adoc[activemq6], xref:components::activemq-component.adoc[activemq] | ActiveMQ Classic: `activemq6` for version 6, `activemq` for version 5.
+| xref:components::sjms2-component.adoc[sjms2] | You do not want the Spring libraries. `sjms` is the same for clients of the old JMS 1.1.
+| xref:components::amqp-component.adoc[amqp] | The broker speaks AMQP 1.0, such as Azure Service Bus or Artemis.
+| xref:components::spring-rabbitmq-component.adoc[spring-rabbitmq] | RabbitMQ.
+| xref:components::kafka-component.adoc[kafka] | Apache Kafka.
+|===
+
+[summary="sftp by default, mina-sftp for modern ciphers and keys, ftps for FTP over TLS, smb for Windows shares",summary-hash=40cb6a5f]
+== Files on another machine
+
+[cols="1,3",options="header"]
+|===
+| Use | When
+| xref:components::sftp-component.adoc[sftp] | The default for SSH servers.
+| xref:components::mina-sftp-component.adoc[mina-sftp] | The server wants modern ciphers or host keys. The options are the same, only the name in the URI changes. It has no proxy and no Kerberos support.
+| xref:components::ftps-component.adoc[ftps] | FTP over TLS. This is another protocol than SFTP.
+| xref:components::ftp-component.adoc[ftp] | Only when the server has nothing else: FTP sends the password as plain text.
+| xref:components::smb-component.adoc[smb] | A Windows or Samba share.
+|===
+
+[summary="sql by default, sql-stored for procedures, jdbc when the body is the SQL, jpa, mybatis and jooq when the application uses them",summary-hash=1b33e982]
+== Relational databases
+
+[cols="1,3",options="header"]
+|===
+| Use | When
+| xref:components::sql-component.adoc[sql] | The default. You write the SQL, with parameters from the message. It can also poll a table.
+| xref:components::sql-stored-component.adoc[sql-stored] | You call a stored procedure.
+| xref:components::jpa-component.adoc[jpa] | You have JPA entities, and want to store and load objects.
+| xref:components::mybatis-component.adoc[mybatis], xref:components::jooq-component.adoc[jooq] | Your application uses MyBatis or jOOQ already.
+| xref:components::jdbc-component.adoc[jdbc] | The message body is the SQL statement. Never build it from the input of a user: that allows SQL injection.
+|===
+
+[summary="timer, scheduler, quartz and cron: which to use for an interval, a time of day, and one node of a cluster",summary-hash=1bef8cc5]
+== Something that runs again and again
+
+[cols="1,3",options="header"]
+|===
+| Use | When
+| xref:components::timer-component.adoc[timer] | Every so many seconds.
+| xref:components::scheduler-component.adoc[scheduler] | The same with more options, such as several threads, or a longer delay when there was nothing to do.
+| xref:components::quartz-component.adoc[quartz] | At a time, such as every Monday at 8, with a cron expression. With a database, only one instance of a cluster fires.
+| xref:components::cron-component.adoc[cron] | A cron expression, without the choice of the implementation in the route.
+|===
+
+Files, databases and mailboxes need none of these: their consumers poll by themselves, see
+xref:scheduled-polling.adoc[Scheduled Polling].
+
+[summary="direct in the same thread, seda through an in-memory queue, disruptor for many threads, kamelet and route templates to reuse a route",summary-hash=dfb82e34]
+== From one route to another
+
+[cols="1,3",options="header"]
+|===
+| Use | When
+| xref:components::direct-component.adoc[direct] | The default. Like a method call: the same thread, and the caller gets the result.
+| xref:components::seda-component.adoc[seda] | The caller goes on, another thread does the work. The messages wait in memory, and *are lost when the application stops hard*.
+| xref:components::disruptor-component.adoc[disruptor] | Like `seda`, for many threads that send very many messages.
+| A broker, such as xref:components::jms-component.adoc[jms] | No message may be lost, or the other route runs in another application.
+|===
+
+[summary="to, toD, recipientList, multicast, wireTap, enrich and pollEnrich: which EIP sends a message where, and what comes back",summary-hash=220a5729]
+== Sending a message
+
+[cols="1,3",options="header"]
+|===
+| Use | When
+| xref:components:eips:to-eip.adoc[to] | The endpoint is always the same.
+| xref:components:eips:toD-eip.adoc[toD] | The URI has a value of the message in it.
+| xref:components:eips:recipientList-eip.adoc[recipientList] | The message says to which endpoints it goes, one or many.
+| xref:components:eips:multicast-eip.adoc[multicast] | A copy goes to each endpoint of a fixed list.
+| xref:components:eips:wireTap-eip.adoc[wireTap] | A copy goes somewhere else, and the route does not wait.
+| xref:components:eips:enrich-eip.adoc[enrich] | You need data of another system in the message you have. An aggregation strategy puts the two together. Without it, the answer replaces the body.
+| xref:components:eips:pollEnrich-eip.adoc[pollEnrich] | The same, but the data must be fetched with a consumer: a file, or a message of a queue.
+|===
+
+[summary="Which language reads a value from JSON, XML or Java objects; jq gives the value where JSONPath gives a list; extra dependency of each language",summary-hash=feab0107]
+== Reading a value from a message
+
+[cols="1,2,1",options="header"]
+|===
+| Use | When | Dependency
+| xref:components:languages:simple-language.adoc[simple] | Headers, variables, Java objects, conditions and text. Start here. | none
+| xref:components:languages:jq-language.adoc[jq] | The body is JSON. It reads values and builds new JSON. | `camel-jq`
+| xref:components:languages:jsonpath-language.adoc[jsonpath] | The body is JSON, and you know JSONPath. It only reads. | `camel-jsonpath`
+| xref:components:languages:xpath-language.adoc[xpath] | The body is XML. | `camel-xpath`
+| xref:components:languages:xquery-language.adoc[xquery] | The body is XML, and you build new XML. | `camel-saxon`
+| xref:components:languages:groovy-language.adoc[groovy] | It needs some lines of code. | `camel-groovy`
+| xref:components:languages:bean-language.adoc[bean] | It needs more than some lines. Write a Java method, and test it. | `camel-bean`
+|===
+
+With a filter, `jq` and `jsonpath` do not give the same. For the items with a quantity above 5 in
+
+[source,json]
+----
+{"items": [{"sku": "A1", "qty": 2}, {"sku": "B2", "qty": 9}]}
+----
+
+[cols="2,1",options="header"]
+|===
+| Expression | Result
+| `.items[] \| select(.qty > 5) \| .sku` with jq | `B2`
+| `$.items[?(@.qty > 5)].sku` with jsonpath | a list, `[B2]`
+|===
+
+[summary="Which tool turns one message into another: jq, DataSonnet, JOLT, XSLT, MapStruct, Groovy or a template engine",summary-hash=5b74d1a1]
+== Transforming a message
+
+[cols="1,1,3",options="header"]
+|===
+| From | To | Use
+| JSON | JSON | xref:components:languages:jq-language.adoc[jq]. For large mappings xref:components:languages:datasonnet-language.adoc[datasonnet], which also reads XML and CSV. xref:components::jolt-component.adoc[jolt], xref:components::jslt-component.adoc[jslt] and xref:components::jsonata-component.adoc[jsonata] if you have such mappings already.
+| XML | XML | xref:components::xslt-component.adoc[xslt], or xref:components::xslt-saxon-component.adoc[xslt-saxon] for XSLT 2.0 and 3.0
+| XML | JSON, and back | xref:components::xj-component.adoc[xj]
+| Text | Java object, and back | A data format, see below
+| Java object | Another Java object | xref:components::mapstruct-component.adoc[mapstruct], or a bean
+| Anything | Text, such as an e-mail | A xref:template-engines.adoc[template engine]
+|===
+
+[summary="Data formats for JSON and CSV, compression and encryption: which one to use, and what csv, csv with maps, and bindy return for the same file",summary-hash=7c2990bd]
+== Data formats
+
+[cols="1,1,3",options="header"]
+|===
+| For | Use | Another one, when
+| JSON | xref:components:dataformats:jackson3-dataformat.adoc[jackson] | xref:components:dataformats:gson-dataformat.adoc[gson] or xref:components:dataformats:jsonb-dataformat.adoc[jsonb], when your classes have the annotations of this library
+| XML | xref:components:dataformats:jaxb-dataformat.adoc[jaxb] | xref:components:dataformats:jacksonXml3-dataformat.adoc[jacksonXml], when your classes have Jackson annotations
+| CSV | xref:components:dataformats:csv-dataformat.adoc[csv] | xref:components:dataformats:bindy-dataformat.adoc[bindy], to get objects of your class
+| Fixed length | xref:components:dataformats:bindy-dataformat.adoc[bindy] | xref:components:dataformats:beanio-dataformat.adoc[beanio], when the file has different kinds of lines, or the mapping must be outside of the code
+| One file, compressed | xref:components:dataformats:gzipDeflater-dataformat.adoc[gzipDeflater] | 
+| Several files in one | xref:components:dataformats:zipFile-dataformat.adoc[zipFile] | xref:components:dataformats:tarFile-dataformat.adoc[tarFile]. Not `zipDeflater`: it does not make a ZIP file.
+| Encrypted | xref:components:dataformats:pgp-dataformat.adoc[pgp] | xref:components:dataformats:crypto-dataformat.adoc[crypto], when both sides share a secret key
+|===
+
+The same CSV file with two orders, read in three ways:
+
+[cols="1,2",options="header"]
+|===
+| Data format | Body
+| `csv` | `+[[id, amount], [A1, 5], [A2, 7]]+`, the header is a line like the others
+| `csv` with `useMaps=true` | `[{id=A1, amount=5}, {id=A2, amount=7}]`
+| `bindy` with a class `Order` | `[Order[id=A1, amount=5], Order[id=A2, amount=7]]`
+|===
+
+[summary="state-store for a portable key-value API, caffeine-cache for one instance, infinispan or spring-redis for all instances",summary-hash=bef6d244]
+== Remembering something
+
+[cols="1,3",options="header"]
+|===
+| Use | When
+| A xref:variables.adoc[variable] | Only until the end of this message.
+| xref:components::caffeine-cache-component.adoc[caffeine-cache] | Each instance may have its own copy, and it may be lost at a restart.
+| xref:components::infinispan-component.adoc[infinispan], xref:components::spring-redis-component.adoc[spring-redis] | All instances share it. Take the server that you have.
+| xref:next@components::state-store-component.adoc[state-store] | Only put, get and delete, and you want to change the store later without a change of the routes.
+|===
+
+[summary="onException for all steps of the routes, doTry for some steps, a dead letter channel for messages that fail in the end",summary-hash=46c99bdd]
+== Handling errors
+
+[cols="1,3",options="header"]
+|===
+| Use | When
+| xref:exception-clause.adoc[onException] | The default: the same reaction to an exception wherever it happens, with redelivery.
+| xref:try-catch-finally.adoc[doTry] | Only some steps of a route need another reaction. The error handler, and with it redelivery and `onException`, is not used for these steps.
+| xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] | A message that fails in the end must be kept somewhere.
+| xref:components:eips:circuitBreaker-eip.adoc[Circuit Breaker] | Another system is down, and you do not want to call it all the time.
+|===
+
+[summary="Links to the choice of runtime, AI component, cluster service, and header, exchange property or variable",summary-hash=1dfa9606]
+== Other choices
+
+* xref:runtimes-and-deployment.adoc[Camel Main, Spring Boot or Quarkus]
+* xref:components::ai-llm-integration-guide.adoc[Which AI component]
+* xref:clustering.adoc[Which cluster service]
+* xref:exchange.adoc[Header, exchange property or variable]

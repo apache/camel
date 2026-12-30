@@ -8,12 +8,12 @@
 :tabs-sync-option:
 :category: core
 
-*Since Camel {since}*
-
 The Ref Expression Language is really just a way to lookup a custom
 `Expression` or `Predicate` from the xref:manual:ROOT:registry.adoc[Registry].
 
 This is particular useable in XML DSLs.
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the Ref language",summary-hash=2817f056]
 == Ref Language options
@@ -22,7 +22,7 @@ This is particular useable in XML DSLs.
 include::partial$language-options.adoc[]
 // language options: END
 
-[summary="Splitter using a custom Expression looked up by id myExpression in the Registry with ref, in Java, XML and YAML",summary-hash=4507d130]
+[summary="Splitter using a custom Expression looked up by id myExpression in the Registry with ref, in Java, XML and YAML",summary-hash=5e084b11]
 == Example usage
 
 The Splitter EIP can utilize a custom
@@ -42,15 +42,17 @@ XML::
 +
 [source,xml]
 ----
-<bean id="myExpression" class="com.mycompany.MyCustomExpression"/>
+<camel>
+  <bean name="myExpression" type="com.mycompany.MyCustomExpression"/>
 
-<route>
-  <from uri="seda:a"/>
-  <split>
-    <ref>myExpression</ref>
-    <to uri="mock:b"/>
-  </split>
-</route>
+  <route>
+    <from uri="seda:a"/>
+    <split>
+      <ref>myExpression</ref>
+      <to uri="mock:b"/>
+    </split>
+  </route>
+</camel>
 ----
 
 YAML::
@@ -75,8 +77,3 @@ In this case, the message coming from the seda:a
 endpoint will be split using a custom
 `Expression` which has the id `myExpression` in the
 xref:manual:ROOT:registry.adoc[Registry].
-
-[summary="The Ref language is part of camel-core; no extra dependency",summary-hash=f9387744]
-== Dependencies
-
-The Ref language is part of *camel-core*.

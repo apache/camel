@@ -20,6 +20,8 @@ spring-jdbc.
 NOTE: When you use Spring and need to support Spring Transactions,
 use the xref:spring-jdbc-component.adoc[Spring JDBC Component] instead of this one.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_relational_databases[Which one should I use] for relational databases.
+
 include::partial$component-facts.adoc[]
 
 This component can only be used to define producer endpoints, which

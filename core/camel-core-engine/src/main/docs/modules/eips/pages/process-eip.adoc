@@ -51,7 +51,7 @@ public interface Processor {
 The `Processor` is used heavily internally in Camel, such as the base for all implementations of
 the xref:enterprise-integration-patterns.adoc[EIP patterns].
 
-[summary="A MyProcessor class called with process(new MyProcessor()), by registry bean id, or with the class: syntax; Java, XML, Spring XML, YAML",summary-hash=397e9c9d]
+[summary="A MyProcessor class called with process(new MyProcessor()), by registry bean id, or with the class: syntax; Java, XML, YAML",summary-hash=5a835b70]
 === Using a processor in a route
 
 Once you have written a class which implements `Processor` like this:
@@ -131,25 +131,19 @@ And in XML you can refer to the fully qualified class name via `#class:` syntax:
   <process ref="#class:com.foo.MyProcessor"/>
 </route>
 ----
-
-Spring XML::
 +
-Or if you use Spring XML you can create the processor via `<bean>`:
+Or you can create the processor with a `<bean>`:
 +
 [source,xml]
 ----
-<beans>
+<camel>
+  <bean name="myProcessor" type="com.foo.MyProcessor"/>
 
-    <bean id="myProcessor" class="com.foo.MyProcessor"/>
-
-    <camelContext>
-        <route>
-          <from uri="activemq:myQueue"/>
-          <process ref="myProcessor"/>
-        </route>
-    </camelContext>
-
-</beans>
+  <route>
+    <from uri="activemq:myQueue"/>
+    <process ref="myProcessor"/>
+  </route>
+</camel>
 ----
 
 YAML::

@@ -28,6 +28,8 @@ out duplicate messages.
 To use this component, you must have a Redis server running.
 ====
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_remembering_something[Which one should I use] for caches.
+
 include::partial$component-facts.adoc[]
 
 [summary="spring-redis://host:port with options; the Redis server must be running; tables of options and headers",summary-hash=393d87b1]

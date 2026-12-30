@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -180,10 +181,10 @@ public final class TopologyHelper {
             int colonIdx = uri.indexOf(':');
             extNode.description = colonIdx > 0 ? uri.substring(colonIdx + 1) : uri;
 
-            // Determine scheme from URI
-            if (colonIdx > 0) {
-                extNode.fromScheme = uri.substring(0, colonIdx);
-            }
+            // the scheme of the route that consumes from it, as the uri can be a property placeholder
+            extNode.fromScheme = nodes.stream().filter(n -> group.get(0).toRouteId.equals(n.routeId))
+                    .map(n -> n.fromScheme).filter(Objects::nonNull).findFirst()
+                    .orElse(colonIdx > 0 ? uri.substring(0, colonIdx) : null);
 
             nodes.add(extNode);
 

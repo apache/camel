@@ -11,6 +11,8 @@
 
 The JCache component enables you to perform caching operations using JSR107/JCache as cache implementation.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_remembering_something[Which one should I use] for caches.
+
 include::partial$component-facts.adoc[]
 
 [summary="The jcache URI names the cache; the tables of options and headers",summary-hash=4577f654]

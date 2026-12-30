@@ -36,7 +36,8 @@ import org.jspecify.annotations.Nullable;
  * {@link org.apache.camel.BindToRegistry} beans are bound. Bean post processing can be disabled via
  * {@link #setEnabled(boolean)} for runtimes that do not use these Camel features.
  * <p>
- * See <a href="https://camel.apache.org/manual/bean-injection.html">Bean Injection</a> in the Camel user manual.
+ * See <a href="https://camel.apache.org/manual/bean-integration.html#_using_beaninject">Bean Injection</a> in the Camel
+ * user manual.
  *
  * @see   CamelBeanPostProcessorInjector
  * @see   CamelDependencyInjectionAnnotationFactory
