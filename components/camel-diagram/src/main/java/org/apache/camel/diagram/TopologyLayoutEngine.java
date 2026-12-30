@@ -447,6 +447,7 @@ public class TopologyLayoutEngine {
                 TopologyLayoutNode ln = new TopologyLayoutNode(
                         routeId, info.description, info.from, info.nodeType, info.connectionType,
                         x, cumulativeY, nodeWidth, nodeHeight, layerIdx);
+                ln.fromScheme = info.fromScheme;
                 ln.exchangesTotal = info.exchangesTotal;
                 ln.exchangesFailed = info.exchangesFailed;
                 layoutNodes.put(routeId, ln);
@@ -502,6 +503,8 @@ public class TopologyLayoutEngine {
         public final String from;
         public final String nodeType;
         public final String connectionType;
+        // the scheme of from, also when that is a property placeholder; null when it is not known
+        public String fromScheme;
         public int x;
         public int y;
         public int width;

@@ -8,25 +8,13 @@
 :tabs-sync-option:
 :category: csv
 
-*Since Camel {since}*
-
 This xref:manual::data-format.adoc[Data Format] uses
 https://www.univocity.com/pages/univocity_parsers_tutorial.html[uniVocity-parsers] to read and write
 TSV (Tab Separated Values), where the values are separated by a tab.
 
 The same library also has a data format for xref:dataformats:univocityCsv-dataformat.adoc[CSV] and for xref:dataformats:univocityFixed-dataformat.adoc[fixed-width].
 
-If you use Maven, you can add the following to your `pom.xml`,
-substituting the version number for the latest and greatest release.
-
-[source,xml]
-----------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-univocity-parsers</artifactId>
-    <version>x.x.x</version>
-</dependency>
-----------------------------------------------------
+include::partial$dataformat-facts.adoc[]
 
 [summary="Marshal a Map or a List of Maps into TSV with univocityHeader for the columns, in Java, XML and YAML; no header line is written",summary-hash=3df088b3]
 [[_marshalling_usages]]

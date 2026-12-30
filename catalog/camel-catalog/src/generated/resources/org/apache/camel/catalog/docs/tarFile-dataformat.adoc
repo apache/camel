@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: file,compression
 
-*Since Camel {since}*
-
 The Tar File Data Format is a message archiving format. Messages can be
 marshalled to Tar Files containing a single entry, and Tar Files containing a
 single entry can be unmarshalled to the original file contents. The Tar File
@@ -18,6 +16,8 @@ xref:dataformats:gzipDeflater-dataformat.adoc[gzipDeflater] data format as well.
 
 There is also an aggregation strategy that can
 aggregate multiple messages into a single Tar File.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options of the Tar File data format",summary-hash=6a8a9705]
 == TarFile Options
@@ -355,24 +355,4 @@ the `CamelFileName` header explicitly in your route:
        .eagerCheckCompletion()
      .setHeader(Exchange.FILE_NAME, constant("reports.tar"))
    .to("file:output/directory");
-----
-
-[summary="Maven dependency camel-tarfile for the pom.xml",summary-hash=c8f24c26]
-== Dependencies
-
-To use Tar Files in your camel routes, you need to add a dependency on
-*camel-tarfile*, which implements this data format.
-
-If you use Maven you can add the following to your `pom.xml`,
-substituting the version number for the latest & greatest release (see
-the download page for the latest versions).
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-tarfile</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
 ----

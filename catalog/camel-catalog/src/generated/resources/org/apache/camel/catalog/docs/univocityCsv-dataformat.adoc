@@ -8,25 +8,13 @@
 :tabs-sync-option:
 :category: csv
 
-*Since Camel {since}*
-
 This xref:manual::data-format.adoc[Data Format] uses
 https://www.univocity.com/pages/univocity_parsers_tutorial.html[uniVocity-parsers] to read and write
 CSV (Comma Separated Values), where the values are separated by a symbol, usually a comma.
 
 The same library also has a data format for xref:dataformats:univocityFixed-dataformat.adoc[fixed-width] and for xref:dataformats:univocityTsv-dataformat.adoc[TSV].
 
-If you use Maven, you can add the following to your `pom.xml`,
-substituting the version number for the latest and greatest release.
-
-[source,xml]
-----------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-univocity-parsers</artifactId>
-    <version>x.x.x</version>
-</dependency>
-----------------------------------------------------
+include::partial$dataformat-facts.adoc[]
 
 [summary="Marshal a Map or a List of Maps into CSV with univocityHeader for the columns, in Java, XML and YAML; no header line is written",summary-hash=7b8c231c]
 [[_marshalling_usages]]

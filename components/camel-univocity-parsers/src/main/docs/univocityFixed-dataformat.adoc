@@ -8,25 +8,13 @@
 :tabs-sync-option:
 :category: csv
 
-*Since Camel {since}*
-
 This xref:manual::data-format.adoc[Data Format] uses
 https://www.univocity.com/pages/univocity_parsers_tutorial.html[uniVocity-parsers] to read and write
 files where each field has a fixed width.
 
 The same library also has a data format for xref:dataformats:univocityCsv-dataformat.adoc[CSV] and for xref:dataformats:univocityTsv-dataformat.adoc[TSV].
 
-If you use Maven, you can add the following to your `pom.xml`,
-substituting the version number for the latest release.
-
-[source,xml]
-----------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-univocity-parsers</artifactId>
-    <version>x.x.x</version>
-</dependency>
-----------------------------------------------------
+include::partial$dataformat-facts.adoc[]
 
 [summary="univocityHeader with the name and length of each field, needed for fixed-width; without lengths the data format fails",summary-hash=4d49c230]
 == The Fields

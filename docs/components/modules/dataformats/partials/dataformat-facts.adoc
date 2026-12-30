@@ -1,0 +1,16 @@
+// dataformat facts: START
+// The quick facts of a data format, as component-facts.adoc has them for a component: the website build sets the attributes
+// component-starter-page and component-quarkus-page.
+// A page without a JSON file of its own name, such as Bindy with its three data formats, sets facts-json.
+ifndef::facts-json[:facts-json: {shortname}]
+ifndef::component-starter-page[:component-starter-page:]
+ifndef::component-quarkus-page[:component-quarkus-page:]
+ifndef::component-quarkus-mode[:component-quarkus-mode:]
+
+jsonpathExpression::example$json/{facts-json}.json['$','camel.dataFormatFacts($, "{component-starter-page}", "{component-quarkus-page}", "{component-quarkus-mode}")',requires='camel=xref:ROOT:js/camel.js']
+
+:facts-kind: data format
+include::ROOT:partial$project-dependency.adoc[]
+
+jsonpathExpression::example$json/{facts-json}.json['$','camel.dataFormatLinks($)',requires='camel=xref:ROOT:js/camel.js']
+// dataformat facts: END

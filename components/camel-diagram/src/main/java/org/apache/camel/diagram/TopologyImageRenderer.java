@@ -22,6 +22,8 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.Shape;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +44,10 @@ public class TopologyImageRenderer {
     private static final int TEXT_PADDING = 10 * RouteDiagramLayoutEngine.SCALE;
     // the space above and below the text in a box, together
     private static final int TEXT_MARGIN = 8 * RouteDiagramLayoutEngine.SCALE;
+    // the icon at the left in the box of an external system, and the space between it and the text
+    private static final int ICON = 20 * RouteDiagramLayoutEngine.SCALE;
+    private static final int ICON_GAP = 6 * RouteDiagramLayoutEngine.SCALE;
+    private static final float ICON_STROKE_WIDTH = 1.4f * RouteDiagramLayoutEngine.SCALE;
     // a route has its id and where it consumes from, which are wrapped to two lines each
     private static final int MAX_LINES_OF_TWO = 2;
 
@@ -73,8 +79,8 @@ public class TopologyImageRenderer {
             FontMetrics small = measure.getFontMetrics(smallFont(font));
             int lines = 1;
             for (TopologyNodeInfo node : nodes) {
-                NodeText text = nodeText(node.routeId, node.description, node.from, isExternal(node.nodeType),
-                        showDescription, fm, small, nodeWidth * scale);
+                NodeText text = nodeText(node.routeId, node.description, node.from, node.fromScheme,
+                        isExternal(node.nodeType), showDescription, fm, small, nodeWidth * scale);
                 lines = Math.max(lines, text.label().size() + text.from().size());
             }
             int height = lines * fm.getHeight() + TEXT_MARGIN;
@@ -84,17 +90,26 @@ public class TopologyImageRenderer {
         }
     }
 
-    /** The lines of text in a box: its label, and where the route consumes from, in a smaller font. */
+    /**
+     * The lines of text in a box: its label, and in a smaller font where the route consumes from, or the protocol of an
+     * external system.
+     */
     private record NodeText(List<String> label, List<String> from) {
     }
 
     private static NodeText nodeText(
-            String routeId, String description, String from, boolean external, boolean showDescription, FontMetrics fm,
-            FontMetrics small, int nw) {
-        if (external || showDescription) {
-            boolean described = showDescription && description != null && !description.isBlank();
-            String label = described ? description : external ? from : routeId;
-            return new NodeText(wrap(label, fm, nw, RouteDiagramHelper.MAX_WRAP_LINES), List.of());
+            String routeId, String description, String from, String scheme, boolean external, boolean showDescription,
+            FontMetrics fm, FontMetrics small, int nw) {
+        boolean described = showDescription && description != null && !description.isBlank();
+        if (external) {
+            // the text starts at the icon, so it needs less space on the right than text in the middle
+            int width = nw - ICON - ICON_GAP + TEXT_PADDING / 2;
+            // the uri has the scheme, and a description does not
+            List<String> protocol = described && scheme != null ? wrap(scheme, small, width, 1) : List.of();
+            return new NodeText(wrap(described ? description : from, fm, width, RouteDiagramHelper.MAX_WRAP_LINES), protocol);
+        } else if (showDescription) {
+            return new NodeText(
+                    wrap(described ? description : routeId, fm, nw, RouteDiagramHelper.MAX_WRAP_LINES), List.of());
         } else {
             return new NodeText(
                     wrap(routeId, fm, nw, MAX_LINES_OF_TWO), wrap("(" + from + ")", small, nw, MAX_LINES_OF_TWO));
@@ -278,7 +293,15 @@ public class TopologyImageRenderer {
     }
 
     private static boolean isExternal(String nodeType) {
-        return "external-in".equals(nodeType) || "external-out".equals(nodeType);
+        return nodeType != null && nodeType.startsWith("external");
+    }
+
+    private static void drawIcon(Graphics2D g, Shape icon, int x, int y) {
+        double scale = (double) ICON / RouteDiagramIcons.GRID;
+        AffineTransform at = AffineTransform.getTranslateInstance(x, y);
+        at.scale(scale, scale);
+        g.setStroke(new BasicStroke(ICON_STROKE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(at.createTransformedShape(icon));
     }
 
     private static void drawNodes(
@@ -315,19 +338,26 @@ public class TopologyImageRenderer {
 
             // Text
             g.setColor(colors.getText());
-            NodeText text = nodeText(node.routeId, node.description, node.from, isExternalNode(node), showDescription, fm,
-                    smallFm, nw);
+            boolean external = isExternalNode(node);
+            NodeText text = nodeText(node.routeId, node.description, node.from, node.fromScheme, external, showDescription,
+                    fm, smallFm, nw);
+            int textX = node.x + TEXT_PADDING + ICON + ICON_GAP;
+            if (external) {
+                drawIcon(g, RouteDiagramIcons.systemIcon(node.fromScheme), node.x + TEXT_PADDING,
+                        node.y + (node.height - ICON) / 2);
+                g.setStroke(new BasicStroke(strokeWidth));
+            }
             int lineHeight = fm.getHeight();
             int lineCount = text.label().size() + text.from().size();
             int textY = node.y + (node.height - lineCount * lineHeight) / 2 + fm.getAscent();
             int lineY = textY;
             for (String line : text.label()) {
-                g.drawString(line, node.x + (nw - fm.stringWidth(line)) / 2, lineY);
+                g.drawString(line, external ? textX : node.x + (nw - fm.stringWidth(line)) / 2, lineY);
                 lineY += lineHeight;
             }
             g.setFont(smallFont);
             for (String line : text.from()) {
-                g.drawString(line, node.x + (nw - smallFm.stringWidth(line)) / 2, lineY);
+                g.drawString(line, external ? textX : node.x + (nw - smallFm.stringWidth(line)) / 2, lineY);
                 lineY += lineHeight;
             }
             g.setFont(font);
