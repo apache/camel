@@ -1,0 +1,366 @@
+= Scheduled Polling
+:description: How consumers that poll work, such as file, ftp, sql, mail and aws2-s3: when they poll, cron schedules, greedy and batch polls, backoff, errors, health checks and several instances.
+
+Some systems cannot tell Camel that there is something new: a directory, an FTP server, a database table or a mailbox.
+The consumer of such a component _polls_: it wakes up on a schedule, looks for new messages, routes them, and sleeps
+again. More than 70 components work this way, among them xref:components::file-component.adoc[File],
+xref:components::ftp-component.adoc[FTP], xref:components::sql-component.adoc[SQL],
+xref:components::mail-component.adoc[Mail], xref:components::aws2-s3-component.adoc[AWS S3] and
+xref:components::azure-storage-blob-component.adoc[Azure Blob]. They all have the same options for the schedule, which
+this page explains.
+
+[source,yaml]
+----
+- route:
+    id: orders
+    from:
+      uri: file:inbox
+      parameters:
+        delay: 10s # <1>
+        maxMessagesPerPoll: 100 # <2>
+        greedy: true # <3>
+      steps:
+        - log:
+            message: "Order ${header.CamelFileName}"
+----
+<1> Look for new files every 10 seconds, instead of twice a second.
+<2> Route at most 100 files in one poll.
+<3> When a poll found files, poll again at once, until there are none left.
+
+NOTE: Components such as xref:components::kafka-component.adoc[Kafka] and xref:components::jms-component.adoc[JMS] keep
+a connection open and get their messages as they arrive. They do not have the options of this page. The options of a
+component show which kind it is: a consumer that polls has the options `delay` and `greedy`.
+
+[summary="The most common wishes for a polling consumer, such as less load, a cron schedule or one instance only, and the options for them",summary-hash=11f313d4]
+== What do you want to do?
+
+[cols="1,1",options="header"]
+|===
+| You want to | Use
+
+| Poll less often, and put less load on the other system
+| `delay=30s`, see <<_when_does_it_poll>>
+
+| Poll at a time of the day, such as every night at 2
+| `scheduler=quartz` with a cron expression, see <<_poll_on_a_cron_schedule>>
+
+| Catch up fast when there is much to do
+| `greedy=true`, see <<_poll_more_messages>>
+
+| Poll less often when nothing happens, or when the other system is down
+| The `backoff` options, see <<_back_off_when_there_is_nothing_to_do>>
+
+| Do something when there is nothing to do
+| `sendEmptyMessageWhenIdle=true`, see <<_when_there_is_nothing>>
+
+| Know that a poll hangs or fails
+| Health checks and `healthCheckMaxPollDuration`, see <<_see_what_a_consumer_does>>
+
+| Poll on one instance of the application only
+| The Master component, see <<_run_more_than_one_instance>>
+
+| Fetch something in the middle of a route
+| The xref:components:eips:pollEnrich-eip.adoc[Poll Enrich] EIP, which needs no schedule
+|===
+
+[summary="initialDelay 1 second, delay 500 ms counted from the end of the poll; useFixedDelay=false, repeatCount, startScheduler; do not combine 10s with timeUnit",summary-hash=a3a5e94c]
+== When does it poll?
+
+The first poll is one second after the route started. The next poll is half a second after the previous one ended,
+_including the time to route the messages_. A consumer never polls while its previous poll is still running, so a slow
+route makes the polls less frequent.
+
+image::scheduled-polling-timeline.svg["Four consumers with a delay of 2 seconds. By default, a poll that takes 1 second starts every 3 seconds. At a fixed rate, it starts every 2 seconds. A greedy consumer polls again at once until it finds nothing, and then every 2 seconds. A consumer with a backoff skips two polls after two polls that found nothing."]
+
+[cols="1,1,4",options="header"]
+|===
+| Option | Default | What it does
+
+| `initialDelay`
+| `1000`
+| The time between the start of the route and the first poll.
+
+| `delay`
+| `500`
+| The time between the end of a poll and the start of the next one. Some components have a longer default, see below.
+
+| `useFixedDelay`
+| `true`
+| With `false`, the time counts from the _start_ of a poll. When a poll takes longer than the delay, the next one starts
+as soon as it is done.
+
+| `repeatCount`
+| `0`
+| Poll only this many times. `0` is without a limit. The route stays started after the last poll. To stop the
+application when the work is done, see xref:components:others:main.adoc#_running_until_the_work_is_done[Camel Main].
+
+| `startScheduler`
+| `true`
+| With `false`, the route starts but does not poll. Its health check is then DOWN, as the consumer never polled. To
+start a route later, use xref:configuring-route-startup-ordering-and-autostartup.adoc[`autoStartup`] instead.
+
+| `timeUnit`
+| `MILLISECONDS`
+| The unit of `initialDelay` and `delay`, when they are only a number.
+|===
+
+Write the time with its unit, such as `500ms`, `30s`, `5m` or `1h`, and leave out `timeUnit`.
+
+WARNING: Do not use both. A value such as `10s` is first converted to 10000, which is then in the unit of `timeUnit`:
+`delay=10s&timeUnit=SECONDS` waits 10,000 seconds, almost 3 hours, and Camel does not warn about it.
+
+[summary="Components with a delay other than 500 ms: weather, IMAP and POP3, Microsoft Teams, SNMP, Twitter, Slack, Jira, AWS CloudTrail",summary-hash=1b32f2d2]
+=== Components with a longer delay
+
+The default of half a second is fine for a local directory, but it is often too much for a service in the cloud that
+limits or charges the calls: it is 172,800 calls a day. Set a `delay` that fits. These components have a longer default:
+
+[cols="3,1",options="header"]
+|===
+| Component | Default `delay`
+| xref:components::weather-component.adoc[Weather] | 1 hour
+| xref:components::mail-component.adoc[Mail] (IMAP and POP3), xref:components::microsoft-teams-component.adoc[Microsoft Teams], xref:components::snmp-component.adoc[SNMP] | 1 minute
+| Twitter (xref:components::twitter-search-component.adoc[Search], xref:components::twitter-timeline-component.adoc[Timeline], xref:components::twitter-directmessage-component.adoc[Direct Message]) | 30 seconds
+| xref:components::slack-component.adoc[Slack] | 10 seconds
+| xref:components::jira-component.adoc[Jira] | 6 seconds
+| xref:components::aws-cloudtrail-component.adoc[AWS CloudTrail] | 5 seconds
+|===
+
+[summary="scheduler=quartz or scheduler=spring with scheduler.cron and scheduler.timeZone; Java, XML, YAML; the camel-quartz or camel-spring dependency",summary-hash=2efd1894]
+== Poll on a cron schedule
+
+To poll at fixed times, let xref:components::quartz-component.adoc[Quartz] or Spring fire the polls, with the option
+`scheduler`. Options for the scheduler start with `scheduler.`. This route polls every night at 2:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox?scheduler=quartz&scheduler.cron=0+0+2+*+*+?")
+    .to("direct:orders");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox?scheduler=quartz&amp;scheduler.cron=0+0+2+*+*+?"/>
+  <to uri="direct:orders"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        scheduler: quartz
+        scheduler.cron: "0 0 2 * * ?"
+      steps:
+        - to:
+            uri: direct:orders
+----
+====
+
+* The first field is the seconds. Write the spaces as `+` in a URI.
+* Add the dependency `camel-quartz` for `quartz`, or `camel-spring` for `spring`. With the Camel CLI:
+  `camel run orders.yaml --dep=camel:quartz`.
+* `scheduler.timeZone` sets the time zone, such as `Europe/Copenhagen`. The default is the time zone of the JVM, which
+  is often UTC in a container.
+* The scheduler decides when to poll, so `initialDelay`, `delay`, `useFixedDelay` and `timeUnit` are not used.
+
+To run a route on a schedule that does not poll anything, start it with xref:components::quartz-component.adoc[Quartz],
+xref:components::cron-component.adoc[Cron] or xref:components::timer-component.adoc[Timer].
+
+[summary="Messages of a poll are routed one after the other; maxMessagesPerPoll, greedy=true, and the Threads EIP for parallel processing",summary-hash=eef87c97]
+== Poll more messages
+
+A poll routes its messages one after the other on the thread of the consumer. Most components fetch several messages in
+one poll, see xref:batch-consumer.adoc[Batch Consumer]:
+
+* `maxMessagesPerPoll` limits how many. Set it when there can be thousands of messages at the start, or when the
+  messages of a poll are held in memory. Not all components have this option, and its default differs.
+* `greedy=true` polls again at once after a poll that found messages, and waits for the `delay` only after a poll that
+  found nothing. It goes well with `maxMessagesPerPoll`: 10,000 files, 100 in each poll, with a `delay` of 10 seconds
+  take more than 16 minutes of waiting alone when the consumer is not greedy.
+
+When the route is the slow part, polling more often does not help. Process the messages in parallel instead, with the
+xref:components:eips:threads-eip.adoc[Threads] EIP after `from`, or see
+xref:performance-and-clustering.adoc[Performance and Clustering]. The messages can then overtake each other.
+
+[summary="A poll that finds nothing routes nothing; sendEmptyMessageWhenIdle=true routes a message with an empty body, tested with body == null",summary-hash=9deff0a2]
+== When there is nothing
+
+A poll that finds nothing routes nothing. To react to that, for example to start another job when all files are done, set
+`sendEmptyMessageWhenIdle=true`. The consumer then routes one message without a body for each poll that found nothing:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox?delay=30s&sendEmptyMessageWhenIdle=true")
+    .choice()
+        .when(simple("${body} == null"))
+            .log("No orders")
+        .otherwise()
+            .to("direct:orders");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox?delay=30s&amp;sendEmptyMessageWhenIdle=true"/>
+  <choice>
+    <when>
+      <simple>${body} == null</simple>
+      <log message="No orders"/>
+    </when>
+    <otherwise>
+      <to uri="direct:orders"/>
+    </otherwise>
+  </choice>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        delay: 30s
+        sendEmptyMessageWhenIdle: true
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} == null"
+                steps:
+                  - log:
+                      message: "No orders"
+            otherwise:
+              steps:
+                - to:
+                    uri: direct:orders
+----
+====
+
+[summary="backoffMultiplier with backoffIdleThreshold and backoffErrorThreshold; the pause is about delay times multiplier; one of the thresholds is required",summary-hash=b0f44c56]
+== Back off when there is nothing to do
+
+A consumer can poll often while there is work, and less often when there is none or when the other system fails. After a
+number of polls in a row without messages, or with an error, it skips polls:
+
+[cols="1,4",options="header"]
+|===
+| Option | What it does
+| `backoffIdleThreshold` | Back off after this many polls in a row that found nothing.
+| `backoffErrorThreshold` | Back off after this many polls in a row that failed.
+| `backoffMultiplier` | How long to back off: the next poll is after `delay` times this number, instead of after `delay`.
+|===
+
+Set `backoffMultiplier` and at least one of the thresholds. For example, this consumer polls every second. After 5
+polls without a message, or 3 that failed, the next poll is after 30 seconds:
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        delay: 1s
+        backoffMultiplier: 30
+        backoffIdleThreshold: 5
+        backoffErrorThreshold: 3
+      steps:
+        - to:
+            uri: direct:orders
+----
+
+After the pause the consumer counts from zero: if there is still nothing, it polls 5 times again before the next pause.
+
+[summary="A failed poll logs a WARN and the next poll tries again; bridgeErrorHandler, pollStrategy; route errors go to the error handler",summary-hash=e08ccb6f]
+== When a poll fails
+
+There are two kinds of errors:
+
+* The _poll_ fails, for example because the FTP server is down. There is no message yet, so the error handler of the
+  route does not see it. Camel logs a warning, `Failed polling endpoint: ... Will try again at next poll`, and polls again
+  after the `delay`.
+* The _route_ fails for a message that was polled. The xref:error-handler.adoc[error handler] of the route handles that,
+  as for any other route.
+
+To handle a failed poll in the route too, for example to send an alert, set `bridgeErrorHandler=true`. To decide in Java
+what happens after a failed poll, set a `pollStrategy`. See
+xref:error-handler.adoc#_retry_and_back_off_in_a_polling_consumer[Retry and back off in a polling consumer].
+
+[summary="camel get consumer: POLL and SINCE-LAST columns; consumer health check, healthCheckMaxPollDuration for a poll that hangs; runLoggingLevel=INFO",summary-hash=25747f9f]
+== See what a consumer does
+
+* *Camel CLI:* `camel get consumer` shows in `POLL` how many times each consumer polled. `SINCE-LAST` is the time since
+  the last message started, completed and failed. When `POLL` goes up and `SINCE-LAST` stays `-/-/-`, the consumer polls
+  but finds nothing:
++
+[source,text]
+----
+   PID    NAME  AGE  ID      STATUS   TYPE  INFLIGHT  POLL  SINCE-LAST  URI
+ 1587346  shop   9s  orders  Started  File         0     8       -/-/-  file://inbox?dela…
+----
+
+* *Health:* the xref:health-check.adoc[health check] of a consumer is DOWN when its last poll failed. A poll that
+  _hangs_ does not fail. Set `healthCheckMaxPollDuration`, such as `10m`, to be DOWN when a poll takes longer than that.
+* *Log:* `runLoggingLevel=INFO` logs a line when each poll starts and when it is done.
+
+[summary="Every instance polls; idempotent consumer, file read locks, or the master component with a cluster service for one active instance",summary-hash=cea1ccd2]
+== Run more than one instance
+
+Every instance of an application runs its own schedule, so two instances poll the same directory or table. Choose one:
+
+* *One instance polls:* put `master:` and a name in front of the endpoint, such as `master:orders:file:inbox`. Another
+  instance takes over when that one stops. This needs a cluster service, see xref:clustering.adoc[Clustering].
+* *All instances poll, and each message is processed once:* the component must support it, such as the
+  xref:components::aws2-sqs-component.adoc[AWS SQS] queue that gives a message to one consumer, or the read lock
+  and shared idempotent repository of the xref:components::file-component.adoc[File] component.
+* *Duplicates do no harm:* let the xref:components:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] EIP drop them,
+  with a repository that all instances share.
+
+[summary="Each consumer has a pool of one thread; scheduledExecutorService shares a pool between consumers",summary-hash=669163f4]
+== Many routes that poll
+
+Each consumer has its own thread, which sleeps between the polls. With hundreds of routes that poll, you can let them
+share a thread pool with the option `scheduledExecutorService`, which refers to a bean:
+
+[source,java]
+----
+ScheduledExecutorService pool = getContext().getExecutorServiceManager()
+    .newScheduledThreadPool(this, "polling", 10);
+getContext().getRegistry().bind("pollingPool", ScheduledExecutorService.class, pool);
+
+from("file:inbox?scheduledExecutorService=#pollingPool")
+    .to("direct:orders");
+from("file:returns?scheduledExecutorService=#pollingPool")
+    .to("direct:returns");
+----
+
+A poll keeps its thread until its messages are routed. When all threads of the pool are busy, the other consumers wait.
+
+[summary="Links to Batch Consumer, Threading Model, the Polling Consumer EIP and ConsumerTemplate",summary-hash=51982ca1]
+== More information
+
+* xref:batch-consumer.adoc[Batch Consumer]: the exchange properties of a message that is part of a batch
+* xref:threading-model.adoc[Threading Model]: the threads of a Camel application
+* xref:components:eips:polling-consumer.adoc[Polling Consumer] EIP and xref:consumertemplate.adoc[ConsumerTemplate]: fetch
+  a message when _you_ want it
