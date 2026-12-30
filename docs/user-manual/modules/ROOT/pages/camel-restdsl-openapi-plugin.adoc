@@ -173,7 +173,7 @@ Set the options in the `<configuration>` of the `pom.xml`. They cannot be set wi
 | `specificationUri` | `src/spec/openapi.json` | The specification, JSON or YAML: a file, an HTTP URL or a classpath resource.
 | `auth` | | Headers to fetch a remote specification: `name:value`, URL-encoded, several with commas.
 | `filterOperation` | | Only these operation ids, with commas. `+*+` is a wildcard, such as `+find*+`.
-| `destinationToSyntax` | `direct:${operationId}` | The endpoint that each operation calls.
+| `destinationToSyntax` | `+direct:${operationId}+` | The endpoint that each operation calls.
 | `destinationGenerator` | | A class that implements `org.apache.camel.generator.openapi.DestinationGenerator`, for endpoints that the option above cannot express.
 | `basePath` | from the specification | The base path of the API.
 | `restConfiguration` | `true` | Whether to generate the `restConfiguration` too.
