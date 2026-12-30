@@ -196,6 +196,16 @@ public class OnCompletionProcessor extends BaseProcessorSupport
 
     @Override
     public boolean process(Exchange exchange, AsyncCallback callback) {
+        register(exchange);
+
+        callback.done(true);
+        return true;
+    }
+
+    /**
+     * Registers this onCompletion on the exchange, to run when the exchange is done.
+     */
+    public void register(Exchange exchange) {
         if (processor != null) {
             // For named route configurations with BeforeConsumer mode, register the route that owns this
             // processor so that BeforeConsumer can determine whether to defer to the consumer route.
@@ -222,9 +232,6 @@ public class OnCompletionProcessor extends BaseProcessorSupport
                                 new OnCompletionSynchronizationBeforeConsumer(routeScoped, getRouteId(), configurationId));
             }
         }
-
-        callback.done(true);
-        return true;
     }
 
     /**

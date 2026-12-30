@@ -676,9 +676,11 @@ public interface SjmsEndpointBuilderFactory {
         /**
          * With eagerLoadingOfProperties, the body to give the exchange of a
          * message whose body or JMS properties cannot be read (a poison
-         * message), so the route can still handle it; the exception is set on
-         * the exchange. A Simple expression. Set to false to turn this off, so
-         * such a message fails.
+         * message), so that an onException or a dead letter channel can process
+         * it; the exception is set on the exchange, which is not redelivered.
+         * With batching, it is set on the exchange in the list, for the route
+         * to check. A Simple expression. Set to false to turn this off, so such
+         * a message fails.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

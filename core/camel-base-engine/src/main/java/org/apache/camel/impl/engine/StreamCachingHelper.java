@@ -44,20 +44,27 @@ final class StreamCachingHelper {
                 return sc;
             }
         } catch (Exception e) {
-            handleException(exchange, null, e);
+            // when stream caching already failed, do not fail again, as the steps that handle that failure must run
+            if (!isStreamCacheFailed(exchange)) {
+                handleException(exchange, null, e);
+            }
         }
-        // check if we somewhere failed due to a stream caching exception
+        return tryStreamCache(strategy, exchange, message);
+    }
+
+    /**
+     * Whether the exchange somewhere failed due to a stream caching exception
+     */
+    private static boolean isStreamCacheFailed(Exchange exchange) {
         Throwable cause = exchange.getException();
         if (cause == null) {
             cause = exchange.getProperty(ExchangePropertyKey.EXCEPTION_CAUGHT, Throwable.class);
         }
-        return tryStreamCache(strategy, exchange, message, cause);
+        return cause != null && ObjectHelper.getException(StreamCacheException.class, cause) != null;
     }
 
-    private static StreamCache tryStreamCache(
-            StreamCachingStrategy strategy, Exchange exchange, Message inMessage, Throwable cause) {
-        final boolean failed = cause != null && ObjectHelper.getException(StreamCacheException.class, cause) != null;
-        if (!failed) {
+    private static StreamCache tryStreamCache(StreamCachingStrategy strategy, Exchange exchange, Message inMessage) {
+        if (!isStreamCacheFailed(exchange)) {
             boolean disabled = exchange.getExchangeExtension().isStreamCacheDisabled();
             if (disabled) {
                 return null;

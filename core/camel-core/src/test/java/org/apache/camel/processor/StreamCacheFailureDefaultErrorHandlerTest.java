@@ -1,0 +1,298 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.camel.processor;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.StringReader;
+import java.nio.file.Files;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import javax.xml.transform.sax.SAXSource;
+
+import org.xml.sax.InputSource;
+
+import org.apache.camel.CamelContext;
+import org.apache.camel.ContextTestSupport;
+import org.apache.camel.Exchange;
+import org.apache.camel.Route;
+import org.apache.camel.StreamCache;
+import org.apache.camel.StreamCacheException;
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.support.RoutePolicySupport;
+import org.apache.camel.support.processor.DelegateAsyncProcessor;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+/**
+ * When stream caching of the message body fails, the body may be partly read, so the next step must not get the message
+ * with the default error handler (no redelivery, no onException), and the caller must get the cause of the failure.
+ */
+public class StreamCacheFailureDefaultErrorHandlerTest extends ContextTestSupport {
+
+    // the steps that ran
+    private final List<String> steps = new CopyOnWriteArrayList<>();
+
+    @Override
+    protected CamelContext createCamelContext() throws Exception {
+        CamelContext context = super.createCamelContext();
+        // the failure origin comes from the message history
+        context.setMessageHistory(true);
+        return context;
+    }
+
+    @Test
+    public void testNotWellFormedSaxSource() {
+        assertNoStepRuns(notWellFormed());
+    }
+
+    @Test
+    public void testInputStreamThatFailsWhileRead() {
+        assertNoStepRuns(new BrokenInputStream());
+    }
+
+    @Test
+    public void testStreamCacheThatCannotBeReset() {
+        assertNoStepRuns(new BrokenStreamCache());
+    }
+
+    private void assertNoStepRuns(Object body) {
+        Exchange out = template.request("direct:start", e -> e.getIn().setBody(body));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertEquals(List.of(), steps);
+        // the first step did not run, so the failure is reported at the route input
+        assertEquals("start", out.getProperty(Exchange.FAILURE_ROUTE_ID));
+        assertEquals("start", out.getProperty(Exchange.FAILURE_NODE_ID));
+    }
+
+    @Test
+    public void testFailureInTheMiddleOfTheRoute() {
+        Exchange out = template.request("direct:middle", e -> e.getIn().setBody("Hello"));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        // the step after the one that sets the body does not run
+        assertEquals(List.of("before"), steps);
+        assertEquals("middle", out.getProperty(Exchange.FAILURE_ROUTE_ID));
+    }
+
+    @Test
+    public void testFailureInSubRoute() {
+        Exchange out = template.request("direct:parent", e -> e.getIn().setBody(notWellFormed()));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertEquals(List.of("parent"), steps);
+        assertEquals("sub", out.getProperty(Exchange.FAILURE_ROUTE_ID));
+    }
+
+    @Test
+    public void testFileStepKeepsTheCause() {
+        Exchange out = template.request("direct:file", e -> {
+            e.getIn().setBody(notWellFormed());
+            e.getIn().setHeader(Exchange.FILE_NAME, "out.xml");
+        });
+
+        // not the failure of the file producer to convert the body
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertFalse(Files.exists(testFile("out.xml")));
+    }
+
+    @Test
+    public void testOnCompletionStillRuns() {
+        Exchange out = template.request("direct:completion", e -> e.getIn().setBody(notWellFormed()));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        // the onCompletion is a step of the route that registers itself, but it must run even if the steps do not
+        assertEquals(List.of("onCompletion"), steps);
+    }
+
+    @Test
+    public void testOnCompletionStillRunsWhenStreamCacheCannotBeReset() {
+        // the reset fails again before the step of the onCompletion, which must run anyway
+        Exchange out = template.request("direct:completion", e -> e.getIn().setBody(new BrokenStreamCache()));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertEquals(List.of("onCompletion"), steps);
+    }
+
+    @Test
+    public void testOnCompletionStillRunsWhenFirstStepFails() {
+        // the route policy sets the body after the stream caching of the route input, so it fails at the first step,
+        // which is the onCompletion
+        Exchange out = template.request("direct:policy", e -> e.getIn().setBody("Hello"));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertEquals(List.of("onCompletion"), steps);
+    }
+
+    @Test
+    public void testOnCompletionStillRunsWithInterceptStrategy() throws Exception {
+        // the steps of the routes added from now on are wrapped
+        context.getCamelContextExtension()
+                .addInterceptStrategy((ctx, definition, target, next) -> new DelegateAsyncProcessor(target));
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:intercepted")
+                        .onCompletion().onFailureOnly().process(e -> steps.add("onCompletion")).end()
+                        .process(e -> steps.add("one"));
+            }
+        });
+
+        Exchange out = template.request("direct:intercepted", e -> e.getIn().setBody(notWellFormed()));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertEquals(List.of("onCompletion"), steps);
+    }
+
+    @Test
+    public void testRouteCalledFromDoCatchRunsWhenStreamCacheCannotBeReset() {
+        Exchange out = template.request("direct:try", e -> e.getIn().setBody(new BrokenStreamCache()));
+
+        assertNull(out.getException());
+        assertEquals(List.of("recover"), steps);
+        assertEquals("recovered", out.getMessage().getBody());
+    }
+
+    @Test
+    public void testDeadLetterChannelOfTheCalledRouteIsNotUsed() {
+        // the failure is of the route where it happens, as for any other failure before a step
+        Exchange out = template.request("direct:callsDlc", e -> e.getIn().setBody(notWellFormed()));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertEquals(List.of(), steps);
+        assertEquals("callsDlc", out.getProperty(Exchange.FAILURE_ROUTE_ID));
+    }
+
+    @Override
+    protected RouteBuilder createRouteBuilder() {
+        return new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start").routeId("start")
+                        .process(e -> steps.add("one")).id("one")
+                        .process(e -> steps.add("two")).id("two");
+
+                from("direct:middle").routeId("middle")
+                        .process(e -> steps.add("before"))
+                        .process(e -> e.getMessage().setBody(notWellFormed()))
+                        .process(e -> steps.add("after"));
+
+                from("direct:parent").routeId("parent").noStreamCaching()
+                        .process(e -> steps.add("parent"))
+                        .to("direct:sub")
+                        .process(e -> steps.add("parentAfter"));
+                from("direct:sub").routeId("sub")
+                        .process(e -> steps.add("sub"));
+
+                from("direct:file").to(fileUri());
+
+                from("direct:completion")
+                        .onCompletion().onFailureOnly().process(e -> steps.add("onCompletion")).end()
+                        .process(e -> steps.add("one"));
+
+                from("direct:policy").routePolicy(new RoutePolicySupport() {
+                    @Override
+                    public void onExchangeBegin(Route route, Exchange exchange) {
+                        exchange.getIn().setBody(notWellFormed());
+                    }
+                })
+                        .onCompletion().onFailureOnly().process(e -> steps.add("onCompletion")).end()
+                        .process(e -> steps.add("one"));
+
+                // no stream caching, so the failure is in the route that the doTry calls, and not before the doTry
+                from("direct:try").noStreamCaching()
+                        .doTry()
+                            .to("direct:sub")
+                        .doCatch(StreamCacheException.class)
+                            .to("direct:recover")
+                        .end();
+                from("direct:recover")
+                        .process(e -> {
+                            steps.add("recover");
+                            // replace the body that cannot be read
+                            e.getMessage().setBody("recovered");
+                        });
+
+                from("direct:callsDlc").routeId("callsDlc").to("direct:withDlc");
+                from("direct:withDlc").errorHandler(deadLetterChannel("direct:dead"))
+                        .process(e -> steps.add("withDlc"));
+                from("direct:dead").process(e -> steps.add("dead"));
+            }
+        };
+    }
+
+    private static SAXSource notWellFormed() {
+        return new SAXSource(new InputSource(new StringReader("<foo>")));
+    }
+
+    private static class BrokenInputStream extends InputStream {
+        private int count;
+
+        @Override
+        public int read() throws IOException {
+            if (count++ < 10) {
+                return 'a';
+            }
+            throw new IOException("Connection reset");
+        }
+    }
+
+    private static class BrokenStreamCache extends ByteArrayInputStream implements StreamCache {
+
+        BrokenStreamCache() {
+            super(new byte[] { 'a' });
+        }
+
+        @Override
+        public synchronized void reset() {
+            throw new IllegalStateException("Cannot reset");
+        }
+
+        @Override
+        public void writeTo(OutputStream os) throws IOException {
+            os.write('a');
+        }
+
+        @Override
+        public StreamCache copy(Exchange exchange) {
+            return this;
+        }
+
+        @Override
+        public boolean inMemory() {
+            return true;
+        }
+
+        @Override
+        public long length() {
+            return 1;
+        }
+
+        @Override
+        public long position() {
+            return 0;
+        }
+    }
+}
