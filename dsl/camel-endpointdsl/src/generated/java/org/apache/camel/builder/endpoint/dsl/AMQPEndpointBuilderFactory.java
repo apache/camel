@@ -7515,6 +7515,21 @@ public interface AMQPEndpointBuilderFactory {
             return "JMS_AMQP_MA_";
         }
         /**
+         * The AMQP content-type property of the message (such as
+         * application/json or text/plain). The consumer sets it from the
+         * received AMQP message, and the producer sets the AMQP content-type of
+         * the sent message from it.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code AmqpContentType}.
+         */
+        public String amqpContentType() {
+            return "CamelAmqpContentType";
+        }
+        /**
          * The destination to send the message to, instead of the destination of
          * the endpoint. Takes precedence over CamelJmsDestinationName. The
          * producer removes the header.
