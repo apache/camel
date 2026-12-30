@@ -422,7 +422,7 @@ For `mtls`, configure xref:others:a2a-producer.adoc[`sslContextParameters`] with
 A registered `mtls` handler can validate the authenticated peer on the consumer side. Configure inbound client
 authentication on the underlying HTTP server.
 
-[summary="Scheme selection order by oauthProfile, bearerToken, apiKey, else card order; consumer tries all schemes until one succeeds or 401",summary-hash=46fb9d5d]
+[summary="Scheme selection order by oauthProfile, bearerToken, apiKey, else card order; consumer tries all schemes and prefers a caller-identifying one, else 401",summary-hash=8fe612b1]
 === Security Scheme Priority
 
 When the agent card declares multiple security schemes, selection is based on the first configuration hint that is set, in this order:
@@ -432,7 +432,7 @@ When the agent card declares multiple security schemes, selection is based on th
 * `apiKey` configured → API key schemes tried first
 * No hint → schemes tried in agent card declaration order
 
-The producer selects the first security requirement for which it can supply every credential. On the consumer, all declared schemes are tried until one succeeds (or all fail with 401).
+The producer selects the first security requirement for which it can supply every credential. On the consumer, all declared schemes are checked: a scheme that identifies the caller, such as a validated token, is preferred over a shared-credential scheme (an API key or a static bearer token), so after a shared-credential scheme succeeds the consumer keeps checking the remaining schemes for a caller-identifying one, and the request is rejected (401) only when none of the schemes can be satisfied.
 
 [summary="Task states SUBMITTED, WORKING, COMPLETED, FAILED, CANCELED, INPUT_REQUIRED, AUTH_REQUIRED, REJECTED; automatic transitions, emit",summary-hash=bccd5265]
 == Task State Machine

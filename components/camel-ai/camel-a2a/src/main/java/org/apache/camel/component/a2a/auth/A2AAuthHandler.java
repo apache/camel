@@ -136,9 +136,30 @@ public class A2AAuthHandler {
         }
 
         SecurityException lastFailure = null;
+        A2AUserProfile selected = null;
+        SecurityRequirement validatedWithoutProfile = null;
         for (SecurityRequirement requirement : requirements) {
             try {
-                return validateRequirement(exchange, card, requirement);
+                A2AUserProfile profile = validateRequirement(exchange, card, requirement);
+                // the profile that identifies the caller, such as the profile of a validated token, is preferred
+                // over the profile of a shared credential, such as an API key, whatever the order of the
+                // alternatives: nothing later can be preferred over it, so it is used right away
+                if (profile != null && profile.identifiesCaller()) {
+                    return profile;
+                }
+                if (profile == null) {
+                    // the requirement is satisfied but its handler produced no caller profile, such as an mTLS
+                    // handler that authenticates the transport without identifying the caller: keep the first such
+                    // requirement so the request can be rejected naming it, rather than an unrelated later failure,
+                    // when no alternative yields a usable profile
+                    if (validatedWithoutProfile == null) {
+                        validatedWithoutProfile = requirement;
+                    }
+                } else {
+                    // keep the first satisfiable shared-credential profile, but keep evaluating the later
+                    // alternatives in case one of them identifies the caller and should be preferred
+                    selected = selectProfile(selected, profile);
+                }
             } catch (SecurityException e) {
                 // a token validated for a requirement that is not satisfied, such as one missing a required scope,
                 // is not the credential the caller is authenticated with
@@ -147,9 +168,24 @@ public class A2AAuthHandler {
             }
         }
 
+        if (selected != null) {
+            return selected;
+        }
+        if (validatedWithoutProfile != null) {
+            // fail closed with the real reason: a requirement validated but could not identify the caller, so name
+            // its scheme rather than report an unrelated credential another alternative was missing
+            throw new SecurityException(
+                    "A2A security requirement [" + schemeNames(validatedWithoutProfile)
+                                        + "] validated but produced no caller profile — rejecting request (fail closed)");
+        }
         throw lastFailure != null
                 ? lastFailure
                 : new SecurityException("No security requirement could be satisfied");
+    }
+
+    /** The scheme names of a requirement, to name in an error the requirement that produced no caller profile. */
+    private static String schemeNames(SecurityRequirement requirement) {
+        return String.join(", ", requirement.asScopeMap().keySet());
     }
 
     private ProducerAuth applyProducerRequirement(

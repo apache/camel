@@ -709,6 +709,193 @@ class A2AAuthHandlerTest extends CamelTestSupport {
     }
 
     @Test
+    void validateConsumerAuthPrefersTheTokenAcrossRequirementAlternativesWhateverTheirOrder() {
+        bindOAuthValidationFactory();
+
+        A2AConfiguration config = new A2AConfiguration();
+        config.setValidateAuth(true);
+        config.setApiKey("secret-key");
+        config.setOauthProfile("myprofile");
+        A2AAuthHandler handler = new A2AAuthHandler(config, defaultHandlers());
+
+        // a request that satisfies both a shared API key alternative and a caller-identifying token alternative
+        // is profiled by the token, whichever of the two the card lists first
+        for (List<String> order : List.of(List.of("apikey", "oauth"), List.of("oauth", "apikey"))) {
+            Map<String, SecurityScheme> schemes = new LinkedHashMap<>();
+            schemes.put("apikey", SecurityScheme.apiKey("header", "X-API-Key"));
+            schemes.put("oauth", SecurityScheme.oauth2(null));
+            List<SecurityRequirement> requirements = order.stream()
+                    .map(name -> SecurityRequirement.of(name, List.of()))
+                    .toList();
+            AgentCard card = new AgentCard.Builder()
+                    .setName("test")
+                    .setSecuritySchemes(schemes)
+                    .setSecurityRequirements(requirements)
+                    .build();
+
+            Exchange exchange = new DefaultExchange(context);
+            exchange.getMessage().setHeader("X-API-Key", "secret-key");
+            exchange.getMessage().setHeader("Authorization", "Bearer valid-token");
+
+            assertOAuthProfile(handler.validateConsumerAuth(exchange, card), "oauth2");
+            assertThat(exchange.getProperty(A2AConstants.OAUTH_TOKEN_VALIDATION_RESULT))
+                    .isInstanceOf(OAuthTokenValidationResult.class);
+        }
+    }
+
+    @Test
+    void validateConsumerAuthKeysDistinctCallersByTheirTokenAcrossRequirementAlternatives() {
+        bindOAuthValidationFactory();
+
+        A2AConfiguration config = new A2AConfiguration();
+        config.setValidateAuth(true);
+        config.setApiKey("secret-key");
+        config.setOauthProfile("myprofile");
+        A2AAuthHandler handler = new A2AAuthHandler(config, defaultHandlers());
+
+        Map<String, SecurityScheme> schemes = new LinkedHashMap<>();
+        schemes.put("apikey", SecurityScheme.apiKey("header", "X-API-Key"));
+        schemes.put("oauth", SecurityScheme.oauth2(null));
+        AgentCard card = new AgentCard.Builder()
+                .setName("test")
+                .setSecuritySchemes(schemes)
+                .setSecurityRequirements(List.of(
+                        SecurityRequirement.of("apikey", List.of()),
+                        SecurityRequirement.of("oauth", List.of())))
+                .build();
+
+        // two callers send the same shared API key but their own tokens: each keeps its own owner key
+        Exchange first = new DefaultExchange(context);
+        first.getMessage().setHeader("X-API-Key", "secret-key");
+        first.getMessage().setHeader("Authorization", "Bearer client-id-token");
+        A2AUserProfile firstProfile = handler.validateConsumerAuth(first, card);
+
+        Exchange second = new DefaultExchange(context);
+        second.getMessage().setHeader("X-API-Key", "secret-key");
+        second.getMessage().setHeader("Authorization", "Bearer azp-token");
+        A2AUserProfile secondProfile = handler.validateConsumerAuth(second, card);
+
+        assertThat(firstProfile.getScheme()).isEqualTo("oauth2");
+        assertThat(secondProfile.getScheme()).isEqualTo("oauth2");
+        assertThat(firstProfile.ownerKey())
+                .isNotEqualTo(secondProfile.ownerKey())
+                .isNotEqualTo(A2AUserProfile.forScheme("apiKey").ownerKey());
+    }
+
+    @Test
+    void validateConsumerAuthKeepsTheSharedProfileWhenNoAlternativeIdentifiesTheCaller() {
+        A2AConfiguration config = new A2AConfiguration();
+        config.setValidateAuth(true);
+        config.setApiKey("secret-key");
+        A2AAuthHandler handler = new A2AAuthHandler(config, defaultHandlers());
+
+        Map<String, SecurityScheme> schemes = new LinkedHashMap<>();
+        schemes.put("apikey", SecurityScheme.apiKey("header", "X-API-Key"));
+        schemes.put("oauth", SecurityScheme.oauth2(null));
+        AgentCard card = new AgentCard.Builder()
+                .setName("test")
+                .setSecuritySchemes(schemes)
+                .setSecurityRequirements(List.of(
+                        SecurityRequirement.of("apikey", List.of()),
+                        SecurityRequirement.of("oauth", List.of())))
+                .build();
+
+        // only the shared API key alternative is satisfied, so the caller is profiled by the shared scheme
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setHeader("X-API-Key", "secret-key");
+
+        A2AUserProfile profile = handler.validateConsumerAuth(exchange, card);
+
+        assertThat(profile.getScheme()).isEqualTo("apiKey");
+        assertThat(exchange.getProperty(A2AConstants.OAUTH_TOKEN_VALIDATION_RESULT)).isNull();
+    }
+
+    @Test
+    void validateConsumerAuthSelectsTheApiKeyWhenTheTokenAlternativeIsInvalid() {
+        bindOAuthValidationFactory();
+
+        A2AConfiguration config = new A2AConfiguration();
+        config.setValidateAuth(true);
+        config.setApiKey("secret-key");
+        config.setOauthProfile("myprofile");
+        A2AAuthHandler handler = new A2AAuthHandler(config, defaultHandlers());
+
+        Map<String, SecurityScheme> schemes = new LinkedHashMap<>();
+        schemes.put("apikey", SecurityScheme.apiKey("header", "X-API-Key"));
+        schemes.put("oauth", SecurityScheme.oauth2(null));
+        AgentCard card = new AgentCard.Builder()
+                .setName("test")
+                .setSecuritySchemes(schemes)
+                .setSecurityRequirements(List.of(
+                        SecurityRequirement.of("apikey", List.of()),
+                        SecurityRequirement.of("oauth", List.of())))
+                .build();
+
+        // the token alternative is listed first but carries an invalid token, so only the API key alternative is
+        // satisfied: the caller is profiled by the API key and no token validation result is left on the exchange
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setHeader("X-API-Key", "secret-key");
+        exchange.getMessage().setHeader("Authorization", "Bearer invalid-token");
+
+        A2AUserProfile profile = handler.validateConsumerAuth(exchange, card);
+
+        assertThat(profile.getScheme()).isEqualTo("apiKey");
+        assertThat(exchange.getProperty(A2AConstants.OAUTH_TOKEN_VALIDATION_RESULT)).isNull();
+    }
+
+    @Test
+    void validateConsumerAuthRejectsNamingTheSchemeWhenTheOnlyValidatedRequirementHasNoCallerProfile() {
+        Map<String, A2ASecuritySchemeHandler> handlers = defaultHandlers();
+        handlers.put("mtls", new A2ASecuritySchemeHandler() {
+            @Override
+            public String schemeType() {
+                return "mtls";
+            }
+
+            @Override
+            public void applyCredentials(
+                    Exchange exchange, SecurityScheme scheme, A2AConfiguration config, CamelContext context) {
+                // mTLS is configured on the HTTP client, not in a header
+            }
+
+            @Override
+            public A2AUserProfile validateCredentials(Exchange exchange, SecurityScheme scheme, A2AConfiguration config) {
+                // the transport is authenticated, but the handler does not identify the caller
+                return null;
+            }
+        });
+
+        A2AConfiguration config = new A2AConfiguration();
+        config.setValidateAuth(true);
+        config.setApiKey("secret-key");
+        A2AAuthHandler handler = new A2AAuthHandler(config, handlers);
+
+        SecurityScheme mtls = new SecurityScheme();
+        mtls.setMtlsSecurityScheme(new SecurityScheme.MutualTlsSecurityScheme());
+        Map<String, SecurityScheme> schemes = new LinkedHashMap<>();
+        schemes.put("tls", mtls);
+        schemes.put("apikey", SecurityScheme.apiKey("header", "X-API-Key"));
+        AgentCard card = new AgentCard.Builder()
+                .setName("test")
+                .setSecuritySchemes(schemes)
+                .setSecurityRequirements(List.of(
+                        SecurityRequirement.of("tls", List.of()),
+                        SecurityRequirement.of("apikey", List.of())))
+                .build();
+
+        // the caller is authenticated by mTLS but sends no API key: the mTLS alternative validates without a caller
+        // profile and no other alternative identifies the caller, so the request is rejected naming the mTLS scheme
+        // rather than the unrelated missing API key of the other alternative
+        Exchange exchange = new DefaultExchange(context);
+
+        assertThatThrownBy(() -> handler.validateConsumerAuth(exchange, card))
+                .isInstanceOf(SecurityException.class)
+                .hasMessageContaining("tls")
+                .hasMessageContaining("no caller profile")
+                .hasMessageNotContaining("Missing API key");
+    }
+
+    @Test
     void validateConsumerAuthKeysATokenWithoutSubjectByItsClient() {
         bindOAuthValidationFactory();
 

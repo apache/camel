@@ -335,7 +335,7 @@ The agent card must declare an `http` bearer security scheme:
 
 NOTE: The agent card endpoint (`GET /.well-known/agent-card.json`) is always public — clients need it for discovery before they can authenticate.
 
-[summary="CamelA2AUserProfile per scheme: token subject, issuer, scopes, claims; sub, username, client_id or azp; API key and static bearer callers share tasks",summary-hash=d4b71d51]
+[summary="CamelA2AUserProfile per scheme: token subject, issuer, scopes, claims; sub, username, client_id or azp; API key and static bearer callers share tasks",summary-hash=46b071c9]
 ==== Caller Profile
 
 The consumer derives the caller profile from the security schemes it validated, and sets it as the `CamelA2AUserProfile` exchange property of the exchange the route processes:
@@ -354,7 +354,7 @@ The consumer derives the caller profile from the security schemes it validated, 
 | Only the scheme (`apiKey`): every caller that sends the key is the same caller.
 |===
 
-When a security requirement combines several schemes, such as an API key and an OAuth token, the caller profile is the one of the token, whatever the order of the schemes in the requirement.
+When a request satisfies more than one scheme (several schemes combined in one requirement with AND, or one of several requirement alternatives with OR), the caller profile is the one of the token that identifies the caller, whatever the order the schemes and the alternatives are listed in. A shared credential, such as an API key or a static bearer token, names the caller only when no satisfied alternative carries an identifying token.
 
 Tasks and push notification configurations belong to the caller that created the task: the issuer and subject of a token, or for a token without subject the issuer and its user name, else its client. Callers that authenticate with the same API key or static bearer token share their tasks.
 
