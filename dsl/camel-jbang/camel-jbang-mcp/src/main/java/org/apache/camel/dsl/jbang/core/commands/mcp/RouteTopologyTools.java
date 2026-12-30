@@ -70,7 +70,8 @@ public class RouteTopologyTools {
                                    + "are used") String sourceFiles,
             @ToolArg(description = "Optional output file. For image themes a PNG is written (a temporary file if not "
                                    + "specified); for text themes and JSON the topology is written to this file as well "
-                                   + "as returned.",
+                                   + "as returned. A file that is already there is not replaced, unless it is a PNG "
+                                   + "and the theme is an image theme, or overwrite is true.",
                      required = false) String outputFile,
             @ToolArg(description = "Not set (default) for the topology as JSON; 'ascii' (plain ASCII art) or 'unicode' "
                                    + "(box-drawing characters) for text; 'light', 'dark', 'colorful', 'transparent', or a "
@@ -94,17 +95,20 @@ public class RouteTopologyTools {
             @ToolArg(description = "With zoom 'fit', the rows the topology should fit in (default 40)",
                      required = false) Integer rows,
             @ToolArg(description = "Whether to ignore route loading and compilation errors (use with care)",
-                     required = false) Boolean ignoreLoadingError) {
+                     required = false) Boolean ignoreLoadingError,
+            @ToolArg(description = DiagramOutputFile.OVERWRITE_DESC, required = false) Boolean overwrite) {
 
         List<String> files = resolveSourceFiles(sourceFiles);
 
-        String format = theme == null || theme.isBlank() ? "json" : theme.toLowerCase(Locale.ROOT);
+        String text = DiagramOutputFile.textTheme(theme);
+        String format = theme == null || theme.isBlank() ? "json" : text != null ? text : theme.toLowerCase(Locale.ROOT);
         boolean image = !"json".equals(format) && !TEXT_THEMES.contains(format);
 
         String resolvedOutput = null;
         try {
             if (outputFile != null && !outputFile.isBlank()) {
-                resolvedOutput = new File(outputFile).getAbsolutePath();
+                resolvedOutput = DiagramOutputFile.resolve(outputFile, TEXT_THEMES.contains(format));
+                DiagramOutputFile.checkReplace(Path.of(resolvedOutput), image, overwrite);
             } else if (image) {
                 resolvedOutput = Files.createTempFile("camel-route-topology-", ".png").toAbsolutePath().toString();
             }

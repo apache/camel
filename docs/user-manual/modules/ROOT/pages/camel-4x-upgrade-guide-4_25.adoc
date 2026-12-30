@@ -7465,6 +7465,17 @@ The reference data of the server changed too:
   service and the types it needs. `factoryClass` is absent for a service that is created with its constructor (`sftp` and
   `mina-sftp`), and several entries of the list can have the same `serviceClass`.
 
+=== camel-jbang-mcp - camel_render_route_diagram and camel_render_route_topology keep an existing outputFile
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `camel_render_route_diagram` and `camel_render_route_topology` tools of the Camel CLI MCP server no longer replace
+a file that is already there at `outputFile`: the call fails and nothing is written. Before, any file was replaced,
+such as a route source given by mistake, although the tools are not marked destructive and the `read-write` access
+level offers them. An image theme still replaces a PNG image, so drawing a diagram again to the same `.png` works as
+before. To write a text diagram, a text topology or the JSON again to the same file, or to replace any other file,
+pass the new `overwrite=true` argument. A call without `outputFile` is unchanged.
+
 === camel-jbang-mcp - camel_write_file is marked destructive
 
 [.upgrade-impact-breaking]#Breaking#
