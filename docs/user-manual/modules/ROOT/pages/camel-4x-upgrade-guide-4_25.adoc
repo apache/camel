@@ -5445,6 +5445,19 @@ the class `org.jolokia.server.core.auth.JolokiaAgentPrincipal`. Before, the name
 (default `jolokia`). A deployment that authorizes JMX operations by the name of the principal must now allow
 `jolokia`, or set the system property `-Djolokia.jaasInternalRoleNames=JolokiaAgentPrincipal` to keep the old name.
 
+=== camel-platform-http-main - static files below a context path, and images
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `camel.server.staticEnabled=true` and a `camel.server.staticContextPath` such as `/ui`, only the index page was
+served. Now `/ui/page.html` is the file `page.html` of `camel.server.staticSourceDir`, or of the classpath. The file
+`ui/page.html` is still served too, when there is no `page.html`.
+
+A path that ends with `/` now gives the `index.html` of that directory. Before, it always gave the one of the root
+directory, which is still used when the directory has none.
+
+Images and other binary files were damaged, and are now sent unchanged.
+
 === camel-platform-http-starter - the exception of a failed route is in the HTTP server metrics and traces
 
 [.upgrade-impact-behavior]#Behavior change#
