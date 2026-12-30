@@ -137,6 +137,7 @@ class ActionsPopup {
     private final FolderBrowser sendFileBrowser = new FolderBrowser();
     private final SendMessagePopup sendMessagePopup = new SendMessagePopup();
     private final ReplayForm replayForm = new ReplayForm();
+    private final RecordForm recordForm = new RecordForm();
     private final StopAllPopup stopAllPopup;
     private final CaptionOverlay captionOverlay;
 
@@ -192,6 +193,8 @@ class ActionsPopup {
         ctx.citrusTestRuns.setAutoSelect(launchManager::autoSelect);
         ctx.messageReplays.setNotifier(this::setNotification);
         ctx.changeReplay = this::openReplay;
+        ctx.messageRecordings.setNotifier(this::setNotification);
+        ctx.recordMessages = this::recordMessages;
         ctx.onProjectOpened = docViewerPopup::closeFailureLog;
         docViewerPopup.setContext(ctx);
         folderInputPopup.setContext(ctx);
@@ -392,7 +395,8 @@ class ActionsPopup {
                 || optionsViewerPopup.isVisible()
                 || infraBrowserPopup.isVisible()
                 || mcpLogPopup.isVisible() || aiLogPopup.isVisible() || doctorPopup.isVisible()
-                || sendMessagePopup.isVisible() || replayForm.isVisible() || stopAllPopup.isVisible()
+                || sendMessagePopup.isVisible() || replayForm.isVisible() || recordForm.isVisible()
+                || stopAllPopup.isVisible()
                 || captionOverlay.isInlineMode();
     }
 
@@ -509,6 +513,7 @@ class ActionsPopup {
         doctorPopup.close();
         sendMessagePopup.close();
         replayForm.close();
+        recordForm.close();
         stopAllPopup.close();
         captionOverlay.close();
     }
@@ -526,6 +531,8 @@ class ActionsPopup {
             sendMessagePopup.handlePaste(text);
         } else if (replayForm.isVisible()) {
             replayForm.handlePaste(text);
+        } else if (recordForm.isVisible()) {
+            recordForm.handlePaste(text);
         }
     }
 
@@ -559,6 +566,13 @@ class ActionsPopup {
                 if (ctx.showReplay != null) {
                     ctx.showReplay.run();
                 }
+            }
+            return true;
+        }
+        if (recordForm.isVisible()) {
+            MessageRecordings.Request request = recordForm.handleKeyEvent(ke);
+            if (request != null) {
+                ctx.messageRecordings.start(request);
             }
             return true;
         }
@@ -978,6 +992,9 @@ class ActionsPopup {
         if (replayForm.isVisible()) {
             replayForm.render(frame, area);
         }
+        if (recordForm.isVisible()) {
+            recordForm.render(frame, area);
+        }
         if (captionOverlay.isInlineMode()) {
             captionOverlay.render(frame, area);
         }
@@ -990,6 +1007,10 @@ class ActionsPopup {
         }
         if (replayForm.isVisible()) {
             replayForm.renderFooter(spans);
+            return;
+        }
+        if (recordForm.isVisible()) {
+            recordForm.renderFooter(spans);
             return;
         }
         if (captionOverlay.isInlineMode()) {
@@ -1346,12 +1367,30 @@ class ActionsPopup {
                     true);
             return;
         }
+        MessageRecordings.Request recorded = ctx.messageRecordings.takeRecorded();
+        if (recorded != null) {
+            replayForm.recorded(recorded);
+        }
         if (replayed == null) {
             replayForm.open(info, preSelectedRouteId);
         } else {
             replayForm.open(info, replayed);
         }
         preSelectedRouteId = null;
+    }
+
+    /** Opens the form of a recording for the selected integration, or stops the recording that runs. */
+    private void recordMessages(String routeId) {
+        if (ctx.messageRecordings.running() != null) {
+            ctx.messageRecordings.stop();
+            return;
+        }
+        IntegrationInfo info = ctx.selectedPid != null ? findIntegration(ctx.selectedPid) : null;
+        if (info == null || info.phantom || info.routes.isEmpty()) {
+            setNotification(info != null && info.phantom ? info.name + " is not running" : "No routes available", true);
+            return;
+        }
+        recordForm.open(info, routeId);
     }
 
     private IntegrationInfo findIntegration(String pid) {

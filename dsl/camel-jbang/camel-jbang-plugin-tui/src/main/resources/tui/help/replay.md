@@ -5,7 +5,7 @@ answers, and what it sends to external systems, with the recording: to
 see whether a changed route still does the same. The same as
 `camel cmd replay`.
 
-Record the messages first, with their answers:
+Record the messages first: press `r` on the Inspect tab, or run
 
 ```
 camel trace shop --save=recordings/orders --route=orders --with-reply

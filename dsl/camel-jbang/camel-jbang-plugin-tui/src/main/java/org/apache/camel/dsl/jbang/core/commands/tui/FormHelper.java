@@ -16,7 +16,11 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.tui;
 
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import dev.tamboui.layout.Rect;
 import dev.tamboui.style.Overflow;
@@ -156,5 +160,63 @@ final class FormHelper {
                 target.insert(ch);
             }
         }
+    }
+
+    /** A text field with the cursor at its end. */
+    static TextInputState field(String text) {
+        TextInputState state = new TextInputState(text);
+        state.moveCursorToEnd();
+        return state;
+    }
+
+    /** The folder of an integration: the one its routes are in, else the one the TUI runs in. */
+    static Path directory(IntegrationInfo info) {
+        return Path.of(info.directory != null && !info.directory.isBlank()
+                ? info.directory : System.getProperty("user.dir"));
+    }
+
+    /** The path of a text the user typed: a relative one is in the directory; null for none, or one that is no path. */
+    static Path path(Path directory, String text) {
+        String s = text.strip();
+        if (s.isEmpty()) {
+            return null;
+        }
+        if (s.equals("~") || s.startsWith("~/")) {
+            s = System.getProperty("user.home") + s.substring(1);
+        }
+        try {
+            return directory.resolve(s).normalize();
+        } catch (InvalidPathException e) {
+            return null;
+        }
+    }
+
+    /** Picks another value of a list: the next or previous one, or the next that starts with the letter typed. */
+    static int pick(KeyEvent ke, List<String> values, int selected) {
+        String typed = typedText(ke);
+        if (values.isEmpty()) {
+            return selected;
+        }
+        if (ke.isLeft() || ke.isRight()) {
+            return Math.floorMod(selected + (ke.isRight() ? 1 : -1), values.size());
+        }
+        for (int i = 1; typed != null && i <= values.size(); i++) {
+            int next = (selected + i) % values.size();
+            if (values.get(next).toLowerCase(Locale.ROOT).startsWith(typed.toLowerCase(Locale.ROOT))) {
+                return next;
+            }
+        }
+        return selected;
+    }
+
+    /** Renders the value picked with {@link #pick}, a route, and how many there are. */
+    static void renderPick(Frame frame, Rect at, List<String> routes, int selected, boolean active) {
+        String text = routes.isEmpty() ? "(no routes)" : routes.get(selected);
+        List<Span> spans = new ArrayList<>();
+        spans.add(Span.styled(text, active ? Theme.selectionBg() : Style.EMPTY));
+        if (routes.size() > 1) {
+            spans.add(Span.styled("  ◂ ▸ " + (selected + 1) + " of " + routes.size(), Theme.muted()));
+        }
+        frame.renderWidget(Paragraph.from(Line.from(spans)), at);
     }
 }

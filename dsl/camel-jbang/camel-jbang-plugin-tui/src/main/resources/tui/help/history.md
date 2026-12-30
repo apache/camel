@@ -112,6 +112,27 @@ of each step:
 - `p` — **Properties**: Exchange-level metadata (not forwarded to endpoints, used for internal routing)
 - `v` — **Variables**: Exchange variables set during processing
 
+## Recording
+
+Press `r` to record the messages of a route, with its answers and its
+calls to external systems, to replay them after a change of the route
+(F2, **Replay Messages...**). The same as `camel trace --save
+--with-reply`.
+
+- **Route** — the route of the selected exchange (←→ picks another)
+- **Folder** — a new one named after the route; a relative one is in the
+  folder of the integration
+- **Messages** — the recording ends when it has that many
+- **Mask** — hides the values of sensitive headers, but not the data in
+  a body
+
+Message tracing is turned on for the recording when it is off, and off
+again at the end. When it is on already, the messages traced so far are
+recorded too. The bottom of the list says how many messages are
+recorded; `r` ends the recording, with the messages sent so far.
+
+The files may hold personal data and secrets: do not commit them.
+
 ## Use Cases
 
 - **Debugging routing logic**: Check which branch a `choice` or `filter` took
@@ -178,5 +199,6 @@ Press `Esc` to navigate back one route in drill-down mode.
 - `S` — reverse sort order
 - `Left/Right` — horizontal scroll (diagram or detail)
 - `PgUp/PgDn` — page scroll
+- `r` — record the messages of the route for a replay, or stop the recording
 - `f` — follow the last completed message (on) or keep the one shown (off)
 - `F5` — refresh data
