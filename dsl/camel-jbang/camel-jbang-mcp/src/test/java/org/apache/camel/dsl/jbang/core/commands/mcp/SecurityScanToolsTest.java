@@ -16,6 +16,8 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.mcp;
 
+import java.util.List;
+
 import io.quarkiverse.mcp.server.ToolCallException;
 import org.junit.jupiter.api.Test;
 
@@ -25,6 +27,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class SecurityScanToolsTest {
 
     private final SecurityScanTools tools = new SecurityScanTools();
+
+    SecurityScanToolsTest() {
+        tools.catalogService = new CatalogService();
+    }
 
     @Test
     void nullRouteThrowsException() {
@@ -501,4 +507,265 @@ class SecurityScanToolsTest {
         assertThat(result.advisoriesNote()).isNull();
     }
 
+    @Test
+    void aProducerIsNotAConsumerWithoutAHeaderFilter() {
+        // only the input of a route takes headers from outside
+        assertThat(scan("yaml", """
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - to: jetty:http://partner:8080/api
+                        - toD:
+                            uri: grpc
+                            parameters:
+                              host: partner
+                              service: Ping
+                """)).noneMatch(f -> f.category().equals("header-injection"));
+        assertThat(scan("xml", """
+                <route>
+                  <from uri="timer:tick"/>
+                  <to uri="jetty:http://partner:8080/api"/>
+                </route>
+                """)).noneMatch(f -> f.category().equals("header-injection"));
+        assertThat(scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    public void configure() {
+                        from("timer:tick")
+                            .to("jetty:http://partner:8080/api");
+                    }
+                }
+                """)).noneMatch(f -> f.category().equals("header-injection"));
+    }
+
+    @Test
+    void aRestBlockIsNotAConsumerWithoutAHeaderFilter() {
+        assertThat(scan("yaml", """
+                - rest:
+                    path: /orders
+                    get:
+                      - path: /{id}
+                        to: direct:order
+                """)).noneMatch(f -> f.category().equals("header-injection"));
+    }
+
+    @Test
+    void aConsumerWithoutAHeaderFilterIsFoundInEveryDsl() {
+        assertThat(scan("yaml", """
+                - route:
+                    from:
+                      uri: platform-http
+                      parameters:
+                        path: /orders
+                      steps:
+                        - to: jetty:http://partner:8080/api
+                """)).filteredOn(f -> f.category().equals("header-injection"))
+                .singleElement().satisfies(f -> {
+                    assertThat(f.issue()).contains("platform-http");
+                    assertThat(f.line()).isEqualTo(3);
+                });
+        assertThat(scan("xml", """
+                <routes>
+                  <route>
+                    <from uri="jetty:http://0.0.0.0:8080/api"/>
+                    <to uri="direct:a"/>
+                  </route>
+                </routes>
+                """)).filteredOn(f -> f.category().equals("header-injection"))
+                .singleElement().satisfies(f -> assertThat(f.line()).isEqualTo(3));
+        assertThat(scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    public void configure() {
+                        from("jetty:http://0.0.0.0:8080/api")
+                            .process(e -> e.getMessage().setBody("x"))
+                            .to("direct:a");
+                    }
+                }
+                """)).filteredOn(f -> f.category().equals("header-injection"))
+                .singleElement().satisfies(f -> assertThat(f.line()).isEqualTo(3));
+    }
+
+    @Test
+    void aHeaderFilterAfterAProducerOfAServerComponentCounts() {
+        // the producer is not the start of the next route
+        assertThat(scan("yaml", """
+                - route:
+                    from:
+                      uri: platform-http:/orders
+                      steps:
+                        - to: grpc:partner:9000/Ping
+                        - removeHeaders:
+                            pattern: Camel*
+                """)).noneMatch(f -> f.category().equals("header-injection"));
+    }
+
+    @Test
+    void aFixedOrParameterizedQueryIsNotAnSqlInjection() {
+        for (String query : new String[] {
+                "select * from orders", "select * from orders where id = :#id", "delete from orders where id = :#${body.id}",
+                "select * from orders where id in (:#in:${body.ids})" }) {
+            assertThat(scan("yaml", """
+                    - route:
+                        from:
+                          uri: direct:a
+                          steps:
+                            - to: "sql:%s"
+                    """.formatted(query))).as(query).noneMatch(f -> f.category().equals("sql-injection"));
+        }
+    }
+
+    @Test
+    void aQueryBuiltFromTheMessageIsAnSqlInjection() {
+        assertThat(scan("yaml", """
+                - route:
+                    from:
+                      uri: direct:a
+                      steps:
+                        - toD:
+                            uri: sql
+                            parameters:
+                              query: select * from orders where id = :#id and name = '${body}'
+                """)).filteredOn(f -> f.category().equals("sql-injection"))
+                .singleElement().satisfies(f -> assertThat(f.line()).isEqualTo(6));
+        assertThat(scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    public void configure() {
+                        from("direct:a")
+                            .to("sql:select * from orders where name = '" + System.getenv("NAME") + "'");
+                    }
+                }
+                """)).anyMatch(f -> f.category().equals("sql-injection"));
+        assertThat(scan("yaml", """
+                - route:
+                    from:
+                      uri: direct:a
+                      steps:
+                        - enrich:
+                            simple: "sql:select * from orders where name = '${body}'"
+                """)).anyMatch(f -> f.category().equals("sql-injection"));
+        assertThat(scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    public void configure() {
+                        from("direct:a")
+                            .enrich().simple("sql:select * from orders where name = '${body}'");
+                    }
+                }
+                """)).anyMatch(f -> f.category().equals("sql-injection"));
+    }
+
+    @Test
+    void aLogMessageIsNotAFilePath() {
+        assertThat(scan("yaml", """
+                - route:
+                    from:
+                      uri: direct:a
+                      steps:
+                        - log: "Read file: ${header.CamelFileName}"
+                """)).noneMatch(f -> f.category().equals("path-traversal"));
+        assertThat(scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    public void configure() {
+                        from("direct:a").log("Read file: ${header.CamelFileName}");
+                    }
+                }
+                """)).noneMatch(f -> f.category().equals("path-traversal"));
+    }
+
+    @Test
+    void aFileNameFromTheMessageIsAPathTraversal() {
+        assertThat(scan("yaml", """
+                - route:
+                    from:
+                      uri: direct:a
+                      steps:
+                        - to:
+                            uri: file:out
+                            parameters:
+                              fileName: ${header.name}
+                """)).filteredOn(f -> f.category().equals("path-traversal"))
+                .singleElement().satisfies(f -> assertThat(f.line()).isEqualTo(6));
+    }
+
+    @Test
+    void whatCannotBeReadAsARouteIsStillScannedAsText() {
+        // a fragment, and XML that the XML DSL refuses: a false finding is better than a missed one
+        assertThat(scan("java", ".to(\"sql:select * from t where a = '\" + a + \"'\")"))
+                .anyMatch(f -> f.category().equals("sql-injection"));
+        assertThat(scan("xml", """
+                <route>
+                  <from uri="jetty:http://0.0.0.0:8080/api"/>
+                  <notAStep/>
+                </route>
+                """)).anyMatch(f -> f.category().equals("header-injection") && f.line() == 2);
+        assertThat(scan("yaml", "from: jetty:http://0.0.0.0:8080/api\n  steps: ["))
+                .anyMatch(f -> f.category().equals("header-injection"));
+    }
+
+    @Test
+    void aStatementTheJavaParserDoesNotReadIsStillScannedAsText() {
+        assertThat(scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    public void configure() {
+                        from("direct:a").to("direct:b");
+                        for (String port : ports()) {
+                            from("jetty:http://0.0.0.0:" + port + "/api").to("direct:a");
+                        }
+                    }
+                }
+                """)).anyMatch(f -> f.category().equals("header-injection") && f.line() == 5);
+    }
+
+    @Test
+    void whatAJavaRouteBuilderHasOutsideItsRoutesIsStillScannedAsText() {
+        List<SecurityScanTools.Finding> findings = scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    static final String PARTNER = "jetty:http://partner:8080/api";
+                    public void configure() {
+                        errorHandler(deadLetterChannel("file:dead?fileName=${header.name}"));
+                        onException(Exception.class).to("file:failed?fileName=${header.name}");
+                        from("direct:a").to(PARTNER);
+                        api();
+                    }
+                    void api() {
+                        from("jetty:http://0.0.0.0:8080/api").to("direct:a");
+                    }
+                }
+                """);
+
+        assertThat(findings).filteredOn(f -> f.category().equals("path-traversal"))
+                .extracting(SecurityScanTools.Finding::line).containsExactly(4, 5);
+        // the constant on line 2 is the uri of a producer that was read
+        assertThat(findings).filteredOn(f -> f.category().equals("header-injection"))
+                .extracting(SecurityScanTools.Finding::line).containsExactly(10);
+    }
+
+    @Test
+    void aFindingIsReportedOnce() {
+        // the uri is read, and its unknown argument is a part that was not read
+        assertThat(scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    public void configure() {
+                        from("direct:a").toF("sql:select * from t where a = '%s'", name());
+                    }
+                }
+                """)).filteredOn(f -> f.category().equals("sql-injection")).hasSize(1);
+        // the uri is on the line after the last step
+        assertThat(scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    public void configure() {
+                        from("direct:a")
+                            .toD(
+                                "sql:select * from t where a = '${body}'");
+                        from("direct:b")
+                            .to(
+                                "sql:select * from t");
+                    }
+                }
+                """)).filteredOn(f -> f.category().equals("sql-injection"))
+                .singleElement().satisfies(f -> assertThat(f.line()).isEqualTo(4));
+    }
+
+    private List<SecurityScanTools.Finding> scan(String format, String route) {
+        return tools.camel_security_scan(route, format, null, null, null, null).findings();
+    }
 }
