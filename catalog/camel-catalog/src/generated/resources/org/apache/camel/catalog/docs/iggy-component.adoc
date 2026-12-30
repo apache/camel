@@ -54,6 +54,35 @@ include::partial$component-options-links.adoc[]
 
 // endpoint options: END
 
+[summary="host, port, username and password in application.properties, always needed; tlsEnabled; IggyMissingCredentialsException, INVALID_CREDENTIALS",summary-hash=9449d8a3]
+== Connect and log in
+
+Set the server and the login once, in `application.properties`. All endpoints use them:
+
+[source,properties]
+----
+camel.component.iggy.host = iggy.example.com
+camel.component.iggy.port = 8090
+camel.component.iggy.username = orders
+camel.component.iggy.password = {{env:IGGY_PASSWORD}}
+----
+
+Iggy always needs a login. For TLS, set `tlsEnabled` to `true`. When the certificate comes from a private authority, give its certificate as a PEM file with
+`tlsCertificatePath`.
+
+A route with a wrong login does not start:
+
+[cols="1,1",options="header"]
+|===
+| The error has | It means
+
+| `IggyMissingCredentialsException`
+| There is no user name or password.
+
+| `INVALID_CREDENTIALS`
+| The user name or password is wrong.
+|===
+
 [summary="Producer sends byte[], InputStream, ByteBuffer, file as bytes, others as UTF-8 text; List as one message each; consumer sets a byte[] body",summary-hash=fc5d40da]
 == Message body
 

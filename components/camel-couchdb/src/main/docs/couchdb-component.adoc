@@ -63,6 +63,58 @@ remove the `CamelCouchDbMethod` header: the producer then saves the change as a 
 route back to the database that the consumer reads, each such save is a new change in turn, so that route writes
 without end.
 
+[summary="username and password on the endpoint, none on the component; Java, XML and YAML; createDatabase needs a server admin; UnauthorizedException",summary-hash=c1873851]
+== Connect and log in
+
+The login is on the endpoint. The component has no options for it. Keep the values in `application.properties`, and refer to them:
+
+[source,properties]
+----
+couchdb.username = orders
+couchdb.password = {{env:COUCHDB_PASSWORD}}
+----
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:save")
+    .to("couchdb:http://couchdb.example.com:5984/orders?username={{couchdb.username}}&password=RAW({{couchdb.password}})");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:save"/>
+    <to uri="couchdb:http://couchdb.example.com:5984/orders?username={{couchdb.username}}&amp;password=RAW({{couchdb.password}})"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:save
+      steps:
+        - to:
+            uri: couchdb:http://couchdb.example.com:5984/orders
+            parameters:
+              username: "{{couchdb.username}}"
+              password: "{{couchdb.password}}"
+----
+====
+
+For TLS, use `couchdb:https://`.
+
+With a wrong login, the route does not start: `UnauthorizedException: unauthorized: Name or password is incorrect`. The text `You are not a server admin` means
+that `createDatabase` is on, and that the user (or no user) may not create a database.
+
 [summary="Body as JSON String, JsonElement or Cloudant Document, no arrays; CamelCouchDbId and CamelCouchDbRev after save; GET; consumer body is the change",summary-hash=05c124f0]
 == Message Body
 
