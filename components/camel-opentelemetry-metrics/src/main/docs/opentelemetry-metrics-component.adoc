@@ -7,33 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: monitoring
 
 The OpenTelemetry Metrics component allows the collection of various metrics directly from Camel routes.
 Supported metric types are xref:#OpenTelemetryComponent-counter[counter], xref:#OpenTelemetryComponent-summary[summary],
 and xref:#OpenTelemetryComponent-timer[timer].
 
-To get started, Maven users need to add the following dependency to their `pom.xml` for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-opentelemetry-metrics</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="opentelemetry-metrics: with counter, summary or timer and a metric name; the tables of options and headers",summary-hash=d6d66da7]
+[summary="opentelemetry-metrics: with counter, summary or timer and a metric name; the tables of options and headers",summary-hash=7efd6e9f]
 == URI format
 
 ----
 opentelemetry-metrics:[ counter | summary | timer ]:metricname[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="Producer usage: meters, counter, distribution summary and timer, event notifiers, route policy, message history factory",summary-hash=e3b0c442]
 == Usage

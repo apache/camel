@@ -7,23 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: database,ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: weaviate
 
 The Weaviate Component provides support for interacting with the https://weaviate.io/[weaviate Vector Database].
 
-include::partial$maven-dependencies.adoc[]
+include::partial$component-facts.adoc[]
 
-[summary="weaviate:collection names a Weaviate collection of objects with properties and a vector; the tables of options and headers",summary-hash=891ac8c2]
+[summary="weaviate:collection names a Weaviate collection of objects with properties and a vector; the tables of options and headers",summary-hash=82e3bfc7]
 == URI format
 
 ----
 weaviate:collection[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *collection* is the name of a Weaviate collection: a set of objects, each with properties and a vector.
 

@@ -7,11 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: security,transformation
 
 With this Apache Camel component, you can generate and validate XML
 signatures as described in the W3C standard
@@ -35,19 +31,7 @@ We also provide support for *XAdES-BES/EPES* for the
 signer endpoint; see subsection "XAdES-BES/EPES for the Signer
 Endpoint".
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-xmlsecurity</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
+include::partial$component-facts.adoc[]
 
 [summary="Enveloped, enveloping and detached signatures: the generated Signature structures with Reference, Transform, KeyInfo and Object elements",summary-hash=f3b8a449]
 == XML Signature Wrapping Modes
@@ -156,7 +140,7 @@ Elements):
 
  
 
-[summary="xmlsecurity-sign and xmlsecurity-verify URIs with a free name; signer outputs the signature, verifier extracts the original content",summary-hash=04663c24]
+[summary="xmlsecurity-sign and xmlsecurity-verify URIs with a free name; signer outputs the signature, verifier extracts the original content",summary-hash=e138db36]
 == URI Format
 
 The camel component consists of two endpoints which have the following
@@ -166,6 +150,8 @@ URI format:
 xmlsecurity-sign:name[?options]
 xmlsecurity-verify:name[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 * With the signer endpoint, you can generate a XML signature for the
 body of the in-message which can be either a XML document or a plain

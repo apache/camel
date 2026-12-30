@@ -7,35 +7,23 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,monitoring
 //Manually maintained attributes
 :group: Alibaba Cloud
 
-*Since Camel {since}*
-
-*{component-header}*
-
 The Alibaba Cloud Simple Log Service (SLS) component allows you to write logs, query logs and list log stores.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-alibaba-sls</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The alibaba-sls:operation URI form; the tables of component options, endpoint options and headers",summary-hash=e8399f56]
+[summary="The alibaba-sls:operation URI form; the tables of component options, endpoint options and headers",summary-hash=d606d835]
 == URI format
 
 [source]
 ----
 alibaba-sls:operation[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="Operations putLogs, getLogs and listLogStores, and producer examples for each in Java and YAML",summary-hash=e3b0c442]
 == Usage

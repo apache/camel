@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: http,networking
 
 The Undertow component provides HTTP and WebSocket based endpoints for consuming
 and producing HTTP/WebSocket requests.
@@ -23,20 +20,9 @@ Since the component also supports WebSocket
 connections, it can serve as a drop-in replacement for the Camel websocket
 component or atmosphere-websocket component.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-undertow</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="undertow:http, https, ws and wss URIs; https and wss need sslContextParameters or useGlobalSslContextParameters; shared host and port; options tables",summary-hash=eac1cd63]
+[summary="undertow:http, https, ws and wss URIs; https and wss need sslContextParameters or useGlobalSslContextParameters; shared host and port; options tables",summary-hash=0fa02516]
 == URI format
 
 .HTTP
@@ -50,6 +36,8 @@ undertow:https://hostname[:port][/resourceUri][?options]
 undertow:ws://hostname[:port][/resourceUri][?options]
 undertow:wss://hostname[:port][/resourceUri][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 A consumer or a WebSocket producer with an `https` or `wss` URI needs an SSL configuration: the
 `sslContextParameters` option of the endpoint or of the component, or `useGlobalSslContextParameters=true` with

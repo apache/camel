@@ -7,23 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
 
-*Since Camel {since}*
-
-*{component-header}*
-
 The LangChain4j embeddings component provides support for compute embeddings using https://docs.langchain4j.dev/[LangChain4j] embeddings.
 
-include::partial$maven-dependencies.adoc[]
+include::partial$component-facts.adoc[]
 
-[summary="The langchain4j-embeddings URI with an embeddingId naming the endpoint; the tables of options and headers",summary-hash=44181515]
+[summary="The langchain4j-embeddings URI with an embeddingId naming the endpoint; the tables of options and headers",summary-hash=a9b886bb]
 == URI format
 
 ----
 langchain4j-embeddings:embeddingId[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *embeddingId* can be any string to uniquely identify the endpoint
 

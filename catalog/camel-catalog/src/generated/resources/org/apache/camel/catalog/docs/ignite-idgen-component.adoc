@@ -7,18 +7,20 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cache,clustering
 //Manually maintained attributes
 :group: Ignite
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: ignite
 
 The Ignite ID Generator endpoint is one of camel-ignite endpoints that allow you to interact with https://apacheignite.readme.io/docs/id-generator[Ignite Atomic Sequences and ID Generators].
 
 `ADD_AND_GET` and `GET_AND_ADD` add the number in the body to the sequence, and fail without a body.
 The other operations do not use the body.
 The operation is the `operation` option, or the `CamelIgniteIdGenOperation` header; without either, the producer fails.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="An Ignite node via ignite-configuration in application.properties, --add-opens on Java 17; YAML INCREMENT_AND_GET on a sequence with initialValue",summary-hash=641cea13]
 == Usage

@@ -8,10 +8,7 @@
 :tabs-sync-option:
 :component-header: Only consumer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,scheduling
 
 The Scheduler component is used to generate message exchanges when a
 scheduler fires. This component is similar to the
@@ -21,12 +18,16 @@ JDK `ScheduledExecutorService`, whereas the timer uses a JDK `Timer`.
 
 You can only consume events from this endpoint.
 
-[summary="scheduler:name URI; endpoints with the same name share one thread pool; the body is null; the tables of options and headers",summary-hash=ba770c13]
+include::partial$component-facts.adoc[]
+
+[summary="scheduler:name URI; endpoints with the same name share one thread pool; the body is null; the tables of options and headers",summary-hash=bbf05b11]
 == URI format
 
 ----
 scheduler:name[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `name` is the name of the scheduler, which is created and shared
 across endpoints. So if you use the same name for all your scheduler

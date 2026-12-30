@@ -34,6 +34,7 @@
 
     <properties>
         <firstVersion>3.15.0</firstVersion>
+        <label>cloud,messaging</label>
     </properties>
 
     <dependencies>

@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,file
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: aws s3
 
 The AWS2 S3 component supports storing and retrieving objects from/to
 https://aws.amazon.com/s3[Amazon's S3] service.
@@ -23,19 +21,18 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon S3. More information is available at
 https://aws.amazon.com/s3[Amazon S3].
 
-[summary="The aws2-s3://bucketNameOrArn URI; options, headers; requires amazonS3Client in the registry or accessKey and secretKey",summary-hash=ea557bc3]
+include::partial$component-facts.adoc[]
+
+[summary="The aws2-s3://bucketNameOrArn URI; options, headers; requires amazonS3Client in the registry or accessKey and secretKey",summary-hash=5b6b3a00]
 == URI Format
 
 ----
 aws2-s3://bucketNameOrArn[?options]
 ----
 
+include::partial$component-options-links.adoc[]
+
 The bucket will be created if it doesn't already exist.
-
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
 
 Required S3 component options
 
@@ -451,7 +448,7 @@ configuration.setUriEndpointOverride("http://ecs1.emc.com:9020");
 
 For more details see https://www.dell.com/support/manuals/en-us/ecs-appliance-/ecs_pub_data_access_guide_3_3_to_3_6/using-the-java-amazon-sdk?guid=guid-149be134-6938-4cd7-9503-cf3ca9d23261&lang=en-us[their documentation].
 
-[summary="Links to the Producer Operations, Streaming Upload and Consumer Examples pages",summary-hash=c7bf2b1f]
+[summary="Links to the Producer Operations, Streaming Upload and Consumer Examples pages",summary-hash=74dac17f]
 == Sub-Pages
 
 For more details on specific features, see:
@@ -459,24 +456,6 @@ For more details on specific features, see:
 * xref:others:aws2-s3-producer-operations.adoc[Producer Operations] - All producer operation examples with minimum IAM permissions
 * xref:others:aws2-s3-streaming.adoc[Streaming Upload] - Streaming upload mode, naming strategies, and timestamp grouping
 * xref:others:aws2-s3-consumer-examples.adoc[Consumer Examples] - Consumer patterns including prefix filtering, polling strategies, and done files
-
-[summary="The camel-aws2-s3 Maven dependency for pom.xml",summary-hash=6e6c01c4]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-s3</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

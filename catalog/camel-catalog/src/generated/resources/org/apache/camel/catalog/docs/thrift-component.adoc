@@ -7,34 +7,21 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: rpc,transformation
 
 The Thrift component allows you to call or expose Remote Procedure Call (RPC) services
 using https://thrift.apache.org/[Apache Thrift] binary communication protocol and serialization mechanism.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-thrift</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="thrift://host:port/service URI; the tables of options and headers",summary-hash=bc8526a9]
+[summary="thrift://host:port/service URI; the tables of options and headers",summary-hash=20f03aaa]
 == URI format
 
 ----
 thrift://host:port/service[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="Parameters as a List body with all types (struct, binary, list, set, map); one argument as plain body; consumer result body and TApplicationException",summary-hash=2eee1412]
 == Thrift method parameters mapping

@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,messaging
 //Manually maintained attributes
 :group: Azure
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: azure storage-queue
 
 The Azure Storage Queue component supports storing and retrieving the messages to/from
 https://azure.microsoft.com/services/storage/queues/[Azure Storage Queue] service using *Azure APIs v12*. However, in the case of versions above v12,
@@ -23,26 +21,17 @@ Prerequisites
 You must have a valid Windows Azure Storage account. More information is available at
 https://docs.microsoft.com/azure/[Azure Documentation Portal].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-azure-storage-queue</artifactId>
-    <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="accountName and queueName rules per consumer/producer; queue must exist unless createQueue=true; credentialType options; options tables",summary-hash=2fc53314]
+[summary="accountName and queueName rules per consumer/producer; queue must exist unless createQueue=true; credentialType options; options tables",summary-hash=0e4a1c44]
 == URI Format
 
 [source,text]
 ----
 azure-storage-queue://accountName[/queueName][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 In the case of consumer, `accountName` and `queueName` are required.
 
@@ -53,9 +42,6 @@ The queue is not created by the consumer or by most producer operations: they ne
 `sendMessage` with `createQueue=true` (or the `CamelAzureStorageQueueCreateQueue` header) creates the queue if it
 does not exist, and the `createQueue` operation creates it on request. When the queue of a consumer does not exist,
 the consumer logs a WARN once and receives no messages until the queue is created.
-
-You can append query options to the URI in the following format: `?options=value&option2=value&...`
-
 
 *Required information options:*
 

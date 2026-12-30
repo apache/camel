@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,messaging
 //Manually maintained attributes
 :group: Google
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: google bigquery
 
 The Google BigQuery SQL component provides access
 to https://cloud.google.com/bigquery/[Cloud BigQuery Infrastructure] via
@@ -21,19 +19,7 @@ the https://developers.google.com/apis-explorer/#p/bigquery/v2/bigquery.jobs.que
 The current implementation supports only standard SQL
 https://cloud.google.com/bigquery/docs/reference/standard-sql/dml-syntax[DML queries].
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-google-bigquery</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
-</dependency>
-
-----
+include::partial$component-facts.adoc[]
 
 [[GoogleBigQuery-AuthenticationConfiguration]]
 
@@ -71,12 +57,14 @@ Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
-[summary="google-bigquery-sql://project-id:query, queries from classpath: or file, component projectId default; the tables of options and headers",summary-hash=4f3afbfb]
+[summary="google-bigquery-sql://project-id:query, queries from classpath: or file, component projectId default; the tables of options and headers",summary-hash=522f8cd4]
 == URI Format
 
 ----
 google-bigquery-sql://project-id:query?[options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Examples:
 ----

@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,messaging
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: aws transcribe
 
 The AWS2 Transcribe component supports Automatically convert speech to text
 https://aws.amazon.com/transcribe/[AWS Transcribe] 
@@ -23,17 +21,16 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Transcribe. More information is available at
 https://aws.amazon.com/transcribe/[Amazon Transcribe].
 
-[summary="The aws2-transcribe://label URI with query options; tables of options and headers; transcribeClient or accessKey and secretKey required",summary-hash=ba856f09]
+include::partial$component-facts.adoc[]
+
+[summary="The aws2-transcribe://label URI with query options; tables of options and headers; transcribeClient or accessKey and secretKey required",summary-hash=9b639130]
 == URI Format
 
 -------------------------
 aws2-transcribe://label[?options]
 -------------------------
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 Required Transcribe component options
 
@@ -67,7 +64,7 @@ Without any of these options, the component itself reads the Java system propert
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
-[summary="YAML route for startTranscriptionJob on an S3 mp3, job set by CamelAwsTranscribeTranscriptionJobName, LanguageCode, MediaFormat, MediaUri headers",summary-hash=67800180]
+[summary="YAML route for startTranscriptionJob on an S3 mp3, job set by CamelAwsTranscribeTranscriptionJobName, LanguageCode, MediaFormat, MediaUri headers",summary-hash=f3a96b71]
 === Example
 
 The following route starts a transcription job for an audio file in S3. The job comes from the headers:
@@ -106,24 +103,6 @@ The following route starts a transcription job for an audio file in S3. The job 
               accessKey: "{{aws.access-key}}"
               secretKey: "{{aws.secret-key}}"
 ----
-
-[summary="The camel-aws2-transcribe Maven dependency for pom.xml",summary-hash=7c8997fa]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
----------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-transcribe</artifactId>
-    <version>${camel-version}</version>
-</dependency>
----------------------------------------
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,serverless
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: aws lambda
 
 The AWS2 Lambda component supports create, get, list, delete, and invoke
 https://aws.amazon.com/lambda/[AWS Lambda] functions.
@@ -25,17 +23,16 @@ https://aws.amazon.com/lambda/[AWS Lambda].
 
 When creating a Lambda function, you need to specify an IAM role which has at least the AWSLambdaBasicExecuteRole policy attached.
 
-[summary="aws2-lambda://functionName; the options and headers tables; awsLambdaClient in the registry or accessKey and secretKey are required",summary-hash=d8cd59a5]
+include::partial$component-facts.adoc[]
+
+[summary="aws2-lambda://functionName; the options and headers tables; awsLambdaClient in the registry or accessKey and secretKey are required",summary-hash=485abed3]
 == URI Format
 
 ----
 aws2-lambda://functionName[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 Required Lambda component options
 
@@ -882,7 +879,7 @@ from("direct:createFunctionUrlWithCors")
     .to("mock:result");
 ----
 
-[summary="pojoRequest=true sends an AWS SDK request such as GetFunctionRequest from the body, instead of headers and options",summary-hash=88ce6a3c]
+[summary="pojoRequest=true sends an AWS SDK request such as GetFunctionRequest from the body, instead of headers and options",summary-hash=94f34b3e]
 == Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
@@ -899,24 +896,6 @@ from("direct:getFunction")
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
 
-
-[summary="Maven dependency org.apache.camel:camel-aws2-lambda for pom.xml",summary-hash=4a7ab5f1]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-lambda</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

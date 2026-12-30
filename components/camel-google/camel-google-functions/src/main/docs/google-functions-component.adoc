@@ -7,29 +7,14 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud
 //Manually maintained attributes
 :group: Google
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Google Functions component provides access to https://cloud.google.com/functions/[Google Cloud Functions] via
 the https://github.com/googleapis/java-functions[Google Cloud Functions Client for Java].
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-google-functions</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
-</dependency>
-
-----
+include::partial$component-facts.adoc[]
 
 [[GoogleFunctions-AuthenticationConfiguration]]
 
@@ -125,15 +110,14 @@ Actions), or service account impersonation, is not exposed as an endpoint option
 components.
 
 
-[summary="The google-functions://functionName form with project, location, operation, serviceAccountKey; Java, XML, YAML; the options and headers tables",summary-hash=19100e38]
+[summary="The google-functions://functionName form with project, location, operation, serviceAccountKey; Java, XML, YAML; the options and headers tables",summary-hash=5e1c2b34]
 == URI Format
 
 ----
 google-functions://functionName[?options]
 ----
 
-You can append query options to the URI in the following format,
-`?options=value&option2=value&...`
+include::partial$component-options-links.adoc[]
 
 For example, to call the function `myCamelFunction` from the project `myProject` and location `us-central1`, use the following snippet:
 

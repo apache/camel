@@ -7,13 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,database
 //Manually maintained attributes
 :group: Azure
-
-*Since Camel {since}*
-
-*{component-header}*
-
+:infra: azure cosmos-db
 
 https://azure.microsoft.com/en-us/services/cosmos-db/[Azure Cosmos DB] is Microsoft's globally distributed, multimodel database service for operational and analytics
 workloads. It offers multi-mastering feature by automatically scaling throughput, compute, and storage. This
@@ -24,25 +21,17 @@ Prerequisites
 You must have a valid Azure Cosmos DB account. More information is available at
 https://docs.microsoft.com/azure/[Azure Documentation Portal].
 
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-azure-cosmosdb</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-
-[summary="azure-cosmosdb://databaseName/containerName URI; which names the consumer and each producer operation level need; tables of options and headers",summary-hash=7b40d28f]
+[summary="azure-cosmosdb://databaseName/containerName URI; which names the consumer and each producer operation level need; tables of options and headers",summary-hash=2c9a6abe]
 == URI Format
 
 [source,text]
 ----
 azure-cosmosdb://[databaseName][/containerName][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 In case of the consumer, `databaseName`, `containerName` are required, In case of the producer, it depends on the operation that being
 requested, for example if operation is on a database level, e.b: deleteDatabase, only `databaseName` is required, but in case

@@ -8,10 +8,7 @@
 :deprecated: *deprecated*
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud
 
 [NOTE]
 ====
@@ -41,24 +38,16 @@ The component supports configuring HTTP connection parameters and
 headers for OData service connection. This allows configuring use of
 SSL, OAuth2.0, etc. as required by the target OData service. 
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-olingo2</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-[summary="olingo2://endpoint/resource-path URI; tables of options and headers; strip Camel-prefixed headers such as removeHeaders(Camel*) from untrusted senders",summary-hash=06d8a143]
+[summary="olingo2://endpoint/resource-path URI; tables of options and headers; strip Camel-prefixed headers such as removeHeaders(Camel*) from untrusted senders",summary-hash=5dc334bf]
 == URI format
 
 ----
 olingo2://endpoint/<resource-path>?[options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [NOTE]
 ====

@@ -8,12 +8,9 @@
 :deprecated: *deprecated*
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai,cloud
 //Manually maintained attributes
 :group: IBM
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The IBM Watson Language component provides natural language understanding capabilities using
 https://www.ibm.com/cloud/watson-natural-language-understanding[IBM Watson Natural Language Understanding].
@@ -22,19 +19,18 @@ Prerequisites
 
 You must have a valid IBM Cloud account and have provisioned a Watson Natural Language Understanding service instance.
 
-[summary="The ibm-watson-language:label URI with a logical endpoint name; tables of options and headers; apiKey required, serviceUrl optional",summary-hash=86f41773]
+include::partial$component-facts.adoc[]
+
+[summary="The ibm-watson-language:label URI with a logical endpoint name; tables of options and headers; apiKey required, serviceUrl optional",summary-hash=b7a06b4a]
 == URI Format
 
 ------------------------------
 ibm-watson-language:label[?options]
 ------------------------------
 
+include::partial$component-options-links.adoc[]
+
 Where `label` is a logical name for the endpoint.
-
-You can append query options to the URI in the following format:
-
-`?option1=value&option2=value&...`
-
 
 Required IBM Watson Language component options
 
@@ -331,7 +327,7 @@ YAML::
 --------------------------------------------------------------------------------
 ====
 
-[summary="serviceUrl for a regional Watson endpoint such as us-south; Java and YAML",summary-hash=a4db31d1]
+[summary="serviceUrl for a regional Watson endpoint such as us-south; Java and YAML",summary-hash=2c0cdfb7]
 === Custom Service URL
 
 If your Watson service is in a specific region, specify the service URL:
@@ -362,25 +358,6 @@ YAML::
               operation: analyzeText
 --------------------------------------------------------------------------------
 ====
-
-[summary="The camel-ibm-watson-language Maven dependency for pom.xml",summary-hash=e59ba157]
-== Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-*pom.xml*
-
-[source,xml]
----------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ibm-watson-language</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
----------------------------------------
-
-where `x.x.x` is the version number of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

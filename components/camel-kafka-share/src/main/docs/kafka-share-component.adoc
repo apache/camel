@@ -7,10 +7,9 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
+//Manually maintained attributes
+:infra: kafka
 
 The Kafka Share component consumes the records of http://kafka.apache.org/[Apache Kafka] topics through a
 https://cwiki.apache.org/confluence/display/KAFKA/KIP-932%3A+Queues+for+Kafka[share group] (KIP-932, Queues for Kafka).
@@ -24,25 +23,16 @@ The consumers of a share group work through the records of a topic like a queue:
 A share group has no offsets to commit or seek, no ordering guarantee, no transactions and no topic patterns. Use the
 xref:kafka-component.adoc[Kafka] component to produce records, and to consume them in order with a consumer group.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-kafka-share</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="kafka-share:topic with a comma-separated topic list and the required groupId share group name; the options and headers tables",summary-hash=cabf233b]
+[summary="kafka-share:topic with a comma-separated topic list and the required groupId share group name; the options and headers tables",summary-hash=fd531543]
 == URI format
 
 ----
 kafka-share:topic[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The topic can be a comma-separated list of topics. The `groupId` option, the name of the share group, is required.
 

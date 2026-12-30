@@ -6,7 +6,7 @@
     "description": "Evaluates a Python expression",
     "deprecated": false,
     "firstVersion": "3.19.0",
-    "label": "language,python",
+    "label": "language,python,script",
     "javaType": "org.apache.camel.language.python.PythonLanguage",
     "supportLevel": "Experimental",
     "groupId": "org.apache.camel",

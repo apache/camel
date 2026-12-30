@@ -7,28 +7,15 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud
 //Manually maintained attributes
 :group: Google
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: google storage
 
 The Google Storage component provides access to https://cloud.google.com/storage/[Google Cloud Storage] via
 the https://github.com/googleapis/java-storage[Google java storage library].
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-google-storage</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 [[GoogleStorage-AuthenticationConfiguration]]
 
@@ -81,16 +68,16 @@ String endpoint = "google-storage://myCamelBucket?useWorkloadIdentityFederation=
 ----
 
 
-[summary="google-storage://bucketNameOrArn with options; bucket created by default; read hello.txt with objectName; Java, XML, YAML; options tables",summary-hash=69214b8a]
+[summary="google-storage://bucketNameOrArn with options; bucket created by default; read hello.txt with objectName; Java, XML, YAML; options tables",summary-hash=585d38be]
 == URI Format
 
 ----
 google-storage://bucketNameOrArn?[options]
 ----
 
-By default, the bucket will be created if it doesn't already exist.
-You can append query options to the URI in the following format: `?options=value&option2=value&...`
+include::partial$component-options-links.adoc[]
 
+By default, the bucket will be created if it doesn't already exist.
 For example, to read file `hello.txt` from bucket `myCamelBucket`, use the following snippet:
 
 [tabs]

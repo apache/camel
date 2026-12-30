@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,database
 //Manually maintained attributes
 :group: IBM
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The IBM watsonx.data component provides integration with
 https://www.ibm.com/products/watsonx-data[IBM watsonx.data], an open lakehouse platform for data
@@ -20,6 +17,8 @@ analytics and AI workloads. It allows you to manage catalogs, schemas, tables, q
 storage registrations programmatically.
 
 This component is built on top of the https://github.com/IBM/watsonxdata-java-sdk[IBM watsonx.data Java SDK].
+
+include::partial$component-facts.adoc[]
 
 [summary="An IBM Cloud account with watsonx.data access, an IBM Cloud API key and the watsonx.data service URL of your region",summary-hash=d516c5d4]
 == Prerequisites
@@ -32,12 +31,14 @@ To use this component, you need:
 * An IBM Cloud API key
 * The watsonx.data service URL for your region
 
-[summary="ibm-watsonx-data:label, where label is a logical endpoint name; the tables of options and headers",summary-hash=f46da5a8]
+[summary="ibm-watsonx-data:label, where label is a logical endpoint name; the tables of options and headers",summary-hash=640b1797]
 == URI Format
 
 ----
 ibm-watsonx-data:label[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `label` is a logical name for the endpoint.
 

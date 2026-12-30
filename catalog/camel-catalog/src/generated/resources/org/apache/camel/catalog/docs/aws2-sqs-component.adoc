@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,messaging
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: aws sqs
 
 The AWS2 SQS component supports sending and receiving messages to
 https://aws.amazon.com/sqs[Amazon's SQS] service.
@@ -23,19 +21,18 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon SQS. More information is available at
 https://aws.amazon.com/sqs[Amazon SQS].
 
-[summary="The aws2-sqs://queueNameOrArn URI; autoCreateQueue; options, headers; requires amazonSQSClient or accessKey and secretKey",summary-hash=c5f0b963]
+include::partial$component-facts.adoc[]
+
+[summary="The aws2-sqs://queueNameOrArn URI; autoCreateQueue; options, headers; requires amazonSQSClient or accessKey and secretKey",summary-hash=ea809797]
 == URI Format
 
 ----
 aws2-sqs://queueNameOrArn[?options]
 ----
 
+include::partial$component-options-links.adoc[]
+
 The endpoint creates the queue only when the `autoCreateQueue` option is true.
-
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
 
 Required SQS component options
 
@@ -638,7 +635,7 @@ With a policy that grants only the sending actions, the check is DOWN with an `A
 sends messages. Either grant `sqs:GetQueueAttributes` as well, or disable the check on the component, for example with
 `camel.component.aws2-sqs.healthCheckProducerEnabled=false`.
 
-[summary=".fifo queues need messageGroupIdStrategy: useConstant, useExchangeId, usePropertyValue with CamelAwsMessageGroupId; Java, XML, YAML",summary-hash=59fa1f95]
+[summary=".fifo queues need messageGroupIdStrategy: useConstant, useExchangeId, usePropertyValue with CamelAwsMessageGroupId; Java, XML, YAML",summary-hash=8782368e]
 === FIFO queues and the message group id
 
 A queue whose name ends with `.fifo` is a FIFO queue, and every message sent to it needs a message group id.
@@ -694,24 +691,6 @@ YAML::
               messageGroupIdStrategy: usePropertyValue
 ----
 ====
-
-[summary="The camel-aws2-sqs Maven dependency for pom.xml",summary-hash=5819a63a]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-sqs</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

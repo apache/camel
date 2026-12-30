@@ -7,23 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: database,ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: milvus
 
 The Milvus Component provides support for interacting with the https://milvus.io/[Milvus Vector Database].
 
-include::partial$maven-dependencies.adoc[]
+include::partial$component-facts.adoc[]
 
-[summary="milvus:collection URI; action option or CamelMilvusAction header, which wins; collection loaded before SEARCH, QUERY, DELETE; options and headers",summary-hash=e65a45a8]
+[summary="milvus:collection URI; action option or CamelMilvusAction header, which wins; collection loaded before SEARCH, QUERY, DELETE; options and headers",summary-hash=b6d2c8bf]
 == URI format
 
 ----
 milvus:collection[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *collection* represents a named set of points (vectors with a payload) defined in your database.
 

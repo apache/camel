@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,management
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: aws iam
 
 The AWS2 IAM component supports create, run, start, stop and terminate
 https://aws.amazon.com/iam/[AWS IAM] instances.
@@ -23,17 +21,16 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon IAM. More information is available at
 https://aws.amazon.com/iam/[Amazon IAM].
 
+include::partial$component-facts.adoc[]
 
-[summary="aws2-iam://label URI; works on the aws-global region (the default); tables of options and headers; iamClient or accessKey and secretKey required",summary-hash=5f0a01a3]
+[summary="aws2-iam://label URI; works on the aws-global region (the default); tables of options and headers; iamClient or accessKey and secretKey required",summary-hash=bd70aa3c]
 == URI Format
 
 ----
 aws2-iam://label[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
+include::partial$component-options-links.adoc[]
 
 [NOTE]
 ====
@@ -1394,7 +1391,7 @@ YAML::
 ----
 ====
 
-[summary="pojoRequest=true: send an AWS SDK request such as CreateUserRequest as the body instead of headers (Java only)",summary-hash=4e35bc41]
+[summary="pojoRequest=true: send an AWS SDK request such as CreateUserRequest as the body instead of headers (Java only)",summary-hash=97600266]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as a body.
@@ -1410,24 +1407,6 @@ from("direct:createUser")
 ----
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
-
-[summary="Maven dependency camel-aws2-iam for pom.xml",summary-hash=743702dd]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-iam</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

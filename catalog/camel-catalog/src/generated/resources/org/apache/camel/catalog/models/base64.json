@@ -6,7 +6,7 @@
     "description": "Encode and decode data using Base64",
     "deprecated": false,
     "firstVersion": "2.11.0",
-    "label": "dataformat,transformation",
+    "label": "dataformat,transformation,encoding",
     "javaType": "org.apache.camel.model.dataformat.Base64DataFormat",
     "abstract": false,
     "input": false,

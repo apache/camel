@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: saas
 
 The SAP Netweaver integrates with the
 http://scn.sap.com/community/developer-center/netweaver-gateway[SAP
@@ -18,20 +15,9 @@ NetWeaver Gateway] using HTTP transports.
 
 This camel component supports only producer endpoints.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-sap-netweaver</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The sap-netweaver:https://host:port/path URI with username and password parameters",summary-hash=6298ad6f]
+[summary="The sap-netweaver:https://host:port/path URI with username and password parameters",summary-hash=24663208]
 == URI format
 
 The URI scheme for a sap netweaver gateway component is as follows
@@ -39,6 +25,8 @@ The URI scheme for a sap netweaver gateway component is as follows
 ----
 sap-netweaver:https://host:8080/path?username=foo&password=secret
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="An account on the SAP NetWeaver system (SAP demo setup), basic authentication; the tables of options and headers",summary-hash=70de68f1]
 == Prerequisites

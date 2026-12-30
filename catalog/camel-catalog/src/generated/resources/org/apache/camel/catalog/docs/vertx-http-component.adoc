@@ -7,33 +7,20 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: http
 
 The https://vertx.io/[Vert.x] HTTP component provides the capability to produce messages to HTTP endpoints via the https://vertx.io/docs/vertx-web-client/java/[Vert.x Web Client].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-vertx-http</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The vertx-http:hostname[:port][/resourceUri] URI; the tables of component and endpoint options and headers",summary-hash=7f1b7b91]
+[summary="The vertx-http:hostname[:port][/resourceUri] URI; the tables of component and endpoint options and headers",summary-hash=b954897c]
 == URI format
 
 ----
 vertx-http:hostname[:port][/resourceUri][?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="Send a request to vertx-http:https://camel.apache.org; override the URI with Exchange.HTTP_URI and Exchange.HTTP_PATH; Java, XML, YAML",summary-hash=f5a27aa7]
 == Usage

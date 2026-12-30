@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,ai
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AWS2 Comprehend component supports natural language processing (NLP) operations using
 https://aws.amazon.com/comprehend/[AWS Comprehend]. It provides capabilities such as:
@@ -32,17 +29,16 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Comprehend. More information is available at
 https://aws.amazon.com/comprehend/[Amazon Comprehend].
 
-[summary="The aws2-comprehend://label URI and query options; tables of options and headers; needs comprehendClient in the Registry or accessKey and secretKey",summary-hash=a0ae425a]
+include::partial$component-facts.adoc[]
+
+[summary="The aws2-comprehend://label URI and query options; tables of options and headers; needs comprehendClient in the Registry or accessKey and secretKey",summary-hash=d1aecb5f]
 == URI Format
 
 ----
 aws2-comprehend://label[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 Required Comprehend component options
 
@@ -666,7 +662,7 @@ from("direct:moderateContent")
             .to("direct:approveContent");
 ----
 
-[summary="Java pipeline from Kafka: detectSentiment and detectKeyPhrases, text kept in a variable, choice on NEGATIVE or POSITIVE sentiment",summary-hash=5a085987]
+[summary="Java pipeline from Kafka: detectSentiment and detectKeyPhrases, text kept in a variable, choice on NEGATIVE or POSITIVE sentiment",summary-hash=e37862f6]
 === Customer Feedback Analysis Example
 
 Analyze customer feedback for sentiment and key topics:
@@ -695,24 +691,6 @@ from("kafka:customer-feedback")
         .otherwise()
             .to("direct:handleNeutralFeedback");
 ----
-
-[summary="Maven dependency camel-aws2-comprehend for pom.xml",summary-hash=f8596663]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-comprehend</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

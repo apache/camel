@@ -7,31 +7,28 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation
 
 The Chunk component allows for processing a message using a
 https://github.com/tomj74/chunk-templates[Chunk] template.
 This can be ideal when using Templating to
 generate responses for requests.
 
+include::partial$component-facts.adoc[]
 
-[summary="chunk:templateName; .chtml files in the themes folder (working dir, then classpath) or classpath:, file:, http: resources; themeFolder, extension",summary-hash=578a0de8]
+[summary="chunk:templateName; .chtml files in the themes folder (working dir, then classpath) or classpath:, file:, http: resources; themeFolder, extension",summary-hash=cc8b80f0]
 == URI format
 
 ----------------------------
 chunk:templateName[?options]
 ----------------------------
 
+include::partial$component-options-links.adoc[]
+
 Where *templateName* is the name of the template to invoke. A name without a scheme, such as
 `mytemplate`, is a template file of the theme folder: Chunk loads the file `mytemplate.chtml` from the
 _themes_ folder of the working directory first, then from the _themes_ folder on the classpath.
 A name with a scheme, such as `classpath:`, `file:` or `http:`, is loaded as a resource.
-
-You can append query options to the URI in the following format: `?option=value&option=value&...`
-
 
 Chunk component will look for a specific template in the _themes_ folder
 with the extension _.chtml_. If you need to specify a different

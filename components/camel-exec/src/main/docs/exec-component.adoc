@@ -8,35 +8,20 @@
 :tabs-sync-option:
 :component-header: Only producer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core
 
 The Exec component can be used to execute system commands.
 
-[summary="Maven dependency on camel-exec with the Camel version",summary-hash=d91677e7]
-== Dependencies
+include::partial$component-facts.adoc[]
 
-Maven users need to add the following dependency to their `pom.xml`
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-exec</artifactId>
-  <version>${camel-version}</version>
-</dependency>
-----
-
-Where `${camel-version`} must be replaced by the actual version of Camel.
-
-[summary="exec://executable with a command name on the system path or a file path; the tables of options and headers",summary-hash=4f867228]
+[summary="exec://executable with a command name on the system path or a file path; the tables of options and headers",summary-hash=cac4686e]
 == URI format
 
 ----
 exec://executable[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `executable` is the name, or file path, of the system command that
 will be executed. If executable name is used (e.g. `exec:java`), the

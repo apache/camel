@@ -26,7 +26,7 @@ import org.apache.camel.spi.Metadata;
 /**
  * Evaluates a JavaScript expression using QuickJS4J.
  */
-@Metadata(firstVersion = "4.23.0", label = "language,javascript", title = "QuickJS",
+@Metadata(firstVersion = "4.23.0", label = "language,javascript,script", title = "QuickJS",
           description = "Evaluates a JavaScript expression using QuickJS4J")
 @XmlRootElement(name = "quickjs")
 @XmlAccessorType(XmlAccessType.FIELD)

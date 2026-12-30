@@ -7,33 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
 
-*Since Camel {since}*
-
-*{component-header}*
-
 The TensorFlow Serving component provides support for invoking the https://github.com/tensorflow/serving/blob/2.18.0/tensorflow_serving/apis/prediction_service.proto[TensorFlow Serving Client API (gRPC)]. It enables Camel to access https://www.tensorflow.org/tfx/guide/serving[TensorFlow Serving model servers] to run inference with TensorFlow saved models remotely.
 
-To use the TensorFlow Serving component, Maven users will need to add the following dependency to their `pom.xml`:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-tensorflow-serving</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The tensorflow-serving:api URI, where api is a TensorFlow Serving gRPC Client API; REST API not supported; tables of options and headers",summary-hash=14358ea1]
+[summary="The tensorflow-serving:api URI, where api is a TensorFlow Serving gRPC Client API; REST API not supported; tables of options and headers",summary-hash=c26da64e]
 == URI format
 
 ----
 tensorflow-serving:api[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `api` represents one of the https://github.com/tensorflow/serving/blob/2.18.0/tensorflow_serving/apis/prediction_service.proto[TensorFlow Serving Client API (gPRC)]. While its RESTful Client API is not directly supported by the component, you can refer to the https://www.tensorflow.org/tfx/serving/api_rest[doc] to get an idea of each API that TensorFlow Serving provides.
 

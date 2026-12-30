@@ -7,14 +7,13 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai,cloud
 //Manually maintained attributes
 :group: Google
 
-*Since Camel {since}*
-
-*{component-header}*
-
 This component integrates with Google Cloud Vertex AI, supporting both Google's native models (Gemini, Imagen) and partner models (Claude, Llama, Mistral) through the rawPredict API.
+
+include::partial$component-facts.adoc[]
 
 [summary="A GCP account with the Vertex AI API enabled, and a service account with permissions or Application Default Credentials",summary-hash=7f79e7f9]
 == Prerequisites
@@ -24,12 +23,14 @@ This component integrates with Google Cloud Vertex AI, supporting both Google's 
 
 For setup instructions, see https://cloud.google.com/vertex-ai/docs[Vertex AI Documentation].
 
-[summary="google-vertexai:projectId:location:modelId URI; the GCP project, the region such as us-central1 or us-east5, and the model id",summary-hash=06c7bafc]
+[summary="google-vertexai:projectId:location:modelId URI; the GCP project, the region such as us-central1 or us-east5, and the model id",summary-hash=6a05b1fa]
 == URI Format
 
 ----
 google-vertexai:projectId:location:modelId[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 * `projectId` - Your GCP project ID
 * `location` - Region where the model is available (e.g., `us-central1`, `us-east5`)
@@ -653,7 +654,7 @@ Use with `generateText`, `generateChat`, `generateChatStreaming`, `generateCode`
 * *Gemma*: `gemma-3-27b-it`, `gemma-2-27b-it`, `gemma-2-9b-it`
 * *Embeddings*: `text-embedding-005`, `text-embedding-004`
 
-[summary="anthropic, meta and mistralai model ids and regions for rawPredict and streamRawPredict; VertexAIModels lists all ids",summary-hash=ed6d55c9]
+[summary="anthropic, meta and mistralai model ids and regions for rawPredict and streamRawPredict; VertexAIModels lists all ids",summary-hash=4260d2b0]
 === Partner Models
 
 Use with `rawPredict` or `streamRawPredict` and the appropriate `publisher`:
@@ -676,20 +677,6 @@ Use with `rawPredict` or `streamRawPredict` and the appropriate `publisher`:
 |===
 
 See `VertexAIModels` for all available model identifiers.
-
-[summary="Maven dependency camel-google-vertexai",summary-hash=0c8b36d7]
-== Dependencies
-
-Add the following dependency:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-google-vertexai</artifactId>
-    <version>x.x.x</version>
-</dependency>
-----
 
 // component options: START
 include::partial$component-configure-options.adoc[]

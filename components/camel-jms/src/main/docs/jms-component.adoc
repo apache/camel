@@ -7,10 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
+//Manually maintained attributes
+:infra: artemis
 
 This component allows messages to be sent to (or consumed from) a
 http://java.sun.com/products/jms/[JMS] Queue or Topic. It uses Spring's
@@ -18,18 +17,7 @@ JMS support for declarative transactions, including Spring's
 `JmsTemplate` for sending and a `MessageListenerContainer` for
 consuming.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-jms</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 [TIP]
 ====
@@ -181,12 +169,14 @@ connection factory that supports credentials per connection, such as pooled-jms.
 `SingleConnectionFactory`, or with the credentials on the connection factory, the connection factory must be created
 again by the application, or the application restarted.
 
-[summary="jms:[queue:|topic:]destinationName; queue by default, topic: prefix required for topics, query options",summary-hash=3df8204e]
+[summary="jms:[queue:|topic:]destinationName; queue by default, topic: prefix required for topics, query options",summary-hash=fa8d8745]
 == URI format
 
 ----
 jms:[queue:|topic:]destinationName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `destinationName` is a JMS queue or topic name. By default, the
 `destinationName` is interpreted as a queue name. For example, to

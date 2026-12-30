@@ -7,33 +7,24 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: ollama
 
 The Spring AI Chat component allows you to integrate with any Large Language Model (LLM)
 supported by https://docs.spring.io/spring-ai/reference/[Spring AI].
 
-Maven users will need to add the following dependency to their `pom.xml`:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-spring-ai-chat</artifactId>
-    <version>x.x.x</version>
-</dependency>
-----
-
-[summary="The spring-ai-chat URI with a chatId naming the endpoint; the tables of options and headers",summary-hash=90ae4a69]
+[summary="The spring-ai-chat URI with a chatId naming the endpoint; the tables of options and headers",summary-hash=269cc4f1]
 == URI format
 
 ----
 spring-ai-chat:chatId[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *chatId* can be any string to uniquely identify the endpoint.
 

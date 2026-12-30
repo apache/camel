@@ -7,10 +7,7 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: workflow,saas
 
 The *Camunda* component provides the ability to interact with https://camunda.com/[Camunda 8] process orchestration clusters
 using the https://docs.camunda.io/docs/apis-tools/java-client/[Camunda Java Client].
@@ -27,25 +24,16 @@ You must have access to a Camunda 8 cluster. This can be:
 * A self-managed Camunda 8 instance (e.g. via Docker Compose or Kubernetes)
 ====
 
-To use the Camunda component, Maven users will need to add the
-following dependency to their `pom.xml`:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-camunda</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-[summary="camunda://endpoint URI, the endpoint names the operation; tables of options and headers",summary-hash=e6e7550d]
+[summary="camunda://endpoint URI, the endpoint names the operation; tables of options and headers",summary-hash=561bf2bc]
 == URI format
 
 ----
 camunda://[endpoint]?[options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="How to connect to a Camunda SaaS cluster or to a self-managed Camunda 8 cluster",summary-hash=e3b0c442]
 == Connection Modes

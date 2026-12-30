@@ -7,13 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
+:category: database
 //Manually maintained attributes
 :group: Debezium
-
-*Since Camel {since}*
-
-*{component-header}*
-
 
 The Debezium oracle component is wrapper around https://debezium.io/[Debezium] using https://debezium.io/documentation/reference/1.9/development/engine.html[Debezium Engine], that enables Change Data Capture from the Oracle database using Debezium without the need for Kafka or Kafka Connect.
 
@@ -51,25 +47,16 @@ until it runs, or the route is stopped. Each failure is reported to the exceptio
 `DOWN` until the new engine polls. An error while the route starts still fails the start.
 ====
 
-Maven users will need to add the following dependency to their `pom.xml` for this component.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-debezium-oracle</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="debezium-oracle:name URI; the tables of options and headers; links to the Debezium engine and Oracle connector properties",summary-hash=eb16d890]
+[summary="debezium-oracle:name URI; the tables of options and headers; links to the Debezium engine and Oracle connector properties",summary-hash=3ae9f93d]
 == URI format
 
 ----
 debezium-oracle:name[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 For more information about configuration:
 https://debezium.io/documentation/reference/1.18/operations/embedded.html#engine-properties[https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine-properties]

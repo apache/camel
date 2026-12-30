@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation
 
 The Flatpack component supports fixed width and delimited file parsing
 via the http://flatpack.sourceforge.net[FlatPack library]. +
@@ -18,8 +15,9 @@ via the http://flatpack.sourceforge.net[FlatPack library]. +
 Object model. You can not (yet) write from Object model to flatpack
 format.
 
+include::partial$component-facts.adoc[]
 
-[summary="flatpack:delim or flatpack:fixed with a pzmap.xml config file, or flatpack:someName for delimited without config; tables of options and headers",summary-hash=21db3dcc]
+[summary="flatpack:delim or flatpack:fixed with a pzmap.xml config file, or flatpack:someName for delimited without config; tables of options and headers",summary-hash=fd29bb36]
 == URI format
 
 ----
@@ -32,6 +30,7 @@ Or for a delimited file handler with no configuration file just use
 flatpack:someName[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="flatpack:fixed:foo.pzmap.xml, flatpack:delim:bar.pzmap.xml and flatpack:foo endpoints; then body, header and trailer records, data format",summary-hash=a6b7759d]
 == Usage
@@ -250,7 +249,7 @@ in Java code from e.g., a processor. We marshal the data according to the
 Flatpack format and convert the result as a `String` object and store it
 on a JMS queue.
 
-[summary="flatpack:application-json transformer turns a DataSetRow into a JSON object or a whole DataSet into an array; sets Content-Type; YAML example",summary-hash=18579bad]
+[summary="flatpack:application-json transformer turns a DataSetRow into a JSON object or a whole DataSet into an array; sets Content-Type; YAML example",summary-hash=e4db4b71]
 === JSON data type transformer
 
 The `flatpack:application-json` data type transformer converts Flatpack `DataSet` payloads to JSON strings
@@ -281,24 +280,6 @@ YAML::
             message: "JSON result: ${body}"
 ----
 ====
-
-[summary="Maven dependency camel-flatpack for pom.xml",summary-hash=49580e5e]
-=== Dependencies
-
-To use Flatpack in your camel routes, you need to add a dependency on
-*camel-flatpack* which implements this data format.
-
-If you use maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest release.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-flatpack</artifactId>
-  <version>x.x.x</version>
-</dependency>
-----
 
 // component options: START
 include::partial$component-configure-options.adoc[]

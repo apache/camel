@@ -6,7 +6,7 @@
     "description": "Serialize and deserialize messages using Apache Fory",
     "deprecated": false,
     "firstVersion": "4.9.0",
-    "label": "dataformat,transformation",
+    "label": "dataformat,transformation,binary",
     "javaType": "org.apache.camel.model.dataformat.ForyDataFormat",
     "abstract": false,
     "input": false,

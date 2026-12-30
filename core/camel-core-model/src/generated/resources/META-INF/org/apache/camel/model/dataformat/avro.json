@@ -6,7 +6,7 @@
     "description": "Serialize and deserialize messages using Apache Avro binary data format",
     "deprecated": false,
     "firstVersion": "2.14.0",
-    "label": "dataformat,transformation",
+    "label": "dataformat,transformation,binary",
     "javaType": "org.apache.camel.model.dataformat.AvroDataFormat",
     "abstract": false,
     "input": false,

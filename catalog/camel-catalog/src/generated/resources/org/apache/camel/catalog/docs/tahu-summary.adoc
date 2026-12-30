@@ -4,6 +4,7 @@
 :artifactid: camel-tahu
 :description: Sparkplug B Edge Node and Host Application support over MQTT using Eclipse Tahu
 :since: 4.8
+:category: iot,messaging
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported

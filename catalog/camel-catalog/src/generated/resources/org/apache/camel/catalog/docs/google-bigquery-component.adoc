@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,bigdata
 //Manually maintained attributes
 :group: Google
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: google bigquery
 
 The Google Bigquery component provides access
 to https://cloud.google.com/bigquery/[Cloud BigQuery Infrastructure] via
@@ -22,19 +20,7 @@ The current implementation does not use gRPC.
 
 The current implementation does not support querying BigQuery, i.e., is a producer only.
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-google-bigquery</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
-</dependency>
-
-----
+include::partial$component-facts.adoc[]
 
 [[GoogleBigQuery-AuthenticationConfiguration]]
 
@@ -72,12 +58,14 @@ Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
-[summary="google-bigquery://project-id:datasetId[:tableId]; component projectId and datasetId as defaults for empty URI parts; tables of options and headers",summary-hash=d9de36bc]
+[summary="google-bigquery://project-id:datasetId[:tableId]; component projectId and datasetId as defaults for empty URI parts; tables of options and headers",summary-hash=6f4a3387]
 == URI Format
 
 ----
 google-bigquery://project-id:datasetId[:tableId]?[options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The `projectId` and `datasetId` options of the component are the defaults of the endpoints that leave them empty in
 the URI: with both set on the component, `google-bigquery:::mytable` inserts into `mytable` of that project and

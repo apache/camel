@@ -26,7 +26,7 @@ import org.apache.camel.spi.Metadata;
 /**
  * Evaluates a JavaScript expression.
  */
-@Metadata(firstVersion = "3.20.0", label = "language,javascript", title = "JavaScript",
+@Metadata(firstVersion = "3.20.0", label = "language,javascript,script", title = "JavaScript",
           description = "Evaluates a JavaScript expression")
 @XmlRootElement(name = "js")
 @XmlAccessorType(XmlAccessType.FIELD)

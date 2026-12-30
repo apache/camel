@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai,cloud
 //Manually maintained attributes
 :group: IBM
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The IBM Watson Text to Speech component allows you to convert written text into natural-sounding speech using
 https://cloud.ibm.com/catalog/services/text-to-speech[IBM Watson Text to Speech service].
@@ -22,16 +19,16 @@ Prerequisites
 You must have a valid IBM Cloud account and an instance of the Watson Text to Speech service.
 More information is available at https://cloud.ibm.com/catalog/services/text-to-speech[IBM Watson Text to Speech].
 
-[summary="ibm-watson-text-to-speech:label URI; tables of options and headers; apiKey required, serviceUrl for a dedicated or private instance",summary-hash=6f7f2aa4]
+include::partial$component-facts.adoc[]
+
+[summary="ibm-watson-text-to-speech:label URI; tables of options and headers; apiKey required, serviceUrl for a dedicated or private instance",summary-hash=dd48b2d0]
 == URI Format
 
 ----
 ibm-watson-text-to-speech:label[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?option=value&option2=value&...`
+include::partial$component-options-links.adoc[]
 
 Required Watson Text to Speech component options
 
@@ -563,7 +560,7 @@ These files can be played with any media player to verify audio quality and comp
 - File format validation checks MP3 ID3 tags and WAV RIFF headers
 - All tests include proper resource cleanup
 
-[summary="Sample console output of a WatsonTextToSpeechIT run",summary-hash=fc0a22de]
+[summary="Sample console output of a WatsonTextToSpeechIT run",summary-hash=4b8e23f9]
 === Example Output
 
 [source]
@@ -578,25 +575,6 @@ Successfully saved MP3 file: target/audio-output/test-output.mp3 (size: 51234 by
 Successfully created audio files in 4 different languages
 [INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
 ----
-
-[summary="Maven dependency camel-ibm-watson-text-to-speech",summary-hash=1bfd3134]
-== Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ibm-watson-text-to-speech</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-where `x.x.x` is the version number of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

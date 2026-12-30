@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: http,networking
 
 The Atmosphere-Websocket component provides Websocket
 based endpoints for a servlet communicating with
@@ -19,19 +16,9 @@ connections from external clients). This component uses
 the https://github.com/Atmosphere/atmosphere[Atmosphere] library to
 support the Websocket transport in various Servlet containers.
 
-Maven users will need to add the following dependency to
-their `pom.xml` for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-atmosphere-websocket</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
+include::partial$component-options-links.adoc[]
 
 [summary="The endpoint as consumer reads from the websocket, as producer writes to it",summary-hash=f903e8b3]
 == Reading and Writing Data over Websocket

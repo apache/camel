@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,serverless
 //Manually maintained attributes
 :group: Azure
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: azure functions
 
 The azure-functions component enables integration with https://docs.microsoft.com/en-us/azure/azure-functions/[Azure Functions].
 Azure Functions is a serverless compute service that enables you to run code on-demand without having to explicitly provision or manage infrastructure.
@@ -28,28 +26,20 @@ Prerequisites
 You must have a valid Azure subscription. More information is available at
 https://docs.microsoft.com/azure/[Azure Documentation Portal].
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-azure-functions</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
-
+include::partial$component-facts.adoc[]
 
 // component-configure options: START
 // component-configure options: END
 
-[summary="azure-functions:functionApp/functionName; the invokeFunction URL, app and function name rules, custom routes, IllegalArgumentException",summary-hash=13fc122a]
+[summary="azure-functions:functionApp/functionName; the invokeFunction URL, app and function name rules, custom routes, IllegalArgumentException",summary-hash=cd7aaff3]
 == URI Format
 
 [source]
 ----
 azure-functions:functionApp[/functionName]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where:
 

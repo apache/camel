@@ -7,12 +7,10 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: qdrant
 
 The LangChain4j Ingest component feeds documents into a
 https://github.com/langchain4j/langchain4j[LangChain4j] `EmbeddingStore`: the message body is
@@ -27,14 +25,16 @@ from and a future synchronising engine can find a document's vectors again:
 * `camel_ingest_pipeline` — the pipeline name from the endpoint URI
 * `camel_ingest_document_id` — the stable document id of the ingested payload
 
-include::partial$maven-dependencies.adoc[]
+include::partial$component-facts.adoc[]
 
-[summary="The langchain4j-ingest:pipelineName URI; the tables of options and headers",summary-hash=d24c72cd]
+[summary="The langchain4j-ingest:pipelineName URI; the tables of options and headers",summary-hash=60162ca1]
 == URI format
 
 ----
 langchain4j-ingest:pipelineName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="Ingest pipelines: directory and any-consumer sources, filtering, dedup, parsed documents, pre-split segments, size limits, media, failures",summary-hash=e3b0c442]
 == Usage

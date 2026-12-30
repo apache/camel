@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: networking
 
 The Mina component is a transport mechanism for working with
 http://mina.apache.org/[Apache MINA 2.x]
@@ -25,20 +22,9 @@ NOTE: With `sync=false` the endpoint is one-way: the consumer does not write a r
 producer does not wait for a reply and leaves the message of the exchange as it was. Use `sync=true` (the default) for
 request-reply.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-mina</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="mina:tcp, mina:udp and mina:vm URIs; codec option, textline or object serialization defaults, 30 second producer timeout, transferExchange",summary-hash=55e0f13c]
+[summary="mina:tcp, mina:udp and mina:vm URIs; codec option, textline or object serialization defaults, 30 second producer timeout, transferExchange",summary-hash=bab9567f]
 == URI format
 
 ----
@@ -46,6 +32,8 @@ mina:tcp://hostname[:port][?options]
 mina:udp://hostname[:port][?options]
 mina:vm://hostname[:port][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 You can specify a codec in the Registry using the
 *codec* option. If you are using TCP and no codec is specified then the

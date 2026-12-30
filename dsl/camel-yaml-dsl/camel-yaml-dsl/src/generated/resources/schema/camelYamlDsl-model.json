@@ -623,7 +623,7 @@
         "ref" : "datasonnet",
         "title" : "DataSonnet",
         "description" : "To use DataSonnet scripts for message transformations",
-        "label" : "language,transformation"
+        "label" : "language,transformation,json"
       }, {
         "name" : "exchangeProperty",
         "type" : "object",
@@ -651,7 +651,7 @@
         "ref" : "hl7Terser",
         "title" : "HL7 Terser",
         "description" : "Get the value of a HL7 message field specified by terse location specification syntax",
-        "label" : "language,hl7"
+        "label" : "language,hl7,health"
       }, {
         "name" : "jactl",
         "type" : "object",
@@ -665,21 +665,21 @@
         "ref" : "java",
         "title" : "Java",
         "description" : "Evaluates a Java (Java compiled once at runtime) expression",
-        "label" : "language"
+        "label" : "language,java,script"
       }, {
         "name" : "jq",
         "type" : "object",
         "ref" : "jq",
         "title" : "JQ",
         "description" : "Evaluates a JQ expression against a JSON message body",
-        "label" : "language,json"
+        "label" : "language,json,transformation"
       }, {
         "name" : "js",
         "type" : "object",
         "ref" : "javaScript",
         "title" : "JavaScript",
         "description" : "Evaluates a JavaScript expression",
-        "label" : "language,javascript"
+        "label" : "language,javascript,script"
       }, {
         "name" : "jsonpath",
         "type" : "object",
@@ -711,21 +711,21 @@
         "ref" : "python",
         "title" : "Python",
         "description" : "Evaluates a Python expression",
-        "label" : "language,python"
+        "label" : "language,python,script"
       }, {
         "name" : "python3",
         "type" : "object",
         "ref" : "python3",
         "title" : "Python 3",
         "description" : "Evaluates a Python 3 expression",
-        "label" : "language,python"
+        "label" : "language,python,script"
       }, {
         "name" : "quickjs",
         "type" : "object",
         "ref" : "quickjs",
         "title" : "QuickJS",
         "description" : "Evaluates a JavaScript expression using QuickJS4J",
-        "label" : "language,javascript"
+        "label" : "language,javascript,script"
       }, {
         "name" : "ref",
         "type" : "object",
@@ -774,7 +774,7 @@
         "ref" : "xQuery",
         "title" : "XQuery",
         "description" : "Evaluates an XQuery expressions against an XML payload",
-        "label" : "language,xml"
+        "label" : "language,xml,transformation"
       }, {
         "name" : "xtokenize",
         "type" : "object",
@@ -10691,7 +10691,7 @@
     "avro" : {
       "title" : "Avro",
       "description" : "Serialize and deserialize messages using Apache Avro binary data format",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,binary",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -10915,7 +10915,7 @@
     "barcode" : {
       "title" : "Barcode",
       "description" : "Transform strings to various 1D/2D barcode bitmap formats and back",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,image",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -10972,7 +10972,7 @@
     "base64" : {
       "title" : "Base64",
       "description" : "Encode and decode data using Base64",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,encoding",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -11692,7 +11692,7 @@
     "dfdl" : {
       "title" : "DFDL",
       "description" : "Transforms fixed format data such as EDI message from/to XML using a Data Format Description Language (DFDL)",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,xml,edi",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -12245,7 +12245,7 @@
     "fory" : {
       "title" : "Fory",
       "description" : "Serialize and deserialize messages using Apache Fory",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,binary",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -12302,7 +12302,7 @@
     "grok" : {
       "title" : "Grok",
       "description" : "Unmarshal unstructured data to objects using Logstash based Grok patterns",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,monitoring",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -12398,7 +12398,7 @@
     "gzipDeflater" : {
       "title" : "GZip Deflater",
       "description" : "Compress and decompress messages using java.util.zip.GZIP*Stream",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,compression",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -12451,7 +12451,7 @@
     "ical" : {
       "title" : "iCal",
       "description" : "Marshal and unmarshal iCal (*.ics) documents to/from model objects",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,calendar",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -12851,7 +12851,7 @@
     "jsonApi" : {
       "title" : "JSonApi",
       "description" : "Marshal and unmarshal JSON:API resources using JSONAPI-Converter library",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,json",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13154,7 +13154,7 @@
     "mimeMultipart" : {
       "title" : "MIME Multipart",
       "description" : "Marshal Camel messages with attachments into MIME-Multipart messages and back",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,mail,encoding",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13437,7 +13437,7 @@
     "parquetAvro" : {
       "title" : "Parquet File",
       "description" : "Parquet Avro serialization and de-serialization",
-      "label" : "dataformat,transformation,file",
+      "label" : "dataformat,transformation,file,binary,bigdata",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13482,7 +13482,7 @@
     "protobuf" : {
       "title" : "Protobuf",
       "description" : "Serialize and deserialize Java objects using Google's Protocol buffers",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,binary",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13723,7 +13723,7 @@
     "rss" : {
       "title" : "RSS",
       "description" : "Transform from ROME SyndFeed Java Objects to XML and vice-versa",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,xml",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13738,7 +13738,7 @@
     "smooks" : {
       "title" : "Smooks",
       "description" : "Transform and bind XML as well as non-XML data, including EDI, CSV, JSON, and YAML using Smooks",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,edi,xml,csv,json",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13774,7 +13774,7 @@
     "soap" : {
       "title" : "SOAP",
       "description" : "Marshal Java objects to SOAP messages and back",
-      "label" : "dataformat,transformation,xml",
+      "label" : "dataformat,transformation,xml,webservice",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13884,7 +13884,7 @@
     "swiftMx" : {
       "title" : "SWIFT MX",
       "description" : "Encode and decode SWIFT MX messages",
-      "label" : "dataformat,transformation,finance",
+      "label" : "dataformat,transformation,finance,xml",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -13954,7 +13954,7 @@
     "tarFile" : {
       "title" : "Tar File",
       "description" : "Archive files into tarballs or extract files from tarballs",
-      "label" : "dataformat,transformation,file",
+      "label" : "dataformat,transformation,file,compression",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -14010,7 +14010,7 @@
     "thrift" : {
       "title" : "Thrift",
       "description" : "Serialize and deserialize messages using Apache Thrift binary data format",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,binary",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -14055,7 +14055,7 @@
     "toon" : {
       "title" : "TOON",
       "description" : "Marshal JSON-compatible Java values to TOON (Token-Oriented Object Notation) and unmarshal TOON back to Java objects.",
-      "label" : "dataformat,transformation,json",
+      "label" : "dataformat,transformation,json,ai",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -14702,7 +14702,7 @@
     "zipDeflater" : {
       "title" : "Zip Deflater",
       "description" : "Compress and decompress streams using java.util.zip.Deflater and java.util.zip.Inflater",
-      "label" : "dataformat,transformation",
+      "label" : "dataformat,transformation,compression",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -14739,7 +14739,7 @@
     "zipFile" : {
       "title" : "Zip File",
       "description" : "Compression and decompress streams using java.util.zip.Zip*Stream",
-      "label" : "dataformat,transformation,file",
+      "label" : "dataformat,transformation,file,compression",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -15546,7 +15546,7 @@
     "datasonnet" : {
       "title" : "DataSonnet",
       "description" : "To use DataSonnet scripts for message transformations",
-      "label" : "language,transformation",
+      "label" : "language,transformation,json",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -15873,7 +15873,7 @@
     "java" : {
       "title" : "Java",
       "description" : "Evaluates a Java (Java compiled once at runtime) expression",
-      "label" : "language",
+      "label" : "language,java,script",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -15984,7 +15984,7 @@
     "jq" : {
       "title" : "JQ",
       "description" : "Evaluates a JQ expression against a JSON message body",
-      "label" : "language,json",
+      "label" : "language,json,transformation",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -16292,7 +16292,7 @@
     "python3" : {
       "title" : "Python 3",
       "description" : "Evaluates a Python 3 expression",
-      "label" : "language,python",
+      "label" : "language,python,script",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -16348,7 +16348,7 @@
     "python" : {
       "title" : "Python",
       "description" : "Evaluates a Python expression",
-      "label" : "language,python",
+      "label" : "language,python,script",
       "children" : [ {
         "name" : "id",
         "type" : "string",
@@ -16404,7 +16404,7 @@
     "quickjs" : {
       "title" : "QuickJS",
       "description" : "Evaluates a JavaScript expression using QuickJS4J",
-      "label" : "language,javascript",
+      "label" : "language,javascript,script",
       "children" : [ {
         "name" : "id",
         "type" : "string",

@@ -8,10 +8,7 @@
 :tabs-sync-option:
 :component-header: Only producer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,script
 
 The Language component allows you to send `Exchange`
 to an endpoint which executes a script by any of the supported
@@ -27,12 +24,16 @@ You only have to include additional Camel
 components if the language of choice mandates it, such as using
 xref:languages:groovy-language.adoc[Groovy] or xref:languages:js-language.adoc[JavaScript] languages.
 
-[summary="language://languageName[:script], or a script loaded from an external resource:scheme:location; the tables of options and headers",summary-hash=5a23e60b]
+include::partial$component-facts.adoc[]
+
+[summary="language://languageName[:script], or a script loaded from an external resource:scheme:location; the tables of options and headers",summary-hash=cddb6e91]
 == URI format
 
 ----
 language://languageName[:script][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 You can refer to an external resource for
 the script using the same notation as supported by the other

@@ -7,10 +7,9 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud,api
+//Manually maintained attributes
+:infra: apicurio-registry
 
 The Apicurio Registry component provides integration with https://www.apicur.io/registry/[Apicurio Registry] v3
 using the https://github.com/Apicurio/apicurio-registry[Apicurio Registry Java SDK].
@@ -18,25 +17,16 @@ using the https://github.com/Apicurio/apicurio-registry[Apicurio Registry Java S
 It supports CRUD operations on artifacts, groups, and versions, as well as schema validation
 and polling for new artifact versions.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-apicurio-registry</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="apicurio-registry:groupId/artifactId URI, both optional; group IDs with a slash via CamelApicurioRegistryGroupId; tables of options and headers",summary-hash=5e4ae646]
+[summary="apicurio-registry:groupId/artifactId URI, both optional; group IDs with a slash via CamelApicurioRegistryGroupId; tables of options and headers",summary-hash=efdfa068]
 == URI format
 
 ----
 apicurio-registry:groupId/artifactId[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `groupId` and `artifactId` identify the registry artifact. Both are optional for
 operations that do not require them (e.g., `searchArtifacts`, `createGroup`).

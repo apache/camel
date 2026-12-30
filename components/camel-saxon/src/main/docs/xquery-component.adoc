@@ -7,12 +7,13 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation
 
 Camel supports http://www.w3.org/TR/xquery/[XQuery] component for message transformation
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="filter() with an xquery predicate in Java, XML and YAML; functions need a result type such as String.class to avoid HIERARCHY_REQUEST_ERR",summary-hash=cd74133a]
 == Examples
@@ -237,7 +238,7 @@ e.g., to refer to a file on the classpath you can do:
 .setHeader("myHeader").xquery("resource:classpath:myxquery.txt", String.class)
 ----
 
-[summary="Links to the XQuery Primer of Mike Kay and the W3Schools XQuery Tutorial",summary-hash=5e786864]
+[summary="Links to the XQuery Primer of Mike Kay and the W3Schools XQuery Tutorial",summary-hash=b54da835]
 === Learning XQuery
 
 XQuery is a very powerful language for querying, searching, sorting and
@@ -246,24 +247,6 @@ For help learning XQuery, try these tutorials
 
 * Mike Kay's http://www.stylusstudio.com/xquery_primer.html[XQuery Primer]
 * The W3Schools https://www.w3schools.com/xml/xquery_intro.asp[XQuery Tutorial]
-
-[summary="Maven dependency on camel-saxon, which implements the XQuery language",summary-hash=ac5308eb]
-== Dependencies
-
-To use XQuery in your Camel routes, you need to add the dependency on
-*camel-saxon*, which implements the XQuery language.
-
-If you use Maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest release.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-saxon</artifactId>
-  <version>x.x.x</version>
-</dependency>
-----
 
 // component options: START
 include::partial$component-configure-options.adoc[]

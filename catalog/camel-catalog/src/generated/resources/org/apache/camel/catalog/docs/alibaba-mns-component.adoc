@@ -7,12 +7,9 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,messaging
 //Manually maintained attributes
 :group: Alibaba Cloud
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Alibaba Cloud Simple Message Queue (SMQ, formerly MNS) component allows you to integrate with
 https://www.alibabacloud.com/product/message-service[Alibaba Cloud SMQ] for queue and topic messaging.
@@ -21,20 +18,9 @@ NOTE: Alibaba Cloud recommends RocketMQ for new messaging workloads. SMQ remains
 but evaluate https://www.alibabacloud.com/product/mq[ApsaraMQ for RocketMQ] or the Camel RocketMQ
 component for greenfield projects.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-alibaba-mns</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="alibaba-mns:queueName for queues and alibaba-mns:topic:topicName for topics; the tables of options and headers",summary-hash=a6929715]
+[summary="alibaba-mns:queueName for queues and alibaba-mns:topic:topicName for topics; the tables of options and headers",summary-hash=5441c56c]
 == URI format
 
 Queue endpoints:
@@ -50,6 +36,8 @@ Topic endpoints:
 ----
 alibaba-mns:topic:topicName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="Producer and consumer details: operations, message body handling, queue and topic examples, exchange properties and headers",summary-hash=e3b0c442]
 == Usage

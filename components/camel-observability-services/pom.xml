@@ -34,6 +34,7 @@
 
     <properties>
         <firstVersion>4.9.0</firstVersion>
+        <label>monitoring</label>
         <supportLevel>Stable</supportLevel>
     </properties>
 

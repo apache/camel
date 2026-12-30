@@ -6,7 +6,7 @@
     "description": "Encode and decode SWIFT MX messages",
     "deprecated": false,
     "firstVersion": "3.20.0",
-    "label": "dataformat,transformation,finance",
+    "label": "dataformat,transformation,finance,xml",
     "javaType": "org.apache.camel.dataformat.swift.mx.SwiftMxDataFormat",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",

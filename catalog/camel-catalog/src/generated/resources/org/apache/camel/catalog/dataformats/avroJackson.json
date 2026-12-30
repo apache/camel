@@ -6,7 +6,7 @@
     "description": "Marshal POJOs to Avro and back using Jackson.",
     "deprecated": false,
     "firstVersion": "4.19.0",
-    "label": "dataformat,transformation",
+    "label": "dataformat,transformation,binary",
     "javaType": "org.apache.camel.component.jackson3.avro.JacksonAvroDataFormat",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",

@@ -6,6 +6,7 @@
 :since: 4.24
 :supportlevel: Preview
 :tabs-sync-option:
+:category: soap,webservice,http
 
 *Since Camel {since}*
 

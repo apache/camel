@@ -7,36 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
 
 The Quickfix component adapts the
 http://www.quickfixj.org/[QuickFIX/J] FIX engine for using in Camel.
 This component uses the standard http://www.fixprotocol.org/[Financial
 Information eXchange (FIX) protocol] for message transport.
 
+include::partial$component-facts.adoc[]
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-quickfix</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="quickfix:configFile with the classpath QuickFIX/J config, optional sessionID format and lazyCreateEngine; example URIs",summary-hash=7bb06672]
+[summary="quickfix:configFile with the classpath QuickFIX/J config, optional sessionID format and lazyCreateEngine; example URIs",summary-hash=03a60f28]
 == URI format
 
 ----
 quickfix:configFile[?sessionID=sessionID&lazyCreateEngine=true|false]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The `configFile` is the name of the QuickFIX/J configuration to use for
 the FIX engine (located as a resource found in your classpath). The

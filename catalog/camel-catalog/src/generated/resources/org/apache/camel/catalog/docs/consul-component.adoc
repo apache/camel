@@ -7,31 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud,api
+//Manually maintained attributes
+:infra: consul
 
 The Consul component is a component for integrating your application with https://www.consul.io/[Hashicorp Consul].
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-    <dependency>
-        <groupId>org.apache.camel</groupId>
-        <artifactId>camel-consul</artifactId>
-        <version>${camel-version}</version>
-    </dependency>
-----
-
-[summary="consul://domain URI; the tables of component options, endpoint options and headers",summary-hash=d7ebb353]
+[summary="consul://domain URI; the tables of component options, endpoint options and headers",summary-hash=a5d3eae0]
 == URI format
 
 ----
 consul://domain?[options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="Which Consul APIs the apiEndpoint addresses and how the aclToken is sent",summary-hash=e3b0c442]
 == Usage

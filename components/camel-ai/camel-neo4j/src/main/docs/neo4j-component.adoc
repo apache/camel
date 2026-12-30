@@ -7,31 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: database,ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: neo4j
 
 The Neo4j component provides support for Neo4j graph database.
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-neo4j</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
-[summary="neo4j:name URI with the database name; operation option or CamelNeo4jOperation header, header wins; the tables of options and headers",summary-hash=e66734bd]
+[summary="neo4j:name URI with the database name; operation option or CamelNeo4jOperation header, header wins; the tables of options and headers",summary-hash=6f385996]
 == URI format
 
 ----
 neo4j:name[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *name* is the database name.
 

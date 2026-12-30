@@ -7,27 +7,15 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: rpc
 
 This component provides support for Apache Avro's rpc, by
 providing producers and consumers endpoint for using avro over netty or
 http. Before Camel 3.2 this functionality was a part of camel-avro component.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-avro-rpc</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-options-links.adoc[]
 
 [summary="JSON Avro protocol schema with types and messages (KeyValueProtocol); generating classes, or a reflection protocol interface with POJOs",summary-hash=c92ed833]
 == Apache Avro Overview

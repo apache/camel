@@ -8,19 +8,20 @@
 :tabs-sync-option:
 :component-header: Only producer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,transformation
 
 The Data Format component allows using xref:manual::data-format.adoc[Data Format] as a Camel Component.
 
-[summary="dataformat:name:marshal or unmarshal URI; the options configure the named data format, see that data format's page",summary-hash=95bc3ae2]
+include::partial$component-facts.adoc[]
+
+[summary="dataformat:name:marshal or unmarshal URI; the options configure the named data format, see that data format's page",summary-hash=a6f4de0e]
 == URI format
 
 ----
 dataformat:name:(marshal|unmarshal)[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *name* is the name of the Data Format.
 And then followed by the operation which must either be `marshal` or `unmarshal`.

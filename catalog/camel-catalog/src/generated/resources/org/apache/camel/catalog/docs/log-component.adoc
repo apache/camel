@@ -8,10 +8,7 @@
 :tabs-sync-option:
 :component-header: Only producer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,monitoring
 
 The Log component logs message exchanges to the underlying logging
 mechanism.
@@ -23,12 +20,16 @@ logging via, among others:
 * Logback
 * Java Util Logging
 
-[summary="log:loggerName URI; Logger from the Registry or logger=#myLogger; level option; Throughput logger with groupSize; Log EIP; options",summary-hash=64eebf75]
+include::partial$component-facts.adoc[]
+
+[summary="log:loggerName URI; Logger from the Registry or logger=#myLogger; level option; Throughput logger with groupSize; Log EIP; options",summary-hash=fa848c43]
 == URI format
 
 ----
 log:loggerName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *loggerName* is the name of the logging category to use. You
 can append query options to the URI in the following format,

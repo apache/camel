@@ -7,26 +7,14 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
+//Manually maintained attributes
+:infra: iggy
 
 The Iggy component is used for communicating with
 https://iggy.incubator.apache.org/[Iggy] message broker.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component.
-
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-iggy</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
+include::partial$component-facts.adoc[]
 
 [summary="The Iggy client needs Netty 4.2.x; import the netty-bom 4.2.x in dependencyManagement when the application uses Netty 4.1.x",summary-hash=a14e30b8]
 == Netty Version Requirement
@@ -49,13 +37,14 @@ you will need to import the Netty 4.2.x BOM in your `dependencyManagement` secti
 </dependencyManagement>
 ------------------------------------------------------------
 
-[summary="The iggy URI names the topic; the tables of component options, endpoint options and headers",summary-hash=1d8847ab]
+[summary="The iggy URI names the topic; the tables of component options, endpoint options and headers",summary-hash=a3315869]
 == URI format
 
 ---------------------------
 iggy:topic[?options]
 ---------------------------
 
+include::partial$component-options-links.adoc[]
 
 // component-configure options: START
 

@@ -5,6 +5,7 @@
 :artifactid: openapi-java
 :description: Springdoc Swagger UI for openapi-java in spring boot
 :since: 3.14
+:category: http,rest,spring
 //:supportlevel: Stable
 //Manually maintained attributes
 

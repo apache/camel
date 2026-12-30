@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database,search
 
 The Lucene component is based on the Apache Lucene project. Apache
 Lucene is a powerful high-performance, full-featured text search engine
@@ -28,26 +25,17 @@ lucene component does the following
 Lucene Endpoint
 * facilitates performing of indexed searches in Camel
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-lucene</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="lucene:searcherName:insert and lucene:searcherName:query endpoints; the tables of options and headers",summary-hash=d0c8cf82]
+[summary="lucene:searcherName:insert and lucene:searcherName:query endpoints; the tables of options and headers",summary-hash=2ad29a3c]
 == URI format
 
 ----
 lucene:searcherName:insert[?options]
 lucene:searcherName:query[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="The insert and query producers, and the LuceneQueryProcessor for queries without a producer",summary-hash=e3b0c442]
 == Usage

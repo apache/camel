@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: http
 
 The Jetty component provides HTTP-based endpoints
 for consuming and producing HTTP requests. That is, the Jetty component
@@ -34,25 +31,16 @@ you need to access the body multiple times
 Stream caching or convert the message body to
 a `String` which is safe to be re-read multiple times.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-jetty</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The jetty:http://hostname[:port][/resourceUri][?options] URI; the tables of component and endpoint options and headers",summary-hash=98d1ac67]
+[summary="The jetty:http://hostname[:port][/resourceUri][?options] URI; the tables of component and endpoint options and headers",summary-hash=44e53a69]
 == URI format
 
 ----
 jetty:http://hostname[:port][/resourceUri][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="oauthProfile validates Bearer tokens via OAuthTokenValidationFactory (camel-oauth); 401, 400, 503 replies; CamelOAuthTokenValidationResult",summary-hash=93544492]
 == OAuth Bearer token validation

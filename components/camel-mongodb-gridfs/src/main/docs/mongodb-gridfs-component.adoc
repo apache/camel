@@ -7,30 +7,20 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: database,file
+//Manually maintained attributes
+:infra: mongodb
 
-*Since Camel {since}*
+include::partial$component-facts.adoc[]
 
-*{component-header}*
-
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-mongodb-gridfs</artifactId>
-    <version>x.y.z</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The mongodb-gridfs:connectionBean URI with database and bucket; tables of component and endpoint options and of message headers",summary-hash=094f67e2]
+[summary="The mongodb-gridfs:connectionBean URI with database and bucket; tables of component and endpoint options and of message headers",summary-hash=3bdf3c69]
 == URI format
 
 ----
 mongodb-gridfs:connectionBean?database=databaseName&bucket=bucketName[&moreOptions...]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="Producer operations create, remove, findOne, listAll, count, and the consumer that polls the bucket for new files",summary-hash=e3b0c442]
 == Usage

@@ -7,33 +7,21 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: file,transformation
 
 The FOP component allows you to render a message into different output
 formats using https://xmlgraphics.apache.org/fop/index.html[Apache FOP].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-fop</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="fop://outputFormat URI with query options",summary-hash=50522500]
+[summary="fop://outputFormat URI with query options",summary-hash=93dcc176]
 == URI format
 
 ----------------------------
 fop://outputFormat?[options]
 ----------------------------
+
+include::partial$component-options-links.adoc[]
 
 [summary="Output formats, the FOP configuration file, the CamelFop render and encrypt headers, and an XSLT to PDF example",summary-hash=e3b0c442]
 == Usage

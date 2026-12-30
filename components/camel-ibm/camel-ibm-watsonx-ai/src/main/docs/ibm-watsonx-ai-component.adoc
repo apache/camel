@@ -7,18 +7,17 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai,cloud
 //Manually maintained attributes
 :group: IBM
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The IBM watsonx.ai component allows you to interact with IBM watsonx.ai foundation models for text generation,
 chat, embeddings, reranking, content detection (PII/HAP), document processing, and other AI capabilities using the
 https://cloud.ibm.com/apidocs/watsonx-ai[IBM watsonx.ai API].
 
 This component is built on top of the https://github.com/IBM/watsonx-ai-java-sdk[IBM watsonx.ai Java SDK].
+
+include::partial$component-facts.adoc[]
 
 [summary="IBM Cloud account with watsonx.ai access, an IAM API key, a project or deployment space ID, optionally a Cloud Object Storage connection",summary-hash=e33b16ad]
 == Prerequisites
@@ -34,16 +33,14 @@ To use this component, you need:
 4. A project ID or deployment space ID
 5. (optional) IBM Content Object Storage connection to watsonx
 
-[summary="ibm-watsonx-ai:label URI with query options; the tables of options and headers",summary-hash=c752399a]
+[summary="ibm-watsonx-ai:label URI with query options; the tables of options and headers",summary-hash=fe4abc24]
 == URI Format
 
 ----
 ibm-watsonx-ai:label[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?option=value&option2=value&...`
+include::partial$component-options-links.adoc[]
 
 [summary="apiKey (or oauthProfile, authenticator), regional baseUrl, projectId or spaceId, modelId; documentConnectionId, documentBucket, cosUrl, wxUrl",summary-hash=b0927f51]
 == Required watsonx.ai component options
@@ -494,24 +491,8 @@ The Connection ID is what you use for the `documentConnectionId` and `resultConn
 * For more information about how to create the *IBM Cloud Object Storage connection*, see the https://dataplatform.cloud.ibm.com/docs/content/wsj/manage-data/conn-cos.html?context=wx&locale=en[IBM watsonx.ai COS connection documentation].
 * To find the *bucket name* and COS endpoint for your region, see the https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-endpoints[IBM Cloud Object Storage buckets documentation].
 
-[summary="Maven dependency camel-ibm-watsonx-ai; brings watsonx-ai-jackson3, do not add watsonx-ai-jackson2",summary-hash=ade89040]
+[summary="The component brings watsonx-ai-jackson3, do not add watsonx-ai-jackson2",summary-hash=571d9f63]
 == Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ibm-watsonx-ai</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-where `x.x.x` is the version number of Camel.
 
 The component brings the JSON binding of the watsonx.ai SDK for Jackson 3 (`com.ibm.watsonx:watsonx-ai-jackson3`).
 The SDK accepts exactly one binding, so do not add `com.ibm.watsonx:watsonx-ai-jackson2` as well.

@@ -7,12 +7,9 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The A2A component implements the https://a2a-protocol.org/latest/specification/[Agent-to-Agent (A2A) v1.0 protocol], enabling Camel routes to both expose and call A2A-compliant agents.
 
@@ -27,7 +24,7 @@ The component follows the same design philosophy as xref:rest-openapi-component.
 The https://a2a-protocol.org[A2A protocol] is an open standard for communication between AI agents. It defines how agents discover each other (via agent cards), exchange messages, manage long-running tasks, stream progress updates, and deliver push notifications. The protocol supports both REST (HTTP+JSON) and JSON-RPC 2.0 bindings over HTTP.
 ====
 
-[summary="No GetExtendedAgentCard; validateAuth and securitySchemes for exposed agents; SSE-capable servers; in-memory task store; Maven dependency",summary-hash=97468b42]
+[summary="No GetExtendedAgentCard; validateAuth and securitySchemes for exposed agents; SSE-capable servers; in-memory task store",summary-hash=90ca7a1c]
 == Preview Limitations
 
 The A2A component is Preview in Camel {since}. It targets the A2A v1.0 protocol, but endpoint options, model classes, generated metadata, and the task-store SPI may still change before the component reaches stable support.
@@ -39,26 +36,18 @@ Current Preview limitations:
 * Use Vert.x/platform-http, Undertow, or Jetty when clients need SSE events as they occur.
 * The default task store is in-memory and single-JVM. Register a custom `A2ATaskStore` for durable or cross-node task state.
 
-Maven users will need to add the following dependency to their `pom.xml`:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-a2a</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 Consumer routes also need an HTTP server component at runtime. For example, add `camel-platform-http-vertx` for JSON-RPC agents and REST custom-method routes (including SSE streaming), or `camel-undertow` / `camel-jetty` for REST custom-method routes. See <<Dependencies>> and <<HTTP Server Component Discovery>>.
 
-[summary="agentCardSource as remote URL (partial or full), classpath, file or plain name with params; the tables of options and headers",summary-hash=1c87e798]
+[summary="agentCardSource as remote URL (partial or full), classpath, file or plain name with params; the tables of options and headers",summary-hash=37cb65f4]
 == URI Format
 
 ----
 a2a:agentCardSource[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 How *agentCardSource* determines where the agent card is loaded from:
 

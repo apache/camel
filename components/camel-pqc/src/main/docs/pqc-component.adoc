@@ -7,12 +7,11 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: security
 
 The PQC component supports signing and verifying payload using Post Quantum Cryptography algorithms, as well as key lifecycle management for Post-Quantum cryptographic keys.
+
+include::partial$component-facts.adoc[]
 
 [summary="Digital signatures, key encapsulation (KEM), key lifecycle management, file-based and in-memory key storage, PEM, DER, PKCS8, X.509 export",summary-hash=f35624d0]
 == Features
@@ -25,17 +24,14 @@ The PQC component supports signing and verifying payload using Post Quantum Cryp
 
 Prerequisites
 
-[summary="pqc://label URI syntax with query options; the tables of component options, endpoint options and message headers",summary-hash=4b0753a5]
+[summary="pqc://label URI syntax with query options; the tables of component options, endpoint options and message headers",summary-hash=eabbb9db]
 == URI Format
 
 -------------------------
 pqc://label[?options]
 -------------------------
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 [summary="Signature algorithms ML-DSA, SLH-DSA, LMS, HSS, XMSS, XMSSMT; experimental Dilithium, Falcon, SNOVA, MAYO, SPHINCS+ (mapped to ML-DSA, SLH-DSA)",summary-hash=9239ccb8]
 == Supported Algorithms

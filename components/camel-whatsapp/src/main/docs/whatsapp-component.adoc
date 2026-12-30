@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud,api,chat
 
 The WhatsApp component provides access to the https://developers.facebook.com/docs/whatsapp/cloud-api[WhatsApp Cloud API].
 It allows a Camel-based application to send messages using a cloud-hosted version of the WhatsApp Business Platform.
@@ -23,26 +20,16 @@ to access to the WhatsApp dashboard.
 There you can get the **authorization token**, **phone number id**,
 and you can add **recipient phone numbers**, these parameters are mandatory to use the component.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-whatsapp</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The whatsapp:phoneNumberId URI; the tables of options and headers",summary-hash=4fc3114c]
+[summary="The whatsapp:phoneNumberId URI; the tables of options and headers",summary-hash=2861ee04]
 == URI format
 
 ----
 whatsapp:phoneNumberId[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="The WhatsApp component supports only producer endpoints",summary-hash=5575c2b3]
 == Usage

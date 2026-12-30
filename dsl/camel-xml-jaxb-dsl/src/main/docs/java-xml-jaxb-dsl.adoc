@@ -5,6 +5,7 @@
 :artifactid: camel-xml-jaxb-dsl
 :description: Load routes, route templates and REST DSL from XML files (.xml, .camel.xml) with JAXB, slower than the parser of camel-xml-io-dsl
 :since: 3.9
+:category: dsl,xml
 :supportlevel: Stable
 //Manually maintained attributes
 :group: DSL

@@ -7,16 +7,18 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
+:category: messaging,cache,clustering
 //Manually maintained attributes
 :group: Ignite
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: ignite
 
 The Ignite Events endpoint is one of camel-ignite endpoints which allows you to https://apacheignite.readme.io/docs/events[receive events] from the Ignite cluster by creating a local event listener.
 
 The Exchanges created by this consumer put the received Event object into the body of the _IN_ message.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="Needs an Ignite node; events lists EventType names such as EVT_CACHE_OBJECT_PUT, comma separated; includeEventTypes must enable them; YAML",summary-hash=7170ef8c]
 == Usage

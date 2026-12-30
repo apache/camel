@@ -7,19 +7,20 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cache,clustering
 
 The JCache component enables you to perform caching operations using JSR107/JCache as cache implementation.
 
-[summary="The jcache URI names the cache; the tables of options and headers",summary-hash=e981c289]
+include::partial$component-facts.adoc[]
+
+[summary="The jcache URI names the cache; the tables of options and headers",summary-hash=4577f654]
 == URI Format
 
 ----
 jcache:cacheName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="Producer cache operations, consuming cache events, and JCachePolicy route caching with its cache lookup, key and XML setup",summary-hash=e3b0c442]
 == Usage

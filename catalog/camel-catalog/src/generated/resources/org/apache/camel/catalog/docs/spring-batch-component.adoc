@@ -7,36 +7,24 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: workflow
 //Manually maintained attributes
 :group: Spring
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Spring Batch component and support classes provide integration
 bridge between Camel and https://spring.io/projects/spring-batch[Spring
 Batch] infrastructure.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-spring-batch</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="spring-batch:jobName URI; job from jobRegistry or a Job bean; jobFromHeader=true uses CamelSpringBatchJobName; producer only; options tables",summary-hash=b2c624d4]
+[summary="spring-batch:jobName URI; job from jobRegistry or a Job bean; jobFromHeader=true uses CamelSpringBatchJobName; producer only; options tables",summary-hash=61e187be]
 == URI format
 
 ----
 spring-batch:jobName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *jobName* represents the name of the Spring Batch job. When a `jobRegistry` is set (on the endpoint or the
 component), the job is looked up in that `JobRegistry` first; a job that is not in it, or every job when no

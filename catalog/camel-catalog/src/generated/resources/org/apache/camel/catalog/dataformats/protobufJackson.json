@@ -6,7 +6,7 @@
     "description": "Marshal POJOs to Protobuf and back using Jackson.",
     "deprecated": false,
     "firstVersion": "4.19.0",
-    "label": "dataformat,transformation",
+    "label": "dataformat,transformation,binary",
     "javaType": "org.apache.camel.component.jackson3.protobuf.JacksonProtobufDataFormat",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",

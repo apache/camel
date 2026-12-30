@@ -6,7 +6,7 @@
     "description": "Compress and decompress streams using java.util.zip.Deflater and java.util.zip.Inflater",
     "deprecated": false,
     "firstVersion": "2.12.0",
-    "label": "dataformat,transformation",
+    "label": "dataformat,transformation,compression",
     "javaType": "org.apache.camel.model.dataformat.ZipDeflaterDataFormat",
     "abstract": false,
     "input": false,

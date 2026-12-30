@@ -7,23 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: database,ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: qdrant
 
 The Qdrant Component provides support for interacting with the https://qdrant.tech[Qdrant Vector Database].
 
-include::partial$maven-dependencies.adoc[]
+include::partial$component-facts.adoc[]
 
-[summary="qdrant:collection names a set of points; action option or CamelQdrantAction header (header wins) selects the action; the tables of options and headers",summary-hash=0037fec7]
+[summary="qdrant:collection names a set of points; action option or CamelQdrantAction header (header wins) selects the action; the tables of options and headers",summary-hash=4e3f7bc2]
 == URI format
 
 ----
 qdrant:collection[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *collection* represents a named set of points (vectors with a payload) defined in your database.
 

@@ -7,33 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database
+//Manually maintained attributes
+:infra: arangodb
 
 The ArangoDb component is client for ArangoDb that uses the https://github.com/arangodb/arangodb-java-driver[arango java driver] to perform queries on collections and graphs in the ArangoDb database.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-arangodb</artifactId>
-    <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-
-[summary="arangodb:database URI; tables of options and headers; the operation option is required, no default, else the route fails to start",summary-hash=ddf849db]
+[summary="arangodb:database URI; tables of options and headers; the operation option is required, no default, else the route fails to start",summary-hash=f16d1298]
 == URI format
 
 ----
 arangodb:database[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The `operation` option must be set, on the endpoint or on the component configuration: there is no default
 operation, and a route that sends to an arangodb endpoint without it fails to start.

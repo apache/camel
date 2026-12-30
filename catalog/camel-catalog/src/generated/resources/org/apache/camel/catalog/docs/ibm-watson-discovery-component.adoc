@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai,cloud
 //Manually maintained attributes
 :group: IBM
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The IBM Watson Discovery component provides document understanding and intelligent search capabilities using
 https://www.ibm.com/cloud/watson-discovery[IBM Watson Discovery].
@@ -21,19 +18,18 @@ Prerequisites
 
 You must have a valid IBM Cloud account and have provisioned a Watson Discovery service instance with a project.
 
-[summary="ibm-watson-discovery:label with query options; tables of options and headers; apiKey and projectId required, serviceUrl optional",summary-hash=4d5cb7ae]
+include::partial$component-facts.adoc[]
+
+[summary="ibm-watson-discovery:label with query options; tables of options and headers; apiKey and projectId required, serviceUrl optional",summary-hash=6e23e7ab]
 == URI Format
 
 ------------------------------
 ibm-watson-discovery:label[?options]
 ------------------------------
 
+include::partial$component-options-links.adoc[]
+
 Where `label` is a logical name for the endpoint.
-
-You can append query options to the URI in the following format:
-
-`?option1=value&option2=value&...`
-
 
 Required IBM Watson Discovery component options
 
@@ -372,7 +368,7 @@ YAML::
 --------------------------------------------------------------------------------
 ====
 
-[summary="serviceUrl for a regional instance, e.g. api.us-south.discovery.watson.cloud.ibm.com; Java and YAML",summary-hash=9e1a5b4f]
+[summary="serviceUrl for a regional instance, e.g. api.us-south.discovery.watson.cloud.ibm.com; Java and YAML",summary-hash=705421fd]
 === Custom Service URL
 
 If your Watson service is in a specific region, specify the service URL:
@@ -404,25 +400,6 @@ YAML::
               operation: query
 --------------------------------------------------------------------------------
 ====
-
-[summary="Maven dependency camel-ibm-watson-discovery for pom.xml",summary-hash=0de92116]
-== Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-*pom.xml*
-
-[source,xml]
----------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ibm-watson-discovery</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
----------------------------------------
-
-where `x.x.x` is the version number of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]
