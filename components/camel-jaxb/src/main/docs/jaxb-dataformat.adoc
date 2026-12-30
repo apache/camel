@@ -134,11 +134,11 @@ as the XML example does:
             uri: mock:result
 ----
 
-[summary="Camel builds the JAXBContext once at route start; three ways to give it the classes",summary-hash=0705a28c]
+[summary="Camel builds the JAXBContext once at route start; four ways to give it the classes",summary-hash=a8d7aa63]
 === Configuring the JAXBContext
 
 JAXB needs a `JAXBContext` that knows your classes. Camel creates it once, when the route starts, and then uses it
-for every message. There are three ways to tell Camel which classes to use.
+for every message. There are four ways to tell Camel which classes to use.
 
 With none of them, the data format knows none of your classes, and Camel logs a warning when the route starts.
 
@@ -229,6 +229,57 @@ from("direct:start")
 Use `org.apache.camel.converter.jaxb.JaxbDataFormat` from `camel-jaxb`.
 The class `org.apache.camel.model.dataformat.JaxbDataFormat` has the same name, but it is the DSL model,
 and it has no constructor that takes a `JAXBContext`.
+
+[summary="camel.dataformat.jaxb.contextPath sets the classes for every jaxb data format; a route can then use jaxb() without a contextPath",summary-hash=e3d95c9b]
+==== For all the routes
+
+To use the same classes in all the routes, configure the `contextPath` once, for example in `application.properties`:
+
+[source,properties]
+----
+camel.dataformat.jaxb.contextPath = com.acme.model
+----
+
+A route can then leave it out. A `contextPath` that is set in the route is used instead of this one.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .unmarshal().jaxb()
+    .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <unmarshal>
+    <jaxb/>
+  </unmarshal>
+  <to uri="mock:result"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - unmarshal:
+            jaxb: {}
+        - to:
+            uri: mock:result
+----
+====
 
 [summary="Jakarta XML Binding 4 reads only jakarta.xml.bind.annotation; javax.xml.bind classes must be migrated or regenerated",summary-hash=2bfe105c]
 ==== Jakarta annotations
