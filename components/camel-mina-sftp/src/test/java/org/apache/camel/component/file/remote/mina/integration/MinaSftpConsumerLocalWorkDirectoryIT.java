@@ -21,9 +21,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 
+import org.apache.camel.CamelExchangeException;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.NotifyBuilder;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.file.GenericFileOperationFailedException;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.TestSupport;
 import org.junit.jupiter.api.Test;
@@ -33,6 +35,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -116,11 +119,12 @@ class MinaSftpConsumerLocalWorkDirectoryIT extends MinaSftpServerTestSupport {
     }
 
     @Test
-    void aSecondFileProducerFindsTheLocalWorkFileMoved() throws Exception {
-        // as with camel-sftp: the first file producer moves the local work file, which the body still names
+    void aSecondFileProducerCopiesTheRenamedTargetFile() throws Exception {
+        // CAMEL-28757: after the first file producer moves the local work file, it points the body at the target file
+        // so a second file producer in the same pipeline can copy from it
         Files.writeString(ftpFile("twice.txt"), "Twice World");
 
-        NotifyBuilder failed = new NotifyBuilder(context).whenFailed(1).create();
+        NotifyBuilder done = new NotifyBuilder(context).whenCompleted(1).create();
 
         context.addRoutes(new RouteBuilder() {
             @Override
@@ -131,10 +135,40 @@ class MinaSftpConsumerLocalWorkDirectoryIT extends MinaSftpServerTestSupport {
             }
         });
 
-        assertTrue(failed.matches(10, TimeUnit.SECONDS), "The second file producer should fail");
+        assertTrue(done.matches(10, TimeUnit.SECONDS), "The exchange should complete");
 
+        assertFalse(Files.exists(testDirectory.resolve("lwd/twice.txt")), "The local work file should have been moved");
         assertEquals("Twice World", Files.readString(testDirectory.resolve("first/twice.txt")));
-        assertFalse(Files.exists(testDirectory.resolve("second/twice.txt")));
+        assertEquals("Twice World", Files.readString(testDirectory.resolve("second/twice.txt")));
+    }
+
+    @Test
+    void multicastSecondFileProducerFailsWithClearError() throws Exception {
+        Files.writeString(ftpFile("multi.txt"), "Multi World");
+
+        Throwable[] captured = new Throwable[1];
+        NotifyBuilder failed = new NotifyBuilder(context).whenFailed(1).create();
+
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                onException(Exception.class)
+                        .process(exchange -> captured[0] = exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Throwable.class));
+
+                from(consumerUri("multi.txt"))
+                        .multicast().stopOnException()
+                        .to(TestSupport.fileUri(testDirectory, "first"))
+                        .to(TestSupport.fileUri(testDirectory, "second"));
+            }
+        });
+
+        assertTrue(failed.matches(10, TimeUnit.SECONDS), "The second multicast branch should fail");
+
+        assertEquals("Multi World", Files.readString(testDirectory.resolve("first/multi.txt")));
+        assertFalse(Files.exists(testDirectory.resolve("second/multi.txt")));
+        GenericFileOperationFailedException cause = assertInstanceOf(GenericFileOperationFailedException.class,
+                captured[0] instanceof CamelExchangeException ? captured[0].getCause() : captured[0]);
+        assertTrue(cause.getMessage().contains("Local work file does not exist"), cause.getMessage());
     }
 
     @Test
