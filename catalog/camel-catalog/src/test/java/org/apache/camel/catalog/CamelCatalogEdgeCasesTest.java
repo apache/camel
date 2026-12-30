@@ -84,6 +84,37 @@ public class CamelCatalogEdgeCasesTest {
     }
 
     @Test
+    public void testIntegerOptionWithTimePattern() {
+        // the runtime converts a time pattern of an int or long option to milliseconds, so the catalog accepts it too
+        EndpointValidationResult result = catalog.validateEndpointProperties(
+                "file:inbox?delay=30s&initialDelay=1m30s&sendEmptyMessageWhenIdle=true");
+        assertTrue(result.isSuccess(), result.summaryErrorMessage(false));
+
+        result = catalog.validateEndpointProperties("file:inbox?delay=500ms");
+        assertTrue(result.isSuccess(), result.summaryErrorMessage(false));
+
+        result = catalog.validateEndpointProperties("file:inbox?delay=abc");
+        assertFalse(result.isSuccess());
+        assertEquals("abc", result.getInvalidInteger().get("delay"));
+
+        result = catalog.validateEndpointProperties("file:inbox?delay=12x5");
+        assertFalse(result.isSuccess());
+        assertEquals("12x5", result.getInvalidInteger().get("delay"));
+
+        // an int option takes a time pattern only when the milliseconds fit in an int
+        result = catalog.validateEndpointProperties("seda:foo?size=5s");
+        assertTrue(result.isSuccess(), result.summaryErrorMessage(false));
+
+        result = catalog.validateEndpointProperties("seda:foo?size=30d");
+        assertFalse(result.isSuccess());
+        assertEquals("30d", result.getInvalidInteger().get("size"));
+
+        ConfigurationPropertiesValidationResult config
+                = catalog.validateConfigurationProperty("camel.threadpool.maxQueueSize=12x5");
+        assertFalse(config.isSuccess());
+    }
+
+    @Test
     public void testAsEndpointUriPlaceholderInPath() {
         Map<String, String> map = new LinkedHashMap<>();
         map.put("host", "h");
