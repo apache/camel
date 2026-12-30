@@ -19,8 +19,10 @@ package org.apache.camel.dsl.jbang.core.commands.mcp;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -74,8 +76,8 @@ public class UpgradeCheckTools {
                      required = false) String targetVersion,
             @ToolArg(description = "Current Camel version (default: read from the project)",
                      required = false) String currentVersion,
-            @ToolArg(description = "The text of the notes with this in the component, title, release or impact, e.g. "
-                                   + "camel-kafka",
+            @ToolArg(description = "The text of the notes with this in the component, title, text, release or impact, "
+                                   + "e.g. camel-kafka, or a header, option or method the project uses",
                      required = false) String filter) {
 
         Path dir = directory(roots, directory);
@@ -174,7 +176,11 @@ public class UpgradeCheckTools {
 
     private static void filtered(JsonObject answer, UpgradeReport report, String filter) {
         String term = filter.toLowerCase(Locale.ROOT);
-        List<Note> found = report.notes().stream().filter(n -> matches(n, term)).toList();
+        // those about the term first, then those that have it in their text, such as a header or an option
+        List<Note> found = new ArrayList<>(report.notes().stream().filter(n -> matches(n, term)).toList());
+        if (report.notes().stream().noneMatch(n -> isReleaseOrImpact(n, term))) {
+            report.notes().stream().filter(n -> !matches(n, term) && textHas(n, term)).forEach(found::add);
+        }
         answer.put("filter", filter);
         answer.put("found", found.size());
         JsonArray list = new JsonArray();
@@ -197,7 +203,17 @@ public class UpgradeCheckTools {
     private static boolean matches(Note note, String term) {
         UpgradeGuideEntryModel e = note.entry();
         return e.getTitle().toLowerCase(Locale.ROOT).contains(term) || e.getComponents().contains(term)
-                || term.equals(e.getTo()) || term.equals(note.impact());
+                || isReleaseOrImpact(note, term);
+    }
+
+    private static boolean isReleaseOrImpact(Note note, String term) {
+        return term.equals(note.entry().getTo()) || term.equals(note.impact());
+    }
+
+    /** Whether the title and the text have all the words, such as "tokenize regex". */
+    private static boolean textHas(Note note, String term) {
+        String text = (note.entry().getTitle() + "\n" + note.entry().getText()).toLowerCase(Locale.ROOT);
+        return Stream.of(term.split("\\s+")).allMatch(text::contains);
     }
 
     private static JsonArray titles(List<Note> notes) {
