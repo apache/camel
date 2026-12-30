@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: core,xml
 
-*Since Camel {since}*
-
 Camel supports http://www.w3.org/TR/xpath[XPath] to allow an
 xref:manual::expression.adoc[Expression] or xref:manual::predicate.adoc[Predicate] to be
 used in the xref:manual::dsl.adoc[DSL].
@@ -17,6 +15,8 @@ used in the xref:manual::dsl.adoc[DSL].
 For example, you could use XPath to create a
 predicate in a xref:eips:filter-eip.adoc[Message Filter]
 or as an expression for a xref:eips:recipientList-eip.adoc[Recipient List].
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of the XPath language options, included from the catalog",summary-hash=2817f056]
 == XPath Language options
@@ -532,7 +532,7 @@ YAML::
 ----
 ====
 
-[summary="xpath with String.class or resultType; @XPath resultType; a String result gives only the first node, use NodeList or Split",summary-hash=71c587b1]
+[summary="xpath with String.class or resultType; @XPath resultType; a String result gives only the first node, use NodeList or Split",summary-hash=3f7c74cd]
 == Setting a result type
 
 The XPath expression will return a result type using
@@ -564,7 +564,7 @@ Using `@XPath` annotation:
 
 [source,java]
 ----
-@XPath(value = "concat('foo-',//order/name/)", resultType = String.class) String name)
+public void process(@XPath(value = "concat('foo-', //order/name)", resultType = String.class) String name)
 ----
 
 Where we use the xpath function concat to prefix the order name with
@@ -944,7 +944,7 @@ public class Foo {
 }
 ----
 
-[summary="XPathBuilder.matches and evaluate with a CamelContext and a String or Document; reuse the builder, parse the payload once",summary-hash=43c75463]
+[summary="XPathBuilder.matches and evaluate with a CamelContext and a String or Document; reuse the builder, parse the payload once",summary-hash=9aae4e39]
 == Using XPathBuilder without an Exchange
 
 You can now use the `org.apache.camel.language.xpath.XPathBuilder` without the
@@ -962,7 +962,7 @@ For example, you can do something like this:
 
 [source,java]
 ----
-boolean matches = XPathBuilder.xpath("/foo/bar/@xyz").matches(context, "<foo><bar xyz='cheese'/></foo>"));
+boolean matches = XPathBuilder.xpath("/foo/bar/@xyz").matches(context, "<foo><bar xyz='cheese'/></foo>");
 ----
 
 This will match the given predicate.
@@ -1348,21 +1348,3 @@ YAML::
             uri: mock:result
 ----
 ====
-
-[summary="Maven dependency camel-xpath for the XPath language",summary-hash=aeb7fdea]
-== Dependencies
-
-To use XPath in your camel routes, you need to add the dependency on
-*camel-xpath*, which implements the XPath language.
-
-If you use Maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest & greatest release.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-xpath</artifactId>
-  <version>x.x.x</version>
-</dependency>
-----

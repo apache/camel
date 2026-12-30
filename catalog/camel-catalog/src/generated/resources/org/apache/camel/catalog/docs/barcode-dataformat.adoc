@@ -8,32 +8,13 @@
 :tabs-sync-option:
 :category: image
 
-*Since Camel {since}*
-
 The Barcode data format is based on the
 https://github.com/zxing/zxing[zxing library]. The goal of this
 component is to create a barcode image from a String (marshal) and a
 String from a barcode image (unmarshal). You're free to use all features
 that zxing offers.
 
-[summary="The camel-barcode Maven dependency for pom.xml",summary-hash=52497ed2]
-== Dependencies
-
-To use the barcode data format in your camel routes, you need to add
-a dependency on *camel-barcode* which implements this data format.
-
-If you use maven, you could just add the following to your pom.xml,
-substituting the version number for the latest & greatest release (see
-the download page for the latest versions).
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-barcode</artifactId>
-  <version>x.x.x</version>
-</dependency>
-----
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options of the barcode data format",summary-hash=6a8a9705]
 == Barcode Options

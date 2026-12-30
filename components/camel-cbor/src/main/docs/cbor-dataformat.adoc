@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: json,binary
 
-*Since Camel {since}*
-
 CBOR is a Data Format that uses the
 https://github.com/FasterXML/jackson/[Jackson library] with the
 https://github.com/FasterXML/jackson-dataformats-binary/tree/master/cbor[CBOR extension]
@@ -52,6 +50,8 @@ YAML::
             uri: mqseries:Another.Queue
 ----
 ====
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The data format options table, and Jackson 3 mapper requirements and CBOR encoding defaults",summary-hash=e3b0c442]
 == Usage
@@ -130,15 +130,3 @@ YAML::
             uri: mock:reverse
 ----
 ====
-
-[summary="Maven dependency camel-cbor",summary-hash=0ecd6917]
-== Dependencies
-
-[source,xml]
--------------------------------------
-<dependency>
-   <groupId>org.apache.camel</groupId>
-   <artifactId>camel-cbor</artifactId>
-   <version>x.x.x</version>
-</dependency>
--------------------------------------

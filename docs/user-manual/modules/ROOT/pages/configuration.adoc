@@ -70,9 +70,9 @@ A route then uses the topic without knowing its name:
 * xref:property-placeholder-functions.adoc[Property placeholder functions] read a value from an environment variable, a
 service or a file.
 
-[summary="Read passwords and tokens from a vault, not from application.properties",summary-hash=5d2fa634]
+[summary="Read passwords and tokens from a vault, not from application.properties",summary-hash=6a4c66a3]
 == Secrets
 
 Do not keep passwords and tokens in `application.properties`. Read them from a vault, such as HashiCorp Vault, a cloud
-secrets manager or Kubernetes Secrets, see xref:security.adoc#_configuration_security_using_vaults[Configuration
+secrets manager or Kubernetes Secrets, see xref:vaults.adoc[Configuration
 security using vaults].

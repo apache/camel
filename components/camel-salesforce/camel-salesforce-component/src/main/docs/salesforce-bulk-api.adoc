@@ -578,7 +578,7 @@ Type: `List<String>`
 
 
 [[getQueryResult]]
-[summary="getQueryResult: InputStream for a resultId; example of salesforce:createBatch with jobId and contentType headers, SalesforceException on error",summary-hash=b8a73572]
+[summary="getQueryResult: InputStream for a resultId; example of salesforce:createBatch with jobId and contentType headers, SalesforceException on error",summary-hash=e9b04030]
 == Get Bulk Query Results
 
 `getQueryResult`
@@ -607,8 +607,7 @@ type, which can be XML, CSV, ZIP_XML or ZIP_CSV. The put message body
 will contain `BatchInfo` on success, or throw a `SalesforceException` on
 error.
 
-._Java-only: endpoint URI snippet_
 [source,java]
 ----
-...to("salesforce:createBatch")..
+.to("salesforce:createBatch")
 ----

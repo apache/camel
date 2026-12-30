@@ -72,7 +72,9 @@ function expandExternalEdges(nodes, edges) {
             routeId: 'ext-' + idx++,
             from: uri,
             nodeType: 'external',
-            fromScheme: colonIdx > 0 ? uri.substring(0, colonIdx) : undefined,
+            // the scheme of the route that consumes from it, as the uri can be a property placeholder
+            fromScheme: nodes.find(n => n.routeId === group[0].toRouteId)?.fromScheme
+                ?? (colonIdx > 0 ? uri.substring(0, colonIdx) : undefined),
             exchangesTotal: 0,
             exchangesFailed: 0,
         };
@@ -175,10 +177,13 @@ function keepCallOrders(layer, orders) {
     }
 }
 
-function minimizeCrossings(layerGroups, orders, successors, predecessors) {
-    function orderByBarycenter(layer, refLayer, neighbors) {
+function minimizeCrossings(layerGroups, orders, successors, predecessors, extInLayer, extOutLayer) {
+    function orderByBarycenter(layer, refLayers, neighbors) {
+        // the position from the middle, as the layers are centered
         const refPos = new Map();
-        refLayer.forEach((id, i) => refPos.set(id, i));
+        for (const refLayer of refLayers) {
+            refLayer.forEach((id, i) => refPos.set(id, 2 * i - refLayer.length + 1));
+        }
         const bary = new Map();
         for (const nodeId of layer) {
             const connected = neighbors.get(nodeId) ?? [];
@@ -190,18 +195,25 @@ function minimizeCrossings(layerGroups, orders, successors, predecessors) {
             }
             bary.set(nodeId, count > 0 ? sum / count : Infinity);
         }
-        layer.sort((a, b) => bary.get(a) - bary.get(b));
+        // two without a neighbor are equal (Infinity - Infinity is not a number)
+        layer.sort((a, b) => (bary.get(a) === bary.get(b) ? 0 : bary.get(a) - bary.get(b)));
     }
 
     for (let pass = 0; pass < 4; pass++) {
         for (let i = 1; i < layerGroups.length; i++) {
-            orderByBarycenter(layerGroups[i], layerGroups[i - 1], predecessors);
+            orderByBarycenter(layerGroups[i], [layerGroups[i - 1]], predecessors);
             keepCallOrders(layerGroups[i], orders[i]);
         }
         for (let i = layerGroups.length - 2; i >= 0; i--) {
-            orderByBarycenter(layerGroups[i], layerGroups[i + 1], successors);
+            orderByBarycenter(layerGroups[i], [layerGroups[i + 1]], successors);
             keepCallOrders(layerGroups[i], orders[i]);
         }
+    }
+    // the routes that use the external systems can be in any layer
+    if (extInLayer >= 0) orderByBarycenter(layerGroups[extInLayer], layerGroups, successors);
+    if (extOutLayer >= 0) {
+        orderByBarycenter(layerGroups[extOutLayer], layerGroups, predecessors);
+        keepCallOrders(layerGroups[extOutLayer], orders[extOutLayer]);
     }
 }
 
@@ -255,10 +267,9 @@ function layoutTopology(nodes, edges) {
 
     // the routes that a route calls stay in the order of the calls, also when it gives more crossings
     const orders = layerGroups.map(layer => callOrders(layer, nodeMap, successors, predecessors));
-    minimizeCrossings(layerGroups, orders, successors, predecessors);
-
     const extInLayer = hasExtIn ? 0 : -1;
     const extOutLayer = hasExtOut ? outLayer : -1;
+    minimizeCrossings(layerGroups, orders, successors, predecessors, extInLayer, extOutLayer);
 
     // Assign coordinates
     let maxLayerWidth = 0;
@@ -560,11 +571,63 @@ const ICONS = {
     workflow:  '<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>',
     'log-in':  '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>',
     zap:       '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+    layers:    '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+    'message-square': '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    mail:      '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    folder:    '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    globe:     '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+    database:  '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
+    bot:       '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+    clock:     '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    link:      '<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/>',
+    server:    '<rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/>',
     cloud:     '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
 };
 
-function iconFor(nodeType) {
-    if (isExternal(nodeType)) return ICONS.cloud;
+// ─── Kinds of external systems (the same as in RouteDiagramIcons.java) ──────
+
+const SYSTEM_ICONS = {
+    layers: 'kafka kafka-share jms activemq activemq6 amqp sjms sjms2 spring-rabbitmq pulsar paho '
+        + 'paho-mqtt5 vertx-mqtt hivemq nats rocketmq iggy jt400 vertx xmpp cometd cometds aws2-sqs '
+        + 'aws2-sns aws2-kinesis aws2-kinesis-firehose aws2-ddbstream aws2-eventbridge '
+        + 'google-pubsub azure-servicebus azure-eventhubs azure-eventgrid azure-storage-queue '
+        + 'hazelcast-queue hazelcast-topic ignite-queue ignite-messaging',
+    mail: 'smtp smtps imap imaps pop3 pop3s aws2-ses google-mail google-mail-stream',
+    'message-square': 'slack telegram whatsapp microsoft-teams twilio',
+    folder: 'file ftp ftps sftp mina-sftp scp smb file-watch google-drive dropbox box azure-files',
+    globe: 'http https platform-http rest rest-openapi rest-postman netty-http vertx-http undertow '
+        + 'jetty servlet cxf cxfrs spring-ws graphql grpc odata atmosphere-websocket '
+        + 'vertx-websocket',
+    database: 'sql sql-stored jdbc spring-jdbc jpa hibernate jooq mybatis mybatis-bean mongodb '
+        + 'mongodb-gridfs cql couchdb couchbase arangodb influxdb influxdb2 clickhouse duckdb '
+        + 'pgevent pg-replication-slot pgvector milvus qdrant weaviate pinecone neo4j elasticsearch '
+        + 'elasticsearch-rest-client opensearch solr spring-redis infinispan aws2-ddb aws2-athena '
+        + 'aws2-timestream aws2-redshift-data azure-cosmosdb google-bigquery google-bigquery-sql '
+        + 'google-firestore',
+    bot: 'openai huggingface llm ibm-watsonx-ai google-vertexai a2a',
+    clock: 'timer scheduler quartz cron',
+    link: 'direct seda disruptor',
+    cloud: 'knative salesforce minio',
+};
+
+const SYSTEM_PREFIX_ICONS = [
+    ['debezium-', 'database'], ['langchain4j-', 'bot'], ['spring-ai-', 'bot'], ['aws-bedrock', 'bot'],
+    ['aws', 'cloud'], ['azure-', 'cloud'], ['google-', 'cloud'], ['alibaba-', 'cloud'], ['hwcloud-', 'cloud'],
+    ['ibm-', 'cloud'], ['kubernetes-', 'cloud'], ['openshift-', 'cloud'], ['openstack-', 'cloud'],
+];
+
+const ICON_BY_SCHEME = new Map(
+    Object.entries(SYSTEM_ICONS).flatMap(([icon, schemes]) => schemes.split(' ').map(s => [s, icon])),
+);
+
+/** The icon of the kind of an external system; a neutral icon when the scheme has none, or is not known. */
+function systemIcon(scheme) {
+    const s = scheme ?? '';
+    return ICONS[ICON_BY_SCHEME.get(s) ?? SYSTEM_PREFIX_ICONS.find(([p]) => s.startsWith(p))?.[1] ?? 'server'];
+}
+
+function iconFor(nodeType, scheme) {
+    if (isExternal(nodeType)) return systemIcon(scheme);
     if (nodeType === 'trigger') return ICONS.zap;
     return ICONS.workflow;
 }
@@ -823,12 +886,14 @@ class CamelTopologyDiagram extends HTMLElement {
         }
         const fullLabel = node.description ?? (ext ? node.from : node.routeId);
         const label = fitText(fullLabel, labelMax, 11, false, fontFamily);
-        const subLabel = ext ? null : fitText(node.from, NODE_W - 38, 9, true, fontFamily);
+        // an external system with a description has its protocol below it, as the uri is not in the box
+        const describedExt = ext && !!node.description;
+        const subLabel = describedExt && node.fromScheme ? fitText(node.fromScheme, NODE_W - 38, 9, false, fontFamily)
+            : ext ? null : fitText(node.from, NODE_W - 38, 9, true, fontFamily);
 
         // Only attach a hover tooltip when text was actually trimmed (the label ends with the ellipsis, or the
         // parenthesised sub-label ends with one). Show the full description and the full from-uri.
         // An external system with a description always has one, as its uri is not in the box.
-        const describedExt = ext && !!node.description;
         const trimmed = describedExt || label.endsWith('…') || (!!subLabel && subLabel.endsWith('…)'));
         let titleText = trimmed ? (fullLabel ?? '') : null;
         if (titleText != null && (!ext || describedExt) && node.from) {
@@ -840,7 +905,7 @@ class CamelTopologyDiagram extends HTMLElement {
         const baseY = node.y + NODE_H / 2;
 
         let line1Y, line2Y;
-        if (ext || !subLabel) {
+        if (!subLabel) {
             line1Y = baseY + 4;
             line2Y = null;
         } else {
@@ -875,7 +940,7 @@ class CamelTopologyDiagram extends HTMLElement {
         <g transform="translate(${node.x + 10},${node.y + (NODE_H - 14) / 2}) scale(0.5833)"
               fill="none" stroke="${fill}" stroke-width="2.4"
               stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
-          ${iconFor(node.nodeType)}
+          ${iconFor(node.nodeType, node.fromScheme)}
         </g>
       </g>`;
     }

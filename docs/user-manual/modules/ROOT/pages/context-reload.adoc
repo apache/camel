@@ -4,7 +4,8 @@ The context reload functionality in Camel is capable of reloading all existing r
 upon an external triggered event.
 
 For example, if you are using xref:components::aws-secrets-manager-component.adoc[AWS Secrets], then
-enabling context-reload would then reload Camel routes upon a secret is updated in AWS.
+enabling context-reload would then reload Camel routes upon a secret is updated in AWS. See xref:vaults.adoc#_when_a_secret_changes[When a secret changes]
+for how to turn this on for each vault, and for what happens to a database password.
 
 The context reload refreshes the following on reload:
 
@@ -98,8 +99,9 @@ The callback is advisory: it says that a reload was triggered, not which secrets
 quick, as the callback runs inline on the reload. A callback that throws is logged and ignored, so that one component
 cannot prevent the others from being refreshed, nor fail the reload as a whole.
 
-[summary="Link to Route Reload",summary-hash=29b959fe]
+[summary="Link to Route Reload",summary-hash=bfdc6938]
 == See Also
 
-See related xref:route-reload.adoc[].
+* xref:route-reload.adoc[]
+* xref:vaults.adoc[Secrets and Vaults]
 

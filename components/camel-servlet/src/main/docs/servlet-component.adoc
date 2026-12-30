@@ -13,6 +13,8 @@ The Servlet component provides HTTP-based
 endpoints for consuming HTTP requests that arrive at
 an HTTP endpoint that is bound to a published Servlet.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_http[Which one should I use] for HTTP.
+
 include::partial$component-facts.adoc[]
 
 [NOTE]

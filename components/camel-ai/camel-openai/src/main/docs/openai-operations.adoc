@@ -241,7 +241,7 @@ steps:
 
 For specialized vector workloads, you can also use `camel-qdrant`, `camel-weaviate`, `camel-milvus`, or `camel-pinecone`:
 
-[summary="CamelOpenAIReferenceEmbedding gives cosine similarity in CamelOpenAISimilarityScore; SimilarityUtils cosineSimilarity, euclideanDistance",summary-hash=546c61ef]
+[summary="CamelOpenAIReferenceEmbedding gives cosine similarity in CamelOpenAISimilarityScore; SimilarityUtils cosineSimilarity, euclideanDistance",summary-hash=b8bdc405]
 === Similarity Calculation
 
 The component can automatically calculate cosine similarity when a reference embedding is provided:
@@ -249,7 +249,7 @@ The component can automatically calculate cosine similarity when a reference emb
 ._Java-only: uses `List<Float>` variable for reference embedding_
 [source,java]
 ----
-List<Float> referenceEmbedding = /* previously computed embedding */;
+List<Float> referenceEmbedding = ... // previously computed embedding
 
 from("direct:compare")
     .setBody(constant("New text to compare"))

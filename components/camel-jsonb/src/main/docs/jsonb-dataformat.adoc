@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: json
 
-*Since Camel {since}*
-
 JSON-B is a Data Format that uses the standard (javax) JSON-B library.
 
 [tabs]
@@ -50,6 +48,8 @@ YAML::
 ----
 ====
 
+include::partial$dataformat-facts.adoc[]
+
 [summary="The table of data format options of the JSON-B data format",summary-hash=6a8a9705]
 == JSON-B Options
 
@@ -69,34 +69,16 @@ JSON with a template or a Simple expression, sends that JSON unchanged. Any othe
 string, and POJOs, maps and lists are marshalled as usual. The Jackson, Gson, Jsonb and Fastjson JSON data formats
 do the same.
 
-[summary="Maven dependency camel-jsonb plus a JSON-B implementation such as Johnzon johnzon-jsonb",summary-hash=a1f50c9e]
+[summary="camel-jsonb needs an implementation of JSON-B on the classpath, such as johnzon-jsonb, with its Maven dependency",summary-hash=588348db]
 == Dependencies
 
-To use JSON-B in your Camel routes, you need to add the dependency
-on *camel-jsonb* that implements this data format.
-
-If you use Maven, you could add the following to your pom.xml,
-substituting the version number for the latest & greatest release.
+`camel-jsonb` has only the API of JSON-B: you also have to add an implementation, such as Apache Johnzon:
 
 [source,xml]
-----------------------------------------------------------
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-jsonb</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-----------------------------------------------------------
-
-You have to add a dependency on the *implementation* of a jsonb specification.
-
-If you want to add the Johnzon implementation, and you are using maven, add following to your `pom.xml`:
-
-[source,xml]
-----------------------------------------------------------
+----
 <dependency>
   <groupId>org.apache.johnzon</groupId>
   <artifactId>johnzon-jsonb</artifactId>
-  <version>x.x.x</version>  
+  <version>x.x.x</version>
 </dependency>
-----------------------------------------------------------
+----

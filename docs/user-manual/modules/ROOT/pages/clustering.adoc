@@ -1,209 +1,49 @@
 = Clustering
+:tabs-sync-option:
+:description: Run a Camel route on one node only, such as a timer or a file consumer in three pods: choose a cluster service, set it up, know how long a takeover takes, and avoid doing the work twice.
 
-Camel offers the following cluster related SPI:
+You run three instances of your application, and a timer in it now fires three times. Let the instances elect a *leader*, and only the leader runs the
+route. When the leader goes away, another instance takes over.
 
-- *Cluster Service*
+image::cluster-takeover.svg["How another node takes over. When the leader stops, it gives the leadership up, and another node works after 1 to 3 seconds. When the leader crashes, the others only notice after some time without a sign of it, 3 to 124 seconds, and nobody works until then."]
+
+[summary="Table: Kafka, JMS and HTTP share the work without a leader; timers, files, database polls and single connections need one or another protection",summary-hash=c304ea36]
+== Do you need a leader?
+
+Often not. Many systems share the work between the instances:
+
+[cols="3,5",options="header"]
+|===
+| The route starts from | With several instances
+
+| Kafka, with the same `groupId`
+| Each partition goes to one instance. No leader needed.
+
+| A JMS, AMQP or similar queue
+| Each message goes to one instance. No leader needed.
+
+| HTTP
+| The load balancer sends each request to one instance. No leader needed.
+
+| A timer, scheduler or cron
+| Fires in every instance. Use a leader, or xref:components::quartz-component.adoc[Quartz] with a database.
+
+| Files, FTP or SFTP
+| Every instance sees the same files. Use a leader, or a xref:components::file-component.adoc[read lock] that works between machines.
+
+| A query on a database
+| Every instance gets the same rows. Use a leader, or lock the rows in the query.
+
+| A system that allows only one connection
+| Use a leader.
+|===
+
+[summary="Three steps: camel.cluster properties for file, Kubernetes, ZooKeeper, Consul, Infinispan or JGroups Raft; the master endpoint; the dependencies",summary-hash=b5036bcc]
+[[_configuration_examples]]
+== Run a route on one node only
+
+. Choose a <<_which_cluster_service,cluster service>>, and set it up in `application.properties`, the same with Camel Main and Spring Boot:
 +
-A regular Camel service that manages cluster resources such as _views_ (see below)
-
-- *Cluster View*
-+
-Represent a view of the cluster with its own set of isolated resources. As today views provide supports for:
-+
-    * Leader Election
-    * Topology events like members joining/leaving the cluster
-
-- *Cluster Member*
-+
-Represent a member of the cluster.
-
-
-[summary="context.addService; table of the consul, file, infinispan, jgroups-raft, kubernetes and zookeeper services and starters; no JDBC service",summary-hash=5d585933]
-== Cluster SPI Setup
-
-A _Cluster Service_ is just like any other camel service so set it up you only need to register your implementations
-to the `CamelContext`:
-
-._Java-only: registering a cluster service on the CamelContext_
-[source,java]
-----
-MyClusterServiceImpl service = new MyClusterServiceImpl();
-context.addService(service);
-----
-
-The configuration of the _Cluster Service_ depends on the implementation you have chose.
-Out of the box camel provides the following implementations:
-
-[cols="1,1,2,2", options="header"]
-|====
-|Type       |Module           | Class | Spring Boot starter
-|consul     |camel-consul     | org.apache.camel.component.consul.cluster.ConsulClusterService | camel-consul-cluster-service-starter
-|file       |camel-file       | org.apache.camel.component.file.cluster.FileLockClusterService | camel-file-cluster-service-starter
-|infinispan |camel-infinispan | org.apache.camel.component.infinispan.remote.cluster.InfinispanRemoteClusterService | camel-infinispan-cluster-service-starter
-|infinispan-embedded |camel-infinispan-embedded | org.apache.camel.component.infinispan.embedded.cluster.InfinispanEmbeddedClusterService |
-|jgroups-raft |camel-jgroups-raft | org.apache.camel.component.jgroups.raft.cluster.JGroupsRaftClusterService | camel-jgroups-raft-cluster-service-starter
-|kubernetes |camel-kubernetes | org.apache.camel.component.kubernetes.cluster.KubernetesClusterService | camel-kubernetes-cluster-service-starter
-|zookeeper  |camel-zookeeper  | org.apache.camel.component.zookeeper.cluster.ZooKeeperClusterService | camel-zookeeper-cluster-service-starter
-|====
-
-With Spring Boot, add the starter of the cluster service, and configure it with the `camel.cluster.<type>.*`
-properties (see the examples below). The component starter (such as `camel-file-starter`) does not set up the cluster
-service.
-
-NOTE: There is no cluster service that uses a database (JDBC) for the leader election. Use one of the services above,
-such as the `file` service on a shared file system, or the `kubernetes` service when the applications run on
-Kubernetes.
-
-Configuration options:
-
-[summary="sessionTtl, sessionLockDelay, sessionRefreshInterval and rootPath options of the Consul cluster service",summary-hash=8125e401]
-=== ConsulClusterService
-
-[options="header", cols="15,55,15,15"]
-|===
-| Name | Description                        | Default   | Type
-| sessionTtl | The time to live in seconds of the Consul session of this member. When the session is not renewed within it, Consul invalidates the session and releases the lock it holds, so another member can take the leadership. Consul accepts 10 to 86400 seconds. | 60 | int
-| sessionLockDelay | The lock delay in seconds of the Consul session: after Consul invalidates the session, no session can acquire the lock it held for this time. Consul accepts 0 to 60 seconds. | 5 | int
-| sessionRefreshInterval | The time in seconds to wait before watching again after a failed query. The session is renewed before each watch attempt, so keep it well below sessionTtl. | 5 | int
-| rootPath | The key prefix in the Consul key/value store under which each cluster namespace has its lock key, named rootPath/namespace. | /camel | String
-|===
-
-[summary="root, acquireLockDelay, acquireLockInterval, clusterDataTaskMaxAttempts and timeout, heartbeatTimeoutMultiplier; clocks must be in sync",summary-hash=c31e6569]
-=== FileLockClusterService
-
-[options="header", cols="15,55,15,15"]
-|===
-| Name | Description | Default | Type
-| acquireLockDelay | The time to wait before starting to try to acquire the cluster lock. Note that if FileLockClusterService determines no cluster members are running or cannot reliably determine the cluster state, the initial delay is computed from the acquireLockInterval | 1 | long
-| acquireLockDelayUnit | The time unit for acquireLockDelay | SECONDS | TimeUnit
-| acquireLockInterval | The time to wait between attempts to try to acquire the cluster lock evaluated using wall-clock time. All cluster members must use the same value so leadership checks and leader liveness detection remain consistent | 10 | long
-| acquireLockIntervalUnit | The time unit for acquireLockInterval | SECONDS | TimeUnit
-| clusterDataTaskMaxAttempts | Sets how many times a cluster data task will run, counting both the first execution and subsequent retries in case of failure or timeout. This can be useful when the cluster data root is on network based file storage, where I/O operations may occasionally block for long or unpredictable periods | 5 | int
-| clusterDataTaskTimeout | Sets the timeout for a cluster data task (reading or writing cluster data). Timeouts are useful when the cluster data root is on network storage, where I/O operations may occasionally block for long or unpredictable periods | 10 | long
-| clusterDataTaskTimeoutUnit | The time unit for the clusterDataTaskTimeoutUnit | SECONDS | TimeUnit
-| heartbeatTimeoutMultiplier | Multiplier applied to the cluster leader acquireLockInterval to determine how long followers should wait before considering the leader "stale". For example, if the leader updates its heartbeat every 2 seconds and the heartbeatTimeoutMultiplier is 3, followers will tolerate up to code 2s * 3 = 6s of silence before declaring the leader unavailable | 5 | int
-| root | The directory that all the cluster members share, where they keep the lock file and the cluster data (required) | | String
-|===
-
-[IMPORTANT]
-====
-As with most clustering implementations, it is important that the clocks on all machines in the file lock cluster are kept in sync.
-====
-
-[summary="NFS client mount options for reliable failover: soft, timeo=10, retrans=1, lookupcache=none, sync",summary-hash=a02255f1]
-==== Storing the cluster root directory on NFS
-
-When storing the FileLockClusterService cluster root directory (see the root configuration option) on NFS, all cluster members must use NFS client mount options that allow failover to work reliably.
-
-The following NFS client mount options can help with this. You may need to adjust these options depending on your needs.
-
-* `soft` - Disables continuous retransmission attempts by the client when the NFS server does not respond to a request.
-* `timeo=10` - The time, in deciseconds, the NFS client waits for a response from the NFS server, before it sends another request. The default is 600 (60 seconds).
-* `retrans=1` - Specifies the number of times the NFS client attempts to retransmit a failed request to the NFS server. The default is 3. The client waits a `timeo` timeout period between each `retrans` attempt.
-* `lookupcache=none` — Specifies how the kernel manages its cache of directory entries for the mount point. `none` forces the client to revalidate all cache entries before they are used. This enables the cluster leader to immediately detect any change made to its lock file, and it prevents the lock checking mechanism from returning incorrect validity information.
-* `sync` — Any system call that writes data to files on the mount point causes the data to be flushed to the NFS server before the system call returns control to user space. This option provides greater data cache coherence.
-
-For more information about NFS mount options, see https://man7.org/linux/man-pages/man5/nfs.5.html.
-
-[summary="lifespan of the leader key and membership entry, refreshed every half lifespan, and lifespanTimeUnit",summary-hash=8cdeba36]
-=== InfinispanClusterService
-
-[options="header", cols="15,55,15,15"]
-|===
-| Name | Description | Default | Type
-| lifespan | The lifespan of the leader key and of the membership entry of this member in the cache; they are refreshed every half lifespan, so a leader that stops refreshing loses the leadership when its key expires. In the unit of lifespanTimeUnit, and at least 2. | 30 | long
-| lifespanTimeUnit | The time unit of lifespan. | SECONDS | TimeUnit
-|===
-
-[summary="jgroupsConfig (raft.xml), jgroupsClusterName, an existing raftHandle, and the unique Raft id of the member",summary-hash=37a54a9c]
-=== JGroupsRaftClusterService
-
-[options="header", cols="15,55,15,15"]
-|===
-| Name | Description | Default | Type
-| jgroupsConfig | The path to the JGroups Raft configuration | raft.xml | String
-| jgroupsClusterName | The name of the JGroups cluster that the channel joins; all the cluster members must use the same name. | jgroupsraft-master | String
-| raftHandle | An existing RaftHandle (the JGroups channel and state machine of this member) to use instead of creating one from jgroupsConfig and id. The cluster service connects its channel while cluster views use it, and disconnects the channel, without closing it, when the last view stops. |  | org.jgroups.raft.RaftHandle
-| id | Unique Raft id of this member | | String
-|===
-
-[summary="leaseResourceType, namespace, resource name, groupName, podName, clusterLabels (groupName is not used), jitterFactor, lease duration, renew deadline, retry period",summary-hash=9b6d05dc]
-=== KubernetesClusterService
-
-[options="header", cols="15,55,15,15"]
-|===
-| Name | Description | Default | Type
-| leaseResourceType | Kubernetes resource type used to hold the leases | LeaseResourceType.Lease | LeaseResourceType
-| kubernetesResourcesNamespace | Kubernetes namespace of the pods and of the leases. When it is not set, the namespace of the Kubernetes client. | | String
-| kubernetesResourceName | Prefix of the names of the Lease resources (`leaders-<namespace>`), or the name of the ConfigMap | leaders | String
-| groupName | Not used. The lock group is the namespace of the cluster view, such as the namespace of a `master` endpoint. | | String
-| podName | Name of the current pod (defaults to host name) | | String
-| clusterLabels | Labels used to identify the members of the cluster | empty map | Map
-| jitterFactor   | A jitter factor to apply in order to prevent all pods to call Kubernetes APIs in the same instant | 1.2 | double
-| leaseDurationMillis | The default duration of the lease for the [.line-through]#current# leader | 15000 | long
-| renewDeadlineMillis | The deadline after which the leader must stop its services because it may have lost the leadership | 10000 | long
-| retryPeriodMillis | The time between two subsequent attempts to check and acquire the leadership. It is randomized using the jitter factor | 2000 | long
-|===
-
-[summary="clusterLabels pod selector and membership, lease renewal and takeover timings, startup checks of the margins, no fencing so make routes idempotent",summary-hash=48926491]
-==== Leadership handover on Kubernetes
-
-The leader is the pod named in the lease resource. The members of the cluster are the pods that match `clusterLabels`
-and are running and ready.
-
-`clusterLabels` is a label selector on the pods, and all its pairs must match. Set the labels in the pod template of
-the Deployment, not only on the Deployment itself. Without `clusterLabels`, every pod of the namespace is a member. A
-pod whose own labels do not match, or whose `podName` is not its name, is not a member and never becomes the leader:
-it logs `The list of cluster members ... does not contain the current Pod`.
-
-* The leader renews the lease every `retryPeriodMillis` (randomized with `jitterFactor`). When it cannot renew the
-  lease, the pod stops being the leader `renewDeadlineMillis` after its last successful renewal, and its clustered
-  routes stop.
-* Another pod takes the lease only when the pod named in it is no longer a member (the pod is gone, not running or not
-  ready), or when the leader gave the lease up. A lease that is not renewed does not make another pod the leader.
-* A pod that takes the lease from a pod that is no longer a member waits `leaseDurationMillis` before it acts as the
-  leader, so the old leader has time to stop. A pod that takes a lease that was given up acts as the leader at once.
-* A leader gives the lease up when its cluster service stops, after it has stopped acting as the leader.
-
-The service checks the options at startup: `leaseDurationMillis` must be greater than `renewDeadlineMillis`, which
-must be greater than `jitterFactor` times `retryPeriodMillis`. With these margins, the old leader stops before the new
-one starts.
-
-Leadership rests on these timings, not on fencing. A long JVM pause, such as a garbage collection, or a route that takes
-long to stop can let two pods do the work of the leader for a short time. Make the work of a clustered route
-idempotent (for example with the Idempotent Consumer EIP), or protect it with a lock of its own, such as a database
-lock.
-
-[summary="nodes, Curator namespace, basePath, reconnect backoff and max retries, sessionTimeout, connectionTimeout, authInfoList, maxCloseWait, retryPolicy",summary-hash=21193a93]
-=== ZooKeeperClusterService
-
-[options="header", cols="15,55,15,15"]
-|===
-| Name | Description | Default | Type
-| nodes | The ZooKeeper servers to connect to, as host:port separated by commas, for example zk1:2181,zk2:2181,zk3:2181. |  | List
-| namespace | The Curator namespace, a path (without a leading slash) that Curator puts in front of all the paths it uses, basePath included. |  | String
-| reconnectBaseSleepTime | The base sleep time in milliseconds of the exponential backoff between two retries: the n-th retry waits this time multiplied by a random number from 1 to 2^n - 1. Not used when retryPolicy is set. | 1000 | long
-| reconnectBaseSleepTimeUnit | ReconnectBaseSleepTime TimeUnit | MILLISECONDS | TimeUnit
-| reconnectMaxSleepTime | The maximum sleep time between two retries. Not used when retryPolicy is set. | Integer.MAX_VALUE | long
-| reconnectMaxSleepTimeUnit | ReconnectMaxSleepTime TimeUnit | MILLISECONDS | TimeUnit
-| reconnectMaxRetries | The maximum number of times that Curator retries a ZooKeeper operation that failed on a connection problem, with exponential backoff. At most 29. Not used when retryPolicy is set. | 3 | int
-| sessionTimeout | The ZooKeeper session timeout in milliseconds that Curator requests; the server bounds it between its minimum and maximum session timeouts. When the session expires, ZooKeeper deletes the election node of this member, so another member can become the leader. | 60000 | long
-| sessionTimeoutUnit | The session timeout TimeUnit | MILLISECONDS | TimeUnit
-| connectionTimeout | The connection timeout in milliseconds | 15000 | long
-| connectionTimeoutUnit | The connection timeout TimeUnit | TimeUnit.MILLISECONDS | TimeUnit
-| authInfoList | List of AuthInfo objects with scheme and auth | | List
-| maxCloseWait | The time in milliseconds that closing the Curator client waits for its background threads to end. | 1000 | long
-| maxCloseWaitUnit | MaxCloseWait TimeUnit | MILLISECONDS | TimeUnit
-| retryPolicy | A custom Curator RetryPolicy to retry the failed ZooKeeper operations with. When not set, an ExponentialBackoffRetry built from reconnectBaseSleepTime, reconnectMaxRetries and reconnectMaxSleepTime. |  | RetryPolicy
-| basePath | The ZooKeeper path under which each cluster namespace has its leader election node, named basePath/namespace. |  | String
-|===
-
-[summary="application.properties for the file and Kubernetes cluster services, Camel Main and Spring Boot, a master route to try it, and the Kubernetes Role",summary-hash=8f832914]
-=== Configuration examples:
-
-With Camel Main and with Spring Boot you set up a cluster service in `application.properties`. The options in the tables
-above are the names after `camel.cluster.<type>.`
-
 [tabs]
 ====
 File::
@@ -211,7 +51,7 @@ File::
 [source,properties]
 ----
 camel.cluster.file.enabled = true
-camel.cluster.file.root = /mnt/shared/my-app-cluster
+camel.cluster.file.root = /mnt/shared/orders-cluster
 ----
 
 Kubernetes::
@@ -219,19 +59,51 @@ Kubernetes::
 [source,properties]
 ----
 camel.cluster.kubernetes.enabled = true
-camel.cluster.kubernetes.clusterLabels.app = my-app
+camel.cluster.kubernetes.clusterLabels.app = orders
+----
+
+ZooKeeper::
++
+[source,properties]
+----
+camel.cluster.zookeeper.enabled = true
+camel.cluster.zookeeper.nodes = zk1:2181,zk2:2181,zk3:2181
+camel.cluster.zookeeper.basePath = /orders
+camel.cluster.zookeeper.id = {{env:HOSTNAME}}
+----
+
+Consul::
++
+[source,properties]
+----
+camel.cluster.consul.enabled = true
+camel.cluster.consul.url = http://consul:8500
+----
+
+Infinispan::
++
+[source,properties]
+----
+camel.cluster.infinispan.enabled = true
+camel.cluster.infinispan.hosts = infinispan:11222
+camel.cluster.infinispan.username = orders
+camel.cluster.infinispan.password = {{env:INFINISPAN_PASSWORD}}
+camel.cluster.infinispan.secure = true
+camel.cluster.infinispan.id = {{env:HOSTNAME}}
+----
+
+JGroups Raft::
++
+[source,properties]
+----
+camel.cluster.jgroups-raft.enabled = true
+camel.cluster.jgroups-raft.id = {{env:HOSTNAME}}
+camel.cluster.jgroups-raft.jgroupsConfig = raft-orders.xml
 ----
 ====
 
-Add the module of the cluster service (such as `camel-file` or `camel-kubernetes`) with Camel Main, and its cluster service
-starter with Spring Boot.
-
-IMPORTANT: The `root` of the file cluster service must be the same directory for all members, on storage that all the
-machines share. With a local directory, such as the temporary directory, each machine has a leader of its own, and the work
-is done more than once.
-
-A route that runs only on the leader, with the xref:components::master-component.adoc[Master] component:
-
+. Put `master:` and a name in front of the endpoint:
++
 [tabs]
 ====
 Java::
@@ -267,8 +139,323 @@ YAML::
             message: "Only the leader does this"
 ----
 ====
++
+The name, `cleanup` here, is the *namespace*. Each namespace has its own leader. Give two routes different names, and they can run on different instances.
+
+. Add the dependencies: `camel-master`, and the one of the cluster service from the table below. The Camel CLI does this for you.
 
 Start the application two times. Only one of them logs the message. Stop that one, and the other takes over.
+
+[summary="Takeover times measured per service after a stop and a crash: file 53 s, Kubernetes 21 to 64 s, ZooKeeper 40 s, Consul 124 s, Infinispan 20 s, Raft 3 s; what each needs",summary-hash=c001518c]
+== Which cluster service
+
+Use the one whose server you have already. On Kubernetes, nothing else is needed.
+
+[cols="2,4,2,3",options="header"]
+|===
+| Service | Needs | Takeover after a stop | Takeover after a crash
+
+| <<_filelockclusterservice,File>>
+| A directory that all machines share
+| 3 s
+| 53 s: `acquireLockInterval` times `heartbeatTimeoutMultiplier`, 10 s × 5
+
+| <<_kubernetesclusterservice,Kubernetes>>
+| A <<_permissions_on_kubernetes,role>> for the pods
+| 3 s
+| 21 s when the process crashes, 64 s when the node dies: Kubernetes must notice it first, then 15 s, `leaseDurationMillis`
+
+| <<_zookeeperclusterservice,ZooKeeper>>
+| ZooKeeper, and an `id` for each instance
+| 1 s
+| 40 s: the session time-out. Camel asks for 60 s, and the server allows up to 40 s by default.
+
+| <<_consulclusterservice,Consul>>
+| Consul
+| 1 s
+| 124 s: up to two times `sessionTtl`, and `sessionLockDelay`
+
+| <<_infinispanclusterservice,Infinispan>>
+| Infinispan with a cache that has the name of the namespace, and an `id` for each instance
+| 1 s
+| 20 s, up to about 30 s: `lifespan`
+
+| <<_jgroupsraftclusterservice,JGroups Raft>>
+| No server, but at least three instances, of which more than half must be alive
+| 1 s
+| 3 s
+|===
+
+The times are measured with the default settings, and vary with the moment of the crash. A shorter time means a faster takeover, but also a change of the leader when it only was slow for a
+moment.
+
+The dependencies:
+
+[cols="2,3,4",options="header"]
+|===
+| Service | Camel Main | Spring Boot
+
+| File | `camel-file` | `camel-file-cluster-service-starter`
+| Kubernetes | `camel-kubernetes` | `camel-kubernetes-cluster-service-starter`
+| ZooKeeper | `camel-zookeeper` | `camel-zookeeper-cluster-service-starter`
+| Consul | `camel-consul` | `camel-consul-cluster-service-starter`
+| Infinispan | `camel-infinispan` | `camel-infinispan-cluster-service-starter`
+| JGroups Raft | `camel-jgroups-raft` | `camel-jgroups-raft-cluster-service-starter`
+|===
+
+On Spring Boot, use exactly these. The starter of the component, such as `camel-file-starter`, does not set up the cluster service. On Quarkus, the extension for Kubernetes is
+`camel-quarkus-kubernetes-cluster-service`, see xref:kubernetes.adoc#_run_a_route_in_one_pod_only[Camel on Kubernetes].
+
+NOTE: Before Camel 4.25, Camel Main cannot start the service of JGroups Raft with `camel.cluster.jgroups-raft`. Add it in Java instead.
+
+There is no cluster service that uses a database (JDBC). `camel-infinispan-embedded` has one that you set up in Java,
+`org.apache.camel.component.infinispan.embedded.cluster.InfinispanEmbeddedClusterService`.
+
+[summary="A leader that freezes does work once more after another took over; use idempotent consumer or a database lock; file lock keeps a frozen leader; master retries",summary-hash=0f5ee58f]
+== Do not do the work twice
+
+At most one leader is the rule, but not a guarantee. An instance can freeze for a while, for example because of a long garbage collection or a paused virtual machine. The others elect a new leader. When the old
+one wakes up, it does not know that yet.
+
+In a test with ZooKeeper, the leader was frozen for 70 seconds. The other instance took over after 30 seconds. When the old leader woke up, it did its work *once more*, before it noticed.
+
+So make the work safe to be done twice, for example with the xref:components:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] and a repository that all instances share, or with a lock in the database. See
+xref:delivery-guarantees.adoc[Delivery Guarantees].
+
+With the file service, a frozen leader keeps the lock. The work is not done twice, but nobody takes over either.
+
+[summary="Table: master endpoint for one consumer, ClusteredRoutePolicy to start and stop whole routes, ClusteredRouteController for all routes on Spring Boot",summary-hash=abbb71cd]
+[[_cluster_spi_usage]]
+== Whole routes, or all routes
+
+[cols="2,4",options="header"]
+|===
+| Use | When
+
+| The `master` endpoint
+| One route, and it can be seen in the route itself. The route is started everywhere, but only the leader consumes. If the consumer cannot start, the xref:components::master-component.adoc[Master component]
+tries again 10 times by default, `backOffMaxAttempts`.
+
+| `ClusteredRoutePolicy`
+| Any route, without a change of its endpoint. The route is stopped on all others, which `camel get route` shows.
+
+| `ClusteredRouteController`
+| All routes of a Spring Boot application, with exceptions
+|===
+
+[summary="ClusteredRoutePolicy#forNamespace as camel.beans property and routePolicyRef in YAML and XML; needs camel-cluster; ClusteredRoutePolicyFactory for all routes; 5 s retry",summary-hash=ef98f736]
+=== A policy on the route
+
+Make the policy with a property, and add `camel-cluster` as dependency:
+
+[source,properties]
+----
+camel.beans.leader = #class:org.apache.camel.impl.cluster.ClusteredRoutePolicy#forNamespace('cleanup')
+----
+
+On Spring Boot, make it a `@Bean` with `ClusteredRoutePolicy.forNamespace("cleanup")`. Then use it:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("timer:cleanup?period=60000")
+    .routePolicyRef("leader")
+    .log("Only the leader does this");
+----
+
+XML::
++
+[source,xml]
+----
+<route routePolicyRef="leader">
+  <from uri="timer:cleanup?period=60000"/>
+  <log message="Only the leader does this"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    routePolicyRef: leader
+    from:
+      uri: timer
+      parameters:
+        timerName: cleanup
+        period: 60000
+      steps:
+        - log:
+            message: "Only the leader does this"
+----
+====
+
+If the route cannot start on the leader, for example because a server is away, the policy tries again every 5 seconds, as long as the instance is the leader. Set another delay with
+`setRetryDelay(Duration)`.
+
+The xref:health-check.adoc[health checks] of an instance that waits are `UP`, so Kubernetes does not restart it.
+
+For all routes, add a factory in Java:
+
+._Java-only: all routes run on the leader only_
+[source,java]
+----
+context.addRoutePolicyFactory(ClusteredRoutePolicyFactory.forNamespace("my-ns"));
+----
+
+[summary="camel.clustered.controller.enabled, namespace, and routes[id].clustered=false to exclude a route; Spring Boot only",summary-hash=4776a3ba]
+=== All routes on Spring Boot
+
+The routes stay as they are. Turn the controller on, and name the routes that run on every instance:
+
+[source,properties]
+----
+# enable the route controller
+camel.clustered.controller.enabled = true
+
+# define the default namespace for routes
+camel.clustered.controller.namespace = my-ns
+
+# exclude the route with id 'heartbeat' from the clustered ones
+camel.clustered.controller.routes[heartbeat].clustered = false
+----
+
+[summary="CamelClusterEventListener.Leadership on the view of a namespace, isLeader; ClusterServiceHelper.mandatoryLookupService",summary-hash=6098224e]
+== Know who is the leader
+
+To do something when the leadership changes, add a listener:
+
+._Java-only: a listener for the leadership_
+[source,java]
+----
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.cluster.CamelClusterEventListener;
+import org.apache.camel.cluster.CamelClusterService;
+import org.apache.camel.support.cluster.ClusterServiceHelper;
+
+public class LeaderListener extends RouteBuilder {
+
+    @Override
+    public void configure() throws Exception {
+        CamelClusterService service = ClusterServiceHelper.mandatoryLookupService(getContext());
+        service.getView("cleanup").addEventListener((CamelClusterEventListener.Leadership) (view, leader) -> {
+            if (view.getLocalMember().isLeader()) {
+                log.info("I am the leader now");
+            } else {
+                log.info("I am not the leader");
+            }
+        });
+    }
+}
+----
+
+Without an event, ask `service.isLeader("cleanup")`. For members that come and go, there is `CamelClusterEventListener.Membership`.
+
+The view of a namespace takes part in the election as long as something uses it, such as a `master` endpoint or a policy.
+
+[summary="Options of ConsulClusterService, FileLockClusterService, Infinispan, JGroupsRaft, Kubernetes and ZooKeeper cluster services; context.addService in Java",summary-hash=4a0cb256]
+[[_cluster_spi_setup]]
+== Settings of each cluster service
+
+The names in these tables come after `camel.cluster.<type>.`, such as `camel.cluster.file.root`. The page of xref:components:others:main.adoc[Camel Main] lists all of them. In Java, set them on the class:
+
+._Java-only: a cluster service in Java_
+[source,java]
+----
+FileLockClusterService service = new FileLockClusterService();
+service.setRoot("/mnt/shared/orders-cluster");
+context.addService(service);
+----
+
+[summary="root, acquireLockDelay, acquireLockInterval, clusterDataTaskMaxAttempts and timeout, heartbeatTimeoutMultiplier; clocks must be in sync",summary-hash=eb467aab]
+=== FileLockClusterService
+
+[options="header", cols="15,55,15,15"]
+|===
+| Name | Description | Default | Type
+| acquireLockDelay | The time to wait before starting to try to acquire the cluster lock. Note that if FileLockClusterService determines no cluster members are running or cannot reliably determine the cluster state, the initial delay is computed from the acquireLockInterval | 1 | long
+| acquireLockDelayUnit | The time unit for acquireLockDelay | SECONDS | TimeUnit
+| acquireLockInterval | The time to wait between attempts to try to acquire the cluster lock evaluated using wall-clock time. All cluster members must use the same value so leadership checks and leader liveness detection remain consistent | 10 | long
+| acquireLockIntervalUnit | The time unit for acquireLockInterval | SECONDS | TimeUnit
+| clusterDataTaskMaxAttempts | Sets how many times a cluster data task will run, counting both the first execution and subsequent retries in case of failure or timeout. This can be useful when the cluster data root is on network based file storage, where I/O operations may occasionally block for long or unpredictable periods | 5 | int
+| clusterDataTaskTimeout | Sets the timeout for a cluster data task (reading or writing cluster data). Timeouts are useful when the cluster data root is on network storage, where I/O operations may occasionally block for long or unpredictable periods | 10 | long
+| clusterDataTaskTimeoutUnit | The time unit for the clusterDataTaskTimeoutUnit | SECONDS | TimeUnit
+| heartbeatTimeoutMultiplier | Multiplier applied to the cluster leader acquireLockInterval to determine how long followers should wait before considering the leader "stale". For example, if the leader updates its heartbeat every 2 seconds and the heartbeatTimeoutMultiplier is 3, followers will tolerate up to code 2s * 3 = 6s of silence before declaring the leader unavailable | 5 | int
+| root | The directory that all the cluster members share, where they keep the lock file and the cluster data (required) | | String
+|===
+
+[IMPORTANT]
+====
+The `root` must be the same directory for all members, on storage that all the machines share. With a local directory, such as the temporary directory, each machine
+has a leader of its own, and the work is done more than once.
+
+As with most clustering implementations, it is important that the clocks on all machines in the file lock cluster are kept in sync.
+====
+
+[summary="NFS client mount options for reliable failover: soft, timeo=10, retrans=1, lookupcache=none, sync",summary-hash=a02255f1]
+==== Storing the cluster root directory on NFS
+
+When storing the FileLockClusterService cluster root directory (see the root configuration option) on NFS, all cluster members must use NFS client mount options that allow failover to work reliably.
+
+The following NFS client mount options can help with this. You may need to adjust these options depending on your needs.
+
+* `soft` - Disables continuous retransmission attempts by the client when the NFS server does not respond to a request.
+* `timeo=10` - The time, in deciseconds, the NFS client waits for a response from the NFS server, before it sends another request. The default is 600 (60 seconds).
+* `retrans=1` - Specifies the number of times the NFS client attempts to retransmit a failed request to the NFS server. The default is 3. The client waits a `timeo` timeout period between each `retrans` attempt.
+* `lookupcache=none` — Specifies how the kernel manages its cache of directory entries for the mount point. `none` forces the client to revalidate all cache entries before they are used. This enables the cluster leader to immediately detect any change made to its lock file, and it prevents the lock checking mechanism from returning incorrect validity information.
+* `sync` — Any system call that writes data to files on the mount point causes the data to be flushed to the NFS server before the system call returns control to user space. This option provides greater data cache coherence.
+
+For more information about NFS mount options, see https://man7.org/linux/man-pages/man5/nfs.5.html.
+
+[summary="leaseResourceType, namespace, resource name, groupName, podName, clusterLabels (groupName is not used), jitterFactor, lease duration, renew deadline, retry period",summary-hash=344c9983]
+=== KubernetesClusterService
+
+[options="header", cols="15,55,15,15"]
+|===
+| Name | Description | Default | Type
+| leaseResourceType | Kubernetes resource type used to hold the leases | LeaseResourceType.Lease | LeaseResourceType
+| kubernetesResourcesNamespace | Kubernetes namespace of the pods and of the leases. When it is not set, the namespace of the Kubernetes client. | | String
+| kubernetesResourceName | Prefix of the names of the Lease resources (`leaders-<namespace>`), or the name of the ConfigMap | leaders | String
+| groupName | Not used. The lock group is the namespace of the cluster view, such as the namespace of a `master` endpoint. | | String
+| podName | Name of the current pod (defaults to host name) | | String
+| clusterLabels | Labels used to identify the members of the cluster | empty map | Map
+| jitterFactor   | A jitter factor to apply in order to prevent all pods to call Kubernetes APIs in the same instant | 1.2 | double
+| leaseDurationMillis | The default duration of the lease for the leader | 15000 | long
+| renewDeadlineMillis | The deadline after which the leader must stop its services because it may have lost the leadership | 10000 | long
+| retryPeriodMillis | The time between two subsequent attempts to check and acquire the leadership. It is randomized using the jitter factor | 2000 | long
+|===
+
+[summary="clusterLabels pod selector and membership, lease renewal and takeover timings, startup checks of the margins, no fencing so make routes idempotent",summary-hash=48926491]
+==== Leadership handover on Kubernetes
+
+The leader is the pod named in the lease resource. The members of the cluster are the pods that match `clusterLabels`
+and are running and ready.
+
+`clusterLabels` is a label selector on the pods, and all its pairs must match. Set the labels in the pod template of
+the Deployment, not only on the Deployment itself. Without `clusterLabels`, every pod of the namespace is a member. A
+pod whose own labels do not match, or whose `podName` is not its name, is not a member and never becomes the leader:
+it logs `The list of cluster members ... does not contain the current Pod`.
+
+* The leader renews the lease every `retryPeriodMillis` (randomized with `jitterFactor`). When it cannot renew the
+  lease, the pod stops being the leader `renewDeadlineMillis` after its last successful renewal, and its clustered
+  routes stop.
+* Another pod takes the lease only when the pod named in it is no longer a member (the pod is gone, not running or not
+  ready), or when the leader gave the lease up. A lease that is not renewed does not make another pod the leader.
+* A pod that takes the lease from a pod that is no longer a member waits `leaseDurationMillis` before it acts as the
+  leader, so the old leader has time to stop. A pod that takes a lease that was given up acts as the leader at once.
+* A leader gives the lease up when its cluster service stops, after it has stopped acting as the leader.
+
+The service checks the options at startup: `leaseDurationMillis` must be greater than `renewDeadlineMillis`, which
+must be greater than `jitterFactor` times `retryPeriodMillis`. With these margins, the old leader stops before the new
+one starts.
+
+Leadership rests on these timings, not on fencing. A long JVM pause, such as a garbage collection, or a route that takes
+long to stop can let two pods do the work of the leader for a short time. Make the work of a clustered route
+idempotent (for example with the Idempotent Consumer EIP), or protect it with a lock of its own, such as a database
+lock.
 
 [summary="Role with get, create, update on leases and list on pods, RoleBinding and ServiceAccount; labels in the pod template; WARN when missing",summary-hash=0bd9f87b]
 ==== Permissions on Kubernetes
@@ -335,120 +522,64 @@ Without the permission no pod becomes the leader, and the log has the warning `U
 resource`. With `leaseResourceType=ConfigMap` the role needs the same verbs on `configmaps`, in the API group `""`, instead of
 `leases`.
 
-[summary="ClusteredRoutePolicy and its retry delay, ClusteredRoutePolicyFactory, ClusteredRouteController via camel.clustered.controller, master component",summary-hash=a94cb49a]
-== Cluster SPI Usage
+[summary="nodes, Curator namespace, basePath, reconnect backoff and max retries, sessionTimeout, connectionTimeout, authInfoList, maxCloseWait, retryPolicy",summary-hash=6c7f6640]
+=== ZooKeeperClusterService
 
-The _Cluster SPI_ is leveraged by the following implementations:
+[options="header", cols="15,55,15,15"]
+|===
+| Name | Description | Default | Type
+| id | The id of this member. Required, and different for each member. | | String
+| nodes | The ZooKeeper servers to connect to, as host:port separated by commas, for example zk1:2181,zk2:2181,zk3:2181. |  | List
+| namespace | The Curator namespace, a path (without a leading slash) that Curator puts in front of all the paths it uses, basePath included. |  | String
+| reconnectBaseSleepTime | The base sleep time in milliseconds of the exponential backoff between two retries: the n-th retry waits this time multiplied by a random number from 1 to 2^n - 1. Not used when retryPolicy is set. | 1000 | long
+| reconnectBaseSleepTimeUnit | ReconnectBaseSleepTime TimeUnit | MILLISECONDS | TimeUnit
+| reconnectMaxSleepTime | The maximum sleep time between two retries. Not used when retryPolicy is set. | Integer.MAX_VALUE | long
+| reconnectMaxSleepTimeUnit | ReconnectMaxSleepTime TimeUnit | MILLISECONDS | TimeUnit
+| reconnectMaxRetries | The maximum number of times that Curator retries a ZooKeeper operation that failed on a connection problem, with exponential backoff. At most 29. Not used when retryPolicy is set. | 3 | int
+| sessionTimeout | The ZooKeeper session timeout in milliseconds that Curator requests; the server bounds it between its minimum and maximum session timeouts. When the session expires, ZooKeeper deletes the election node of this member, so another member can become the leader. | 60000 | long
+| sessionTimeoutUnit | The session timeout TimeUnit | MILLISECONDS | TimeUnit
+| connectionTimeout | The connection timeout in milliseconds | 15000 | long
+| connectionTimeoutUnit | The connection timeout TimeUnit | TimeUnit.MILLISECONDS | TimeUnit
+| authInfoList | List of AuthInfo objects with scheme and auth | | List
+| maxCloseWait | The time in milliseconds that closing the Curator client waits for its background threads to end. | 1000 | long
+| maxCloseWaitUnit | MaxCloseWait TimeUnit | MILLISECONDS | TimeUnit
+| retryPolicy | A custom Curator RetryPolicy to retry the failed ZooKeeper operations with. When not set, an ExponentialBackoffRetry built from reconnectBaseSleepTime, reconnectMaxRetries and reconnectMaxSleepTime. |  | RetryPolicy
+| basePath | The ZooKeeper path under which each cluster namespace has its leader election node, named basePath/namespace. |  | String
+|===
 
-- *ClusteredRoutePolicy*
-+
-This is an implementation of a RoutePolicy that starts the routes it is associated to when the Cluster View it uses takes the leadership
-+
-._Java-only: using ClusteredRoutePolicy with a route_
-[source,java]
-----
-context.addRoutes(new RouteBuilder() {
-    @Override
-    public void configure() throws Exception {
-        // Create the route policy
-        RoutePolicy policy = ClusteredRoutePolicy.forNamespace("my-ns");
+[summary="sessionTtl, sessionLockDelay, sessionRefreshInterval and rootPath options of the Consul cluster service",summary-hash=77b1277e]
+=== ConsulClusterService
 
-        // bind the policy to one or more routes
-        from("timer:clustered?delay=1000&period=1000")
-            .routePolicy(policy)
-            .log("Route ${routeId} is running ...");
-    }
-});
-----
-+
-When this node is the leader and a route fails to start (for example its endpoint cannot connect yet), the policy
-tries again to start it every 5 seconds while the node keeps the leadership, and logs each failed attempt (at WARN with
-the default exception handler). The delay can be set with `setRetryDelay(Duration)` on a `ClusteredRoutePolicy` created with `forNamespace`; the
-policies of `ClusteredRoutePolicyFactory` and `ClusteredRouteController` use the default.
-+
-To apply the same policy to all the routes a dedicated  _RoutePolicyFactory_ can be used:
-+
-._Java-only: using ClusteredRoutePolicyFactory_
-[source,java]
-----
-// add the clustered route policy factory to context
-context.addRoutePolicyFactory(ClusteredRoutePolicyFactory.forNamespace("my-ns"));
+[options="header", cols="15,55,15,15"]
+|===
+| Name | Description                        | Default   | Type
+| url | The URL of Consul, such as `http://consul:8500`. | | String
+| sessionTtl | The time to live in seconds of the Consul session of this member. When the session is not renewed within it, Consul invalidates the session and releases the lock it holds, so another member can take the leadership. Consul accepts 10 to 86400 seconds. | 60 | int
+| sessionLockDelay | The lock delay in seconds of the Consul session: after Consul invalidates the session, no session can acquire the lock it held for this time. Consul accepts 0 to 60 seconds. | 5 | int
+| sessionRefreshInterval | The time in seconds to wait before watching again after a failed query. The session is renewed before each watch attempt, so keep it well below sessionTtl. | 5 | int
+| rootPath | The key prefix in the Consul key/value store under which each cluster namespace has its lock key, named rootPath/namespace. | /camel | String
+|===
 
-context.addRoutes(new RouteBuilder() {
-    @Override
-    public void configure() throws Exception {
-        // bind the policy to one or more routes
-        from("timer:clustered?delay=1000&period=1000")
-            .log("Route ${routeId} is running ...");
-    }
-});
-----
+[summary="lifespan of the leader key and membership entry, refreshed every half lifespan, and lifespanTimeUnit",summary-hash=60d16320]
+=== InfinispanClusterService
 
-- *ClusteredRouteController*
-+
-This is an implementation of the _RouteController SPI_ that lets the camel context start then starts/stops the routes when the leadership is taken/lost. This is well integrated with spring-boot apps so assuming you have your routes set-up like:
-+
-._Java-only: Spring Boot route definition for ClusteredRouteController_
-[source,java]
-----
-@Bean
-public RouteBuilder routeBuilder() {
-    return new RouteBuilder() {
-        @Override
-        public void configure() throws Exception {
-            from("timer:heartbeat?period=10000")
-                .routeId("heartbeat")
-                .log("HeartBeat route (timer) ...");
-            from("timer:clustered?period=5000")
-                .routeId("clustered")
-                .log("Clustered route (timer) ...");
-        }
-    };
-}
-----
-+
-You can then leverage Spring Boot configuration to make them clustered:
-+
-[source,properties]
-----
-# enable the route controller
-camel.clustered.controller.enabled = true
+[options="header", cols="15,55,15,15"]
+|===
+| Name | Description | Default | Type
+| id | The id of this member. Required, and different for each member. | | String
+| hosts | The Infinispan servers, as host:port separated by semicolons. | | String
+| lifespan | The lifespan of the leader key and of the membership entry of this member in the cache; they are refreshed every half lifespan, so a leader that stops refreshing loses the leadership when its key expires. In the unit of lifespanTimeUnit, and at least 2. | 30 | long
+| lifespanTimeUnit | The time unit of lifespan. | SECONDS | TimeUnit
+|===
 
-# define the default namespace for routes
-camel.clustered.controller.namespace = my-ns
+[summary="jgroupsConfig (raft.xml), jgroupsClusterName, an existing raftHandle, and the unique Raft id of the member",summary-hash=37a54a9c]
+=== JGroupsRaftClusterService
 
-# exclude the route with id 'heartbeat' from the clustered ones
-camel.clustered.controller.routes[heartbeat].clustered = false
-----
-
-- *Master Component*
-+
-The xref:components::master-component.adoc[Master] component is similar to a _ClusteredRoutePolicy_ but it works on consumer level so it ensures the only a single endpoint in a cluster is consuming resources at any point in time. Set it up is very easy and all you need is to prefix singleton endpoints according to the master component syntax:
-+
-[source,text]
-----
-master:namespace:delegateUri
-----
-+
-A concrete example:
-+
-._Java-only: Spring Boot route using the master component_
-[source,java]
-----
-@Bean
-public RouteBuilder routeBuilder() {
-    return new RouteBuilder() {
-        @Override
-        public void configure() throws Exception {
-            from("timer:heartbeat?period=10000")
-                .routeId("heartbeat")
-                .log("HeartBeat route (timer) ...");
-
-            from("master:my-ns:timer:clustered?period=5000")
-                .routeId("clustered")
-                .log("Clustered route (timer) ...");
-        }
-    };
-}
-----
-
+[options="header", cols="15,55,15,15"]
+|===
+| Name | Description | Default | Type
+| jgroupsConfig | The path to the JGroups Raft configuration | raft.xml | String
+| jgroupsClusterName | The name of the JGroups cluster that the channel joins; all the cluster members must use the same name. | jgroupsraft-master | String
+| raftHandle | An existing RaftHandle (the JGroups channel and state machine of this member) to use instead of creating one from jgroupsConfig and id. The cluster service connects its channel while cluster views use it, and disconnects the channel, without closing it, when the last view stops. |  | org.jgroups.raft.RaftHandle
+| id | Unique Raft id of this member | | String
+|===

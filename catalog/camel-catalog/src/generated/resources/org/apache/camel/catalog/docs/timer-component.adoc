@@ -13,6 +13,8 @@
 The Timer component is used to generate message exchanges when a
 timer fires. You can only consume events from this endpoint.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_something_that_runs_again_and_again[Which one should I use] for timers.
+
 include::partial$component-facts.adoc[]
 
 [summary="timer:name URI; timers of the same name share one java.util.Timer and thread; the body is null; Quartz for advanced scheduling; options and headers",summary-hash=f6b0c593]

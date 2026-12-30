@@ -8,7 +8,7 @@ The controller is handling which routes, and in which order they should be start
 Camel offers two kinds of controllers. The classic default controller, and a supervising
 controller that can attempt to restart routes that failed during startup.
 
-[summary="Default controller: fail fast, starts routes one by one on a single thread; a Consumer failing to start, such as Salesforce, stops Camel",summary-hash=6ce7d5fe]
+[summary="Default controller: fail fast, starts routes one by one on a single thread; a Consumer failing to start, such as Salesforce, stops Camel",summary-hash=33c90cb8]
 == DefaultRouteController
 
 This is the default controller and strategy that has always been in use by Camel.
@@ -41,7 +41,7 @@ Java::
 from("file:foo/cake")
   .to("log:cake");
 
-from("salesforce:cheese")
+from("salesforce:subscribe:cheese")
   .to("log:cheese");
 ----
 
@@ -55,7 +55,7 @@ XML::
 </route>
 
 <route>
-    <from uri="salesforce:cheese"/>
+    <from uri="salesforce:subscribe:cheese"/>
     <to uri="log:cheese"/>
 </route>
 ----
@@ -72,7 +72,7 @@ YAML::
             uri: log:cake
 - route:
     from:
-      uri: salesforce:cheese
+      uri: salesforce:subscribe:cheese
       steps:
         - to:
             uri: log:cheese
@@ -85,7 +85,7 @@ would very likely always start up as it is just using the file system that is re
 The second route, however, is using Salesforce, which can fail to start up if there is no network
 connecting to Salesforce.
 
-[summary="Starts routes after CamelContext and retries failed starts with back-off; state diagram; does not restart routes that fail later",summary-hash=711fa4ec]
+[summary="Starts routes after CamelContext and retries failed starts with back-off; state diagram; does not restart routes that fail later",summary-hash=25384485]
 == SupervisingRouteController
 
 A supervising capable `RouteController` that delays the startup of the routes
@@ -112,7 +112,7 @@ Java::
 from("file:foo/cake")
   .to("log:cake");
 
-from("salesforce:cheese")
+from("salesforce:subscribe:cheese")
   .to("log:cheese");
 ----
 
@@ -126,7 +126,7 @@ XML::
 </route>
 
 <route>
-    <from uri="salesforce:cheese"/>
+    <from uri="salesforce:subscribe:cheese"/>
     <to uri="log:cheese"/>
 </route>
 ----
@@ -143,7 +143,7 @@ YAML::
             uri: log:cake
 - route:
     from:
-      uri: salesforce:cheese
+      uri: salesforce:subscribe:cheese
       steps:
         - to:
             uri: log:cheese
@@ -212,7 +212,7 @@ You can configure the `SupervisingRouteController` using the following options:
 | UnhealthyOnRestarting | `true` | Whether to mark the route as unhealthy (down) when the route failed to initially start, and is being controlled for restarting (backoff). If setting this to false will make health checks ignore this problem and allow reporting the Camel application as UP.
 |===
 
-[summary="Keep a critical route fail fast by excluding it from supervision with excludeRoutes=aws*, matched on route id or uri; Java and properties",summary-hash=5378fa0d]
+[summary="Keep a critical route fail fast by excluding it from supervision with excludeRoutes=aws*, matched on route id or uri; Java and properties",summary-hash=251c5549]
 === Filtering routes to fail fast
 
 When using supervising route controller, then all routes would by default be supervised
@@ -235,7 +235,7 @@ Java::
 from("file:foo/cake")
   .to("log:cake");
 
-from("salesforce:cheese")
+from("salesforce:subscribe:cheese")
   .to("log:cheese");
 
 from("aws2-s3:foo")
@@ -252,7 +252,7 @@ XML::
 </route>
 
 <route>
-    <from uri="salesforce:cheese"/>
+    <from uri="salesforce:subscribe:cheese"/>
     <to uri="log:cheese"/>
 </route>
 
@@ -274,7 +274,7 @@ YAML::
             uri: log:cake
 - route:
     from:
-      uri: salesforce:cheese
+      uri: salesforce:subscribe:cheese
       steps:
         - to:
             uri: log:cheese
