@@ -2189,7 +2189,7 @@ class DiagramSupport {
             JsonArray rawEdges = topoJson.getCollection("edges");
             loadedErrorPathsKnown = rawEdges == null || rawEdges.isEmpty()
                     || rawEdges.stream().anyMatch(o -> o instanceof JsonObject jo && jo.containsKey("kind"));
-            Set<String> errorOnly = TopologyErrorFrame.errorOnlyRoutes(edges, errors);
+            Set<String> errorOnly = TopologyErrorFrame.reachedOnlyOnError(edges, errors);
             loadedErrorPaths = errors.stream()
                     .filter(e -> !hidden.contains(e.fromRouteId) || errorOnly.contains(e.fromRouteId))
                     .map(e -> new TopologyErrorFrame.ErrorPath(e.fromRouteId, e.toRouteId, e.via, e.handling))

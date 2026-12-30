@@ -85,38 +85,35 @@ public class TopologyLayoutEngine {
     }
 
     /**
-     * The routes that are only reached on an error ({@link TopologyErrorFrame#mark}), and what only they send to.
+     * The routes that are only reached on an error ({@link TopologyErrorFrame#mark}), and the external systems that
+     * only they send to.
      */
     private static Set<String> onlyOnError(List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> edges) {
-        Set<String> start = new HashSet<>();
+        Set<String> answer = new HashSet<>();
         for (TopologyNodeInfo n : nodes) {
-            if (n.onError != null) {
-                start.add(n.routeId);
+            if (n.onError != null || n.calledOnError) {
+                answer.add(n.routeId);
             }
         }
-        return onlyReachedFrom(start, nodes, edges);
-    }
-
-    /** The given routes, and the routes and external systems that only these reach, directly or through each other. */
-    static Set<String> onlyReachedFrom(Set<String> start, List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> edges) {
-        Set<String> answer = new HashSet<>(start);
         if (answer.isEmpty()) {
             return answer;
         }
-        Map<String, Set<String>> callers = new HashMap<>();
-        for (TopologyEdgeInfo e : edges) {
-            if (!e.toRouteId.equals(e.fromRouteId)) {
-                callers.computeIfAbsent(e.toRouteId, k -> new HashSet<>()).add(e.fromRouteId);
+        Set<String> systems = new HashSet<>();
+        for (TopologyNodeInfo n : nodes) {
+            if (n.nodeType != null && n.nodeType.startsWith("external")) {
+                systems.add(n.routeId);
             }
         }
-        boolean more = true;
-        while (more) {
-            more = false;
-            for (TopologyNodeInfo n : nodes) {
-                Set<String> from = callers.get(n.routeId);
-                if (from != null && answer.containsAll(from)) {
-                    more |= answer.add(n.routeId);
-                }
+        Set<String> used = new HashSet<>();
+        for (TopologyEdgeInfo e : edges) {
+            if (!answer.contains(e.fromRouteId)) {
+                used.add(e.fromRouteId);
+                used.add(e.toRouteId);
+            }
+        }
+        for (TopologyEdgeInfo e : edges) {
+            if (answer.contains(e.fromRouteId) && systems.contains(e.toRouteId) && !used.contains(e.toRouteId)) {
+                answer.add(e.toRouteId);
             }
         }
         return answer;

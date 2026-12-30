@@ -159,6 +159,61 @@ class TopologyErrorRouteTest {
     }
 
     @Test
+    void theRoutesForErrorsCanCallEachOtherInALoop() {
+        shop();
+        failed("pay");
+        node("retry", "Retry later", "route");
+        node("wait", "Wait and try", "route");
+        call("failed", "retry");
+        call("retry", "wait");
+        call("wait", "retry");
+        assertOnlyOnError("failed", "retry", "wait");
+
+        // and to the first one
+        call("wait", "failed");
+        assertOnlyOnError("failed", "retry", "wait");
+        assertThat(find(layout(), "failed").onError).isEqualTo("on error, from Pay the order");
+    }
+
+    @Test
+    void theMessageCanBeSentBackToTheStart() {
+        // no route calls orders, and without the external systems nothing says that others send to it
+        node("orders", "Orders", "route");
+        node("store", "Store the order", "route");
+        call("orders", "store");
+        failed("orders", "store");
+        node("notify", "Tell the shop", "route");
+        call("failed", "notify");
+        error("notify", "failed");
+        call("failed", "orders");
+        calls.get(calls.size() - 1).connectionType = "external";
+        assertOnlyOnError("failed", "notify");
+
+        // over a direct endpoint: the failure has to come from one of them
+        calls.get(calls.size() - 1).connectionType = "internal";
+        errors.removeIf(e -> "notify".equals(e.fromRouteId));
+        assertOnlyOnError("failed", "notify");
+    }
+
+    @Test
+    void aFailureOfARouteForErrorsCanGoToAnother() {
+        shop();
+        failed("pay");
+        node("parked", "Parked orders", "route");
+        error("failed", "parked");
+        assertOnlyOnError("failed", "parked");
+    }
+
+    private void assertOnlyOnError(String... routeIds) {
+        assertThat(layout().nodes).filteredOn(n -> n.onError != null || n.calledOnError).extracting(n -> n.routeId)
+                .containsExactlyInAnyOrder(routeIds);
+        for (boolean withLines : new boolean[] { true, false }) {
+            Placed placed = TopologyErrorFrame.layout(new TopologyLayoutEngine(), nodes, calls, errors, 20, withLines);
+            assertThat(placed.frame().routeIds()).containsExactlyInAnyOrder(routeIds);
+        }
+    }
+
+    @Test
     void theImageDrawsItInTheWarningColours() {
         shop();
         failed("pay", "ship");

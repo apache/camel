@@ -16,16 +16,20 @@
  */
 package org.apache.camel.diagram;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyEdgeInfo;
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyLayoutEdge;
@@ -84,16 +88,78 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
         TEXT
     }
 
-    /** The routes reached only on error: a target of an error path that no route calls. */
+    /**
+     * The routes reached only on error: a target of an error path that is not reached in the normal flow.
+     *
+     * @see #reachedOnlyOnError
+     */
     public static Set<String> errorOnlyRoutes(List<TopologyEdgeInfo> calls, List<TopologyEdgeInfo> errors) {
-        Set<String> called = new HashSet<>();
-        for (TopologyEdgeInfo e : calls) {
-            called.add(e.toRouteId);
+        Set<String> reached = reachedOnlyOnError(calls, errors);
+        Set<String> answer = targets(errors);
+        answer.retainAll(reached);
+        return answer;
+    }
+
+    /**
+     * All that is reached only on error: the targets of the error paths, and what these call, directly or through each
+     * other, when the normal flow does not reach it. The routes for errors can call each other in a loop, such as to
+     * try again later, and also send the message back to the start of the normal flow.
+     *
+     * @param  calls  the links that are calls, and to the external systems
+     * @param  errors the error paths
+     * @return        the routes, and the external systems when they are in the calls
+     * @since         4.25
+     */
+    public static Set<String> reachedOnlyOnError(List<TopologyEdgeInfo> calls, List<TopologyEdgeInfo> errors) {
+        Set<String> targets = targets(errors);
+        Set<String> answer = reach(targets, calls);
+        if (answer.isEmpty()) {
+            return answer;
         }
+        // the normal flow starts where no error leads to
+        Set<String> starts = new HashSet<>();
+        Stream.concat(calls.stream(), errors.stream()).map(e -> e.fromRouteId).filter(id -> !answer.contains(id))
+                .forEach(starts::add);
+        List<TopologyEdgeInfo> all = Stream.concat(calls.stream(), errors.stream()).toList();
+        for (String target : targets) {
+            if (!reach(starts, all).contains(target)) {
+                // the failure comes from a route that is only seen as called from here: the message is sent back to it
+                starts.addAll(sentBackTo(target, targets, calls, errors));
+            }
+        }
+        answer.removeAll(reach(starts, calls));
+        return answer;
+    }
+
+    /** The routes whose failures go to the target: the ones other applications can send to as well, else all. */
+    private static Set<String> sentBackTo(
+            String target, Set<String> targets, List<TopologyEdgeInfo> calls, List<TopologyEdgeInfo> errors) {
+        Set<String> sources = new HashSet<>();
+        errors.stream().filter(e -> target.equals(e.toRouteId) && !targets.contains(e.fromRouteId))
+                .forEach(e -> sources.add(e.fromRouteId));
+        Set<String> open = new HashSet<>();
+        calls.stream().filter(e -> "external".equals(e.connectionType) && sources.contains(e.toRouteId))
+                .forEach(e -> open.add(e.toRouteId));
+        return open.isEmpty() ? sources : open;
+    }
+
+    private static Set<String> targets(List<TopologyEdgeInfo> errors) {
         Set<String> answer = new LinkedHashSet<>();
-        for (TopologyEdgeInfo e : errors) {
-            if (e.toRouteId != null && !called.contains(e.toRouteId)) {
-                answer.add(e.toRouteId);
+        errors.stream().map(e -> e.toRouteId).filter(Objects::nonNull).forEach(answer::add);
+        return answer;
+    }
+
+    /** The given routes, and all that the links lead to from them. */
+    private static Set<String> reach(Set<String> from, List<TopologyEdgeInfo> links) {
+        Map<String, List<String>> next = new HashMap<>();
+        links.forEach(e -> next.computeIfAbsent(e.fromRouteId, k -> new ArrayList<>()).add(e.toRouteId));
+        Set<String> answer = new LinkedHashSet<>(from);
+        Deque<String> todo = new ArrayDeque<>(from);
+        while (!todo.isEmpty()) {
+            for (String id : next.getOrDefault(todo.remove(), List.of())) {
+                if (answer.add(id)) {
+                    todo.add(id);
+                }
             }
         }
         return answer;
@@ -118,7 +184,7 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
     public static void mark(
             List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> calls, List<TopologyEdgeInfo> errors, boolean description) {
         Set<String> errorOnly = errorOnlyRoutes(calls, errors);
-        Set<String> reached = TopologyLayoutEngine.onlyReachedFrom(errorOnly, nodes, calls);
+        Set<String> reached = reachedOnlyOnError(calls, errors);
         Map<String, String> names = new HashMap<>();
         if (description) {
             nodes.forEach(n -> addName(names, n.routeId, n.description));
@@ -275,33 +341,24 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
         return new Externals(byRoute, links);
     }
 
-    /** The routes of the frame: the ones reached only on error, and the routes that only these call. */
-    private static Set<String> routesOfFrame(
-            Set<String> errorOnly, List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> calls) {
-        Set<String> answer = TopologyLayoutEngine.onlyReachedFrom(errorOnly, nodes, calls);
-        nodes.stream().filter(TopologyErrorFrame::isExternal).forEach(n -> answer.remove(n.routeId));
-        return answer;
-    }
-
     /** The routes reached only on error and the external systems only they use, taken out of a topology. */
     public record Taken(List<TopologyNodeInfo> routes, Externals externals) {
     }
 
     /**
-     * Takes the routes reached only on error, the routes that only these call, and the external systems only they use,
-     * out of a topology that is laid out on its own, for {@link #place}: they are removed from the nodes, and their
-     * links from the calls.
+     * Takes the routes reached only on error, and the external systems only they use, out of a topology that is laid
+     * out on its own, for {@link #place}: they are removed from the nodes, and their links from the calls.
      *
      * @param nodes     the routes and the external systems
      * @param calls     the links that are calls, and to the external systems
-     * @param errorOnly the routes reached only on error ({@link #errorOnlyRoutes})
+     * @param errorOnly the routes reached only on error ({@link #reachedOnlyOnError})
      */
     public static Taken take(List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> calls, Set<String> errorOnly) {
-        Set<String> inFrame = routesOfFrame(errorOnly, nodes, calls);
-        List<TopologyNodeInfo> routes = nodes.stream().filter(n -> n.routeId != null && inFrame.contains(n.routeId))
-                .toList();
-        Externals externals = externals(nodes, calls, inFrame);
-        Set<String> taken = new HashSet<>(inFrame);
+        List<TopologyNodeInfo> routes = nodes.stream()
+                .filter(n -> n.routeId != null && errorOnly.contains(n.routeId) && !isExternal(n)).toList();
+        Set<String> taken = new HashSet<>();
+        routes.forEach(n -> taken.add(n.routeId));
+        Externals externals = externals(nodes, calls, Set.copyOf(taken));
         externals.byRoute().values().forEach(list -> list.forEach(n -> taken.add(n.routeId)));
         nodes.removeIf(n -> n.routeId != null && taken.contains(n.routeId));
         calls.removeIf(e -> taken.contains(e.fromRouteId) || taken.contains(e.toRouteId));
@@ -426,7 +483,8 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
     public static Placed layout(
             TopologyLayoutEngine engine, List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> calls,
             List<TopologyEdgeInfo> errors, int rowHeight, boolean withLines) {
-        Set<String> errorOnly = routesOfFrame(errorOnlyRoutes(calls, errors), nodes, calls);
+        Set<String> errorOnly = reachedOnlyOnError(calls, errors);
+        nodes.stream().filter(TopologyErrorFrame::isExternal).forEach(n -> errorOnly.remove(n.routeId));
         List<TopologyNodeInfo> errorNodes = nodes.stream().filter(n -> errorOnly.contains(n.routeId)).toList();
         List<TopologyEdgeInfo> edges = calls.stream()
                 .filter(e -> !errorOnly.contains(e.fromRouteId) && !errorOnly.contains(e.toRouteId)).toList();

@@ -217,31 +217,14 @@ function minimizeCrossings(layerGroups, orders, successors, predecessors, extInL
     }
 }
 
-/** The routes that are only reached on an error (onError), and what only they send to. */
+/** The routes that are only reached on an error (markErrorRoutes), and the external systems that only they send to. */
 function onlyOnError(nodes, edges) {
-    return onlyReachedFrom(new Set(nodes.filter(n => n.onError).map(n => n.routeId)), nodes, edges);
-}
-
-/** The given routes, and the routes and external systems that only these reach, directly or through each other. */
-function onlyReachedFrom(start, nodes, edges) {
-    const answer = new Set(start);
+    const answer = new Set(nodes.filter(n => n.onError || n.calledOnError).map(n => n.routeId));
     if (!answer.size) return answer;
-    const callers = new Map();
+    const systems = new Set(nodes.filter(n => isExternal(n.nodeType)).map(n => n.routeId));
+    const used = new Set(edges.filter(e => !answer.has(e.fromRouteId)).flatMap(e => [e.fromRouteId, e.toRouteId]));
     for (const e of edges) {
-        if (e.toRouteId === e.fromRouteId) continue;
-        if (!callers.has(e.toRouteId)) callers.set(e.toRouteId, new Set());
-        callers.get(e.toRouteId).add(e.fromRouteId);
-    }
-    let more = true;
-    while (more) {
-        more = false;
-        for (const n of nodes) {
-            const from = callers.get(n.routeId);
-            if (from && !answer.has(n.routeId) && [...from].every(id => answer.has(id))) {
-                answer.add(n.routeId);
-                more = true;
-            }
-        }
+        if (answer.has(e.fromRouteId) && systems.has(e.toRouteId) && !used.has(e.toRouteId)) answer.add(e.toRouteId);
     }
     return answer;
 }
@@ -410,19 +393,53 @@ function layoutLayers(nodes, edges) {
 
 // ─── Error handling (ported from TopologyErrorFrame.java) ───────────────────
 
-/** The routes reached only on error: a target of an error path that no route calls. */
-function errorOnlyRoutes(calls, errors) {
-    const called = new Set(calls.map(e => e.toRouteId));
-    const answer = new Set();
-    for (const e of errors) {
-        if (e.toRouteId && !called.has(e.toRouteId)) answer.add(e.toRouteId);
+/** The given routes, and all that the links lead to from them. */
+function reach(from, links) {
+    const next = new Map();
+    for (const e of links) {
+        if (!next.has(e.fromRouteId)) next.set(e.fromRouteId, []);
+        next.get(e.fromRouteId).push(e.toRouteId);
+    }
+    const answer = new Set(from);
+    const todo = [...from];
+    while (todo.length) {
+        for (const id of next.get(todo.shift()) ?? []) {
+            if (!answer.has(id)) {
+                answer.add(id);
+                todo.push(id);
+            }
+        }
     }
     return answer;
 }
 
-/** The routes of the frame: the ones reached only on error, and the routes that only these call. */
-function routesOfFrame(nodes, calls, errors) {
-    const reached = onlyReachedFrom(errorOnlyRoutes(calls, errors), nodes, calls);
+/**
+ * All that is reached only on error: the targets of the error paths, and what these call, directly or through each
+ * other, when the normal flow does not reach it.
+ */
+function reachedOnlyOnError(calls, errors) {
+    const targets = new Set(errors.map(e => e.toRouteId).filter(id => id));
+    const answer = reach(targets, calls);
+    if (!answer.size) return answer;
+    // the normal flow starts where no error leads to
+    const all = [...calls, ...errors];
+    const starts = new Set(all.map(e => e.fromRouteId).filter(id => !answer.has(id)));
+    for (const target of targets) {
+        if (reach(starts, all).has(target)) continue;
+        // the failure comes from a route that is only seen as called from here: the message is sent back to it
+        const sources = new Set(errors.filter(e => e.toRouteId === target && !targets.has(e.fromRouteId))
+            .map(e => e.fromRouteId));
+        const open = calls.filter(e => e.connectionType === 'external' && sources.has(e.toRouteId)).map(e => e.toRouteId);
+        for (const id of open.length ? open : sources) starts.add(id);
+    }
+    const normal = reach(starts, calls);
+    for (const id of normal) answer.delete(id);
+    return answer;
+}
+
+/** The routes that are only reached on error: with the external systems left out, as these are not marked. */
+function routesOnlyOnError(nodes, calls, errors) {
+    const reached = reachedOnlyOnError(calls, errors);
     for (const n of nodes) {
         if (isExternal(n.nodeType)) reached.delete(n.routeId);
     }
@@ -466,7 +483,7 @@ function frameExternals(nodes, calls, errorOnly) {
  * of the topology: they are removed from the nodes, and their links from the calls.
  */
 function takeErrorRoutes(nodes, calls, errors) {
-    const errorOnly = routesOfFrame(nodes, calls, errors);
+    const errorOnly = routesOnlyOnError(nodes, calls, errors);
     const routes = nodes.filter(n => errorOnly.has(n.routeId));
     const externals = frameExternals(nodes, calls, errorOnly);
     const taken = new Set(errorOnly);
@@ -491,12 +508,13 @@ function errorPathLabel(e) {
 
 /** Marks the routes that are only reached on an error, with where their failures come from. */
 function markErrorRoutes(nodes, calls, errors) {
-    const errorOnly = errorOnlyRoutes(calls, errors);
-    const inFrame = routesOfFrame(nodes, calls, errors);
+    const errorOnly = routesOnlyOnError(nodes, calls, errors);
+    const targets = new Set(errors.map(e => e.toRouteId));
     const names = new Map(nodes.map(n => [n.routeId, n.description || n.routeId]));
     for (const n of nodes) {
-        if (!errorOnly.has(n.routeId)) {
-            n.calledOnError = inFrame.has(n.routeId);
+        if (!errorOnly.has(n.routeId)) continue;
+        if (!targets.has(n.routeId)) {
+            n.calledOnError = true;
             continue;
         }
         const from = [...new Set(errors.filter(e => e.toRouteId === n.routeId && e.fromRouteId !== n.routeId)
