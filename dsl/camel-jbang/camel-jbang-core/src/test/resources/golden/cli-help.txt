@@ -5586,14 +5586,20 @@ Examples:
 
 == camel get transformer --help
 Get list of data type transformers
-Usage: camel get transformer [-h] [--sort=<sort>] [--json] [<name>]
+Usage: camel get transformer [-h] [--sort=<sort>] [--watch] [--json]
+                              [--duration=<duration>] [<name>]
 
 Options:
-  -h, --help         Display this help and exit
-      --sort=<sort>  Sort by pid, name or age
-                     Default: pid
-      --json         Output in JSON Format
-  <name>             Name or pid of running Camel integration
+  -h, --help                Display this help and exit
+      --sort=<sort>         Sort by pid, name or age
+                            Default: pid
+      --watch               Execute periodically and showing output fullscreen
+      --json                Output in JSON Format
+      --duration=<duration>
+                            How long to keep watching or following, in millis or
+                            as a duration such as 30s (default: until Enter is
+                            pressed)
+  <name>                    Name or pid of running Camel integration
 
 Examples:
   camel get transformer
