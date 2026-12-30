@@ -271,12 +271,13 @@ The assistant discovers components, looks up documentation, builds a YAML route,
 * _"Validate this endpoint: ``kafka:myTopic?brkers=localhost:9092``"_ — detects the typo and suggests `brokers`
 * _"Validate this YAML route"_ — checks against the YAML DSL JSON schema, reports invalid elements
 
-[summary="camel_project_overview to explain a route, camel_security_scan with includeContext=true, camel_security_advisories for the CVEs of a version",summary-hash=1e6f164b]
+[summary="camel_project_overview to explain a route, camel_security_scan with includeContext=true, camel_security_advisories for the CVEs of a version",summary-hash=2111edb4]
 === Understanding and security
 
 * _"Explain what this route does"_ — uses `camel_project_overview` with the route as `content`
 * _"Analyze this route for security concerns"_ — uses `camel_security_scan` with `includeContext=true` to detect hardcoded credentials, plain-text protocols, known CVE advisories, etc.
 * _"Is my Camel 4.10.1 project affected by known CVEs?"_ — uses `camel_security_advisories` to match the published Apache Camel security advisories against a Camel version or component
+* _"Which Camel release fixes CVE-2026-54512 and CVE-2026-55831?"_ — uses `camel_cve_check`, also for the CVEs of the libraries that Camel brings
 
 [summary="camel_get_errors for the failed exchanges with stack traces, and camel_get_log for the log of the running integration",summary-hash=e297d7fd]
 === Errors
@@ -316,7 +317,7 @@ Combine both for a complete prototyping workflow: validate, scaffold, then imple
   with `samples=true`
 * _"Write a Camel route that serves this WSDL"_ — uses `camel_wsdl_scaffold` with `route=consumer`
 
-[summary="Prompts after camel run: camel_runtime_processes, routes, trace, send, top, browse, and chaos_add with chaos_report (camel run --chaos)",summary-hash=1837f898]
+[summary="Prompts after camel run: camel_runtime_processes, routes, trace, send, top, browse, and chaos_add with chaos_report (camel run --chaos)",summary-hash=65f7d70c]
 === Runtime introspection
 
 Start a route with `camel run my-route.yaml`, then ask:
@@ -324,6 +325,8 @@ Start a route with `camel run my-route.yaml`, then ask:
 * _"Show me running Camel processes and route statistics"_ — uses `camel_runtime_processes` and `camel_runtime_routes`
 * _"Enable tracing and show me the traced messages"_ — uses `camel_runtime_trace`
 * _"Send a test message to direct:start"_ — uses `camel_runtime_send`
+* _"Record the orders route, move the price lookup to a bean, and check that the route still answers the same"_ — uses
+  `camel_runtime_record` and `camel_runtime_replay` (see <<_recording_and_replaying_messages>>)
 * _"Which processors are the slowest?"_ — uses `camel_runtime_top`
 * _"Browse messages in seda:numbers"_ — uses `camel_runtime_browse`
 * _"Fail one in ten sends to kafka for five minutes, then tell me what broke"_ — uses `camel_runtime_chaos_add` and
@@ -336,14 +339,14 @@ MCP clients that support prompts offer them as workflows to pick, such as `camel
 validated route), `camel_migrate_project` (a `pom.xml` to a migration plan) and `camel_diagnose_route` (a failing route
 to its cause). The six prompts are listed in <<_available_prompts>>.
 
-[summary="The server registers 89 tools: catalog and authoring, security, dependencies, migration and runtime tools; also resources and prompts",summary-hash=9d089aef]
+[summary="The server registers 92 tools: catalog and authoring, security, dependencies, migration and runtime tools; also resources and prompts",summary-hash=e779775c]
 == Available Tools
 
-The server registers 89 tools: catalog and authoring tools for building routes, tools for security, dependencies and
+The server registers 92 tools: catalog and authoring tools for building routes, tools for security, dependencies and
 migration, and runtime tools that inspect and control the integrations running on the machine. It also has
 <<_available_resources,resources>> and <<_available_prompts,prompts>>.
 
-[summary="Table of every tool by group, what it does, and its readOnlyHint and destructiveHint; the tools with idempotentHint, safe to call again",summary-hash=e5eec394]
+[summary="Table of every tool by group, what it does, and its readOnlyHint and destructiveHint; the tools with idempotentHint, safe to call again",summary-hash=2f06e6b6]
 === All tools at a glance
 
 *Read-only* is the `readOnlyHint` of the tool and *Destructive* its `destructiveHint`. A client that honors them can
@@ -384,6 +387,7 @@ again. The other tools that change something do not set it: `camel_runtime_send`
 
 4+h| Security, dependencies and versions
 | `camel_security_advisories` | The published Camel CVE advisories, filtered by version, component or severity | yes | no
+| `camel_cve_check` | Which Camel release fixes a CVE, also one of the libraries that Camel brings | yes | no
 | `camel_security_scan` | Scans a route for security anti-patterns | yes | no
 | `camel_dependency_check` | Checks the Camel dependencies of a `pom.xml`: outdated, missing, CVEs | yes | no
 | `camel_version_list` | The Camel versions of a runtime, with release dates, JDK and LTS | yes | no
@@ -466,13 +470,15 @@ again. The other tools that change something do not set it: `camel_runtime_send`
 | `camel_runtime_send` | Sends a test message to an endpoint | no | yes
 | `camel_runtime_trace` | Turns message tracing on or off, or dumps the traces | no | no
 | `camel_runtime_trace_dump` | Dumps the traced messages (read-only) | yes | no
+| `camel_runtime_record` | Records the messages of a route to a folder | no | no
+| `camel_runtime_replay` | Sends recorded messages to a route again, and compares | no | yes
 | `camel_runtime_browse` | Browses the messages of an endpoint, such as a `seda` queue | yes | no
 | `camel_runtime_ai_trace` | How the integration used AI: model calls, agent runs, tool calls | yes | no
 | `camel_runtime_ai_conversation` | The conversation of one agent run | yes | no
 
 |===
 
-[summary="Tools shared with camel tui --mcp: directory and MCP roots, paths kept inside it; table of catalog, validate, file, run, test, log and eval tools",summary-hash=f1bcc190]
+[summary="Tools shared with camel tui --mcp: directory and MCP roots, paths kept inside it; table of catalog, validate, file, run, test, log and eval tools",summary-hash=a103016c]
 === Authoring (shared with the Camel TUI)
 
 The tools an agent needs to build and edit an integration are defined once, in the Camel CLI, and exposed
@@ -668,7 +674,8 @@ passed as the file name, is answered with the argument the source goes in.
   mode by default: the directory is watched, so a changed or added file (a route, a bean file, a Java class) is
   reloaded. It is scanned every 500 ms (`camel.main.routesReloadInterval`), not every 2 seconds as by
   `camel run --dev`, so a write is reloaded and answered sooner. Name files to run only those, for a directory
-  that holds several apps. Returns the pid, name and log file once the integration is up. When an integration already runs from the directory, or one started
+  that holds several apps. `stub` names the components that are stubbed instead of calling the real system, such as
+  `http,sql`, or `remote`, as `--stub` of `camel run`. Returns the pid, name and log file once the integration is up. When an integration already runs from the directory, or one started
   earlier is still starting, no second copy is started: the answer is that one (`status: running` with its
   pid, name and log file, or `status: starting`), with what dev mode and `camel_control restart` do for it.
   When the start fails, the answer has the cause from the console output: each log record with its exception
@@ -963,7 +970,7 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
   world yet. A test of a consumer extends or copies the world of a component that is alike, following the guide
   "Writing a fake world" of the camel-test-dst page.
 
-[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=f9e05a48]
+[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=c5a263bf]
 === Security Analysis
 
 [cols="1,3",options="header"]
@@ -977,6 +984,17 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
   verdict on whether the given Camel version is affected, with the release to upgrade to from that version
   (`upgradeTo`: the fixed release of the same line when there is one, such as 4.18.3 for 4.18.1). Use it to answer questions such as "is my Camel 4.10.1
   project affected by known CVEs?".
+
+| `camel_cve_check`
+| Tells which Camel release fixes a CVE: one of Camel itself, or of the third-party libraries that its components bring,
+  such as Kafka, Netty or Jackson. It checks the version in use, the newer releases of its line, the newest release of
+  each later LTS line, and the `targetVersion` (the newest release the server knows by default). Give the CVE ids as
+  `cves`, or none for all of them with the numbers of each release. The `answer` says in words which release fixes each
+  CVE, and which one all of them. The components and the version come from the project in `directory`, or give them as
+  `components` and `camelVersion`. Without a version, only the published advisories of Camel are used. The names and
+  versions of the libraries are sent to https://osv.dev[OSV.dev]. For Spring Boot and Quarkus projects only the CVEs of
+  Camel itself are checked. See
+  xref:camel-jbang-projects.adoc#_libraries_and_known_vulnerabilities_cves[Libraries and known vulnerabilities].
 
 | `camel_security_scan`
 | Scans a route for security anti-patterns by static analysis: secrets exposed in URIs, insecure configuration
@@ -1136,7 +1154,7 @@ followed but listed as a warning, and the samples of the elements in a schema th
   where the route finds the WSDL at runtime (default `classpath:service.wsdl`).
 |===
 
-[summary="camel_migration_recipes (OpenRewrite, LTS recipe, Quarkus update, javaVersion check), camel_migration_check of a project, camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=c8e42650]
+[summary="camel_migration_recipes (OpenRewrite, LTS recipe, Quarkus update, javaVersion check), camel_migration_check of a project, camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=4ea3775f]
 === Migration
 
 [cols="1,3",options="header"]
@@ -1167,7 +1185,8 @@ followed but listed as a warning, and the samples of the elements in a schema th
   modules, its parents and the BOMs it imports, also for Spring Boot and Quarkus projects, or give it as
   `currentVersion`, such as when the `pom.xml` has the new version already. `targetVersion` is the newest release the server knows by default. The first answer has the titles of
   the notes; call it again with `filter` for their text: a component such as `camel-kafka`, a word of a title, or a
-  header, option or method the project uses, which is also searched in the text. See
+  header, option or method the project uses, which is also searched in the text. With `libraries=true` it also compares
+  the third-party libraries that Camel brings, as `--libraries` does. See
   xref:camel-jbang-projects.adoc#_checking_an_update[Checking an update].
 
 | `camel_migration_guide_search`
@@ -1562,7 +1581,7 @@ xref:camel-jbang-tui-local-models.adoc#_tool_groups_from_the_selected_integratio
 | Show services registered in the Camel service registry.
 |===
 
-[summary="camel_runtime_send (destructive, headers format), trace and trace_dump, ai_trace for GenAI calls and AI components, ai_conversation by runId, browse",summary-hash=da21f6a9]
+[summary="camel_runtime_send (destructive, headers format), trace and trace_dump, ai_trace for GenAI calls and AI components, ai_conversation by runId, browse",summary-hash=88b8070a]
 ==== Interaction and Debugging
 
 [cols="1,3",options="header"]
@@ -1581,6 +1600,14 @@ xref:camel-jbang-tui-local-models.adoc#_tool_groups_from_the_selected_integratio
 | `camel_runtime_trace_dump`
 | Dump the traced messages, the same as `camel_runtime_trace` with `action=dump`, as a read-only tool, so a client
   at the `read-only` access level can read the traces.
+
+| `camel_runtime_record`
+| Record the messages of a route to a new folder, to replay them after a change. See
+  <<_recording_and_replaying_messages>>.
+
+| `camel_runtime_replay`
+| Send recorded messages to a route again, and compare what the route answers and sends with the recording. Marked
+  destructive: the messages run through the route. See <<_recording_and_replaying_messages>>.
 
 | `camel_runtime_ai_trace`
 a| Trace how a running application used AI. The answer starts with the GenAI calls of the `genai` dev console
@@ -1610,6 +1637,44 @@ a| Trace how a running application used AI. The answer starts with the GenAI cal
 | Browse messages in a Camel endpoint (e.g., messages queued in a SEDA endpoint). `limit` is the most messages to
   return (50 by default) and `bodyMaxChars` the most characters of each body (32768 by default).
 |===
+
+[summary="camel_runtime_record saves the messages, answers and external calls of a route; camel_runtime_replay sends them again and compares: stubs, ignore, limits, masking",summary-hash=9a8b5961]
+==== Recording and replaying messages
+
+An AI agent can work on a route with the same messages over and over again, without the real systems.
+`camel_runtime_record` and `camel_runtime_replay` do what `camel trace --save --with-reply` and `camel cmd replay` do
+(see xref:camel-jbang-managing.adoc#_replaying_recorded_messages_and_comparing_the_answers[Replaying recorded messages and comparing the answers]).
+
+The steps:
+
+. Turn tracing on with `camel_runtime_trace`, and send messages to the route with `camel_runtime_send` or
+`camel_runtime_http_request`.
+. Record them with `camel_runtime_record`. The files are in a new folder, such as `recordings/orders`, in the directory
+of the integration: the messages, what the route answered, and what it sent to external systems and got back.
+. Stop the integration with `camel_control`, and start it with `camel_run` and `stub`, such as `http,sql`. The stubs
+answer what the real systems did.
+. Change the route, and call `camel_runtime_replay`: it tells how many messages are the same and which are different, with
+the differences. Repeat this until the result is right.
+
+`camel_runtime_record`:
+
+* Takes the messages traced so far, oldest first, at most `count` (20 by default).
+* With `seconds` (at most 120) it waits for messages that come in from outside. Tracing is turned on for that time when it
+is off, and then only new messages are recorded.
+* Masks the values of sensitive headers, such as `Authorization`, unless `mask` is `false`. The bodies are real data, which
+may hold personal data and secrets: do not commit the files.
+
+`camel_runtime_replay`:
+
+* Refuses when the route calls an external system that is not stubbed, and says what to stub. The tool has no option to
+call the real systems: to do that is for you to decide, with `camel cmd replay --allow-remote`.
+* `ignore` names what is different each time, such as `/createdAt` or `header:orderTime`.
+* `delay=none` makes the stubs answer at once. By default they take as long as the real systems did.
+* The answer has the first 10 messages that are not the same, with at most 10 differences each and long values cut.
+`messages=003` replays that message only, and gives its differences nearly in full.
+* A replay ends after 60 seconds, and then says which `messages` to go on with.
+
+`camel ask` has the same tools, `record_messages` and `replay_messages`. It asks you before it records.
 
 [summary="Read-only JSON resources: exception catalog, migration guides, core transitive artifacts, BOM templates, security components and advisories, testing",summary-hash=32dba421]
 == Available Resources
@@ -1725,7 +1790,7 @@ instructions and executes each step by calling the referenced tools.
   routes; camel-chaos removes the rules at the deadline. The same playbook as `camel cmd chaos-explore`.
 |===
 
-[summary="Optional, off by default: camel.mcp.security.enabled, access-level read-only, read-write or admin, audit, redaction, max-argument-length",summary-hash=bf3a3980]
+[summary="Optional, off by default: camel.mcp.security.enabled, access-level read-only, read-write or admin, audit, redaction, max-argument-length",summary-hash=83bad67e]
 == Security layer
 
 The server has an optional security layer, off by default, for a server that is shared or reached over HTTP. It is
@@ -1754,4 +1819,4 @@ or as environment variables, which `camel mcp` passes on to the server (`CAMEL_M
 
 The Read-only and Destructive columns of <<_all_tools_at_a_glance>> show what each access level offers. For example,
 `read-write` does not offer `camel_control`, `camel_runtime_route_control`, `camel_runtime_sql`,
-`camel_runtime_send` and the chaos tools that add rules, and `read-only` offers no tool that writes a file.
+`camel_runtime_send`, `camel_runtime_replay` and the chaos tools that add rules, and `read-only` offers no tool that writes a file.

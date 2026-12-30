@@ -383,8 +383,10 @@ public class AuthoringTools {
                                    + " directory); not a Citrus test, which camel test run runs",
                      required = false) String files,
             @ToolArg(description = "Integration name (default: from the first file)", required = false) String name,
-            @ToolArg(description = "Dev mode with reload on file change (default true)", required = false) Boolean dev) {
-        return call("camel_run", args("directory", directory, "files", files, "name", name, "dev", dev));
+            @ToolArg(description = "Dev mode with reload on file change (default true)", required = false) Boolean dev,
+            @ToolArg(description = org.apache.camel.dsl.jbang.core.commands.ai.AuthoringTools.STUB_DESC,
+                     required = false) String stub) {
+        return call("camel_run", args("directory", directory, "files", files, "name", name, "dev", dev, "stub", stub));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)

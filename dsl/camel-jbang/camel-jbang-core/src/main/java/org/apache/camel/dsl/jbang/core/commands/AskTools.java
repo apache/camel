@@ -348,6 +348,10 @@ public class AskTools {
                     args.get("name") != null ? args.get("name") : processName());
             case "camel_run" -> ToolConfirms.run(args.get("files") != null
                     ? args.get("files") : args.getOrDefault("directory", ctx.defaultDirectory().toString()));
+            case "record_messages" -> ToolConfirms.record(args.get("routeId"), folder(args));
+            // it stays inside the integration, unless the messages are from elsewhere
+            case "replay_messages" -> ToolConfirms.sendMessage(args.getOrDefault("routeId", ""), endpointUris(),
+                    ToolConfirms.fileOutsideProject("file:" + folder(args), runtimeDirectory(), ctx.defaultDirectory()));
             case "camel_test_run" -> ToolConfirms.testRun(args.get("file"));
             case "write_heap_dump" -> ToolConfirms.heapDump(
                     args.get("name") != null ? args.get("name") : processName());
@@ -365,6 +369,13 @@ public class AskTools {
                             ToolConfirms.fileOutsideProject(args.get("body"), runtimeDirectory(), ctx.defaultDirectory()));
             default -> null;
         };
+    }
+
+    /** The folder of a recording: in the directory that the call names, if any. */
+    private static String folder(Map<String, String> args) {
+        String folder = args.getOrDefault("folder", "");
+        String directory = args.get("directory");
+        return directory == null || directory.isBlank() ? folder : directory + "/" + folder;
     }
 
     /** The answer to a call the user did not confirm. */
@@ -417,7 +428,8 @@ public class AskTools {
             sb.append(" and control; get_* and other tools for its runtime state; and the Camel CLI: cli_list_commands");
             sb.append(" and cli_command_help find a command, cli_exec runs it.\n\n");
         }
-        sb.append("Some calls ask the user first: a file write (the user sees the change), a message to an endpoint the");
+        sb.append("Some calls ask the user first: a file write (the user sees the change), a recording of messages, a");
+        sb.append(" message to an endpoint the");
         sb.append(" integration does not have, SQL that changes data, an expression that runs code, adding or changing");
         sb.append(" a chaos rule, stopping or restarting the integration, and a camel command that changes something.");
         sb.append(" A call the user did not confirm did not run.\n\n");

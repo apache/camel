@@ -3403,10 +3403,10 @@ public interface DebeziumMongodbEndpointBuilderFactory {
             return "CamelDebeziumDdlSQL";
         }
         /**
-         * If presents, the description of an update: updatedFields (the changed
-         * fields as a JSON String), removedFields (the names of the removed
-         * fields) and truncatedArrays (the arrays that were truncated, with
-         * their field and new size).
+         * If presents, the description of an update: `updatedFields` (the
+         * changed fields as a JSON String), `removedFields` (the names of the
+         * removed fields) and `truncatedArrays` (the arrays that were
+         * truncated, with their `field` and new `size`).
          * 
          * The option is a: {@code Map<String, Object>} type.
          * 

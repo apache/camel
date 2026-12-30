@@ -17,6 +17,7 @@
 The http://www.hazelcast.com/[Hazelcast] ringbuffer component is one of Camel Hazelcast Components which allows you to access Hazelcast ringbuffer.
 Ringbuffer is a distributed data structure where the data is stored in a ring-like structure. You can think of it as a circular array with a certain capacity. 
 
+include::partial$maven-dependencies.adoc[]
 
 [summary="The producer operations: add, readOnceHead, readOnceTail, remainingCapacity and capacity",summary-hash=25871528]
 == ringbuffer cache producer 

@@ -23,15 +23,22 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.catalog.cve.Dependency;
+import org.apache.camel.catalog.cve.OsvClient;
+import org.apache.camel.catalog.cve.VulnerabilitySource;
 import org.apache.camel.dsl.jbang.core.commands.CamelCommandBaseTestSupport;
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
 import org.apache.camel.dsl.jbang.run.common.StringPrinter;
+import org.apache.camel.tooling.maven.MavenDownloader;
+import org.apache.camel.tooling.maven.MavenDownloaderImpl;
 import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -40,6 +47,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -289,6 +297,70 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
         assertThat(lookups).containsExactly("com.acme:parent:1.0", "com.acme:bom:2");
     }
 
+    @Test
+    void theLibrariesOfCamel() throws Exception {
+        projectPom("<parent><groupId>com.acme</groupId><artifactId>parent</artifactId><version>1.0</version></parent>"
+                   + "<properties><camel.version>4.18.2</camel.version></properties>"
+                   + managed("com.acme", "bom", "2", IMPORT) + "<dependencies>"
+                   + dependency("org.apache.camel", "camel-kafka", null, "") + dependency("org.p", "pinned", "1.0", "")
+                   + "</dependencies>");
+
+        assertThat(command("4.24.0", "--libraries").doCall()).isEqualTo(CliExitCode.OK);
+
+        assertThat(printer.getOutput()).contains("Libraries that Camel brings")
+                .contains("1 in 4.24.0, 1 with another version than in 4.18.2, with a major step:")
+                .containsPattern("org.a:client +3.9.2 +4.4.0")
+                .contains("1 fixed by the update (1 high), 0 in 4.24.0")
+                .contains("Left out, as the project gives them a version: org.p:pinned")
+                .contains("from com.acme:parent, com.acme:bom: camel dependency audit checks those it uses");
+        Map<String, Object> libraries = json("4.24.0", "--libraries").getMap("libraries");
+        assertThat(libraries).containsKeys("total", "changed", "majorSteps", "cves");
+        // only when asked for
+        assertThat(json("4.24.0")).doesNotContainKey("libraries");
+    }
+
+    @Test
+    void onlyTheVulnerabilities() throws Exception {
+        pom("4.18.2", "camel-kafka");
+
+        assertThat(command("4.24.0", "--cves").doCall()).isEqualTo(CliExitCode.OK);
+
+        assertThat(printer.getOutput()).contains("Known vulnerabilities from Camel 4.18.2 (")
+                .containsPattern("RELEASE +CVES +CAMEL +LIBRARIES").containsPattern("4.18.3 +\\d+")
+                .containsPattern("4.22.3 +\\d+")
+                .containsPattern("HIGH +CVE-1 +org.a:client +4.18.3").doesNotContain("Notes for", "The first release");
+
+        printer = new StringPrinter();
+        assertThat(command("4.24.0", "--cve-id=CVE-1,CVE-2020-1").doCall()).isEqualTo(CliExitCode.OK);
+        assertThat(printer.getOutput()).contains("The first release that fixes all of those found: 4.18.3")
+                .contains("CVE-2020-1: not in these releases for the components in use");
+
+        JsonObject doc = json("4.24.0", "--cve-id=CVE-1,CVE-2020-1");
+        assertThat(doc).containsEntry("from", "4.18.2").containsEntry("to", "4.24.0").doesNotContainKey("notes");
+        Map<String, Object> cves = doc.getMap("cves");
+        assertThat(cves).hasEntrySatisfying("notFound", v -> assertThat(v).asString().contains("CVE-2020-1"));
+        assertThat((JsonArray) cves.get("fixed")).hasSize(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "--cves", "--libraries" })
+    void springBootHasItsOwnVersions(String option) throws Exception {
+        pom("4.18.2", "org.apache.camel.springboot", "camel-kafka-starter");
+
+        assertThat(command("4.24.0", option).doCall()).isEqualTo(CliExitCode.OK);
+
+        assertThat(printer.getOutput()).contains("Spring Boot gives many libraries a version of its own")
+                .contains("camel dependency audit");
+    }
+
+    @Test
+    void theLibrariesNeedTheMavenRepositories() throws Exception {
+        pom("4.18.2", "camel-kafka");
+
+        assertUsage(command("4.24.0", "--cves", "--download=false"), "--cves reads the Maven repositories");
+        assertUsage(command("4.24.0", "--libraries", "--download=false"), "--libraries reads the Maven repositories");
+    }
+
     private static final String IMPORT = "<type>pom</type><scope>import</scope>";
 
     private void projectPom(String content) throws Exception {
@@ -318,9 +390,11 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
                 e -> assertThat(e.getExitCode()).isEqualTo(CliExitCode.USAGE)).hasMessageContaining(message);
     }
 
-    private JsonObject json(String version) throws Exception {
+    private JsonObject json(String... args) throws Exception {
         printer = new StringPrinter();
-        command(version, "--json").doCall();
+        List<String> all = new ArrayList<>(List.of(args));
+        all.add("--json");
+        command(all.toArray(String[]::new)).doCall();
         return (JsonObject) Jsoner.deserialize(printer.getOutput());
     }
 
@@ -354,6 +428,39 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
             protected CamelCatalog loadCatalog(String version) {
                 downloaded.add(version);
                 return new DefaultCamelCatalog(true);
+            }
+
+            @Override
+            protected MavenDownloader downloader() {
+                return new MavenDownloaderImpl() {
+                    @Override
+                    public List<MavenGav> collectArtifacts(List<String> gavs, Set<String> repos, boolean snapshots) {
+                        String version = MavenGav.parseGav(gavs.get(0)).getVersion();
+                        return Stream.of("org.apache.camel:camel-api:" + version, "org.p:pinned:" + version,
+                                "org.a:client:" + ("4.24.0".equals(version)
+                                        ? "4.4.0" : "4.18.2".equals(version) ? "3.9.2" : "3.9.3"))
+                                .map(MavenGav::parseGav).toList();
+                    }
+                };
+            }
+
+            @Override
+            protected VulnerabilitySource vulnerabilities() {
+                return new VulnerabilitySource() {
+                    @Override
+                    public Map<String, List<OsvClient.Vulnerability>> queryBatch(List<Dependency> entries) {
+                        String old = "org.a:client:3.9.2";
+                        return entries.stream().noneMatch(d -> old.equals(d.gav()))
+                                ? Map.of()
+                                : Map.of(old, List.of(new OsvClient.Vulnerability(
+                                        "GHSA-1", "About CVE-1", null, "HIGH", null, null, List.of("CVE-1"), List.of())));
+                    }
+
+                    @Override
+                    public String lastError() {
+                        return null;
+                    }
+                };
             }
 
             @Override

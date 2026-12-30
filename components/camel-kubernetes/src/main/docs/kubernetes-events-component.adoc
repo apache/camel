@@ -17,6 +17,7 @@
 The Kubernetes Event component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Kubernetes Event operations and a consumer to consume events related to Event objects.
 
+include::partial$maven-dependencies.adoc[]
 
 [summary="The producer operations of the kubernetes-events endpoint",summary-hash=e3b0c442]
 == Usage

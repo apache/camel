@@ -33,12 +33,20 @@ import io.quarkiverse.mcp.server.ToolArg;
 import io.quarkiverse.mcp.server.ToolCallException;
 import io.quarkiverse.mcp.server.ToolGuardrails;
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.catalog.cve.OsvClient;
+import org.apache.camel.catalog.cve.VulnerabilitySource;
 import org.apache.camel.dsl.jbang.core.commands.update.ProjectUpgradeCheck;
+import org.apache.camel.dsl.jbang.core.common.OsvProxy;
 import org.apache.camel.dsl.jbang.core.common.outdated.Versions;
+import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeCves;
+import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeLibraries;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport.Note;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeTargets;
+import org.apache.camel.tooling.maven.MavenDownloader;
+import org.apache.camel.tooling.maven.MavenDownloaderImpl;
 import org.apache.camel.tooling.maven.MavenGav;
+import org.apache.camel.tooling.model.SecurityAdvisoryModel;
 import org.apache.camel.tooling.model.UpgradeGuideEntryModel;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -78,12 +86,17 @@ public class UpgradeCheckTools {
                      required = false) String currentVersion,
             @ToolArg(description = "The text of the notes with this in the component, title, text, release or impact, "
                                    + "e.g. camel-kafka, or a header, option or method the project uses",
-                     required = false) String filter) {
+                     required = false) String filter,
+            @ToolArg(description = "Also compare the third-party libraries that Camel brings: major version steps, and "
+                                   + "known CVEs fixed by the upgrade or left. Slower: reads both versions from the "
+                                   + "Maven repositories, and sends the library names and versions to OSV.dev. Not with "
+                                   + "filter (default: false)",
+                     required = false) Boolean libraries) {
 
         Path dir = directory(roots, directory);
         try {
             ProjectUpgradeCheck check = new ProjectUpgradeCheck(dir, cliVersion(), this::pom, this::loadCatalog);
-            return check(check, targetVersion, currentVersion, filter);
+            return check(check, targetVersion, currentVersion, filter, Boolean.TRUE.equals(libraries));
         } catch (ToolCallException e) {
             throw e;
         } catch (Exception e) {
@@ -91,8 +104,132 @@ public class UpgradeCheckTools {
         }
     }
 
-    private JsonObject check(ProjectUpgradeCheck check, String targetVersion, String currentVersion, String filter)
+    private JsonObject check(
+            ProjectUpgradeCheck check, String targetVersion, String currentVersion, String filter, boolean libraries)
             throws Exception {
+        Step step = step(check, targetVersion, currentVersion);
+        String from = step.from();
+        String to = step.to();
+
+        ProjectUpgradeCheck.Result result = check.report(from, to, LocalDate.now());
+        UpgradeReport report = result.report();
+        JsonObject answer = new JsonObject();
+        answer.put("from", from);
+        answer.put("versionFrom", step.where());
+        answer.put("to", to);
+        if (result.warning() != null) {
+            answer.put("warning", result.warning());
+        }
+        if (isSet(filter)) {
+            filtered(answer, report, filter.trim());
+        } else {
+            overview(answer, report, check);
+            if (libraries) {
+                answer.put("libraries", libraries(check, report).toJson());
+            }
+        }
+        if (from.equals(to)) {
+            answer.put("nextStep", "The project is on Camel " + to + " already, so there are no notes. When its version"
+                                   + " was changed as part of this upgrade, call this tool again with the version before"
+                                   + " it as currentVersion: the version control of the project has it, such as git diff"
+                                   + " of the pom.xml."
+                                   + (isSet(targetVersion)
+                                           ? ""
+                                           : " No newer release is known: give targetVersion to check another one."));
+        } else if (!report.notes().isEmpty()) {
+            answer.put("tests", UpgradeReport.TESTS_HINT);
+        }
+        return answer;
+    }
+
+    @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = true),
+          description = "Which Camel release fixes a CVE. Use this for questions such as: which Camel version fixes "
+                        + "CVE X, Y and Z, does an upgrade to a version fix them, and how many CVEs does each release "
+                        + "have. Checks the CVEs of Camel itself and those of the third-party libraries that its "
+                        + "components bring, such as Kafka, Netty or Jackson, in the version in use, the releases "
+                        + "after it, and the target. The answer field has the result in words. Give directory for a "
+                        + "project, or camelVersion and components without one. Reads the Maven repositories, and "
+                        + "sends the names and versions of the libraries to OSV.dev.")
+    public JsonObject camel_cve_check(
+            Roots roots,
+            @ToolArg(description = "The CVE ids, separated by comma (default: all known CVEs)",
+                     required = false) String cves,
+            @ToolArg(description = "Project directory with the pom.xml (absolute path)", required = false) String directory,
+            // no example version: a model copies one into the call
+            @ToolArg(description = "The Camel version in use (default: read from the project)",
+                     required = false) String camelVersion,
+            @ToolArg(description = "Without a project: the Camel components in use, separated by comma, e.g. kafka,http",
+                     required = false) String components,
+            @ToolArg(description = "The Camel version to upgrade to (default: the newest release this server knows)",
+                     required = false) String targetVersion) {
+
+        List<String> ids = "all".equalsIgnoreCase(cves != null ? cves.trim() : null) ? List.of() : list(cves);
+        try {
+            ProjectUpgradeCheck check;
+            if (isSet(components) || isSet(camelVersion) && !isSet(directory)) {
+                check = new ProjectUpgradeCheck(list(components), cliVersion(), this::loadCatalog);
+            } else {
+                Path dir = isSet(directory) || ids.isEmpty() ? directory(roots, directory) : rootOf(roots);
+                check = dir == null ? null : new ProjectUpgradeCheck(dir, cliVersion(), this::pom, this::loadCatalog);
+            }
+            if (check == null || !ids.isEmpty() && !isSet(camelVersion) && check.versionInUse().isEmpty()) {
+                return withoutVersion(ids);
+            }
+            Step step = step(check, targetVersion, camelVersion);
+            ProjectUpgradeCheck.Result result = check.report(step.from(), step.to(), LocalDate.now());
+            UpgradeCves found = check.cves(result, ids, downloader(), vulnerabilities());
+            JsonObject answer = new JsonObject();
+            if (!ids.isEmpty()) {
+                answer.put("answer", found.answer());
+            }
+            answer.put("from", step.from());
+            answer.put("versionFrom", step.where());
+            answer.put("to", step.to());
+            answer.put("artifacts", new JsonArray(result.report().artifacts()));
+            answer.putAll(found.toJson());
+            if (!isSet(components) && !isSet(directory) && isSet(camelVersion)) {
+                answer.put("nextStep", "Only the core of Camel was checked. Call this tool again with components, or with"
+                                       + " directory, for the CVEs of the components in use and of their libraries.");
+            }
+            return answer;
+        } catch (ToolCallException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new ToolCallException("Cannot check the CVEs: " + e.getMessage(), e);
+        }
+    }
+
+    /** What the security advisories of Camel say: the libraries need the version and the components in use. */
+    private JsonObject withoutVersion(List<String> ids) {
+        List<SecurityAdvisoryModel> advisories
+                = new ProjectUpgradeCheck(List.of(), cliVersion(), this::loadCatalog).data().advisories();
+        List<String> parts = new ArrayList<>();
+        boolean unknown = false;
+        for (String id : ids) {
+            String known = UpgradeCves.ofCamel(id, advisories);
+            unknown |= known == null;
+            parts.add(id + ": " + (known != null
+                    ? known : "not a CVE of Camel itself, but can be one of a library that a component brings") + ".");
+        }
+        JsonObject answer = new JsonObject();
+        answer.put("answer", String.join(" ", parts));
+        if (unknown) {
+            answer.put("nextStep", "To check the libraries, call this tool again with directory, the project, or with"
+                                   + " camelVersion and components: ask the user when you do not know them.");
+        }
+        return answer;
+    }
+
+    private static List<String> list(String value) {
+        return value == null ? List.of() : Stream.of(value.split("[,\\s]+")).filter(s -> !s.isEmpty()).toList();
+    }
+
+    private record Step(String from, String where, String to) {
+    }
+
+    /** The version in use and the target. */
+    private Step step(ProjectUpgradeCheck check, String targetVersion, String currentVersion) {
         String from;
         String where;
         if (isSet(currentVersion)) {
@@ -124,33 +261,18 @@ public class UpgradeCheckTools {
                                         + ": give a newer targetVersion",
                     null);
         }
+        return new Step(from, where, to);
+    }
 
-        ProjectUpgradeCheck.Result result = check.report(from, to, LocalDate.now());
-        UpgradeReport report = result.report();
-        JsonObject answer = new JsonObject();
-        answer.put("from", from);
-        answer.put("versionFrom", where);
-        answer.put("to", to);
-        if (result.warning() != null) {
-            answer.put("warning", result.warning());
+    private UpgradeLibraries libraries(ProjectUpgradeCheck check, UpgradeReport report) {
+        try {
+            return check.libraries(report, downloader(), vulnerabilities());
+        } catch (Exception e) {
+            // the rest of the answer does not need the libraries. Not the message of the exception, which lists the
+            // repository URLs: they can have credentials
+            return UpgradeLibraries.skipped("The libraries of Camel " + report.from() + " and " + report.to()
+                                            + " could not be read from the Maven repositories");
         }
-        if (isSet(filter)) {
-            filtered(answer, report, filter.trim());
-        } else {
-            overview(answer, report, check);
-        }
-        if (from.equals(to)) {
-            answer.put("nextStep", "The project is on Camel " + to + " already, so there are no notes. When its version"
-                                   + " was changed as part of this upgrade, call this tool again with the version before"
-                                   + " it as currentVersion: the version control of the project has it, such as git diff"
-                                   + " of the pom.xml."
-                                   + (isSet(targetVersion)
-                                           ? ""
-                                           : " No newer release is known: give targetVersion to check another one."));
-        } else if (!report.notes().isEmpty()) {
-            answer.put("tests", UpgradeReport.TESTS_HINT);
-        }
-        return answer;
     }
 
     private static void overview(JsonObject answer, UpgradeReport report, ProjectUpgradeCheck check) {
@@ -250,8 +372,7 @@ public class UpgradeCheckTools {
                 throw new ToolCallException("directory must be an absolute path, was: " + directory, null);
             }
         } else {
-            dir = roots != null && roots.isSupported() && roots.isServerInitiatedRequestSupported()
-                    ? AuthoringTools.singleRoot(AuthoringTools.listRoots(roots)) : null;
+            dir = rootOf(roots);
             if (dir == null) {
                 throw new ToolCallException("directory is required: the directory of the project (absolute path)", null);
             }
@@ -260,6 +381,12 @@ public class UpgradeCheckTools {
             throw new ToolCallException("Not a directory: " + dir, null);
         }
         return dir;
+    }
+
+    /** The directory that the client works in, or null when it does not tell. */
+    private static Path rootOf(Roots roots) {
+        return roots != null && roots.isSupported() && roots.isServerInitiatedRequestSupported()
+                ? AuthoringTools.singleRoot(AuthoringTools.listRoots(roots)) : null;
     }
 
     private static String version(String name, String value) {
@@ -281,6 +408,17 @@ public class UpgradeCheckTools {
     /** A pom in the Maven repositories, or null when they do not have it. */
     Path pom(MavenGav gav) {
         return ProjectUpgradeCheck.poms(catalogService::downloader).apply(gav);
+    }
+
+    /** The Maven repositories that the libraries are read from. */
+    MavenDownloader downloader() {
+        return catalogService.downloader();
+    }
+
+    /** Where the known vulnerabilities of the libraries come from. */
+    VulnerabilitySource vulnerabilities() {
+        return new OsvClient(
+                OsvProxy.resolve(downloader() instanceof MavenDownloaderImpl impl ? impl : null, System.getenv()));
     }
 
     /** The catalog of a version that is newer than this server. */

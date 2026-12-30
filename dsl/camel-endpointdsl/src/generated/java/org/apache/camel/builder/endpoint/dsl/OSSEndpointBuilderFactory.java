@@ -1843,8 +1843,8 @@ public interface OSSEndpointBuilderFactory {
             return "CamelAlibabaOssContentMD5";
         }
         /**
-         * The value is folder for an object whose key ends with a slash, and
-         * file for each other object. The consumer sets it for a consumed
+         * The value is `folder` for an object whose key ends with a slash, and
+         * `file` for each other object. The consumer sets it for a consumed
          * object, and the producer for getObject.
          * 
          * The option is a: {@code String} type.

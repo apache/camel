@@ -17,6 +17,7 @@
 The Kubernetes Resources Quota component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Kubernetes Resource Quota operations.
 
+include::partial$maven-dependencies.adoc[]
 
 [summary="Producer operations supported by the kubernetes-resources-quota endpoint",summary-hash=e3b0c442]
 == Usage

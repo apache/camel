@@ -241,7 +241,8 @@ public final class OptionDocsReport {
         if (s == null) {
             return "";
         }
-        s = flatten(s);
+        // the Javadoc has a code span of the annotation as {@code}, which is only its text here
+        s = flatten(s.replace("`", ""));
         while (s.endsWith(".")) {
             s = s.substring(0, s.length() - 1);
         }

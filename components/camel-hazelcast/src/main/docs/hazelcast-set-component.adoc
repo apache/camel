@@ -16,6 +16,7 @@
 
 The http://www.hazelcast.com/[Hazelcast] Set component is one of Camel Hazelcast Components which allows you to access a Hazelcast distributed set.
 
+include::partial$maven-dependencies.adoc[]
 
 [summary="Operations add, removeValue, clear, addAll, removeAll, retainAll, getAll from CamelHazelcastOperationType or defaultOperation; YAML example",summary-hash=22d31072]
 == set cache producer

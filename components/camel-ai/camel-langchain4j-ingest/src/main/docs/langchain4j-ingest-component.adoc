@@ -27,6 +27,8 @@ from and a future synchronising engine can find a document's vectors again:
 * `camel_ingest_pipeline` — the pipeline name from the endpoint URI
 * `camel_ingest_document_id` — the stable document id of the ingested payload
 
+include::partial$maven-dependencies.adoc[]
+
 [summary="The langchain4j-ingest:pipelineName URI; the tables of options and headers",summary-hash=d24c72cd]
 == URI format
 

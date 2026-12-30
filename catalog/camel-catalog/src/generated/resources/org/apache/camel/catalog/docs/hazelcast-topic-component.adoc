@@ -16,6 +16,7 @@
 
 The http://www.hazelcast.com/[Hazelcast] Topic component is one of Camel Hazelcast Components which allows you to access Hazelcast distributed topic.
 
+include::partial$maven-dependencies.adoc[]
 
 [summary="The tables of component options, endpoint options and message headers",summary-hash=e3b0c442]
 == Options

@@ -126,6 +126,20 @@ class SensitiveUtilsTest {
     }
 
     @Test
+    void maskUserInfoCredentialsKeepsAUserWithoutPassword() {
+        assertThat(SensitiveUtils.maskUserInfoCredentials("see https://joe@host/x", "xxxxx"))
+                .isEqualTo("see https://joe@host/x");
+    }
+
+    @Test
+    void uriKeysAreOnlySensitiveInAUri() {
+        assertThat(SensitiveUtils.isSensitiveUriKey("pass", false)).isTrue();
+        assertThat(SensitiveUtils.isSensitiveUriKey("bypass", false)).isFalse();
+        assertThat(SensitiveUtils.containsSensitive("camel.beans.foo.pass")).isFalse();
+        assertThat(SensitiveUtils.getSensitiveKeys()).doesNotContain("pass", "sig");
+    }
+
+    @Test
     void serverAndVaultSecretOptionsAreSensitive() {
         assertThat(SensitiveUtils.containsSensitive("camel.server.jwtKeystorePassword")).isTrue();
         assertThat(SensitiveUtils.containsSensitive("camel.management.jwtKeystorePassword")).isTrue();

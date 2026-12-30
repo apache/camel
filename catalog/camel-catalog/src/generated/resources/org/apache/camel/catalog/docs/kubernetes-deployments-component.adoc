@@ -17,6 +17,8 @@
 The Kubernetes Deployments component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Kubernetes Deployments operations and a consumer to consume events related to Deployments objects.
 
+include::partial$maven-dependencies.adoc[]
+
 [summary="The producer operations for Kubernetes Deployments",summary-hash=e3b0c442]
 == Usage
 

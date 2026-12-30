@@ -19,6 +19,7 @@ A PN Counter is a Conflict-free Replicated Data Type (CRDT) that provides a dist
 
 This component is not a direct replacement for the hazelcast-atomicvalue component that is available in Camel 2.7 -> 4.19, but it does replicate most of the functionality (get / increment / decrement / getAndAdd / destroy) apart from the compare method.
 
+include::partial$maven-dependencies.adoc[]
 
 [summary="Producer operations get, increment, decrement, getAndAdd and destroy; a CRDT with eventual consistency, no compareAndSet or set",summary-hash=cbe68653]
 == PN Counter producer - to("hazelcast-pncounter:foo")

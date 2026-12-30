@@ -17,12 +17,16 @@
 package org.apache.camel.maven.packaging;
 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.tooling.model.JBangModel;
+import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -99,5 +103,24 @@ class PrepareCamelJBangMojoTest {
     void aSourceFileNotUnderSrcMainJava() {
         File file = new File("somewhere/org/apache/camel/CamelJBangConstants.java");
         assertThrows(IllegalArgumentException.class, () -> PrepareCamelJBangMojo.className(file));
+    }
+
+    @Test
+    void generatesDocumentationProgrammatically(@TempDir Path root) throws Exception {
+        Path module = root.resolve("dsl/camel-jbang/camel-jbang-core");
+        Path metadata = Files.createDirectories(module.resolve("src/generated/resources/META-INF"));
+        Files.writeString(metadata.resolve("camel-jbang-configuration-metadata.json"), """
+                {
+                  "groups": [ { "name": "camel.jbang", "description": "Test CLI options" } ],
+                  "properties": []
+                }
+                """);
+        Path doc = Files.createDirectories(root.resolve("docs/user-manual/modules/ROOT/pages"))
+                .resolve("camel-jbang-configuration.adoc");
+        Files.writeString(doc, "// jbang options: START\nold\n// jbang options: END\n");
+        MavenProject project = new MavenProject();
+        project.setFile(module.resolve("pom.xml").toFile());
+        new PrepareCamelJBangDocMojo(null, null).execute(project);
+        assertTrue(Files.readString(doc).contains("== Test CLI options"));
     }
 }
