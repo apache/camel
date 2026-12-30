@@ -6,23 +6,28 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The xref:marshal-eip.adoc[Marshal] and xref:unmarshal-eip.adoc[Unmarshal] EIPs are used
-for xref:message-translator.adoc[Message Transformation].
+Unmarshal turns text or bytes into a Java object. It is a way to write a
+xref:message-translator.adoc[Message Translator].
 
 image::eip/MessageTranslator.gif["A translator receives an incoming message and sends on the same data in another format"]
 
-Camel has support for message transformation using several techniques.
-One such technique is xref:dataformats:index.adoc[Data Formats],
-where marshal and unmarshal come from.
+[cols="1,2,2",options="header"]
+|===
+| EIP | Goes from | To
 
-So in other words, the xref:marshal-eip.adoc[Marshal] and xref:unmarshal-eip.adoc[Unmarshal] EIPs
-are used with xref:dataformats:index.adoc[Data Formats].
+| xref:marshal-eip.adoc[Marshal]
+| A Java object, such as a `Map`, a list or an object of your own
+| Text or bytes, to send or store: JSON, XML, CSV, Avro and so on
 
-- _Marshal_: Transforms the message body (such as Java object) into a binary or textual format, ready to be wired over the network.
-- _Unmarshal_: Transforms data in some binary or textual format (such as received over the network)
-into a Java object; or some other representation according to the data format being used.
+| xref:unmarshal-eip.adoc[Unmarshal]
+| Text or bytes that you received
+| A Java object
+|===
 
-[summary="Unmarshal JSON files to a Map with Jackson and read body[orderId]; unmarshal and marshal XML with JAXB contextPath, in Java, XML and YAML",summary-hash=44915830]
+How this is done depends on the xref:dataformats:index.adoc[data format]. Its page has the options, the dependency, and what
+kind of object it needs or gives.
+
+[summary="Unmarshal JSON files to a Map with Jackson and read body[orderId]; unmarshal and marshal XML with JAXB contextPath, in Java, XML and YAML",summary-hash=58cc6e11]
 == Example
 
 The following example reads JSON files from the inbox/json directory. `unmarshal` turns each file into a Map with
@@ -71,13 +76,8 @@ YAML::
 ----
 ====
 
-The next example reads XML files from the inbox/xml directory.
-Each file is then transformed into Java Objects using xref:dataformats:jaxb-dataformat.adoc[JAXB].
-Then a xref:ROOT:bean-component.adoc[Bean] is invoked that takes in the Java object.
-
-Then the reverse operation happens to transform the Java objects back into XML also via JAXB,
-but using the `marshal` operation.
-And finally, the message is routed to a xref:ROOT:jms-component.adoc[JMS] queue.
+Many routes use both. This one reads XML files as Java objects with xref:dataformats:jaxb-dataformat.adoc[JAXB], calls a
+xref:ROOT:bean-component.adoc[bean] with the object, and sends it as XML to a xref:ROOT:jms-component.adoc[JMS] queue:
 
 [tabs]
 ====
@@ -127,13 +127,11 @@ YAML::
 ----
 ====
 
-[summary="allowNullBody=true skips unmarshalling a null body and leaves the message as is; variableReceive set to null, in Java, XML and YAML",summary-hash=800448df]
+[summary="allowNullBody=true skips unmarshalling a null body and leaves the message as is; variableReceive set to null, in Java, XML and YAML",summary-hash=a928a69b]
 == Allow Null Body
 
-Sometimes, there are situations where `null` can be a normal value for the body of a message but `null` by default is not an accepted value to unmarshal.
-To work around that, it is possible to allow `null` as value to a body to unmarshall
-using the option `allowNullBody` as shown in the next code snippets. A `null` body then skips the unmarshalling
-and leaves the message as it is, as `marshal` does; with `variableReceive`, that variable is set to `null`.
+Without a body, Unmarshal fails. When `null` is a normal value, set `allowNullBody`: then a message without a body stays as it is,
+and the route goes on. With `variableReceive`, that variable is set to `null`.
 
 [tabs]
 ====
@@ -176,3 +174,10 @@ YAML::
             uri: bean:validateOrder
 ----
 ====
+
+[summary="The table of options of the Unmarshal EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

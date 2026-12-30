@@ -185,3 +185,10 @@ The process can be used in routes as an anonymous inner class such:
 This is usable for quickly whirling up some code. If the code in the
 inner class gets a bit more complicated, it is advised to
 refactor into a separate class.
+
+[summary="The table of options of the Process EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
