@@ -275,7 +275,7 @@ public class UpdateCheck extends CamelCommand {
 
     private static String checked(ProjectUpgradeCheck check, String what, String value) {
         if (!ProjectUpgradeCheck.isVersion(value)) {
-            throw CliException.usage(check.notVersion(what, value));
+            throw CliException.usage(ProjectUpgradeCheck.notVersion(what, value, check.data().releases()));
         }
         return value.trim();
     }

@@ -325,7 +325,7 @@ public class UpgradeCheckTools {
         if (isSet(currentVersion)) {
             if (!ProjectUpgradeCheck.isVersion(currentVersion)) {
                 throw new ToolCallException(
-                        check.notVersion(argument, currentVersion)
+                        ProjectUpgradeCheck.notVersion(argument, currentVersion, check.data().releases())
                                             + ". Ask the user which one is in use, do not guess it",
                         null);
             }
@@ -345,7 +345,8 @@ public class UpgradeCheckTools {
         String to;
         if (isSet(targetVersion)) {
             if (!ProjectUpgradeCheck.isVersion(targetVersion)) {
-                throw new ToolCallException(check.notVersion("targetVersion", targetVersion), null);
+                throw new ToolCallException(
+                        ProjectUpgradeCheck.notVersion("targetVersion", targetVersion, check.data().releases()), null);
             }
             to = targetVersion.trim();
         } else {

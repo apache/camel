@@ -50,6 +50,7 @@ import org.apache.camel.dsl.jbang.run.common.QuarkusPlatform;
 import org.apache.camel.tooling.maven.MavenDownloader;
 import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.tooling.model.ComponentModel;
+import org.apache.camel.tooling.model.ReleaseModel;
 
 /**
  * What an upgrade of the project in a directory to another Camel version brings: the check of
@@ -231,11 +232,12 @@ public final class ProjectUpgradeCheck {
      * What is wrong with a value that is not a version. A release line, such as 4.18, is not one: it can be read as its
      * first release or as its newest, so the message has both.
      *
-     * @param what the option or argument
+     * @param what  the option or argument
+     * @param known the known releases
      */
-    public String notVersion(String what, String value) {
+    public static String notVersion(String what, String value, List<ReleaseModel> known) {
         String v = value == null ? "" : value.trim();
-        List<String> line = data.releases().stream().map(r -> r.getVersion())
+        List<String> line = known.stream().map(ReleaseModel::getVersion)
                 .filter(r -> Versions.isStable(r) && v.equals(Versions.lineOf(r))).sorted(Versions::compare).toList();
         String answer = what + " must be a Camel version of the form x.y.z, was: " + v;
         if (line.isEmpty()) {

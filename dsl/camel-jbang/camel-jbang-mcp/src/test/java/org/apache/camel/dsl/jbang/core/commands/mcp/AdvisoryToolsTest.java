@@ -75,6 +75,17 @@ class AdvisoryToolsTest {
     }
 
     @Test
+    void aReleaseLineIsNotAVersion() {
+        // it can be read as its first release or as its newest one, and the advisories are not the same
+        assertThatThrownBy(() -> tools().camel_security_advisories("4.18", null, null, null))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessageContaining("camelVersion must be a Camel version of the form x.y.z, was: 4.18."
+                                      + " The releases of 4.18 are 4.18.0 to 4.18.")
+                .hasMessageContaining("Ask the user which one is in use");
+        assertThat(tools().camel_security_advisories("4.18.2-SNAPSHOT", null, null, null).matched()).isPositive();
+    }
+
+    @Test
     void blankArgumentsAreTreatedAsNoFilter() {
         AdvisoryTools.AdvisoriesResult result = tools().camel_security_advisories(" ", "", "  ", " ");
 

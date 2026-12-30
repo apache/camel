@@ -26,6 +26,7 @@ import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.ToolArg;
 import io.quarkiverse.mcp.server.ToolCallException;
 import io.quarkiverse.mcp.server.ToolGuardrails;
+import org.apache.camel.dsl.jbang.core.commands.update.ProjectUpgradeCheck;
 import org.apache.camel.tooling.model.SecurityAdvisoryModel;
 
 /**
@@ -55,7 +56,7 @@ public class AdvisoryTools {
                         + "web page for the very latest.")
     public AdvisoriesResult camel_security_advisories(
             // no example version: a model copies one into the calls of other tools (local-model benchmark, Dec 2026)
-            @ToolArg(description = "The Camel version the project runs, to check (optional)",
+            @ToolArg(description = "The Camel version the project runs, as x.y.z, to check (optional)",
                      required = false) String camelVersion,
             @ToolArg(description = "Component to filter by, e.g. kafka or camel-kafka (optional; best-effort match "
                                    + "against components named in the advisory text - older advisories may not name "
@@ -69,6 +70,12 @@ public class AdvisoryTools {
         List<String> ids = cves == null
                 ? List.of() : Stream.of(cves.split("[,\\s]+")).filter(s -> !s.isEmpty()).toList();
         try {
+            if (blankToNull(camelVersion) != null && !ProjectUpgradeCheck.isVersion(camelVersion)) {
+                throw new ToolCallException(
+                        ProjectUpgradeCheck.notVersion("camelVersion", camelVersion, advisoryService.releases())
+                                            + ". Ask the user which one is in use, do not guess it",
+                        null);
+            }
             List<SecurityAdvisoryModel> advisories = advisoryService.advisories();
             List<AdvisoryService.AdvisoryView> matches
                     = AdvisoryService.query(
