@@ -1191,6 +1191,18 @@ The top-level `errorHandler` of a file is now also used before the one of a rout
 the one of a route configuration in some of the routes of the file, write the `errorHandler` on the other routes
 instead of at the top level.
 
+=== camel-yaml-dsl - map keys in brackets of bean properties are kept as written
+
+[.upgrade-impact-behavior]#Behavior change#
+
+In the properties of a bean and the parameters of a Kamelet in YAML, keys inside `[...]` are now passed as written
+instead of being converted from dash-case to camelCase. For example, `args[x-message-ttl]` used to bind as the key
+`xMessageTtl`, and now binds as `x-message-ttl`. Code that reads the camel-cased key from that map must be updated.
+The property name outside the brackets is still converted from dash-case to camelCase.
+
+A YAML list as a property value still fails, but the error now names the property and suggests `name[0]: value` or
+`name[key]: value` instead of only `Unsupported type: SEQUENCE`.
+
 === camel-yaml-dsl - the steps after an onException with no steps of its own stay in the route
 
 [.upgrade-impact-behavior]#Behavior change#

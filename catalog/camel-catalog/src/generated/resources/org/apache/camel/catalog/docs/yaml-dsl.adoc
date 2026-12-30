@@ -410,7 +410,7 @@ are passed on as they are written as well.
 
 Here CXF gets the properties `ws-security.username` and `security.callback-handler` as they are written.
 
-[summary="beans with name, type and properties bound to the registry, called from a bean step; map or dotted properties style; root only",summary-hash=7e5f23fa]
+[summary="beans with name, type and properties bound to the registry, called from a bean step; map or dotted properties style; root only",summary-hash=a30b3fde]
 == Defining beans
 
 In addition to the general support for creating beans provided by xref:manual::camel-main.adoc#_specifying_custom_beans[Camel Main], the YAML DSL provides a convenient syntax to define and configure them:
@@ -471,6 +471,25 @@ The properties of the bean can be defined using either a map or properties style
       field2: 'f2_p'
       nested.field1: 'nf1_p'
       nested.field2: 'nf2_p'
+----
+
+For `Map` or `Properties` values (including keys with dashes or dots), write the key inside `[...]`. The key inside
+brackets is kept as written, while the property name outside brackets is still converted from dash-case to camelCase.
+To populate a list, use indexed keys such as `name[0]: value` (YAML list syntax `- value` is not supported under
+`properties`):
+
+[source,yaml]
+----
+- beans:
+  - name: myJndiEnv
+    type: java.util.Properties
+    properties:
+      env[java.naming.factory.initial]: com.acme.InitialContextFactory
+      env[java.naming.provider.url]: tcp://localhost:61616
+  - name: myQueueArgs
+    type: com.acme.MyBean
+    properties:
+      args[x-message-ttl]: 60000
 ----
 
 [NOTE]
