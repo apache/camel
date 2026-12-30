@@ -149,6 +149,7 @@
 ** xref:message-size.adoc[Message Size]
 ** xref:browsable-endpoint.adoc[BrowsableEndpoint]
 ** xref:delay-interceptor.adoc[Delayer]
+* xref:troubleshooting.adoc[Troubleshooting]
 * xref:performance-and-clustering.adoc[Performance and Clustering]
 ** xref:threading-model.adoc[Threading Model]
 ** xref:virtual-threads.adoc[Virtual Threads]
