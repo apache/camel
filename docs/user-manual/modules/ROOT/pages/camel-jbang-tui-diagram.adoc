@@ -6,7 +6,7 @@ integration you did not write, and to see where the messages go and where they f
 
 See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages.
 
-[summary="Feature list: three levels, architecture, topology, drill-down, error handling with x, external endpoints, metrics and source, live flow, body types",summary-hash=2b8f0cb0]
+[summary="Feature list: three levels, architecture, topology, drill-down, error handling with x, external endpoints, metrics and source, live flow, body types",summary-hash=4a2f4dbd]
 == Key Features
 
 * <<_diagram_levels,*Three levels*>> -- Architecture › Topology › Route, moved through with `v` or a click
@@ -29,7 +29,7 @@ connect to each other through shared endpoints (direct, seda, kafka, etc.).
 
 image::jbang/camel-tui-diagram.png[Diagram topology view]
 
-[summary="Trigger routes on top, arrows to downstream routes; arrow heads for request-reply vs hand-off (4.24+); Info panel with state, throughput, times",summary-hash=dc16c8fd]
+[summary="Trigger routes on top, arrows to downstream routes; arrow heads for request-reply vs hand-off (4.24+); Info panel with state, throughput, times",summary-hash=791d8090]
 === Topology View
 
 The topology shows all routes as boxes, connected by arrows. The routes that a route calls are drawn from left to right in
@@ -48,7 +48,7 @@ on the left showing state, uptime, throughput, exchange counts, and processing t
 
 image::jbang/camel-tui-diagram-topology.png[The topology of two routes: checkout calls payment-provider]
 
-[summary="Enter drills into a route's EIP nodes with per-node stats, jumps to linked routes; Esc breadcrumb back, t to topology, x for onException",summary-hash=a3c89cef]
+[summary="Enter drills into a route's EIP nodes with per-node stats, jumps to linked routes; Esc breadcrumb back, t to topology, x for onException",summary-hash=6ab50874]
 === Drill-Down into Routes
 
 Press `Enter` on a selected route to drill down into its internal EIP structure. Each processor
@@ -66,7 +66,7 @@ Press `t` to jump straight back to the topology from any depth.
 
 image::jbang/camel-tui-diagram-route.png["The checkout route drilled into, with the level bar on top"]
 
-[summary="Zoom levels detailed, compact, bare, overview with + and -, z for fit; route-diagram --zoom; tui_diagram_zoom; Space, f and F fold blocks or groups; p",summary-hash=677328c2]
+[summary="Zoom levels detailed, compact, bare, overview with + and -, z for fit; route-diagram --zoom; tui_diagram_zoom; Space, f and F fold blocks or groups; p",summary-hash=619d730c]
 === Zoom and Folding
 
 A large route takes a lot of screen. Press `-` to zoom out and `+` to zoom in, through four levels (the topology zooms
@@ -126,7 +126,7 @@ the rest of the route. The folds are kept for the next start.
 Press `f` to fold all the blocks of the route, the blocks in other blocks too: `Space` on a folded block then shows
 its own steps, with the blocks in it still folded. Press `F` to expand all the blocks again.
 
-[summary="Architecture, Topology, Route levels with v, Enter and Esc; toggles a ai, b business, g group, u utility, m, e, y, d; x error handling (4.23+)",summary-hash=258229ad]
+[summary="Architecture, Topology, Route levels with v, Enter and Esc; toggles a ai, b business, g group, u utility, m, e, y, d; x error handling (4.23+)",summary-hash=c1cb3424]
 === Diagram levels
 
 The Diagram tab shows one diagram at three levels, and the line above it says which one you see (zooming with `+` and
@@ -213,7 +213,7 @@ onException clauses (a global one is in every route); on, a frame below the rout
 where it is reached on error from, and shows its onException clauses as blocks of their own. The history view always
 shows the onException clauses, so a replay can step into them.
 
-[summary="Routes grouped as route group, AI capability, shared services, utility, error handling, other; boxes, Flow panel, e for systems; camel overview",summary-hash=de54e5f0]
+[summary="Routes grouped as route group, AI capability, shared services, utility, error handling, other; boxes, Flow panel, e for systems; camel overview",summary-hash=88662344]
 === Architecture View
 
 A topology of many routes turns into spaghetti. The Architecture level shows the
@@ -286,14 +286,14 @@ Press `e` to cycle through three modes for external endpoints:
 In the business view (`b`) an external system shows the description of the EIP that sends to it (such as a `to`), or of
 the `from` of the route, when it has one. The Info panel has both the description and the address.
 
-[summary="m toggles message counts on nodes, c shows the route source with highlighting, b or n business vs technical view",summary-hash=fd6c8e49]
+[summary="m toggles message counts on nodes, c shows the route source with highlighting, b or n business vs technical view",summary-hash=7899d136]
 === Metrics and Source Code
 
 * Press `m` to toggle metrics overlay (message counts on each node)
 * Press `c` to view the source code of the selected route, with syntax highlighting
 * Press `b` (or `n`) to switch between the business view (labels) and the technical view (route ids and endpoints)
 
-[summary="w toggles moving dots on arrows by message rate, red on failures, in route, topology and architecture; stuck steps with inflight spinner",summary-hash=c7de4f23]
+[summary="w toggles moving dots on arrows by message rate, red on failures, in route, topology and architecture; stuck steps with inflight spinner",summary-hash=29d1b947]
 === Live Flow
 
 With the metrics on, a route diagram and the topology show where the messages go while the integration runs, so the
@@ -329,7 +329,7 @@ image::jbang/camel-tui-diagram-topology-flow.gif["The topology with the live flo
 
 image::jbang/camel-tui-diagram-architecture-flow.gif["The architecture with the live flow and its external systems: dots in from the file inbox through intake to fulfilment and on to reporting, out to the file archive, and red dots from fulfilment into the error handling"]
 
-[summary="y shows body types per step from message history; mixed kinds marked with a warning; Content-Type formats; Kamelet in data types; BODY TYPES column",summary-hash=371a370b]
+[summary="y shows body types per step from message history; mixed kinds marked with a warning; Content-Type formats; Kamelet in data types; BODY TYPES column",summary-hash=7bbcf84b]
 === Body Types
 
 When the integration runs with the message history on, such as with `camel run --dev`, Camel keeps the body types
@@ -400,7 +400,7 @@ camel-xml-io, while a Spring Boot or Quarkus application may not.
 [summary="Keys of the Diagram tab and of its source view",summary-hash=e3b0c442]
 == Keyboard Shortcuts
 
-[summary="Table of Diagram tab keys: arrows, Enter, Esc, t, d, g, m, w, y, +/-, z, p, Space, f, F, e, a, b, c, v, u, x, s and the chaos key",summary-hash=741fc1ed]
+[summary="Table of Diagram tab keys: arrows, Enter, Esc, t, d, g, m, w, y, +/-, z, p, Space, f, F, e, a, b, c, v, u, x, s and the chaos key",summary-hash=95e7cff7]
 === Diagram Tab
 
 [cols="2,5",options="header"]
@@ -431,14 +431,14 @@ linked route
 | `u` | In the architecture and the topology: show or hide the utility routes
 | `g` | In the topology: show each route's group (route group, AI capability, shared services, utility)
 | `!` | With chaos on in the integration: the known chaos rules for the selected step, its endpoint or its route (see
-xref:camel-jbang-tui-observe.adoc#_chaos[Chaos])
+xref:camel-jbang-tui-testing.adoc#_chaos[Chaos])
 | `x` | In the topology and a route: show or hide the error handling, in a frame of its own (needs Camel 4.23+
 in the integration); in the architecture, the routes reached only on error in a box of their own
 | `s` | Open the integration summary (`camel-summary.md`) in the document viewer, from any level
 | `PgUp` / `PgDn`, `Home` / `End` | Scroll a page, or to the top or end
 |===
 
-[summary="Keys of the source view opened with c: cursor and scroll keys, Space for YAML, Java or XML, Enter selects the step, Esc closes",summary-hash=63823e76]
+[summary="Keys of the source view opened with c: cursor and scroll keys, Space for YAML, Java or XML, Enter selects the step, Esc closes",summary-hash=a8a4c0ba]
 === Source View
 
 `c` opens the source of the selected route or step over the diagram:

@@ -16,7 +16,7 @@ See xref:camel-jbang-tui.adoc[Camel TUI] for getting started and the other pages
 * <<_web_browser_access,*Web browser access*>> -- the TUI in a browser tab
 * xref:camel-jbang-tui-recording.adoc[*Screenshots and demo recordings*] -- take screenshots, and record a session as a tape and convert it to a GIF
 
-[summary="Table of F2 entries: Go to, Switch Integration, Send Message, Run an Example, Open Project, Run Doctor, Settings, AI and MCP, Quit; Screen menu",summary-hash=1477edfe]
+[summary="Table of F2 entries: Go to, Switch Integration, Send Message, Run an Example, Open Project, Run Doctor, Settings, AI and MCP, Quit; Screen menu",summary-hash=92075371]
 == Actions Menu (F2)
 
 Press `F2` to open the actions menu with the operations that are not tied to one tab. Entries that need a selected
@@ -31,7 +31,7 @@ integration (Send Message, Replay Messages, Browse Files) are dimmed when none i
 | Send Message | Send a test message to a route, with a body, headers and exchange pattern (see
 <<_sending_test_messages,Sending Test Messages>>).
 | Replay Messages... | Send recorded messages to a route again, and compare what it does with the recording (see
-xref:camel-jbang-tui-observe.adoc#_replay[Replay]).
+xref:camel-jbang-tui-testing.adoc#_replay[Replay]).
 | Run an Example... | Browse and launch the built-in Camel examples (see
 xref:camel-jbang-tui-getting-started.adoc#_option_2_built_in_examples[Built-in Examples]).
 | Browse Recipes... | Browse the integration-pattern recipes of the catalog (see
@@ -77,7 +77,7 @@ xref:camel-jbang-tui.adoc#_run_menu_f10[Camel TUI] page.
 
 image::jbang/camel-tui-actions-menu.png[The F2 actions menu over the Overview]
 
-[summary="Send Message form: pick route, body or file:path, headers, InOnly or InOut, F5 sends; response view keys p, b, h, w; History",summary-hash=0883e536]
+[summary="Send Message form: pick route, body or file:path, headers, InOnly or InOut, F5 sends; response view keys p, b, h, w; History",summary-hash=a92f0e3e]
 === Sending Test Messages
 
 Select _Send Message_ from the `F2` menu to send a message to a route of the selected integration:
@@ -112,7 +112,7 @@ The Doctor checks your development environment and reports issues:
 * Disk space in the temp directory
 * AI and MCP: the AI provider and model set up, and the MCP server of the session
 
-[summary="F6 opens a camel command shell in a panel; Shift+F6 height, PgUp/PgDn scroll, arrow history; shares space with the F8 AI panel",summary-hash=3f136870]
+[summary="F6 opens a camel command shell in a panel; Shift+F6 height, PgUp/PgDn scroll, arrow history; shares space with the F8 AI panel",summary-hash=08332c69]
 == Embedded Shell (F6)
 
 Press `F6` to open an embedded Camel CLI shell at the bottom (or top) of the screen. Any `camel`
@@ -125,7 +125,7 @@ The shell and the AI prompt panel (`F8`) share the same space: opening one close
 open at the bottom by default; see _Panel Position_ in <<_settings>>, and <<_panel_theme>> to draw
 them in a theme of their own.
 
-[summary="Table of the 21 theme names for --theme and camel.tui.theme; switching via Screen or Settings; how each theme colors source code",summary-hash=c2506217]
+[summary="Table of the 21 theme names for --theme and camel.tui.theme; switching via Screen or Settings; how each theme colors source code",summary-hash=6596e971]
 == Theme
 
 The TUI ships with 21 color themes, defined as stylesheets. The name in the first column is the one to use with
@@ -185,7 +185,7 @@ the bright glow, comments in the darker half intensity green.
 A theme you pick in the TUI is saved as `camel.tui.theme` in `.camel-cli.properties` and restored the next time you
 open the TUI.
 
-[summary="--panel-theme or Panel Theme setting draws the F6 and F8 panels in their own theme; camel.tui.panelTheme, --panel-theme=same",summary-hash=8e6a7e91]
+[summary="--panel-theme or Panel Theme setting draws the F6 and F8 panels in their own theme; camel.tui.panelTheme, --panel-theme=same",summary-hash=064cc926]
 === Panel theme
 
 The shell (`F6`) and AI (`F8`) panels can be drawn in a theme of their own, so they stand apart
@@ -203,7 +203,7 @@ main theme for one session.
 .Dark with a Light panel theme: the AI panel stands apart from the _Overview_ tab
 image::jbang/camel-tui-panel-theme.png[The Overview tab in the Dark theme with the AI panel below it in the Light theme]
 
-[summary="Screenshots of the Nord, CRT and Catppuccin Latte themes on the Source and Overview tabs",summary-hash=0d9fd7bd]
+[summary="Screenshots of the Nord, CRT and Catppuccin Latte themes on the Source and Overview tabs",summary-hash=b808b548]
 === Theme examples
 
 .Nord: a YAML route in the _Source_ tab with the scheme's own code colors
@@ -215,7 +215,7 @@ image::jbang/camel-tui-theme-crt-source.png[A YAML route in the Source tab with 
 .Catppuccin Latte: a light theme on the _Overview_ tab
 image::jbang/camel-tui-theme-latte.png[The Overview in the Catppuccin Latte theme]
 
-[summary="Settings keys and defaults: camel.tui.theme, startTab, logPin, panelPosition, confirmActions, proxyHost, osvDatabase, ai.provider; --defaults",summary-hash=1c5eed4e]
+[summary="Settings keys and defaults: camel.tui.theme, startTab, logPin, panelPosition, confirmActions, proxyHost, osvDatabase, ai.provider; --defaults",summary-hash=9e30eb02]
 == Settings
 
 Open the `F2` actions menu and choose _Settings..._ to change TUI preferences in one place.
@@ -287,7 +287,7 @@ what you change lasts for that session only, so your own settings are left as th
 
 | Proxy Host | `camel.tui.proxyHost`
 | HTTP proxy for the TUI's own lookups, such as the
-  xref:camel-jbang-tui-observe.adoc#_cve_audit[CVE Audit] queries to OSV.dev. When empty, the active proxy of the
+  xref:camel-jbang-tui-dependencies.adoc#_cve_audit[CVE Audit] queries to OSV.dev. When empty, the active proxy of the
   Maven settings (`~/.m2/settings.xml`) is used, with its username and password, else the `HTTPS_PROXY` and
   `NO_PROXY` environment variables, else the JVM default proxy settings. A proxy that needs a login is set in the Maven
   settings or in `HTTPS_PROXY`, not here, so no password is kept in the TUI settings.
@@ -298,7 +298,7 @@ what you change lasts for that session only, so your own settings are left as th
 | `8080`
 
 | OSV Database | `camel.tui.osvDatabase`
-| Where the xref:camel-jbang-tui-observe.adoc#_cve_audit[CVE Audit] gets the vulnerabilities from. Empty for the
+| Where the xref:camel-jbang-tui-dependencies.adoc#_cve_audit[CVE Audit] gets the vulnerabilities from. Empty for the
   OSV.dev API; `default` for the offline OSV database (the export of OSV.dev, downloaded once a day and matched
   locally, so no coordinates leave the machine); a URL to download that export from a mirror; or a ZIP file on disk.
 |
@@ -353,7 +353,7 @@ The TUI also keeps a few keys of its own in the same file, which are not in the 
 (`camel.tui.lastFolder`), and the zoom, folds, mini panels and live flow of the diagram (`camel.tui.routeZoom`,
 `camel.tui.routeFolds`, `camel.tui.groupFolds`, `camel.tui.diagramPanels`, `camel.tui.diagramFlow`).
 
-[summary="Up/Down recall in shell and AI prompt; camel.tui.shell.history and camel.tui.ai.promptHistory (default 100, 0 disables); files in ~/.camel",summary-hash=57f20045]
+[summary="Up/Down recall in shell and AI prompt; camel.tui.shell.history and camel.tui.ai.promptHistory (default 100, 0 disables); files in ~/.camel",summary-hash=4f5a3b0c]
 === Input history
 
 The embedded shell (`F6`) and AI prompt (`F8`) keep a recall list for the command line and prompt
@@ -362,7 +362,7 @@ respectively. Use `↑`/`↓` on the input line to walk previous entries. Limits
 `100` each; set to `0` to disable recall and persistence). Shell history is stored in
 `~/.camel/tui-shell.history`; AI prompt history in `~/.camel/tui-ai-prompt.history`.
 
-[summary="Pasted line breaks become spaces in the AI prompt, and Enter in the shell so multi-line pastes run line by line",summary-hash=df1b215c]
+[summary="Pasted line breaks become spaces in the AI prompt, and Enter in the shell so multi-line pastes run line by line",summary-hash=945d5eb0]
 === Pasting
 
 Both panels accept text pasted from the terminal (for example a model name such as
@@ -370,7 +370,7 @@ Both panels accept text pasted from the terminal (for example a model name such 
 to spaces so the paste stays a single prompt you can review before pressing `Enter`. In the shell,
 line breaks are sent as `Enter`, so a multi-line paste runs line by line as in a regular terminal.
 
-[summary="camel tui --web serves an xterm.js TUI on 127.0.0.1:8090 (--web-port), no auth, one session per connection; without a terminal --mcp is refused",summary-hash=19771242]
+[summary="camel tui --web serves an xterm.js TUI on 127.0.0.1:8090 (--web-port), no auth, one session per connection; without a terminal --mcp is refused",summary-hash=2c755ead]
 == Web Browser Access
 
 The TUI can also be reached from a web browser on the same host, using the same dashboard you'd see in a
