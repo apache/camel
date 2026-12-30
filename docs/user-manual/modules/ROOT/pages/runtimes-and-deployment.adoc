@@ -45,11 +45,12 @@ The project builds with the Maven Wrapper that comes with it (`./mvnw package`),
 and build a container image. See xref:camel-jbang-projects.adoc[Export to Maven], or start from a
 xref:camel-maven-archetypes.adoc[Maven archetype].
 
-[summary="A container image like any Java application, no operator; camel kubernetes run and export",summary-hash=f30ee584]
+[summary="A container image like any Java application, no operator; camel kubernetes run and export",summary-hash=0e35dcba]
 == Kubernetes
 
 Camel runs on Kubernetes like any other Java application: as a container image, with your own manifests, Helm charts or
-GitOps pipeline. It needs no operator.
+GitOps pipeline. It needs no operator. See xref:kubernetes.adoc[Kubernetes with Spring Boot and Quarkus] for the image, a complete
+Deployment, and how to stop without losing work.
 
 To let the Camel CLI build the image and write the manifests, use `camel kubernetes run` and `camel kubernetes export`,
 see xref:camel-jbang-kubernetes.adoc[Kubernetes].

@@ -98,6 +98,7 @@ public class DefaultDumpRoutesStrategyTopologyJsonTest extends ContextTestSuppor
         assertThat(ep.getString("scheme")).isEqualTo("stub");
         assertThat(ep.getString("direction")).isEqualTo("out");
         assertThat(ep.getString("routeId")).isEqualTo("producer");
+        assertThat(ep.getString("description")).isEqualTo("A partner");
     }
 
     @Test
@@ -169,7 +170,7 @@ public class DefaultDumpRoutesStrategyTopologyJsonTest extends ContextTestSuppor
             public void configure() {
                 from("direct:start").routeId("producer")
                         .to("direct:linked")
-                        .to("stub:external-system");
+                        .to("stub:external-system").description("A partner");
 
                 from("direct:linked").routeId("consumer")
                         .setBody().constant("Hello World");

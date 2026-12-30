@@ -91,11 +91,9 @@ public class TopologyImageRenderer {
     private static NodeText nodeText(
             String routeId, String description, String from, boolean external, boolean showDescription, FontMetrics fm,
             FontMetrics small, int nw) {
-        if (external) {
-            // External nodes show scheme as primary, context-path as secondary
-            return new NodeText(wrap(from, fm, nw, RouteDiagramHelper.MAX_WRAP_LINES), List.of());
-        } else if (showDescription) {
-            String label = description != null && !description.isBlank() ? description : routeId;
+        if (external || showDescription) {
+            boolean described = showDescription && description != null && !description.isBlank();
+            String label = described ? description : external ? from : routeId;
             return new NodeText(wrap(label, fm, nw, RouteDiagramHelper.MAX_WRAP_LINES), List.of());
         } else {
             return new NodeText(

@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -264,7 +265,6 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
         }
 
         List<TopologyExternalEndpoint> externalEndpoints = new ArrayList<>();
-        Set<String> seenOutgoing = new HashSet<>();
 
         for (RouteDefinition rd : routeDefs) {
             String routeId = rd.getRouteId();
@@ -274,7 +274,8 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
             String inputScheme = extractScheme(inputUri);
             if (isRemoteScheme(inputScheme, schemeRemoteMap) && !allOutputUris.contains(inputUri)) {
                 externalEndpoints.add(
-                        new TopologyExternalEndpoint("in-" + routeId, inputUri, inputScheme, "in", routeId));
+                        new TopologyExternalEndpoint(
+                                "in-" + routeId, inputUri, inputScheme, "in", routeId, inputDescription(rd, inputScheme)));
             }
 
             // Producers (direction=out): only if no route consumes from this URI (truly leaving Camel)
@@ -282,28 +283,42 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
                     = ProcessorDefinitionHelper.filterTypeInOutputs(
                             rd.getOutputs(), EndpointRequiredDefinition.class);
 
-            List<String> outputUris = new ArrayList<>();
-            outputs.forEach(erd -> outputUris.add(erd.getEndpointUri()));
+            // the sends by the address they send to, as a route has one external endpoint for the same address
+            Map<String, List<NamedNode>> sends = new LinkedHashMap<>();
+            outputs.forEach(erd -> sends.computeIfAbsent(URISupport.stripQuery(erd.getEndpointUri()), k -> new ArrayList<>())
+                    .add((NamedNode) erd));
             for (ProcessorDefinition<?> output : rd.getOutputs()) {
-                staticDynamicSends(output).forEach(td -> outputUris.add(td.getUri()));
+                staticDynamicSends(output).forEach(
+                        td -> sends.computeIfAbsent(URISupport.stripQuery(td.getUri()), k -> new ArrayList<>()).add(td));
             }
             int outIdx = 0;
-            for (String uri : outputUris) {
-                String outputUri = URISupport.stripQuery(uri);
+            for (Map.Entry<String, List<NamedNode>> send : sends.entrySet()) {
+                String outputUri = send.getKey();
                 String outputScheme = extractScheme(outputUri);
                 if (isRemoteScheme(outputScheme, schemeRemoteMap) && !inputUriToRouteIds.containsKey(outputUri)) {
-                    String dedupeKey = routeId + "|" + outputUri;
-                    if (seenOutgoing.add(dedupeKey)) {
-                        externalEndpoints.add(
-                                new TopologyExternalEndpoint(
-                                        "out-" + routeId + "-" + outIdx, outputUri, outputScheme, "out", routeId));
-                        outIdx++;
-                    }
+                    String description = send.getValue().stream().map(NamedNode::getDescriptionText)
+                            .filter(d -> d != null && !d.isBlank()).findFirst().orElse(null);
+                    externalEndpoints.add(
+                            new TopologyExternalEndpoint(
+                                    "out-" + routeId + "-" + outIdx, outputUri, outputScheme, "out", routeId, description));
+                    outIdx++;
                 }
             }
         }
 
         return externalEndpoints;
+    }
+
+    /**
+     * The description of the external system that a route consumes from. The from of a contract-first Rest DSL is
+     * generated: what the user described is the rest, whose description is on the route.
+     */
+    private static String inputDescription(RouteDefinition route, String scheme) {
+        String description = route.getInput().getDescriptionText();
+        if ((description == null || description.isBlank()) && "rest-openapi".equals(scheme)) {
+            description = route.getDescriptionText();
+        }
+        return description != null && !description.isBlank() ? description : null;
     }
 
     private boolean isRemoteScheme(String scheme, Map<String, Boolean> schemeRemoteMap) {

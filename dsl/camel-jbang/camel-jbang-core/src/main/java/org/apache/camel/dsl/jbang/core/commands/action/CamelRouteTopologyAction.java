@@ -103,7 +103,9 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
     @Option(name = "font-size", description = "Font size in logical pixels for node text", defaultValue = "12")
     int fontSize;
 
-    @Option(name = "description", hasValue = false, description = "Prefer route description over route id in node labels")
+    @Option(name = "description", hasValue = false,
+            description = "Prefer the description over the id of a route, and over the uri of an external system, in node"
+                          + " labels")
     boolean description;
 
     @Option(name = "metric", hasValue = false,
