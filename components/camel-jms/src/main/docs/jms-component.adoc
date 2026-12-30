@@ -359,7 +359,7 @@ use `to(ExchangePattern.InOut, "jms:...")`, which applies to that send only.
 
 The reply queue can also be shared or exclusive: see xref:others:jms-request-reply.adoc#_request_reply_over_jms[Request-reply over JMS].
 
-[summary="Filter EIP on a JMS topic with a bean method to route big spenders to a queue, in Java, XML and YAML",summary-hash=32232883]
+[summary="Filter EIP on a JMS topic with a bean method to route big spenders to a queue, in Java, XML and YAML",summary-hash=360bb22e]
 === Routing JMS messages
 
 You can use any of the EIP patterns so the route can be
@@ -399,9 +399,10 @@ YAML::
       uri: jms:topic:OrdersTopic
       steps:
         - filter:
-            method:
-              ref: myBean
-              method: isGoldCustomer
+            expression:
+              method:
+                ref: myBean
+                method: isGoldCustomer
             steps:
               - to:
                   uri: jms:queue:BigSpendersQueue
@@ -811,7 +812,7 @@ which blocks a send until it is connected again.
 A message that must not be lost when the application stops should come from a transacted or acknowledged source,
 so that it is not taken from there before it is sent.
 
-[summary="IBM WebSphere MQ targetClient set in CamelJmsDestinationName such as queue:///MY_QUEUE?targetClient=1; Java, XML, YAML",summary-hash=84f8a8f4]
+[summary="IBM WebSphere MQ targetClient set in CamelJmsDestinationName such as queue:///MY_QUEUE?targetClient=1; Java, XML, YAML",summary-hash=43d9f0a7]
 === Setting JMS provider options on the destination
 
 Some JMS providers, like IBM's WebSphere MQ, need options to be set on
@@ -849,7 +850,9 @@ YAML::
 # ...
 - setHeader:
     name: CamelJmsDestinationName
-    constant: "queue:///MY_QUEUE?targetClient=1"
+    expression:
+      constant:
+        expression: "queue:///MY_QUEUE?targetClient=1"
 - to:
     uri: wmq:queue:MY_QUEUE
     parameters:

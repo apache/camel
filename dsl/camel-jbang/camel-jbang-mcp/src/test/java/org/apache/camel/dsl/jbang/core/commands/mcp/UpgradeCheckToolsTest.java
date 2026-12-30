@@ -70,7 +70,8 @@ class UpgradeCheckToolsTest {
         MavenDownloader downloader() {
             return new MavenDownloaderImpl() {
                 @Override
-                public List<MavenGav> collectArtifacts(List<String> gavs, Set<String> repos, boolean snapshots) {
+                public List<MavenGav> collectArtifacts(
+                        List<String> gavs, List<String> boms, Set<String> repos, boolean snapshots) {
                     String version = MavenGav.parseGav(gavs.get(0)).getVersion();
                     return List.of(MavenGav.parseGav("org.apache.camel:camel-api:" + version),
                             MavenGav.parseGav("org.a:client:" + ("4.18.2".equals(version) ? "1.0" : "1.1")));

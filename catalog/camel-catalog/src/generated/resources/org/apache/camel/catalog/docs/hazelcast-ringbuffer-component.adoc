@@ -76,7 +76,7 @@ YAML::
 ----
 ====
 
-[summary="Reading the head item with CamelHazelcastOperationType=readOnceHead and sending it to seda, in Java, XML and YAML",summary-hash=77508d64]
+[summary="Reading the head item with CamelHazelcastOperationType=readOnceHead and sending it to seda, in Java, XML and YAML",summary-hash=26bd7c41]
 === Example for *readonce from head*:
 
 [tabs]
@@ -115,7 +115,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: readOnceHead
+            expression:
+              constant:
+                expression: readOnceHead
         - to:
             uri: hazelcast-ringbuffer:bar
         - to:

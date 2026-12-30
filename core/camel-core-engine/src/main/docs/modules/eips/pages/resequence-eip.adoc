@@ -37,7 +37,7 @@ However, in the batch mode you can enable it to allow duplicates.
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="Default batch mode, batchSize 100 and batchTimeout 1000 ms; ordering by body or header mySeqNo; how numbers, Strings and NodeList compare",summary-hash=f30888a8]
+[summary="Default batch mode, batchSize 100 and batchTimeout 1000 ms; ordering by body or header mySeqNo; how numbers, Strings and NodeList compare",summary-hash=4d408557]
 == Batch Resequencing
 
 The following example shows how to use the Resequencer in xref:batchConfig-eip.adoc[batch mode] (default),
@@ -94,6 +94,7 @@ YAML::
             expression:
               simple:
                 expression: "${body}"
+            batchConfig: {}
             steps:
               - to:
                   uri: mock:result
@@ -191,6 +192,7 @@ YAML::
             expression:
               header:
                 expression: mySeqNo
+            batchConfig: {}
             steps:
               - to:
                   uri: mock:result

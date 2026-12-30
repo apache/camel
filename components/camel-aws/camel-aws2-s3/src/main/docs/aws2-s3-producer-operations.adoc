@@ -3,7 +3,7 @@
 
 xref:ROOT:aws2-s3-component.adoc[Back to AWS S3 Component]
 
-[summary="Set operation on the URI and the key in CamelAwsS3Key; bucket-level operations need no key; CamelAwsS3OverrideBucketName, keyName; Java, XML, YAML",summary-hash=b47b844d]
+[summary="Set operation on the URI and the key in CamelAwsS3Key; bucket-level operations need no key; CamelAwsS3OverrideBucketName, keyName; Java, XML, YAML",summary-hash=7ef41e43]
 == Common Pattern
 
 Most producer operations follow the same pattern: set the `operation` parameter on the endpoint URI,
@@ -43,7 +43,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsS3Key
-            constant: "camelKey"
+            expression:
+              constant:
+                expression: "camelKey"
         - to:
             uri: aws2-s3://mycamelbucket
             parameters:
@@ -324,7 +326,7 @@ In POJO mode the token is read from the `ListObjectsV2Request` body, and the pro
 the answer.
 
 [[uploadObject]]
-[summary="Upload the body with no operation set and the key in CamelAwsS3Key; tag it after with putObjectTagging and CamelAwsS3ObjectTags",summary-hash=3bdc6c98]
+[summary="Upload the body with no operation set and the key in CamelAwsS3Key; tag it after with putObjectTagging and CamelAwsS3ObjectTags",summary-hash=0dff0c9d]
 === Upload (Single Upload)
 
 Upload a file to S3 based on the body content:
@@ -365,9 +367,13 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsS3Key
-            constant: "camel.txt"
+            expression:
+              constant:
+                expression: "camel.txt"
         - setBody:
-            constant: "Camel rocks!"
+            expression:
+              constant:
+                expression: "Camel rocks!"
         - to:
             uri: aws2-s3://mycamelbucket
             parameters:
@@ -406,7 +412,7 @@ from("direct:start")
 ----
 
 [[copyObject]]
-[summary="Copy between buckets with CamelAwsS3BucketDestinationName, CamelAwsS3Key and CamelAwsS3DestinationKey headers; Java, XML, YAML",summary-hash=90a81f36]
+[summary="Copy between buckets with CamelAwsS3BucketDestinationName, CamelAwsS3Key and CamelAwsS3DestinationKey headers; Java, XML, YAML",summary-hash=bd618690]
 === copyObject
 
 Copy an object between buckets using destination headers:
@@ -449,13 +455,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsS3BucketDestinationName
-            constant: "camelDestinationBucket"
+            expression:
+              constant:
+                expression: "camelDestinationBucket"
         - setHeader:
             name: CamelAwsS3Key
-            constant: "camelKey"
+            expression:
+              constant:
+                expression: "camelKey"
         - setHeader:
             name: CamelAwsS3DestinationKey
-            constant: "camelDestinationKey"
+            expression:
+              constant:
+                expression: "camelDestinationKey"
         - to:
             uri: aws2-s3://mycamelbucket
             parameters:

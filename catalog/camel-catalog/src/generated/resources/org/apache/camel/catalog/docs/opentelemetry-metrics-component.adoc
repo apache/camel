@@ -230,7 +230,7 @@ YAML::
 ----
 ====
 
-[summary="CamelMetricsCounterIncrement and CamelMetricsCounterDecrement override the URI values; constant and body.length examples",summary-hash=7ff0bf6f]
+[summary="CamelMetricsCounterIncrement and CamelMetricsCounterDecrement override the URI values; constant and body.length examples",summary-hash=dd558e0b]
 ==== Headers
 
 Message headers can be used to override `increment` and `decrement` values specified in the OpenTelemetry endpoint URI.
@@ -279,7 +279,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            constant: "417"
+            expression:
+              constant:
+                expression: "417"
         - to:
             uri: opentelemetry-metrics:counter:simple.counter
             parameters:
@@ -326,7 +328,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            simple: "${body.length}"
+            expression:
+              simple:
+                expression: "${body.length}"
         - to:
             uri: opentelemetry-metrics:counter:body.len
         - to:
@@ -474,7 +478,7 @@ YAML::
 ----
 ====
 
-[summary="CamelMetricsHistogramValue overrides the value in the URI; Java, XML and YAML example",summary-hash=7f26311d]
+[summary="CamelMetricsHistogramValue overrides the value in the URI; Java, XML and YAML example",summary-hash=072bea0a]
 ==== Headers
 
 A specific Message header can be used to override the value specified in the OpenTelemetry endpoint URI.
@@ -522,7 +526,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsHistogramValue
-            constant: "992"
+            expression:
+              constant:
+                expression: "992"
         - to:
             uri: opentelemetry-metrics:summary:simple.histogram
             parameters:

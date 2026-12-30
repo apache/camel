@@ -48,7 +48,7 @@ the body is decoded with that charset. A `String` is already decoded, so the enc
 [summary="Rules from the classpath or file system, rules that use sch:include, and sample rules with a report",summary-hash=e3b0c442]
 == Examples
 
-[summary="Rules from classpath or file system; choice on CamelSchematronValidationStatus, CamelSchematronValidationReport; rules compiled once at start",summary-hash=37b87dbe]
+[summary="Rules from classpath or file system; choice on CamelSchematronValidationStatus, CamelSchematronValidationReport; rules compiled once at start",summary-hash=cdeed3c2]
 === URI and path syntax
 
 The following example shows how to invoke the schematron processor.
@@ -148,7 +148,9 @@ YAML::
             message: "Schematron validation status: ${in.header.CamelSchematronValidationStatus}"
         - choice:
             when:
-              - simple: "${in.header.CamelSchematronValidationStatus} == 'SUCCESS'"
+              - expression:
+                  simple:
+                    expression: "${in.header.CamelSchematronValidationStatus} == 'SUCCESS'"
                 steps:
                   - to:
                       uri: mock:success

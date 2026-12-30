@@ -95,7 +95,7 @@ value from that `WatchedEvent`. If the data is read initially (not
 triggered by a `WatchedEvent`) the `CamelZookeeperEventType` header will not
 be set.
 
-[summary="Write the body as byte[]; CamelZooKeeperNode path header, create=true, CamelZooKeeperVersion, DELETE via CamelZookeeperOperation, createMode",summary-hash=c299d594]
+[summary="Write the body as byte[]; CamelZooKeeperNode path header, create=true, CamelZooKeeperVersion, DELETE via CamelZookeeperOperation, createMode",summary-hash=01bc352c]
 === Writing to a _znode_
 
 The following snippet will write the payload of the exchange into the
@@ -234,7 +234,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelZookeeperOperation
-            constant: DELETE
+            expression:
+              constant:
+                expression: DELETE
         - to:
             uri: zookeeper://localhost:39913/somepath/somenode
 ----

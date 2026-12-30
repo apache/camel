@@ -17,7 +17,7 @@ For an opened project that is not running, everything is read from its
 files. The Camel version is the one in the `pom.xml`, its parents or
 the BOMs it imports, or in `application.properties`. A parent or a BOM
 that is not in the local Maven repository is downloaded; nothing else
-is looked up online. When the version in the project changes, the tab
+is looked up online, except for the CVEs (see below). When the version in the project changes, the tab
 checks it again.
 
 ## Target Version
@@ -41,7 +41,35 @@ the fixes, the last one the most work.
 - The notes of the upgrade guides: about what the integration uses,
   and about Camel itself
 
-The CVEs of the other libraries are in the CVE Audit tab.
+## CVEs
+
+Press `c` to compare the known CVEs before and after the upgrade: those
+of Camel, and those of the third-party libraries that its components
+bring. `c` or `Esc` goes back to the report. It is the same as
+`camel update check --cves`.
+
+The top table has the numbers of the version in use, the newer patch
+releases of its line, the newest release of the LTS lines in between,
+and the target. For Spring Boot and Quarkus it also has the version of
+the runtime that goes with each release.
+
+The table below has the CVEs, those left in the target first:
+
+- `high left`: the version in use and the target have it
+- `high new`: only the target has it
+- `high fixed`: the target does not have it, and **RELEASE** is the
+  first of the releases without it
+- `major step`: not a CVE, but libraries that go to another major
+  version, which code that uses them directly can notice
+
+This is only looked up when you press `c`: it reads the POMs of each
+release from the Maven repositories, which can take a minute the first
+time, and sends the names and versions of the libraries to OSV.dev, or
+uses the offline OSV database when the settings have one. When a server
+cannot be reached, press `c` twice to try again.
+
+The libraries are those that Camel brings, not all of the application:
+the CVE Audit tab checks the JARs of the running integration.
 
 ## Table Columns
 
@@ -92,6 +120,7 @@ It changes no file unless you agree.
 - `PgUp/PgDn`: scroll the detail panel
 - `t`: next target version
 - `T`: previous target version
+- `c`: the CVEs before and after the upgrade, or back to the report
 - `a`: all the notes about Camel itself, or only the breaking ones
 - `/`: filter the rows
 - `s`: cycle sort column

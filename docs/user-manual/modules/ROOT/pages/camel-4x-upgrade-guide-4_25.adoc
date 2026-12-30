@@ -848,6 +848,21 @@ ignored them. Now these two options ignore a disabled source too: for example `C
 no longer turns on virtual threads when the OS environment variables are disabled. Set the option in
 `application.properties` instead, or enable the source again.
 
+=== camel-resilience4j - the record and ignore exceptions of a named or default configuration are in use
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `recordExceptions` and `ignoreExceptions` of a named Resilience4j configuration (the `configuration` option of the
+Circuit Breaker EIP), and of the default configuration of the `CamelContext`, are now used. Before, only the ones of the
+inline `resilience4jConfiguration` were:
+
+* With `recordExceptions` in such a configuration, every failed call counted as a success. The exception was lost, the
+  fallback did not run, and the message continued. The recorded exceptions now fail the exchange or run the fallback, and
+  count for opening the circuit breaker.
+* `ignoreExceptions` in such a configuration had no effect.
+
+A list in the inline configuration replaces the one of the named configuration, as for the other options.
+
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
 [.upgrade-impact-breaking]#Breaking#
@@ -3612,7 +3627,7 @@ can override `parsePath` to keep the decoded path.
 
 === camel-http-starter - the SSL bundle of the HTTP component is applied
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 `camel.component.http.ssl-bundle` had no effect with SSL bundles that are defined with the `spring.ssl.bundle.*`
 properties. The bundle is now set on the `http` and `https` components. If your application has this option, check the
@@ -3624,14 +3639,16 @@ following:
   bundle on the component: use the `sslContextParameters` option of the endpoints that need it.
 * The bundle is used instead of `camel.component.http.ssl-context-parameters` and of the global SSL parameters. An endpoint
   that has its own `sslContextParameters` keeps them. A `clientConnectionManager` that is set on the component does not use
-  the bundle, and a warning is logged.
+  the bundle, and a warning is logged. Do not combine such a `clientConnectionManager` with
+  `camel.component.http.ssl-bundle-hot-reload=true`: an update of the bundle closes it.
 * The application does not start when there is no bundle with this name.
 
-To keep the previous behavior, remove the option.
+To keep the previous behavior, remove the option. If the application has its own `SslBundles` bean, the bundle was already
+used: keep the option.
 
 === camel-http-starter, camel-cli-connector-starter - the options of the SSL bundle are applied
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 The Spring Boot starters of HTTP and of the CLI connector now apply the options of the SSL bundle set with
 `camel.component.http.ssl-bundle` and `camel.cli.websocket.ssl-bundle`: `+spring.ssl.bundle.*.options.ciphers+` and
@@ -3640,9 +3657,9 @@ defaults of the JDK.
 
 If the bundle has options, check that the servers you connect to support one of the enabled protocols and ciphers,
 otherwise the TLS handshake now fails. The application does not start when the options cannot be applied: the JDK does not
-know one of the names, none of the ciphers can be used with the enabled protocols, or (with HTTP) all the enabled protocols
-are older than TLSv1.2. A cipher that is disabled in the JDK is left out, with a warning in the log. To keep the previous
-behavior, remove the options, or use another bundle without options.
+know one of the names or does not support one of the protocols, none of the ciphers can be used with the enabled protocols,
+or (with HTTP) all the enabled protocols are older than TLSv1.2. A cipher that is disabled in the JDK is left out, with a
+warning in the log. To keep the previous behavior, remove the options, or use another bundle without options.
 
 === camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
@@ -7512,6 +7529,16 @@ As the Google dev services all run Floci GCP on port `4588`, `camel infra run go
 another of them, as it did on port `8085`. It does not need to: a running Google dev service, such as
 `camel infra run google storage`, already serves Pub/Sub on `localhost:4588`. To start a Pub/Sub dev service of its own
 anyway, give it another port with `--port`.
+
+=== Camel CLI - the Kubernetes probes of a Spring Boot application include the state of Camel
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `camel kubernetes run` and `camel kubernetes export` on Spring Boot, the liveness and readiness probes now include
+the state of Camel, as they do on Quarkus. Before, they only had the state of Spring Boot, so a pod with a route that is
+down was ready. Such a pod now gets no traffic, and a rollout waits for it. To go back, set
+`management.endpoint.health.group.liveness.include=livenessState` and
+`management.endpoint.health.group.readiness.include=readinessState` in `application.properties`.
 
 === Camel CLI - the short commands run with the C1 compiler only
 

@@ -271,7 +271,7 @@ The same configuration in Spring XML:
 </cxf:cxfEndpoint>
 ----
 
-[summary="The consumer returns reply headers except filtered Camel and common request headers (Authorization, Cookie); removeHeaders; isHttpRequestHeader",summary-hash=0dac54c7]
+[summary="The consumer returns reply headers except filtered Camel and common request headers (Authorization, Cookie); removeHeaders; isHttpRequestHeader",summary-hash=b1d86ef9]
 === HTTP headers of the reply
 
 The `cxf` consumer returns the headers of the reply message as HTTP response headers, except the ones the
@@ -324,8 +324,9 @@ YAML::
             pattern: "X-*"
         - setHeader:
             name: X-Reply
-            constant:
-              expression: done
+            expression:
+              constant:
+                expression: done
 ----
 ====
 

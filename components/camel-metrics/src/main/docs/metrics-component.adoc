@@ -55,7 +55,7 @@ xref:#MetricsComponent-histogram[histogram], xref:#MetricsComponent-meter[meter]
 xref:#MetricsComponent-timer[timer] and xref:#MetricsComponent-gauge[gauge].
 Metric name is simple string. If a metric type is not provided, then type meter is used by default.
 
-[summary="CamelMetricsName overrides the URI metric name, in Java, XML and YAML; headers removed after processing; update failures go to the error handler",summary-hash=d221497f]
+[summary="CamelMetricsName overrides the URI metric name, in Java, XML and YAML; headers removed after processing; update failures go to the error handler",summary-hash=89b31ce4]
 === Headers
 
 Metric name defined in URI can be overridden by using header with name
@@ -99,7 +99,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsName
-            constant: new.name
+            expression:
+              constant:
+                expression: new.name
         - to:
             uri: metrics:counter:name.not.used
         - to:
@@ -254,7 +256,7 @@ YAML::
 ----
 ====
 
-[summary="CamelMetricsCounterIncrement and CamelMetricsCounterDecrement override the URI and win over both options; simple body.length example",summary-hash=82a0a01a]
+[summary="CamelMetricsCounterIncrement and CamelMetricsCounterDecrement override the URI and win over both options; simple body.length example",summary-hash=2417616b]
 ==== Headers
 
 Message headers can be used to override `increment` and `decrement`
@@ -307,7 +309,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            constant: "417"
+            expression:
+              constant:
+                expression: "417"
         - to:
             uri: metrics:counter:simple.counter
             parameters:
@@ -354,7 +358,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            simple: "${body.length}"
+            expression:
+              simple:
+                expression: "${body.length}"
         - to:
             uri: metrics:counter:body.length
         - to:
@@ -460,7 +466,7 @@ YAML::
 ----
 ====
 
-[summary="CamelMetricsHistogramValue header overrides the value of the URI; examples in Java, XML and YAML",summary-hash=15cfa9c4]
+[summary="CamelMetricsHistogramValue header overrides the value of the URI; examples in Java, XML and YAML",summary-hash=e3c7f16c]
 ==== Headers
 
 Message header can be used to override value specified in Metrics
@@ -509,7 +515,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsHistogramValue
-            constant: "992"
+            expression:
+              constant:
+                expression: "992"
         - to:
             uri: metrics:histogram:simple.histogram
             parameters:
@@ -616,7 +624,7 @@ YAML::
 ----
 ====
 
-[summary="CamelMetricsMeterMark header overrides the mark value of the URI; examples in Java, XML and YAML",summary-hash=f61826e4]
+[summary="CamelMetricsMeterMark header overrides the mark value of the URI; examples in Java, XML and YAML",summary-hash=5b9b00ff]
 ==== Headers
 
 Message header can be used to override `mark` value specified in Metrics
@@ -665,7 +673,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsMeterMark
-            constant: "345"
+            expression:
+              constant:
+                expression: "345"
         - to:
             uri: metrics:meter:simple.meter
             parameters:
@@ -746,7 +756,7 @@ YAML::
 `TimerContext` objects are stored as Exchange properties between
 different Metrics component calls.
 
-[summary="CamelMetricsTimerAction header, a MetricsTimerAction, overrides the timer action of the URI; examples in Java, XML and YAML",summary-hash=5b0eb743]
+[summary="CamelMetricsTimerAction header, a MetricsTimerAction, overrides the timer action of the URI; examples in Java, XML and YAML",summary-hash=3c69eb0c]
 ==== Headers
 
 Message header can be used to override action value specified in Metrics
@@ -796,7 +806,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsTimerAction
-            constant: start
+            expression:
+              constant:
+                expression: start
         - to:
             uri: metrics:timer:simple.timer
         - to:
@@ -863,7 +875,7 @@ YAML::
 ----
 ====
 
-[summary="CamelMetricsGaugeSubject header overrides subject; with CamelMetricsName a new gauge is registered besides the URI one",summary-hash=af13fdf3]
+[summary="CamelMetricsGaugeSubject header overrides subject; with CamelMetricsName a new gauge is registered besides the URI one",summary-hash=8d475b8a]
 ==== Headers
 
 Message headers can be used to override `subject` values specified in Metrics component URI.
@@ -913,7 +925,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsGaugeSubject
-            constant: myUpdatedSubject
+            expression:
+              constant:
+                expression: myUpdatedSubject
         - to:
             uri: metrics:counter:simple.gauge
             parameters:

@@ -441,7 +441,7 @@ This allows you, for instance, to know how many files exist in this batch
 and for instance, let the Aggregator2 aggregate
 this number of files.
 
-[summary="charset option for text files only (corrupts binary); convertBodyTo, Exchange.CHARSET_NAME, org.apache.camel.default.charset, DEBUG logs",summary-hash=a971c73d]
+[summary="charset option for text files only (corrupts binary); convertBodyTo, Exchange.CHARSET_NAME, org.apache.camel.default.charset, DEBUG logs",summary-hash=f6ed4412]
 === Using charset
 
 WARNING: Use the `charset` option only for text files. With `charset` set, the producer reads the message body as text
@@ -641,7 +641,9 @@ YAML::
             uri: bean:myBean
         - setProperty:
             name: CamelCharsetName
-            header: someCharsetHeader
+            expression:
+              header:
+                expression: someCharsetHeader
         - to:
             uri: file:outbox
 ----
@@ -786,7 +788,7 @@ YAML::
 ----
 ====
 
-[summary="Producer uses the message ID as file name by default; set the CamelFileName header (Exchange.FILE_NAME) or the fileName option",summary-hash=fdeb1ed6]
+[summary="Producer uses the message ID as file name by default; set the CamelFileName header (Exchange.FILE_NAME) or the fileName option",summary-hash=8e185d49]
 === Common gotchas with folder and filenames
 
 When Camel is producing files (writing files), there are a few gotchas
@@ -866,7 +868,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelFileName
-            constant: report.txt
+            expression:
+              constant:
+                expression: report.txt
         - to:
             uri: file:target/reports
 ----
@@ -1131,7 +1135,7 @@ still matter.
 [summary="Done (marker) files: consuming only when a done file exists, and writing one after the target file",summary-hash=e3b0c442]
 === Done files
 
-[summary="Consumer doneFileName: consume only when a done file exists, auto deleted (not with noop=true); ${file:name} prefix or suffix per file",summary-hash=3a14bd34]
+[summary="Consumer doneFileName: consume only when a done file exists, auto deleted (not with noop=true); ${file:name} prefix or suffix per file",summary-hash=fb27f4b8]
 ==== Using done files
 
 See also section <<File2-WritingDoneFiles,_writing done files_>> below.
@@ -1159,13 +1163,14 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: file:bar
-    parameters:
-      doneFileName: done
-    steps:
-      - log:
-          message: "${header.CamelFileName}"
+- route:
+    from:
+      uri: file:bar
+      parameters:
+        doneFileName: done
+      steps:
+        - log:
+            message: "${header.CamelFileName}"
 ----
 ====
 
@@ -1473,7 +1478,7 @@ YAML::
 ----
 ====
 
-[summary="idempotent=true, idempotentKey expressions, idempotentRepository; default in-memory LRU of 1000 entries and its limits with noop=true",summary-hash=48072ef7]
+[summary="idempotent=true, idempotentKey expressions, idempotentRepository; default in-memory LRU of 1000 entries and its limits with noop=true",summary-hash=faaf34c2]
 === Avoiding reading the same file more than once (idempotent consumer)
 
 Camel supports Idempotent Consumer
@@ -1500,13 +1505,14 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: file://inbox
-    parameters:
-      idempotent: true
-    steps:
-      - log:
-          message: "${header.CamelFileName}"
+- route:
+    from:
+      uri: file://inbox
+      parameters:
+        idempotent: true
+      steps:
+        - log:
+            message: "${header.CamelFileName}"
 ----
 ====
 
@@ -1586,14 +1592,15 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: file://inbox
-    parameters:
-      idempotent: true
-      idempotentRepository: "#myStore"
-    steps:
-      - to:
-          uri: bean:processInbox
+- route:
+    from:
+      uri: file://inbox
+      parameters:
+        idempotent: true
+        idempotentRepository: "#myStore"
+      steps:
+        - to:
+            uri: bean:processInbox
 ----
 ====
 
@@ -1661,7 +1668,7 @@ YAML::
 [summary="Persistent idempotent repositories for the file consumer: file-based and JPA-based",summary-hash=e3b0c442]
 === Idempotent Repository
 
-[summary="FileIdempotentRepository survives restarts: first level cache, 32mb limit, fileName vs fileStore; Java and YAML bean examples",summary-hash=a77ab7e2]
+[summary="FileIdempotentRepository survives restarts: first level cache, 32mb limit, fileName vs fileStore; Java and YAML bean examples",summary-hash=62156fb6]
 ==== Using a file-based idempotent repository
 
 In this section we will use the file-based idempotent repository
@@ -1714,7 +1721,8 @@ YAML::
         noop: true
         idempotentRepository: "#bean:readFiles"
       steps:
-        - log: "${header.CamelFileName}"
+        - log:
+            message: "${header.CamelFileName}"
 ----
 ====
 
@@ -1880,7 +1888,7 @@ in the route.
 `${file:modified}` is the time in milliseconds, and the date is compared as milliseconds.
 The FTP and SFTP consumers take the time from the listing of the server.
 
-[summary="Custom filter option implementing GenericFileFilter accept and isDirectory; reference with filter=#myFilter in Java, XML, YAML",summary-hash=3cb73f57]
+[summary="Custom filter option implementing GenericFileFilter accept and isDirectory; reference with filter=#myFilter in Java, XML, YAML",summary-hash=250b8ea3]
 ==== Filter using the `GenericFilter`
 
 The `filter` option allows you to implement a custom filter in Java code
@@ -1937,17 +1945,18 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: file://inbox
-    parameters:
-      filter: "#myFilter"
-    steps:
-      - to:
-          uri: bean:processInbox
+- route:
+    from:
+      uri: file://inbox
+      parameters:
+        filter: "#myFilter"
+      steps:
+        - to:
+            uri: bean:processInbox
 ----
 ====
 
-[summary="antInclude and antExclude with ANT wildcards ?, * and ** such as antInclude=**/*.txt",summary-hash=cfc809a4]
+[summary="antInclude and antExclude with ANT wildcards ?, * and ** such as antInclude=**/*.txt",summary-hash=faed38d7]
 ==== Filtering using ANT path matcher
 
 The ANT path matcher is based on
@@ -1985,13 +1994,14 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: file://inbox
-    parameters:
-      antInclude: "**/*.txt"
-    steps:
-      - log:
-          message: "${header.CamelFileName}"
+- route:
+    from:
+      uri: file://inbox
+      parameters:
+        antInclude: "**/*.txt"
+      steps:
+        - log:
+            message: "${header.CamelFileName}"
 ----
 ====
 
@@ -2008,7 +2018,7 @@ endpoint with several concurrent consumers changes the order in the same way. Wh
 `synchronous=true`, so the poll waits until the route has finished with each file, and do not hand the files to
 several concurrent consumers.
 
-[summary="sorter option referencing a java.util.Comparator bean with sorter=#mySorter; # syntax to look up registry beans",summary-hash=9a76e6b2]
+[summary="sorter option referencing a java.util.Comparator bean with sorter=#mySorter; # syntax to look up registry beans",summary-hash=aabdc8fc]
 ==== Sorting using Comparator
 
 This strategy it to use the build in `java.util.Comparator` in Java. You can then configure the
@@ -2049,13 +2059,14 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: file://inbox
-    parameters:
-      sorter: "#mySorter"
-    steps:
-      - to:
-          uri: bean:processInbox
+- route:
+    from:
+      uri: file://inbox
+      parameters:
+        sorter: "#mySorter"
+      steps:
+        - to:
+            uri: bean:processInbox
 ----
 ====
 

@@ -47,7 +47,7 @@ class UpgradeLibrariesTest {
     private final Map<String, List<String>> repository = new HashMap<>();
     // the vulnerabilities by library
     private final Map<String, List<OsvClient.Vulnerability>> known = new HashMap<>();
-    private final List<List<String>> collected = new ArrayList<>();
+    private final List<String> collected = new ArrayList<>();
     private String osvError;
 
     @BeforeEach
@@ -76,9 +76,7 @@ class UpgradeLibrariesTest {
         assertThat(libraries.libraries()).isEqualTo(6);
         assertThat(libraries.changed()).isEqualTo(4);
         assertThat(libraries.pinned()).containsExactly("org.p:pinned");
-        // camel-core is always there, and what the tests use is not
-        assertThat(collected.get(0)).containsExactlyInAnyOrder("org.apache.camel:camel-core:4.18.2",
-                "org.apache.camel:camel-kafka:4.18.2");
+        assertThat(collected).containsExactly("4.18.2", "4.24.0");
     }
 
     @Test
@@ -108,6 +106,17 @@ class UpgradeLibrariesTest {
         repository.remove("4.24.0");
 
         assertThatThrownBy(this::libraries).hasMessage("The Maven repositories do not have Camel 4.24.0");
+    }
+
+    @Test
+    void whyTheLibrariesCannotBeRead() {
+        Exception limited = new Exception(
+                "Failed at https://user:secret@acme.com/repo", new Exception("from/to central: HTTP Status: 429"));
+
+        assertThat(UpgradeLibraries.describe(limited, "4.24.0")).contains("Camel 4.24.0", "HTTP 429", "try again later")
+                .doesNotContain("secret");
+        assertThat(UpgradeLibraries.describe(new Exception("https://user:secret@acme.com/repo"), "4.24.0"))
+                .isEqualTo("The libraries of Camel 4.24.0 could not be read from the Maven repositories");
     }
 
     @Test
@@ -169,7 +178,7 @@ class UpgradeLibrariesTest {
         UpgradeCves cves = cves(List.of());
 
         // not the numbers of some releases only
-        assertThat(cves.withoutLibs()).isEqualTo("The libraries of Camel 4.18.3 could not be read from the Maven repositories");
+        assertThat(cves.withoutLibs()).isEqualTo("The Maven repositories do not have Camel 4.18.3");
         assertThat(cves.cves()).extracting(UpgradeCves.Cve::id).containsExactly("CVE-9");
         assertThat(cves.toJson()).containsKey("withoutLibraries");
         assertThat(cves(List.of("CVE-1")).answer())
@@ -182,14 +191,14 @@ class UpgradeLibrariesTest {
     }
 
     private UpgradeCves cves(List<String> ids) {
-        return UpgradeCves.of(List.of("4.18.2", "4.18.3", "4.24.0"), ids, Set.of("camel-kafka"), List.of(advisory()), null,
+        return UpgradeCves.of("4.18.2", "4.24.0", List.of(release("4.18.3", "lts")), ids, Set.of("camel-kafka"),
+                List.of(advisory()),
                 Set.of("org.p:pinned"), Set.of(), this::collect, new DefaultCamelCatalog(), source());
     }
 
-    private List<MavenGav> collect(List<String> gavs) {
-        collected.add(gavs);
-        List<MavenGav> answer = new ArrayList<>(gavs.stream().map(MavenGav::parseGav).toList());
-        String version = answer.get(0).getVersion();
+    private List<MavenGav> collect(String version, Set<String> artifacts) {
+        collected.add(version);
+        List<MavenGav> answer = new ArrayList<>();
         if (repository.containsKey(version)) {
             answer.add(MavenGav.parseGav("org.apache.camel:camel-api:" + version));
             repository.get(version).forEach(g -> answer.add(MavenGav.parseGav(g)));
@@ -228,8 +237,8 @@ class UpgradeLibrariesTest {
     @Test
     void aVulnerabilityOfAnotherComponent() {
         UpgradeCves cves
-                = UpgradeCves.of(List.of("4.18.2", "4.24.0"), List.of("CVE-9"), Set.of("camel-sql"), List.of(advisory()),
-                        null, Set.of(), Set.of(), this::collect, new DefaultCamelCatalog(), source());
+                = UpgradeCves.of("4.18.2", "4.24.0", List.of(), List.of("CVE-9"), Set.of("camel-sql"), List.of(advisory()),
+                        Set.of(), Set.of(), this::collect, new DefaultCamelCatalog(), source());
 
         assertThat(cves.notFound()).containsEntry("CVE-9",
                 "of camel-kafka, fixed in 4.18.3: not in these releases for the components in use");

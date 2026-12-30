@@ -258,7 +258,7 @@ to true if you need to add a fixed delay to all messages enqueued.
 There is a set of Server Side Encryption attributes for a queue. The related option are: `serverSideEncryptionEnabled`, `kmsMasterKeyId` and `kmsDataKeyReusePeriodSeconds`.
 The SSE is disabled by default. You need to explicitly set the option to true and set the related parameters as queue attributes.
 
-[summary="Filter EIP with visibility timeout, deleteIfFiltered, deleteAfterRead=false and CamelAwsSqsDeleteFiltered property; Java, XML, YAML",summary-hash=1aec4894]
+[summary="Filter EIP with visibility timeout, deleteIfFiltered, deleteAfterRead=false and CamelAwsSqsDeleteFiltered property; Java, XML, YAML",summary-hash=c4071068]
 === JMS-style Selectors
 
 SQS does not allow selectors, but you can effectively achieve this by
@@ -313,11 +313,15 @@ YAML::
         deleteAfterRead: false
       steps:
         - filter:
-            simple: "${header.login} == true"
+            expression:
+              simple:
+                expression: "${header.login} == true"
             steps:
               - setProperty:
                   name: CamelAwsSqsDeleteFiltered
-                  constant: "true"
+                  expression:
+                    constant:
+                      expression: "true"
               - to:
                   uri: mock:filter
 ----
@@ -343,7 +347,7 @@ instruct Camel to send the DeleteMessage, if being filtered.
 - purgeQueue
 - deleteQueue
 
-[summary="Sending a message body to a queue with accessKey, secretKey and region; Java, XML, YAML",summary-hash=97940fc6]
+[summary="Sending a message body to a queue with accessKey, secretKey and region; Java, XML, YAML",summary-hash=e4617a21]
 === Send Message
 
 [tabs]
@@ -379,7 +383,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: "Camel rocks!"
+            expression:
+              constant:
+                expression: "Camel rocks!"
         - to:
             uri: aws2-sqs://camel-1
             parameters:
@@ -421,7 +427,7 @@ As result, you'll get an exchange containing one `SendMessageBatchResponse` inst
 The `CamelAwsSqsSuccessfulMessageCount` and `CamelAwsSqsFailedMessageCount` headers hold the number of successful and failed entries.
 The id set on each message of the batch will be a Random UUID.
 
-[summary="deleteMessage with the CamelAwsSqsReceiptHandle header, returns DeleteMessageResponse; Java, XML, YAML",summary-hash=f6254dce]
+[summary="deleteMessage with the CamelAwsSqsReceiptHandle header, returns DeleteMessageResponse; Java, XML, YAML",summary-hash=3685857f]
 === Delete single Message
 
 Use deleteMessage operation to delete a single message. You'll need to set a receipt handle header for the message you want to delete.
@@ -464,10 +470,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsSqsOperation
-            constant: deleteMessage
+            expression:
+              constant:
+                expression: deleteMessage
         - setHeader:
             name: CamelAwsSqsReceiptHandle
-            constant: "123456"
+            expression:
+              constant:
+                expression: "123456"
         - to:
             uri: aws2-sqs://camel-1
             parameters:
@@ -479,7 +489,7 @@ YAML::
 
 As result, you'll get an exchange containing a `DeleteMessageResponse` instance, that you can use to check if the message was deleted or not.
 
-[summary="listQueues operation via CamelAwsSqsOperation header, returns ListQueuesResponse; Java, XML, YAML",summary-hash=b21efb71]
+[summary="listQueues operation via CamelAwsSqsOperation header, returns ListQueuesResponse; Java, XML, YAML",summary-hash=ac93a31d]
 === List Queues
 
 Use listQueues operation to list queues.
@@ -518,7 +528,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsSqsOperation
-            constant: listQueues
+            expression:
+              constant:
+                expression: listQueues
         - to:
             uri: aws2-sqs://camel-1
             parameters:
@@ -530,7 +542,7 @@ YAML::
 
 As result, you'll get an exchange containing a `ListQueuesResponse` instance, that you can examine to check the actual queues.
 
-[summary="purgeQueue operation via CamelAwsSqsOperation header, returns PurgeQueueResponse; Java, XML, YAML",summary-hash=29490ff9]
+[summary="purgeQueue operation via CamelAwsSqsOperation header, returns PurgeQueueResponse; Java, XML, YAML",summary-hash=771348cc]
 === Purge Queue
 
 Use purgeQueue operation to purge queue.
@@ -569,7 +581,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsSqsOperation
-            constant: purgeQueue
+            expression:
+              constant:
+                expression: purgeQueue
         - to:
             uri: aws2-sqs://camel-1
             parameters:

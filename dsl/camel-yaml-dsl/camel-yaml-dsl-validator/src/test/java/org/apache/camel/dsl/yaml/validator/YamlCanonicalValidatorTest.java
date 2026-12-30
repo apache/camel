@@ -291,4 +291,21 @@ public class YamlCanonicalValidatorTest {
                 """;
         assertThat(classicValidator.validate(route)).isEmpty();
     }
+
+    @Test
+    public void testAnInputKeyIsNotTheInputOfARoute() throws Exception {
+        // the input of a route is an option of the model too, with from as its only alternative
+        var report = canonicalValidator.validate("""
+                - semantic:
+                    audit:
+                      enabled: true
+                      experts:
+                        security:
+                          enabled: true
+                          input:
+                            enabled: true
+                            maxChars: 4096
+                """);
+        assertThat(report).as("the input of the semantic audit has no from").isEmpty();
+    }
 }

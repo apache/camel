@@ -165,7 +165,7 @@ signature and set to the body of the out-message.
 * The `name` part in the URI can be chosen by the user to distinguish
 between different signer/verifier endpoints within the camel context.
 
-[summary="Sign and verify in Java, XML, YAML with keyAccessor and keySelector beans, DefaultKeyAccessor, DefaultKeySelector; signatureAlgorithm, parentLocalName",summary-hash=74e53425]
+[summary="Sign and verify in Java, XML, YAML with keyAccessor and keySelector beans, DefaultKeyAccessor, DefaultKeySelector; signatureAlgorithm, parentLocalName",summary-hash=22b9db2a]
 == Basic Example
 
 The following example shows the basic usage of the component.
@@ -203,9 +203,13 @@ YAML::
       uri: direct:enveloping
       steps:
         - to:
-            uri: "xmlsecurity-sign://enveloping?keyAccessor=#accessor"
+            uri: "xmlsecurity-sign://enveloping"
+            parameters:
+              keyAccessor: "#accessor"
         - to:
-            uri: "xmlsecurity-verify://enveloping?keySelector=#selector"
+            uri: "xmlsecurity-verify://enveloping"
+            parameters:
+              keySelector: "#selector"
         - to:
             uri: mock:result
 ----
@@ -310,7 +314,7 @@ or the structure:
 </Signature>
 ----
 
-[summary="Nested detached signatures with xpathsToIdAttributes, schemaResourceUri, allowSchemaFromHeader; Java, XML, YAML routes and Spring XPath filter bean",summary-hash=6517996e]
+[summary="Nested detached signatures with xpathsToIdAttributes, schemaResourceUri, allowSchemaFromHeader; Java, XML, YAML routes and Spring XPath filter bean",summary-hash=5a4fcd98]
 == Detached XML Signatures as Siblings of the Signed Elements
 
 You can create detached signatures where the signature is a sibling of
@@ -408,9 +412,16 @@ YAML::
       uri: direct:detached
       steps:
         - to:
-            uri: "xmlsecurity-sign://detached?keyAccessor=#keyAccessorBean&xpathsToIdAttributes=#xpathsToIdAttributesBean&schemaResourceUri=Test.xsd"
+            uri: "xmlsecurity-sign://detached"
+            parameters:
+              keyAccessor: "#keyAccessorBean"
+              xpathsToIdAttributes: "#xpathsToIdAttributesBean"
+              schemaResourceUri: Test.xsd
         - to:
-            uri: "xmlsecurity-verify://detached?keySelector=#keySelectorBean&schemaResourceUri=Test.xsd"
+            uri: "xmlsecurity-verify://detached"
+            parameters:
+              keySelector: "#keySelectorBean"
+              schemaResourceUri: Test.xsd
         - to:
             uri: mock:result
 ----

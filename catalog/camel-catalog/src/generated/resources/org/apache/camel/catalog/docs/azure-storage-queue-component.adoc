@@ -316,7 +316,7 @@ YAML::
 ----
 ====
 
-[summary="One example per operation, listQueues with QueuesSegmentOptions to updateMessage with MessageId and PopReceipt headers; Java, XML, YAML",summary-hash=1d978ee6]
+[summary="One example per operation, listQueues with QueuesSegmentOptions to updateMessage with MessageId and PopReceipt headers; Java, XML, YAML",summary-hash=521a7a14]
 === Producer Operations Examples
 - `listQueues`:
 
@@ -370,7 +370,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageQueueName
-            constant: overrideName
+            expression:
+              constant:
+                expression: overrideName
         - to:
             uri: azure-storage-queue://cameldev/test
             parameters:
@@ -415,7 +417,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageQueueName
-            constant: overrideName
+            expression:
+              constant:
+                expression: overrideName
         - to:
             uri: azure-storage-queue://cameldev/test
             parameters:
@@ -460,7 +464,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageQueueName
-            constant: overrideName
+            expression:
+              constant:
+                expression: overrideName
         - to:
             uri: azure-storage-queue://cameldev/test
             parameters:
@@ -504,7 +510,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: message to send
+            expression:
+              constant:
+                expression: message to send
         - to:
             uri: azure-storage-queue://cameldev/test
             parameters:
@@ -552,10 +560,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageQueueMessageId
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - setHeader:
             name: CamelAzureStorageQueuePopReceipt
-            constant: PAAAAHEEERXXX-1
+            expression:
+              constant:
+                expression: PAAAAHEEERXXX-1
         - to:
             uri: azure-storage-queue://cameldev/test
             parameters:
@@ -691,13 +703,19 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: new message text
+            expression:
+              constant:
+                expression: new message text
         - setHeader:
             name: CamelAzureStorageQueueMessageId
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - setHeader:
             name: CamelAzureStorageQueuePopReceipt
-            constant: PAAAAHEEERXXX-1
+            expression:
+              constant:
+                expression: PAAAAHEEERXXX-1
         - to:
             uri: azure-storage-queue://cameldev/test
             parameters:

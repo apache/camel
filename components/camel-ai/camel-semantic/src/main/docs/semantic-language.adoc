@@ -131,7 +131,7 @@ resource replacements also validate before publication, retaining previous decla
 The low-level `SemanticEvaluations.replace(String, Map)` API also validates new and changed
 unused declarations before publishing them on a started context.
 
-[summary="semantic Simple function or ref:name expression; typed value, CamelSemanticResult property; no caching; Switch, Choice and classification Set examples",summary-hash=f7db7c07]
+[summary="semantic Simple function or ref:name expression; typed value, CamelSemanticResult property; no caching; Switch, Choice and classification Set examples",summary-hash=fecf748d]
 === Calling an evaluation
 
 Use the Simple function `${semantic('evaluationName')}` or a semantic-language expression
@@ -148,14 +148,18 @@ be reused without another call.
       steps:
         - choice:
             when:
-              - simple: "${semantic('injection')}"
+              - expression:
+                  simple:
+                    expression: "${semantic('injection')}"
                 steps:
-                  - to: direct:security-review
+                  - to:
+                      uri: direct:security-review
             otherwise:
               steps:
                 - switch:
                     selector:
-                      simple: "${semantic('department')}"
+                      simple:
+                        expression: "${semantic('department')}"
                     case:
                       - value: billing
                         uri: direct:billing

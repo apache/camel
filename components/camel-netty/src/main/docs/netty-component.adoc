@@ -379,7 +379,7 @@ YAML::
 
 ====
 
-[summary="disconnect=true, or the CamelNettyCloseChannelWhenComplete header set to true per message, closes the channel after the reply; Java, XML, YAML",summary-hash=e6f05a93]
+[summary="disconnect=true, or the CamelNettyCloseChannelWhenComplete header set to true per message, closes the channel after the reply; Java, XML, YAML",summary-hash=d767240f]
 === Closing Channel When Complete
 
 When acting as a server, you sometimes want to close the channel when,
@@ -431,10 +431,14 @@ YAML::
       uri: netty:tcp://0.0.0.0:8080
       steps:
         - setBody:
-            simple: "Bye ${body}"
+            expression:
+              simple:
+                expression: "Bye ${body}"
         - setHeader:
             name: CamelNettyCloseChannelWhenComplete
-            constant: "true"
+            expression:
+              constant:
+                expression: "true"
 ----
 ====
 

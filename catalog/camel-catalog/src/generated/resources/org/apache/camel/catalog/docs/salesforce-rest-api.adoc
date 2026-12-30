@@ -166,7 +166,7 @@ YAML::
 ====
 
 [[recent]]
-[summary="recent: List of RecentItem (Id, Name, Attributes) viewed by the current user; limit parameter, 200 default; split example in Java, XML, YAML",summary-hash=8cf44a77]
+[summary="recent: List of RecentItem (Id, Name, Attributes) viewed by the current user; limit parameter, 200 default; split example in Java, XML, YAML",summary-hash=14cfe457]
 == Recently Viewed Items
 
 `recent`
@@ -231,9 +231,12 @@ YAML::
         - to:
             uri: salesforce:recent
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
-              - log: "${body.name} at ${body.attributes.url}"
+              - log:
+                  message: "${body.name} at ${body.attributes.url}"
 ----
 ====
 
@@ -544,7 +547,7 @@ Runs a Salesforce SOSL search
 Type: `SearchResult2`
 
 [[approval]]
-[summary="approval: ApprovalRequest body, approval.-prefixed headers or endpoint template; precedence body, header, template; Java, XML, YAML examples",summary-hash=73ecbd7e]
+[summary="approval: ApprovalRequest body, approval.-prefixed headers or endpoint template; precedence body, header, template; Java, XML, YAML examples",summary-hash=ef5f1681]
 == Submit Approval
 
 `approval`
@@ -622,10 +625,14 @@ YAML::
       steps:
         - setHeader:
             name: approval.ContextId
-            simple: "${body['contextId']}"
+            expression:
+              simple:
+                expression: "${body['contextId']}"
         - setHeader:
             name: approval.NextApproverIds
-            simple: "${body['nextApproverIds']}"
+            expression:
+              simple:
+                expression: "${body['nextApproverIds']}"
         - to:
             uri: salesforce:approval
             parameters:

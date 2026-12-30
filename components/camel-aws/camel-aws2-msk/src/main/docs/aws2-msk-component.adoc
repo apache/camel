@@ -67,7 +67,7 @@ Camel-AWS MSK component provides the following operation on the producer side:
 [summary="Producer examples for the cluster operations, and sending an AWS SDK request POJO as the body with pojoRequest",summary-hash=e3b0c442]
 == Examples
 
-[summary="listClusters and deleteCluster with CamelAwsMSKClusterArn in Java, XML, YAML; createCluster with cluster headers in Java only",summary-hash=bb24f5b2]
+[summary="listClusters and deleteCluster with CamelAwsMSKClusterArn in Java, XML, YAML; createCluster with cluster headers in Java only",summary-hash=74708583]
 === Producer Examples
 
 - listClusters: this operation will list the MSK Clusters in AWS
@@ -160,7 +160,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsMSKClusterArn
-            constant: "arn:aws:kafka:us-east-1:123456789012:cluster/test-kafka/abcd1234-ab12-cd34-ef56-abcdef123456-1"
+            expression:
+              constant:
+                expression: "arn:aws:kafka:us-east-1:123456789012:cluster/test-kafka/abcd1234-ab12-cd34-ef56-abcdef123456-1"
         - to:
             uri: aws2-msk://test
             parameters:

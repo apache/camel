@@ -313,7 +313,7 @@ YAML::
 ----
 ====
 
-[summary="YAML example: set the CamelXsdJsonElement header from a header before marshal, to pick the root element per message",summary-hash=aad8e880]
+[summary="YAML example: set the CamelXsdJsonElement header from a header before marshal, to pick the root element per message",summary-hash=b628090b]
 === The element per message
 
 [source,yaml]
@@ -324,7 +324,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelXsdJsonElement
-            simple: "${header.operation}"
+            expression:
+              simple:
+                expression: "${header.operation}"
         - marshal:
             xsdJson:
               schema: classpath:orders.wsdl

@@ -294,7 +294,7 @@ YAML::
 ----
 ====
 
-[summary="CamelMetricsCounterIncrement and CamelMetricsCounterDecrement override the URI values, also from simple ${body.length}; Java, XML, YAML",summary-hash=6b067cf5]
+[summary="CamelMetricsCounterIncrement and CamelMetricsCounterDecrement override the URI values, also from simple ${body.length}; Java, XML, YAML",summary-hash=6517d2f5]
 ==== Headers
 
 Like in `camel-metrics`, specific Message headers can be used to override
@@ -344,7 +344,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            constant: "417.0"
+            expression:
+              constant:
+                expression: "417.0"
         - to:
             uri: micrometer:counter:simple.counter
             parameters:
@@ -391,7 +393,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            simple: "${body.length}"
+            expression:
+              simple:
+                expression: "${body.length}"
         - to:
             uri: micrometer:counter:body.length
         - to:
@@ -540,7 +544,7 @@ YAML::
 ----
 ====
 
-[summary="CamelMetricsHistogramValue overrides the value in the URI; Java, XML and YAML examples",summary-hash=9359aefd]
+[summary="CamelMetricsHistogramValue overrides the value in the URI; Java, XML and YAML examples",summary-hash=011a7656]
 ==== Headers
 
 Like in `camel-metrics`, a specific Message header can be used to override the value specified in
@@ -589,7 +593,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsHistogramValue
-            constant: "992.0"
+            expression:
+              constant:
+                expression: "992.0"
         - to:
             uri: micrometer:summary:simple.histogram
             parameters:
@@ -672,7 +678,7 @@ different Metrics component calls.
 
 `action` is evaluated as a `Simple` expression returning a result of type `MicrometerTimerAction`.
 
-[summary="CamelMetricsTimerAction overrides the timer action in the URI; Java, XML and YAML examples",summary-hash=ace31d27]
+[summary="CamelMetricsTimerAction overrides the timer action in the URI; Java, XML and YAML examples",summary-hash=0fe9ce13]
 ==== Headers
 
 Like in `camel-metrics`, a specific Message header can be used to override action value specified in
@@ -722,7 +728,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsTimerAction
-            constant: start
+            expression:
+              constant:
+                expression: start
         - to:
             uri: micrometer:timer:simple.timer
         - to:
