@@ -338,14 +338,15 @@ public class KubernetesLeadershipController implements Service {
         runningChain = chain;
         try {
             doRefreshStatus();
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            // also an Error, such as a missing class of the Kubernetes model: the executor would swallow it
             ScheduledExecutorService executor = this.serializedExecutor;
             if (executor == null || executor.isShutdown()) {
                 LOG.debug("{} Exception thrown while refreshing the leadership status during stop", logPrefix, e);
                 return;
             }
             // a failure must not end the refresh loop: the next run pulls the current state from the cluster again
-            LOG.warn("{} Error while refreshing the leadership status (will try again): {}", logPrefix, e.getMessage());
+            LOG.warn("{} Error while refreshing the leadership status (will try again): {}", logPrefix, e.toString());
             LOG.debug("{} Exception thrown while refreshing the leadership status", logPrefix, e);
             try {
                 executor.schedule(refreshTask(chain),

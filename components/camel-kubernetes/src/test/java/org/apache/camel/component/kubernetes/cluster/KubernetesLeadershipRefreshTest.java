@@ -16,12 +16,17 @@
  */
 package org.apache.camel.component.kubernetes.cluster;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.UnaryOperator;
 
 import io.fabric8.kubernetes.api.model.ConfigMap;
 import io.fabric8.kubernetes.api.model.coordination.v1.Lease;
+import io.fabric8.kubernetes.client.KubernetesClient;
 import org.apache.camel.component.kubernetes.KubernetesConfiguration;
 import org.apache.camel.component.kubernetes.cluster.utils.ConfigMapLockSimulator;
 import org.apache.camel.component.kubernetes.cluster.utils.LeaderRecorder;
@@ -30,6 +35,7 @@ import org.apache.camel.component.kubernetes.cluster.utils.LockTestServer;
 import org.apache.camel.component.kubernetes.cluster.utils.ResourceLockSimulator;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
@@ -108,6 +114,28 @@ class KubernetesLeadershipRefreshTest extends CamelTestSupport {
         assertEquals(other, getHolder());
     }
 
+    @Test
+    void testRefreshGoesOnAfterAnError() throws Exception {
+        lockSimulator = new LeaseLockSimulator("leaders-" + NS);
+        AtomicInteger lookups = new AtomicInteger();
+        // as when the JAR with the Lease class is missing
+        addMember("mypod1", LeaseResourceType.Lease, client -> (KubernetesClient) Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[] { KubernetesClient.class }, (proxy, method, args) -> {
+                    if ("leases".equals(method.getName()) && lookups.incrementAndGet() <= 2) {
+                        throw new NoClassDefFoundError("io/fabric8/kubernetes/api/model/coordination/v1/Lease");
+                    }
+                    try {
+                        return method.invoke(client, args);
+                    } catch (InvocationTargetException e) {
+                        throw e.getCause();
+                    }
+                }));
+        context.start();
+
+        recorders.get("mypod1").waitForLeader("mypod1"::equals, 10, TimeUnit.SECONDS);
+        assertTrue(lookups.get() > 2);
+    }
+
     private static long millisForRequests(LockTestServer<?> server, int requests) {
         int start = server.getRequestCount();
         long t0 = System.nanoTime();
@@ -140,10 +168,14 @@ class KubernetesLeadershipRefreshTest extends CamelTestSupport {
     }
 
     private void addMember(String name, LeaseResourceType type) {
+        addMember(name, type, UnaryOperator.identity());
+    }
+
+    private void addMember(String name, LeaseResourceType type, UnaryOperator<KubernetesClient> decorator) {
         LockTestServer<?> server = new LockTestServer<>();
         servers.put(name, server);
         KubernetesConfiguration configuration = new KubernetesConfiguration();
-        configuration.setKubernetesClient(server.createClient());
+        configuration.setKubernetesClient(decorator.apply(server.createClient()));
         KubernetesClusterService service = new KubernetesClusterService(configuration);
         service.setNamespace("test");
         service.setPodName(name);
