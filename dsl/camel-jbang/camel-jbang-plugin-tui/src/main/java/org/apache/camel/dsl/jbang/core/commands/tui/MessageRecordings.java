@@ -35,8 +35,6 @@ import org.apache.camel.dsl.jbang.core.common.ProcessFinder.CamelProcess;
 final class MessageRecordings {
 
     private static final long POLL = 500;
-    // an integration writes its traces every 2 seconds: what it had before the recording was stopped comes later
-    private static final long LAST_TRACES = 2500;
     // how long to wait at exit for tracing to be turned off again
     private static final long CLOSE_TIMEOUT = 3000;
 
@@ -263,7 +261,7 @@ final class MessageRecordings {
             do {
                 // reads once more after the integration ended
                 last = run.isClosed() || !isAlive(process)
-                        || stoppedAt != -1 && System.nanoTime() - stoppedAt > LAST_TRACES * 1_000_000;
+                        || stoppedAt != -1 && System.nanoTime() - stoppedAt > MessageRecording.LAST_TRACES * 1_000_000;
                 if (stoppedAt == -1 && run.isStopped()) {
                     stoppedAt = System.nanoTime();
                 }
