@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: java
 
-*Since Camel {since}*
-
 Camel supports http://mvel.documentnode.com/[MVEL] to do message transformations
 using MVEL templates.
 
@@ -35,6 +33,8 @@ Or use similar syntax as in Java:
 ----
 getRequest().getBody().getFamilyName()
 ----
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the MVEL language",summary-hash=2817f056]
 == MVEL Options
@@ -135,22 +135,4 @@ e.g., to refer to a file on the classpath you can do:
 [source,java]
 ----
 .setHeader("myHeader").mvel("resource:classpath:script.mvel")
-----
-
-[summary="Add the camel-mvel Maven dependency, which implements the MVEL language",summary-hash=f745b56f]
-== Dependencies
-
-To use MVEL in your Camel routes, you need to add the dependency on
-*camel-mvel* which implements the MVEL language.
-
-If you use Maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest & greatest release.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-mvel</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ----

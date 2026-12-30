@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: yaml
 
-*Since Camel {since}*
-
 YAML is a Data Format to marshal and unmarshal
 Java objects to and from http://www.yaml.org/[YAML].
 
@@ -21,6 +19,8 @@ popular YAML libraries:
 Every library requires adding the special camel component (see
 "Dependency..." paragraphs further down). By default Camel uses the
 SnakeYAML library.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options; only standard Java types load by default, add custom POJOs to the type filter or set allowAnyType=true if trusted",summary-hash=15b4b0cc]
 == YAML Options
@@ -188,23 +188,3 @@ YAML DSL::
             uri: mock:unmarshal-safe
 ----
 ====
-
-
-[summary="Add the camel-snakeyaml Maven dependency, which implements this data format",summary-hash=2f8d0810]
-== Dependencies for SnakeYAML
-
-To use YAML in your camel routes, you need to add a dependency
-on `camel-snakeyaml` which implements this data format.
-
-If you use maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest release
-(see the download page for the latest versions).
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-snakeyaml</artifactId>
-  <version>${camel-version}</version>
-</dependency>
-----

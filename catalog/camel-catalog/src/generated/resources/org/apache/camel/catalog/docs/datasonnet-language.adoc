@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: transformation,json
 
-*Since Camel {since}*
-
 Camel supports https://github.com/datasonnet/datasonnet-mapper[DataSonnet] transformations to allow an
 xref:manual::expression.adoc[Expression] or xref:manual::predicate.adoc[Predicate] to be
 used in the xref:manual::dsl.adoc[DSL].
@@ -26,6 +24,8 @@ To use a DataSonnet expression, use the following Java code:
 ----
 datasonnet("someDSExpression");
 ----
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the DataSonnet language",summary-hash=2817f056]
 == DataSonnet Options
@@ -894,22 +894,3 @@ A DataSonnet object can not repeat a key, so where DataWeave repeats a key in a 
 script gives an array of the values: for elements that repeat under the same name (in an XML input, such as
 `payload.order` with two `item` elements), and for the text of mixed content (`__text`). An XML output does repeat the
 elements.
-
-[summary="The camel-datasonnet Maven dependency",summary-hash=8735d95d]
-== Dependencies
-
-To use scripting languages in your camel routes, you need to add a
-dependency on *camel-datasonnet*.
-
-If you use Maven you could just add the following to your `pom.xml`,
-substituting the version number for the latest and greatest release (see
-the download page for the latest versions).
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-datasonnet</artifactId>
-  <version>x.x.x</version>
-</dependency>
-----
