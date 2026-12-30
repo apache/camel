@@ -173,10 +173,10 @@ YAML::
 TIP: You can also add description and notes to EIP patterns
 
 
-[summary="Extend RouteBuilder and implement configure, as an anonymous class or a named class such as MyRoute; URIs wire endpoints",summary-hash=1071b860]
+[summary="Extend RouteBuilder and implement configure, as an anonymous class or a named class such as MyRoute; URIs wire endpoints",summary-hash=2c50d62a]
 == Writing Routes in Java using the Java DSL
 
-You can create a route using the Java language by extending the xref:manual::route-builder.adoc[`RouteBuilder` class], and implementing the `configure` method.
+You can create a route using the Java language by extending the xref:java-dsl.adoc[`RouteBuilder` class], and implementing the `configure` method.
 
 Here's an example:
 

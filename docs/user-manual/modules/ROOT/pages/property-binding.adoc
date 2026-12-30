@@ -42,7 +42,7 @@ The `PropertyBindingSupport` class supports binding String valued properties to 
 - _ignore case_ - Whether to ignore case for property keys (off by default; Camel turns it on when it configures
        components and endpoints)
 
-[summary="camel.component.kafka.brokers in properties equals calling setBrokers in Java; binding by id, by type, and nested object graphs",summary-hash=96333eda]
+[summary="camel.component.kafka.brokers in properties equals calling setBrokers in Java; binding by id, by type, and nested object graphs",summary-hash=48163227]
 == Property binding basics
 
 Do not get overwhelmed by the set of features and what they really do.
@@ -64,7 +64,7 @@ KafkaComponent kafka = ...
 kafka.setBrokers("mykafka1,mykafka2");
 ----
 
-NOTE: For configuring Camel components in Java code, there is also xref:component-dsl.adoc[Component DSL].
+NOTE: For configuring Camel components in Java code, there is also xref:java-dsl-builders.adoc#_component_dsl[Component DSL].
 
 The configuration of Camel components, endpoints, routes etc can often require more flexibility and therefore
 the property binding has many features to bind by looking up existing objects by id, or anonymously by their type,

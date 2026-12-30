@@ -6,4 +6,4 @@ server address or credentials, once on the component, for example in `applicatio
 values that change per environment in xref:manual::using-propertyplaceholder.adoc[property placeholders].
 
 In Java you can also use the type safe xref:manual::Endpoint-dsl.adoc[Endpoint DSL] and
-xref:manual::component-dsl.adoc[Component DSL].
+xref:manual::java-dsl-builders.adoc#_component_dsl[Component DSL].
