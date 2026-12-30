@@ -176,7 +176,7 @@ YAML::
 
 ====
 
-[summary="setSourceLocationEnabled, sourceLocationEnabled, camel.main.source-location-enabled or Quarkus property for file:line in the route stack-trace",summary-hash=bcec9096]
+[summary="setSourceLocationEnabled, sourceLocationEnabled, camel.main.source-location-enabled or Quarkus property for file:line in the route stack-trace",summary-hash=8dc36ea2]
 === Enabling source location information
 
 Camel is capable of gathering precise source file:line-number for each EIPs in the routes.
@@ -203,7 +203,7 @@ Spring XML::
 </camelContext>
 ----
 
-Application Properties
+Application Properties::
 +
 It is often easier to configure this in the `application.properties` file:
 +
