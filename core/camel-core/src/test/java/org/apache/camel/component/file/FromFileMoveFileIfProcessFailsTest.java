@@ -27,11 +27,11 @@ public class FromFileMoveFileIfProcessFailsTest extends ContextTestSupport {
 
     @Test
     public void testPollFileAndShouldNotBeMoved() throws Exception {
-        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
-
         MockEndpoint mock = getMockEndpoint("mock:foo");
         mock.expectedBodiesReceived("Hello World");
         mock.expectedFileExists(testFile("error/hello.txt"), "Hello World");
+
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
 
         mock.assertIsSatisfied();
     }
