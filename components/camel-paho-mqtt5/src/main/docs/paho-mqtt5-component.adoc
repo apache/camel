@@ -30,6 +30,23 @@ include::partial$component-options-links.adoc[]
 Where `topic` is the name of the topic.
 
 
+[summary="camel.component.paho-mqtt5.brokerUrl, userName and password in application.properties; ssl:// for TLS; Not authorized errors",summary-hash=7c73413d]
+== Connect and log in
+
+Set the broker and the login once, in `application.properties`. All endpoints use them:
+
+[source,properties]
+----
+camel.component.paho-mqtt5.brokerUrl = tcp://mqtt.example.com:1883
+camel.component.paho-mqtt5.userName = orders
+camel.component.paho-mqtt5.password = {{env:MQTT_PASSWORD}}
+----
+
+`password` is sent only together with `userName`. With `tcp://`, both go over the network in clear text. Use `ssl://mqtt.example.com:8883` for
+TLS.
+
+With a wrong password, or without one, the route does not start: `Not authorized. (135)`.
+
 [summary="Payload handling (binary byte[] by default, type conversion) and manual acknowledgements with QoS, sessions and reconnects",summary-hash=e3b0c442]
 == Usage
 
