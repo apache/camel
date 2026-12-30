@@ -80,25 +80,23 @@ public class CircuitBreakerDownloaderTest {
     }
 
     @Test
-    public void aCircuitBreakerWithoutAnImplementationFailsTheStart() {
-        // before, the route started without the circuit breaker and its steps
-        KameletMain main = new KameletMain("camel.jbang");
-        main.setDownload(false);
-        main.setSilent(true);
-        main.configure().addRoutesBuilder(new RouteBuilder() {
-            @Override
-            public void configure() {
-                from("direct:start").circuitBreaker().to("direct:service").end();
-            }
-        });
-        try {
-            Exception e = assertThrows(Exception.class, main::start);
+    public void aCircuitBreakerWithoutAnImplementationFailsTheStart() throws Exception {
+        // without a downloader, as it finds camel-resilience4j in the local Maven repository when it is built or used before
+        CircuitBreakerDownloader.registerDownloadReifiers();
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:start").circuitBreaker().to("direct:service").end();
+                }
+            });
+
+            // before, the route started without the circuit breaker and its steps
+            Exception e = assertThrows(Exception.class, context::start);
             IllegalStateException cause = ObjectHelper.getException(IllegalStateException.class, e);
             assertNotNull(cause, "Expected IllegalStateException in cause chain of " + e);
             assertEquals("Cannot find camel-resilience4j or camel-microprofile-fault-tolerance on the classpath.",
                     cause.getMessage());
-        } finally {
-            main.stop();
         }
     }
 
