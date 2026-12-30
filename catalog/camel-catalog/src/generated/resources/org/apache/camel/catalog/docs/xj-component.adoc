@@ -13,6 +13,8 @@ The XJ component allows you to convert XML and JSON documents directly forth and
 intermediate java objects. You can even specify an XSLT stylesheet to convert directly to the target
 JSON / XML (domain) model.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_transforming_a_message[Which one should I use] for transformations.
+
 include::partial$component-facts.adoc[]
 
 [summary="xj:templateName, transformDirection XML2JSON or JSON2XML required; identity stylesheet; XSLT options that differ: allowStAX, useJsonBody, output=DOM",summary-hash=76f6746c]

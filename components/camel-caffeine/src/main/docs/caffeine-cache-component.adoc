@@ -12,6 +12,8 @@
 The Caffeine Cache component enables you to perform caching operations using
 the simple cache from Caffeine.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_remembering_something[Which one should I use] for caches.
+
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]

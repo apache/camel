@@ -297,6 +297,7 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
     private static TopologyLayoutNode layoutNode(TopologyNodeInfo info, int x, int y, int nodeW, int nodeH, int layer) {
         TopologyLayoutNode ln = new TopologyLayoutNode(
                 info.routeId, info.description, info.from, info.nodeType, info.connectionType, x, y, nodeW, nodeH, layer);
+        ln.fromScheme = info.fromScheme;
         ln.exchangesTotal = info.exchangesTotal;
         ln.exchangesFailed = info.exchangesFailed;
         return ln;

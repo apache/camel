@@ -13,6 +13,8 @@ The JSLT component allows you to process JSON messages using an
 https://github.com/schibsted/jslt[JSLT] expression. This can be
 ideal when doing JSON to JSON transformation or querying data.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_transforming_a_message[Which one should I use] for transformations.
+
 include::partial$component-facts.adoc[]
 
 [summary="jslt:resourceUri URI: a classpath JSLT expression or a remote URL such as file://; tables of options and headers",summary-hash=7296d8e6]

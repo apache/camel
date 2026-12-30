@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: monitoring
 
-*Since Camel {since}*
-
 This component provides dataformat for processing inputs with grok patterns.
 Grok patterns are used to process unstructured data into structured objects: a `Map<String, Object>` of the captures
 for one match, a `List` of such Maps for several matches, or no body when nothing matches. With a split, as in the
@@ -17,18 +15,7 @@ examples below, an input with one match gives a `Map` whose entries are split on
 
 This component is based on the https://github.com/thekrakken/java-grok[Java Grok library]
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-grok</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
+include::partial$dataformat-facts.adoc[]
 
 [summary="unmarshal().grok with the IP pattern to extract IP addresses, and COMBINEDAPACHELOG with split and filter for 4xx responses; Java, XML, YAML",summary-hash=599935cb]
 == Usage

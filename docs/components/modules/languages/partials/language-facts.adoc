@@ -1,0 +1,19 @@
+// language facts: START
+// The quick facts of a language, as component-facts.adoc has them for a component: the website build sets the attributes
+// component-starter-page and component-quarkus-page.
+ifndef::component-starter-page[:component-starter-page:]
+ifndef::component-quarkus-page[:component-quarkus-page:]
+ifndef::component-quarkus-mode[:component-quarkus-mode:]
+
+jsonpathExpression::example$json/{shortname}.json['$','camel.languageFacts($, "{component-starter-page}", "{component-quarkus-page}", "{component-quarkus-mode}")',requires='camel=xref:ROOT:js/camel.js']
+
+ifeval::["{artifactid}" == "camel-core-languages"]
+The language is part of `camel-core`: there is nothing to add to your project.
+endif::[]
+ifeval::["{artifactid}" != "camel-core-languages"]
+:facts-kind: language
+include::ROOT:partial$project-dependency.adoc[]
+endif::[]
+
+jsonpathExpression::example$json/{shortname}.json['$','camel.languageLinks($)',requires='camel=xref:ROOT:js/camel.js']
+// language facts: END

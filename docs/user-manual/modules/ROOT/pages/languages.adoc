@@ -4,12 +4,13 @@ To support flexible and powerful xref:components:eips:enterprise-integration-pat
 Camel supports various Languages to create an xref:expression.adoc[Expression] or xref:predicate.adoc[Predicate]
 within the xref:routes.adoc[Routes] and xref:dsl.adoc[DSL].
 
-[summary="More than 25 languages: Groovy, Python, JsonPath, JQ, XPath, HL7 Terser; template engines are components; annotation based expressions in beans",summary-hash=22adf5b7]
+[summary="More than 25 languages: Groovy, Python, JsonPath, JQ, XPath, HL7 Terser; template engines are components; annotation based expressions in beans",summary-hash=7c0b5c95]
 == Supported languages
 
 There are more than 25 different xref:components:languages:index.adoc[Languages] such
 as scripting languages like Groovy and Python, JSON and XML languages like JsonPath, JQ and XPath, and
 industry specifics such as Health Care (HL7 Terser), and many others.
+See xref:choosing.adoc#_reading_a_value_from_a_message[Which one should I use] for help to pick one.
 Template engines, such as Velocity and Freemarker, are components: see xref:template-engines.adoc[Template Engines].
 
 Most of these languages are also supported as

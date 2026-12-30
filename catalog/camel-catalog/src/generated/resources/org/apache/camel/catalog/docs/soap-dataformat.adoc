@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: xml,webservice
 
-*Since Camel {since}*
-
 SOAP is a Data Format which uses JAXB2 and JAX-WS
 annotations to marshal and unmarshal SOAP payloads. It provides the
 basic features of Apache CXF without the need for the CXF Stack.
@@ -18,6 +16,8 @@ basic features of Apache CXF without the need for the CXF Stack.
 
 See xref:jaxb-dataformat.adoc[JAXB] for details how you can control namespace
 prefix mappings when marshalling using SOAP data format.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options of the SOAP data format",summary-hash=6a8a9705]
 == SOAP Options
@@ -290,19 +290,4 @@ from("jms://queue:customerServiceQueue")
   .unmarshal(soapDF)
   .bean(serverBean)
   .marshal(soapDF);
-----
-
-[summary="The camel-soap Maven dependency to add to pom.xml",summary-hash=00cb8a3b]
-== Dependencies
-
-To use the SOAP dataformat in your Camel routes, you need to add the
-following dependency to your `pom.xml`.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-soap</artifactId>
-  <version>x.y.z</version>
-</dependency>
 ----

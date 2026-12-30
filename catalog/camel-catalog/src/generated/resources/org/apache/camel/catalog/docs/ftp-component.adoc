@@ -17,6 +17,8 @@ SFTP protocols.
 When consuming from remote FTP server, make sure you read the section <<FTP-DefaultWhenConsumingFiles,Default when consuming files>>
 further below for details related to consuming files.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_files_on_another_machine[Which one should I use] for files on another machine.
+
 include::partial$component-facts.adoc[]
 
 [summary="ftp, sftp and ftps URIs; directory relative to the login directory, default ports, anonymous login, autoCreate; options and headers",summary-hash=d690b135]

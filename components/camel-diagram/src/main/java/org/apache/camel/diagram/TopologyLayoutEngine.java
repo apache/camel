@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 
 /**
  * Layered directed graph layout engine for route topology diagrams. Uses a simplified Sugiyama algorithm: layer
@@ -155,11 +156,11 @@ public class TopologyLayoutEngine {
         for (List<String> layer : layerGroups) {
             callOrders.add(callOrders(layer, nodeMap, successors, predecessors));
         }
-        minimizeCrossings(layerGroups, callOrders, successors, predecessors);
-
-        // Assign coordinates with extra gap between bands
         int externalInLayer = hasExternalIn ? 0 : -1;
         int externalOutLayer = hasExternalOut ? outLayer : -1;
+        minimizeCrossings(layerGroups, callOrders, successors, predecessors, externalInLayer, externalOutLayer);
+
+        // Assign coordinates with extra gap between bands
         Map<String, TopologyLayoutNode> layoutNodes
                 = assignCoordinates(layerGroups, nodeMap, externalInLayer, externalOutLayer);
 
@@ -307,7 +308,8 @@ public class TopologyLayoutEngine {
             List<List<String>> layerGroups,
             List<List<List<String>>> callOrders,
             Map<String, List<String>> successors,
-            Map<String, List<String>> predecessors) {
+            Map<String, List<String>> predecessors,
+            int externalInLayer, int externalOutLayer) {
 
         // Barycenter heuristic: order nodes by average position of neighbors in adjacent layer, and take the best order
         // on the way: the last one is not always, as each pass looks at the layer on one side only
@@ -317,11 +319,21 @@ public class TopologyLayoutEngine {
             boolean forward = pass % 2 == 0;
             for (int n = 1; n < layerGroups.size(); n++) {
                 int i = forward ? n : layerGroups.size() - 1 - n;
-                orderByBarycenter(
-                        layerGroups.get(i), layerGroups.get(forward ? i - 1 : i + 1), forward ? predecessors : successors);
-                keepCallOrders(layerGroups.get(i), callOrders.get(i));
+                if (i != externalInLayer && i != externalOutLayer) {
+                    orderByBarycenter(layerGroups.get(i), List.of(layerGroups.get(forward ? i - 1 : i + 1)),
+                            forward ? predecessors : successors);
+                    keepCallOrders(layerGroups.get(i), callOrders.get(i));
+                }
             }
-            long[] crossings = crossings(layerGroups, successors);
+            // the routes that use the external systems can be in any layer
+            if (externalInLayer >= 0) {
+                orderByBarycenter(layerGroups.get(externalInLayer), layerGroups, successors);
+            }
+            if (externalOutLayer >= 0) {
+                orderByBarycenter(layerGroups.get(externalOutLayer), layerGroups, predecessors);
+                keepCallOrders(layerGroups.get(externalOutLayer), callOrders.get(externalOutLayer));
+            }
+            long[] crossings = crossings(layerGroups, successors, predecessors, externalInLayer, externalOutLayer);
             if (best == null || Arrays.compare(crossings, fewest) < 0) {
                 fewest = crossings;
                 best = layerGroups.stream().map(l -> (List<String>) new ArrayList<>(l)).toList();
@@ -332,64 +344,79 @@ public class TopologyLayoutEngine {
         }
     }
 
-    /** How many lines cross between the layers next to each other, and then how far they go sideways. */
-    private static long[] crossings(List<List<String>> layerGroups, Map<String, List<String>> successors) {
-        long crossings = 0;
-        long sideways = 0;
+    /**
+     * How many lines cross, and then how far they go sideways: the lines between the layers next to each other, and all
+     * lines of the external systems.
+     */
+    private static long[] crossings(
+            List<List<String>> layerGroups, Map<String, List<String>> successors, Map<String, List<String>> predecessors,
+            int externalInLayer, int externalOutLayer) {
+        long[] answer = new long[2];
+        if (externalInLayer >= 0) {
+            addCrossings(answer, layerGroups, layerGroups.get(externalInLayer), predecessors);
+        }
         for (int i = 1; i < layerGroups.size(); i++) {
-            List<String> upper = layerGroups.get(i - 1);
-            List<String> lower = layerGroups.get(i);
-            Map<String, Integer> positions = new HashMap<>();
-            for (int p = 0; p < lower.size(); p++) {
-                positions.put(lower.get(p), p);
-            }
-            // how many lines end at each position, of the routes left of this one
-            long[] ends = new long[lower.size()];
-            for (int p = 0; p < upper.size(); p++) {
-                List<Integer> targets = successors.get(upper.get(p)).stream().distinct()
-                        .map(positions::get).filter(Objects::nonNull).toList();
-                for (int target : targets) {
-                    for (int t = target + 1; t < ends.length; t++) {
-                        crossings += ends[t];
-                    }
-                    // the layers are centered
-                    sideways += Math.abs(2 * target - lower.size() - 2 * p + upper.size());
-                }
-                targets.forEach(target -> ends[target]++);
+            if (i == externalOutLayer) {
+                addCrossings(answer, layerGroups, layerGroups.get(i), successors);
+            } else if (i - 1 != externalInLayer) {
+                addCrossings(answer, List.of(layerGroups.get(i - 1)), layerGroups.get(i), successors);
             }
         }
-        return new long[] { crossings, sideways };
+        return answer;
     }
 
-    private void orderByBarycenter(
-            List<String> layer, List<String> referenceLayer,
-            Map<String, List<String>> neighbors) {
-
-        Map<String, Integer> refPositions = new HashMap<>();
-        for (int i = 0; i < referenceLayer.size(); i++) {
-            refPositions.put(referenceLayer.get(i), i);
+    /** Adds the lines from the other layers to a layer. */
+    private static void addCrossings(
+            long[] answer, List<List<String>> others, List<String> layer, Map<String, List<String>> neighbors) {
+        Map<String, Integer> indexes = new HashMap<>();
+        for (int i = 0; i < layer.size(); i++) {
+            indexes.put(layer.get(i), i);
         }
+        // the lines from left to right, together when they start at the same position in different layers
+        Map<Integer, List<Integer>> lines = new TreeMap<>();
+        positions(others).forEach((nodeId, position) -> neighbors.get(nodeId).stream().distinct()
+                .map(indexes::get).filter(Objects::nonNull)
+                .forEach(target -> lines.computeIfAbsent(position, k -> new ArrayList<>()).add(target)));
+        // how many lines end at each position, of the nodes left of this one
+        long[] ends = new long[layer.size()];
+        lines.forEach((position, targets) -> {
+            for (int target : targets) {
+                for (int t = target + 1; t < ends.length; t++) {
+                    answer[0] += ends[t];
+                }
+                answer[1] += Math.abs(position(target, layer.size()) - position);
+            }
+            targets.forEach(target -> ends[target]++);
+        });
+    }
 
+    /** The positions of the nodes from left to right, that can be compared between the layers. */
+    private static Map<String, Integer> positions(List<List<String>> layers) {
+        Map<String, Integer> answer = new HashMap<>();
+        for (List<String> layer : layers) {
+            for (int i = 0; i < layer.size(); i++) {
+                answer.put(layer.get(i), position(i, layer.size()));
+            }
+        }
+        return answer;
+    }
+
+    /** The position from the middle, in half boxes, as the layers are centered. */
+    private static int position(int index, int size) {
+        return 2 * index - size + 1;
+    }
+
+    private static void orderByBarycenter(
+            List<String> layer, List<List<String>> referenceLayers, Map<String, List<String>> neighbors) {
+
+        Map<String, Integer> positions = positions(referenceLayers);
         Map<String, Double> barycenters = new HashMap<>();
         for (String nodeId : layer) {
-            List<String> connected = neighbors.get(nodeId);
-            if (connected == null || connected.isEmpty()) {
-                barycenters.put(nodeId, Double.MAX_VALUE);
-                continue;
-            }
-            double sum = 0;
-            int count = 0;
-            for (String neighbor : connected) {
-                Integer pos = refPositions.get(neighbor);
-                if (pos != null) {
-                    sum += pos;
-                    count++;
-                }
-            }
-            barycenters.put(nodeId, count > 0 ? sum / count : Double.MAX_VALUE);
+            barycenters.put(nodeId, neighbors.get(nodeId).stream()
+                    .map(positions::get).filter(Objects::nonNull)
+                    .mapToInt(Integer::intValue).average().orElse(Double.MAX_VALUE));
         }
-
-        layer.sort((a, b) -> Double.compare(barycenters.get(a), barycenters.get(b)));
+        layer.sort(Comparator.comparingDouble(barycenters::get));
     }
 
     private Map<String, TopologyLayoutNode> assignCoordinates(
@@ -420,6 +447,7 @@ public class TopologyLayoutEngine {
                 TopologyLayoutNode ln = new TopologyLayoutNode(
                         routeId, info.description, info.from, info.nodeType, info.connectionType,
                         x, cumulativeY, nodeWidth, nodeHeight, layerIdx);
+                ln.fromScheme = info.fromScheme;
                 ln.exchangesTotal = info.exchangesTotal;
                 ln.exchangesFailed = info.exchangesFailed;
                 layoutNodes.put(routeId, ln);
@@ -475,6 +503,8 @@ public class TopologyLayoutEngine {
         public final String from;
         public final String nodeType;
         public final String connectionType;
+        // the scheme of from, also when that is a property placeholder; null when it is not known
+        public String fromScheme;
         public int x;
         public int y;
         public int width;

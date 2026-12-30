@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: csv
 
-*Since Camel {since}*
-
 The goal of this component is to allow the parsing/binding of
 non-structured data (or to be more precise non-XML data) +
  to/from Java Beans that have binding mappings defined with annotations.
@@ -56,6 +54,9 @@ the Class or field.
 
 As you configure bindy using class names, instead of package names,
 you can put multiple models in the same package.
+
+:facts-json: bindyCsv
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of the Bindy data format options, included from the catalog",summary-hash=09a624a7]
 == Options
@@ -1428,7 +1429,7 @@ message looks like (https://github.com/apache/camel/blob/main/components/camel-b
 Header classes
 (https://github.com/apache/camel/blob/main/components/camel-bindy/src/test/java/org/apache/camel/dataformat/bindy/model/fix/simple/Order.java[src/test/java/org/apache/camel/dataformat/bindy/model/fix/simple/Order.java]).
 
-[summary="@KeyValuePairField options: tag (numeric keys only, NumberFormatException on named keys), position for output order, pattern, precision",summary-hash=54a9d61d]
+[summary="@KeyValuePairField options: tag (numeric keys only, NumberFormatException on named keys), position for output order, pattern, precision",summary-hash=8f46f91b]
 === 6. KeyValuePairField
 
 The KeyValuePairField annotation defines the property of a key value
@@ -2321,23 +2322,4 @@ As in the Spring XML example, you can define the data format once in `dataFormat
               ref: fixOrder
         - to:
             uri: direct:handleFixOrder
-----
-
-[summary="Maven dependency camel-bindy for the Bindy data format",summary-hash=58053024]
-== Dependencies
-
-To use Bindy in your camel routes, you need to add a dependency on
-*camel-bindy* which implements this data format.
-
-If you use maven, you could add the following to your pom.xml,
-substituting the version number for the latest & greatest release (see
-the download page for the latest versions).
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-bindy</artifactId>
-  <version>x.x.x</version>
-</dependency>
 ----

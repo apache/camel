@@ -13,6 +13,8 @@ The Jolt component allows you to process a JSON messages using a
 https://github.com/jolt-community/jolt-community[JOLT] specification. This can be
 ideal when doing JSON to JSON transformation.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_transforming_a_message[Which one should I use] for transformations.
+
 include::partial$component-facts.adoc[]
 
 [summary="jolt:resourceUri with a classpath spec or a full remote URL such as file://; the tables of options and headers",summary-hash=c3626d9d]

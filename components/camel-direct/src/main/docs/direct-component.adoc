@@ -23,6 +23,8 @@ The xref:seda-component.adoc[SEDA] component provides asynchronous invocation of
 any consumers when a producer sends a message exchange.
 ====
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_from_one_route_to_another[Which one should I use] for calls between routes.
+
 include::partial$component-facts.adoc[]
 
 [summary="direct:someId URI, where someId uniquely identifies the endpoint; the tables of options and headers",summary-hash=6cc704cb]

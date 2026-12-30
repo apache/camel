@@ -19,6 +19,8 @@ and it uses message payload as parameters passed to the query.
 This component uses `spring-jdbc` behind the scenes for the actual SQL
 handling.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_relational_databases[Which one should I use] for relational databases.
+
 include::partial$component-facts.adoc[]
 
 The SQL component also supports:

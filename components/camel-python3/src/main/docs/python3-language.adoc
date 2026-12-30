@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: python,script
 
-*Since Camel {since}*
-
 Camel allows https://www.graalvm.org/python/[Python 3] (GraalPy) to be
 used as an xref:manual::expression.adoc[Expression] or xref:manual::predicate.adoc[Predicate]
 in Camel routes.
@@ -18,6 +16,8 @@ This language is distinct from xref:python-language.adoc[Python], which uses Jyt
 
 For example, you can use Python 3 in a xref:manual::predicate.adoc[Predicate]
 with the xref:eips:choice-eip.adoc[Content-Based Router] EIP.
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the Python 3 language",summary-hash=2817f056]
 == Python 3 Options
@@ -201,26 +201,11 @@ input such as message headers or query parameters. A path taken from untrusted
 data can cause Camel to load and evaluate an unexpected Python script.
 ====
 
-[summary="The camel-python3 Maven dependency; GraalPy is 100+ MB, embeds CPython 3.12; --enable-native-access on JDK 24+; licenses",summary-hash=f0a918a5]
+[summary="GraalPy is 100+ MB, embeds CPython 3.12; --enable-native-access on JDK 24+; not on s390x and ppc64le; licenses",summary-hash=09ff4622]
 == Dependencies
 
-To use Python 3 in your Camel routes, you need to add the dependency on
-*camel-python3*, which implements the Python 3 language with GraalPy.
-
-The GraalPy runtime (language + standard library + Truffle) is large, on the order of
+`camel-python3` implements the Python 3 language with GraalPy. The GraalPy runtime (language + standard library + Truffle) is large, on the order of
 100+ MB of JARs. That is expected for embedding CPython-compatible Python 3 on the JVM.
-
-If you use Maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest release.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-python3</artifactId>
-  <version>x.x.x</version>
-</dependency>
-----
 
 GraalPy 25.x embeds CPython 3.12. On JDK 24+ you may
 need `--enable-native-access=ALL-UNNAMED` (the unit tests already set this).
