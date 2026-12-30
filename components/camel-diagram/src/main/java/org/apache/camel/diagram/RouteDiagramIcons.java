@@ -24,6 +24,7 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -40,6 +41,11 @@ final class RouteDiagramIcons {
     private static final Map<String, Shape> ICONS = new HashMap<>();
     private static final Set<String> ENDPOINT_TYPES
             = Set.of("from", "to", "toD", "wireTap", "enrich", "pollEnrich", "poll");
+
+    // the icons of the kinds of systems by scheme, the same as in camel-topology-diagram.js
+    static final Map<String, String> SYSTEM_ICONS = new HashMap<>();
+    // for the schemes that are not above, in the order to look
+    static final Map<String, String> SYSTEM_PREFIX_ICONS = new LinkedHashMap<>();
 
     static {
         ICONS.put("workflow", shape(rect(3, 3, 8, 8, 2), path("M7 11v4a2 2 0 0 0 2 2h4"), rect(13, 13, 8, 8, 2)));
@@ -85,6 +91,45 @@ final class RouteDiagramIcons {
                 path("M3 12A9 3 0 0 0 21 12")));
         ICONS.put("cloud", shape(path("M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z")));
         ICONS.put("link", shape(path("M9 17H7A5 5 0 0 1 7 7h2"), path("M15 7h2a5 5 0 1 1 0 10h-2"), line(8, 12, 16, 12)));
+        // messages: a stack of them, as an envelope is for mail
+        ICONS.put("layers", shape(
+                path("m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9"
+                     + "a1 1 0 0 0 0-1.83Z"),
+                path("m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"),
+                path("m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65")));
+        ICONS.put("message-square", shape(path("M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z")));
+        ICONS.put("bot", shape(path("M12 8V4H8"), rect(4, 8, 16, 12, 2), path("M2 14h2"), path("M20 14h2"),
+                path("M15 13v2"), path("M9 13v2")));
+        ICONS.put("server", shape(rect(2, 2, 20, 8, 2), rect(2, 14, 20, 8, 2), path("M6 6h.01"), path("M6 18h.01")));
+
+        systems("layers", "kafka kafka-share jms activemq activemq6 amqp sjms sjms2 spring-rabbitmq pulsar paho paho-mqtt5 "
+                          + "vertx-mqtt hivemq nats rocketmq iggy jt400 vertx xmpp cometd cometds aws2-sqs aws2-sns "
+                          + "aws2-kinesis aws2-kinesis-firehose aws2-ddbstream aws2-eventbridge google-pubsub "
+                          + "azure-servicebus azure-eventhubs azure-eventgrid azure-storage-queue hazelcast-queue "
+                          + "hazelcast-topic ignite-queue ignite-messaging");
+        systems("mail", "smtp smtps imap imaps pop3 pop3s aws2-ses google-mail google-mail-stream");
+        systems("message-square", "slack telegram whatsapp microsoft-teams twilio");
+        systems("folder", "file ftp ftps sftp mina-sftp scp smb file-watch google-drive dropbox box azure-files");
+        systems("globe", "http https platform-http rest rest-openapi rest-postman netty-http vertx-http undertow jetty "
+                         + "servlet cxf cxfrs spring-ws graphql grpc odata atmosphere-websocket vertx-websocket");
+        systems("database", "sql sql-stored jdbc spring-jdbc jpa hibernate jooq mybatis mybatis-bean mongodb "
+                            + "mongodb-gridfs cql couchdb couchbase arangodb influxdb influxdb2 clickhouse duckdb "
+                            + "pgevent pg-replication-slot pgvector milvus qdrant weaviate pinecone neo4j elasticsearch "
+                            + "elasticsearch-rest-client opensearch solr spring-redis infinispan aws2-ddb aws2-athena "
+                            + "aws2-timestream aws2-redshift-data azure-cosmosdb google-bigquery google-bigquery-sql "
+                            + "google-firestore");
+        systems("bot", "openai huggingface llm ibm-watsonx-ai google-vertexai a2a");
+        systems("clock", "timer scheduler quartz cron");
+        systems("link", "direct seda disruptor");
+        systems("cloud", "knative salesforce minio");
+        SYSTEM_PREFIX_ICONS.put("debezium-", "database");
+        SYSTEM_PREFIX_ICONS.put("langchain4j-", "bot");
+        SYSTEM_PREFIX_ICONS.put("spring-ai-", "bot");
+        SYSTEM_PREFIX_ICONS.put("aws-bedrock", "bot");
+        for (String cloud : List.of("aws", "azure-", "google-", "alibaba-", "hwcloud-", "ibm-", "kubernetes-", "openshift-",
+                "openstack-")) {
+            SYSTEM_PREFIX_ICONS.put(cloud, "cloud");
+        }
     }
 
     private RouteDiagramIcons() {
@@ -140,25 +185,37 @@ final class RouteDiagramIcons {
         if (type == null || colon <= 0 || !ENDPOINT_TYPES.contains(type)) {
             return null;
         }
-        String scheme = uri.substring(0, colon);
-        String name = switch (scheme) {
-            case "kafka", "jms", "activemq", "activemq6", "amqp", "sjms", "sjms2", "spring-rabbitmq", "pulsar",
-                    "paho", "paho-mqtt5", "nats", "aws2-sqs", "aws2-sns", "google-pubsub", "azure-servicebus", "smtp",
-                    "smtps", "imap", "imaps" ->
-                "mail";
-            case "file", "ftp", "ftps", "sftp", "smb" -> "folder";
-            case "http", "https", "platform-http", "rest", "rest-openapi", "netty-http", "vertx-http", "undertow",
-                    "jetty", "servlet", "cxf", "cxfrs", "graphql", "grpc" ->
-                "globe";
-            case "sql", "sql-stored", "jdbc", "jpa", "mybatis", "mongodb", "cql", "couchdb", "elasticsearch",
-                    "opensearch", "neo4j", "spring-redis" ->
-                "database";
-            case "timer", "scheduler", "quartz", "cron" -> "clock";
-            case "direct", "seda", "disruptor" -> "link";
-            default -> scheme.startsWith("aws") || scheme.startsWith("azure-") || scheme.startsWith("google-")
-                    ? "cloud" : null;
-        };
+        String name = systemIconName(uri.substring(0, colon));
         return name == null ? null : ICONS.get(name);
+    }
+
+    /**
+     * The icon of an external system, by the scheme of its URI: a neutral icon when the scheme has none of its own, or
+     * is not known.
+     */
+    static Shape systemIcon(String scheme) {
+        String name = scheme == null ? null : systemIconName(scheme);
+        return ICONS.get(name == null ? "server" : name);
+    }
+
+    /** The name of the icon for the kind of system that a scheme is for, or null. */
+    static String systemIconName(String scheme) {
+        String name = SYSTEM_ICONS.get(scheme);
+        if (name != null) {
+            return name;
+        }
+        for (Map.Entry<String, String> prefix : SYSTEM_PREFIX_ICONS.entrySet()) {
+            if (scheme.startsWith(prefix.getKey())) {
+                return prefix.getValue();
+            }
+        }
+        return null;
+    }
+
+    private static void systems(String icon, String schemes) {
+        for (String scheme : schemes.split(" ")) {
+            SYSTEM_ICONS.put(scheme, icon);
+        }
     }
 
     private static Shape shape(Shape... parts) {
