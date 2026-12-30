@@ -19,16 +19,18 @@ package org.apache.camel.example;
 import org.apache.camel.CamelContext;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.converter.jaxb.JaxbDataFormat;
+import org.apache.camel.foo.bar.PersonType;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The <tt>jaxb()</tt> and <tt>jaxb(boolean)</tt> methods of the Java DSL set no contextPath, and are for a contextPath
- * that is configured globally, such as with <tt>camel.dataformat.jaxb.contextPath</tt>.
+ * The {@code jaxb()} and {@code jaxb(boolean)} methods of the Java DSL set no contextPath, and are for a contextPath
+ * that is configured globally, such as with {@code camel.dataformat.jaxb.contextPath}.
  */
 class JaxbGlobalContextPathTest extends CamelTestSupport {
 
@@ -56,6 +58,14 @@ class JaxbGlobalContextPathTest extends CamelTestSupport {
         assertFalse(xml.contains("\n"), xml);
     }
 
+    @Test
+    void contextPathOfRouteWinsOverGlobalContextPath() {
+        // the global contextPath does not know this class
+        Object body = template.requestBody("direct:override", "<Person><firstName>Willem</firstName></Person>");
+
+        assertEquals("Willem", assertInstanceOf(PersonType.class, body).getFirstName());
+    }
+
     private static PurchaseOrder order() {
         PurchaseOrder order = new PurchaseOrder();
         order.setName("Beer");
@@ -71,6 +81,7 @@ class JaxbGlobalContextPathTest extends CamelTestSupport {
             public void configure() {
                 from("direct:unmarshal").unmarshal().jaxb();
                 from("direct:marshal").marshal().jaxb(false);
+                from("direct:override").unmarshal().jaxb("org.apache.camel.foo.bar");
             }
         };
     }

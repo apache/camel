@@ -230,7 +230,7 @@ Use `org.apache.camel.converter.jaxb.JaxbDataFormat` from `camel-jaxb`.
 The class `org.apache.camel.model.dataformat.JaxbDataFormat` has the same name, but it is the DSL model,
 and it has no constructor that takes a `JAXBContext`.
 
-[summary="camel.dataformat.jaxb.contextPath sets the classes for every jaxb data format; a route can then use jaxb() without a contextPath",summary-hash=e3d95c9b]
+[summary="camel.dataformat.jaxb.contextPath as the default of the routes; Java DSL jaxb() can leave contextPath out, XML and YAML cannot",summary-hash=d5ad3ccc]
 ==== For all the routes
 
 To use the same classes in all the routes, configure the `contextPath` once, for example in `application.properties`:
@@ -240,12 +240,9 @@ To use the same classes in all the routes, configure the `contextPath` once, for
 camel.dataformat.jaxb.contextPath = com.acme.model
 ----
 
-A route can then leave it out. A `contextPath` that is set in the route is used instead of this one.
+A route in the Java DSL can then leave it out. In XML and YAML, `contextPath` is a required option of `jaxb`.
 
-[tabs]
-====
-Java::
-+
+._Java-only: `jaxb()` without a `contextPath`_
 [source,java]
 ----
 from("direct:start")
@@ -253,33 +250,11 @@ from("direct:start")
     .to("mock:result");
 ----
 
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <unmarshal>
-    <jaxb/>
-  </unmarshal>
-  <to uri="mock:result"/>
-</route>
-----
+A `contextPath` that is set in the route is used instead of the global one. The other global options still apply to that
+route: when `contextPathIsClassName` is `true` globally, a route that uses a package must set it to `false`.
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - unmarshal:
-            jaxb: {}
-        - to:
-            uri: mock:result
-----
-====
+The global options are for the data formats that Camel creates from the DSL. They do not apply to an
+`org.apache.camel.converter.jaxb.JaxbDataFormat` that you create yourself.
 
 [summary="Jakarta XML Binding 4 reads only jakarta.xml.bind.annotation; javax.xml.bind classes must be migrated or regenerated",summary-hash=2bfe105c]
 ==== Jakarta annotations

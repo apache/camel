@@ -681,8 +681,8 @@ public class DataFormatClause<T extends ProcessorDefinition<?>> {
      * Uses the JAXB data format
      * <p>
      * This method sets no context path, so JAXB knows your classes only when the context path is configured globally,
-     * such as with <tt>camel.dataformat.jaxb.contextPath</tt>. Otherwise use {@link #jaxb(String)}, or
-     * <tt>dataFormat().jaxb()</tt> which has all the options.
+     * such as with {@code camel.dataformat.jaxb.contextPath}. Otherwise use {@link #jaxb(String)}, or
+     * {@code dataFormat().jaxb()} which has all the options.
      */
     public T jaxb() {
         return dataFormat(new JaxbDataFormat());
@@ -701,8 +701,8 @@ public class DataFormatClause<T extends ProcessorDefinition<?>> {
      * Uses the JAXB data format turning pretty printing on or off
      * <p>
      * This method sets no context path, so JAXB knows your classes only when the context path is configured globally,
-     * such as with <tt>camel.dataformat.jaxb.contextPath</tt>. Otherwise use {@link #jaxb(String)}, or
-     * <tt>dataFormat().jaxb()</tt> which has all the options.
+     * such as with {@code camel.dataformat.jaxb.contextPath}. Otherwise use {@code dataFormat().jaxb()}, which can set
+     * both the context path and pretty printing.
      *
      * @param prettyPrint turn pretty printing on or off
      */
