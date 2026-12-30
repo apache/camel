@@ -32,7 +32,8 @@ import org.jspecify.annotations.Nullable;
  * standard post processor. Injectors are registered through
  * {@link CamelBeanPostProcessor#addCamelBeanPostProjectInjector(CamelBeanPostProcessorInjector)}.
  * <p>
- * See <a href="https://camel.apache.org/manual/bean-injection.html">Bean Injection</a> in the Camel user manual.
+ * See <a href="https://camel.apache.org/manual/bean-integration.html#_using_beaninject">Bean Injection</a> in the Camel
+ * user manual.
  *
  * @see   CamelBeanPostProcessor
  * @since 3.16

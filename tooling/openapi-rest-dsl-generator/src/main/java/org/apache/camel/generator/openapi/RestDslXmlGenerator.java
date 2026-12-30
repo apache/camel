@@ -92,7 +92,7 @@ public class RestDslXmlGenerator extends RestDslGenerator<RestDslXmlGenerator> {
 
         boolean restConfig = restComponent != null || restContextPath != null || clientRequestValidation;
         if (restConfig) {
-            final Element configuration = document.createElement("restConfiguration");
+            final Element configuration = document.createElementNS(root.getNamespaceURI(), "restConfiguration");
             if (ObjectHelper.isNotEmpty(restComponent)) {
                 configuration.setAttribute("component", restComponent);
             }
@@ -106,6 +106,8 @@ public class RestDslXmlGenerator extends RestDslGenerator<RestDslXmlGenerator> {
                 configuration.setAttribute("clientRequestValidation", "true");
             }
             root.insertBefore(configuration, root.getFirstChild());
+            // rests can only have rest elements, camel can have the configuration too
+            document.renameNode(root, root.getNamespaceURI(), "camel");
         }
 
         final TransformerFactory transformerFactory = TransformerFactory.newInstance();

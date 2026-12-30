@@ -431,13 +431,15 @@ IdempotentRepository idempotent = new KeyValueIdempotentRepository(store);
 AggregationRepository aggregation = new KeyValueAggregationRepository(store);
 ----
 
-[summary="XML bean example: a RedisKeyValueRepository bean passed to a KeyValueIdempotentRepository constructor",summary-hash=e4a4fac5]
+[summary="XML bean example: a RedisKeyValueRepository bean passed to a KeyValueIdempotentRepository constructor",summary-hash=07698707]
 === XML / YAML DSL
 
 [source,xml]
 ----
 <bean name="kvStore" type="org.apache.camel.component.redis.RedisKeyValueRepository">
-    <property name="endpoint" value="localhost:6379"/>
+    <properties>
+        <property key="endpoint" value="localhost:6379"/>
+    </properties>
 </bean>
 
 <!-- Idempotent Consumer backed by Redis -->

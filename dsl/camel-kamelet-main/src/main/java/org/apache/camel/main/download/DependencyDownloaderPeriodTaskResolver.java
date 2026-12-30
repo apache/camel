@@ -16,6 +16,7 @@
  */
 package org.apache.camel.main.download;
 
+import java.util.Map;
 import java.util.Optional;
 
 import org.apache.camel.CamelContext;
@@ -26,6 +27,21 @@ import org.apache.camel.support.ResolverHelper;
 import org.apache.camel.util.ObjectHelper;
 
 public class DependencyDownloaderPeriodTaskResolver extends DefaultPeriodTaskResolver {
+
+    /**
+     * The JAR of each task that checks a vault for changed secrets. A task whose JAR is not on the classpath is not
+     * found, and the refresh is then not started, without an error.
+     */
+    static final Map<String, String> VAULT_REFRESH_ARTIFACTS = Map.of(
+            "aws-secret-refresh", "camel-aws-secrets-manager",
+            "azure-secret-refresh", "camel-azure-key-vault",
+            "cyberark-secret-refresh", "camel-cyberark-vault",
+            "gcp-secret-refresh", "camel-google-secret-manager",
+            "hashicorp-secret-refresh", "camel-hashicorp-vault",
+            "ibm-secret-refresh", "camel-ibm-secrets-manager",
+            "kubernetes-secret-refresh", "camel-kubernetes",
+            "kubernetes-configmaps-refresh", "camel-kubernetes",
+            "spring-config-refresh", "camel-spring-cloud-config");
 
     private final DependencyDownloader downloader;
     private final CamelContext camelContext;
@@ -80,16 +96,9 @@ public class DependencyDownloaderPeriodTaskResolver extends DefaultPeriodTaskRes
     }
 
     private void maybeDownload(String key) {
-        if ("aws-secret-refresh".equals(key)) {
-            downloadLoader("camel-aws-secrets-manager");
-        } else if ("gcp-secret-refresh".equals(key)) {
-            downloadLoader("camel-google-secret-manager");
-        } else if ("azure-secret-refresh".equals(key)) {
-            downloadLoader("camel-azure-key-vault");
-        } else if ("kubernetes-secret-refresh".equals(key)) {
-            downloadLoader("camel-kubernetes");
-        } else if ("kubernetes-configmaps-refresh".equals(key)) {
-            downloadLoader("camel-kubernetes");
+        String artifactId = VAULT_REFRESH_ARTIFACTS.get(key);
+        if (artifactId != null) {
+            downloadLoader(artifactId);
         }
     }
 
@@ -106,8 +115,7 @@ public class DependencyDownloaderPeriodTaskResolver extends DefaultPeriodTaskRes
 
     private boolean skip(String key) {
         // skip all vault refresh during export as they will attempt to connect to remote system
-        return "aws-secret-refresh".equals(key) || "gcp-secret-refresh".equals(key) || "azure-secret-refresh".equals(key)
-                || "kubernetes-secret-refresh".equals(key) || "kubernetes-configmaps-refresh".equals(key);
+        return VAULT_REFRESH_ARTIFACTS.containsKey(key);
     }
 
 }

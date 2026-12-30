@@ -44,17 +44,14 @@ an XML schema for the IDE. Teams used to XML.
 | It needs Spring. For XML routes without Spring XML files, use the XML DSL.
 |===
 
-[summary="Links: CamelContext, Routes, RouteBuilder, LambdaRouteBuilder, Endpoint, Component, DataFormat and Language DSLs, Route Template, Route Reload",summary-hash=617753ee]
+[summary="Links: CamelContext, Routes, Java DSL, Endpoint DSL, type-safe builders, Route Template, Route Reload",summary-hash=da77d6ac]
 == See Also
 
 * xref:camelcontext.adoc[CamelContext] the main entry for Camel is the `CamelContext`
 * xref:routes.adoc[Routes] for general information about a Camel route
-* xref:route-builder.adoc[RouteBuilder] for creating routes using the Java DSL style.
-* xref:lambda-route-builder.adoc[LambdaRouteBuilder] for creating routes using Java lambda style.
+* xref:java-dsl.adoc[Java DSL] for creating routes with a `RouteBuilder`, or in Java lambda style.
 * xref:Endpoint-dsl.adoc[Endpoint DSL] for creating routes using type-safe Camel endpoints in Java.
-* xref:component-dsl.adoc[Component DSL] for type-safe Camel components in Java.
-* xref:dataformat-dsl.adoc[DataFormat DSL] for type-safe Camel data formats in Java.
-* xref:language-dsl.adoc[Language DSL] for type-safe Camel languages in Java.
+* xref:java-dsl-builders.adoc[Type-Safe Builders] for components, data formats and languages in Java.
 * xref:java-dsl-model-writer.adoc[Java DSL Model Writer] for writing routes as Java DSL source code.
 * xref:route-template.adoc[Route Template] for creating reusable route templates.
 * xref:route-diagram.adoc[Route Diagram] for generating visual route diagrams for documentation purposes.

@@ -59,13 +59,12 @@ exchange itself over the wire. See options below.
 [summary="Custom codecs, the consumer reply, IoSession headers, Mina filters, and SSL/TLS",summary-hash=e3b0c442]
 == Usage
 
-[summary="Register your own codec in the registry and reference its bean ID with the codec option; HL7 as an example",summary-hash=0213dd03]
+[summary="Register your own codec in the registry and reference its bean ID with the codec option; HL7 as an example",summary-hash=851074df]
 === Using a custom codec
 
 See the Mina how to write your own codec. To use your custom codec with
 `camel-mina`, you should register your codec in the
-Registry; for example, by creating a bean in the
-Spring XML file. Then use the `codec` option to specify the bean ID of
+Registry, for example as a bean in an XML or YAML file. Then use the `codec` option to specify the bean ID of
 your codec. See xref:dataformats:hl7-dataformat.adoc[HL7] that has a custom codec.
 
 [summary="sync=true reply, textline String conversion, objectCodecPattern for byte[] replies, StreamCorruptedException, noReplyLogLevel, disconnectOnNoReply",summary-hash=37abcc6b]
@@ -207,10 +206,10 @@ String response = (String)template.requestBody("mina:tcp://localhost:" + port2 +
 assertEquals("Bye World", response);
 ----
 
-[summary="TCP server on port 5555 with textline that calls the myTCPOrderHandler bean for the reply; Java, XML, YAML and the handler method",summary-hash=91cec5f2]
-=== Example with Spring DSL
+[[_example_with_spring_dsl]]
+[summary="TCP server on port 5555 with textline that calls the myTCPOrderHandler bean for the reply; Java, XML, YAML and the handler method",summary-hash=e7256290]
+=== A TCP server
 
-Spring DSL can also be used for xref:mina-component.adoc[MINA].
 In the sample below, we expose a TCP server on port 5555:
 
 [tabs]

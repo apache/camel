@@ -197,9 +197,9 @@ for dependency injection.
 When using Quarkus, you can use CDI annotations such as `@Inject` and `@Named`
 for dependency injection.
 
-[summary="Links to Bean Injection and Bean Integration",summary-hash=e53baa7e]
+[summary="Links to Bean Injection and Bean Integration",summary-hash=f7267a30]
 == More Information
 
-See xref:bean-injection.adoc[Bean Injection] and xref:bean-integration.adoc[Bean Integration]
+See xref:bean-integration.adoc[Bean Integration]
 for more details on working with Beans in Camel.
 
