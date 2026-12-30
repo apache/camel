@@ -12,7 +12,7 @@ On *cache hit* (key found), the cached value is set as the message body and the 
 On *cache miss*, the nested steps execute normally and the resulting message body is stored in the cache for subsequent
 requests with the same key.
 
-[summary="Cache components (caffeine, ehcache, jcache, infinispan) for explicit GET/PUT vs the cache EIP block, like Spring Cacheable; Java, XML, YAML",summary-hash=bf2d4975]
+[summary="Cache components (caffeine, ehcache, jcache, infinispan) for explicit GET/PUT vs the cache EIP block, like Spring Cacheable; Java, XML, YAML",summary-hash=d29b2684]
 == Cache EIP vs Cache Components
 
 Camel includes several cache *components* (`camel-caffeine`, `camel-ehcache`, `camel-jcache`, `camel-infinispan`, etc.)
@@ -84,8 +84,8 @@ XML::
 ----
 
 YAML::
-+
 // yaml-validator: skip
++
 [source,yaml]
 ----
 # Without Cache EIP: manual plumbing, tied to one cache technology
