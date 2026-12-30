@@ -106,25 +106,7 @@ final class RecordForm {
 
     private void folderOfRoute() {
         if (folderFollows && !routes.isEmpty()) {
-            folder = FormHelper.field(newFolder(directory, routes.get(route)));
-        }
-    }
-
-    /** A folder named after the route that has no messages yet: recordings/orders, else recordings/orders-2. */
-    static String newFolder(Path directory, String route) {
-        String base = ReplayForm.RECORDINGS + "/" + route.replaceAll("[^\\w.-]", "-");
-        String answer = base;
-        for (int i = 2; i <= MessageRecording.MAX_COUNT && hasMessages(directory.resolve(answer)); i++) {
-            answer = base + "-" + i;
-        }
-        return answer;
-    }
-
-    private static boolean hasMessages(Path folder) {
-        try {
-            return MessageRecording.hasMessages(folder);
-        } catch (IOException e) {
-            return false;
+            folder = FormHelper.field(MessageRecording.newFolder(directory, routes.get(route)));
         }
     }
 

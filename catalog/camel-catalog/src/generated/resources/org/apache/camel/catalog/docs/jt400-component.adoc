@@ -7,29 +7,15 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
 
 The JT400 component allows you to exchange messages with an IBM i system
 using data queues, message queues, or program call. IBM i is the
 replacement for AS/400 and iSeries servers.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-jt400</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="jt400 URIs for .DTAQ data queues, .MSGQ message queues, .PGM programs and .SRVPGM service programs; userID, password=RAW(), user info; options",summary-hash=2c2fed07]
+[summary="jt400 URIs for .DTAQ data queues, .MSGQ message queues, .PGM programs and .SRVPGM service programs; userID, password=RAW(), user info; options",summary-hash=4197b45e]
 == URI format
 
 To send or receive data from a data queue
@@ -64,6 +50,8 @@ when it has characters such as `&` or `+`, so it is used as is:
 ----
 jt400://mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ?userID=bob&password=RAW(secret)
 ----
+
+include::partial$component-options-links.adoc[]
 
 They can also be given in the user info before the system name, as in
 `jt400://bob:secret@mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ`, or mixed, as in

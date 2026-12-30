@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,messaging
 //Manually maintained attributes
 :group: Azure
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: azure event-hubs
 
 The Azure Event Hubs component provides the capability to produce and consume events with https://azure.microsoft.com/en-us/services/event-hubs/[Azure Event Hubs] using the https://en.wikipedia.org/wiki/Advanced_Message_Queuing_Protocol[AMQP protocol].
 Azure EventHubs is a highly scalable publish-subscribe service that can ingest millions of events per second and stream them to multiple consumers.
@@ -22,26 +20,17 @@ Azure EventHubs is a highly scalable publish-subscribe service that can ingest m
 You must have a valid Microsoft Azure Event Hubs account. More information is available at the
 https://docs.microsoft.com/azure/[Azure Documentation Portal].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-azure-eventhubs</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="azure-eventhubs://namespace/eventHubName URI; connectionString makes namespace and eventHubName unneeded; tables of options and headers",summary-hash=395d1ad8]
+[summary="azure-eventhubs://namespace/eventHubName URI; connectionString makes namespace and eventHubName unneeded; tables of options and headers",summary-hash=d1e41a79]
 == URI Format
 
 [source,text]
 ----
 azure-eventhubs://[namespace/eventHubName][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 When providing a `connectionString`, the `namespace` and `eventHubName` options are not required as they are already included
 in the `connectionString`

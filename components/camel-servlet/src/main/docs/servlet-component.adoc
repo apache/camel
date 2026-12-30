@@ -7,28 +7,13 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: http
 
 The Servlet component provides HTTP-based
 endpoints for consuming HTTP requests that arrive at
 an HTTP endpoint that is bound to a published Servlet.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-servlet</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
+include::partial$component-facts.adoc[]
 
 [NOTE]
 ====
@@ -45,13 +30,14 @@ Stream caching or convert the message body to
 a `String` which is safe to be read multiple times.
 ====
 
-[summary="The servlet://relative_path URI; the tables of component and endpoint options and headers",summary-hash=f9f31858]
+[summary="The servlet://relative_path URI; the tables of component and endpoint options and headers",summary-hash=3c193211]
 == URI format
 
 ----
 servlet://relative_path[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="oauthProfile validates Bearer tokens via OAuthTokenValidationFactory; 401, 400, 503; CamelOAuthTokenValidationResult; avoid with container security",summary-hash=501e5930]
 == OAuth Bearer token validation

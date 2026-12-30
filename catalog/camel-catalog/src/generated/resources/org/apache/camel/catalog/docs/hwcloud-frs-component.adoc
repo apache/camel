@@ -7,35 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,messaging
 //Manually maintained attributes
 :group: Huawei Cloud
 
-*Since Camel {since}*
-
-*{component-header}*
-
 Huawei Cloud Face Recognition Service component allows you to integrate with https://support.huaweicloud.com/intl/en-us/productdesc-face/face_01_0001.html[Face Recognition Service] provided by Huawei Cloud.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-huaweicloud-frs</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="hwcloud-frs:operation; options and headers tables; use RAW() for imageBase64 and videoBase64 values",summary-hash=269adbf6]
+[summary="hwcloud-frs:operation; options and headers tables; use RAW() for imageBase64 and videoBase64 values",summary-hash=52263203]
 == URI format
 
 [source,text]
 ------------------------
 hwcloud-frs:operation[?options]
 ------------------------
+
+include::partial$component-options-links.adoc[]
 
 [NOTE]
 ====

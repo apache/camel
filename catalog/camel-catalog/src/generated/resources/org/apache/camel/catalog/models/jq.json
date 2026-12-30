@@ -6,7 +6,7 @@
     "description": "Evaluates a JQ expression against a JSON message body",
     "deprecated": false,
     "firstVersion": "3.18.0",
-    "label": "language,json",
+    "label": "language,json,transformation",
     "javaType": "org.apache.camel.model.language.JqExpression",
     "abstract": false,
     "input": false,

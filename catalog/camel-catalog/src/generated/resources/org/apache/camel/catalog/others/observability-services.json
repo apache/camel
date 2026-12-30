@@ -6,6 +6,7 @@
     "description": "Turn on health checks, Prometheus metrics and OpenTelemetry tracing with preset settings, served on the management port (default 9876) at \/observe\/health and \/observe\/metrics",
     "deprecated": false,
     "firstVersion": "4.9.0",
+    "label": "monitoring",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
     "artifactId": "camel-observability-services",

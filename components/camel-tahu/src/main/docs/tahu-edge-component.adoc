@@ -7,14 +7,14 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: messaging,iot,monitoring
 //Manually maintained attributes
 :group: Tahu
+:infra: hive-mq sparkplug
 
-*Since Camel {since}*
+include::partial$component-facts.adoc[]
 
-*{component-header}*
-
-[summary="tahu-edge://groupId/edgeNodeId for Edge Nodes (clientId, primaryHostId, deviceIds) and tahu-edge://groupId/edgeNodeId/deviceId for Devices",summary-hash=7fdebb75]
+[summary="tahu-edge://groupId/edgeNodeId for Edge Nodes (clientId, primaryHostId, deviceIds) and tahu-edge://groupId/edgeNodeId/deviceId for Devices",summary-hash=60501e54]
 == URI format
 
 Tahu Edge Nodes and Devices use the same URI scheme and Tahu Edge Component and Endpoint.
@@ -23,6 +23,8 @@ Tahu Edge Nodes and Devices use the same URI scheme and Tahu Edge Component and 
 -----
 tahu-edge://groupId/edgeNodeId?options
 -----
+
+include::partial$component-options-links.adoc[]
 
 .Edge Node Producer for Group 'Basic' and Edge Node 'EdgeNode' using MQTT Client ID 'EdgeClient1' connecting to Host Application 'BasicHostApp'
 [caption="Example: "]

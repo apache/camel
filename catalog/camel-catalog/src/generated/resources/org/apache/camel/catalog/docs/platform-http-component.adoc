@@ -7,25 +7,14 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: http
 
 The Platform HTTP is used to allow Camel to use the existing HTTP server from the runtime.
 For example, when running Camel on Spring Boot, Quarkus, or other runtimes.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-platform-http</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-options-links.adoc[]
 
 [summary="Platform HTTP provider per runtime, OAuth Bearer token validation, reverse and path prefix proxies, contract-first unmatched requests, file uploads",summary-hash=e3b0c442]
 == Usage

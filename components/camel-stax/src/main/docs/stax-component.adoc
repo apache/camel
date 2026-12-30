@@ -7,35 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation
 
 The StAX component allows messages to be processed through a SAX
 http://download.oracle.com/javase/6/docs/api/org/xml/sax/ContentHandler.html[ContentHandler]. +
 Another feature of this component is to allow iterating over JAXB
 records using StAX, for example, using the xref:eips:split-eip.adoc[Split EIP].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-stax</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="stax:content-handler-class, or stax:#myHandler looked up per message; a singleton bean is shared by concurrent messages, use prototype scope",summary-hash=50f64286]
+[summary="stax:content-handler-class, or stax:#myHandler looked up per message; a singleton bean is shared by concurrent messages, use prototype scope",summary-hash=956ba422]
 == URI format
 
 ----
 stax:content-handler-class
 ----
+
+include::partial$component-options-links.adoc[]
 
 example:
 

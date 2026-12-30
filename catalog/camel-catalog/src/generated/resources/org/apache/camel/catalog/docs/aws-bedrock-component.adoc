@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai,cloud
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AWS2 Bedrock component supports invoking a supported LLM model from
 https://aws.amazon.com/bedrock/[AWS Bedrock] service.
@@ -23,18 +20,16 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Bedrock. More information is available at
 https://aws.amazon.com/bedrock/[Amazon Bedrock].
 
+include::partial$component-facts.adoc[]
 
-[summary="aws-bedrock://label URI; the tables of options and headers; required bedrockRuntimeClient, bedrockRuntimeAsyncClient or accessKey and secretKey",summary-hash=b5146c4f]
+[summary="aws-bedrock://label URI; the tables of options and headers; required bedrockRuntimeClient, bedrockRuntimeAsyncClient or accessKey and secretKey",summary-hash=88d65ba4]
 == URI Format
 
 ----
 aws-bedrock://label[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 Required Bedrock component options
 
@@ -351,31 +346,13 @@ Guardrails work with all models that support the Converse API:
 - Mistral AI models
 - Cohere Command R models
 
-[summary="Links to Supported Models (models with JSON request schemas) and Examples (text, image, embeddings, streaming, conversation, guardrails)",summary-hash=65bdef6d]
+[summary="Links to Supported Models (models with JSON request schemas) and Examples (text, image, embeddings, streaming, conversation, guardrails)",summary-hash=4b9cad8c]
 == Sub-Pages
 
 For more details on specific features, see:
 
 * xref:others:aws-bedrock-models.adoc[Supported Models] - Complete list of supported AWS Bedrock models with JSON request schemas
 * xref:others:aws-bedrock-examples.adoc[Examples] - Producer examples for text, image, embeddings, streaming, conversation, and guardrails
-
-[summary="The camel-aws-bedrock Maven dependency",summary-hash=7dba5a62]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws-bedrock</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

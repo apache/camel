@@ -7,26 +7,14 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cache,clustering
 
 The Caffeine Cache component enables you to perform caching operations using
 the simple cache from Caffeine.
 
-Maven users will need to add the following dependency to
-their `pom.xml` for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-caffeine</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
+include::partial$component-options-links.adoc[]
 
 -----------------------------
 caffeine-cache://cacheName[?options]

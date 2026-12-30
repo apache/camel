@@ -7,24 +7,24 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: database,ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: pgvector
 
 The PGVector Component provides support for interacting with https://github.com/pgvector/pgvector[pgvector],
 the open-source vector similarity search extension for PostgreSQL.
 
-include::partial$maven-dependencies.adoc[]
+include::partial$component-facts.adoc[]
 
-[summary="pgvector:collection URI, where the collection is the name of the PostgreSQL table that stores the vectors",summary-hash=ecf82fd5]
+[summary="pgvector:collection URI, where the collection is the name of the PostgreSQL table that stores the vectors",summary-hash=adb92948]
 == URI format
 
 ----
 pgvector:collection[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *collection* represents the table name used to store vectors in the PostgreSQL database.
 

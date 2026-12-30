@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
+:category: database
 //Manually maintained attributes
 :group: Debezium
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Debezium MySQL component is wrapper around https://debezium.io/[Debezium] using https://debezium.io/documentation/reference/1.9/development/engine.html[Debezium Engine], which enables Change Data Capture from MySQL database using Debezium without the need for Kafka or Kafka Connect.
 
@@ -50,25 +47,16 @@ until it runs, or the route is stopped. Each failure is reported to the exceptio
 `DOWN` until the new engine polls. An error while the route starts still fails the start.
 ====
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-debezium-mysql</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="debezium-mysql:name URI; add the mysql-connector-j dependency (the Camel CLI downloads it); options and headers tables; Debezium property links",summary-hash=d6f9cc2d]
+[summary="debezium-mysql:name URI; add the mysql-connector-j dependency (the Camel CLI downloads it); options and headers tables; Debezium property links",summary-hash=cc87b092]
 == URI format
 
 ----
 debezium-mysql:name[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [NOTE]
 ====

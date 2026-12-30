@@ -7,31 +7,18 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: database
 //Manually maintained attributes
 :group: Spring
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Spring JDBC component is an extension of the JDBC component with one additional feature
 to integrate with Spring Transaction Manager.
 
 NOTE: For general use of this component, see the xref:jdbc-component.adoc[JDBC Component].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-spring-jdbc</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
+include::partial$component-options-links.adoc[]
 
 [summary="Body is the SQL as with JDBC; DataSourceUtils joins the Spring transaction, auto-commit untouched whatever resetAutoCommit; YAML example",summary-hash=8dff77b4]
 == Usage

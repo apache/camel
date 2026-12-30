@@ -7,10 +7,9 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: security
+//Manually maintained attributes
+:infra: opa
 
 The OPA component turns a Camel route into a Policy Enforcement Point (PEP) in front of
 https://www.openpolicyagent.org/[Open Policy Agent], the CNCF policy engine whose policies are written in Rego.
@@ -20,24 +19,16 @@ decision is recorded on the Exchange.
 This keeps authorization *out* of the route: the rules live in Rego and can be updated, versioned and tested
 independently of the integration, instead of being hand-coded in a processor.
 
-Maven users will need to add the following dependency to their `pom.xml`.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-opa</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="opa:policyPath names the Rego rule head relative to the data document (authz/orders/allow); the tables of options and headers",summary-hash=21e792cf]
+[summary="opa:policyPath names the Rego rule head relative to the data document (authz/orders/allow); the tables of options and headers",summary-hash=7ed8266c]
 == URI Format
 
 ------------------------------------------------------------
 opa:policyPath[?options]
 ------------------------------------------------------------
+
+include::partial$component-options-links.adoc[]
 
 Where `policyPath` is the path of the Rego rule head to evaluate, relative to the OPA data document. For a rule
 named `allow` in a policy declaring `package authz.orders`, the path is `authz/orders/allow`, which OPA serves at

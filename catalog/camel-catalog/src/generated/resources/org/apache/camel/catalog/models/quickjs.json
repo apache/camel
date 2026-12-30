@@ -6,7 +6,7 @@
     "description": "Evaluates a JavaScript expression using QuickJS4J",
     "deprecated": false,
     "firstVersion": "4.23.0",
-    "label": "language,javascript",
+    "label": "language,javascript,script",
     "javaType": "org.apache.camel.model.language.QuickjsExpression",
     "abstract": false,
     "input": false,

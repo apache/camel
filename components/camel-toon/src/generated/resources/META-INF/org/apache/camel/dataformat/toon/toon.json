@@ -6,7 +6,7 @@
     "description": "Marshal JSON-compatible Java values to TOON (Token-Oriented Object Notation) and unmarshal TOON back to Java objects.",
     "deprecated": false,
     "firstVersion": "4.23.0",
-    "label": "dataformat,transformation,json",
+    "label": "dataformat,transformation,json,ai",
     "javaType": "org.apache.camel.dataformat.toon.ToonDataFormat",
     "supportLevel": "Preview",
     "groupId": "org.apache.camel",

@@ -519,9 +519,9 @@ public interface JGroupsEndpointBuilderFactory {
         public static final JGroupsHeaderNameBuilder INSTANCE = new JGroupsHeaderNameBuilder();
 
         /**
-         * The org.jgroups.Address of the JChannel of the endpoint, that is the
-         * address of this member in the cluster. The consumer sets it on each
-         * message and each org.jgroups.View it routes.
+         * The `org.jgroups.Address` of the JChannel of the endpoint, that is
+         * the address of this member in the cluster. The consumer sets it on
+         * each message and each `org.jgroups.View` it routes.
          * 
          * The option is a: {@code org.jgroups.Address} type.
          * 
@@ -533,12 +533,12 @@ public interface JGroupsEndpointBuilderFactory {
             return "CamelJGroupsChannelAddress";
         }
         /**
-         * Consumer*: The destination org.jgroups.Address of the received
-         * message (Message.getDest()): null for a message sent to the whole
+         * Consumer*: The destination `org.jgroups.Address` of the received
+         * message (`Message.getDest()`): null for a message sent to the whole
          * cluster, the address of this member for a message sent to it only.
-         * *Producer*: The org.jgroups.Address of the one member to send the
+         * *Producer*: The `org.jgroups.Address` of the one member to send the
          * message to; if not set, the message is sent to all the members of the
-         * cluster. A value that is not an org.jgroups.Address fails the
+         * cluster. A value that is not an `org.jgroups.Address` fails the
          * exchange.
          * 
          * The option is a: {@code org.jgroups.Address} type.
@@ -551,11 +551,11 @@ public interface JGroupsEndpointBuilderFactory {
             return "CamelJGroupsDest";
         }
         /**
-         * Consumer*: The org.jgroups.Address of the member that sent the
-         * received message (Message.getSrc()). *Producer*: The source
-         * org.jgroups.Address to set on the message to send; if not set,
+         * Consumer*: The `org.jgroups.Address` of the member that sent the
+         * received message (`Message.getSrc()`). *Producer*: The source
+         * `org.jgroups.Address` to set on the message to send; if not set,
          * JGroups sets the address of this member. A value that is not an
-         * org.jgroups.Address fails the exchange.
+         * `org.jgroups.Address` fails the exchange.
          * 
          * The option is a: {@code org.jgroups.Address} type.
          * 
@@ -567,8 +567,8 @@ public interface JGroupsEndpointBuilderFactory {
             return "CamelJGroupsSrc";
         }
         /**
-         * The original org.jgroups.Message instance from which the body of the
-         * consumed message has been extracted.
+         * The original `org.jgroups.Message` instance from which the body of
+         * the consumed message has been extracted.
          * 
          * The option is a: {@code org.jgroups.Message} type.
          * 

@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: networking,messaging
 
 The Cometd component is a transport mechanism for working with the
 http://www.mortbay.org/jetty[jetty] implementation of the
@@ -19,25 +16,16 @@ protocol]. +
  Using this component in combination with the dojo toolkit library, it's
 possible to push Camel messages directly into the browser using an AJAX-based mechanism.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-cometd</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="cometd://host:port/channelName, cometds: for SSL; the channel is a topic to subscribe to; tables of options and headers",summary-hash=7f475a6f]
+[summary="cometd://host:port/channelName, cometds: for SSL; the channel is a topic to subscribe to; tables of options and headers",summary-hash=01425b79]
 == URI format
 
 ----------------------------------------
 cometd://host:port/channelName[?options]
 ----------------------------------------
+
+include::partial$component-options-links.adoc[]
 
 The *channelName* represents a topic that can be subscribed to by the
 Camel endpoints.

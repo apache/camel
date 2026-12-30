@@ -7,34 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: clustering,messaging
 
 http://www.jgroups.org[JGroups] is a toolkit for reliable multicast
 communication. The *jgroups:* component provides exchange of messages
 between Camel infrastructure and http://jgroups.org[JGroups] clusters.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-jgroups</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.y.z</version>
-</dependency>
-----
-
-[summary="The jgroups:clusterName URI; the tables of component options, endpoint options and headers",summary-hash=c7de7aff]
+[summary="The jgroups:clusterName URI; the tables of component options, endpoint options and headers",summary-hash=1c40ba8b]
 == URI format
 
 ----
 jgroups:clusterName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *clusterName* represents the name of the JGroups cluster, the
 component should connect to.

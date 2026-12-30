@@ -7,19 +7,20 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: workflow
 
 Used for communicating with a remote Bonita BPM process engine.
 
-[summary="The bonita://operation URI, where operation is the action on Bonita; tables of options and headers",summary-hash=c26a2ae3]
+include::partial$component-facts.adoc[]
+
+[summary="The bonita://operation URI, where operation is the action on Bonita; tables of options and headers",summary-hash=2f394e4b]
 == URI format
 
 ------------------------------
 bonita://[operation]?[options]
 ------------------------------
+
+include::partial$component-options-links.adoc[]
 
 Where *operation* is the specific action to perform on Bonita.
 
@@ -57,7 +58,7 @@ from("direct:start")
 ----
 
 
-[summary="startCase with hostname, port, processName, username and password in Java, XML and YAML",summary-hash=c677ffe3]
+[summary="startCase with hostname, port, processName, username and password in Java, XML and YAML",summary-hash=4b3f9ccb]
 == Examples
 
 The following example starts a new case in Bonita:
@@ -99,25 +100,6 @@ YAML::
               password: install
 ----
 ====
-
-[summary="The camel-bonita Maven dependency for pom.xml",summary-hash=355b05b4]
-== Dependencies
-
-To use Bonita in your Camel routes, you need to add a dependency on
-*camel-bonita*, which implements the component.
-
-If you use Maven, you can add the following to your pom.xml,
-substituting the version number for the latest and greatest release (see
-the download page for the latest versions).
-
-[source,xml]
--------------------------------------
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-bonita</artifactId>
-  <version>x.x.x</version>
-</dependency>
--------------------------------------
 
 // component options: START
 include::partial$component-configure-options.adoc[]

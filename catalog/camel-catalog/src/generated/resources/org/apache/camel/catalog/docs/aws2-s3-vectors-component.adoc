@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,ai
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AWS S3 Vectors component stores and queries vector embeddings using https://aws.amazon.com/s3/features/vectors/[Amazon S3 Vectors].
 
@@ -20,12 +17,16 @@ Prerequisites
 
 You need an AWS account with access to S3 Vectors. See https://aws.amazon.com/s3/features/vectors/[Amazon S3 Vectors].
 
-[summary="The aws2-s3-vectors URI names the vector bucket; the tables of component options, endpoint options and headers",summary-hash=003284d9]
+include::partial$component-facts.adoc[]
+
+[summary="The aws2-s3-vectors URI names the vector bucket; the tables of component options, endpoint options and headers",summary-hash=e97ad1a6]
 == URI Format
 
 ------------------------------
 aws2-s3-vectors://vectorBucketName[?options]
 ------------------------------
+
+include::partial$component-options-links.adoc[]
 
 You can append query options to the URI:
 
@@ -287,7 +288,7 @@ YAML::
 ----
 ====
 
-[summary="createVectorIndex with the CamelAwsS3VectorsVectorDimensions, DataType (float32) and DistanceMetric (cosine) headers, in Java and YAML",summary-hash=d60c312e]
+[summary="createVectorIndex with the CamelAwsS3VectorsVectorDimensions, DataType (float32) and DistanceMetric (cosine) headers, in Java and YAML",summary-hash=fb574107]
 === Create Index
 
 [tabs]
@@ -327,25 +328,6 @@ YAML::
               vectorIndexName: my-index
 ----
 ====
-
-[summary="The Maven dependency camel-aws2-s3-vectors for pom.xml, with the same version as Camel core",summary-hash=2a155571]
-== Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-s3-vectors</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-where `x.x.x` is the version number of the latest Camel release.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

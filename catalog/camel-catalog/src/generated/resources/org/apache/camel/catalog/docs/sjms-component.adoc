@@ -7,33 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
+//Manually maintained attributes
+:infra: artemis
 
 The Simple JMS Component is a JMS component that only uses JMS APIs
 and no third-party framework such as Spring JMS.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-sjms</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="sjms:[queue:|topic:]destinationName URI; queue by default, topic: prefix required for topics; the tables of options and headers",summary-hash=24385d6a]
+[summary="sjms:[queue:|topic:]destinationName URI; queue by default, topic: prefix required for topics; the tables of options and headers",summary-hash=a1758485]
 == URI format
 
 ----
 sjms:[queue:|topic:]destinationName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `destinationName` is a JMS queue or topic name. By default, the
 `destinationName` is interpreted as a queue name. For example, to

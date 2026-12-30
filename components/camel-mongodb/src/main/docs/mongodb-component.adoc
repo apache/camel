@@ -7,10 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database
+//Manually maintained attributes
+:infra: mongodb
 
 According to Wikipedia: "NoSQL is a movement promoting a loosely defined
 class of non-relational data stores that break with a long history of
@@ -42,20 +41,9 @@ Otherwise, visit http://www.mongodb.org/[http://www.mongodb.org/].
 The MongoDB Camel component uses the MongoDB Java Driver 5.x.
 ====
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-mongodb</artifactId>
-    <version>x.y.z</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="mongodb URI with a connectionBean, hosts or connectionUriString; client lookup order; path is a bean name; endpoint-owned client pools",summary-hash=94423a18]
+[summary="mongodb URI with a connectionBean, hosts or connectionUriString; client lookup order; path is a bean name; endpoint-owned client pools",summary-hash=da2b21b3]
 == URI formats
 
 ----
@@ -63,6 +51,8 @@ mongodb:connectionBean?database=databaseName&collection=collectionName&operation
 mongodb:dummy?hosts=hostnames&database=databaseName&collection=collectionName&operation=operationName[&moreOptions...]
 mongodb:dummy?connectionUriString=RAW(mongodb://host:port)&database=databaseName&collection=collectionName&operation=operationName[&moreOptions...]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The endpoint uses the first client it finds in this order:
 

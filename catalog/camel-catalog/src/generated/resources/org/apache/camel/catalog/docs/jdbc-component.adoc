@@ -7,10 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database
+//Manually maintained attributes
+:infra: postgres
 
 The JDBC component enables you to access databases through JDBC, where
 SQL queries (SELECT) and operations (INSERT, UPDATE, etc.) are sent in
@@ -21,29 +20,19 @@ spring-jdbc.
 NOTE: When you use Spring and need to support Spring Transactions,
 use the xref:spring-jdbc-component.adoc[Spring JDBC Component] instead of this one.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-jdbc</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 This component can only be used to define producer endpoints, which
 means that you cannot use the JDBC component in a `from()` statement.
 
-[summary="The jdbc:dataSourceName URI; the tables of component and endpoint options and headers",summary-hash=dc00d25f]
+[summary="The jdbc:dataSourceName URI; the tables of component and endpoint options and headers",summary-hash=61eb7b4c]
 == URI format
 
 ----
 jdbc:dataSourceName[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="Producer details: result types, generated keys, named and ? parameters, database timeouts",summary-hash=e3b0c442]
 == Usage

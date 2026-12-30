@@ -8,22 +8,23 @@
 :tabs-sync-option:
 :component-header: Only producer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,validation
 
 The Validation component performs XML validation of the message body
 using the JAXP Validation API and based on any of the supported XML
 schema languages, which defaults to http://www.w3.org/XML/Schema[XML
 Schema].
 
-[summary="validator: with an XSD on the classpath, a file system path or a remote URL; provided in camel-core; the tables of options and headers",summary-hash=2c5d1810]
+include::partial$component-facts.adoc[]
+
+[summary="validator: with an XSD on the classpath, a file system path or a remote URL; provided in camel-core; the tables of options and headers",summary-hash=faeba4b5]
 == URI format
 
 ----
 validator:someLocalOrRemoteResource
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *someLocalOrRemoteResource* is some URL to a local resource on the
 classpath or a full URL to a remote resource or resource on the file

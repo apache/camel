@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud,saas
 
 This component supports producer and consumer endpoints to communicate
 with Salesforce using Java DTOs. There is a companion <<MavenPlugin,maven plugin>> that
@@ -22,6 +19,8 @@ Developers wishing to contribute to the component are instructed
 to look at the https://github.com/apache/camel/tree/main/components/camel-salesforce/camel-salesforce-component/README.md[README.md] file on instructions on how to get started and
 set up your environment for running integration tests.
 ====
+
+include::partial$component-facts.adoc[]
 
 [summary="Steps: free developer org, Connected App with OAuth scopes, consumer key and secret, camel-salesforce dependency, DTOs, routes",summary-hash=f8b9aa1d]
 == Getting Started
@@ -147,7 +146,7 @@ Only producers support it: the `subscribe` and `pubSubSubscribe` consumers fail 
 [summary="Consumer and producer URI format, and operation parameters supplied as CamelSalesforce message headers",summary-hash=e3b0c442]
 === General Usage
 
-[summary="salesforce:subscribe:topic for consumers, salesforce:operationName for producers; upsertSObject with sObjectIdName example",summary-hash=e02bf847]
+[summary="salesforce:subscribe:topic for consumers, salesforce:operationName for producers; upsertSObject with sObjectIdName example",summary-hash=4fbd73d1]
 ==== URI format
 
 When used as a consumer, receiving streaming events, the URI scheme is:
@@ -162,6 +161,8 @@ scheme is:
 ----
 salesforce:operationName?options
 ----
+
+include::partial$component-options-links.adoc[]
 
 As a general example on using the operations in this salesforce component, the following producer endpoint uses
 the upsertSObject API, with the sObjectIdName parameter specifying 'Name' as the external id field.

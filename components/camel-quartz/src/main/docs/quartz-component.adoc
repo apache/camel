@@ -7,29 +7,14 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: scheduling
 
 The Quartz component provides a scheduled delivery of messages using
 the http://www.quartz-scheduler.org/[Quartz Scheduler 2.x].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-quartz</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-
-[summary="quartz://groupName/timerName with cron or simple trigger; default group Camel_ plus the context management name; options and headers tables",summary-hash=735b2a67]
+[summary="quartz://groupName/timerName with cron or simple trigger; default group Camel_ plus the context management name; options and headers tables",summary-hash=b1fbe28e]
 == URI format
 
 ----
@@ -38,6 +23,8 @@ quartz://groupName/timerName?options
 quartz://groupName/timerName?cron=expression
 quartz://timerName?cron=expression
 ----
+
+include::partial$component-options-links.adoc[]
 
 The component uses either a `CronTrigger` or a `SimpleTrigger`. If no
 cron expression is provided, the component uses a simple trigger. If no

@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database
 
 The MyBatis Bean component allows you to query, insert, update and
 delete data in a relational database using http://mybatis.org/[MyBatis] bean annotations.
@@ -18,18 +15,9 @@ delete data in a relational database using http://mybatis.org/[MyBatis] bean ann
 This component can **only** be used as a producer. If you want to consume
 from MyBatis, then use the regular **mybatis** component.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-mybatis</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-options-links.adoc[]
 
 This component will by default load the MyBatis SqlMapConfig file from
 the root of the classpath with the expected name of

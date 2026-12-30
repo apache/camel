@@ -6,6 +6,7 @@
 :since: 2.12
 :supportlevel: Stable
 :tabs-sync-option:
+:category: calendar
 
 *Since Camel {since}*
 

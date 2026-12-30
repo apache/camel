@@ -7,32 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
+//Manually maintained attributes
+:infra: nats
 
 http://nats.io/[NATS] is a fast and reliable messaging platform.
 
-Maven users will need to add the following dependency to
-their `pom.xml` for this component.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-nats</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.y.z</version>
-</dependency>
-----
-
-[summary="nats:topic with options; the tables of component and endpoint options and headers",summary-hash=625b187a]
+[summary="nats:topic with options; the tables of component and endpoint options and headers",summary-hash=d78fe7af]
 == URI format
 
 ----
 nats:topic[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *topic* is the topic name
 

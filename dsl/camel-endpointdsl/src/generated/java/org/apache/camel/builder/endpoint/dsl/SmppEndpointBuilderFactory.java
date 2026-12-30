@@ -3377,10 +3377,10 @@ public interface SmppEndpointBuilderFactory {
             return "CamelSmppMessageState";
         }
         /**
-         * Identifies the type of an incoming message: AlertNotification: an
-         * SMSC alert notification, DataSm: an SMSC data short message,
-         * DeliveryReceipt: an SMSC delivery receipt, DeliverSm: an SMSC deliver
-         * short message.
+         * Identifies the type of an incoming message: `AlertNotification`: an
+         * SMSC alert notification, `DataSm`: an SMSC data short message,
+         * `DeliveryReceipt`: an SMSC delivery receipt, `DeliverSm`: an SMSC
+         * deliver short message.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3596,9 +3596,9 @@ public interface SmppEndpointBuilderFactory {
         }
         /**
          * The system id to connect to the SMSC with. Used only by the first
-         * exchange of a producer with lazySessionCreation=true and
-         * allowSystemIdAndPasswordFromHeaders=true, together with the
-         * CamelSmppPassword header; otherwise ignored.
+         * exchange of a producer with `lazySessionCreation=true` and
+         * `allowSystemIdAndPasswordFromHeaders=true`, together with the
+         * `CamelSmppPassword` header; otherwise ignored.
          * 
          * The option is a: {@code String} type.
          * 
@@ -3611,9 +3611,9 @@ public interface SmppEndpointBuilderFactory {
         }
         /**
          * The password to connect to the SMSC with. Used only by the first
-         * exchange of a producer with lazySessionCreation=true and
-         * allowSystemIdAndPasswordFromHeaders=true, together with the
-         * CamelSmppSystemId header; otherwise ignored.
+         * exchange of a producer with `lazySessionCreation=true` and
+         * `allowSystemIdAndPasswordFromHeaders=true`, together with the
+         * `CamelSmppSystemId` header; otherwise ignored.
          * 
          * The option is a: {@code String} type.
          * 

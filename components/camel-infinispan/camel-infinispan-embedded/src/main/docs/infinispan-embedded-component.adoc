@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cache,clustering
 
 This component allows you to interact with
 http://infinispan.org/[Infinispan] distributed data grid / cache.
@@ -28,24 +25,16 @@ The local producer is also supported with a replicated or distributed cache.
 
 The events are processed asynchronously.
 
-If you use Maven, you must add the following dependency to your `pom.xml`:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-infinispan-embedded</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="infinispan-embedded://cacheName: producer to, and consumer of events from, a local cache; an embedded cacheContainer when no configuration is given",summary-hash=3e76eb17]
+[summary="infinispan-embedded://cacheName: producer to, and consumer of events from, a local cache; an embedded cacheContainer when no configuration is given",summary-hash=76261da1]
 == URI format
 
 ----
 infinispan-embedded://cacheName?[options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The producer allows sending messages to a local infinispan cache.
 The consumer allows listening for events from local infinispan cache.

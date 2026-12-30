@@ -6,7 +6,7 @@
     "description": "Transform and bind XML as well as non-XML data, including EDI, CSV, JSON, and YAML using Smooks",
     "deprecated": false,
     "firstVersion": "4.9.0",
-    "label": "dataformat,transformation",
+    "label": "dataformat,transformation,edi,xml,csv,json",
     "javaType": "org.apache.camel.dataformat.smooks.SmooksDataFormat",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",

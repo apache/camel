@@ -6,6 +6,7 @@
 :since: 4.3
 :supportlevel: Stable
 :tabs-sync-option:
+:category: java,script
 
 *Since Camel {since}*
 

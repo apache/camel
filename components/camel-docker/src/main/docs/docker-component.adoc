@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud,container
 
 Camel component for communicating with Docker.
 
@@ -18,13 +15,16 @@ The Docker Camel component leverages the
 https://github.com/docker-java/docker-java[docker-java] via the
 https://docs.docker.com/reference/api/docker_remote_api[Docker Remote API].
 
+include::partial$component-facts.adoc[]
 
-[summary="docker://operation URI naming the action to perform on Docker; the tables of component options, endpoint options and headers",summary-hash=12dd06d3]
+[summary="docker://operation URI naming the action to perform on Docker; the tables of component options, endpoint options and headers",summary-hash=b56d79b7]
 == URI format
 
 ------------------------------
 docker://[operation]?[options]
 ------------------------------
+
+include::partial$component-options-links.adoc[]
 
 Where *operation* is the specific action to perform on Docker.
 
@@ -136,7 +136,7 @@ When the operation fails, for example a build step that fails, the exchange fail
 NOTE: With `followStream=true`, `containerattach` and `containerlog` wait until the container stops.
 
 
-[summary="Consuming docker://events and querying docker://info for system-wide information with host and port; Java, XML and YAML",summary-hash=08deb0e7]
+[summary="Consuming docker://events and querying docker://info for system-wide information with host and port; Java, XML and YAML",summary-hash=aecf4357]
 == Examples
 
 The following example consumes events from Docker:
@@ -213,25 +213,6 @@ YAML::
 ----
 ====
 
-
-[summary="The camel-docker Maven dependency to add to the pom.xml",summary-hash=5e82b5b0]
-== Dependencies
-
-To use Docker in your Camel routes, you need to add a dependency on
-*camel-docker*, which implements the component.
-
-If you use Maven, you can add the following to your pom.xml,
-substituting the version number for the latest and greatest release (see
-the download page for the latest versions).
-
-[source,xml]
--------------------------------------
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-docker</artifactId>
-  <version>x.x.x</version>
-</dependency>
--------------------------------------
 
 // component options: START
 include::partial$component-configure-options.adoc[]

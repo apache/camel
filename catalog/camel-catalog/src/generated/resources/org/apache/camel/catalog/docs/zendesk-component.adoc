@@ -7,27 +7,15 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud,api,saas
 
 The Zendesk component provides access to all the zendesk.com APIs accessible
 using https://github.com/cloudbees/zendesk-java-client[zendesk-java-client]. It
 allows producing messages to manage Zendesk ticket, user, organization, etc.
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-zendesk</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
+include::partial$component-options-links.adoc[]
 
 [NOTE]
 ====

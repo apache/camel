@@ -6,7 +6,7 @@
     "description": "Serialize and deserialize Java objects using Google's Protocol buffers",
     "deprecated": false,
     "firstVersion": "2.2.0",
-    "label": "dataformat,transformation",
+    "label": "dataformat,transformation,binary",
     "javaType": "org.apache.camel.dataformat.protobuf.ProtobufDataFormat",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",

@@ -4367,7 +4367,7 @@ public interface SmbEndpointBuilderFactory {
         public static final SmbHeaderNameBuilder INSTANCE = new SmbHeaderNameBuilder();
 
         /**
-         * A long value containing the file size.
+         * A `long` value containing the file size.
          * 
          * The option is a: {@code long} type.
          * 
@@ -4405,12 +4405,12 @@ public interface SmbEndpointBuilderFactory {
         }
         /**
          * (producer) The name of the file to write, relative to the endpoint
-         * directory: a String, or an Expression object that is evaluated (an
-         * expression in a String is not evaluated). When the fileName option is
-         * set, that is used instead, unless the header is an Expression. When
-         * neither is set, Camel generates a name from the message ID.
-         * (consumer) The name of the consumed file, as a path relative to the
-         * starting directory.
+         * directory: a `String`, or an `Expression` object that is evaluated
+         * (an expression in a `String` is not evaluated). When the fileName
+         * option is set, that is used instead, unless the header is an
+         * `Expression`. When neither is set, Camel generates a name from the
+         * message ID. (consumer) The name of the consumed file, as a path
+         * relative to the starting directory.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4423,7 +4423,7 @@ public interface SmbEndpointBuilderFactory {
         }
         /**
          * The name of the consumed file, as a path relative to the starting
-         * directory (the value of CamelFileName when the file was consumed).
+         * directory (the value of `CamelFileName` when the file was consumed).
          * 
          * The option is a: {@code String} type.
          * 
@@ -4436,7 +4436,7 @@ public interface SmbEndpointBuilderFactory {
         }
         /**
          * Whether the path of the consumed file is absolute (starts with a
-         * slash). Normally false, as the consumer lists the files with paths
+         * slash). Normally `false`, as the consumer lists the files with paths
          * relative to the root of the share.
          * 
          * The option is a: {@code Boolean} type.
@@ -4514,11 +4514,11 @@ public interface SmbEndpointBuilderFactory {
             return "CamelFileNameProduced";
         }
         /**
-         * The name of the file to write, a String or an Expression, that
-         * overrules the CamelFileName header: the producer puts it in
-         * CamelFileName, and removes this header after writing the file, so it
-         * applies only once. When the fileName option is set, that is used
-         * instead, unless the value is an Expression.
+         * The name of the file to write, a `String` or an `Expression`, that
+         * overrules the `CamelFileName` header: the producer puts it in
+         * `CamelFileName`, and removes this header after writing the file, so
+         * it applies only once. When the fileName option is set, that is used
+         * instead, unless the value is an `Expression`.
          * 
          * The option is a: {@code Object} type.
          * 
@@ -4570,7 +4570,7 @@ public interface SmbEndpointBuilderFactory {
         }
         /**
          * Deprecated: use the fileExist option. What the producer does when the
-         * file already exists, as a GenericFileExist value (Override, Append,
+         * file already exists, as a `GenericFileExist` value (Override, Append,
          * Fail, Ignore or Move). It takes precedence over the fileExist option.
          * 
          * The option is a: {@code

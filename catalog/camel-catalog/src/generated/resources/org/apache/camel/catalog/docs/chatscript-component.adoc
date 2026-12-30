@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai,chat
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: chat-script
 
 The ChatScript component allows you to interact with https://github.com/ChatScript/ChatScript[ChatScript Server] and have conversations. This component is stateless and relies on ChatScript to maintain chat history.
 
@@ -21,6 +19,9 @@ The ChatScript component allows you to interact with https://github.com/ChatScri
 Refer to the file https://github.com/apache/camel/blob/main/components/camel-ai/camel-chatscript/src/main/java/org/apache/camel/component/chatscript/ChatScriptMessage.java[`ChatScriptMessage.java`] for details and samples.
 ====
 
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="ChatScriptMessage or its JSON (username, botname, message), the reply field; conversation start, resetChat, connectTimeout, readTimeout; YAML",summary-hash=60f3f81f]
 == Usage

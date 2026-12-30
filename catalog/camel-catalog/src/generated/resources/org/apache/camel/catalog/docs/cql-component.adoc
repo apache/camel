@@ -7,10 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database,bigdata
+//Manually maintained attributes
+:infra: cassandra
 
 http://cassandra.apache.org[Apache Cassandra] is an open source NoSQL
 database designed to handle large amounts on commodity hardware. Like
@@ -25,6 +24,10 @@ SQL-like API called CQL.
 This component aims at integrating Cassandra 2.0+ using the CQL3 API instead of the Thrift API.
 It's based on https://github.com/datastax/java-driver[Cassandra Java Driver] provided by DataStax.
 ====
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="Using the cql endpoint: connection URIs, message body and headers, streaming results, the JSON transformer, idempotent and aggregation repositories",summary-hash=e3b0c442]
 == Usage

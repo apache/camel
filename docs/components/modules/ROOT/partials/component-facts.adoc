@@ -1,0 +1,55 @@
+// component facts: START
+// The attributes component-starter-page and component-quarkus-page are set by the website build, when the component has a
+// Spring Boot starter or a Camel Quarkus extension in the matching version. The attribute infra is set in the page.
+ifndef::infra[:infra:]
+ifndef::component-starter-page[:component-starter-page:]
+ifndef::component-quarkus-page[:component-quarkus-page:]
+ifndef::component-quarkus-mode[:component-quarkus-mode:]
+
+jsonpathExpression::example$json/{shortname}.json['$','camel.facts($, "{infra}", "{component-starter-page}", "{component-quarkus-page}", "{component-quarkus-mode}")',requires='camel=xref:js/camel.js']
+
+Add the component to your project:
+
+[tabs]
+====
+Maven::
++
+[source,xml,subs="+attributes"]
+----
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>{artifactid}</artifactId>
+</dependency>
+----
+
+ifeval::["{component-starter-page}" != ""]
+Spring Boot::
++
+[source,xml,subs="+attributes"]
+----
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>{artifactid}-starter</artifactId>
+</dependency>
+----
+
+endif::[]
+ifeval::["{component-quarkus-page}" != ""]
+Quarkus::
++
+[source,xml,subs="+attributes"]
+----
+<dependency>
+    <groupId>org.apache.camel.quarkus</groupId>
+    <artifactId>{component-quarkus-artifactid}</artifactId>
+</dependency>
+----
+
+endif::[]
+Camel CLI::
++
+Nothing to add. xref:manual::camel-jbang-running.adoc[`camel run`] downloads `{artifactid}` when a route uses the component.
+====
+
+The version comes from the BOM of your runtime, see xref:manual::getting-started.adoc#_adding_camel_to_an_existing_project[Adding Camel to an existing project].
+// component facts: END

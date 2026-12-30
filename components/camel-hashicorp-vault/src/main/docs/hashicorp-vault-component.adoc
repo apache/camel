@@ -7,27 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud,cloud
+//Manually maintained attributes
+:infra: hashicorp vault
 
 The hashicorp-vault component that integrates https://www.vaultproject.io/[HashiCorp Vault].
 
+include::partial$component-facts.adoc[]
 
-[summary="Only the camel-hashicorp-vault Maven dependency, no URI syntax; the tables of options and headers",summary-hash=015ba8c7]
+[summary="The hashicorp-vault:secretsEngine URI; the tables of options and headers",summary-hash=40644657]
 == URI Format
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-hashicorp-vault</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
+----
+hashicorp-vault:secretsEngine[?options]
+----
 
+include::partial$component-options-links.adoc[]
 
 [summary="Producer operations createSecret, getSecret, deleteSecret and listSecrets, against an on-premise or HashiCorp Cloud (Enterprise) Vault",summary-hash=30abe934]
 == Authentication and HashiCorp Vault on-premise vs HashiCorp Cloud

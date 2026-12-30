@@ -20,6 +20,7 @@ import jakarta.jms.ConnectionFactory;
 
 import org.apache.activemq.ActiveMQConnectionFactory;
 import org.apache.camel.ResolveEndpointFailedException;
+import org.apache.camel.component.jms.JmsConfiguration;
 import org.apache.camel.component.jms.JmsEndpoint;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.junit.jupiter.api.AfterEach;
@@ -123,6 +124,73 @@ public class ActiveMQCreatedConnectionFactoryCredentialsTest {
         activemq.setPassword("rider");
 
         assertCredentials("camel", "rider", connectionFactory("activemq:queue:in"));
+    }
+
+    @Test
+    public void singleConnectionOfTheEndpoint() {
+        activemq.setUsername("camel");
+        activemq.setPassword("rider");
+
+        assertCredentials("camel", "rider",
+                singleTarget(connectionFactory("activemq:queue:in?useSingleConnection=true")));
+        assertCredentials("other", "secret", singleTarget(
+                connectionFactory("activemq:queue:other?useSingleConnection=true&username=other&password=secret")));
+        // the option of one endpoint does not leak into the next one
+        assertInstanceOf(JmsPoolConnectionFactory.class, connectionFactory("activemq:queue:out"));
+    }
+
+    @Test
+    public void plainConnectionOfTheEndpoint() {
+        activemq.setUsername("camel");
+        activemq.setPassword("rider");
+
+        assertCredentials("camel", "rider", connectionFactory("activemq:queue:in?usePooledConnection=false"));
+        assertCredentials("other", "secret",
+                connectionFactory("activemq:queue:other?usePooledConnection=false&username=other&password=secret"));
+        // the option of one endpoint does not leak into the next one
+        assertInstanceOf(JmsPoolConnectionFactory.class, connectionFactory("activemq:queue:out"));
+    }
+
+    @Test
+    public void endpointTurnsOffTheSingleConnectionOfTheComponent() {
+        activemq.setUseSingleConnection(true);
+        activemq.setUsername("camel");
+        activemq.setPassword("rider");
+
+        JmsPoolConnectionFactory pool = assertInstanceOf(JmsPoolConnectionFactory.class,
+                connectionFactory("activemq:queue:in?useSingleConnection=false"));
+        assertCredentials("camel", "rider", pool.getConnectionFactory());
+    }
+
+    @Test
+    public void connectionOptionsOfTheEndpointWithoutCredentials() {
+        assertCredentials(null, null, singleTarget(
+                context.getEndpoint("activemq:queue:single?useSingleConnection=true", JmsEndpoint.class).getConfiguration()
+                        .getOrCreateConnectionFactory()));
+        assertCredentials(null, null,
+                context.getEndpoint("activemq:queue:plain?usePooledConnection=false", JmsEndpoint.class).getConfiguration()
+                        .getOrCreateConnectionFactory());
+    }
+
+    @Test
+    public void connectionOptionsOfTheEndpointDoNotReplaceTheSharedConnectionFactory() {
+        activemq.setUsername("camel");
+        activemq.setPassword("rider");
+        ConnectionFactory shared = activemq.getOrCreateConnectionFactory();
+
+        assertSame(shared, connectionFactory("activemq:queue:single?useSingleConnection=true"));
+        assertSame(shared, connectionFactory("activemq:queue:plain?usePooledConnection=false"));
+    }
+
+    @Test
+    public void connectionOptionsOfTheEndpointAreUnknownWithoutAnActiveMQConfiguration() {
+        activemq.setConfiguration(new JmsConfiguration());
+
+        for (String option : new String[] { "useSingleConnection", "usePooledConnection" }) {
+            ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
+                    () -> context.getEndpoint("activemq:queue:in?" + option + "=true"));
+            assertTrue(e.getMessage().contains("Unknown parameters=[{" + option + "=true}]"), e.getMessage());
+        }
     }
 
     @Test

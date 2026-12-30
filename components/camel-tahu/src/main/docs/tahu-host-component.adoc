@@ -7,20 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
+:category: messaging,iot,monitoring
 //Manually maintained attributes
 :group: Tahu
+:infra: hive-mq sparkplug
 
-*Since Camel {since}*
+include::partial$component-facts.adoc[]
 
-*{component-header}*
-
-[summary="tahu-host://hostId with the Sparkplug Host Application ID, e.g. tahu-host:BasicHostApp?clientId=HostClient1; the tables of options and headers",summary-hash=e0135def]
+[summary="tahu-host://hostId with the Sparkplug Host Application ID, e.g. tahu-host:BasicHostApp?clientId=HostClient1; the tables of options and headers",summary-hash=5c12f0bf]
 == URI format
 
 .Host Application endpoints, where `hostId` is the Sparkplug Host Application ID
 -----
 tahu-host://hostId?options
 -----
+
+include::partial$component-options-links.adoc[]
 
 .Host Application Consumer for Host App 'BasicHostApp' using MQTT Client ID 'HostClient1'
 [caption="Example: "]

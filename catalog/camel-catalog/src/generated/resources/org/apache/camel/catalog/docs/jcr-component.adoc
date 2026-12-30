@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database,cms
 
 The JCR component allows you to add/read nodes to/from a JCR
 compliant content repository, for example,
@@ -20,25 +17,16 @@ register an EventListener with the consumer.
 You can use consumer as an EventListener in
 JCR or a producer to read a node by identifier.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-jcr</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="jcr://user:password@repository/path/to/node; repository names the JCR Repository bean in the registry; tables of options and headers",summary-hash=a44f706c]
+[summary="jcr://user:password@repository/path/to/node; repository names the JCR Repository bean in the registry; tables of options and headers",summary-hash=3f335a0a]
 == URI format
 
 -------------------------------------------
 jcr://user:password@repository/path/to/node
 -------------------------------------------
+
+include::partial$component-options-links.adoc[]
 
 The `repository` element of the URI is used to look up the JCR
 `Repository` object in the Camel context registry.

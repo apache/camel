@@ -6,6 +6,7 @@
 :since: 4.23
 :supportlevel: Preview
 :tabs-sync-option:
+:category: python,script
 
 *Since Camel {since}*
 

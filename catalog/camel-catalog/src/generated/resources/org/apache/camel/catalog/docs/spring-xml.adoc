@@ -6,6 +6,7 @@
 :since: 3.9
 :supportlevel: Stable
 :tabs-sync-option:
+:category: spring
 
 *Since Camel {since}*
 

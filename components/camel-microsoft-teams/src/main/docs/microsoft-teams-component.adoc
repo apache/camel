@@ -7,34 +7,22 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: chat
 
 The Microsoft Teams component reads the new messages of a Teams channel and posts messages to it, through
 https://learn.microsoft.com/en-us/graph/api/resources/teams-api-overview[Microsoft Graph]. A Teams Workflows webhook
 can also be used to post.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-microsoft-teams</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="microsoft-teams:teamId/channelId with the Microsoft Graph IDs of team and channel, both required; tables of options and headers",summary-hash=2fe44c7c]
+[summary="microsoft-teams:teamId/channelId with the Microsoft Graph IDs of team and channel, both required; tables of options and headers",summary-hash=08ee9604]
 == URI format
 
 ----
 microsoft-teams:teamId/channelId[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The `teamId` and the `channelId` are the IDs that Microsoft Graph uses, such as `19:abc...@thread.tacv2` for a
 channel. Both are required.

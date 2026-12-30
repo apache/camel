@@ -7,10 +7,7 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: http
 
 The OData component allows you to interact with OData V4 services using standard OData CRUD operations.
 
@@ -20,17 +17,9 @@ The OData component is the successor to the deprecated `camel-olingo4` component
 
 The component supports OData V4 services using JSON representations.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-odata</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-options-links.adoc[]
 
 [summary="The odata URI with the base URL of the entity set, its options and headers tables, and Authorization header notes",summary-hash=e3b0c442]
 == URI Format

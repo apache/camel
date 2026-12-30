@@ -60,6 +60,8 @@ public class UpdateSensitizeHelper extends AbstractGeneratorMojo {
     private static final String KEYS_END_TOKEN = "// SENSITIVE-KEYS: END";
     private static final String WHOLE_KEYS_START_TOKEN = "// SENSITIVE-WHOLE-KEYS: START";
     private static final String WHOLE_KEYS_END_TOKEN = "// SENSITIVE-WHOLE-KEYS: END";
+    private static final String URI_KEYS_START_TOKEN = "// SENSITIVE-URI-KEYS: START";
+    private static final String URI_KEYS_END_TOKEN = "// SENSITIVE-URI-KEYS: END";
     private static final String PATTERN_START_TOKEN = "// SENSITIVE-PATTERN: START";
     private static final String PATTERN_END_TOKEN = "// SENSITIVE-PATTERN: END";
     private static final String SECURITY_START_TOKEN = "// SECURITY-OPTIONS: START";
@@ -98,6 +100,18 @@ public class UpdateSensitizeHelper extends AbstractGeneratorMojo {
                     // the connection string of camel-mongodb, which is an option of the endpoint only
                     "connectionuristring",
                     SECRET, "keystorePassword" };
+
+    // the signatures and keys of signed URLs (AWS, Azure and Google) that are not in any component, in lowercase without
+    // a dash. Like the secret options that only an endpoint has, they are matched by their whole name and only in a URI.
+    private static final String[] EXTRA_URI_KEYS = { "signature", "xamzcredential", "xamzsignature", "xgoogsignature" };
+
+    // the endpoint options that are flagged secret but are no secret on their own, so they stay readable in a URI:
+    // certificates, the location or algorithm of a key, a public key, encrypted data, a user name, a time, and the
+    // fields of an Azure SAS token other than its signature (sig)
+    private static final Set<String> NOT_SECRET_URI_KEYS = Set.of(
+            "cacertdata", "cacertfile", "certbytes", "certfile", "certuri", "clientcertdata", "clientcertfile",
+            "clientkeyalgo", "clientkeyfile", "privacyprotocol", "publickey", "ciphertextblob", "securityname", "expirein",
+            "sdd", "se", "si", "sip", "sp", "spr", "sr", "srt", "ss", "st", "sv");
 
     // the camel-main configuration options (camel.server, camel.vault and others), whose secret options are matched by
     // their whole key, as a component can have an option with the same name that is not secret (such as tenantId)
@@ -146,6 +160,8 @@ public class UpdateSensitizeHelper extends AbstractGeneratorMojo {
             jsonFiles = stream.toList();
         }
         Set<String> secrets = new TreeSet<>();
+        // the secret options of the endpoints, which are matched by their whole name in a URI
+        Set<String> uriKeys = new TreeSet<>();
         // the whole keys of the camel-main options flagged secret (such as camel.vault.azure.tenantid)
         Set<String> wholeKeys = new TreeSet<>();
         // key -> [category, insecureValue]
@@ -197,8 +213,10 @@ public class UpdateSensitizeHelper extends AbstractGeneratorMojo {
                         collectSecretOption(o, secrets);
                         collectSecurityOption(o, securityOptions, securityOptionOwners, owners);
                     });
-                    cm.getEndpointOptions()
-                            .forEach(o -> collectSecurityOption(o, securityOptions, securityOptionOwners, owners));
+                    cm.getEndpointOptions().forEach(o -> {
+                        collectSecretUriOption(o, uriKeys);
+                        collectSecurityOption(o, securityOptions, securityOptionOwners, owners);
+                    });
                 } else if (isDataFormat) {
                     DataFormatModel dm = JsonMapper.generateDataFormatModel(json);
                     Set<String> owners = owners("dataformat:", dm.getName(), null);
@@ -229,6 +247,11 @@ public class UpdateSensitizeHelper extends AbstractGeneratorMojo {
         // add extra keys
         secrets.addAll(Arrays.asList(EXTRA_KEYS));
 
+        // most secret options of an endpoint are matched by the other keys already, as these match a part of the name
+        uriKeys.removeIf(k -> secrets.stream().anyMatch(s -> k.contains(s.toLowerCase(Locale.ENGLISH))));
+        uriKeys.removeAll(NOT_SECRET_URI_KEYS);
+        uriKeys.addAll(Arrays.asList(EXTRA_URI_KEYS));
+
         getLog().info("There are " + secrets.size()
                       + " distinct secret options across all the Camel components/dataformats/languages/beans, and "
                       + wholeKeys.size() + " secret camel-main options");
@@ -237,6 +260,8 @@ public class UpdateSensitizeHelper extends AbstractGeneratorMojo {
             boolean updated = updateSensitiveHelperKeys(camelDir, KEYS_START_TOKEN, KEYS_END_TOKEN, secrets,
                     "                    ");
             updated |= updateSensitiveHelperKeys(camelDir, WHOLE_KEYS_START_TOKEN, WHOLE_KEYS_END_TOKEN, wholeKeys,
+                    "            ");
+            updated |= updateSensitiveHelperKeys(camelDir, URI_KEYS_START_TOKEN, URI_KEYS_END_TOKEN, uriKeys,
                     "            ");
             updated |= updateSensitiveHelperPatterns(camelDir, secrets);
             if (updated) {
@@ -251,8 +276,9 @@ public class UpdateSensitizeHelper extends AbstractGeneratorMojo {
         try {
             updateSensitiveJsonSchema(baseDir, "sensitive-keys.json", secrets);
             updateSensitiveJsonSchema(baseDir, "sensitive-whole-keys.json", wholeKeys);
+            updateSensitiveJsonSchema(baseDir, "sensitive-uri-keys.json", uriKeys);
         } catch (Exception e) {
-            throw new MojoExecutionException("Error updating sensitive-keys.json or sensitive-whole-keys.json", e);
+            throw new MojoExecutionException("Error updating the sensitive-*.json files", e);
         }
 
         // add extra security options from camel-main properties
@@ -369,6 +395,16 @@ public class UpdateSensitizeHelper extends AbstractGeneratorMojo {
             key = key.replace("-", "");
             secrets.add(key);
         }
+    }
+
+    /**
+     * An option with a prefix (such as additionalHeader.foo) has a dot at the end of its key, so that only these
+     * options are matched by a part of the name of a query parameter
+     */
+    private static void collectSecretUriOption(BaseOptionModel o, Set<String> uriKeys) {
+        Set<String> keys = new TreeSet<>();
+        collectSecretOption(o, keys);
+        keys.forEach(k -> uriKeys.add(o.isMultiValue() ? k + "." : k));
     }
 
     /**

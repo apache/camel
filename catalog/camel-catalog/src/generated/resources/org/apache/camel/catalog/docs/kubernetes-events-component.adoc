@@ -7,16 +7,16 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: container,cloud
 //Manually maintained attributes
 :group: Kubernetes
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Kubernetes Event component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Kubernetes Event operations and a consumer to consume events related to Event objects.
 
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="The producer operations of the kubernetes-events endpoint",summary-hash=e3b0c442]
 == Usage

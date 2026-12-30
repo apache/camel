@@ -7,34 +7,21 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: file
 
 The SSH component enables access to SSH servers such that you can send
 an SSH command and process the response.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ssh</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="ssh:[username[:password]@]host[:port]; the tables of options and headers",summary-hash=58f7c9f9]
+[summary="ssh:[username[:password]@]host[:port]; the tables of options and headers",summary-hash=59e41aa1]
 == URI format
 
 -----------------------------------------------
 ssh:[username[:password]@]host[:port][?options]
 -----------------------------------------------
 
+include::partial$component-options-links.adoc[]
 
 [summary="Producer use, authentication with keys or password, credentials from headers, known_hosts verification, post-quantum key exchange, dependencies",summary-hash=e3b0c442]
 == Usage

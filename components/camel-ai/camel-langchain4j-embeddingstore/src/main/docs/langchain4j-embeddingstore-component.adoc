@@ -7,14 +7,14 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: database,ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: qdrant
 
 The LangChain4j Embedding Store component provides integration with https://github.com/langchain4j/langchain4j[LangChain4j] embedding stores for vector database operations. This component enables storing, retrieving, and searching embeddings across multiple vector database implementations through LangChain4j's unified interface.
+
+include::partial$component-facts.adoc[]
 
 [summary="Add, remove and search embeddings; similarity search with score thresholds; metadata filters; Qdrant, Milvus, Weaviate, Neo4j; stores or factories",summary-hash=2831fa5b]
 == Features
@@ -36,13 +36,15 @@ The component supports three main operations controlled by the `CamelLangchain4j
 * **REMOVE** - Delete embeddings by single ID, collection of IDs, or metadata filter.
 * **SEARCH** - Perform similarity search with configurable filters and scoring
 
-[summary="The embeddingStoreId is a free name, not a lookup; the store comes from embeddingStore or embeddingStoreFactory; the tables of options and headers",summary-hash=6937d153]
+[summary="The embeddingStoreId is a free name, not a lookup; the store comes from embeddingStore or embeddingStoreFactory; the tables of options and headers",summary-hash=05eed4a4]
 == URI format
 
 [source]
 ----
 langchain4j-embeddingstore:embeddingStoreId[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *embeddingStoreId* is a name of your choosing for the endpoint. The component does not use it to look up the
 store: the `EmbeddingStore` comes from the `embeddingStore` or `embeddingStoreFactory` option.

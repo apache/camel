@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database
 
 This component allows you to interact with https://influxdata.com/time-series-platform/influxdb/[InfluxDB] v1,
 a time series database.
@@ -25,25 +22,16 @@ Additionally, you may register your own Converters to your data type to `Point`,
 [NOTE]
 For InfluxDB v2 check the xref:influxdb2-component.adoc[InfluxDB2 component].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-influxdb</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="The influxdb://beanName URI, a connection bean in the registry used with the native Java driver; tables of options and headers",summary-hash=84b035b9]
+[summary="The influxdb://beanName URI, a connection bean in the registry used with the native Java driver; tables of options and headers",summary-hash=abc08fb2]
 == URI format
 
 -------------------------------
 influxdb://beanName?[options]
 -------------------------------
+
+include::partial$component-options-links.adoc[]
 
 The producer allows sending messages to an InfluxDB configured in the registry, using the native java driver.
 

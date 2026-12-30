@@ -6,6 +6,7 @@
     "description": "Processors that authenticate requests and clients with OAuth 2.0 and OpenID Connect (authorization code, client credentials, bearer token) against an identity provider such as Keycloak",
     "deprecated": false,
     "firstVersion": "4.12.0",
+    "label": "security,http",
     "supportLevel": "Preview",
     "groupId": "org.apache.camel",
     "artifactId": "camel-oauth",

@@ -7,26 +7,11 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: mail
 
 The Mail component sends and receives emails with Jakarta Mail (Eclipse Angus Mail).
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-mail</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
+include::partial$component-facts.adoc[]
 
 [TIP]
 ====
@@ -46,7 +31,7 @@ endpoints at it, for example `smtp://localhost:<port>` and `imap://localhost:<po
 The tests of camel-mail itself do this.
 ====
 
-[summary="The smtp, pop3 and imap URIs, smtps, pop3s and imaps for TLS, and the tables of options and headers",summary-hash=1e167cbe]
+[summary="The smtp, pop3 and imap URIs, smtps, pop3s and imaps for TLS, and the tables of options and headers",summary-hash=227b95d2]
 == URI format
 
 Mail endpoints can have one of the following URI formats (for the
@@ -57,6 +42,8 @@ smtp://[username@]host[:port][?options]
 pop3://[username@]host[:port][?options]
 imap://[username@]host[:port][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The mail component also supports secure variants of these protocols
 (layered over SSL). You can enable the secure protocols by adding `s` to

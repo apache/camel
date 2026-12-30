@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
+:category: cloud,messaging
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: aws dynamodb
 
 The AWS2 DynamoDB Stream component supports receiving messages from
 Amazon DynamoDB Stream service.
@@ -23,12 +21,16 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon DynamoDB Streams. More information are available
 at https://aws.amazon.com/dynamodb/[AWS DynamoDB]
 
-[summary="aws2-ddbstream://table-name, the stream must exist first; options and headers; accessKey/secretKey, providers or amazonDynamoDbStreamsClient",summary-hash=ab7bd29e]
+include::partial$component-facts.adoc[]
+
+[summary="aws2-ddbstream://table-name, the stream must exist first; options and headers; accessKey/secretKey, providers or amazonDynamoDbStreamsClient",summary-hash=1a7372d7]
 == URI Format
 
 ------------------------------------
 aws2-ddbstream://table-name[?options]
 ------------------------------------
+
+include::partial$component-options-links.adoc[]
 
 The stream needs to be created prior to it being used. +
  You can append query options to the URI in the following format,
@@ -103,28 +105,10 @@ outage did not also include DynamoDB itself.
 Given that AWS only retain 24 hours worth of changes, you will have
 missed change events no matter what mitigations are in place.
 
-[summary="The body is a software.amazon.awssdk.services.dynamodb.model.Record, the stream change record of the AWS SDK",summary-hash=74c63e2a]
+[summary="The body is a software.amazon.awssdk.services.dynamodb.model.Record, the stream change record of the AWS SDK",summary-hash=56c8cd03]
 === Message Body
 
 The Message body is instance of "software.amazon.awssdk.services.dynamodb.model.Record", for more information about it, have a look at the https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/dynamodb/model/Record.html[related javadoc]
-
-[summary="Maven dependency org.apache.camel:camel-aws2-ddb for pom.xml, which holds the aws2-ddbstream component",summary-hash=6872d4b7]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
----------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-ddb</artifactId>
-    <version>${camel-version}</version>
-</dependency>
----------------------------------------
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation
 
 The DFDL component allows you to transform the fixed format data such as EDI message from/to XML
 using https://ogf.org/ogf/doku.php/standards/dfdl/dfdl.html[Data Format Description Language], also known as DFDL.
@@ -22,12 +19,16 @@ it also defines how the conversion between the fixed format and XML is processed
 This component uses https://daffodil.apache.org/[Apache Daffodil] as an underlying DFDL
 implementation.
 
-[summary="The dfdl:schemaUri URI, with the DFDL schema file on the classpath; tables of options and headers",summary-hash=d22b7893]
+include::partial$component-facts.adoc[]
+
+[summary="The dfdl:schemaUri URI, with the DFDL schema file on the classpath; tables of options and headers",summary-hash=fd31f365]
 == URI format
 
 ----
 dfdl:schemaUri[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The URI format contains *schemaUri*, which can be the classpath-local URI of the DFDL schema file.
 

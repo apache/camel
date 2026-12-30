@@ -166,6 +166,13 @@ abstract class ActionCommandTestSupport extends CamelCommandBaseTestSupport {
         return callWith(command::doCall, responses);
     }
 
+    /**
+     * Runs a step that sends more than one action, such as a tool of the AI agents.
+     */
+    protected int callWithResponses(Callable<Integer> step, UnaryOperator<JsonObject> responses) throws Exception {
+        return callWith(step, responses);
+    }
+
     private static int call(CamelCommand command, JsonObject response) throws Exception {
         return call(command::doCall, response);
     }

@@ -7,34 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: api,cloud,management
 
 The ServiceNow component provides access to ServiceNow platform through their REST API.
 
 The component supports multiple versions of ServiceNow platform with default to Helsinki.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-servicenow</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-[summary="servicenow://instanceName URI; options and headers tables; Fuji and Helsinki API mappings of CamelServiceNowResource, Action and ActionSubject",summary-hash=34f85912]
+[summary="servicenow://instanceName URI; options and headers tables; Fuji and Helsinki API mappings of CamelServiceNowResource, Action and ActionSubject",summary-hash=71eb7ca7]
 == URI format
 
 ----
 servicenow://instanceName?[options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [[ServiceNow-Fuji]]
 [cols="10%a,10%a,10%a,70%a", options="header"]

@@ -7,12 +7,9 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,file
 //Manually maintained attributes
 :group: Azure
-
-*Since Camel {since}*
-
-*{component-header}*
 
 This component provides access to Azure Files.
 
@@ -27,25 +24,16 @@ in their environment, and it is ready for wider feedback.
 When consuming from remote files server, make sure you read the section titled _Consuming Files_
 further below for details related to consuming files.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-azure-files</artifactId>
-    <version>x.y.z</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="URI with account, port, share and directory; autoCreate for the directory; credentialType AZURE_IDENTITY, SHARED_ACCOUNT_KEY or AZURE_SAS",summary-hash=c5ec1c38]
+[summary="URI with account, port, share and directory; autoCreate for the directory; credentialType AZURE_IDENTITY, SHARED_ACCOUNT_KEY or AZURE_SAS",summary-hash=9fe67143]
 == Endpoint URI Format
 
 ----
 azure-files://account[.file.core.windows.net][:port]/share[/directory]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *directory* represents the underlying directory. The directory
 is a relative path and does not include the share name. The relative path
@@ -65,9 +53,6 @@ and tries again on each poll.
 
 If no *port* number is provided, Camel will provide default values
 according to the protocol (https 443).
-
-You can append query options to the URI in the following format
-`?option=value&option2=value&...`.
 
 To use this component, you have multiple options to provide the required Azure authentication information:
 

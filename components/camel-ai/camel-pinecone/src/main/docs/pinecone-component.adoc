@@ -7,23 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: database,ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: pinecone
 
 The Pinecone Component provides support for interacting with the https://pinecone.io/[Pinecone Vector Database].
 
-include::partial$maven-dependencies.adoc[]
+include::partial$component-facts.adoc[]
 
-[summary="pinecone:collection names the collection for CREATE_COLLECTION and DELETE_COLLECTION; others use indexName; tables of options and headers",summary-hash=fdcb8abd]
+[summary="pinecone:collection names the collection for CREATE_COLLECTION and DELETE_COLLECTION; others use indexName; tables of options and headers",summary-hash=00b6a82c]
 == URI format
 
 ----
 pinecone:collection[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *collection* is the name of the Pinecone collection, a static copy of an index, that CREATE_COLLECTION creates and DELETE_COLLECTION deletes. The other actions work on the index of the `indexName` option or the `CamelPineconeIndexName` header, and do not use it.
 

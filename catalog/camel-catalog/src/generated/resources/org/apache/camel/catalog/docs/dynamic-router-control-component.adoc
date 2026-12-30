@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
 
 The Dynamic Router Control endpoint is a special type of endpoint in the Dynamic Router component where routing
 participants can subscribe or unsubscribe dynamically at runtime. By sending control messages to this endpoint,
@@ -18,12 +15,16 @@ participants can specify their own routing rules and alter the dynamic rule base
 real-time. Participants can choose between using URI query parameters, and sending a control message as the exchange
 message body.
 
-[summary="dynamic-router-control:controlAction with options; the tables of options and headers",summary-hash=284715a8]
+include::partial$component-facts.adoc[]
+
+[summary="dynamic-router-control:controlAction with options; the tables of options and headers",summary-hash=20f85337]
 == URI format
 
 ----
 dynamic-router-control:controlAction[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="predicateBean, predicate and expressionLanguage on the URI or in the message; allowPredicateFromMessage=true, off by default; endpoint fallbacks",summary-hash=c7cd429c]
 == Supplying the subscription predicate
