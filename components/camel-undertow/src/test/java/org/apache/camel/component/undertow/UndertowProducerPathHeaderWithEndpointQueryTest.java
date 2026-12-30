@@ -140,4 +140,14 @@ class UndertowProducerPathHeaderWithEndpointQueryTest extends CamelTestSupport {
 
         assertEquals(List.of("GET /orders/123 ? null", "GET /orders/123 ? expand=items"), requests);
     }
+
+    @Test
+    void preservesEncodedPathAndQuery() {
+        // the producer sends the request target raw: a percent-encoded character in the path header or the query stays
+        // encoded on the wire (here %2F and %26) instead of being written as a path or query separator
+        template.sendBodyAndHeaders(endpoint("/orders"), null,
+                Map.of(Exchange.HTTP_PATH, "/a%2Fb", Exchange.HTTP_QUERY, "x=1%262"));
+
+        assertEquals(List.of("GET /orders/a%2Fb ? x=1%262"), requests);
+    }
 }

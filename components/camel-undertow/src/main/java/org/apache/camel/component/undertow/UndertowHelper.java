@@ -116,6 +116,32 @@ public final class UndertowHelper {
         return uri;
     }
 
+    /**
+     * Returns the path and query to write on the HTTP request line, keeping every percent-encoded character as it is
+     * (for example {@code %2F} in the path or {@code %26} in a query value). The producer transmits the request target
+     * raw, as the other Camel HTTP producers do ({@code camel-http}, {@code camel-netty-http}, {@code camel-vertx-http}
+     * all send the raw path and query), so a reserved character that was encoded to keep it as a value is not written
+     * as a path or query separator. An empty path becomes {@code /}.
+     *
+     * @param  uri the URI to invoke
+     * @return     the raw path and query, such as {@code /path?a=b%26c}
+     */
+    public static String rawPathAndQueryOf(URI uri) {
+        final String path = uri.getRawPath();
+
+        String pathAndQuery = path;
+        if (ObjectHelper.isEmpty(path)) {
+            pathAndQuery = "/";
+        }
+
+        final String query = uri.getRawQuery();
+        if (ObjectHelper.isNotEmpty(query)) {
+            pathAndQuery += "?" + query;
+        }
+
+        return pathAndQuery;
+    }
+
     public static void appendHeader(Map<String, Object> headers, String key, Object value) {
         CollectionHelper.appendEntry(headers, key, value);
     }

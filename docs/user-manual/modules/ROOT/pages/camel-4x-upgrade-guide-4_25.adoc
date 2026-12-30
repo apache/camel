@@ -3831,9 +3831,9 @@ Before, such a `toD` decoded `%252F` in the path to `%2F`. If its uri has a valu
 camel-vertx-http, the HTTP method can change too, for example from GET to POST for `%3F` in the path.
 
 A plain `to`, and a `toD` without the optimization, can still send `/a%2Fb` as `/a/b`. Camel can still decode the path
-when it normalizes the uri of an endpoint. A `toD` that camel-undertow optimizes still decodes the path that it takes
-from its uri. A class of your own that extends `HttpSendDynamicAware` of camel-http-base can get the raw path too. It
-can override `parsePath` to keep the decoded path.
+when it normalizes the uri of an endpoint. A `toD` that camel-undertow optimizes keeps the percent-encoded path in the
+same way. A class of your own that extends `HttpSendDynamicAware` of camel-http-base can get the raw path too. It can
+override `parsePath` to keep the decoded path.
 
 === camel-http-starter - the SSL bundle of the HTTP component is applied
 
@@ -6079,6 +6079,14 @@ to start the producer, where it was turned into `http://`.
 The `routeId` option of the `rest` endpoint is labeled `consumer`, as only the consumer uses it (it stores it in the
 rest registry). The Endpoint DSL no longer has a `routeId` method on the producer builder of `rest`.
 
+=== camel-rest - a query value is encoded once for the HTTP producer
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The Rest DSL producer now passes a query value that is already percent-encoded, such as a comma written as `%2C`, to
+`camel-http`, `camel-netty-http` or `camel-vertx-http` encoded exactly once. Before, the value was encoded a second
+time, so `%2C` was sent on the wire as `%252C`. If a route relied on that extra encoding, encode the value once.
+
 === camel-robotframework - console output is off by default
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -7210,6 +7218,17 @@ The producer now fails the exchange with an `InvalidPayloadException` for any me
 and TRACE when the body is a Map, a List or an object, as it does for a POST, PUT or PATCH. This is new for methods such as
 QUERY, or PROPFIND and SEARCH of WebDAV. Before, it sent such a request without a body. Marshal the body first, for example
 with `marshal().json()`.
+
+=== camel-undertow - the producer sends the request path and query raw
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The producer now writes the request path and query on the HTTP request line exactly as they are encoded, keeping each
+percent-encoded character, such as `%2F` in the path or `%26` and `%3D` in a query value, instead of decoding it first.
+This matches the other HTTP producers (`camel-http`, `camel-netty-http` and `camel-vertx-http`), so a reserved character
+that was encoded to keep it as a value is no longer written as a path or query separator on the wire. The optimised
+`toD` for the `undertow` scheme keeps the percent-encoded path in the same way. If a route relied on the producer
+decoding the target, encode the value as it should appear on the wire.
 
 === camel-univocity-parsers - the columns of a message do not stay for the following messages
 

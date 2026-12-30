@@ -27,24 +27,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The undertow producer must not write a request path, query or header value that it cannot put on the wire as it is: a
- * percent-encoded CR/LF in {@code CamelHttpPath} or {@code CamelHttpQuery}, or a CR/LF in a header value, is refused
- * rather than written into the request line or a header line. An ordinary query is still sent.
+ * value with an actual control character (CR or LF), a {@code DEL} or a character above {@code 0xFF} is refused rather
+ * than written into the request line or a header line. A percent-encoded character is written as it is (the producer
+ * sends the request target raw), so it is kept on the wire and an ordinary query is still sent.
  */
 class UndertowProducerEncodedUriTest extends BaseUndertowTest {
-
-    @Test
-    void rejectsEncodedCrlfInQuery() {
-        Exchange out = template.request("undertow:http://localhost:{{port}}/echo",
-                e -> e.getIn().setHeader(Exchange.HTTP_QUERY, "q=x%0D%0AX-Injected:%201"));
-        assertRejected(out, "request target");
-    }
-
-    @Test
-    void rejectsEncodedCrlfInPath() {
-        Exchange out = template.request("undertow:http://localhost:{{port}}/echo",
-                e -> e.getIn().setHeader(Exchange.HTTP_PATH, "a%0D%0Ab"));
-        assertRejected(out, "request target");
-    }
 
     @Test
     void rejectsNarrowingCharacterInQuery() {

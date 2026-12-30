@@ -160,6 +160,36 @@ class RestProducerTest {
         assertThat(result).isEqualTo("id=%7BuserId%7D");
     }
 
+    @Test
+    void testCreateQueryParametersEncodesSingleValueOnce() throws URISyntaxException {
+        Exchange exchange = new DefaultExchange(camelContext);
+
+        // the value arrives already percent-encoded (a comma as %2C) and must be encoded exactly once
+        String result = RestProducer.createQueryParameters("filter=a%2Cb", exchange);
+
+        assertThat(result).isEqualTo("filter=a%2Cb");
+    }
+
+    @Test
+    void testCreateQueryParametersKeepsRawValueUnencoded() throws URISyntaxException {
+        Exchange exchange = new DefaultExchange(camelContext);
+
+        // a RAW(...) value is passed through as-is, so the comma is not percent-encoded
+        String result = RestProducer.createQueryParameters("filter=RAW(a,b)", exchange);
+
+        assertThat(result).isEqualTo("filter=RAW(a,b)");
+    }
+
+    @Test
+    void testCreateQueryParametersEncodesRepeatedKeyValuesOnce() throws URISyntaxException {
+        Exchange exchange = new DefaultExchange(camelContext);
+
+        // a repeated key is parsed into a List; each already-encoded value must be encoded exactly once
+        String result = RestProducer.createQueryParameters("filter=a%2Cb&filter=c%2Cd", exchange);
+
+        assertThat(result).isEqualTo("filter=a%2Cb&filter=c%2Cd");
+    }
+
     // ==================== PrepareExchange Tests ====================
 
     @Test

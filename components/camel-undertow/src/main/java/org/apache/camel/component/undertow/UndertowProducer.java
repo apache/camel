@@ -46,7 +46,6 @@ import org.apache.camel.TypeConverter;
 import org.apache.camel.component.undertow.handlers.CamelWebSocketHandler;
 import org.apache.camel.http.base.cookie.CookieHandler;
 import org.apache.camel.support.DefaultAsyncProducer;
-import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.xnio.OptionMap;
@@ -110,7 +109,9 @@ public class UndertowProducer extends DefaultAsyncProducer {
             final String exchangeUri = UndertowHelper.createURL(camelExchange, getEndpoint());
             uri = UndertowHelper.createURI(camelExchange, exchangeUri, getEndpoint());
             method = UndertowHelper.createMethod(camelExchange, endpoint, camelExchange.getIn().getBody() != null);
-            pathAndQuery = URISupport.pathAndQueryOf(uri);
+            // keep the request target raw (percent-encoding preserved) like the other Camel HTTP producers, so an
+            // encoded character in the path or query is not written as a path or query separator on the wire
+            pathAndQuery = UndertowHelper.rawPathAndQueryOf(uri);
             // the client writes the request target byte by byte with no validation, so a CR or LF (for example from a
             // percent-encoded control character in a header) would break the request line; refuse it instead
             UndertowHelper.checkWriteable("HTTP request target", pathAndQuery);
