@@ -39,7 +39,6 @@ import org.apache.camel.dsl.jbang.core.commands.update.ProjectUpgradeCheck;
 import org.apache.camel.dsl.jbang.core.common.OsvProxy;
 import org.apache.camel.dsl.jbang.core.common.outdated.Versions;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeCves;
-import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeLibraries;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport.Note;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeTargets;
@@ -125,7 +124,7 @@ public class UpgradeCheckTools {
         } else {
             overview(answer, report, check);
             if (libraries) {
-                answer.put("libraries", libraries(check, report).toJson());
+                answer.put("libraries", check.libraries(report, sources()).toJson());
             }
         }
         if (from.equals(to)) {
@@ -178,7 +177,7 @@ public class UpgradeCheckTools {
             }
             Step step = step(check, targetVersion, camelVersion);
             ProjectUpgradeCheck.Result result = check.report(step.from(), step.to(), LocalDate.now());
-            UpgradeCves found = check.cves(result, ids, downloader(), vulnerabilities());
+            UpgradeCves found = check.cves(result, ids, sources());
             JsonObject answer = new JsonObject();
             if (!ids.isEmpty()) {
                 answer.put("answer", found.answer());
@@ -264,15 +263,9 @@ public class UpgradeCheckTools {
         return new Step(from, where, to);
     }
 
-    private UpgradeLibraries libraries(ProjectUpgradeCheck check, UpgradeReport report) {
-        try {
-            return check.libraries(report, downloader(), vulnerabilities());
-        } catch (Exception e) {
-            // the rest of the answer does not need the libraries. Not the message of the exception, which lists the
-            // repository URLs: they can have credentials
-            return UpgradeLibraries.skipped("The libraries of Camel " + report.from() + " and " + report.to()
-                                            + " could not be read from the Maven repositories");
-        }
+    /** Where the libraries and their known vulnerabilities come from. */
+    ProjectUpgradeCheck.Sources sources() {
+        return new ProjectUpgradeCheck.Sources(downloader(), vulnerabilities());
     }
 
     private static void overview(JsonObject answer, UpgradeReport report, ProjectUpgradeCheck check) {

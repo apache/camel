@@ -19,6 +19,7 @@ package org.apache.camel.tooling.maven;
 import java.io.File;
 import java.io.IOException;
 import java.net.ConnectException;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
@@ -34,6 +35,7 @@ import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.util.FileUtil;
 import org.apache.commons.codec.binary.Hex;
@@ -48,6 +50,7 @@ import org.eclipse.aether.resolution.ArtifactResult;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
@@ -1114,7 +1117,7 @@ class MavenDownloaderImplTest {
 
     @Test
     void testCollectArtifactsDoesNotDownloadJars() throws Exception {
-        // app -> lib 2.0.0 and other -> lib 1.0.0, and other -> gone, which the repository does not have
+        // app -> lib 2.0.0 and other -> lib 1.0.0, and gone, which the repository does not have
         File repo = new File(tempDir, "collect-repo");
         writeJar(repo, "app", "1.0.0",
                 """
@@ -1122,7 +1125,7 @@ class MavenDownloaderImplTest {
                             <dependency><groupId>org.example.fixture</groupId><artifactId>lib</artifactId><version>2.0.0</version></dependency>
                           </dependencies>
                         """);
-        writeJar(repo, "other", "1.0.0", dependencies("lib", "gone"));
+        writeJar(repo, "other", "1.0.0", dependencies("lib"));
         writeJar(repo, "lib", "1.0.0", "");
         writeJar(repo, "lib", "2.0.0", "");
         File localRepo = new File(tempDir, "collect-local-repo");
@@ -1136,7 +1139,9 @@ class MavenDownloaderImplTest {
             MavenDownloader customDownloader = downloader.customize(localRepo.getAbsolutePath(), 5000, 5000);
 
             List<MavenGav> gavs = customDownloader.collectArtifacts(
-                    List.of("org.example.fixture:app:1.0.0", "org.example.fixture:other:1.0.0"), null, false);
+                    List.of("org.example.fixture:app:1.0.0", "org.example.fixture:other:1.0.0",
+                            "org.example.fixture:gone:1.0.0"),
+                    List.of(), null, false);
 
             // one version of each, the one that Maven selects
             assertEquals(Set.of("org.example.fixture:app:1.0.0", "org.example.fixture:other:1.0.0",
@@ -1146,6 +1151,55 @@ class MavenDownloaderImplTest {
             File app = new File(localRepo, "org/example/fixture/app/1.0.0");
             assertTrue(new File(app, "app-1.0.0.pom").exists());
             assertFalse(new File(app, "app-1.0.0.jar").exists());
+
+            // a BOM manages the versions, and gives one to a dependency without
+            writeJar(repo, "lib", "3.0.0", "");
+            writeJar(repo, "bom", "1.0.0", "<dependencyManagement>" + dependencies("other")
+                                           + "</dependencyManagement>");
+            writeJar(repo, "bom2", "1.0.0", "<dependencyManagement>" + dependencies("other", "lib").replace("1.0.0", "3.0.0")
+                                            + "</dependencyManagement>");
+            gavs = customDownloader.collectArtifacts(
+                    List.of("org.example.fixture:app:1.0.0", "org.example.fixture:other", "org.example.fixture:unknown"),
+                    List.of("org.example.fixture:bom:pom:1.0.0", "org.example.fixture:bom2:pom:1.0.0"), null, false);
+            assertEquals(Set.of("org.example.fixture:app:1.0.0", "org.example.fixture:other:1.0.0",
+                    "org.example.fixture:lib:3.0.0"),
+                    Set.copyOf(gavs.stream().map(MavenGav::toString).toList()));
+
+            List<String> missing = List.of("org.example.fixture:nobom:pom:1.0.0");
+            assertThrows(MavenResolutionException.class,
+                    () -> customDownloader.collectArtifacts(List.of("org.example.fixture:app:1.0.0"), missing, null, false));
+        }
+    }
+
+    @Test
+    @Timeout(30)
+    void testCollectArtifactsDoesNotRetryWhenTheRepositoryRefusesMoreRequests() throws Exception {
+        AtomicInteger requests = new AtomicInteger();
+        // port 0: the OS picks a free one
+        HttpServer server = ServerBootstrap.bootstrap()
+                .setLocalAddress(InetAddress.getLoopbackAddress())
+                .registerHandler("*", (req, res, context) -> {
+                    if (req.getRequestLine().getUri().endsWith(".pom")) {
+                        requests.incrementAndGet();
+                    }
+                    res.setStatusCode(429);
+                }).create();
+        server.start();
+        try (MavenDownloaderImpl downloader = new MavenDownloaderImpl()) {
+            downloader.setMavenCentralEnabled(false);
+            downloader.setMavenApacheSnapshotEnabled(false);
+            downloader.setMavenSettingsLocation("false");
+            downloader.setRepos("http://" + server.getInetAddress().getHostAddress() + ":" + server.getLocalPort() + "/repo");
+            downloader.build();
+            MavenDownloader customDownloader
+                    = downloader.customize(new File(tempDir, "refused-local-repo").getAbsolutePath(), 5000, 5000);
+
+            List<String> gavs = List.of("org.example.fixture:app:1.0.0");
+            assertThrows(MavenResolutionException.class,
+                    () -> customDownloader.collectArtifacts(gavs, List.of(), null, false));
+            assertEquals(1, requests.get());
+        } finally {
+            server.shutdown(2, TimeUnit.SECONDS);
         }
     }
 

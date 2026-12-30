@@ -19,7 +19,6 @@ package org.apache.camel.dsl.jbang.core.common.upgrade;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -35,6 +34,7 @@ import org.apache.camel.catalog.cve.Dependency;
 import org.apache.camel.catalog.cve.VulnerabilitySource;
 import org.apache.camel.dsl.jbang.core.common.outdated.Versions;
 import org.apache.camel.tooling.maven.MavenGav;
+import org.apache.camel.tooling.model.ReleaseModel;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 
@@ -50,10 +50,12 @@ import org.apache.camel.util.json.JsonObject;
  * @param cveError  why the vulnerabilities could not be looked up, null when they were
  * @param pinned    the libraries that the project gives a version itself, which are left out
  * @param managedBy the BOMs and parents of the project that can give the libraries another version
+ * @param runtime   the runtime that gives libraries a version, with its version in use and the one that goes with the
+ *                  target, such as {@code Spring Boot 4.1.1 -> 4.2.0}, or null
  */
 public record UpgradeLibraries(
         String skipped, int libraries, int changed, List<Step> steps, Cves cves, String cveError, Set<String> pinned,
-        Set<String> managedBy) {
+        Set<String> managedBy, String runtime) {
 
     /**
      * The libraries of a group that go from one major version to another together.
@@ -80,15 +82,56 @@ public record UpgradeLibraries(
     public record Cves(List<CveFinding> fixed, List<CveFinding> left) {
     }
 
-    /** Tells which artifacts some dependencies bring, from the Maven repositories. */
+    /** Tells which libraries the Camel artifacts bring in a Camel release, from the Maven repositories. */
     @FunctionalInterface
     public interface Resolver {
-        List<MavenGav> collect(List<String> gavs) throws Exception;
+
+        /** The artifacts that some Camel artifacts, such as camel-kafka, bring in a Camel release, with themselves. */
+        List<MavenGav> collect(String version, Set<String> artifacts) throws Exception;
+
+        /** The runtime that gives libraries a version, such as Spring Boot, or null when only Camel does. */
+        default String runtimeName() {
+            return null;
+        }
+
+        /** The version of the runtime that goes with a Camel release, or null when there is no such runtime. */
+        default String runtimeVersion(String version) throws Exception {
+            return null;
+        }
+
+        /** The releases to compare, from the version in use to the target. */
+        default List<String> releases(String from, String to, List<ReleaseModel> known) throws Exception {
+            return UpgradeCves.releases(from, to, known);
+        }
+    }
+
+    /** The libraries of a release cannot be compared. The message can be shown to the user. */
+    public static class NotAvailableException extends Exception {
+        public NotAvailableException(String message) {
+            super(message);
+        }
+    }
+
+    /**
+     * What to tell when the libraries of a release cannot be read. Not the message of other exceptions, which can list
+     * the repository URLs: they can have credentials.
+     */
+    public static String describe(Exception e, String version) {
+        if (e instanceof NotAvailableException) {
+            return e.getMessage();
+        }
+        String answer = "The libraries of Camel " + version + " could not be read from the Maven repositories";
+        for (Throwable t = e; t != null && t != t.getCause(); t = t.getCause()) {
+            if (t.getMessage() != null && t.getMessage().contains("HTTP Status: 429")) {
+                return answer + ", which refuse more requests for now (HTTP 429): try again later";
+            }
+        }
+        return answer;
     }
 
     /** The libraries were not compared. */
     public static UpgradeLibraries skipped(String why) {
-        return new UpgradeLibraries(why, 0, 0, List.of(), null, null, Set.of(), Set.of());
+        return new UpgradeLibraries(why, 0, 0, List.of(), null, null, Set.of(), Set.of(), null);
     }
 
     /**
@@ -136,21 +179,21 @@ public record UpgradeLibraries(
             cves = new Cves(
                     old.findings().stream().filter(f -> !left.contains(f.canonicalId())).toList(), now.findings());
         }
-        return new UpgradeLibraries(null, after.size(), changed, steps, cves, now.osvError(), leftOut, managedBy);
+        return new UpgradeLibraries(
+                null, after.size(), changed, steps, cves, now.osvError(), leftOut, managedBy,
+                resolver.runtimeName() == null
+                        ? null
+                        : resolver.runtimeName() + " " + resolver.runtimeVersion(from) + " -> "
+                          + resolver.runtimeVersion(to));
     }
 
     /** The libraries by {@code groupId:artifactId}, without those of Camel and those the project gives a version. */
     static Map<String, MavenGav> libraries(
             String version, Set<String> artifacts, Set<String> pinned, Set<String> leftOut, Resolver resolver)
             throws Exception {
-        Set<String> gavs = new LinkedHashSet<>();
-        gavs.add("org.apache.camel:camel-core:" + version);
-        // what the tests use is not part of the application
-        artifacts.stream().filter(a -> !a.startsWith("camel-test"))
-                .forEach(a -> gavs.add("org.apache.camel:" + a + ":" + version));
         Map<String, MavenGav> answer = new TreeMap<>();
         boolean known = false;
-        for (MavenGav gav : resolver.collect(List.copyOf(gavs))) {
+        for (MavenGav gav : resolver.collect(version, artifacts)) {
             String ga = gav.getGroupId() + ":" + gav.getArtifactId();
             if (Versions.isCamel(gav.getGroupId())) {
                 // a dependency of camel-core, so its POM was found
@@ -162,7 +205,7 @@ public record UpgradeLibraries(
             }
         }
         if (!known) {
-            throw new IllegalStateException("The Maven repositories do not have Camel " + version);
+            throw new NotAvailableException("The Maven repositories do not have Camel " + version);
         }
         return answer;
     }
@@ -197,6 +240,9 @@ public record UpgradeLibraries(
         if (skipped != null) {
             doc.put("skipped", skipped);
             return doc;
+        }
+        if (runtime != null) {
+            doc.put("runtime", runtime);
         }
         doc.put("total", libraries);
         doc.put("changed", changed);

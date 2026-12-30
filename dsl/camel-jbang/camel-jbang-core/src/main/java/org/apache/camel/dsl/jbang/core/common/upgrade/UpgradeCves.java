@@ -51,20 +51,22 @@ import org.apache.camel.util.json.JsonObject;
  * @param withoutLibs why the libraries are not part of it, null when they are
  * @param pinned      the libraries that the project gives a version itself, which are left out
  * @param managedBy   the BOMs and parents of the project that can give the libraries another version
+ * @param runtime     the runtime that gives libraries a version, such as Spring Boot, or null when only Camel does
  */
 public record UpgradeCves(
         List<Release> releases, List<Cve> cves, Map<String, String> notFound, String withoutLibs, Set<String> pinned,
-        Set<String> managedBy) {
+        Set<String> managedBy, String runtime) {
 
     /**
      * How many vulnerabilities a release has.
      *
      * @param version    the release
+     * @param runtime    the version of the runtime that goes with it, such as the one of Spring Boot, or null
      * @param camel      those of Camel itself and its components
      * @param libraries  those of the third-party libraries
      * @param bySeverity how many of each severity ({@link CveScan#SEVERITY_ORDER}), of both
      */
-    public record Release(String version, int camel, int libraries, Map<String, Integer> bySeverity) {
+    public record Release(String version, String runtime, int camel, int libraries, Map<String, Integer> bySeverity) {
 
         public int total() {
             return camel + libraries;
@@ -116,11 +118,12 @@ public record UpgradeCves(
     /**
      * Compares the vulnerabilities of the releases.
      *
-     * @param versions        the releases, from the version in use to the target
+     * @param from            the version in use
+     * @param to              the target
+     * @param known           the known releases
      * @param ids             only these vulnerabilities, or empty for all
      * @param artifacts       the Camel artifacts the project uses, such as camel-kafka
      * @param advisories      the security advisories of Camel
-     * @param withoutLibs     why the libraries are not part of it, null to compare them
      * @param pinned          the {@code groupId:artifactId} that the project gives a version itself
      * @param managedBy       the BOMs and parents of the project that can give the libraries another version
      * @param resolver        reads the libraries from the Maven repositories
@@ -128,20 +131,29 @@ public record UpgradeCves(
      * @param vulnerabilities where the known vulnerabilities of the libraries come from
      */
     public static UpgradeCves of(
-            List<String> versions, Collection<String> ids, Set<String> artifacts, List<SecurityAdvisoryModel> advisories,
-            String withoutLibs, Set<String> pinned, Set<String> managedBy, UpgradeLibraries.Resolver resolver,
+            String from, String to, List<ReleaseModel> known, Collection<String> ids, Set<String> artifacts,
+            List<SecurityAdvisoryModel> advisories, Set<String> pinned, Set<String> managedBy,
+            UpgradeLibraries.Resolver resolver,
             CamelCatalog catalog, VulnerabilitySource vulnerabilities) {
         Set<String> leftOut = new TreeSet<>();
         List<Collection<MavenGav>> brought = new ArrayList<>();
         List<List<CveFinding>> libraries = new ArrayList<>();
-        String without = withoutLibs;
+        String without = null;
+        List<String> versions;
+        try {
+            versions = resolver.releases(from, to, known);
+        } catch (Exception e) {
+            without = UpgradeLibraries.describe(e, to);
+            versions = releases(from, to, known);
+        }
+        List<String> runtimes = new ArrayList<>();
         for (int i = 0; i < versions.size() && without == null; i++) {
             String version = versions.get(i);
             try {
+                runtimes.add(resolver.runtimeVersion(version));
                 brought.add(UpgradeLibraries.libraries(version, artifacts, pinned, leftOut, resolver).values());
             } catch (Exception e) {
-                // not the message of the exception, which lists the repository URLs: they can have credentials
-                without = "The libraries of Camel " + version + " could not be read from the Maven repositories";
+                without = UpgradeLibraries.describe(e, version);
             }
         }
         if (without == null) {
@@ -175,12 +187,13 @@ public record UpgradeCves(
             for (String id : ids) {
                 List<String> same = found.values().stream().filter(f -> f.is(id)).map(f -> f.id).toList();
                 if (same.isEmpty()) {
-                    String known = ofCamel(id, advisories);
+                    String advisory = ofCamel(id, advisories);
                     notFound.put(id.toUpperCase(Locale.ROOT),
-                            (known != null ? known + ": " : "")
+                            (advisory != null ? advisory + ": " : "")
                                                               + "not in these releases for the components in use"
-                                                              + (known == null && !libraries.isEmpty()
-                                                                      ? "" : known == null ? " (the libraries are not checked)"
+                                                              + (advisory == null && !libraries.isEmpty()
+                                                                      ? ""
+                                                                      : advisory == null ? " (the libraries are not checked)"
                                                                       : ""));
                 }
                 keep.addAll(same);
@@ -189,7 +202,8 @@ public record UpgradeCves(
         }
 
         int last = versions.size() - 1;
-        List<Cve> cves = new ArrayList<>(found.values().stream().map(f -> f.cve(versions)).toList());
+        List<String> all = versions;
+        List<Cve> cves = new ArrayList<>(found.values().stream().map(f -> f.cve(all)).toList());
         cves.sort(Comparator.comparing(Cve::left).reversed().thenComparingInt(c -> CveScan.severityIndex(c.severity()))
                 .thenComparing(Cve::id));
         List<Release> releases = new ArrayList<>();
@@ -200,9 +214,10 @@ public record UpgradeCves(
             CveScan.SEVERITY_ORDER
                     .forEach(s -> bySeverity.put(s, (int) has.stream().filter(f -> s.equals(f.severity)).count()));
             int camel = (int) has.stream().filter(f -> f.camel).count();
-            releases.add(new Release(versions.get(i), camel, has.size() - camel, bySeverity));
+            releases.add(new Release(
+                    versions.get(i), without == null ? runtimes.get(i) : null, camel, has.size() - camel, bySeverity));
         }
-        return new UpgradeCves(releases, cves, notFound, without, leftOut, managedBy);
+        return new UpgradeCves(releases, cves, notFound, without, leftOut, managedBy, resolver.runtimeName());
     }
 
     /**
@@ -318,6 +333,9 @@ public record UpgradeCves(
         for (Release r : releases) {
             JsonObject o = new JsonObject();
             o.put("version", r.version());
+            if (r.runtime() != null) {
+                o.put("runtimeVersion", r.runtime());
+            }
             o.put("total", r.total());
             o.put("camel", r.camel());
             if (withoutLibs == null) {
@@ -325,6 +343,9 @@ public record UpgradeCves(
             }
             r.bySeverity().forEach((severity, n) -> o.put(severity.toLowerCase(Locale.ROOT), n));
             list.add(o);
+        }
+        if (runtime != null) {
+            doc.put("runtime", runtime);
         }
         doc.put("releases", list);
         doc.put("fixed", toJson(fixed()));
