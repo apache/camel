@@ -1112,6 +1112,43 @@ class MavenDownloaderImplTest {
         }
     }
 
+    @Test
+    void testCollectArtifactsDoesNotDownloadJars() throws Exception {
+        // app -> lib 2.0.0 and other -> lib 1.0.0, and other -> gone, which the repository does not have
+        File repo = new File(tempDir, "collect-repo");
+        writeJar(repo, "app", "1.0.0",
+                """
+                          <dependencies>
+                            <dependency><groupId>org.example.fixture</groupId><artifactId>lib</artifactId><version>2.0.0</version></dependency>
+                          </dependencies>
+                        """);
+        writeJar(repo, "other", "1.0.0", dependencies("lib", "gone"));
+        writeJar(repo, "lib", "1.0.0", "");
+        writeJar(repo, "lib", "2.0.0", "");
+        File localRepo = new File(tempDir, "collect-local-repo");
+
+        try (MavenDownloaderImpl downloader = new MavenDownloaderImpl()) {
+            downloader.setMavenCentralEnabled(false);
+            downloader.setMavenApacheSnapshotEnabled(false);
+            downloader.setMavenSettingsLocation("false");
+            downloader.setRepos(repo.toURI().toString());
+            downloader.build();
+            MavenDownloader customDownloader = downloader.customize(localRepo.getAbsolutePath(), 5000, 5000);
+
+            List<MavenGav> gavs = customDownloader.collectArtifacts(
+                    List.of("org.example.fixture:app:1.0.0", "org.example.fixture:other:1.0.0"), null, false);
+
+            // one version of each, the one that Maven selects
+            assertEquals(Set.of("org.example.fixture:app:1.0.0", "org.example.fixture:other:1.0.0",
+                    "org.example.fixture:lib:2.0.0", "org.example.fixture:gone:1.0.0"),
+                    Set.copyOf(gavs.stream().map(MavenGav::toString).toList()));
+            assertEquals(4, gavs.size());
+            File app = new File(localRepo, "org/example/fixture/app/1.0.0");
+            assertTrue(new File(app, "app-1.0.0.pom").exists());
+            assertFalse(new File(app, "app-1.0.0.jar").exists());
+        }
+    }
+
     private static String dependencies(String... artifactIds) {
         StringBuilder sb = new StringBuilder("  <dependencies>\n");
         for (String artifactId : artifactIds) {

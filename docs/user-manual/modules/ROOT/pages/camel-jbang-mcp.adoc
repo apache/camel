@@ -271,12 +271,13 @@ The assistant discovers components, looks up documentation, builds a YAML route,
 * _"Validate this endpoint: ``kafka:myTopic?brkers=localhost:9092``"_ — detects the typo and suggests `brokers`
 * _"Validate this YAML route"_ — checks against the YAML DSL JSON schema, reports invalid elements
 
-[summary="camel_project_overview to explain a route, camel_security_scan with includeContext=true, camel_security_advisories for the CVEs of a version",summary-hash=1e6f164b]
+[summary="camel_project_overview to explain a route, camel_security_scan with includeContext=true, camel_security_advisories for the CVEs of a version",summary-hash=2111edb4]
 === Understanding and security
 
 * _"Explain what this route does"_ — uses `camel_project_overview` with the route as `content`
 * _"Analyze this route for security concerns"_ — uses `camel_security_scan` with `includeContext=true` to detect hardcoded credentials, plain-text protocols, known CVE advisories, etc.
 * _"Is my Camel 4.10.1 project affected by known CVEs?"_ — uses `camel_security_advisories` to match the published Apache Camel security advisories against a Camel version or component
+* _"Which Camel release fixes CVE-2026-54512 and CVE-2026-55831?"_ — uses `camel_cve_check`, also for the CVEs of the libraries that Camel brings
 
 [summary="camel_get_errors for the failed exchanges with stack traces, and camel_get_log for the log of the running integration",summary-hash=e297d7fd]
 === Errors
@@ -343,7 +344,7 @@ The server registers 89 tools: catalog and authoring tools for building routes, 
 migration, and runtime tools that inspect and control the integrations running on the machine. It also has
 <<_available_resources,resources>> and <<_available_prompts,prompts>>.
 
-[summary="Table of every tool by group, what it does, and its readOnlyHint and destructiveHint; the tools with idempotentHint, safe to call again",summary-hash=e5eec394]
+[summary="Table of every tool by group, what it does, and its readOnlyHint and destructiveHint; the tools with idempotentHint, safe to call again",summary-hash=4b76672d]
 === All tools at a glance
 
 *Read-only* is the `readOnlyHint` of the tool and *Destructive* its `destructiveHint`. A client that honors them can
@@ -384,6 +385,7 @@ again. The other tools that change something do not set it: `camel_runtime_send`
 
 4+h| Security, dependencies and versions
 | `camel_security_advisories` | The published Camel CVE advisories, filtered by version, component or severity | yes | no
+| `camel_cve_check` | Which Camel release fixes a CVE, also one of the libraries that Camel brings | yes | no
 | `camel_security_scan` | Scans a route for security anti-patterns | yes | no
 | `camel_dependency_check` | Checks the Camel dependencies of a `pom.xml`: outdated, missing, CVEs | yes | no
 | `camel_version_list` | The Camel versions of a runtime, with release dates, JDK and LTS | yes | no
@@ -963,7 +965,7 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
   world yet. A test of a consumer extends or copies the world of a component that is alike, following the guide
   "Writing a fake world" of the camel-test-dst page.
 
-[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=f9e05a48]
+[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=c5a263bf]
 === Security Analysis
 
 [cols="1,3",options="header"]
@@ -977,6 +979,17 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
   verdict on whether the given Camel version is affected, with the release to upgrade to from that version
   (`upgradeTo`: the fixed release of the same line when there is one, such as 4.18.3 for 4.18.1). Use it to answer questions such as "is my Camel 4.10.1
   project affected by known CVEs?".
+
+| `camel_cve_check`
+| Tells which Camel release fixes a CVE: one of Camel itself, or of the third-party libraries that its components bring,
+  such as Kafka, Netty or Jackson. It checks the version in use, the newer releases of its line, the newest release of
+  each later LTS line, and the `targetVersion` (the newest release the server knows by default). Give the CVE ids as
+  `cves`, or none for all of them with the numbers of each release. The `answer` says in words which release fixes each
+  CVE, and which one all of them. The components and the version come from the project in `directory`, or give them as
+  `components` and `camelVersion`. Without a version, only the published advisories of Camel are used. The names and
+  versions of the libraries are sent to https://osv.dev[OSV.dev]. For Spring Boot and Quarkus projects only the CVEs of
+  Camel itself are checked. See
+  xref:camel-jbang-projects.adoc#_libraries_and_known_vulnerabilities_cves[Libraries and known vulnerabilities].
 
 | `camel_security_scan`
 | Scans a route for security anti-patterns by static analysis: secrets exposed in URIs, insecure configuration
@@ -1136,7 +1149,7 @@ followed but listed as a warning, and the samples of the elements in a schema th
   where the route finds the WSDL at runtime (default `classpath:service.wsdl`).
 |===
 
-[summary="camel_migration_recipes (OpenRewrite, LTS recipe, Quarkus update, javaVersion check), camel_migration_check of a project, camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=c8e42650]
+[summary="camel_migration_recipes (OpenRewrite, LTS recipe, Quarkus update, javaVersion check), camel_migration_check of a project, camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=4ea3775f]
 === Migration
 
 [cols="1,3",options="header"]
@@ -1167,7 +1180,8 @@ followed but listed as a warning, and the samples of the elements in a schema th
   modules, its parents and the BOMs it imports, also for Spring Boot and Quarkus projects, or give it as
   `currentVersion`, such as when the `pom.xml` has the new version already. `targetVersion` is the newest release the server knows by default. The first answer has the titles of
   the notes; call it again with `filter` for their text: a component such as `camel-kafka`, a word of a title, or a
-  header, option or method the project uses, which is also searched in the text. See
+  header, option or method the project uses, which is also searched in the text. With `libraries=true` it also compares
+  the third-party libraries that Camel brings, as `--libraries` does. See
   xref:camel-jbang-projects.adoc#_checking_an_update[Checking an update].
 
 | `camel_migration_guide_search`
