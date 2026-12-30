@@ -2316,6 +2316,13 @@ the `DefaultAzureCredential` of azure-identity before, as `AZURE_IDENTITY` does.
 `IllegalArgumentException` for such a value, unless the `serviceClient` option is set. Use `credentialType=AZURE_IDENTITY`
 to keep the authentication that was used.
 
+=== camel-bean - @Pattern on your own annotation sets the exchange pattern
+
+[.upgrade-impact-behavior]#Behavior change#
+
+An annotation of your own that has `@Pattern(ExchangePattern.InOnly)` now makes a method of a `@Produce` interface
+one-way, as documented. Since Camel 3.6 it was ignored, and the call waited for a reply (InOut).
+
 === camel-bindy - a CSV model with two fields on the same position fails
 
 [.upgrade-impact-breaking]#Breaking#
