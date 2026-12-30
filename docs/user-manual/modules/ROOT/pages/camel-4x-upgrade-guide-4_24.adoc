@@ -2621,8 +2621,19 @@ A route that relies on a regular expression as token, such as `\s+` or `(\W+)\s*
 .split().tokenize("\\s+", true)
 ----
 
-In the XML and YAML DSL, a token with the escapes `\n`, `\r` or `\t` (for example `\r\n`) is turned into the new line,
-carriage return and tab characters, so it works as before. Before, only a leading `\n` was turned into a new line.
+On an expression such as `body()` or `header("ids")`, `tokenize` has no `regex` parameter. Use `regexTokenize` there:
+
+[source,java]
+----
+// before
+.split(body().tokenize("\\s+"))
+// after
+.split(body().regexTokenize("\\s+"))
+----
+
+In the XML and YAML DSL, set `regex` to `true` on `tokenize`. A token there with the escapes `\n`, `\r` or `\t` (for
+example `\r\n`) is turned into the new line, carriage return and tab characters, so it works as before. Before, only a
+leading `\n` was turned into a new line.
 
 === camel-core - TypeConversionException gives the value that failed to convert
 
