@@ -35,6 +35,9 @@ public class FileProducerFileExistAppendNoFileBeforeTest extends ContextTestSupp
 
         template.sendBodyAndHeader(fileUri("?fileExist=Append"), "Bye World", Exchange.FILE_NAME, TEST_FILE_NAME);
 
+        // append cannot use a temp file, so start polling when the file is complete
+        context.getRouteController().startAllRoutes();
+
         assertMockEndpointsSatisfied();
     }
 
@@ -43,7 +46,8 @@ public class FileProducerFileExistAppendNoFileBeforeTest extends ContextTestSupp
         return new RouteBuilder() {
             @Override
             public void configure() {
-                from(fileUri("?noop=true&initialDelay=100&delay=10")).convertBodyTo(String.class).to("mock:result");
+                from(fileUri("?noop=true&initialDelay=100&delay=10")).autoStartup(false).convertBodyTo(String.class)
+                        .to("mock:result");
             }
         };
     }

@@ -48,7 +48,7 @@ public class FileConsumerIdempotentKeyChangedIssue2Test extends ContextTestSuppo
         // wait a bit to allow the consumer to poll once and see a non-changed
         // file
         Awaitility.await().pollDelay(250, TimeUnit.MILLISECONDS).untilAsserted(() -> {
-            template.sendBodyAndHeader(endpoint, "Hello World Again", Exchange.FILE_NAME, TEST_FILE_NAME);
+            template.sendBodyAndHeader(atomicFileUri(), "Hello World Again", Exchange.FILE_NAME, TEST_FILE_NAME);
             assertMockEndpointsSatisfied();
         });
     }

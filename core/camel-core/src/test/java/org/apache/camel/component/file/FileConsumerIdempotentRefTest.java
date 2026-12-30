@@ -58,7 +58,7 @@ public class FileConsumerIdempotentRefTest extends ContextTestSupport {
 
     @Test
     public void testIdempotentRef() throws Exception {
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "report.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "report.txt");
 
         // consume the file the first time
         MockEndpoint mock = getMockEndpoint("mock:result");

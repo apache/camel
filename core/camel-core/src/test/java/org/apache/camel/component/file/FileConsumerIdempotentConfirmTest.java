@@ -54,7 +54,7 @@ public class FileConsumerIdempotentConfirmTest extends ContextTestSupport {
     public void testIdempotentConfirm() throws Exception {
         assertNull(myRepo.getKey());
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "report.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "report.txt");
 
         // consume the file the first time
         MockEndpoint mock = getMockEndpoint("mock:result");
