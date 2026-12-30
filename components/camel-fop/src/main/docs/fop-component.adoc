@@ -75,7 +75,7 @@ The complete list of valid output formats can be found in the `MimeConstants.jav
 The endpoint URI takes either the name in lower case (`fop:pdf`) or the output format (`fop:application/pdf`).
 
 
-[summary="FOP configuration file location, loaded from the classpath by default; file: or classpath: prefix",summary-hash=06bdc6c8]
+[summary="FOP configuration file location (classpath by default; file: or classpath: prefix); external fonts or profiles need allowExternalResources",summary-hash=2f58b3bc]
 === Configuration file
 
 The location of a configuration file with the following
@@ -84,6 +84,14 @@ The file is loaded from the classpath by
 default. You can use `file:`, or `classpath:` as prefix to load the
 resource from file or classpath. In previous releases, the file is always
 loaded from the file system.
+
+By default the component does not load the external file, HTTP or HTTPS
+resources that a configuration names, such as custom fonts referenced by a
+font `embed-url`, a `<directory>` or `<auto-detect/>`, a PDF/A output
+profile or hyphenation files. A configuration that relies on such resources
+therefore needs the `allowExternalResources` endpoint option set to `true`.
+This does not apply when a custom `fopFactory` is supplied, because that
+factory brings its own resource resolver.
 
 [summary="CamelFop.Output.Format, CamelFop.Encrypt.* PDF passwords and permissions, CamelFop.Render.* metadata and rendering headers; case-insensitive names",summary-hash=164bacc6]
 === Message Operations

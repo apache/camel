@@ -20,6 +20,8 @@ public class FopEndpointConfigurer extends PropertyConfigurerSupport implements 
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
         FopEndpoint target = (FopEndpoint) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "allowexternalresources":
+        case "allowExternalResources": target.setAllowExternalResources(property(camelContext, boolean.class, value)); return true;
         case "fopfactory":
         case "fopFactory": target.setFopFactory(property(camelContext, org.apache.fop.apps.FopFactory.class, value)); return true;
         case "lazystartproducer":
@@ -33,6 +35,8 @@ public class FopEndpointConfigurer extends PropertyConfigurerSupport implements 
     @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "allowexternalresources":
+        case "allowExternalResources": return boolean.class;
         case "fopfactory":
         case "fopFactory": return org.apache.fop.apps.FopFactory.class;
         case "lazystartproducer":
@@ -47,6 +51,8 @@ public class FopEndpointConfigurer extends PropertyConfigurerSupport implements 
     public Object getOptionValue(Object obj, String name, boolean ignoreCase) {
         FopEndpoint target = (FopEndpoint) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "allowexternalresources":
+        case "allowExternalResources": return target.isAllowExternalResources();
         case "fopfactory":
         case "fopFactory": return target.getFopFactory();
         case "lazystartproducer":

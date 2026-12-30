@@ -32,7 +32,9 @@ import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.ResourceHelper;
+import org.apache.fop.apps.FopConfParser;
 import org.apache.fop.apps.FopFactory;
+import org.apache.fop.apps.FopFactoryBuilder;
 
 /**
  * Render XSL-FO documents into PDF, PostScript, PNG and other output formats with Apache FOP.
@@ -47,6 +49,11 @@ import org.apache.fop.apps.FopFactory;
                                    description = "The rendered document as bytes, in a ByteArrayOutputStream: PDF, or the"
                                                  + " outputType, or the format of the CamelFop.Output.Format header"))
 public class FopEndpoint extends DefaultEndpoint {
+
+    // A non-resolvable placeholder base URI used when external resources are not allowed. With no local base, a
+    // reference that the document resolves relative to the base cannot reach a real file or host. This also covers
+    // images inside an inline SVG, which are resolved against the base rather than through the resource resolver.
+    private static final URI RESTRICTED_BASE_URI = URI.create("https://unresolved.invalid/");
 
     @UriPath(description = "The output format to render to. The endpoint URI takes the lower-case name, such as pdf or png,"
                            + " or the MIME type, such as application/pdf. The CamelFop.Output.Format header overrides it for"
@@ -63,6 +70,17 @@ public class FopEndpoint extends DefaultEndpoint {
                             + " FopFactoryBuilder. It cannot be combined with userConfigURL. If neither is set, a FopFactory"
                             + " with the default FOP settings is created.")
     private FopFactory fopFactory;
+    @UriParam(label = "security", defaultValue = "false", security = "insecure:dev", insecureValue = "true",
+              description = "Whether a rendered document may load the external file, HTTP or HTTPS resources that it"
+                            + " references through fo:external-graphic, pdf:embedded-file or images inside an inline"
+                            + " SVG. It is disabled by default: a referenced image is then left out of the document and"
+                            + " the failure logged, while a referenced pdf:embedded-file makes the rendering fail; inline"
+                            + " data: resources still render. The same restriction applies to the resources a"
+                            + " userConfigURL configuration names, such as custom fonts, a PDF/A output profile or"
+                            + " hyphenation, so such a configuration needs this option set to true. Enable it only when"
+                            + " the rendered documents and configuration are trusted. It has no effect when a custom"
+                            + " fopFactory is supplied, because that factory brings its own resource resolver.")
+    private boolean allowExternalResources;
 
     public FopEndpoint(String uri, FopComponent component, FopOutputType outputType) {
         super(uri, component);
@@ -122,12 +140,30 @@ public class FopEndpoint extends DefaultEndpoint {
         this.fopFactory = fopFactory;
     }
 
+    public boolean isAllowExternalResources() {
+        return allowExternalResources;
+    }
+
+    /**
+     * Whether a rendered document may load the external file, HTTP or HTTPS resources that it references through
+     * fo:external-graphic, pdf:embedded-file or images inside an inline SVG. It is disabled by default: a referenced
+     * image is then left out of the document and the failure logged, while a referenced pdf:embedded-file makes the
+     * rendering fail; inline data: resources still render. The same restriction applies to the resources a
+     * userConfigURL configuration names, such as custom fonts, a PDF/A output profile or hyphenation, so such a
+     * configuration needs this option set to true. Enable it only when the rendered documents and configuration are
+     * trusted. It has no effect when a custom fopFactory is supplied, because that factory brings its own resource
+     * resolver.
+     */
+    public void setAllowExternalResources(boolean allowExternalResources) {
+        this.allowExternalResources = allowExternalResources;
+    }
+
     @Override
     protected void doInit() throws Exception {
         super.doInit();
 
         if (fopFactory == null && userConfigURL == null) {
-            fopFactory = FopFactory.newInstance(new URI("./"));
+            fopFactory = createFopFactory();
         } else if (fopFactory != null && userConfigURL != null) {
             throw new FopConfigException(
                     "More than one configuration. "
@@ -135,7 +171,7 @@ public class FopEndpoint extends DefaultEndpoint {
         } else if (fopFactory == null && userConfigURL != null) {
             if (ResourceHelper.isClasspathUri(userConfigURL)) {
                 InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(getCamelContext(), userConfigURL);
-                fopFactory = FopFactory.newInstance(new URI(userConfigURL), is);
+                fopFactory = createFopFactory(is);
             }
         }
     }
@@ -147,8 +183,28 @@ public class FopEndpoint extends DefaultEndpoint {
         if (fopFactory == null && userConfigURL != null) {
             if (!ResourceHelper.isClasspathUri(userConfigURL)) {
                 InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(getCamelContext(), userConfigURL);
-                fopFactory = FopFactory.newInstance(new URI(userConfigURL), is);
+                fopFactory = createFopFactory(is);
             }
         }
+    }
+
+    private FopFactory createFopFactory() throws Exception {
+        if (allowExternalResources) {
+            return FopFactory.newInstance(new URI("./"));
+        }
+        return new FopFactoryBuilder(RESTRICTED_BASE_URI, new RestrictedResourceResolver()).build();
+    }
+
+    private FopFactory createFopFactory(InputStream userConfig) throws Exception {
+        if (allowExternalResources) {
+            return FopFactory.newInstance(new URI(userConfigURL), userConfig);
+        }
+        FopConfParser parser = new FopConfParser(userConfig, RESTRICTED_BASE_URI, new RestrictedResourceResolver());
+        // FopConfParser resolves the configuration file's own <base> against RESTRICTED_BASE_URI and sets the result
+        // as the factory base URI. An absolute <base> in the configuration would therefore replace the restricted
+        // base, and images inside an inline SVG are resolved against that base by Batik rather than through the
+        // resource resolver. Reset the base to the restricted one so the configuration cannot change which resources
+        // an inline SVG can reach.
+        return parser.getFopFactoryBuilder().setBaseURI(RESTRICTED_BASE_URI).build();
     }
 }

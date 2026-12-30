@@ -3207,6 +3207,23 @@ dependencies, using the same Flink version (2.4.0); Camel Flink does not include
 Remove `collect=false` from `flink:datastream` URIs. The `collect` option is no longer supported, so leaving it in the
 URI causes an unknown-parameter error.
 
+=== camel-fop - external resources referenced by a document are not loaded by default
+
+[.upgrade-impact-breaking]#Breaking#
+
+When the `camel-fop` endpoint builds the Apache FOP factory itself, which is the case unless a custom `fopFactory` is
+supplied, a rendered XSL-FO document no longer loads the external file, HTTP or HTTPS resources it references through
+`fo:external-graphic`, `pdf:embedded-file` or images inside an inline SVG. A referenced image is left out of the
+document and the failure is logged, while a referenced `pdf:embedded-file` makes the rendering fail, because FOP treats
+it as a mandatory resource. Inline `data:` resources and the temporary files of a `conserveMemoryPolicy` rendering keep
+working. Resources that a `userConfigURL` configuration names from the file system or the network, such as custom
+fonts, a PDF/A output profile or hyphenation files, are not loaded either, so a configuration that relies on them makes
+the rendering fail unless the option below is set.
+
+Set the new endpoint option `allowExternalResources=true` to restore the previous behaviour for deployments whose
+documents and configurations legitimately reference external resources. An endpoint given a custom `fopFactory` is
+unaffected, because that factory keeps its own resource resolver.
+
 === camel-freemarker - templates from headers
 
 [.upgrade-impact-breaking]#Breaking#

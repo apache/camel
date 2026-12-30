@@ -101,6 +101,58 @@ public interface FopEndpointBuilderFactory {
             doSetProperty("userConfigURL", userConfigURL);
             return this;
         }
+        /**
+         * Whether a rendered document may load the external file, HTTP or HTTPS
+         * resources that it references through fo:external-graphic,
+         * pdf:embedded-file or images inside an inline SVG. It is disabled by
+         * default: a referenced image is then left out of the document and the
+         * failure logged, while a referenced pdf:embedded-file makes the
+         * rendering fail; inline data: resources still render. The same
+         * restriction applies to the resources a userConfigURL configuration
+         * names, such as custom fonts, a PDF/A output profile or hyphenation,
+         * so such a configuration needs this option set to true. Enable it only
+         * when the rendered documents and configuration are trusted. It has no
+         * effect when a custom fopFactory is supplied, because that factory
+         * brings its own resource resolver.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param allowExternalResources the value to set
+         * @return the dsl builder
+         */
+        default FopEndpointBuilder allowExternalResources(boolean allowExternalResources) {
+            doSetProperty("allowExternalResources", allowExternalResources);
+            return this;
+        }
+        /**
+         * Whether a rendered document may load the external file, HTTP or HTTPS
+         * resources that it references through fo:external-graphic,
+         * pdf:embedded-file or images inside an inline SVG. It is disabled by
+         * default: a referenced image is then left out of the document and the
+         * failure logged, while a referenced pdf:embedded-file makes the
+         * rendering fail; inline data: resources still render. The same
+         * restriction applies to the resources a userConfigURL configuration
+         * names, such as custom fonts, a PDF/A output profile or hyphenation,
+         * so such a configuration needs this option set to true. Enable it only
+         * when the rendered documents and configuration are trusted. It has no
+         * effect when a custom fopFactory is supplied, because that factory
+         * brings its own resource resolver.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param allowExternalResources the value to set
+         * @return the dsl builder
+         */
+        default FopEndpointBuilder allowExternalResources(String allowExternalResources) {
+            doSetProperty("allowExternalResources", allowExternalResources);
+            return this;
+        }
     }
 
     /**

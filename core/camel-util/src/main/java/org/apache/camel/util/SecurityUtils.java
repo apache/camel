@@ -66,6 +66,7 @@ public final class SecurityUtils {
         map.put("allowdatabasepathfromheader", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowdocumentclassfromheader", new SecurityOption(INSECURE_SERIALIZATION, "true"));
         map.put("allowexternalentities", new SecurityOption(INSECURE_DEV, "true"));
+        map.put("allowexternalresources", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowfilepathsource", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowjavaserializedobject", new SecurityOption(INSECURE_SERIALIZATION, "true"));
         map.put("allowlocalpathfromheader", new SecurityOption(INSECURE_DEV, "true"));
@@ -146,6 +147,8 @@ public final class SecurityUtils {
                 "component:opensearch"));
         owners.put("allowexternalentities", Set.of(
                 "component:smooks"));
+        owners.put("allowexternalresources", Set.of(
+                "component:fop"));
         owners.put("allowfilepathsource", Set.of(
                 "component:docling"));
         owners.put("allowjavaserializedobject", Set.of(
