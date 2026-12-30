@@ -57,6 +57,7 @@ public abstract class BaseOptionModel {
     protected String nestedType;  // optional and currently only used by configurer
     protected boolean supportFileReference;
     protected boolean supportSimpleExpression;
+    protected boolean simpleExpressionProducerOnly;
     protected boolean largeInput;
     protected String inputLanguage;
     protected boolean important;
@@ -332,6 +333,14 @@ public abstract class BaseOptionModel {
 
     public void setSupportSimpleExpression(boolean supportSimpleExpression) {
         this.supportSimpleExpression = supportSimpleExpression;
+    }
+
+    public boolean isSimpleExpressionProducerOnly() {
+        return simpleExpressionProducerOnly;
+    }
+
+    public void setSimpleExpressionProducerOnly(boolean simpleExpressionProducerOnly) {
+        this.simpleExpressionProducerOnly = simpleExpressionProducerOnly;
     }
 
     public boolean isLargeInput() {

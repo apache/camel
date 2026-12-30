@@ -429,7 +429,7 @@ The `date:exchangeCreated` command returns the timestamp when the current exchan
 `${date:exchangeCreated:hh:mm:ss a}` formats it as a 12-hour time with AM/PM marker.
 
 
-[summary="abs, average, ceil, floor, max, min, random, range, round with digits, sum; Long or BigDecimal results; no arithmetic operators in Simple",summary-hash=fbb7fc38]
+[summary="abs, average, ceil, floor, max, min, random, range, round with digits, sum; Long or BigDecimal results; no arithmetic operators in Simple",summary-hash=6c9b4d30]
 === Math & Numeric Functions
 
 Various functions to work with numbers.
@@ -461,7 +461,7 @@ decimals is a `BigDecimal`: `${sum(12.5,20.0)}` returns `32.5`, and `${sum(12.5,
 A value that is not a number fails with an error that names the function and the argument.
 A `null` or empty value is left out, and a function without any value returns `null`.
 
-NOTE: Simple has no arithmetic operators (`+ - * /`). An argument such as `${round(3 * 12.5, 2)}` is not a
+NOTE: Simple has no arithmetic operators (`+ - * / %`). An argument such as `${round(3 * 12.5, 2)}` is not a
 calculation: it fails, as `3 * 12.5` is not a number. Use another language for a calculation,
 such as a `groovy` expression: `body.qty * body.price`.
 

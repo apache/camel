@@ -81,6 +81,30 @@ class JsonMapperTest {
     }
 
     @Test
+    void testShouldWriteSimpleExpressionProducerOnlyOnlyWhenSet() {
+        // CAMEL-28884: an option that both sides use, but only the producer evaluates as an expression
+        ComponentModel model = new ComponentModel();
+        ComponentModel.EndpointOptionModel producerOnly = new ComponentModel.EndpointOptionModel();
+        producerOnly.setName("parameters");
+        producerOnly.setKind("parameter");
+        producerOnly.setSupportSimpleExpression(true);
+        producerOnly.setSimpleExpressionProducerOnly(true);
+        model.addEndpointOption(producerOnly);
+        ComponentModel.EndpointOptionModel both = new ComponentModel.EndpointOptionModel();
+        both.setName("fileName");
+        both.setKind("parameter");
+        both.setSupportSimpleExpression(true);
+        model.addEndpointOption(both);
+
+        String json = JsonMapper.createParameterJsonSchema(model);
+        assertEquals(1, json.split("\"simpleExpressionProducerOnly\": true", -1).length - 1, json);
+
+        ComponentModel model2 = JsonMapper.generateComponentModel(json);
+        assertTrue(model2.getEndpointOptions().get(0).isSimpleExpressionProducerOnly());
+        assertFalse(model2.getEndpointOptions().get(1).isSimpleExpressionProducerOnly());
+    }
+
+    @Test
     void testShouldSerializeAndDeserializeComponentWithOneHeader() {
         ComponentModel model = new ComponentModel();
         EndpointHeaderModel header = new EndpointHeaderModel();

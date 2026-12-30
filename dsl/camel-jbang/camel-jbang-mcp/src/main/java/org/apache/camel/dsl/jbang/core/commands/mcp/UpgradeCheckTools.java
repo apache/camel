@@ -19,8 +19,10 @@ package org.apache.camel.dsl.jbang.core.commands.mcp;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -74,8 +76,8 @@ public class UpgradeCheckTools {
                      required = false) String targetVersion,
             @ToolArg(description = "Current Camel version (default: read from the project)",
                      required = false) String currentVersion,
-            @ToolArg(description = "The text of the notes with this in the component, title, release or impact, e.g. "
-                                   + "camel-kafka",
+            @ToolArg(description = "The text of the notes with this in the component, title, text, release or impact, "
+                                   + "e.g. camel-kafka, or a header, option or method the project uses",
                      required = false) String filter) {
 
         Path dir = directory(roots, directory);
@@ -137,6 +139,17 @@ public class UpgradeCheckTools {
         } else {
             overview(answer, report, check);
         }
+        if (from.equals(to)) {
+            answer.put("nextStep", "The project is on Camel " + to + " already, so there are no notes. When its version"
+                                   + " was changed as part of this upgrade, call this tool again with the version before"
+                                   + " it as currentVersion: the version control of the project has it, such as git diff"
+                                   + " of the pom.xml."
+                                   + (isSet(targetVersion)
+                                           ? ""
+                                           : " No newer release is known: give targetVersion to check another one."));
+        } else if (!report.notes().isEmpty()) {
+            answer.put("tests", UpgradeReport.TESTS_HINT);
+        }
         return answer;
     }
 
@@ -162,19 +175,19 @@ public class UpgradeCheckTools {
         if (!report.missing().isEmpty()) {
             answer.put("notYetInTarget", titles(report.missing()));
         }
-        if (report.from().equals(report.to())) {
-            answer.put("nextStep", "No newer release is known: give targetVersion to check another one.");
-        } else {
-            answer.put("nextStep", "Read the text of the notes that can apply: call this tool again with filter, such as a"
-                                   + " component of artifacts. Check them against the routes and the configuration: a note"
-                                   + " can be about an option the project does not use. Then call camel_migration_recipes"
-                                   + " for the commands of the upgrade.");
-        }
+        answer.put("nextStep", "Read the text of the notes that can apply: call this tool again with filter, such as a"
+                               + " component of artifacts. Check them against the routes and the configuration: a note"
+                               + " can be about an option the project does not use. Then call camel_migration_recipes"
+                               + " for the commands of the upgrade.");
     }
 
     private static void filtered(JsonObject answer, UpgradeReport report, String filter) {
         String term = filter.toLowerCase(Locale.ROOT);
-        List<Note> found = report.notes().stream().filter(n -> matches(n, term)).toList();
+        // those about the term first, then those that have it in their text, such as a header or an option
+        List<Note> found = new ArrayList<>(report.notes().stream().filter(n -> matches(n, term)).toList());
+        if (report.notes().stream().noneMatch(n -> isReleaseOrImpact(n, term))) {
+            report.notes().stream().filter(n -> !matches(n, term) && textHas(n, term)).forEach(found::add);
+        }
         answer.put("filter", filter);
         answer.put("found", found.size());
         JsonArray list = new JsonArray();
@@ -197,7 +210,22 @@ public class UpgradeCheckTools {
     private static boolean matches(Note note, String term) {
         UpgradeGuideEntryModel e = note.entry();
         return e.getTitle().toLowerCase(Locale.ROOT).contains(term) || e.getComponents().contains(term)
-                || term.equals(e.getTo()) || term.equals(note.impact());
+                || isReleaseOrImpact(note, term);
+    }
+
+    private static boolean isReleaseOrImpact(Note note, String term) {
+        return term.equals(note.entry().getTo()) || term.equals(note.impact());
+    }
+
+    /** Whether the components, the title and the text have all the words, such as "camel-minio - CopySource". */
+    private static boolean textHas(Note note, String term) {
+        UpgradeGuideEntryModel e = note.entry();
+        String text = (String.join(" ", e.getComponents()) + "\n" + e.getTitle() + "\n" + e.getText())
+                .toLowerCase(Locale.ROOT);
+        // a dash between the words is not a word
+        List<String> words = Stream.of(term.split("\\s+")).filter(w -> w.chars().anyMatch(Character::isLetterOrDigit))
+                .toList();
+        return !words.isEmpty() && words.stream().allMatch(text::contains);
     }
 
     private static JsonArray titles(List<Note> notes) {

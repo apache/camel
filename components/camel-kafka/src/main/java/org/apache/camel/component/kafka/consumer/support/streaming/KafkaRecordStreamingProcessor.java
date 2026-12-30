@@ -740,8 +740,8 @@ final class KafkaRecordStreamingProcessor extends KafkaRecordProcessor {
                 throw e;
             } catch (KafkaException e) {
                 // the commit failed or timed out (a commitSync timeout may still have been applied): break out anyway,
-                // so the new Kafka consumer polls again from the committed offset. Leaving the batch through the
-                // exception would let the same consumer go on after the records of this batch that were not routed
+                // so the same Kafka consumer seeks back and polls again from the committed offset. Leaving the batch
+                // through the exception would let the consumer go on after the records of this batch that were not routed
                 exceptionHandler.handleException(
                         "Error committing the offset of the records before the failed record on partition "
                                                  + topicPartition
@@ -749,7 +749,7 @@ final class KafkaRecordStreamingProcessor extends KafkaRecordProcessor {
                         e);
             }
 
-            // break out: the consumer reconnects and polls again from the committed offset
+            // break out: the same Kafka consumer seeks back and polls again from the committed offset
             return true;
         } else {
             // will handle/log the exception and then continue to next: the record is skipped, so say so

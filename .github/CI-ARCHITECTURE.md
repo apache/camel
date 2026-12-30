@@ -16,6 +16,7 @@ PR opened/updated
        │        │       ├── File-path analysis
        │        │       ├── POM dependency analysis
        │        │       └── Extra modules (/component-test)
+       │        ├── doc_examples.sh (doc example tests, when docs or the catalog change)
        │        │
        │        └──► pr-test-commenter.yml (post unified comment)
        │
@@ -39,7 +40,21 @@ PR comment: /component-test kafka http
   1. Full build via `regen.sh` (`mvn install -DskipTests -Pregen`)
   2. Check for uncommitted generated files
   3. Run incremental tests (only affected modules)
-  4. Upload test comment as artifact
+  4. Run the doc example tests (`doc_examples.sh`, JDK 21 only), see below
+  5. Upload test comment as artifact
+- **Doc example tests**: the tests of `DOC_EXAMPLES_TESTS` in `doc_examples.sh` check the route examples of the
+  documentation, and what the Camel CLI and its AI tools answer from the pages and option descriptions of the catalog
+  (CAMEL-28213). The incremental build normally does not test their modules for a page or a component change
+  (camel-yaml-dsl-validator and camel-jbang-core are in the `EXCLUSION_LIST`, camel-jbang-code-assist is behind the
+  `camel-allcomponents` cut point).
+  - **When**: the PR changes an `.adoc` file, the generated catalog, the YAML DSL schema, the YAML validator or one of
+    these tests. A change of only the Java DSL does not run them.
+  - **Needs** the artifacts installed by `regen.sh`, so the step runs only when the "maven build" step succeeded. It
+    does not run for `/component-test`, nor for a PR that changes only user manual pages (`docs_only.sh`): there
+    `regen-docs.sh` validates the YAML examples, and only Jenkins checks the Java and XML ones.
+  - **Fails** when a test fails, does not finish or did not run (for example after a rename: update
+    `DOC_EXAMPLES_TESTS`).
+  - The XML and Java import checks of camel-catalog run in the second pass of `regen.sh`.
 - **Inputs** (workflow_dispatch): `pr_number`, `pr_ref`, `extra_modules`, `skip_full_build`
 
 ### `pr-test-commenter.yml` — Post CI test comment
@@ -64,7 +79,7 @@ PR comment: /component-test kafka http
 ### `main-build.yml` — Main branch build
 
 - **Trigger**: `push` to main, camel-4.18.x, camel-4.22.x
-- **Steps**: Same as PR build but without comment posting
+- **Steps**: Same as PR build but without comment posting and the doc example tests
 
 ### `sonar-build.yml` + `sonar-scan.yml` — SonarCloud PR analysis
 

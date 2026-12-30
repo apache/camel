@@ -383,6 +383,134 @@ function checkFunctionBrackets(content, blockStart, blockEnd, diagnostics) {
   }
 }
 
+// Which characters are outside quotes, brackets, parentheses and nested functions
+function topLevel(text) {
+  const answer = [];
+  let quote = null;
+  let depth = 0;
+  for (const ch of text.split('')) {
+    let top = false;
+    if ((ch === "'" || ch === '"') && (quote === null || quote === ch)) {
+      quote = quote === null ? ch : null;
+    } else if (quote === null && '([{'.includes(ch)) {
+      depth++;
+    } else if (quote === null && ')]}'.includes(ch)) {
+      depth--;
+    } else {
+      top = quote === null && depth === 0;
+    }
+    answer.push(top);
+  }
+  return answer;
+}
+
+const NUMBER = '(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[eE]\\d+)?[LlDdFf]?';
+const SPACED_ARITHMETIC = new RegExp('\\s+(?:\\*\\*|[-+*/%]=?)\\s*(?:[-+]?' + NUMBER
+  + '(?=[+*\\s]|$)|\\$\\{|[(\'"]|body(?=\\s|$)|(\\w+)[.(\\[])', 'y');
+const GLUED_ARITHMETIC = new RegExp('[+*](?:' + NUMBER + '(?=[-+*/%\\s]|$)|\\$\\{|body$|(\\w+)[.(\\[])|[-+*/%]=?\\s+'
+  + NUMBER + '(?=\\s|$)|(?:\\+\\+|--)$', 'y');
+
+// Names from older Camel versions or other languages, which SimpleSyntaxHints.ALIASES of the Java parser knows too
+const ALIASES = ['property', 'var', 'prop', 'json', 'upper', 'toUpperCase', 'lower', 'toLowerCase', 'padding', 'now',
+  'timestamp', 'avg', 'count'];
+
+function isKnownFunction(name) {
+  return name in FUNCTIONS || ALIASES.includes(name);
+}
+
+// The index where arithmetic starts, as SimpleSyntaxHints.arithmeticIndex of the Java parser finds it, or -1
+function arithmeticIndex(text) {
+  const top = topLevel(text);
+  let before = ' ';
+  for (let i = 0; i < text.length; i++) {
+    const space = /\s/.test(text[i]);
+    const operator = '+-*/%'.includes(text[i]);
+    if (top[i] && operator && (before === ')' || before === ']')) {
+      // a name cannot go on after a closing parenthesis or bracket: ${sum(1,2)-1}
+      return i;
+    }
+    if (top[i] && (operator || (space && i > 0 && !/\s/.test(text[i - 1])))) {
+      const pattern = space ? SPACED_ARITHMETIC : GLUED_ARITHMETIC;
+      pattern.lastIndex = i;
+      const m = pattern.exec(text);
+      if (m && (m[1] === undefined || isKnownFunction(m[1]))) return i;
+    }
+    if (!space) before = text[i];
+  }
+  return -1;
+}
+
+// Simple has no arithmetic: ${header.x + 1} would read a header of that name, and ${sum(1,2) + 1} would leave out the
+// text after the parenthesis, so Camel refuses them (CAMEL-28680). The message for one side of an operator, or null.
+function arithmeticHint(part) {
+  if (hasPrefix(part)) return null;
+  const at = arithmeticIndex(part);
+  if (at <= 0) return null;
+  const head = part.substring(0, at).trim();
+  const known = head.startsWith('${') || isKnownFunction(extractBaseName(head));
+  // the name is unknown too, which is another message
+  if (!known && /^[\w\s]+$/.test(head)) return null;
+  const fn = !known ? '${header.x}' : head.startsWith('${') ? head : '${' + head + '}';
+  const increment = /^\s*(\+\+|--)$/.exec(part.substring(at));
+  if (known && increment) {
+    return `${increment[1]} is written right after the closing brace of the function: ${fn}${increment[1]}`;
+  }
+  return `simple has no arithmetic operators (+ - * / %): \${sum(${fn},1)} adds and \${sum(${fn},-1)} subtracts; `
+    + 'compute any other value in another language, such as groovy';
+}
+
+// The text after a prefix is its own syntax: ${date:now - 1h:yyyy}, but in ${header:x} it is a name
+function hasPrefix(text) {
+  const prefix = /^(?:in\.)?([A-Za-z_][\w-]*):/.exec(text);
+  return prefix !== null && !/^(headers?|variables?|exchangeProperty)$/.test(prefix[1]);
+}
+
+// The message for arithmetic in the text of a function, or null: each side of an operator, each value of a ternary and
+// what is in a group is checked on its own
+function findArithmetic(content) {
+  if (hasPrefix(content)) return null;
+  const top = topLevel(content);
+  const parts = [];
+  let from = 0;
+  let word = 0;
+  let ternary = false;
+  for (let i = 0; i < content.length; i++) {
+    if (!top[i] || !/\s/.test(content[i])) continue;
+    const operator = content.substring(word, i);
+    if (operator === '?:') {
+      parts.push(content.substring(from, word));
+      from = content.length;
+      break;
+    }
+    if (operator === '?' || (ternary && operator === ':') || operator === 'and' || operator === 'or'
+        || findBinaryOperator(operator) || operator === '&&' || operator === '||') {
+      parts.push(content.substring(from, word));
+      from = i + 1;
+      if (operator === '?') {
+        // a value with a nested function may be plain text
+        if (content.includes('${')) {
+          from = content.length;
+          break;
+        }
+        ternary = true;
+      }
+    }
+    word = i + 1;
+  }
+  parts.push(content.substring(from));
+  for (const part of parts) {
+    const side = part.trim().replace(/^!\s*/, '');
+    // a value of a ternary in quotes is text, whatever is in it
+    if (ternary && /^(['"])[\s\S]*\1$/.test(side)) continue;
+    // a group: the first closing parenthesis at the top level is the last character
+    const group = side.startsWith('(') && side.endsWith(')') && !topLevel(side).includes(true)
+      && topLevel(side.slice(1, -1)).some(Boolean);
+    const message = group ? findArithmetic(side.slice(1, -1).trim()) : arithmeticHint(side);
+    if (message) return message;
+  }
+  return null;
+}
+
 function isKnownOperator(word) {
   return word in OPERATORS;
 }
@@ -558,6 +686,11 @@ function validateFunction(content, blockStart, blockEnd, diagnostics) {
       end: blockEnd
     });
     return;
+  }
+
+  const arithmetic = findArithmetic(content.trim());
+  if (arithmetic) {
+    diagnostics.push({ severity: 'error', message: arithmetic, start: blockStart, end: blockEnd });
   }
 
   // Skip validation for contents that start with ${ (nested function as argument)
@@ -1221,6 +1354,10 @@ if (typeof require !== 'undefined' && require.main === module) {
   // === Invalid expressions ===
   test('unclosed function', '${body', 'expression', false, "no closing '}'");
   test('extra closing brace', 'body}', 'expression', true, "Unexpected '}'");
+  test('arithmetic in a function', '${header.total + 1}', 'expression', false, "${sum(${header.total},1)} adds");
+  test('arithmetic after a function', '${sum(1,2)-1}', 'expression', false, "simple has no arithmetic operators");
+  test('a minus in a name', '${header.item-1}', 'expression', true);
+  test('a name in brackets', '${header[x + 1]}', 'expression', true);
   test('unknown function', '${boddy}', 'expression', false, "Unknown function 'boddy'");
   test('unknown function with suggestion', '${headr.foo}', 'expression', false, "did you mean 'header'");
   test('empty function', '${}', 'expression', false, "Empty function");

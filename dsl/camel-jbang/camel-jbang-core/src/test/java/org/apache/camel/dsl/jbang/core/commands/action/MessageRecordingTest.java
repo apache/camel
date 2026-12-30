@@ -16,12 +16,15 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.action;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,8 +55,12 @@ class MessageRecordingTest {
         return new MessageRecording(traceFile, new MessageRecording.Options("orders", folder, count, true, false));
     }
 
-    private void append(String text) throws Exception {
-        Files.writeString(traceFile, text, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+    private void append(String text) {
+        try {
+            Files.writeString(traceFile, text, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static String message(String id) {
@@ -127,6 +134,41 @@ class MessageRecordingTest {
         assertThat(recording.saved()).isEqualTo(1);
         assertThat(recording.withReply()).isZero();
         assertThat(recording.noReply()).containsExactly("the route was not done yet");
+    }
+
+    @Test
+    void theLastAnswerThatIsNotWrittenYetIsWaitedFor() throws Exception {
+        append(message("E1"));
+        MessageRecording recording = recording(1);
+        recording.read();
+        AtomicInteger calls = new AtomicInteger();
+        recording.readLast(() -> {
+            // the integration writes the answer later
+            if (calls.incrementAndGet() == 2) {
+                append(answer("E1"));
+            }
+            return true;
+        });
+        recording.finish();
+
+        assertThat(calls).hasValue(2);
+        assertThat(recording.withReply()).isEqualTo(1);
+        assertThat(folder.resolve("001.reply.txt")).hasContent("out E1");
+    }
+
+    @Test
+    void anIntegrationThatEndedIsReadOnceMore() throws Exception {
+        MessageRecording recording = recording(20);
+        recording.read();
+        AtomicInteger calls = new AtomicInteger();
+        recording.readLast(() -> {
+            append(message("E1") + answer("E1"));
+            calls.incrementAndGet();
+            return false;
+        });
+
+        assertThat(calls).hasValue(1);
+        assertThat(recording.withReply()).isEqualTo(1);
     }
 
     @Test

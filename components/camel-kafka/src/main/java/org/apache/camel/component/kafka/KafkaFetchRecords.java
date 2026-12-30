@@ -21,11 +21,16 @@ import java.lang.reflect.Modifier;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.LockSupport;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.regex.Pattern;
 
@@ -42,11 +47,16 @@ import org.apache.camel.component.kafka.consumer.support.ProcessingResult;
 import org.apache.camel.component.kafka.consumer.support.TopicHelper;
 import org.apache.camel.component.kafka.consumer.support.batching.KafkaRecordBatchingProcessorFacade;
 import org.apache.camel.component.kafka.consumer.support.classic.ClassicRebalanceListener;
+import org.apache.camel.component.kafka.consumer.support.classic.OffsetPartitionAssignmentAdapter;
+import org.apache.camel.component.kafka.consumer.support.resume.KafkaResumeAdapter;
 import org.apache.camel.component.kafka.consumer.support.resume.ResumeRebalanceListener;
 import org.apache.camel.component.kafka.consumer.support.streaming.KafkaRecordStreamingProcessorFacade;
 import org.apache.camel.component.kafka.consumer.support.subcription.DefaultSubscribeAdapter;
 import org.apache.camel.component.kafka.consumer.support.subcription.SubscribeAdapter;
 import org.apache.camel.component.kafka.consumer.support.subcription.TopicInfo;
+import org.apache.camel.resume.ResumeStrategy;
+import org.apache.camel.resume.cache.ResumeCache;
+import org.apache.camel.spi.StateRepository;
 import org.apache.camel.support.BridgeExceptionHandlerToErrorHandler;
 import org.apache.camel.support.task.BackgroundTask;
 import org.apache.camel.support.task.TaskRunFailureException;
@@ -56,6 +66,7 @@ import org.apache.kafka.clients.CommonClientConfigs;
 import org.apache.kafka.clients.consumer.CloseOptions;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRebalanceListener;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.OffsetAndMetadata;
 import org.apache.kafka.common.TopicPartition;
@@ -330,7 +341,8 @@ public class KafkaFetchRecords implements Runnable {
 
         if (kafkaConsumer.getResumeStrategy() == null) {
             listener = new ClassicRebalanceListener(
-                    threadId, kafkaConsumer.getEndpoint().getConfiguration(), commitManager, consumer);
+                    threadId, kafkaConsumer.getEndpoint().getConfiguration(), commitManager, consumer,
+                    kafkaConsumer.getSeekToApplied());
         } else {
             listener = new ResumeRebalanceListener(
                     threadId, kafkaConsumer.getEndpoint().getConfiguration(),
@@ -394,11 +406,16 @@ public class KafkaFetchRecords implements Runnable {
                 } finally {
                     polling = false;
                 }
+                // seekTo is not applied again after the first records of a partition are polled (CAMEL-27892)
+                if (allRecords != null && !allRecords.isEmpty()) {
+                    kafkaConsumer.getSeekToApplied().addAll(allRecords.partitions());
+                }
 
                 /*
                  * The processing of the polled records is under the lock: stop() waits for it to finish, including
                  * the commit, before it wakes up the consumer, so a WakeupException does not interrupt it.
                  */
+                boolean breakOnError = false;
                 lock.lock();
                 try {
                     if (consumerListener != null) {
@@ -419,16 +436,30 @@ public class KafkaFetchRecords implements Runnable {
                     }
                     updateTaskState();
 
-                    // when breakOnFirstError we want to unsubscribe from Kafka, also when the consumer was just paused
-                    // (the new Kafka consumer is paused again)
+                    // when breakOnFirstError, seek the same Kafka consumer back to the last committed offset and poll
+                    // again, also when the consumer was just paused
                     if (result != null && result.isBreakOnErrorHit()) {
-                        LOG.debug("We hit an error ... setting flags to force reconnect");
-                        // force re-connect
-                        setReconnect(true);
-                        setConnected(false);
+                        try {
+                            seekBackAfterBreak(allRecords, result);
+                            breakOnError = true;
+                        } catch (WakeupException | InterruptException e) {
+                            throw e;
+                        } catch (Exception e) {
+                            // the seek-back could not work out the position (committed() timed out, a seek failed):
+                            // reconnect, as a break used to, so the next consumer starts from the committed offset
+                            // and the failed record is not skipped
+                            LOG.warn("Cannot seek back after breakOnFirstError, reconnecting instead: {}",
+                                    e.getMessage(), e);
+                            setReconnect(true);
+                            setConnected(false);
+                        }
                     }
                 } finally {
                     lock.unlock();
+                }
+                // the delay is outside the lock: a stop of the route must not wait for it
+                if (breakOnError) {
+                    waitBreakOnFirstErrorDelay();
                 }
             }
 
@@ -482,6 +513,162 @@ public class KafkaFetchRecords implements Runnable {
         } else {
             return new KafkaRecordStreamingProcessorFacade(
                     kafkaConsumer, threadId, commitManager, consumerListener);
+        }
+    }
+
+    /**
+     * After a breakOnFirstError failure, keeps the same Kafka consumer, seeks every assigned partition back to the
+     * position it must read again, and lets the poll loop read the failed record again. No close and no group
+     * rebalance. The wait of breakOnFirstErrorDelayMs happens after this, outside the lock.
+     * <p>
+     * With {@code offsetRepository} the offsets are not in Kafka: the assignment adapter of a reconnect is applied
+     * again. With a resume strategy the consumer of this thread is seeked from the resume cache, so a second fetcher
+     * thread cannot point the shared adapter at its own consumer. Otherwise the committed offsets of Kafka are used. A
+     * partition that has no committed offset is seeked to the first record of this poll, or to the first record of the
+     * failed batch when that batch started in an earlier poll, so {@code autoOffsetReset=latest} does not skip it.
+     */
+    private void seekBackAfterBreak(ConsumerRecords<Object, Object> allRecords, ProcessingResult result) {
+        // the asynchronous manual commits of this poll are done by the consumer thread before the next poll: commit
+        // them now, otherwise discardRecordedOffset drops them and those records are read again
+        commitManager.commitRequestedOffsets();
+        // breakOnFirstError also commits the records before the failed one with commitAsync when the async manager is
+        // used (batching, or the async manual factory). Classic committed() waits for those pending commits;
+        // group.protocol=consumer does not. An empty commitSync waits for the callbacks and does not commit the
+        // current position, which already sits past the failed record
+        flushPendingAsyncCommits();
+
+        Set<TopicPartition> assignment = consumer.assignment();
+        if (assignment.isEmpty()) {
+            return;
+        }
+
+        KafkaConfiguration configuration = kafkaConsumer.getEndpoint().getConfiguration();
+        StateRepository<String, String> offsetRepository = configuration.getOffsetRepository();
+        if (offsetRepository != null) {
+            seekBackWithOffsetRepository(assignment, allRecords, result, offsetRepository);
+        } else if (kafkaConsumer.getResumeStrategy() != null) {
+            seekBackWithResumeStrategy(assignment, allRecords, result);
+        } else {
+            seekBackToCommittedOffsets(assignment, allRecords, result);
+        }
+
+        for (TopicPartition partition : assignment) {
+            commitManager.discardRecordedOffset(partition);
+        }
+        KafkaRecordProcessorFacade facade = recordProcessorFacade;
+        if (facade != null) {
+            facade.discardPendingRecords(assignment);
+        }
+    }
+
+    private void seekBackWithOffsetRepository(
+            Set<TopicPartition> assignment, ConsumerRecords<Object, Object> allRecords, ProcessingResult result,
+            StateRepository<String, String> offsetRepository) {
+        OffsetPartitionAssignmentAdapter adapter = new OffsetPartitionAssignmentAdapter(offsetRepository);
+        adapter.setConsumer(consumer);
+        Set<TopicPartition> resumed = new HashSet<>();
+        for (TopicPartition partition : assignment) {
+            String state = offsetRepository.getState(OffsetPartitionAssignmentAdapter.serializeOffsetKey(partition));
+            if (state != null && !state.isEmpty()) {
+                resumed.add(partition);
+            }
+        }
+        adapter.handlePartitionAssignment(assignment);
+        for (TopicPartition partition : assignment) {
+            if (!resumed.contains(partition)) {
+                seekToRetryOffset(partition, allRecords, result);
+            }
+        }
+    }
+
+    private void seekBackWithResumeStrategy(
+            Set<TopicPartition> assignment, ConsumerRecords<Object, Object> allRecords, ProcessingResult result) {
+        ResumeStrategy resumeStrategy = kafkaConsumer.getResumeStrategy();
+        KafkaResumeAdapter adapter = resumeStrategy.getAdapter(KafkaResumeAdapter.class);
+        // seek this thread's consumer from the cache: the adapter is shared by the route, and setConsumer + resume
+        // can interleave with another fetcher thread when consumersCount > 1
+        ResumeCache<?> cache = adapter.getCache();
+        Set<TopicPartition> resumed = new HashSet<>();
+        if (cache != null) {
+            cache.forEach((key, value) -> {
+                if (key instanceof TopicPartition partition && assignment.contains(partition)
+                        && value instanceof Number offset) {
+                    LOG.debug("Seeking partition {} back to the resume offset {} after breakOnFirstError", partition,
+                            offset.longValue());
+                    consumer.seek(partition, offset.longValue());
+                    resumed.add(partition);
+                }
+                return false;
+            });
+        }
+        for (TopicPartition partition : assignment) {
+            if (!resumed.contains(partition)) {
+                seekToRetryOffset(partition, allRecords, result);
+            }
+        }
+    }
+
+    private void seekBackToCommittedOffsets(
+            Set<TopicPartition> assignment, ConsumerRecords<Object, Object> allRecords, ProcessingResult result) {
+        Map<TopicPartition, OffsetAndMetadata> committed
+                = consumer.committed(assignment, Duration.ofMillis(getCloseTimeoutMs()));
+        for (TopicPartition partition : assignment) {
+            OffsetAndMetadata offset = committed.get(partition);
+            if (offset != null) {
+                LOG.debug("Seeking partition {} back to the committed offset {} after breakOnFirstError", partition,
+                        offset.offset());
+                consumer.seek(partition, offset.offset());
+            } else {
+                seekToRetryOffset(partition, allRecords, result);
+            }
+        }
+    }
+
+    /**
+     * A partition with no committed offset is seeked to the first record that must be read again: the first record of
+     * this poll, or the first record of the failed batch when that batch started in an earlier poll or was dispatched
+     * on an empty poll. A partition with neither did not move.
+     */
+    private void seekToRetryOffset(
+            TopicPartition partition, ConsumerRecords<Object, Object> allRecords, ProcessingResult result) {
+        Long offset = null;
+        List<ConsumerRecord<Object, Object>> records = allRecords.records(partition);
+        if (!records.isEmpty()) {
+            offset = records.get(0).offset();
+        }
+        Long batchOffset = result != null ? result.getBatchFirstOffsets().get(partition) : null;
+        if (batchOffset != null && (offset == null || batchOffset < offset)) {
+            offset = batchOffset;
+        }
+        if (offset == null) {
+            return;
+        }
+        LOG.debug(
+                "Seeking partition {} back to offset {} after breakOnFirstError: no committed offset",
+                partition, offset);
+        consumer.seek(partition, offset);
+    }
+
+    /**
+     * Waits for the commitAsync calls of this break. {@code commitSync} of the current positions would commit the
+     * failed record; an empty map commits nothing and still completes the pending async commits.
+     */
+    private void flushPendingAsyncCommits() {
+        consumer.commitSync(Collections.emptyMap(), Duration.ofMillis(getCloseTimeoutMs()));
+    }
+
+    private void waitBreakOnFirstErrorDelay() {
+        long delay = kafkaConsumer.getEndpoint().getConfiguration().getBreakOnFirstErrorDelayMs();
+        if (delay <= 0) {
+            return;
+        }
+        long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(delay);
+        while (isKafkaConsumerRunnableAndNotStopped()) {
+            long remaining = deadline - System.nanoTime();
+            if (remaining <= 0) {
+                return;
+            }
+            LockSupport.parkNanos(Math.min(remaining, TimeUnit.MILLISECONDS.toNanos(50)));
         }
     }
 

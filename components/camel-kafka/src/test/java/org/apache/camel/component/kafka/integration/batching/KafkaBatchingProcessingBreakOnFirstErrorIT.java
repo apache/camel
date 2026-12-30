@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * With breakOnFirstError in batching mode with auto commit, a failed batch is not committed: the consumer reconnects
+ * With breakOnFirstError in batching mode with auto commit, a failed batch is not committed: the consumer seeks back
  * and consumes the whole batch again (CAMEL-28300).
  */
 public class KafkaBatchingProcessingBreakOnFirstErrorIT extends BatchingProcessingITSupport {
@@ -103,7 +103,7 @@ public class KafkaBatchingProcessingBreakOnFirstErrorIT extends BatchingProcessi
         // Send 6 messages where message-3 fails on its first attempt
         sendRecords(0, 6, TOPIC);
 
-        // The failed batch is not committed, so the consumer reconnects and consumes it again from its first record
+        // The failed batch is not committed, so the consumer seeks back and consumes it again from its first record
         Awaitility.await()
                 .atMost(20, TimeUnit.SECONDS)
                 .until(() -> processed.size() == 6);

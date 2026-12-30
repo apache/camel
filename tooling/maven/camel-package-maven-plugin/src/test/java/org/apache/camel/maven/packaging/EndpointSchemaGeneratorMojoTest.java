@@ -38,10 +38,12 @@ import org.apache.camel.maven.packaging.endpoint.SomeEndpointUsingEnumConstantsB
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointUsingEnumConstantsByMethod;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointUsingInterfaceConstants;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithBadBodyTypes;
+import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithBadExpressionOption;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithBadHeaders;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithBodyTypes;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithBooleanOptions;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithEnumStyleBodyTypes;
+import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithExpressionOptions;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithFilter;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithHeaderClassHierarchy;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointWithHeaderInterfaceHierarchy;
@@ -555,6 +557,27 @@ class EndpointSchemaGeneratorMojoTest {
         MojoExecutionException e = assertThrows(MojoExecutionException.class, () -> mojo.addBodyTypes(model, clazz));
         assertTrue(e.getMessage().startsWith(clazz.getName() + ": the @BodyTypes "), e.getMessage());
         assertTrue(model.getBodyTypes().isEmpty());
+    }
+
+    @Test
+    void testEndpointOptionThatOnlyTheProducerEvaluates() {
+        // CAMEL-28884: a dynamic pollEnrich gives the consumer the computed value of such an option
+        mojo.findClassProperties(model, SomeEndpointWithExpressionOptions.class, Set.of(), "", null, null, false);
+        List<ComponentModel.EndpointOptionModel> options = model.getEndpointOptions();
+        assertEquals(Boolean.TRUE, optionJson(options, "parameters").get("supportSimpleExpression"));
+        assertEquals(Boolean.TRUE, optionJson(options, "parameters").get("simpleExpressionProducerOnly"));
+        assertEquals(Boolean.TRUE, optionJson(options, "fileName").get("supportSimpleExpression"));
+        assertFalse(optionJson(options, "fileName").containsKey("simpleExpressionProducerOnly"));
+    }
+
+    @Test
+    void testProducerOnlyExpressionOptionThatIsNotAnExpressionFails() {
+        // the uri factory ignores the flag then, so the catalog must not say that the producer evaluates the option
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> mojo.findClassProperties(
+                        model, SomeEndpointWithBadExpressionOption.class, Set.of(), "", null, null, false));
+        assertEquals("@Metadata(simpleExpressionProducerOnly = true) on option query needs supportSimpleExpression = true too",
+                e.getMessage());
     }
 
     @Test

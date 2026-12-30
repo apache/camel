@@ -27,6 +27,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 import org.apache.camel.dsl.jbang.core.common.ActionClient;
 import org.apache.camel.dsl.jbang.core.common.CliException;
@@ -43,6 +44,17 @@ public final class MessageRecording {
 
     /** The most messages a recording can have, as the names of its files have three digits. */
     public static final int MAX_COUNT = 999;
+
+    /** The folder in the directory of an integration that has its recordings, each in a folder of its own. */
+    public static final String RECORDINGS = "recordings";
+
+    /**
+     * How long, in millis, to keep reading at the end of a recording: an integration writes its traces every 2 seconds,
+     * so what it had before the end comes later.
+     */
+    public static final long LAST_TRACES = 2500;
+
+    private static final long POLL = 250;
 
     /**
      * What to record.
@@ -95,6 +107,27 @@ public final class MessageRecording {
         return TraceRecorder.hasMessages(folder);
     }
 
+    /**
+     * A folder in the directory, named after the route, that has no messages: recordings/orders, or
+     * recordings/orders-2.
+     */
+    public static String newFolder(Path directory, String route) {
+        String base = RECORDINGS + "/" + route.replaceAll("[^\\w.-]", "-");
+        String answer = base;
+        for (int i = 2; i <= MAX_COUNT && isUsed(directory.resolve(answer)); i++) {
+            answer = base + "-" + i;
+        }
+        return answer;
+    }
+
+    private static boolean isUsed(Path folder) {
+        try {
+            return hasMessages(folder);
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
     /** Whether the integration traces its messages, which a recording needs. */
     public static boolean isTracing(CamelProcess process) {
         return process.status() != null && process.status().get("trace") instanceof JsonObject trace
@@ -140,6 +173,24 @@ public final class MessageRecording {
             }
         }
         return isFull();
+    }
+
+    /**
+     * Records the messages that were sent before now, whose traces the integration may still have to write: reads for
+     * {@link #LAST_TRACES}, or until the recording has as many messages as it should, or the integration has ended.
+     *
+     * @param running whether the integration runs
+     */
+    public void readLast(BooleanSupplier running) throws IOException, InterruptedException {
+        long start = System.nanoTime();
+        while (true) {
+            // reads once more after the integration ended
+            boolean last = !running.getAsBoolean() || System.nanoTime() - start > LAST_TRACES * 1_000_000;
+            if (read() || last) {
+                return;
+            }
+            Thread.sleep(POLL);
+        }
     }
 
     /** Ends the recording: saves the messages that the route was not done with, without an answer. */

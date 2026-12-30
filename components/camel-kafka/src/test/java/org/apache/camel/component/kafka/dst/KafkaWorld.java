@@ -48,13 +48,17 @@ import org.apache.kafka.clients.producer.Producer;
  * route whose processing is sometimes slow and sometimes fails, and an operator that restarts the route, suspends and
  * resumes it (with a second suspend and resume while the consumer still handles the first), and lets a phantom member
  * join and leave the group, so that partitions are revoked and assigned again while records are processed. Faults: the
- * consumer cannot be created, polls fail, commits fail or time out, commits are slow, processing fails.
+ * consumer cannot be created, polls fail, commits fail or time out, commits are slow, committed() fails, processing
+ * fails. The seed also picks autoOffsetReset earliest or latest.
  * <p>
  * The seed picks the commit mode: Kafka's auto-commit (autoCommitEnable=true), manual synchronous or asynchronous
  * commits in the route (allowManualCommit=true with DefaultKafkaManualCommitFactory or
  * DefaultKafkaManualAsyncCommitFactory, after every record or only for the last record of a poll), or batching
  * (batching=true with autoCommitEnable=false: Camel commits each batch once it was processed), and breakOnFirstError
  * and pollOnError (ERROR_HANDLER, DISCARD, RETRY, RECONNECT; not STOP, which ends the consumer by design).
+ * autoOffsetReset=latest publishes records only after the first assignment, and the operator then only suspends and
+ * resumes the route: a stop, a phantom member, pollOnError=RECONNECT or a failed committed() without a committed offset
+ * would assign with latest and skip the records already in the log.
  * <p>
  * Not explored: batching with Kafka's auto-commit (the auto-commit commits the position of records that Camel still
  * holds in an incomplete batch, which the KafkaConsumer Javadoc warns about); manual commits from another thread;
@@ -94,7 +98,8 @@ import org.apache.kafka.clients.producer.Producer;
           faults = {
                   "the Kafka consumer cannot be created", "poll fails", "commitSync times out",
                   "commitAsync fails", "auto-commit fails", "commits are slow", "committed answers slowly",
-                  "processing fails", "processing is slow", "a member joins and leaves the group" },
+                  "committed() fails", "processing fails", "processing is slow",
+                  "a member joins and leaves the group" },
           invariants = {
                   "the consumer uses the Kafka consumer as documented",
                   "a committed offset never passes a record the route has not finished with",
@@ -116,6 +121,7 @@ final class KafkaWorld {
     private final boolean breakOnFirstError;
     private final boolean commitEveryRecord;
     private final String pollOnError;
+    private final String autoOffsetReset;
     private final long pollTimeoutMs;
     private final long shutdownTimeout;
     private final long commitTimeoutMs;
@@ -146,12 +152,18 @@ final class KafkaWorld {
         // failed batch
         this.breakOnFirstError = dst.chance(0.5);
         this.commitEveryRecord = dst.chance(0.5);
-        this.pollOnError = dst.pick(Arrays.asList(
-                System.getProperty("dst.kafka.pollOnError", "ERROR_HANDLER,DISCARD,RETRY,RECONNECT").split(",")));
         this.pollTimeoutMs = dst.pick(List.of(100L, 1000L, 5000L));
         this.shutdownTimeout = dst.pick(List.of(1000L, 30000L));
         this.commitTimeoutMs = dst.pick(List.of(1000L, 5000L));
         this.backoffInterval = dst.pick(List.of(500L, 5000L));
+        this.autoOffsetReset = dst.pick(List.of("earliest", "latest"));
+        kafka.autoOffsetReset = autoOffsetReset;
+        String pollOnErrorChoices = System.getProperty("dst.kafka.pollOnError", "ERROR_HANDLER,DISCARD,RETRY,RECONNECT");
+        if ("latest".equals(autoOffsetReset)) {
+            pollOnErrorChoices = pollOnErrorChoices.replace("RECONNECT,", "").replace(",RECONNECT", "")
+                    .replace("RECONNECT", "ERROR_HANDLER");
+        }
+        this.pollOnError = dst.pick(Arrays.asList(pollOnErrorChoices.split(",")));
         kafka.autoCommit = "AUTO".equals(mode);
         kafka.autoCommitIntervalMs = dst.pick(List.of(1000L, 5000L));
         kafka.breakOnFirstError = breakOnFirstError;
@@ -159,6 +171,8 @@ final class KafkaWorld {
         kafka.createFailRate = dst.pick(List.of(0.0, 0.1, 0.3));
         kafka.pollFailRate = dst.pick(List.of(0.0, 0.02, 0.1));
         kafka.commitFailRate = dst.pick(List.of(0.0, 0.05, 0.2));
+        // a failed committed() reconnects; with latest and no committed offset that reconnect skips the log
+        kafka.committedFailRate = "latest".equals(autoOffsetReset) ? 0.0 : dst.pick(List.of(0.0, 0.05, 0.2));
         kafka.slowCommits = dst.chance(0.5);
         this.processFailRate = dst.pick(List.of(0.0, 0.05, 0.2));
         dst.trace("world: " + config());
@@ -166,12 +180,13 @@ final class KafkaWorld {
 
     private String config() {
         return "partitions=" + partitions + " mode=" + mode + " breakOnFirstError=" + breakOnFirstError
-               + " commitEveryRecord=" + commitEveryRecord + " pollOnError=" + pollOnError + " pollTimeoutMs="
-               + pollTimeoutMs + " maxPollRecords=" + kafka.maxPollRecords + " shutdownTimeout=" + shutdownTimeout
-               + " commitTimeoutMs=" + commitTimeoutMs + " autoCommitIntervalMs=" + kafka.autoCommitIntervalMs
-               + " backoff=" + backoffInterval + " createFail=" + kafka.createFailRate + " pollFail="
-               + kafka.pollFailRate + " commitFail=" + kafka.commitFailRate + " slowCommits=" + kafka.slowCommits
-               + " processFail=" + processFailRate;
+               + " commitEveryRecord=" + commitEveryRecord + " pollOnError=" + pollOnError + " autoOffsetReset="
+               + autoOffsetReset + " pollTimeoutMs=" + pollTimeoutMs + " maxPollRecords=" + kafka.maxPollRecords
+               + " shutdownTimeout=" + shutdownTimeout + " commitTimeoutMs=" + commitTimeoutMs
+               + " autoCommitIntervalMs=" + kafka.autoCommitIntervalMs + " backoff=" + backoffInterval
+               + " createFail=" + kafka.createFailRate + " pollFail=" + kafka.pollFailRate + " commitFail="
+               + kafka.commitFailRate + " committedFail=" + kafka.committedFailRate + " slowCommits="
+               + kafka.slowCommits + " processFail=" + processFailRate;
     }
 
     void run() throws Exception {
@@ -202,11 +217,12 @@ final class KafkaWorld {
         context.addComponent("kafka", component);
         boolean manual = "SYNC".equals(mode) || "ASYNC".equals(mode);
         String uri = "kafka:" + FakeKafka.TOPIC + "?brokers=127.0.0.1:9092&groupId=" + FakeKafka.GROUP
-                     + "&consumersCount=1&autoOffsetReset=earliest&pollTimeoutMs=" + pollTimeoutMs + "&maxPollRecords="
-                     + kafka.maxPollRecords + "&shutdownTimeout=" + shutdownTimeout + "&commitTimeoutMs="
-                     + commitTimeoutMs + "&pollOnError=" + pollOnError + "&breakOnFirstError=" + breakOnFirstError
-                     + "&autoCommitEnable=" + "AUTO".equals(mode) + "&autoCommitIntervalMs="
-                     + kafka.autoCommitIntervalMs + "&allowManualCommit=" + manual + "&batching=" + "BATCH".equals(mode);
+                     + "&consumersCount=1&autoOffsetReset=" + autoOffsetReset + "&pollTimeoutMs=" + pollTimeoutMs
+                     + "&maxPollRecords=" + kafka.maxPollRecords + "&shutdownTimeout=" + shutdownTimeout
+                     + "&commitTimeoutMs=" + commitTimeoutMs + "&pollOnError=" + pollOnError + "&breakOnFirstError="
+                     + breakOnFirstError + "&breakOnFirstErrorDelayMs=0&autoCommitEnable=" + "AUTO".equals(mode)
+                     + "&autoCommitIntervalMs=" + kafka.autoCommitIntervalMs + "&allowManualCommit=" + manual
+                     + "&batching=" + "BATCH".equals(mode);
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
@@ -434,10 +450,7 @@ final class KafkaWorld {
                 String id = "m" + n++;
                 int p = partitions == 1 ? 0 : dst.nextInt(partitions);
                 sendsLeft++;
-                producer.schedule("publish " + id, t, () -> {
-                    kafka.publish(p, id);
-                    sendsLeft--;
-                });
+                producer.schedule("publish " + id, t, () -> publishWhenReady(producer, p, id));
                 t += dst.between(0, 100);
             }
             t += dst.between(0, 8000);
@@ -449,6 +462,10 @@ final class KafkaWorld {
         long t = dst.between(500, 3000);
         for (int i = 0; i < ops; i++) {
             int kind = dst.nextInt(3);
+            if ("latest".equals(autoOffsetReset)) {
+                // a stop or a phantom member without a committed offset assigns with latest and skips the log
+                kind = 1;
+            }
             opsLeft++;
             if (kind == 0) {
                 operator.schedule("stop route", t, () -> whenConnected(operator, "stop route", () -> {
@@ -484,6 +501,21 @@ final class KafkaWorld {
             }
             t += dst.between(500, 10_000);
         }
+    }
+
+    /**
+     * With autoOffsetReset=latest a record published before the first assignment is skipped, so the producer waits
+     * until a member has partitions. After 30 seconds the record is published anyway: a seed that never assigns then
+     * fails the invariant that every record is finished.
+     */
+    private void publishWhenReady(DstExecutor producer, int partition, String id) {
+        if ("latest".equals(autoOffsetReset) && !kafka.hasAssignment() && dst.now() < 30_000) {
+            producer.schedule("publish " + id + " after assignment", 50,
+                    () -> publishWhenReady(producer, partition, id));
+            return;
+        }
+        kafka.publish(partition, id);
+        sendsLeft--;
     }
 
     /**

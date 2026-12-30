@@ -34,7 +34,7 @@ camel cmd start-route myApp --id=myRoute
 [cols="2,5,1,2",options="header"]
 |===
 | Option | Description | Default | Type
-| `--id` | Route ids (multiple ids can be separated by comma) | * | String
+| `--id` | Route ids (multiple ids can be separated by comma) | &#42; | String
 | `--timeout` | How long to wait for the integration to answer, in millis or as a duration such as 30s | 10000 | long
 | `-h,--help` | Display this help and exit |  | boolean
 |===

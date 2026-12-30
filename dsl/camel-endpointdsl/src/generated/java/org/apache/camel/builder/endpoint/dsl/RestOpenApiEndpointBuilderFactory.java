@@ -46,11 +46,11 @@ public interface RestOpenApiEndpointBuilderFactory {
             return (AdvancedRestOpenApiEndpointConsumerBuilder) this;
         }
         /**
-         * The base path of the API, for example /v3: the producer puts it
+         * The base path of the API, for example `/v3`: the producer puts it
          * before the path of the operation, and the consumer serves the
          * operations under it. When not set: the component option, then the
          * context path of the REST configuration, then the path of the servers
-         * URL in the specification, then /.
+         * URL in the specification, then `/`.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -66,7 +66,7 @@ public interface RestOpenApiEndpointBuilderFactory {
         /**
          * The path, under the base path, where the consumer serves the
          * specification document as it is (Content-Type application/json, or
-         * text/yaml for a .yaml or .yml file), for example api-doc. The
+         * text/yaml for a .yaml or .yml file), for example `api-doc`. The
          * document is not served when not set.
          * 
          * The option is a: <code>java.lang.String</code> type.
@@ -162,7 +162,7 @@ public interface RestOpenApiEndpointBuilderFactory {
         }
         /**
          * What the consumer does with the operations of the specification that
-         * have no route (with the default strategy, a route from direct: and
+         * have no route (with the default strategy, a route from `direct:` and
          * the operationId), checked at startup: fail fails the start, ignore
          * logs a WARN and answers their requests without a route (the response
          * is the request message), and mock answers them with mock data (see
@@ -375,8 +375,8 @@ public interface RestOpenApiEndpointBuilderFactory {
         }
         /**
          * Ant-style patterns, separated by comma, of the mock data files for
-         * missingOperation=mock, such as classpath:camel-mock/** or
-         * file:mocks/**. For a request of an operation without a route, the
+         * missingOperation=mock, such as `classpath:camel-mock/**` or
+         * `file:mocks/**`. For a request of an operation without a route, the
          * first file whose path without extension ends with the request path is
          * the response, with HTTP 200; when the request has a JSON or XML
          * Content-Type, only a .json or .xml file matches.
@@ -397,7 +397,7 @@ public interface RestOpenApiEndpointBuilderFactory {
          * A custom RestOpenapiProcessorStrategy, which checks the operations of
          * the specification against the routes at startup and processes the
          * requests of each operation. The default strategy routes each
-         * operation to direct: and its operationId, and applies
+         * operation to `direct:` and its operationId, and applies
          * missingOperation and mockIncludePattern. Overrides the component
          * option.
          * 
@@ -417,7 +417,7 @@ public interface RestOpenApiEndpointBuilderFactory {
          * A custom RestOpenapiProcessorStrategy, which checks the operations of
          * the specification against the routes at startup and processes the
          * requests of each operation. The default strategy routes each
-         * operation to direct: and its operationId, and applies
+         * operation to `direct:` and its operationId, and applies
          * missingOperation and mockIncludePattern. Overrides the component
          * option.
          * 
@@ -463,11 +463,11 @@ public interface RestOpenApiEndpointBuilderFactory {
         }
 
         /**
-         * The base path of the API, for example /v3: the producer puts it
+         * The base path of the API, for example `/v3`: the producer puts it
          * before the path of the operation, and the consumer serves the
          * operations under it. When not set: the component option, then the
          * context path of the REST configuration, then the path of the servers
-         * URL in the specification, then /.
+         * URL in the specification, then `/`.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -483,7 +483,7 @@ public interface RestOpenApiEndpointBuilderFactory {
         /**
          * The media types the producer accepts in the response, which it sets
          * as the Accept header when the message has none, such as
-         * application/json or application/json, application/xml;q=0.5 (RFC
+         * `application/json` or `application/json, application/xml;q=0.5` (RFC
          * 7231). When not set: the component option, then the content types of
          * the responses of the operation in the specification. The consumer
          * does not use it.
@@ -501,7 +501,7 @@ public interface RestOpenApiEndpointBuilderFactory {
         }
         /**
          * The scheme, host and optional port of the server the producer calls,
-         * in the form http[s]://hostname[:port]. When not set: the component
+         * in the form `http[s]://hostname[:port]`. When not set: the component
          * option, then an absolute URL of the servers of the operation or of
          * the specification (with the default values of the server variables),
          * then the scheme, host and port of the REST configuration, then the
@@ -522,7 +522,7 @@ public interface RestOpenApiEndpointBuilderFactory {
         /**
          * The media type of the request body the producer sends, which it sets
          * as the Content-Type header when the message has none, such as
-         * application/json. When not set: the component option, then the
+         * `application/json`. When not set: the component option, then the
          * content types of the requestBody of the operation in the
          * specification. The consumer does not use it.
          * 
@@ -696,11 +696,11 @@ public interface RestOpenApiEndpointBuilderFactory {
         }
 
         /**
-         * The base path of the API, for example /v3: the producer puts it
+         * The base path of the API, for example `/v3`: the producer puts it
          * before the path of the operation, and the consumer serves the
          * operations under it. When not set: the component option, then the
          * context path of the REST configuration, then the path of the servers
-         * URL in the specification, then /.
+         * URL in the specification, then `/`.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -780,14 +780,14 @@ public interface RestOpenApiEndpointBuilderFactory {
          * 
          * Path parameter: specificationUri
          * The OpenAPI 3.x specification document, JSON or YAML, by default
-         * openapi.json on the classpath. Use the prefix classpath: (the
+         * `openapi.json` on the classpath. Use the prefix classpath: (the
          * default), file:, http: or https:, or another scheme of the Camel
          * resource loader such as ref:. The consumer and the producer load and
          * parse the document (with the swagger-parser) when they are created. A
          * document over https is downloaded with the HttpURLConnection of the
          * JDK, which uses the default trust store of the JVM (the javax.net.ssl
          * system properties), not sslContextParameters. Default value notice:
-         * By default loads openapi.json file
+         * By default loads `openapi.json` file
          * Default value: openapi.json
          * 
          * Path parameter: operationId
@@ -795,7 +795,7 @@ public interface RestOpenApiEndpointBuilderFactory {
          * producer calls. Required for the producer, which fails to start when
          * the specification has no such operation. The consumer does not use
          * it: it serves all operations of the specification. In the URI it
-         * follows #, or stands alone when the path does not end with .json,
+         * follows `#`, or stands alone when the path does not end with .json,
          * .yaml or .yml.
          * 
          * @param path specificationUri#operationId
@@ -818,14 +818,14 @@ public interface RestOpenApiEndpointBuilderFactory {
          * 
          * Path parameter: specificationUri
          * The OpenAPI 3.x specification document, JSON or YAML, by default
-         * openapi.json on the classpath. Use the prefix classpath: (the
+         * `openapi.json` on the classpath. Use the prefix classpath: (the
          * default), file:, http: or https:, or another scheme of the Camel
          * resource loader such as ref:. The consumer and the producer load and
          * parse the document (with the swagger-parser) when they are created. A
          * document over https is downloaded with the HttpURLConnection of the
          * JDK, which uses the default trust store of the JVM (the javax.net.ssl
          * system properties), not sslContextParameters. Default value notice:
-         * By default loads openapi.json file
+         * By default loads `openapi.json` file
          * Default value: openapi.json
          * 
          * Path parameter: operationId
@@ -833,7 +833,7 @@ public interface RestOpenApiEndpointBuilderFactory {
          * producer calls. Required for the producer, which fails to start when
          * the specification has no such operation. The consumer does not use
          * it: it serves all operations of the specification. In the URI it
-         * follows #, or stands alone when the path does not end with .json,
+         * follows `#`, or stands alone when the path does not end with .json,
          * .yaml or .yml.
          * 
          * @param componentName to use a custom component name for the endpoint

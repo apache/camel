@@ -29,7 +29,10 @@ public final class JavadocHelper {
 
     // a lone < or > is kept, such as in an operator (> 0), as the text between angle brackets is removed before
     // the double quote and the at sign are kept, such as in "true" or in user@host (CAMEL-28308)
-    private static final String VALID_CHARS = ".,-='/\\!&%():;#${}?*+[]|<>~\"@";
+    private static final String VALID_CHARS = ".,-='/\\!&%():;#${}?*+[]|<>~`\"@";
+
+    // not ! ? or :, which can start a line on their own, such as the ! that negates a pattern
+    private static final Pattern LEADING_PUNCTUATION = Pattern.compile("[.,;]+(?:\\s|$)");
 
     // what the sanitizer removes as a tag: everything between angle brackets
     private static final Pattern TAG = Pattern.compile("<.*?>");
@@ -154,8 +157,9 @@ public final class JavadocHelper {
                 continue;
             }
 
-            // we are starting from a new line, so add a whitespace
-            if (!first) {
+            // we are starting from a new line, so add a whitespace, unless the line starts with the punctuation that
+            // ends the previous one (but not with a word such as .xml)
+            if (!first && !LEADING_PUNCTUATION.matcher(line).lookingAt()) {
                 sb.append(' ');
             }
 

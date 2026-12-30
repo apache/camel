@@ -6005,11 +6005,11 @@ public interface NettyHttpEndpointBuilderFactory {
         public static final NettyHttpHeaderNameBuilder INSTANCE = new NettyHttpHeaderNameBuilder();
 
         /**
-         * Set by the consumer to the value Basic when Camel checked the HTTP
-         * Basic login of the request (the endpoint has a securityConfiguration
-         * with the Basic constraint and the resource is restricted). It is not
-         * set when Camel did not check the login, also when the request has an
-         * Authorization header.
+         * Set by the consumer to the value `Basic` when Camel checked the HTTP
+         * Basic login of the request (the endpoint has a
+         * `securityConfiguration` with the Basic constraint and the resource is
+         * restricted). It is not set when Camel did not check the login, also
+         * when the request has an `Authorization` header.
          * 
          * The option is a: {@code String} type.
          * 
@@ -6021,8 +6021,8 @@ public interface NettyHttpEndpointBuilderFactory {
             return "CamelHttpAuthentication";
         }
         /**
-         * To set the content-type of the HTTP body. For example: text/plain;
-         * charset=&quot;UTF-8&quot;.
+         * To set the content-type of the HTTP body. For example: `text/plain;
+         * charset=&quot;UTF-8&quot;`.
          * 
          * The option is a: {@code String} type.
          * 
@@ -6115,7 +6115,7 @@ public interface NettyHttpEndpointBuilderFactory {
             return "CamelHttpMethod";
         }
         /**
-         * Any query parameters, such as foo=bar&amp;beer=yes.
+         * Any query parameters, such as `foo=bar&amp;beer=yes`.
          * 
          * The option is a: {@code String} type.
          * 
@@ -6142,8 +6142,8 @@ public interface NettyHttpEndpointBuilderFactory {
             return "CamelHttpPath";
         }
         /**
-         * Any query parameters, such as foo=bar&amp;beer=yes. Stored in the raw
-         * form, as they arrived to the consumer (i.e. before URL decoding).
+         * Any query parameters, such as `foo=bar&amp;beer=yes`. Stored in the
+         * raw form, as they arrived to the consumer (i.e. before URL decoding).
          * 
          * The option is a: {@code String} type.
          * 
@@ -6156,7 +6156,7 @@ public interface NettyHttpEndpointBuilderFactory {
         }
         /**
          * The URL including protocol, host and port, etc:
-         * http://0.0.0.0:8080/myapp.
+         * `http://0.0.0.0:8080/myapp`.
          * 
          * The option is a: {@code String} type.
          * 
@@ -6180,7 +6180,7 @@ public interface NettyHttpEndpointBuilderFactory {
             return "CamelHttpCharacterEncoding";
         }
         /**
-         * The URI without protocol, host and port, etc: /myapp.
+         * The URI without protocol, host and port, etc: `/myapp`.
          * 
          * The option is a: {@code String} type.
          * 

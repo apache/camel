@@ -214,7 +214,7 @@ Camel is a large, long-lived project — code often looks "wrong" but exists for
    [`cedar.adoc`](design/cedar.adoc) (proposed `camel-cedar`, embedded Cedar authorization),
    [`replay-answers.adoc`](design/replay-answers.adoc) (`camel cmd replay` with the recorded answers of external
    systems, and what it is not made for),
-   [`upgrade-guides-as-data.adoc`](design/upgrade-guides-as-data.adoc) (proposed upgrade guides as JSON in the
+   [`upgrade-guides-as-data.adoc`](design/upgrade-guides-as-data.adoc) (upgrade guides as JSON in the
    catalog, which entries apply to an upgrade).
 5. **Understand the broader context**: if a module replaced another (e.g. `camel-opentelemetry2`), understand what was
    intentionally changed vs. accidentally omitted.

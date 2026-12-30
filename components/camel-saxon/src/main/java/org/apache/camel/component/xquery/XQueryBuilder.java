@@ -95,6 +95,7 @@ import org.apache.camel.Predicate;
 import org.apache.camel.Processor;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.RuntimeExpressionException;
+import org.apache.camel.converter.jaxp.XMLReaderPool;
 import org.apache.camel.spi.NamespaceAware;
 import org.apache.camel.support.MessageHelper;
 import org.apache.camel.util.IOHelper;
@@ -116,6 +117,7 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
     // DocumentBuilderFactory is not thread-safe, so it is created once and builder creation is synchronized on it
     private static final DocumentBuilderFactory DOCUMENT_BUILDER_FACTORY = createDocumentBuilderFactory();
     private Configuration configuration;
+    private boolean defaultConfiguration;
     private Map<String, Object> configurationProperties = new HashMap<>();
     private XQueryExpression expression;
     private StaticQueryContext staticQueryContext;
@@ -153,6 +155,7 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
         }
         if (configuration == null) {
             configuration = new Configuration();
+            defaultConfiguration = true;
             // Harden the default Saxon Configuration against XML external entity (XXE) processing.
             // A message body that already arrives as a javax.xml.transform.Source is handed straight to
             // Saxon (see getSource and createDynamicContext) and therefore bypasses the hardened SAX/StAX
@@ -699,7 +702,12 @@ public abstract class XQueryBuilder implements Expression, Predicate, NamespaceA
         }
         if (source == null) {
             // then try SAX
-            source = exchange.getContext().getTypeConverter().tryConvertTo(SAXSource.class, exchange, body);
+            SAXSource saxSource = exchange.getContext().getTypeConverter().tryConvertTo(SAXSource.class, exchange, body);
+            if (saxSource != null && !defaultConfiguration) {
+                // the Configuration of the user decides whether a DOCTYPE is accepted, and not the reader of Camel
+                XMLReaderPool.allowDoctype(saxSource.getXMLReader());
+            }
+            source = saxSource;
         }
         if (source == null) {
             // then try stream

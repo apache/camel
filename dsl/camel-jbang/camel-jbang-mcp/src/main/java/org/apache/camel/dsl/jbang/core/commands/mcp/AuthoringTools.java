@@ -212,7 +212,8 @@ public class AuthoringTools {
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
-    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = true, openWorldHint = false),
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = true, idempotentHint = true,
+                                          openWorldHint = false),
           description = "Writes the complete content of a file in the project directory. YAML and .properties "
                         + "content is validated first; invalid content is not written and the errors are returned. "
                         + "An integration running in dev mode reloads the change, otherwise restart it with "
@@ -382,8 +383,10 @@ public class AuthoringTools {
                                    + " directory); not a Citrus test, which camel test run runs",
                      required = false) String files,
             @ToolArg(description = "Integration name (default: from the first file)", required = false) String name,
-            @ToolArg(description = "Dev mode with reload on file change (default true)", required = false) Boolean dev) {
-        return call("camel_run", args("directory", directory, "files", files, "name", name, "dev", dev));
+            @ToolArg(description = "Dev mode with reload on file change (default true)", required = false) Boolean dev,
+            @ToolArg(description = org.apache.camel.dsl.jbang.core.commands.ai.AuthoringTools.STUB_DESC,
+                     required = false) String stub) {
+        return call("camel_run", args("directory", directory, "files", files, "name", name, "dev", dev, "stub", stub));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
@@ -565,7 +568,8 @@ public class AuthoringTools {
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
-    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true,
+                                          openWorldHint = false),
           description = "Saves what you wrote about a project into its camel-summary.md, marked as "
                         + "AI-assisted, beside the facts derived from the sources, so people and tools can tell them "
                         + "apart. Call camel_project_overview first. Omitted parts keep what the file has. Route "

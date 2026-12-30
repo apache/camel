@@ -28,13 +28,16 @@ import javax.xml.transform.sax.SAXSource;
 import javax.xml.transform.stream.StreamSource;
 
 import org.xml.sax.InputSource;
+import org.xml.sax.SAXParseException;
 
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Exchange;
 import org.apache.camel.StreamCache;
+import org.apache.camel.TypeConversionException;
 import org.apache.camel.converter.IOConverter;
 import org.apache.camel.converter.jaxp.XmlConverter;
 import org.apache.camel.support.DefaultExchange;
+import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.xml.StreamSourceConverter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,6 +46,7 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Test cases for {@link StreamCacheConverter}
@@ -73,7 +77,7 @@ public class StreamCacheConverterTest extends ContextTestSupport {
     }
 
     @Test
-    public void testConvertToStreamCacheSAXSourceWithoutXMLReaderDoesNotExpandExternalEntity(@TempDir Path dir)
+    public void testConvertToStreamCacheSAXSourceWithoutXMLReaderRejectsDoctype(@TempDir Path dir)
             throws Exception {
         context.start();
 
@@ -87,10 +91,12 @@ public class StreamCacheConverterTest extends ContextTestSupport {
         // like the SAXSource instances that XmlConverter creates
         SAXSource source = new SAXSource(new InputSource(new StringReader(xml)));
         // stream caching converts the body with the type converter
-        StreamCache streamCache = context.getTypeConverter().mandatoryConvertTo(StreamCache.class, exchange, source);
-        String message = context.getTypeConverter().convertTo(String.class, streamCache);
-        // the secure XMLReader does not load external entities, so the entity is skipped
-        assertEquals("<test/>", message, "The external entity must not be expanded");
+        TypeConversionException e = assertThrows(TypeConversionException.class,
+                () -> context.getTypeConverter().mandatoryConvertTo(StreamCache.class, exchange, source));
+        // the secure XMLReader refuses the DOCTYPE, so the external entity is never read
+        SAXParseException cause = ObjectHelper.getException(SAXParseException.class, e);
+        assertNotNull(cause, "The parser must reject the document");
+        assertTrue(cause.getMessage().contains("disallow-doctype-decl"), cause.getMessage());
     }
 
     @Test

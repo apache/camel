@@ -97,6 +97,11 @@ class KafkaConfigurationTest {
     }
 
     @Test
+    void breakOnFirstErrorDelayMsDefaultsToOneSecond() {
+        assertEquals(1000L, new KafkaConfiguration().getBreakOnFirstErrorDelayMs());
+    }
+
+    @Test
     void byDurationAutoOffsetResetPassesCatalogValidation() throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
             RuntimeCamelCatalog catalog = new DefaultRuntimeCamelCatalog();
