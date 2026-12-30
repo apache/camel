@@ -176,6 +176,24 @@ class TopologyErrorRouteTest {
     }
 
     @Test
+    void theLineOfALoopStaysInTheFrame() {
+        shop();
+        failed("pay");
+        node("wait", "Wait and try", "route");
+        call("failed", "wait");
+        List<String> before = frameBorders();
+        call("wait", "failed");
+        // the line back to the first route goes through neither the title nor the bottom of the frame
+        assertThat(frameBorders()).isEqualTo(before);
+    }
+
+    private List<String> frameBorders() {
+        List<String> lines = text(true).render(nodes, calls, false).lines().filter(l -> !l.isBlank())
+                .dropWhile(l -> !l.contains(TopologyErrorFrame.TITLE)).toList();
+        return List.of(lines.get(0), lines.get(lines.size() - 1));
+    }
+
+    @Test
     void theMessageCanBeSentBackToTheStart() {
         // no route calls orders, and without the external systems nothing says that others send to it
         node("orders", "Orders", "route");

@@ -413,8 +413,6 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
             minX = 0;
         }
         int frameTopY = happy.nodes.isEmpty() ? 2 * rowHeight : bottom + 3 * rowHeight;
-        // the frame title, then the routes
-        int boxesY = frameTopY + 2 * rowHeight;
         Set<String> ids = new LinkedHashSet<>();
         errorNodes.forEach(n -> ids.add(n.routeId));
         TopologyErrorFrame frame = new TopologyErrorFrame(frameTopY, ids, paths);
@@ -426,6 +424,9 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
         TopologyLayoutResult inner
                 = new TopologyLayoutEngine(nodeW / scale, nodeH / scale).layoutLayers(content, externals.links());
         int left = inner.nodes.stream().mapToInt(n -> n.x).min().orElse(0);
+        // the frame title, then the routes, with room for the line of a loop back to the first ones
+        boolean loop = withLines && inner.edges.stream().anyMatch(e -> !e.selfLoop && e.to.layer == 0);
+        int boxesY = frameTopY + (loop ? 4 : 2) * rowHeight;
         TreeMap<Integer, Integer> lines = new TreeMap<>();
         for (TopologyLayoutNode n : inner.nodes) {
             lines.merge(n.layer, withLines ? frame.lines(n.routeId, LineStyle.TEXT).size() : 0, Math::max);
@@ -438,6 +439,10 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
             int below = row.getValue() > 0 ? (row.getValue() + 3) * rowHeight : 0;
             frameBottom = y + nodeH + Math.max(below, rowHeight);
             y += nodeH + Math.max(below, TopologyLayoutEngine.V_GAP);
+        }
+        if (withLines && inner.edges.stream().anyMatch(e -> e.backEdge && e.from.layer == lines.lastKey())) {
+            // and the line of a loop that starts at the last ones
+            frameBottom += 2 * rowHeight;
         }
         // room for the lines, which are wider than a box
         int step = withLines ? nodeW + nodeW / 2 : nodeW + TopologyLayoutEngine.H_GAP;
