@@ -99,7 +99,7 @@ The bean component can also call a bean by _bean id_ by looking up the bean
 in the xref:manual::registry.adoc[Registry] instead of using the class name.
 ====
 
-[summary="Java .bean() shorthand: by name and method, by instance, by class, or a lambda cast to a @FunctionalInterface with @Handler",summary-hash=aaf35f32]
+[summary="Java .bean() shorthand: by name and method, by instance, by class, or a lambda cast to a @FunctionalInterface with @Handler",summary-hash=7b40b8e3]
 === Java DSL specific bean syntax
 
 Java DSL comes with syntactic sugar for the xref:bean-component.adoc[Bean]
@@ -133,12 +133,12 @@ This bean could be a lambda if you cast the lambda to a `@FunctionalInterface`
 [source,java]
 ----
 @FunctionalInterface
-public interface ExampleInterface() {
+public interface ExampleInterface {
     @Handler String methodName();
 }
 
 from("direct:start")
-    .bean((ExampleInterface) () -> ""))
+    .bean((ExampleInterface) () -> "");
 ----
 
 [summary="Bean Binding chooses the method when no method parameter is given and builds parameters from the message; Bean Language",summary-hash=eaa74b18]

@@ -429,7 +429,7 @@ In the `camel-spring-boot-examples` project, the `dynamic-router-eip-multimodule
 in this category that you can run and/or experiment with to get a practical feel for how you might use this in your own
 multi-JVM application stack.
 
-[summary="JMX subscribeWithPredicateExpression, Bean and Instance, removeSubscription, getSubscriptionsMap, getSubscriptionsStatisticsMap; their errors",summary-hash=79620119]
+[summary="JMX subscribeWithPredicateExpression, Bean and Instance, removeSubscription, getSubscriptionsMap, getSubscriptionsStatisticsMap; their errors",summary-hash=9497829f]
 === JMX Control and Monitoring Operations
 
 The Dynamic Router Control component supports some JMX operations that allow you to control and monitor the component.
@@ -441,7 +441,9 @@ supported.  For more information about JMX, see the xref:manual::jmx.adoc[JMX] d
 .Subscribing with a predicate expression
 [source,java]
 ----
-String subscribeWithPredicateExpression(String, String, String, int, String, String, boolean)
+String subscribeWithPredicateExpression(
+        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
+        String predicate, String expressionLanguage, boolean update)
 ----
 This operation provides the ability to subscribe to a channel with a predicate expression. The parameters, in order, are
 as follows:
@@ -459,7 +461,9 @@ as follows:
 .Subscribing with a predicate bean
 [source,java]
 ----
-String subscribeWithPredicateBean(String, String, String, int, String, boolean)
+String subscribeWithPredicateBean(
+        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
+        String predicateBean, boolean update)
 ----
 This operation provides the ability to subscribe to a channel with the name of a Predicate that has been bound in the
 registry. The parameters, in order, are as follows:
@@ -476,7 +480,9 @@ registry. The parameters, in order, are as follows:
 .Subscribing with a predicate instance
 [source,java]
 ----
-String subscribeWithPredicateInstance(String, String, String, int, Object, boolean)
+String subscribeWithPredicateInstance(
+        String subscribeChannel, String subscriptionId, String destinationUri, int priority,
+        Object predicate, boolean update)
 ----
 This operation provides the ability to subscribe to a channel with an instance of a Predicate. The parameters, in order,
 are as follows:
@@ -493,7 +499,7 @@ are as follows:
 .Unsubscribing
 [source,java]
 ----
-boolean removeSubscription(String, String)
+boolean removeSubscription(String subscribeChannel, String subscriptionId)
 ----
 This operation provides the ability to unsubscribe from a channel. The parameters, in order, are as follows:
 
