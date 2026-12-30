@@ -17,6 +17,8 @@
 The Kubernetes HPA component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute kubernetes Horizontal Pod Autoscaler operations and a consumer to consume events related to Horizontal Pod Autoscaler objects.
 
+include::partial$maven-dependencies.adoc[]
+
 [summary="The producer operations the HPA component supports",summary-hash=e3b0c442]
 == Usage
 

@@ -21,6 +21,7 @@ The ChatScript component allows you to interact with https://github.com/ChatScri
 Refer to the file https://github.com/apache/camel/blob/main/components/camel-ai/camel-chatscript/src/main/java/org/apache/camel/component/chatscript/ChatScriptMessage.java[`ChatScriptMessage.java`] for details and samples.
 ====
 
+include::partial$maven-dependencies.adoc[]
 
 [summary="ChatScriptMessage or its JSON (username, botname, message), the reply field; conversation start, resetChat, connectTimeout, readTimeout; YAML",summary-hash=60f3f81f]
 == Usage

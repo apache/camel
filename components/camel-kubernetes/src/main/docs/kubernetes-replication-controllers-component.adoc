@@ -18,6 +18,7 @@ The Kubernetes Replication Controller component is one of xref:kubernetes-summar
 provides a producer to execute Kubernetes Replication controller operations and a consumer to
 consume events related to Replication Controller (RC) objects.
 
+include::partial$maven-dependencies.adoc[]
 
 [summary="Producer operations supported by the kubernetes-replication-controllers endpoint",summary-hash=e3b0c442]
 == Usage

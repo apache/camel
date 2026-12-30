@@ -16,6 +16,8 @@
 
 The LangChain4j embeddings component provides support for compute embeddings using https://docs.langchain4j.dev/[LangChain4j] embeddings.
 
+include::partial$maven-dependencies.adoc[]
+
 [summary="The langchain4j-embeddings URI with an embeddingId naming the endpoint; the tables of options and headers",summary-hash=44181515]
 == URI format
 

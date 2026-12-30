@@ -17,6 +17,7 @@
 The Kubernetes CronJob component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute kubernetes CronJob operations.
 
+include::partial$maven-dependencies.adoc[]
 
 [summary="listCronJob, listCronJobByLabels, getCronJob, createCronJob, updateCronJob and deleteCronJob",summary-hash=6f21384f]
 == Supported producer operation

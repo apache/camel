@@ -17,6 +17,7 @@
 The Kubernetes Namespaces component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Kubernetes Namespace operations and a consumer to consume events related to Namespace events.
 
+include::partial$maven-dependencies.adoc[]
 
 [summary="The producer operations that the component supports, listed in the subsection",summary-hash=e3b0c442]
 == Usage

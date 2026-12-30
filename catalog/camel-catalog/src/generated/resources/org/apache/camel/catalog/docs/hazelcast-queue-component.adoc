@@ -16,6 +16,7 @@
 
 The http://www.hazelcast.com/[Hazelcast] Queue component is one of Camel Hazelcast Components which allows you to access Hazelcast distributed queue.
 
+include::partial$maven-dependencies.adoc[]
 
 [summary="The 12 producer operations: add, put, poll, peek, offer, removevalue, remainingCapacity, removeAll, removeIf, drainTo, take, retainAll",summary-hash=1f66d9e3]
 == Queue producer – to(“hazelcast-queue:foo”)

@@ -17,6 +17,7 @@
 The Kubernetes Custom Resources component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Kubernetes Custom Resources operations and a consumer to consume events related to custom resources.
 
+include::partial$maven-dependencies.adoc[]
 
 [summary="listCustomResources, listCustomResourcesByLabels, getCustomResource, deleteCustomResource, createCustomResource, updateCustomResource",summary-hash=08723c55]
 == Supported producer operation
