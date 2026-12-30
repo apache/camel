@@ -13,7 +13,7 @@ In Apache Camel, you can implement the normalizer pattern by combining a xref:ch
 which detects the incoming message's format, with a collection of different xref:message-translator.adoc[Message Translators],
 which transform the different incoming formats into a common format.
 
-[summary="choice with xpath routing two XML formats to a MyNormalizer bean using @XPath parameters; Java, XML, YAML; toD for many formats",summary-hash=97bf38ef]
+[summary="choice with xpath routing two XML formats to a MyNormalizer bean using @XPath parameters; Java, XML, YAML; toD for many formats",summary-hash=806d36cd]
 == Example
 
 This example shows a Message Normalizer that converts two types of XML messages into a common format.
@@ -40,7 +40,9 @@ XML::
 +
 [source,xml]
 ----
-<camelContext xmlns="http://camel.apache.org/schema/spring">
+<camel>
+  <bean name="normalizer" type="org.apache.camel.processor.MyNormalizer"/>
+
   <route>
     <from uri="direct:start"/>
     <choice>
@@ -55,9 +57,7 @@ XML::
     </choice>
     <to uri="mock:result"/>
   </route>
-</camelContext>
-
-<bean id="normalizer" class="org.apache.camel.processor.MyNormalizer"/>
+</camel>
 ----
 
 YAML::
