@@ -138,7 +138,7 @@ frame below its steps, and in topology mode the routes reached only on error in 
 <<_error_handling_in_a_route_diagram,Error Handling in a Route Diagram>> and
 <<_error_handling_in_the_topology,Error Handling in the Topology>>.
 
-[summary="Built-in dark, light, colorful and transparent themes; what the colors and icons of colorful mean; custom color spec with bg, from, to, eip, choice, card, cardBorder, cardText, tint; --theme",summary-hash=06507c91]
+[summary="Built-in dark, light, colorful and transparent themes; what the colors and icons of colorful mean; custom color spec with bg, from, to, eip, choice, card, cardBorder, cardText, tint; --theme",summary-hash=6607c88e]
 == Color Themes
 
 The following built-in themes are available:
@@ -149,8 +149,8 @@ The following built-in themes are available:
 * `transparent` - transparent background, white cards
 
 In the `colorful` theme the frame of an EIP with steps in it, such as a split, has the color of the EIP. A small icon in
-the top corner of an endpoint shows what it talks to: messaging, files, HTTP, a database, a cloud service, a timer, or
-another route.
+the top corner of an endpoint shows what it talks to: messaging, mail, chat, files, HTTP, a database, an AI model,
+a cloud service, a timer, or another route.
 
 image::ROOT:route-diagram-colorful.png[Diagram in the colorful theme of a route from Kafka that splits an order: green for from, purple for split, orange for choice, and blue for to, with an icon for Kafka, the database and JMS,560]
 
@@ -394,7 +394,7 @@ too large for a detailed image is drawn smaller instead of failing.
 The `camel_render_route_diagram` MCP tool takes the same `zoom`, `rows` and `height`, and the developer console takes
 `?format=unicode&zoom=bare` (or `zoom=fit&rows=30`), and for an image `zoom=compact` (or `zoom=fit&height=2000`).
 
-[summary="camel cmd route-topology at detailed, compact, bare or fit with --rows; console and camel_render_route_topology; images always detailed",summary-hash=2925b5f5]
+[summary="camel cmd route-topology at detailed, compact, bare or fit with --rows; console and camel_render_route_topology; images always detailed, with icons and the protocol of external systems",summary-hash=5debd7b0]
 === Zoom Levels of the Topology
 
 A topology with many routes, such as with `--external`, Kamelets or utility routes, has the same zoom levels as text
@@ -434,6 +434,9 @@ are drawn as one, so the diagram does not get too high.
 The error handling (`--errors`) zooms with the topology. The developer console takes the same in topology mode
 (`?mode=topology&format=unicode&zoom=bare`, or `zoom=fit&rows=30`), and the `camel_render_route_topology` MCP tool
 draws the topology of source files with the same `zoom` and `rows`. A topology image is always drawn detailed.
+
+In an image, an external system has an icon for what it is, the same as the endpoints in the `colorful` theme. When its
+box has a description (`--description`), the protocol is below it, such as `http` or `kafka`.
 
 [summary="--errors draws routes reached only on error, such as dead letter targets, in a frame; handled, continued, own failures; TopologyErrorFrame",summary-hash=ffd437b2]
 == Error Handling in the Topology
