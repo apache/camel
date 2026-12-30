@@ -74,14 +74,13 @@ The mapper that the data format creates keeps the CBOR encoding of Jackson 2, so
 negative `BigInteger` values use the encoding of Jackson 2, which is not the one of RFC 8949, and simple values are read as
 numbers. To use the encoding of Jackson 3, use a custom `CBORMapper`.
 
-[summary="Declare a cbor data format with id and unmarshalType in dataFormats, then refer to it by id in Java, XML and YAML",summary-hash=970f131a]
-== Using CBOR in Spring DSL
+[[_using_cbor_in_spring_dsl]]
+[summary="Declare a cbor data format with id and unmarshalType in dataFormats, then refer to it by id in Java, XML and YAML",summary-hash=cbf60c94]
+== Using CBOR in the XML DSL
 
-When using Data Format in Spring DSL, you need to
-declare the data formats first. This is done in the *DataFormats* XML
-tag.
+To use a data format in several routes, declare it once. This is done in the `dataFormats` XML tag:
 
-._XML-only: Spring XML data format configuration_
+._XML-only: declaring a named data format_
 [source,xml]
 ----
 <dataFormats>
