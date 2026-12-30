@@ -151,11 +151,7 @@ public class GraphqlProducer extends DefaultAsyncProducer {
     }
 
     protected static String buildRequestBody(String query, String operationName, JsonObject variables) {
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.put("query", query);
-        jsonObject.put("operationName", operationName);
-        jsonObject.put("variables", variables != null ? variables : new JsonObject());
-        return jsonObject.toJson();
+        return GraphqlEndpoint.createRequest(query, operationName, variables).toJson();
     }
 
     private String getQuery(Exchange exchange) throws InvalidPayloadException {

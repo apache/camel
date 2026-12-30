@@ -2,21 +2,34 @@
 :doctitle: GraphQL
 :shortname: graphql
 :artifactid: camel-graphql
-:description: Send GraphQL queries and mutations to external systems.
+:description: Send GraphQL queries and mutations and receive subscription events.
 :since: 3.0
 :supportlevel: Stable
 :tabs-sync-option:
-:component-header: Only producer is supported
+:component-header: Both producer and consumer are supported
 :category: api
 
-The GraphQL component is a GraphQL client that communicates over HTTP and supports queries and mutations, but not subscriptions. It sends the requests with the xref:http-component.adoc[HTTP] component, which uses the Apache HttpClient 5 library.
+The GraphQL producer sends queries and mutations through the xref:http-component.adoc[HTTP] component, which uses Apache HttpClient 5.
+The consumer receives subscription events over a WebSocket using the `graphql-transport-ws` subprotocol.
 
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
-[summary="Body is the query when query, queryFile, queryHeader are unset; a Map body gives the variables; response is the JSON String, errors do not fail",summary-hash=8ff1aa1d]
+[summary="JSON subscription events and the request and response bodies for queries and mutations",summary-hash=e3b0c442]
 == Message Body
+
+[summary="Ordered JSON events, one exchange at a time, with WebSocket pings handled during processing",summary-hash=c75e1fc3]
+=== Consumer
+
+Each `next` message for the subscription creates one exchange.
+The body is the GraphQL result (the `payload` object) as a JSON string with `Content-Type: application/json`.
+It includes any `data`, `errors` and `extensions` returned by the server.
+Camel delivers events to the route in order, one exchange at a time, even when the route processes exchanges asynchronously.
+The WebSocket listener continues to answer pings and buffers incoming events while the route is busy.
+
+[summary="Body is the query when query, queryFile, queryHeader are unset; a Map body gives the variables; response is the JSON String, errors do not fail",summary-hash=8ff1aa1d]
+=== Producer
 
 If the `query`, `queryFile` and `queryHeader` parameters are not set, the body is the query: it must be text, bytes, a stream or a file, and another body (such as a `Map`) fails with an `InvalidPayloadException`.
 Otherwise, if the `variables` and `variablesHeader` parameters are not set and the body is a `Map` (such as a `JsonObject`), Camel will use it for the operation's variables.
@@ -24,7 +37,7 @@ Camel will store the GraphQL response from the external server on the message bo
 response, with the `data` and `errors` of GraphQL: errors in the response do not fail the exchange.
 
 [summary="Message headers sent as HTTP headers via headerFilterStrategy, except queryHeader, variablesHeader and Content-Encoding; fixed JSON and gzip headers",summary-hash=235c6cc4]
-== HTTP Headers
+== Producer HTTP Headers
 
 The headers of the message are sent as HTTP request headers (filtered by the `headerFilterStrategy`), except:
 
@@ -36,8 +49,89 @@ The producer always sends the request with `Content-Type: application/json`, `Ac
 After the call, the message keeps its own headers, and Camel adds the HTTP response headers (such as `CamelHttpResponseCode` and the `Content-Type` of the response).
 The headers the producer set for the request (`CamelHttpMethod`, `Accept` and `Accept-Encoding`) do not stay on the message: a header of the message with the same name keeps its value.
 
-[summary="Query and mutation examples: query in URI, body, header or file, operationName, variables",summary-hash=e3b0c442]
+[summary="Examples of WebSocket subscriptions, HTTP queries and mutations with queryFile, operationName and variables",summary-hash=e3b0c442]
 == Examples
+
+[summary="WebSocket subscriptions in Java, XML and YAML with authentication, timeouts, queue limits, health checks, suspension and shutdown",summary-hash=17f6cd02]
+=== Subscriptions
+
+Use a `ws` or `wss` URL and supply a subscription document with `query` or `queryFile`.
+For example, put this document in `bookAdded.graphql` on the classpath.
+
+[source,graphql]
+----
+subscription NewBooks {
+  bookAdded {
+    id
+    name
+  }
+}
+----
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("graphql://wss://example.com/graphql?queryFile=bookAdded.graphql&operationName=NewBooks&connectionInitWaitTimeout=5000")
+    .to("direct:processBook");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="graphql://wss://example.com/graphql?queryFile=bookAdded.graphql&amp;operationName=NewBooks&amp;connectionInitWaitTimeout=5000"/>
+  <to uri="direct:processBook"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: graphql://wss://example.com/graphql
+      parameters:
+        queryFile: bookAdded.graphql
+        operationName: NewBooks
+        connectionInitWaitTimeout: 5000
+      steps:
+        - to:
+            uri: direct:processBook
+----
+====
+
+Use `variables` to reference a `JsonObject` in the registry when the subscription takes arguments.
+If you set `accessToken`, the consumer sends it in the HTTP Authorization header during the WebSocket handshake.
+Use `wss` to protect credentials in transit.
+
+Each consumer opens one WebSocket and sends `connection_init`.
+The server must reply with `connection_ack` within `connectionInitWaitTimeout` milliseconds or the route fails to start.
+The example allows 5 seconds. The default is 10 seconds.
+`webSocketTimeout` separately limits WebSocket connection, send and close operations to 10000 milliseconds by default.
+
+By default, up to 16 events can wait in the queue while the route processes one exchange.
+Set `queueSize` to adjust this limit.
+If the queue is full, the consumer rejects the incoming event, closes the connection and finishes delivering the events it already accepted.
+The consumer reports the overflow to its exception handler.
+`maxMessageSize` limits each incoming text message to 1048576 UTF-16 code units by default, counting all fragments together.
+Exceeding this limit ends the subscription.
+
+Stopping or suspending the route cancels the subscription and closes the WebSocket.
+Camel allows the current exchange and queued events to finish within the route's graceful shutdown timeout.
+Resuming the route opens a new WebSocket and subscribes again. Events published during suspension are not replayed.
+
+A server `complete` message ends the subscription normally.
+If the server sends a terminal `error`, the connection drops unexpectedly or the consumer cannot send a GraphQL `pong`, the consumer ends the subscription and reports the failure to its exception handler.
+For a terminal GraphQL error, `GraphqlSubscriptionException.getErrors()` returns the server's errors array.
+Treat these details as potentially sensitive.
+The consumer logs when the subscription ends and its health check reports `DOWN` while the route remains started.
+If the subscription failed, the health check also includes the cause.
+Restart the route to subscribe again. There is no automatic reconnection or replay.
 
 [summary="query in the URI, body or queryHeader; queryFile with operationName; variables=#bean JsonObject or variablesHeader; Java, XML and YAML",summary-hash=438ac548]
 === Queries

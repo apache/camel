@@ -22,6 +22,14 @@ public class GraphqlEndpointConfigurer extends PropertyConfigurerSupport impleme
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "accesstoken":
         case "accessToken": target.setAccessToken(property(camelContext, java.lang.String.class, value)); return true;
+        case "bridgeerrorhandler":
+        case "bridgeErrorHandler": target.setBridgeErrorHandler(property(camelContext, boolean.class, value)); return true;
+        case "connectioninitwaittimeout":
+        case "connectionInitWaitTimeout": target.setConnectionInitWaitTimeout(property(camelContext, long.class, value)); return true;
+        case "exceptionhandler":
+        case "exceptionHandler": target.setExceptionHandler(property(camelContext, org.apache.camel.spi.ExceptionHandler.class, value)); return true;
+        case "exchangepattern":
+        case "exchangePattern": target.setExchangePattern(property(camelContext, org.apache.camel.ExchangePattern.class, value)); return true;
         case "headerfilterstrategy":
         case "headerFilterStrategy": target.setHeaderFilterStrategy(property(camelContext, org.apache.camel.spi.HeaderFilterStrategy.class, value)); return true;
         case "httpclient":
@@ -30,6 +38,8 @@ public class GraphqlEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "jwtAuthorizationType": target.setJwtAuthorizationType(property(camelContext, java.lang.String.class, value)); return true;
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
+        case "maxmessagesize":
+        case "maxMessageSize": target.setMaxMessageSize(property(camelContext, int.class, value)); return true;
         case "operationname":
         case "operationName": target.setOperationName(property(camelContext, java.lang.String.class, value)); return true;
         case "password": target.setPassword(property(camelContext, java.lang.String.class, value)); return true;
@@ -40,12 +50,16 @@ public class GraphqlEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "queryFile": target.setQueryFile(property(camelContext, java.lang.String.class, value)); return true;
         case "queryheader":
         case "queryHeader": target.setQueryHeader(property(camelContext, java.lang.String.class, value)); return true;
+        case "queuesize":
+        case "queueSize": target.setQueueSize(property(camelContext, int.class, value)); return true;
         case "throwexceptiononfailure":
         case "throwExceptionOnFailure": target.setThrowExceptionOnFailure(property(camelContext, boolean.class, value)); return true;
         case "username": target.setUsername(property(camelContext, java.lang.String.class, value)); return true;
         case "variables": target.setVariables(property(camelContext, org.apache.camel.util.json.JsonObject.class, value)); return true;
         case "variablesheader":
         case "variablesHeader": target.setVariablesHeader(property(camelContext, java.lang.String.class, value)); return true;
+        case "websockettimeout":
+        case "webSocketTimeout": target.setWebSocketTimeout(property(camelContext, long.class, value)); return true;
         default: return false;
         }
     }
@@ -55,6 +69,14 @@ public class GraphqlEndpointConfigurer extends PropertyConfigurerSupport impleme
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "accesstoken":
         case "accessToken": return java.lang.String.class;
+        case "bridgeerrorhandler":
+        case "bridgeErrorHandler": return boolean.class;
+        case "connectioninitwaittimeout":
+        case "connectionInitWaitTimeout": return long.class;
+        case "exceptionhandler":
+        case "exceptionHandler": return org.apache.camel.spi.ExceptionHandler.class;
+        case "exchangepattern":
+        case "exchangePattern": return org.apache.camel.ExchangePattern.class;
         case "headerfilterstrategy":
         case "headerFilterStrategy": return org.apache.camel.spi.HeaderFilterStrategy.class;
         case "httpclient":
@@ -63,6 +85,8 @@ public class GraphqlEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "jwtAuthorizationType": return java.lang.String.class;
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
+        case "maxmessagesize":
+        case "maxMessageSize": return int.class;
         case "operationname":
         case "operationName": return java.lang.String.class;
         case "password": return java.lang.String.class;
@@ -73,12 +97,16 @@ public class GraphqlEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "queryFile": return java.lang.String.class;
         case "queryheader":
         case "queryHeader": return java.lang.String.class;
+        case "queuesize":
+        case "queueSize": return int.class;
         case "throwexceptiononfailure":
         case "throwExceptionOnFailure": return boolean.class;
         case "username": return java.lang.String.class;
         case "variables": return org.apache.camel.util.json.JsonObject.class;
         case "variablesheader":
         case "variablesHeader": return java.lang.String.class;
+        case "websockettimeout":
+        case "webSocketTimeout": return long.class;
         default: return null;
         }
     }
@@ -89,6 +117,14 @@ public class GraphqlEndpointConfigurer extends PropertyConfigurerSupport impleme
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "accesstoken":
         case "accessToken": return target.getAccessToken();
+        case "bridgeerrorhandler":
+        case "bridgeErrorHandler": return target.isBridgeErrorHandler();
+        case "connectioninitwaittimeout":
+        case "connectionInitWaitTimeout": return target.getConnectionInitWaitTimeout();
+        case "exceptionhandler":
+        case "exceptionHandler": return target.getExceptionHandler();
+        case "exchangepattern":
+        case "exchangePattern": return target.getExchangePattern();
         case "headerfilterstrategy":
         case "headerFilterStrategy": return target.getHeaderFilterStrategy();
         case "httpclient":
@@ -97,6 +133,8 @@ public class GraphqlEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "jwtAuthorizationType": return target.getJwtAuthorizationType();
         case "lazystartproducer":
         case "lazyStartProducer": return target.isLazyStartProducer();
+        case "maxmessagesize":
+        case "maxMessageSize": return target.getMaxMessageSize();
         case "operationname":
         case "operationName": return target.getOperationName();
         case "password": return target.getPassword();
@@ -107,12 +145,16 @@ public class GraphqlEndpointConfigurer extends PropertyConfigurerSupport impleme
         case "queryFile": return target.getQueryFile();
         case "queryheader":
         case "queryHeader": return target.getQueryHeader();
+        case "queuesize":
+        case "queueSize": return target.getQueueSize();
         case "throwexceptiononfailure":
         case "throwExceptionOnFailure": return target.isThrowExceptionOnFailure();
         case "username": return target.getUsername();
         case "variables": return target.getVariables();
         case "variablesheader":
         case "variablesHeader": return target.getVariablesHeader();
+        case "websockettimeout":
+        case "webSocketTimeout": return target.getWebSocketTimeout();
         default: return null;
         }
     }

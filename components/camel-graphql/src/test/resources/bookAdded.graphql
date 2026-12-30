@@ -1,0 +1,1 @@
+subscription { bookAdded { name } }
