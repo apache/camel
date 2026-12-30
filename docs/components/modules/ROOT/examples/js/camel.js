@@ -173,27 +173,12 @@ module.exports = {
       rows.push(['Consumer', `Polls every ${module.exports.duration(properties.delay.defaultValue)} by default, set with ${option('delay')}`])
     }
 
-    rows.push(['Status', `${component.supportLevel}${component.deprecated ? ', deprecated' : ''}, since Camel ${
-      component.firstVersion.split('.').slice(0, 2).join('.')}`])
-
-    rows.push(['Runtimes', ['Camel Main',
-      starterPage && `xref:${starterPage}[Spring Boot]`,
-      quarkusPage && `xref:${quarkusPage}[Quarkus] (${quarkusMode})`].filter((runtime) => runtime).join(', ')])
+    rows.push(statusRow(component), runtimesRow(starterPage, quarkusPage, quarkusMode))
 
     const secrets = Object.keys(properties).filter((name) => properties[name].secret)
     Object.keys(componentProperties).filter((name) => componentProperties[name].secret && !secrets.includes(name))
       .forEach((name) => secrets.push(name))
-    if (secrets.length) {
-      // the ones that are set most often first, and only a few of them, so the facts stay short
-      const rank = (name) => /ssl|store|proxy|signature|cert|passphrase/i.test(name) ? 2
-        : /password|token|secret|key$|jaas/i.test(name) ? 0 : 1
-      const sorted = [0, 1, 2].flatMap((value) => secrets.filter((name) => rank(name) === value))
-      const shown = sorted.length > 5 ? sorted.slice(0, 4) : sorted
-      const more = sorted.length - shown.length
-      rows.push(['Secrets', shown.map(option).join(', ')
-        + (more ? ` and xref:#_endpoint_options[${more} more]` : '')
-        + ' +\nKeep them in xref:manual::using-propertyplaceholder.adoc[property placeholders] or a xref:manual::security.adoc#_configuration_security_using_vaults[vault]'])
-    }
+    rows.push(...secretsRow(secrets, option, '_endpoint_options'))
 
     if (componentProperties.healthCheckConsumerEnabled) {
       rows.push(['Health checks', 'xref:manual::health-check.adoc[Supported]'])
@@ -203,10 +188,50 @@ module.exports = {
       rows.push(['Run it locally', `\`camel infra run ${infra}\` (xref:manual::camel-jbang-dev-services.adoc[Dev Services])`])
     }
 
-    // the macro that calls this passes its own attributes to the table, so its format has to be set again
-    return ['[.component-facts,format=psv,width="100%",cols="1h,4"]', '|===']
-      .concat(rows.map(([name, value]) => `|${name} |${value}`))
-      .concat('|===').join('\n')
+    return factsTable(rows)
+  },
+
+  // the quick facts at the top of the page of a data format
+  dataFormatFacts: (model, starterPage, quarkusPage, quarkusMode) => {
+    const dataformat = model.dataformat
+    const properties = model.properties || {}
+    const bodies = model.bodyTypes || {}
+    // the libraries of a data format with several of them, as the option library names them
+    const library = {
+      avro: 'ApacheAvro', avroJackson: 'Jackson', protobuf: 'GoogleProtobuf', protobufJackson: 'Jackson',
+      fastjson: 'Fastjson', gson: 'Gson', jackson: 'Jackson', jsonb: 'Jsonb',
+    }[dataformat.name]
+    const type = dataformat.modelName === 'bindy' && ', with the `type` `Csv`, `Fixed` or `KeyValue`'
+    const verbs = bodies.unmarshalOut && !bodies.marshalOut ? '`unmarshal` only' : '`marshal` and `unmarshal`'
+    const secrets = Object.keys(properties).filter((name) => properties[name].secret)
+    return factsTable([
+      ['Category', module.exports.categories(categoryOf(dataformat))],
+      ['Use it as', `\`${dataformat.modelName}\` in ${verbs}${type || (library ? `, with the \`library\` \`${library}\`` : '')}`],
+      statusRow(dataformat),
+      runtimesRow(starterPage, quarkusPage, quarkusMode),
+      ...secretsRow(secrets, (name) => `xref:#_dataformat_option_${name}[\`${name}\`]`, '_dataformat_options'),
+    ])
+  },
+
+  // the quick facts at the top of the page of a language
+  languageFacts: (model, starterPage, quarkusPage, quarkusMode) => {
+    const language = model.language
+    const properties = model.properties || {}
+    const rows = [
+      ['Category', module.exports.categories(categoryOf(language))],
+      // a language without an element of its own is used by name
+      ['Use it as', 'Expression or predicate: ' + (language.modelName === language.name || language.modelName === 'method'
+        ? `\`${language.modelName}\`` : `\`language\` with the name \`${language.name}\``)],
+    ]
+    if (properties.source) {
+      rows.push(['Reads', 'The message body, or a header, variable or exchange property with xref:#_language_option_source[`source`]'])
+    }
+    rows.push(statusRow(language), language.artifactId === 'camel-core-languages'
+      ? ['Runtimes', 'All: Camel Main, Spring Boot, Quarkus'] : runtimesRow(starterPage, quarkusPage, quarkusMode))
+    if (Object.keys(model.languageProperties || {}).length) {
+      rows.push(['Configure it', `\`camel.language.${language.name}.*\` in \`application.properties\`, see xref:#_language_configuration[the options]`])
+    }
+    return factsTable(rows)
   },
 
   // the name of a label of the catalog, such as Cloud, IoT or Big Data
@@ -231,17 +256,25 @@ module.exports = {
   status: (page) => [(page.supportlevel || '').replace('-', ', '), page.since && `since ${page.since}`].filter(Boolean).join(', '),
 
   // links to the tables of the page, which are far down, with how much is in each of them
-  optionsLinks: (model) => {
-    const count = (values) => Object.keys(values || {}).length
-    const links = [
-      ['_endpoint_options', 'Endpoint Options', count(model.properties)],
-      ['_component_options', 'Component Options', count(model.componentProperties)],
-      ['_message_headers', 'Message Headers', count(model.headers)],
-      ['_message_body', 'Message Body', count(model.bodyTypes), true],
-    ].filter(([id, title, size]) => size)
-      .map(([id, title, size, withoutSize]) => `xref:#${id}[${title}]` + (withoutSize ? '' : ` (${size})`))
-    return `[.component-options-links]\nJump to: ${links.join(' | ')}`
-  },
+  optionsLinks: (model) => jumpTo([
+    ['_endpoint_options', 'Endpoint Options', model.properties],
+    ['_component_options', 'Component Options', model.componentProperties],
+    ['_message_headers', 'Message Headers', model.headers],
+    ['_message_body', 'Message Body', model.bodyTypes, true],
+  ]),
+
+  dataFormatLinks: (model) => jumpTo([
+    // the Bindy page has the annotations of the model classes instead
+    ['_dataformat_options', 'Options', model.dataformat.modelName === 'bindy' ? {} : withoutId(model.properties)],
+    ['_message_body', 'Message Body', model.dataformat.modelName === 'bindy' ? {} : model.bodyTypes, true],
+  ]),
+
+  languageLinks: (model) => jumpTo([
+    ['_language_options', 'Options', Object.fromEntries(
+      Object.entries(withoutId(model.properties)).filter(([name, option]) => option.kind === 'attribute'))],
+    ['_language_configuration', 'Language Configuration', model.languageProperties],
+    ['_message_body', 'Message Body', model.bodyTypes, true],
+  ]),
 
   // milliseconds, or a duration such as 60000, as people read them
   duration: (value) => {
@@ -254,4 +287,54 @@ module.exports = {
     const count = millis / unit[0]
     return count === 1 ? unit[1] : `${count} ${unit[1]}s`
   },
+}
+
+function factsTable (rows) {
+  // the macro that calls this passes its own attributes to the table, so its format has to be set again
+  return ['[.component-facts,format=psv,width="100%",cols="1h,4"]', '|===']
+    .concat(rows.filter(([name, value]) => value).map(([name, value]) => `|${name} |${value}`))
+    .concat('|===').join('\n')
+}
+
+// the labels without the ones that every data format or every language has, as UpdateReadmeMojo has them in the header
+function categoryOf (model) {
+  const common = model.kind === 'dataformat' ? ['dataformat', 'transformation'] : ['language']
+  return (model.label || '').split(',').filter((label) => !common.includes(label)).join(',')
+}
+
+function statusRow (model) {
+  return ['Status', `${model.supportLevel}${model.deprecated ? ', deprecated' : ''}, since Camel ${
+    model.firstVersion.split('.').slice(0, 2).join('.')}`]
+}
+
+function runtimesRow (starterPage, quarkusPage, quarkusMode) {
+  return ['Runtimes', ['Camel Main',
+    starterPage && `xref:${starterPage}[Spring Boot]`,
+    quarkusPage && `xref:${quarkusPage}[Quarkus] (${quarkusMode})`].filter((runtime) => runtime).join(', ')]
+}
+
+function secretsRow (secrets, option, optionsId) {
+  if (!secrets.length) {
+    return []
+  }
+  // the ones that are set most often first, and only a few of them, so the facts stay short
+  const rank = (name) => /ssl|store|proxy|signature|cert|passphrase/i.test(name) ? 2
+    : /password|token|secret|key$|jaas/i.test(name) ? 0 : 1
+  const sorted = [0, 1, 2].flatMap((value) => secrets.filter((name) => rank(name) === value))
+  const shown = sorted.length > 5 ? sorted.slice(0, 4) : sorted
+  const more = sorted.length - shown.length
+  return [['Secrets', shown.map(option).join(', ')
+    + (more ? ` and xref:#${optionsId}[${more} more]` : '')
+    + ' +\nKeep them in xref:manual::using-propertyplaceholder.adoc[property placeholders] or a xref:manual::security.adoc#_configuration_security_using_vaults[vault]']]
+}
+
+function withoutId (properties) {
+  return Object.fromEntries(Object.entries(properties || {}).filter(([name]) => name !== 'id'))
+}
+
+function jumpTo (tables) {
+  const links = tables.map(([id, title, values, withoutSize]) => [id, title, Object.keys(values || {}).length, withoutSize])
+    .filter(([id, title, size]) => size)
+    .map(([id, title, size, withoutSize]) => `xref:#${id}[${title}]` + (withoutSize ? '' : ` (${size})`))
+  return links.length ? `[.component-options-links]\nJump to: ${links.join(' | ')}` : ''
 }

@@ -8,11 +8,10 @@
 :tabs-sync-option:
 :category: json
 
-*Since Camel {since}*
-
 Camel supports https://github.com/json-path/JsonPath/[JSONPath] to allow
 using xref:manual::expression.adoc[Expression] or xref:manual::predicate.adoc[Predicate] on JSON messages.
 
+include::partial$language-facts.adoc[]
 
 [summary="The table of jsonpath language options, such as resultType, suppressExceptions, allowSimple, writeAsString, unpackArray and source",summary-hash=2817f056]
 == JSONPath Options

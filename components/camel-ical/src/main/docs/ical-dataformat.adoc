@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: calendar
 
-*Since Camel {since}*
-
 The ICal dataformat is used for working with
 http://en.wikipedia.org/wiki/ICalendar[iCalendar] messages.
 
@@ -35,6 +33,8 @@ END:VEVENT
 END:VCALENDAR
 ----
 
+include::partial$dataformat-facts.adoc[]
+
 [summary="The table of options of the iCal data format",summary-hash=6a8a9705]
 == Options
 
@@ -42,7 +42,7 @@ END:VCALENDAR
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
-[summary="Route that unmarshals and marshals an iCalendar message with the ical data format (Java, XML, YAML); the camel-ical Maven dependency",summary-hash=e6ae5980]
+[summary="Route that unmarshals and marshals an iCalendar message with the ical data format (Java, XML, YAML)",summary-hash=353a503e]
 == Basic Usage
 
 To unmarshal and marshal the message shown above, your route will look
@@ -92,16 +92,3 @@ YAML::
             uri: mock:marshaled
 ----
 ====
-
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ical</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----

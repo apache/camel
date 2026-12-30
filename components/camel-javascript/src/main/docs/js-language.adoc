@@ -8,14 +8,14 @@
 :tabs-sync-option:
 :category: javascript,script
 
-*Since Camel {since}*
-
 Camel allows https://www.graalvm.org/javascript/[JavaScript] to be
 used as an xref:manual::expression.adoc[Expression] or xref:manual::predicate.adoc[Predicate]
 in Camel routes.
 
 For example, you can use JavaScript in a xref:manual::predicate.adoc[Predicate]
 with the xref:eips:choice-eip.adoc[Content-Based Router] EIP.
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the JavaScript language",summary-hash=2817f056]
 == JavaScript Options
@@ -97,22 +97,3 @@ A JavaScript expression that sets the message body from the body and a header:
         - to:
             uri: log:greeting
 ----
-
-
-[summary="The camel-javascript Maven dependency (JavaScript with GraalVM) for pom.xml",summary-hash=d7366a1d]
-== Dependencies
-
-To use JavaScript in your Camel routes, you need to add the dependency on
-*camel-javascript*, which implements the JavaScript language (JavaScript with GraalVM).
-
-If you use Maven, you could add the following to your pom.xml,
-substituting the version number for the latest & greatest release.
-
-[source,xml]
--------------------------------------
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-javascript</artifactId>
-  <version>x.x.x</version>
-</dependency>
--------------------------------------

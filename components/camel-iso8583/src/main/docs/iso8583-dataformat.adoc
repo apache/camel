@@ -8,12 +8,12 @@
 :tabs-sync-option:
 :category: finance
 
-*Since Camel {since}*
-
 This iso8583 data format supports reading and writing ISO-8583 messages (using the j8583 parser library).
 
 ISO-8583 is a message format used for credit card transactions, banking and other commercial interaction between different systems.
 It has an ASCII variant and a binary one, and it is somewhat convoluted and difficult to implement.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options of the ISO-8583 data format",summary-hash=6a8a9705]
 == ISO-8583 Options
@@ -207,22 +207,3 @@ from("jms:queue:payment:response")
 
 Find more information see the http://j8583.sourceforge.net/[J8583 project]
 and the https://bitbucket.org/chochos/j8583/src/master/[J8583 source code].
-
-[summary="Maven dependency camel-iso8583 for pom.xml",summary-hash=38c648c6]
-== Dependencies
-
-To use ISO-8583 in your camel routes, you need to add the dependency
-on *camel-iso8583* which implements this data format.
-
-If you use maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest and greatest release.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-iso8583</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-----

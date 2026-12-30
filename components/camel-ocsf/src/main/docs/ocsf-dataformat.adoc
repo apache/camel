@@ -8,11 +8,11 @@
 :tabs-sync-option:
 :category: json,security
 
-*Since Camel {since}*
-
 The OCSF Data Format uses the https://github.com/FasterXML/jackson[Jackson library] to marshal and unmarshal security events following the https://schema.ocsf.io/[Open Cybersecurity Schema Framework (OCSF)] specification.
 
 OCSF is an open-source standard for cybersecurity event logging and data normalization. It provides a vendor-neutral schema for security events, enabling interoperability between different security tools and platforms.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="34 event classes and 70 objects of OCSF schema 1.8.0 by category: DetectionFinding, FileActivity, HttpActivity, Authentication; base OcsfEvent",summary-hash=6d3fc700]
 == Supported OCSF Event Classes
@@ -381,18 +381,6 @@ from("kafka:security-events")
               chatModel: "#chatLanguageModel"
         - to:
             uri: direct:ai-summary
-----
-
-[summary="The camel-ocsf Maven dependency",summary-hash=7f1e9478]
-== Dependencies
-
-[source,xml]
-----
-<dependency>
-   <groupId>org.apache.camel</groupId>
-   <artifactId>camel-ocsf</artifactId>
-   <version>x.x.x</version>
-</dependency>
 ----
 
 [summary="Generated OCSF POJOs in the org.apache.camel.dataformat.ocsf.model package",summary-hash=930bc577]

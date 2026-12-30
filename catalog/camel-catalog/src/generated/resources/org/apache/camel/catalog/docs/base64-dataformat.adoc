@@ -8,9 +8,9 @@
 :tabs-sync-option:
 :category: encoding
 
-*Since Camel {since}*
-
 The Base64 data format is used for base64 encoding and decoding.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="Data format options table; Spring XML base64 tags with lineSeparator and lineLength, used by id via marshal custom ref in Java, XML, YAML",summary-hash=89b1f0c0]
 == Options
@@ -227,20 +227,3 @@ YAML::
 The property can come from any source of the properties component, such as a
 xref:manual::using-propertyplaceholder.adoc#_using_third_party_property_sources[third party property source]
 that reads the properties from a database table.
-
-[summary="Maven dependency on camel-base64, same version as Camel core",summary-hash=ca3216dd]
-== Dependencies
-
-To use Base64 in your Camel routes, you need to add a dependency on
-*camel-base64* which implements this data format.
-
-If you use Maven, you can add the following to your pom.xml:
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-base64</artifactId>
-  <version>x.x.x</version>  <!-- use the same version as your Camel core version -->
-</dependency>
-----

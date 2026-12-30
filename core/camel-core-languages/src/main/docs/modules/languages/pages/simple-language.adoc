@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: core,java
 
-*Since Camel {since}*
-
 The Simple Expression Language was a really simple language when it was
 created, but has since grown more powerful. It is primarily intended for
 being a very small and Camel specific scripting language used anywhere in Camel
@@ -31,6 +29,8 @@ You can also use the alternative syntax which
 uses `$simple{ }` as placeholders. This can be used in situations to avoid clashes when using, for example,
 Spring property placeholder together with Camel.
 ====
+
+include::partial$language-facts.adoc[]
 
 [summary="Content-Based Router choice with simple predicates on header foo routing to different endpoints; Java, XML and YAML",summary-hash=5a7857e3]
 == A quick Simple Language example
@@ -135,8 +135,3 @@ For detailed documentation on each topic, see the following sub-pages:
 * xref:simple-operators.adoc[Built-in Operators] — Comparison, numeric, ternary, elvis, chain, and boolean operators
 * xref:simple-ognl.adoc[OGNL Expressions] — OGNL dot-notation for invoking methods on POJOs
 * xref:simple-advanced.adoc[Advanced Features] — Init blocks, EIP examples, custom functions, and JavaScript validator
-
-[summary="The Simple language is part of camel-core; no extra dependency",summary-hash=1b15fdf2]
-== Dependencies
-
-The Simple language is part of *camel-core*.
