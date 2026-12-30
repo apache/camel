@@ -65,6 +65,10 @@ public class KafkaShareEndpointConfigurer extends PropertyConfigurerSupport impl
         case "kerberosConfigLocation": target.getConfiguration().setKerberosConfigLocation(property(camelContext, java.lang.String.class, value)); return true;
         case "kerberosinitcmd":
         case "kerberosInitCmd": target.getConfiguration().setKerberosInitCmd(property(camelContext, java.lang.String.class, value)); return true;
+        case "kerberoskeytab":
+        case "kerberosKeytab": target.getConfiguration().setKerberosKeytab(property(camelContext, java.lang.String.class, value)); return true;
+        case "kerberosprincipal":
+        case "kerberosPrincipal": target.getConfiguration().setKerberosPrincipal(property(camelContext, java.lang.String.class, value)); return true;
         case "kerberosprincipaltolocalrules":
         case "kerberosPrincipalToLocalRules": target.getConfiguration().setKerberosPrincipalToLocalRules(property(camelContext, java.lang.String.class, value)); return true;
         case "kerberosrenewjitter":
@@ -235,6 +239,10 @@ public class KafkaShareEndpointConfigurer extends PropertyConfigurerSupport impl
         case "kerberosConfigLocation": return java.lang.String.class;
         case "kerberosinitcmd":
         case "kerberosInitCmd": return java.lang.String.class;
+        case "kerberoskeytab":
+        case "kerberosKeytab": return java.lang.String.class;
+        case "kerberosprincipal":
+        case "kerberosPrincipal": return java.lang.String.class;
         case "kerberosprincipaltolocalrules":
         case "kerberosPrincipalToLocalRules": return java.lang.String.class;
         case "kerberosrenewjitter":
@@ -406,6 +414,10 @@ public class KafkaShareEndpointConfigurer extends PropertyConfigurerSupport impl
         case "kerberosConfigLocation": return target.getConfiguration().getKerberosConfigLocation();
         case "kerberosinitcmd":
         case "kerberosInitCmd": return target.getConfiguration().getKerberosInitCmd();
+        case "kerberoskeytab":
+        case "kerberosKeytab": return target.getConfiguration().getKerberosKeytab();
+        case "kerberosprincipal":
+        case "kerberosPrincipal": return target.getConfiguration().getKerberosPrincipal();
         case "kerberosprincipaltolocalrules":
         case "kerberosPrincipalToLocalRules": return target.getConfiguration().getKerberosPrincipalToLocalRules();
         case "kerberosrenewjitter":

@@ -24,7 +24,7 @@ public class KafkaShareEndpointUriFactory extends org.apache.camel.support.compo
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(83);
+        Set<String> props = new HashSet<>(85);
         props.add("acquireMode");
         props.add("additionalProperties");
         props.add("bridgeErrorHandler");
@@ -48,6 +48,8 @@ public class KafkaShareEndpointUriFactory extends org.apache.camel.support.compo
         props.add("kerberosBeforeReloginMinTime");
         props.add("kerberosConfigLocation");
         props.add("kerberosInitCmd");
+        props.add("kerberosKeytab");
+        props.add("kerberosPrincipal");
         props.add("kerberosPrincipalToLocalRules");
         props.add("kerberosRenewJitter");
         props.add("kerberosRenewWindowFactor");

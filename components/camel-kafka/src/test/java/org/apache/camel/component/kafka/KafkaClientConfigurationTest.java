@@ -169,6 +169,42 @@ class KafkaClientConfigurationTest {
     }
 
     @Test
+    void kerberosAuthTypeUsesPrincipalAndKeytabForProducerAndConsumer() {
+        KafkaConfiguration config = new KafkaConfiguration();
+        config.setSaslAuthType(KafkaAuthType.KERBEROS);
+        config.setKerberosPrincipal("alice@EXAMPLE.COM");
+        config.setKerberosKeytab("/etc/security/keytabs/alice.keytab");
+
+        Map<String, Object> producer = securityProperties(config.createProducerProperties());
+        Map<String, Object> consumer = securityProperties(config.createConsumerProperties());
+
+        assertEquals(producer, consumer);
+        assertEquals("SASL_SSL", consumer.get(CommonClientConfigs.SECURITY_PROTOCOL_CONFIG));
+        assertEquals("GSSAPI", consumer.get(SaslConfigs.SASL_MECHANISM));
+
+        String jaasConfig = (String) consumer.get(SaslConfigs.SASL_JAAS_CONFIG);
+        assertTrue(jaasConfig.contains("com.sun.security.auth.module.Krb5LoginModule required"));
+        assertTrue(jaasConfig.contains("useKeyTab=true"));
+        assertTrue(jaasConfig.contains("storeKey=true"));
+        assertTrue(jaasConfig.contains("keyTab=\"/etc/security/keytabs/alice.keytab\""));
+        assertTrue(jaasConfig.contains("principal=\"alice@EXAMPLE.COM\""));
+    }
+
+    @Test
+    void kerberosAuthTypeSupportsExternalJaasConfiguration() {
+        KafkaConfiguration config = new KafkaConfiguration();
+        config.setSaslAuthType(KafkaAuthType.KERBEROS);
+
+        Map<String, Object> producer = securityProperties(config.createProducerProperties());
+        Map<String, Object> consumer = securityProperties(config.createConsumerProperties());
+
+        assertEquals(producer, consumer);
+        assertEquals("SASL_SSL", consumer.get(CommonClientConfigs.SECURITY_PROTOCOL_CONFIG));
+        assertEquals("GSSAPI", consumer.get(SaslConfigs.SASL_MECHANISM));
+        assertFalse(consumer.containsKey(SaslConfigs.SASL_JAAS_CONFIG));
+    }
+
+    @Test
     void additionalPropertiesOverrideCommonOptions() {
         KafkaConfiguration config = new KafkaConfiguration();
         config.setClientId("my-client");
