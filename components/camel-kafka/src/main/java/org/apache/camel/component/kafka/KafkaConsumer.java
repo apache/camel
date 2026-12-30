@@ -21,7 +21,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
@@ -51,6 +53,7 @@ import org.apache.camel.util.ObjectHelper;
 import org.apache.kafka.clients.ClientDnsLookup;
 import org.apache.kafka.clients.ClientUtils;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.common.TopicPartition;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -72,6 +75,10 @@ public class KafkaConsumer extends DefaultConsumer
     private ResumeStrategy resumeStrategy;
     private KafkaConsumerListener consumerListener;
     private boolean asynchronousHandoffTrackingRegistered;
+    // seekTo is not applied again after the first records of a partition have been polled: a later assignment, after
+    // a rebalance or a reconnect, keeps the committed offset (CAMEL-27892). Until that poll, a rebalance that moves
+    // the partition applies seekTo again on the new owner
+    private final Set<TopicPartition> seekToApplied = ConcurrentHashMap.newKeySet();
 
     public KafkaConsumer(KafkaEndpoint endpoint, Processor processor) {
         super(endpoint, processor);
@@ -159,6 +166,7 @@ public class KafkaConsumer extends DefaultConsumer
                     endpoint.getConfiguration().getTopic(), defaultGroupId);
         }
         super.doStart();
+        seekToApplied.clear();
         if (endpoint.getConfiguration().isExactlyOnce()) {
             KafkaRecordStreamingProcessorFacade.validateNoKafkaWireTaps(endpoint.getCamelContext(), getRouteId());
         }
@@ -349,8 +357,17 @@ public class KafkaConsumer extends DefaultConsumer
 
             super.doStop();
         } finally {
+            seekToApplied.clear();
             unregisterAsynchronousHandoffTracking();
         }
+    }
+
+    /**
+     * The partitions of this route whose first records have already been polled since the consumer started. Shared by
+     * every fetcher thread of the route. {@code seekTo} is not applied again for those partitions.
+     */
+    Set<TopicPartition> getSeekToApplied() {
+        return seekToApplied;
     }
 
     @Override

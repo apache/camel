@@ -849,14 +849,15 @@ public interface KafkaEndpointBuilderFactory {
          * allowManualCommit, only when kafkaManualCommitFactory is
          * DefaultKafkaManualCommitFactory or
          * DefaultKafkaManualAsyncCommitFactory; without it, only with
-         * offsetRepository; otherwise nothing is committed), closes the Kafka
-         * consumer and creates a new one, which polls again from the committed
-         * offset: the failed record is consumed again, and so are the records
-         * after the last commit. A record that always fails is consumed again
-         * and again, so handle such errors with the Camel error handler. In
-         * batching mode, nothing is committed with allowManualCommit; without
-         * it the offset of the first record of the failed batch is committed,
-         * so the whole batch is consumed again.
+         * offsetRepository; otherwise nothing is committed), seeks the same
+         * Kafka consumer back to the last committed offset, waits
+         * breakOnFirstErrorDelayMs, and polls again: the failed record is
+         * consumed again, and so are the records after the last commit. A
+         * record that always fails is consumed again and again, so handle such
+         * errors with the Camel error handler. In batching mode, nothing is
+         * committed with allowManualCommit; without it the offset of the first
+         * record of the failed batch is committed, so the whole batch is
+         * consumed again.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -879,14 +880,15 @@ public interface KafkaEndpointBuilderFactory {
          * allowManualCommit, only when kafkaManualCommitFactory is
          * DefaultKafkaManualCommitFactory or
          * DefaultKafkaManualAsyncCommitFactory; without it, only with
-         * offsetRepository; otherwise nothing is committed), closes the Kafka
-         * consumer and creates a new one, which polls again from the committed
-         * offset: the failed record is consumed again, and so are the records
-         * after the last commit. A record that always fails is consumed again
-         * and again, so handle such errors with the Camel error handler. In
-         * batching mode, nothing is committed with allowManualCommit; without
-         * it the offset of the first record of the failed batch is committed,
-         * so the whole batch is consumed again.
+         * offsetRepository; otherwise nothing is committed), seeks the same
+         * Kafka consumer back to the last committed offset, waits
+         * breakOnFirstErrorDelayMs, and polls again: the failed record is
+         * consumed again, and so are the records after the last commit. A
+         * record that always fails is consumed again and again, so handle such
+         * errors with the Camel error handler. In batching mode, nothing is
+         * committed with allowManualCommit; without it the offset of the first
+         * record of the failed batch is committed, so the whole batch is
+         * consumed again.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -898,6 +900,50 @@ public interface KafkaEndpointBuilderFactory {
          */
         default KafkaEndpointConsumerBuilder breakOnFirstError(String breakOnFirstError) {
             doSetProperty("breakOnFirstError", breakOnFirstError);
+            return this;
+        }
+        /**
+         * The time in milliseconds that the consumer waits after a
+         * breakOnFirstError failure, before it polls again. The same Kafka
+         * consumer seeks back to the last committed offset and retries the
+         * failed record, without closing the consumer or rebalancing the group.
+         * 0 polls again at once. A record that always fails is retried after
+         * every delay, so handle such errors with the Camel error handler. The
+         * delay must stay below max.poll.interval.ms, otherwise the consumer
+         * leaves the group.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 1000
+         * Group: consumer
+         * 
+         * @param breakOnFirstErrorDelayMs the value to set
+         * @return the dsl builder
+         */
+        default KafkaEndpointConsumerBuilder breakOnFirstErrorDelayMs(long breakOnFirstErrorDelayMs) {
+            doSetProperty("breakOnFirstErrorDelayMs", breakOnFirstErrorDelayMs);
+            return this;
+        }
+        /**
+         * The time in milliseconds that the consumer waits after a
+         * breakOnFirstError failure, before it polls again. The same Kafka
+         * consumer seeks back to the last committed offset and retries the
+         * failed record, without closing the consumer or rebalancing the group.
+         * 0 polls again at once. A record that always fails is retried after
+         * every delay, so handle such errors with the Camel error handler. The
+         * delay must stay below max.poll.interval.ms, otherwise the consumer
+         * leaves the group.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 1000
+         * Group: consumer
+         * 
+         * @param breakOnFirstErrorDelayMs the value to set
+         * @return the dsl builder
+         */
+        default KafkaEndpointConsumerBuilder breakOnFirstErrorDelayMs(String breakOnFirstErrorDelayMs) {
+            doSetProperty("breakOnFirstErrorDelayMs", breakOnFirstErrorDelayMs);
             return this;
         }
         /**
@@ -1680,11 +1726,10 @@ public interface KafkaEndpointBuilderFactory {
          * Seeks the consumer to the beginning (BEGINNING) or to the end (END)
          * of each partition that is assigned to it, regardless of the committed
          * offset: BEGINNING reads all the records of the partition again, END
-         * skips the records that are already there. The seek is done on every
-         * partition assignment: when the consumer starts, after a rebalance,
-         * and when the consumer reconnects (for example after breakOnFirstError
-         * or with pollOnError RECONNECT). Not used when offsetRepository is
-         * set.
+         * skips the records that are already there. The seek is done only the
+         * first time a partition is assigned after the route starts. A later
+         * assignment of the same partition, after a rebalance or a reconnect,
+         * keeps the committed offset. Not used when offsetRepository is set.
          * 
          * The option is a:
          * <code>org.apache.camel.component.kafka.SeekPolicy</code> type.
@@ -1702,11 +1747,10 @@ public interface KafkaEndpointBuilderFactory {
          * Seeks the consumer to the beginning (BEGINNING) or to the end (END)
          * of each partition that is assigned to it, regardless of the committed
          * offset: BEGINNING reads all the records of the partition again, END
-         * skips the records that are already there. The seek is done on every
-         * partition assignment: when the consumer starts, after a rebalance,
-         * and when the consumer reconnects (for example after breakOnFirstError
-         * or with pollOnError RECONNECT). Not used when offsetRepository is
-         * set.
+         * skips the records that are already there. The seek is done only the
+         * first time a partition is assigned after the route starts. A later
+         * assignment of the same partition, after a rebalance or a reconnect,
+         * keeps the committed offset. Not used when offsetRepository is set.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.kafka.SeekPolicy</code> type.

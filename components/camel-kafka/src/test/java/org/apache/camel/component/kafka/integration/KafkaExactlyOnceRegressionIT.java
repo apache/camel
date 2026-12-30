@@ -743,7 +743,7 @@ class KafkaExactlyOnceRegressionIT extends BaseKafkaTestSupport {
         contextExtension.getContext().getRouteController().stopRoute(routeId);
     }
 
-    /** Review 6: seekTo must not override the committed-offset replay position on reconnect. */
+    /** Review 6: seekTo must not override the committed-offset replay position on a later assignment. */
     @Test
     void rejectsBothSeekPoliciesAtRealRouteStartup() throws Exception {
         assertSeekRejected("BEGINNING");
