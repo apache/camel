@@ -835,6 +835,20 @@ started without a recording. Add `camel-jfr`, or remove the option. `off` is han
 With the `dev` profile, `camel.main.tracingStandby=false` now wins over the default of the profile, as the other dev
 profile defaults do. Before, the dev profile always turned tracing standby on.
 
+=== camel-main - the start of an argument name must match one argument, and -pro is removed
+
+[.upgrade-impact-breaking]#Breaking#
+
+The command line arguments of `Main` (also the Spring `Main`) can be given by the start of their full name, such as
+`-prop` for `-propertiesLocation`. When the start matches more than one argument, `Main` now prints
+`Ambiguous option`, with the arguments it matches, and stops. Before, the first argument in the list was used:
+`-p`, `-pr` and `-pro` were all `-propertiesLocation`, and `-dur` was `-duration`. Use the short name or more of the
+full name, such as `-pl`, `-prof` or `-profile`.
+
+The short name `-pro` of `-profile` is removed. It never set the profile, as it was taken as the start of
+`-propertiesLocation`: `java -jar myapp.jar -pro dev` failed with `Properties file dev not found in classpath`.
+Use `-profile`.
+
 === camel-main - typeConverterStatisticsEnabled tells what the statistics really do
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -5279,6 +5293,14 @@ The goals `generate-xml` and `generate-xml-with-dto` of the `camel-restdsl-opena
 into the root element `rests`. Camel could not load such a file: `Unexpected element restConfiguration`. The root element
 is now `camel`. Without a rest configuration (`restConfiguration=false`), it is still `rests`.
 
+=== camel-openapi-rest-dsl-generator, Camel CLI - generated YAML uses the canonical notation
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The goals `generate-yaml` and `generate-yaml-with-dto` of the `camel-restdsl-openapi-plugin`, and `camel generate rest`,
+wrote the deprecated short form `to: "direct:getOrder"`. They now write `to:` with a `uri`, and the `log` of a generated
+route with a `message`. Both forms can be loaded.
+
 === camel-openfeature - different provider options for one domain fail, a provider bean is not shut down
 
 [.upgrade-impact-breaking]#Breaking#
@@ -7655,6 +7677,14 @@ The reference data of the server changed too:
   `ftps` get a server of their own protocol. The new `creation` and `imports` have the expression that creates the
   service and the types it needs. `factoryClass` is absent for a service that is created with its constructor (`sftp` and
   `mina-sftp`), and several entries of the list can have the same `serviceClass`.
+
+=== camel-jbang-mcp - camel_security_advisories needs a camelVersion of the form x.y.z
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `camel_security_advisories` tool of the Camel CLI MCP server now fails when `camelVersion` is a release line, such as
+`4.18`, or not a version. Before, a line was taken as its first release (`4.18.0`), so the answer also had the advisories
+that the later releases of the line fix. Give the whole version, such as `4.18.6`. The error has the releases of the line.
 
 === camel-jbang-mcp - camel_write_file is marked destructive
 

@@ -530,7 +530,7 @@ or one of its parent directories (such as `src/main/resources`), and becomes par
 TIP: Camel can also run `.dwl` scripts as they are, converting them when they are loaded,
 see xref:components:languages:datasonnet-language.adoc#_dataweave_support[DataWeave Support].
 
-[summary="camel eval expression with --language, --template, --body, --predicate, --header, --variable; in a running integration or --isolated; TUI tab",summary-hash=b81e5367]
+[summary="camel eval expression with --language, --template, --body, --predicate, --header, --variable; in a running integration or --isolated; TUI tab",summary-hash=e89ca645]
 == Evaluating expressions
 
 Quickly evaluate a Camel expression without writing a route:
@@ -556,7 +556,7 @@ NOTE: Without a name, when exactly one integration runs, the expression is evalu
 Use `--predicate` to evaluate as a boolean predicate instead of a value expression, and `--header` and `--variable`
 (repeatable, as `key=value`) to set the headers and variables of the sample message.
 
-TIP: In the Camel TUI, the xref:camel-jbang-tui-observe.adoc#_transform[Transform tab] shows the sample, the
+TIP: In the Camel TUI, the xref:camel-jbang-tui-testing.adoc#_transform[Transform tab] shows the sample, the
 expression and its output side by side, and runs the expression as you type, with data formats as steps before and
 after it.
 

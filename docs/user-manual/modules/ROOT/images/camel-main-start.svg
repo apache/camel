@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="832" height="158" viewBox="0 0 832 158" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The order in which Camel Main starts: the properties, the camel.main options, the camel.beans, your classes, the component options, the routes, and then the application runs</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="832" height="158" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="832" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="832" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="832" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">What Camel Main does when it starts</text>
+  <rect x="16" y="56" width="104" height="82" rx="8" fill="#e7f1fa" stroke="#73bcf7"/>
+  <circle cx="68" cy="56" r="10" fill="#ffffff" stroke="#73bcf7"/>
+  <text x="68" y="60" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">1</text>
+  <text x="68" y="88" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Properties</text>
+  <text x="68" y="107" font-size="10.5" fill="#6a6e73" text-anchor="middle">files, system</text>
+  <text x="68" y="121" font-size="10.5" fill="#6a6e73" text-anchor="middle">properties, env</text>
+  <line x1="120" y1="97" x2="132" y2="97" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="132" y="56" width="104" height="82" rx="8" fill="#e7f1fa" stroke="#73bcf7"/>
+  <circle cx="184" cy="56" r="10" fill="#ffffff" stroke="#73bcf7"/>
+  <text x="184" y="60" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">2</text>
+  <text x="184" y="88" font-size="12" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">camel.main</text>
+  <text x="184" y="107" font-size="10.5" fill="#6a6e73" text-anchor="middle">options of</text>
+  <text x="184" y="121" font-size="10.5" fill="#6a6e73" text-anchor="middle">Camel itself</text>
+  <line x1="236" y1="97" x2="248" y2="97" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="248" y="56" width="104" height="82" rx="8" fill="#f3faf2" stroke="#7cc674"/>
+  <circle cx="300" cy="56" r="10" fill="#ffffff" stroke="#7cc674"/>
+  <text x="300" y="60" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">3</text>
+  <text x="300" y="88" font-size="12" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">camel.beans</text>
+  <text x="300" y="107" font-size="10.5" fill="#6a6e73" text-anchor="middle">beans from the</text>
+  <text x="300" y="121" font-size="10.5" fill="#6a6e73" text-anchor="middle">properties</text>
+  <line x1="352" y1="97" x2="364" y2="97" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="364" y="56" width="104" height="82" rx="8" fill="#f3faf2" stroke="#7cc674"/>
+  <circle cx="416" cy="56" r="10" fill="#ffffff" stroke="#7cc674"/>
+  <text x="416" y="60" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">4</text>
+  <text x="416" y="88" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Your classes</text>
+  <text x="416" y="107" font-size="10.5" fill="#6a6e73" text-anchor="middle">found by scan,</text>
+  <text x="416" y="121" font-size="10.5" fill="#6a6e73" text-anchor="middle">then configure()</text>
+  <line x1="468" y1="97" x2="480" y2="97" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="480" y="56" width="104" height="82" rx="8" fill="#e7f1fa" stroke="#73bcf7"/>
+  <circle cx="532" cy="56" r="10" fill="#ffffff" stroke="#73bcf7"/>
+  <text x="532" y="60" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">5</text>
+  <text x="532" y="88" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Components</text>
+  <text x="532" y="107" font-size="10.5" fill="#6a6e73" text-anchor="middle">camel.component</text>
+  <text x="532" y="121" font-size="10.5" fill="#6a6e73" text-anchor="middle">and the like</text>
+  <line x1="584" y1="97" x2="596" y2="97" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="596" y="56" width="104" height="82" rx="8" fill="#fdf0dc" stroke="#ec7a08"/>
+  <circle cx="648" cy="56" r="10" fill="#ffffff" stroke="#ec7a08"/>
+  <text x="648" y="60" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">6</text>
+  <text x="648" y="88" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Routes</text>
+  <text x="648" y="107" font-size="10.5" fill="#6a6e73" text-anchor="middle">Java, YAML</text>
+  <text x="648" y="121" font-size="10.5" fill="#6a6e73" text-anchor="middle">and XML</text>
+  <line x1="700" y1="97" x2="712" y2="97" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="712" y="56" width="104" height="82" rx="8" fill="#fdf0dc" stroke="#ec7a08"/>
+  <circle cx="764" cy="56" r="10" fill="#ffffff" stroke="#ec7a08"/>
+  <text x="764" y="60" font-size="11" font-weight="600" fill="#151515" text-anchor="middle">7</text>
+  <text x="764" y="88" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Running</text>
+  <text x="764" y="107" font-size="10.5" fill="#6a6e73" text-anchor="middle">until stopped,</text>
+  <text x="764" y="121" font-size="10.5" fill="#6a6e73" text-anchor="middle">or work is done</text>
+</svg>

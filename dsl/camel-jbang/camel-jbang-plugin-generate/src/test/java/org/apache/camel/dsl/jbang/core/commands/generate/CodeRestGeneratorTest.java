@@ -129,7 +129,7 @@ class CodeRestGeneratorTest {
         validator.init();
         var errors = validator.validate(rest.toFile());
         assertThat(errors).as(Files.readString(rest)).isEmpty();
-        assertThat(Files.readString(rest)).contains("- route:", "steps:", "log: \"Not implemented yet: direct:");
+        assertThat(Files.readString(rest)).contains("- route:", "steps:", "message: \"Not implemented yet: direct:");
     }
 
     @Test

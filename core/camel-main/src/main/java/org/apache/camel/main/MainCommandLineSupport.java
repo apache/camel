@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import org.apache.camel.CamelConfiguration;
 import org.apache.camel.CamelContext;
@@ -171,7 +172,7 @@ public abstract class MainCommandLineSupport extends MainSupport {
             }
         });
         addOption(new ParameterOption(
-                "pro", "profile",
+                null, "profile",
                 "Camel profile to use when running. (dev,test,prod)",
                 "profile") {
             protected void doProcess(String arg, String parameter, LinkedList<String> remainingArgs) {
@@ -203,15 +204,17 @@ public abstract class MainCommandLineSupport extends MainSupport {
             initOptions();
             String arg = args.removeFirst();
 
-            boolean handled = false;
-            for (Option option : options) {
-                if (option.processOption(arg, args)) {
-                    handled = true;
-                    break;
+            List<Option> matches = findOptions(arg);
+            if (matches.size() == 1) {
+                matches.get(0).processOption(arg, args);
+            } else {
+                if (matches.isEmpty()) {
+                    System.out.println("Unknown option: " + arg);
+                } else {
+                    System.out.println("Ambiguous option: " + arg + " ("
+                                       + matches.stream().map(Option::getFullName).collect(Collectors.joining(", "))
+                                       + ")");
                 }
-            }
-            if (!handled) {
-                System.out.println("Unknown option: " + arg);
                 System.out.println();
                 valid = false;
                 break;
@@ -221,6 +224,25 @@ public abstract class MainCommandLineSupport extends MainSupport {
             showOptions();
             completed();
         }
+    }
+
+    /**
+     * Finds the options for the argument: the option with the exact name, or else the options whose full name starts
+     * with the argument. The argument is ambiguous when more than one option is found.
+     */
+    private List<Option> findOptions(String arg) {
+        for (Option option : options) {
+            if (arg.equalsIgnoreCase(option.getAbbreviation()) || arg.equalsIgnoreCase(option.getFullName())) {
+                return List.of(option);
+            }
+        }
+        List<Option> answer = new ArrayList<>();
+        for (Option option : options) {
+            if (option.getFullName().startsWith(arg)) {
+                answer.add(option);
+            }
+        }
+        return answer;
     }
 
     public void addOption(Option option) {
@@ -299,14 +321,19 @@ public abstract class MainCommandLineSupport extends MainSupport {
         private final String fullName;
         private final String description;
 
+        /**
+         * @param abbreviation the short name, or <tt>null</tt> for an option that has only the full name
+         * @param fullName     the full name
+         * @param description  the description for the help screen
+         */
         public Option(String abbreviation, String fullName, String description) {
-            this.abbreviation = "-" + abbreviation;
+            this.abbreviation = abbreviation != null ? "-" + abbreviation : null;
             this.fullName = "-" + fullName;
             this.description = description;
         }
 
         public boolean processOption(String arg, LinkedList<String> remainingArgs) {
-            if (arg.equalsIgnoreCase(abbreviation) || fullName.startsWith(arg)) {
+            if (arg.equalsIgnoreCase(abbreviation) || arg.equalsIgnoreCase(fullName) || fullName.startsWith(arg)) {
                 doProcess(arg, remainingArgs);
                 return true;
             }
@@ -325,8 +352,12 @@ public abstract class MainCommandLineSupport extends MainSupport {
             return fullName;
         }
 
+        protected String getNames() {
+            return abbreviation != null ? abbreviation + " or " + fullName : fullName;
+        }
+
         public String getInformation() {
-            return "  " + getAbbreviation() + " or " + getFullName() + " = " + getDescription();
+            return "  " + getNames() + " = " + getDescription();
         }
 
         protected abstract void doProcess(String arg, LinkedList<String> remainingArgs);
@@ -354,7 +385,7 @@ public abstract class MainCommandLineSupport extends MainSupport {
 
         @Override
         public String getInformation() {
-            return "  " + getAbbreviation() + " or " + getFullName() + " <" + parameterName + "> = " + getDescription();
+            return "  " + getNames() + " <" + parameterName + "> = " + getDescription();
         }
 
         protected abstract void doProcess(String arg, String parameter, LinkedList<String> remainingArgs);

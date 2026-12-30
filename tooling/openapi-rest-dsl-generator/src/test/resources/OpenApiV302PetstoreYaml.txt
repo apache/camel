@@ -10,7 +10,8 @@
       - description: "Update an existent pet in the store"
         name: "body"
         type: "body"
-      to: "direct:updatePet"
+      to:
+        uri: "direct:updatePet"
     - id: "updateUser"
       path: "/user/{username}"
       description: "This can only be done by the logged in user."
@@ -22,7 +23,8 @@
       - description: "Update an existent user in the store"
         name: "body"
         type: "body"
-      to: "direct:updateUser"
+      to:
+        uri: "direct:updateUser"
     post:
     - id: "addPet"
       path: "/pet"
@@ -33,7 +35,8 @@
       - description: "Create a new pet in the store"
         name: "body"
         type: "body"
-      to: "direct:addPet"
+      to:
+        uri: "direct:addPet"
     - id: "updatePetWithForm"
       path: "/pet/{petId}"
       param:
@@ -51,7 +54,8 @@
         name: "status"
         required: false
         type: "query"
-      to: "direct:updatePetWithForm"
+      to:
+        uri: "direct:updatePetWithForm"
     - id: "uploadFile"
       path: "/pet/{petId}/uploadImage"
       consumes: "application/octet-stream"
@@ -68,7 +72,8 @@
         type: "query"
       - name: "body"
         type: "body"
-      to: "direct:uploadFile"
+      to:
+        uri: "direct:uploadFile"
     - id: "placeOrder"
       path: "/store/order"
       description: "Place a new order in the store"
@@ -77,7 +82,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:placeOrder"
+      to:
+        uri: "direct:placeOrder"
     - id: "createUser"
       path: "/user"
       description: "This can only be done by the logged in user."
@@ -87,7 +93,8 @@
       - description: "Created user object"
         name: "body"
         type: "body"
-      to: "direct:createUser"
+      to:
+        uri: "direct:createUser"
     - id: "createUsersWithListInput"
       path: "/user/createWithList"
       description: "Creates list of users with given input array"
@@ -96,7 +103,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:createUsersWithListInput"
+      to:
+        uri: "direct:createUsersWithListInput"
     get:
     - id: "findPetsByStatus"
       path: "/pet/findByStatus"
@@ -113,7 +121,8 @@
         - "available"
         - "pending"
         - "sold"
-      to: "direct:findPetsByStatus"
+      to:
+        uri: "direct:findPetsByStatus"
     - id: "findPetsByTags"
       path: "/pet/findByTags"
       description: "Multiple tags can be provided with comma separated strings. Use\
@@ -126,7 +135,8 @@
         name: "tags"
         required: false
         type: "query"
-      to: "direct:findPetsByTags"
+      to:
+        uri: "direct:findPetsByTags"
     - id: "getPetById"
       path: "/pet/{petId}"
       description: "Returns a single pet"
@@ -136,12 +146,14 @@
         description: "ID of pet to return"
         name: "petId"
         type: "path"
-      to: "direct:getPetById"
+      to:
+        uri: "direct:getPetById"
     - id: "getInventory"
       path: "/store/inventory"
       description: "Returns a map of status codes to quantities"
       produces: "application/json"
-      to: "direct:getInventory"
+      to:
+        uri: "direct:getInventory"
     - id: "getOrderById"
       path: "/store/order/{orderId}"
       description: "For valid response try integer IDs with value <= 5 or > 10. Other\
@@ -152,7 +164,8 @@
         description: "ID of order that needs to be fetched"
         name: "orderId"
         type: "path"
-      to: "direct:getOrderById"
+      to:
+        uri: "direct:getOrderById"
     - id: "loginUser"
       path: "/user/login"
       produces: "application/xml,application/json"
@@ -167,10 +180,12 @@
         name: "password"
         required: false
         type: "query"
-      to: "direct:loginUser"
+      to:
+        uri: "direct:loginUser"
     - id: "logoutUser"
       path: "/user/logout"
-      to: "direct:logoutUser"
+      to:
+        uri: "direct:logoutUser"
     - id: "getUserByName"
       path: "/user/{username}"
       produces: "application/xml,application/json"
@@ -178,7 +193,8 @@
       - description: "The name that needs to be fetched. Use user1 for testing. "
         name: "username"
         type: "path"
-      to: "direct:getUserByName"
+      to:
+        uri: "direct:getUserByName"
     delete:
     - id: "deletePet"
       path: "/pet/{petId}"
@@ -190,7 +206,8 @@
         description: "Pet id to delete"
         name: "petId"
         type: "path"
-      to: "direct:deletePet"
+      to:
+        uri: "direct:deletePet"
     - id: "deleteOrder"
       path: "/store/order/{orderId}"
       description: "For valid response try integer IDs with value < 1000. Anything\
@@ -200,7 +217,8 @@
         description: "ID of the order that needs to be deleted"
         name: "orderId"
         type: "path"
-      to: "direct:deleteOrder"
+      to:
+        uri: "direct:deleteOrder"
     - id: "deleteUser"
       path: "/user/{username}"
       description: "This can only be done by the logged in user."
@@ -208,4 +226,5 @@
       - description: "The name that needs to be deleted"
         name: "username"
         type: "path"
-      to: "direct:deleteUser"
+      to:
+        uri: "direct:deleteUser"

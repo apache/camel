@@ -8,7 +8,7 @@ image::architecture-overview.svg["Routes written in a DSL are loaded into the Ca
 
 At the center of the diagram is the _heart_ of Apache Camel, the xref:camelcontext.adoc[CamelContext].
 The `CamelContext` is the Camel runtime: it contains and holds everything together. It runs inside
-xref:components:others:main.adoc[Camel Main], Spring Boot or Quarkus.
+xref:camel-main.adoc[Camel Main], Spring Boot or Quarkus.
 
 xref:routes.adoc[Routes] are defined using one of Camel’s xref:dsl.adoc[DSLs].
 xref:processor.adoc[Processors] are used to transform and

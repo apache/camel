@@ -3,15 +3,14 @@
 
 xref:exception-clause.adoc[Back to Exception Clause]
 
-[summary="RedeliveryPolicy is supported by the default error handler, the Dead Letter Channel and the transaction error handler; link to the redelivery options",summary-hash=234456da]
+[summary="RedeliveryPolicy is supported by the default error handler, the Dead Letter Channel and the transaction error handler; link to the redelivery options",summary-hash=16c9006c]
 == Configuring RedeliveryPolicy (redeliver options)
 
 The
 https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/latest/org/apache/camel/processor/errorhandler/RedeliveryPolicy.html[RedeliveryPolicy]
 is supported by the default error handler, the xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel]
 and the transaction error handler (see xref:error-handler.adoc[Error Handler]). See
-xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] for further
-information about redeliver and which redeliver options exists.
+<<_redelivery_options>> for all options.
 
 [summary="onException with steps sets maximumRedeliveries=0, without steps it uses the error handler policy; maximumRedeliveries, redeliveryDelay examples",summary-hash=56ed3c70]
 === No redelivery is default for onException
@@ -110,6 +109,101 @@ YAML::
 ----
 ====
 
+
+[summary="Table of all redelivery options with defaults: maximumRedeliveries, delays, backoff, collision avoidance, delayPattern; how long each attempt waits",summary-hash=30129eca]
+== Redelivery options
+
+[cols="3,1,5",options="header"]
+|===
+| Option | Default | Description
+| `maximumRedeliveries` | 0 | How many times to try again. `-1` is forever.
+| `redeliveryDelay` | 1000 | Milliseconds to wait before each attempt.
+| `useExponentialBackOff` | `false` | Wait longer each time.
+| `backOffMultiplier` | 2 | With the option above: the delay is multiplied by this each time.
+| `maximumRedeliveryDelay` | 60000 | The longest delay.
+| `useCollisionAvoidance` | `false` | Make each delay a bit longer or shorter by chance, so that many messages do not try again at the same moment.
+| `collisionAvoidanceFactor` | 0.15 | With the option above: by how much, 0.15 is 15%.
+| `delayPattern` | | Delays by the number of the attempt, such as `0:1000;5:5000;10:30000`: 1 second, from attempt 5 on 5 seconds, from 10 on 30 seconds. It replaces the other delay options.
+| `asyncDelayedRedelivery` | `false` | Do not block the thread during the delay, <<_asynchronous_delayed_redelivery,see below>>.
+| `allowRedeliveryWhileStopping` | `true` | Whether to go on trying while the application stops.
+| `disableRedelivery` | `false` | The same as `maximumRedeliveries` 0.
+|===
+
+With 4 redeliveries, a `redeliveryDelay` of 300, exponential backoff and a `maximumRedeliveryDelay` of 1000, the
+attempts come after 300, 600, 1000 and 1000 milliseconds.
+
+[summary="Table of the logging options with defaults; a warning per attempt without stack trace, and fewer lines with retryAttemptedLogInterval",summary-hash=29737e32]
+== What is logged
+
+By default, Camel logs an error with the stack trace when all attempts failed, and each attempt only at `DEBUG` level.
+
+[cols="3,1,5",options="header"]
+|===
+| Option | Default | Description
+| `logRetryAttempted` | `true` | Whether to log each failed attempt.
+| `retryAttemptedLogLevel` | `DEBUG` | The level for it.
+| `retryAttemptedLogInterval` | 1 | Log only every so many attempts.
+| `logRetryStackTrace` | `false` | Whether to log the stack trace of each attempt.
+| `logExhausted` | `true` | Whether to log when all attempts failed.
+| `retriesExhaustedLogLevel` | `ERROR` | The level for it.
+| `logStackTrace` | `true` | Whether to log the stack trace then.
+| `logExhaustedMessageHistory` | `false` | Whether to log the steps that the message went through.
+| `logExhaustedMessageBody` | `false` | With the option above: also the body and the headers. They can have private data.
+| `logHandled` | `false` | Whether to log an exception that `onException` or a dead letter channel handles.
+| `logContinued` | `false` | The same for an exception that `onException` continues.
+| `logNewException` | `true` | Whether to log an exception that is thrown while another one is handled.
+| `exchangeFormatterRef` | | A bean that writes the message history.
+|===
+
+To see that a server is away without a page of log lines for each message, log each attempt as a warning in one line,
+and the end without a stack trace:
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+errorHandler(defaultErrorHandler()
+    .maximumRedeliveries(4)
+    .useExponentialBackOff()
+    .retryAttemptedLogLevel(LoggingLevel.WARN)
+    .logStackTrace(false));
+----
+
+XML::
++
+[source,xml]
+----
+<routeConfiguration>
+  <errorHandler>
+    <defaultErrorHandler>
+      <redeliveryPolicy maximumRedeliveries="4" useExponentialBackOff="true"
+                        retryAttemptedLogLevel="WARN" logStackTrace="false"/>
+    </defaultErrorHandler>
+  </errorHandler>
+</routeConfiguration>
+----
+
+YAML::
++
+[source,yaml]
+----
+- errorHandler:
+    defaultErrorHandler:
+      redeliveryPolicy:
+        maximumRedeliveries: 4
+        useExponentialBackOff: true
+        retryAttemptedLogLevel: WARN
+        logStackTrace: false
+----
+
+====
+
+This gives a line for each attempt, and one when the last attempt failed. When nothing handles the exception, many
+consumers, such as `timer`, then log a warning of their own, with a stack trace. With an `onException` that handles it,
+or a dead letter channel, they do not.
 
 [summary="Redelivery retries from the processor that failed, such as one throwing ConnectException, not from the start of the route",summary-hash=897b8546]
 == Point of Entry for Redelivery Attempts

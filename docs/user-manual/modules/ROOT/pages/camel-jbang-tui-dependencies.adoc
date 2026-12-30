@@ -1,0 +1,122 @@
+= Camel TUI Dependencies and Upgrades
+
+These tabs are about the libraries of an integration: their known vulnerabilities, their newer versions, an upgrade of Camel,
+and what the Camel catalog has. They are under _More_.
+
+See xref:camel-jbang-tui-observe.adoc[Observing Integrations] for a table of all tabs.
+
+[summary="CVE Audit tab: OSV.dev and Camel advisories, FIX, VIA and USED columns, g group by artifact, / filter, r rescan; OSV Database setting, ~/.camel/osv",summary-hash=6db4c248]
+== CVE Audit
+
+The CVE Audit tab (under More > Project) scans all Maven dependencies on your integration's classpath
+against the https://osv.dev[OSV.dev] vulnerability database, and the Camel JARs against the Apache Camel
+security advisories: those that ship with the Camel catalog, merged with those published on camel-website, checked
+online once a day as `camel dependency audit` does (when that fails, the title says which are used). It queries every
+JAR using the OSV batch API and displays known vulnerabilities grouped by severity (Critical, High, Medium, Low).
+
+Each vulnerability shows the CVE ID, its CVSS score, the affected artifact, the version that fixes it (FIX
+column: the fix of the line the artifact's version is in, or the Camel release to upgrade to for a Camel
+advisory), the dependency chain that brings it in (VIA column, such as `camel-kafka > kafka-clients`), whether
+the routes use it (USED column: `yes` when the routes have an endpoint of the Camel component that brings it in,
+`no` when they have none, empty when no component brings it in), and a summary. Select a CVE to see full
+details including CVSS vector, published date, the Camel advisory with its mitigation, and aliases.
+
+Press `g` to group the table by artifact: one row per vulnerable JAR with its number of CVEs and the version that
+fixes all of them, which is what to upgrade. Press `/` to filter the rows by CVE, artifact, summary or a dependency
+of the chain. The results are cached, so another integration with the same JARs is not scanned again. When OSV.dev cannot
+be reached, the title says so and only the Camel advisories were checked; press `r` to scan again.
+
+By default the coordinates of the JARs are sent to the OSV.dev API. With _OSV Database_ in the
+xref:camel-jbang-tui-settings.adoc[Settings] set to `default`, the tab uses the offline OSV database instead, as
+`camel dependency audit --osv-database` does: the export of all the Maven vulnerabilities of OSV.dev, downloaded once a
+day into `~/.camel/osv` and matched locally, so no coordinates leave the machine. The title then says
+`offline OSV database, updated <date>`. A URL downloads the export from a mirror, such as the repository manager of
+the company, and a path reads a ZIP file on disk.
+
+[summary="Maven Dependencies tab: VIA, CAMEL, STATUS (conflict, mixed, override, managed, camel); u looks up NEWER, LATEST and CVES; camel dependency outdated",summary-hash=8b80af3a]
+== Maven Dependencies
+
+The Maven Dependencies tab (under More > Project) lists the dependencies the integration declares, and with `t` the
+ones they bring in, with the dependency that brings each (VIA column). Above the table, a line tells where the Camel
+version stands: LTS or not, its end of life, the latest patch release of the same line, the latest LTS release and the
+latest release. The Camel JARs move together, so they have no newer versions of their own.
+
+Each dependency is checked against the Camel dependencies:
+
+* *CAMEL* is the version the Camel dependencies bring of the library, empty when Camel does not bring it.
+* *STATUS* is `conflict` when the JAR is loaded in more than one version or in another version than the one declared
+  (a declared old version of a library Camel also brings ends up next to Camel's version), `mixed` for a Camel JAR of
+  another Camel version, `override` when the project declares another version than the one Camel brings, `managed`
+  when it is the version Camel brings, and `camel` for a Camel JAR.
+
+Press `u` to look up the newer releases in the Maven repositories of your Maven settings: _NEWER_ is the latest release
+of the same major.minor line, and _LATEST_ the latest release, marked `(major)` when it is another major version. `u`
+also runs the CVE Audit, whose findings fill the _CVES_ column; `v` opens the CVE Audit on the selected dependency.
+Nothing is looked up before you press `u`. `f` cycles the scope, and `outdated` keeps the dependencies worth a look.
+`Shift+F8` asks the AI which dependencies to upgrade, and whether that is safe with this Camel version.
+
+image::jbang/camel-tui-observe-maven-dependencies.png["The Maven Dependencies tab: camel-zipfile 4.18.0 among the Camel 4.24 JARs is mixed, snakeyaml 1.33 is loaded next to Camel's 2.7 and has a CVE, and commons-text 1.9 has a newer release and a CVE"]
+
+The same check is a command, `camel dependency outdated` (see
+xref:camel-jbang-projects.adoc#_checking_for_outdated_dependencies[Checking for outdated dependencies]).
+
+[summary="Upgrade tab: what a newer Camel version brings for the integration or an opened project (key 3), as camel update check; t target, c CVEs per release, a all notes, / filter, Shift+F8 plan with AI",summary-hash=ef526361]
+== Upgrade
+
+The Upgrade tab (under More > Project) tells what an upgrade of the selected integration to a newer Camel version
+brings, before you change anything. It only reads, and the report comes from the catalog of the Camel CLI, so it works
+offline.
+
+The summary has the release in use (whether it is an LTS release, its end of life, and the newer releases), the Java
+version the target needs when it is a newer one, and the numbers of what is in the table:
+
+* The security advisories of Camel for the components in use, with the release that fixes each of them.
+* The components in use that are removed or deprecated.
+* The notes of the xref:camel-4x-upgrade-guide.adoc[upgrade guides] about what the integration uses, the breaking
+  changes first.
+* The breaking changes in Camel itself. Press `a` to also list its other notes.
+
+Select a row to read the whole note, or the advisory with its mitigation. A note about a component in use does not have
+to affect the integration, such as one about an option that it does not set.
+
+The title has the version in use and the target. The target is the version of the Camel CLI, or the newest release it
+knows. `t` goes to the next target and `T` to the previous one: the newest release of each line, such as `4.18.6`,
+`4.22.3` and `4.24.0`, so you can compare the next patch release with the next LTS release. Press `/` to filter the rows,
+such as `kafka`, `4.22` or `breaking`.
+
+image::jbang/camel-tui-observe-upgrade.png["The Upgrade tab for an integration on Camel 4.18.2 and the target 4.24.0: the target needs Java 21 and fixes 12 security advisories, and the table has the breaking changes of camel-kafka, camel-ftp and camel-file, with the text of the selected one"]
+
+Press `c` to compare the known vulnerabilities (CVEs) before and after the upgrade, those of Camel and of the third-party
+libraries that its components bring. The top table has the numbers of the version in use, the releases on the way and the
+target, with the Spring Boot version or the Quarkus platform that goes with each. Below are the CVEs, those left in the
+target first, and the libraries that go to another major version. This is only looked up when you press `c`: it reads the
+libraries of each release from the Maven repositories, which can take a minute the first time, and looks up their CVEs at
+https://osv.dev[OSV.dev], or in the offline database. `c` or `Esc` goes back to the report. See
+xref:camel-jbang-projects.adoc#_libraries_and_known_vulnerabilities_cves[Libraries and known vulnerabilities] for what is
+compared.
+
+image::jbang/camel-tui-observe-upgrade-cves.png["The CVEs of an opened Spring Boot project on Camel 4.18.2 and the target 4.24.0: a table with the Spring Boot version and the number of CVEs of each release, from 51 in 4.18.2 to 4 in 4.24.0, and the list of the CVEs with the 4 left ones first"]
+
+`Shift+F8` asks the AI to plan the upgrade: which of the notes apply to the routes and the configuration, and the
+changes to make. It changes no file unless you agree.
+
+The project does not have to run. Open it with `F2` > _Open Project..._ or `camel tui <directory>`, and press `3`. The
+version in use is then read from its `pom.xml` (also from a parent or an imported BOM, which can need a lookup in the
+Maven repositories) or from `application.properties`, and what it uses from its dependencies and route files. When you
+change the version in the project, the tab checks it again.
+
+image::jbang/camel-tui-observe-upgrade-project.png["The Upgrade tab of an opened Spring Boot project that is not running, on Camel 4.18.2 and the target 4.24.0, filtered to the breaking changes, such as Spring Boot 4 and those of camel-ftp and camel-kafka"]
+
+The same check is a command, `camel update check` (see
+xref:camel-jbang-projects.adoc#_checking_an_update[Checking an update]), and `camel update run` does the upgrade.
+
+[summary="Catalog tab: components, data formats, languages and Kamelets the integration uses, a for full catalog, / filter, d docs, o options, f kind",summary-hash=f1131981]
+== Catalog
+
+The Catalog tab (under More > Project) lets you browse the Camel catalog from within the TUI: the components, data
+formats, languages and more. By default it lists what the integration uses; `a` switches to the full catalog. `/`
+filters by name, `d` opens the documentation of the selected entry and `o` its options.
+
+It lists Kamelets too: the project's own Kamelet files first, marked `project`, and the Kamelets of the catalog that the
+routes use (all of them with the full catalog, `a`). `f` cycles the kind, `kamelet` included, and `d` shows the
+properties of a Kamelet: required, type, default and description.

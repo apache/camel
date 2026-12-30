@@ -171,8 +171,8 @@ class TopologyErrorFrameTest {
                 placed.layout(), DiagramColors.parse("light"), fontSize, 180, false, false);
 
         assertThat(image.getHeight()).isGreaterThanOrEqualTo(placed.layout().totalHeight);
-        // the image takes in the lines under parked, which are wider than its box
-        assertThat(image.getWidth()).isGreaterThan(without.getWidth());
+        // the lines under parked are only in a text diagram, so the image is not wider because of them
+        assertThat(image.getWidth()).isEqualTo(without.getWidth());
     }
 
     private static JsonObject node(String routeId, String from) {
