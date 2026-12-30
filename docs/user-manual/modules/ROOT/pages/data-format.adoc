@@ -128,7 +128,7 @@ In Camel Main, Spring Boot and Quarkus, set the options of a data format in the 
 every use of that data format in the routes, also to an inline one such as `marshal().json()`, unless the route sets
 the option itself. The options under `camel.component.<name>.` are for components, not data formats.
 
-[summary="Link to the Data Format DSL page",summary-hash=3295b39d]
+[summary="Link to the Data Format DSL page",summary-hash=c58879ee]
 == See Also
 
-** xref:manual::dataformat-dsl.adoc[Data Format DSL]
+** xref:java-dsl-builders.adoc#_data_format_dsl[Data Format DSL]
