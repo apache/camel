@@ -157,7 +157,7 @@ YAML::
 ----
 ====
 
-[summary="Namespaces builder in Java, xmlns prefix on routes or the Spring beans root tag in XML, namespace list in YAML; namespaceMappings in one string",summary-hash=693f1fa7]
+[summary="Namespaces builder in Java, xmlns prefix on the root tag or the route in XML, namespace list in YAML; namespaceMappings in one string",summary-hash=99c6936a]
 === Using namespaces
 
 An XQuery expression that uses a namespace prefix needs the namespace declared. In Java DSL use
@@ -232,31 +232,20 @@ Namespaces ns = new Namespaces("c", "http://acme.com/cheese")
 ----
 
 When using namespaces in XML DSL then it is different, as you set up the namespaces
-in the XML root tag (or one of the `camelContext`, `routes`, `route` tags).
+in the XML root tag (`camel` or `routes`), or in the `route` tag.
 
-In the XML example below we use Spring XML where the namespace is declared in the root tag `beans`,
-in the line with `xmlns:foo="http://example.com/person"`:
+In the XML example below, the namespace is declared with `xmlns:foo="http://example.com/person"`:
 
-._XML-only:_
+._XML-only: a namespace_
 [source,xml]
 ----
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xmlns:foo="http://example.com/person"
-       xsi:schemaLocation="
-       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
-
-  <camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-    <route>
-      <from uri="activemq:MyQueue"/>
-      <filter>
-        <xquery>/foo:person[@name='James']</xquery>
-        <to uri="mqseries:SomeOtherQueue"/>
-      </filter>
-    </route>
-  </camelContext>
-</beans>
+<route xmlns:foo="http://example.com/person">
+  <from uri="activemq:MyQueue"/>
+  <filter>
+    <xquery>/foo:person[@name='James']</xquery>
+    <to uri="mqseries:SomeOtherQueue"/>
+  </filter>
+</route>
 ----
 
 This namespace uses `foo` as prefix, so the `<xquery>` expression uses `foo:` to use this namespace.

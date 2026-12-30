@@ -57,7 +57,7 @@ does not remove it. Only add packages that hold your own Avro model classes.
 [summary="Marshal and unmarshal with the Avro data format in Java, XML and YAML routes",summary-hash=e3b0c442]
 == Examples
 
-[summary="AvroDataFormat with a generated schema class; marshal().avro with instanceClassName, library=ApacheAvro in Java, XML, YAML; Spring XML dataFormats",summary-hash=eaaa40aa]
+[summary="AvroDataFormat with a generated schema class; marshal().avro with instanceClassName, library=ApacheAvro in Java, XML, YAML; XML dataFormats",summary-hash=2c389f7b]
 === Avro Data Format usage
 
 Using the avro data format is as easy as specifying that the class that
@@ -121,22 +121,22 @@ IMPORTANT: Set the library to `ApacheAvro` to use this data format. The default 
 `camel-jackson-avro` or `camel-jackson3-avro` instead. Only the Java builder `dataFormat().avro()` has `ApacheAvro` as its
 default.
 
-An alternative can be to specify the dataformat inside the context and
-reference it from your route.
+You can also define the data format once, and refer to it by its id from the routes:
 
-._XML-only: Spring XML data format configuration_
+._XML-only: a data format to use in several routes_
 [source,xml]
 ----
-<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-     <dataFormats>
-        <avro id="avro" instanceClassName="org.apache.camel.dataformat.avro.Message" library="ApacheAvro"/>
-    </dataFormats>
-    <route>
-        <from uri="direct:in"/>
-        <marshal><custom ref="avro"/></marshal>
-        <to uri="log:out"/>
-    </route>
-</camelContext>
+<camel>
+  <dataFormats>
+      <avro id="avro" instanceClassName="org.apache.camel.dataformat.avro.Message" library="ApacheAvro"/>
+  </dataFormats>
+
+  <route>
+    <from uri="direct:in"/>
+    <marshal><custom ref="avro"/></marshal>
+    <to uri="log:out"/>
+  </route>
+</camel>
 ----
 
 In the same manner, you can unmarshal using the avro data format.

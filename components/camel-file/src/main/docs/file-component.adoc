@@ -1478,7 +1478,7 @@ YAML::
 ----
 ====
 
-[summary="idempotent=true, idempotentKey expressions, idempotentRepository; default in-memory LRU of 1000 entries and its limits with noop=true",summary-hash=faaf34c2]
+[summary="idempotent=true, idempotentKey expressions, idempotentRepository; default in-memory LRU of 1000 entries and its limits with noop=true",summary-hash=ca45f9a6]
 === Avoiding reading the same file more than once (idempotent consumer)
 
 Camel supports Idempotent Consumer
@@ -1579,13 +1579,15 @@ XML::
 +
 [source,xml]
 ----
-<!-- define our store as a plain spring bean -->
-<bean id="myStore" class="com.mycompany.MyIdempotentStore"/>
+<camel>
+  <!-- define our store as a bean -->
+  <bean name="myStore" type="com.mycompany.MyIdempotentStore"/>
 
-<route>
-  <from uri="file://inbox?idempotent=true&amp;idempotentRepository=#myStore"/>
-  <to uri="bean:processInbox"/>
-</route>
+  <route>
+    <from uri="file://inbox?idempotent=true&amp;idempotentRepository=#myStore"/>
+    <to uri="bean:processInbox"/>
+  </route>
+</camel>
 ----
 
 YAML::
@@ -1728,7 +1730,7 @@ YAML::
 
 The `fileName` property of the repository takes the file name as plain text. Use `fileStore` instead when you have a `java.io.File`.
 
-[summary="JpaMessageIdRepository with a persistence.xml unit using MessageProcessed; Spring bean and idempotentRepository=#jpaStore",summary-hash=ab73d55e]
+[summary="JpaMessageIdRepository with a persistence.xml unit using MessageProcessed; bean and idempotentRepository=#jpaStore",summary-hash=ee5fc83c]
 ==== Using a JPA based idempotent repository
 
 In this section, we will use the JPA based idempotent repository instead
@@ -1753,19 +1755,20 @@ need to use the class
 </persistence-unit>
 ----
 
-Next, we can create our JPA idempotent repository in the spring
-XML file as well:
+Next, we can create our JPA idempotent repository:
 
-._XML-only: Spring bean definition for JPA-based idempotent repository_
+._XML-only: bean definition for JPA-based idempotent repository_
 [source,xml]
 ----
 <!-- we define our jpa based idempotent repository we want to use in the file consumer -->
-<bean id="jpaStore" class="org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository">
+<bean name="jpaStore" type="org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository">
+  <constructors>
     <!-- Here we refer to the entityManagerFactory -->
-    <constructor-arg index="0" ref="entityManagerFactory"/>
+    <constructor index="0" value="#bean:entityManagerFactory"/>
     <!-- This 2nd parameter is the name (= a category name).
          You can have different repositories with different names -->
-    <constructor-arg index="1" value="FileConsumer"/>
+    <constructor index="1" value="FileConsumer"/>
+  </constructors>
 </bean>
 ----
 
@@ -1888,7 +1891,7 @@ in the route.
 `${file:modified}` is the time in milliseconds, and the date is compared as milliseconds.
 The FTP and SFTP consumers take the time from the listing of the server.
 
-[summary="Custom filter option implementing GenericFileFilter accept and isDirectory; reference with filter=#myFilter in Java, XML, YAML",summary-hash=250b8ea3]
+[summary="Custom filter option implementing GenericFileFilter accept and isDirectory; reference with filter=#myFilter in Java, XML, YAML",summary-hash=3863cd3d]
 ==== Filter using the `GenericFilter`
 
 The `filter` option allows you to implement a custom filter in Java code
@@ -1932,13 +1935,15 @@ XML::
 +
 [source,xml]
 ----
-<!-- define our filter as a plain spring bean -->
-<bean id="myFilter" class="com.mycompany.MyFileFilter"/>
+<camel>
+  <!-- define our filter as a bean -->
+  <bean name="myFilter" type="com.mycompany.MyFileFilter"/>
 
-<route>
-  <from uri="file://inbox?filter=#myFilter"/>
-  <to uri="bean:processInbox"/>
-</route>
+  <route>
+    <from uri="file://inbox?filter=#myFilter"/>
+    <to uri="bean:processInbox"/>
+  </route>
+</camel>
 ----
 
 YAML::
@@ -2018,7 +2023,7 @@ endpoint with several concurrent consumers changes the order in the same way. Wh
 `synchronous=true`, so the poll waits until the route has finished with each file, and do not hand the files to
 several concurrent consumers.
 
-[summary="sorter option referencing a java.util.Comparator bean with sorter=#mySorter; # syntax to look up registry beans",summary-hash=aabdc8fc]
+[summary="sorter option referencing a java.util.Comparator bean with sorter=#mySorter; # syntax to look up registry beans",summary-hash=a3f79330]
 ==== Sorting using Comparator
 
 This strategy it to use the build in `java.util.Comparator` in Java. You can then configure the
@@ -2046,13 +2051,15 @@ XML::
 +
 [source,xml]
 ----
-<!-- define our sorter as a plain spring bean -->
-<bean id="mySorter" class="com.mycompany.MyFileSorter"/>
+<camel>
+  <!-- define our sorter as a bean -->
+  <bean name="mySorter" type="com.mycompany.MyFileSorter"/>
 
-<route>
-  <from uri="file://inbox?sorter=#mySorter"/>
-  <to uri="bean:processInbox"/>
-</route>
+  <route>
+    <from uri="file://inbox?sorter=#mySorter"/>
+    <to uri="bean:processInbox"/>
+  </route>
+</camel>
 ----
 
 YAML::
@@ -2074,7 +2081,7 @@ YAML::
 ====
 *URI options can reference beans using the # syntax*
 
-In the Spring DSL route above notice that we can refer to beans in the
+In the routes above notice that we can refer to beans in the
 Registry by prefixing the id with `#`. So writing
 `sorter=#mySorter`, will instruct Camel to go look in the
 Registry for a bean with the ID, `mySorter`.

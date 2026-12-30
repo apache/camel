@@ -36,7 +36,7 @@ followed by the management name of the CamelContext.
 
 Each endpoint represents a different timer (in Quartz terms, a `Trigger` and ``JobDetail`).
 
-[summary="Default org/quartz/quartz.properties; propertiesFile, properties and propertiesRef component options and their precedence; WARN for a root file",summary-hash=e84dbedd]
+[summary="Default org/quartz/quartz.properties; propertiesFile, properties and propertiesRef component options and their precedence; WARN for a root file",summary-hash=86bae8fa]
 === Configuring quartz.properties file
 
 By default, the Camel Quartz component loads the `quartz.properties` file
@@ -54,12 +54,14 @@ The Quartz properties are set with the component options `properties`, `properti
 such as `camel.component.quartz.properties-file=classpath:quartz.properties`, and not in the endpoint URI.
 The `properties` option takes precedence over `propertiesRef`, which takes precedence over `propertiesFile`.
 
-For example, on a `QuartzComponent` bean in Spring XML:
+For example, on a `QuartzComponent` bean:
 
 [source,xml]
 ----
-<bean id="quartz" class="org.apache.camel.component.quartz.QuartzComponent">
-    <property name="propertiesFile" value="com/mycompany/myquartz.properties"/>
+<bean name="quartz" type="org.apache.camel.component.quartz.QuartzComponent">
+  <properties>
+    <property key="propertiesFile" value="com/mycompany/myquartz.properties"/>
+  </properties>
 </bean>
 ----
 

@@ -343,13 +343,13 @@ The `JCachePolicy` can be configured with an `Expression` that can per `Exchange
 to look up the value from the cache or bypass. If the expression is evaluated to `false` then the route
 is executed as normal, and the returned value is inserted into the cache for future lookup.
 
-[summary="Using JCachePolicy from XML: policy ref in a route, a JCachePolicy bean in Spring XML, a Hazelcast cache configuration",summary-hash=e3b0c442]
+[summary="Using JCachePolicy from XML: policy ref in a route, a JCachePolicy bean in XML, a Hazelcast cache configuration",summary-hash=e3b0c442]
 === Camel XML DSL examples
 
-[summary="policy ref to a registered JCachePolicy, whole route and partially wrapped; Java, XML, YAML",summary-hash=780ed03b]
+[summary="policy ref to a registered JCachePolicy, whole route and partially wrapped; Java, XML, YAML",summary-hash=b7e53a23]
 === Use JCachePolicy in an XML route
 
-In Camel XML DSL, we need a named reference to the JCachePolicy instance (registered in CamelContext or simply in Spring).
+In Camel XML DSL, we need a named reference to the JCachePolicy instance (registered in the Camel registry).
 We have to wrap the route between `<policy>...</policy>` tags after `<from>`.
 
 [tabs]
@@ -368,16 +368,14 @@ XML::
 +
 [source,xml]
 ----
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:get-order"/>
-        <policy ref="jCachePolicy" >
-            <setBody>
-                <method ref="orderService" method="findOrderById(${body})"/>
-            </setBody>
-        </policy>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:get-order"/>
+    <policy ref="jCachePolicy" >
+        <setBody>
+            <method ref="orderService" method="findOrderById(${body})"/>
+        </setBody>
+    </policy>
+</route>
 ----
 
 YAML::
@@ -420,19 +418,17 @@ XML::
 +
 [source,xml]
 ----
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:get-order"/>
-        <log message="Start - This is always called. body:${body}"/>
-        <policy ref="jCachePolicy" >
-            <log message="Executing route, not found in cache. body:${body}"/>
-            <setBody>
-                <method ref="orderService" method="findOrderById(${body})"/>
-            </setBody>
-        </policy>
-        <log message="End - This is always called. body:${body}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:get-order"/>
+    <log message="Start - This is always called. body:${body}"/>
+    <policy ref="jCachePolicy" >
+        <log message="Executing route, not found in cache. body:${body}"/>
+        <setBody>
+            <method ref="orderService" method="findOrderById(${body})"/>
+        </setBody>
+    </policy>
+    <log message="End - This is always called. body:${body}"/>
+</route>
 ----
 
 YAML::
@@ -461,21 +457,20 @@ YAML::
 ====
 
 
-[summary="A JCachePolicy Spring XML bean with cacheName and a SimpleExpression keyExpression",summary-hash=5778e48d]
-=== Define CachePolicy in Spring
+[summary="A JCachePolicy XML bean with cacheName and a SimpleExpression keyExpression",summary-hash=69bf5cf9]
+=== Define CachePolicy as a bean
 
 It's more convenient to create a JCachePolicy in Java, especially within a RouteBuilder using the Camel DSL expressions,
-but see this example to define it in a Spring XML:
+but see this example to define it in XML:
 
 [source,xml]
 ----
-<bean id="jCachePolicy" class="org.apache.camel.component.jcache.policy.JCachePolicy">
-    <property name="cacheName" value="spring"/>
-    <property name="keyExpression">
-        <bean class="org.apache.camel.model.language.SimpleExpression">
-            <property name="expression" value="${header.mykey}"/>
-        </bean>
-    </property>
+<bean name="jCachePolicy" type="org.apache.camel.component.jcache.policy.JCachePolicy">
+  <properties>
+    <property key="cacheName" value="spring"/>
+    <property key="keyExpression" value="#class:org.apache.camel.model.language.SimpleExpression"/>
+    <property key="keyExpression.expression" value="${header.mykey}"/>
+  </properties>
 </bean>
 ----
 

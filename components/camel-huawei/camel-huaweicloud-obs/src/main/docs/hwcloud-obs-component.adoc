@@ -186,7 +186,7 @@ YAML::
 ====
 
 
-[summary="A ServiceKeys bean with accessKey and secretKey in the registry, referenced with serviceKeys=#myServiceKeyConfig; Java, XML and YAML",summary-hash=247ac73a]
+[summary="A ServiceKeys bean with accessKey and secretKey in the registry, referenced with serviceKeys=#myServiceKeyConfig; Java, XML and YAML",summary-hash=adad631c]
 === Using ServiceKey Configuration Bean
 
 Access key and secret keys are required to authenticate against the OBS cloud. You can avoid having them being exposed
@@ -197,9 +197,11 @@ Check the following code snippets:
 
 [source,xml]
 ----
-<bean id="myServiceKeyConfig" class="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
-   <property name="accessKey" value="your_access_key" />
-   <property name="secretKey" value="your_secret_key" />
+<bean name="myServiceKeyConfig" type="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
+  <properties>
+    <property key="accessKey" value="your_access_key"/>
+    <property key="secretKey" value="your_secret_key"/>
+  </properties>
 </bean>
 ----
 [tabs]

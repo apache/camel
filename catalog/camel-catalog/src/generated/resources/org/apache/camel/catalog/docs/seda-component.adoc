@@ -51,23 +51,29 @@ within the current CamelContext.
 [summary="SEDA details: queue implementations, request reply, concurrent consumers, when the caller's message commits, thread pools",summary-hash=e3b0c442]
 == Usage
 
-[summary="Default LinkedBlockingQueue; queue=#bean; never add non-Exchange objects; queueFactory with Linked, Array, PriorityBlockingQueueFactory",summary-hash=00967548]
+[summary="Default LinkedBlockingQueue; queue=#bean; never add non-Exchange objects; queueFactory with Linked, Array, PriorityBlockingQueueFactory",summary-hash=651e0d06]
 === Choosing BlockingQueue implementation
 
 By default, the SEDA component always instantiates a `LinkedBlockingQueue`,
 but you can use different implementation, you can reference your own
 `BlockingQueue` implementation, in this case the size option is not used:
 
-._XML-only: Spring bean definition for custom BlockingQueue_
+._XML-only: bean definition for custom BlockingQueue_
 [source,xml]
 ----
-<bean id="arrayQueue" class="java.util.ArrayBlockingQueue">
-  <constructor-arg index="0" value="10" /><!-- size -->
-  <constructor-arg index="1" value="true" /><!-- fairness -->
-</bean>
+<camel>
+  <bean name="arrayQueue" type="java.util.concurrent.ArrayBlockingQueue">
+    <constructors>
+      <constructor index="0" value="10"/> <!-- size -->
+      <constructor index="1" value="true"/> <!-- fairness -->
+    </constructors>
+  </bean>
 
-<!-- ... and later -->
-<from uri="seda:array?queue=#arrayQueue"/>
+  <route>
+    <from uri="seda:array?queue=#arrayQueue"/>
+    <to uri="bean:processOrder"/>
+  </route>
+</camel>
 ----
 
 The queue holds the `Exchange` objects that the SEDA producer puts in it. Do not add your own objects to the queue:
@@ -81,17 +87,21 @@ Three implementations are provided:
 * `ArrayBlockingQueueFactory`
 * `PriorityBlockingQueueFactory`
 
-._XML-only: Spring bean definition for custom BlockingQueueFactory_
+._XML-only: bean definition for custom BlockingQueueFactory_
 [source,xml]
 ----
-<bean id="priorityQueueFactory" class="org.apache.camel.component.seda.PriorityBlockingQueueFactory">
-  <property name="comparator">
-    <bean class="org.apache.camel.demo.MyExchangeComparator" />
-  </property>
-</bean>
+<camel>
+  <bean name="priorityQueueFactory" type="org.apache.camel.component.seda.PriorityBlockingQueueFactory">
+    <properties>
+      <property key="comparator" value="#class:com.foo.MyExchangeComparator"/>
+    </properties>
+  </bean>
 
-<!-- ... and later -->
-<from uri="seda:priority?queueFactory=#priorityQueueFactory&amp;size=100"/>
+  <route>
+    <from uri="seda:priority?queueFactory=#priorityQueueFactory&amp;size=100"/>
+    <to uri="bean:processOrder"/>
+  </route>
+</camel>
 ----
 
 [summary="InOut callers wait: waitForTaskToComplete=IfReplyExpected, timeout, ExchangeTimedOutException; InOnly or waitForTaskToComplete=Never",summary-hash=932d9881]

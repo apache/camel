@@ -257,7 +257,7 @@ The message headers become JMS properties, which Qpid JMS sends as AMQP applicat
 `jmsKeyFormatStrategy` writes `.` and `-` in a header name as `_DOT_` and `_HYPHEN_`, so a client that is not JMS
 sees those names.
 
-[summary="topic:// prefix added by the created connection factory; useTopicPrefix=false; set topicPrefix on your own JmsConnectionFactory (XML bean)",summary-hash=0d15c1c8]
+[summary="topic:// prefix added by the created connection factory; useTopicPrefix=false; set topicPrefix on your own JmsConnectionFactory (XML bean)",summary-hash=a570b7b0]
 == Using topics
 
 To use topics with `camel-amqp`, the connection factory must add the `topic://` prefix to the address of each topic.
@@ -275,13 +275,12 @@ A `connectionFactory` that you set yourself is not changed by `useTopicPrefix`: 
 
 [source,xml]
 ----
-<bean id="amqp" class="org.apache.camel.component.amqp.AMQPComponent">
-  <property name="connectionFactory">
-    <bean class="org.apache.qpid.jms.JmsConnectionFactory">
-      <property name="remoteURI" value="amqp://localhost:5672"/>
-      <property name="topicPrefix" value="topic://"/>
-    </bean>
-  </property>
+<bean name="amqp" type="org.apache.camel.component.amqp.AMQPComponent">
+  <properties>
+    <property key="connectionFactory" value="#class:org.apache.qpid.jms.JmsConnectionFactory"/>
+    <property key="connectionFactory.remoteURI" value="amqp://localhost:5672"/>
+    <property key="connectionFactory.topicPrefix" value="topic://"/>
+  </properties>
 </bean>
 ----
 

@@ -739,7 +739,7 @@ YAML::
 ====
 
 
-[summary="MicrometerRoutePolicyFactory or per-route MicrometerRoutePolicy: prettyPrint, meterRegistry, excludePattern, longTask; not with OpenTelemetry",summary-hash=36a31f66]
+[summary="MicrometerRoutePolicyFactory or per-route MicrometerRoutePolicy: prettyPrint, meterRegistry, excludePattern, longTask; not with OpenTelemetry",summary-hash=fe2ac111]
 === Using Micrometer route policy factory
 
 `MicrometerRoutePolicyFactory` allows to add a RoutePolicy for each
@@ -767,12 +767,12 @@ From Java, you add the factory to the `CamelContext` as shown below:
 context.addRoutePolicyFactory(new MicrometerRoutePolicyFactory());
 ----
 
-And from XML DSL you define a <bean> as follows:
+In XML, define a `<bean>`:
 
 [source,xml]
 ----
-  <!-- use camel-micrometer route policy to gather metrics for all routes -->
-  <bean id="metricsRoutePolicyFactory" class="org.apache.camel.component.micrometer.routepolicy.MicrometerRoutePolicyFactory"/>
+<!-- use camel-micrometer route policy to gather metrics for all routes -->
+<bean name="metricsRoutePolicyFactory" type="org.apache.camel.component.micrometer.routepolicy.MicrometerRoutePolicyFactory"/>
 ----
 
 The `MicrometerRoutePolicyFactory` and `MicrometerRoutePolicy` supports the
@@ -811,7 +811,7 @@ If JMX is enabled in the CamelContext, the MBean is registered in the `type=serv
 with `name=MicrometerRoutePolicy`.
 
 
-[summary="MicrometerMessageHistoryFactory times each node; prettyPrint, meterRegistry, durationUnit; MicrometerMessageHistoryService dumpStatisticsAsJson, JMX",summary-hash=9d0408eb]
+[summary="MicrometerMessageHistoryFactory times each node; prettyPrint, meterRegistry, durationUnit; MicrometerMessageHistoryService dumpStatisticsAsJson, JMX",summary-hash=792e0bc9]
 === Using Micrometer message history factory
 
 `MicrometerMessageHistoryFactory` allows to use metrics to capture Message History performance
@@ -828,12 +828,12 @@ From Java, you set the factory to the `CamelContext` as shown below:
 context.setMessageHistoryFactory(new MicrometerMessageHistoryFactory());
 ----
 
-And from XML DSL you define a <bean> as follows:
+In XML, define a `<bean>`:
 
 [source,xml]
 ----
-  <!-- use camel-micrometer message history to gather metrics for all messages being routed -->
-  <bean id="metricsMessageHistoryFactory" class="org.apache.camel.component.micrometer.messagehistory.MicrometerMessageHistoryFactory"/>
+<!-- use camel-micrometer message history to gather metrics for all messages being routed -->
+<bean name="metricsMessageHistoryFactory" type="org.apache.camel.component.micrometer.messagehistory.MicrometerMessageHistoryFactory"/>
 ----
 
 The following options are supported on the factory:

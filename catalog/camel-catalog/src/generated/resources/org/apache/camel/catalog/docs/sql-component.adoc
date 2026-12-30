@@ -1062,14 +1062,14 @@ The SQL above includes the constraint by creating a primary key. If you prefer t
 constraint, or your SQL server uses a different syntax for table creation, you can create the table yourself using
 the above schema as a starting point.
 
-[summary="JdbcMessageIdRepository with dataSource and processorName, transactionTemplate, jdbcTemplate; Java, Spring XML, YAML beans",summary-hash=39b99fd3]
+[summary="JdbcMessageIdRepository with dataSource and processorName, transactionTemplate, jdbcTemplate; Java, XML, YAML beans",summary-hash=8649c728]
 ==== Creating the JDBC idempotency repository
 
 The repository needs a `DataSource` and a `processorName`, which is stored with each message id, so that several
 repositories can share the table. Use a unique name for each repository.
 
 You can pass them to the constructor, or create the repository with the no-arg constructor and set the
-`dataSource` and `processorName` properties, for example as a bean in Spring XML, YAML or Camel Main. The repository
+`dataSource` and `processorName` properties, for example as a bean in XML, YAML or Camel Main. The repository
 creates its Spring `JdbcTemplate` and `TransactionTemplate` from the `dataSource` when it starts. To use a transaction
 manager of your own, set the `transactionTemplate` property (or pass it to the constructor) as well. When only the
 `jdbcTemplate` property is set, the repository creates the `TransactionTemplate` from the `DataSource` of the
@@ -1097,13 +1097,15 @@ public IdempotentRepository messageIdRepository(DataSource myDataSource) {
 }
 ----
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-<bean id="messageIdRepository" class="org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository">
-    <property name="dataSource" ref="myDataSource"/>
-    <property name="processorName" value="myProcessor"/>
+<bean name="messageIdRepository" type="org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository">
+  <properties>
+    <property key="dataSource" value="#bean:myDataSource"/>
+    <property key="processorName" value="myProcessor"/>
+  </properties>
 </bean>
 ----
 
@@ -1255,13 +1257,13 @@ recovered Exchange then gets up to `maximumRedeliveries` attempts again.
 
 You can see some examples in the unit tests of camel-sql, for example `JdbcAggregateRecoverDeadLetterChannelTest.java`
 
-[summary="The aggregation and _COMPLETED tables with id, exchange blob and version; CREATE TABLE SQL; BLOB growth for large groups",summary-hash=18e8c6de]
+[summary="The aggregation and _COMPLETED tables with id, exchange blob and version; CREATE TABLE SQL; BLOB growth for large groups",summary-hash=9b13d322]
 ==== Database
 
 To be operational, each aggregator uses two tables: the aggregation and
 completed one. By convention, the completed has the same name as the
 aggregation one suffixed with `"_COMPLETED"`. The name must be
-configured in the Spring bean with the `RepositoryName` property. In the
+configured in the bean with the `repositoryName` property. In the
 following example, aggregation will be used.
 
 The table structure definition of both tables is identical: in both cases,
@@ -1298,7 +1300,7 @@ the old versions of a LOB, such as Oracle (`PCTVERSION` or `RETENTION`), can nee
 messages. Keep the groups small (complete them by size or time), or aggregate in memory and store only the result.
 
 
-[summary="storeBodyAsText and headersToStoreAsText store body and headers in extra text columns; table SQL and Spring XML bean",summary-hash=3420d500]
+[summary="storeBodyAsText and headersToStoreAsText store body and headers in extra text columns; table SQL and XML bean",summary-hash=1501db74]
 === Storing body and headers as text
 
 You can configure the `JdbcAggregationRepository` to store message body
@@ -1330,22 +1332,19 @@ CREATE TABLE aggregationRepo3_completed (
 
 And then configure the repository to enable this behavior as shown below:
 
-._XML-only: Spring bean declaration for `JdbcAggregationRepository` with text storage_
+._XML-only: bean declaration for `JdbcAggregationRepository` with text storage_
 [source,xml]
 ----
-<bean id="repo3"
-  class="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
-  <property name="repositoryName" value="aggregationRepo3"/>
-  <property name="transactionManager" ref="txManager3"/>
-  <property name="dataSource" ref="dataSource3"/>
-  <!-- configure to store the message body and following headers as text in the repo -->
-  <property name="storeBodyAsText" value="true"/>
-  <property name="headersToStoreAsText">
-    <list>
-      <value>companyName</value>
-      <value>accountName</value>
-    </list>
-  </property>
+<bean name="repo3" type="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
+  <properties>
+    <property key="repositoryName" value="aggregationRepo3"/>
+    <property key="transactionManager" value="#bean:txManager3"/>
+    <property key="dataSource" value="#bean:dataSource3"/>
+    <!-- configure to store the message body and following headers as text in the repo -->
+    <property key="storeBodyAsText" value="true"/>
+    <property key="headersToStoreAsText[0]" value="companyName"/>
+    <property key="headersToStoreAsText[1]" value="accountName"/>
+  </properties>
 </bean>
 ----
 
@@ -1399,7 +1398,7 @@ database) and a data source.
 The `lobHandler` option is Spring's `DefaultLobHandler` by default. It uses the standard JDBC BLOB methods and works
 with the current JDBC drivers, also the Oracle driver. Set your own `LobHandler` only for a driver that needs one.
 
-[summary="optimisticLocking for clusters; JdbcOptimisticLockingExceptionMapper, DefaultJdbcOptimisticLockingExceptionMapper checks and classNames",summary-hash=a2608f87]
+[summary="optimisticLocking for clusters; JdbcOptimisticLockingExceptionMapper, DefaultJdbcOptimisticLockingExceptionMapper checks and classNames",summary-hash=ad194453]
 ==== Optimistic locking
 
 You can turn on `optimisticLocking` and use
@@ -1436,28 +1435,35 @@ optimistic locking error.
 Here is an example, where we define two extra FQN class names from the
 JDBC vendor.
 
-._XML-only: Spring bean declarations for `JdbcAggregationRepository` with custom optimistic locking exception mapper_
+._XML-only: bean declarations for `JdbcAggregationRepository` with custom optimistic locking exception mapper_
 [source,xml]
 ----
-<bean id="repo"
-class="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
-  <property name="transactionManager" ref="transactionManager"/>
-  <property name="repositoryName" value="aggregation"/>
-  <property name="dataSource" ref="dataSource"/>
-  <property name="jdbcOptimisticLockingExceptionMapper" ref="myExceptionMapper"/>
-</bean>
-<!-- use the default mapper with extraFQN class names from our JDBC driver -->
-<bean id="myExceptionMapper" class="org.apache.camel.processor.aggregate.jdbc.DefaultJdbcOptimisticLockingExceptionMapper">
-  <property name="classNames">
-    <util:set>
-      <value>com.foo.sql.MyViolationException</value>
-      <value>com.foo.sql.MyOtherViolationException</value>
-    </util:set>
-  </property>
-</bean>
+<camel>
+  <!-- use the default mapper with extra FQN class names from our JDBC driver -->
+  <bean name="vendorExceptions" type="java.util.Set" factoryMethod="of">
+    <constructors>
+      <constructor index="0" value="com.foo.sql.MyViolationException"/>
+      <constructor index="1" value="com.foo.sql.MyOtherViolationException"/>
+    </constructors>
+  </bean>
+  <bean name="myExceptionMapper" type="org.apache.camel.processor.aggregate.jdbc.DefaultJdbcOptimisticLockingExceptionMapper">
+    <properties>
+      <property key="classNames" value="#bean:vendorExceptions"/>
+    </properties>
+  </bean>
+
+  <bean name="repo" type="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
+    <properties>
+      <property key="transactionManager" value="#bean:transactionManager"/>
+      <property key="repositoryName" value="aggregation"/>
+      <property key="dataSource" value="#bean:dataSource"/>
+      <property key="jdbcOptimisticLockingExceptionMapper" value="#bean:myExceptionMapper"/>
+    </properties>
+  </bean>
+</camel>
 ----
 
-[summary="propagationBehaviorName such as PROPAGATION_NESTED for the transaction templates in transacted routes",summary-hash=70510cf7]
+[summary="propagationBehaviorName such as PROPAGATION_NESTED for the transaction templates in transacted routes",summary-hash=16516ba2]
 ==== Propagation behavior
 
 `JdbcAggregationRepository` uses two distinct _transaction templates_ from Spring-TX. One is read-only
@@ -1469,12 +1475,13 @@ transaction templates inside `JdbcAggregationRepository`.
 
 Here's a way to do it:
 
-._XML-only: Spring bean declaration for `JdbcAggregationRepository` with propagation behavior_
+._XML-only: bean declaration for `JdbcAggregationRepository` with propagation behavior_
 [source,xml]
 ----
-<bean id="repo"
-class="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
-  <property name="propagationBehaviorName" value="PROPAGATION_NESTED" />
+<bean name="repo" type="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
+  <properties>
+    <property key="propagationBehaviorName" value="PROPAGATION_NESTED"/>
+  </properties>
 </bean>
 ----
 

@@ -12,26 +12,25 @@
 
 The Base64 data format is used for base64 encoding and decoding.
 
-[summary="Data format options table; Spring XML base64 tags with lineSeparator and lineLength, used by id via marshal custom ref in Java, XML, YAML",summary-hash=89b1f0c0]
+[summary="Data format options table; XML base64 tags with lineSeparator and lineLength, used by id via marshal custom ref in Java, XML, YAML",summary-hash=48919944]
 == Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
-In Spring DSL, you configure the data format using this tag:
+In XML, define a data format with its options once in `dataFormats`:
 
-._XML-only: Spring XML data format configuration_
+._XML-only: a data format to use in several routes_
 [source,xml]
 ----
-<camelContext>
-    <dataFormats>
-        <!-- for a newline character (\n), use the HTML entity notation coupled with the ASCII code. -->
-        <base64 lineSeparator="&#10;" id="base64withNewLine" />
-        <base64 lineLength="64" id="base64withLineLength64" />
-    </dataFormats>
-    ...
-</camelContext>
+<camel>
+  <dataFormats>
+    <!-- for a newline character (\n), use the HTML entity notation coupled with the ASCII code. -->
+    <base64 id="base64withNewLine" lineSeparator="&#10;"/>
+    <base64 id="base64withLineLength64" lineLength="64"/>
+  </dataFormats>
+</camel>
 ----
 
 Then you can use it later by its reference:
