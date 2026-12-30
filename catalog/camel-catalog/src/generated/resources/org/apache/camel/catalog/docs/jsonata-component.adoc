@@ -13,6 +13,8 @@ The Jsonata component allows you to process JSON messages using the
 https://jsonata.org/[JSONATA] specification. This can be
 ideal when doing JSON to JSON transformation and other transformations from JSON.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_transforming_a_message[Which one should I use] for transformations.
+
 include::partial$component-facts.adoc[]
 
  

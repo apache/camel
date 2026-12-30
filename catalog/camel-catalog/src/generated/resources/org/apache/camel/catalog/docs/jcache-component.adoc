@@ -11,6 +11,8 @@
 
 The JCache component enables you to perform caching operations using JSR107/JCache as cache implementation.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_remembering_something[Which one should I use] for caches.
+
 include::partial$component-facts.adoc[]
 
 [summary="The jcache URI names the cache; the tables of options and headers",summary-hash=4577f654]
@@ -306,7 +308,7 @@ from("direct:get-orders")
 
 The `.log()` at the beginning and at the end of the route is always called, but the section inside `.policy()` and `.end()` is executed based on the cache.
 
-[summary="keyExpression, such as header orderId, replaces the body as cache key; evaluated once at the start of the route; Java only",summary-hash=1447f2a5]
+[summary="keyExpression, such as header orderId, replaces the body as cache key; evaluated once at the start of the route; Java only",summary-hash=6662cf09]
 === KeyExpression
 
 By default, the policy uses the received Exchange body as the _key_, so the default expression is like `simple("$\{body\}")`.
@@ -326,8 +328,8 @@ configuration.setExpiryPolicyFactory(CreatedExpiryPolicy.factoryOf(new Duration(
 
 JCachePolicy jcachePolicy = new JCachePolicy();
 jcachePolicy.setCacheConfiguration(configuration);
-jcachePolicy.setCacheName("orders")
-jcachePolicy.setKeyExpression(simple("${header.orderId}))
+jcachePolicy.setCacheName("orders");
+jcachePolicy.setKeyExpression(simple("${header.orderId}"));
 
 //The cache key is taken from "orderId" header.
 from("direct:get-orders")

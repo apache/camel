@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="372" viewBox="0 0 880 372" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>How another node takes over. When the leader stops, it gives the leadership up, and another node works after 1 to 3 seconds. When the leader crashes, the others only notice after some time without a sign of it, 3 to 124 seconds, and nobody works until then.</title>
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="372" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">How another node takes over</text>
+  <text x="16" y="62" font-size="13" font-weight="600" fill="#151515">The leader stops</text>
+  <rect x="16" y="72" width="848" height="50" rx="6" fill="#ffffff" fill-opacity="0.7" stroke="#d2d2d2"/>
+  <text x="28" y="102" font-size="13" font-weight="600" fill="#151515">Node A</text>
+  <rect x="16" y="130" width="848" height="50" rx="6" fill="#ffffff" fill-opacity="0.7" stroke="#d2d2d2"/>
+  <text x="28" y="160" font-size="13" font-weight="600" fill="#151515">Node B</text>
+  <rect x="110" y="82" width="290" height="30" rx="4" fill="#0066cc" stroke="#004080"/>
+  <text x="255.0" y="102" font-size="12" fill="#ffffff" text-anchor="middle">leader, runs the route</text>
+  <rect x="110" y="140" width="314" height="30" rx="4" fill="#ffffff" stroke="#8a8d90" stroke-dasharray="4 3"/>
+  <text x="267.0" y="160" font-size="12" fill="#6a6e73" text-anchor="middle">waits</text>
+  <rect x="424" y="140" width="426" height="30" rx="4" fill="#0066cc" stroke="#004080"/>
+  <text x="637.0" y="160" font-size="12" fill="#ffffff" text-anchor="middle">leader, runs the route</text>
+  <text x="410" y="102" font-size="12" fill="#151515">gives the leadership up</text>
+  <text x="16" y="212" font-size="13" font-weight="600" fill="#151515">The leader crashes</text>
+  <rect x="16" y="222" width="848" height="50" rx="6" fill="#ffffff" fill-opacity="0.7" stroke="#d2d2d2"/>
+  <text x="28" y="252" font-size="13" font-weight="600" fill="#151515">Node A</text>
+  <rect x="16" y="280" width="848" height="50" rx="6" fill="#ffffff" fill-opacity="0.7" stroke="#d2d2d2"/>
+  <text x="28" y="310" font-size="13" font-weight="600" fill="#151515">Node B</text>
+  <rect x="110" y="232" width="290" height="30" rx="4" fill="#0066cc" stroke="#004080"/>
+  <text x="255.0" y="252" font-size="12" fill="#ffffff" text-anchor="middle">leader, runs the route</text>
+  <circle cx="400" cy="247" r="11" fill="#c9190b"/>
+  <path d="M 396 243 L 404 251 M 404 243 L 396 251" stroke="#ffffff" stroke-width="2.5"/>
+  <rect x="110" y="290" width="530" height="30" rx="4" fill="#ffffff" stroke="#8a8d90" stroke-dasharray="4 3"/>
+  <text x="375.0" y="310" font-size="12" fill="#6a6e73" text-anchor="middle">waits, no sign of A</text>
+  <rect x="640" y="290" width="210" height="30" rx="4" fill="#0066cc" stroke="#004080"/>
+  <text x="745.0" y="310" font-size="12" fill="#ffffff" text-anchor="middle">leader, runs the route</text>
+  <rect x="400" y="222" width="240" height="108" fill="#c9190b" fill-opacity="0.08"/>
+  <text x="526" y="252" font-size="12" font-weight="600" fill="#c9190b" text-anchor="middle">nobody works</text>
+  <text x="440" y="354" font-size="12" fill="#6a6e73" text-anchor="middle">How long depends on the cluster service: 3 to 124 seconds with the default settings, see the table</text>
+</svg>

@@ -33,6 +33,8 @@ The xref:direct-component.adoc[Direct] component provides synchronous invocation
 consumer when sending) of any consumers when a producer sends a message exchange.
 ====
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_from_one_route_to_another[Which one should I use] for calls between routes.
+
 include::partial$component-facts.adoc[]
 
 [summary="seda:someId URI, where someId uniquely identifies the queue within the CamelContext; the tables of options and headers",summary-hash=a95371f5]

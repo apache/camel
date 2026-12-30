@@ -86,7 +86,7 @@ loaded again.
 With `preCompile=true`, the templates are precompiled, so `contentCache` has no effect, and the `resourceUri` must be
 the name of a precompiled template, without a scheme such as `classpath:` or `ref:`.
 
-[summary="A REST get route rendering jte:com/acme/response.jte in Java, XML and YAML, and the template reading model.header for the id",summary-hash=fda79eda]
+[summary="A REST get route rendering jte:com/acme/response.jte in Java, XML and YAML, and the template reading model.header for the id",summary-hash=5b8ffdb8]
 == Examples
 
 For example, you could use something like:
@@ -126,8 +126,7 @@ YAML::
 
 To use a JTE template to formulate a response to the REST get call:
 
-._Java-only: example JTE template file content_
-[source,java]
+[source,text]
 ----
 @import org.apache.camel.component.jte.Model
 @param Model model

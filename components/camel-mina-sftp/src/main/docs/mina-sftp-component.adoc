@@ -15,6 +15,8 @@ The MINA SFTP component provides access to remote file systems over the SFTP pro
 
 This component is designed as a near drop-in replacement for the JSch-based `sftp` component, requiring only a URI scheme change from `sftp://` to `mina-sftp://`. Most configuration options remain the same for supported features.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_files_on_another_machine[Which one should I use] for files on another machine.
+
 include::partial$component-facts.adoc[]
 
 [summary="mina-sftp://[username@]host[:port]/directoryName, a relative path; the tables of options and headers",summary-hash=38d7aa4e]

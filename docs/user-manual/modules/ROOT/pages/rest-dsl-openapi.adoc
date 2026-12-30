@@ -72,7 +72,7 @@ enforcing it. The route fails at startup when the resolved `RestOpenApiConsumerF
 declare that its consumers enforce `oauthProfile`, so a misconfigured delegate cannot start
 without the expected protection.
 
-[summary="rest().openApi with an OpenAPI 3.0/3.1 file in Java, XML, YAML; each operation is routed to direct:operationId; petstore user APIs",summary-hash=81bfe07f]
+[summary="rest().openApi with an OpenAPI 3.0/3.1 file in Java, XML, YAML; each operation is routed to direct:operationId; petstore user APIs",summary-hash=0a48cd59]
 == Contract first
 
 The _contract-first_ approach requires you to have an existing OpenAPI v3 specification file.
@@ -155,7 +155,7 @@ public void configure() throws Exception {
     rest().openApi("petstore-v3.json");
 
     from("direct:getUserByName")
-       ... // do something here
+        .to("bean:userService"); // do something here
 }
 ----
 XML::

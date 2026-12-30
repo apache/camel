@@ -119,7 +119,7 @@ class DocExamplesXmlSchemaTest {
             "spring-summary", "<beans xmlns=\"http://www.springframework.org/schema/beans\"",
             "split-eip", "<namespace key=",
             "xtokenize-language", "<namespace key=",
-            "endpoint", "paramA=1&paramB=2",
+            "endpoint", "delete=true&delay=5000",
             "semantic-language", "<semantic>",
             "switch-eip", "<semantic>");
 

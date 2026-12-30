@@ -124,7 +124,7 @@ xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not ap
 [summary="A consumer route that logs Debezium events, their headers and the Struct schema",summary-hash=e3b0c442]
 == Examples
 
-[summary="Route logging CamelDebeziumIdentifier, CamelDebeziumSourceMetadata, CamelDebeziumOperation, Key, Before (Java, XML, YAML); Struct to Map; Schema",summary-hash=5646bbec]
+[summary="Route logging CamelDebeziumIdentifier, CamelDebeziumSourceMetadata, CamelDebeziumOperation, Key, Before (Java, XML, YAML); Struct to Map; Schema",summary-hash=31ec8d84]
 === Consuming events
 
 Here is a basic route that you can use to listen to Debezium events from the db2 connector:
@@ -204,7 +204,7 @@ If you choose not to convert your body to `Map`, you can obtain the schema infor
 ._Java-only: accessing Kafka Connect Struct schema information_
 [source,java]
 ----
-from("debezium-db2:[name]?[options]])
+from("debezium-db2:dbz-test")
     .process(exchange -> {
         final Struct bodyValue = exchange.getIn().getBody(Struct.class);
         final Schema schemaValue = bodyValue.schema();
