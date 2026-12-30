@@ -18,10 +18,16 @@ package org.apache.camel.maven.packaging;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import org.apache.camel.tooling.model.JsonMapper;
 import org.apache.camel.tooling.model.MainModel;
+import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -109,11 +115,43 @@ public class PrepareCamelMainMojoTest {
         return list.stream().filter(o -> name.equals(o.getName())).findFirst().orElseThrow();
     }
 
+    private static List<String> enumConstants(String file, String name) throws Exception {
+        Matcher matcher = Pattern.compile("enum " + name + " \\{([^;}]+)").matcher(Files.readString(Path.of(file)));
+        assertTrue(matcher.find(), name);
+        return Arrays.stream(matcher.group(1).split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
+    }
+
     private static Class<?> loadClass(String name) {
         try {
             return Class.forName(name);
         } catch (ClassNotFoundException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    // runs the generator on the sources of camel-main and camel-api, and writes only to the temporary directory
+    @Test
+    void generatedMainMetadata(@TempDir Path out) throws Exception {
+        MavenProject project = new MavenProject();
+        project.setFile(Path.of("../../../core/camel-main/pom.xml").toAbsolutePath().normalize().toFile());
+        project.getBuild().setOutputDirectory(out.resolve("classes").toString());
+        PrepareCamelMainMojo mojo = new PrepareCamelMainMojo(null, null);
+        mojo.project = project;
+        mojo.outFolder = out.resolve("generated").toFile();
+        // these write Javadoc into the sources of camel-main
+        mojo.optionDocsStrict = false;
+        mojo.optionDocsJavadoc = false;
+        mojo.execute();
+
+        MainModel model = JsonMapper.generateMainModel(
+                Files.readString(out.resolve("generated/META-INF/camel-main-configuration-metadata.json")));
+        // an option without a group is in no table of main.adoc
+        assertEquals(List.of(), model.getOptions().stream().map(MainModel.MainOptionModel::getName)
+                .filter(name -> model.findGroup(name) == null).toList());
+        assertEquals("camel.vault.springConfig", model.findGroup("camel.vault.springConfig.label").getName());
+        // the generator has its own list, as the plugin is built before camel-api
+        assertEquals(enumConstants("../../../core/camel-api/src/main/java/org/apache/camel/spi/RestConfiguration.java",
+                "RestHostNameResolver"),
+                option(model.getOptions(), "camel.rest.hostNameResolver").getEnums());
     }
 }

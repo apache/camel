@@ -16985,21 +16985,21 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: specificationUri
      * The OpenAPI 3.x specification document, JSON or YAML, by default
-     * openapi.json on the classpath. Use the prefix classpath: (the default),
+     * `openapi.json` on the classpath. Use the prefix classpath: (the default),
      * file:, http: or https:, or another scheme of the Camel resource loader
      * such as ref:. The consumer and the producer load and parse the document
      * (with the swagger-parser) when they are created. A document over https is
      * downloaded with the HttpURLConnection of the JDK, which uses the default
      * trust store of the JVM (the javax.net.ssl system properties), not
-     * sslContextParameters. Default value notice: By default loads openapi.json
-     * file
+     * sslContextParameters. Default value notice: By default loads
+     * `openapi.json` file
      * Default value: openapi.json
      * 
      * Path parameter: operationId
      * The operationId of the operation in the specification that the producer
      * calls. Required for the producer, which fails to start when the
      * specification has no such operation. The consumer does not use it: it
-     * serves all operations of the specification. In the URI it follows #, or
+     * serves all operations of the specification. In the URI it follows `#`, or
      * stands alone when the path does not end with .json, .yaml or .yml.
      * 
      * @param path specificationUri#operationId
@@ -17022,21 +17022,21 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: specificationUri
      * The OpenAPI 3.x specification document, JSON or YAML, by default
-     * openapi.json on the classpath. Use the prefix classpath: (the default),
+     * `openapi.json` on the classpath. Use the prefix classpath: (the default),
      * file:, http: or https:, or another scheme of the Camel resource loader
      * such as ref:. The consumer and the producer load and parse the document
      * (with the swagger-parser) when they are created. A document over https is
      * downloaded with the HttpURLConnection of the JDK, which uses the default
      * trust store of the JVM (the javax.net.ssl system properties), not
-     * sslContextParameters. Default value notice: By default loads openapi.json
-     * file
+     * sslContextParameters. Default value notice: By default loads
+     * `openapi.json` file
      * Default value: openapi.json
      * 
      * Path parameter: operationId
      * The operationId of the operation in the specification that the producer
      * calls. Required for the producer, which fails to start when the
      * specification has no such operation. The consumer does not use it: it
-     * serves all operations of the specification. In the URI it follows #, or
+     * serves all operations of the specification. In the URI it follows `#`, or
      * stands alone when the path does not end with .json, .yaml or .yml.
      * 
      * @param componentName to use a custom component name for the endpoint

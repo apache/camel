@@ -4569,7 +4569,7 @@ public interface AWS2S3EndpointBuilderFactory {
          * The canned ACL to apply to the uploaded object, and the one that the
          * putObjectAcl operation sets (required there). The value is the name
          * of a constant of
-         * software.amazon.awssdk.services.s3.model.ObjectCannedACL, such as
+         * `software.amazon.awssdk.services.s3.model.ObjectCannedACL`, such as
          * PRIVATE or BUCKET_OWNER_FULL_CONTROL.
          * 
          * The option is a: {@code String} type.
@@ -4598,9 +4598,9 @@ public interface AWS2S3EndpointBuilderFactory {
         }
         /**
          * Gives the grantee READ, READ_ACP, and WRITE_ACP permissions on the
-         * object. The value is a grantee expression: id= followed by the
-         * canonical user ID, emailAddress= followed by the email address, or
-         * uri= followed by the URI of the group.
+         * object. The value is a grantee expression: `id=` followed by the
+         * canonical user ID, `emailAddress=` followed by the email address, or
+         * `uri=` followed by the URI of the group.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4613,9 +4613,9 @@ public interface AWS2S3EndpointBuilderFactory {
         }
         /**
          * Allows the grantee to read the object data and its metadata. The
-         * value is a grantee expression: id= followed by the canonical user ID,
-         * emailAddress= followed by the email address, or uri= followed by the
-         * URI of the group.
+         * value is a grantee expression: `id=` followed by the canonical user
+         * ID, `emailAddress=` followed by the email address, or `uri=` followed
+         * by the URI of the group.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4628,8 +4628,8 @@ public interface AWS2S3EndpointBuilderFactory {
         }
         /**
          * Allows the grantee to read the object ACL. The value is a grantee
-         * expression: id= followed by the canonical user ID, emailAddress=
-         * followed by the email address, or uri= followed by the URI of the
+         * expression: `id=` followed by the canonical user ID, `emailAddress=`
+         * followed by the email address, or `uri=` followed by the URI of the
          * group.
          * 
          * The option is a: {@code String} type.
@@ -4643,9 +4643,9 @@ public interface AWS2S3EndpointBuilderFactory {
         }
         /**
          * Allows the grantee to write the ACL for the object. The value is a
-         * grantee expression: id= followed by the canonical user ID,
-         * emailAddress= followed by the email address, or uri= followed by the
-         * URI of the group.
+         * grantee expression: `id=` followed by the canonical user ID,
+         * `emailAddress=` followed by the email address, or `uri=` followed by
+         * the URI of the group.
          * 
          * The option is a: {@code String} type.
          * 

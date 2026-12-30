@@ -5934,7 +5934,7 @@ public interface FtpEndpointBuilderFactory {
         public static final FtpHeaderNameBuilder INSTANCE = new FtpHeaderNameBuilder();
 
         /**
-         * A long value containing the file size.
+         * A `long` value containing the file size.
          * 
          * The option is a: {@code long} type.
          * 
@@ -5946,7 +5946,7 @@ public interface FtpEndpointBuilderFactory {
             return "CamelFileLength";
         }
         /**
-         * A Long value containing the last modified timestamp of the file.
+         * A `Long` value containing the last modified timestamp of the file.
          * 
          * The option is a: {@code long} type.
          * 
@@ -5971,11 +5971,12 @@ public interface FtpEndpointBuilderFactory {
         }
         /**
          * (producer) Specifies the name of the file to write (relative to the
-         * endpoint directory). This name can be a String; a String with a file
-         * or simple Language expression; or an Expression object. If it's null
-         * then Camel will auto-generate a filename based on the message unique
-         * ID. (consumer) Name of the consumed file as a relative file path with
-         * offset from the starting directory configured on the endpoint.
+         * endpoint directory). This name can be a `String`; a `String` with a
+         * file or simple Language expression; or an Expression object. If it's
+         * `null` then Camel will auto-generate a filename based on the message
+         * unique ID. (consumer) Name of the consumed file as a relative file
+         * path with offset from the starting directory configured on the
+         * endpoint.
          * 
          * The option is a: {@code String} type.
          * 
@@ -5999,8 +6000,8 @@ public interface FtpEndpointBuilderFactory {
             return "CamelFileNameConsumed";
         }
         /**
-         * Whether the path of the consumed file is absolute (true), or relative
-         * (false).
+         * Whether the path of the consumed file is absolute (`true`), or
+         * relative (`false`).
          * 
          * The option is a: {@code Boolean} type.
          * 
@@ -6076,10 +6077,11 @@ public interface FtpEndpointBuilderFactory {
             return "CamelFileNameProduced";
         }
         /**
-         * Is used for overruling CamelFileName header and use the value instead
-         * (but only once, as the producer will remove this header after writing
-         * the file). The value can only be a String. Notice that if the option
-         * fileName has been configured, then this is still being evaluated.
+         * Is used for overruling `CamelFileName` header and use the value
+         * instead (but only once, as the producer will remove this header after
+         * writing the file). The value can only be a String. Notice that if the
+         * option `fileName` has been configured, then this is still being
+         * evaluated.
          * 
          * The option is a: {@code Object} type.
          * 
