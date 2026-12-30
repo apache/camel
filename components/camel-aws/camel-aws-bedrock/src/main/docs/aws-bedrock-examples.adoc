@@ -3,7 +3,7 @@
 
 xref:ROOT:aws-bedrock-component.adoc[Back to AWS Bedrock Component]
 
-[summary="invokeTextModel, invokeImageModel, invokeEmbeddingsModel, streaming complete and chunks, converse, converseStream, multi-turn; Java, XML, YAML",summary-hash=8c8f666f]
+[summary="invokeTextModel, invokeImageModel, invokeEmbeddingsModel, streaming complete and chunks, converse, converseStream, multi-turn; Java, XML, YAML",summary-hash=a861cd31]
 == Producer Examples
 
 - invokeTextModel: this operation will invoke a model from Bedrock. This is an example for both Titan Express and Titan Lite.
@@ -302,7 +302,8 @@ YAML::
               streamOutputMode: chunks
         - split:
             expression:
-              simple: "${body}"
+              simple:
+                expression: "${body}"
             steps:
               - to:
                   uri: websocket:chat-output
@@ -562,7 +563,8 @@ YAML::
               modelId: "anthropic.claude-3-sonnet-20240229-v1:0"
         - split:
             expression:
-              simple: "${body}"
+              simple:
+                expression: "${body}"
             steps:
               - to:
                   uri: websocket:chat-output
@@ -682,7 +684,7 @@ and you can then send to the direct endpoint something like
         System.out.println("Follow-up response: " + followUpResponse);
 ----
 
-[summary="guardrailIdentifier on endpoint or CamelAwsBedrockGuardrailConfig header, converseStream, applyGuardrail with headers or POJO, moderation pipeline",summary-hash=ce8a5663]
+[summary="guardrailIdentifier on endpoint or CamelAwsBedrockGuardrailConfig header, converseStream, applyGuardrail with headers or POJO, moderation pipeline",summary-hash=001f3fb7]
 == Guardrails Examples
 
 - Converse with Guardrails (Endpoint Configuration): Apply guardrails configured at the endpoint level.
@@ -1128,11 +1130,16 @@ YAML::
               guardrailIdentifier: abc123xyz
         - choice:
             when:
-              - simple: "${body} == 'GUARDRAIL_INTERVENED'"
+              - expression:
+                  simple:
+                    expression: "${body} == 'GUARDRAIL_INTERVENED'"
                 steps:
-                  - log: "Input blocked by guardrail"
+                  - log:
+                      message: "Input blocked by guardrail"
                   - setBody:
-                      constant: "Sorry, I cannot process this request."
+                      expression:
+                        constant:
+                          expression: "Sorry, I cannot process this request."
             otherwise:
               steps:
                 - to:
@@ -1143,7 +1150,8 @@ YAML::
                       operation: converse
                       modelId: "anthropic.claude-3-sonnet-20240229-v1:0"
                       guardrailIdentifier: abc123xyz
-                - log: "Model response: ${body}"
+                - log:
+                    message: "Model response: ${body}"
         - to:
             uri: mock:result
 ----

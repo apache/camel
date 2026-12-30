@@ -53,7 +53,7 @@ Enrich EIP is the most common content enricher that uses a `Producer` to obtain 
 The content enricher (`enrich`) retrieves additional data from a _resource endpoint_
 to enrich an incoming message (contained in the _original exchange_).
 
-[summary="variableReceive keeps the body and headers and stores the reply; reply headers as header:var.name variables; variableSend; Java, XML, YAML",summary-hash=ad88d351]
+[summary="variableReceive keeps the body and headers and stores the reply; reply headers as header:var.name variables; variableSend; Java, XML, YAML",summary-hash=fa167009]
 === Keeping the message: the reply in a variable
 
 By default, the reply of the resource endpoint becomes the message, as with `to`: the reply body replaces the body.
@@ -99,7 +99,8 @@ YAML::
       steps:
         - enrich:
             expression:
-              constant: jms:queue:stock
+              constant:
+                expression: jms:queue:stock
             variableReceive: stock
         - log:
             message: "Stock service answered for ${header.orderId}: ${variable.stock}"
@@ -117,7 +118,7 @@ xref:pollEnrich-eip.adoc[Poll Enrich]. See xref:manual::variables.adoc[Variables
 and `variableReceive`. When an aggregation strategy is set as well, the result of the strategy is stored in the
 variable.
 
-[summary="AggregationStrategy.aggregate(original, resource) merging bodies with a colon; enrich from http with aggregationStrategy; Java, XML, YAML",summary-hash=ecc8914d]
+[summary="AggregationStrategy.aggregate(original, resource) merging bodies with a colon; enrich from http with aggregationStrategy; Java, XML, YAML",summary-hash=414a27f5]
 === Merging the reply with an aggregation strategy
 
 An `AggregationStrategy` is used to combine the original exchange and the _resource exchange_. The first parameter of the `AggregationStrategy.aggregate(Exchange, Exchange)` method corresponds to the original exchange, the second parameter the resource exchange.
@@ -184,7 +185,8 @@ YAML::
       steps:
         - enrich:
             expression:
-              constant: http:remoteserver/foo
+              constant:
+                expression: http:remoteserver/foo
             aggregationStrategy: "#myStrategy"
         - to:
             uri: mock:result
@@ -194,7 +196,7 @@ YAML::
 ----
 ====
 
-[summary="Without an aggregationStrategy the reply replaces the body, the same as to; Java, XML, YAML examples of both",summary-hash=5c3d687e]
+[summary="Without an aggregationStrategy the reply replaces the body, the same as to; Java, XML, YAML examples of both",summary-hash=eb10a5cd]
 === Aggregation Strategy is optional
 
 The aggregation strategy is optional.
@@ -237,7 +239,8 @@ YAML::
       steps:
         - enrich:
             expression:
-              constant: http:remoteserver/foo
+              constant:
+                expression: http:remoteserver/foo
         - to:
             uri: mock:result
 ----

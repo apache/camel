@@ -5,6 +5,8 @@ The Kubernetes plugin builds a Spring Boot, Quarkus or Camel Main application fr
 packages it as a container image, and deploys it to the cluster -- in one command,
 or as a Maven project you hand over to your CI/CD pipeline.
 
+TIP: Do you have a Spring Boot or Quarkus project already? See xref:kubernetes.adoc[Kubernetes with Spring Boot and Quarkus].
+
 Prerequisites: https://kubernetes.io/docs/tasks/tools/#kubectl[kubectl] installed and connected to a cluster
 (remote, https://kind.sigs.k8s.io/docs/user/quick-start/[Kind], or https://minikube.sigs.k8s.io/docs/start/[Minikube]).
 
@@ -277,7 +279,7 @@ camel kubernetes run * --env MY_ENV=foo --env OTHER_ENV=bar
 camel kubernetes run * --volume my-pvc:/container/path
 ----
 
-[summary="camel-observability-services on management port 9876; liveness and readiness probe paths for Spring Boot and Quarkus; /observe/metrics, PodMonitor",summary-hash=e4f93595]
+[summary="camel-observability-services on management port 9876; liveness and readiness probe paths for Spring Boot and Quarkus; /observe/metrics, PodMonitor",summary-hash=61f7ebda]
 == Health probes
 
 The application includes `camel-observability-services`, which serves the health checks on the management port
@@ -285,6 +287,8 @@ The application includes `camel-observability-services`, which serves the health
 
 - Spring Boot: `/observe/health/liveness`, `/observe/health/readiness`
 - Quarkus: `/observe/health/live`, `/observe/health/ready`, `/observe/health/started`
+
+They include the state of Camel: when a route is down, the pod is not ready.
 
 The metrics are at `/observe/metrics`. With the Prometheus Operator in the cluster, `--trait prometheus.enabled=true`
 creates a `PodMonitor` for them (see

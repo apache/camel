@@ -142,15 +142,25 @@ public interface RouteTopologyDumper {
     /**
      * An external endpoint representing a remote system that a route communicates with.
      *
-     * @param id        a synthetic unique identifier
-     * @param uri       the endpoint URI (scheme:context-path, query parameters stripped)
-     * @param scheme    the component scheme
-     * @param direction "in" for consumers (remote systems sending messages into Camel) or "out" for producers (Camel
-     *                  sending messages to remote systems)
-     * @param routeId   the route id that uses this external endpoint
-     * @since           4.21
+     * @param id          a synthetic unique identifier
+     * @param uri         the endpoint URI (scheme:context-path, query parameters stripped)
+     * @param scheme      the component scheme
+     * @param direction   "in" for consumers (remote systems sending messages into Camel) or "out" for producers (Camel
+     *                    sending messages to remote systems)
+     * @param routeId     the route id that uses this external endpoint
+     * @param description the description of the EIP that sends to the endpoint, or of the from of the route; null when
+     *                    it has none (since 4.25)
+     * @since             4.21
      */
-    record TopologyExternalEndpoint(String id, String uri, String scheme, String direction, String routeId) {
+    record TopologyExternalEndpoint(String id, String uri, String scheme, String direction, String routeId,
+            String description) {
+
+        /**
+         * An external endpoint without a description.
+         */
+        public TopologyExternalEndpoint(String id, String uri, String scheme, String direction, String routeId) {
+            this(id, uri, scheme, direction, routeId, null);
+        }
     }
 
     /**

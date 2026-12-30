@@ -75,6 +75,13 @@ import org.apache.camel.util.FileUtil;
  */
 public class KubernetesExporter {
 
+    // jkube uses the liveness and readiness groups of Spring Boot for the probes, and these know nothing about Camel
+    // by default: a pod with a route that is down would be ready
+    private static final String SPRING_BOOT_LIVENESS_GROUP
+            = "management.endpoint.health.group.liveness.include=livenessState,camelLivenessState";
+    private static final String SPRING_BOOT_READINESS_GROUP
+            = "management.endpoint.health.group.readiness.include=readinessState,camelReadinessState";
+
     private static final String SRC_MAIN_RESOURCES = "/src/main/resources/";
     private static final List<String> IMAGE_BUILDERS = List.of("docker", "jib");
     private static final String ANNOTATION_TRAIT_PREFIX = "trait.camel.apache.org/";
@@ -670,14 +677,18 @@ public class KubernetesExporter {
             // on the same port as the application; a separate Boot management server would
             // require another embedded servlet container.
             addToApplicationProperties(request, "management.endpoints.web.base-path=/observe",
-                    "management.endpoint.health.probes.enabled=true");
+                    "management.endpoint.health.probes.enabled=true",
+                    SPRING_BOOT_LIVENESS_GROUP,
+                    SPRING_BOOT_READINESS_GROUP);
         } else if (RuntimeType.springBoot == request.runtime) {
             // jkube reads spring-boot properties to set the kubernetes container health probes path
             // in this case, jkube reads from the application.properties and not from the build properties in pom.xml
             addToApplicationProperties(request, "management.endpoints.web.base-path=/observe",
                     "management.server.port=" + probePort,
                     // jkube inspects this property to enable the readiness/liveness probes
-                    "management.endpoint.health.probes.enabled=true");
+                    "management.endpoint.health.probes.enabled=true",
+                    SPRING_BOOT_LIVENESS_GROUP,
+                    SPRING_BOOT_READINESS_GROUP);
         } else if (RuntimeType.main == request.runtime) {
             addToApplicationProperties(request, "camel.management.port=" + probePort);
         }

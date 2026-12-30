@@ -55,7 +55,7 @@ If you don't specify an operation explicitly, you must set it via the `operation
 [summary="Examples of synthesis, voices, audio formats, custom models and pronunciation, plus authentication and regional endpoints",summary-hash=e3b0c442]
 == Examples
 
-[summary="synthesize with the default voice from the CamelIBMWatsonTTSText header to a WAV file, in Java, XML and YAML",summary-hash=815fa8bb]
+[summary="synthesize with the default voice from the CamelIBMWatsonTTSText header to a WAV file, in Java, XML and YAML",summary-hash=0691641e]
 === Synthesize Text to Speech
 
 Convert text to speech using the default voice:
@@ -96,7 +96,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMWatsonTTSText
-            constant: "Hello, welcome to IBM Watson Text to Speech!"
+            expression:
+              constant:
+                expression: "Hello, welcome to IBM Watson Text to Speech!"
         - to:
             uri: ibm-watson-text-to-speech:myTTS
             parameters:
@@ -111,7 +113,7 @@ YAML::
 
 This will synthesize the text and produce an audio WAV file.
 
-[summary="synthesize French body text with voice=fr-FR_NicolasV3Voice and accept=audio/mp3 to an MP3 file, in Java, XML and YAML",summary-hash=08707061]
+[summary="synthesize French body text with voice=fr-FR_NicolasV3Voice and accept=audio/mp3 to an MP3 file, in Java, XML and YAML",summary-hash=c8526d4e]
 === Synthesize with Custom Voice
 
 Convert text to speech using a specific voice:
@@ -151,7 +153,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: "Bonjour, bienvenue sur IBM Watson!"
+            expression:
+              constant:
+                expression: "Bonjour, bienvenue sur IBM Watson!"
         - to:
             uri: ibm-watson-text-to-speech:myTTS
             parameters:
@@ -221,7 +225,7 @@ from("direct:getVoice")
   });
 ----
 
-[summary="accept parameter values audio/wav (default), audio/mp3, audio/ogg, audio/flac, audio/webm; MP3 example in Java, XML and YAML",summary-hash=3c7b95ea]
+[summary="accept parameter values audio/wav (default), audio/mp3, audio/ogg, audio/flac, audio/webm; MP3 example in Java, XML and YAML",summary-hash=7b25c78c]
 === Audio Format Options
 
 The component supports various audio formats via the `accept` parameter:
@@ -269,7 +273,9 @@ YAML::
       uri: direct:mp3
       steps:
         - setBody:
-            constant: This will be an MP3 file
+            expression:
+              constant:
+                expression: This will be an MP3 file
         - to:
             uri: ibm-watson-text-to-speech:myTTS
             parameters:
@@ -283,7 +289,7 @@ YAML::
 ----
 ====
 
-[summary="synthesize with a custom voice model via the CamelIBMWatsonTTSCustomizationId header, in Java, XML and YAML",summary-hash=cb20da30]
+[summary="synthesize with a custom voice model via the CamelIBMWatsonTTSCustomizationId header, in Java, XML and YAML",summary-hash=d9ef207c]
 === Using Custom Voice Models
 
 If you have created a custom voice model, you can use it for synthesis:
@@ -327,10 +333,14 @@ YAML::
       uri: direct:customVoice
       steps:
         - setBody:
-            constant: Text to synthesize with custom voice
+            expression:
+              constant:
+                expression: Text to synthesize with custom voice
         - setHeader:
             name: CamelIBMWatsonTTSCustomizationId
-            constant: your-customization-guid
+            expression:
+              constant:
+                expression: your-customization-guid
         - to:
             uri: ibm-watson-text-to-speech:myTTS
             parameters:
@@ -395,7 +405,7 @@ You can create API keys in the IBM Cloud console:
 For more information about authentication, see the
 https://cloud.ibm.com/docs/text-to-speech?topic=text-to-speech-getting-started[IBM Watson TTS documentation].
 
-[summary="serviceUrl for a dedicated or regional instance, in Java, XML and YAML; regional URLs for Dallas, Washington, Frankfurt, London, Tokyo, Sydney",summary-hash=1fcf523f]
+[summary="serviceUrl for a dedicated or regional instance, in Java, XML and YAML; regional URLs for Dallas, Washington, Frankfurt, London, Tokyo, Sydney",summary-hash=1a537f4b]
 === Watson Text to Speech Endpoints
 
 If you have a dedicated or regional instance, you can specify a custom service URL:
@@ -435,7 +445,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: Hello World
+            expression:
+              constant:
+                expression: Hello World
         - to:
             uri: ibm-watson-text-to-speech:myTTS
             parameters:

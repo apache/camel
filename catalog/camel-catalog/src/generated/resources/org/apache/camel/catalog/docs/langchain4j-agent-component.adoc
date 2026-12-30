@@ -288,7 +288,7 @@ The customizer runs in `AbstractAgent.configureBuilder()` after all standard Cam
 
 The producer applies some endpoint options after the customizer, so they win over the same builder options set by the customizer: `guardrailTags` and `guardrailMaxRetries` (see <<Route guardrails>>), and with `toolSearch=true` the `toolSearchStrategy` option, also when it keeps its default `KEYWORD`.
 
-[summary="guardrailTags with ai-guardrail input and output routes, outcomes, startup and fail-closed rules, retry and reprompt, guardrailMaxRetries",summary-hash=e555b2b6]
+[summary="guardrailTags with ai-guardrail input and output routes, outcomes, startup and fail-closed rules, retry and reprompt, guardrailMaxRetries",summary-hash=09799a82]
 ==== Route guardrails
 
 With the `guardrailTags` option, Camel routes check the prompt and the answer of the agent: the routes that start from
@@ -368,19 +368,27 @@ from("ai-guardrail:no-ssn?type=input&tags=support")
       steps:
         - choice:
             when:
-              - simple: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
+              - expression:
+                  simple:
+                    expression: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
                 steps:
                   - setHeader:
                       name: CamelAiGuardrailOutcome
-                      constant: failure
+                      expression:
+                        constant:
+                          expression: failure
                   - setHeader:
                       name: CamelAiGuardrailMessage
-                      constant: SSN is not allowed
+                      expression:
+                        constant:
+                          expression: SSN is not allowed
             otherwise:
               steps:
                 - setHeader:
                     name: CamelAiGuardrailOutcome
-                    constant: success
+                    expression:
+                      constant:
+                        expression: success
 ----
 
 The route guardrails run before the guardrail classes of the `AgentConfiguration` (`withInputGuardrailClasses`,

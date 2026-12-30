@@ -30,7 +30,7 @@ ai-guardrail:name?configuration=#bean
 
 include::partial$component-options-links.adoc[]
 
-[summary="The checked text is the body; CamelAiGuardrail* properties; CamelAiGuardrailOutcome success, rewrite, failure, fatal, retry, reprompt; Java, YAML",summary-hash=2515731d]
+[summary="The checked text is the body; CamelAiGuardrail* properties; CamelAiGuardrailOutcome success, rewrite, failure, fatal, retry, reprompt; Java, YAML",summary-hash=49e8cd10]
 == Usage
 
 A guardrail route gets the text to check as the body: the user text (`input`) or the answer of the model (`output`).
@@ -74,28 +74,37 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: ai-guardrail:no-ssn
-    parameters:
-      type: input
-      tags: support
-      order: 10
-    steps:
-      - choice:
-          when:
-            - simple: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
+- route:
+    from:
+      uri: ai-guardrail:no-ssn
+      parameters:
+        type: input
+        tags: support
+        order: 10
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
+                steps:
+                  - setHeader:
+                      name: CamelAiGuardrailOutcome
+                      expression:
+                        constant:
+                          expression: failure
+                  - setHeader:
+                      name: CamelAiGuardrailMessage
+                      expression:
+                        constant:
+                          expression: SSN is not allowed
+            otherwise:
               steps:
                 - setHeader:
                     name: CamelAiGuardrailOutcome
-                    constant: failure
-                - setHeader:
-                    name: CamelAiGuardrailMessage
-                    constant: SSN is not allowed
-          otherwise:
-            steps:
-              - setHeader:
-                  name: CamelAiGuardrailOutcome
-                  constant: success
+                    expression:
+                      constant:
+                        expression: success
 ----
 ====
 

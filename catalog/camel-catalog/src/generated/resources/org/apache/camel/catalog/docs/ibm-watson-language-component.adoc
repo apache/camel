@@ -76,7 +76,7 @@ You can enable/disable various analysis features:
 [summary="Java and YAML examples: sentiment, entities and keywords, combined analysis, URL analysis, features by header, regional serviceUrl",summary-hash=e3b0c442]
 == Examples
 
-[summary="analyzeText with analyzeSentiment; AnalysisResults body and CamelIBMWatsonLanguageSentimentLabel and SentimentScore headers; Java and YAML",summary-hash=f6ac3f13]
+[summary="analyzeText with analyzeSentiment; AnalysisResults body and CamelIBMWatsonLanguageSentimentLabel and SentimentScore headers; Java and YAML",summary-hash=e7f4276a]
 === Sentiment Analysis Example
 
 Analyze sentiment of text:
@@ -104,27 +104,31 @@ YAML::
 +
 [source,yaml]
 --------------------------------------------------------------------------------
-- from:
-    uri: direct:sentiment
-    steps:
-      - setBody:
-          constant: "I love this product! It's amazing!"
-      - to:
-          uri: ibm-watson-language:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            operation: analyzeText
-            analyzeSentiment: true
-            analyzeEntities: false
-            analyzeKeywords: false
-      - log: "Sentiment: ${header.CamelIBMWatsonLanguageSentimentLabel} (${header.CamelIBMWatsonLanguageSentimentScore})"
+- route:
+    from:
+      uri: direct:sentiment
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "I love this product! It's amazing!"
+        - to:
+            uri: ibm-watson-language:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              operation: analyzeText
+              analyzeSentiment: true
+              analyzeEntities: false
+              analyzeKeywords: false
+        - log:
+            message: "Sentiment: ${header.CamelIBMWatsonLanguageSentimentLabel} (${header.CamelIBMWatsonLanguageSentimentScore})"
 --------------------------------------------------------------------------------
 ====
 
 The full `AnalysisResults` object is returned in the body, containing all requested analyses (sentiment, entities, keywords, etc.).
 Common values like sentiment score and label are also available as headers for convenience.
 
-[summary="analyzeText with analyzeEntities and analyzeKeywords, reading entities and keyword relevance from AnalysisResults; Java and YAML",summary-hash=3f2436f7]
+[summary="analyzeText with analyzeEntities and analyzeKeywords, reading entities and keyword relevance from AnalysisResults; Java and YAML",summary-hash=0fb92576]
 === Extract Entities and Keywords
 
 Analyze text to extract entities and keywords:
@@ -153,24 +157,28 @@ YAML::
 +
 [source,yaml]
 --------------------------------------------------------------------------------
-- from:
-    uri: direct:analyze
-    steps:
-      - setBody:
-          constant: "IBM Watson is an AI platform developed by IBM in Armonk, New York."
-      - to:
-          uri: ibm-watson-language:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            operation: analyzeText
-            analyzeSentiment: false
-            analyzeEntities: true
-            analyzeKeywords: true
-      - log: "Analysis complete: ${body}"
+- route:
+    from:
+      uri: direct:analyze
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "IBM Watson is an AI platform developed by IBM in Armonk, New York."
+        - to:
+            uri: ibm-watson-language:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              operation: analyzeText
+              analyzeSentiment: false
+              analyzeEntities: true
+              analyzeKeywords: true
+        - log:
+            message: "Analysis complete: ${body}"
 --------------------------------------------------------------------------------
 ====
 
-[summary="analyzeText with sentiment, entities, keywords and analyzeEmotion enabled together, reading each result; Java and YAML",summary-hash=11200780]
+[summary="analyzeText with sentiment, entities, keywords and analyzeEmotion enabled together, reading each result; Java and YAML",summary-hash=1fca77cd]
 === Comprehensive Analysis
 
 Analyze text with multiple features enabled:
@@ -199,24 +207,27 @@ YAML::
 +
 [source,yaml]
 --------------------------------------------------------------------------------
-- from:
-    uri: direct:comprehensive
-    steps:
-      - setBody:
-          constant: "Apple Inc. announced record profits. The CEO praised the team's innovation."
-      - to:
-          uri: ibm-watson-language:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            operation: analyzeText
-            analyzeSentiment: true
-            analyzeEntities: true
-            analyzeKeywords: true
-            analyzeEmotion: true
+- route:
+    from:
+      uri: direct:comprehensive
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "Apple Inc. announced record profits. The CEO praised the team's innovation."
+        - to:
+            uri: ibm-watson-language:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              operation: analyzeText
+              analyzeSentiment: true
+              analyzeEntities: true
+              analyzeKeywords: true
+              analyzeEmotion: true
 --------------------------------------------------------------------------------
 ====
 
-[summary="analyzeUrl with the page URL in the CamelIBMWatsonLanguageUrl header, reading language and sentiment; Java and YAML",summary-hash=1c288026]
+[summary="analyzeUrl with the page URL in the CamelIBMWatsonLanguageUrl header, reading language and sentiment; Java and YAML",summary-hash=7fddf07a]
 === Analyze URL
 
 Analyze content from a webpage:
@@ -241,24 +252,28 @@ YAML::
 +
 [source,yaml]
 --------------------------------------------------------------------------------
-- from:
-    uri: direct:url
-    steps:
-      - setHeader:
-          name: CamelIBMWatsonLanguageUrl
-          constant: "https://www.ibm.com/watson"
-      - to:
-          uri: ibm-watson-language:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            operation: analyzeUrl
-            analyzeSentiment: true
-            analyzeKeywords: true
-      - log: "Page sentiment: ${header.CamelIBMWatsonLanguageSentimentLabel}"
+- route:
+    from:
+      uri: direct:url
+      steps:
+        - setHeader:
+            name: CamelIBMWatsonLanguageUrl
+            expression:
+              constant:
+                expression: "https://www.ibm.com/watson"
+        - to:
+            uri: ibm-watson-language:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              operation: analyzeUrl
+              analyzeSentiment: true
+              analyzeKeywords: true
+        - log:
+            message: "Page sentiment: ${header.CamelIBMWatsonLanguageSentimentLabel}"
 --------------------------------------------------------------------------------
 ====
 
-[summary="Enabling features per message with CamelIBMWatsonLanguageAnalyzeSentiment, AnalyzeEmotion and AnalyzeKeywords headers; Java and YAML",summary-hash=85d790d2]
+[summary="Enabling features per message with CamelIBMWatsonLanguageAnalyzeSentiment, AnalyzeEmotion and AnalyzeKeywords headers; Java and YAML",summary-hash=eaa8bc36]
 === Dynamic Feature Selection
 
 Use headers to dynamically enable/disable analysis features:
@@ -281,29 +296,38 @@ YAML::
 +
 [source,yaml]
 --------------------------------------------------------------------------------
-- from:
-    uri: direct:dynamic
-    steps:
-      - setBody:
-          constant: "This is great news for the company!"
-      - setHeader:
-          name: CamelIBMWatsonLanguageAnalyzeSentiment
-          constant: true
-      - setHeader:
-          name: CamelIBMWatsonLanguageAnalyzeEmotion
-          constant: true
-      - setHeader:
-          name: CamelIBMWatsonLanguageAnalyzeKeywords
-          constant: false
-      - to:
-          uri: ibm-watson-language:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            operation: analyzeText
+- route:
+    from:
+      uri: direct:dynamic
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "This is great news for the company!"
+        - setHeader:
+            name: CamelIBMWatsonLanguageAnalyzeSentiment
+            expression:
+              constant:
+                expression: true
+        - setHeader:
+            name: CamelIBMWatsonLanguageAnalyzeEmotion
+            expression:
+              constant:
+                expression: true
+        - setHeader:
+            name: CamelIBMWatsonLanguageAnalyzeKeywords
+            expression:
+              constant:
+                expression: false
+        - to:
+            uri: ibm-watson-language:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              operation: analyzeText
 --------------------------------------------------------------------------------
 ====
 
-[summary="serviceUrl for a regional Watson endpoint such as us-south; Java and YAML",summary-hash=20c96a3c]
+[summary="serviceUrl for a regional Watson endpoint such as us-south; Java and YAML",summary-hash=2c0cdfb7]
 === Custom Service URL
 
 If your Watson service is in a specific region, specify the service URL:
@@ -322,15 +346,16 @@ YAML::
 +
 [source,yaml]
 --------------------------------------------------------------------------------
-- from:
-    uri: direct:regional
-    steps:
-      - to:
-          uri: ibm-watson-language:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            serviceUrl: "https://api.us-south.natural-language-understanding.watson.cloud.ibm.com"
-            operation: analyzeText
+- route:
+    from:
+      uri: direct:regional
+      steps:
+        - to:
+            uri: ibm-watson-language:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              serviceUrl: "https://api.us-south.natural-language-understanding.watson.cloud.ibm.com"
+              operation: analyzeText
 --------------------------------------------------------------------------------
 ====
 

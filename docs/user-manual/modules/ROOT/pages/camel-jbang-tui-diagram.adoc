@@ -274,7 +274,7 @@ few seconds.
 `camel overview` prints the same grouping as the Architecture section of `camel-summary.md` (see
 xref:camel-jbang-ai.adoc#_project_overview[Project overview]).
 
-[summary="e cycles external endpoints off, edges (dashed boxes for brokers, HTTP, databases) and all (routes linked through a shared box)",summary-hash=ec944986]
+[summary="e cycles external endpoints off, edges (dashed boxes for brokers, HTTP, databases) and all (routes linked through a shared box)",summary-hash=88e35b24]
 === External Endpoints
 
 Press `e` to cycle through three modes for external endpoints:
@@ -282,6 +282,9 @@ Press `e` to cycle through three modes for external endpoints:
 * *off* -- only route-to-route connections shown
 * *edges* -- external systems (kafka brokers, HTTP endpoints, databases) shown as dashed boxes
 * *all* -- routes sharing an external endpoint are connected through an intermediary box
+
+In the business view (`b`) an external system shows the description of the EIP that sends to it (such as a `to`), or of
+the `from` of the route, when it has one. The Info panel has both the description and the address.
 
 [summary="m toggles message counts on nodes, c shows the route source with highlighting, b or n business vs technical view",summary-hash=fd6c8e49]
 === Metrics and Source Code

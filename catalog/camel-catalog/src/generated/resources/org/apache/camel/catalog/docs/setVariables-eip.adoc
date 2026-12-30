@@ -15,7 +15,7 @@ The SetVariables EIP is used for setting multiple xref:manual:ROOT:exchange.adoc
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="setVariables with several constant or Simple expressions, e.g. random(1,100), in Java, XML (nested setVariable) and YAML (variables list)",summary-hash=a3e17a4f]
+[summary="setVariables with several constant or Simple expressions, e.g. random(1,100), in Java, XML (nested setVariable) and YAML (variables list)",summary-hash=3ae4bbcf]
 == Using Set Variables
 
 The following example shows how to set multiple variables in a Camel route using Java, XML or YAML. Note that the syntax is slightly different in each case.
@@ -60,9 +60,13 @@ YAML::
         - setVariables:
             variables:
               - name: myVar
-                constant: test
+                expression:
+                  constant:
+                    expression: test
               - name: otherVar
-                constant: other
+                expression:
+                  constant:
+                    expression: other
         - to:
             uri: direct:b
 ----

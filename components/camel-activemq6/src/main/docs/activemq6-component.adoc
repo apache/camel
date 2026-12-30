@@ -51,7 +51,7 @@ activemq6:foo
 
 You'll need to provide a connectionFactory to the ActiveMQ Component, to have the following examples working.
 
-[summary="A timer route sending HELLO from Camel! to activemq6:queue:HELLO.WORLD; Java, XML, YAML",summary-hash=9897d2ac]
+[summary="A timer route sending HELLO from Camel! to activemq6:queue:HELLO.WORLD; Java, XML, YAML",summary-hash=3a58e59e]
 === Producer Example
 
 [tabs]
@@ -89,7 +89,9 @@ YAML::
         period: 5000
       steps:
         - setBody:
-            constant: "HELLO from Camel!"
+            expression:
+              constant:
+                expression: "HELLO from Camel!"
         - to:
             uri: activemq6:queue:HELLO.WORLD
 ----

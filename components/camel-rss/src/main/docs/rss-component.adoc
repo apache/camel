@@ -90,7 +90,7 @@ YAML::
 ----
 ====
 
-[summary="Filter EIP with a bean method that checks the SyndEntry title, with splitEntries=true; Java, XML and YAML, and the bean class",summary-hash=7c2bcdc3]
+[summary="Filter EIP with a bean method that checks the SyndEntry title, with splitEntries=true; Java, XML and YAML, and the bean class",summary-hash=25e56bae]
 === Filtering entries
 
 You can filter out entries with the Filter EIP. You can also exploit Camel's
@@ -132,9 +132,10 @@ YAML::
         delay: 100
       steps:
         - filter:
-            method:
-              ref: myFilterBean
-              method: titleContainsCamel
+            expression:
+              method:
+                ref: myFilterBean
+                method: titleContainsCamel
             steps:
               - to:
                   uri: mock:result

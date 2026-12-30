@@ -341,7 +341,7 @@ Per-exchange overrides use headers: `CamelOpenAITemperature`, `CamelOpenAITopP`.
 
 For provider-specific request fields not exposed as URI options, use `additionalBodyProperty` (see xref:others:openai-providers.adoc[OpenAI-Compatible Providers]).
 
-[summary="Examples using text files from a file consumer as the prompt of openai:chat-completion, in Java, XML and YAML",summary-hash=b1d274d3]
+[summary="Examples using text files from a file consumer as the prompt of openai:chat-completion, in Java, XML and YAML",summary-hash=4bdc6780]
 === File-Backed Prompt with Text File
 
 [tabs]
@@ -372,7 +372,9 @@ YAML::
 ----
 - route:
     from:
-      uri: file:prompts?noop=true
+      uri: file:prompts
+      parameters:
+        noop: true
       steps:
         - to:
             uri: openai:chat-completion
@@ -381,7 +383,7 @@ YAML::
 ----
 ====
 
-[summary="Vision input: image files, S3, Azure or FTP bodies (byte[], InputStream, WrappedFile); CamelOpenAIMediaType header; userMessage required",summary-hash=bbacf765]
+[summary="Vision input: image files, S3, Azure or FTP bodies (byte[], InputStream, WrappedFile); CamelOpenAIMediaType header; userMessage required",summary-hash=1e7d40bf]
 === Image File Input with Vision Model
 
 [tabs]
@@ -412,7 +414,9 @@ YAML::
 ----
 - route:
     from:
-      uri: file:images?noop=true
+      uri: file:images
+      parameters:
+        noop: true
       steps:
         - to:
             uri: openai:chat-completion

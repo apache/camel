@@ -223,15 +223,12 @@ public class TopologyAsciiRenderer {
         return "external-in".equals(node.nodeType) || "external-out".equals(node.nodeType);
     }
 
-    /** The first line of a route: the uri of an external system, else the description or the route id. */
+    /** The first line of a box: the description, else the uri of an external system or the id of a route. */
     private String label(TopologyLayoutNode node) {
-        if (isExternalNode(node)) {
-            return node.from;
-        } else if (showDescription && node.description != null && !node.description.isBlank()) {
+        if (showDescription && node.description != null && !node.description.isBlank()) {
             return node.description;
-        } else {
-            return node.routeId;
         }
+        return isExternalNode(node) ? node.from : node.routeId;
     }
 
     /** The messages of a route: ok, and failed after a slash with a !, or empty without metrics. */
@@ -542,11 +539,11 @@ public class TopologyAsciiRenderer {
             return TopologyZoom.boxRows(density);
         }
         if (isExternalNode(node)) {
-            int lines = 1; // URI
+            int lines = wrapText(label(node), boxWidth - 4).size();
             if (metrics && node.exchangesTotal > 0) {
                 lines++;
             }
-            return 2 + lines;
+            return 2 + Math.min(lines, MAX_WRAP_LINES + 1);
         }
         int lines = 3; // routeId + from (2 lines reserved)
         if (metrics) {

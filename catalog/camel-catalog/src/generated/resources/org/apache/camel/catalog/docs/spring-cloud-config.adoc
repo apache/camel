@@ -74,7 +74,7 @@ To use the Spring Cloud Config property function in your Camel routes or configu
 
 The property function will resolve `myProperty` from the Spring Cloud Config Server.
 
-[summary="camel.vault.spring-config uris, refresh-enabled, username, password, label properties; setHeader from a spring-config placeholder in Java, XML, YAML",summary-hash=23b44a6e]
+[summary="camel.vault.spring-config uris, refresh-enabled, username, password, label properties; setHeader from a spring-config placeholder in Java, XML, YAML",summary-hash=c1fce263]
 === Example
 
 A simple example of using the Spring Cloud Config property function in a Camel route,
@@ -123,7 +123,9 @@ YAML::
       steps:
         - setHeader:
             name: MyHeader
-            simple: "{{spring-config:custom.property}}"
+            expression:
+              simple:
+                expression: "{{spring-config:custom.property}}"
         - to:
             uri: log:info
 ----
