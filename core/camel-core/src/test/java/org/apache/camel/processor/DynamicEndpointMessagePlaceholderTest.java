@@ -36,10 +36,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * only appears in the per-message evaluated recipient (e.g. from a header) is therefore treated as a literal endpoint
  * uri and not re-expanded. See CAMEL-24282.
  * <p/>
- * CAMEL-24414 extends the same treatment to {@code recipientList}, {@code routingSlip}, {@code dynamicRouter} and
- * {@code pollEnrich}, which share {@code ProcessorHelper.prepareRecipient}. A placeholder written in the route is still
- * resolved for those EIPs, at build time, by the model - see {@link #recipientListPlaceholderInRouteTextIsResolved()},
- * which is why removing the per-message expansion does not take the legitimate pattern away.
+ * CAMEL-25810 extends the same treatment to {@code recipientList}, {@code routingSlip} and {@code dynamicRouter}, which
+ * share {@code ProcessorHelper.prepareRecipient}. {@code pollEnrich} reaches the same result through its own
+ * {@code PollEnricher.prepareRecipient} (aligned earlier by CAMEL-24414 / CAMEL-27160), not through the shared helper.
+ * A placeholder written in the route is still resolved for these EIPs, at build time, by the model - see
+ * {@link #recipientListPlaceholderInRouteTextIsResolved()}, {@link #routingSlipPlaceholderInRouteTextIsResolved()} and
+ * {@link #dynamicRouterPlaceholderInRouteTextIsResolved()}, which is why aligning the per-message recipient does not
+ * take the legitimate pattern away.
  */
 class DynamicEndpointMessagePlaceholderTest extends ContextTestSupport {
 
@@ -73,10 +76,8 @@ class DynamicEndpointMessagePlaceholderTest extends ContextTestSupport {
     }
 
     @Test
-    void recipientListPlaceholderInHeaderStillResolved() throws Exception {
-        // unchanged: a recipient supplied at runtime may legitimately carry a placeholder that comes from
-        // configuration (camel-ftp's FtpProducerRecipientListIT is an in-tree example)
-        getMockEndpoint("mock:resolved").expectedMessageCount(1);
+    void recipientListPlaceholderInHeaderNotResolved() throws Exception {
+        getMockEndpoint("mock:resolved").expectedMessageCount(0);
         getMockEndpoint("mock:done").expectedMessageCount(1);
 
         template.sendBodyAndHeader("direct:rl", "Hello", "target", "mock:{{secretTarget}}");
@@ -96,8 +97,29 @@ class DynamicEndpointMessagePlaceholderTest extends ContextTestSupport {
     }
 
     @Test
-    void routingSlipPlaceholderInHeaderStillResolved() throws Exception {
+    void routingSlipPlaceholderInRouteTextIsResolved() throws Exception {
+        // a placeholder written in the route is resolved at build time, independently of the per-message path
         getMockEndpoint("mock:resolved").expectedMessageCount(1);
+
+        template.sendBody("direct:rsConstant", "Hello");
+
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    void dynamicRouterPlaceholderInRouteTextIsResolved() throws Exception {
+        // the dynamic router evaluates its slip expression on each hop; a placeholder in that route text is resolved at
+        // build time, so the first hop routes to mock:resolved and the second returns null to stop
+        getMockEndpoint("mock:resolved").expectedMessageCount(1);
+
+        template.sendBody("direct:drConstant", "Hello");
+
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    void routingSlipPlaceholderInHeaderNotResolved() throws Exception {
+        getMockEndpoint("mock:resolved").expectedMessageCount(0);
         getMockEndpoint("mock:done").expectedMessageCount(1);
 
         template.sendBodyAndHeader("direct:rs", "Hello", "target", "mock:{{secretTarget}}");
@@ -106,13 +128,16 @@ class DynamicEndpointMessagePlaceholderTest extends ContextTestSupport {
     }
 
     @Test
-    void dynamicRouterPlaceholderInHeaderStillResolved() throws Exception {
+    void dynamicRouterPlaceholderInHeaderNotResolved() throws Exception {
         // dynamicRouter extends routingSlip, sharing the same runtime recipient path
-        getMockEndpoint("mock:resolved").expectedMessageCount(1);
+        getMockEndpoint("mock:resolved").expectedMessageCount(0);
 
         template.sendBodyAndHeader("direct:dr", "Hello", "target", "mock:{{secretTarget}}");
 
         assertMockEndpointsSatisfied();
+        // the recipient is kept literal, so an endpoint with the placeholder token verbatim is what got the message
+        assertThat(context.getEndpoints()).extracting(Endpoint::getEndpointUri)
+                .anyMatch(uri -> uri.startsWith("mock:") && uri.contains("secretTarget"));
     }
 
     @Test
@@ -182,7 +207,11 @@ class DynamicEndpointMessagePlaceholderTest extends ContextTestSupport {
                 from("direct:rl").recipientList(header("target")).to("mock:done");
                 from("direct:rlConstant").recipientList(constant("mock:{{secretTarget}}"));
                 from("direct:rs").routingSlip(header("target")).to("mock:done");
+                from("direct:rsConstant").routingSlip(constant("mock:{{secretTarget}}"));
                 from("direct:dr").dynamicRouter(method(DynamicEndpointMessagePlaceholderTest.this, "route"));
+                from("direct:drConstant")
+                        .dynamicRouter(
+                                simple("${exchangeProperty.CamelSlipEndpoint == null ? 'mock:{{secretTarget}}' : null}"));
                 from("direct:pe").pollEnrich().simple("${header.target}").timeout(2000).end().to("mock:done");
                 from("direct:staticTemplate").toD("mock:{{secretTarget}}");
                 from("direct:peFile").pollEnrich().simple("file:" + testDirectory() + "/${header.dir}?initialDelay=0")

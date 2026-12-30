@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.io.StringWriter;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -1050,6 +1051,76 @@ public class ExpressionBuilder {
                 return String.valueOf(value);
             }
         };
+    }
+
+    /**
+     * Returns an expression for the constant value, optionally resolving property placeholders ({@code {{...}}}).
+     * <p>
+     * A constant written in the route is route text, so its property placeholders are resolved once, when the route is
+     * built. A single-valued constant written as text is resolved by the reifier; this overload brings the same
+     * build-time resolution to a constant given as a String, or as a collection or array of Strings (for example
+     * {@code constant(List.of("mock:{{a}}", "mock:b"))}), by resolving each String value when the expression is
+     * initialized. A non-String value, and a non-String element, is returned unchanged.
+     *
+     * @param  value                       the value the expression will return
+     * @param  resolvePropertyPlaceholders whether to resolve property placeholders in the String value(s)
+     * @return                             an expression object which will return the constant value
+     */
+    public static Expression constantExpression(final Object value, final boolean resolvePropertyPlaceholders) {
+        if (!resolvePropertyPlaceholders) {
+            return constantExpression(value);
+        }
+        return new ConstantExpressionAdapter() {
+            private Object answer = value;
+
+            @Override
+            public Object evaluate(Exchange exchange) {
+                return answer;
+            }
+
+            @Override
+            public void init(CamelContext context) {
+                super.init(context);
+                answer = resolveConstantPlaceholders(context, value);
+                setValue(answer);
+            }
+
+            @Override
+            public String toString() {
+                return String.valueOf(answer);
+            }
+        };
+    }
+
+    private static Object resolveConstantPlaceholders(CamelContext context, Object value) {
+        if (value instanceof String str) {
+            return context.resolvePropertyPlaceholders(str);
+        } else if (value instanceof Collection<?> collection) {
+            // keep the original value (and its type) when there is nothing to resolve
+            if (collection.stream().noneMatch(ExpressionBuilder::isPropertyPlaceholder)) {
+                return value;
+            }
+            List<Object> answer = new ArrayList<>(collection.size());
+            for (Object element : collection) {
+                answer.add(element instanceof String str ? context.resolvePropertyPlaceholders(str) : element);
+            }
+            return answer;
+        } else if (value instanceof Object[] array) {
+            if (Arrays.stream(array).noneMatch(ExpressionBuilder::isPropertyPlaceholder)) {
+                return value;
+            }
+            Object[] answer = new Object[array.length];
+            for (int i = 0; i < array.length; i++) {
+                Object element = array[i];
+                answer[i] = element instanceof String str ? context.resolvePropertyPlaceholders(str) : element;
+            }
+            return answer;
+        }
+        return value;
+    }
+
+    private static boolean isPropertyPlaceholder(Object element) {
+        return element instanceof String str && str.contains(PropertiesComponent.PREFIX_TOKEN);
     }
 
     /**

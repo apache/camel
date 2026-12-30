@@ -29,10 +29,6 @@ import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
-import org.apache.camel.component.properties.DefaultPropertiesParser;
-import org.apache.camel.component.properties.PropertiesComponent;
-import org.apache.camel.component.properties.PropertiesLookup;
-import org.apache.camel.component.properties.PropertiesParser;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.impl.engine.DefaultEndpointRegistry;
 import org.apache.camel.processor.async.MyAsyncComponent;
@@ -169,24 +165,22 @@ class DynamicRecipientUriCacheTest extends ContextTestSupport {
     }
 
     @Test
-    void placeholdersAreResolvedOnEveryExchange() throws Exception {
-        getMockEndpoint("mock:left").expectedBodiesReceived("first", "third");
-        getMockEndpoint("mock:right").expectedBodiesReceived("second");
+    void placeholderInRecipientIsKeptLiteral() throws Exception {
+        // a {{...}} token in a recipient computed from the message is kept literal, so the recipient is the same
+        // endpoint whatever the property would resolve to, and mock:left / mock:right are never reached
+        getMockEndpoint("mock:left").expectedMessageCount(0);
+        getMockEndpoint("mock:right").expectedMessageCount(0);
 
-        // the same recipient goes to another endpoint when the value of its placeholder changes
         Properties side = new Properties();
         context.getPropertiesComponent().setLocalProperties(side);
         try {
             side.setProperty("side", "left");
             send("direct:recipientList", "first", "mock:{{side}}");
-            NormalizedUri left = lookupOf("mock:left");
+            NormalizedUri literal = lookupOf("mock:{{side}}");
+            // the value of the property changes, but the literal recipient and its cached uri do not
             side.setProperty("side", "right");
             send("direct:recipientList", "second", "mock:{{side}}");
-            lookupOf("mock:right");
-            side.setProperty("side", "left");
-            send("direct:recipientList", "third", "mock:{{side}}");
-            // the cache is keyed on the resolved uri
-            assertSame(left, lookupOf("mock:left"));
+            assertSame(literal, lookupOf("mock:{{side}}"));
         } finally {
             context.getPropertiesComponent().setLocalProperties(null);
         }
@@ -195,30 +189,15 @@ class DynamicRecipientUriCacheTest extends ContextTestSupport {
     }
 
     @Test
-    void placeholderResolvedToNullFailsAsWithoutCache() {
-        // a custom properties parser can resolve a uri to null
-        PropertiesComponent pc = (PropertiesComponent) context.getPropertiesComponent();
-        PropertiesParser parser = pc.getPropertiesParser();
-        pc.setPropertiesParser(new DefaultPropertiesParser(pc) {
-            @Override
-            public String parseUri(
-                    String text, PropertiesLookup properties, boolean defaultFallbackEnabled, boolean keepUnresolvedOptional,
-                    boolean nestedPlaceholder) {
-                return "{{empty}}".equals(text)
-                        ? null
-                        : super.parseUri(text, properties, defaultFallbackEnabled, keepUnresolvedOptional, nestedPlaceholder);
-            }
-        });
-        try {
-            Exception cached = assertThrows(CamelExecutionException.class,
-                    () -> send("direct:recipientList", "cached", "{{empty}}"));
-            Exception uncached = assertThrows(CamelExecutionException.class,
-                    () -> send("direct:uncachedRecipientList", "uncached", "{{empty}}"));
-            assertEquals(uncached.getCause().getClass(), cached.getCause().getClass());
-            assertEquals(uncached.getCause().getMessage(), cached.getCause().getMessage());
-        } finally {
-            pc.setPropertiesParser(parser);
-        }
+    void invalidRecipientFailsTheSameWithAndWithoutCache() {
+        // a recipient kept literal that is not a valid endpoint fails the same way whether or not the processor
+        // reuses the normalized uris of recent recipients
+        Exception cached = assertThrows(CamelExecutionException.class,
+                () -> send("direct:recipientList", "cached", "{{empty}}"));
+        Exception uncached = assertThrows(CamelExecutionException.class,
+                () -> send("direct:uncachedRecipientList", "uncached", "{{empty}}"));
+        assertEquals(uncached.getCause().getClass(), cached.getCause().getClass());
+        assertEquals(uncached.getCause().getMessage(), cached.getCause().getMessage());
     }
 
     @Test

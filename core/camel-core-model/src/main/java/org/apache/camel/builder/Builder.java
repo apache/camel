@@ -99,7 +99,9 @@ public final class Builder {
             exp = new ConstantExpression(str);
         } else {
             ConstantExpression ce = new ConstantExpression();
-            var def = ExpressionNodeHelper.toExpressionDefinition(ExpressionBuilder.constantExpression(value));
+            // a constant is route text, so resolve its property placeholders once at build time, the same as a
+            // single-valued String constant (resolved by the reifier) and each element of a multi-valued constant
+            var def = ExpressionNodeHelper.toExpressionDefinition(ExpressionBuilder.constantExpression(value, true));
             ce.setExpressionType(def);
             ce.setExpression(String.valueOf(value));
             exp = ce;
@@ -127,7 +129,8 @@ public final class Builder {
             exp = ce;
         } else {
             ConstantExpression ce = new ConstantExpression();
-            ce.setExpressionType(ExpressionNodeHelper.toExpressionDefinition(ExpressionBuilder.constantExpression(value)));
+            ce.setExpressionType(
+                    ExpressionNodeHelper.toExpressionDefinition(ExpressionBuilder.constantExpression(value, true)));
             ce.setExpression(String.valueOf(value));
             ce.setTrim(trim ? "true" : "false");
             exp = ce;

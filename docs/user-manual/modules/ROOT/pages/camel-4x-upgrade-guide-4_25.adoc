@@ -429,6 +429,58 @@ its own completion callback. This now throws an `IllegalArgumentException`. Writ
 `onCompletion` as its own statement, and inside a route close the previous `onCompletion()` with `end()` before
 starting the next one.
 
+=== camel-core - recipientList, routingSlip and dynamicRouter keep a message-computed recipient uri literal
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `recipientList`, `routingSlip` and `dynamicRouter` EIPs no longer resolve property placeholders (`+{{...}}+`) in a
+recipient uri that is computed at runtime instead of being written as route text. The computed recipient is now treated
+as a literal endpoint uri, which aligns these EIPs with `toD`, `enrich` and `pollEnrich` (CAMEL-24282, CAMEL-24414).
+
+A placeholder written in the route, or in configuration, is still resolved once, when the route is built, as before.
+This keeps the common patterns working, for example:
+
+[source,java]
+----
+// a placeholder in a constant recipient is resolved at build time
+recipientList(constant("mock:{{queue}}"));
+// and in each element of a multi-valued constant (a varargs or a List)
+recipientList(constant("mock:{{queue}}", "mock:audit"));
+// a placeholder in a simple recipient is resolved at build time, while ${header.id} stays per message
+recipientList(simple("mock:{{queue}}-${header.id}"));
+----
+
+What changes is a recipient that is produced at runtime, even when its value does not come from the current message.
+The following recipients were resolved on previous releases and are now kept literal:
+
+* a value returned by a bean method, including a `@RecipientList` or `@RoutingSlip` method;
+* a value returned by a Java function, such as `+recipientList().message(m -> "mock:{{a}}")+`;
+* the text of a script loaded at runtime, such as `+routingSlip(simple("resource:classpath:slip.txt"))+`;
+* a recipient taken from a message header or body.
+
+This can be silent, because a `+{{...}}+` token is a valid part of an endpoint uri. For example a recipient of
+`+seda:{{a}}+` queues to a `seda` endpoint named literally `+{{a}}+` that nothing consumes, and `+file:out/{{a}}+`
+writes to a directory literally named `+{{a}}+`. No exception is thrown.
+
+When a runtime-computed recipient legitimately needs a placeholder, resolve it where the value is produced:
+
+* in a `simple` recipient use the property function, as in `+simple("${properties:queue}")+` (see
+  xref:using-propertyplaceholder.adoc[Using property placeholders]);
+* in a bean or function, call `+exchange.getContext().resolvePropertyPlaceholders("mock:" + name)+` before returning
+  the recipient.
+
+This deliberately reverses the decision documented for 4.22 and 4.23, which kept these three EIPs resolving `+{{...}}+`
+in the computed recipient on the grounds that the recipient "may legitimately carry a placeholder that comes from
+configuration". Property-placeholder resolution is defined to operate on route and configuration text, not on the
+content that flows through an exchange. Resolving a placeholder that appears only in a runtime-computed recipient
+crossed that boundary, so a placeholder now belongs in the route or configuration text, where it is still resolved as
+before.
+
+This also affects the xref:components::dynamic-router-component.adoc[Dynamic Router] component: the `destinationUri` of
+a subscription set through a control message (its body or the `CamelDynamicRouterDestinationUri` header) is message
+content, so a placeholder in it is now kept literal as well. Configure the `destinationUri` as an endpoint option, or
+resolve the placeholder before building the control message.
+
 === camel-core - Resequence EIP and camel-mock: two numbers are compared with their decimals
 
 [.upgrade-impact-behavior]#Behavior change#

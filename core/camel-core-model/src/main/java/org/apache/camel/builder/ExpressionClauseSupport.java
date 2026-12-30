@@ -119,7 +119,9 @@ public class ExpressionClauseSupport<T> implements ExpressionFactoryAware, Predi
             return expression(new ConstantExpression(str));
         } else {
             ConstantExpression ce = new ConstantExpression();
-            ce.setExpressionType(new ExpressionDefinition(ExpressionBuilder.constantExpression(value)));
+            // a constant is route text, so resolve its property placeholders once at build time, the same as a
+            // single-valued String constant (resolved by the reifier) and each element of a multi-valued constant
+            ce.setExpressionType(new ExpressionDefinition(ExpressionBuilder.constantExpression(value, true)));
             ce.setExpression(String.valueOf(value));
             return expression(ce);
         }
@@ -146,7 +148,8 @@ public class ExpressionClauseSupport<T> implements ExpressionFactoryAware, Predi
             return expression(ce);
         } else {
             ConstantExpression ce = new ConstantExpression();
-            ce.setExpressionType(ExpressionNodeHelper.toExpressionDefinition(ExpressionBuilder.constantExpression(value)));
+            ce.setExpressionType(
+                    ExpressionNodeHelper.toExpressionDefinition(ExpressionBuilder.constantExpression(value, true)));
             ce.setExpression(String.valueOf(value));
             ce.setTrim(trim ? "true" : "false");
             return expression(ce);

@@ -69,7 +69,8 @@ public final class HttpProducerJMXBeansIssueManualIT extends BaseJettyTest {
 
         for (int i = 0; i < 10000; i++) {
             Exchange ex = ep.createExchange();
-            ex.getIn().setHeader("url", "http://localhost:{{port}}/leak?id=" + i);
+            // the recipient is computed per message, so it carries the resolved port rather than a placeholder
+            ex.getIn().setHeader("url", "http://localhost:" + getPort() + "/leak?id=" + i);
             p.process(ex);
         }
 

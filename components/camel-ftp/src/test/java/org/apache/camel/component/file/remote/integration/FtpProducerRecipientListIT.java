@@ -26,7 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class FtpProducerRecipientListIT extends FtpServerTestSupport {
 
     private String getFtpUrl() {
-        return "ftp://admin@localhost:{{ftp.server.port}}/list?password=admin";
+        // the recipient is computed per message, so the port is resolved here rather than left as a placeholder
+        // in the recipient uri (a dynamic recipient is treated as a literal endpoint uri)
+        return "ftp://admin@localhost:" + service.getPort() + "/list?password=admin";
     }
 
     @Test

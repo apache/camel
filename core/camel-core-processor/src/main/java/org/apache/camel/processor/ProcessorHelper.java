@@ -29,7 +29,6 @@ import org.apache.camel.Message;
 import org.apache.camel.NoTypeConversionAvailableException;
 import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.spi.NormalizedEndpointUri;
-import org.apache.camel.support.EndpointHelper;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.NormalizedUri;
 import org.apache.camel.support.PatternHelper;
@@ -108,15 +107,14 @@ final class ProcessorHelper {
     }
 
     /**
-     * Prepares a recipient of a recipient list, routing slip or dynamic router: a uri is trimmed, its property
-     * placeholders are resolved and it is normalized.
+     * Prepares a recipient of a recipient list, routing slip or dynamic router: a uri is trimmed and normalized.
      *
      * @param  exchange  the current exchange
      * @param  recipient the recipient: an endpoint, a normalized uri, or a value that is converted to a uri
-     * @param  cache     the normalized uris of the recent recipients of the processor, or {@code null}. The
-     *                   placeholders are resolved on every exchange before the lookup, as their values can change (such
-     *                   as local properties), so the cache is keyed on the resolved uri. The caller adds a recipient to
-     *                   the cache once it passed the allowed schemes and resolved to an endpoint.
+     * @param  cache     the normalized uris of the recent recipients of the processor, or {@code null}. A recipient
+     *                   computed from the message is kept literal (a property placeholder in it is not resolved), so
+     *                   the cache is keyed on that uri. The caller adds a recipient to the cache once it passed the
+     *                   allowed schemes and resolved to an endpoint.
      * @return           the prepared recipient, or {@code null} for a {@code null} recipient
      */
     static Object prepareRecipient(Exchange exchange, Object recipient, RecipientUriCache cache)
@@ -136,14 +134,14 @@ final class ProcessorHelper {
                 // convert to a string type we can work with
                 uri = ecc.getTypeConverter().mandatoryConvertTo(String.class, exchange, recipient);
             }
-            // optimize and normalize endpoint. Property placeholders in the computed uri string are still resolved
-            // here (documented recipientList/routingSlip/dynamicRouter behaviour), but the uri was computed from the
-            // message, so its option values are bound as literal text: no #class: or #property: resolution on the
-            // option values; registry references (#bean:, #type:) are still resolved (CAMEL-27160).
+            // optimize and normalize endpoint. The uri was computed from the message, so a property placeholder
+            // ({{...}}) in it is kept as literal endpoint text and not resolved, matching toD, enrich and pollEnrich
+            // (CAMEL-24282, CAMEL-24414); a placeholder written in the route is still resolved once, at build time.
+            // The option values are bound as literal text as well: no #class: or #property: resolution; registry
+            // references (#bean:, #type:) are still resolved when the endpoint is created (CAMEL-27160).
             try {
-                String resolved = EndpointHelper.resolveEndpointUriPropertyPlaceholders(ecc, uri);
-                NormalizedUri cached = cache != null && resolved != null ? cache.get(resolved) : null;
-                return cached != null ? cached : NormalizedUri.newNormalizedUri(resolved, false, true);
+                NormalizedUri cached = cache != null ? cache.get(uri) : null;
+                return cached != null ? cached : NormalizedUri.newNormalizedUri(uri, false, true);
             } catch (ResolveEndpointFailedException e) {
                 throw e;
             } catch (Exception e) {
