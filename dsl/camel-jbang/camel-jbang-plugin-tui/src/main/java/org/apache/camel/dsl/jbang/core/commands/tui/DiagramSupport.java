@@ -2200,6 +2200,10 @@ class DiagramSupport {
             if (externalMode == 2) {
                 TopologyHelper.expandExternalEdges(nodes, edges);
             }
+            if (!showErrors) {
+                // not shown, they are at the right of the other routes, and say that they are for errors
+                TopologyErrorFrame.mark(nodes, edges, errors, showDescription);
+            }
             // shown, the routes reached only on error are in the frame (whether utility routes are shown or not)
             TopologyErrorFrame.Taken frameRoutes = showErrors
                     ? TopologyErrorFrame.take(nodes, edges, errorOnly)

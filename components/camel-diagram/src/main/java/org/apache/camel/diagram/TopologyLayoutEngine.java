@@ -80,6 +80,94 @@ public class TopologyLayoutEngine {
         if (nodes.isEmpty()) {
             return new TopologyLayoutResult(Collections.emptyList(), Collections.emptyList(), 0, 0);
         }
+        Set<String> aside = onlyOnError(nodes, edges);
+        return aside.isEmpty() || aside.size() == nodes.size() ? layoutLayers(nodes, edges) : layoutAside(nodes, edges, aside);
+    }
+
+    /**
+     * The routes that are only reached on an error ({@link TopologyErrorFrame#mark}), and what only they send to.
+     */
+    private static Set<String> onlyOnError(List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> edges) {
+        Set<String> answer = new HashSet<>();
+        for (TopologyNodeInfo n : nodes) {
+            if (n.onError != null) {
+                answer.add(n.routeId);
+            }
+        }
+        if (answer.isEmpty()) {
+            return answer;
+        }
+        Map<String, Set<String>> callers = new HashMap<>();
+        for (TopologyEdgeInfo e : edges) {
+            if (!e.toRouteId.equals(e.fromRouteId)) {
+                callers.computeIfAbsent(e.toRouteId, k -> new HashSet<>()).add(e.fromRouteId);
+            }
+        }
+        boolean more = true;
+        while (more) {
+            more = false;
+            for (TopologyNodeInfo n : nodes) {
+                Set<String> from = callers.get(n.routeId);
+                if (from != null && answer.containsAll(from)) {
+                    more |= answer.add(n.routeId);
+                }
+            }
+        }
+        return answer;
+    }
+
+    /**
+     * Lays out the other routes as if there was no error handling, and then the routes that are only reached on an
+     * error at the right, from the first row of the routes: they do not move the other routes, the diagram gets wider
+     * when there is no room.
+     */
+    private TopologyLayoutResult layoutAside(
+            List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> edges, Set<String> aside) {
+        TopologyLayoutResult main = layoutLayers(
+                nodes.stream().filter(n -> !aside.contains(n.routeId)).toList(),
+                edges.stream().filter(e -> !aside.contains(e.fromRouteId) && !aside.contains(e.toRouteId)).toList());
+        TopologyLayoutResult side = layoutLayers(
+                nodes.stream().filter(n -> aside.contains(n.routeId)).toList(),
+                edges.stream().filter(e -> aside.contains(e.fromRouteId) && aside.contains(e.toRouteId)).toList());
+
+        // the rows of the diagram, by the layer
+        TreeMap<Integer, Integer> rows = new TreeMap<>();
+        main.nodes.forEach(n -> rows.put(n.layer, n.y));
+        int first = main.nodes.stream().filter(n -> !"external-in".equals(n.nodeType)).mapToInt(n -> n.layer).min().orElse(0);
+        int right = main.nodes.stream().mapToInt(n -> n.x + n.width).max().orElse(0);
+        int rowRight = main.nodes.stream().filter(n -> n.layer == first).mapToInt(n -> n.x + n.width).max().orElse(0);
+        int sideLeft = side.nodes.stream().mapToInt(n -> n.x).min().orElse(0);
+        int sideWidth = side.nodes.stream().mapToInt(n -> n.x + n.width).max().orElse(0) - sideLeft;
+        boolean oneRow = side.nodes.stream().allMatch(n -> n.layer == 0);
+        int left = oneRow ? Math.max(right - sideWidth, rowRight + 2 * H_GAP) : right + 2 * H_GAP;
+
+        List<TopologyLayoutNode> layoutNodes = new ArrayList<>(main.nodes);
+        side.nodes.stream().sorted(Comparator.comparingInt(n -> n.layer)).forEach(n -> {
+            n.x += left - sideLeft;
+            n.layer += first;
+            n.y = rows.computeIfAbsent(n.layer, l -> rows.lastEntry().getValue() + nodeHeight + V_GAP);
+            layoutNodes.add(n);
+        });
+
+        List<TopologyLayoutEdge> layoutEdges = new ArrayList<>(main.edges);
+        layoutEdges.addAll(side.edges);
+        Map<String, TopologyLayoutNode> byId = new HashMap<>();
+        layoutNodes.forEach(n -> byId.put(n.routeId, n));
+        for (TopologyEdgeInfo e : edges) {
+            TopologyLayoutNode from = byId.get(e.fromRouteId);
+            TopologyLayoutNode to = byId.get(e.toRouteId);
+            // a route for errors that sends to a route of the normal flow
+            if (from != null && to != null && aside.contains(e.fromRouteId) && !aside.contains(e.toRouteId)) {
+                layoutEdges.add(new TopologyLayoutEdge(
+                        from, to, e.endpoint, e.connectionType, from.layer >= to.layer, false, e.reply));
+            }
+        }
+        int totalWidth = layoutNodes.stream().mapToInt(n -> n.x + n.width).max().orElse(0) + PADDING;
+        int totalHeight = layoutNodes.stream().mapToInt(n -> n.y + n.height).max().orElse(0) + PADDING;
+        return new TopologyLayoutResult(layoutNodes, layoutEdges, totalWidth, totalHeight);
+    }
+
+    private TopologyLayoutResult layoutLayers(List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> edges) {
 
         // Separate external nodes from route nodes
         List<TopologyNodeInfo> externalInNodes = new ArrayList<>();
@@ -448,6 +536,7 @@ public class TopologyLayoutEngine {
                         routeId, info.description, info.from, info.nodeType, info.connectionType,
                         x, cumulativeY, nodeWidth, nodeHeight, layerIdx);
                 ln.fromScheme = info.fromScheme;
+                ln.onError = info.onError;
                 ln.exchangesTotal = info.exchangesTotal;
                 ln.exchangesFailed = info.exchangesFailed;
                 layoutNodes.put(routeId, ln);
@@ -472,6 +561,8 @@ public class TopologyLayoutEngine {
         public String fromScheme;
         public String nodeType;
         public String connectionType;
+        // for a route that is only reached on an error: from which routes, else null (see TopologyErrorFrame.mark)
+        public String onError;
         public long exchangesTotal;
         public long exchangesFailed;
     }
@@ -505,11 +596,13 @@ public class TopologyLayoutEngine {
         public final String connectionType;
         // the scheme of from, also when that is a property placeholder; null when it is not known
         public String fromScheme;
+        // for a route that is only reached on an error: from which routes, else null
+        public String onError;
         public int x;
         public int y;
         public int width;
         public int height;
-        public final int layer;
+        public int layer;
         public long exchangesTotal;
         public long exchangesFailed;
 

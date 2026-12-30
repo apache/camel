@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 
 import dev.tamboui.buffer.Buffer;
 import dev.tamboui.layout.Rect;
@@ -47,6 +48,8 @@ public class TopologyDiagramWidget implements Widget {
     private static final int MIN_BOX_WIDTH = 16;
     private static final int X_DIVISOR = 15;
     private static final int MAX_WRAP_LINES = 3;
+    // a route that is only reached on an error, when the error handling is not shown in its frame
+    private static final String ERROR_MARK = "! ";
     private static final String AI_MARK = "\u2726 ";
     /**
      * The node type of the box of the error handling in the architecture view (CAMEL-25466): drawn dashed, as are the
@@ -209,10 +212,11 @@ public class TopologyDiagramWidget implements Widget {
             lines = new ArrayList<>(label);
             aiLines = ai != null ? lines.size() : 0;
             idLine = lines.size();
-            lines.add(node.routeId);
+            // that it is only reached on an error says more than its id
+            lines.add(node.onError != null ? ERROR_MARK + node.onError : node.routeId);
         }
         if (!ext && !showDescription) {
-            String line2 = "(" + node.from + ")";
+            String line2 = node.onError != null ? ERROR_MARK + node.onError : "(" + node.from + ")";
             List<String> fromLines = wrapText(line2, boxWidth - 4);
             if (tag != null) {
                 // room for the group: the endpoint on one line, no spacer
@@ -392,6 +396,7 @@ public class TopologyDiagramWidget implements Widget {
         }
         Map<TopologyLayoutNode, List<String>> answer = new java.util.LinkedHashMap<>();
         errorLabels = answer;
+        UnaryOperator<String> names = TopologyErrorFrame.namesOf(layout.nodes, showDescription);
         if (errorLayer == null) {
             return answer;
         }
@@ -399,7 +404,7 @@ public class TopologyDiagramWidget implements Widget {
             if (!inFrame(node)) {
                 continue;
             }
-            answer.put(node, errorLayer.lines(node.routeId, TopologyErrorFrame.LineStyle.UNICODE));
+            answer.put(node, errorLayer.lines(node.routeId, TopologyErrorFrame.LineStyle.UNICODE, names));
         }
         return answer;
     }
@@ -460,7 +465,7 @@ public class TopologyDiagramWidget implements Widget {
             tagLine = -1;
         } else if (density == RouteDensity.COMPACT) {
             // one line: the label (or the route id), the count goes in the border; the colour of the border is the group
-            lines = List.of(lines.get(0));
+            lines = List.of(node.onError != null ? ERROR_MARK + lines.get(0) : lines.get(0));
             aiLines = Math.min(aiLines, 1);
             idLine = idLine == 0 ? 0 : -1;
             tagLine = -1;
@@ -480,6 +485,8 @@ public class TopologyDiagramWidget implements Widget {
         if (highlighted) {
             Color hlColor = highlightFailed ? highlightFailColor() : highlightOkColor();
             borderStyle = Style.EMPTY.fg(hlColor).bold();
+        } else if (node.onError != null) {
+            borderStyle = errorStyle();
         } else if (!ext && groupColors.containsKey(node.routeId)) {
             // the colour of the route's group, when groups are shown
             borderStyle = Style.EMPTY.fg(groupColors.get(node.routeId));
@@ -584,6 +591,8 @@ public class TopologyDiagramWidget implements Widget {
         Style markStyle;
         if (highlighted) {
             markStyle = Style.EMPTY.fg(highlightFailed ? highlightFailColor() : highlightOkColor()).bold();
+        } else if (node.onError != null) {
+            markStyle = errorStyle().bold();
         } else if (!ext && groupColors.containsKey(node.routeId)) {
             markStyle = Style.EMPTY.fg(groupColors.get(node.routeId)).bold();
         } else {
@@ -593,7 +602,8 @@ public class TopologyDiagramWidget implements Widget {
         String label = bareLabel(own != null ? own.get(0).text() : text.lines().get(0), count);
         Style labelStyle = own != null ? own.get(0).style()
                 : ext ? dashedBorderStyle() : text.aiLines() > 0 ? aiStyle : highlighted ? markStyle : routeIdStyle();
-        writeText(buffer, area, row, col + 1, ext ? "\u25cc" : "\u25cf", style(markStyle, selected));
+        writeText(buffer, area, row, col + 1, ext ? "\u25cc" : node.onError != null ? "!" : "\u25cf",
+                style(markStyle, selected));
         if (selected) {
             setChar(buffer, area, row, col + 2, ' ', selectionStyle());
         }

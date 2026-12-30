@@ -147,6 +147,20 @@ class TopologyErrorLayerTest {
     }
 
     @Test
+    void withoutTheLayerAnErrorRouteIsAtTheSideWithAMark() {
+        TopologyLayoutEngine engine = new TopologyLayoutEngine();
+        List<TopologyNodeInfo> nodes = List.of(
+                node("checkout", "file:orders"), node("payment-provider", "direct:charge"), node("parked", "direct:parked"));
+        TopologyErrorFrame.mark(nodes, List.of(charge), errors, false);
+
+        String screen = render(engine.layout(nodes, List.of(charge)), engine.getNodeWidth(), null);
+
+        // on the row of the first route
+        assertThat(screen.lines().filter(l -> l.contains("checkout")).findFirst().orElseThrow()).contains("parked");
+        assertThat(screen).contains("! on error, from").doesNotContain("(direct:parked)");
+    }
+
+    @Test
     void theRouteViewSplitsTheOnExceptionClausesFromTheHappyPath() {
         RouteDiagramLayoutEngine.RouteInfo route = new RouteDiagramLayoutEngine.RouteInfo();
         route.routeId = "checkout";

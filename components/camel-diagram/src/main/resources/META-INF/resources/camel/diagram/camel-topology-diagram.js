@@ -217,7 +217,80 @@ function minimizeCrossings(layerGroups, orders, successors, predecessors, extInL
     }
 }
 
+/** The routes that are only reached on an error (onError), and what only they send to. */
+function onlyOnError(nodes, edges) {
+    const answer = new Set(nodes.filter(n => n.onError).map(n => n.routeId));
+    if (!answer.size) return answer;
+    const callers = new Map();
+    for (const e of edges) {
+        if (e.toRouteId === e.fromRouteId) continue;
+        if (!callers.has(e.toRouteId)) callers.set(e.toRouteId, new Set());
+        callers.get(e.toRouteId).add(e.fromRouteId);
+    }
+    let more = true;
+    while (more) {
+        more = false;
+        for (const n of nodes) {
+            const from = callers.get(n.routeId);
+            if (from && !answer.has(n.routeId) && [...from].every(id => answer.has(id))) {
+                answer.add(n.routeId);
+                more = true;
+            }
+        }
+    }
+    return answer;
+}
+
 function layoutTopology(nodes, edges) {
+    const aside = onlyOnError(nodes, edges);
+    return aside.size === 0 || aside.size === nodes.length
+        ? layoutLayers(nodes, edges) : layoutAside(nodes, edges, aside);
+}
+
+/**
+ * Lays out the other routes as if there was no error handling, and then the routes that are only reached on an error at
+ * the right, from the first row of the routes: they do not move the other routes.
+ */
+function layoutAside(nodes, edges, aside) {
+    const main = layoutLayers(nodes.filter(n => !aside.has(n.routeId)),
+        edges.filter(e => !aside.has(e.fromRouteId) && !aside.has(e.toRouteId)));
+    const side = layoutLayers(nodes.filter(n => aside.has(n.routeId)),
+        edges.filter(e => aside.has(e.fromRouteId) && aside.has(e.toRouteId)));
+
+    const rows = new Map(main.layoutNodes.map(n => [n.layer, n.y]));
+    const routes = main.layoutNodes.filter(n => n.nodeType !== 'external-in');
+    const first = routes.length ? Math.min(...routes.map(n => n.layer)) : 0;
+    const rightOf = list => Math.max(0, ...list.map(n => n.x + NODE_W));
+    const sideLeft = Math.min(...side.layoutNodes.map(n => n.x));
+    const oneRow = side.layoutNodes.every(n => n.layer === 0);
+    const left = oneRow
+        ? Math.max(rightOf(main.layoutNodes) - (rightOf(side.layoutNodes) - sideLeft),
+            rightOf(main.layoutNodes.filter(n => n.layer === first)) + 2 * H_GAP)
+        : rightOf(main.layoutNodes) + 2 * H_GAP;
+    for (const n of [...side.layoutNodes].sort((a, b) => a.layer - b.layer)) {
+        n.x += left - sideLeft;
+        n.layer += first;
+        if (!rows.has(n.layer)) rows.set(n.layer, Math.max(...rows.values()) + NODE_H + V_GAP);
+        n.y = rows.get(n.layer);
+    }
+
+    const layoutNodes = [...main.layoutNodes, ...side.layoutNodes];
+    const layoutEdges = [...main.layoutEdges, ...side.layoutEdges];
+    const byId = new Map(layoutNodes.map(n => [n.routeId, n]));
+    for (const e of edges) {
+        // a route for errors that sends to a route of the normal flow
+        const from = byId.get(e.fromRouteId), to = byId.get(e.toRouteId);
+        if (from && to && aside.has(e.fromRouteId) && !aside.has(e.toRouteId)) {
+            layoutEdges.push({ from, to, endpoint: e.endpoint, connectionType: e.connectionType,
+                backEdge: from.layer >= to.layer, selfLoop: false });
+        }
+    }
+    const totalWidth = rightOf(layoutNodes) + PADDING;
+    const totalHeight = Math.max(...layoutNodes.map(n => n.y + NODE_H)) + PADDING;
+    return { layoutNodes, layoutEdges, totalWidth, totalHeight };
+}
+
+function layoutLayers(nodes, edges) {
     if (!nodes.length) return { layoutNodes: [], layoutEdges: [], totalWidth: 0, totalHeight: 0 };
 
     const extInNodes = [], extOutNodes = [], routeNodes = [];
@@ -292,6 +365,8 @@ function layoutTopology(nodes, edges) {
                 description: info.description,
                 from: info.from,
                 fromScheme: info.fromScheme,
+                onError: info.onError,
+                onErrorLines: info.onErrorLines,
                 nodeType: info.nodeType,
                 connectionType: info.connectionType,
                 x: startX + i * (NODE_W + H_GAP),
@@ -328,8 +403,6 @@ function layoutTopology(nodes, edges) {
 }
 
 // ─── Error handling (ported from TopologyErrorFrame.java) ───────────────────
-
-const LINE_H = 16;
 
 /** The routes reached only on error: a target of an error path that no route calls. */
 function errorOnlyRoutes(calls, errors) {
@@ -396,8 +469,22 @@ function errorPathLabel(e) {
     return `${how}, ${what}`;
 }
 
-/** The lines under a route of the frame: where its failures come from, one line per route that sends there. */
-function frameLines(routeId, errors) {
+/** Marks the routes that are only reached on an error, with where their failures come from. */
+function markErrorRoutes(nodes, calls, errors) {
+    const errorOnly = errorOnlyRoutes(calls, errors);
+    const names = new Map(nodes.map(n => [n.routeId, n.description || n.routeId]));
+    for (const n of nodes) {
+        if (!errorOnly.has(n.routeId)) continue;
+        const from = [...new Set(errors.filter(e => e.toRouteId === n.routeId && e.fromRouteId !== n.routeId)
+            .map(e => e.fromRouteId))];
+        n.onError = from.length === 0 ? 'on error'
+            : from.length === 1 ? `on error, from ${names.get(from[0]) ?? from[0]}` : `on error, from ${from.length} routes`;
+        n.onErrorLines = errorLines(n.routeId, errors);
+    }
+}
+
+/** Where the failures of a route come from and how they are handled, one line per route that sends there. */
+function errorLines(routeId, errors) {
     const bySource = new Map();
     const seen = new Set();
     for (const e of errors) {
@@ -423,6 +510,8 @@ function frameNode(info, x, y) {
         description: info.description,
         from: info.from,
         fromScheme: info.fromScheme,
+        onError: info.onError,
+        onErrorLines: info.onErrorLines,
         nodeType: info.nodeType,
         connectionType: info.connectionType,
         x, y,
@@ -435,36 +524,26 @@ function frameNode(info, x, y) {
 }
 
 /**
- * Places the routes reached only on error in a row below the other routes, with their lines under them, and the
- * external systems only they use below that, under their route.
+ * Places the routes reached only on error in a row below the other routes, and the external systems only they use below
+ * that, under their route.
  */
-function placeErrorFrame(taken, errors, happyWidth, happyHeight, fontFamily) {
+function placeErrorFrame(taken, happyWidth, happyHeight) {
     const top = happyHeight + 12;
     const boxesY = top + 30;
-    const step = NODE_W + NODE_W / 2;
+    const step = NODE_W + H_GAP;
     const nodes = [];
-    const lines = [];
     const byId = new Map();
     let x = PADDING;
-    let maxLines = 0;
     let width = happyWidth;
     for (const info of taken.routes) {
         const n = frameNode(info, x, boxesY);
         nodes.push(n);
         byId.set(info.routeId, n);
-        const texts = frameLines(info.routeId, errors);
-        maxLines = Math.max(maxLines, texts.length);
-        texts.forEach((text, i) => {
-            const w = measureWidth(text, 11, fontFamily) ?? text.length * 6.5;
-            lines.push({ x, y: boxesY + NODE_H + LINE_H * (i + 1), text, width: w });
-            width = Math.max(width, x + w + PADDING);
-        });
         width = Math.max(width, x + NODE_W + PADDING);
         x += step;
     }
-    let bottom = boxesY + NODE_H + LINE_H * (maxLines + 1);
-    // below the lines of their route, the arrow from the route passing behind them
-    const externalsY = boxesY + NODE_H + LINE_H * maxLines + 40;
+    let bottom = boxesY + NODE_H + 16;
+    const externalsY = boxesY + NODE_H + V_GAP;
     for (const [routeId, list] of taken.externals.byRoute) {
         const route = byId.get(routeId);
         if (!route) continue;
@@ -485,7 +564,7 @@ function placeErrorFrame(taken, errors, happyWidth, happyHeight, fontFamily) {
             edges.push({ from, to, endpoint: e.endpoint, connectionType: e.connectionType, backEdge: false, selfLoop: false });
         }
     }
-    return { top, nodes, edges, lines, bottom, width, height: bottom + 12 };
+    return { top, nodes, edges, bottom, width, height: bottom + 12 };
 }
 
 // ─── Web component ──────────────────────────────────────────────────────────
@@ -574,6 +653,7 @@ const ICONS = {
     layers:    '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
     'message-square': '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     mail:      '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+    'alert-triangle': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
     folder:    '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
     globe:     '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
     database:  '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
@@ -648,12 +728,12 @@ function nodeColor(nodeType) {
  *   external  - include external endpoint nodes (default: true)
  *   interlink - show intermediary nodes for routes connected via shared externals (default: true)
  *   errors    - "true" draws the routes reached only on error (such as the target of a dead letter channel) in a
- *               frame below the other routes, with where their failures come from and the external systems only
- *               they use (default: false)
+ *               frame below the other routes, with the external systems only they use; otherwise they are at the
+ *               right of the other routes (default: false)
  *
  * CSS custom properties (all optional):
  *   --ctd-bg, --ctd-node-bg, --ctd-fg, --ctd-edge, --ctd-font, --ctd-font-size
- *   --ctd-color-route, --ctd-color-trigger, --ctd-color-external
+ *   --ctd-color-route, --ctd-color-trigger, --ctd-color-external, --ctd-color-warning
  *
  * @since 4.21
  */
@@ -809,6 +889,7 @@ class CamelTopologyDiagram extends HTMLElement {
         }
 
         // the routes reached only on error go into a frame below the others, with the external systems only they use
+        markErrorRoutes(nodes, edges, errors);
         const taken = this.#errors ? takeErrorRoutes(nodes, edges, errors) : null;
         const { layoutNodes, layoutEdges, totalWidth, totalHeight } = layoutTopology(nodes, edges);
         if (!layoutNodes.length && !taken?.routes.length) return '<p class="loading">No routes</p>';
@@ -816,11 +897,10 @@ class CamelTopologyDiagram extends HTMLElement {
         let edgeSvg = layoutEdges.map(e => this.#edgeHTML(e)).join('');
         let nodeSvg = layoutNodes.map(n => this.#nodeHTML(n, fontFamily)).join('');
         let frameSvg = '';
-        let lineSvg = '';
         let width = totalWidth;
         let height = totalHeight;
         if (taken?.routes.length) {
-            const frame = placeErrorFrame(taken, errors, totalWidth, totalHeight, fontFamily);
+            const frame = placeErrorFrame(taken, totalWidth, totalHeight);
             width = Math.max(width, frame.width);
             height = frame.height;
             const title = 'Error handling';
@@ -832,14 +912,11 @@ class CamelTopologyDiagram extends HTMLElement {
       <text x="${PADDING + 4}" y="${frame.top + 4}" font-size="11" font-weight="600" fill="currentColor">${title}</text>`;
             edgeSvg += frame.edges.map(e => this.#edgeHTML(e)).join('');
             nodeSvg += frame.nodes.map(n => this.#nodeHTML(n, fontFamily)).join('');
-            lineSvg = frame.lines.map(l => `
-      <rect x="${l.x}" y="${l.y - 11}" width="${l.width}" height="${LINE_H - 1}" fill="var(--ctd-node-bg, #ffffff)"/>
-      <text x="${l.x}" y="${l.y}" font-size="11" fill="currentColor">${esc(l.text)}</text>`).join('');
         }
 
         return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"
                      aria-label="Route topology diagram">
-            ${frameSvg}${edgeSvg}${nodeSvg}${lineSvg}
+            ${frameSvg}${edgeSvg}${nodeSvg}
         </svg>`;
     }
 
@@ -854,9 +931,11 @@ class CamelTopologyDiagram extends HTMLElement {
         const toTy = edge.to.y;
         const endY = toTy - ARROW_SIZE / 2;
 
+        // a line that passes a row bends right below its start, as it would else pass behind the box below that
+        const bendY = toTy - fromBy > BAND_GAP ? fromBy + V_GAP / 2 : (fromBy + toTy) / 2;
         const path = fromCx === toCx
             ? `M${fromCx},${fromBy} L${toCx},${endY}`
-            : `M${fromCx},${fromBy} L${fromCx},${(fromBy + toTy) / 2} L${toCx},${(fromBy + toTy) / 2} L${toCx},${endY}`;
+            : `M${fromCx},${fromBy} L${fromCx},${bendY} L${toCx},${bendY} L${toCx},${endY}`;
 
         return `
       <path d="${path}" fill="none"
@@ -869,7 +948,7 @@ class CamelTopologyDiagram extends HTMLElement {
 
     #nodeHTML(node, fontFamily) {
         const ext = isExternal(node.nodeType);
-        const fill = nodeColor(node.nodeType);
+        const fill = node.onError ? 'var(--ctd-color-warning, #d4a72c)' : nodeColor(node.nodeType);
         const dashAttr = ext ? ' stroke-dasharray="4 3"' : '';
 
         const stat = this.#metric && node.exchangesTotal > 0
@@ -889,16 +968,19 @@ class CamelTopologyDiagram extends HTMLElement {
         // an external system with a description has its protocol below it, as the uri is not in the box
         const describedExt = ext && !!node.description;
         const subLabel = describedExt && node.fromScheme ? fitText(node.fromScheme, NODE_W - 38, 9, false, fontFamily)
+            : node.onError ? fitText(node.onError, NODE_W - 38, 9, false, fontFamily)
             : ext ? null : fitText(node.from, NODE_W - 38, 9, true, fontFamily);
 
         // Only attach a hover tooltip when text was actually trimmed (the label ends with the ellipsis, or the
         // parenthesised sub-label ends with one). Show the full description and the full from-uri.
         // An external system with a description always has one, as its uri is not in the box.
-        const trimmed = describedExt || label.endsWith('…') || (!!subLabel && subLabel.endsWith('…)'));
+        // A route for errors has where they come from.
+        const trimmed = describedExt || !!node.onError || label.endsWith('…') || (!!subLabel && subLabel.endsWith('…)'));
         let titleText = trimmed ? (fullLabel ?? '') : null;
         if (titleText != null && (!ext || describedExt) && node.from) {
             titleText += `\n(${node.from})`;
         }
+        if (node.onErrorLines) titleText += `\n${node.onErrorLines.join('\n')}`;
         const title = titleText != null ? `<title>${esc(titleText)}</title>` : '';
 
         const textX = node.x + 30;
@@ -940,7 +1022,7 @@ class CamelTopologyDiagram extends HTMLElement {
         <g transform="translate(${node.x + 10},${node.y + (NODE_H - 14) / 2}) scale(0.5833)"
               fill="none" stroke="${fill}" stroke-width="2.4"
               stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
-          ${iconFor(node.nodeType, node.fromScheme)}
+          ${node.onError ? ICONS['alert-triangle'] : iconFor(node.nodeType, node.fromScheme)}
         </g>
       </g>`;
     }
