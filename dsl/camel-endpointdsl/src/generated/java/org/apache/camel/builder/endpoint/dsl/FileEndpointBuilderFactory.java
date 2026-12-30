@@ -4348,8 +4348,8 @@ public interface FileEndpointBuilderFactory {
         /**
          * The last modified time of the file, in milliseconds since the epoch
          * (1970-01-01T00:00:00Z). With the keepLastModified option, the
-         * producer sets this time (a Long or a java.util.Date) on the file it
-         * writes.
+         * producer sets this time (a `Long` or a `java.util.Date`) on the file
+         * it writes.
          * 
          * The option is a: {@code long} type.
          * 
@@ -4362,8 +4362,8 @@ public interface FileEndpointBuilderFactory {
         }
         /**
          * The last modified time of the consumed file, in milliseconds since
-         * the epoch: the same value as CamelFileLastModified. Only set when the
-         * last modified time is known.
+         * the epoch: the same value as `CamelFileLastModified`. Only set when
+         * the last modified time is known.
          * 
          * The option is a: {@code long} type.
          * 
@@ -4405,11 +4405,11 @@ public interface FileEndpointBuilderFactory {
          * Consumer: the name of the consumed file, relative to the starting
          * directory (with the flatten option, only the file name). Producer:
          * the name of the file to write, relative to the starting directory; it
-         * can be a String, which is used as is (not evaluated as an
-         * expression), or an Expression, which is evaluated. The fileName
+         * can be a `String`, which is used as is (not evaluated as an
+         * expression), or an `Expression`, which is evaluated. The fileName
          * option takes precedence over this header, unless the header is an
-         * Expression. When neither is set, the producer uses the message ID as
-         * the file name.
+         * `Expression`. When neither is set, the producer uses the message ID
+         * as the file name.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4422,8 +4422,8 @@ public interface FileEndpointBuilderFactory {
         }
         /**
          * The name of the consumed file, relative to the starting directory.
-         * Unlike CamelFileName, it keeps this value when the route or the
-         * flatten option changes CamelFileName.
+         * Unlike `CamelFileName`, it keeps this value when the route or the
+         * flatten option changes `CamelFileName`.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4460,8 +4460,8 @@ public interface FileEndpointBuilderFactory {
             return "CamelFileAbsolutePath";
         }
         /**
-         * The file attributes read with the extendedAttributes option, as a Map
-         * keyed by view:name, such as posix:owner.
+         * The file attributes read with the extendedAttributes option, as a
+         * `Map` keyed by view:name, such as posix:owner.
          * 
          * The option is a: {@code Map<String, Object>} type.
          * 
@@ -4541,12 +4541,12 @@ public interface FileEndpointBuilderFactory {
             return "CamelFileNameProduced";
         }
         /**
-         * The name of the file to write, used instead of CamelFileName for one
-         * write: the producer uses it as CamelFileName, then removes it after
-         * writing the file and restores the previous CamelFileName. It can be a
-         * String (or a value that converts to a String) or an Expression. When
-         * the fileName option is set, it still takes precedence, unless this
-         * header is an Expression.
+         * The name of the file to write, used instead of `CamelFileName` for
+         * one write: the producer uses it as `CamelFileName`, then removes it
+         * after writing the file and restores the previous `CamelFileName`. It
+         * can be a `String` (or a value that converts to a `String`) or an
+         * `Expression`. When the fileName option is set, it still takes
+         * precedence, unless this header is an `Expression`.
          * 
          * The option is a: {@code Object} type.
          * 
@@ -4559,7 +4559,7 @@ public interface FileEndpointBuilderFactory {
         }
         /**
          * The consumed file and the offset to resume reading it from, as an
-         * org.apache.camel.resume.Resumable. The offset is the one that the
+         * `org.apache.camel.resume.Resumable`. The offset is the one that the
          * resume strategy of the consumer has for the file, and is null when
          * there is none.
          * 

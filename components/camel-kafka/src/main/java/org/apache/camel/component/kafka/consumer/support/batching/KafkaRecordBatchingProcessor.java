@@ -87,9 +87,9 @@ final class KafkaRecordBatchingProcessor extends KafkaRecordProcessor {
 
         /**
          * Commits the offset of the first record of the failed batch, for each partition, so the consumer polls again
-         * from it after it reconnects. Without a committed offset (a new consumer group, a partition added to the
-         * topic, or committed offsets that expired), the new Kafka consumer would use autoOffsetReset instead, and with
-         * latest (the default) skip the failed batch and the records after it. When an earlier batch of the partition
+         * from it after it seeks back. Without a committed offset (a new consumer group, a partition added to the
+         * topic, or committed offsets that expired), the consumer would use autoOffsetReset instead, and with latest
+         * (the default) skip the failed batch and the records after it. When an earlier batch of the partition
          * completed, this offset is already committed, so the commit does not move the committed offset back.
          */
         private void commitFirstOffsets() {
@@ -100,7 +100,7 @@ final class KafkaRecordBatchingProcessor extends KafkaRecordProcessor {
                 } catch (WakeupException | InterruptException e) {
                     throw e;
                 } catch (KafkaException e) {
-                    // break out anyway: the new Kafka consumer polls again from the last committed offset
+                    // break out anyway: the same Kafka consumer seeks back and polls again from the last committed offset
                     exceptionHandler.handleException(
                             "Error committing the offset of the failed batch on partition " + entry.getKey()
                                                      + ". The consumer polls again from the last committed offset.",
@@ -121,7 +121,7 @@ final class KafkaRecordBatchingProcessor extends KafkaRecordProcessor {
             if (cause != null) {
                 // Check if breakOnFirstError should be applied
                 if (configuration.isBreakOnFirstError()) {
-                    // Do not commit the failed batch: the consumer reconnects and polls again from the first record
+                    // Do not commit the failed batch: the consumer seeks back and polls again from the first record
                     // of the batch, so the batch is consumed again, as a failed record in streaming mode. Committing
                     // the offsets of the batch here would drop all its records, also those that were not processed.
                     if (LOG.isWarnEnabled()) {
@@ -371,21 +371,9 @@ final class KafkaRecordBatchingProcessor extends KafkaRecordProcessor {
         }
         if (exchange.getException() != null) {
             // For auto-commit mode with breakOnFirstError, we let the CommitSynchronization handle the commit
-            // but we need to return the appropriate ProcessingResult to trigger reconnection
+            // but we need to return the appropriate ProcessingResult to trigger the seek-back
             if (configuration.isBreakOnFirstError()) {
-                // Find the first exchange with data to provide context for the ProcessingResult
-                Exchange firstExchange = exchanges.isEmpty() ? null : exchanges.get(0);
-                if (firstExchange != null) {
-                    Message message = firstExchange.getMessage();
-                    String topic = (String) message.getHeader(KafkaConstants.TOPIC);
-                    Integer partition = (Integer) message.getHeader(KafkaConstants.PARTITION);
-                    Long offset = (Long) message.getHeader(KafkaConstants.OFFSET);
-                    if (topic != null && partition != null && offset != null) {
-                        return new ProcessingResult(true, true, topic, partition, offset);
-                    }
-                }
-                // Fallback if no record info available
-                return new ProcessingResult(true, true);
+                return breakOnErrorResult(exchanges);
             }
             // If breakOnFirstError is not enabled, let the CommitSynchronization.onFailure() handle it normally
         }
@@ -406,22 +394,25 @@ final class KafkaRecordBatchingProcessor extends KafkaRecordProcessor {
             ExceptionHandler exceptionHandler = camelKafkaConsumer.getExceptionHandler();
             boolean breakOnErrorHit = processException(exchange, exceptionHandler);
             if (breakOnErrorHit) {
-                // Find the first exchange with data to provide context
-                Exchange firstExchange = exchanges.isEmpty() ? null : exchanges.get(0);
-                if (firstExchange != null) {
-                    Message message = firstExchange.getMessage();
-                    String topic = (String) message.getHeader(KafkaConstants.TOPIC);
-                    Integer partition = (Integer) message.getHeader(KafkaConstants.PARTITION);
-                    Long offset = (Long) message.getHeader(KafkaConstants.OFFSET);
-                    if (topic != null && partition != null && offset != null) {
-                        return new ProcessingResult(true, true, topic, partition, offset);
-                    }
-                }
-                // Fallback if no record info available
-                return new ProcessingResult(true, true);
+                return breakOnErrorResult(exchanges);
             }
         }
         return ProcessingResult.newUnprocessed();
+    }
+
+    private ProcessingResult breakOnErrorResult(List<Exchange> exchanges) {
+        Map<TopicPartition, Long> firstOffsets = computeBatchOffsets(exchanges, Math::min);
+        Exchange firstExchange = exchanges.isEmpty() ? null : exchanges.get(0);
+        if (firstExchange != null) {
+            Message message = firstExchange.getMessage();
+            String topic = (String) message.getHeader(KafkaConstants.TOPIC);
+            Integer partition = (Integer) message.getHeader(KafkaConstants.PARTITION);
+            Long offset = (Long) message.getHeader(KafkaConstants.OFFSET);
+            if (topic != null && partition != null && offset != null) {
+                return new ProcessingResult(true, true, topic, partition, offset, firstOffsets);
+            }
+        }
+        return new ProcessingResult(true, true, null, 0, 0, firstOffsets);
     }
 
     private boolean processException(Exchange exchange, ExceptionHandler exceptionHandler) {

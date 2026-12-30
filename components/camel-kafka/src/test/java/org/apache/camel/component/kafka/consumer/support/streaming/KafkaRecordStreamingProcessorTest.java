@@ -129,7 +129,7 @@ class KafkaRecordStreamingProcessorTest {
         ProcessingResult result = processExactlyOnce(exchange, true);
 
         assertNull(exchange.getException(), "the skipped record must not be reported as rolled back");
-        assertFalse(result.isBreakOnErrorHit(), "the consumer must not break (seek back and reconnect)");
+        assertFalse(result.isBreakOnErrorHit(), "the consumer must not break (seek back)");
         assertFalse(result.isFailed());
         verify(commitManager).recordOffset(topicPartition, 42L);
         verify(commitManager, never()).commit(any(TopicPartition.class));

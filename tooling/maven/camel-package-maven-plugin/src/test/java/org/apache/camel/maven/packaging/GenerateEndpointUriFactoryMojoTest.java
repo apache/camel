@@ -22,6 +22,7 @@ import java.util.Map;
 import org.apache.camel.tooling.model.ComponentModel;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -50,8 +51,51 @@ class GenerateEndpointUriFactoryMojoTest {
         assertTrue(source.contains("private static final String BASE = \"other:custom/path\";"), source);
     }
 
-    private String render(String scheme, String syntax, String alternativeSchemes) {
+    @Test
+    void listsTheExpressionOptionsThatOnlyTheProducerEvaluates() {
         ComponentModel model = new ComponentModel();
+        // the same option for the producer and the consumer, but only the producer evaluates it
+        ComponentModel.EndpointOptionModel parameters = expressionOption("parameters");
+        parameters.setMultiValue(true);
+        parameters.setPrefix("parameters.");
+        parameters.setSimpleExpressionProducerOnly(true);
+        model.addEndpointOption(parameters);
+        model.addEndpointOption(expressionOption("fileName"));
+
+        String source = render(model, "foo", "foo:bar", null);
+
+        assertTrue(source.contains(" expressionProps.add(\"parameters.\");"), source);
+        assertTrue(source.contains(" expressionProps.add(\"fileName\");"), source);
+        assertTrue(source.contains(" producerExpressionProps.add(\"parameters.\");"), source);
+        assertFalse(source.contains(" producerExpressionProps.add(\"fileName\");"), source);
+        assertTrue(source.contains("public Set<String> producerExpressionPropertyNames()"), source);
+    }
+
+    @Test
+    void doesNotListProducerExpressionOptionsWhenThereAreNone() {
+        ComponentModel model = new ComponentModel();
+        model.addEndpointOption(expressionOption("fileName"));
+
+        String source = render(model, "foo", "foo:bar", null);
+
+        assertTrue(source.contains("public Set<String> expressionPropertyNames()"), source);
+        assertFalse(source.contains("producerExpressionPropertyNames"), source);
+    }
+
+    private static ComponentModel.EndpointOptionModel expressionOption(String name) {
+        ComponentModel.EndpointOptionModel option = new ComponentModel.EndpointOptionModel();
+        option.setKind("parameter");
+        option.setName(name);
+        option.setJavaType("java.lang.String");
+        option.setSupportSimpleExpression(true);
+        return option;
+    }
+
+    private String render(String scheme, String syntax, String alternativeSchemes) {
+        return render(new ComponentModel(), scheme, syntax, alternativeSchemes);
+    }
+
+    private String render(ComponentModel model, String scheme, String syntax, String alternativeSchemes) {
         model.setScheme(scheme);
         model.setSyntax(syntax);
         model.setAlternativeSchemes(alternativeSchemes);

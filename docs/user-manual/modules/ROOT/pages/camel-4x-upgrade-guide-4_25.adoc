@@ -185,6 +185,11 @@ header for such an option need to write the expression in the uri instead.
   `fileName`, `filterFile`, `filterDirectory` and `idempotentKey` options still see the headers of the message being
   enriched. In the same way, with `pollEnrich` from `camel-google-storage`, `downloadFileName` is evaluated against
   each downloaded object.
+* The `parameters.` options of `camel-jpa` are an exception with `poll` and `pollEnrich`: only the producer evaluates
+  them, so with these EIPs they do not keep the text of the uri, but get the value that is computed from the message, as
+  before, and such an option that only comes up in the computed uri does not fail. Such an option is marked with
+  `simpleExpressionProducerOnly` in the component metadata, and is listed by the new
+  `EndpointUriFactory.producerExpressionPropertyNames()` method.
 * The options are those marked with `supportSimpleExpression` in the component metadata. They are now also listed by
   the new `EndpointUriFactory.expressionPropertyNames()` method, which the build generates for each component.
   `recipientList`, `routingSlip` and `dynamicRouter` are not changed.
@@ -313,8 +318,8 @@ endpoint once, now resolve it as `to` does. For them, these are the main changes
   EIPs left out such an option.
 * The builder can now resolve the property placeholders in the values of its options itself. So a property value such as
   `a+b` or `a%20b` can reach the endpoint as it is. Before, it could arrive as `a b`.
-* `enrich` and `enrichWith` now read the builder when Camel creates their processor. Before, they read it in the DSL
-  method, so a later change of the same builder object did not count.
+* `enrich`, `enrichWith`, `pollEnrich` and `pollEnrichWith` now read the builder when Camel creates their processor.
+  Before, they read it in the DSL method, so a later change of the same builder object did not count.
 
 A route can now fail where these EIPs left out an option before. An option with the value `null` can now stop the route
 from starting, as for `to` (CAMEL-28997). `enrich` can fail for each message when a file endpoint has
@@ -322,7 +327,7 @@ from starting, as for `to` (CAMEL-28997). `enrich` can fail for each message whe
 
 To leave out such an option as before, use a builder without it for these EIPs. For the third point, write `a b` into
 the property when the endpoint must still get `a b`. For the fourth point, do not change a builder after you pass it to
-`enrich` or `enrichWith`.
+`enrich`, `enrichWith`, `pollEnrich` or `pollEnrichWith`.
 
 === camel-core - global route configurations are replaced and removed
 
@@ -631,6 +636,21 @@ a list in parentheses or brackets for `in` and `!in`, such as `in ('DK', 'SE')`,
 with the values separated by commas, `is null` and `!is null`, and the words `and`, `or` and `not` for `&&`, `||`
 and `!`. The words are operators only in a predicate: in the name of a function, such as `${header.foo and bar}`,
 they are text, as before. `not in` is no longer deprecated.
+
+=== camel-core - simple language: arithmetic inside a function fails
+
+[.upgrade-impact-breaking]#Breaking#
+
+The simple language has no arithmetic operators (`+ - * / %`). Arithmetic inside the braces of a function gave a wrong
+value without an error, and now fails when the expression is created, with an error that says what to write:
+
+* `${header.x + 1}` read a header named `x + 1`, which gave `null`. The same goes for variables and exchange properties.
+* `${sum(1,2) + 1}` and `${sum(1,2)-1}` left out the text after the closing parenthesis, and gave `3`.
+
+Write `${sum(${header.x},1)}` to add, `${sum(${header.x},-1)}` to subtract, and use another language, such as `groovy`,
+for any other calculation. A header, variable or exchange property whose name has an operator in it, such as `x + 1`,
+`x+1` or `x++`, is read with brackets: `${header[x + 1]}`. A name with a minus, slash or percent sign without spaces, such as `item-1`,
+is read as before.
 
 === camel-core - simple language: method calls on message values use the value unchanged
 
@@ -954,6 +974,29 @@ it was `Serializable`). Convert the body first.
 The default `replace` and `delete(key, expected)` of `KeyValueRepository` now match a stored `null` with an expected
 `null`, as the stores that override them do, and the default `putIfAbsent` no longer replaces a stored `null`.
 
+=== camel-util - more values are shown as xxxxxx in a URI
+
+[.upgrade-impact-behavior]#Behavior change#
+
+Where Camel shows the URI of an endpoint, such as in the log, in JMX and in span attributes, these values are now shown
+as `xxxxxx`:
+
+* the options flagged secret that only an endpoint has: `pass` (`camel-pgevent`), `sharedKey` and `sig`
+  (`camel-azure-files`), `clientKeyData` (`camel-kubernetes`), `clientKey` (`camel-geocoder`), `appid`
+  (`camel-weather`), `account` (`camel-ftp`), `additionalHeader.*` and `hostedMcpTools` (`camel-openai`), `keyPair`
+  (`camel-ftp`, `camel-mina-sftp`), `plaintext` (`camel-alibaba-kms`) and `serviceKeys` (the Alibaba and Huawei Cloud
+  components);
+* the query parameters `Signature`, `sig`, `X-Amz-Signature`, `X-Amz-Credential` and `X-Goog-Signature` of a signed URL;
+* a secret option whose name is percent-encoded, such as `api%5Fkey`;
+* the whole value of a secret option set with `RAW{...}`, also when it has a `&`, where the brackets are
+  percent-encoded (`RAW%7B...%7D`), as they are in the URI of an endpoint;
+* the user of an `http` or `https` URL without a password, such as `https://user@host`.
+
+The names are matched as a whole and in the URI of any component, so the `account` option of `camel-cyberark-vault` and
+the `keyPair` option of `camel-pqc` are shown as `xxxxxx` too. The endpoints work as before. As the name of an endpoint
+MBean has the URI, adapt the tools that look up such an endpoint by its full JMX name. Adapt also the tests that find a
+step by its text with one of these options, such as `weaveByToString("to[pgevent:...?pass=xxxxxx]")`.
+
 === camel-xml-io - the data formats of <camel><dataFormats> are in the XML schema
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -1036,6 +1079,45 @@ The Camel CLI (`camel-kamelet-main`) no longer ships Spring Framework (`spring-c
 was only there for the Spring XML support. The Spring annotations for dependency injection (`@Component`,
 `@Autowired`, ...) are still downloaded on demand. Routes or beans that use other Spring classes must add the
 dependency, such as `camel.jbang.dependencies=org.springframework:spring-context:<version>`.
+
+=== camel-xml-jaxp - the SAX parser of XmlConverter refuses a DOCTYPE
+
+[.upgrade-impact-breaking]#Breaking#
+
+`XmlConverter.createSAXParserFactory()` now sets `http://apache.org/xml/features/disallow-doctype-decl` to `true`, as
+`createDocumentBuilderFactory()` already does. A document with a `<!DOCTYPE ...>` declaration, also one with only an
+internal DTD subset, is now refused when it is parsed through a `SAXSource` that Camel creates. Before, it was parsed
+without its external entities. Documents without a `DOCTYPE` are not affected.
+
+This affects:
+
+* the `xslt` component with a message body that Camel has to parse, such as a `String`, `byte[]`, `InputStream` or a
+  file, as in `from("file:inbox").to("xslt:transform.xsl")`. It fails with a `TransformerException`.
+* stream caching of a `SAXSource` without an `XMLReader` of your own. It fails with a `StreamCacheException`.
+* other conversions of a message body to `SAXSource`, when the source is parsed.
+
+The error message names the `disallow-doctype-decl` feature. If your application only gets trusted documents, a system
+property makes the SAX parser accept a `DOCTYPE` again in the whole JVM. Set it when you start the application. External
+entities are still not read:
+
+[source,text]
+----
+-Dorg.apache.camel.xmlconverter.saxParserFactory.feature:http://apache.org/xml/features/disallow-doctype-decl=false
+----
+
+The `org.apache.camel.xmlconverter.documentBuilderFactory.feature:` system properties are only for the DOM parser. If
+you already use one to accept a `DOCTYPE`, set both.
+
+To accept a `DOCTYPE` in a single route only, set the message body to a `SAXSource` with your own `XMLReader`, for
+example in a `Processor` before the `xslt` step. Camel uses that reader with its own features, so configure its access
+to external entities and DTDs yourself.
+
+These endpoints still accept a `DOCTYPE`, as before, and Camel still does not read the external entities of the
+document:
+
+* `xslt` with the `entityResolver` option. The resolver is not called for a body that Camel parses. To resolve external
+  entities with it, set the body to a `SAXSource` with your own `XMLReader`.
+* `xquery` with your own Saxon `Configuration`, when that `Configuration` accepts a `DOCTYPE`.
 
 === camel-yaml-dsl - a top-level errorHandler is for the routes of its own file
 
@@ -1255,6 +1337,19 @@ If a route relied on such a header on the message to authenticate to the remote 
 `apiKey` or `oauthProfile` on the endpoint instead. A custom `A2ASecuritySchemeHandler` now contributes only the
 credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header); other headers that it sets are
 not added to the request.
+
+=== camel-activemq, camel-activemq6 - useSingleConnection and usePooledConnection on an endpoint with credentials
+
+[.upgrade-impact-breaking]#Breaking#
+
+The options `useSingleConnection` and `usePooledConnection` in the URI of an endpoint, such as
+`activemq:queue:orders?useSingleConnection=true`, were ignored when `username` and `password` were set on the component
+or on the endpoint: the endpoint used the kind of connection that the component is configured with. They now take
+effect, as they already did without credentials. As before, they are not used when a `connectionFactory` is set.
+
+An endpoint that worked because the option was ignored can now fail: a consumer with a `clientId` and
+`useSingleConnection=true` cannot connect, and `usePooledConnection=true` needs the `org.messaginghub:pooled-jms` JAR
+on the classpath. Remove the option from the URI to keep the connection as it was.
 
 === camel-ai-tool - enum values are written in the type of the parameter
 
@@ -3989,12 +4084,18 @@ protected method `KafkaConsumerListener.seekConsumer()` is removed: a subclass t
 
 With `batching=true` and `breakOnFirstError=true`, and without manual commit, a failed batch was committed: the consumer
 reconnected after the batch, and the records of the failed batch were not consumed again. Now the failed batch is not
-committed: Camel commits the offset of its first record, so the consumer consumes the batch again after it reconnects,
+committed: Camel commits the offset of its first record, so the consumer consumes the batch again after it seeks back,
 as the documentation describes and as a failed record in streaming mode. All records of the batch are consumed again,
 also those that were processed before the error.
 
 A batch that always fails is now consumed again and again, and the consumer does not go past it. Handle such records in
 the route, for example send them to a dead letter topic, so the batch can complete.
+
+=== camel-kafka - breakOnFirstError seeks back instead of reconnecting
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `breakOnFirstError=true`, a failed record no longer closes the Kafka consumer and creates a new one. The same consumer seeks back to the last committed offset, waits `breakOnFirstErrorDelayMs` milliseconds (default 1000), and polls again. A partition with no committed offset is seeked to the first record of the poll, or to the first record of the failed batch when that batch started in an earlier poll. With `offsetRepository` or a resume strategy, the consumer seeks to the stored offset. If the seek-back cannot work out the position, the consumer reconnects. A partition with no committed offset then follows `autoOffsetReset`. The failed record is still consumed again, and a record that always fails is still retried. The consumer stays in the group, so a break does not trigger a rebalance. Set `breakOnFirstErrorDelayMs=0` to poll again at once. The delay must stay below `max.poll.interval.ms`.
 
 === camel-kafka - closing the consumer waits at most commitTimeoutMs
 
@@ -4005,14 +4106,20 @@ the 30 seconds that the Kafka client waits by default. The close makes the last 
 async commits of the consumer: when the broker is gone, the stop of each consumer now waits at most `commitTimeoutMs`.
 Set a higher `commitTimeoutMs` when the last commit needs more time.
 
-Only the stop is bounded: when the consumer reconnects (`pollOnError=RECONNECT` or `breakOnFirstError`) or terminates
-on an error, the Kafka consumer is closed with `close()` as before.
+Only the stop is bounded: when the consumer reconnects (`pollOnError=RECONNECT`) or terminates
+on an error, the Kafka consumer is closed with `close()` as before. `breakOnFirstError` no longer closes the consumer.
 
 The bounded close calls `close(CloseOptions)` of the Kafka consumer. A consumer that a custom `KafkaClientFactory`
 returns is closed with `close()` instead (without the bound) when it overrides `close()` but not `close(CloseOptions)`,
 such as a `KafkaConsumer` subclass that releases its own resources in `close()`, or when it does not implement
 `close(CloseOptions)`, such as a wrapper built against a Kafka client older than 4.1. Override `close(CloseOptions)` as
 well to have the stop of such a consumer bounded.
+
+=== camel-kafka - seekTo applies only on the first assignment of a partition
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `seekTo` option (`BEGINNING` or `END`) used to run on every partition assignment: when the consumer started, after a rebalance, and after a reconnect. `BEGINNING` then replayed the whole partition, and `END` skipped records. Now `seekTo` is applied when a partition is assigned after the route starts, until the first records of that partition have been polled. A later assignment of the same partition keeps the committed offset. If the partition moves to another consumer of the same route before that first poll, `seekTo` is applied again on the new owner.
 
 === camel-kafka - the records of an Iterable body use the partition, key and timestamp of the message
 

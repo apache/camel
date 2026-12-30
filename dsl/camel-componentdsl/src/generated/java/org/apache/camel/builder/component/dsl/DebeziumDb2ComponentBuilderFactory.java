@@ -1820,8 +1820,8 @@ public interface DebeziumDb2ComponentBuilderFactory {
         
         /**
          * Controls how the connector holds locks on tables while performing the
-         * schema snapshot when snapshot.isolation.mode is REPEATABLE_READ or
-         * EXCLUSIVE. The 'exclusive' which means the connector will hold a
+         * schema snapshot when `snapshot.isolation.mode` is `REPEATABLE_READ`
+         * or `EXCLUSIVE`. The 'exclusive' which means the connector will hold a
          * table lock for exclusive table access for just the initial portion of
          * the snapshot while the database schemas and other metadata are being
          * read. The remaining work in a snapshot involves selecting all rows
@@ -2052,10 +2052,10 @@ public interface DebeziumDb2ComponentBuilderFactory {
         
         /**
          * Controls the order in which tables are processed in the initial
-         * snapshot. A descending value will order the tables by row count
-         * descending. A ascending value will order the tables by row count
-         * ascending. A value of disabled (the default) will disable ordering by
-         * row count.
+         * snapshot. A `descending` value will order the tables by row count
+         * descending. A `ascending` value will order the tables by row count
+         * ascending. A value of `disabled` (the default) will disable ordering
+         * by row count.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

@@ -386,6 +386,9 @@ class ToolRegistryTest {
         List<String> http = ToolRegistry.httpTools().stream().map(ToolDescriptor::name).toList();
         List<String> all = ToolRegistry.allTools().stream().map(ToolDescriptor::name).toList();
         List<String> left = all.stream().filter(n -> !http.contains(n)).toList();
+        // the recording writes real messages to files, and nobody is asked: not over HTTP, nor the replay of it
+        left = left.stream().filter(n -> !n.equals("record_messages") && !n.equals("replay_messages")).toList();
+        assertEquals(all.size() - http.size() - 2, left.size());
         // only the chaos tools that change the rules, the check (the integration parses the rule) and what to try (an
         // action of the CLI connector) stay off HTTP; the other tools keep what they offered
         assertEquals(List.of("chaos_add", "chaos_check", "chaos_suggest", "chaos_load", "chaos_change", "chaos_remove",

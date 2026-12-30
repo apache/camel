@@ -93,6 +93,7 @@ public class XmlConverter {
     public static final String OUTPUT_PROPERTIES_PREFIX = "org.apache.camel.xmlconverter.output.";
     public static final String DOCUMENT_BUILDER_FACTORY_FEATURE
             = "org.apache.camel.xmlconverter.documentBuilderFactory.feature";
+    public static final String SAX_PARSER_FACTORY_FEATURE = "org.apache.camel.xmlconverter.saxParserFactory.feature";
     public static final String defaultCharset = ObjectHelper.getSystemProperty(Exchange.DEFAULT_CHARSET_PROPERTY, "UTF-8");
 
     private static final String JDK_FALLBACK_TRANSFORMER_FACTORY
@@ -1005,6 +1006,26 @@ public class XmlConverter {
 
     }
 
+    protected void setupFeatures(SAXParserFactory factory) {
+        String prefix = SAX_PARSER_FACTORY_FEATURE + ":";
+        // the names are a copy, so this is safe in case of concurrency
+        for (String key : System.getProperties().stringPropertyNames()) {
+            // read the value once, and skip a property that was cleared in the meantime
+            String property = key.startsWith(prefix) ? System.getProperty(key) : null;
+            if (property != null) {
+                String uri = key.substring(prefix.length());
+                boolean value = Boolean.parseBoolean(property);
+                try {
+                    factory.setFeature(uri, value);
+                    LOG.info("SAXParserFactory has been set with feature {} value {}.", uri, value);
+                } catch (Exception e) {
+                    LOG.warn("SAXParserFactory doesn't support the feature {} with value {}, due to {}.", uri, value,
+                            e.getMessage(), e);
+                }
+            }
+        }
+    }
+
     public DocumentBuilderFactory getDocumentBuilderFactory(Exchange exchange) {
         DocumentBuilderFactory answer = null;
         if (exchange != null) {
@@ -1215,6 +1236,13 @@ public class XmlConverter {
                     XMLConstants.FEATURE_SECURE_PROCESSING, "true", e.getMessage());
         }
         try {
+            // disable DOCTYPE declaration
+            sfactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        } catch (Exception e) {
+            LOG.warn("SAXParser doesn't support the feature {} with value {}, due to {}.",
+                    "http://apache.org/xml/features/disallow-doctype-decl", true, e.getMessage());
+        }
+        try {
             sfactory.setFeature("http://xml.org/sax/features/external-general-entities", false);
         } catch (Exception e) {
             LOG.warn("SAXParser doesn't support the feature {} with value {}, due to {}.",
@@ -1233,6 +1261,8 @@ public class XmlConverter {
                     "http://apache.org/xml/features/nonvalidating/load-external-dtd", false, e.getMessage());
         }
         sfactory.setNamespaceAware(true);
+        // setup the feature from the system property
+        setupFeatures(sfactory);
         return sfactory;
     }
 

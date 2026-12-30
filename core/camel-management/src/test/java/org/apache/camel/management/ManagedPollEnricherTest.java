@@ -16,13 +16,19 @@
  */
 package org.apache.camel.management;
 
+import java.util.Map;
+
 import javax.management.MBeanServer;
 import javax.management.ObjectName;
 import javax.management.openmbean.TabularData;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.Endpoint;
+import org.apache.camel.Expression;
 import org.apache.camel.ManagementStatisticsLevel;
+import org.apache.camel.NoSuchEndpointException;
 import org.apache.camel.ServiceStatus;
+import org.apache.camel.builder.EndpointConsumerBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
@@ -86,6 +92,63 @@ public class ManagedPollEnricherTest extends ManagementTestSupport {
         assertEquals(1, data.size());
     }
 
+    @Test
+    public void testManagePollEnricherWithEndpointConsumerBuilder() throws Exception {
+        MockEndpoint bar = getMockEndpoint("mock:bar");
+        bar.expectedBodiesReceived("Hello Builder");
+
+        template.sendBody("seda:bar", "Hello Builder");
+        template.sendBody("direct:builder", "Hello");
+
+        assertMockEndpointsSatisfied();
+
+        MBeanServer mbeanServer = getMBeanServer();
+        ObjectName on = getCamelObjectName(TYPE_PROCESSOR, "mybuilder");
+
+        assertEquals("route2", mbeanServer.getAttribute(on, "RouteId"));
+        assertEquals(ServiceStatus.Started.name(), mbeanServer.getAttribute(on, "State"));
+        assertEquals(1000L, ((Long) mbeanServer.getAttribute(on, "Timeout")).longValue());
+        assertEquals("simple", mbeanServer.getAttribute(on, "ExpressionLanguage"));
+        assertEquals("seda:bar", mbeanServer.getAttribute(on, "Expression"));
+        assertEquals("seda:bar", mbeanServer.getAttribute(on, "Destination"));
+    }
+
+    private static EndpointConsumerBuilder stubBuilder(String rawUri) {
+        return new EndpointConsumerBuilder() {
+            @Override
+            public String getRawUri() {
+                return rawUri;
+            }
+
+            @Override
+            public void doSetProperty(String name, Object value) {
+            }
+
+            @Override
+            public void doSetMultiValueProperty(String name, String key, Object value) {
+            }
+
+            @Override
+            public void doSetMultiValueProperties(String name, String prefix, Map<String, Object> values) {
+            }
+
+            @Override
+            public Expression expr(CamelContext camelContext) {
+                return camelContext.resolveLanguage("simple").createExpression(rawUri);
+            }
+
+            @Override
+            public Endpoint resolve(CamelContext context) throws NoSuchEndpointException {
+                return context.getEndpoint(rawUri);
+            }
+
+            @Override
+            public <T extends Endpoint> T resolve(CamelContext context, Class<T> endpointType) throws NoSuchEndpointException {
+                return context.getEndpoint(rawUri, endpointType);
+            }
+        };
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -94,6 +157,10 @@ public class ManagedPollEnricherTest extends ManagementTestSupport {
                 from("direct:start")
                         .pollEnrich().simple("seda:${header.whereto}").timeout(1000).id("mysend")
                         .to("mock:foo");
+
+                from("direct:builder")
+                        .pollEnrich(stubBuilder("seda:bar"), 1000).id("mybuilder")
+                        .to("mock:bar");
             }
         };
     }

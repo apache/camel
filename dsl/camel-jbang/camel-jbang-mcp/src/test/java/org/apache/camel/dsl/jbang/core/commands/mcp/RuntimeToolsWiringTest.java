@@ -156,6 +156,19 @@ class RuntimeToolsWiringTest {
     }
 
     @Test
+    void onlyTheGivenArgumentsReachTheRegistry() {
+        assertThat(RuntimeTools.given("routeId", "orders", "folder", " ", "count", 5, "mask", false, "seconds", null))
+                .containsOnly(Map.entry("routeId", "orders"), Map.entry("count", "5"), Map.entry("mask", "false"));
+    }
+
+    @Test
+    void aRecordingNamesTheToolsOfTheServer() {
+        // no such process: the shared tool answers, with the names of this server
+        assertThat(McpToolNames.of("turn it on with trace_control, then record_messages and replay_messages"))
+                .isEqualTo("turn it on with camel_runtime_trace, then camel_runtime_record and camel_runtime_replay");
+    }
+
+    @Test
     void theOutputBoundsReachTheRegistry() {
         assertThat(RuntimeTools.routeSourceArgs("orders*", 2, 500)).containsEntry("filter", "orders*")
                 .containsEntry("limit", "2").containsEntry("maxChars", "500");

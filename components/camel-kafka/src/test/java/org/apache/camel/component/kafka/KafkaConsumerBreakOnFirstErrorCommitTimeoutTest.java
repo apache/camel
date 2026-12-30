@@ -57,11 +57,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * With breakOnFirstError and synchronous manual commits, the consumer commits the records before the failed one and
- * reconnects, so the failed record and the records after it in the same poll are polled again. The commitSync of that
+ * seeks back, so the failed record and the records after it in the same poll are polled again. The commitSync of that
  * break can fail: it throws a TimeoutException when the timeout expires first, and the commit may or may not have been
  * applied (KafkaConsumer#commitSync(Map, Duration)). The consumer must still poll the failed record again, and must not
  * go on after the records of the batch that it did not route. A {@link MockConsumer} on a log and committed offsets
- * replaces the broker: each Kafka consumer of the fetcher is a new instance that starts from the committed offset.
+ * replaces the broker.
  */
 class KafkaConsumerBreakOnFirstErrorCommitTimeoutTest extends CamelTestSupport {
 
@@ -139,7 +139,11 @@ class KafkaConsumerBreakOnFirstErrorCommitTimeoutTest extends CamelTestSupport {
         assertEquals(1, commitTimeouts.get(), "The commitSync of the break must have timed out");
         assertEquals(List.of("a", "b", "c", "d", "e", "f"), routed,
                 "The failed record and the records after it must be polled again, not skipped");
-        assertTrue(consumersCreated.get() >= 2, "The break must create a new Kafka consumer");
+        if (pollOnError == PollOnError.RECONNECT) {
+            assertTrue(consumersCreated.get() >= 1);
+        } else {
+            assertEquals(1, consumersCreated.get(), "The break must keep the same Kafka consumer");
+        }
     }
 
     @Test
@@ -161,7 +165,8 @@ class KafkaConsumerBreakOnFirstErrorCommitTimeoutTest extends CamelTestSupport {
             public void configure() {
                 from("kafka:" + TOPIC + "?brokers=localhost:9092&kafkaClientFactory=#logFactory"
                      + "&groupId=break-commit-timeout&pollTimeoutMs=10&autoOffsetReset=earliest"
-                     + "&autoCommitEnable=false&breakOnFirstError=true&pollOnError=" + pollOnError
+                     + "&autoCommitEnable=false&breakOnFirstError=true&breakOnFirstErrorDelayMs=0&pollOnError="
+                     + pollOnError
                      + "&exceptionHandler=#commitErrors"
                      + "&allowManualCommit=true&kafkaManualCommitFactory=#class:"
                      + "org.apache.camel.component.kafka.consumer.DefaultKafkaManualCommitFactory")

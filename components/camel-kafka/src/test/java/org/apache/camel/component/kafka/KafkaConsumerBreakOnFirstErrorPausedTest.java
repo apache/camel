@@ -61,9 +61,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * With breakOnFirstError, a failed record is polled again even when the consumer is paused (suspended) in the same poll
  * loop iteration, for example by a {@link ThrottlingExceptionRoutePolicy} that opens its circuit on the failed
- * exchange. When the partition has no committed offset, the record is only polled again by a new Kafka consumer, which
- * starts from autoOffsetReset (earliest here). A {@link MockConsumer} on a simulated log and committed offsets replaces
- * the broker: each Kafka consumer of the fetcher is a new instance that starts from the committed offset of the group.
+ * exchange. When the partition has no committed offset, the same Kafka consumer seeks back with autoOffsetReset
+ * (earliest here) and polls the record again. A {@link MockConsumer} on a simulated log and committed offsets replaces
+ * the broker.
  */
 class KafkaConsumerBreakOnFirstErrorPausedTest extends CamelTestSupport {
 
@@ -153,7 +153,7 @@ class KafkaConsumerBreakOnFirstErrorPausedTest extends CamelTestSupport {
 
     @Test
     void testPauseRequestedWhileTheFailedRecordIsProcessedWithAssignedPartitions() throws Exception {
-        // a custom subscribe adapter assigns the partition: no rebalance listener pauses the new Kafka consumer
+        // a custom subscribe adapter assigns the partition: no rebalance listener runs after the failure
         assignPartitions = true;
         context.getRegistry().bind(KafkaConstants.KAFKA_SUBSCRIBE_ADAPTER,
                 (SubscribeAdapter) (consumer, listener, topicInfo) -> consumer.assign(List.of(PARTITION)));
@@ -198,7 +198,7 @@ class KafkaConsumerBreakOnFirstErrorPausedTest extends CamelTestSupport {
 
     @Test
     void testFailedRecordWithoutPause() throws Exception {
-        // control: without a pause, the break reconnects and the failed record is polled again
+        // control: without a pause, the break seeks back and the failed record is polled again on the same consumer
         failOnce.add("a");
         startRoute("", false, false);
 
@@ -206,7 +206,7 @@ class KafkaConsumerBreakOnFirstErrorPausedTest extends CamelTestSupport {
         mock.expectedBodiesReceived("a", "b", "c");
         MockEndpoint.assertIsSatisfied(context, 20, TimeUnit.SECONDS);
         assertEquals(1, failures.get());
-        assertTrue(consumersCreated.get() >= 2, "The break must create a new Kafka consumer");
+        assertEquals(1, consumersCreated.get(), "The break must keep the same Kafka consumer");
     }
 
     @Test
@@ -229,7 +229,8 @@ class KafkaConsumerBreakOnFirstErrorPausedTest extends CamelTestSupport {
             public void configure() {
                 RouteDefinition route = from("kafka:" + TOPIC + "?brokers=localhost:9092&kafkaClientFactory=#logFactory"
                                              + "&groupId=" + GROUP + "&pollTimeoutMs=10&autoOffsetReset=earliest"
-                                             + "&autoCommitEnable=false&breakOnFirstError=true" + options)
+                                             + "&autoCommitEnable=false&breakOnFirstError=true&breakOnFirstErrorDelayMs=0"
+                                             + options)
                         .routeId("kafka");
                 if (circuitBreaker) {
                     // opens on the first failure and half opens after 100 millis

@@ -70,7 +70,7 @@ public class PrepareCamelJBangDocMojo extends AbstractGeneratorMojo {
         docDocDir = new File(
                 project.getBasedir().getParentFile().getParentFile().getParent(), "docs/user-manual/modules/ROOT/pages");
         jbangJsonFile
-                = new File(project.getBasedir(), "src/generated/resources/META-INF/camel-main-configuration-metadata.json");
+                = new File(project.getBasedir(), "src/generated/resources/META-INF/camel-jbang-configuration-metadata.json");
         super.execute(project);
     }
 

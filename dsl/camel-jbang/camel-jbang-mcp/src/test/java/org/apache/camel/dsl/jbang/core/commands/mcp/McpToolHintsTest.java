@@ -117,6 +117,7 @@ class McpToolHintsTest {
             "camel_runtime_chaos_remove",
             "camel_runtime_heap",
             "camel_runtime_http_request",
+            "camel_runtime_record",
             "camel_runtime_route_resume",
             "camel_runtime_sql_select",
             "camel_runtime_trace",
@@ -130,9 +131,24 @@ class McpToolHintsTest {
             "camel_runtime_chaos_change",
             "camel_runtime_chaos_experiment",
             "camel_runtime_chaos_load",
+            "camel_runtime_replay",
             "camel_runtime_route_control",
             "camel_runtime_send",
             "camel_runtime_sql",
+            "camel_write_file");
+
+    /**
+     * Safe to retry: a second call with the same arguments leaves things as the first one did, so a client that got no
+     * answer can call again. The one exception is camel_write_file with content it refuses: from the third time it
+     * makes the fixes it gave and writes the file (CAMEL-26758). Not here on purpose: camel_runtime_chaos_clear, as
+     * with reset=true it drops what the report counted since.
+     */
+    private static final Set<String> IDEMPOTENT = Set.of(
+            "camel_runtime_chaos_remove",
+            "camel_runtime_route_control",
+            "camel_runtime_route_resume",
+            "camel_runtime_trace",
+            "camel_save_project_summary",
             "camel_write_file");
 
     @Test
@@ -143,11 +159,20 @@ class McpToolHintsTest {
         assertThat(tools(a -> a.readOnlyHint() && a.destructiveHint())).as("read-only and destructive").isEmpty();
     }
 
+    @Test
+    void onlyTheWriteToolsThatAreSafeToRetryAreIdempotent() throws Exception {
+        // a read-only tool in the list fails too: the MCP specification gives the hint no meaning there
+        assertThat(tools(Tool.Annotations::idempotentHint)).isEqualTo(new TreeSet<>(IDEMPOTENT));
+        assertThat(tools(a -> a.readOnlyHint() && a.idempotentHint())).as("read-only and idempotent").isEmpty();
+    }
+
     @ParameterizedTest
     @CsvSource({
             "camel_write_file, camel_write_file",
             "camel_edit_file, camel_edit_file",
             "camel_runtime_send, send_message",
+            "camel_runtime_record, record_messages",
+            "camel_runtime_replay, replay_messages",
             "camel_runtime_http_request, http_request",
             "camel_runtime_sql, execute_sql",
             "camel_runtime_heap, write_heap_dump",

@@ -16,7 +16,11 @@
  */
 package org.apache.camel.component.kafka.consumer.support.classic;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.camel.component.kafka.SeekPolicy;
 import org.apache.kafka.clients.consumer.Consumer;
@@ -32,10 +36,21 @@ public class SeekPolicyPartitionAssignmentAdapter implements PartitionAssignment
     private static final Logger LOG = LoggerFactory.getLogger(SeekPolicyPartitionAssignmentAdapter.class);
 
     private final SeekPolicy seekPolicy;
+    private final Set<TopicPartition> seekToApplied;
+    // a one-argument adapter has no fetcher to mark the first poll, so it records the assignment itself
+    private final boolean markAppliedOnAssignment;
     private Consumer<?, ?> consumer;
 
     public SeekPolicyPartitionAssignmentAdapter(SeekPolicy seekPolicy) {
         this.seekPolicy = seekPolicy;
+        this.seekToApplied = ConcurrentHashMap.newKeySet();
+        this.markAppliedOnAssignment = true;
+    }
+
+    public SeekPolicyPartitionAssignmentAdapter(SeekPolicy seekPolicy, Set<TopicPartition> seekToApplied) {
+        this.seekPolicy = seekPolicy;
+        this.seekToApplied = seekToApplied;
+        this.markAppliedOnAssignment = false;
     }
 
     @Override
@@ -53,12 +68,26 @@ public class SeekPolicyPartitionAssignmentAdapter implements PartitionAssignment
         if (partitions.isEmpty()) {
             return;
         }
+        List<TopicPartition> firstAssignment = new ArrayList<>();
+        for (TopicPartition partition : partitions) {
+            // seekTo stays pending until the fetcher thread polls the first records of the partition: a rebalance
+            // that moves the partition before that poll must apply seekTo again on the new owner
+            if (!seekToApplied.contains(partition)) {
+                firstAssignment.add(partition);
+            }
+        }
+        if (firstAssignment.isEmpty()) {
+            return;
+        }
         if (seekPolicy == SeekPolicy.BEGINNING) {
-            LOG.debug("Seeking from the beginning of topic for partitions {}", partitions);
-            consumer.seekToBeginning(partitions);
+            LOG.debug("Seeking from the beginning of topic for partitions {}", firstAssignment);
+            consumer.seekToBeginning(firstAssignment);
         } else if (seekPolicy == SeekPolicy.END) {
-            LOG.debug("Seeking from the end of topic for partitions {}", partitions);
-            consumer.seekToEnd(partitions);
+            LOG.debug("Seeking from the end of topic for partitions {}", firstAssignment);
+            consumer.seekToEnd(firstAssignment);
+        }
+        if (markAppliedOnAssignment) {
+            seekToApplied.addAll(firstAssignment);
         }
     }
 }

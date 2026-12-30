@@ -128,6 +128,10 @@ public class UpdateCheck extends CamelCommand {
             doc.put("versionFrom", inUse.where());
             doc.put("failOn", failOn);
             doc.put("failed", failed);
+            String hint = hint(report, inUse);
+            if (hint != null) {
+                doc.put("hint", hint);
+            }
             if (warning != null) {
                 doc.put("warning", warning);
             }
@@ -137,6 +141,11 @@ public class UpdateCheck extends CamelCommand {
                 printer().printWarn(warning);
             }
             print(report, inUse);
+            String hint = hint(report, inUse);
+            if (hint != null) {
+                printer().println();
+                printer().println(hint);
+            }
             if (check.hasPom() && !inUse.version().equals(to)) {
                 String runtime = "main".equals(check.runtime()) ? "" : " --runtime=" + check.runtime();
                 printer().printTip("camel update run " + to + runtime
@@ -144,6 +153,17 @@ public class UpdateCheck extends CamelCommand {
             }
         }
         return failed ? CliExitCode.FAILURE : CliExitCode.OK;
+    }
+
+    /** What to do with the notes, or why there are none; null when there is nothing to say. */
+    private static String hint(UpgradeReport report, InUse inUse) {
+        if (report.from().equals(report.to())) {
+            return "--from".equals(inUse.where())
+                    ? null
+                    : "Was the version changed as part of an update? Then give the version before it with --from, for the"
+                      + " notes of the update.";
+        }
+        return report.notes().isEmpty() ? null : UpgradeReport.TESTS_HINT;
     }
 
     private boolean failed(UpgradeReport report) {

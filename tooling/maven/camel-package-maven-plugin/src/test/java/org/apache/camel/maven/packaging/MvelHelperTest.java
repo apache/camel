@@ -78,4 +78,21 @@ public class MvelHelperTest {
                         "the '\\|' sign, then you have to mask it, like '\\|'"),
                 arguments("none|log and '\\|'", "none\\|log and '\\|'"));
     }
+
+    // two stars in a paragraph can pair into bold text, and Asciidoctor renders the backslash of an \* that does not
+    // start bold text, so every star must be a character reference
+    @ParameterizedTest
+    @MethodSource("asteriskEscapeCases")
+    void shouldEscapeAsterisks(final String given, final String expected) {
+        assertThat(MvelHelper.escape(given)).isEqualTo(expected);
+        assertThat(MvelHelper.escape(expected)).isEqualTo(expected);
+    }
+
+    static Stream<Arguments> asteriskEscapeCases() {
+        return Stream.of(
+                arguments("jms:*", "jms:&#42;"),
+                arguments("such as *foo* or **/*.xml", "such as &#42;foo&#42; or &#42;&#42;/&#42;.xml"),
+                arguments("foo*|bar*", "foo&#42;\\|bar&#42;"),
+                arguments("already \\* escaped", "already &#42; escaped"));
+    }
 }

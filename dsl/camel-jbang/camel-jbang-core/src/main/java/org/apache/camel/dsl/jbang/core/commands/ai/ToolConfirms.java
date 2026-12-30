@@ -48,10 +48,11 @@ import org.apache.camel.util.URISupport;
  * name any exception class. Removing a rule only takes faults away. A chaos exploration is confirmed once, when it
  * starts: the experiments in it add rules without asking again, and camel-chaos removes them at its deadline.</li>
  * </ul>
- * A file write is confirmed with its diff ({@link #write}). {@code camel ask}, which shows no screen of the integration
- * while it works, also asks before a call that stops or starts an integration, browses an endpoint the integration does
- * not have, writes a heap dump, or runs a camel command that changes something ({@link #cliCommand}). An HTTP request
- * reaches only the integration's own server.
+ * A file write is confirmed with its diff ({@link #write}), and a recording of messages with its folder
+ * ({@link #record}). {@code camel ask}, which shows no screen of the integration while it works, also asks before a
+ * call that stops or starts an integration, browses an endpoint the integration does not have, writes a heap dump, or
+ * runs a camel command that changes something ({@link #cliCommand}). An HTTP request reaches only the integration's own
+ * server.
  */
 public final class ToolConfirms {
 
@@ -384,6 +385,13 @@ public final class ToolConfirms {
             rules.add(rule);
         }
         text.setLength(0);
+    }
+
+    /** Recording the messages of a route to files (record_messages). */
+    public static Call record(String route, String folder) {
+        return new Call(
+                "record messages of route " + route + " to files", folder != null && !folder.isBlank() ? folder : "recordings",
+                "The files have the real messages, which may hold personal data and secrets");
     }
 
     /** Running an integration on this machine. */

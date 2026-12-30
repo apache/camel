@@ -32,6 +32,8 @@ put an expression into a header for such an option need to write the expression 
   the polled file, as with a static uri, so a `${header.name}` in them refers to the headers of the polled file and not
   to the message being enriched. The `fileName`, `filterFile`, `filterDirectory` and `idempotentKey` options still see
   the headers of the message being enriched.
+* With `pollEnrich` from `camel-jpa`, the `parameters.` options are not changed: only the producer evaluates them, so
+  the consumer still gets the value that is computed from the message.
 * On this release line, the options are a fixed list of the components above, kept in `camel-core`. Other
   components, and `recipientList`, `routingSlip` and `dynamicRouter`, are not changed.
 
@@ -531,6 +533,19 @@ has elapsed. A failed attempt counts as an attempt.
 
 The cached keys are refreshed on a request once they are older than the new option `jwksRefreshInterval`, in seconds
 and `300` by default. There is no background refresh.
+
+=== camel-keycloak - the CamelKeycloakOperation header needs the allowOperationHeader option
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `CamelKeycloakOperation` header took the place of the `operation` of the `keycloak` endpoint, so a message could
+make the endpoint run another operation than the one it is configured with. The header is now ignored unless the
+endpoint sets the new `allowOperationHeader=true` option (disabled by default), and the endpoint runs its configured
+`operation`. A route that picks the operation with the header must set `allowOperationHeader=true` on the endpoint, or
+on the component (`camel.component.keycloak.allowOperationHeader=true`) for all its endpoints.
+
+An endpoint without an `operation`, which took the operation from the header, now fails with an
+`IllegalArgumentException` that asks for the operation, unless it sets `allowOperationHeader=true`.
 
 === camel-netty-http - an ambiguous request path is rejected when a security constraint is configured
 

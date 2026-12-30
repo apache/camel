@@ -184,6 +184,20 @@ public final class MessageReplay {
      * @throws CliException when the messages cannot be replayed
      */
     public List<Result> replay(CamelProcess process, Predicate<Result> each) throws IOException, InterruptedException {
+        return replay(process, name -> true, each);
+    }
+
+    /**
+     * Replays some of the messages, one after the other.
+     *
+     * @param  process      the integration
+     * @param  which        whether to replay the message with a name, such as 001 (see {@link #names})
+     * @param  each         is given each result, and answers whether to go on
+     * @return              the results
+     * @throws CliException when the messages cannot be replayed
+     */
+    public List<Result> replay(CamelProcess process, Predicate<String> which, Predicate<Result> each)
+            throws IOException, InterruptedException {
         List<Path> messages = messages(folder);
         callsRecorded = RecordedCalls.isRecorded(messages);
         Target target = target(process);
@@ -194,6 +208,9 @@ public final class MessageReplay {
         try (HttpClient client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
                 .followRedirects(HttpClient.Redirect.NEVER).connectTimeout(Duration.ofSeconds(10)).build()) {
             for (Path message : messages) {
+                if (!which.test(name(message))) {
+                    continue;
+                }
                 Result result = replay(process, target, http, client, message, comparison);
                 results.add(result);
                 if (!each.test(result)) {
@@ -213,6 +230,11 @@ public final class MessageReplay {
     /** How many messages a folder has. */
     public static int count(Path folder) throws IOException {
         return messages(folder).size();
+    }
+
+    /** The names of the messages of a folder, in the order they are replayed: 001 for 001.json. */
+    public static List<String> names(Path folder) throws IOException {
+        return messages(folder).stream().map(MessageReplay::name).toList();
     }
 
     /** How many of the results have the status. */
@@ -512,45 +534,50 @@ public final class MessageReplay {
         }
         JsonArray list = new JsonArray();
         for (Result r : results) {
-            JsonObject jo = new JsonObject();
-            jo.put("message", r.message());
-            jo.put("status", r.status());
-            if (r.request() != null) {
-                jo.put("request", r.request());
-            }
-            if (r.reason() != null) {
-                jo.put("reason", r.reason());
-            }
-            if (!r.differences().isEmpty()) {
-                JsonArray differences = new JsonArray();
-                for (ReplyComparison.Difference d : r.differences()) {
-                    JsonObject difference = new JsonObject();
-                    if (d.call() != null) {
-                        difference.put("call", d.call());
-                    }
-                    difference.put("where", d.where());
-                    difference.put("recorded", d.recorded());
-                    difference.put("now", d.now());
-                    differences.add(difference);
-                }
-                jo.put("differences", differences);
-            }
-            if (!r.notRestored().isEmpty()) {
-                jo.put("notRestored", new JsonArray(r.notRestored()));
-            }
-            if (!r.changes().isEmpty()) {
-                JsonArray changes = new JsonArray();
-                for (CallsComparison.Change c : r.changes()) {
-                    JsonObject change = new JsonObject();
-                    change.put("endpoint", c.endpoint());
-                    change.put("change", c.kind().name().toLowerCase(Locale.ROOT));
-                    changes.add(change);
-                }
-                jo.put("calls", changes);
-            }
-            list.add(jo);
+            list.add(json(r));
         }
         answer.put("results", list);
         return answer;
+    }
+
+    /** The result of a message as {@code camel cmd replay --json} prints it. */
+    public static JsonObject json(Result r) {
+        JsonObject jo = new JsonObject();
+        jo.put("message", r.message());
+        jo.put("status", r.status());
+        if (r.request() != null) {
+            jo.put("request", r.request());
+        }
+        if (r.reason() != null) {
+            jo.put("reason", r.reason());
+        }
+        if (!r.differences().isEmpty()) {
+            JsonArray differences = new JsonArray();
+            for (ReplyComparison.Difference d : r.differences()) {
+                JsonObject difference = new JsonObject();
+                if (d.call() != null) {
+                    difference.put("call", d.call());
+                }
+                difference.put("where", d.where());
+                difference.put("recorded", d.recorded());
+                difference.put("now", d.now());
+                differences.add(difference);
+            }
+            jo.put("differences", differences);
+        }
+        if (!r.notRestored().isEmpty()) {
+            jo.put("notRestored", new JsonArray(r.notRestored()));
+        }
+        if (!r.changes().isEmpty()) {
+            JsonArray changes = new JsonArray();
+            for (CallsComparison.Change c : r.changes()) {
+                JsonObject change = new JsonObject();
+                change.put("endpoint", c.endpoint());
+                change.put("change", c.kind().name().toLowerCase(Locale.ROOT));
+                changes.add(change);
+            }
+            jo.put("calls", changes);
+        }
+        return jo;
     }
 }

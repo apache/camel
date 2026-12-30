@@ -79,6 +79,20 @@ class OptionDocsReportTest {
     }
 
     @Test
+    void codeSpanIsNotADifference() {
+        // the Javadoc that the build writes has the code span of the annotation as {@code}
+        report.both("org.foo.FooEndpoint", "fileName", "The header `CamelFileName` has the name.",
+                "The header {@code CamelFileName} has the name.");
+
+        assertThat(report.differentCount()).isZero();
+
+        report.both("org.foo.FooEndpoint", "fileName", "The header `CamelFileName` has the name.",
+                "The header {@code CamelFilePath} has the name.");
+
+        assertThat(report.differentCount()).isEqualTo(1);
+    }
+
+    @Test
     void annotationWithoutJavadocIsNotReported() {
         report.both("org.foo.FooEndpoint", "name", "The name of the foo.", null);
         report.both("org.foo.FooEndpoint", "size", "The size of the foo.", "");

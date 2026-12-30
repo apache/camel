@@ -17,19 +17,24 @@
 package org.apache.camel.component.xslt;
 
 import java.io.InputStream;
-import java.util.List;
+import java.io.StringReader;
 
+import javax.xml.parsers.SAXParserFactory;
 import javax.xml.transform.TransformerException;
+import javax.xml.transform.sax.SAXSource;
+
+import org.xml.sax.InputSource;
 
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.ContextTestSupport;
-import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.converter.IOConverter;
 import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class XsltDTDTest extends ContextTestSupport {
@@ -47,41 +52,36 @@ public class XsltDTDTest extends ContextTestSupport {
         sendEntityMessage(is);
     }
 
-    private void sendEntityMessage(Object message) throws Exception {
-
+    @Test
+    public void testSendingSAXSourceWithOwnXMLReader() throws Exception {
         MockEndpoint endpoint = getMockEndpoint("mock:result");
-        endpoint.reset();
         endpoint.expectedMessageCount(1);
 
-        template.sendBody("direct:start1", message);
+        // the way to transform a trusted document with a DOCTYPE: Camel uses the XMLReader of the SAXSource as it is
+        SAXParserFactory factory = SAXParserFactory.newInstance();
+        factory.setNamespaceAware(true);
+        String xml = "<!DOCTYPE task [<!ENTITY ok \"internal\">]><task><name>&ok;</name></task>";
+        template.sendBody("direct:start",
+                new SAXSource(factory.newSAXParser().getXMLReader(), new InputSource(new StringReader(xml))));
 
         assertMockEndpointsSatisfied();
 
-        List<Exchange> list = endpoint.getReceivedExchanges();
-        Exchange exchange = list.get(0);
-        String xml = exchange.getIn().getBody(String.class);
-        assertTrue(xml.indexOf("<transformed subject=\"\">") > 0, "Get a wrong transformed message");
+        String body = endpoint.getReceivedExchanges().get(0).getIn().getBody(String.class);
+        assertTrue(body.contains("<transformed subject=\"internal\">"), body);
+    }
 
-        try {
-            endpoint.reset();
-            endpoint.expectedMessageCount(1);
+    private void sendEntityMessage(Object message) throws Exception {
+        MockEndpoint endpoint = getMockEndpoint("mock:result");
+        endpoint.expectedMessageCount(0);
 
-            template.sendBody("direct:start2", message);
+        CamelExecutionException e = assertThrows(CamelExecutionException.class,
+                () -> template.sendBody("direct:start", message));
 
-            assertMockEndpointsSatisfied();
+        // the body is parsed with the SAX parser of XmlConverter, which refuses the DOCTYPE
+        assertInstanceOf(TransformerException.class, e.getCause());
+        assertTrue(e.getCause().getMessage().contains("disallow-doctype-decl"), e.getCause().getMessage());
 
-            list = endpoint.getReceivedExchanges();
-            exchange = list.get(0);
-            xml = exchange.getIn().getBody(String.class);
-            assertTrue(xml.indexOf("<transformed subject=\"\">") > 0, "Get a wrong transformed message");
-        } catch (Exception ex) {
-            // expect an exception here
-            boolean b1 = ex instanceof CamelExecutionException;
-            assertTrue(b1, "Get a wrong exception");
-            // the file could not be found
-            boolean b = ex.getCause() instanceof TransformerException;
-            assertTrue(b, "Get a wrong exception cause");
-        }
+        assertMockEndpointsSatisfied();
     }
 
     @Override
@@ -90,9 +90,7 @@ public class XsltDTDTest extends ContextTestSupport {
             @Override
             public void configure() {
 
-                from("direct:start1").to("xslt:org/apache/camel/component/xslt/transform_dtd.xsl").to("mock:result");
-
-                from("direct:start2").to("xslt:org/apache/camel/component/xslt/transform_dtd.xsl").to("mock:result");
+                from("direct:start").to("xslt:org/apache/camel/component/xslt/transform_dtd.xsl").to("mock:result");
             }
         };
     }

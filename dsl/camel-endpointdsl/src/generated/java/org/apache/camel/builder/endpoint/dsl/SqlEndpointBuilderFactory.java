@@ -2869,8 +2869,8 @@ public interface SqlEndpointBuilderFactory {
             return "CamelSqlUpdateCount";
         }
         /**
-         * The number of rows returned for select operations, returned as an
-         * Integer object. This header is not provided when using
+         * The number of rows returned for `select` operations, returned as an
+         * `Integer` object. This header is not provided when using
          * outputType=StreamList.
          * 
          * The option is a: {@code Integer} type.

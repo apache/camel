@@ -70,6 +70,11 @@ public record UpgradeReport(
     // the subprojects with releases of their own
     private static final Pattern SUBPROJECT = Pattern.compile("(?i)\\b(?:karavan|kameleon|camel[ -]k)\\b");
 
+    /** What to know when the notes are checked against a project, mostly for an AI agent. */
+    public static final String TESTS_HINT = "Passing tests do not show that a note does not apply: many changes are in"
+                                            + " behavior that the tests of a project do not cover. Check each note"
+                                            + " against the routes, the code and the configuration.";
+
     // the modules that are in every Camel application, beside the camel-core ones
     private static final Set<String> CAMEL_ITSELF = Set.of(
             "camel-api", "camel-base", "camel-base-engine", "camel-main", "camel-management", "camel-management-api",
