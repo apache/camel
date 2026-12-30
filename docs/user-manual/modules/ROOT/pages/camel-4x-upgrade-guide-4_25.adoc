@@ -1832,6 +1832,19 @@ configured. Users who relied on the accidental no-timeout behaviour by setting a
 should either switch to a value of 1 second or more, or set it to `0` (no timeout). Note that removing the option
 restores the default of 5 seconds, not no timeout.
 
+=== camel-as2 - server/listen: Disposition-Notification-Options without an importance
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A `Disposition-Notification-Options` parameter that leaves out the importance of RFC 4130 section 7.3
+(`signed-receipt-micalg=sha-512` instead of `signed-receipt-micalg=optional, sha-512`) is now read as the values it
+carries. Before, the first value was read as the importance and dropped, so the `Received-Content-MIC` of the MDN used
+the next algorithm, or `sha1` when there was none; and a parameter without an importance swallowed the parameter after
+it, which could leave `signed-receipt-micalg` unread and close the connection with a `NullPointerException` and no MDN.
+A header without `signed-receipt-micalg` now gets an MDN with a `sha1` MIC instead of no answer.
+The same applies to `signed-receipt-protocol=pkcs7-signature` without an importance: its value is now kept, instead
+of being dropped or swallowing the `signed-receipt-micalg` after it.
+
 === camel-as2 - server/listen: MIC of a message signed, then compressed, then encrypted
 
 [.upgrade-impact-info]#Good to know#
