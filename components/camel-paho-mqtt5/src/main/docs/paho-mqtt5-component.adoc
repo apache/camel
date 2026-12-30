@@ -98,7 +98,7 @@ second time possibly while its first exchange is still running. A message that a
 and again; use a Camel error handler, for example a dead letter channel, for such messages.
 
 
-[summary="Consume from a local or remote broker (brokerUrl), produce, CamelPahoMqtt5OverrideTopic for dynamic topics; Java, XML, YAML; one client per endpoint",summary-hash=65d1d950]
+[summary="Consume from a local or remote broker (brokerUrl), produce, CamelPahoMqtt5OverrideTopic for dynamic topics; Java, XML, YAML; one client per endpoint",summary-hash=34536a66]
 == Examples
 
 For example, the following snippet reads messages from the MQTT broker
@@ -245,7 +245,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelPahoMqtt5OverrideTopic
-            simple: "${header.customerId}"
+            expression:
+              simple:
+                expression: "${header.customerId}"
         - to:
             uri: paho-mqtt5:some/target/queue
 ----

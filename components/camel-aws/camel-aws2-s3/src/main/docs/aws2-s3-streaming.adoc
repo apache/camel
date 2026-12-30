@@ -131,7 +131,7 @@ Producers that run at the same time (for example two routes or two applications)
 timestamp grouping still choose the same names for the same window, so one can replace the object of the other. Give
 each of them its own `keyName`.
 
-[summary="Timestamp grouping examples in Java, XML, YAML: 5-minute windows, 1-minute window with custom header, multiPartUpload with partSize",summary-hash=0bebe969]
+[summary="Timestamp grouping examples in Java, XML, YAML: 5-minute windows, 1-minute window with custom header, multiPartUpload with partSize",summary-hash=7c8b7bac]
 ==== Example Configuration
 
 Basic timestamp grouping with 5-minute windows:
@@ -176,9 +176,13 @@ YAML::
       steps:
         - setHeader:
             name: CamelMessageTimestamp
-            simple: "${date:now:timestamp}"
+            expression:
+              simple:
+                expression: "${date:now:timestamp}"
         - setBody:
-            constant: Message with timestamp
+            expression:
+              constant:
+                expression: Message with timestamp
         - to:
             uri: aws2-s3://my-bucket
             parameters:
@@ -229,9 +233,13 @@ YAML::
       steps:
         - setHeader:
             name: MyTimestamp
-            simple: "${date:now:timestamp}"
+            expression:
+              simple:
+                expression: "${date:now:timestamp}"
         - setBody:
-            constant: Custom timestamped message
+            expression:
+              constant:
+                expression: Custom timestamped message
         - to:
             uri: aws2-s3://my-bucket
             parameters:
@@ -283,9 +291,13 @@ YAML::
       steps:
         - setHeader:
             name: CamelMessageTimestamp
-            simple: "${date:now:timestamp}"
+            expression:
+              simple:
+                expression: "${date:now:timestamp}"
         - setBody:
-            constant: "Large message content..."
+            expression:
+              constant:
+                expression: "Large message content..."
         - to:
             uri: aws2-s3://my-bucket
             parameters:

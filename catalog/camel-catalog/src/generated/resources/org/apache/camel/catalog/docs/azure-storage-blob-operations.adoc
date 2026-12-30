@@ -346,7 +346,7 @@ The same pattern applies to `resizePageBlob`, `clearPageBlob`, and `getPageBlobR
 and change the `operation` parameter.
 
 [[copyBlob]]
-[summary="Copy a blob with CamelAzureStorageBlobSourceBlobContainerName and SourceBlobAccountName headers and sourceBlobAccessKey; Java, XML, YAML",summary-hash=9bf7dd9b]
+[summary="Copy a blob with CamelAzureStorageBlobSourceBlobContainerName and SourceBlobAccountName headers and sourceBlobAccessKey; Java, XML, YAML",summary-hash=38eb86a2]
 === copyBlob
 
 To copy a blob between containers (or across accounts), set the source container and account via headers:
@@ -395,13 +395,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageBlobBlobName
-            constant: file.txt
+            expression:
+              constant:
+                expression: file.txt
         - setHeader:
             name: CamelAzureStorageBlobSourceBlobContainerName
-            constant: containerblob1
+            expression:
+              constant:
+                expression: containerblob1
         - setHeader:
             name: CamelAzureStorageBlobSourceBlobAccountName
-            constant: account
+            expression:
+              constant:
+                expression: account
         - to:
             uri: azure-storage-blob://account/containerblob2
             parameters:
@@ -465,7 +471,7 @@ from("direct:rehydrate")
     .to("mock:result");
 ----
 
-[summary="getBlob, downloadBlobToFile and downloadLink read a snapshot with snapshotId or the CamelAzureStorageBlobSnapshotId header; Java, XML, YAML",summary-hash=7ff6b8b7]
+[summary="getBlob, downloadBlobToFile and downloadLink read a snapshot with snapshotId or the CamelAzureStorageBlobSnapshotId header; Java, XML, YAML",summary-hash=3cb35ed1]
 == Reading a Specific Blob Snapshot
 
 The `getBlob`, `downloadBlobToFile` and `downloadLink` operations can target a specific snapshot by setting the
@@ -508,7 +514,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageBlobSnapshotId
-            constant: "2026-04-15T10:00:00.0000000Z"
+            expression:
+              constant:
+                expression: "2026-04-15T10:00:00.0000000Z"
         - to:
             uri: azure-storage-blob://camelazure/container1
             parameters:
@@ -520,7 +528,7 @@ YAML::
 ----
 ====
 
-[summary="With versioning enabled, read a version with versionId or the CamelAzureStorageBlobVersionId header, which wins; Java, XML, YAML",summary-hash=728197ba]
+[summary="With versioning enabled, read a version with versionId or the CamelAzureStorageBlobVersionId header, which wins; Java, XML, YAML",summary-hash=1c25cdd5]
 == Reading a Specific Blob Version
 
 When blob versioning is enabled on the storage account, the `getBlob`, `downloadBlobToFile` and `downloadLink`
@@ -564,7 +572,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageBlobVersionId
-            constant: "2026-04-15T10:00:00.0000000Z"
+            expression:
+              constant:
+                expression: "2026-04-15T10:00:00.0000000Z"
         - to:
             uri: azure-storage-blob://camelazure/container1
             parameters:

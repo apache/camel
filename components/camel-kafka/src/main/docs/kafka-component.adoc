@@ -558,7 +558,7 @@ YAML::
 ----
 ====
 
-[summary="Aggregate with GroupedExchangeAggregationStrategy, completionSize and completionTimeout before sending to Kafka for batched async sends",summary-hash=1b990f7c]
+[summary="Aggregate with GroupedExchangeAggregationStrategy, completionSize and completionTimeout before sending to Kafka for batched async sends",summary-hash=687fbb48]
 === Producer Performance
 
 If the producer is performing too slowly for your needs, you may want to aggregate the exchanges before sending.
@@ -604,7 +604,8 @@ YAML::
             completionSize: 100
             completionTimeout: "1000"
             correlationExpression:
-              constant: "true"
+              constant:
+                expression: "true"
             steps:
               - to:
                   uri: kafka:my-topic
@@ -623,7 +624,7 @@ NOTE: the downside of this approach is an increased number of in-flight exchange
 [summary="Sample consumer and producer routes",summary-hash=e3b0c442]
 == Examples
 
-[summary="Consumer routes with groupId logging CamelKafkaTopic, partition, offset, key; multiple topics, topicIsPattern; FileStateRepository offsetRepository",summary-hash=3f4596dd]
+[summary="Consumer routes with groupId logging CamelKafkaTopic, partition, offset, key; multiple topics, topicIsPattern; FileStateRepository offsetRepository",summary-hash=3c7bb3d5]
 === Consuming messages from Kafka
 
 Here is the minimal route you need to read messages from Kafka. Set `groupId` so that the consumer resumes from its
@@ -668,11 +669,16 @@ YAML::
         brokers: "localhost:9092"
         groupId: my-group
       steps:
-        - log: "Message received from Kafka : ${body}"
-        - log: "    on the topic ${headers[CamelKafkaTopic]}"
-        - log: "    on the partition ${headers[CamelKafkaPartition]}"
-        - log: "    with the offset ${headers[CamelKafkaOffset]}"
-        - log: "    with the key ${headers[CamelKafkaKey]}"
+        - log:
+            message: "Message received from Kafka : ${body}"
+        - log:
+            message: "    on the topic ${headers[CamelKafkaTopic]}"
+        - log:
+            message: "    on the partition ${headers[CamelKafkaPartition]}"
+        - log:
+            message: "    with the offset ${headers[CamelKafkaOffset]}"
+        - log:
+            message: "    with the key ${headers[CamelKafkaKey]}"
 ----
 ====
 
@@ -717,11 +723,16 @@ YAML::
         brokers: "localhost:9092"
         groupId: my-group
       steps:
-        - log: "Message received from Kafka : ${body}"
-        - log: "    on the topic ${headers[CamelKafkaTopic]}"
-        - log: "    on the partition ${headers[CamelKafkaPartition]}"
-        - log: "    with the offset ${headers[CamelKafkaOffset]}"
-        - log: "    with the key ${headers[CamelKafkaKey]}"
+        - log:
+            message: "Message received from Kafka : ${body}"
+        - log:
+            message: "    on the topic ${headers[CamelKafkaTopic]}"
+        - log:
+            message: "    on the partition ${headers[CamelKafkaPartition]}"
+        - log:
+            message: "    with the offset ${headers[CamelKafkaOffset]}"
+        - log:
+            message: "    with the key ${headers[CamelKafkaKey]}"
 ----
 ====
 
@@ -767,11 +778,16 @@ YAML::
         groupId: my-group
         topicIsPattern: true
       steps:
-        - log: "Message received from Kafka : ${body}"
-        - log: "    on the topic ${headers[CamelKafkaTopic]}"
-        - log: "    on the partition ${headers[CamelKafkaPartition]}"
-        - log: "    with the offset ${headers[CamelKafkaOffset]}"
-        - log: "    with the key ${headers[CamelKafkaKey]}"
+        - log:
+            message: "Message received from Kafka : ${body}"
+        - log:
+            message: "    on the topic ${headers[CamelKafkaTopic]}"
+        - log:
+            message: "    on the partition ${headers[CamelKafkaPartition]}"
+        - log:
+            message: "    with the offset ${headers[CamelKafkaOffset]}"
+        - log:
+            message: "    with the key ${headers[CamelKafkaKey]}"
 ----
 ====
 
@@ -830,7 +846,7 @@ YAML::
 ----
 ====
 
-[summary="Minimal producer route setting the CamelKafkaKey header, in Java, XML and YAML",summary-hash=ec7a1ebb]
+[summary="Minimal producer route setting the CamelKafkaKey header, in Java, XML and YAML",summary-hash=36853edb]
 === Producing messages to Kafka
 
 Here is the minimal route you need to produce messages to Kafka.
@@ -872,10 +888,14 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: "Message from Camel"
+            expression:
+              constant:
+                expression: "Message from Camel"
         - setHeader:
             name: CamelKafkaKey
-            constant: "Camel"
+            expression:
+              constant:
+                expression: "Camel"
         - to:
             uri: kafka:test
             parameters:

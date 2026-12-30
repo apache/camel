@@ -249,7 +249,7 @@ in Java code from e.g., a processor. We marshal the data according to the
 Flatpack format and convert the result as a `String` object and store it
 on a JMS queue.
 
-[summary="flatpack:application-json transformer turns a DataSetRow into a JSON object or a whole DataSet into an array; sets Content-Type; YAML example",summary-hash=5a3bff33]
+[summary="flatpack:application-json transformer turns a DataSetRow into a JSON object or a whole DataSet into an array; sets Content-Type; YAML example",summary-hash=e4db4b71]
 === JSON data type transformer
 
 The `flatpack:application-json` data type transformer converts Flatpack `DataSet` payloads to JSON strings
@@ -270,7 +270,9 @@ YAML::
 ----
 - route:
     from:
-      uri: flatpack:delim:INVENTORY-Delimited.pzmap.xml?splitRows=false
+      uri: flatpack:delim:INVENTORY-Delimited.pzmap.xml
+      parameters:
+        splitRows: false
       steps:
         - transformDataType:
             toType: flatpack:application-json

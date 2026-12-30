@@ -119,7 +119,7 @@ YAML::
 ----
 ====
 
-[summary="Producer sending a constant text body to a topic with streamName, host and port; Java, XML and YAML",summary-hash=b1bbe6d2]
+[summary="Producer sending a constant text body to a topic with streamName, host and port; Java, XML and YAML",summary-hash=c11d5a83]
 === Producing messages to Iggy
 
 Here is a minimal route to produce messages to an Iggy topic:
@@ -157,7 +157,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: "Message from Camel"
+            expression:
+              constant:
+                expression: "Message from Camel"
         - to:
             uri: iggy:my_topic
             parameters:

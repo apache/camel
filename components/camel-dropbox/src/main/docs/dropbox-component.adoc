@@ -187,7 +187,7 @@ The following objects are set on message body result:
 |`String` |name of the path deleted on dropbox
 |===
 
-[summary="Download with remotePath and recursive for subfolders; producer or consumer; single file, folder and consumer examples in Java, XML, YAML",summary-hash=b331d9e6]
+[summary="Download with remotePath and recursive for subfolders; producer or consumer; single file, folder and consumer examples in Java, XML, YAML",summary-hash=e5b6e805]
 === Get (download) operation
 
 Download files from Dropbox.
@@ -249,7 +249,9 @@ YAML::
               apiSecret: XXXXXX
               remotePath: /root/folder1/file1.tar.gz
         - to:
-            uri: "file:///home/kermit/?fileName=file1.tar.gz"
+            uri: "file:///home/kermit/"
+            parameters:
+              fileName: file1.tar.gz
 ----
 ====
 
@@ -437,7 +439,7 @@ The following objects are set on message body result:
 |`String` |name of the path moved on dropbox
 |===
 
-[summary="Upload with uploadMode add or force, localPath, remotePath, allowLocalPathFromHeader; file name from CamelDropboxPutFileName or CamelFileName",summary-hash=ab7da902]
+[summary="Upload with uploadMode add or force, localPath, remotePath, allowLocalPathFromHeader; file name from CamelDropboxPutFileName or CamelFileName",summary-hash=c4b6a88b]
 === Put (upload) operation
 
 Upload files on Dropbox.
@@ -606,7 +608,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelDropboxPutFileName
-            constant: myfile.txt
+            expression:
+              constant:
+                expression: myfile.txt
         - to:
             uri: dropbox://put
             parameters:
@@ -643,7 +647,7 @@ remote file uploaded and as value the result of the upload operation, OK
 or KO
 |===
 
-[summary="Search a folder and its subfolders with query or the CamelDropboxQuery header and remotePath; producer or consumer; Java, XML, YAML",summary-hash=82ff4fdc]
+[summary="Search a folder and its subfolders with query or the CamelDropboxQuery header and remotePath; producer or consumer; Java, XML, YAML",summary-hash=26402b66]
 === Search operation
 
 Search inside a remote Dropbox folder including its subdirectories.
@@ -746,7 +750,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelDropboxQuery
-            constant: XXX
+            expression:
+              constant:
+                expression: XXX
         - to:
             uri: dropbox://search
             parameters:

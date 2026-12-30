@@ -289,7 +289,7 @@ YAML::
 
 Type: `PlatformEvent` or `org.cometd.bayeux.Message`
 
-[summary="CDC via salesforce:subscribe:data/ChangeEvents or object ChangeEvent URIs; rawPayload, replayId options, CamelSalesforceChangeType header",summary-hash=eb040a48]
+[summary="CDC via salesforce:subscribe:data/ChangeEvents or object ChangeEvent URIs; rawPayload, replayId options, CamelSalesforceChangeType header",summary-hash=a7706d6c]
 == Change Data Capture Events
 
 Change Data Capture (CDC) allows you to receive near-real-time changes of Salesforce records, and synchronize corresponding records in an external data store. Change Data Capture publishes change events, which represent changes to Salesforce records. Changes include the creation of a new record, updates to an existing record, deletion of a record, and undeletion of a record.
@@ -357,21 +357,24 @@ YAML::
       parameters:
         replayId: -1
       steps:
-        - log: "being notified of all change events"
+        - log:
+            message: "being notified of all change events"
 - route:
     from:
       uri: salesforce:subscribe:data/AccountChangeEvent
       parameters:
         replayId: -1
       steps:
-        - log: "being notified of change events for Account records"
+        - log:
+            message: "being notified of change events for Account records"
 - route:
     from:
       uri: salesforce:subscribe:data/Employee__ChangeEvent
       parameters:
         replayId: -1
       steps:
-        - log: "being notified of change events for Employee__c custom object"
+        - log:
+            message: "being notified of change events for Employee__c custom object"
 ----
 ====
 

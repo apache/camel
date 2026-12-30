@@ -65,7 +65,7 @@ Tags decide what is exposed. A route without tags is never exposed, and `camel.s
 serve: `orders`, a prefix such as `crm*`, or `*` for every tagged route. Without `camel.server.mcp-tags` nothing is
 served.
 
-[summary="YAML example orders.camel.yaml with an ai-tool, an ai-resource and an ai-prompt route; tool arguments from the model are untrusted input",summary-hash=0bc8fa82]
+[summary="YAML example orders.camel.yaml with an ai-tool, an ai-resource and an ai-prompt route; tool arguments from the model are untrusted input",summary-hash=ee27d5be]
 === Example
 
 A tool, a resource and a prompt for an order system, in one YAML file `orders.camel.yaml`:
@@ -85,7 +85,9 @@ A tool, a resource and a prompt for an order system, in one YAML file `orders.ca
         readOnlyHint: true
       steps:
         - setBody:
-            simple: "Order ${header.orderId} is shipped"
+            expression:
+              simple:
+                expression: "Order ${header.orderId} is shipped"
 - route:
     id: shipping-policy-resource
     from:
@@ -97,7 +99,9 @@ A tool, a resource and a prompt for an order system, in one YAML file `orders.ca
         mimeType: text/markdown
       steps:
         - setBody:
-            constant: "# Shipping\nOrders ship within two working days."
+            expression:
+              constant:
+                expression: "# Shipping\nOrders ship within two working days."
 - route:
     id: order-summary-prompt
     from:
@@ -109,7 +113,9 @@ A tool, a resource and a prompt for an order system, in one YAML file `orders.ca
         argument.orderId.required: true
       steps:
         - setBody:
-            simple: "Summarize order ${header.orderId}: its status and what the customer should expect next."
+            expression:
+              simple:
+                expression: "Summarize order ${header.orderId}: its status and what the customer should expect next."
 ----
 
 In a real integration the tool route calls the order system, for example with `sql`, `http` or `kafka`, and the
@@ -174,7 +180,7 @@ In the MCP configuration of the agent (`.mcp.json` for Claude Code, for example)
 
 When the agent closes stdin, the integration stops.
 
-[summary="outputParameter.* fields or an outputSchema JSON Schema make the tool return typed structuredContent next to the text; YAML example",summary-hash=d0d6bb90]
+[summary="outputParameter.* fields or an outputSchema JSON Schema make the tool return typed structuredContent next to the text; YAML example",summary-hash=6d48a88c]
 === Structured output
 
 A tool can declare the shape of its result, so the client gets typed JSON (`structuredContent`) next to the text.
@@ -195,7 +201,9 @@ Declare the fields with `outputParameter.*`, or a whole JSON Schema with `output
         outputParameter.status: string
       steps:
         - setBody:
-            simple: '{"orderId": "${header.orderId}", "status": "shipped"}'
+            expression:
+              simple:
+                expression: '{"orderId": "${header.orderId}", "status": "shipped"}'
 ----
 
 The tool then lists an `outputSchema`, and a call answers with
@@ -292,7 +300,7 @@ carry a prompt injection. See
 xref:next@components:others:mcp-server.adoc#_security[Security] on the MCP Server page for OAuth, the origins and the
 sessions.
 
-[summary="The a2a consumer serves the agent card and A2A operations, the body is the answer; YAML example; validateAuth, apiKey, bearerToken, oauthProfile",summary-hash=08403d16]
+[summary="The a2a consumer serves the agent card and A2A operations, the body is the answer; YAML example; validateAuth, apiKey, bearerToken, oauthProfile",summary-hash=4af25571]
 == A route as an A2A agent
 
 The xref:components::a2a-component.adoc[A2A] component speaks the
@@ -312,7 +320,9 @@ others), and the body the route sets is the answer. As a producer a route calls 
         validateAuth: false
       steps:
         - setBody:
-            simple: "You asked: ${body}"
+            expression:
+              simple:
+                expression: "You asked: ${body}"
 ----
 
 `validateAuth: false` is for a local test only. An agent on a network declares its security schemes in an agent card

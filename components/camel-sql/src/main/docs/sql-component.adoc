@@ -267,7 +267,7 @@ YAML::
 When such a query fails, the exception handler of the consumer handles the failure, and the next row is processed.
 With `breakBatchOnConsumeFail=true`, the failure ends the poll instead, and the remaining rows are not routed.
 
-[summary="outputType=StreamList iterator with streaming split and outputClass; transactions, fetchSize per JDBC driver, consumer use",summary-hash=26d4ac1a]
+[summary="outputType=StreamList iterator with streaming split and outputClass; transactions, fetchSize per JDBC driver, consumer use",summary-hash=4f9a699d]
 === Using StreamList
 
 The producer supports `outputType=StreamList` that uses an iterator to stream the output of the query.
@@ -326,7 +326,8 @@ YAML::
             uri: log:stream
         - split:
             expression:
-              simple: "${body}"
+              simple:
+                expression: "${body}"
             streaming: true
             steps:
               - to:
@@ -465,7 +466,7 @@ throws when the database cannot be reached, so the application does not start. S
 `-1` on the `HikariConfig`, or create the pool with the no-argument constructor and its setters (as Spring Boot
 does): the pool then connects on first use, and the consumer polls again until the database is back.
 
-[summary=":#lic and :#min named parameters from headers, or from a Map body; Java, XML, YAML",summary-hash=e5d06276]
+[summary=":#lic and :#min named parameters from headers, or from a Map body; Java, XML, YAML",summary-hash=e1e72a94]
 === Using named parameters
 
 In the given route below, we want to get all the projects from the
@@ -516,10 +517,14 @@ YAML::
       steps:
         - setHeader:
             name: lic
-            constant: "ASF"
+            expression:
+              constant:
+                expression: "ASF"
         - setHeader:
             name: min
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - to:
             uri: "sql:select * from projects where license = :#lic and id > :#min order by id"
 ----
@@ -688,7 +693,7 @@ YAML::
 
 In XML, bind a `GroupedBodyAggregationStrategy` bean with the name `groupedBodies`.
 
-[summary="Simple expression parameters such as :#${exchangeProperty.min} and the body in a producer query; Java, XML, YAML",summary-hash=67ed55fc]
+[summary="Simple expression parameters such as :#${exchangeProperty.min} and the body in a producer query; Java, XML, YAML",summary-hash=45141261]
 === Using expression parameters in producers
 
 In the given route below, we want to get all the projects from the
@@ -732,10 +737,14 @@ YAML::
       uri: direct:projects
       steps:
         - setBody:
-            constant: ASF
+            expression:
+              constant:
+                expression: ASF
         - setProperty:
             name: min
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - to:
             uri: "sql:select * from projects where license = :#${body} and id > :#${exchangeProperty.min} order by id"
 ----

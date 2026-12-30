@@ -118,7 +118,7 @@ variable rather than in a header, as message headers are logged, traced and sent
 [summary="Producer examples for assumeRole, getSessionToken and getFederationToken, and an AssumeRoleRequest POJO body",summary-hash=e3b0c442]
 == Examples
 
-[summary="assumeRole with CamelAwsStsRoleArn and RoleSessionName, getSessionToken, getFederationToken with CamelAwsStsFederatedName; Java, XML, YAML",summary-hash=4466630b]
+[summary="assumeRole with CamelAwsStsRoleArn and RoleSessionName, getSessionToken, getFederationToken with CamelAwsStsFederatedName; Java, XML, YAML",summary-hash=a72f3ead]
 === Producer Examples
 
 - assumeRole: this operation will make an AWS user assume a different role temporary
@@ -161,10 +161,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsStsRoleArn
-            constant: "arn:123"
+            expression:
+              constant:
+                expression: "arn:123"
         - setHeader:
             name: CamelAwsStsRoleSessionName
-            constant: groot
+            expression:
+              constant:
+                expression: groot
         - to:
             uri: aws2-sts://test
             parameters:
@@ -247,7 +251,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsStsFederatedName
-            constant: federation-account
+            expression:
+              constant:
+                expression: federation-account
         - to:
             uri: aws2-sts://test
             parameters:

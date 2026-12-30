@@ -2,7 +2,7 @@
   "a2aSubTask": [
     {
       "source": "a2aSubTask-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: a2a:classpath:agent-card.json\n      steps:\n        - a2aSubTask:\n            id: search-docs-progress\n            emitBefore: \"Searching docs...\"\n            emitAfter: \"Docs found: ${body.size()}\"\n            emitOnError: \"Error searching docs: ${exception.message}\"\n            steps:\n              - to:\n                  uri: \"elasticsearch:docs?operation=Search\"\n        - a2aSubTask:\n            id: draft-answer-progress\n            emitBefore: \"Drafting answer...\"\n            emitAfter: \"Answer drafted: ${body}\"\n            emitOnError: \"Error drafting answer: ${exception.message}\"\n            steps:\n              - bean:\n                  ref: answerDraftingService\n                  method: draft\n        - setBody:\n            simple: \"Final answer: ${body}\"\n"
+      "yaml": "- route:\n    from:\n      uri: a2a:classpath:agent-card.json\n      steps:\n        - a2aSubTask:\n            id: search-docs-progress\n            emitBefore: \"Searching docs...\"\n            emitAfter: \"Docs found: ${body.size()}\"\n            emitOnError: \"Error searching docs: ${exception.message}\"\n            steps:\n              - to:\n                  uri: \"elasticsearch:docs\"\n                  parameters:\n                    operation: Search\n        - a2aSubTask:\n            id: draft-answer-progress\n            emitBefore: \"Drafting answer...\"\n            emitAfter: \"Answer drafted: ${body}\"\n            emitOnError: \"Error drafting answer: ${exception.message}\"\n            steps:\n              - bean:\n                  ref: answerDraftingService\n                  method: draft\n        - setBody:\n            expression:\n              simple:\n                expression: \"Final answer: ${body}\"\n"
     }
   ],
   "aggregate": [
@@ -68,7 +68,7 @@
     },
     {
       "source": "yaml-dsl.adoc",
-      "yaml": "- beans:\n    - name: myBean\n      type: \"#class:com.acme.MyBean\"\n- route:\n    from:\n      uri: timer:tick?period=5000\n      steps:\n        - bean:\n            ref: myBean\n            method: hello\n        - log: \"${body}\"\n"
+      "yaml": "- beans:\n    - name: myBean\n      type: \"#class:com.acme.MyBean\"\n- route:\n    from:\n      uri: timer:tick\n      parameters:\n        period: 5000\n      steps:\n        - bean:\n            ref: myBean\n            method: hello\n        - log:\n            message: \"${body}\"\n"
     },
     {
       "source": "yaml-dsl.adoc",
@@ -160,19 +160,19 @@
   "chunker": [
     {
       "source": "chunker-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - chunker:\n            recursive:\n              maxSegmentSize: 32\n              maxOverlap: 14\n        - split:\n            simple: \"${body}\"\n            steps:\n              - to:\n                  uri: mock:segment\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - chunker:\n            recursive:\n              maxSegmentSize: 32\n              maxOverlap: 14\n        - split:\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: mock:segment\n"
     },
     {
       "source": "chunker-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:index\n      steps:\n        - chunker:\n            recursive:\n              maxSegmentSize: 1000\n              maxOverlap: 200\n        - split:\n            simple: \"${body}\"\n            steps:\n              - setVariable:\n                  name: text\n                  simple: \"${body}\"\n              - to:\n                  uri: openai:embeddings\n                  parameters:\n                    embeddingModel: nomic-embed-text\n              - to:\n                  uri: direct:store\n"
+      "yaml": "- route:\n    from:\n      uri: direct:index\n      steps:\n        - chunker:\n            recursive:\n              maxSegmentSize: 1000\n              maxOverlap: 200\n        - split:\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - setVariable:\n                  name: text\n                  expression:\n                    simple:\n                      expression: \"${body}\"\n              - to:\n                  uri: openai:embeddings\n                  parameters:\n                    embeddingModel: nomic-embed-text\n              - to:\n                  uri: direct:store\n"
     },
     {
       "source": "chunker-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:index\n      steps:\n        - chunker:\n            recursive:\n              maxSegmentSize: 1000\n              maxOverlap: 200\n        - filter:\n            simple: \"${body.size()} > 0\"\n            steps:\n              - to:\n                  uri: openai:embeddings\n                  parameters:\n                    embeddingModel: nomic-embed-text\n"
+      "yaml": "- route:\n    from:\n      uri: direct:index\n      steps:\n        - chunker:\n            recursive:\n              maxSegmentSize: 1000\n              maxOverlap: 200\n        - filter:\n            expression:\n              simple:\n                expression: \"${body.size()} > 0\"\n            steps:\n              - to:\n                  uri: openai:embeddings\n                  parameters:\n                    embeddingModel: nomic-embed-text\n"
     },
     {
       "source": "chunker-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - chunker:\n            recursive:\n              maxSegmentSize: 1000\n              maxOverlap: 200\n              parser: apache-pdfbox\n        - split:\n            simple: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:embed\n"
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - chunker:\n            recursive:\n              maxSegmentSize: 1000\n              maxOverlap: 200\n              parser: apache-pdfbox\n        - split:\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:embed\n"
     },
     {
       "source": "chunker-eip.adoc",
@@ -186,7 +186,7 @@
     },
     {
       "source": "circuitBreaker-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: timer:stock?period=1000\n      steps:\n        - circuitBreaker:\n            steps:\n              - to:\n                  uri: direct:supplier\n            onFallback:\n              steps:\n                - choice:\n                    when:\n                      - expression:\n                          simple:\n                            expression: \"${exchangeProperty.CamelCircuitBreakerResponseRejected} == true\"\n                        steps:\n                          - setBody:\n                              expression:\n                                constant:\n                                  expression: \"supplier is down, using the last known stock\"\n                    otherwise:\n                      steps:\n                        - setBody:\n                            expression:\n                              constant:\n                                expression: \"stock check failed, will try again\"\n"
+      "yaml": "- route:\n    from:\n      uri: timer:stock\n      parameters:\n        period: 1000\n      steps:\n        - circuitBreaker:\n            steps:\n              - to:\n                  uri: direct:supplier\n            onFallback:\n              steps:\n                - choice:\n                    when:\n                      - expression:\n                          simple:\n                            expression: \"${exchangeProperty.CamelCircuitBreakerResponseRejected} == true\"\n                        steps:\n                          - setBody:\n                              expression:\n                                constant:\n                                  expression: \"supplier is down, using the last known stock\"\n                    otherwise:\n                      steps:\n                        - setBody:\n                            expression:\n                              constant:\n                                expression: \"stock check failed, will try again\"\n"
     },
     {
       "source": "circuitBreaker-eip.adoc",
@@ -196,15 +196,15 @@
   "claimCheck": [
     {
       "source": "claimCheck-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to: mock:a\n        - claimCheck:\n            operation: Push\n        - transform:\n            expression:\n              constant: Bye World\n        - to:\n            uri: mock:b\n        - claimCheck:\n            operation: Pop\n        - to:\n            uri: mock:c\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:a\n        - claimCheck:\n            operation: Push\n        - transform:\n            expression:\n              constant:\n                expression: Bye World\n        - to:\n            uri: mock:b\n        - claimCheck:\n            operation: Pop\n        - to:\n            uri: mock:c\n"
     },
     {
       "source": "claimCheck-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to: mock:a\n        - claimCheck:\n            operation: Set\n            key: foo\n        - transform:\n            expression:\n              constant: Bye World\n        - to:\n            uri: mock:b\n        - claimCheck:\n            operation: Get\n            key: foo\n        - to:\n            uri: mock:c\n        - transform:\n            expression:\n              constant: Hi World\n        - to:\n            uri: mock:d\n        - claimCheck:\n            operation: Get\n            key: foo\n        - to:\n            uri: mock:e\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:a\n        - claimCheck:\n            operation: Set\n            key: foo\n        - transform:\n            expression:\n              constant:\n                expression: Bye World\n        - to:\n            uri: mock:b\n        - claimCheck:\n            operation: Get\n            key: foo\n        - to:\n            uri: mock:c\n        - transform:\n            expression:\n              constant:\n                expression: Hi World\n        - to:\n            uri: mock:d\n        - claimCheck:\n            operation: Get\n            key: foo\n        - to:\n            uri: mock:e\n"
     },
     {
       "source": "claimCheck-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:a\n        - claimCheck:\n            operation: Push\n        - transform:\n            expression:\n              constant: ByeWorld\n        - setHeader:\n            name: foo\n            expression:\n              constant: \"456\"\n        - removeHeader:\n            name: bar\n        - to:\n            uri: mock:b\n        - claimCheck:\n            operation: Pop\n            filter: \"header:(foo|bar)\"\n        - to:\n            uri: mock:c\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:a\n        - claimCheck:\n            operation: Push\n        - transform:\n            expression:\n              constant:\n                expression: ByeWorld\n        - setHeader:\n            name: foo\n            expression:\n              constant:\n                expression: \"456\"\n        - removeHeader:\n            name: bar\n        - to:\n            uri: mock:b\n        - claimCheck:\n            operation: Pop\n            filter: \"header:(foo|bar)\"\n        - to:\n            uri: mock:c\n"
     },
     {
       "source": "claimCheck-eip.adoc",
@@ -360,7 +360,7 @@
   "delay": [
     {
       "source": "delay-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:b\n      steps:\n        - delay:\n            expression:\n              constant: \"1000\"\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: seda:b\n      steps:\n        - delay:\n            expression:\n              constant:\n                expression: \"1000\"\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "delay-eip.adoc",
@@ -412,15 +412,15 @@
   "enrich": [
     {
       "source": "enrich-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: jms:queue:orders\n      steps:\n        - enrich:\n            expression:\n              constant: jms:queue:stock\n            variableReceive: stock\n        - log:\n            message: \"Stock service answered for ${header.orderId}: ${variable.stock}\"\n        - to:\n            uri: jms:queue:reserved\n"
+      "yaml": "- route:\n    from:\n      uri: jms:queue:orders\n      steps:\n        - enrich:\n            expression:\n              constant:\n                expression: jms:queue:stock\n            variableReceive: stock\n        - log:\n            message: \"Stock service answered for ${header.orderId}: ${variable.stock}\"\n        - to:\n            uri: jms:queue:reserved\n"
     },
     {
       "source": "enrich-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - enrich:\n            expression:\n              constant: http:remoteserver\/foo\n            aggregationStrategy: \"#myStrategy\"\n        - to:\n            uri: mock:result\n- beans:\n    - name: myStrategy\n      type: com.foo.ExampleAggregationStrategy\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - enrich:\n            expression:\n              constant:\n                expression: http:remoteserver\/foo\n            aggregationStrategy: \"#myStrategy\"\n        - to:\n            uri: mock:result\n- beans:\n    - name: myStrategy\n      type: com.foo.ExampleAggregationStrategy\n"
     },
     {
       "source": "enrich-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - enrich:\n            expression:\n              constant: http:remoteserver\/foo\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - enrich:\n            expression:\n              constant:\n                expression: http:remoteserver\/foo\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "enrich-eip.adoc",
@@ -676,11 +676,11 @@
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- from:\n    uri: jms:queue:orders\n    steps:\n      - idempotentConsumer:\n          header: JMSMessageID\n          idempotentRepository: idempotentRepo\n          steps:\n            - to: direct:processOrder\n"
+      "yaml": "- route:\n    from:\n      uri: jms:queue:orders\n      steps:\n        - idempotentConsumer:\n            expression:\n              header:\n                expression: JMSMessageID\n            idempotentRepository: idempotentRepo\n            steps:\n              - to:\n                  uri: direct:processOrder\n"
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- from:\n    uri: direct:start\n    steps:\n      - aggregate:\n          correlationExpression:\n            header: orderId\n          aggregationStrategy: groupedBodyStrategy\n          aggregationRepository: aggregationRepo\n          completionSize: 10\n          steps:\n            - to: direct:process\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - aggregate:\n            correlationExpression:\n              header:\n                expression: orderId\n            aggregationStrategy: groupedBodyStrategy\n            aggregationRepository: aggregationRepo\n            completionSize: 10\n            steps:\n              - to:\n                  uri: direct:process\n"
     }
   ],
   "log": [
@@ -798,13 +798,13 @@
   "messageRouter": [
     {
       "source": "message-router.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - choice:\n            when:\n              - simple:\n                  expression: ${header.foo} == 'bar'\n                steps:\n                  - to:\n                      uri: direct:b\n              - simple:\n                  expression: ${header.foo} == 'cheese'\n                steps:\n                  - to:\n                      uri: direct:c\n            otherwise:\n              steps:\n                - to:\n                    uri: direct:d\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - choice:\n            when:\n              - expression:\n                  simple:\n                    expression: ${header.foo} == 'bar'\n                steps:\n                  - to:\n                      uri: direct:b\n              - expression:\n                  simple:\n                    expression: ${header.foo} == 'cheese'\n                steps:\n                  - to:\n                      uri: direct:c\n            otherwise:\n              steps:\n                - to:\n                    uri: direct:d\n"
     }
   ],
   "messageTranslator": [
     {
       "source": "message-translator.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq\n      parameters:\n        destinationName: cheese\n      steps:\n        - transform:\n            simple:\n              expression: Hello ${body}\n        - to:\n            uri: activemq\n            parameters:\n              destinationName: wine\n"
+      "yaml": "- route:\n    from:\n      uri: activemq\n      parameters:\n        destinationName: cheese\n      steps:\n        - transform:\n            expression:\n              simple:\n                expression: Hello ${body}\n        - to:\n            uri: activemq\n            parameters:\n              destinationName: wine\n"
     },
     {
       "source": "message-translator.adoc",
@@ -1054,7 +1054,7 @@
     },
     {
       "source": "removeHeaders-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:b\n      steps:\n        - removeHeaders: \"Camel*\"\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: seda:b\n      steps:\n        - removeHeaders:\n            pattern: \"Camel*\"\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "removeHeaders-eip.adoc",
@@ -1104,7 +1104,7 @@
   "resequence": [
     {
       "source": "resequence-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - resequence:\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - resequence:\n            expression:\n              simple:\n                expression: \"${body}\"\n            batchConfig: {}\n            steps:\n              - to:\n                  uri: mock:result\n"
     },
     {
       "source": "resequence-eip.adoc",
@@ -1112,7 +1112,7 @@
     },
     {
       "source": "resequence-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - resequence:\n            expression:\n              header:\n                expression: mySeqNo\n            steps:\n              - to:\n                  uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - resequence:\n            expression:\n              header:\n                expression: mySeqNo\n            batchConfig: {}\n            steps:\n              - to:\n                  uri: mock:result\n"
     },
     {
       "source": "resequence-eip.adoc",
@@ -1430,7 +1430,7 @@
     },
     {
       "source": "saga-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:reserveCredit\n      steps:\n        - bean:\n            ref: idService\n            method: generateCustomId\n        - to:\n            uri: direct:creditReservation\n- route:\n    from:\n      uri: direct:creditReservation\n      steps:\n        - saga:\n            propagation: SUPPORTS\n            option:\n              - key: CreditId\n                expression:\n                  simple: \"${body}\"\n            compensation: direct:creditRefund\n            steps:\n              - bean:\n                  ref: creditService\n                  method: reserveCredit\n              - log:\n                  message: \"Credit ${header.amount} reserved. Custom Id used is ${body}\"\n- route:\n    from:\n      uri: direct:creditRefund\n      steps:\n        - transform:\n            expression:\n              header:\n                expression: CreditId\n        - bean:\n            ref: creditService\n            method: refundCredit\n        - log:\n            message: \"Credit for Custom Id ${body} refunded\"\n"
+      "yaml": "- route:\n    from:\n      uri: direct:reserveCredit\n      steps:\n        - bean:\n            ref: idService\n            method: generateCustomId\n        - to:\n            uri: direct:creditReservation\n- route:\n    from:\n      uri: direct:creditReservation\n      steps:\n        - saga:\n            propagation: SUPPORTS\n            option:\n              - key: CreditId\n                expression:\n                  simple:\n                    expression: \"${body}\"\n            compensation: direct:creditRefund\n            steps:\n              - bean:\n                  ref: creditService\n                  method: reserveCredit\n              - log:\n                  message: \"Credit ${header.amount} reserved. Custom Id used is ${body}\"\n- route:\n    from:\n      uri: direct:creditRefund\n      steps:\n        - transform:\n            expression:\n              header:\n                expression: CreditId\n        - bean:\n            ref: creditService\n            method: refundCredit\n        - log:\n            message: \"Credit for Custom Id ${body} refunded\"\n"
     },
     {
       "source": "saga-eip.adoc",
@@ -1526,7 +1526,7 @@
   "setHeaders": [
     {
       "source": "setHeaders-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - setHeaders:\n            headers:\n              - name: myHeader\n                constant: test\n              - name: otherHeader\n                constant: other\n        - to:\n            uri: direct:b\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - setHeaders:\n            headers:\n              - name: myHeader\n                expression:\n                  constant:\n                    expression: test\n              - name: otherHeader\n                expression:\n                  constant:\n                    expression: other\n        - to:\n            uri: direct:b\n"
     },
     {
       "source": "setHeaders-eip.adoc",
@@ -1568,7 +1568,7 @@
   "setVariables": [
     {
       "source": "setVariables-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - setVariables:\n            variables:\n              - name: myVar\n                constant: test\n              - name: otherVar\n                constant: other\n        - to:\n            uri: direct:b\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - setVariables:\n            variables:\n              - name: myVar\n                expression:\n                  constant:\n                    expression: test\n              - name: otherVar\n                expression:\n                  constant:\n                    expression: other\n        - to:\n            uri: direct:b\n"
     },
     {
       "source": "setVariables-eip.adoc",
@@ -1660,7 +1660,7 @@
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - split:\n            aggregationStrategy: \"#class:com.foo.MyOrderStrategy\"\n            expression:\n              tokenize:\n                token: \"@\"\n            steps:\n              - to:\n                  uri: bean:MyOrderService?method=handleOrder\n        - to:\n            uri: bean:MyOrderService?method=buildCombinedResponse\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - split:\n            aggregationStrategy: \"#class:com.foo.MyOrderStrategy\"\n            expression:\n              tokenize:\n                token: \"@\"\n            steps:\n              - to:\n                  uri: bean:MyOrderService\n                  parameters:\n                    method: handleOrder\n        - to:\n            uri: bean:MyOrderService\n            parameters:\n              method: buildCombinedResponse\n"
     },
     {
       "source": "split-eip.adoc",
@@ -1722,7 +1722,7 @@
   "switch": [
     {
       "source": "switch-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:tickets\n      steps:\n        - switch:\n            selector:\n              header:\n                expression: department\n            case:\n              - value: billing\n                uri: direct:billing\n              - value: technical\n                uri: direct:technical\n            otherwise:\n              uri: direct:review\n\n- route:\n    from:\n      uri: direct:billing\n      steps:\n        - log: \"Billing: ${body}\"\n- route:\n    from:\n      uri: direct:technical\n      steps:\n        - log: \"Technical: ${body}\"\n- route:\n    from:\n      uri: direct:review\n      steps:\n        - log: \"Review: ${body}\"\n"
+      "yaml": "- route:\n    from:\n      uri: direct:tickets\n      steps:\n        - switch:\n            selector:\n              header:\n                expression: department\n            case:\n              - value: billing\n                uri: direct:billing\n              - value: technical\n                uri: direct:technical\n            otherwise:\n              uri: direct:review\n\n- route:\n    from:\n      uri: direct:billing\n      steps:\n        - log:\n            message: \"Billing: ${body}\"\n- route:\n    from:\n      uri: direct:technical\n      steps:\n        - log:\n            message: \"Technical: ${body}\"\n- route:\n    from:\n      uri: direct:review\n      steps:\n        - log:\n            message: \"Review: ${body}\"\n"
     },
     {
       "source": "switch-eip.adoc",

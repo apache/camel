@@ -524,7 +524,7 @@ a `HttpOperationFailedException` is thrown immediately (unless
 * Response body as a `java.lang.String`, if server provided a body as
 response
 
-[summary="The URI from the endpoint, overridden per message with the CamelHttpUri header (ignored in bridge mode); Java, XML, YAML",summary-hash=576974d5]
+[summary="The URI from the endpoint, overridden per message with the CamelHttpUri header (ignored in bridge mode); Java, XML, YAML",summary-hash=c1d624dc]
 === Configuring URI to call
 
 You can set the HTTP producer's URI directly from the endpoint URI. In
@@ -601,7 +601,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelHttpUri
-            constant: "http://newhost"
+            expression:
+              constant:
+                expression: "http://newhost"
         - to:
             uri: http://oldhost
 ----
@@ -612,7 +614,7 @@ endpoint is configured with http://oldhost. +
 If the http endpoint is working in bridge mode, it will ignore the
 message header of `Exchange.HTTP_URI`.
 
-[summary="Query from the endpoint URI or the CamelHttpQuery header; endpoint options not sent; parameters without a value",summary-hash=c811a459]
+[summary="Query from the endpoint URI or the CamelHttpQuery header; endpoint options not sent; parameters without a value",summary-hash=cecd41ec]
 === Configuring URI Parameters
 
 The *http* producer supports URI parameters to be sent to the HTTP
@@ -691,7 +693,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelHttpQuery
-            constant: "order=123&detail=short"
+            expression:
+              constant:
+                expression: "order=123&detail=short"
         - to:
             uri: http://oldhost
 ----
@@ -703,7 +707,7 @@ To send it as it is, set the query in the `CamelHttpQuery` header, which is sent
 `setHeader("CamelHttpQuery", constant("execute"))`. The header replaces the query of the endpoint URI, so put all
 the query parameters in the header.
 
-[summary="Set httpMethod on the endpoint, or the CamelHttpMethod header per message; example in Java, XML, YAML",summary-hash=128201d4]
+[summary="Set httpMethod on the endpoint, or the CamelHttpMethod header per message; example in Java, XML, YAML",summary-hash=3f447926]
 === How to set the http method (GET/PATCH/POST/PUT/DELETE/HEAD/OPTIONS/TRACE/QUERY) to the HTTP producer
 
 Set the `httpMethod` option of the endpoint, as in <<_which_http_method_will_be_used,Which HTTP method will be used>>.
@@ -746,7 +750,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelHttpMethod
-            constant: POST
+            expression:
+              constant:
+                expression: POST
         - to:
             uri: http://www.google.com
         - to:
@@ -927,7 +933,7 @@ using the `Exchange` property:
 exchange.setProperty(Exchange.CHARSET_NAME, "ISO-8859-1");
 ----
 
-[summary="A timer route polls a web page every 10 seconds and writes it to a file with CamelFileName; Java, XML, YAML",summary-hash=7bf3d06f]
+[summary="A timer route polls a web page every 10 seconds and writes it to a file with CamelFileName; Java, XML, YAML",summary-hash=d1947057]
 ==== Example with scheduled poll
 
 This sample polls the Google homepage every 10 seconds and write the
@@ -975,7 +981,9 @@ YAML::
             uri: http://www.google.com
         - setHeader:
             name: CamelFileName
-            constant: message.html
+            expression:
+              constant:
+                expression: message.html
         - to:
             uri: file:target/google
 ----
@@ -1377,7 +1385,7 @@ If you need more control over the HTTP producer, you should use the
 `HttpComponent` where you can set various classes to give you custom
 behavior.
 
-[summary="sslContextParameters in Java and Spring XML, HttpClientConfigurer, custom HttpContext, per-endpoint SSL, camel.ssl global",summary-hash=a5da3cea]
+[summary="sslContextParameters in Java and Spring XML, HttpClientConfigurer, custom HttpContext, per-endpoint SSL, camel.ssl global",summary-hash=508d4d79]
 ==== Setting up SSL for HTTP Client
 
 [[HTTP-UsingtheJSSEConfigurationUtility]]
@@ -1553,7 +1561,9 @@ YAML::
       uri: direct:start
       steps:
         - toD:
-            uri: "https://${header.host}/orders?sslContextParameters=#mySSL"
+            uri: "https://${header.host}/orders"
+            parameters:
+              sslContextParameters: "#mySSL"
 ----
 ====
 

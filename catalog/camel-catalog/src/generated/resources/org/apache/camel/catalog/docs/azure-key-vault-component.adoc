@@ -594,7 +594,7 @@ Azure Key Vault component provides the following operation on the producer side:
 [summary="Producer examples for each operation and early resolving of properties in Spring Boot",summary-hash=e3b0c442]
 == Examples
 
-[summary="createSecret (text or JSON body), getSecret, deleteSecret (DeletedSecret body), purgeDeletedSecret with CamelAzureKeyVaultSecretName; Java, XML, YAML",summary-hash=bcb9286f]
+[summary="createSecret (text or JSON body), getSecret, deleteSecret (DeletedSecret body), purgeDeletedSecret with CamelAzureKeyVaultSecretName; Java, XML, YAML",summary-hash=546b8426]
 === Producer Examples
 
 - createSecret: this operation will create a secret in Azure Key Vault. The message body is the value of the secret:
@@ -640,9 +640,13 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureKeyVaultSecretName
-            constant: Test
+            expression:
+              constant:
+                expression: Test
         - setBody:
-            constant: Test
+            expression:
+              constant:
+                expression: Test
         - to:
             uri: azure-key-vault://test123
             parameters:
@@ -688,7 +692,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureKeyVaultSecretName
-            constant: Test
+            expression:
+              constant:
+                expression: Test
         - to:
             uri: azure-key-vault://test123
             parameters:
@@ -736,7 +742,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureKeyVaultSecretName
-            constant: Test
+            expression:
+              constant:
+                expression: Test
         - to:
             uri: azure-key-vault://test123
             parameters:
@@ -783,7 +791,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureKeyVaultSecretName
-            constant: Test
+            expression:
+              constant:
+                expression: Test
         - to:
             uri: azure-key-vault://test123
             parameters:
