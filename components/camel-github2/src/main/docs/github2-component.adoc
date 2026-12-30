@@ -31,7 +31,7 @@ could be easily expanded to provide additional interactions.
 
 include::partial$component-facts.adoc[]
 
-[summary="github2://endpoint URI with query options; tables of options and headers",summary-hash=f508f74a]
+[summary="github2://endpoint URI with query options; tables of options and headers",summary-hash=49cb9945]
 == URI format
 
 ----
@@ -39,12 +39,6 @@ github2://endpoint[?options]
 ----
 
 include::partial$component-options-links.adoc[]
-
-// component-configure options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component-configure options: END
 
 [summary="Authentication token, GitHub Enterprise apiUrl, the consumer and producer endpoints, and examples for commits and issues",summary-hash=e3b0c442]
 == Usage
@@ -204,7 +198,7 @@ YAML::
 ----
 ====
 
-[summary="createIssue producer with the CamelGitHubIssueTitle header and the issue text as body, in Java, XML and YAML",summary-hash=ebbe82cb]
+[summary="createIssue producer with the CamelGitHubIssueTitle header and the issue text as body, in Java, XML and YAML",summary-hash=ae392a50]
 === Example: Creating an issue
 
 [tabs]
@@ -256,3 +250,9 @@ YAML::
               oauthToken: mytoken
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

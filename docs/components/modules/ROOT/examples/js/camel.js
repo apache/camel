@@ -230,14 +230,15 @@ module.exports = {
 
   status: (page) => [(page.supportlevel || '').replace('-', ', '), page.since && `since ${page.since}`].filter(Boolean).join(', '),
 
-  // links to the tables of the page, which are far down, with how much is in each of them
+  // links to the tables of the page, which are far down, with how much is in each of them; to the anchors in the titles
+  // of the partials, as a page can have a section of its own with the same title
   optionsLinks: (model) => {
     const count = (values) => Object.keys(values || {}).length
     const links = [
-      ['_endpoint_options', 'Endpoint Options', count(model.properties)],
-      ['_component_options', 'Component Options', count(model.componentProperties)],
-      ['_message_headers', 'Message Headers', count(model.headers)],
-      ['_message_body', 'Message Body', count(model.bodyTypes), true],
+      ['_generated_endpoint', 'Endpoint Options', count(model.properties)],
+      ['_generated_component', 'Component Options', count(model.componentProperties)],
+      ['_generated_headers', 'Message Headers', count(model.headers)],
+      ['_generated_body', 'Message Body', count(model.bodyTypes), true],
     ].filter(([id, title, size]) => size)
       .map(([id, title, size, withoutSize]) => `xref:#${id}[${title}]` + (withoutSize ? '' : ` (${size})`))
     return `[.component-options-links]\nJump to: ${links.join(' | ')}`

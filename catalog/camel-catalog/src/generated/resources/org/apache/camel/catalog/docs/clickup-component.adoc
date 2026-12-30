@@ -13,7 +13,7 @@ This component is for receiving events from ClickUp.
 
 include::partial$component-facts.adoc[]
 
-[summary="The clickup URI names the ClickUp workspace ID; the tables of options and headers",summary-hash=56356f08]
+[summary="The clickup URI names the ClickUp workspace ID; the tables of options and headers",summary-hash=76ff5788]
 == URI format
 
 ----
@@ -21,12 +21,6 @@ clickup:workspaceId[?options]
 ----
 
 include::partial$component-options-links.adoc[]
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The ClickUp component supports only webhook mode",summary-hash=dfe71a4e]
 == Usage
@@ -36,7 +30,7 @@ The ClickUp component supports only webhook mode.
 [summary="Receiving ClickUp events in webhook mode through camel-webhook",summary-hash=e3b0c442]
 == Examples
 
-[summary="webhook:clickup with authorizationToken and events=taskTimeTrackedUpdated; camel-netty-http; TaskTimeTrackedUpdatedEvent, GenericEvent; Java and YAML",summary-hash=70bea123]
+[summary="webhook:clickup with authorizationToken and events=taskTimeTrackedUpdated; camel-netty-http; TaskTimeTrackedUpdatedEvent, GenericEvent; Java and YAML",summary-hash=5ed35b61]
 === Webhook Mode
 
 The ClickUp component supports usage in the *webhook mode* using the *camel-webhook* component.
@@ -105,3 +99,9 @@ processes without failing.
 You can follow the
 https://clickup.com/api/developer-portal/webhooks[set-up webhooks guide]
 to enable and configure the webhook.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

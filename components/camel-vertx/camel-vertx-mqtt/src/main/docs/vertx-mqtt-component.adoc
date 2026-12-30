@@ -18,7 +18,7 @@ Vert.x project marks as a technology preview, its MQTT 5 support included.
 
 include::partial$component-facts.adoc[]
 
-[summary="The vertx-mqtt:topic URI: a producer topic, or a consumer topic filter with + and # wildcards; options and headers tables",summary-hash=f2cd3943]
+[summary="The vertx-mqtt:topic URI: a producer topic, or a consumer topic filter with + and # wildcards; options and headers tables",summary-hash=79256037]
 == URI format
 
 ----
@@ -28,12 +28,6 @@ vertx-mqtt:topic[?options]
 include::partial$component-options-links.adoc[]
 
 The topic of a producer names one topic, the topic filter of a consumer may hold the wildcards `+` and `#`.
-
-// component-configure options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component-configure options: END
 
 [summary="Broker URL, payload and headers, shared connection and reconnect, QoS and acknowledgement, back pressure, TLS, Vert.x instance",summary-hash=e3b0c442]
 == Usage
@@ -229,7 +223,7 @@ from("vertx-mqtt:legacy/#?brokerUrl=tcp://broker.example.com&mqttVersion=MQTT_3_
     .to("log:legacy");
 ----
 
-[summary="No WebSocket or proxy; no client session for unacked QoS 1 and 2; component reconnects, not the client; PUBREL not answered",summary-hash=a8744464]
+[summary="No WebSocket or proxy; no client session for unacked QoS 1 and 2; component reconnects, not the client; PUBREL not answered",summary-hash=a330e371]
 == Current limitations
 
 * No WebSocket transport (`ws`, `wss`) yet.
@@ -240,3 +234,9 @@ from("vertx-mqtt:legacy/#?brokerUrl=tcp://broker.example.com&mqttVersion=MQTT_3_
   the component does it.
 * With a kept session, a PUBREL the broker sends again after a reconnect is not answered by the Vert.x client, so a
   message of quality of service 2 whose PUBCOMP was lost with the connection stays incomplete at the broker.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END
