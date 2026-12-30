@@ -20,11 +20,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
@@ -53,13 +53,20 @@ import org.apache.camel.util.json.JsonObject;
  * @param managedBy   the BOMs and parents of the project that can give the libraries another version
  * @param runtime     the runtime that gives libraries a version, such as Spring Boot, or null when only Camel does
  * @param onlyIds     whether only the vulnerabilities asked for are part of it, so the releases can have others
+ * @param notChecked  the releases that can have a fix before the one of {@link Cve#fixedIn()}, as they were not checked
+ * @param recommended the release to upgrade to that has none of the vulnerabilities: the newest one of its line, or
+ *                    null
+ * @param newer       the newest known release of the line of the target when it is newer than the target, or null
  */
 public record UpgradeCves(
         List<Release> releases, List<Cve> cves, Map<String, String> notFound, String withoutLibs, Set<String> pinned,
-        Set<String> managedBy, String runtime, boolean onlyIds) {
+        Set<String> managedBy, String runtime, boolean onlyIds, List<String> notChecked, String recommended, String newer) {
 
     /** Goes with an answer about some vulnerabilities only, as the numbers of a release then look like all it has. */
     public static final String ONLY_IDS = "Only these CVEs were checked: the releases can have others.";
+
+    // each one is read from the Maven repositories
+    private static final int MAX_BETWEEN = 12;
 
     /**
      * How many vulnerabilities a release has.
@@ -88,18 +95,19 @@ public record UpgradeCves(
     /**
      * A vulnerability.
      *
-     * @param id       the CVE, or the id of the record when it has none
-     * @param severity CRITICAL, HIGH, MEDIUM, LOW or UNKNOWN
-     * @param camel    whether it is of Camel, rather than of a third-party library
-     * @param affects  the Camel components or the libraries
-     * @param summary  what it is about, may be null
-     * @param inUse    whether the version in use has it
-     * @param left     whether the target has it
-     * @param fixedIn  the first of the releases after one that has it that does not, null when there is none
+     * @param id          the CVE, or the id of the record when it has none
+     * @param severity    CRITICAL, HIGH, MEDIUM, LOW or UNKNOWN
+     * @param camel       whether it is of Camel, rather than of a third-party library
+     * @param affects     the Camel components or the libraries
+     * @param summary     what it is about, may be null
+     * @param inUse       whether the version in use has it
+     * @param left        whether the target has it
+     * @param fixedIn     the first of the releases after one that has it that does not, null when there is none
+     * @param recommended the release to upgrade to for the fix: the newest one of its line, or null
      */
     public record Cve(
             String id, String severity, boolean camel, List<String> affects, String summary, boolean inUse,
-            boolean left, String fixedIn) {
+            boolean left, String fixedIn, String recommended) {
     }
 
     /**
@@ -148,8 +156,6 @@ public record UpgradeCves(
             UpgradeLibraries.Resolver resolver,
             CamelCatalog catalog, VulnerabilitySource vulnerabilities) {
         Set<String> leftOut = new TreeSet<>();
-        List<Collection<MavenGav>> brought = new ArrayList<>();
-        List<List<CveFinding>> libraries = new ArrayList<>();
         String without = null;
         List<String> versions;
         try {
@@ -158,27 +164,112 @@ public record UpgradeCves(
             without = UpgradeLibraries.describe(e, to);
             versions = releases(from, to, known);
         }
-        List<String> runtimes = new ArrayList<>();
+        List<String> newest = newestOfLines(versions);
+        Map<String, Libraries> libraries = new LinkedHashMap<>();
         for (int i = 0; i < versions.size() && without == null; i++) {
             String version = versions.get(i);
             try {
-                runtimes.add(resolver.runtimeVersion(version));
-                brought.add(UpgradeLibraries.libraries(version, artifacts, pinned, leftOut, resolver).values());
+                libraries.put(version, new Libraries(
+                        resolver.runtimeVersion(version),
+                        UpgradeLibraries.libraries(version, artifacts, pinned, leftOut, resolver).values()));
             } catch (Exception e) {
                 without = UpgradeLibraries.describe(e, version);
             }
         }
         if (without == null) {
-            VulnerabilitySource all = lookup(brought, vulnerabilities);
-            without = all.lastError();
-            brought.forEach(gavs -> libraries.add(UpgradeLibraries.audit(gavs, catalog, all).findings()));
+            without = audit(libraries, catalog, vulnerabilities);
         }
         if (without != null) {
             // numbers of some releases only cannot be compared
             libraries.clear();
         }
 
-        // the vulnerabilities by id, with the index of the releases that have them
+        Map<String, Found> found = found(versions, artifacts, advisories, libraries);
+        Map<String, String> notFound = new LinkedHashMap<>();
+        if (!ids.isEmpty()) {
+            for (String id : ids) {
+                if (found.values().stream().noneMatch(f -> f.is(id))) {
+                    String advisory = ofCamel(id, advisories);
+                    notFound.put(id.toUpperCase(Locale.ROOT), notFound(advisory, !libraries.isEmpty(), artifacts.isEmpty()));
+                }
+            }
+            keep(found, ids);
+            // the release that fixes a vulnerability can be one between those compared
+            List<String> between = toCheck(between(found, versions, known));
+            if (without == null) {
+                boolean ofLibraries = found.values().stream().anyMatch(f -> !f.camel);
+                between = readBetween(between, ofLibraries, artifacts, pinned, leftOut, resolver, catalog, vulnerabilities,
+                        libraries);
+            }
+            if (!between.isEmpty()) {
+                Set<String> more = new TreeSet<>(Versions::compare);
+                more.addAll(versions);
+                more.addAll(between);
+                versions = List.copyOf(more);
+                found = found(versions, artifacts, advisories, libraries);
+                keep(found, ids);
+                found.values().removeIf(f -> notFound.keySet().stream().anyMatch(f::is));
+            }
+        }
+
+        List<String> all = versions;
+        List<Cve> cves = new ArrayList<>(found.values().stream().map(f -> f.cve(all, newest)).toList());
+        cves.sort(Comparator.comparing(Cve::left).reversed().thenComparingInt(c -> CveScan.severityIndex(c.severity()))
+                .thenComparing(Cve::id));
+        List<Release> releases = new ArrayList<>();
+        for (int i = 0; i < versions.size(); i++) {
+            int index = i;
+            List<Found> has = found.values().stream().filter(f -> f.in.contains(index)).toList();
+            List<Found> gone = found.values().stream().filter(f -> f.in.contains(0) && !f.in.contains(index)).toList();
+            int camel = (int) has.stream().filter(f -> f.camel).count();
+            releases.add(new Release(
+                    versions.get(i), without == null ? libraries.get(versions.get(i)).runtime : null, camel,
+                    has.size() - camel, bySeverity(has), bySeverity(gone)));
+        }
+        return new UpgradeCves(
+                releases, cves, notFound, without, leftOut, managedBy, resolver.runtimeName(), !ids.isEmpty(),
+                List.copyOf(between(found, versions, known).keySet()),
+                releases.stream().skip(1).filter(v -> v.total() == 0 && newest.contains(v.version())).map(Release::version)
+                        .findFirst().orElse(null),
+                known.stream().map(ReleaseModel::getVersion)
+                        .filter(v -> Versions.isStable(v) && Versions.lineOf(v).equals(Versions.lineOf(to))
+                                && Versions.compare(v, to) > 0)
+                        .max(Versions::compare).orElse(null));
+    }
+
+    /** The newest release of each line, of those that are compared: what to upgrade to, rather than the first fix. */
+    private static List<String> newestOfLines(List<String> versions) {
+        Map<String, String> answer = new LinkedHashMap<>();
+        versions.forEach(v -> answer.put(Versions.lineOf(v), v));
+        return List.copyOf(answer.values());
+    }
+
+    /** The libraries that a release brings, with the version of the runtime, and their vulnerabilities. */
+    private static final class Libraries {
+        private final String runtime;
+        private final Collection<MavenGav> gavs;
+        private List<CveFinding> findings = List.of();
+
+        private Libraries(String runtime, Collection<MavenGav> gavs) {
+            this.runtime = runtime;
+            this.gavs = gavs;
+        }
+    }
+
+    /** Looks up the vulnerabilities of the libraries. Returns the error, or null. */
+    private static String audit(
+            Map<String, Libraries> libraries, CamelCatalog catalog, VulnerabilitySource vulnerabilities) {
+        VulnerabilitySource all = lookup(libraries.values().stream().map(l -> l.gavs).toList(), vulnerabilities);
+        if (all.lastError() == null) {
+            libraries.values().forEach(l -> l.findings = UpgradeLibraries.audit(l.gavs, catalog, all).findings());
+        }
+        return all.lastError();
+    }
+
+    /** The vulnerabilities by id, with the index of the releases that have them. */
+    private static Map<String, Found> found(
+            List<String> versions, Set<String> artifacts, List<SecurityAdvisoryModel> advisories,
+            Map<String, Libraries> libraries) {
         Map<String, Found> found = new LinkedHashMap<>();
         for (int i = 0; i < versions.size(); i++) {
             for (SecurityAdvisoryModel a : UpgradeReport.affecting(versions.get(i), artifacts, advisories)) {
@@ -186,44 +277,70 @@ public record UpgradeCves(
                         k, CveScan.normalizeSeverity(a.getSeverity()), true, affects(a), a.getSummary(), List.of())).in.add(i);
             }
             if (!libraries.isEmpty()) {
-                for (CveFinding f : libraries.get(i)) {
+                for (CveFinding f : libraries.get(versions.get(i)).findings) {
                     found.computeIfAbsent(f.canonicalId(), k -> new Found(
                             k, f.severity(), false, f.affectedGavs().stream().map(CveScan::ga).distinct().toList(),
                             f.summary(), f.aliases())).in.add(i);
                 }
             }
         }
-        Map<String, String> notFound = new LinkedHashMap<>();
-        if (!ids.isEmpty()) {
-            Set<String> keep = new LinkedHashSet<>();
-            for (String id : ids) {
-                List<String> same = found.values().stream().filter(f -> f.is(id)).map(f -> f.id).toList();
-                if (same.isEmpty()) {
-                    String advisory = ofCamel(id, advisories);
-                    notFound.put(id.toUpperCase(Locale.ROOT), notFound(advisory, !libraries.isEmpty(), artifacts.isEmpty()));
-                }
-                keep.addAll(same);
-            }
-            found.keySet().retainAll(keep);
-        }
+        return found;
+    }
 
-        int last = versions.size() - 1;
-        List<String> all = versions;
-        List<Cve> cves = new ArrayList<>(found.values().stream().map(f -> f.cve(all)).toList());
-        cves.sort(Comparator.comparing(Cve::left).reversed().thenComparingInt(c -> CveScan.severityIndex(c.severity()))
-                .thenComparing(Cve::id));
-        List<Release> releases = new ArrayList<>();
-        for (int i = 0; i <= last; i++) {
-            int index = i;
-            List<Found> has = found.values().stream().filter(f -> f.in.contains(index)).toList();
-            List<Found> gone = found.values().stream().filter(f -> f.in.contains(0) && !f.in.contains(index)).toList();
-            int camel = (int) has.stream().filter(f -> f.camel).count();
-            releases.add(new Release(
-                    versions.get(i), without == null ? runtimes.get(i) : null, camel, has.size() - camel, bySeverity(has),
-                    bySeverity(gone)));
+    private static void keep(Map<String, Found> found, Collection<String> ids) {
+        found.values().removeIf(f -> ids.stream().noneMatch(f::is));
+    }
+
+    /**
+     * The known releases between the last one that has a vulnerability and the first one that does not, which are not
+     * part of the comparison: one of them can have the fix. The value is the release that is the first one so far.
+     */
+    private static Map<String, String> between(Map<String, Found> found, List<String> versions, List<ReleaseModel> known) {
+        Map<String, String> answer = new TreeMap<>(Versions::compare);
+        for (Found f : found.values()) {
+            int fixed = f.fixed(versions.size());
+            if (fixed > 0) {
+                String before = versions.get(fixed - 1);
+                String after = versions.get(fixed);
+                known.stream().map(ReleaseModel::getVersion).filter(Versions::isStable)
+                        .filter(v -> Versions.compare(v, before) > 0 && Versions.compare(v, after) < 0)
+                        .forEach(v -> answer.put(v, after));
+            }
         }
-        return new UpgradeCves(
-                releases, cves, notFound, without, leftOut, managedBy, resolver.runtimeName(), !ids.isEmpty());
+        return answer;
+    }
+
+    /** All of them, or when they are many, only those of the line that the project would upgrade to. */
+    private static List<String> toCheck(Map<String, String> between) {
+        return between.entrySet().stream()
+                .filter(e -> between.size() <= MAX_BETWEEN
+                        || Versions.lineOf(e.getKey()).equals(Versions.lineOf(e.getValue())))
+                .map(Map.Entry::getKey).limit(MAX_BETWEEN).toList();
+    }
+
+    /** Reads the libraries of the releases, and returns those releases that could be checked. */
+    private static List<String> readBetween(
+            List<String> between, boolean ofLibraries, Set<String> artifacts, Set<String> pinned, Set<String> leftOut,
+            UpgradeLibraries.Resolver resolver, CamelCatalog catalog, VulnerabilitySource vulnerabilities,
+            Map<String, Libraries> libraries) {
+        Map<String, Libraries> more = new LinkedHashMap<>();
+        for (String version : between) {
+            try {
+                more.put(version, new Libraries(
+                        resolver.runtimeVersion(version),
+                        // the advisories tell about those of Camel
+                        ofLibraries
+                                ? UpgradeLibraries.libraries(version, artifacts, pinned, leftOut, resolver).values()
+                                : List.of()));
+            } catch (Exception e) {
+                // not checked, which the answer tells: Quarkus does not have a platform for every release
+            }
+        }
+        if (ofLibraries && !more.isEmpty() && audit(more, catalog, vulnerabilities) != null) {
+            return List.of();
+        }
+        libraries.putAll(more);
+        return List.copyOf(more.keySet());
     }
 
     private static Map<String, Integer> bySeverity(List<Found> found) {
@@ -300,15 +417,28 @@ public record UpgradeCves(
             return id.equalsIgnoreCase(other) || aliases.stream().anyMatch(other::equalsIgnoreCase);
         }
 
-        Cve cve(List<String> versions) {
-            String fixedIn = null;
-            for (int i = in.iterator().next(); i < versions.size() && fixedIn == null; i++) {
+        /** The index of the first release after one that has it that does not, or -1. */
+        int fixed(int releases) {
+            for (int i = in.iterator().next(); i < releases; i++) {
                 if (!in.contains(i)) {
-                    fixedIn = versions.get(i);
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        Cve cve(List<String> versions, List<String> newest) {
+            int fixed = fixed(versions.size());
+            String fixedIn = fixed > 0 ? versions.get(fixed) : null;
+            String recommended = null;
+            for (int i = fixed; i > 0 && i < versions.size() && recommended == null; i++) {
+                if (!in.contains(i) && newest.contains(versions.get(i))) {
+                    recommended = versions.get(i);
                 }
             }
             return new Cve(
-                    id, severity, camel, affects, summary, in.contains(0), in.contains(versions.size() - 1), fixedIn);
+                    id, severity, camel, affects, summary, in.contains(0), in.contains(versions.size() - 1), fixedIn,
+                    recommended);
         }
     }
 
@@ -327,6 +457,31 @@ public record UpgradeCves(
         return releases.stream().skip(1).filter(r -> r.total() == 0).map(Release::version).findFirst().orElse(null);
     }
 
+    /** Which release fixes all of the vulnerabilities, as sentences. */
+    public String allFixed() {
+        String first = firstWithout();
+        if (first == null) {
+            return "None of the releases checked fixes all of them.";
+        }
+        // one that is fixed in a release can be back in the target
+        return (left().isEmpty() ? "All of those found are fixed since Camel " + first : "Camel " + first + " has none of them")
+               + "." + upgradeTo(recommended);
+    }
+
+    /** The recommendation as a sentence, after a space, or empty when there is none. */
+    private String upgradeTo(String version) {
+        if (version == null) {
+            return "";
+        }
+        String line = Versions.lineOf(version);
+        if (newer != null && line.equals(Versions.lineOf(newer))) {
+            return " Upgrade to " + version + " or later: the newest release of " + line + " is " + newer + ".";
+        }
+        // Quarkus does not have a platform for every release
+        return " Upgrade to " + version + ", the newest release of " + line
+               + ("Quarkus".equals(runtime) ? " with a Quarkus platform." : ".");
+    }
+
     /**
      * The answer in sentences, such as for an AI model: which release fixes each of the vulnerabilities, and which one
      * all of them.
@@ -338,24 +493,30 @@ public record UpgradeCves(
         for (Cve c : cves) {
             String what = c.id() + " (" + String.join(", ", c.affects()) + "): ";
             if (!c.left()) {
-                parts.add(what + "fixed in Camel " + c.fixedIn() + ".");
+                parts.add(what + "fixed since Camel " + c.fixedIn() + "." + upgradeTo(c.recommended()));
             } else {
                 parts.add(what + (c.fixedIn() != null
                         ? "Camel " + c.fixedIn() + " does not have it, but " + to + " has it." : "not fixed in " + to + "."));
             }
         }
         notFound.forEach((id, why) -> parts.add(id + ": " + why + "."));
-        if (!cves.isEmpty()) {
-            String first = firstWithout();
-            parts.add(first != null
-                    ? "The first release after " + from + " that fixes all of those found is Camel " + first + "."
-                    : "None of the releases checked fixes all of them.");
+        if (cves.size() > 1) {
+            parts.add(allFixed());
         }
         parts.add("Releases checked: " + releases.stream().map(Release::version).collect(Collectors.joining(", ")) + ".");
+        if (!notChecked.isEmpty()) {
+            parts.add(notCheckedNote());
+        }
         if (onlyIds) {
             parts.add(ONLY_IDS);
         }
         return String.join(" ", parts);
+    }
+
+    /** That a release before the one that is named as the first one with a fix can have it too, or null. */
+    public String notCheckedNote() {
+        return notChecked.isEmpty()
+                ? null : "Not checked, and can have a fix earlier: " + String.join(", ", notChecked) + ".";
     }
 
     /** The comparison as JSON. */
@@ -370,8 +531,16 @@ public record UpgradeCves(
         } else {
             doc.put("releases", releasesToJson());
         }
-        doc.put("fixed", toJson(fixed()));
-        doc.put("left", toJson(left()));
+        if (!notChecked.isEmpty()) {
+            doc.put("releasesNotChecked", new JsonArray(notChecked));
+        }
+        // an empty list reads as if there are no others
+        if (!onlyIds || !fixed().isEmpty()) {
+            doc.put("fixed", toJson(fixed()));
+        }
+        if (!onlyIds || !left().isEmpty()) {
+            doc.put("left", toJson(left()));
+        }
         if (!notFound.isEmpty()) {
             doc.put("notFound", new JsonObject(notFound));
         }
@@ -422,6 +591,9 @@ public record UpgradeCves(
             o.put(c.camel() ? "components" : "libraries", new JsonArray(c.affects()));
             if (c.fixedIn() != null) {
                 o.put("fixedIn", c.fixedIn());
+            }
+            if (c.recommended() != null) {
+                o.put("recommended", c.recommended());
             }
             if (!c.inUse()) {
                 o.put("new", true);

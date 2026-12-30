@@ -497,12 +497,14 @@ class UpgradeTabTest {
         List<UpgradeCves.Cve> cves = new ArrayList<>();
         if (libraries) {
             cves.add(new UpgradeCves.Cve(
-                    "CVE-2026-7", "CRITICAL", false, List.of("org.a:client", "org.a:common"), "Overflow", true, true, null));
+                    "CVE-2026-7", "CRITICAL", false, List.of("org.a:client", "org.a:common"), "Overflow", true, true, null,
+                    null));
             cves.add(new UpgradeCves.Cve(
-                    "CVE-2026-8", "MEDIUM", false, List.of("org.b:other"), "Another", false, true, null));
+                    "CVE-2026-8", "MEDIUM", false, List.of("org.b:other"), "Another", false, true, null, null));
         }
         cves.add(new UpgradeCves.Cve(
-                "CVE-2026-1", "HIGH", true, List.of("camel-kafka"), "Kafka headers are not filtered", true, false, "4.18.6"));
+                "CVE-2026-1", "HIGH", true, List.of("camel-kafka"), "Kafka headers are not filtered", true, false, "4.18.6",
+                "4.18.6"));
         return UpgradeCvesView.Result.of(
                 new UpgradeCves(
                         List.of(new UpgradeCves.Release(
@@ -511,7 +513,8 @@ class UpgradeTabTest {
                                 new UpgradeCves.Release(
                                         "4.24.0", runtime != null ? "4.2.0" : null, 0, 2, severities(1, 0, 1),
                                         severities(0, 1, 0))),
-                        cves, Map.of(), withoutLibs, libraries ? Set.of("org.p:pinned") : Set.of(), Set.of(), runtime, false),
+                        cves, Map.of(), withoutLibs, libraries ? Set.of("org.p:pinned") : Set.of(), Set.of(), runtime, false,
+                        List.of(), "4.18.6", null),
                 libraries
                         ? new UpgradeLibraries(
                                 null, 20, 9,

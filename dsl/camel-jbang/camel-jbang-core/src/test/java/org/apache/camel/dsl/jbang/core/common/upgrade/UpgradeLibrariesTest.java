@@ -170,13 +170,94 @@ class UpgradeLibrariesTest {
         assertThat(cves.notFound()).containsOnlyKeys("CVE-2020-1");
         assertThat(cves.firstWithout()).isEqualTo("4.18.3");
         assertThat(cves.answer()).isEqualTo("CVE-3 (org.b:same): Camel 4.18.3 does not have it, but 4.24.0 has it. CVE-1"
-                                            + " (org.a:client): fixed in Camel 4.18.3. CVE-2020-1: not a CVE of Camel itself,"
-                                            + " and none of the libraries that the components in use bring has it in"
-                                            + " these releases, so an upgrade of Camel does not change it. The first release after 4.18.2 that fixes all of"
-                                            + " those found is Camel 4.18.3. Releases checked: 4.18.2, 4.18.3, 4.24.0."
-                                            + " Only these CVEs were checked: the releases can have others.");
+                                            + " (org.a:client): fixed since Camel 4.18.3. Upgrade to 4.18.3, the newest"
+                                            + " release of 4.18. CVE-2020-1: not a CVE of Camel itself, and none of the"
+                                            + " libraries that the components in use bring has it in these releases, so an"
+                                            + " upgrade of Camel does not change it. Camel 4.18.3 has none of them. Upgrade"
+                                            + " to 4.18.3, the newest release of 4.18. Releases checked: 4.18.2, 4.18.3,"
+                                            + " 4.24.0. Only these CVEs were checked: the releases can have others.");
         assertThat(cves.toJson()).containsEntry("releasesChecked", List.of("4.18.2", "4.18.3", "4.24.0"))
                 .doesNotContainKey("releases");
+    }
+
+    @Test
+    void theReleaseBetweenThoseComparedThatHasTheFix() {
+        List<ReleaseModel> releases = List.of(release("4.18.3", "lts"), release("4.19.0", null), release("4.20.0", null),
+                release("4.21.0", null), release("4.25.0", null));
+        repository.put("4.19.0", List.of("org.a:client:3.9.3"));
+        repository.put("4.20.0", List.of("org.a:client:4.0.0"));
+        repository.put("4.21.0", List.of("org.a:client:4.1.0"));
+
+        UpgradeCves cves = cves(List.of("CVE-2"), releases);
+        assertThat(cves.fixed()).extracting(UpgradeCves.Cve::id, UpgradeCves.Cve::fixedIn)
+                .containsExactly(tuple("CVE-2", "4.20.0"));
+        assertThat(cves.notChecked()).isEmpty();
+        assertThat(cves.answer()).contains("fixed since Camel 4.20.0. Upgrade to 4.24.0, the newest release of 4.24.",
+                "Releases checked: 4.18.2, 4.18.3, 4.19.0, 4.20.0, 4.21.0, 4.24.0.").doesNotContain("Not checked");
+        // an empty list reads as if there are no others
+        assertThat(cves.toJson()).containsKey("fixed").doesNotContainKeys("left", "releasesNotChecked");
+
+        // one that cannot be read, such as without a Quarkus platform
+        repository.remove("4.20.0");
+        cves = cves(List.of("CVE-2"), releases);
+        assertThat(cves.fixed()).extracting(UpgradeCves.Cve::fixedIn).containsExactly("4.21.0");
+        assertThat(cves.notChecked()).containsExactly("4.20.0");
+        assertThat(cves.answer()).contains("Not checked, and can have a fix earlier: 4.20.0.");
+
+        // no others are read when the releases compared tell it
+        collected.clear();
+        assertThat(cves(List.of("CVE-1"), releases).fixed()).extracting(UpgradeCves.Cve::fixedIn).containsExactly("4.18.3");
+        assertThat(collected).containsExactly("4.18.2", "4.18.3", "4.24.0");
+
+        // for all of them the releases are only named
+        collected.clear();
+        cves = cves(List.of(), releases);
+        assertThat(collected).containsExactly("4.18.2", "4.18.3", "4.24.0");
+        assertThat(cves.notChecked()).containsExactly("4.19.0", "4.20.0", "4.21.0");
+        assertThat(cves.toJson()).containsEntry("releasesNotChecked", List.of("4.19.0", "4.20.0", "4.21.0"));
+    }
+
+    @Test
+    void theReleasesBetweenAreLimited() {
+        List<ReleaseModel> releases = new ArrayList<>(List.of(release("4.18.3", "lts")));
+        for (int i = 0; i < 20; i++) {
+            releases.add(release("4.19." + i, null));
+        }
+        repository.put("4.23.0", List.of("org.a:client:4.1.0"));
+        releases.add(release("4.23.0", null));
+        repository.put("4.24.1", repository.get("4.24.0"));
+        releases.add(release("4.24.0", null));
+
+        UpgradeCves cves = UpgradeCves.of("4.18.2", "4.24.1", releases, List.of("CVE-2"), Set.of("camel-kafka"),
+                List.of(), Set.of(), Set.of(), this::collect, new DefaultCamelCatalog(), source());
+
+        // only those of the line of the target
+        assertThat(cves.fixed()).extracting(UpgradeCves.Cve::fixedIn).containsExactly("4.24.0");
+        assertThat(cves.notChecked()).hasSize(21).contains("4.19.0", "4.23.0");
+    }
+
+    @Test
+    void theReleaseToUpgradeTo() {
+        // fixed in the line in use, but not at once in the first release of it, and in a target that is not the newest
+        repository.put("4.18.4", List.of("org.a:client:3.9.4"));
+        repository.put("4.18.5", List.of("org.a:client:3.9.4"));
+        List<ReleaseModel> releases = List.of(release("4.18.3", "lts"), release("4.18.4", "lts"), release("4.18.5", "lts"),
+                release("4.24.0", null), release("4.24.1", null));
+        vulnerable("org.a:client:3.9.4", "CVE-8", "LOW");
+        vulnerable("org.a:client:3.9.2", "CVE-8", "LOW");
+        vulnerable("org.a:client:3.9.3", "CVE-8", "LOW");
+
+        UpgradeCves cves = cves(List.of("CVE-2", "CVE-8"), releases);
+
+        // not the first release with the fix, but the newest one of its line
+        assertThat(cves.fixed()).extracting(UpgradeCves.Cve::id, UpgradeCves.Cve::fixedIn, UpgradeCves.Cve::recommended)
+                .containsExactlyInAnyOrder(tuple("CVE-2", "4.18.4", "4.18.5"), tuple("CVE-8", "4.24.0", "4.24.0"));
+        assertThat(cves.recommended()).isEqualTo("4.24.0");
+        assertThat(cves.answer()).contains(
+                "CVE-2 (org.a:client): fixed since Camel 4.18.4. Upgrade to 4.18.5, the newest release of 4.18.",
+                "All of those found are fixed since Camel 4.24.0. Upgrade to 4.24.0 or later: the newest release of 4.24 is"
+                                                                                                                  + " 4.24.1.");
+        assertThat(cves.toJson().toJson()).contains("\"recommended\":\"4.18.5\"");
     }
 
     @Test
@@ -199,7 +280,11 @@ class UpgradeLibrariesTest {
     }
 
     private UpgradeCves cves(List<String> ids) {
-        return UpgradeCves.of("4.18.2", "4.24.0", List.of(release("4.18.3", "lts")), ids, Set.of("camel-kafka"),
+        return cves(ids, List.of(release("4.18.3", "lts")));
+    }
+
+    private UpgradeCves cves(List<String> ids, List<ReleaseModel> releases) {
+        return UpgradeCves.of("4.18.2", "4.24.0", releases, ids, Set.of("camel-kafka"),
                 List.of(advisory()),
                 Set.of("org.p:pinned"), Set.of(), this::collect, new DefaultCamelCatalog(), source());
     }

@@ -225,7 +225,13 @@ public class UpgradeCheckTools {
                 // a model reads the answer, and often not what is beside it
                 notes.add(0, found.answer());
                 answer.put("answer", String.join(" ", notes));
-            } else if (!notes.isEmpty()) {
+            } else {
+                if (found.notCheckedNote() != null) {
+                    notes.add("fixedIn is the first of the releases checked. " + found.notCheckedNote()
+                              + " Call this tool with cves for the exact release of some CVEs.");
+                }
+            }
+            if (ids.isEmpty() && !notes.isEmpty()) {
                 answer.put("note", String.join(" ", notes));
             }
             answer.put("from", step.from());

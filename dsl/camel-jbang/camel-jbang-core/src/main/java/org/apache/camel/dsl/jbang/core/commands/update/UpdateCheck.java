@@ -409,11 +409,12 @@ public class UpdateCheck extends CamelCommand {
             found.notFound().forEach((id, why) -> printer().println("  " + id + ": " + why));
         }
         if (cveId != null && !found.cves().isEmpty()) {
-            String first = found.firstWithout();
             printer().println();
-            printer().println(first != null
-                    ? "The first release that fixes all of those found: " + first
-                    : "None of these releases fixes all of them");
+            printer().println(found.allFixed());
+        }
+        if (!found.notChecked().isEmpty()) {
+            printer().println();
+            printer().println(found.notCheckedNote());
         }
         if (found.onlyIds()) {
             printer().println();
