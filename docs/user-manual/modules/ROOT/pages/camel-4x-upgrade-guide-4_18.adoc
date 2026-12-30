@@ -360,6 +360,35 @@ is now sent with the first request; before, the request failed with `IllegalStat
 when `authDomain` is not set. Before, the endpoint answered only Basic and Digest challenges with these credentials,
 and the component did not use them. If the server asks for Basic credentials, remove `authMethod=NTLM`.
 
+=== camel-http-starter - the SSL bundle of the HTTP component and its options are applied
+// upgrade-guide-change: own
+
+[.upgrade-impact-breaking]#Breaking#
+
+`camel.component.http.ssl-bundle` had no effect with SSL bundles that are defined with the `spring.ssl.bundle.*`
+properties. The bundle is now set on the `http` and `https` components. If your application has this option, check the
+following:
+
+* When the bundle has a trust store, only the certificates of this trust store are accepted, no longer the ones of the JDK.
+* An endpoint of these components uses HTTPS, also when its URI starts with `http`. This is the same as with
+  `camel.component.http.ssl-context-parameters`. If the application also calls services with plain HTTP, do not set the
+  bundle on the component: use the `sslContextParameters` option of the endpoints that need it.
+* The bundle is used instead of `camel.component.http.ssl-context-parameters` and of the global SSL parameters. An endpoint
+  that has its own `sslContextParameters` keeps them. A `clientConnectionManager` that is set on the component does not use
+  the bundle, and a warning is logged. Do not combine such a `clientConnectionManager` with
+  `camel.component.http.ssl-bundle-hot-reload=true`: an update of the bundle closes it.
+* An endpoint that is created before the bundle is applied, for example one that a bean gets with `@EndpointInject`, does
+  not use the bundle. Use the `sslContextParameters` option of this endpoint.
+* The options of the bundle, `+spring.ssl.bundle.*.options.ciphers+` and `+spring.ssl.bundle.*.options.enabled-protocols+`,
+  are applied to the connections. The TLS handshake fails when the server supports none of them. A cipher that is disabled
+  in the JDK is left out, with a warning in the log.
+* The application does not start when there is no bundle with this name, or when its options cannot be applied: the JDK does
+  not know one of the names or does not support one of the protocols, none of the ciphers can be used with the enabled
+  protocols, or all the enabled protocols are older than TLSv1.2.
+
+To keep the previous behavior, remove the option. If the application has its own `SslBundles` bean, the bundle was already
+used, but not its options: keep the option, and use a bundle without options.
+
 === camel-jdbc, camel-spring-jdbc - with outputClass, the column values are set on the bean as given
 
 [.upgrade-impact-breaking]#Breaking#
