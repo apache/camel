@@ -3,7 +3,7 @@
 
 xref:simple-language.adoc[Back to Simple Language]
 
-[summary="The $init block (since 4.18) declares local variables with $key := statement; semicolons, comments, $foo shorthand, stored as Variables",summary-hash=e4b71e46]
+[summary="The $init block (since 4.18) declares local variables with $key := statement; semicolons, comments, $foo shorthand, stored as Variables",summary-hash=0e3982b0]
 == Init Blocks
 
 Starting from *Camel 4.18* you can in the top of your Simple expressions declare an _initialization_ block that are used
@@ -133,24 +133,26 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: direct:welcome
-    steps:
-      - transform:
-          simple:
-            expression: |-
-                $init{
-                  $greeting := ${uppercase('Hello ${body}')};
-                  $level := ${header.code > 999 ? 'Gold' : 'Silver'};
-                }init$
-                {
-                  "message": "$greeting",
-                  "status": "$level"
-                }
-      - to:
-          uri: kafka:welcome
-      - log:
-          message: "Sending welcome email to customer with status ${variable.level}"
+- route:
+    from:
+      uri: direct:welcome
+      steps:
+        - transform:
+            expression:
+              simple:
+                expression: |-
+                    $init{
+                      $greeting := ${uppercase('Hello ${body}')};
+                      $level := ${header.code > 999 ? 'Gold' : 'Silver'};
+                    }init$
+                    {
+                      "message": "$greeting",
+                      "status": "$level"
+                    }
+        - to:
+            uri: kafka:welcome
+        - log:
+            message: "Sending welcome email to customer with status ${variable.level}"
 ----
 ====
 
@@ -221,7 +223,7 @@ Notice how `${cleanUp()}` despite being a custom function is using the same synt
  `${trim()}`.
 
 
-[summary="Simple in filter and transform: header test, text concatenation, ${date:now:yyyyMMdd}, ${bean:orderIdGenerator}, bodyAs, header map lookup, nesting",summary-hash=88de386c]
+[summary="Simple in filter and transform: header test, text concatenation, ${date:now:yyyyMMdd}, ${bean:orderIdGenerator}, bodyAs, header map lookup, nesting",summary-hash=9012158f]
 == EIP Examples
 
 Below we filter based on a header value:
@@ -259,7 +261,9 @@ YAML::
       uri: seda:orders
       steps:
         - filter:
-            simple: "${header.foo}"
+            expression:
+              simple:
+                expression: "${header.foo}"
             steps:
               - to:
                   uri: seda:fooOrders
@@ -307,7 +311,9 @@ YAML::
       uri: direct:hello
       steps:
         - transform:
-            simple: "Hello ${header.user} how are you?"
+            expression:
+              simple:
+                expression: "Hello ${header.user} how are you?"
         - to:
             uri: mock:reply
 ----
@@ -351,7 +357,9 @@ YAML::
       uri: direct:hello
       steps:
         - transform:
-            simple: "The today is ${date:now:yyyyMMdd} and it is a great day."
+            expression:
+              simple:
+                expression: "The today is ${date:now:yyyyMMdd} and it is a great day."
         - to:
             uri: mock:reply
 ----
@@ -393,7 +401,9 @@ YAML::
       uri: direct:order
       steps:
         - transform:
-            simple: "OrderId: ${bean:orderIdGenerator}"
+            expression:
+              simple:
+                expression: "OrderId: ${bean:orderIdGenerator}"
         - to:
             uri: mock:reply
 ----
@@ -440,7 +450,9 @@ YAML::
       uri: direct:order
       steps:
         - transform:
-            simple: "OrderId: ${bean:orderIdGenerator.generateId}"
+            expression:
+              simple:
+                expression: "OrderId: ${bean:orderIdGenerator.generateId}"
         - to:
             uri: mock:reply
 ----
@@ -482,7 +494,9 @@ YAML::
       uri: direct:order
       steps:
         - transform:
-            simple: "OrderId: ${bean:orderIdGenerator?method=generateId}"
+            expression:
+              simple:
+                expression: "OrderId: ${bean:orderIdGenerator?method=generateId}"
         - to:
             uri: mock:reply
 ----
@@ -556,7 +570,7 @@ Instead of the message body then a simple expression can be nested as input, for
 ----
 
 [#_replacing_double_and_single_quotes]
-[summary="replace function with the XML escapes &quot; and &apos; to swap or remove quotes (&empty;), in Java, XML and YAML",summary-hash=c5060aa0]
+[summary="replace function with the XML escapes &quot; and &apos; to swap or remove quotes (&empty;), in Java, XML and YAML",summary-hash=ad9036a9]
 == Replacing double and single quotes
 
 You can use the `replace` function to more easily replace all single or double quotes in the message body,
@@ -599,7 +613,9 @@ YAML::
       uri: direct:order
       steps:
         - transform:
-            simple: "${replace(&quot; , &apos;)}"
+            expression:
+              simple:
+                expression: "${replace(&quot; , &apos;)}"
         - to:
             uri: mock:reply
 ----
@@ -705,7 +721,7 @@ e.g., to refer to a file on the classpath you can do:
 .setHeader("myHeader").simple("resource:classpath:mysimple.txt")
 ----
 
-[summary="pretty=true (since 4.18) pretty-formats XML, JSON and text output, in Java, XML and YAML",summary-hash=80dd0c58]
+[summary="pretty=true (since 4.18) pretty-formats XML, JSON and text output, in Java, XML and YAML",summary-hash=a2f25b61]
 == Pretty XML or JSON
 
 From *Camel 4.18* onwards then the Simple language can _pretty format_ the output.
@@ -745,9 +761,10 @@ YAML::
       uri: direct:json
       steps:
         - setBody:
-            simple:
-              expression: "{ \"name\": \"Jack\", \"age\": 44 }"
-              pretty: true
+            expression:
+              simple:
+                expression: "{ \"name\": \"Jack\", \"age\": 44 }"
+                pretty: true
         - to:
             uri: mock:result
 ----
@@ -767,7 +784,7 @@ from("direct:text")
     .to("mock:result");
 ----
 
-[summary="SimpleFunctionRegistry with an Expression (ExpressionAdapter) or a SimpleFunction class; single parameter or ~> chain; @BindToRegistry",summary-hash=c706ccfb]
+[summary="SimpleFunctionRegistry with an Expression (ExpressionAdapter) or a SimpleFunction class; single parameter or ~> chain; @BindToRegistry",summary-hash=959a0182]
 == Adding custom functions to Simple language
 
 You can add custom functions to the Simple language by adding to the `org.apache.camel.spi.SimpleFunctionRegistry`.
@@ -828,7 +845,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            simple: "Hello ${foo}"
+            expression:
+              simple:
+                expression: "Hello ${foo}"
         - to:
             uri: mock:result
 ----
@@ -891,9 +910,13 @@ YAML::
       steps:
         - setVariable:
             name: msg
-            constant: "Moon"
+            expression:
+              constant:
+                expression: "Moon"
         - setBody:
-            simple: "Bye ${foo(${variable.msg})}"
+            expression:
+              simple:
+                expression: "Bye ${foo(${variable.msg})}"
         - to:
             uri: mock:result
 ----
@@ -939,9 +962,13 @@ YAML::
       steps:
         - setVariable:
             name: msg
-            constant: "Moon"
+            expression:
+              constant:
+                expression: "Moon"
         - setBody:
-            simple: "Bye ${variable.msg} ~> ${foo}"
+            expression:
+              simple:
+                expression: "Bye ${variable.msg} ~> ${foo}"
         - to:
             uri: mock:result
 ----

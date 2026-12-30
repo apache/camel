@@ -234,7 +234,7 @@ map.put("content", "test");
 String indexId = template.requestBody("direct:index", map, String.class);
 ----
 
-[summary="Search with a JSON String or Map query; useScroll and scrollKeepAliveMs with OpensearchScrollRequestIterator; streaming split; Java, XML, YAML",summary-hash=e28517b9]
+[summary="Search with a JSON String or Map query; useScroll and scrollKeepAliveMs with OpensearchScrollRequestIterator; streaming split; Java, XML, YAML",summary-hash=0a176314]
 === Search Example
 
 Searching on specific field(s) and value use the Operation ´Search´.
@@ -402,7 +402,9 @@ YAML::
               useScroll: true
               scrollKeepAliveMs: 30000
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             streaming: true
             steps:
               - to:

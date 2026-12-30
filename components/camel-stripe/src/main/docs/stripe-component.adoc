@@ -206,7 +206,7 @@ mvn camel:run -DSTRIPE_API_KEY=sk_test_...
 The Stripe component accepts both Map objects and JSON strings as input, providing flexibility for different integration scenarios.
 The JSON can also be bytes or a stream, such as the body of an HTTP request.
 
-[summary="Create a customer on stripe:customers with a Map body in Java, or a JSON body in Java, XML and YAML",summary-hash=2107ded3]
+[summary="Create a customer on stripe:customers with a Map body in Java, or a JSON body in Java, XML and YAML",summary-hash=73333413]
 === Creating a Customer
 
 Using a Map:
@@ -267,7 +267,9 @@ YAML::
       uri: direct:createCustomerJson
       steps:
         - setBody:
-            constant: '{"email": "customer@example.com", "name": "John Doe", "description": "New customer"}'
+            expression:
+              constant:
+                expression: '{"email": "customer@example.com", "name": "John Doe", "description": "New customer"}'
         - to:
             uri: stripe:customers
             parameters:
@@ -342,7 +344,7 @@ YAML::
 ----
 ====
 
-[summary="Retrieve a customer with the CamelStripeObjectId header and CamelStripeMethod=retrieve; Java, XML and YAML",summary-hash=d617f95c]
+[summary="Retrieve a customer with the CamelStripeObjectId header and CamelStripeMethod=retrieve; Java, XML and YAML",summary-hash=932ff79e]
 === Retrieving a Customer
 
 [tabs]
@@ -385,10 +387,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelStripeObjectId
-            constant: "cus_xxxxx"
+            expression:
+              constant:
+                expression: "cus_xxxxx"
         - setHeader:
             name: CamelStripeMethod
-            constant: "retrieve"
+            expression:
+              constant:
+                expression: "retrieve"
         - to:
             uri: stripe:customers
             parameters:
@@ -468,7 +474,7 @@ from("direct:refund")
     .log("Refund processed: ${body.id}");
 ----
 
-[summary="Cancel with CamelStripeObjectId and CamelStripeMethod=cancel on stripe:paymentIntents; Java, XML and YAML",summary-hash=00527531]
+[summary="Cancel with CamelStripeObjectId and CamelStripeMethod=cancel on stripe:paymentIntents; Java, XML and YAML",summary-hash=01b563ee]
 === Canceling a Payment Intent
 
 [tabs]
@@ -511,10 +517,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelStripeObjectId
-            simple: "${header.paymentIntentId}"
+            expression:
+              simple:
+                expression: "${header.paymentIntentId}"
         - setHeader:
             name: CamelStripeMethod
-            constant: "cancel"
+            expression:
+              constant:
+                expression: "cancel"
         - to:
             uri: stripe:paymentIntents
             parameters:

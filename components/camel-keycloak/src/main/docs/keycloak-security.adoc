@@ -811,7 +811,7 @@ onException(CamelAuthorizationException.class)
 [summary="Examples: role and permission policies, REST API protection, sending tokens, error handling, Spring config, Keycloak permission setup",summary-hash=e3b0c442]
 == Examples
 
-[summary="Policy requiring the admin role applied to a route with transform; Java and YAML",summary-hash=9d4b7736]
+[summary="Policy requiring the admin role applied to a route with transform; Java and YAML",summary-hash=701b470f]
 === Basic Role-based Authorization
 
 [tabs]
@@ -848,7 +848,9 @@ YAML::
         - policy:
             ref: keycloakPolicy
         - transform:
-            constant: "Admin access granted"
+            expression:
+              constant:
+                expression: "Admin access granted"
         - to:
             uri: mock:admin-result
 
@@ -914,7 +916,7 @@ YAML::
 ----
 ====
 
-[summary="Separate read, write and admin policies on REST GET, POST and DELETE document routes; Java and YAML",summary-hash=4de7d3e8]
+[summary="Separate read, write and admin policies on REST GET, POST and DELETE document routes; Java and YAML",summary-hash=981e42c1]
 === REST API with Keycloak Protection
 
 [tabs]
@@ -968,13 +970,16 @@ YAML::
     path: "/api"
     get:
       - path: "/documents"
-        to: direct:list-documents
+        to:
+          uri: direct:list-documents
     post:
       - path: "/documents"
-        to: direct:create-document
+        to:
+          uri: direct:create-document
     delete:
       - path: "/documents/{id}"
-        to: direct:delete-document
+        to:
+          uri: direct:delete-document
 
 - route:
     from:
@@ -1072,7 +1077,7 @@ Exchange exchange = ExchangeBuilder.anExchange(camelContext)
 template.send("direct:protected-endpoint", exchange);
 ----
 
-[summary="onException CamelAuthorizationException returning 403 JSON, and doTry/doCatch around the policy; Java and YAML",summary-hash=fde3a263]
+[summary="onException CamelAuthorizationException returning 403 JSON, and doTry/doCatch around the policy; Java and YAML",summary-hash=3e81018f]
 === Advanced Error Handling
 
 [tabs]
@@ -1115,12 +1120,18 @@ YAML::
     steps:
       - setHeader:
           name: "CamelHttpResponseCode"
-          constant: "403"
+          expression:
+            constant:
+              expression: "403"
       - setHeader:
           name: "Content-Type"
-          constant: "application/json"
+          expression:
+            constant:
+              expression: "application/json"
       - transform:
-          constant: '{"error": "Access denied", "message": "Insufficient privileges"}'
+          expression:
+            constant:
+              expression: '{"error": "Access denied", "message": "Insufficient privileges"}'
       - log:
           message: "Authorization failed: ${exception.message}"
 
@@ -1141,9 +1152,13 @@ YAML::
                 steps:
                   - setHeader:
                       name: "CamelHttpResponseCode"
-                      constant: "403"
+                      expression:
+                        constant:
+                          expression: "403"
                   - transform:
-                      constant: "Access denied"
+                      expression:
+                        constant:
+                          expression: "Access denied"
 ----
 ====
 

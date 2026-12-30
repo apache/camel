@@ -164,7 +164,7 @@ xref:components::http-component.adoc[HTTP].
 | Log it before this step. It may be an error page, or empty.
 |===
 
-[summary="Table of symptoms without an error: empty body, nothing arrives, stuck, slow, twice, lost, memory, readiness down, does not stop; command and page for each",summary-hash=71fb18ca]
+[summary="Table of symptoms without an error: empty body, nothing arrives, stuck, slow, twice, lost, memory, readiness down, does not stop; command and page for each",summary-hash=16022b99]
 == Nothing fails, but something is wrong
 
 [cols="2,3,3",options="header"]
@@ -201,7 +201,8 @@ xref:chaos-testing.adoc#_resilience_checklist_notice_a_silent_backend[Notice a s
 | Messages come twice, or are lost
 | The log of the broker, and restarts of the application
 | When the source forgets the message. See the page of the component, such as
-xref:next@components:others:kafka-commits.adoc[Kafka commits].
+xref:next@components:others:kafka-commits.adoc[Kafka commits] and
+xref:delivery-guarantees.adoc[Delivery Guarantees].
 
 | Memory grows
 | `camel get inflight`, and a heap dump

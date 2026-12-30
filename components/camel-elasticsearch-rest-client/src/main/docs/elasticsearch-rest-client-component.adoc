@@ -69,7 +69,7 @@ be used to search several indexes.
 [summary="One route per operation: index or update, get by id, delete, create and delete an index, search",summary-hash=e3b0c442]
 == Examples
 
-[summary="INDEX_OR_UPDATE with indexName: index a JSON body, or update it with the CamelElasticsearchId header; Java, XML and YAML",summary-hash=8694a200]
+[summary="INDEX_OR_UPDATE with indexName: index a JSON body, or update it with the CamelElasticsearchId header; Java, XML and YAML",summary-hash=2bbd429a]
 === Index Content Example
 
 To index some content.
@@ -107,7 +107,9 @@ YAML::
       uri: direct:index
       steps:
         - setBody:
-            constant: '{"content": "ElasticSearch With Camel"}'
+            expression:
+              constant:
+                expression: '{"content": "ElasticSearch With Camel"}'
         - to:
             uri: elasticsearch-rest-client://myCluster
             parameters:
@@ -156,9 +158,13 @@ YAML::
       steps:
         - setHeader:
             name: CamelElasticsearchId
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - setBody:
-            constant: '{"content": "ElasticSearch REST Client With Camel"}'
+            expression:
+              constant:
+                expression: '{"content": "ElasticSearch REST Client With Camel"}'
         - to:
             uri: elasticsearch-rest-client://myCluster
             parameters:
@@ -167,7 +173,7 @@ YAML::
 ----
 ====
 
-[summary="GET_BY_ID with the CamelElasticsearchId header and indexName; Java, XML and YAML",summary-hash=d73d7ec9]
+[summary="GET_BY_ID with the CamelElasticsearchId header and indexName; Java, XML and YAML",summary-hash=4bcc32a3]
 === Get By ID Example
 
 [tabs]
@@ -204,7 +210,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelElasticsearchId
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - to:
             uri: elasticsearch-rest-client://myCluster
             parameters:
@@ -213,7 +221,7 @@ YAML::
 ----
 ====
 
-[summary="DELETE of a document by the CamelElasticsearchId header; Java, XML and YAML",summary-hash=ae05caf8]
+[summary="DELETE of a document by the CamelElasticsearchId header; Java, XML and YAML",summary-hash=f9f9b75d]
 === Delete Example
 
 To delete indexed content, provide the `CamelElasticsearchId` message header.
@@ -252,7 +260,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelElasticsearchId
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - to:
             uri: elasticsearch-rest-client://myCluster
             parameters:
@@ -359,7 +369,7 @@ YAML::
 ----
 ====
 
-[summary="SEARCH with a JSON query in the CamelElasticsearchSearchQuery header (Java, XML, YAML) or the body, or a Map of field criteria (Java)",summary-hash=2fd358ab]
+[summary="SEARCH with a JSON query in the CamelElasticsearchSearchQuery header (Java, XML, YAML) or the body, or a Map of field criteria (Java)",summary-hash=ba51de4f]
 === Search Example
 
 Search with a JSON query.
@@ -398,7 +408,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelElasticsearchSearchQuery
-            constant: '{"query":{"match":{"content":"ElasticSearch With Camel"}}}'
+            expression:
+              constant:
+                expression: '{"query":{"match":{"content":"ElasticSearch With Camel"}}}'
         - to:
             uri: elasticsearch-rest-client://myCluster
             parameters:

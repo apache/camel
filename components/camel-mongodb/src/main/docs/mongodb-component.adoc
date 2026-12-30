@@ -99,6 +99,78 @@ the properties `hosts`, `username`, `password` (of a user defined in the `admin`
 `sslValidationEnabled` and `readPreference` (the same values as the endpoint option). The username and password are
 given as they are: the client percent-encodes them.
 
+[summary="hosts, username and password on the endpoint, or connectionUriString; no component options; authSource admin; a shared MongoClient bean; login errors",summary-hash=3fdabd09]
+== Connect and log in
+
+Unlike most components, MongoDB has its address and login on the _endpoint_, not on the component. `camel.component.mongodb.hosts` does not exist. Keep the
+values in `application.properties`, and refer to them:
+
+[source,properties]
+----
+mongo.hosts = mongo.example.com:27017
+mongo.username = orders
+mongo.password = {{env:MONGO_PASSWORD}}
+----
+
+[tabs]
+====
+Java DSL::
++
+[source,java]
+----
+from("direct:save")
+    .to("mongodb:orders?database=shop&collection=orders&operation=insert"
+        + "&hosts={{mongo.hosts}}"
+        + "&username={{mongo.username}}&password=RAW({{mongo.password}})");
+----
+
+XML DSL::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:save"/>
+    <to uri="mongodb:orders?database=shop&amp;collection=orders&amp;operation=insert&amp;hosts={{mongo.hosts}}&amp;username={{mongo.username}}&amp;password=RAW({{mongo.password}})"/>
+</route>
+----
+
+YAML DSL::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:save
+      steps:
+        - to:
+            uri: mongodb:orders
+            parameters:
+              database: shop
+              collection: orders
+              operation: insert
+              hosts: "{{mongo.hosts}}"
+              username: "{{mongo.username}}"
+              password: "{{mongo.password}}"
+----
+====
+
+Do you have one address with everything in it, such as from MongoDB Atlas? Use `connectionUriString` in place of the last three options.
+
+Each endpoint then has its own connections. With several endpoints, create one client for all of them, see <<MongoDB-ConfigurationofdatabaseinSpringXML,Binding a MongoClient bean>>.
+
+The user is looked up in the `admin` database. For a user in another database, set `authSource`.
+
+[cols="1,1",options="header"]
+|===
+| The error has | It means
+
+| `Authentication failed`
+| The user or password is wrong, or the user is in another database.
+
+| `requires authentication`
+| There is no login in the endpoint.
+|===
+
 [summary="MongoClient binding, Spring Boot, producer operations, tailable and change stream consumers, tail tracking, key-value repository, conversions",summary-hash=e3b0c442]
 == Usage
 
@@ -1001,7 +1073,7 @@ To instruct MongoDB to continue to process remaining write operations in the lis
 Unordered operations are executed in parallel, and this behavior is not guaranteed.
 
 
-[summary="aggregate with a pipeline as List or JSON text, outputType=MongoIterable with split streaming; getDbStats, getColStats, command",summary-hash=8ab09cfc]
+[summary="aggregate with a pipeline as List or JSON text, outputType=MongoIterable with split streaming; getDbStats, getColStats, command",summary-hash=c28858ea]
 ==== Other operations
 
 ===== aggregate
@@ -1020,7 +1092,9 @@ The pipeline can be a `List<Bson>`, or a JSON array of its stages as text: a `St
       uri: direct:aggregate
       steps:
         - setBody:
-            constant: '[{"$match": {"scientist": "Darwin"}}, {"$group": {"_id": "$scientist", "count": {"$sum": 1}}}]'
+            expression:
+              constant:
+                expression: '[{"$match": {"scientist": "Darwin"}}, {"$group": {"_id": "$scientist", "count": {"$sum": 1}}}]'
         - to:
             uri: mongodb:myDb
             parameters:

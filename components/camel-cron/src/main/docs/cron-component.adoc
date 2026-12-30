@@ -30,7 +30,7 @@ include::partial$component-options-links.adoc[]
 Additional libraries may be needed to plug a specific implementation.
 
 
-[summary="cron:tab?schedule= example in Java, XML and YAML; parts of the expression, 5 to 7 fields; quartz vs spring day-of-week and year rules",summary-hash=84b85a54]
+[summary="cron:tab?schedule= example in Java, XML and YAML; parts of the expression, 5 to 7 fields; quartz vs spring day-of-week and year rules",summary-hash=01ea9833]
 == Usage
 
 The component can be used to trigger events at specified times, as in the following example:
@@ -71,8 +71,9 @@ YAML::
         schedule: "0/1+*+*+*+*+?"
       steps:
         - setBody:
-            constant:
-              expression: event
+            expression:
+              constant:
+                expression: event
         - to:
             uri: log:info
 ----

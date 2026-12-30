@@ -32,7 +32,7 @@ uses `$simple{ }` as placeholders. This can be used in situations to avoid clash
 Spring property placeholder together with Camel.
 ====
 
-[summary="Content-Based Router choice with simple predicates on header foo routing to different endpoints; Java, XML and YAML",summary-hash=5a7857e3]
+[summary="Content-Based Router choice with simple predicates on header foo routing to different endpoints; Java, XML and YAML",summary-hash=79d39a98]
 == A quick Simple Language example
 
 You often use Simple together with xref:components:eips:enterprise-integration-patterns.adoc[EIPs] such as xref:eips:choice-eip.adoc[Content-Based Router] EIP.
@@ -81,27 +81,28 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: direct:a
-    steps:
-      - choice:
-          when:
-            - expression:
-                simple:
-                  expression: "${header.foo} == 'bar'"
+- route:
+    from:
+      uri: direct:a
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.foo} == 'bar'"
+                steps:
+                  - to:
+                      uri: direct:b
+              - expression:
+                  simple:
+                    expression: "${header.foo} == 'cheese'"
+                steps:
+                  - to:
+                      uri: direct:c
+            otherwise:
               steps:
                 - to:
-                    uri: direct:b
-            - expression:
-                simple:
-                  expression: "${header.foo} == 'cheese'"
-              steps:
-                - to:
-                    uri: direct:c
-          otherwise:
-            steps:
-              - to:
-                  uri: direct:d
+                    uri: direct:d
 ----
 ====
 

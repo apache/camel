@@ -101,7 +101,7 @@ The component supports the `HTTP+JSON` and `JSONRPC` protocol bindings. The lega
 
 NOTE: The `AgentCard` Java model can deserialize A2A v1.0 fields such as `defaultInputModes` and `defaultOutputModes`, and it also stores unknown JSON properties. URI parameter overrides are limited to `name`, `description`, and `version`; the endpoint resolver preserves card metadata and unknown extension properties from file and bean cards, supplies preview defaults for plain-name routes, and rejects unsupported protocol bindings.
 
-[summary="Card identity from name, description and version URI parameters; supportedInterfaces, derived interface URL, reverse proxies and HTTP 400",summary-hash=b45b94ad]
+[summary="Card identity from name, description and version URI parameters; supportedInterfaces, derived interface URL, reverse proxies and HTTP 400",summary-hash=e166ae4e]
 === Card from Parameters (Local Only)
 
 For simple or test agents, the card identity fields can be built from URI parameters - no JSON file needed. Because parameter-built cards do not include security schemes, these local-only examples set `validateAuth=false`:
@@ -114,12 +114,12 @@ YAML::
 ----
 - route:
     from:
-      uri: >-
-        a2a:weather-agent
-        ?name=Weather Agent
-        &description=Provides weather forecasts
-        &version=1.0.0
-        &validateAuth=false
+      uri: a2a:weather-agent
+      parameters:
+        name: Weather Agent
+        description: Provides weather forecasts
+        version: 1.0.0
+        validateAuth: false
       steps:
         - bean:
             ref: weatherService
@@ -436,7 +436,7 @@ steps:
 
 NOTE: Use `script` EIP (not `setBody`) for `${a2a:emit()}` calls — `script` evaluates the expression for its side effect without changing the message body. Use `setBody` only for the final response.
 
-[summary="a2aSubTask EIP: emitBefore, emitAfter, emitOnError, failIfNoTaskContext; emitArtifact, emitMessage; maxTaskHistory; SSE heartbeat and queue capacity",summary-hash=2dda4522]
+[summary="a2aSubTask EIP: emitBefore, emitAfter, emitOnError, failIfNoTaskContext; emitArtifact, emitMessage; maxTaskHistory; SSE heartbeat and queue capacity",summary-hash=e7196af7]
 === Scoped progress updates with `a2aSubTask`
 
 Camel routes can group related work with the `a2aSubTask` EIP and emit progress updates before, after, or when the grouped steps fail.
@@ -469,7 +469,9 @@ Use stable `id` values on long-lived sub-tasks so route tracing and route-struct
             failIfNoTaskContext: true
             steps:
               - to:
-                  uri: "elasticsearch:docs?operation=Search"
+                  uri: "elasticsearch:docs"
+                  parameters:
+                    operation: Search
         - a2aSubTask:
             id: draft-answer-progress
             emitBefore: "Drafting answer..."

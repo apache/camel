@@ -134,7 +134,7 @@ You can also remove headers when merging data back. For example, to remove all h
 
 Note you cannot have both include (`+`) and exclude (`-`) `header:pattern` at the same time.
 
-[summary="Push and Pop, Set and Get with key foo, and Pop with filter header:(foo|bar), in Java, XML and YAML; GetAndRemove to get data once",summary-hash=23379e52]
+[summary="Push and Pop, Set and Get with key foo, and Pop with filter header:(foo|bar), in Java, XML and YAML; GetAndRemove to get data once",summary-hash=edd3a0cf]
 == Example
 
 The following example shows the `Push` and `Pop` operations in action:
@@ -179,12 +179,14 @@ YAML::
     from:
       uri: direct:start
       steps:
-        - to: mock:a
+        - to:
+            uri: mock:a
         - claimCheck:
             operation: Push
         - transform:
             expression:
-              constant: Bye World
+              constant:
+                expression: Bye World
         - to:
             uri: mock:b
         - claimCheck:
@@ -250,13 +252,15 @@ YAML::
     from:
       uri: direct:start
       steps:
-        - to: mock:a
+        - to:
+            uri: mock:a
         - claimCheck:
             operation: Set
             key: foo
         - transform:
             expression:
-              constant: Bye World
+              constant:
+                expression: Bye World
         - to:
             uri: mock:b
         - claimCheck:
@@ -266,7 +270,8 @@ YAML::
             uri: mock:c
         - transform:
             expression:
-              constant: Hi World
+              constant:
+                expression: Hi World
         - to:
             uri: mock:d
         - claimCheck:
@@ -336,11 +341,13 @@ YAML::
             operation: Push
         - transform:
             expression:
-              constant: ByeWorld
+              constant:
+                expression: ByeWorld
         - setHeader:
             name: foo
             expression:
-              constant: "456"
+              constant:
+                expression: "456"
         - removeHeader:
             name: bar
         - to:

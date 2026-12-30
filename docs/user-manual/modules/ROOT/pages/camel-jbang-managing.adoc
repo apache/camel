@@ -1163,7 +1163,7 @@ The `--show-...` options choose what is shown of each message, such as `--show-h
 `--show-exchange-properties`; they are the same for `camel debug`, `camel cmd send` and `camel cmd receive` (see
 xref:camel-jbang-debugging.adoc#_what_is_shown_of_a_message[What is shown of a message]).
 
-[summary="camel trace --save=folder --route --count --mask writes 001.json and 001.properties per message to replay with camel cmd send; bodyMaxChars limits",summary-hash=3f282aca]
+[summary="camel trace --save=folder --route --count --mask writes 001.json and 001.properties per message to replay with camel cmd send; bodyMaxChars limits",summary-hash=4cea2b79]
 === Saving the messages of a route
 
 `--save` writes the messages that entered a route, as the tracer traced them, to a folder that `camel cmd send` sends

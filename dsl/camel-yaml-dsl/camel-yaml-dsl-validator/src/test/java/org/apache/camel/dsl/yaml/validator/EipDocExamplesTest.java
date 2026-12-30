@@ -32,7 +32,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The YAML route examples of the documentation bundled in the catalog must pass the YAML validator, one test per page
  * family (CAMEL-24693, CAMEL-24710): the examples are what people copy and what the camel_catalog_sample tool returns,
- * so a wrong one in the docs fails the build here.
+ * so a wrong one in the docs fails the build here. They are in the canonical form, as the compact notation is
+ * deprecated and logs a warning when a reader runs the example.
  */
 class EipDocExamplesTest {
 
@@ -51,6 +52,9 @@ class EipDocExamplesTest {
      */
     private static final Map<String, String> EXAMPLES_SKIPPED = Map.of("yaml-dsl", "myStep:");
 
+    /** The title of the tab that shows the compact notation, where the yaml-dsl page compares both forms. */
+    private static final String CLASSIC_TAB = "Classic::\n+\n[source,yaml]\n----\n";
+
     private static CamelCatalog catalog;
     private static YamlValidator validator;
 
@@ -60,7 +64,7 @@ class EipDocExamplesTest {
     @BeforeAll
     static void setup() throws Exception {
         catalog = new DefaultCamelCatalog();
-        validator = new YamlValidator();
+        validator = new YamlValidator(true);
         validator.init();
     }
 
@@ -124,11 +128,12 @@ class EipDocExamplesTest {
             if (doc == null) {
                 continue;
             }
-            List<String> blocks = DocBlocks.examples(doc);
+            List<DocBlocks.Example> blocks = DocBlocks.examplesAt(doc);
             for (int n = 0; n < blocks.size(); n++) {
-                String yaml = blocks.get(n);
+                String yaml = blocks.get(n).yaml();
                 String skipped = EXAMPLES_SKIPPED.get(page);
-                if (skipped != null && yaml.contains(skipped)) {
+                if (skipped != null && yaml.contains(skipped)
+                        || doc.startsWith(CLASSIC_TAB, blocks.get(n).start() - CLASSIC_TAB.length())) {
                     continue;
                 }
                 examples++;

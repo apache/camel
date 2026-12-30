@@ -28,6 +28,23 @@ include::partial$component-options-links.adoc[]
 Where *collection* is the name of a Weaviate collection: a set of objects, each with properties and a vector.
 
 
+[summary="host, grpcPort, scheme and apiKey in application.properties; HTTP 401 invalid api key, anonymous access not enabled",summary-hash=4fbddb37]
+== Connect and log in
+
+Set the server and the key once, in `application.properties`. All endpoints use them:
+
+[source,properties]
+----
+camel.component.weaviate.scheme = https
+camel.component.weaviate.host = weaviate.example.com
+camel.component.weaviate.apiKey = {{env:WEAVIATE_API_KEY}}
+----
+
+The client uses two connections, HTTP and gRPC. When gRPC has another host or port, set `grpcHost` and `grpcPort`. With `scheme = http`, the key goes over the
+network in clear text.
+
+With a wrong key, or without one, the route does not start: `HTTP 401 ... unauthorized: invalid api key`, or `anonymous access not enabled`.
+
 [summary="action option or CamelWeaviateAction header; YAML for CREATE_COLLECTION, CREATE with CamelWeaviateProperties, BM25_QUERY; vector body types",summary-hash=098b8a90]
 == Usage
 

@@ -30,7 +30,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="unmarshal().grok with the IP pattern to extract IP addresses, and COMBINEDAPACHELOG with split and filter for 4xx responses; Java, XML, YAML",summary-hash=d5bbc352]
+[summary="unmarshal().grok with the IP pattern to extract IP addresses, and COMBINEDAPACHELOG with split and filter for 4xx responses; Java, XML, YAML",summary-hash=599935cb]
 == Usage
 
 .Extract all IP addresses from input
@@ -114,10 +114,14 @@ YAML::
             grok:
               pattern: "%{COMBINEDAPACHELOG}"
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - filter:
-                  simple: "${body[response]} starts with '4'"
+                  expression:
+                    simple:
+                      expression: "${body[response]} starts with '4'"
                   steps:
                     - to:
                         uri: log:4xx

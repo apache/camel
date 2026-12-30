@@ -22,7 +22,7 @@ vertx-websocket://hostname[:port][/resourceUri][?options]
 
 include::partial$component-options-links.adoc[]
 
-[summary="Echo server route in Java, XML, YAML; consumeAsClient, parallelProcessing, connectMessage; extra query parameters to the server, RAW values",summary-hash=d5dfeee2]
+[summary="Echo server route in Java, XML, YAML; consumeAsClient, parallelProcessing, connectMessage; extra query parameters to the server, RAW values",summary-hash=1023c0d7]
 == Usage
 The following example shows how to expose a WebSocket on http://localhost:8080/echo and returns an '_echo_' response back to the same channel:
 
@@ -59,7 +59,9 @@ YAML::
       uri: vertx-websocket:localhost:8080/echo
       steps:
         - transform:
-            simple: "Echo: ${body}"
+            expression:
+              simple:
+                expression: "Echo: ${body}"
         - to:
             uri: vertx-websocket:localhost:8080/echo
 ----
@@ -288,7 +290,7 @@ A message the producer sends completes on a Vert.x event loop thread. The route 
 Vert.x worker pool, so a step after the producer may block (such as an HTTP call, or another `vertx-websocket` producer
 that connects to a server) without stalling the WebSocket I/O of that event loop.
 
-[summary="Broadcast with sendToAll=true or CamelVertxWebsocket.sendToAll; CamelVertxWebsocket.connectionKey for specific peers, WARN if none connected",summary-hash=a097ebed]
+[summary="Broadcast with sendToAll=true or CamelVertxWebsocket.sendToAll; CamelVertxWebsocket.connectionKey for specific peers, WARN if none connected",summary-hash=712481ff]
 === Sending messages to peers connected to the vertx-websocket server consumer
 
 NOTE: This section only applies when producing messages to a WebSocket hosted by the camel-vertx-websocket consumer.
@@ -344,7 +346,9 @@ YAML::
       uri: direct:broadcastMessage
       steps:
         - setBody:
-            constant: "This is a broadcast message!"
+            expression:
+              constant:
+                expression: "This is a broadcast message!"
         - to:
             uri: vertx-websocket:localhost:8080/chat
             parameters:
@@ -414,10 +418,14 @@ YAML::
       uri: direct:broadcastMessage
       steps:
         - setBody:
-            constant: "This is a broadcast message!"
+            expression:
+              constant:
+                expression: "This is a broadcast message!"
         - setHeader:
             name: CamelVertxWebsocket.connectionKey
-            constant: "key-1,key-2,key-3"
+            expression:
+              constant:
+                expression: "key-1,key-2,key-3"
         - to:
             uri: vertx-websocket:localhost:8080/chat
 ----

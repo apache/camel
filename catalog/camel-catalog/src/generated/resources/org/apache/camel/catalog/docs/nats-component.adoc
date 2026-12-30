@@ -29,21 +29,17 @@ Where *topic* is the topic name
 [summary="Configuring servers and credentials on the component or endpoint, and request/reply on the producer and consumer",summary-hash=e3b0c442]
 == Usage
 
-[summary="Comma-separated servers on NatsComponent setServers or the servers endpoint option, which overrides the component; Java, XML and YAML",summary-hash=38b66acb]
+[summary="Comma-separated servers in camel.component.nats.servers or the servers endpoint option, which overrides the component; Java, XML and YAML",summary-hash=506c7818]
 === Configuring servers
 
 You configure the NATS servers on either the component or the endpoint.
 
-For example, to configure this once on the component, you can do:
+Set them once on the component, in `application.properties`. Several servers are separated by comma:
 
-._Java-only: configuring NATS servers on the component_
-[source,java]
+[source,properties]
 ----
-NatsComponent nats = context.getComponent("nats", NatsComponent.class);
-nats.setServers("someserver:4222,someotherserver:42222");
+camel.component.nats.servers = nats1.example.com:4222,nats2.example.com:4222
 ----
-
-Notice how you can specify multiple servers separated by comma.
 
 Or you can specify the servers in the endpoint URI
 
@@ -83,24 +79,32 @@ YAML::
 
 The endpoint configuration will override any server configuration on the component level.
 
-[summary="Credentials in the server URLs as username:password@url or token@url, in Java or camel.component.nats.servers in application.properties",summary-hash=198e3b5a]
+[summary="Credentials in the server URLs as username:password@url or token@url in camel.component.nats.servers; credentialsFilePath; Authorization Violation",summary-hash=040df470]
 === Configuring username and password or token
 
-You can specify username and password for the servers in the server URLs,
-where its `username:password@url`, or `token@url` etc:
+The login is a part of the address of each server:
 
-._Java-only: configuring NATS servers with credentials_
-[source,java]
-----
-NatsComponent nats = context.getComponent("nats", NatsComponent.class);
-nats.setServers("scott:tiger@someserver:4222,superman:123@someotherserver:42222");
-----
-
-If you are using Camel Main or Spring Boot, you can configure the server urls in the `application.properties` file
 [source,properties]
 ----
-camel.component.nats.servers=scott:tiger@someserver:4222,superman:123@someotherserver:42222
+# user name and password
+camel.component.nats.servers = orders:{{env:NATS_PASSWORD}}@nats1.example.com:4222,orders:{{env:NATS_PASSWORD}}@nats2.example.com:4222
 ----
+
+[source,properties]
+----
+# token
+camel.component.nats.servers = {{env:NATS_TOKEN}}@nats1.example.com:4222
+----
+
+If you have a credentials file (`.creds`), such as from Synadia Cloud, set its path:
+
+[source,properties]
+----
+camel.component.nats.servers = nats.example.com:4222
+camel.component.nats.credentialsFilePath = file:/etc/nats/orders.creds
+----
+
+With a wrong login, the route does not start: `AuthenticationException: Authentication error connecting to NATS server: Authorization Violation`.
 
 [summary="InOut producer waits up to requestTimeout, else ExchangeTimedOutException; consumer replies with the body as bytes; replyToDisabled; not for JetStream",summary-hash=2bdf2514]
 === Request/Reply support
