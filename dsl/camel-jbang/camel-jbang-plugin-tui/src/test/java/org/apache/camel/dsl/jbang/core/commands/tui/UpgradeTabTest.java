@@ -492,22 +492,30 @@ class UpgradeTabTest {
         return UpgradeCvesView.check(info, report, null).runtime();
     }
 
+    private static final UpgradeCves.Fix NO_FIX = new UpgradeCves.Fix(List.of(), List.of(), true, null);
+
     private static UpgradeCvesView.Result cves(String runtime, String withoutLibs) {
         boolean libraries = withoutLibs == null;
         List<UpgradeCves.Cve> cves = new ArrayList<>();
         if (libraries) {
             cves.add(new UpgradeCves.Cve(
-                    "CVE-2026-7", "CRITICAL", false, List.of("org.a:client", "org.a:common"), "Overflow", true, true, null));
+                    "CVE-2026-7", "CRITICAL", false, List.of("org.a:client", "org.a:common"), "Overflow", true, true, NO_FIX));
             cves.add(new UpgradeCves.Cve(
-                    "CVE-2026-8", "MEDIUM", false, List.of("org.b:other"), "Another", false, true, null));
+                    "CVE-2026-8", "MEDIUM", false, List.of("org.b:other"), "Another", false, true, NO_FIX));
         }
         cves.add(new UpgradeCves.Cve(
-                "CVE-2026-1", "HIGH", true, List.of("camel-kafka"), "Kafka headers are not filtered", true, false, "4.18.6"));
+                "CVE-2026-1", "HIGH", true, List.of("camel-kafka"), "Kafka headers are not filtered", true, false,
+                new UpgradeCves.Fix(List.of("4.18.6"), List.of(), true, "4.18.6")));
         return UpgradeCvesView.Result.of(
                 new UpgradeCves(
-                        List.of(new UpgradeCves.Release("4.18.2", runtime != null ? "3.5.1" : null, 1, 1, severities(0, 2, 0)),
-                                new UpgradeCves.Release("4.24.0", runtime != null ? "4.2.0" : null, 0, 2, severities(1, 0, 1))),
-                        cves, Map.of(), withoutLibs, libraries ? Set.of("org.p:pinned") : Set.of(), Set.of(), runtime),
+                        List.of(new UpgradeCves.Release(
+                                "4.18.2", runtime != null ? "3.5.1" : null, 1, 1, severities(0, 2, 0),
+                                severities(0, 0, 0)),
+                                new UpgradeCves.Release(
+                                        "4.24.0", runtime != null ? "4.2.0" : null, 0, 2, severities(1, 0, 1),
+                                        severities(0, 1, 0))),
+                        cves, Map.of(), withoutLibs, libraries ? Set.of("org.p:pinned") : Set.of(), Set.of(), runtime, false,
+                        List.of(), List.of(), NO_FIX),
                 libraries
                         ? new UpgradeLibraries(
                                 null, 20, 9,

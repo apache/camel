@@ -7656,6 +7656,14 @@ The reference data of the server changed too:
   service and the types it needs. `factoryClass` is absent for a service that is created with its constructor (`sftp` and
   `mina-sftp`), and several entries of the list can have the same `serviceClass`.
 
+=== camel-jbang-mcp - camel_security_advisories needs a camelVersion of the form x.y.z
+
+[.upgrade-impact-breaking]#Breaking#
+
+The `camel_security_advisories` tool of the Camel CLI MCP server now fails when `camelVersion` is a release line, such as
+`4.18`, or not a version. Before, a line was taken as its first release (`4.18.0`), so the answer also had the advisories
+that the later releases of the line fix. Give the whole version, such as `4.18.6`. The error has the releases of the line.
+
 === camel-jbang-mcp - camel_write_file is marked destructive
 
 [.upgrade-impact-breaking]#Breaking#

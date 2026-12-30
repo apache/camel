@@ -36,7 +36,7 @@ class AdvisoryToolsTest {
 
     @Test
     void listsAllPublishedAdvisoriesWithoutFilters() {
-        AdvisoryTools.AdvisoriesResult result = tools().camel_security_advisories(null, null, null);
+        AdvisoryTools.AdvisoriesResult result = tools().camel_security_advisories(null, null, null, null);
 
         assertThat(result.totalPublished()).isGreaterThan(70);
         assertThat(result.matched()).isEqualTo(result.totalPublished());
@@ -48,7 +48,7 @@ class AdvisoryToolsTest {
 
     @Test
     void filtersByVersionComponentAndSeverity() {
-        AdvisoryTools.AdvisoriesResult result = tools().camel_security_advisories("4.10.1", "bean", "MEDIUM");
+        AdvisoryTools.AdvisoriesResult result = tools().camel_security_advisories("4.10.1", "bean", "MEDIUM", null);
 
         assertThat(result.camelVersion()).isEqualTo("4.10.1");
         assertThat(result.component()).isEqualTo("bean");
@@ -65,8 +65,29 @@ class AdvisoryToolsTest {
     }
 
     @Test
+    void filtersByCveId() {
+        AdvisoryTools.AdvisoriesResult result
+                = tools().camel_security_advisories(null, null, null, "cve-2025-27636, CVE-2021-44228");
+
+        assertThat(result.advisories()).extracting(AdvisoryService.AdvisoryView::cve).containsExactly("CVE-2025-27636");
+        assertThat(result.note()).startsWith("Not a CVE of Camel itself: CVE-2021-44228.").contains("camel_cve_check");
+        assertThat(tools().camel_security_advisories(null, null, null, "CVE-2025-27636").note()).isNull();
+    }
+
+    @Test
+    void aReleaseLineIsNotAVersion() {
+        // it can be read as its first release or as its newest one, and the advisories are not the same
+        assertThatThrownBy(() -> tools().camel_security_advisories("4.18", null, null, null))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessageContaining("camelVersion must be a Camel version of the form x.y.z, was: 4.18."
+                                      + " The releases of 4.18 are 4.18.0 to 4.18.")
+                .hasMessageContaining("Ask the user which one is in use");
+        assertThat(tools().camel_security_advisories("4.18.2-SNAPSHOT", null, null, null).matched()).isPositive();
+    }
+
+    @Test
     void blankArgumentsAreTreatedAsNoFilter() {
-        AdvisoryTools.AdvisoriesResult result = tools().camel_security_advisories(" ", "", "  ");
+        AdvisoryTools.AdvisoriesResult result = tools().camel_security_advisories(" ", "", "  ", " ");
 
         assertThat(result.matched()).isEqualTo(result.totalPublished());
         assertThat(result.camelVersion()).isNull();
@@ -79,7 +100,7 @@ class AdvisoryToolsTest {
         AdvisoryTools tools = new AdvisoryTools();
         tools.advisoryService = AdvisoryServiceTest.unavailableService();
 
-        assertThatThrownBy(() -> tools.camel_security_advisories(null, null, null))
+        assertThatThrownBy(() -> tools.camel_security_advisories(null, null, null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("not available");
     }

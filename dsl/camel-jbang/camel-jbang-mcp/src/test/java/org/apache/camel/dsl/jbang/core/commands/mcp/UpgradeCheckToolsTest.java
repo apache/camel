@@ -29,6 +29,7 @@ import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.catalog.cve.Dependency;
 import org.apache.camel.catalog.cve.OsvClient;
 import org.apache.camel.catalog.cve.VulnerabilitySource;
+import org.apache.camel.dsl.jbang.core.common.outdated.Versions;
 import org.apache.camel.tooling.maven.MavenDownloader;
 import org.apache.camel.tooling.maven.MavenDownloaderImpl;
 import org.apache.camel.tooling.maven.MavenGav;
@@ -54,6 +55,7 @@ class UpgradeCheckToolsTest {
 
     private final List<String> downloaded = new ArrayList<>();
     private boolean vulnerable;
+    private String libraryFixedIn = "4.18.3";
     private final UpgradeCheckTools tools = new UpgradeCheckTools() {
         @Override
         String cliVersion() {
@@ -74,7 +76,8 @@ class UpgradeCheckToolsTest {
                         List<String> gavs, List<String> boms, Set<String> repos, boolean snapshots) {
                     String version = MavenGav.parseGav(gavs.get(0)).getVersion();
                     return List.of(MavenGav.parseGav("org.apache.camel:camel-api:" + version),
-                            MavenGav.parseGav("org.a:client:" + ("4.18.2".equals(version) ? "1.0" : "1.1")));
+                            MavenGav.parseGav(
+                                    "org.a:client:" + (Versions.compare(version, libraryFixedIn) < 0 ? "1.0" : "1.1")));
                 }
             };
         }
@@ -106,6 +109,7 @@ class UpgradeCheckToolsTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        tools.catalogService = new CatalogService();
         pom("<properties><camel.version>4.18.2</camel.version></properties>",
                 "org.apache.camel.springboot", "camel-kafka-starter");
     }
@@ -205,39 +209,130 @@ class UpgradeCheckToolsTest {
 
         JsonObject answer = tools.camel_cve_check(null, "cve-2026-115689, CVE-1,CVE-2020-1", project.toString(), null, null,
                 "4.18.6");
-        assertThat(answer.getString("answer")).isEqualTo(
-                "CVE-2026-115689 (camel-netty-http): fixed in Camel 4.18.6. CVE-1 (org.a:client): fixed in Camel 4.18.3."
-                                                         + " CVE-2020-1: not in these releases for the components in use."
-                                                         + " The first release after 4.18.2 that fixes all of those found is"
-                                                         + " Camel 4.18.6. Releases checked: 4.18.2, 4.18.3, 4.18.4, 4.18.5,"
-                                                         + " 4.18.6.");
-        assertThat(answer).containsEntry("from", "4.18.2").containsKeys("releases", "fixed", "left", "notFound");
+        // the later releases are those of the catalog, so they change
+        assertThat(answer.getString("answer")).startsWith("CVE-2026-115689 (camel-netty-http): fixed in Camel 4.18.6")
+                .contains("4.23.0 have it, as they were released before the fix. Upgrade to 4.18.",
+                        " CVE-1 (org.a:client): fixed ",
+                        " CVE-2020-1: not a CVE of Camel itself, and none of the libraries that the components in use bring has"
+                                                         + " it in these releases, so an upgrade of Camel does not change it."
+                                                         + " All of those found are fixed in Camel 4.18.6",
+                        " Releases checked: 4.18.2, 4.18.3, 4.18.4, 4.18.5, 4.18.6, ")
+                .endsWith(" Only these CVEs were checked: the releases can have others.");
+        // no numbers: a model reads those of some CVEs as all that a release has
+        assertThat(answer).containsEntry("from", "4.18.2").containsKeys("fixed", "notFound", "releasesChecked")
+                .doesNotContainKeys("releases", "left");
 
         // without a project
         JsonObject same = tools.camel_cve_check(null, "CVE-2026-115689", null, "4.18.2", "netty-http", "4.18.6");
         assertThat(same.getString("answer")).contains("fixed in Camel 4.18.6");
         assertThat((JsonArray) same.get("artifacts")).contains("camel-netty-http");
 
-        assertThat(same).doesNotContainKey("nextStep");
+        assertThat(same.getString("answer")).endsWith("the releases can have others.");
 
         // which components is not known
-        assertThat(tools.camel_cve_check(null, "CVE-1", null, "4.18.2", null, "4.18.6").getString("nextStep"))
-                .startsWith("Only the core of Camel was checked.");
-
-        // all of them
-        assertThat(tools.camel_cve_check(null, null, project.toString(), null, null, "4.18.6"))
-                .containsKeys("releases", "fixed", "left").doesNotContainKeys("answer", "notFound");
+        assertThat(tools.camel_cve_check(null, "CVE-1", null, "4.18.2", null, "4.18.6").getString("answer"))
+                .contains("Only the core of Camel was checked.");
     }
 
     @Test
-    void aCveWithoutAVersion() {
+    void theCvesOfEachRelease() throws Exception {
+        pom("<properties><camel.version>4.18.2</camel.version></properties>", "org.apache.camel", "camel-netty-http");
+        vulnerable = true;
+
+        JsonObject answer = tools.camel_cve_check(null, null, project.toString(), null, null, "4.18.6");
+
+        assertThat(answer).containsKeys("fixed", "left").doesNotContainKeys("answer", "note", "notFound", "releasesChecked");
+        List<JsonObject> releases = notes(answer, "releases");
+        assertThat(releases.get(0)).doesNotContainKeys("fixed", "fixedBySeverity");
+        JsonObject target = releases.get(releases.size() - 1);
+        int fixed = target.getInteger("fixed");
+        assertThat(fixed).isPositive().isEqualTo(notes(answer, "fixed").size());
+        assertThat(target.getMap("fixedBySeverity").values().stream().mapToInt(n -> (Integer) n).sum()).isEqualTo(fixed);
+    }
+
+    @Test
+    void theReleaseBetweenThoseComparedThatHasTheFix() throws Exception {
+        pom("<properties><camel.version>4.18.2</camel.version></properties>", "org.apache.camel", "camel-netty-http");
+        vulnerable = true;
+        libraryFixedIn = "4.22.1";
+
+        JsonObject answer = tools.camel_cve_check(null, "CVE-1", project.toString(), null, null, "4.22.3");
+        assertThat(answer.getString("answer"))
+                .startsWith("CVE-1 (org.a:client): fixed since Camel 4.22.1. Upgrade to 4.22.")
+                .doesNotContain("Not checked");
+        assertThat(answer).doesNotContainKey("left");
+
+        // all of them: only the releases that are compared
+        answer = tools.camel_cve_check(null, null, project.toString(), null, null, "4.22.3");
+        assertThat(answer.getString("note")).startsWith("fixedIn is the first of the releases checked. Not checked, so")
+                .contains("4.22.1", "Call this tool with cves");
+    }
+
+    @Test
+    void theComponentsOfACveCheck() throws Exception {
+        vulnerable = true;
+        // names of a data format, a language, an artifact and a removed component, and some that Camel does not have
+        JsonObject answer = tools.camel_cve_check(null, "CVE-2020-1", null, "4.18.2",
+                "netty-http,jacksonXml,jsonpath,camel-main,log4j2 oauth5", "4.18.6");
+        assertThat((JsonArray) answer.get("artifacts"))
+                .contains("camel-netty-http", "camel-jackson3xml", "camel-jacksonxml",
+                        "camel-jsonpath", "camel-main")
+                .doesNotContain("camel-log4j2", "camel-oauth5");
+        assertThat(answer.getString("answer")).contains("Not a Camel component, so not checked: log4j2, oauth5.")
+                .doesNotContain("Only the core");
+
+        assertThat(tools.camel_cve_check(null, "CVE-2020-1", null, "4.18.2", "log4j2", "4.18.6").getString("answer"))
+                .contains("none of the libraries that the core of Camel brings has it", "so not checked: log4j2.",
+                        "Only the core of Camel was checked.")
+                .doesNotContain("components in use bring", "does not change it");
+
+        // the project has its components
+        pom("<properties><camel.version>4.18.2</camel.version></properties>", "org.apache.camel", "camel-netty-http");
+        answer = tools.camel_cve_check(null, "CVE-2026-115689", project.toString(), null, "kafka", "4.18.6");
+        assertThat((JsonArray) answer.get("artifacts")).contains("camel-netty-http").doesNotContain("camel-kafka");
+        assertThat(answer.getString("answer")).contains("fixed in Camel 4.18.6")
+                .contains("components are those of the project");
+        assertThat(tools.camel_cve_check(null, null, project.toString(), null, "kafka", "4.18.6").getString("note"))
+                .contains("components are those of the project");
+    }
+
+    @Test
+    void aReleaseLineIsNotAVersion() {
+        // it can be read as its first release or as its newest one
+        assertError(() -> tools.camel_cve_check(null, "CVE-2026-115689", null, "4.18", "netty-http", "4.18.6"),
+                "camelVersion must be a Camel version of the form x.y.z, was: 4.18. The releases of 4.18 are 4.18.0 to 4.18.");
+        assertError(() -> tools.camel_cve_check(null, "CVE-2026-115689", null, "4.18", "netty-http", "4.18.6"),
+                "Ask the user which one is in use, do not guess it");
+        assertError(() -> tools.camel_migration_check(null, project.toString(), "4.24.0", "4.22", null, null),
+                "currentVersion must be a Camel version of the form x.y.z, was: 4.22.");
+        assertError(() -> check("4.22", null),
+                "targetVersion must be a Camel version of the form x.y.z, was: 4.22. The releases of 4.22 are 4.22.0 to");
+    }
+
+    @Test
+    void aCveWithoutAVersion() throws Exception {
         JsonObject answer = tools.camel_cve_check(null, "CVE-2026-115689", null, null, null, null);
         assertThat(answer.getString("answer")).startsWith("CVE-2026-115689: of camel-netty-http, fixed in ");
-        assertThat(answer).doesNotContainKey("nextStep");
+        assertThat(answer.getString("answer")).contains("No project was checked").doesNotContain("guess");
+        assertThat(tools.camel_cve_check(null, "CVE-2026-115689,CVE-2020-1", null, null, null, null).getString("answer"))
+                .startsWith("This is only a part of the answer. CVE-2026-115689: of camel-netty-http")
+                .contains("call this tool again with directory");
 
         answer = tools.camel_cve_check(null, "CVE-2020-1", null, null, null, null);
         assertThat(answer.getString("answer")).contains("not a CVE of Camel itself");
-        assertThat(answer.getString("nextStep")).contains("camelVersion and components");
+        assertThat(answer.getString("answer")).contains("call this tool again with directory", "ask the user",
+                "Do not guess the version.");
+        assertThat(tools.camel_cve_check(null, "CVE-2020-1", null, null, "kafka", null)).isEqualTo(answer);
+
+        // the project does not have it
+        pom("", "org.apache.camel", "camel-kafka");
+        assertThat(tools.camel_cve_check(null, "CVE-2020-1", project.toString(), null, null, null).getString("answer"))
+                .contains("which the project does not have", "camelVersion").doesNotContain("with directory");
+        assertError(() -> tools.camel_cve_check(null, null, project.toString(), null, null, null),
+                "give the version in use as camelVersion");
+        assertError(() -> tools.camel_cve_check(null, null, null, null, "kafka", null),
+                "camelVersion is required with components");
+        assertError(() -> tools.camel_cve_check(null, null, null, null, null, null), "directory is required");
     }
 
     @Test
@@ -251,7 +346,6 @@ class UpgradeCheckToolsTest {
         String to = check(null, null).getString("to");
 
         assertThat(to).matches("4\\.\\d+\\.\\d+").isNotEqualTo("4.18.2");
-        assertThat(check("4.22", null).getString("to")).startsWith("4.22.").isNotEqualTo("4.22.0");
     }
 
     @Test
