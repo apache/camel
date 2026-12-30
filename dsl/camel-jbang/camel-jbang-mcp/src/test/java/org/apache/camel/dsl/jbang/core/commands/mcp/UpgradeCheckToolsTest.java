@@ -119,6 +119,9 @@ class UpgradeCheckToolsTest {
         assertThat(notes(check("4.24.0", "tokenize regex"), "notes"))
                 .anySatisfy(n -> assertThat(n.getString("title")).contains("Tokenize"));
 
+        // the component and a word of the text, in the form of a title
+        assertThat(notes(check("4.24.0", "camel-kafka - CamelKafkaKey"), "notes")).isNotEmpty();
+
         // the notes with the term in the title or the component are first
         assertThat(notes(check("4.24.0", "camel-kafka"), "notes").get(0).getString("title")).contains("camel-kafka");
 
