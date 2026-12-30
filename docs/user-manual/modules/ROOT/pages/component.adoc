@@ -17,7 +17,7 @@ For the URI given in the above example, the `CamelContext` object would map the 
 The parameter to `getEndpoint()` is a URI. The URI _scheme_ (that is,
 the part before `:`) specifies the name of a component. Internally, the `CamelContext` object maintains a mapping from the names of components to `Component` objects.
 
-[summary="Component vs endpoint level options, e.g. camel.component.kafka.brokers vs a URI option; Component DSL, application.properties, Java; endpoint wins",summary-hash=83d42f5a]
+[summary="Component vs endpoint level options, e.g. camel.component.kafka.brokers vs a URI option; Component DSL, application.properties, Java; endpoint wins",summary-hash=9246863d]
 == Configuring Component Options
 
 Camel components are configured on two separate levels:
@@ -28,7 +28,7 @@ Camel components are configured on two separate levels:
 
 | Component
 | All the endpoints of the component
-| xref:component-dsl.adoc[Component DSL], `application.properties` or Java code
+| xref:java-dsl-builders.adoc#_component_dsl[Component DSL], `application.properties` or Java code
 | `camel.component.kafka.brokers=localhost:9092`
 
 | Endpoint
@@ -45,7 +45,7 @@ For example, a component may have security settings, credentials for authenticat
 Some components only have a few options, and others may have many. Because components typically have pre-configured defaults
 that are commonly used, then you may often only need to configure a few options on a component; or none at all.
 
-Configuring components can be done with the xref:component-dsl.adoc[Component DSL], in a configuration file (application.properties|yaml), or directly with Java code.
+Configuring components can be done with the xref:java-dsl-builders.adoc#_component_dsl[Component DSL], in a configuration file (application.properties|yaml), or directly with Java code.
 
 [summary="Consumer and producer endpoint options as URI path and query parameters or the Endpoint DSL; property placeholders to externalize settings",summary-hash=240dfb0e]
 == Configuring Endpoint Options
@@ -148,10 +148,11 @@ to learn more about configuring endpoints. For example, how to refer to beans in
 to use raw values for password options, and using xref:using-propertyplaceholder.adoc[property placeholders] etc.
 ====
 
-[summary="Component DSL: a type-safe builder API that creates components and injects them into the CamelContext; link to its page",summary-hash=d18f5807]
+[summary="Component DSL: a type-safe builder API that creates components and adds them to the CamelContext; link to its page",summary-hash=03e31a6f]
 == Component DSL
 
-Component-DSL is a builder API that allows using type-safe construction of Camel Components and injecting them directly to the xref:camelcontext.adoc[Camel Context] instead of initializing through a constructor. See xref:manual::component-dsl.adoc[Component DSL].
+In Java, the xref:java-dsl-builders.adoc#_component_dsl[Component DSL] has a builder for each component, with a method for
+each option.
 
 [summary="Advanced topic; points to the Writing Components Guide",summary-hash=9246f24c]
 == Writing Components

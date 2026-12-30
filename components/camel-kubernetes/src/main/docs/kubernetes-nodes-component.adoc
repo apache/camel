@@ -14,6 +14,8 @@
 The Kubernetes Nodes component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Kubernetes Node operations and a consumer to consume events related to Node objects.
 
+See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
@@ -34,7 +36,7 @@ include::partial$component-options-links.adoc[]
 [summary="Producer examples (listNodes, listNodesByLabels) and a consumer example watching Node events",summary-hash=e3b0c442]
 == Examples
 
-[summary="listNodes in Java, XML and YAML; listNodesByLabels in Java with the CamelKubernetesNodesLabels Map header as label selector",summary-hash=f812b01b]
+[summary="listNodes in Java, XML and YAML; listNodesByLabels in Java with the CamelKubernetesNodesLabels Map header as label selector",summary-hash=99b36ebc]
 === Kubernetes Nodes Producer Examples
 
 - `listNodes`: this operation lists the nodes on a kubernetes cluster
@@ -46,7 +48,7 @@ Java::
 [source,java]
 ----
 from("direct:list")
-    .to("kubernetes-nodes:///?kubernetesClient=#kubernetesClient&operation=listNodes")
+    .to("kubernetes-nodes:local?operation=listNodes")
     .to("mock:result");
 ----
 
@@ -56,7 +58,7 @@ XML::
 ----
 <route>
   <from uri="direct:list"/>
-  <to uri="kubernetes-nodes:///?kubernetesClient=#kubernetesClient&amp;operation=listNodes"/>
+  <to uri="kubernetes-nodes:local?operation=listNodes"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -70,9 +72,8 @@ YAML::
       uri: direct:list
       steps:
         - to:
-            uri: kubernetes-nodes:///
+            uri: kubernetes-nodes:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listNodes
         - to:
             uri: mock:result
@@ -91,13 +92,13 @@ from("direct:listByLabels")
         exchange.getIn().setHeader("CamelKubernetesNodesLabels",
             Map.of("key1", "value1", "key2", "value2"));
     })
-    .to("kubernetes-nodes:///?kubernetesClient=#kubernetesClient&operation=listNodesByLabels")
+    .to("kubernetes-nodes:local?operation=listNodesByLabels")
     .to("mock:result");
 ----
 
 This operation returns a list of nodes from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
 
-[summary="Consumer with oauthToken in Java, XML and YAML, one message per Node event; narrow with labelKey and labelValue, or resourceName",summary-hash=f41acdcd]
+[summary="Consumer in Java, XML and YAML, one message per Node event; narrow with labelKey and labelValue, or resourceName",summary-hash=35e2e916]
 === Kubernetes Nodes Consumer Example
 
 [tabs]
@@ -106,7 +107,7 @@ Java::
 +
 [source,java]
 ----
-from("kubernetes-nodes://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
+from("kubernetes-nodes:local")
     .to("log:result");
 ----
 
@@ -115,7 +116,7 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="kubernetes-nodes://{{kubernetes-host}}?oauthToken={{kubernetes-token}}"/>
+  <from uri="kubernetes-nodes:local"/>
   <to uri="log:result"/>
 </route>
 ----
@@ -126,9 +127,7 @@ YAML::
 ----
 - route:
     from:
-      uri: kubernetes-nodes://{{kubernetes-host}}
-      parameters:
-        oauthToken: "{{kubernetes-token}}"
+      uri: kubernetes-nodes:local
       steps:
         - to:
             uri: log:result

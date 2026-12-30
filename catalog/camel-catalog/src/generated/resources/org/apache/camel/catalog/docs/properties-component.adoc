@@ -83,48 +83,20 @@ You can have multiple placeholders in the same location, such as:
 location=file:{{env:APP_HOME}}/etc/{{prop.name}}.properties
 ----
 
-[summary="Spring XML: a PropertiesComponent bean, or propertyPlaceholder in camelContext with propertiesLocation resolver, path and optional",summary-hash=9c949a26]
+[summary="With Spring XML files, propertyPlaceholder in the camelContext element sets the locations",summary-hash=d1437b4d]
 === Defining location of properties files in Spring XML
 
-Spring XML offers two variations to configure.
-You can define a spring bean as a `PropertiesComponent` which resembles the way done in Java.
-Or you can use the `<propertyPlaceholder>` tag.
+In an application that is made of Spring XML files, the `<camelContext>` has a `<propertyPlaceholder>` element:
 
+._XML-only: Spring XML_
 [source,xml]
 ----
-<bean id="properties" class="org.apache.camel.component.properties.PropertiesComponent">
-    <property name="location" value="classpath:com/mycompany/myprop.properties"/>
-</bean>
-----
-
-Using the `<propertyPlaceholder>` allows to configure this within the `<camelContext>` tag.
-
-._XML-only:_
-[source,xml]
-----
-<camelContext>
-   <propertyPlaceholder id="properties" location="com/mycompany/myprop.properties"/>
+<camelContext xmlns="http://camel.apache.org/schema/spring">
+  <propertyPlaceholder id="properties" location="classpath:com/mycompany/myprop.properties"/>
 </camelContext>
 ----
 
-For fine-grained configuration of the location, then this can be done as follows:
-
-._XML-only:_
-[source,xml]
-----
-<camelContext>
-  <propertyPlaceholder id="myPropertyPlaceholder">
-    <propertiesLocation
-      resolver = "classpath"
-      path     = "com/my/company/something/my-properties-1.properties"
-      optional = "false"/>
-    <propertiesLocation
-      resolver = "classpath"
-      path     = "com/my/company/something/my-properties-2.properties"
-      optional = "false"/>
-  </propertyPlaceholder>
-</camelContext>
-----
+See xref:manual::spring-xml-extensions.adoc[Spring XML] for the elements that only Spring XML has.
 
 [summary="camel.component.properties options: location, encoding, ignore-missing-location, nested-placeholder, environment-variable-mode, system-properties-mode",summary-hash=f4307c1d]
 == Options

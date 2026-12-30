@@ -14,6 +14,8 @@
 The Kubernetes ConfigMap component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Kubernetes ConfigMap operations and a consumer to consume events related to ConfigMap objects.
 
+See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
@@ -34,7 +36,7 @@ include::partial$component-options-links.adoc[]
 [summary="Producer examples listing ConfigMaps, and a consumer watching ConfigMap events",summary-hash=e3b0c442]
 == Examples
 
-[summary="listConfigMaps and listConfigMapsByLabels with the CamelKubernetesConfigMapsLabels header and kubernetesClient, in Java, XML and YAML",summary-hash=e328e5f6]
+[summary="listConfigMaps and listConfigMapsByLabels with the CamelKubernetesConfigMapsLabels header, in Java, XML and YAML",summary-hash=87ceaa61]
 === Kubernetes ConfigMaps Producer Examples
 
 - `listConfigMaps`: this operation lists the configmaps
@@ -46,7 +48,7 @@ Java::
 [source,java]
 ----
 from("direct:list")
-    .to("kubernetes-config-maps:///?kubernetesClient=#kubernetesClient&operation=listConfigMaps")
+    .to("kubernetes-config-maps:local?operation=listConfigMaps")
     .to("mock:result");
 ----
 
@@ -56,7 +58,7 @@ XML::
 ----
 <route>
   <from uri="direct:list"/>
-  <to uri="kubernetes-config-maps:///?kubernetesClient=#kubernetesClient&amp;operation=listConfigMaps"/>
+  <to uri="kubernetes-config-maps:local?operation=listConfigMaps"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -70,9 +72,8 @@ YAML::
       uri: direct:list
       steps:
         - to:
-            uri: kubernetes-config-maps:///
+            uri: kubernetes-config-maps:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listConfigMaps
         - to:
             uri: mock:result
@@ -91,7 +92,7 @@ Java::
 ----
 from("direct:listByLabels")
     .setHeader("CamelKubernetesConfigMapsLabels", constant("key1=value1,key2=value2"))
-    .to("kubernetes-config-maps:///?kubernetesClient=#kubernetesClient&operation=listConfigMapsByLabels")
+    .to("kubernetes-config-maps:local?operation=listConfigMapsByLabels")
     .to("mock:result");
 ----
 
@@ -104,7 +105,7 @@ XML::
   <setHeader name="CamelKubernetesConfigMapsLabels">
     <constant>key1=value1,key2=value2</constant>
   </setHeader>
-  <to uri="kubernetes-config-maps:///?kubernetesClient=#kubernetesClient&amp;operation=listConfigMapsByLabels"/>
+  <to uri="kubernetes-config-maps:local?operation=listConfigMapsByLabels"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -123,9 +124,8 @@ YAML::
               constant:
                 expression: key1=value1,key2=value2
         - to:
-            uri: kubernetes-config-maps:///
+            uri: kubernetes-config-maps:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listConfigMapsByLabels
         - to:
             uri: mock:result
@@ -134,7 +134,7 @@ YAML::
 
 This operation returns a List of ConfigMaps from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
 
-[summary="Consumer of ConfigMap events with oauthToken in Java, XML, YAML; narrowing by labelKey and labelValue, namespace, resourceName",summary-hash=bca50ff2]
+[summary="Consumer of ConfigMap events in Java, XML, YAML; narrowing by labelKey and labelValue, namespace, resourceName",summary-hash=6c3196ae]
 === Kubernetes ConfigMaps Consumer Example
 
 [tabs]
@@ -143,7 +143,7 @@ Java::
 +
 [source,java]
 ----
-from("kubernetes-config-maps://{{kubernetes-host}}?oauthToken={{kubernetes-token}}")
+from("kubernetes-config-maps:local")
     .to("log:result");
 ----
 
@@ -152,7 +152,7 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="kubernetes-config-maps://{{kubernetes-host}}?oauthToken={{kubernetes-token}}"/>
+  <from uri="kubernetes-config-maps:local"/>
   <to uri="log:result"/>
 </route>
 ----
@@ -163,9 +163,7 @@ YAML::
 ----
 - route:
     from:
-      uri: kubernetes-config-maps://{{kubernetes-host}}
-      parameters:
-        oauthToken: "{{kubernetes-token}}"
+      uri: kubernetes-config-maps:local
       steps:
         - to:
             uri: log:result
@@ -199,7 +197,7 @@ Before the Kubernetes property placeholder functions can be used they need to be
 
 Camel will first use _mount paths_ (if configured) to lookup, and then fallback to use the `KubernetesClient`.
 
-[summary="configmap:myconfig/drink style placeholders in log messages in Java, XML and YAML; a default value after a colon",summary-hash=f3265bbe]
+[summary="configmap:myconfig/drink style placeholders in log messages in Java, XML and YAML; a default value after a colon",summary-hash=5525344d]
 === Using configmap with Kubernetes
 
 Given a configmap named `myconfig` in Kubernetes that has two entries:
@@ -227,13 +225,11 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-  <route>
-    <from uri="direct:start"/>
-    <log message="What {{configmap:myconfig/drink}} do you want?"/>
-    <log message="I want {{configmap:myconfig/first}}"/>
-  </route>
-</camelContext>
+<route>
+  <from uri="direct:start"/>
+  <log message="What {{configmap:myconfig/drink}} do you want?"/>
+  <log message="I want {{configmap:myconfig/first}}"/>
+</route>
 ----
 
 YAML::

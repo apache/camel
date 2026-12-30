@@ -51,7 +51,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
-[summary="aws-parameterstore: property placeholder; CAMEL_VAULT_AWS env vars or camel.vault.aws properties, default or profile credentials, default values",summary-hash=f3f9a836]
+[summary="aws-parameterstore: property placeholder; CAMEL_VAULT_AWS env vars or camel.vault.aws properties, default or profile credentials, default values",summary-hash=7061ba56]
 === Using AWS Parameter Store Property Function
 
 To use this function, you'll need to provide credentials to AWS Systems Manager Parameter Store as environment variables:
@@ -127,12 +127,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{aws-parameterstore:/myapp/config/endpoint}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{aws-parameterstore:/myapp/config/endpoint}}"/>
+</route>
 ----
 
 YAML::
@@ -166,12 +164,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{aws-parameterstore:/myapp/config/endpoint:http://localhost:8080}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{aws-parameterstore:/myapp/config/endpoint:http://localhost:8080}}"/>
+</route>
 ----
 
 YAML::
@@ -189,7 +185,7 @@ YAML::
 
 In this case, if the parameter doesn't exist, the property will fall back to "http://localhost:8080" as value.
 
-[summary="Hierarchical parameter names with slashes, read through the aws-parameterstore: placeholder in log messages; Java, XML and YAML",summary-hash=7d29a0ee]
+[summary="Hierarchical parameter names with slashes, read through the aws-parameterstore: placeholder in log messages; Java, XML and YAML",summary-hash=549f1433]
 === Parameter Store Hierarchies
 
 AWS Parameter Store supports hierarchical parameter names. You can organize parameters into hierarchies using forward slashes:
@@ -210,14 +206,12 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Database host is {{aws-parameterstore:/myapp/database/host}}"/>
-        <log message="Database port is {{aws-parameterstore:/myapp/database/port}}"/>
-        <log message="Database user is {{aws-parameterstore:/myapp/database/username}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Database host is {{aws-parameterstore:/myapp/database/host}}"/>
+    <log message="Database port is {{aws-parameterstore:/myapp/database/port}}"/>
+    <log message="Database user is {{aws-parameterstore:/myapp/database/username}}"/>
+</route>
 ----
 
 YAML::
@@ -237,7 +231,7 @@ YAML::
 ----
 ====
 
-[summary="The property function decrypts KMS-encrypted SecureString parameters automatically; Java, XML and YAML examples",summary-hash=136ca861]
+[summary="The property function decrypts KMS-encrypted SecureString parameters automatically; Java, XML and YAML examples",summary-hash=e0ed59b0]
 === SecureString Parameters
 
 AWS Parameter Store supports SecureString parameters which are encrypted using AWS KMS. The Parameter Store properties function automatically decrypts SecureString parameters:
@@ -256,12 +250,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="API Key is {{aws-parameterstore:/myapp/secrets/api-key}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="API Key is {{aws-parameterstore:/myapp/secrets/api-key}}"/>
+</route>
 ----
 
 YAML::

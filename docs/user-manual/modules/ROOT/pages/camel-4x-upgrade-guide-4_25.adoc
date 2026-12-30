@@ -814,6 +814,15 @@ of the previous one can now keep running, where it could stop before: for exampl
 message every 5 seconds that takes 3.5 seconds. `durationMaxMessages` or `durationMaxSeconds` can stop Camel after a
 number of messages or after a time.
 
+=== camel-main - port options can be set with environment variables
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The environment variables `CAMEL_SERVER_PORT`, `CAMEL_MANAGEMENT_PORT`, `CAMEL_REST_PORT` and `CAMEL_VAULT_HASHICORP_PORT` had no effect, as Camel
+Main skipped every variable with a name that ends in `_PORT`. They now set `camel.server.port`, `camel.management.port`, `camel.rest.port` and
+`camel.vault.hashicorp.port`, and win over `application.properties`, like all others. The variables that Kubernetes adds for its services, such as
+`CAMEL_SERVER_PORT=tcp://10.0.0.11:8080`, are still skipped.
+
 === camel-main - startupRecorder jfr fails the start without camel-jfr, and the dev profile honors tracingStandby=false
 
 [.upgrade-impact-breaking]#Breaking#
@@ -2307,6 +2316,13 @@ the `DefaultAzureCredential` of azure-identity before, as `AZURE_IDENTITY` does.
 `IllegalArgumentException` for such a value, unless the `serviceClient` option is set. Use `credentialType=AZURE_IDENTITY`
 to keep the authentication that was used.
 
+=== camel-bean - @Pattern on your own annotation sets the exchange pattern
+
+[.upgrade-impact-behavior]#Behavior change#
+
+An annotation of your own that has `@Pattern(ExchangePattern.InOnly)` now makes a method of a `@Produce` interface
+one-way, as documented. Since Camel 3.6 it was ignored, and the call waited for a reply (InOut).
+
 === camel-bindy - a CSV model with two fields on the same position fails
 
 [.upgrade-impact-breaking]#Breaking#
@@ -3120,6 +3136,17 @@ The `camel-fhir` component has the following behavior changes in Camel 4.25:
 
 * The `deferModelScanning` option has no effect when a user-provided `fhirContext` is set. The user controls the performance options of their own context.
 
+=== camel-fhir - the options of the component apply to the endpoints
+
+[.upgrade-impact-behavior]#Behavior change#
+
+Only `serverUrl`, `fhirContext` and `client` of the component were used by its endpoints. All other options that were set on the component, such
+as `camel.component.fhir.accessToken`, `username`, `password`, the proxy, the timeouts and `validationMode`, were ignored. Now they apply to every endpoint
+that does not set them itself.
+
+Check the options that you have set on the component: they had no effect before. An `accessToken` on the component also wins over
+a `username` on an endpoint, as `accessToken` always wins over `username`.
+
 === camel-file - a file cut off by a route stop is not moved to moveFailed
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -3798,6 +3825,15 @@ retention policy with that name).
 The Spring Boot starter now reads its options from `camel.security.jasypt.*`, the same keys as Camel Main. Rename
 `camel.component.jasypt.<option>` to `camel.security.jasypt.<option>` (for example
 `camel.security.jasypt.password=sysenv:JASYPT_PASSWORD`). The old keys are no longer read.
+
+=== camel-java-joor-dsl, Camel CLI - a bean in a Java file is post-processed once
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With the Camel CLI, a class with `@BindToRegistry`, `@Configuration`, `@Component` or `@ApplicationScoped` in a `.java`
+file was post-processed twice. A method with `@Consume` had two consumers, so a timer or a consumer with
+`multipleConsumers=true` called it twice for each message. A method with `@BindToRegistry` was called twice, and made two
+beans. Both now happen once.
 
 === camel-jaxb - failures that were hidden
 
@@ -5235,6 +5271,14 @@ The `batch` operation now resolves a `jsonSchema` such as `resource:classpath:sc
 endpoint starts, as the `chat-completion` and `responses` operations do. Before, it took the value as the schema itself
 and failed every exchange with `Invalid JSON schema content provided in header/option`.
 
+=== camel-openapi-rest-dsl-generator - generated XML with a rest configuration has camel as root element
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The goals `generate-xml` and `generate-xml-with-dto` of the `camel-restdsl-openapi-plugin` put the `restConfiguration`
+into the root element `rests`. Camel could not load such a file: `Unexpected element restConfiguration`. The root element
+is now `camel`. Without a rest configuration (`restConfiguration=false`), it is still `rests`.
+
 === camel-openfeature - different provider options for one domain fail, a provider bean is not shut down
 
 [.upgrade-impact-breaking]#Breaking#
@@ -5444,6 +5488,19 @@ the class `org.jolokia.server.core.auth.JolokiaAgentPrincipal`. Before, the name
 `JolokiaAgentPrincipal`; now it is `jolokia`, which Jolokia takes from its new `jaasInternalRoleNames` option
 (default `jolokia`). A deployment that authorizes JMX operations by the name of the principal must now allow
 `jolokia`, or set the system property `-Djolokia.jaasInternalRoleNames=JolokiaAgentPrincipal` to keep the old name.
+
+=== camel-platform-http-main - static files below a context path, and images
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `camel.server.staticEnabled=true` and a `camel.server.staticContextPath` such as `/ui`, only the index page was
+served. Now `/ui/page.html` is the file `page.html` of `camel.server.staticSourceDir`, or of the classpath. The file
+`ui/page.html` is still served too, when there is no `page.html`.
+
+A path that ends with `/` now gives the `index.html` of that directory. Before, it always gave the one of the root
+directory, which is still used when the directory has none.
+
+Images and other binary files were damaged, and are now sent unchanged.
 
 === camel-platform-http-starter - the exception of a failed route is in the HTTP server metrics and traces
 

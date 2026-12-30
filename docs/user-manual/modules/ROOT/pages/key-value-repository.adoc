@@ -152,7 +152,7 @@ No explicit wiring is needed.
 NOTE: With a persistent store, give the routes and aggregators that use it an id of your own. Camel finds the exchanges to
 recover by these ids. See xref:next@components:eips:keyValueRepository.adoc#_keyvalueaggregationrepository[KeyValueAggregationRepository].
 
-[summary="Java: wrap a JdbcKeyValueRepository in KeyValueIdempotentRepository and KeyValueAggregationRepository yourself",summary-hash=fc0fef80]
+[summary="Java: wrap a JdbcKeyValueRepository in KeyValueIdempotentRepository and KeyValueAggregationRepository yourself",summary-hash=19a5ed47]
 === Explicit wiring
 
 You can also wire the backend explicitly when you need more control:
@@ -167,7 +167,25 @@ IdempotentRepository idempotent = new KeyValueIdempotentRepository(store);
 AggregationRepository aggregation = new KeyValueAggregationRepository(store);
 ----
 
-For XML and YAML, see
+The same in XML, here with Redis as the store:
+
+[source,xml]
+----
+<bean name="kvStore" type="org.apache.camel.component.redis.RedisKeyValueRepository">
+    <properties>
+        <property key="endpoint" value="localhost:6379"/>
+    </properties>
+</bean>
+
+<!-- Idempotent Consumer backed by Redis -->
+<bean name="idempotentRepo" type="org.apache.camel.support.KeyValueIdempotentRepository">
+    <constructors>
+        <constructor value="#kvStore"/>
+    </constructors>
+</bean>
+----
+
+For routes that use them, in Java, XML and YAML, see
 xref:next@components:eips:keyValueRepository.adoc#_using_adapters_idempotent_consumer_and_aggregator[Using Adapters].
 
 [summary="Extend ServiceSupport and implement KeyValueRepository get, put, delete, contains, keys, clear; override the CAS methods if atomic",summary-hash=e759f212]

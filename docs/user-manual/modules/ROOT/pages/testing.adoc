@@ -198,7 +198,7 @@ The test can start them later, or send to them in another way.
 TIP: With the Camel CLI, a stubbed integration can still receive test messages: `camel cmd send` sends a message to
 a stub endpoint, see xref:camel-jbang-tips.adoc#_stub_components[Stub components].
 
-[summary="Test a route without changing it: NotifyBuilder waits for conditions on exchanges, AdviceWith changes the route before the test",summary-hash=c75a6ac3]
+[summary="Test a route without changing it: NotifyBuilder waits for conditions on exchanges, AdviceWith changes the route before the test",summary-hash=83a09ee3]
 == Testing existing routes
 
 These features help you test a route as it is, when you cannot or will not change it to use
@@ -212,7 +212,7 @@ a third-party API.
 has completed five messages". You can combine conditions.
 
 |xref:advice-with.adoc[AdviceWith] |Changes (_advises_) an existing route before the test, in the style of a
-xref:route-builder.adoc[RouteBuilder]. For example, replace the input endpoint, send to a
+xref:java-dsl.adoc[RouteBuilder]. For example, replace the input endpoint, send to a
 xref:components::mock-component.adoc[Mock] endpoint (or send to it instead of the real one), or remove a step.
 |===
 
