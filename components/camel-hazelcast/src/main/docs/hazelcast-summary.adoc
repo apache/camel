@@ -270,4 +270,11 @@ compare-and-set, so the repository fails to start with `optimistic=true`. A lock
 for several aggregators either, as a member reads the group from its own copy, which can miss a write that another
 member has just made.
 
+== Route policy
+
+`HazelcastRoutePolicy` uses a Hazelcast `IMap` lock to coordinate leader election across clustered routes. When you
+supply your own `HazelcastInstance`, disable Hazelcast's JVM shutdown hook (`hazelcast.shutdownhook.enabled=false`) or
+shut down the instance only after the `CamelContext` stops. If the instance becomes inactive while the policy is still
+running, the leadership loop logs a warning once and exits instead of retrying in a loop.
+
 
