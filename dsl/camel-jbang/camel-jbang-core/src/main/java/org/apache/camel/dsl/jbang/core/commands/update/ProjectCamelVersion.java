@@ -21,8 +21,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
@@ -104,11 +106,14 @@ final class ProjectCamelVersion {
      *
      * @param version      the newest Camel version
      * @param dependencies the Camel dependencies, as {@code groupId:artifactId}
-     * @param libraries    the other dependencies, also the managed ones, as {@code groupId:artifactId}
+     * @param libraries    the other dependencies, also the managed ones, that the project gives a version, as
+     *                     {@code groupId:artifactId}
      * @param managedBy    the BOMs and the parents outside of the project that are not of Camel, as
-     *                     {@code groupId:artifactId}, which can manage the version of other libraries
+     *                     {@code groupId:artifactId}, which can manage the version of other libraries, with their
+     *                     version, or an empty one when it is not known
      */
-    record Project(Optional<Found> version, Set<String> dependencies, Set<String> libraries, Set<String> managedBy) {
+    record Project(
+            Optional<Found> version, Set<String> dependencies, Set<String> libraries, Map<String, String> managedBy) {
     }
 
     // a pom.xml of the project, or a pom of a Maven repository, which has its coordinates
@@ -125,7 +130,7 @@ final class ProjectCamelVersion {
     private final Set<String> artifacts = new LinkedHashSet<>();
     // the other dependencies of the project, and what can manage their version
     private final Set<String> libraries = new LinkedHashSet<>();
-    private final Set<String> managedBy = new LinkedHashSet<>();
+    private final Map<String, String> managedBy = new LinkedHashMap<>();
 
     // finds a pom in the Maven repositories, or null to only look at the files of the project
     private final Function<MavenGav, Path> repository;
@@ -241,7 +246,8 @@ final class ProjectCamelVersion {
         }
         Parent outside = chain.get(chain.size() - 1).model().getParent();
         if (outside != null) {
-            manages(resolve(properties, outside.getGroupId()), outside.getArtifactId());
+            manages(resolve(properties, outside.getGroupId()), outside.getArtifactId(),
+                    resolve(properties, outside.getVersion()));
         }
         for (Pom p : chain) {
             String file = file(p);
@@ -373,16 +379,16 @@ final class ProjectCamelVersion {
             String g = resolve(properties, d.getGroupId());
             String a = resolve(properties, d.getArtifactId());
             if ("import".equals(d.getScope())) {
-                manages(g, a);
-            } else if (g != null && !Versions.isCamel(g)) {
+                manages(g, a, resolve(properties, d.getVersion()));
+            } else if (g != null && d.getVersion() != null && !Versions.isCamel(g)) {
                 libraries.add(g + ":" + a);
             }
         }
     }
 
-    private void manages(String groupId, String artifactId) {
+    private void manages(String groupId, String artifactId, String version) {
         if (groupId != null && !Versions.isCamel(groupId) && !CAMEL_BOMS.contains(artifactId)) {
-            managedBy.add(groupId + ":" + artifactId);
+            managedBy.putIfAbsent(groupId + ":" + artifactId, version != null && !version.contains("${") ? version : "");
         }
     }
 
