@@ -11,7 +11,7 @@ image::eip/MessageHistory.gif["A message goes through two components, and each o
 Attaching a Message History to the message will provide a list of all applications
 that the message has passed through since its origination.
 
-[summary="Off by default, small overhead; enable with setMessageHistory, the messageHistory attribute, camel.main.messageHistory or Quarkus",summary-hash=9d84e9b1]
+[summary="Off by default, small overhead; enable with setMessageHistory, the messageHistory attribute, camel.main.messageHistory or Quarkus",summary-hash=9ed41db2]
 == Enabling Message History
 
 The message history is disabled by default (to optimize for lower footprint out of the box). You should only enable message history
@@ -31,15 +31,6 @@ Java::
 [source,java]
 ----
 camelContext.setMessageHistory(true);
-----
-
-Spring XML::
-+
-[source,xml]
-----
-<camelContext messageHistory="true">
-
-</camelContext>
 ----
 
 Application Properties::
@@ -176,7 +167,7 @@ YAML::
 
 ====
 
-[summary="setSourceLocationEnabled, sourceLocationEnabled, camel.main.source-location-enabled or Quarkus property for file:line in the route stack-trace",summary-hash=bcec9096]
+[summary="setSourceLocationEnabled, sourceLocationEnabled, camel.main.source-location-enabled or Quarkus property for file:line in the route stack-trace",summary-hash=fdffbbae]
 === Enabling source location information
 
 Camel is capable of gathering precise source file:line-number for each EIPs in the routes.
@@ -194,16 +185,7 @@ Java::
 camelContext.setSourceLocationEnabled(true);
 ----
 
-Spring XML::
-+
-[source,xml]
-----
-<camelContext sourceLocationEnabled="true">
-
-</camelContext>
-----
-
-Application Properties
+Application Properties::
 +
 It is often easier to configure this in the `application.properties` file:
 +
@@ -295,7 +277,7 @@ java.lang.IllegalArgumentException: The number is too low
 	...
 ----
 
-[summary="logExhaustedMessageHistory=false to stop logging it, logExhaustedMessageBody=true to log body and headers; redeliveryPolicy in XML and YAML",summary-hash=d129cd8d]
+[summary="logExhaustedMessageHistory=false to stop logging it, logExhaustedMessageBody=true to log body and headers; redeliveryPolicy in XML and YAML",summary-hash=54d07e8a]
 === Configuring route stack-trace from error handler
 
 You can turn off logging Message History with `logExhaustedMessageHistory`
@@ -321,26 +303,28 @@ Java::
 errorHandler(defaultErrorHandler().logExhaustedMessageBody(true));
 ----
 
-Spring XML::
+XML::
 +
-In XML configuring this is a bit different, as you configure this in the `redeliveryPolicy`
-of the `<errorHandler>` as shown:
+In XML and YAML, this is an option of the `redeliveryPolicy` of the error handler:
 +
 [source,xml]
 ----
-<camelContext messageHistory="true" errorHandlerRef="myErrorHandler" xmlns="http://camel.apache.org/schema/spring">
-
-    <errorHandler id="myErrorHandler">
-      <redeliveryPolicy logExhaustedMessageHistory="false" logExhaustedMessageBody="true"/>
+<camel>
+  <routeConfiguration>
+    <errorHandler>
+      <defaultErrorHandler>
+        <redeliveryPolicy logExhaustedMessageHistory="false" logExhaustedMessageBody="true"/>
+      </defaultErrorHandler>
     </errorHandler>
+  </routeConfiguration>
 
-    <route>
-      <from uri="jms:cheese"/>
-      <to uri="bean:validate"/>
-      <to uri="bean:transform"/>
-      <to uri="jms:wine"/>
-    </route>
-</camelContext>
+  <route>
+    <from uri="jms:cheese"/>
+    <to uri="bean:validate"/>
+    <to uri="bean:transform"/>
+    <to uri="jms:wine"/>
+  </route>
+</camel>
 ----
 
 YAML::
