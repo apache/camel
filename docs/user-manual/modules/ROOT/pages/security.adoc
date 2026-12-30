@@ -204,11 +204,12 @@ xref:components:eips:marshal-eip.adoc[marshal] and xref:components:eips:unmarsha
 * xref:components:dataformats:pqc-dataformat.adoc[Post Quantum Cryptography]
 * xref:components:dataformats:xmlSecurity-dataformat.adoc[XML Security]
 
-[summary="TLS and protocol auth per component; SSLContextParameters of the JSSE Utility; camel.ssl global context with useGlobalSslContextParameters",summary-hash=51bfc8eb]
+[summary="TLS and protocol auth per component; SSLContextParameters of the JSSE Utility; camel.ssl global context with useGlobalSslContextParameters",summary-hash=2b593c35]
 == Endpoint Security
 
 Many components secure their endpoints themselves: with TLS on the connection, and with the authentication and
-authorization features of the protocol. The xref:camel-configuration-utilities.adoc[JSSE Utility] configures TLS for
+authorization features of the protocol. See xref:tls.adoc[TLS] for how to serve HTTPS, trust a private certificate
+authority and use mutual TLS. The xref:camel-configuration-utilities.adoc[JSSE Utility] configures TLS for
 most of them in the same way, with `SSLContextParameters`. With Camel Main, the `camel.ssl.*` options configure one
 global `SSLContextParameters`, which a component uses when its `useGlobalSslContextParameters` option is enabled.
 
