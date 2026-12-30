@@ -18,11 +18,11 @@ In the route configuration, you can set up common strategies for:
 - xref:components:eips:transactional-client.adoc[Transactional Client] (transacted)
 
 
-[summary="RouteConfigurationBuilder with its configuration method and routeConfiguration(id), an onException that handles and logs all exceptions",summary-hash=d118a145]
+[summary="RouteConfigurationBuilder with its configuration method and routeConfiguration(id), an onException that handles and logs all exceptions",summary-hash=e7a19faa]
 == Route Configuration Builder in Java DSL
 
 With Java DSL you can use `RouteConfigurationBuilder` to specify the configuration as shown below.
-The builder is similar to xref:route-builder.adoc[RouteBuilder] so its usage is similar.
+The builder is similar to xref:java-dsl.adoc[RouteBuilder] so its usage is similar.
 
 [source,java]
 ----

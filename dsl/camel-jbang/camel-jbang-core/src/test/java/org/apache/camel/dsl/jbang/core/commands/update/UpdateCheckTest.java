@@ -119,12 +119,16 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void aLineIsItsNewestRelease() throws Exception {
+    void aReleaseLineIsNotAVersion() throws Exception {
         pom("4.18.2", "camel-kafka");
 
-        JsonObject doc = json("4.22");
-
-        assertThat(doc.getString("to")).startsWith("4.22.").isNotEqualTo("4.22.0");
+        // it can be read as its first release or as its newest one
+        assertUsage(command("4.22"),
+                "The version to update to must be a Camel version of the form x.y.z, was: 4.22. The releases of 4.22 are"
+                                     + " 4.22.0 to 4.22.");
+        assertUsage(command("4.24.0", "--from=4.18"), "--from must be a Camel version of the form x.y.z, was: 4.18.");
+        // one that is not known
+        assertUsage(command("9.1"), "must be a Camel version of the form x.y.z, was: 9.1");
     }
 
     @Test
@@ -334,18 +338,19 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
         assertThat(printer.getOutput()).contains("Known vulnerabilities from Camel 4.18.2 (")
                 .containsPattern("RELEASE +CVES +CAMEL +LIBRARIES").containsPattern("4.18.3 +\\d+")
                 .containsPattern("4.22.3 +\\d+")
-                .containsPattern("HIGH +CVE-1 +org.a:client +4.18.3").doesNotContain("Notes for", "The first release");
+                .containsPattern("HIGH +CVE-1 +org.a:client +4.18.3").doesNotContain("Notes for", "All of those");
 
         printer = new StringPrinter();
         assertThat(command("4.24.0", "--cve-id=CVE-1,CVE-2020-1").doCall()).isEqualTo(CliExitCode.OK);
-        assertThat(printer.getOutput()).contains("The first release that fixes all of those found: 4.18.3")
-                .contains("CVE-2020-1: not in these releases for the components in use");
+        assertThat(printer.getOutput()).contains("All of those found are fixed since Camel 4.18.3. Upgrade to 4.18.")
+                .contains("CVE-2020-1: not a CVE of Camel itself", "Only these CVEs were checked");
 
         JsonObject doc = json("4.24.0", "--cve-id=CVE-1,CVE-2020-1");
         assertThat(doc).containsEntry("from", "4.18.2").containsEntry("to", "4.24.0").doesNotContainKey("notes");
         Map<String, Object> cves = doc.getMap("cves");
         assertThat(cves).hasEntrySatisfying("notFound", v -> assertThat(v).asString().contains("CVE-2020-1"));
         assertThat((JsonArray) cves.get("fixed")).hasSize(1);
+        assertThat(cves).containsKey("releasesChecked").doesNotContainKey("releases");
     }
 
     @Test
@@ -404,6 +409,12 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
         assertThat(collected.get("4.24.0")).containsExactlyInAnyOrder("org.apache.camel.quarkus:camel-quarkus-core",
                 "org.apache.camel.quarkus:camel-quarkus-kafka", "io.quarkus.platform:quarkus-bom:pom:4.0.2",
                 "io.quarkus.platform:quarkus-camel-bom:pom:4.0.2");
+
+        // the releases between them have no platform, so the answer names them
+        printer = new StringPrinter();
+        assertThat(command("4.24.0", "--cve-id=CVE-1").doCall()).isEqualTo(CliExitCode.OK);
+        assertThat(printer.getOutput()).contains("Upgrade to 4.18.5, the newest release of 4.18 with a Quarkus platform.")
+                .contains("Not checked, so they can have a CVE or its fix: 4.18.3, 4.18.4, 4.");
 
         // a release that no platform has
         printer = new StringPrinter();

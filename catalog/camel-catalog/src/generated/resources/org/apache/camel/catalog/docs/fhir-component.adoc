@@ -54,6 +54,23 @@ producers, strip these internal headers at the trust boundary -- for example wit
 override the API call. See xref:manual::security-model.adoc[the Camel security model] for details.
 ====
 
+[summary="serverUrl with accessToken, or username and password, in application.properties; accessToken wins; HTTP 401 Unauthorized",summary-hash=4044efea]
+== Connect and log in
+
+Set the server and the login once, in `application.properties`. All endpoints use them:
+
+[source,properties]
+----
+camel.component.fhir.serverUrl = https://fhir.example.com/r4
+camel.component.fhir.accessToken = {{env:FHIR_TOKEN}}
+----
+
+For a user name and password, set `username` and `password` in place of `accessToken`. When both are set, only the token is sent.
+
+NOTE: Before Camel 4.25, only `serverUrl` worked on the component. Set the login on the endpoint there.
+
+With a wrong login, or without one, the route starts, and the first message fails: `HTTP 401 Unauthorized`.
+
 [summary="API and method in the URI, CamelFhir. headers as parameters, inBody; YAML create, read by id, searchByUrl; MethodOutcome or Bundle result",summary-hash=824ecaf6]
 == Usage
 

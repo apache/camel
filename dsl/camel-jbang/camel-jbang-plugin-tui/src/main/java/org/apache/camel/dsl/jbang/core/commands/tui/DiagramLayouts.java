@@ -83,6 +83,22 @@ final class DiagramLayouts {
     }
 
     /**
+     * The routes reached only on error: shown, they are taken out for the frame (whether utility routes are shown or
+     * not); else they are marked, to be at the right of the others.
+     *
+     * @param inFrame the routes to take out, or null to mark them
+     */
+    static TopologyErrorFrame.Taken errorRoutes(
+            List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> edges, List<TopologyEdgeInfo> errors,
+            Set<String> inFrame, boolean description) {
+        if (inFrame != null) {
+            return TopologyErrorFrame.take(nodes, edges, inFrame);
+        }
+        TopologyErrorFrame.mark(nodes, edges, errors, description);
+        return new TopologyErrorFrame.Taken(List.of(), TopologyErrorFrame.Externals.NONE);
+    }
+
+    /**
      * Lays out the topology with boxes the given number of columns wide, and the routes reached only on error (when
      * any) in a frame below: no layout when there are neither.
      */

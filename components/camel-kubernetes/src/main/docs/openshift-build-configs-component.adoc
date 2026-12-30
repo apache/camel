@@ -14,6 +14,8 @@
 The OpenShift Build Config component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Openshift Build Configs operations.
 
+See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
@@ -35,7 +37,7 @@ Without a namespace, `listBuildConfigs` and `listBuildConfigsByLabels` list the 
 [summary="Producer examples listing build configs, all or by labels",summary-hash=e3b0c442]
 == Examples
 
-[summary="listBuildConfigs route in Java, XML and YAML; listBuildConfigsByLabels in Java with a Map in CamelKubernetesBuildConfigsLabels",summary-hash=b4b9778f]
+[summary="listBuildConfigs route in Java, XML and YAML; listBuildConfigsByLabels in Java with a Map in CamelKubernetesBuildConfigsLabels",summary-hash=2d3b2bc3]
 === Openshift Build Configs Producer Examples
 
 - `listBuilds`: this operation lists the build configs on an Openshift cluster
@@ -47,7 +49,7 @@ Java::
 [source,java]
 ----
 from("direct:list")
-    .to("openshift-build-configs:///?kubernetesClient=#kubernetesClient&operation=listBuildConfigs")
+    .to("openshift-build-configs:local?operation=listBuildConfigs")
     .to("mock:result");
 ----
 
@@ -57,7 +59,7 @@ XML::
 ----
 <route>
   <from uri="direct:list"/>
-  <to uri="openshift-build-configs:///?kubernetesClient=#kubernetesClient&amp;operation=listBuildConfigs"/>
+  <to uri="openshift-build-configs:local?operation=listBuildConfigs"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -71,9 +73,8 @@ YAML::
       uri: direct:list
       steps:
         - to:
-            uri: openshift-build-configs:///
+            uri: openshift-build-configs:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listBuildConfigs
         - to:
             uri: mock:result
@@ -92,7 +93,7 @@ from("direct:listByLabels")
         exchange.getIn().setHeader("CamelKubernetesBuildConfigsLabels",
             Map.of("key1", "value1", "key2", "value2"));
     })
-    .to("openshift-build-configs:///?kubernetesClient=#kubernetesClient&operation=listBuildConfigsByLabels")
+    .to("openshift-build-configs:local?operation=listBuildConfigsByLabels")
     .to("mock:result");
 ----
 

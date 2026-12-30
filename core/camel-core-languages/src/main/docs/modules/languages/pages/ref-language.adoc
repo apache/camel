@@ -22,7 +22,7 @@ include::partial$language-facts.adoc[]
 include::partial$language-options.adoc[]
 // language options: END
 
-[summary="Splitter using a custom Expression looked up by id myExpression in the Registry with ref, in Java, XML and YAML",summary-hash=4507d130]
+[summary="Splitter using a custom Expression looked up by id myExpression in the Registry with ref, in Java, XML and YAML",summary-hash=5e084b11]
 == Example usage
 
 The Splitter EIP can utilize a custom
@@ -42,15 +42,17 @@ XML::
 +
 [source,xml]
 ----
-<bean id="myExpression" class="com.mycompany.MyCustomExpression"/>
+<camel>
+  <bean name="myExpression" type="com.mycompany.MyCustomExpression"/>
 
-<route>
-  <from uri="seda:a"/>
-  <split>
-    <ref>myExpression</ref>
-    <to uri="mock:b"/>
-  </split>
-</route>
+  <route>
+    <from uri="seda:a"/>
+    <split>
+      <ref>myExpression</ref>
+      <to uri="mock:b"/>
+    </split>
+  </route>
+</camel>
 ----
 
 YAML::

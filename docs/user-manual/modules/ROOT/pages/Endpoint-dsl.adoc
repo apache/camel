@@ -49,10 +49,10 @@ For example a password with a `+` or a `%` is written as is: `.password("sec+ret
 From Camel 4.18.4 and 4.22.0, the builder wraps a value that has a `+` or a `%` in `RAW()` for you.
 On older versions, wrap such a value yourself: `.password("RAW(sec+ret%42)")`.
 
-[summary="Like the Component DSL, a fluent DSL per component generated from the JSON meta-model, giving type-safe parameters",summary-hash=086c2aee]
+[summary="Like the Component DSL, a fluent DSL per component generated from the JSON meta-model, giving type-safe parameters",summary-hash=9ea55f13]
 === Type Safety
 
-Similar to the xref:component-dsl.adoc[Component DSL], uses the meta-model, which is extracted from the source and
+Similar to the xref:java-dsl-builders.adoc#_component_dsl[Component DSL], uses the meta-model, which is extracted from the source and
 written in various JSON files, to generate a fluent DSL for each component. This fluent DSL provides type safety for parameters.
 
 [summary="Pass a custom component name as first builder argument, e.g. jms(myWMQ, cheese) and jms(myAMQ, smelly) for two JMS brokers",summary-hash=1182e3f3]

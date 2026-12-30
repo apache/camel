@@ -2176,7 +2176,7 @@ class DiagramSupport {
             JsonArray rawEdges = topoJson.getCollection("edges");
             loadedErrorPathsKnown = rawEdges == null || rawEdges.isEmpty()
                     || rawEdges.stream().anyMatch(o -> o instanceof JsonObject jo && jo.containsKey("kind"));
-            Set<String> errorOnly = TopologyErrorFrame.errorOnlyRoutes(edges, errors);
+            Set<String> errorOnly = TopologyErrorFrame.reachedOnlyOnError(edges, errors);
             loadedErrorPaths = errors.stream()
                     .filter(e -> !hidden.contains(e.fromRouteId) || errorOnly.contains(e.fromRouteId))
                     .map(e -> new TopologyErrorFrame.ErrorPath(e.fromRouteId, e.toRouteId, e.via, e.handling))
@@ -2187,11 +2187,8 @@ class DiagramSupport {
             if (externalMode == 2) {
                 TopologyHelper.expandExternalEdges(nodes, edges);
             }
-            // shown, the routes reached only on error are in the frame (whether utility routes are shown or not)
-            TopologyErrorFrame.Taken frameRoutes = showErrors
-                    ? TopologyErrorFrame.take(nodes, edges, errorOnly)
-                    : new TopologyErrorFrame.Taken(List.of(), TopologyErrorFrame.Externals.NONE);
-            List<TopologyNodeInfo> errorNodes = frameRoutes.routes();
+            TopologyErrorFrame.Taken frameRoutes
+                    = DiagramLayouts.errorRoutes(nodes, edges, errors, showErrors ? errorOnly : null, showDescription);
             removeRoutes(nodes, edges, hidden);
             // the folded groups of routes: a box each (Space)
             foldedLines = TopologyGroupFolds.fold(nodes, edges, routeGroups, zoom.foldedGroups());
@@ -2201,8 +2198,7 @@ class DiagramSupport {
                 int columns = TopologyZoom.columns(topoDensity, boxColumns);
                 nodeW = engineFor(columns).getNodeWidth();
                 TopologyErrorFrame.Placed placed = DiagramLayouts.layoutTopology(
-                        nodes, edges, showErrors ? errorNodes : List.of(), frameRoutes.externals(), loadedErrorPaths,
-                        columns);
+                        nodes, edges, frameRoutes.routes(), frameRoutes.externals(), loadedErrorPaths, columns);
                 TopologyZoom.Zoomed zoomed = TopologyZoom.apply(topoDensity, placed.layout(), placed.frame());
                 topoResult = zoomed.layout();
                 loadedErrorLayer = zoomed.frame();

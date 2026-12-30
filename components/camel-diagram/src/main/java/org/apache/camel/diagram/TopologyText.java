@@ -70,9 +70,10 @@ public class TopologyText {
     }
 
     /**
-     * Whether to draw the routes reached only on error in a frame below the other routes.
+     * Whether to draw the routes reached only on error in a frame below the other routes, with where their failures
+     * come from, instead of at the right of them.
      *
-     * @param errorEdges the error paths of the topology
+     * @param errorEdges the error paths of the topology, also when there is no frame: they tell which routes these are
      */
     public TopologyText errors(boolean errors, List<TopologyEdgeInfo> errorEdges) {
         this.errors = errors;
@@ -109,6 +110,7 @@ public class TopologyText {
      * @param ansi  whether to colour the counts and the external systems with ANSI escape codes
      */
     public String render(List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> edges, boolean ansi) {
+        TopologyErrorFrame.mark(nodes, edges, errorEdges, description);
         RouteDensity d = density;
         Laid laid = layout(d, nodes, edges);
         while (fit && d != RouteDensity.BARE && !TopologyZoom.fits(laid.zoomed().layout(), fitRows)) {

@@ -268,7 +268,7 @@ public class DefaultRouteDiagramDumper extends ServiceSupport implements CamelCo
 
         return new TopologyText(nodeWidth)
                 .unicode(unicode)
-                .errors(errors, errors ? errorEdges(root) : List.of())
+                .errors(errors, errorEdges(root))
                 .zoom(zoom != null ? zoom.name() : null, rows)
                 .render(nodes, edges, true);
     }
@@ -305,13 +305,14 @@ public class DefaultRouteDiagramDumper extends ServiceSupport implements CamelCo
             }
         }
 
+        TopologyErrorFrame.mark(nodes, edges, errorEdges(root), false);
         TopologyLayoutEngine engine = new TopologyLayoutEngine(
                 nodeWidth, TopologyImageRenderer.nodeHeight(nodes, fontSize, nodeWidth, false));
         TopologyLayoutEngine.TopologyLayoutResult result;
         TopologyErrorFrame frame = null;
         if (errors) {
             TopologyErrorFrame.Placed placed = TopologyErrorFrame.layout(
-                    engine, nodes, edges, errorEdges(root), TopologyImageRenderer.rowHeight(fontSize));
+                    engine, nodes, edges, errorEdges(root), TopologyImageRenderer.rowHeight(fontSize), false);
             result = placed.layout();
             frame = placed.frame();
         } else {

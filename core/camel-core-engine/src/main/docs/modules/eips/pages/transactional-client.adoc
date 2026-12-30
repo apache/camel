@@ -113,7 +113,7 @@ And all of this must be configured correctly to have JTA transaction working.
 You may also need to do special configuration from the vendors of the resources (i.e., database or messaging system)
 to have this work properly with JTA/XA transactions. Consult the documentation of those systems for more details.
 
-[summary="camel-spring uses the Spring TransactionManager API; Spring managers for local JMS and JDBC, a third-party JTA manager for global",summary-hash=e9800b87]
+[summary="camel-spring uses the Spring TransactionManager API; Spring managers for local JMS and JDBC, a third-party JTA manager for global",summary-hash=b6169019]
 === About Spring Transactions
 
 Camel uses Spring Transaction APIs (`camel-spring`) to manage transactions via its `TransactionManager`
@@ -122,16 +122,16 @@ an appropriate implementation of the transaction manager must be chosen. Spring
 offers a number of transaction managers out of the box that work for various local
 transactions such as JMS and JDBC. But for global transactions, you must use a third-party
 JTA transaction manager implementation; JTA transaction manager is provided
-by Java EE application servers. Spring doesn't offer that out of the box, only the necessary
+by Jakarta EE application servers. Spring doesn't offer that out of the box, only the necessary
 API abstract that Camel uses.
 
-[summary="camel-jta uses the JTA javax.transaction API directly, with a third-party JTA transaction manager or a Java EE server",summary-hash=72c22482]
+[summary="camel-jta uses the JTA jakarta.transaction API directly, with a third-party JTA transaction manager or a Jakarta EE server",summary-hash=b03633e2]
 === About JTA Transactions
 
 Camel can also use directly the JTA Transaction APIs (`camel-jta`) to manage transactions via its
-`javax.transaction` API. You must use a third-party
+`jakarta.transaction` API. You must use a third-party
 JTA transaction manager implementation; JTA transaction manager is provided
-by Java EE application servers.
+by Jakarta EE application servers.
 
 [summary="The steps: set up a Spring or JTA transaction manager, mark routes as transacted, transaction propagations for rare cases",summary-hash=9cf83007]
 == Using Transactions in Camel
@@ -285,7 +285,7 @@ handler: no `onException` of the transacted route runs for it, and the exchange 
 transaction, let the consumer get the message again, such as a JMS consumer with `transacted=true`, which the broker
 delivers again after the rollback.
 
-[summary="SpringTransactionPolicy beans with PROPAGATION_REQUIRES_NEW and MANDATORY, transacted(ref) per route, transaction name, connection pool sizing",summary-hash=946ecd0a]
+[summary="SpringTransactionPolicy beans with PROPAGATION_REQUIRES_NEW and MANDATORY, transacted(ref) per route, transaction name, connection pool sizing",summary-hash=b079e164]
 === Using different transaction propagations
 
 In some rare situations, you may need to use multiple transactions with the same exchange.
@@ -304,33 +304,41 @@ outcomes; for example, transaction 1 can roll back, while transaction 2 commits,
 and vice versa.
 
 In Camel, you need to configure the propagations using `SpringTransactionPolicy`
-as shown in the following Spring XML snippets:
+as shown in the following snippets. In a Spring Boot application, they are `@Bean` methods:
 
 [tabs]
 ====
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-<bean id="txRequired" class="org.apache.camel.spring.spi.SpringTransactionPolicy">
-    <property name="transactionManager" ref="jmsTransactionManager"/>
-</bean>
+<camel>
+  <bean name="txRequired" type="org.apache.camel.spring.spi.SpringTransactionPolicy">
+    <properties>
+      <property key="transactionManager" value="#bean:jmsTransactionManager"/>
+    </properties>
+  </bean>
 
-<bean id="txRequiresNew" class="org.apache.camel.spring.spi.SpringTransactionPolicy">
-    <property name="transactionManager" ref="jmsTransactionManager"/>
-    <property name="propagationBehaviorName" value="PROPAGATION_REQUIRES_NEW"/>
-</bean>
+  <bean name="txRequiresNew" type="org.apache.camel.spring.spi.SpringTransactionPolicy">
+    <properties>
+      <property key="transactionManager" value="#bean:jmsTransactionManager"/>
+      <property key="propagationBehaviorName" value="PROPAGATION_REQUIRES_NEW"/>
+    </properties>
+  </bean>
 
-<bean id="txMandatory" class="org.apache.camel.spring.spi.SpringTransactionPolicy">
-    <property name="transactionManager" ref="jmsTransactionManager"/>
-    <property name="propagationBehaviorName" value="PROPAGATION_MANDATORY"/>
-</bean>
+  <bean name="txMandatory" type="org.apache.camel.spring.spi.SpringTransactionPolicy">
+    <properties>
+      <property key="transactionManager" value="#bean:jmsTransactionManager"/>
+      <property key="propagationBehaviorName" value="PROPAGATION_MANDATORY"/>
+    </properties>
+  </bean>
+</camel>
 ----
 ====
 
 A `SpringTransactionPolicy` can also set the `name` of its transactions, such as
-`<property name="name" value="txOrders"/>`. The Spring transaction manager logs it at `DEBUG` level
+`<property key="name" value="txOrders"/>`. The Spring transaction manager logs it at `DEBUG` level
 (`Creating new transaction with name [txOrders]`), and `TransactionSynchronizationManager.getCurrentTransactionName()`
 returns it. Without it, the name is `null`.
 
@@ -431,7 +439,7 @@ TIP: **Keep it simple:** Although you can use multiple propagation behaviors wit
 so with care. Try to design your solutions with as few propagations as possible, because
 complexity increases dramatically when you introduce new propagation behaviors
 
-[summary="Spring XML with an H2 DataSource and DataSourceTransactionManager; transacted direct:okay and direct:fail routes with bookService, Java, XML, YAML",summary-hash=a02d374f]
+[summary="XML beans for an H2 DataSource and DataSourceTransactionManager; transacted direct:okay and direct:fail routes with bookService, Java, XML, YAML",summary-hash=34f650f1]
 == Transaction example with a database
 
 In this sample, we want to ensure that two endpoints are under transaction
@@ -441,39 +449,44 @@ These two endpoints insert data into a database.
 The sample is in its full as a
 https://github.com/apache/camel/blob/main/components/camel-spring-parent/camel-spring-xml/src/test/java/org/apache/camel/spring/interceptor/TransactionalClientDataSourceWithOnExceptionMinimalConfigurationTest.java[unit test].
 
-First, we set up the usual spring stuff in its configuration file.
-Here we have defined a DataSource to the H2 database and most
-importantly the Spring `DataSourceTransactionManager` that is doing the
-heavy lifting of ensuring our transactional policies.
+First, we set up the beans: a `DataSource` for the H2 database, and most importantly the Spring
+`DataSourceTransactionManager` that is doing the heavy lifting of ensuring our transactional policies.
 
-As we use the new convention over configuration, we do *not* need to
-configure a transaction policy bean, so we do not have any
-`PROPAGATION_REQUIRED` beans.
-All the beans needed to be configured are
-*standard* Spring beans only, there is no Camel specific configuration at all.
+A transaction policy bean, such as `PROPAGATION_REQUIRED`, is *not* needed: Camel uses the transaction manager that it
+finds in the registry.
+
+NOTE: With Spring Boot, `spring-boot-starter-jdbc` creates the `DataSource` and the transaction manager from the
+`spring.datasource.*` properties. Then only the `bookService` bean is left.
 
 [tabs]
 ====
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-<!-- this example uses JDBC so we define a data source -->
-<jdbc:embedded-database id="dataSource" type="H2">
-    <jdbc:script location="classpath:sql/init.sql" />
-</jdbc:embedded-database>
+<camel>
+  <!-- this example uses JDBC so we define a data source -->
+  <bean name="dataSource" type="org.h2.jdbcx.JdbcDataSource">
+    <properties>
+      <property key="url" value="jdbc:h2:mem:books;DB_CLOSE_DELAY=-1;INIT=CREATE TABLE IF NOT EXISTS books (title VARCHAR(50))"/>
+    </properties>
+  </bean>
 
-<!-- spring transaction manager -->
-<!-- this is the transaction manager Camel will use for transacted routes -->
-<bean id="txManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
-    <property name="dataSource" ref="dataSource"/>
-</bean>
+  <!-- this is the transaction manager Camel will use for transacted routes -->
+  <bean name="txManager" type="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+    <properties>
+      <property key="dataSource" value="#bean:dataSource"/>
+    </properties>
+  </bean>
 
-<!-- bean for book business logic -->
-<bean id="bookService" class="org.apache.camel.spring.interceptor.BookService">
-    <property name="dataSource" ref="dataSource"/>
-</bean>
+  <!-- bean for book business logic -->
+  <bean name="bookService" type="com.foo.BookService">
+    <properties>
+      <property key="dataSource" value="#bean:dataSource"/>
+    </properties>
+  </bean>
+</camel>
 ----
 ====
 
@@ -586,9 +599,9 @@ YAML::
 ====
 
 That is all that is needed to configure a Camel route as being transacted.
-Remember to use `<transacted/>`. The rest is standard Spring XML to set up the transaction manager.
+Remember to use `transacted`. The rest is the setup of the transaction manager.
 
-[summary="Spring XML with a pooled ActiveMQ connection factory, JmsTransactionManager and a transacted activemq component; transacted route, Java, XML, YAML",summary-hash=d0ebd366]
+[summary="XML beans for a pooled ActiveMQ connection factory, JmsTransactionManager and a transacted activemq component; transacted route, Java, XML, YAML",summary-hash=6e6f3c50]
 == Transaction example with JMS
 
 In this sample, we want to listen for messages in a queue and process the
@@ -597,42 +610,52 @@ it is based on a
 https://github.com/apache/camel/blob/main/components/camel-jms/src/test/java/org/apache/camel/component/jms/integration/spring/tx/TransactionMinimalConfigurationIT.java[unit test],
 the destination is a mock endpoint.
 
-First, we configure the standard Spring XML to declare a JMS connection
+First, we declare a JMS connection
 factory, a JMS transaction manager and our ActiveMQ component that we
 use in our routing.
 
 [tabs]
 ====
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-<!-- setup JMS connection factory -->
-<bean id="poolConnectionFactory" class="org.apache.activemq.pool.PooledConnectionFactory" init-method="start" destroy-method="stop">
-    <property name="maxConnections" value="8"/>
-    <property name="connectionFactory" ref="jmsConnectionFactory"/>
-</bean>
+<camel>
+  <!-- setup JMS connection factory, and a pool for it -->
+  <bean name="jmsConnectionFactory" type="org.apache.activemq.ActiveMQConnectionFactory">
+    <properties>
+      <property key="brokerURL" value="vm://localhost?broker.persistent=false&amp;broker.useJmx=false"/>
+    </properties>
+  </bean>
 
-<bean id="jmsConnectionFactory" class="org.apache.activemq.ActiveMQConnectionFactory">
-    <property name="brokerURL" value="vm://localhost?broker.persistent=false&amp;broker.useJmx=false"/>
-</bean>
+  <bean name="poolConnectionFactory" type="org.apache.activemq.pool.PooledConnectionFactory" initMethod="start" destroyMethod="stop">
+    <properties>
+      <property key="maxConnections" value="8"/>
+      <property key="connectionFactory" value="#bean:jmsConnectionFactory"/>
+    </properties>
+  </bean>
 
-<!-- setup spring jms TX manager -->
-<bean id="jmsTransactionManager" class="org.springframework.jms.connection.JmsTransactionManager">
-    <property name="connectionFactory" ref="poolConnectionFactory"/>
-</bean>
+  <!-- setup spring jms TX manager -->
+  <bean name="jmsTransactionManager" type="org.springframework.jms.connection.JmsTransactionManager">
+    <properties>
+      <property key="connectionFactory" value="#bean:poolConnectionFactory"/>
+    </properties>
+  </bean>
 
-<!-- define our activemq component -->
-<bean id="activemq" class="org.apache.camel.component.activemq.ActiveMQComponent">
-    <property name="connectionFactory" ref="poolConnectionFactory"/>
-    <!-- define the jms consumer/producer as transacted -->
-    <property name="transacted" value="true"/>
-    <!-- set up the transaction manager to use -->
-    <!-- if not provided, then Camel will automatically use a JmsTransactionManager, however, if you
-         for instance use a JTA transaction manager, then you must configure it -->
-    <property name="transactionManager" ref="jmsTransactionManager"/>
-</bean>
+  <!-- define our activemq component -->
+  <bean name="activemq" type="org.apache.camel.component.activemq.ActiveMQComponent">
+    <properties>
+      <property key="connectionFactory" value="#bean:poolConnectionFactory"/>
+      <!-- define the jms consumer/producer as transacted -->
+      <property key="transacted" value="true"/>
+      <!-- set up the transaction manager to use -->
+      <!-- if not provided, then Camel will automatically use a JmsTransactionManager, however, if you
+           for instance use a JTA transaction manager, then you must configure it -->
+      <property key="transactionManager" value="#bean:jmsTransactionManager"/>
+    </properties>
+  </bean>
+</camel>
 ----
 ====
 
