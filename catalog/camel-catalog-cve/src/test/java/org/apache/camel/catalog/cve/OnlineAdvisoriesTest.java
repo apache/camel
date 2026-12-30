@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -169,6 +170,27 @@ class OnlineAdvisoriesTest {
         sha1 = "ddd";
         OnlineAdvisories.load(base + "/listing", dir, Duration.ofDays(1), null, List.of());
         assertThat(count("/raw/CVE-2026-10001.md")).isEqualTo(2);
+    }
+
+    @Test
+    void usesTheCorrectionsOfTheWebsite() throws Exception {
+        AtomicReference<String> corrections = new AtomicReference<>("CVE-2026-10001:\n  components: [camel-kafka-common]\n");
+        serve("/website", () -> 200, () -> """
+                [{"name": "CVE-2026-10001.md", "sha": "aaa",
+                  "download_url": "%s/main/content/security/CVE-2026-10001.md"}]""".formatted(base));
+        serve("/main/content/security/CVE-2026-10001.md", () -> 200, () -> PUBLISHED);
+        serve("/main/data/security-advisory-overrides.yaml", () -> 200, corrections::get);
+
+        OnlineAdvisories.Result result = OnlineAdvisories.load(base + "/website", dir, Duration.ofDays(1), null, List.of());
+        assertThat(result.warning()).isNull();
+        assertThat(result.advisories().get(0).getComponents()).containsExactly("camel-kafka-common");
+
+        // a new correction of an advisory that did not change
+        expire();
+        corrections.set("CVE-2026-10001:\n  components: [camel-kafka, camel-kafka-common]\n");
+        result = OnlineAdvisories.load(base + "/website", dir, Duration.ofDays(1), null, List.of());
+        assertThat(result.advisories().get(0).getComponents()).containsExactly("camel-kafka", "camel-kafka-common");
+        assertThat(count("/main/content/security/CVE-2026-10001.md")).isEqualTo(1);
     }
 
     @Test

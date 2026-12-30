@@ -132,7 +132,8 @@ public record UpgradeReport(
     }
 
     /** Whether the artifact is part of every Camel application. */
-    static boolean isCamelItself(String artifact) {
+    /** Whether the artifact is a module of Camel itself, which every application has without declaring it. */
+    public static boolean isCamelItself(String artifact) {
         return artifact.startsWith("camel-core") || CAMEL_ITSELF.contains(artifact);
     }
 

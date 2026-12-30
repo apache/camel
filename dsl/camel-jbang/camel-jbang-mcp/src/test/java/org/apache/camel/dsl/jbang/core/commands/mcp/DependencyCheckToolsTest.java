@@ -787,8 +787,9 @@ class DependencyCheckToolsTest {
                 .singleElement()
                 .satisfies(a -> assertThat(a.reachable()).isFalse());
         assertThat(result.recommendations()).filteredOn(r -> r.category().equals("Security"))
-                .anySatisfy(r -> assertThat(r.detail()).isEqualTo(
-                        "None of them is used by the routes; they are lower priority but should still be evaluated."));
+                .anySatisfy(r -> assertThat(r.detail())
+                        .startsWith("None of them is used by the routes; they are lower priority")
+                        .contains("those of Camel itself (").contains("camel-core"));
     }
 
     @Test
@@ -850,16 +851,30 @@ class DependencyCheckToolsTest {
 
     @Test
     void securityIsNotCleanWhenAdvisoriesWithoutComponentsMayApply() {
-        // CVE-2024-22371 names no component and affects 4.1.0 before 4.4.0
+        // CVE-2020-11994 is about templating components without naming one, and affects 3.0.0 up to 3.3.0
         DependencyCheckTools.DependencyCheckResult result = tools.camel_dependency_check(
-                POM_CURRENT_VERSION.replace("4.22.3", "4.2.0"), null, null, null, null, null);
+                POM_CURRENT_VERSION.replace("4.22.3", "3.2.0"), null, null, null, null, null);
 
         assertThat(result.security().uncheckedAdvisories())
                 .extracting(DependencyCheckTools.VulnerabilityFinding::cve)
-                .contains("CVE-2024-22371");
+                .contains("CVE-2020-11994");
         assertThat(result.security().clean()).isFalse();
         assertThat(result.recommendations()).filteredOn(r -> r.category().equals("Security"))
                 .anySatisfy(r -> assertThat(r.action()).startsWith("Review security.uncheckedAdvisories"));
+    }
+
+    @Test
+    void securityChecksCamelItselfWithoutADeclaredDependency() {
+        // CVE-2024-22371 is about camel-core and affects 4.1.0 before 4.4.0
+        String pom = POM_CURRENT_VERSION.replace("4.22.3", "4.2.0").replace("camel-core", "camel-timer");
+
+        DependencyCheckTools.DependencyCheckResult result
+                = tools.camel_dependency_check(pom, null, null, null, null, null);
+
+        assertThat(result.security().vulnerableArtifacts())
+                .filteredOn(a -> a.artifactId().equals("camel-core")).singleElement()
+                .satisfies(a -> assertThat(a.findings()).extracting(DependencyCheckTools.VulnerabilityFinding::cve)
+                        .contains("CVE-2024-22371"));
     }
 
     @Test
