@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: clustering
 
 The Saga component provides a bridge to execute custom actions within a route using the Saga EIP.
 
@@ -19,12 +16,16 @@ with completionMode set to *MANUAL*.
 
 Refer to the xref:eips:saga-eip.adoc[Saga EIP] documentation for help on using sagas in common scenarios.
 
-[summary="The saga URI names the action; the tables of options and headers",summary-hash=8dbb06f8]
+include::partial$component-facts.adoc[]
+
+[summary="The saga URI names the action; the tables of options and headers",summary-hash=14c4396d]
 == URI format
 
 ----
 saga:action
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="saga:complete and saga:compensate end a MANUAL completionMode saga; YAML example with InMemorySagaService, option headers, propagation MANDATORY",summary-hash=04c37c16]
 == Usage

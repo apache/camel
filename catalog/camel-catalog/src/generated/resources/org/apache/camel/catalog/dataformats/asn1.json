@@ -6,7 +6,7 @@
     "description": "Encode and decode data structures using Abstract Syntax Notation One (ASN.1)",
     "deprecated": false,
     "firstVersion": "2.20.0",
-    "label": "dataformat,transformation,file",
+    "label": "dataformat,transformation,file,binary",
     "javaType": "org.apache.camel.dataformat.asn1.ASN1DataFormat",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",

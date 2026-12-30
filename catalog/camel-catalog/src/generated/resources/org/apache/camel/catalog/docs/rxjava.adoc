@@ -6,6 +6,7 @@
 :since: 2.22
 :supportlevel: Stable
 :tabs-sync-option:
+:category: reactive,streams
 
 *Since Camel {since}*
 

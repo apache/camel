@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: monitoring
 
 Apache Camel has extensive support for JMX to allow you to monitor and
 control the Camel managed objects with a JMX client.
@@ -24,6 +21,9 @@ monitor Camel using JMX.
 If you run Camel standalone with just `camel-core` as a dependency, and you want JMX to enable out of the box, then you need to add `camel-management` as a dependency.
 ====
 
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="YAML consumer on jmx:platform with monitorType=gauge on ThreadCount, thresholdHigh, thresholdLow, notifyHigh; body is XML, format=raw for the object",summary-hash=da8c9fdf]
 == Usage

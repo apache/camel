@@ -6,6 +6,7 @@
 :since: 4.11
 :supportlevel: Stable
 :tabs-sync-option:
+:category: monitoring,microservice
 
 *Since Camel {since}*
 

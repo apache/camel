@@ -6,7 +6,7 @@
     "description": "To use DataSonnet scripts for message transformations",
     "deprecated": false,
     "firstVersion": "3.7.0",
-    "label": "language,transformation",
+    "label": "language,transformation,json",
     "javaType": "org.apache.camel.language.datasonnet.DatasonnetLanguage",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",

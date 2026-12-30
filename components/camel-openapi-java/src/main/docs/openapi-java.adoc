@@ -6,6 +6,7 @@
 :since: 3.1
 :supportlevel: Stable
 :tabs-sync-option:
+:category: rest,api
 
 *Since Camel {since}*
 
@@ -341,4 +342,3 @@ camelContext.getRegistry().bind("restModelConverters", converters);
 `MyModelConverter` is an application-provided implementation of Swagger's `ModelConverter` interface. Applications
 may also provide their own implementation of `RestModelConverters` when the default conversion behaviour is not
 sufficient.
-

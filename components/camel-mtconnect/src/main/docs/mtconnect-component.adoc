@@ -7,10 +7,7 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: iot
 
 The MTConnect component reads machine tools and other shop-floor equipment through the agent their
 vendor ships for the https://www.mtconnect.org/[MTConnect] standard (ANSI/MTC1.4-2018, Part 1).
@@ -27,24 +24,16 @@ the body. Nothing is installed on the plant side: the vendor's own agent is the 
 
 The component uses the JDK's HTTP client and has no third-party dependency.
 
-Maven users will need to add the following dependency to their `pom.xml`.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-mtconnect</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="The mtconnect:agentUrl URI (http or https, host, port, base path); device option by name or uuid; tables of options and headers",summary-hash=9ee41319]
+[summary="The mtconnect:agentUrl URI (http or https, host, port, base path); device option by name or uuid; tables of options and headers",summary-hash=8daed388]
 == URI format
 
 ----
 mtconnect:agentUrl[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The `agentUrl` is the agent address: `http` or `https`, host, port and an optional base path, such as
 `http://agent:5000`. The `device` option selects one device by name or uuid; without it the consumer

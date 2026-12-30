@@ -7,16 +7,17 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: clustering,management,bigdata
+//Manually maintained attributes
+:infra: zookeeper
 
 The **zookeeper-master:** endpoint provides a way to ensure only a single consumer in a cluster consumes from a given endpoint;
 with automatic fails over if that JVM dies.
 
 This can be beneficial if you need to consume from some legacy back end that either doesn't support concurrent
 consumption or due to commercial or stability reasons, you can only have a single connection at any point in time.
+
+include::partial$component-facts.adoc[]
 
 [summary="Prefix an endpoint with zookeeper-master and a logical lock name for one consumer in the cluster, in Java, XML, YAML; like exclusive consumers",summary-hash=ade7cfb8]
 == Using the master endpoint
@@ -61,12 +62,14 @@ The above simulates the [Exclusive Consumers](http://activemq.apache.org/exclusi
 ActiveMQ; but on any third party JMS provider that maybe doesn't support exclusive consumers.
 
 
-[summary="zookeeper-master:name:endpoint runs any endpoint in master/slave mode; the tables of options and headers",summary-hash=eb657cf3]
+[summary="zookeeper-master:name:endpoint runs any endpoint in master/slave mode; the tables of options and headers",summary-hash=495bf37f]
 == URI format
 
 ----
 zookeeper-master:name:endpoint[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where endpoint is any Camel endpoint, you want to run in master/slave mode.
 

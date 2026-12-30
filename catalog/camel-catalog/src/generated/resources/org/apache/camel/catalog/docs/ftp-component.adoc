@@ -7,10 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: file
+//Manually maintained attributes
+:infra: ftp
 
 This component provides access to remote file systems over the FTP and
 SFTP protocols.
@@ -18,21 +17,9 @@ SFTP protocols.
 When consuming from remote FTP server, make sure you read the section <<FTP-DefaultWhenConsumingFiles,Default when consuming files>>
 further below for details related to consuming files.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ftp</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-
-[summary="ftp, sftp and ftps URIs; directory relative to the login directory, default ports, anonymous login, autoCreate; options and headers",summary-hash=319ccd22]
+[summary="ftp, sftp and ftps URIs; directory relative to the login directory, default ports, anonymous login, autoCreate; options and headers",summary-hash=d690b135]
 == URI format
 
 ----
@@ -40,6 +27,8 @@ ftp://[username@]hostname[:port]/directoryname[?options]
 sftp://[username@]hostname[:port]/directoryname[?options]
 ftps://[username@]hostname[:port]/directoryname[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `directoryname` represents the underlying directory. The directory
 name is a path relative to the directory the user logs in to, usually its home directory.
@@ -66,9 +55,6 @@ If no *username* is provided, then `anonymous` login is attempted using
 no password. +
  If no *port* number is provided, Camel will provide default values
 according to the protocol (ftp = 21, sftp = 22, ftps = 2222).
-
-You can append query options to the URI in the following format,
-`?option=value&option=value&...`
 
 This component uses two different libraries for the actual FTP work. FTP
 and FTPS use http://commons.apache.org/net/[Apache Commons Net] while

@@ -6,6 +6,7 @@
 :since: 3.5
 :supportlevel: Stable
 :tabs-sync-option:
+:category: database
 
 *Since Camel {since}*
 

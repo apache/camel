@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: api
 
 The Shell component provides an interactive terminal prompt using https://github.com/jline/jline3[JLine].
 It allows Camel routes to read user input line-by-line (consumer) and write output back to the terminal.
@@ -19,28 +16,17 @@ Each line typed by the user becomes the body of a Camel `Exchange` that is route
 The response (exchange body after routing) is printed back to the terminal.
 Typing `exit`, sending EOF (Ctrl+D) or pressing Ctrl+C shuts down the Camel context.
 
-[summary="Maven dependency for camel-shell in pom.xml",summary-hash=b146a2e7]
-== Dependencies
+include::partial$component-facts.adoc[]
 
-Maven users need to add the following dependency to their `pom.xml`:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-shell</artifactId>
-    <version>${camel-version}</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The shell URI names the prompt label shown before the cursor, shell:myapp shows myapp>; the tables of options and headers",summary-hash=585499b8]
+[summary="The shell URI names the prompt label shown before the cursor, shell:myapp shows myapp>; the tables of options and headers",summary-hash=2519bba1]
 == URI format
 
 [source]
 ----
 shell:prompt[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `prompt` is the label displayed before the `>` cursor.
 For example, `shell:myapp` displays `myapp> `.

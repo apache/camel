@@ -8,10 +8,7 @@
 :tabs-sync-option:
 :component-header: Only producer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,monitoring
 
 The http://www.eaipatterns.com/ControlBus.html[Control Bus] from the
 EIP patterns allows for the
@@ -41,6 +38,10 @@ controlbus:command[?options]
 ----
 
 Where `command` can be any string to identify which type of command to use.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="The route command (routeId and action) and the language command that evaluates the body; then the tables of options and headers",summary-hash=b536e846]
 == Commands

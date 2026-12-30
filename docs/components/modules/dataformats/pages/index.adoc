@@ -2,11 +2,11 @@
 
 Below is the list of data formats that are provided by Apache Camel.
 
-Number of Data Formats: indexCount:[] in indexUniqueCount:[format=artifactid] JAR artifacts (indexCount:[attributes=deprecated] deprecated)
+Number of Data Formats: indexCount:[attributes="since,description"] in indexUniqueCount:[attributes="since,description",format=artifactid] JAR artifacts (indexCount:[attributes="since,description,deprecated"] deprecated)
 
 [{index-table-format}]
 |===
-| Data Format | Artifact | Support Level | Since | Description
+| Data Format | Description | Status
 |===
-indexTable::[cellformats="$xref|artifactid|supportlevel|since|description"]
+indexTable::[attributes="since,description",cellformats="camel.listed(this)|camel.describe(this)|camel.status(this)",requires="camel=xref:ROOT:js/camel.js"]
 

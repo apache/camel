@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai,cloud
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AWS2 Bedrock component supports invoking a supported LLM model from
 https://aws.amazon.com/bedrock/[AWS Bedrock] service.
@@ -23,18 +20,16 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Bedrock. More information is available at
 https://aws.amazon.com/bedrock/[Amazon Bedrock].
 
+include::partial$component-facts.adoc[]
 
-[summary="aws-bedrock-agent-runtime://label URI; tables of options and headers; bedrockAgentRuntimeClient, async client or accessKey and secretKey required",summary-hash=008ecbdd]
+[summary="aws-bedrock-agent-runtime://label URI; tables of options and headers; bedrockAgentRuntimeClient, async client or accessKey and secretKey required",summary-hash=545ffa4a]
 == URI Format
 
 -------------------------
 aws-bedrock-agent-runtime://label[?options]
 -------------------------
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 Required Bedrock component options
 
@@ -211,7 +206,7 @@ The out-message body depends on `streamOutputMode`:
 
 The mode can be overridden per exchange with the `CamelAwsBedrockAgentRuntimeAgentStreamOutputMode` header.
 
-[summary="useDefaultCredentialsProvider and its lookup order; useProfileCredentialsProvider with profileCredentialsName; only one credentials kind at a time",summary-hash=297ddbac]
+[summary="useDefaultCredentialsProvider and its lookup order; useProfileCredentialsProvider with profileCredentialsName; only one credentials kind at a time",summary-hash=de8035fa]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -230,24 +225,6 @@ You have also the possibility of using Profile Credentials Provider, by specifyi
 Only one of static, default and profile credentials could be used at the same time.
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
-
-[summary="Maven dependency camel-aws-bedrock for the pom.xml",summary-hash=c9dc6b77]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
----------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws-bedrock</artifactId>
-    <version>${camel-version}</version>
-</dependency>
----------------------------------------
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

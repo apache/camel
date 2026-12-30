@@ -8,39 +8,22 @@
 :deprecated: *deprecated*
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: container
 //Manually maintained attributes
 :group: OpenStack
 
-*Since Camel {since}*
-
-*{component-header}*
-
 The Openstack Glance component allows messages to be sent to an OpenStack image services.
 
-[summary="Maven dependency camel-openstack for pom.xml, with the Camel version",summary-hash=f19b7c72]
-== Dependencies
+include::partial$component-facts.adoc[]
 
-Maven users will need to add the following dependency to their `pom.xml`.
-
-.pom.xml
-[source,xml]
----------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-openstack</artifactId>
-    <version>${camel-version}</version>
-</dependency>
----------------------------------------
-
-where `${camel-version`} must be replaced by the actual version of Camel.
-
-
-[summary="The openstack-glance URI with the host URL; the tables of options and headers",summary-hash=77e921d6]
+[summary="The openstack-glance URI with the host URL; the tables of options and headers",summary-hash=29ae813d]
 == URI Format
 
 ----------------------------
 openstack-glance://hosturl[?options]
 ----------------------------
+
+include::partial$component-options-links.adoc[]
 
 [summary="Table of operations: reserve, create, update, upload, get, getAll and delete of images",summary-hash=eba353c2]
 == Usage

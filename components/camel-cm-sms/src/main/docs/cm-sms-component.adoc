@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: mobile
 
 *Camel-Cm-Sms* is an http://camel.apache.org/[Apache Camel] component 
 for the https://www.cmtelecom.com[CM SMS Gateway]
@@ -19,6 +16,9 @@ It allows integrating https://dashboard.onlinesmsgateway.com/docs[CM SMS API] in
 
 You must have a valid account. More information is available at https://www.cmtelecom.com/support[CM Telecom].
 
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="cm-sms URI with defaultFrom, defaultMaxNumberOfParts, productToken; an SMSMessage body built from the phoneNumber header in YAML",summary-hash=1f6ca45e]
 == Example

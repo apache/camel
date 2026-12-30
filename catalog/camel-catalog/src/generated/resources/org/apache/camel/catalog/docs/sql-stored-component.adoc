@@ -7,10 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database
+//Manually maintained attributes
+:infra: postgres
 
 The SQL Stored component allows you to work with databases using JDBC
 Stored Procedure queries. This component is an extension to
@@ -20,20 +19,9 @@ stored procedures.
 This component uses `spring-jdbc` behind the scenes for the actual SQL
 handling.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-sql</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="sql-stored:template with the procedure name and IN, INOUT, OUT arguments, or a template file via classpath:; tables of options and headers",summary-hash=d70ba0ad]
+[summary="sql-stored:template with the procedure name and IN, INOUT, OUT arguments, or a template file via classpath:; tables of options and headers",summary-hash=a30e6756]
 == URI format
 
 The SQL component uses the following endpoint URI notation:
@@ -41,6 +29,8 @@ The SQL component uses the following endpoint URI notation:
 ----
 sql-stored:template[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where template is the stored procedure template, where you declare the
 name of the stored procedure and the IN, INOUT, and OUT arguments. 

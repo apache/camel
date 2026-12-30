@@ -7,34 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The *Deep Java Library* component is used to infer deep learning models from message exchanges data.
 This component uses the https://djl.ai/[Deep Java Library] as the underlying library.
 
-To use the DJL component, Maven users will need to add the following dependency to their `pom.xml`:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-djl</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The djl:application URI, where application is the DJL Application of the model; the tables of options and headers",summary-hash=dc5df668]
+[summary="The djl:application URI, where application is the DJL Application of the model; the tables of options and headers",summary-hash=92c49f85]
 == URI format
 
 ----
 djl:application
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `application` represents the https://javadoc.io/doc/ai.djl/api/latest/ai/djl/Application.html[application] in the context of DJL, the common functional signature for a group of deep learning models.
 

@@ -7,30 +7,20 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: messaging
+//Manually maintained attributes
+:infra: pulsar
 
-*Since Camel {since}*
+include::partial$component-facts.adoc[]
 
-*{component-header}*
-
-Maven users will need to add the following dependency to
-their `pom.xml` for this component.
-
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-pulsar</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.y.z</version>
-</dependency>
-------------------------------------------------------------
-
-[summary="The pulsar:persistent or non-persistent://tenant/namespace/topic URI; the tables of options and headers",summary-hash=6f7d3554]
+[summary="The pulsar:persistent or non-persistent://tenant/namespace/topic URI; the tables of options and headers",summary-hash=55620f5b]
 == URI format
 
 ----------------------
 pulsar:[persistent|non-persistent]://tenant/namespace/topic
 ----------------------
+
+include::partial$component-options-links.adoc[]
 
 [summary="camel.component.pulsar.service-url; YAML routes that send to a topic every five seconds and consume it with subscriptionName",summary-hash=44730104]
 == Usage

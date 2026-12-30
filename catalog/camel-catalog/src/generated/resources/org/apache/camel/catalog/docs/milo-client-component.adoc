@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: iot
 
 The Milo Client component provides access to OPC UA servers using the
 http://eclipse.org/milo[Eclipse Milo™] implementation.
@@ -20,21 +17,9 @@ http://eclipse.org/milo[Eclipse Milo™] implementation.
 NOTE: This component uses Eclipse Milo 1.x. When migrating from earlier versions,
 be aware that the Milo API has undergone significant changes in the 1.0.x series.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-milo</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-
-[summary="milo-client:opc.tcp://host:port/path?node=RAW(...); anonymous without user; username and password options; shared client per URI, clientId",summary-hash=bfec1ab6]
+[summary="milo-client:opc.tcp://host:port/path?node=RAW(...); anonymous without user; username and password options; shared client per URI, clientId",summary-hash=ccbc6559]
 == URI format
 
 The URI syntax of the endpoint is:
@@ -42,6 +27,8 @@ The URI syntax of the endpoint is:
 ----
 milo-client:opc.tcp://[user:password@]host:port/path/to/service?node=RAW(nsu=urn:foo:bar;s=item-1)
 ----
+
+include::partial$component-options-links.adoc[]
 
 If the server does not use a path, then it is possible to simply omit it:
 

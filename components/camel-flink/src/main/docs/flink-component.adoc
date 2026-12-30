@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation,bigdata
 
 This documentation page covers the https://flink.apache.org[Apache Flink]
 component for the Apache Camel. The *camel-flink* component provides a
@@ -20,20 +17,9 @@ transports, dynamically choosing a flink task to execute, use an incoming
 message as input data for the task and finally deliver the results back to
 the Camel pipeline.
 
-Maven users will need to add the following dependency to
-their `pom.xml` for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-flink</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="Producer only, for DataStream jobs: flink:datastream with dataStream and dataStreamCallback beans; the tables of options and headers",summary-hash=1444b6b1]
+[summary="Producer only, for DataStream jobs: flink:datastream with dataStream and dataStreamCallback beans; the tables of options and headers",summary-hash=4e43697b]
 == URI Format
 
 Currently, the Flink Component supports only Producers. One can create DataStream jobs.
@@ -41,6 +27,8 @@ Currently, the Flink Component supports only Producers. One can create DataStrea
 ----
 flink:datastream?dataStream=#myDataStream&dataStreamCallback=#dataStreamCallback
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="Java beans and routes: DataStream callbacks, a producer call, batch and streaming jobs, checkpointing options, common patterns",summary-hash=e3b0c442]
 == Examples

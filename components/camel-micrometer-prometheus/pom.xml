@@ -34,6 +34,7 @@
 
     <properties>
         <firstVersion>4.3.0</firstVersion>
+        <label>monitoring,cloud</label>
     </properties>
 
     <dependencies>

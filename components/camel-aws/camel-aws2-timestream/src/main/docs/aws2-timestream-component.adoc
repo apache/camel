@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,database
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AWS2 Timestream component supports the following operations on
 https://aws.amazon.com/timestream/[AWS Timestream]:
@@ -36,18 +33,16 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Timestream. More information is available at
 https://aws.amazon.com/timestream/[AWS Timestream].
 
+include::partial$component-facts.adoc[]
 
-[summary="The aws2-timestream://clientType:label URI, clientType write or query; tables of options and headers; client or accessKey and secretKey required",summary-hash=fe748d24]
+[summary="The aws2-timestream://clientType:label URI, clientType write or query; tables of options and headers; client or accessKey and secretKey required",summary-hash=fea1b4a6]
 == URI Format
 
 ----
 aws2-timestream://clientType:label[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 Required Timestream component options
 
@@ -262,7 +257,7 @@ The operations `listBatchLoadTasks`, `listDatabases`, `listTables` and `listSche
 `CamelAwsTimestreamNextToken` header holds the token of the next page. Send the same operation again with this header
 to read the next page; after the last page, the header is removed.
 
-[summary="pojoRequest=true with a CreateDatabaseRequest or QueryRequest built with the AWS SDK as the body; Java only",summary-hash=56300e69]
+[summary="pojoRequest=true with a CreateDatabaseRequest or QueryRequest built with the AWS SDK as the body; Java only",summary-hash=ba138250]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
@@ -292,24 +287,6 @@ from("direct:query")
 ----
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
-
-[summary="Maven dependency camel-aws2-timestream for pom.xml",summary-hash=835a3971]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-timestream</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

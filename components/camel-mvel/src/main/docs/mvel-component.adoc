@@ -7,34 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation,script
 
 The MVEL component allows you to process a message using an
 http://mvel.documentnode.com/[MVEL] template. This can be ideal when using
 templating to generate responses for requests.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-mvel</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="The mvel URI names the template on the classpath or a remote URL such as file://; the tables of options and headers",summary-hash=03bc68a1]
+[summary="The mvel URI names the template on the classpath or a remote URL such as file://; the tables of options and headers",summary-hash=c51f26ac]
 == URI format
 
 ---------------------------
 mvel:templateName[?options]
 ---------------------------
+
+include::partial$component-options-links.adoc[]
 
 Where *templateName* is the classpath-local URI of the template to
 invoke; or the complete URL of the remote template (e.g.: `\file://folder/myfile.mvel`).

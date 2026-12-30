@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,messaging
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AWS2 Kinesis Firehose component supports sending messages to Amazon Kinesis Firehose service (Batch not supported).
 
@@ -22,7 +19,9 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Kinesis Firehose. More information is available
 at https://aws.amazon.com/kinesis/firehose/[AWS Kinesis Firehose]
 
-[summary="aws2-kinesis-firehose://delivery-stream-name; the delivery stream must exist before it is used",summary-hash=72af7940]
+include::partial$component-facts.adoc[]
+
+[summary="aws2-kinesis-firehose://delivery-stream-name; the delivery stream must exist before it is used",summary-hash=5983d5e1]
 == URI Format
 
 [source,text]
@@ -30,11 +29,9 @@ at https://aws.amazon.com/kinesis/firehose/[AWS Kinesis Firehose]
 aws2-kinesis-firehose://delivery-stream-name[?options]
 ----
 
+include::partial$component-options-links.adoc[]
+
 The stream needs to be created prior to it being used.
-
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
 
 [summary="The component, endpoint options and headers tables; a FirehoseClient in the registry with proxies and credentials is required",summary-hash=2e2f9afd]
 == URI Options
@@ -137,7 +134,7 @@ Camel-AWS s3 component provides the following operation on the producer side:
 - DescribeDeliveryStream
 - UpdateDestination
 
-[summary="operation=sendBatchRecord with an iterable of Record built with SdkBytes, or a PutRecordBatchRequest body; Java only",summary-hash=92330e11]
+[summary="operation=sendBatchRecord with an iterable of Record built with SdkBytes, or a PutRecordBatchRequest body; Java only",summary-hash=48d9013f]
 === Send Batch Records Example
 
 You can send an iterable of Kinesis Record (as the following example shows), or you can send directly a PutRecordBatchRequest POJO instance in the body.
@@ -155,24 +152,6 @@ from("direct:start")
 ----
 
 In the deliveryStream you'll find "Test1Test2".
-
-[summary="Maven dependency org.apache.camel:camel-aws2-kinesis for pom.xml, which holds the Firehose component",summary-hash=d9d66359]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-kinesis</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cache,clustering
 //Manually maintained attributes
 :group: Ignite
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: ignite
 
 The Ignite Cache endpoint is one of camel-ignite endpoints that allow you to interact with an https://apacheignite.readme.io/docs/data-grid[Ignite Cache].
 This offers both a Producer (to invoke cache operations on an Ignite cache) and a Consumer (to consume changes from a continuous query).
@@ -25,6 +23,10 @@ Even if you configure a fixed operation in the endpoint URI, you can vary it per
 Without either, the producer fails.
 
 With `fireExistingQueryResults=true`, the consumer first sends the entries that the initial query finds, each with the value as the body and the key in the `CamelIgniteCacheKey` header, like the events that follow.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="Ignite node via ignite-configuration in application.properties, --add-opens on Java 17+; YAML PUT and GET routes with CamelIgniteCacheKey",summary-hash=8ddfafa3]
 == Usage

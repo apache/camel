@@ -7,36 +7,24 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only consumer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AI Tool component exposes Camel routes as tools that AI models can call.
 Any AI producer component (such as xref:langchain4j-agent-component.adoc[LangChain4j Agent] or
 xref:spring-ai-chat-component.adoc[Spring AI Chat]) discovers registered tools using tag-based filtering.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ai-tool</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The ai-tool URI names the tool by toolName, the name the LLM uses to invoke it; the tables of options and headers",summary-hash=b27ede33]
+[summary="The ai-tool URI names the tool by toolName, the name the LLM uses to invoke it; the tables of options and headers",summary-hash=e465a6ef]
 == URI format
 
 ----
 ai-tool:toolName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *toolName* is the name the LLM sees and uses to invoke the tool.
 

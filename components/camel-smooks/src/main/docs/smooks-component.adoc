@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation
 
 The Camel Smooks component uses https://www.smooks.org/[Smooks] to break up the structured data (EDI, CSV, POJO, etc...) of a Camel message body into fragments. These fragments can be processed independently of one another from within Smooks.
 
@@ -26,24 +23,16 @@ Common applications of Smooks include:
 
 Use the xref:dataformats:smooks-dataformat.adoc[Smooks Data Format] instead of this component when you are primarily interested in transformation and binding. This should be used for other Smooks features, like routing.
 
-Maven users will need to add the following dependency to their `pom.xml`.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-smooks</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="smooks://smooks-config-path naming the Smooks configuration; the tables of options and headers",summary-hash=7e0d51a0]
+[summary="smooks://smooks-config-path naming the Smooks configuration; the tables of options and headers",summary-hash=26e32f28]
 == URI Format
 
 ....
 smooks://smooks-config-path[?options]
 ....
+
+include::partial$component-options-links.adoc[]
 
 [summary="Reference a Smooks config from a route in Java or YAML; the output is a stream unless core:exports sets a sink like StringSink; several give a List",summary-hash=9317e0e1]
 == Usage

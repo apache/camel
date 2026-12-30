@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
+:category: cloud,mail
 //Manually maintained attributes
 :group: Google
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Google Mail component provides access
 to http://gmail.com/[Gmail] via
@@ -35,20 +32,9 @@ https://developers.google.com/identity/protocols/oauth2/service-account#delegati
 (delegate) and one, several, or all possible
 https://developers.google.com/gmail/api/auth/scopes[GMail API Auth Scopes].
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-google-mail</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.y.z</version>
-</dependency>
-----
-
-[summary="The google-mail-stream://index URI; the tables of component options, endpoint options and headers",summary-hash=e2ee35b8]
+[summary="The google-mail-stream://index URI; the tables of component options, endpoint options and headers",summary-hash=d36f5566]
 == URI Format
 
 The GoogleMail Component uses the following URI format:
@@ -57,6 +43,7 @@ The GoogleMail Component uses the following URI format:
 google-mail-stream://index?[options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 [summary="Polls the messages that match query (default is:unread) and marks them read (markAsRead); YAML with clientId, refreshToken, CamelGoogleMailStreamFrom",summary-hash=2986f855]
 == Usage

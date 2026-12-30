@@ -7,35 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database,security
 
 The LDAP component allows you to perform searches in LDAP servers
 using filters as the message payload.
 
 This component uses standard JNDI (`javax.naming` package) to access the server.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ldap</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="ldap:ldapServerBean names a DirContext bean in the registry; producer only, not usable in from; the tables of options and headers",summary-hash=b639ac81]
+[summary="ldap:ldapServerBean names a DirContext bean in the registry; producer only, not usable in from; the tables of options and headers",summary-hash=b18306a2]
 == URI format
 
 ----
 ldap:ldapServerBean[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The _ldapServerBean_ portion of the URI refers to a
 https://docs.oracle.com/en/java/javase/21/docs/api/java.naming/javax/naming/directory/DirContext.html[DirContext]

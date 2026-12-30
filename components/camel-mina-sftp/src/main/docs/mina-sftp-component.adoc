@@ -7,21 +7,24 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: file
+//Manually maintained attributes
+:infra: sftp
 
 The MINA SFTP component provides access to remote file systems over the SFTP protocol using Apache MINA SSHD library.
 
 This component is designed as a near drop-in replacement for the JSch-based `sftp` component, requiring only a URI scheme change from `sftp://` to `mina-sftp://`. Most configuration options remain the same for supported features.
 
-[summary="mina-sftp://[username@]host[:port]/directoryName, a relative path; the tables of options and headers",summary-hash=bdbb1705]
+include::partial$component-facts.adoc[]
+
+[summary="mina-sftp://[username@]host[:port]/directoryName, a relative path; the tables of options and headers",summary-hash=38d7aa4e]
 == URI format
 
 ----
 mina-sftp://[username@]host[:port]/directoryName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *directoryName* represents the underlying directory. The directory name is a relative path.
 

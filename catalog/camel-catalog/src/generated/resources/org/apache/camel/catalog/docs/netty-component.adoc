@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: networking
 
 The Netty component in Camel is a socket communication component,
 based on the http://netty.io/[Netty] project version 4.
@@ -27,20 +24,9 @@ of a number of TCP/UDP communication parameters (buffer sizes,
 `keepAlive`, `tcpNoDelay`, etc.), and facilitates both In-Only and In-Out
 communication on a Camel route.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-netty</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="netty:tcp:// and netty:udp:// URIs; host is the server for a producer, the listen address (0.0.0.0) for a consumer; options tables",summary-hash=54db8181]
+[summary="netty:tcp:// and netty:udp:// URIs; host is the server for a producer, the listen address (0.0.0.0) for a consumer; options tables",summary-hash=2a25830d]
 == URI format
 
 The URI scheme for a netty component is as follows
@@ -55,6 +41,7 @@ netty:tcp://0.0.0.0:99999[?options]
 netty:udp://remotehost:99999/[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 This component supports producer and consumer endpoints for both TCP and
 UDP.

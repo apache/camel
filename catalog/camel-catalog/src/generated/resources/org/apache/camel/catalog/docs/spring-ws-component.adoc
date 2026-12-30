@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: webservice
 //Manually maintained attributes
 :group: Spring
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Spring WS component allows you to integrate with
 https://docs.spring.io/spring-ws/docs/4.0.x/reference/html/[Spring Web
@@ -20,22 +17,11 @@ Services]. It offers both _client_-side support, for accessing web
 services, and _server_-side support for creating your own contract-first
 web services.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-spring-ws</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 *Be aware* Spring WS version 4.x does not support Axiom anymore (because Axiom does not support Jakarta JEE 9)
 
-[summary="spring-ws:[mapping-type:]address; mapping types rootqname, soapaction, uri, uripath, xpathresult, beanname; tables of options and headers",summary-hash=86f9bdb4]
+[summary="spring-ws:[mapping-type:]address; mapping types rootqname, soapaction, uri, uripath, xpathresult, beanname; tables of options and headers",summary-hash=cf7b1c22]
 == URI format
 
 The URI scheme for this component is as follows
@@ -43,6 +29,8 @@ The URI scheme for this component is as follows
 ----
 spring-ws:[mapping-type:]address[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 To expose a web service *mapping-type* needs to be set to any of the
 following:

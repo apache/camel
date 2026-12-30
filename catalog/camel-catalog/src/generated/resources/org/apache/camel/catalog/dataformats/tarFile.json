@@ -6,7 +6,7 @@
     "description": "Archive files into tarballs or extract files from tarballs",
     "deprecated": false,
     "firstVersion": "2.16.0",
-    "label": "dataformat,transformation,file",
+    "label": "dataformat,transformation,file,compression",
     "javaType": "org.apache.camel.dataformat.tarfile.TarFileDataFormat",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",

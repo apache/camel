@@ -7,13 +7,12 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai
 
 //Manually maintained attributes
 :group: AI
 
-*Since Camel {since}*
 
-*{component-header}*
 
 The *Hugging Face* (HF) component provides an opinionated integration with Hugging Face models for various
 AI tasks, such as text classification, generation, and audio processing. It uses https://djl.ai/[Deep Java Library]'s
@@ -23,24 +22,16 @@ allowing easy access to HF pipelines. The Python environment needs to be setup b
 This component is made to allow users to hit the ground running with HF models. If high-throughput/low-latency or
 the Python subprocess is an issue, users are encouraged to use the *camel-djl* for a more Java native approach.
 
-To use the HF component, Maven users will need to add the following dependency to their `pom.xml`:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-huggingface</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="huggingface:task?modelId=model URI; chat task example with Qwen2.5-3B-Instruct in Java, XML and YAML",summary-hash=5b9fed9b]
+[summary="huggingface:task?modelId=model URI; chat task example with Qwen2.5-3B-Instruct in Java, XML and YAML",summary-hash=7ccc44f0]
 == URI format
 
 ----
 huggingface:task?modelId=model
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where _model_ is the model name hosted on Hugging Face and _task_ is one of the supported HF task listed below.
 For example, to use the https://huggingface.co/Qwen/Qwen2.5-3B-Instruct[Qwen2.5-3B-Instruct] model with the _chat_ task:

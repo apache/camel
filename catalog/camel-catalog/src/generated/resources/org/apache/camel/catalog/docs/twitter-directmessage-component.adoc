@@ -8,10 +8,7 @@
 :deprecated: *deprecated*
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: saas,social
 
 [NOTE]
 ====
@@ -31,6 +28,9 @@ The Twitter Direct Message Component consumes/produces a user's direct messages.
 When using the Direct Message consumer, it will consider only the last 30-day direct messages
 ====
 
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="Credentials as component options; YAML polling consumer with delay; producer to the URI user, CamelTwitterUser header, InvalidPayloadException",summary-hash=235e3ace]
 == Usage

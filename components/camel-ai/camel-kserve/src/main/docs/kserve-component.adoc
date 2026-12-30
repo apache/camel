@@ -7,35 +7,24 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The KServe component provides the ability to access various AI model servers using the https://kserve.github.io/website/latest/modelserving/data_plane/v2_protocol/[KServe Open Inference Protocol V2]. This allows Camel to remotely perform inference with AI models on various model servers that support the KServe V2 protocol.
 
 NOTE: Currently, this component only supports https://kserve.github.io/website/latest/reference/swagger-ui/#grpc[GRPC API].
 
-To use the KServe component, Maven users will need to add the following dependency to their `pom.xml`:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-kserve</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The kserve:api URI, where api is one of the KServe Open Inference Protocol gRPC APIs; the tables of options and headers",summary-hash=cc1a8ac5]
+[summary="The kserve:api URI, where api is one of the KServe Open Inference Protocol gRPC APIs; the tables of options and headers",summary-hash=38e5229b]
 == URI format
 
 ----
 kserve:api[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `api` represents one of the https://kserve.github.io/website/latest/reference/swagger-ui/#grpc[KServe Open Inference Protocol GRPC API].
 

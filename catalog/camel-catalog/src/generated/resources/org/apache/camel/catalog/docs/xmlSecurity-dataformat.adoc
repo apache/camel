@@ -6,6 +6,7 @@
 :since: 2.0
 :supportlevel: Stable
 :tabs-sync-option:
+:category: security,xml
 
 *Since Camel {since}*
 

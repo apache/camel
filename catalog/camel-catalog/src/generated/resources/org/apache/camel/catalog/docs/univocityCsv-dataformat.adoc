@@ -6,6 +6,7 @@
 :since: 2.15
 :supportlevel: Stable
 :tabs-sync-option:
+:category: csv
 
 *Since Camel {since}*
 

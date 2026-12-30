@@ -7,33 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: search
+//Manually maintained attributes
+:infra: solr
 
 The Solr component allows you to interface with an
 https://solr.apache.org/[Apache Solr] server.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-solr</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="solr:host[:port][/basePath] URI; host default, port 8983; /solr/collection/requestHandler paths set collection and requestHandler; options table",summary-hash=2cfca4ca]
+[summary="solr:host[:port][/basePath] URI; host default, port 8983; /solr/collection/requestHandler paths set collection and requestHandler; options table",summary-hash=ee1c9905]
 == URI format
 
 ----
 solr:host[:port][/basePath][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The `host` is the host name of the Solr server, or `default` to use the `host` option of the component. Without a
 port, the `port` option of the component is used (8983 by default). The URI can also be written as

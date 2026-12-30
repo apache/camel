@@ -7,33 +7,21 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: monitoring
 
 The SNMP component gives you the ability to poll SNMP capable devices
 or receiving traps
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-snmp</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="The snmp URI takes a hostname, optional port and options; polling OID values and receiving traps",summary-hash=77d5082b]
+[summary="The snmp URI takes a hostname, optional port and options; polling OID values and receiving traps",summary-hash=07049e8c]
 == URI format
 
 --------------------------------
 snmp://hostname[:port][?Options]
 --------------------------------
+
+include::partial$component-options-links.adoc[]
 
 The component supports polling OID values from an SNMP enabled device
 and receiving traps.

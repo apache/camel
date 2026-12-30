@@ -7,29 +7,17 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: api
+//Manually maintained attributes
+:infra: fhir
 
 The FHIR component integrates with the
 http://hapifhir.io/[HAPI-FHIR] library, which is an open-source implementation of the
 http://hl7.org/implement/standards/fhir/[FHIR] (Fast Healthcare Interoperability Resources) specification in Java.
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
+include::partial$component-facts.adoc[]
 
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-fhir</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-[summary="fhir://endpoint-prefix/endpoint, prefixes such as create, read, search, update, validate; options tables; removeHeaders for untrusted Camel headers",summary-hash=a027d387]
+[summary="fhir://endpoint-prefix/endpoint, prefixes such as create, read, search, update, validate; options tables; removeHeaders for untrusted Camel headers",summary-hash=a24175bf]
 == URI Format
 
 The FHIR Component uses the following URI format:
@@ -37,6 +25,8 @@ The FHIR Component uses the following URI format:
 ----
 fhir://endpoint-prefix/endpoint?[options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Endpoint prefix can be one of:
 

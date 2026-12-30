@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: http,webservice
 
 The CXF component provides integration with
 http://cxf.apache.org[Apache CXF] for connecting to http://cxf.apache.org/docs/jax-ws.html[JAX-WS] services
@@ -22,20 +19,9 @@ When using CXF in streaming mode - check the DataFormat options below, then also
 read about xref:manual::stream-caching.adoc[stream caching].
 ====
 
-Maven users must add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-cxf-soap</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="cxf:bean:cxfEndpoint or cxf://someAddress; a producer without address uses wsdlURL, serviceName, portName; lazyStartProducer; options tables",summary-hash=65110d60]
+[summary="cxf:bean:cxfEndpoint or cxf://someAddress; a producer without address uses wsdlURL, serviceName, portName; lazyStartProducer; options tables",summary-hash=52fe5413]
 == URI format
 
 There are two URI formats for this endpoint: *cxfEndpoint* and *someAddress*.
@@ -51,6 +37,8 @@ are specified in the bean definition.
 ----
 cxf://someAddress[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `someAddress` specifies the CXF endpoint's address. With this URI
 format, most of the endpoint details are specified using options.

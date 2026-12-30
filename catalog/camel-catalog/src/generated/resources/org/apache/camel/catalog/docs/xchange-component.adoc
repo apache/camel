@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: blockchain
 
 The XChange component uses the https://knowm.org/open-source/xchange/[XChange] Java library to provide access to 60+ Bitcoin and Altcoin exchanges.
 
@@ -18,26 +15,16 @@ Camel can get the ticker of a currency pair, the currencies and currency pairs o
 the balances, wallets and funding history of an account. The component does not place orders and does not query
 historical market data.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-xchange</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="The xchange URI names the cryptocurrency exchange, such as binance; the tables of options and headers",summary-hash=102378d5]
+[summary="The xchange URI names the cryptocurrency exchange, such as binance; the tables of options and headers",summary-hash=71473dff]
 == URI format
 
 ---------------------------------
 xchange://exchange?options
 ---------------------------------
 
+include::partial$component-options-links.adoc[]
 
 [summary="Authentication with API keys, services and methods, currency pair input, and the JSON data type transformer",summary-hash=e3b0c442]
 == Usage

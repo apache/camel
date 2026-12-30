@@ -7,27 +7,16 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: file
+//Manually maintained attributes
+:infra: ftps
 
 This component provides access to remote file systems over the FTP secure and
 SFTP protocols.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
------------------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ftp</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
------------------------------------------------------------------------
-
+include::partial$component-options-links.adoc[]
 
 [summary="FTPS is FTP over TLS: securityProtocol, implicit, sslContextParameters; key and trust store file paths; YAML download and upload routes",summary-hash=41a77c14]
 == Usage

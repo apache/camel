@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: validation
 
 http://www.schematron.com/index.html[Schematron] is an XML-based
 language for validating XML instance documents. It is used to make
@@ -27,13 +24,16 @@ written in a way that Schematron rules are loaded at the start of the
 endpoint (only once) this is to minimize the overhead of instantiating a
 Java Templates object representing the rules.
 
-[summary="schematron://path with options; the tables of options and headers",summary-hash=37bcb52a]
+include::partial$component-facts.adoc[]
+
+[summary="schematron://path with options; the tables of options and headers",summary-hash=4b2cceec]
 == URI format
 
 ---------------------------
 schematron://path?[options]
 ---------------------------
 
+include::partial$component-options-links.adoc[]
 
 [summary="The XML document to validate: String, Source, byte[], InputStream or file; XML declaration encoding or CamelCharsetName; InvalidPayloadException",summary-hash=3b059468]
 == Message body

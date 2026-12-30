@@ -6,6 +6,7 @@
 :since: 4.22
 :supportlevel: Stable
 :tabs-sync-option:
+:category: script
 
 *Since Camel {since}*
 

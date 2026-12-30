@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,monitoring
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: aws cloud-watch
 
 The AWS2 Cloudwatch component allows messages to be sent to an
 https://aws.amazon.com/cloudwatch/[Amazon CloudWatch] metrics. The
@@ -25,17 +23,18 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon CloudWatch. More information is available at
 https://aws.amazon.com/cloudwatch/[Amazon CloudWatch].
 
-[summary="aws2-cw://namespace URI, metrics created if missing; options and headers tables; needs amazonCwClient, accessKey/secretKey or a credentials provider",summary-hash=582ae7d1]
+include::partial$component-facts.adoc[]
+
+[summary="aws2-cw://namespace URI, metrics created if missing; options and headers tables; needs amazonCwClient, accessKey/secretKey or a credentials provider",summary-hash=cc33c313]
 == URI Format
 
 ----
 aws2-cw://namespace[?options]
 ----
 
+include::partial$component-options-links.adoc[]
+
 The metrics will be created if they don't already exist.
-
-You can append query options to the URI in the following format: `?options=value&option2=value&...`
-
 
 Required CW component options
 
@@ -111,24 +110,6 @@ YAML::
 
 The `#client` refers to a `CloudWatchClient` in the
 Registry.
-
-[summary="The camel-aws2-cw Maven dependency for pom.xml",summary-hash=71ee8ca7]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-cw</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `${camel-version`} must be replaced by the actual version of Camel.
 
 [summary="A producer route with metric headers, how putMetricData builds metric data, and the table of operations",summary-hash=e3b0c442]
 == Examples

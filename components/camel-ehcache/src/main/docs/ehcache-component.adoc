@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cache,clustering
 
 The Ehcache component enables you to perform caching operations using
 Ehcache 3 as the Cache Implementation.
@@ -18,25 +15,16 @@ Ehcache 3 as the Cache Implementation.
 The Cache consumer is an event based consumer and can be used to listen
 and respond to specific cache activities. 
 
-Maven users will need to add the following dependency to
-their `pom.xml` for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ehcache</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The ehcache://cacheName form; the tables of component options, endpoint options and headers",summary-hash=30c6e8a1]
+[summary="The ehcache://cacheName form; the tables of component options, endpoint options and headers",summary-hash=4fb64c0d]
 == URI format
 
 ----
 ehcache://cacheName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="Cache PUT and GET in routes, consumer events, and Ehcache based idempotent and aggregation repositories",summary-hash=e3b0c442]
 == Examples

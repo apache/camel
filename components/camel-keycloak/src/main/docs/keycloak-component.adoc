@@ -7,12 +7,13 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: security,management
+//Manually maintained attributes
+:infra: keycloak
 
 The Keycloak component supports running operations on Keycloak instance and policy enforcements.
+
+include::partial$component-facts.adoc[]
 
 [summary="Links to the sub-pages: producer (Admin API), consumer (user and admin events), security policies (roles, permissions, introspection)",summary-hash=45be638e]
 == Component Features
@@ -24,17 +25,14 @@ The Keycloak component provides three main functionalities:
 3. **xref:others:keycloak-security.adoc[Security Policies]** - Route-level authorization using Keycloak authentication and authorization services, including role-based access, permission-based access, and OAuth 2.0 token introspection
 
 
-[summary="keycloak://label URI with query options; tables of component options, endpoint options and headers",summary-hash=210fcdc5]
+[summary="keycloak://label URI with query options; tables of component options, endpoint options and headers",summary-hash=e9dd976d]
 == URI Format
 
 ----
 keycloak://label[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 [summary="Short overviews of the producer, the consumer and the security policies, each with a link to its sub-page",summary-hash=e3b0c442]
 == Overview

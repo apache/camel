@@ -7,10 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database,security
+//Manually maintained attributes
+:infra: openldap
 
 The LDIF component allows you to do updates on an LDAP server
 from an LDIF body content.
@@ -24,25 +23,16 @@ entry.
 The Apache LDAP API is very sensitive to LDIF syntax errors. If in doubt,
 refer to the unit tests to see an example of each change type.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ldif</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="ldif:ldapConnectionName names an LdapConnection bean in the registry; producer only; SSL via camel-ldap SocketFactory; tables of options and headers",summary-hash=c4d91f33]
+[summary="ldif:ldapConnectionName names an LdapConnection bean in the registry; producer only; SSL via camel-ldap SocketFactory; tables of options and headers",summary-hash=5bafbe1b]
 == URI format
 
 ----
 ldif:ldapConnectionName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The _ldapConnectionName_ portion of the URI is the name of a
 https://directory.apache.org/api/gen-docs/latest/apidocs/org/apache/directory/ldap/client/api/LdapConnection.html[LdapConnection]

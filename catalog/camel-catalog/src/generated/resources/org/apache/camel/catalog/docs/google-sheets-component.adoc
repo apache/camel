@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,document
 //Manually maintained attributes
 :group: Google
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Google Sheets component provides access
 to http://google.com/sheets[Google Sheets] via
@@ -35,20 +32,9 @@ https://developers.google.com/identity/protocols/oauth2/service-account#delegati
 (delegate) and one, several, or all possible
 https://developers.google.com/sheets/api/guides/authorizing[Sheets API Auth Scopes].
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-        <groupId>org.apache.camel</groupId>
-        <artifactId>camel-google-sheets</artifactId>
-        <!-- use the same version as your Camel core version -->
-        <version>x.x.x</version>
-</dependency>
-----
-
-[summary="google-sheets://endpoint-prefix/endpoint with prefix spreadsheets or data; options tables; strip Camel-prefixed headers from untrusted senders",summary-hash=f6c6fd7d]
+[summary="google-sheets://endpoint-prefix/endpoint with prefix spreadsheets or data; options tables; strip Camel-prefixed headers from untrusted senders",summary-hash=6f28c210]
 == URI Format
 
 The GoogleSheets Component uses the following URI format:
@@ -56,6 +42,8 @@ The GoogleSheets Component uses the following URI format:
 ----
 google-sheets://endpoint-prefix/endpoint?[options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Endpoint prefix can be one of:
 

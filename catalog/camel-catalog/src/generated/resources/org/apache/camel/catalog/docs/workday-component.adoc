@@ -7,29 +7,14 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud,api,saas
 
 The *Workday* component reads custom reports through Workday Report-as-a-Service (RaaS) and resources of the
 Workday REST API.
 
-In order to use the Workday component, Maven users will need to add the
-following dependency to their `pom.xml`:
+include::partial$component-facts.adoc[]
 
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-workday</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
+include::partial$component-options-links.adoc[]
 
 [summary="workday:report or workday:commonAPI with a path; oauthProfile with a camel.oauth refresh-token profile, token caching, retry on 401; YAML examples; the tables of options and headers",summary-hash=5e24e06e]
 == Usage

@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cache
 //Manually maintained attributes
 :group: Spring
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: redis
 
 This component allows sending and receiving messages from
 https://redis.io/[Redis]. Redis is an advanced key-value store where
@@ -30,13 +28,16 @@ out duplicate messages.
 To use this component, you must have a Redis server running.
 ====
 
-[summary="spring-redis://host:port with options; the Redis server must be running; tables of options and headers",summary-hash=6ef86978]
+include::partial$component-facts.adoc[]
+
+[summary="spring-redis://host:port with options; the Redis server must be running; tables of options and headers",summary-hash=393d87b1]
 == URI Format
 
 ----------------------------------
 spring-redis://host:port[?options]
 ----------------------------------
 
+include::partial$component-options-links.adoc[]
 
 [summary="Producer and consumer examples with serializer pitfalls, and the tables of commands with their CamelRedis header parameters",summary-hash=5c659320]
 == Usage
@@ -476,7 +477,7 @@ milliseconds |`RedisConstants.KEY`/"CamelRedis.Key" (String), `RedisConstants.TI
 |`PUBLISH` |Post a message to a channel |`RedisConstants.CHANNEL`/"CamelRedis.Channel" (String), `RedisConstants.MESSAGE`/"CamelRedis.Message" (Object) |void
 |=======================================================================
 
-[summary="JSON_SET, JSON_GET, JSON_MERGE and JSON_DEL for JSON documents in Redis 8: JSON text as value, CamelRedis.Path, results and keys",summary-hash=4f6ce8ff]
+[summary="JSON_SET, JSON_GET, JSON_MERGE and JSON_DEL for JSON documents in Redis 8: JSON text as value, CamelRedis.Path, results and keys",summary-hash=54fd893d]
 === JSON documents
 
 The commands `JSON_SET`, `JSON_GET`, `JSON_MERGE` and `JSON_DEL` work on JSON documents that Redis stores as JSON, so a
@@ -599,24 +600,6 @@ document. A key that `SET` stored is not a JSON document: `JSON_GET` fails for i
 in Java serialized form by default: `JSON.GET user:1` in `redis-cli`, or in another application, does not find a document
 that `JSON_SET` stored with the key `user:1`, and `JSON_GET` does not find a document that they stored. To share documents,
 set a `StringRedisSerializer` as the `serializer`, or as the key serializer of the `redisTemplate`, as shown above.
-
-[summary="The Maven dependency camel-spring-redis to add to pom.xml",summary-hash=6c2c376d]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-spring-redis</artifactId>
-    <version>${camel-version}</version>
-</dependency>
------------------------------------------------
-
-where `${camel-version`} must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

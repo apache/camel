@@ -7,32 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cache,clustering
+//Manually maintained attributes
+:infra: infinispan
 
 This component allows you to interact with http://infinispan.org/[Infinispan] distributed data grid / cache using the Hot Rod protocol.
 Infinispan is an extremely scalable, highly available key/value data store and data grid platform written in Java.
 
-If you use Maven, you must add the following dependency to your `pom.xml`:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-infinispan</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="infinispan://cacheName URI; producer and consumer use the HotRod protocol on a remote cache; the tables of options and headers",summary-hash=3d3b26c5]
+[summary="infinispan://cacheName URI; producer and consumer use the HotRod protocol on a remote cache; the tables of options and headers",summary-hash=bd2694df]
 == URI format
 
 ----
 infinispan://cacheName?[options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The producer allows sending messages to a remote cache using the HotRod protocol.
 The consumer allows listening for events from a remote cache using the HotRod protocol.

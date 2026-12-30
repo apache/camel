@@ -8,42 +8,24 @@
 :deprecated: *deprecated*
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: container
 //Manually maintained attributes
 :group: OpenStack
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Openstack Keystone component allows messages to be sent to an OpenStack identity services.
 
 NOTE: The openstack-keystone component supports only Identity API v3
 
-[summary="The camel-openstack Maven dependency, with the version set to the Camel version",summary-hash=f19b7c72]
-== Dependencies
+include::partial$component-facts.adoc[]
 
-Maven users will need to add the following dependency to their `pom.xml`.
-
-.pom.xml
-[source,xml]
----------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-openstack</artifactId>
-    <version>${camel-version}</version>
-</dependency>
----------------------------------------
-
-where `${camel-version`} must be replaced by the actual version of Camel.
-
-
-[summary="openstack-keystone://hosturl with options; the tables of options and headers",summary-hash=2f603b21]
+[summary="openstack-keystone://hosturl with options; the tables of options and headers",summary-hash=3ba01b65]
 == URI Format
 
 ----------------------------
 openstack-keystone://hosturl[?options]
 ----------------------------
 
+include::partial$component-options-links.adoc[]
 
 [summary="Producer operations per Keystone subsystem: domains, groups, projects, regions, users; and a YAML example",summary-hash=cf56469d]
 == Usage

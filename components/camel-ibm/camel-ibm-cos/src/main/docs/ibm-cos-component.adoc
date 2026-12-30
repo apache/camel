@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,file
 //Manually maintained attributes
 :group: IBM
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The IBM COS component supports storing and retrieving objects from/to
 https://www.ibm.com/cloud/object-storage[IBM Cloud Object Storage].
@@ -22,19 +19,18 @@ Prerequisites
 You must have a valid IBM Cloud account, and be signed up to use IBM Cloud Object Storage.
 More information is available at https://www.ibm.com/cloud/object-storage[IBM Cloud Object Storage].
 
-[summary="ibm-cos://bucketName URI, autoCreateBucket; tables of options and headers; apiKey, serviceInstanceId and endpointUrl are required",summary-hash=39612417]
+include::partial$component-facts.adoc[]
+
+[summary="ibm-cos://bucketName URI, autoCreateBucket; tables of options and headers; apiKey, serviceInstanceId and endpointUrl are required",summary-hash=f8682cd1]
 == URI Format
 
 ----
 ibm-cos://bucketName[?options]
 ----
 
+include::partial$component-options-links.adoc[]
+
 The bucket is not created when it does not exist, unless the `autoCreateBucket` option is `true`.
-
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
 
 Required IBM COS component options
 
@@ -998,29 +994,10 @@ mvn verify -pl components/camel-ibm/camel-ibm-cos \
 
 TIP: Use single quotes around the `serviceInstanceId` value to prevent shell interpretation of special characters in the CRN.
 
-[summary="403 Forbidden: the service credential needs the Manager role, Writer is not enough to create buckets",summary-hash=42e20a82]
+[summary="403 Forbidden: the service credential needs the Manager role, Writer is not enough to create buckets",summary-hash=4ff0254a]
 === Troubleshooting
 
 * **403 Forbidden**: Ensure your service credential has the **Manager** role. Writer role is not sufficient for bucket creation.
-
-[summary="The camel-ibm-cos Maven dependency for pom.xml",summary-hash=2a201e9c]
-== Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ibm-cos</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-where `x.x.x` is the version number of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

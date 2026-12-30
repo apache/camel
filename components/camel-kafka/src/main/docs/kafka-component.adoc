@@ -7,33 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
+//Manually maintained attributes
+:infra: kafka
 
 The Kafka component is used for communicating with
 http://kafka.apache.org/[Apache Kafka] message broker.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-kafka</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="kafka:topic syntax; the options and headers tables, links to Kafka consumer and producer configs; CamelKafkaOverrideTopic for a dynamic topic",summary-hash=33b8e760]
+[summary="kafka:topic syntax; the options and headers tables, links to Kafka consumer and producer configs; CamelKafkaOverrideTopic for a dynamic topic",summary-hash=91bc3a25]
 == URI format
 
 ----
 kafka:topic[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 For more information about Producer/Consumer configuration:
 

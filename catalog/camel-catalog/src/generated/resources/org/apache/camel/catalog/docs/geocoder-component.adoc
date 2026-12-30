@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: api,search
 
 The Geocoder component is used for looking up geocodes (latitude and
 longitude) for a given address, or reverse lookup.
@@ -18,26 +15,17 @@ longitude) for a given address, or reverse lookup.
 The component uses either a hosted https://github.com/openstreetmap/Nominatim[Nominatim server] or
 the https://code.google.com/p/geocoder-java/[Java API for Google Geocoder] library.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-geocoder</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="geocoder:address:name and geocoder:latlng:lat,lng; operation and value as options or from CamelGeoCoderAddress/Latlng headers; options tables",summary-hash=c4db2bfc]
+[summary="geocoder:address:name and geocoder:latlng:lat,lng; operation and value as options or from CamelGeoCoderAddress/Latlng headers; options tables",summary-hash=538a05df]
 == URI format
 
 ----
 geocoder:address:name[?options]
 geocoder:latlng:latitude,longitude[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The path has two parts, the `operation` and the `value`, as in the syntax `geocoder:operation:value` in the tables
 below. The `operation` is `address` to look up the latitude and longitude of an address, or `latlng` to look up the

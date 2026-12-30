@@ -7,34 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation
 
 The *freemarker:* component allows for processing a message using a
 http://freemarker.org/[FreeMarker] template. This can be ideal when
 using Templating to generate responses for
 requests.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-freemarker</artifactId>
-    <version>x.x.x</version> <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="freemarker:templateName as a classpath path or a URL such as file://folder/myfile.ftl; tables of options and headers",summary-hash=aa2a000f]
+[summary="freemarker:templateName as a classpath path or a URL such as file://folder/myfile.ftl; tables of options and headers",summary-hash=227de366]
 == URI format
 
 ----
 freemarker:templateName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *templateName* is the classpath-local URI of the template to
 invoke; or the complete URL of the remote template (e.g.:

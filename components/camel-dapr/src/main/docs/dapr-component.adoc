@@ -7,19 +7,20 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud,saas
 
 The Dapr Component provides support for interacting with the https://docs.dapr.io/developing-applications/building-blocks/[Dapr Building Blocks].
 
-[summary="The dapr:operation URI, where the operation names the Dapr building block; the tables of component and endpoint options and headers",summary-hash=a6de2d10]
+include::partial$component-facts.adoc[]
+
+[summary="The dapr:operation URI, where the operation names the Dapr building block; the tables of component and endpoint options and headers",summary-hash=c0904e07]
 == URI format
 
 ----
 dapr:operation[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *operation* indicates the specific Dapr building block to interact with.
 

@@ -6,7 +6,7 @@
     "description": "Unmarshal a CBOR payload to POJO and back",
     "deprecated": false,
     "firstVersion": "3.0.0",
-    "label": "dataformat,transformation,json",
+    "label": "dataformat,transformation,json,binary",
     "javaType": "org.apache.camel.component.cbor.CBORDataFormat",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",

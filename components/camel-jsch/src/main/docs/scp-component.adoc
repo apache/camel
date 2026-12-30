@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: file
 
 The Camel Jsch component supports the
 http://en.wikipedia.org/wiki/Secure_copy[SCP protocol] using the Client
@@ -18,25 +15,16 @@ API of the http://www.jcraft.com/jsch/[Jsch] project. Jsch is already
 used in camel by the xref:ftp-component.adoc[FTP] component for the *sftp:*
 protocol.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-jsch</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="scp://host[:port]/destination; the file name from the path or the CamelFileName header; the tables of options and headers",summary-hash=ee22b11d]
+[summary="scp://host[:port]/destination; the file name from the path or the CamelFileName header; the tables of options and headers",summary-hash=612fc036]
 == URI format
 
 ----
 scp://host[:port]/destination[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The file name can be specified either in the <path> part of the URI or
 as a "CamelFileName" header on the message (`Exchange.FILE_NAME` if used

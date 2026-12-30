@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud,file,api
 
 The Box component provides access to all the Box.com APIs accessible
 using https://github.com/box/box-java-sdk/[Box Java SDK].
@@ -26,17 +23,9 @@ The Box application's client id and secret will allow access to Box APIs
 which require a current user. A user access token is generated and
 managed by the API for an end user. 
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-box</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
+include::partial$component-options-links.adoc[]
 
 [NOTE]
 ====

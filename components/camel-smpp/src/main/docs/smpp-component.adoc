@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: mobile
 
 This component provides access to an SMSC (Short Message Service Center)
 over the http://smsforum.net/SMPP_v3_4_Issue1_2.zip[SMPP] protocol to
@@ -26,18 +23,7 @@ Entity) and not as an SMSC itself.
 You are also able to execute `ReplaceSm`,
 `QuerySm`, `SubmitMulti`, `CancelSm`, and `DataSm`.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-smpp</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 [TIP]
 ====
@@ -188,13 +174,15 @@ that has been split may be counted separately by the provider's
 throttling mechanism.  The Camel Throttler component can be useful for
 throttling messages in the SMPP route before handing them to the SMSC.
 
-[summary="smpp and smpps URIs, default user smppclient and port 2775; usingSSL, sslContextParameters, useGlobalSslContextParameters, hostnameVerification",summary-hash=8d7fa947]
+[summary="smpp and smpps URIs, default user smppclient and port 2775; usingSSL, sslContextParameters, useGlobalSslContextParameters, hostnameVerification",summary-hash=ed69dfc5]
 == URI format
 
 ----
 smpp://[username@]hostname[:port][?options]
 smpps://[username@]hostname[:port][?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 If no *username* is provided, then Camel will provide the default value
 `smppclient`. +

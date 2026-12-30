@@ -7,33 +7,21 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: file
 
 The AS2 component provides transport of EDI messages using the HTTP transfer protocol
 as specified in https://tools.ietf.org/html/rfc4130[RFC4130]. 
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-as2</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="as2://apiName/methodName with client/send, server/listen and receipt/receive; options and headers tables; strip Camel* headers",summary-hash=814200c1]
+[summary="as2://apiName/methodName with client/send, server/listen and receipt/receive; options and headers tables; strip Camel* headers",summary-hash=93bd40a1]
 == URI format
 
 ----
 as2://apiName/methodName
 ----
+
+include::partial$component-options-links.adoc[]
 
 apiName can be one of:
 

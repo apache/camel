@@ -8,10 +8,7 @@
 :deprecated: *deprecated*
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: saas,social
 
 [NOTE]
 ====
@@ -32,6 +29,10 @@ The `timelineType` is one of:
 * `list`, with the `user` and `list` options
 
 A consumer reads the timeline. A producer must use `user`: it tweets the message body as the status of the account.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="consumer-key, consumer-secret, access-token, access-token-secret as component options; YAML polling the home timeline and tweeting the body; options",summary-hash=f3a6e98b]
 == Usage

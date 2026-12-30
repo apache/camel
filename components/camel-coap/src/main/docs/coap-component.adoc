@@ -7,29 +7,16 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: iot
 
 Camel-CoAP is an http://camel.apache.org/[Apache Camel] component that
 allows you to work with CoAP, a lightweight REST-type protocol for machine-to-machine operation. 
 http://coap.technology/[CoAP], Constrained Application Protocol is a specialized web transfer protocol 
 for use with constrained nodes and constrained networks, and it is based on RFC 7252.
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
- <groupId>org.apache.camel</groupId>
- <artifactId>camel-coap</artifactId>
- <version>x.x.x</version>
- <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
+include::partial$component-options-links.adoc[]
 
 [summary="URI schemes coap, coaps (DTLS), coap+tcp and coaps+tcp (TLS); sslContextParameters, advancedPskStore for PSK, privateKey and publicKey",summary-hash=aa54faba]
 == Usage

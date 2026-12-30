@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,serverless
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AWS2 Step Functions component supports the following operations on
 https://aws.amazon.com/step-functions/[AWS Step Functions]:
@@ -29,18 +26,16 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Step Functions. More information is available at
 https://aws.amazon.com/step-functions/[AWS Step Functions].
 
+include::partial$component-facts.adoc[]
 
-[summary="The aws2-step-functions://label URI with query options; tables of options and headers; awsSfnClient in the registry or accessKey and secretKey",summary-hash=c4a12ee7]
+[summary="The aws2-step-functions://label URI with query options; tables of options and headers; awsSfnClient in the registry or accessKey and secretKey",summary-hash=f42db209]
 == URI Format
 
 ----
 aws2-step-functions://label[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 Required Step Functions component options
 
@@ -152,7 +147,7 @@ YAML::
 ----
 ====
 
-[summary="pojoRequest=true sends an AWS SDK request such as CreateStateMachineRequest from the body instead of headers and options; Java only",summary-hash=4a6483a1]
+[summary="pojoRequest=true sends an AWS SDK request such as CreateStateMachineRequest from the body instead of headers and options; Java only",summary-hash=6fedaa35]
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
@@ -168,24 +163,6 @@ from("direct:start")
 ----
 
 In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
-
-[summary="The Maven dependency on camel-aws2-step-functions",summary-hash=ec31b38c]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-step-functions</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

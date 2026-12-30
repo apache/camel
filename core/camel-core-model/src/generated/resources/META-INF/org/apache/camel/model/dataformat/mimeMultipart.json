@@ -6,7 +6,7 @@
     "description": "Marshal Camel messages with attachments into MIME-Multipart messages and back",
     "deprecated": false,
     "firstVersion": "2.17.0",
-    "label": "dataformat,transformation",
+    "label": "dataformat,transformation,mail,encoding",
     "javaType": "org.apache.camel.model.dataformat.MimeMultipartDataFormat",
     "abstract": false,
     "input": false,

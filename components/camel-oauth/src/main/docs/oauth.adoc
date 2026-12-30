@@ -6,6 +6,7 @@
 :since: 4.12
 :supportlevel: Preview
 :tabs-sync-option:
+:category: security,http
 
 *Since Camel {since}*
 
@@ -83,7 +84,7 @@ For details see the https://datatracker.ietf.org/doc/html/rfc6749#section-4.4[OA
 |`camel.oauth.client-secret` |The client secret provided by the identity provider.
 |===
 
-[summary="OAuthClientAuthenticationFactory found via FactoryFinder; the oauthProfile parameter of camel-openai, camel-huggingface, camel-docling, ibm-watsonx-ai",summary-hash=f7c3017e]
+[summary="OAuthClientAuthenticationFactory found via FactoryFinder; the oauthProfile parameter of camel-openai, camel-huggingface, camel-docling, ibm-watsonx-ai",summary-hash=a4622509]
 == OAuth SPI for Component Integration
 
 The camel-oauth module provides an SPI (`OAuthClientAuthenticationFactory`) that allows other Camel components to use OAuth Client Credentials or Refresh Token authentication without a compile-time dependency on camel-oauth. Components discover the factory at runtime via Camel's FactoryFinder mechanism. If camel-oauth is not on the classpath, a clear error message instructs the user to add it.

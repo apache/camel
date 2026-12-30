@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,database
 //Manually maintained attributes
 :group: Google
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: google firestore
 
 The Google Firestore component provides access to https://cloud.google.com/firestore[Google Cloud Firestore] via
 the https://github.com/googleapis/java-firestore[Google Cloud Firestore Java library].
@@ -20,17 +18,7 @@ the https://github.com/googleapis/java-firestore[Google Cloud Firestore Java lib
 Firestore is a flexible, scalable NoSQL cloud database for mobile, web, and server development.
 It keeps your data in sync across client apps through realtime listeners and offers offline support.
 
-Maven users will need to add the following dependency to their pom.xml for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-google-firestore</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.x.x</version>
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 [[GoogleFirestore-AuthenticationConfiguration]]
 
@@ -59,14 +47,14 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
 
-[summary="The google-firestore URI names the collection; getDocumentById example with CamelGoogleFirestoreDocumentId in Java, XML and YAML; options tables",summary-hash=2f742907]
+[summary="The google-firestore URI names the collection; getDocumentById example with CamelGoogleFirestoreDocumentId in Java, XML and YAML; options tables",summary-hash=991816cf]
 == URI Format
 
 ----
 google-firestore://collectionName?[options]
 ----
 
-You can append query options to the URI in the following format: `?options=value&option2=value&...`
+include::partial$component-options-links.adoc[]
 
 For example, to get a document from the `users` collection:
 

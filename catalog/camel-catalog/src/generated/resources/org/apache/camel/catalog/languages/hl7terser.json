@@ -6,7 +6,7 @@
     "description": "Get the value of a HL7 message field specified by terse location specification syntax",
     "deprecated": false,
     "firstVersion": "2.11.0",
-    "label": "language,hl7",
+    "label": "language,hl7,health",
     "javaType": "org.apache.camel.component.hl7.Hl7TerserLanguage",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",
