@@ -14,6 +14,8 @@ The XSLT Saxon component allows you to process a message using an
 http://www.w3.org/TR/xslt[XSLT] template using Saxon. This can be ideal when using
 Templating to generate responses for requests.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_transforming_a_message[Which one should I use] for transformations.
+
 include::partial$component-facts.adoc[]
 
 [summary="xslt-saxon:templateName on the classpath, file: or http: URLs, with example URIs; the tables of options and headers",summary-hash=a8e686d9]

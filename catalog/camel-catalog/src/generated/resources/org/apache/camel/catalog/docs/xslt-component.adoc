@@ -14,6 +14,8 @@ The XSLT component allows you to process a message using an
 http://www.w3.org/TR/xslt[XSLT] template. This can be ideal when using
 Templating to generate response for requests.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_transforming_a_message[Which one should I use] for transformations.
+
 include::partial$component-facts.adoc[]
 
 [summary="The xslt URI names the stylesheet on the classpath, as a file or as a URL; the tables of options and headers",summary-hash=3c507fb6]

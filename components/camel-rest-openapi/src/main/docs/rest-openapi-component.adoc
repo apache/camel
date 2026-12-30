@@ -21,6 +21,8 @@ interface. Currently, known working components are:
 
 IMPORTANT: Only OpenAPI spec version 3.x is supported. You cannot use the old Swagger 2.0 spec.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_http[Which one should I use] for HTTP.
+
 include::partial$component-facts.adoc[]
 
 [summary="rest-openapi:[specificationPath#]operationId; spec loading, host and basePath overrides, componentName delegate lookup, auth options",summary-hash=dafb5678]
