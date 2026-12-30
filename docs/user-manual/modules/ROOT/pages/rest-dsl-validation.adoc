@@ -119,7 +119,7 @@ the HTTP error code to 400. This is important, as that tells rest-dsl
 that this is a custom error message, and the message should not use the
 output pojo binding (e.g., would otherwise bind to `_CountryPojo_`).
 
-[summary="onException JsonParseException, handled, response code 400 and a text body; StreamReadException with camel-jackson3; Java, XML, YAML",summary-hash=b6c72fab]
+[summary="onException JsonParseException, handled, response code 400 and a text body; StreamReadException with camel-jackson3; Java, XML, YAML",summary-hash=28534796]
 === Catching JsonParseException and returning a custom error message
 
 You can return a custom message as-is (see previous section).
@@ -151,21 +151,23 @@ XML::
 +
 [source,xml]
 ----
-<onException>
-    <exception>com.fasterxml.jackson.core.JsonParseException</exception>
-    <handled>
-        <constant>true</constant>
-    </handled>
-    <setHeader name="CamelHttpResponseCode">
-        <constant>400</constant>
-    </setHeader>
-    <setHeader name="Content-Type">
-        <constant>text/plain</constant>
-    </setHeader>
-    <setBody>
-        <constant>Invalid json data</constant>
-    </setBody>
-</onException>
+<routeConfiguration>
+    <onException>
+        <exception>com.fasterxml.jackson.core.JsonParseException</exception>
+        <handled>
+            <constant>true</constant>
+        </handled>
+        <setHeader name="CamelHttpResponseCode">
+            <constant>400</constant>
+        </setHeader>
+        <setHeader name="Content-Type">
+            <constant>text/plain</constant>
+        </setHeader>
+        <setBody>
+            <constant>Invalid json data</constant>
+        </setBody>
+    </onException>
+</routeConfiguration>
 ----
 
 YAML::

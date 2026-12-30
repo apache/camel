@@ -304,7 +304,7 @@ By default, the consumer gives the error to its `ExceptionHandler`, which logs i
 A polling consumer then tries again at the next poll. The `exceptionHandler` option of the endpoint sets a custom
 `org.apache.camel.spi.ExceptionHandler`.
 
-[summary="bridgeErrorHandler=true, camel.main.endpointBridgeErrorHandler; Java, XML, YAML; FTP throwExceptionOnConnectFailed; JMS refuses it; Kafka pollOnError",summary-hash=13920c86]
+[summary="bridgeErrorHandler=true, camel.main.endpointBridgeErrorHandler; Java, XML, YAML; FTP throwExceptionOnConnectFailed; JMS refuses it; Kafka pollOnError",summary-hash=4f3e8118]
 === Bridging to the error handler of the route
 
 With `bridgeErrorHandler=true` on the endpoint, the consumer sends such errors to the error handler of the route:
@@ -335,18 +335,22 @@ XML::
 +
 [source,xml]
 ----
-<onException>
-    <exception>java.lang.Exception</exception>
-    <handled>
-        <constant>true</constant>
-    </handled>
-    <log message="Cannot read the inbox: ${exception.message}"/>
-</onException>
+<camel>
+    <routeConfiguration>
+        <onException>
+            <exception>java.lang.Exception</exception>
+            <handled>
+                <constant>true</constant>
+            </handled>
+            <log message="Cannot read the inbox: ${exception.message}"/>
+        </onException>
+    </routeConfiguration>
 
-<route>
-    <from uri="file:inbox?directoryMustExist=true&amp;autoCreate=false&amp;bridgeErrorHandler=true"/>
-    <to uri="direct:orders"/>
-</route>
+    <route>
+        <from uri="file:inbox?directoryMustExist=true&amp;autoCreate=false&amp;bridgeErrorHandler=true"/>
+        <to uri="direct:orders"/>
+    </route>
+</camel>
 ----
 
 YAML::

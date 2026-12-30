@@ -13,7 +13,7 @@ and the transaction error handler (see xref:error-handler.adoc[Error Handler]). 
 xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] for further
 information about redeliver and which redeliver options exists.
 
-[summary="onException with steps sets maximumRedeliveries=0, without steps it uses the error handler policy; maximumRedeliveries, redeliveryDelay examples",summary-hash=7f83ace1]
+[summary="onException with steps sets maximumRedeliveries=0, without steps it uses the error handler policy; maximumRedeliveries, redeliveryDelay examples",summary-hash=56ed3c70]
 === No redelivery is default for onException
 
 An xref:exception-clause.adoc[Exception Clause] with steps does *not* redeliver by default (it sets the
@@ -52,10 +52,12 @@ XML::
 +
 [source,xml]
 ----
-<onException>
-    <exception>org.apache.camel.ValidationException</exception>
-    <redeliveryPolicy maximumRedeliveries="2"/>
-</onException>
+<routeConfiguration>
+    <onException>
+        <exception>org.apache.camel.ValidationException</exception>
+        <redeliveryPolicy maximumRedeliveries="2"/>
+    </onException>
+</routeConfiguration>
 ----
 
 YAML::
@@ -87,10 +89,12 @@ XML::
 +
 [source,xml]
 ----
-<onException>
-    <exception>org.apache.camel.ValidationException</exception>
-    <redeliveryPolicy maximumRedeliveries="2" redeliveryDelay="5000"/>
-</onException>
+<routeConfiguration>
+    <onException>
+        <exception>org.apache.camel.ValidationException</exception>
+        <redeliveryPolicy maximumRedeliveries="2" redeliveryDelay="5000"/>
+    </onException>
+</routeConfiguration>
 ----
 
 YAML::
@@ -145,7 +149,7 @@ to indicate a reference to either a shared thread pool you can enlist in
 the registry, or a thread pool profile in case you want to be able to
 control pool settings.
 
-[summary="One onException for several exception classes: comma-separated in Java, several exception elements in XML, an array in YAML",summary-hash=402ae19a]
+[summary="One onException for several exception classes: comma-separated in Java, several exception elements in XML, an array in YAML",summary-hash=d93ea0bd]
 == Catching Multiple Exceptions
 
 Multiple exception can be caught as shown:
@@ -170,12 +174,14 @@ And in XML DSL you just add another exception element:
 +
 [source,xml]
 ----
-<onException>
-    <exception>com.mycompany.MyBusinessException</exception>
-    <exception>com.mycompany.MyOtherBusinessException</exception>
-    <redeliveryPolicy maximumRedeliveries="2"/>
-    <to uri="activemq:businessFailed"/>
-</onException>
+<routeConfiguration>
+    <onException>
+        <exception>com.mycompany.MyBusinessException</exception>
+        <exception>com.mycompany.MyOtherBusinessException</exception>
+        <redeliveryPolicy maximumRedeliveries="2"/>
+        <to uri="activemq:businessFailed"/>
+    </onException>
+</routeConfiguration>
 ----
 
 YAML::
