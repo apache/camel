@@ -33,6 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Unit test for the FileRenameStrategy using preMoveExpression options
  */
 public class FileConsumerBeginExpressionRenameStrategyTest extends ContextTestSupport {
+    // write through a temp file in a sub directory and rename it, so the consumer never polls a partly written (empty) file
+    private static final String PRODUCER_OPTIONS = "?tempFileName=tmp/${file:name}";
 
     @Test
     public void testRenameSuccess() throws Exception {
@@ -40,7 +42,7 @@ public class FileConsumerBeginExpressionRenameStrategyTest extends ContextTestSu
         mock.expectedMessageCount(1);
         mock.expectedBodiesReceived("Hello Paris");
 
-        template.sendBodyAndHeader(fileUri("reports"), "Hello Paris", Exchange.FILE_NAME, "paris.txt");
+        template.sendBodyAndHeader(fileUri("reports" + PRODUCER_OPTIONS), "Hello Paris", Exchange.FILE_NAME, "paris.txt");
 
         mock.assertIsSatisfied();
     }
@@ -57,7 +59,8 @@ public class FileConsumerBeginExpressionRenameStrategyTest extends ContextTestSu
         MockEndpoint mock = getMockEndpoint("mock:report");
         mock.expectedBodiesReceived("Hello London");
 
-        template.sendBodyAndHeader(fileUri("reports"), "Hello London", Exchange.FILE_NAME, "london.txt");
+        template.sendBodyAndHeader(fileUri("reports" + PRODUCER_OPTIONS), "Hello London", Exchange.FILE_NAME,
+                "london.txt");
 
         mock.assertIsSatisfied();
     }

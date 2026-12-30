@@ -26,12 +26,14 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FileConsumerPreMoveLastModifiedTest extends ContextTestSupport {
+    // write through a temp file in a sub directory and rename it, so the consumer never polls a partly written (empty) file
+    private static final String PRODUCER_OPTIONS = "?tempFileName=tmp/${file:name}";
 
     @Test
     public void testPreMoveLastModified() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(fileUri(PRODUCER_OPTIONS), "Hello World", Exchange.FILE_NAME, "hello.txt");
 
         assertMockEndpointsSatisfied();
     }

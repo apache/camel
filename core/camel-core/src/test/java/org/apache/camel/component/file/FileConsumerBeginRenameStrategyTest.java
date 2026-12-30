@@ -36,6 +36,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class FileConsumerBeginRenameStrategyTest extends ContextTestSupport {
     private static final String TEST_FILE_NAME_1 = "paris" + UUID.randomUUID() + ".txt";
     private static final String TEST_FILE_NAME_2 = "london" + UUID.randomUUID() + ".txt";
+    // write through a temp file in a sub directory and rename it, so the consumer never polls a partly written (empty) file
+    private static final String PRODUCER_OPTIONS = "?tempFileName=tmp/${file:name}";
 
     @Test
     public void testRenameSuccess() throws Exception {
@@ -43,7 +45,8 @@ public class FileConsumerBeginRenameStrategyTest extends ContextTestSupport {
         mock.expectedMessageCount(1);
         mock.expectedBodiesReceived("Hello Paris");
 
-        template.sendBodyAndHeader(fileUri("reports"), "Hello Paris", Exchange.FILE_NAME, TEST_FILE_NAME_1);
+        template.sendBodyAndHeader(fileUri("reports" + PRODUCER_OPTIONS), "Hello Paris", Exchange.FILE_NAME,
+                TEST_FILE_NAME_1);
 
         mock.assertIsSatisfied();
     }
@@ -61,7 +64,8 @@ public class FileConsumerBeginRenameStrategyTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:report");
         mock.expectedBodiesReceived("Hello London");
 
-        template.sendBodyAndHeader(fileUri("reports"), "Hello London", Exchange.FILE_NAME, TEST_FILE_NAME_2);
+        template.sendBodyAndHeader(fileUri("reports" + PRODUCER_OPTIONS), "Hello London", Exchange.FILE_NAME,
+                TEST_FILE_NAME_2);
 
         mock.assertIsSatisfied();
     }

@@ -26,6 +26,8 @@ public class FileIdempotentReadSameFileAgainTest extends ContextTestSupport {
 
     public static final String FILE_QUERY = "?idempotent=false&move=../done&moveFailed=../error"
                                             + "&preMove=working/${date:now:yyyyMMddHHmmssSSS}-${file:name}&readLock=none&initialDelay=0&delay=10";
+    // write through a temp file in a sub directory and rename it, so the consumer never polls a partly written (empty) file
+    private static final String PRODUCER_OPTIONS = "?tempFileName=tmp/${file:name}";
 
     @Test
     public void testConsumeSameFileAgain() throws Exception {
@@ -33,15 +35,15 @@ public class FileIdempotentReadSameFileAgainTest extends ContextTestSupport {
         // some file systems may read files in different order
         mock.expectedBodiesReceivedInAnyOrder("Hello World", "Foo");
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "foo.txt");
-        template.sendBodyAndHeader(fileUri(), "Foo", Exchange.FILE_NAME, "bar.txt");
+        template.sendBodyAndHeader(fileUri(PRODUCER_OPTIONS), "Hello World", Exchange.FILE_NAME, "foo.txt");
+        template.sendBodyAndHeader(fileUri(PRODUCER_OPTIONS), "Foo", Exchange.FILE_NAME, "bar.txt");
 
         assertMockEndpointsSatisfied();
 
         mock.reset();
         mock.expectedBodiesReceived("Bye World");
 
-        template.sendBodyAndHeader(fileUri(), "Bye World", Exchange.FILE_NAME, "foo.txt");
+        template.sendBodyAndHeader(fileUri(PRODUCER_OPTIONS), "Bye World", Exchange.FILE_NAME, "foo.txt");
 
         assertMockEndpointsSatisfied();
     }
