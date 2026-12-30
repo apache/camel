@@ -218,7 +218,6 @@
 ** xref:pluggable-class-resolvers.adoc[Pluggable Class Resolvers]
 ** xref:uuidgenerator.adoc[UuidGenerator]
 * xref:contributing.adoc[Contributing]
-** xref:contributing-expectations.adoc[Contributing Expectations]
 ** xref:building.adoc[Building Camel from Source]
 ** xref:testing-camel.adoc[Testing Camel]
 ** xref:improving-the-documentation.adoc[Improving the Documentation]
