@@ -286,6 +286,7 @@ public class CxfProducer extends DefaultAsyncProducer {
         final BindingOperationInfo boi = lookupBindingOperationInfo(endpoint, exchange);
         checkWrapperObject(parameters, boi);
         final int expectMessagePartsSize = tryGetExpectMessagePartsSize(parameters, boi);
+        checkOutHolderParameters(parameters, boi);
 
         if (parameters.length > expectMessagePartsSize) {
             // need to check the holder parameters
@@ -300,6 +301,34 @@ public class CxfProducer extends DefaultAsyncProducer {
                                                    + ", Parameter size " + parameters.length + ". The operation "
                                                    + boi.getName() + " expects the parameters " + parameterTypes(boi)
                                                    + ". Please check if the message body matches the CXFEndpoint POJO Dataformat request.");
+            }
+        }
+    }
+
+    /**
+     * Checks that every output message part has the corresponding JAX-WS Holder in the producer request parameters. CXF
+     * reserves output part index zero for the return value; HolderInInterceptor therefore reads a Holder at request
+     * argument index {@code part.getIndex() - 1}.
+     */
+    private static void checkOutHolderParameters(Object[] parameters, BindingOperationInfo boi) {
+        if (boi.getOperationInfo() == null || boi.getOperationInfo().getOutput() == null) {
+            return;
+        }
+
+        for (MessagePartInfo part : boi.getOperationInfo().getOutput().getMessageParts()) {
+            // Keep this aligned with CXF's HolderInInterceptor, which only processes
+            // output parts with a positive index and a known Java type.
+            if (part.getIndex() <= 0 || part.getTypeClass() == null) {
+                continue;
+            }
+
+            int parameterIndex = part.getIndex() - 1;
+            if (parameterIndex >= parameters.length || !(parameters[parameterIndex] instanceof Holder<?>)) {
+                throw new IllegalArgumentException(
+                        "The operation " + boi.getName() + " requires a " + Holder.class.getName()
+                                                   + " at argument position " + (parameterIndex + 1)
+                                                   + " for output type " + part.getTypeClass().getTypeName()
+                                                   + ". Add a new Holder<>() for this out parameter.");
             }
         }
     }
@@ -405,7 +434,9 @@ public class CxfProducer extends DefaultAsyncProducer {
         if (endpoint.getDataFormat() == DataFormat.POJO) {
             Object body = exchange.getIn().getBody();
             if (body == null) {
-                return new Object[0];
+                params = new Object[0];
+                checkOutHolderParameters(params, lookupBindingOperationInfo(endpoint, exchange));
+                return params;
             }
             if (body instanceof Object[] objectArray) {
                 params = objectArray;

@@ -644,6 +644,15 @@ messageContentsList, you can get the result from that list.
 A `List` (or another `Collection`) or an `Object[]` body holds the parameters. Any other body, such as a `String`
 or a `byte[]`, is the one parameter of the operation: a `String` with a comma is not split into several parameters.
 
+For every `OUT` or `INOUT` parameter, include a `jakarta.xml.ws.Holder` at the same argument position as in the
+service method signature. This is required for `OUT` parameters too, even though they are not part of the operation's
+input message parts. Add a separate `Holder` for each output parameter, in method-parameter order. The producer checks
+these holders before invoking the service and throws an `IllegalArgumentException` if one is missing or if its
+position contains a value that is not a `Holder`.
+
+For example, for a method declared as `String lookup(String id, @WebParam(mode = WebParam.Mode.OUT) Holder<String> details)`,
+add the input value first and then the holder: `params.add(id); params.add(new Holder<String>());`.
+
 For a document-literal wrapped operation, the parameters are the children of the request wrapper element, such as the
 `String` of the `greetMe` operation, not the wrapper object (the generated `GreetMe` class). To send the wrapper
 object, set `wrapped=true` on the endpoint. Only the request is in wrapped form: the reply is a `MessageContentsList`
