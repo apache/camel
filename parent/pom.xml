@@ -549,7 +549,7 @@
         <tahu-version>1.0.21</tahu-version>
         <tamboui-version>0.7.0</tamboui-version>
         <testcontainers-version>2.0.5</testcontainers-version>
-        <thymeleaf-version>3.1.7.RELEASE</thymeleaf-version>
+        <thymeleaf-version>3.1.8.RELEASE</thymeleaf-version>
         <tika-version>4.3.0</tika-version>
         <twilio-version>13.3.1</twilio-version>
         <twitter4j-version>4.1.2</twitter4j-version>

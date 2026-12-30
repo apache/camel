@@ -39,6 +39,7 @@ import dev.tamboui.widgets.block.BorderType;
 import dev.tamboui.widgets.block.Borders;
 import dev.tamboui.widgets.input.TextInputState;
 import dev.tamboui.widgets.paragraph.Paragraph;
+import org.apache.camel.dsl.jbang.core.commands.action.MessageRecording;
 import org.apache.camel.dsl.jbang.core.commands.action.MessageReplay;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 
@@ -58,7 +59,6 @@ final class ReplayForm {
     private static final int FIELDS = 4;
     private static final int LABEL_WIDTH = 9;
     private static final int HEIGHT = 13;
-    static final String RECORDINGS = "recordings";
 
     private static final String[] DESCRIPTIONS = {
             "The folder with the recorded messages, which r on the Inspect tab records",
@@ -146,7 +146,7 @@ final class ReplayForm {
 
     /** The folder with a recording in the folder of the integration: recordings, or recordings/orders of a route. */
     static String guessFolder(Path directory, List<String> routes, String routeId) {
-        Path recordings = directory.resolve(RECORDINGS);
+        Path recordings = directory.resolve(MessageRecording.RECORDINGS);
         List<Path> candidates = new ArrayList<>();
         try {
             if (routeId != null) {
@@ -166,7 +166,7 @@ final class ReplayForm {
                 // no recording: the next one
             }
         }
-        return RECORDINGS;
+        return MessageRecording.RECORDINGS;
     }
 
     /** Looks what the folder has, when its text has changed. */

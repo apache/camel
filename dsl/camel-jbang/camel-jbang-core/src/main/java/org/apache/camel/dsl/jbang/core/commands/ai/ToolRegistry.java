@@ -68,6 +68,7 @@ public final class ToolRegistry {
         registerChaosTools();
         registerExampleTools();
         AuthoringTools.register(ToolRegistry::register);
+        ReplayTools.register(ToolRegistry::register);
     }
 
     private ToolRegistry() {
@@ -80,7 +81,8 @@ public final class ToolRegistry {
     /**
      * The tools that a server over HTTP offers: the development MCP server of {@code camel run --mcp}
      * ({@code JbangDevMcpServer}), which has no hints and does not ask. All but the chaos tools that change the rules:
-     * over HTTP chaos only lists and reports, as its developer console does (design/chaos.adoc).
+     * over HTTP chaos only lists and reports, as its developer console does (design/chaos.adoc). And not the recording
+     * of messages, which writes real data to files, and the replay of them.
      */
     public static List<ToolDescriptor> httpTools() {
         // chaos_check is read-only, but the integration parses the rule, and exception= loads a class; chaos_suggest
@@ -88,6 +90,7 @@ public final class ToolRegistry {
         return TOOLS.stream()
                 .filter(t -> !t.name().startsWith("chaos_") || "chaos_list".equals(t.name())
                         || "chaos_report".equals(t.name()))
+                .filter(t -> !ReplayTools.RECORD.equals(t.name()) && !ReplayTools.REPLAY.equals(t.name()))
                 .toList();
     }
 
