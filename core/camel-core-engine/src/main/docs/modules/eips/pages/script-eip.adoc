@@ -8,7 +8,7 @@
 
 The Script EIP is used for executing a coding script.
 
-image::eip/MessagingGatewayIcon.gif[image]
+image::eip/MessagingGatewayIcon.gif["Messaging gateway icon"]
 
 This is useful when you need to invoke some logic not in Java code such as JavaScript,
 Groovy or any of the other Languages.
@@ -21,13 +21,6 @@ NOTE: The returned value from the script is discarded and not used. If the retur
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
-
-[summary="The generated table of exchange properties of the Script EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
 
 [summary="Calling an inline groovy script from a file route in Java, XML (with CDATA) and YAML (multi-line)",summary-hash=178c0ff4]
 == Using Script EIP

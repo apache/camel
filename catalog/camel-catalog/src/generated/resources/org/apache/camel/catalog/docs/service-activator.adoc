@@ -7,7 +7,7 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns] book.
 
 How can an application design a service to be invoked both via various messaging technologies and via non-messaging techniques?
 
-image::eip/MessagingAdapterSolution.gif[image]
+image::eip/MessagingAdapterSolution.gif["A requestor sends a request message; the service activator of the replier calls the service with it, and sends the result of the service back as the reply message"]
 
 Design a Service Activator that connects the messages on the channel to the service being accessed.
 

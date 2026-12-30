@@ -15,14 +15,6 @@ The SetHeaders EIP is used for setting multiple xref:message.adoc[message] heade
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The generated table of exchange properties of the Set Headers EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
-
 [summary="setHeaders with name and expression pairs in Java, nested setHeader in XML, a headers list in YAML; constant and simple values",summary-hash=4e34580e]
 == Using Set Headers
 

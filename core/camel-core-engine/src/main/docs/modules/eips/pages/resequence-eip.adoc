@@ -12,7 +12,7 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 How can we get a stream of related but out-of-sequence messages back into the correct order?
 
-image::eip/Resequencer.gif[image]
+image::eip/Resequencer.gif["A resequencer receives messages 3, 1 and 2 out of order, and sends them on in the order 1, 2, 3"]
 
 Use a stateful filter, a Resequencer, to collect and re-order messages so that they can be published to the output channel in a specified order.
 
@@ -36,13 +36,6 @@ However, in the batch mode you can enable it to allow duplicates.
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
-
-[summary="The table of exchange properties of the EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
 
 [summary="Default batch mode, batchSize 100 and batchTimeout 1000 ms; ordering by body or header mySeqNo; how numbers, Strings and NodeList compare",summary-hash=f30888a8]
 == Batch Resequencing

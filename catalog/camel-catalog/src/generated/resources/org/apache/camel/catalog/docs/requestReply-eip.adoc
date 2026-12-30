@@ -7,7 +7,7 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 When an application sends a message, how can it get a response from the receiver?
 
-image::eip/RequestReply.gif[image]
+image::eip/RequestReply.gif["A requestor sends a request message over a request channel to a replier, which sends a reply message back over a reply channel"]
 
 Send a pair of Request-Reply messages, each on its own channel.
 

@@ -13,7 +13,7 @@ patterns].
 
 How can systems using different data formats communicate with each other using messaging?
 
-image::eip/MessageTranslator.gif[image]
+image::eip/MessageTranslator.gif["A translator receives an incoming message and sends on the same data in another format"]
 
 Use a special filter, a Message Translator, between other filters or applications to translate one data format into another.
 
@@ -35,13 +35,6 @@ This page is documenting the last approach by using Transform Data Type EIP.
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
-
-[summary="The table of exchange properties of the Transform Data Type EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
 
 [summary="transformDataType with toType myDataType, an org.apache.camel.spi.DataType handled by a Transformer, in Java, XML and YAML; fromType",summary-hash=a47babed]
 == Using Transform DataType EIP

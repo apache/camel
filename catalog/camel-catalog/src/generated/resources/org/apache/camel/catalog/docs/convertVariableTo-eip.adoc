@@ -16,13 +16,6 @@ NOTE: The type is a FQN class name (fully qualified), so for example `java.lang.
 However, Camel has shorthand for common Java types, most noticeable `String` can be used instead of `java.lang.String`.
 You can also use `byte[]` for a byte array.
 
-[summary="The table of exchange properties of the Convert Variable To EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="Converting the foo variable to String with convertVariableTo name and type, in Java, XML and YAML",summary-hash=87669194]
 == Example
 

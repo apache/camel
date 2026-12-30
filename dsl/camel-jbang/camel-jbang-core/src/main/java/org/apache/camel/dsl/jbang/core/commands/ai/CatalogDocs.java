@@ -3816,8 +3816,8 @@ public final class CatalogDocs {
     /**
      * The page of an EIP with its exchange properties where the website shows them. The page in the catalog has only
      * the include line there, so includeDoc=true for split returned an Exchange properties section with nothing but
-     * that line in it (r32 of the local-model benchmark). An EIP without exchange properties says so, as its page on
-     * the website does.
+     * that line in it (r32 of the local-model benchmark). The page of an EIP without exchange properties has no such
+     * section; in the catalog of Camel 4.24 and older it has one, which then says so.
      */
     private static String withExchangeProperties(String doc, EipModel model) {
         if (!doc.contains(EXCHANGE_PROPERTIES_INCLUDE)) {

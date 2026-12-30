@@ -19,13 +19,6 @@ Use a special filter to mark the message to be stopped.
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties this EIP sets or reads",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="stop inside a choice when the body contains Bye, so mock:result is not reached; Java stop(), XML stop element, YAML empty stop node",summary-hash=a5160032]
 == Using Stop
 

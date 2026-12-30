@@ -6,7 +6,7 @@ the xref:enterprise-integration-patterns.adoc[EIP patterns] using the
 https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Message.html[Message]
 interface.
 
-image::eip/MessageSolution.gif[image]
+image::eip/MessageSolution.gif["A sender sends a message, with a header and a body, to a receiver"]
 
 The `org.apache.camel.Message` is the _data record_ that represents the message part
 of the xref:manual::exchange.adoc[Exchange].

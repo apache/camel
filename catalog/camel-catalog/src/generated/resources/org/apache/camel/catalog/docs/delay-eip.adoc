@@ -19,13 +19,6 @@ See xref:manual::delay-interceptor.adoc[Delayer].
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the Delay EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="Delay 1000 ms, a random delay with simple, a delay computed by a bean method, in Java, XML and YAML; closing the delay block with end()",summary-hash=90e3c805]
 == Example
 

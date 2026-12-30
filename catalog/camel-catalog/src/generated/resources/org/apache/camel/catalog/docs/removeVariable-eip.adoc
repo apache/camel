@@ -15,13 +15,6 @@ The Remove Variable EIP allows you to remove a single variable.
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the Remove Variable EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="Remove the variable myVar with removeVariable in Java, XML and YAML; use * as the name to remove all variables",summary-hash=ea438d13]
 == Example
 

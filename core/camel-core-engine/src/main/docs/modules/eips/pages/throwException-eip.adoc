@@ -8,7 +8,7 @@
 
 How can I throw an exception
 
-image::eip/MessageExpirationIcon.gif[image]
+image::eip/MessageExpirationIcon.gif["Message expiration icon: a clock"]
 
 Use a special processor to throw an exception.
 
@@ -18,13 +18,6 @@ Use a special processor to throw an exception.
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
-
-[summary="The table of exchange properties of the EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
 
 [summary="throwException inside a choice to fail a message; exception instance in Java, exceptionType and message in XML and YAML",summary-hash=be405a11]
 == Using Throw Exception

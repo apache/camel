@@ -145,13 +145,6 @@ When calling a Kamelet, you may refer to the name (template id) of the Kamelet i
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the Kamelet EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="kamelet with name foo and nested steps in Java, XML and YAML; at startup Camel looks up the route template by id and creates a route from it",summary-hash=fcd3e647]
 == Using Kamelet EIP
 

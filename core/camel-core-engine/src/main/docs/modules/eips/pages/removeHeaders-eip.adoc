@@ -16,13 +16,6 @@ based on pattern syntax.
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="Pattern matching order: exact name, then wildcard, then regular expression",summary-hash=aec75c6f]
 == Remove Headers by pattern
 

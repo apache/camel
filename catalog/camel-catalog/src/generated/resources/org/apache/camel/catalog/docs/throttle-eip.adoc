@@ -8,7 +8,7 @@
 
 How can I throttle messages to ensure that a specific endpoint does not get overloaded, or we don’t exceed an agreed SLA with some external service?
 
-image::eip/MessagingAdapterIcon.gif[image]
+image::eip/MessagingAdapterIcon.gif["Service activator icon: a message that starts a service"]
 
 Use a Throttler that controls the rate of how many or fast messages are flowing to the endpoint.
 
@@ -18,13 +18,6 @@ Use a Throttler that controls the rate of how many or fast messages are flowing 
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
-
-[summary="The table of exchange properties of the Throttle EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
 
 [summary="throttle(3) with timePeriodMillis=10000 for 3 messages per 10 seconds; default period 1000 ms, e.g. 50 per second, in Java, XML and YAML",summary-hash=d4d42996]
 == Using Throttle

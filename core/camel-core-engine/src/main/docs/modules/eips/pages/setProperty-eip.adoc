@@ -18,13 +18,6 @@ This is *not* for setting xref:manual:ROOT:using-propertyplaceholder.adoc[proper
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the Set Property EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="setProperty myProperty to constant test; Java, XML, YAML",summary-hash=7cdcb48e]
 == Example
 

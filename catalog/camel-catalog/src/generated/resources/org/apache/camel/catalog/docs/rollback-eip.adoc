@@ -15,13 +15,6 @@ to rollback and stop continue routing the message.
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the Rollback EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="Force a rollback with a message inside a choice in Java, XML and YAML; Camel throws RollbackExchangeException with that message",summary-hash=83ea8431]
 == Using Rollback
 

@@ -9,7 +9,7 @@
 The Validate EIP uses an xref:manual::expression.adoc[Expression] or a xref:manual::predicate.adoc[Predicate]
 to validate the contents of a message.
 
-image::eip/MessageSelectorIcon.gif[image]
+image::eip/MessageSelectorIcon.gif["Selective consumer icon: a consumer that checks a message before it takes it"]
 
 This is useful for ensuring that messages are valid before attempting to process them.
 
@@ -21,13 +21,6 @@ When a message is *not* valid then a `PredicateValidationException` is thrown.
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
-
-[summary="The generated table of exchange properties of the Validate EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
 
 [summary="validate the body with a regex and a header with isGreaterThan or simple; Java, XML, YAML; PredicateValidationException when invalid",summary-hash=1860efa4]
 == Using Validate EIP

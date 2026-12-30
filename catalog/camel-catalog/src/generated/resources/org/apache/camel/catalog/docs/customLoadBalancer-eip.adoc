@@ -12,13 +12,6 @@ This EIP allows you to use your own xref:loadBalance-eip.adoc[Load Balancer] imp
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="loadBalance with a custom balancer over seda endpoints: new MyLoadBalancer() in Java, customLoadBalancer ref in XML and YAML",summary-hash=9cafb503]
 == Example
 

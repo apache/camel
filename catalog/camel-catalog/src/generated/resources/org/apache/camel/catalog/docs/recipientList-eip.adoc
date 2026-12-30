@@ -12,7 +12,7 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 How do we route a message to a list of dynamically specified recipients?
 
-image::eip/RecipientList.gif[image]
+image::eip/RecipientList.gif["A recipient list sends a copy of the message to A, B and D, and not to C"]
 
 Define a channel for each recipient. Then use a Recipient List to inspect an incoming message, determine the list of desired recipients, and forward the message to all channels associated with the recipients in the list.
 

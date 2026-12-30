@@ -14,7 +14,7 @@ Other messaging systems, such as xref:ROOT:spring-rabbitmq-component.adoc[Spring
 also handle this automatically.
 In general, you should not have a need for using custom correlation IDs with these systems.
 
-image::eip/CorrelationIdentifierSolution.gif[image]
+image::eip/CorrelationIdentifierSolution.gif["A requestor sends three requests, each with a message id; every reply of the replier has the id of its request as correlation id, so the requestor knows which reply belongs to which request"]
 
 You can use your own correlation identifier to any
 message exchange to help correlate messages together to a single

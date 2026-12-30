@@ -9,7 +9,7 @@ An application needs to consume Messages, but it wants to control when it consum
 
 How can an application consume a message when the application is ready?
 
-image::eip/PollingConsumerSolution.gif[image]
+image::eip/PollingConsumerSolution.gif["The polling consumer of the receiver asks for a message when it is ready for one, and then gets the message of the sender"]
 
 The application should use a Polling Consumer, one that explicitly makes a call when it wants to receive a message.
 

@@ -83,7 +83,7 @@ To remove a hint, such as a default one, use the 'removeFromHintMap' method.
 The maps returned by 'getWriterHintMap' and 'getReaderHintMap' are read-only.
 For possible hints, please consult the ZXing documentation.
 
-[summary="Marshal a String to a QR-Code PNG in Java and YAML (barcodeFormat, imageType, width, height), written to a file endpoint",summary-hash=6ed6ae83]
+[summary="Marshal a String to a QR-Code PNG in Java and YAML (barcodeFormat, imageType, width, height), written to a file endpoint",summary-hash=11971dcd]
 === Marshalling
 
 [tabs]
@@ -126,7 +126,7 @@ template.sendBody("direct://code", "This is a testmessage!");
 
 You should find inside the 'barcode_out' folder this image:
 
-image::ROOT:qr-code.png[image]
+image::ROOT:qr-code.png["The QR code that the route wrote to the barcode_out folder"]
 
 [summary="Any BarcodeDataFormat instance decodes any barcode, in Java and YAML; the BarcodeFormat and ORIENTATION headers of the result",summary-hash=18ede8ef]
 === Unmarshalling

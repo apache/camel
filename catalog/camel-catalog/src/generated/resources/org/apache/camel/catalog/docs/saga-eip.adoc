@@ -43,13 +43,6 @@ and will be invoked by Camel only when needed (if the saga is canceled due to an
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the Saga EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="The Long-Running-Action header: the globally unique saga id, set on actions, compensations and completions, propagated to remote systems",summary-hash=4d7ca49c]
 == Exchange headers
 

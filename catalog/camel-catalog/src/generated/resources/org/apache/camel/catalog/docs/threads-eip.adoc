@@ -8,7 +8,7 @@
 
 How can I decouple the continued routing of a message from the current thread?
 
-image::eip/MessagingAdapterIcon.gif[image]
+image::eip/MessagingAdapterIcon.gif["Service activator icon: a message that starts a service"]
 
 Submit the message to a thread pool, which then is responsible for the continued routing of the message.
 
@@ -20,13 +20,6 @@ In Camel, this is implemented as the Threads EIP.
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
-
-[summary="The table of exchange properties of the Threads EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
 
 [summary="threads with poolSize 5, with maxQueueSize 20, and with maxQueueSize 0 for no task queue, in Java, XML and YAML",summary-hash=3290a73e]
 == Using Threads EIP

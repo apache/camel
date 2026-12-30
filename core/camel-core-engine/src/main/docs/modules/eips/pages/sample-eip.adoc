@@ -8,7 +8,7 @@
 
 A sampling throttler allows you to extract a sample of the exchanges from the traffic through a route.
 
-image::eip/Sample.png[image]
+image::eip/Sample.png["The sampling throttler receives messages 1, 2 and 3, and lets only message 3 through"]
 
 The Sample EIP selects a single message in a given time period or every nth message.
 This selected message is allowed to pass through, and all other messages are stopped.
@@ -18,14 +18,6 @@ This selected message is allowed to pass through, and all other messages are sto
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
-
-[summary="The table of exchange properties of the Sample EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 
 [summary="Sample one message per second, the default time period, with sample() in Java, XML and YAML",summary-hash=199ba19c]
 == Using Sample EIP

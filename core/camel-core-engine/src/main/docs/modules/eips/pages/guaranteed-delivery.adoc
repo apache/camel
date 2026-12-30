@@ -16,7 +16,7 @@ working with streaming events for high performance, clustering and load balancin
 any of the other database components such as xref:ROOT:sql-component.adoc[SQL],
 xref:ROOT:jdbc-component.adoc[JDBC], or xref:ROOT:mybatis-component.adoc[MyBatis]
 
-image::eip/GuaranteedMessagingSolution.gif[image]
+image::eip/GuaranteedMessagingSolution.gif["The message is stored on the disk of the computer of the sender, then on the disk of the computer of the receiver, and only then given to the receiver"]
 
 [summary="Sending to a JMS queue: a message is not delivered until the recipient has persisted it locally; Java, XML, YAML",summary-hash=799ed145]
 == Example

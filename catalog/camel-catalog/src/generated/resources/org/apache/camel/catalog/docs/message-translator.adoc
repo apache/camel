@@ -6,7 +6,7 @@ http://www.enterpriseintegrationpatterns.com/MessageTranslator.html[Message
 Translator] from the xref:enterprise-integration-patterns.adoc[EIP
 patterns].
 
-image::eip/MessageTranslator.gif[image]
+image::eip/MessageTranslator.gif["A translator receives an incoming message and sends on the same data in another format"]
 
 The Message Translator can be done in different ways in Camel:
 

@@ -16,13 +16,6 @@ with the xref:loadBalance-eip.adoc[Load Balancer] EIP.
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the Failover Load Balancer EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="loadBalance failover over three http services in Java, XML and YAML; default mode starts at the first, throws when all fail; circuit breaker tip",summary-hash=0d7cefe8]
 == Example
 

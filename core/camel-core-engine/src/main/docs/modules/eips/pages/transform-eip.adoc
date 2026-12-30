@@ -13,7 +13,7 @@ patterns].
 
 How can systems using different data formats communicate with each other using messaging?
 
-image::eip/MessageTranslator.gif[image]
+image::eip/MessageTranslator.gif["A translator receives an incoming message and sends on the same data in another format"]
 
 Use a special filter, a Message Translator, between other filters or applications to translate one data format into another.
 
@@ -35,13 +35,6 @@ This page is documenting the first approach by using Transform EIP.
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END
-
-[summary="The table of exchange properties set by the Transform EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
 
 [summary="transform with a Simple expression that prepends Hello to the body, shown in Java, XML and YAML",summary-hash=b0a3b8fe]
 == Using Transform EIP

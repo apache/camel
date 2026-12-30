@@ -18,7 +18,7 @@ EIP patterns allows for the
 integration system to be monitored and managed from within the
 framework.
 
-image::control_bus.png[image]
+image::control_bus.png["A control bus connected to each of the three steps of a message flow, to monitor and manage them while the messages pass"]
 
 Use a Control Bus to manage an enterprise integration system. The
 Control Bus uses the same messaging mechanism used by the application

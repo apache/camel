@@ -7,7 +7,7 @@ from the xref:enterprise-integration-patterns.adoc[EIP patterns] book.
 How do we route a message through multiple processing steps when the required steps may not be known
 at design-time and may not be sequential?
 
-image::eip/ProcessManager.gif[image]
+image::eip/ProcessManager.gif["A trigger message starts the process manager, which calls process A, B and C one after the other, and decides after each reply what comes next"]
 
 Use a central processing unit, a Process Manager, to maintain the state of the sequence and determine
 the next processing step based on intermediate results.

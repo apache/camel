@@ -168,13 +168,6 @@ the route does not start with it. It is deprecated and will be removed.
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="The table of exchange properties of the On Fallback EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
 [summary="Links to the Circuit Breaker, Resilience4j and Fault Tolerance EIP pages",summary-hash=f1cb1d75]
 == See Also
 

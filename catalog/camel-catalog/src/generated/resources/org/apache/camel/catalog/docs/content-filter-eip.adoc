@@ -8,7 +8,7 @@ xref:enterprise-integration-patterns.adoc[EIP patterns]
 using one of the following mechanisms in the routing logic to transform
 content from the inbound message.
 
-image::eip/ContentFilter.gif[image]
+image::eip/ContentFilter.gif["A content filter receives a message with three parts and sends on a message with only one of them"]
 
 * Using a xref:message-translator.adoc[Message Translator]
 * Invoking a xref:bean-eip.adoc[Bean] with the filtering programmed in Java
