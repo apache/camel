@@ -44,7 +44,7 @@ for this language:
 include::partial$language-options.adoc[]
 // language options: END
 
-[summary="Prefixes declared inline, via a Namespaces bean and namespacesRef (Java, XML, YAML), or namespaceMappings string; inline wins over namespacesRef",summary-hash=8ccbcd73]
+[summary="Prefixes declared inline, via a Namespaces bean and namespacesRef (Java, XML, YAML), or namespaceMappings string; inline wins over namespacesRef",summary-hash=43c423f3]
 == Namespaces
 
 The XML Tokenize language is namespace aware, so a tokenized element can be selected by its
@@ -108,7 +108,8 @@ YAML::
                 expression: "//c:order"
                 namespacesRef: "myNamespaces"
             steps:
-              - to: "mock:result"
+              - to:
+                  uri: "mock:result"
 ----
 ====
 

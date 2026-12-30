@@ -105,6 +105,11 @@ class KubernetesExportTest extends KubernetesExportBaseTestSupport {
             Assertions.assertEquals("9876", applicationProperties.get("management.server.port"));
             Assertions.assertEquals("/observe", applicationProperties.get("management.endpoints.web.base-path"));
             Assertions.assertEquals("true", applicationProperties.get("management.endpoint.health.probes.enabled"));
+            // the probes include the state of Camel
+            Assertions.assertEquals("livenessState,camelLivenessState",
+                    applicationProperties.get("management.endpoint.health.group.liveness.include"));
+            Assertions.assertEquals("readinessState,camelReadinessState",
+                    applicationProperties.get("management.endpoint.health.group.readiness.include"));
         } else if (RuntimeType.main == RuntimeType.fromValue(rt.runtime())) {
             Assertions.assertEquals("9876", applicationProperties.get("camel.management.port"));
         }

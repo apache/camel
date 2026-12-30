@@ -153,7 +153,7 @@ Otherwise, the version metadata object is set as the body.
 [summary="Java, XML and YAML examples: create an artifact, poll for new versions, validate a proposed schema version",summary-hash=e3b0c442]
 == Examples
 
-[summary="createArtifact with an AVRO schema body and artifactType=AVRO, in Java, XML and YAML",summary-hash=74c96a20]
+[summary="createArtifact with an AVRO schema body and artifactType=AVRO, in Java, XML and YAML",summary-hash=52d3a764]
 === Create an artifact
 
 [tabs]
@@ -187,7 +187,9 @@ YAML::
       uri: direct:create
       steps:
         - setBody:
-            constant: '{"type":"record","name":"Test","fields":[]}'
+            expression:
+              constant:
+                expression: '{"type":"record","name":"Test","fields":[]}'
         - to:
             uri: apicurio-registry:myGroup/myArtifact
             parameters:

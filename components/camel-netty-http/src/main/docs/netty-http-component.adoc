@@ -492,7 +492,7 @@ YAML::
 
 For OAuth bearer tokens instead of HTTP Basic, see <<OAuth Bearer token validation>>.
 
-[summary="A netty-http server returning a constant Bye World (Java, XML, YAML), called with ProducerTemplate requestBody",summary-hash=cf5e67c9]
+[summary="A netty-http server returning a constant Bye World (Java, XML, YAML), called with ProducerTemplate requestBody",summary-hash=2e568686]
 == Examples
 
 In the route below, we use Netty HTTP as an HTTP server, which returns a hardcoded _"Bye World"_ message.
@@ -528,7 +528,9 @@ YAML::
       uri: netty-http:http://0.0.0.0:8080/foo
       steps:
         - transform:
-            constant: "Bye World"
+            expression:
+              constant:
+                expression: "Bye World"
 ----
 ====
 
@@ -661,7 +663,7 @@ YAML::
 ----
 ====
 
-[summary="Routes on one port share a ServerBootstrap; bootstrap, SSL and HTTP pipeline options must be identical, else startup fails; Java, XML, YAML",summary-hash=0e8ccb9e]
+[summary="Routes on one port share a ServerBootstrap; bootstrap, SSL and HTTP pipeline options must be identical, else startup fails; Java, XML, YAML",summary-hash=172b46b9]
 === Using multiple routes with same port
 
 In the same CamelContext you can have multiple
@@ -744,7 +746,9 @@ YAML::
         - to:
             uri: mock:foo
         - transform:
-            constant: "Bye World"
+            expression:
+              constant:
+                expression: "Bye World"
 - route:
     from:
       uri: netty-http:http://0.0.0.0:{{port}}/bar
@@ -752,7 +756,9 @@ YAML::
         - to:
             uri: mock:bar
         - transform:
-            constant: "Bye Camel"
+            expression:
+              constant:
+                expression: "Bye Camel"
 ----
 ====
 

@@ -22,7 +22,7 @@ xref:languages:simple-language.adoc[Simple] expressions against the current Exch
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="Two a2aSubTask blocks on an a2a consumer route with id, emitBefore, emitAfter and emitOnError Simple messages; YAML and Java",summary-hash=95e7c77a]
+[summary="Two a2aSubTask blocks on an a2a consumer route with id, emitBefore, emitAfter and emitOnError Simple messages; YAML and Java",summary-hash=cab0b90b]
 == Example
 
 In this example, the route groups two stages of work and emits progress events for each:
@@ -45,7 +45,9 @@ YAML::
             emitOnError: "Error searching docs: ${exception.message}"
             steps:
               - to:
-                  uri: "elasticsearch:docs?operation=Search"
+                  uri: "elasticsearch:docs"
+                  parameters:
+                    operation: Search
         - a2aSubTask:
             id: draft-answer-progress
             emitBefore: "Drafting answer..."
@@ -56,7 +58,9 @@ YAML::
                   ref: answerDraftingService
                   method: draft
         - setBody:
-            simple: "Final answer: ${body}"
+            expression:
+              simple:
+                expression: "Final answer: ${body}"
 ----
 
 Java::

@@ -116,7 +116,7 @@ ImagePrompt prompt = new ImagePrompt("A red apple on a white table",
 template.sendBody("spring-ai-image:gen?imageModel=#imageModel&width=512&height=512", prompt);
 ----
 
-[summary="Image to byte[] converter lets the file component write the image directly; responseFormat=b64_json needed, URLs not downloaded; Java, XML, YAML",summary-hash=45e12877]
+[summary="Image to byte[] converter lets the file component write the image directly; responseFormat=b64_json needed, URLs not downloaded; Java, XML, YAML",summary-hash=f66eb850]
 === Saving Images to Files
 
 The component includes a built-in `TypeConverter` that automatically converts `Image` objects
@@ -161,7 +161,9 @@ YAML::
               width: 512
               height: 512
         - to:
-            uri: file:output?fileName=generated.png
+            uri: file:output
+            parameters:
+              fileName: generated.png
 ----
 ====
 
@@ -169,7 +171,7 @@ The `Image` → `byte[]` conversion decodes the base64 data automatically. Set `
 provider returns a URL by default: the URL is not downloaded, so an `Image` with only a URL fails to convert to
 `byte[]` or `InputStream`, and the route fails instead of writing the URL text into the file.
 
-[summary="OpenAiImageModel on an openai-java OpenAIClient with the Ollama base URL and model x/flux2-klein:4b; endpoint width and height; Java, XML, YAML",summary-hash=7f73fe92]
+[summary="OpenAiImageModel on an openai-java OpenAIClient with the Ollama base URL and model x/flux2-klein:4b; endpoint width and height; Java, XML, YAML",summary-hash=10903cfe]
 === Using with Ollama (Local Image Generation)
 
 Ollama supports image generation models via its OpenAI-compatible API. Configure the
@@ -235,7 +237,9 @@ YAML::
               width: 512
               height: 512
         - to:
-            uri: file:output?fileName=camel-image.png
+            uri: file:output
+            parameters:
+              fileName: camel-image.png
 ----
 ====
 

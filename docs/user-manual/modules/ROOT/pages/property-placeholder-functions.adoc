@@ -162,7 +162,8 @@ YAML::
               - setProperty:
                   name: "HttpMessageMethod"
                   expression:
-                    constant: "SET"
+                    constant:
+                      expression: "SET"
               - process:
                   ref: "SetOriginalMessageProcessor"
 ----

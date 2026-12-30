@@ -312,7 +312,7 @@ node in the cluster may pick up messages intended as a reply on
 another node. For clustered environments, it's recommended to use shared
 reply queues instead.
 
-[summary="requestTimeout (20s default), ExchangeTimedOutException, CamelJmsRequestTimeout; unexpected InOut from HTTP, use exchangePattern=InOnly",summary-hash=5d8625bb]
+[summary="requestTimeout (20s default), ExchangeTimedOutException, CamelJmsRequestTimeout; unexpected InOut from HTTP, use exchangePattern=InOnly",summary-hash=8bd466e5]
 == Using a request timeout
 
 A producer that sends an `InOut` exchange waits for the reply up to `requestTimeout` (20 seconds by default), and
@@ -348,7 +348,9 @@ YAML::
             parameters:
               exchangePattern: InOnly
         - setBody:
-            constant: Accepted
+            expression:
+              constant:
+                expression: Accepted
 ----
 ====
 
@@ -372,7 +374,7 @@ can use the http://activemq.apache.org/timestampplugin.html[timestamp
 plugin] to synchronize clocks.
 ====
 
-[summary="requestTimeout vs disableTimeToLive for InOut; CamelJmsRequestTimeout header per message from a bean; timeToLive for InOnly",summary-hash=b9b12365]
+[summary="requestTimeout vs disableTimeToLive for InOut; CamelJmsRequestTimeout header per message from a bean; timeToLive for InOnly",summary-hash=7c2fc5de]
 == About time to live
 
 Read first above about synchronized clocks.
@@ -491,9 +493,10 @@ YAML::
       steps:
         - setHeader:
             name: CamelJmsRequestTimeout
-            method:
-              ref: serviceBean
-              method: whatIsTheTimeout
+            expression:
+              method:
+                ref: serviceBean
+                method: whatIsTheTimeout
         - to:
             uri: jms:queue:foo
             parameters:

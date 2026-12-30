@@ -34,7 +34,7 @@ include::partial$component-options-links.adoc[]
 [summary="Producer examples for each event operation and a consumer example that watches cluster events",summary-hash=e3b0c442]
 == Examples
 
-[summary="listEvents, listEventsByLabels, getEvent, createEvent, updateEvent, deleteEvent; CamelKubernetesNamespaceName, EventName, EventsLabels; EventBuilder",summary-hash=766039d1]
+[summary="listEvents, listEventsByLabels, getEvent, createEvent, updateEvent, deleteEvent; CamelKubernetesNamespaceName, EventName, EventsLabels; EventBuilder",summary-hash=c9201792]
 === Kubernetes Events Producer Examples
 
 - `listEvents`: this operation lists the events
@@ -145,10 +145,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelKubernetesNamespaceName
-            constant: test
+            expression:
+              constant:
+                expression: test
         - setHeader:
             name: CamelKubernetesEventName
-            constant: event1
+            expression:
+              constant:
+                expression: event1
         - to:
             uri: kubernetes-events:///
             parameters:
@@ -244,10 +248,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelKubernetesNamespaceName
-            constant: default
+            expression:
+              constant:
+                expression: default
         - setHeader:
             name: CamelKubernetesEventName
-            constant: test1
+            expression:
+              constant:
+                expression: test1
         - to:
             uri: kubernetes-events:///
             parameters:

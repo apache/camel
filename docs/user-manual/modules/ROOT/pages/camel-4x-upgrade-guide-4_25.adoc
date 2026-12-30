@@ -848,6 +848,21 @@ ignored them. Now these two options ignore a disabled source too: for example `C
 no longer turns on virtual threads when the OS environment variables are disabled. Set the option in
 `application.properties` instead, or enable the source again.
 
+=== camel-resilience4j - the record and ignore exceptions of a named or default configuration are in use
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `recordExceptions` and `ignoreExceptions` of a named Resilience4j configuration (the `configuration` option of the
+Circuit Breaker EIP), and of the default configuration of the `CamelContext`, are now used. Before, only the ones of the
+inline `resilience4jConfiguration` were:
+
+* With `recordExceptions` in such a configuration, every failed call counted as a success. The exception was lost, the
+  fallback did not run, and the message continued. The recorded exceptions now fail the exchange or run the fallback, and
+  count for opening the circuit breaker.
+* `ignoreExceptions` in such a configuration had no effect.
+
+A list in the inline configuration replaces the one of the named configuration, as for the other options.
+
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
 [.upgrade-impact-breaking]#Breaking#
@@ -7514,6 +7529,16 @@ As the Google dev services all run Floci GCP on port `4588`, `camel infra run go
 another of them, as it did on port `8085`. It does not need to: a running Google dev service, such as
 `camel infra run google storage`, already serves Pub/Sub on `localhost:4588`. To start a Pub/Sub dev service of its own
 anyway, give it another port with `--port`.
+
+=== Camel CLI - the Kubernetes probes of a Spring Boot application include the state of Camel
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `camel kubernetes run` and `camel kubernetes export` on Spring Boot, the liveness and readiness probes now include
+the state of Camel, as they do on Quarkus. Before, they only had the state of Spring Boot, so a pod with a route that is
+down was ready. Such a pod now gets no traffic, and a rollout waits for it. To go back, set
+`management.endpoint.health.group.liveness.include=livenessState` and
+`management.endpoint.health.group.readiness.include=readinessState` in `application.properties`.
 
 === Camel CLI - the short commands run with the C1 compiler only
 

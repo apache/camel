@@ -1131,7 +1131,7 @@ backend determines whether state is shared and whether CAS operations are safe a
 A `KeyValueRepository` can be adapted to the specialized repository interfaces required by
 the Idempotent Consumer and Aggregator EIPs via two adapter classes.
 
-[summary="Wrap a KeyValueRepository (Redis example) as an IdempotentRepository and use it in idempotentConsumer; Java, XML and YAML",summary-hash=b406b151]
+[summary="Wrap a KeyValueRepository (Redis example) as an IdempotentRepository and use it in idempotentConsumer; Java, XML and YAML",summary-hash=da229003]
 === KeyValueIdempotentRepository
 
 `KeyValueIdempotentRepository` wraps any `KeyValueRepository` as a
@@ -1188,18 +1188,22 @@ YAML DSL::
 +
 [source,yaml]
 ----
-- from:
-    uri: jms:queue:orders
-    steps:
-      - idempotentConsumer:
-          header: JMSMessageID
-          idempotentRepository: idempotentRepo
-          steps:
-            - to: direct:processOrder
+- route:
+    from:
+      uri: jms:queue:orders
+      steps:
+        - idempotentConsumer:
+            expression:
+              header:
+                expression: JMSMessageID
+            idempotentRepository: idempotentRepo
+            steps:
+              - to:
+                  uri: direct:processOrder
 ----
 ====
 
-[summary="Wrap a KeyValueRepository as an AggregationRepository; exchange stored as JSON, allowed body types, recoveryName, explicit route and aggregator ids",summary-hash=99805295]
+[summary="Wrap a KeyValueRepository as an AggregationRepository; exchange stored as JSON, allowed body types, recoveryName, explicit route and aggregator ids",summary-hash=5c7fc91c]
 === KeyValueAggregationRepository
 
 `KeyValueAggregationRepository` wraps any `KeyValueRepository` as a
@@ -1260,17 +1264,20 @@ YAML DSL::
 +
 [source,yaml]
 ----
-- from:
-    uri: direct:start
-    steps:
-      - aggregate:
-          correlationExpression:
-            header: orderId
-          aggregationStrategy: groupedBodyStrategy
-          aggregationRepository: aggregationRepo
-          completionSize: 10
-          steps:
-            - to: direct:process
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - aggregate:
+            correlationExpression:
+              header:
+                expression: orderId
+            aggregationStrategy: groupedBodyStrategy
+            aggregationRepository: aggregationRepo
+            completionSize: 10
+            steps:
+              - to:
+                  uri: direct:process
 ----
 ====
 

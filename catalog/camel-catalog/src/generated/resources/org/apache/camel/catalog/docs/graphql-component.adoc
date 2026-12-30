@@ -16,6 +16,63 @@ include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
+[summary="Authentication for HTTP and WebSocket subscriptions, accessToken examples in Java, XML and YAML, HTTP 401 and query placeholders",summary-hash=07743c57]
+== Connect and log in
+
+Configure authentication on the endpoint. The HTTP producer accepts an access token or a user name and password.
+The subscription consumer sends `accessToken` in the WebSocket handshake. Use `wss` to protect the token in transit.
+
+The following HTTP example reads the token from `application.properties`.
+
+[source,properties]
+----
+graphql.token = {{env:GRAPHQL_TOKEN}}
+----
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:books")
+    .to("graphql:https://api.example.com/graphql?accessToken=RAW({{graphql.token}})&query={ books { id } }");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:books"/>
+    <to uri="graphql:https://api.example.com/graphql?accessToken=RAW({{graphql.token}})&amp;query={ books { id } }"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:books
+      steps:
+        - to:
+            uri: graphql:https://api.example.com/graphql
+            parameters:
+              accessToken: "{{graphql.token}}"
+              query: "{ books { id } }"
+----
+====
+
+For a user name and password, set `username` and `password` in place of `accessToken`. They are sent only after the server has asked for them, so the server
+sees each request twice.
+
+If the HTTP server rejects the credentials, the request fails with `HTTP operation failed ... with statusCode: 401`.
+
+NOTE: Write a space between the braces at the end of the query, as here. When the endpoint also has a property placeholder, Camel takes `}}` for the end
+of one, and the route fails with `Missing {{ from the text`.
+
 [summary="JSON subscription events and the request and response bodies for queries and mutations",summary-hash=e3b0c442]
 == Message Body
 
@@ -133,7 +190,7 @@ The consumer logs when the subscription ends and its health check reports `DOWN`
 If the subscription failed, the health check also includes the cause.
 Restart the route to subscribe again. There is no automatic reconnection or replay.
 
-[summary="query in the URI, body or queryHeader; queryFile with operationName; variables=#bean JsonObject or variablesHeader; Java, XML and YAML",summary-hash=438ac548]
+[summary="query in the URI, body or queryHeader; queryFile with operationName; variables=#bean JsonObject or variablesHeader; Java, XML and YAML",summary-hash=1b621e6a]
 === Queries
 
 Simple queries can be defined directly in the URI:
@@ -208,7 +265,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: "{books{id name}}"
+            expression:
+              constant:
+                expression: "{books{id name}}"
         - to:
             uri: graphql://http://example.com/graphql
 ----
@@ -250,7 +309,9 @@ YAML::
       steps:
         - setHeader:
             name: myQuery
-            constant: "{books{id name}}"
+            expression:
+              constant:
+                expression: "{books{id name}}"
         - to:
             uri: graphql://http://example.com/graphql
             parameters:

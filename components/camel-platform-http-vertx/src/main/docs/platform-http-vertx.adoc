@@ -187,7 +187,7 @@ xref:eips:throttle-eip.adoc[Throttle] EIP in concurrent requests mode with `asyn
 not hold a worker thread either. Without it, the waiting requests hold the worker threads, and on a shared Vert.x
 they can again hold every worker thread that the asynchronous producer needs.
 
-[summary="useStreaming=true with stream caching and disk spooling for large bodies; needs application/octet-stream, not multipart",summary-hash=b4d4d0cc]
+[summary="useStreaming=true with stream caching and disk spooling for large bodies; needs application/octet-stream, not multipart",summary-hash=afa3865f]
 == Handling large request / response payloads
 
 When large request / response payloads are expected, there is a `useStreaming` option, which can be enabled to improve performance.
@@ -229,7 +229,9 @@ YAML::
         - log:
             message: "Processing large request body..."
         - to:
-            uri: file:/uploads?fileName=uploaded.txt
+            uri: file:/uploads
+            parameters:
+              fileName: uploaded.txt
 ----
 ====
 

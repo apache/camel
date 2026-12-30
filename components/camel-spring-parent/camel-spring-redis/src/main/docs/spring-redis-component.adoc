@@ -39,6 +39,97 @@ spring-redis://host:port[?options]
 
 include::partial$component-options-links.adoc[]
 
+[summary="host and port in the URI; password, TLS and database with a JedisConnectionFactory bean and connectionFactory, in Java and YAML; NOAUTH and WRONGPASS",summary-hash=41263f84]
+== Connect and log in
+
+Without a password, the host and the port in the URI are enough. There is no option for a password. For a server with a login, make a bean with the
+connection, and name it on the endpoint:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.PropertyInject;
+import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
+import org.springframework.data.redis.connection.jedis.JedisConnectionFactory;
+
+public class RedisBeans {
+
+    @BindToRegistry(value = "redisConnection", initMethod = "afterPropertiesSet", destroyMethod = "destroy")
+    public JedisConnectionFactory redisConnection(@PropertyInject("redis.password") String password) {
+        RedisStandaloneConfiguration config = new RedisStandaloneConfiguration("redis.example.com", 6379);
+        config.setPassword(password);
+        return new JedisConnectionFactory(config);
+    }
+}
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: redisPassword
+      type: org.springframework.data.redis.connection.RedisPassword
+      factoryMethod: of
+      constructors:
+        0: "{{redis.password}}"
+    - name: redisConfig
+      type: org.springframework.data.redis.connection.RedisStandaloneConfiguration
+      properties:
+        hostName: redis.example.com
+        port: 6379
+        password: "#bean:redisPassword"
+    - name: redisConnection
+      type: org.springframework.data.redis.connection.jedis.JedisConnectionFactory
+      constructors:
+        0: "#bean:redisConfig"
+      initMethod: afterPropertiesSet
+      destroyMethod: destroy
+----
+====
+
+Then use it. The host and port of the URI are not used any more:
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:save
+      steps:
+        - to:
+            uri: spring-redis:redis.example.com:6379
+            parameters:
+              command: SET
+              connectionFactory: "#redisConnection"
+----
+
+And in `application.properties`:
+
+[source,properties]
+----
+redis.password = {{env:REDIS_PASSWORD}}
+# only for the Camel CLI: the classes of the beans are needed before the routes are read
+camel.jbang.dependencies = camel:spring-redis
+----
+
+The bean is also the place for a user name, another database, TLS, a cluster or sentinels, see the
+https://docs.spring.io/spring-data/redis/reference/redis/connection-modes.html[documentation of Spring Data Redis].
+
+[cols="1,1",options="header"]
+|===
+| The error has | It means
+
+| `NOAUTH Authentication required`
+| The endpoint has no `connectionFactory`, or the bean has no password.
+
+| `WRONGPASS`
+| The password or the user is wrong.
+|===
+
 [summary="Producer and consumer examples with serializer pitfalls, and the tables of commands with their CamelRedis header parameters",summary-hash=5c659320]
 == Usage
 

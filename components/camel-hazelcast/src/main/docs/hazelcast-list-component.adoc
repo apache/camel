@@ -35,7 +35,7 @@ The list producer provides eight operations:
 * clear
 * retainAll
 
-[summary="The add operation set with the CamelHazelcastOperationType header, in Java, XML and YAML",summary-hash=95a7855b]
+[summary="The add operation set with the CamelHazelcastOperationType header, in Java, XML and YAML",summary-hash=53522423]
 === Example for *add*:
 
 [tabs]
@@ -72,13 +72,15 @@ YAML::
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: add
+            expression:
+              constant:
+                expression: add
         - to:
             uri: hazelcast-list:bar
 ----
 ====
 
-[summary="The get operation with the CamelHazelcastOperationType header, result sent to seda:out, in Java, XML and YAML",summary-hash=3fa1acb8]
+[summary="The get operation with the CamelHazelcastOperationType header, result sent to seda:out, in Java, XML and YAML",summary-hash=a4df0312]
 === Example for *get*:
 
 [tabs]
@@ -117,7 +119,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: get
+            expression:
+              constant:
+                expression: get
         - to:
             uri: hazelcast-list:bar
         - to:
@@ -125,7 +129,7 @@ YAML::
 ----
 ====
 
-[summary="The setvalue operation set with the CamelHazelcastOperationType header, in Java, XML and YAML",summary-hash=5e7e17b0]
+[summary="The setvalue operation set with the CamelHazelcastOperationType header, in Java, XML and YAML",summary-hash=5430a4dc]
 === Example for *setvalue*:
 
 [tabs]
@@ -162,13 +166,15 @@ YAML::
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: setvalue
+            expression:
+              constant:
+                expression: setvalue
         - to:
             uri: hazelcast-list:bar
 ----
 ====
 
-[summary="removevalue in Java, XML, YAML; the CamelHazelcastObjectIndex header, required by get; getAll returns a copy of the list as the body",summary-hash=59a8e68a]
+[summary="removevalue in Java, XML, YAML; the CamelHazelcastObjectIndex header, required by get; getAll returns a copy of the list as the body",summary-hash=9410cea1]
 === Example for *removevalue*:
 
 [tabs]
@@ -205,7 +211,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: removevalue
+            expression:
+              constant:
+                expression: removevalue
         - to:
             uri: hazelcast-list:bar
 ----
@@ -216,7 +224,7 @@ purpose. The *get* operation needs it: without the header the producer fails.
 The *getAll* operation sets a copy of the items of the list as the message body.
 
 
-[summary="Consumer of add and remove events, the CamelHazelcastListenerAction header (added, removed) in a choice, in Java, XML and YAML",summary-hash=90eba46e]
+[summary="Consumer of add and remove events, the CamelHazelcastListenerAction header (added, removed) in a choice, in Java, XML and YAML",summary-hash=4bf94ead]
 == List consumer – from(“hazelcast-list:foo”)
 
 The list consumer provides two operations:
@@ -279,13 +287,17 @@ YAML::
             message: "object..."
         - choice:
             when:
-              - simple: "${header.CamelHazelcastListenerAction} == 'added'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'added'"
                 steps:
                   - log:
                       message: "...added"
                   - to:
                       uri: mock:added
-              - simple: "${header.CamelHazelcastListenerAction} == 'removed'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'removed'"
                 steps:
                   - log:
                       message: "...removed"

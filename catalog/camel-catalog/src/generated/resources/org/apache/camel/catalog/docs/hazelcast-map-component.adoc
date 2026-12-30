@@ -55,7 +55,7 @@ You can call the samples with:
 template.sendBodyAndHeader("direct:[put|get|update|delete|query|evict]", "my-foo", "CamelHazelcastObjectId", "4711");
 ----
 
-[summary="put with CamelHazelcastOperationType, and put with eviction by CamelHazelcastObjectTtlValue and CamelHazelcastObjectTtlUnit; Java, XML, YAML",summary-hash=813f0616]
+[summary="put with CamelHazelcastOperationType, and put with eviction by CamelHazelcastObjectTtlValue and CamelHazelcastObjectTtlUnit; Java, XML, YAML",summary-hash=84a2456e]
 === Example for *put*:
 
 [tabs]
@@ -92,7 +92,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: put
+            expression:
+              constant:
+                expression: put
         - to:
             uri: hazelcast-map:foo
 ----
@@ -142,19 +144,25 @@ YAML::
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: put
+            expression:
+              constant:
+                expression: put
         - setHeader:
             name: CamelHazelcastObjectTtlValue
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - setHeader:
             name: CamelHazelcastObjectTtlUnit
-            constant: MINUTES
+            expression:
+              constant:
+                expression: MINUTES
         - to:
             uri: hazelcast-map:foo
 ----
 ====
 
-[summary="A get route that sets CamelHazelcastOperationType to get and sends the result to seda:out, in Java, XML and YAML",summary-hash=d6b969b0]
+[summary="A get route that sets CamelHazelcastOperationType to get and sends the result to seda:out, in Java, XML and YAML",summary-hash=57821980]
 === Example for *get*:
 
 [tabs]
@@ -193,7 +201,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: get
+            expression:
+              constant:
+                expression: get
         - to:
             uri: hazelcast-map:foo
         - to:
@@ -201,7 +211,7 @@ YAML::
 ----
 ====
 
-[summary="An update route that sets CamelHazelcastOperationType to update, in Java, XML and YAML",summary-hash=143622e6]
+[summary="An update route that sets CamelHazelcastOperationType to update, in Java, XML and YAML",summary-hash=d9f4bd49]
 === Example for *update*:
 
 [tabs]
@@ -238,13 +248,15 @@ YAML::
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: update
+            expression:
+              constant:
+                expression: update
         - to:
             uri: hazelcast-map:foo
 ----
 ====
 
-[summary="A delete route that sets CamelHazelcastOperationType to delete, in Java, XML and YAML",summary-hash=2e5c62d9]
+[summary="A delete route that sets CamelHazelcastOperationType to delete, in Java, XML and YAML",summary-hash=aec97a09]
 === Example for *delete*:
 
 [tabs]
@@ -281,13 +293,15 @@ YAML::
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: delete
+            expression:
+              constant:
+                expression: delete
         - to:
             uri: hazelcast-map:foo
 ----
 ====
 
-[summary="A query route in Java, XML and YAML; an SQL like predicate such as bar > 1000 sent in the CamelHazelcastQuery header",summary-hash=8994e078]
+[summary="A query route in Java, XML and YAML; an SQL like predicate such as bar > 1000 sent in the CamelHazelcastQuery header",summary-hash=14c337c3]
 === Example for *query*
 
 [tabs]
@@ -326,7 +340,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: query
+            expression:
+              constant:
+                expression: query
         - to:
             uri: hazelcast-map:foo
         - to:
@@ -345,7 +361,7 @@ template.sendBodyAndHeader("direct:query", null, "CamelHazelcastQuery", q1);
 ----
 
 
-[summary="Events added, updated, removed, evicted, expired in CamelHazelcastListenerAction; listener headers; a choice on the action in Java, XML, YAML",summary-hash=13edf36d]
+[summary="Events added, updated, removed, evicted, expired in CamelHazelcastListenerAction; listener headers; a choice on the action in Java, XML, YAML",summary-hash=5cf58445]
 == Map cache consumer - from("hazelcast-map:foo")
 
 Hazelcast provides event listeners on their data grid. If you want to be
@@ -449,25 +465,33 @@ YAML::
             message: "object..."
         - choice:
             when:
-              - simple: "${header.CamelHazelcastListenerAction} == 'added'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'added'"
                 steps:
                   - log:
                       message: "...added"
                   - to:
                       uri: mock:added
-              - simple: "${header.CamelHazelcastListenerAction} == 'evicted'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'evicted'"
                 steps:
                   - log:
                       message: "...evicted"
                   - to:
                       uri: mock:evicted
-              - simple: "${header.CamelHazelcastListenerAction} == 'updated'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'updated'"
                 steps:
                   - log:
                       message: "...updated"
                   - to:
                       uri: mock:updated
-              - simple: "${header.CamelHazelcastListenerAction} == 'removed'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'removed'"
                 steps:
                   - log:
                       message: "...removed"

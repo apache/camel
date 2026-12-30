@@ -494,7 +494,7 @@ Or using configuration properties:
 camel.main.shutdown-timeout=120
 ----
 
-[summary="KafkaIdempotentRepository: topic, bootstrapServers, maxCacheSize, pollDurationMs, consumerConfig; eventually consistent; numeric ids",summary-hash=badd1fd0]
+[summary="KafkaIdempotentRepository: topic, bootstrapServers, maxCacheSize, pollDurationMs, consumerConfig; eventually consistent; numeric ids",summary-hash=b60e7875]
 == The Kafka idempotent repository
 
 The `camel-kafka` library provides a Kafka topic-based idempotent repository. This repository stores broadcasts all changes to idempotent state (add/remove) in a Kafka topic, and populates a local in-memory cache for each repository's process instance through event sourcing.
@@ -603,7 +603,8 @@ YAML::
         - idempotentConsumer:
             idempotentRepository: "#insertDbIdemRepo"
             expression:
-              header: id
+              header:
+                expression: id
             steps:
               - to:
                   uri: "sql:INSERT INTO ..."

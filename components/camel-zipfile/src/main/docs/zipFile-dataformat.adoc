@@ -37,7 +37,7 @@ See <<_encryption,Encryption>>.
 
 |===
 
-[summary="Marshal a payload into a single-entry Zip file; entry name from CamelFileName, output name with .zip suffix or message ID; Java, XML, YAML",summary-hash=4304f428]
+[summary="Marshal a payload into a single-entry Zip file; entry name from CamelFileName, output name with .zip suffix or message ID; Java, XML, YAML",summary-hash=51d742a2]
 == Marshal
 
 In this example, we marshal a regular text/XML payload to a compressed
@@ -179,7 +179,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelFileName
-            constant: report.txt
+            expression:
+              constant:
+                expression: report.txt
         - marshal:
             zipFile: {}
         - to:
@@ -327,7 +329,7 @@ from("file:inbox")
 You *cannot* use ZipSplitter in _parallel_ mode with the splitter.
 ====
 
-[summary="password option or header; encryptionMethod AES or ZIP_STANDARD, aesKeyStrength, allowUnencrypted; WRONG_PASSWORD errors; Java, XML, YAML",summary-hash=aef0dcbf]
+[summary="password option or header; encryptionMethod AES or ZIP_STANDARD, aesKeyStrength, allowUnencrypted; WRONG_PASSWORD errors; Java, XML, YAML",summary-hash=35545b70]
 == Encryption
 
 When a password is set, with the `password` option or the `CamelZipFilePassword` header, the data format writes a
@@ -460,7 +462,9 @@ YAML::
               password: "{{zip.password}}"
               usingIterator: true
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             streaming: true
             steps:
               - to:

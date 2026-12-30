@@ -154,7 +154,7 @@ as a comma-separated list, such as `to1@example.com,to2@example.com`.
 [summary="Sending a mail with the subject and to headers and a text body, in Java, XML and YAML",summary-hash=e3b0c442]
 == Examples
 
-[summary="Send a text mail with Ses2Constants.SUBJECT and TO (CamelAwsSesSubject, CamelAwsSesTo) and accessKey and secretKey, in Java, XML, YAML",summary-hash=1156cc58]
+[summary="Send a text mail with Ses2Constants.SUBJECT and TO (CamelAwsSesSubject, CamelAwsSesTo) and accessKey and secretKey, in Java, XML, YAML",summary-hash=aec15b18]
 === Producer Examples
 
 [tabs]
@@ -199,12 +199,18 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsSesSubject
-            constant: "This is my subject"
+            expression:
+              constant:
+                expression: "This is my subject"
         - setHeader:
             name: CamelAwsSesTo
-            constant: "to@example.com"
+            expression:
+              constant:
+                expression: "to@example.com"
         - setBody:
-            constant: "This is my message text."
+            expression:
+              constant:
+                expression: "This is my message text."
         - to:
             uri: aws2-ses://from@example.com
             parameters:

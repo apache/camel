@@ -1243,7 +1243,7 @@ and each line separated by the token (which is a new line token).
 
 The output when using the group option is always a `java.lang.String` type.
 
-[summary="Split on @ with a custom MyOrderStrategy AggregationStrategy, a handleOrder bean per part, and a combined response for an InOut caller",summary-hash=e02d2918]
+[summary="Split on @ with a custom MyOrderStrategy AggregationStrategy, a handleOrder bean per part, and a combined response for an InOut caller",summary-hash=db5b8716]
 === Split and aggregate example
 
 This sample shows how you can split an Exchange, process each split message,
@@ -1305,9 +1305,13 @@ YAML::
                 token: "@"
             steps:
               - to:
-                  uri: bean:MyOrderService?method=handleOrder
+                  uri: bean:MyOrderService
+                  parameters:
+                    method: handleOrder
         - to:
-            uri: bean:MyOrderService?method=buildCombinedResponse
+            uri: bean:MyOrderService
+            parameters:
+              method: buildCombinedResponse
 ----
 ====
 

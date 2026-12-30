@@ -136,7 +136,7 @@ The vector in the message body is a `List` of numbers, a `float[]` or a `double[
 The YAML DSL has no way to write such a list as a constant, so the YAML examples build it with a Groovy expression
 and need `camel-groovy` on the classpath.
 
-[summary="putVectors with a CamelAwsS3VectorsVectorId header and a vector body, in Java and YAML",summary-hash=f9d30b98]
+[summary="putVectors with a CamelAwsS3VectorsVectorId header and a vector body, in Java and YAML",summary-hash=ad7670ac]
 === Insert Vectors
 
 [tabs]
@@ -161,9 +161,13 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsS3VectorsVectorId
-            constant: doc-001
+            expression:
+              constant:
+                expression: doc-001
         - setBody:
-            groovy: "[0.1, 0.2, 0.3]"
+            expression:
+              groovy:
+                expression: "[0.1, 0.2, 0.3]"
         - to:
             uri: aws2-s3-vectors://my-bucket
             parameters:
@@ -172,7 +176,7 @@ YAML::
 ----
 ====
 
-[summary="queryVectors with a query vector body and the CamelAwsS3VectorsTopK header, logging the result size, in Java and YAML",summary-hash=1d5adca4]
+[summary="queryVectors with a query vector body and the CamelAwsS3VectorsTopK header, logging the result size, in Java and YAML",summary-hash=cb24d010]
 === Query Similar Vectors
 
 [tabs]
@@ -197,10 +201,14 @@ YAML::
       uri: direct:search
       steps:
         - setBody:
-            groovy: "[0.15, 0.25, 0.35]"
+            expression:
+              groovy:
+                expression: "[0.15, 0.25, 0.35]"
         - setHeader:
             name: CamelAwsS3VectorsTopK
-            constant: "5"
+            expression:
+              constant:
+                expression: "5"
         - to:
             uri: aws2-s3-vectors://my-bucket
             parameters:
@@ -249,7 +257,7 @@ YAML::
 ----
 ====
 
-[summary="queryVectors with a CamelAwsS3VectorsMetadataFilter JSON header that keeps the drama vectors, in Java and YAML",summary-hash=3495eec0]
+[summary="queryVectors with a CamelAwsS3VectorsMetadataFilter JSON header that keeps the drama vectors, in Java and YAML",summary-hash=9e92fb9f]
 === Query with a Metadata Filter
 
 [tabs]
@@ -274,10 +282,14 @@ YAML::
       uri: direct:search
       steps:
         - setBody:
-            groovy: "[0.15, 0.25, 0.35]"
+            expression:
+              groovy:
+                expression: "[0.15, 0.25, 0.35]"
         - setHeader:
             name: CamelAwsS3VectorsMetadataFilter
-            constant: '{"genre": {"$eq": "drama"}}'
+            expression:
+              constant:
+                expression: '{"genre": {"$eq": "drama"}}'
         - to:
             uri: aws2-s3-vectors://my-bucket
             parameters:
@@ -288,7 +300,7 @@ YAML::
 ----
 ====
 
-[summary="createVectorIndex with the CamelAwsS3VectorsVectorDimensions, DataType (float32) and DistanceMetric (cosine) headers, in Java and YAML",summary-hash=fb574107]
+[summary="createVectorIndex with the CamelAwsS3VectorsVectorDimensions, DataType (float32) and DistanceMetric (cosine) headers, in Java and YAML",summary-hash=488afa58]
 === Create Index
 
 [tabs]
@@ -314,13 +326,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsS3VectorsVectorDimensions
-            constant: "1536"
+            expression:
+              constant:
+                expression: "1536"
         - setHeader:
             name: CamelAwsS3VectorsDataType
-            constant: float32
+            expression:
+              constant:
+                expression: float32
         - setHeader:
             name: CamelAwsS3VectorsDistanceMetric
-            constant: cosine
+            expression:
+              constant:
+                expression: cosine
         - to:
             uri: aws2-s3-vectors://my-bucket
             parameters:
