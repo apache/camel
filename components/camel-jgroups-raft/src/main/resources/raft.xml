@@ -34,7 +34,7 @@
     <UFC max_credits="2M" min_threshold="0.4"/>
     <MFC max_credits="2M" min_threshold="0.4"/>
     <FRAG2 frag_size="60K" />
-    <raft.ELECTION election_min_interval="100" election_max_interval="500"/>
+    <raft.ELECTION/>
     <raft.RAFT members="A" raft_id="${raft_id:undefined}"/>
     <raft.REDIRECT/>
 </config>
