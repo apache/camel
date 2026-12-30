@@ -973,7 +973,7 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
   world yet. A test of a consumer extends or copies the world of a component that is alike, following the guide
   "Writing a fake world" of the camel-test-dst page.
 
-[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=fa74b596]
+[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=6b712445]
 === Security Analysis
 
 [cols="1,3",options="header"]
@@ -994,9 +994,9 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
   each later LTS line, and the `targetVersion` (the newest release the server knows by default). Give the CVE ids as
   `cves`, or none for all of them, with how many each release has and fixes, also per severity. With ids, the `answer`
   says in words which release fixes each CVE, and which one all of them; other CVEs are then not checked. The components
-  and the version come from the project in `directory`, or give them as `components` and `camelVersion` (a line such as
-  4.18 is its first release, so the fixes of all the later ones are found). Without a version, only the published
-  advisories of Camel are used, and the `answer` tells the AI model to ask for the version. The names and
+  and the version come from the project in `directory`, or give them as `components` and `camelVersion`. A version has
+  the form x.y.z: a release line, such as 4.18, is refused, with the releases it has. Without a version, only the
+  published advisories of Camel are used, and the `answer` tells the AI model to ask for the version. The names and
   versions of the libraries are sent to https://osv.dev[OSV.dev]. For a Spring Boot or Quarkus project, the libraries
   have the versions of the Spring Boot version or the Quarkus platform that goes with each release. See
   xref:camel-jbang-projects.adoc#_libraries_and_known_vulnerabilities_cves[Libraries and known vulnerabilities].

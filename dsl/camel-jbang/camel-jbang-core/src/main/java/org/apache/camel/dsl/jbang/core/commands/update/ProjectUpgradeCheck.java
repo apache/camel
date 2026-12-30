@@ -58,7 +58,7 @@ import org.apache.camel.tooling.model.ComponentModel;
  */
 public final class ProjectUpgradeCheck {
 
-    private static final Pattern VERSION = Pattern.compile("\\d+\\.\\d+(?:\\.\\d+\\S*)?");
+    private static final Pattern VERSION = Pattern.compile("\\d+\\.\\d+\\.\\d+\\S*");
 
     /** Loads the catalog of a Camel version. */
     @FunctionalInterface
@@ -196,7 +196,7 @@ public final class ProjectUpgradeCheck {
         };
     }
 
-    /** Whether the value is a Camel version, or a major.minor line, such as 4.22. */
+    /** Whether the value is a Camel version, such as 4.22.3, and not a release line, such as 4.22. */
     public static boolean isVersion(String value) {
         return value != null && VERSION.matcher(value.trim()).matches();
     }
@@ -227,29 +227,22 @@ public final class ProjectUpgradeCheck {
         return data;
     }
 
-    /** The version, or the newest known release of the line when it is one, such as 4.22. */
-    public String release(String version) {
-        String v = version.trim();
-        if (v.chars().filter(c -> c == '.').count() != 1) {
-            return v;
-        }
-        return data.releases().stream().map(r -> r.getVersion())
-                .filter(r -> Versions.isStable(r) && v.equals(Versions.lineOf(r)))
-                .max(Versions::compare).orElse(v + ".0");
-    }
-
     /**
-     * The version, or the first known release of the line when it is one, such as 4.18: with a version in use that is
-     * not known better, the fixes in the later releases of the line are not left out.
+     * What is wrong with a value that is not a version. A release line, such as 4.18, is not one: it can be read as its
+     * first release or as its newest, so the message has both.
+     *
+     * @param what the option or argument
      */
-    public String firstRelease(String version) {
-        String v = version.trim();
-        if (v.chars().filter(c -> c == '.').count() != 1) {
-            return v;
+    public String notVersion(String what, String value) {
+        String v = value == null ? "" : value.trim();
+        List<String> line = data.releases().stream().map(r -> r.getVersion())
+                .filter(r -> Versions.isStable(r) && v.equals(Versions.lineOf(r))).sorted(Versions::compare).toList();
+        String answer = what + " must be a Camel version of the form x.y.z, was: " + v;
+        if (line.isEmpty()) {
+            return answer;
         }
-        return data.releases().stream().map(r -> r.getVersion())
-                .filter(r -> Versions.isStable(r) && v.equals(Versions.lineOf(r)))
-                .min(Versions::compare).orElse(v + ".0");
+        return answer + ". The releases of " + v + " are " + line.get(0)
+               + (line.size() > 1 ? " to " + line.get(line.size() - 1) : "");
     }
 
     /**

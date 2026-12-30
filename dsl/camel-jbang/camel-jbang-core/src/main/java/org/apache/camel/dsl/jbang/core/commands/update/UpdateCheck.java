@@ -91,7 +91,7 @@ public class UpdateCheck extends CamelCommand {
     private static final List<String> FAIL_ON = List.of("security", "eol", "any", "none");
 
     @Argument(paramLabel = "version",
-              description = "The Camel version to update to, such as 4.22.3, or 4.22 for its newest known release."
+              description = "The Camel version to update to, such as 4.22.3."
                             + " The default is the Camel version of the Camel CLI.")
     String version;
 
@@ -248,7 +248,7 @@ public class UpdateCheck extends CamelCommand {
     /** The Camel version in use: the given one, else the one of the project. */
     private InUse versionInUse(ProjectUpgradeCheck check) {
         if (from != null && !from.isBlank()) {
-            return new InUse(check.firstRelease(checked("--from", from)), "--from");
+            return new InUse(checked(check, "--from", from), "--from");
         }
         return check.versionInUse().orElseThrow(() -> CliException.usage(check.hasPom()
                 ? "Cannot find a Camel version in the pom.xml, its parents and the BOMs it imports: give it with --from,"
@@ -270,12 +270,12 @@ public class UpdateCheck extends CamelCommand {
             }
             return cli.trim();
         }
-        return check.release(checked("The version to update to", version));
+        return checked(check, "The version to update to", version);
     }
 
-    private static String checked(String what, String value) {
+    private static String checked(ProjectUpgradeCheck check, String what, String value) {
         if (!ProjectUpgradeCheck.isVersion(value)) {
-            throw CliException.usage(what + " must be a Camel version, such as 4.22.3, was: " + value);
+            throw CliException.usage(check.notVersion(what, value));
         }
         return value.trim();
     }

@@ -119,12 +119,16 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void aLineIsItsNewestRelease() throws Exception {
+    void aReleaseLineIsNotAVersion() throws Exception {
         pom("4.18.2", "camel-kafka");
 
-        JsonObject doc = json("4.22");
-
-        assertThat(doc.getString("to")).startsWith("4.22.").isNotEqualTo("4.22.0");
+        // it can be read as its first release or as its newest one
+        assertUsage(command("4.22"),
+                "The version to update to must be a Camel version of the form x.y.z, was: 4.22. The releases of 4.22 are"
+                                     + " 4.22.0 to 4.22.");
+        assertUsage(command("4.24.0", "--from=4.18"), "--from must be a Camel version of the form x.y.z, was: 4.18.");
+        // one that is not known
+        assertUsage(command("9.1"), "must be a Camel version of the form x.y.z, was: 9.1");
     }
 
     @Test
@@ -347,9 +351,6 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
         assertThat(cves).hasEntrySatisfying("notFound", v -> assertThat(v).asString().contains("CVE-2020-1"));
         assertThat((JsonArray) cves.get("fixed")).hasSize(1);
         assertThat(cves).containsKey("releasesChecked").doesNotContainKey("releases");
-
-        // a line is its first release, so the fixes of all the later ones are found
-        assertThat(json("4.24.0", "--from=4.18")).containsEntry("from", "4.18.0");
     }
 
     @Test

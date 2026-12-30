@@ -274,15 +274,16 @@ class UpgradeCheckToolsTest {
     }
 
     @Test
-    void theLineOfTheVersionInUse() {
-        // the fixes in all releases of the line, not only in the newest one
-        JsonObject answer = tools.camel_cve_check(null, "CVE-2026-115689", null, "4.18", "netty-http", "4.18.6");
-
-        assertThat(answer).containsEntry("from", "4.18.0")
-                .containsEntry("versionFrom", "camelVersion 4.18, its first release");
-        assertThat(answer.getString("answer")).contains("fixed in Camel 4.18.6");
-        assertThat(tools.camel_migration_check(null, project.toString(), "4.24.0", "4.22", null, null))
-                .containsEntry("from", "4.22.0");
+    void aReleaseLineIsNotAVersion() {
+        // it can be read as its first release or as its newest one
+        assertError(() -> tools.camel_cve_check(null, "CVE-2026-115689", null, "4.18", "netty-http", "4.18.6"),
+                "camelVersion must be a Camel version of the form x.y.z, was: 4.18. The releases of 4.18 are 4.18.0 to 4.18.");
+        assertError(() -> tools.camel_cve_check(null, "CVE-2026-115689", null, "4.18", "netty-http", "4.18.6"),
+                "Ask the user which one is in use, do not guess it");
+        assertError(() -> tools.camel_migration_check(null, project.toString(), "4.24.0", "4.22", null, null),
+                "currentVersion must be a Camel version of the form x.y.z, was: 4.22.");
+        assertError(() -> check("4.22", null),
+                "targetVersion must be a Camel version of the form x.y.z, was: 4.22. The releases of 4.22 are 4.22.0 to");
     }
 
     @Test
@@ -319,7 +320,6 @@ class UpgradeCheckToolsTest {
         String to = check(null, null).getString("to");
 
         assertThat(to).matches("4\\.\\d+\\.\\d+").isNotEqualTo("4.18.2");
-        assertThat(check("4.22", null).getString("to")).startsWith("4.22.").isNotEqualTo("4.22.0");
     }
 
     @Test

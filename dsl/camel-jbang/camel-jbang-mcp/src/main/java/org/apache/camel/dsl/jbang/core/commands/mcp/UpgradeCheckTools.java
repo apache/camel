@@ -83,10 +83,10 @@ public class UpgradeCheckTools {
     public JsonObject camel_migration_check(
             Roots roots,
             @ToolArg(description = "Project directory with the pom.xml (absolute path)", required = false) String directory,
-            @ToolArg(description = "Target Camel version, e.g. 4.22.3, or 4.22 for its newest release (default: the "
-                                   + "newest release this server knows)",
+            @ToolArg(description = "Target Camel version, as x.y.z (default: the newest release this server "
+                                   + "knows)",
                      required = false) String targetVersion,
-            @ToolArg(description = "Current Camel version (default: read from the project)",
+            @ToolArg(description = "Current Camel version, as x.y.z (default: read from the project)",
                      required = false) String currentVersion,
             @ToolArg(description = "The text of the notes with this in the component, title, text, release or impact, "
                                    + "e.g. camel-kafka, or a header, option or method the project uses",
@@ -162,11 +162,12 @@ public class UpgradeCheckTools {
                      required = false) String cves,
             @ToolArg(description = "Project directory with the pom.xml (absolute path)", required = false) String directory,
             // no example version: a model copies one into the call
-            @ToolArg(description = "The Camel version in use (default: read from the project)",
+            @ToolArg(description = "The Camel version in use, as x.y.z (default: read from the project)",
                      required = false) String camelVersion,
             @ToolArg(description = "Without a project: the Camel components in use, separated by comma, e.g. kafka,http",
                      required = false) String components,
-            @ToolArg(description = "The Camel version to upgrade to (default: the newest release this server knows)",
+            @ToolArg(description = "The Camel version to upgrade to, as x.y.z (default: the newest release this server "
+                                   + "knows)",
                      required = false) String targetVersion) {
 
         List<String> ids = "all".equalsIgnoreCase(cves != null ? cves.trim() : null) ? List.of() : list(cves);
@@ -322,9 +323,14 @@ public class UpgradeCheckTools {
         String from;
         String where;
         if (isSet(currentVersion)) {
-            String given = version(argument, currentVersion);
-            from = check.firstRelease(given);
-            where = from.equals(given) ? argument : argument + " " + given + ", its first release";
+            if (!ProjectUpgradeCheck.isVersion(currentVersion)) {
+                throw new ToolCallException(
+                        check.notVersion(argument, currentVersion)
+                                            + ". Ask the user which one is in use, do not guess it",
+                        null);
+            }
+            from = currentVersion.trim();
+            where = argument;
         } else {
             ProjectUpgradeCheck.InUse inUse = check.versionInUse().orElseThrow(() -> new ToolCallException(
                     (check.hasPom()
@@ -338,7 +344,10 @@ public class UpgradeCheckTools {
         }
         String to;
         if (isSet(targetVersion)) {
-            to = check.release(version("targetVersion", targetVersion));
+            if (!ProjectUpgradeCheck.isVersion(targetVersion)) {
+                throw new ToolCallException(check.notVersion("targetVersion", targetVersion), null);
+            }
+            to = targetVersion.trim();
         } else {
             to = UpgradeTargets.defaultOf(UpgradeTargets.of(from, check.data().releases(), cliVersion()), cliVersion());
             if (to == null) {
@@ -472,13 +481,6 @@ public class UpgradeCheckTools {
     private static Path rootOf(Roots roots) {
         return roots != null && roots.isSupported() && roots.isServerInitiatedRequestSupported()
                 ? AuthoringTools.singleRoot(AuthoringTools.listRoots(roots)) : null;
-    }
-
-    private static String version(String name, String value) {
-        if (!ProjectUpgradeCheck.isVersion(value)) {
-            throw new ToolCallException(name + " must be a Camel version, such as 4.22.3, was: " + value, null);
-        }
-        return value.trim();
     }
 
     private static boolean isSet(String value) {

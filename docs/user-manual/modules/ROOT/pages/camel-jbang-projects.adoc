@@ -1093,7 +1093,7 @@ cached; `--fresh` reads it again from the internet.
 
 TIP: Run `camel version list --help` for all options.
 
-[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=010b4086]
+[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=da8ea2c7]
 == Checking an update
 
 Before you upgrade, see what the newer Camel version brings for your project. The command only reads the project, and
@@ -1115,7 +1115,8 @@ It lists:
   the project uses, the breaking changes first, and those about Camel itself. The other notes are only counted.
 
 Without a version, the project is checked against the Camel version of the Camel CLI, as `camel update run` updates to it.
-Give a line, such as `4.22`, for its newest release.
+A version always has the form `x.y.z`, such as `4.22.3`: a release line, such as `4.22`, is refused, with the releases it
+has.
 
 What the project uses comes from the Camel dependencies of its `pom.xml` and from its route files. The project is not
 built, so a component that only another library brings in is not seen. The Camel version in use comes from the `pom.xml`,
