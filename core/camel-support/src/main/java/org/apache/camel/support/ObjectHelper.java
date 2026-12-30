@@ -31,9 +31,11 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.WeakHashMap;
 import java.util.concurrent.Callable;
@@ -680,10 +682,50 @@ public final class ObjectHelper {
                 return method.invoke(instance);
             }
         } catch (IllegalAccessException e) {
+            Method accessible = instance != null ? findAccessibleMethod(method, instance) : null;
+            if (accessible != null) {
+                return invokeMethod(accessible, instance, parameters);
+            }
             throw new RuntimeCamelException(e);
         } catch (InvocationTargetException e) {
             throw RuntimeCamelException.wrapRuntimeCamelException(e.getCause());
         }
+    }
+
+    /**
+     * Finds the same method on a public interface or super class of the declaring class, for an object whose own class
+     * is hidden, such as the builder of the JDK HttpClient.
+     *
+     * @return the method that can be called on the instance, or <tt>null</tt> if there is none
+     */
+    private static Method findAccessibleMethod(Method method, Object instance) {
+        for (Class<?> type = method.getDeclaringClass(); type != null; type = type.getSuperclass()) {
+            for (Class<?> candidate : allTypes(type)) {
+                if (Modifier.isPublic(candidate.getModifiers())) {
+                    try {
+                        Method answer = candidate.getDeclaredMethod(method.getName(), method.getParameterTypes());
+                        if (answer.canAccess(instance)) {
+                            return answer;
+                        }
+                    } catch (NoSuchMethodException e) {
+                        // ignore
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The type and all the interfaces it has
+     */
+    private static Set<Class<?>> allTypes(Class<?> type) {
+        Set<Class<?>> answer = new LinkedHashSet<>();
+        answer.add(type);
+        for (Class<?> i : type.getInterfaces()) {
+            answer.addAll(allTypes(i));
+        }
+        return answer;
     }
 
     /**
@@ -704,7 +746,12 @@ public final class ObjectHelper {
             }
         } else {
             if (!method.canAccess(instance)) {
-                method.setAccessible(true);
+                Method accessible = findAccessibleMethod(method, instance);
+                if (accessible != null) {
+                    method = accessible;
+                } else {
+                    method.setAccessible(true);
+                }
             }
         }
 
