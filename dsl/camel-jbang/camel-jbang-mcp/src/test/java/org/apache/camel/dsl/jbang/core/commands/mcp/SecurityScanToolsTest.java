@@ -954,6 +954,87 @@ class SecurityScanToolsTest {
     }
 
     @Test
+    void aUriThatAnEarlierStepBuildsIsChecked() {
+        // the toD has no scheme to look at: the finding is on the step that builds the uri
+        assertThat(scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    public void configure() {
+                        from("direct:a")
+                            .setHeader("q", simple("sql:select * from t where id = ${header.id}"))
+                            .setProperty("f").simple("file:out?fileName=${header.name}")
+                            .toD("${header.q}");
+                    }
+                }
+                """)).filteredOn(f -> f.category().equals("sql-injection") || f.category().equals("path-traversal"))
+                .extracting(SecurityScanTools.Finding::line).containsExactly(4, 5);
+        for (String eip : new String[] { "setBody", "setHeader", "setProperty", "setVariable", "transform" }) {
+            String name = eip.equals("setBody") || eip.equals("transform") ? "" : " name=\"q\"";
+            assertThat(scan("xml", """
+                    <route>
+                      <from uri="direct:a"/>
+                      <%1$s%2$s>
+                        <simple>sql:select * from t where id = :#${header.id}</simple>
+                      </%1$s>
+                      <toD uri="${header.q}"/>
+                    </route>
+                    """.formatted(eip, name))).as(eip).filteredOn(f -> f.category().equals("sql-injection")).hasSize(1);
+            assertThat(scan("yaml", """
+                    - route:
+                        from:
+                          uri: direct:a
+                          steps:
+                            - %s:
+                                expression:
+                                  simple: "direct:audit,sql:select * from t where id = ${header.id}"
+                            - recipientList:
+                                simple: "${header.q}"
+                    """.formatted(eip))).as(eip).filteredOn(f -> f.category().equals("sql-injection"))
+                    .singleElement().satisfies(f -> assertThat(f.line()).isEqualTo(7));
+        }
+        assertThat(scan("yaml", """
+                - route:
+                    from:
+                      uri: direct:a
+                      steps:
+                        - setHeaders:
+                            headers:
+                              - name: q
+                                groovy: "'sql:select * from t where id = ' + body"
+                              - name: f
+                                simple: "file:out?fileName=${header.name}"
+                """)).filteredOn(f -> f.category().equals("sql-injection") || f.category().equals("path-traversal"))
+                .extracting(SecurityScanTools.Finding::line).containsExactly(8, 10);
+    }
+
+    @Test
+    void aValueThatIsNotAUriWithDataOfTheMessageIsNotReported() {
+        for (String value : new String[] {
+                "simple: 'Read file: ${header.CamelFileName}'", "simple: 'The file:${header.CamelFileName} is read'",
+                "simple: 'sql:select * from t where id = :#id'", "constant: 'sql:select * from t where id = :#${body.id}'",
+                "simple: '{\"file\": \"${header.CamelFileName}\"}'" }) {
+            assertThat(scan("yaml", """
+                    - route:
+                        from:
+                          uri: direct:a
+                          steps:
+                            - setBody:
+                                %s
+                    """.formatted(value))).as(value)
+                    .noneMatch(f -> f.category().equals("sql-injection") || f.category().equals("path-traversal"));
+        }
+        assertThat(scan("java", """
+                public class MyRoute extends RouteBuilder {
+                    public void configure() {
+                        from("direct:a")
+                            .setBody(simple("Read file: ${header.CamelFileName}"))
+                            .setHeader("q", constant("sql:select * from t where id = :#${body.id}"))
+                            .to("direct:b");
+                    }
+                }
+                """)).noneMatch(f -> f.category().equals("sql-injection") || f.category().equals("path-traversal"));
+    }
+
+    @Test
     void theMessageBodyAsTheQueryIsAnSqlInjection() {
         assertThat(scan("yaml", """
                 - route:

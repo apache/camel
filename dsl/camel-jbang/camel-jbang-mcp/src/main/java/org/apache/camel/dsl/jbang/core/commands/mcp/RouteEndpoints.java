@@ -54,7 +54,7 @@ import org.yaml.snakeyaml.nodes.SequenceNode;
 record RouteEndpoints(List<Endpoint> endpoints, Set<Integer> unread) {
 
     /**
-     * An endpoint of a route.
+     * An endpoint of a route, or the uri of one that a step sets in the message for a later step.
      *
      * @param consumer whether it is the input of a route
      * @param dynamic  whether an expression makes the uri when the route runs: it may give several endpoints, and an
@@ -85,6 +85,16 @@ record RouteEndpoints(List<Endpoint> endpoints, Set<Integer> unread) {
     /** EIPs with a uri that is a simple expression. */
     private static final Set<String> DYNAMIC_EIPS = Set.of("toD", "wireTap");
     private static final Set<String> YAML_DYNAMIC_KEYS = Set.of("toD", "to-d", "wireTap", "wire-tap");
+    /** EIPs that set a value in the message, which can be the uri of a later toD or recipientList. */
+    private static final Set<String> VALUE_EIPS = Set.of("setBody", "setHeader", "setProperty", "setVariable", "transform");
+    private static final Set<String> YAML_VALUE_EIP_KEYS
+            = Set.of("setBody", "set-body", "setHeader", "set-header", "setHeaders", "set-headers", "setProperty",
+                    "set-property", "setVariable", "set-variable", "setVariables", "set-variables", "transform");
+    /**
+     * An sql or file uri in the value of such a step: at its start, in a list of uris or in a string of its code, as
+     * other text can have the word too, such as "Read file: ${header.CamelFileName}".
+     */
+    private static final Pattern URI_IN_VALUE = Pattern.compile("(?i)(^|[,'\"])\\s*(sql:|file:(?!\\s))");
     private static final Set<String> XML_ROUTE_ELEMENTS = Set.of("route", "rest", "routeConfiguration");
     /** A field or variable with a text: its name and the text. */
     private static final Pattern JAVA_CONSTANT = Pattern.compile("([\\w$]+)\\s*= \"([^\"]*)\"");
@@ -118,6 +128,9 @@ record RouteEndpoints(List<Endpoint> endpoints, Set<Integer> unread) {
             } else if (n.kind() == RouteNodes.Kind.EXPRESSION && n.text() != null && EXPRESSION_EIPS.contains(n.eip())
                     && !isConstantUri(n)) {
                 endpoints.add(new Endpoint(false, true, n.text(), n.line()));
+            } else if (n.kind() == RouteNodes.Kind.EXPRESSION && n.text() != null && VALUE_EIPS.contains(n.eip())
+                    && URI_IN_VALUE.matcher(n.text()).find()) {
+                endpoints.add(new Endpoint(false, !"constant".equals(n.language()), n.text(), n.line()));
             }
         }
         if (model.dsl() == RouteModel.Dsl.XML) {
@@ -257,6 +270,7 @@ record RouteEndpoints(List<Endpoint> endpoints, Set<Integer> unread) {
         private boolean rest;
         private final Set<Node> walked = new HashSet<>();
         private final Set<Node> expressions = new HashSet<>();
+        private final Set<Node> messageValues = new HashSet<>();
         private final Set<Node> values = new HashSet<>();
 
         /**
@@ -282,6 +296,8 @@ record RouteEndpoints(List<Endpoint> endpoints, Set<Integer> unread) {
                         read = endpoint(key, t.getValueNode());
                     } else if (YAML_EXPRESSION_KEYS.contains(key)) {
                         expression(t.getValueNode());
+                    } else if (YAML_VALUE_EIP_KEYS.contains(key)) {
+                        messageValue(t.getValueNode(), true);
                     } else if ("rest".equals(key)) {
                         rest = true;
                     }
@@ -325,6 +341,25 @@ record RouteEndpoints(List<Endpoint> endpoints, Set<Integer> unread) {
                 endpoints.add(new Endpoint(false, true, s.getValue(), line(s)));
             } else if (node instanceof MappingNode map) {
                 map.getValue().forEach(t -> expression(t.getValueNode()));
+            }
+        }
+
+        /** The uris under an EIP that sets a value in the message; one of the constant language is not dynamic. */
+        private void messageValue(Node node, boolean dynamic) {
+            if (!messageValues.add(node)) {
+                return;
+            }
+            if (node instanceof ScalarNode s) {
+                if (URI_IN_VALUE.matcher(s.getValue()).find()) {
+                    endpoints.add(new Endpoint(false, dynamic, s.getValue(), line(s)));
+                }
+            } else if (node instanceof SequenceNode seq) {
+                seq.getValue().forEach(n -> messageValue(n, dynamic));
+            } else if (node instanceof MappingNode map) {
+                for (NodeTuple t : map.getValue()) {
+                    boolean constant = t.getKeyNode() instanceof ScalarNode k && "constant".equals(k.getValue());
+                    messageValue(t.getValueNode(), dynamic && !constant);
+                }
             }
         }
 
