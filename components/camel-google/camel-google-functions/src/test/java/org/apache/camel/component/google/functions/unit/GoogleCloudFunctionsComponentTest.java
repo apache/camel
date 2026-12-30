@@ -212,7 +212,7 @@ public class GoogleCloudFunctionsComponentTest extends GoogleCloudFunctionsBaseT
                 .setUpdateTime(Timestamp.newBuilder().build()).setVersionId(-670497310)
                 .putAllLabels(new HashMap<String, String>())
                 .putAllEnvironmentVariables(new HashMap<String, String>())
-                .setNetwork("network1843485230").setMaxInstances(-330682013)
+                .setMaxInstances(-330682013)
                 .setVpcConnector("vpcConnector2101559652").setBuildId("buildId230943785").build();
         mockCloudFunctionsService.addResponse(expectedResponse);
         CloudFunctionName cfName = CloudFunctionName.of(project, location, functionName);
@@ -242,7 +242,7 @@ public class GoogleCloudFunctionsComponentTest extends GoogleCloudFunctionsBaseT
                 .setUpdateTime(Timestamp.newBuilder().build()).setVersionId(-670497310)
                 .putAllLabels(new HashMap<String, String>())
                 .putAllEnvironmentVariables(new HashMap<String, String>())
-                .setNetwork("network1843485230").setMaxInstances(-330682013)
+                .setMaxInstances(-330682013)
                 .setVpcConnector("vpcConnector2101559652").setBuildId("buildId230943785").build();
         mockCloudFunctionsService.addResponse(expectedResponse);
 
@@ -448,7 +448,7 @@ public class GoogleCloudFunctionsComponentTest extends GoogleCloudFunctionsBaseT
                 .setUpdateTime(Timestamp.newBuilder().build()).setVersionId(-670497310)
                 .putAllLabels(new HashMap<String, String>())
                 .putAllEnvironmentVariables(new HashMap<String, String>())
-                .setNetwork("network1843485230").setMaxInstances(-330682013)
+                .setMaxInstances(-330682013)
                 .setVpcConnector("vpcConnector2101559652").setBuildId("buildId230943785").build();
         Operation resultOperation = Operation.newBuilder().setName("createFunctionTest").setDone(true)
                 .setResponse(Any.pack(expectedResponse)).build();
@@ -476,7 +476,7 @@ public class GoogleCloudFunctionsComponentTest extends GoogleCloudFunctionsBaseT
                 .setUpdateTime(Timestamp.newBuilder().build()).setVersionId(-670497310)
                 .putAllLabels(new HashMap<String, String>())
                 .putAllEnvironmentVariables(new HashMap<String, String>())
-                .setNetwork("network1843485230").setMaxInstances(-330682013)
+                .setMaxInstances(-330682013)
                 .setVpcConnector("vpcConnector2101559652").setBuildId("buildId230943785").build();
         Operation resultOperation = Operation.newBuilder().setName("createFunctionTest").setDone(true)
                 .setResponse(Any.pack(expectedResponse)).build();
@@ -507,7 +507,7 @@ public class GoogleCloudFunctionsComponentTest extends GoogleCloudFunctionsBaseT
                 .setUpdateTime(Timestamp.newBuilder().build()).setVersionId(-670497310)
                 .putAllLabels(new HashMap<String, String>())
                 .putAllEnvironmentVariables(new HashMap<String, String>())
-                .setNetwork("network1843485230").setMaxInstances(-330682013)
+                .setMaxInstances(-330682013)
                 .setVpcConnector("vpcConnector2101559652").setBuildId("buildId230943785").build();
         Operation resultOperation = Operation.newBuilder().setName("updateFunctionTest").setDone(true)
                 .setResponse(Any.pack(expectedResponse)).build();
@@ -533,7 +533,7 @@ public class GoogleCloudFunctionsComponentTest extends GoogleCloudFunctionsBaseT
                 .setUpdateTime(Timestamp.newBuilder().build()).setVersionId(-670497310)
                 .putAllLabels(new HashMap<String, String>())
                 .putAllEnvironmentVariables(new HashMap<String, String>())
-                .setNetwork("network1843485230").setMaxInstances(-330682013)
+                .setMaxInstances(-330682013)
                 .setVpcConnector("vpcConnector2101559652").setBuildId("buildId230943785").build();
         Operation resultOperation = Operation.newBuilder().setName("updateFunctionTest").setDone(true)
                 .setResponse(Any.pack(expectedResponse)).build();
