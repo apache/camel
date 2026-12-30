@@ -105,6 +105,29 @@ class UpgradeCheckToolsTest {
     }
 
     @Test
+    void theFilterSearchesTheTextOfTheNotes() {
+        // a header of the project: only in the text of the note about the renamed headers
+        JsonObject answer = check("4.24.0", "CamelKafkaKey");
+        assertThat(notes(answer, "notes")).isNotEmpty()
+                .allSatisfy(n -> assertThat(n.getString("text")).containsIgnoringCase("CamelKafkaKey"))
+                .anySatisfy(n -> assertThat(n.getString("title")).contains("header names renamed"));
+
+        // what an AI agent looked for, in the text of the notes about Kafka and Camel itself
+        assertThat(notes(check("4.24.0", "kafka.KEY"), "notes")).isNotEmpty();
+        assertThat(notes(check("4.24.0", "regexTokenize"), "notes"))
+                .anySatisfy(n -> assertThat(n.getString("title")).contains("Tokenize"));
+        assertThat(notes(check("4.24.0", "tokenize regex"), "notes"))
+                .anySatisfy(n -> assertThat(n.getString("title")).contains("Tokenize"));
+
+        // the notes with the term in the title or the component are first
+        assertThat(notes(check("4.24.0", "camel-kafka"), "notes").get(0).getString("title")).contains("camel-kafka");
+
+        // an impact is not searched in the text
+        assertThat(notes(check("4.24.0", "breaking"), "notes"))
+                .allSatisfy(n -> assertThat(n.getString("impact")).isEqualTo("breaking"));
+    }
+
+    @Test
     void theDefaultTargetIsTheNewestKnownRelease() {
         String to = check(null, null).getString("to");
 
