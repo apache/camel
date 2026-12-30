@@ -16,6 +16,7 @@
  */
 package org.apache.camel.processor;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -48,9 +49,11 @@ public class SortProcessor<T> extends BaseProcessorSupport implements IdAware, R
         try {
             @SuppressWarnings("unchecked")
             List<T> list = expression.evaluate(exchange, List.class);
-            list.sort(comparator);
+            // sort a copy: the list may be immutable, or used elsewhere such as in a header or variable
+            List<T> sorted = new ArrayList<>(list);
+            sorted.sort(comparator);
 
-            exchange.getMessage().setBody(list);
+            exchange.getMessage().setBody(sorted);
         } catch (Exception e) {
             exchange.setException(e);
         }
