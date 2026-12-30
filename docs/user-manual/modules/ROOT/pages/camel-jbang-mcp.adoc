@@ -336,19 +336,24 @@ MCP clients that support prompts offer them as workflows to pick, such as `camel
 validated route), `camel_migrate_project` (a `pom.xml` to a migration plan) and `camel_diagnose_route` (a failing route
 to its cause). The six prompts are listed in <<_available_prompts>>.
 
-[summary="The server registers 88 tools: catalog and authoring, security, dependencies, migration and runtime tools; also resources and prompts",summary-hash=05a9f872]
+[summary="The server registers 89 tools: catalog and authoring, security, dependencies, migration and runtime tools; also resources and prompts",summary-hash=9d089aef]
 == Available Tools
 
-The server registers 88 tools: catalog and authoring tools for building routes, tools for security, dependencies and
+The server registers 89 tools: catalog and authoring tools for building routes, tools for security, dependencies and
 migration, and runtime tools that inspect and control the integrations running on the machine. It also has
 <<_available_resources,resources>> and <<_available_prompts,prompts>>.
 
-[summary="Table of every tool by group, what it does, and its readOnlyHint and destructiveHint, which clients and the security layer use",summary-hash=18b4afe8]
+[summary="Table of every tool by group, what it does, and its readOnlyHint and destructiveHint; the tools with idempotentHint, safe to call again",summary-hash=e5eec394]
 === All tools at a glance
 
 *Read-only* is the `readOnlyHint` of the tool and *Destructive* its `destructiveHint`. A client that honors them can
 ask before it runs a tool that changes something, and the <<_security_layer,security layer>> offers the tools by them.
 The sections below describe each tool.
+
+Six of the tools that change something also set `idempotentHint`: `camel_write_file`, `camel_save_project_summary`,
+`camel_runtime_route_control`, `camel_runtime_route_resume`, `camel_runtime_trace` and `camel_runtime_chaos_remove`. A
+second call with the same arguments leaves things as the first one did, so a client that got no answer can call them
+again. The other tools that change something do not set it: `camel_runtime_send`, for example, sends the message twice.
 
 [cols="2,4,1,1",options="header"]
 |===
@@ -1667,7 +1672,7 @@ calling a tool. All of them are read-only and answer JSON. `resources/list` list
 | The fake worlds of camel-test-dst by component, and the components with a consumer that have none yet.
 |===
 
-[summary="Prompts with arguments: camel_build_integration, migrate_project, security_review, diagnose_route, optimize_route and chaos_explore",summary-hash=b0471004]
+[summary="Prompts with arguments: camel_build_integration, migrate_project, security_review, diagnose_route, optimize_route and chaos_explore",summary-hash=c621044f]
 == Available Prompts
 
 Prompts are structured multi-step workflows that guide the LLM through orchestrating multiple tools in the correct
@@ -1688,7 +1693,7 @@ instructions and executes each step by calling the referenced tools.
   YAML DSL schema, run a security review, and present the final result with explanations and run instructions.
 
 | `camel_migrate_project`
-| `pomContent` (required), `targetVersion` (optional)
+| `pomContent` (optional), `targetVersion` (optional)
 | Guided workflow to migrate a Camel project to a newer version. Walks through six steps: analyze the project's
   `pom.xml`, determine the target version, get the replatforming guidance for WildFly/Karaf, get
   OpenRewrite migration recipes with the Java version check, search migration guides for breaking changes per component, and produce a
