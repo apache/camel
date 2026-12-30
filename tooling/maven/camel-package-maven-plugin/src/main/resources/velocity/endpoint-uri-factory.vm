@@ -62,14 +62,19 @@ public class ${className} extends ${psn} implements EndpointUriFactory {
 #end
 
 #set( $expressionProps = $mojo.newTreeSet() )
+#set( $producerExpressionProps = $mojo.newTreeSet() )
 #set( $expressionPath = false )
 ## an Expression or Predicate option is a reference to a bean, and not text that is evaluated
 #foreach( $opt in $model.endpointOptions )
     #if ( $opt.supportSimpleExpression && $opt.javaType != "org.apache.camel.Expression" && $opt.javaType != "org.apache.camel.Predicate" )
         #if ( $opt.multiValue )
-            #set( $foo = $expressionProps.add( $opt.prefix ) )
+            #set( $expressionName = $opt.prefix )
         #else
-            #set( $foo = $expressionProps.add( $opt.name ) )
+            #set( $expressionName = $opt.name )
+        #end
+        #set( $foo = $expressionProps.add( $expressionName ) )
+        #if ( $opt.simpleExpressionProducerOnly )
+            #set( $foo = $producerExpressionProps.add( $expressionName ) )
         #end
         #if ( $opt.kind == "path" )
             #set( $expressionPath = true )
@@ -81,6 +86,9 @@ public class ${className} extends ${psn} implements EndpointUriFactory {
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
 #if ( !$expressionProps.empty )
     private static final Set<String> EXPRESSION_PROPERTY_NAMES;
+#end
+#if ( !$producerExpressionProps.empty )
+    private static final Set<String> PRODUCER_EXPRESSION_PROPERTY_NAMES;
 #end
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
@@ -142,6 +150,13 @@ public class ${className} extends ${psn} implements EndpointUriFactory {
         expressionProps.add("${prop}");
     #end
         EXPRESSION_PROPERTY_NAMES = Collections.unmodifiableSet(expressionProps);
+#end
+#if ( !$producerExpressionProps.empty )
+        Set<String> producerExpressionProps = new HashSet<>(${producerExpressionProps.size()});
+    #foreach ( $prop in $producerExpressionProps )
+        producerExpressionProps.add("${prop}");
+    #end
+        PRODUCER_EXPRESSION_PROPERTY_NAMES = Collections.unmodifiableSet(producerExpressionProps);
 #end
 #if ( $prefixes.isEmpty() )
         MULTI_VALUE_PREFIXES = Collections.emptyMap();
@@ -210,6 +225,13 @@ public class ${className} extends ${psn} implements EndpointUriFactory {
     @Override
     public Set<String> expressionPropertyNames() {
         return EXPRESSION_PROPERTY_NAMES;
+    }
+
+#end
+#if ( !$producerExpressionProps.empty )
+    @Override
+    public Set<String> producerExpressionPropertyNames() {
+        return PRODUCER_EXPRESSION_PROPERTY_NAMES;
     }
 
 #end
