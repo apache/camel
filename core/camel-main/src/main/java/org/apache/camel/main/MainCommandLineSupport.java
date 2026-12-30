@@ -204,10 +204,19 @@ public abstract class MainCommandLineSupport extends MainSupport {
             String arg = args.removeFirst();
 
             boolean handled = false;
+            // an exact name goes first, as -pro is also the start of -propertiesLocation
             for (Option option : options) {
-                if (option.processOption(arg, args)) {
-                    handled = true;
+                if (arg.equalsIgnoreCase(option.getAbbreviation()) || arg.equalsIgnoreCase(option.getFullName())) {
+                    handled = option.processOption(arg, args);
                     break;
+                }
+            }
+            if (!handled) {
+                for (Option option : options) {
+                    if (option.processOption(arg, args)) {
+                        handled = true;
+                        break;
+                    }
                 }
             }
             if (!handled) {
@@ -306,7 +315,7 @@ public abstract class MainCommandLineSupport extends MainSupport {
         }
 
         public boolean processOption(String arg, LinkedList<String> remainingArgs) {
-            if (arg.equalsIgnoreCase(abbreviation) || fullName.startsWith(arg)) {
+            if (arg.equalsIgnoreCase(abbreviation) || arg.equalsIgnoreCase(fullName) || fullName.startsWith(arg)) {
                 doProcess(arg, remainingArgs);
                 return true;
             }

@@ -64,4 +64,23 @@ public class MainSupportCommandLineTest {
         final int ret = Assertions.assertDoesNotThrow(() -> my.run(new String[] { "-h" }));
         Assertions.assertEquals(0, ret, "The code should return 0 when -h is requested");
     }
+
+    @Test
+    public void testProfileAndPropertiesLocation() {
+        MyMainSupport my = new MyMainSupport();
+        // -pro is also the start of -propertiesLocation
+        my.parseArguments(new String[] { "-pro", "dev" });
+        Assertions.assertEquals("dev", my.configure().getProfile());
+        Assertions.assertNull(my.getPropertyPlaceholderLocations());
+
+        my = new MyMainSupport();
+        my.parseArguments(new String[] { "-profile", "test", "-pl", "classpath:a.properties" });
+        Assertions.assertEquals("test", my.configure().getProfile());
+        Assertions.assertEquals("classpath:a.properties", my.getPropertyPlaceholderLocations());
+
+        // the start of a name still works
+        my = new MyMainSupport();
+        my.parseArguments(new String[] { "-prop", "classpath:b.properties" });
+        Assertions.assertEquals("classpath:b.properties", my.getPropertyPlaceholderLocations());
+    }
 }
