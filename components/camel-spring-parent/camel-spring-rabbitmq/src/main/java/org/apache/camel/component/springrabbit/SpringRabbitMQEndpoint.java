@@ -365,8 +365,9 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
                 }
             }
             if (!known) {
-                LOG.warn("Unknown arg '{}' on endpoint {} will be ignored. Valid prefixes are: {}",
-                        key, this, String.join(", ", VALID_ARG_PREFIXES));
+                LOG.warn(
+                        "Unknown key '{}' in the args option (arg.{} in the endpoint URI) on endpoint {} is ignored. The keys start with: {}",
+                        key, key, this, String.join(", ", VALID_ARG_PREFIXES));
             }
         }
     }
@@ -375,9 +376,9 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
         ConnectionFactory cf = getConnectionFactory();
         if (cf == null) {
             throw new IllegalArgumentException(
-                    "ConnectionFactory must be configured on the spring-rabbitmq endpoint"
-                                               + " (set the connectionFactory option or register a single"
-                                               + " org.springframework.amqp.rabbit.connection.ConnectionFactory bean for autowiring)");
+                    "No ConnectionFactory on " + this + ": set the connectionFactory option on the spring-rabbitmq component"
+                                               + " or endpoint, or bind a single " + ConnectionFactory.class.getName()
+                                               + " in the registry for autowiring");
         }
         return cf;
     }
@@ -917,7 +918,6 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
-        requireConnectionFactory();
         AbstractMessageListenerContainer listenerContainer = createMessageListenerContainer();
         SpringRabbitMQConsumer consumer = new SpringRabbitMQConsumer(this, processor, listenerContainer);
         configureConsumer(consumer);
@@ -926,7 +926,6 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
 
     @Override
     public PollingConsumer createPollingConsumer() throws Exception {
-        requireConnectionFactory();
         SpringRabbitPollingConsumer answer = new SpringRabbitPollingConsumer(this, createInOnlyTemplate());
         configurePollingConsumer(answer);
         return answer;

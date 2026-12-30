@@ -19,6 +19,9 @@ package org.apache.camel.component.springrabbit;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import org.apache.camel.CamelContext;
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
@@ -72,29 +75,61 @@ class SpringRabbitMQValidationTest extends CamelTestSupport {
 
         assertThatThrownBy(endpoint::createProducer)
                 .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("spring-rabbitmq://orders")
                 .hasMessageContaining("connectionFactory")
+                .hasMessageContaining("spring-rabbitmq component or endpoint")
                 .hasMessageContaining("autowiring");
         assertThatThrownBy(() -> endpoint.createConsumer(exchange -> {
         }))
                 .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("spring-rabbitmq://orders")
                 .hasMessageContaining("connectionFactory")
+                .hasMessageContaining("spring-rabbitmq component or endpoint")
                 .hasMessageContaining("autowiring");
         assertThatThrownBy(endpoint::createPollingConsumer)
                 .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("spring-rabbitmq://orders")
                 .hasMessageContaining("connectionFactory")
+                .hasMessageContaining("spring-rabbitmq component or endpoint")
                 .hasMessageContaining("autowiring");
         assertThatThrownBy(endpoint::createInOnlyTemplate)
                 .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("spring-rabbitmq://orders")
                 .hasMessageContaining("connectionFactory")
+                .hasMessageContaining("spring-rabbitmq component or endpoint")
                 .hasMessageContaining("autowiring");
         assertThatThrownBy(endpoint::createInOutTemplate)
                 .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("spring-rabbitmq://orders")
                 .hasMessageContaining("connectionFactory")
+                .hasMessageContaining("spring-rabbitmq component or endpoint")
                 .hasMessageContaining("autowiring");
         assertThatThrownBy(endpoint::createMessageListenerContainer)
                 .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("spring-rabbitmq://orders")
                 .hasMessageContaining("connectionFactory")
+                .hasMessageContaining("spring-rabbitmq component or endpoint")
                 .hasMessageContaining("autowiring");
+    }
+
+    @Test
+    void producerRouteWithoutConnectionFactoryFailsAtStart() throws Exception {
+        try (CamelContext routeContext = new DefaultCamelContext()) {
+            routeContext.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:start").to("spring-rabbitmq:orders");
+                }
+            });
+
+            assertThatThrownBy(routeContext::start)
+                    .hasRootCauseInstanceOf(IllegalArgumentException.class)
+                    .rootCause()
+                    .hasMessageContaining("spring-rabbitmq://orders")
+                    .hasMessageContaining("connectionFactory")
+                    .hasMessageContaining("spring-rabbitmq component or endpoint")
+                    .hasMessageContaining("autowiring");
+        }
     }
 
     @Test
@@ -106,7 +141,8 @@ class SpringRabbitMQValidationTest extends CamelTestSupport {
                 .first()
                 .extracting(e -> e.getMessage().getFormattedMessage())
                 .asString()
-                .contains("foo.bar")
+                .contains("'foo.bar'")
+                .contains("arg.foo.bar")
                 .contains("consumer.")
                 .contains("exchange.")
                 .contains("queue.")
