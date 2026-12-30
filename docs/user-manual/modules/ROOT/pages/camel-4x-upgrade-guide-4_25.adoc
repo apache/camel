@@ -6168,8 +6168,8 @@ which caused the buffered messages to be discarded.
 [.upgrade-impact-behavior]#Behavior change#
 
 With `multipleConsumers=true` (even with a single consumer), a multicast copy that still has an exception when the
-consumer finishes is now reported to that consumer's `ExceptionHandler`. Previously, the multicast had no aggregation
-strategy, so the original exchange never received the copy's exception and the consumer's `ExceptionHandler` was not
+consumer finishes is now reported to that consumer's `ExceptionHandler`. The multicast has no aggregation strategy, so
+previously the original exchange never received the copy's exception and the consumer's `ExceptionHandler` was not
 called.
 
 This changes the runtime behavior in three cases:
