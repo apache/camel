@@ -367,7 +367,8 @@ public class RuntimeTools {
     // one tool for the four commands, and the hint is per tool: destructive because stop and suspend take the route's
     // consumer offline; camel_runtime_route_resume has the two commands that do not
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
-    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = true, openWorldHint = false),
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = true, idempotentHint = true,
+                                          openWorldHint = false),
           description = "Control a route: start, stop, suspend, or resume it.")
     public JsonObject camel_runtime_route_control(
             @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,

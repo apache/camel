@@ -137,11 +137,13 @@ class McpToolHintsTest {
 
     /**
      * Safe to retry: a second call with the same arguments leaves things as the first one did, so a client that got no
-     * answer can call again. Not here on purpose: camel_runtime_route_control, as a stop sent again undoes a start made
-     * in between, and camel_runtime_chaos_clear, as with reset=true it drops what the report counted since.
+     * answer can call again. The one exception is camel_write_file with content it refuses: from the third time it
+     * makes the fixes it gave and writes the file (CAMEL-26758). Not here on purpose: camel_runtime_chaos_clear, as
+     * with reset=true it drops what the report counted since.
      */
     private static final Set<String> IDEMPOTENT = Set.of(
             "camel_runtime_chaos_remove",
+            "camel_runtime_route_control",
             "camel_runtime_route_resume",
             "camel_runtime_trace",
             "camel_save_project_summary",
