@@ -364,6 +364,9 @@ public class DefaultDumpRoutesStrategy extends ServiceSupport implements DumpRou
                 jo.put("scheme", ep.scheme());
                 jo.put("direction", ep.direction());
                 jo.put("routeId", ep.routeId());
+                if (ep.description() != null) {
+                    jo.put("description", ep.description());
+                }
                 extArr.add(jo);
             }
             root.put("externalEndpoints", extArr);

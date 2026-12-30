@@ -122,10 +122,7 @@ public final class TopologyHelper {
             node.fromScheme = scheme;
             node.nodeType = "in".equals(direction) ? "external-in" : "external-out";
 
-            // Extract context-path from URI for use as description
-            int colonIdx = uri.indexOf(':');
-            node.description = colonIdx > 0 ? uri.substring(colonIdx + 1) : uri;
-
+            node.description = eo.getString("description");
             node.exchangesTotal = eo.getLongOrDefault("exchangesTotal", 0);
             node.exchangesFailed = eo.getLongOrDefault("exchangesFailed", 0);
 
