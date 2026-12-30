@@ -86,7 +86,7 @@ creates, the component uses it, and no configuration is needed. With several, se
 `camel.component.sjms2.connection-factory = #myFactory`, or `connectionFactory=#myFactory` on the endpoint.
 The producer opens a connection for each message it sends, so use a pooling `ConnectionFactory`.
 
-[summary="CamelJmsDestinationName header overrides the endpoint destination, set by a bean, examples in Java, XML and YAML; the producer removes the header",summary-hash=4c21dbbc]
+[summary="CamelJmsDestinationName header overrides the endpoint destination, set by a bean, examples in Java, XML and YAML; the producer removes the header",summary-hash=5781179f]
 === Reuse endpoint and send to different destinations computed at runtime
 
 If you need to send messages to a lot of different JMS destinations, it
@@ -157,7 +157,7 @@ setting the `CamelJmsDestinationName` header as follows:
 ----
 public void setJmsHeader(Exchange exchange) {
    String id = ....
-   exchange.getIn().setHeader("CamelJmsDestinationName", "order:" + id");
+   exchange.getIn().setHeader("CamelJmsDestinationName", "order:" + id);
 }
 ----
 

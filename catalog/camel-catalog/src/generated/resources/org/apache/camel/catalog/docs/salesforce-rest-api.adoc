@@ -839,7 +839,7 @@ final String firstId = succeeded.get(0).getObject().getId();
 ----
 
 [[composite-batch]]
-[summary="composite-batch: up to 25 sub-requests in one SObjectBatch; ordered SObjectBatchResponse, hasErrors, results as Map; Java example",summary-hash=0955cb42]
+[summary="composite-batch: up to 25 sub-requests in one SObjectBatch; ordered SObjectBatchResponse, hasErrors, results as Map; Java example",summary-hash=00792823]
 == Composite Batch
 
 `composite-batch`
@@ -871,7 +871,7 @@ Let's look at an example:
 ._Java-only: uses `SObjectBatch` builders and ProducerTemplate_
 [source,java]
 ----
-final String acountId = ...
+final String accountId = ...
 final SObjectBatch batch = new SObjectBatch("53.0");
 
 final Account updates = new Account();

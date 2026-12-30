@@ -85,7 +85,7 @@ discarded too. The MINA consumer closes the connection, and a MINA producer fail
 handler before it closes the connection. The Netty decoder counts a first end byte that arrives without the second, so a
 message of exactly the limit can fail: set the limit with some margin over the largest message you expect.
 
-[summary="Spring XML mina:tcp endpoint with sync=true and codec=#hl7codec, HL7MLLPCodec bean with charset and maxFrameLength, POJO service route",summary-hash=cd811a7d]
+[summary="Spring XML mina:tcp endpoint with sync=true and codec=#hl7codec, HL7MLLPCodec bean with charset and maxFrameLength, POJO service route",summary-hash=0c535edf]
 === Exposing an HL7 listener using Mina
 
 In the Spring XML file, we configure a mina endpoint to listen for HL7
@@ -160,9 +160,10 @@ public class PatientLookupService {
         String patientId = qrd.getWhoSubjectFilter(0).getIDNumber().getValue();
 
         // find patient data based on the patient id and create a HL7 model object with the response
-        Message response = ... create and set response data
-        return response
+        Message response = ... // create and set response data
+        return response;
     }
+}
 ----
 
 [summary="netty:tcp endpoint with encoders and decoders, HL7MLLPNettyEncoderFactory and HL7MLLPNettyDecoderFactory beans, maxFrameLength",summary-hash=22799e40]

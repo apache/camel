@@ -86,7 +86,7 @@ sec-level1 = zone1:readonly:*
 ----
 
 [[ShiroSecurity-InstantiatingaShiroSecurityPolicyObject]]
-[summary="Java: new ShiroSecurityPolicy with iniResourcePath classpath:shiro.ini, passPhrase byte array and a list of WildcardPermission",summary-hash=77aaf44d]
+[summary="Java: new ShiroSecurityPolicy with iniResourcePath classpath:shiro.ini, passPhrase byte array and a list of WildcardPermission",summary-hash=d5c5fc99]
 === Instantiating a ShiroSecurityPolicy Object
 
 A ShiroSecurityPolicy object is instantiated as follows
@@ -94,13 +94,13 @@ A ShiroSecurityPolicy object is instantiated as follows
 ._Java-only: Java class instantiation and configuration_
 [source,java]
 ----
-        private final String iniResourcePath = "classpath:shiro.ini";
-        private final byte[] passPhrase = {
+        final String iniResourcePath = "classpath:shiro.ini";
+        final byte[] passPhrase = {
             (byte) 0x08, (byte) 0x09, (byte) 0x0A, (byte) 0x0B,
             (byte) 0x0C, (byte) 0x0D, (byte) 0x0E, (byte) 0x0F,
             (byte) 0x10, (byte) 0x11, (byte) 0x12, (byte) 0x13,
             (byte) 0x14, (byte) 0x15, (byte) 0x16, (byte) 0x17};
-        List<permission> permissionsList = new ArrayList<permission>();
+        List<Permission> permissionsList = new ArrayList<>();
         Permission permission = new WildcardPermission("zone1:readwrite:*");
         permissionsList.add(permission);
 

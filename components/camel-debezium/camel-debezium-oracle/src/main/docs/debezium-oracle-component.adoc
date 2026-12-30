@@ -119,7 +119,7 @@ xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not ap
 [summary="A consumer route that logs Debezium events and their headers",summary-hash=e3b0c442]
 == Examples
 
-[summary="Route logging the body and CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before headers; Java, XML, YAML; Struct to Map; Schema",summary-hash=b673c145]
+[summary="Route logging the body and CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before headers; Java, XML, YAML; Struct to Map; Schema",summary-hash=48972fdc]
 === Consuming events
 
 Here is a basic route that you can use to listen to Debezium events from oracle connector.
@@ -199,7 +199,7 @@ If you choose not to convert your body to `Map`, you can obtain the schema infor
 ._Java-only: accessing the Struct schema from a processor_
 [source,java]
 ----
-from("debezium-oracle:[name]?[options]])
+from("debezium-oracle:dbz-test")
     .process(exchange -> {
         final Struct bodyValue = exchange.getIn().getBody(Struct.class);
         final Schema schemaValue = bodyValue.schema();

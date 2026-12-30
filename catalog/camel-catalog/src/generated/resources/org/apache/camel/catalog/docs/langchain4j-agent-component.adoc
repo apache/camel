@@ -543,14 +543,14 @@ YAML::
 ----
 ====
 
-[summary="AgentWithMemory with a MessageWindowChatMemory ChatMemoryProvider and persistent store; camel-langchain4j-agent-api dependency",summary-hash=9422599b]
+[summary="AgentWithMemory with a MessageWindowChatMemory ChatMemoryProvider and persistent store; camel-langchain4j-agent-api dependency",summary-hash=5e813d1e]
 ==== Creating an Agent with Memory
 
 ._Java-only: LangChain4j `ChatMemoryProvider` and `AgentConfiguration` setup_
 [source, java]
 ----
 // Create chat model (same as above)
-ChatModel chatModel = OpenAiChatModel.builder()...
+ChatModel chatModel = ...
 
 // Create memory provider
 ChatMemoryProvider memoryProvider = memoryId -> MessageWindowChatMemory.builder()

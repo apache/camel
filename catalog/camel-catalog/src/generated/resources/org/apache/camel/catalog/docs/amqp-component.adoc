@@ -29,11 +29,10 @@ for this component:
 </dependency>
 ----
 
-[summary="amqp:[queue:|topic:]destinationName URI with an AMQP 1.0 address; no exchange or routing key (use spring-rabbitmq); options and headers",summary-hash=c303edf8]
+[summary="amqp:[queue:|topic:]destinationName URI with an AMQP 1.0 address; no exchange or routing key (use spring-rabbitmq); options and headers",summary-hash=1a6c4504]
 == URI format
 
-._Java-only: URI format syntax_
-[source,java]
+[source,text]
 ----
 amqp:[queue:|topic:]destinationName[?options]
 ----

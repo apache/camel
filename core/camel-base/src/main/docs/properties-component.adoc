@@ -22,7 +22,7 @@ See xref:others:main.adoc#_where_properties_are_loaded_from[Where properties are
 locations and how to change them.
 
 
-[summary="pc.setLocation with comma-separated locations; mark a location optional with ;optional=true so a missing file is ignored",summary-hash=cc236352]
+[summary="pc.setLocation with comma-separated locations; mark a location optional with ;optional=true so a missing file is ignored",summary-hash=d9d5d091]
 == Defining location of properties files
 
 The properties component needs to know the location(s) where to resolve the properties.
@@ -39,7 +39,7 @@ You can mark a location to be optional, which means that Camel will ignore the l
 [source,java]
 ----
 pc.setLocations(
-    "com/mycompany/override.properties;optional=true"
+    "com/mycompany/override.properties;optional=true",
     "com/mycompany/defaults.properties");
 ----
 

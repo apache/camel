@@ -241,7 +241,7 @@ steps:
 
 For specialized vector workloads, you can also use `camel-qdrant`, `camel-weaviate`, `camel-milvus`, or `camel-pinecone`:
 
-[summary="CamelOpenAIReferenceEmbedding gives cosine similarity in CamelOpenAISimilarityScore; SimilarityUtils cosineSimilarity, euclideanDistance",summary-hash=546c61ef]
+[summary="CamelOpenAIReferenceEmbedding gives cosine similarity in CamelOpenAISimilarityScore; SimilarityUtils cosineSimilarity, euclideanDistance",summary-hash=b8bdc405]
 === Similarity Calculation
 
 The component can automatically calculate cosine similarity when a reference embedding is provided:
@@ -249,7 +249,7 @@ The component can automatically calculate cosine similarity when a reference emb
 ._Java-only: uses `List<Float>` variable for reference embedding_
 [source,java]
 ----
-List<Float> referenceEmbedding = /* previously computed embedding */;
+List<Float> referenceEmbedding = ... // previously computed embedding
 
 from("direct:compare")
     .setBody(constant("New text to compare"))
@@ -819,7 +819,7 @@ The generated audio is fully buffered into a `byte[]` in memory. This is fine fo
 
 The `image-generation` operation creates images from a text prompt using OpenAI's `POST /v1/images/generations` endpoint. The message body is the prompt, and the produced body is the generated image as a `byte[]` together with a `Content-Type` header, so the result chains straight into `file:`, object storage, or messaging endpoints.
 
-[summary="Java, XML and YAML example with imageModel=gpt-image-1 and imageSize; imagePrompt option or CamelOpenAIImagePrompt header override the body",summary-hash=48c8d3ca]
+[summary="Java, XML and YAML example with imageModel=gpt-image-1 and imageSize; imagePrompt option or CamelOpenAIImagePrompt header override the body",summary-hash=c5e1852a]
 === Basic Image Generation
 
 [tabs]
@@ -865,7 +865,7 @@ YAML::
 
 The prompt can also come from the `imagePrompt` endpoint option or the `CamelOpenAIImagePrompt` header, which take precedence over the message body. That is useful when the body is already carrying something else, or when the prompt is a fixed part of the route.
 
-[summary="Table of imageModel, imageSize, imageQuality, imageCount, imageBackground, imageOutputFormat and more; leave imageResponseFormat unset against OpenAI",summary-hash=dbfafd7c]
+[summary="Table of imageModel, imageSize, imageQuality, imageCount, imageBackground, imageOutputFormat and more; leave imageResponseFormat unset against OpenAI",summary-hash=5bb6b89d]
 === Image Generation Parameters
 
 [cols="1,1,3"]
@@ -890,7 +890,7 @@ The prompt can also come from the `imagePrompt` endpoint option or the `CamelOpe
 Leave `imageResponseFormat` unset against OpenAI. The GPT image models always return base64 and reject the parameter, and as of August 2026 the OpenAI images endpoint rejects it for every model with `Unknown parameter: 'response_format'` — the DALL-E models that used to accept it are no longer offered. The option is only sent when you set it explicitly, so routes are unaffected by default; it remains available for OpenAI-compatible providers that still implement the older images API, where `url` is often the default.
 ====
 
-[summary="image-edit via /v1/images/edits: image body or List of up to 16, prompt from CamelOpenAIImagePrompt, mask in CamelOpenAIImageMask, imageInputFidelity",summary-hash=aa397ddd]
+[summary="image-edit via /v1/images/edits: image body or List of up to 16, prompt from CamelOpenAIImagePrompt, mask in CamelOpenAIImageMask, imageInputFidelity",summary-hash=f1a60a07]
 === Image Edit
 
 The `image-edit` operation edits an existing image using OpenAI's `POST /v1/images/edits` endpoint. The message body carries the image, so the prompt must come from the `imagePrompt` endpoint option or the `CamelOpenAIImagePrompt` header.

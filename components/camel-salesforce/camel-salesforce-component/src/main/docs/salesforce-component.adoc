@@ -147,7 +147,7 @@ Only producers support it: the `subscribe` and `pubSubSubscribe` consumers fail 
 [summary="Consumer and producer URI format, and operation parameters supplied as CamelSalesforce message headers",summary-hash=e3b0c442]
 === General Usage
 
-[summary="salesforce:subscribe:topic for consumers, salesforce:operationName for producers; upsertSObject with sObjectIdName example",summary-hash=78927817]
+[summary="salesforce:subscribe:topic for consumers, salesforce:operationName for producers; upsertSObject with sObjectIdName example",summary-hash=e02bf847]
 ==== URI format
 
 When used as a consumer, receiving streaming events, the URI scheme is:
@@ -170,7 +170,7 @@ The request message body should be an SObject DTO generated using the maven plug
 ._Java-only: endpoint URI snippet_
 [source,java]
 ----
-...to("salesforce:upsertSObject?sObjectIdName=Name")...
+.to("salesforce:upsertSObject?sObjectIdName=Name")
 ----
 
 [summary="sObjectQuery, apexUrl and other parameters as headers; since 4.21 named CamelSalesforceSObjectQuery etc.; SalesforceEndpointConfig constants",summary-hash=f062fda6]

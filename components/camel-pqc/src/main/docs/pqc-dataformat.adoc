@@ -488,12 +488,12 @@ from("file:large-files?noop=true")
     .to("file:encrypted");
 ----
 
-[summary="JUnit round-trip test: Bouncy Castle providers, ML-KEM-512 KeyPair, marshal to mock:encrypted and unmarshal to mock:decrypted",summary-hash=22318b68]
+[summary="JUnit round-trip test: Bouncy Castle providers, ML-KEM-512 KeyPair, marshal to mock:encrypted and unmarshal to mock:decrypted",summary-hash=da5610ed]
 == Testing
 
 Example test demonstrating round-trip encryption/decryption:
 
-._Java-only: JUnit 5 test for PQC DataFormat round-trip encryption_
+._Java-only: JUnit test for PQC DataFormat round-trip encryption_
 [source,java]
 ----
 @Test
@@ -513,11 +513,25 @@ void testPQCDataFormatRoundTrip() throws Exception {
     pqcFormat.setKeyEncapsulationAlgorithm("MLKEM");
     pqcFormat.setSymmetricKeyAlgorithm("AES");
 
-    from("direct:start")
-        .marshal(pqcFormat)
-        .to("mock:encrypted")
-        .unmarshal(pqcFormat)
-        .to("mock:decrypted");
+    context.addRoutes(new RouteBuilder() {
+        @Override
+        public void configure() {
+            from("direct:start")
+                .marshal(pqcFormat)
+                .to("mock:encrypted")
+                .unmarshal(pqcFormat)
+                .to("mock:decrypted");
+        }
+    });
+
+    MockEndpoint mock = getMockEndpoint("mock:decrypted");
+    mock.expectedMessageCount(1);
+    mock.message(0).body(String.class).isEqualTo("Hello World");
+
+    template.sendBody("direct:start", "Hello World");
+
+    mock.assertIsSatisfied();
+}
 ----
 
 [summary="Fixes for missing KeyPair IllegalStateException, NoSuchAlgorithmException, failed decryption and OutOfMemoryError with large files",summary-hash=7baeca5b]

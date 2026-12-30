@@ -373,7 +373,7 @@ public void process(Exchange exchange) throws Exception {
 }
 ----
 
-[summary="A @WithSpan method nests under the bean processor span with .bean(), but under the endpoint span with to(bean:); Java, XML, YAML",summary-hash=dba6bd00]
+[summary="A @WithSpan method nests under the bean processor span with .bean(), but under the endpoint span with to(bean:); Java, XML, YAML",summary-hash=3ee53995]
 ==== Custom spans or third party spans hierarchy
 
 In complex integrations it is advisable to have third party dependencies or add custom spans at a Processor level in order to get advanced telemetry information. When these spans are added at Processor level, then, you can expect the span to be nested under the specific core Processor. For example:
@@ -382,8 +382,8 @@ In complex integrations it is advisable to have third party dependencies or add 
 [source,java]
 ----
     from("direct:start")
-            .bean(MyBean.class)
-...
+            .bean(MyBean.class);
+
     class MyBean {
         @WithSpan
         public void myLogic() {

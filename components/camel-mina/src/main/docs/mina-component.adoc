@@ -217,7 +217,7 @@ String response = (String)template.requestBody("mina:tcp://localhost:" + port2 +
 assertEquals("Bye World", response);
 ----
 
-[summary="TCP server on port 5555 with textline that calls the myTCPOrderHandler bean for the reply; Java, XML, YAML and the handler method",summary-hash=fdc4d497]
+[summary="TCP server on port 5555 with textline that calls the myTCPOrderHandler bean for the reply; Java, XML, YAML and the handler method",summary-hash=91cec5f2]
 === Example with Spring DSL
 
 Spring DSL can also be used for xref:mina-component.adoc[MINA].
@@ -268,7 +268,7 @@ could be implemented as follows:
 ----
     public String handleOrder(String payload) {
         ...
-        return "Order: OK"
+        return "Order: OK";
    }
 ----
 
