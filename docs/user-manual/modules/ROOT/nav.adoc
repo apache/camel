@@ -39,6 +39,7 @@
 ** xref:route-configuration.adoc[RouteConfiguration]
 ** xref:route-group.adoc[RouteGroup]
 ** xref:oncompletion.adoc[OnCompletion]
+** xref:scheduled-polling.adoc[Scheduled Polling]
 ** xref:route-diagram.adoc[Visual Route Diagrams]
 * xref:rest-dsl.adoc[REST APIs]
 ** xref:rest-dsl-binding.adoc[Rest DSL binding]
