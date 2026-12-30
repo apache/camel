@@ -89,7 +89,7 @@ YAML::
 ----
 ====
 
-[summary="A Simple placeholder in to does not work, Camel logs a WARN; use toD or recipientList with simple, e.g. a freemarker template from a header",summary-hash=4892a03a]
+[summary="A Simple placeholder in to does not work, Camel logs a WARN; use toD or recipientList with simple, e.g. a freemarker template from a header",summary-hash=1e2286ba]
 == How to use a dynamic URI in to
 
 A dynamic URI is an endpoint URI that varies depending on inflight
@@ -130,8 +130,8 @@ XML::
 ----
 
 YAML::
-+
 // yaml-validator: skip
++
 [source,yaml]
 ----
 - route:

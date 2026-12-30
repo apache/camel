@@ -22,7 +22,7 @@ When a message is *not* valid then a `PredicateValidationException` is thrown.
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="validate the body with a regex and a header with isGreaterThan or simple; Java, XML, YAML; PredicateValidationException when invalid",summary-hash=1860efa4]
+[summary="validate the body with a regex and a header with isGreaterThan or simple; Java, XML, YAML; PredicateValidationException when invalid",summary-hash=2ad70087]
 == Using Validate EIP
 
 The route below will read the file contents and validate the message body against a regular expression.
@@ -35,7 +35,7 @@ Java::
 ----
 from("file:inbox")
   .validate(bodyAs(String.class).regex("^\\w{10}\\,\\d{2}\\,\\w{24}$"))
-  .to("bean:myServiceBean.processLine");
+  .to("bean:myServiceBean?method=processLine");
 ----
 
 XML::
@@ -80,7 +80,7 @@ Java::
 ----
 from("file:inbox")
   .validate(header("bar").isGreaterThan(100))
-  .to("bean:myServiceBean.processLine");
+  .to("bean:myServiceBean?method=processLine");
 ----
 +
 You can also use `validate` together with the xref:components:languages:simple-language.adoc[Simple] language.
@@ -89,7 +89,7 @@ You can also use `validate` together with the xref:components:languages:simple-l
 ----
 from("file:inbox")
   .validate(simple("${header.bar} > 100"))
-  .to("bean:myServiceBean.processLine");
+  .to("bean:myServiceBean?method=processLine");
 ----
 
 XML::
@@ -118,6 +118,6 @@ YAML::
               simple:
                 expression: "${header.bar} > 100"
         - to:
-            uri: bean:myServiceBean.processLine
+            uri: bean:myServiceBean?method=processLine
 ----
 ====

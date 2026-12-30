@@ -10,7 +10,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-checkAccountHolder"
+      to:
+        uri: "direct:post-checkAccountHolder"
     - id: "post-closeAccount"
       path: "/closeAccount"
       description: "Closes an account. If an account is closed, you cannot process\
@@ -21,7 +22,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-closeAccount"
+      to:
+        uri: "direct:post-closeAccount"
     - id: "post-closeAccountHolder"
       path: "/closeAccountHolder"
       description: "Changes the [status of an account holder](https://docs.adyen.com/marketplaces-and-platforms/classic/account-holders-and-accounts#account-holder-statuses)\
@@ -34,7 +36,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-closeAccountHolder"
+      to:
+        uri: "direct:post-closeAccountHolder"
     - id: "post-closeStores"
       path: "/closeStores"
       description: "Closes stores associated with an account holder."
@@ -43,7 +46,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-closeStores"
+      to:
+        uri: "direct:post-closeStores"
     - id: "post-createAccount"
       path: "/createAccount"
       description: "Creates an account under an account holder. An account holder\
@@ -53,7 +57,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-createAccount"
+      to:
+        uri: "direct:post-createAccount"
     - id: "post-createAccountHolder"
       path: "/createAccountHolder"
       description: "Creates an account holder that [represents the sub-merchant's\
@@ -66,7 +71,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-createAccountHolder"
+      to:
+        uri: "direct:post-createAccountHolder"
     - id: "post-deleteBankAccounts"
       path: "/deleteBankAccounts"
       description: "Deletes bank accounts associated with an account holder. "
@@ -75,7 +81,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-deleteBankAccounts"
+      to:
+        uri: "direct:post-deleteBankAccounts"
     - id: "post-deleteLegalArrangements"
       path: "/deleteLegalArrangements"
       description: "Deletes legal arrangements and/or legal arrangement entities associated\
@@ -85,7 +92,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-deleteLegalArrangements"
+      to:
+        uri: "direct:post-deleteLegalArrangements"
     - id: "post-deletePayoutMethods"
       path: "/deletePayoutMethods"
       description: "Deletes payout methods associated with an account holder."
@@ -94,7 +102,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-deletePayoutMethods"
+      to:
+        uri: "direct:post-deletePayoutMethods"
     - id: "post-deleteShareholders"
       path: "/deleteShareholders"
       description: "Deletes shareholders associated with an account holder."
@@ -103,7 +112,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-deleteShareholders"
+      to:
+        uri: "direct:post-deleteShareholders"
     - id: "post-deleteSignatories"
       path: "/deleteSignatories"
       description: "Deletes signatories associated with an account holder."
@@ -112,7 +122,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-deleteSignatories"
+      to:
+        uri: "direct:post-deleteSignatories"
     - id: "post-getAccountHolder"
       path: "/getAccountHolder"
       description: "Returns the details of an account holder."
@@ -121,7 +132,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-getAccountHolder"
+      to:
+        uri: "direct:post-getAccountHolder"
     - id: "post-getTaxForm"
       path: "/getTaxForm"
       description: "Generates a tax form for account holders operating in the US.\
@@ -131,7 +143,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-getTaxForm"
+      to:
+        uri: "direct:post-getTaxForm"
     - id: "post-getUploadedDocuments"
       path: "/getUploadedDocuments"
       description: "Returns documents that were previously uploaded for an account\
@@ -141,7 +154,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-getUploadedDocuments"
+      to:
+        uri: "direct:post-getUploadedDocuments"
     - id: "post-suspendAccountHolder"
       path: "/suspendAccountHolder"
       description: "Changes the [status of an account holder](https://docs.adyen.com/marketplaces-and-platforms/classic/account-holders-and-accounts#account-holder-statuses)\
@@ -151,7 +165,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-suspendAccountHolder"
+      to:
+        uri: "direct:post-suspendAccountHolder"
     - id: "post-unSuspendAccountHolder"
       path: "/unSuspendAccountHolder"
       description: "Changes the [status of an account holder](https://docs.adyen.com/marketplaces-and-platforms/classic/account-holders-and-accounts#account-holder-statuses)\
@@ -166,7 +181,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-unSuspendAccountHolder"
+      to:
+        uri: "direct:post-unSuspendAccountHolder"
     - id: "post-updateAccount"
       path: "/updateAccount"
       description: "Updates the description or payout schedule of an account."
@@ -175,7 +191,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-updateAccount"
+      to:
+        uri: "direct:post-updateAccount"
     - id: "post-updateAccountHolder"
       path: "/updateAccountHolder"
       description: "Updates the `accountHolderDetails` and `processingTier` of an\
@@ -197,7 +214,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-updateAccountHolder"
+      to:
+        uri: "direct:post-updateAccountHolder"
     - id: "post-updateAccountHolderState"
       path: "/updateAccountHolderState"
       description: "Disables or enables the processing or payout state of an account\
@@ -207,7 +225,8 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-updateAccountHolderState"
+      to:
+        uri: "direct:post-updateAccountHolderState"
     - id: "post-uploadDocument"
       path: "/uploadDocument"
       description: "Uploads a document for an account holder. Adyen uses the documents\
@@ -217,4 +236,5 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:post-uploadDocument"
+      to:
+        uri: "direct:post-uploadDocument"

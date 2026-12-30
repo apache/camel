@@ -71,8 +71,8 @@ public class Main extends MainCommandLineSupport {
     }
 
     @Override
-    protected void initOptions() {
-        super.initOptions();
+    protected void addInitialOptions() {
+        super.addInitialOptions();
 
         addOption(new ParameterOption(
                 "ac", "applicationContext",

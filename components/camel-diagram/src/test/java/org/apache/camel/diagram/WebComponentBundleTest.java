@@ -135,6 +135,20 @@ class WebComponentBundleTest {
     }
 
     @Test
+    void topologyBundledJsDrawsLoopsAroundTheBoxes() throws IOException {
+        try (InputStream is = getClass().getClassLoader()
+                .getResourceAsStream("META-INF/resources/camel/diagram/camel-topology-diagram.js")) {
+            assertThat(is).isNotNull();
+            String content = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            assertThat(content)
+                    .as("a line that goes back up must have a way of its own, also in the frame of the error handling")
+                    .contains("function routeLoops(nodes, edges)")
+                    .contains("this.#edgeHTML(e, loops.get(e))")
+                    .contains("this.#edgeHTML(e, frame.loops.get(e))");
+        }
+    }
+
+    @Test
     void topologyBundledJsMeasuresTextWithTheConfiguredFontAndAllowsBadgeShrinking() throws IOException {
         try (InputStream is = getClass().getClassLoader()
                 .getResourceAsStream("META-INF/resources/camel/diagram/camel-topology-diagram.js")) {

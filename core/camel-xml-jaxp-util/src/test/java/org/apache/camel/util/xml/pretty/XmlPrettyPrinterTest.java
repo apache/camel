@@ -86,4 +86,57 @@ public class XmlPrettyPrinterTest {
         Assertions.assertEquals(expected, pretty);
     }
 
+    @Test
+    public void testTextInRootAndAfterNestedElement() throws Exception {
+        Assertions.assertEquals("""
+                <hello>
+                  world
+                </hello>""", XmlPrettyPrinter.pettyPrint("<hello>world</hello>", 2));
+        Assertions.assertEquals("""
+                <p>
+                  Hello
+                  <b>
+                    big
+                  </b>
+                  world
+                </p>""", XmlPrettyPrinter.pettyPrint("<p>Hello <b>big</b> world</p>", 2));
+    }
+
+    @Test
+    public void testEscapedTextAndAttributes() throws Exception {
+        String expected = """
+                <a>
+                  <b x="1 &lt; 2 &amp; &quot;q&quot;">
+                    Tom &amp; Jerry &lt; 3
+                  </b>
+                </a>""";
+        String pretty = XmlPrettyPrinter.pettyPrint(
+                "<a><b x=\"1 &lt; 2 &amp; &quot;q&quot;\">Tom &amp; Jerry &lt; 3</b></a>", 2);
+        Assertions.assertEquals(expected, pretty);
+        // the output is XML again, and does not change when it is printed once more
+        Assertions.assertEquals(expected, XmlPrettyPrinter.pettyPrint(pretty, 2));
+    }
+
+    @Test
+    public void testComments() throws Exception {
+        String expected = """
+                <!-- first -->
+                <a>
+                  <!-- note -->
+                  <b>
+                  </b>
+                </a>
+                <!-- last -->""";
+        String pretty = XmlPrettyPrinter.pettyPrint("<!-- first --><a><!-- note --><b/></a><!-- last -->", 2);
+        Assertions.assertEquals(expected, pretty);
+        Assertions.assertEquals(expected, XmlPrettyPrinter.pettyPrint(pretty, 2));
+    }
+
+    @Test
+    public void testStandalone() throws Exception {
+        String pretty
+                = XmlPrettyPrinter.pettyPrint("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><a/>", 2, true);
+        Assertions.assertEquals("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<a>\n</a>", pretty);
+    }
+
 }

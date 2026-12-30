@@ -226,7 +226,7 @@ or `--state=BLOCKED` to find blocked threads. Add `--trace` to include stack tra
 camel cmd thread-dump myApp --filter=all --state=BLOCKED --trace --depth=10
 ----
 
-[summary="camel run --jfr records to <name>.jfr with Camel JFR events; --jfr-profile default or profile; camel.jbang.jfr properties; TUI JFR tab",summary-hash=182b88e6]
+[summary="camel run --jfr records to <name>.jfr with Camel JFR events; --jfr-profile default or profile; camel.jbang.jfr properties; TUI JFR tab",summary-hash=a94b1ffc]
 === Java Flight Recorder
 
 To profile an integration with Java Flight Recorder (JFR), run it with `--jfr`. It records from the start, and saves
@@ -242,7 +242,7 @@ camel run orders.yaml --jfr-profile=profile
 `--jfr-profile` picks the JFR settings of the JDK: `default` (low overhead) or `profile` (more detail), and implies
 `--jfr`. The same is set in `application.properties` with `camel.jbang.jfr=true` and `camel.jbang.jfr-profile`. The
 TUI JFR tab shows the recording while it runs, see
-xref:camel-jbang-tui-observe.adoc#_jfr_runtime_profiling[JFR Runtime Profiling].
+xref:camel-jbang-tui-more-tabs.adoc#_jfr_runtime_profiling[JFR Runtime Profiling].
 
 [summary="Commands for startup and routes: startup-recorder, route-controller, route-structure with body types, and route-dump",summary-hash=e3b0c442]
 == Startup and route structure
