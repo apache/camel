@@ -20,6 +20,8 @@ Since the component also supports WebSocket
 connections, it can serve as a drop-in replacement for the Camel websocket
 component or atmosphere-websocket component.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_http[Which one should I use] for HTTP.
+
 include::partial$component-facts.adoc[]
 
 [summary="undertow:http, https, ws and wss URIs; https and wss need sslContextParameters or useGlobalSslContextParameters; shared host and port; options tables",summary-hash=0fa02516]
@@ -470,7 +472,7 @@ YAML::
 ----
 ====
 
-[summary="undertow:ws consumer that echoes each message back to the same WebSocket channel with a producer; Java, XML, YAML",summary-hash=4ff1d7d1]
+[summary="undertow:ws consumer that echoes each message back to the same WebSocket channel with a producer; Java, XML, YAML",summary-hash=e01ae906]
 === WebSocket Example
 
 In this sample we define a route that exposes a WebSocket service at
@@ -507,7 +509,9 @@ YAML::
       uri: undertow:ws://localhost:8080/myapp/mysocket
       steps:
         - transform:
-            simple: "Echo ${body}"
+            expression:
+              simple:
+                expression: "Echo ${body}"
         - to:
             uri: undertow:ws://localhost:8080/myapp/mysocket
 ----

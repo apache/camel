@@ -81,7 +81,7 @@ camel:
 ----
 ====
 
-[summary="keycloak:adminEvents with eventType=admin-events, choice on operationType CREATE/UPDATE/DELETE, AdminEventRepresentation authDetails; Java, YAML",summary-hash=db3bef95]
+[summary="keycloak:adminEvents with eventType=admin-events, choice on operationType CREATE/UPDATE/DELETE, AdminEventRepresentation authDetails; Java, YAML",summary-hash=e17b87c8]
 == Consuming Admin Events
 
 Admin events are generated when administrative operations are performed in Keycloak, such as creating users, assigning roles, or updating realm settings.
@@ -143,13 +143,13 @@ YAML::
 - route:
     id: consume-admin-events
     from:
-      uri: >
-        keycloak:adminEvents?
-        realm=my-realm&
-        eventType=admin-events&
-        maxResults=50&
-        initialDelay=1000&
-        delay=5000
+      uri: keycloak:adminEvents
+      parameters:
+        realm: my-realm
+        eventType: admin-events
+        maxResults: 50
+        initialDelay: 1000
+        delay: 5000
       steps:
         - log:
             message: "Received admin event: ${body}"
@@ -195,7 +195,7 @@ YAML::
 ----
 ====
 
-[summary="eventType=events, choice on type LOGIN, LOGIN_ERROR, LOGOUT, REGISTER; EventRepresentation userId, ipAddress, details; Java and YAML",summary-hash=62692465]
+[summary="eventType=events, choice on type LOGIN, LOGIN_ERROR, LOGOUT, REGISTER; EventRepresentation userId, ipAddress, details; Java and YAML",summary-hash=784a3825]
 == Consuming User Events
 
 User events track user activities such as logins, logouts, registration, password changes, and more.
@@ -268,13 +268,13 @@ YAML::
 - route:
     id: consume-user-events
     from:
-      uri: >
-        keycloak:userEvents?
-        realm=my-realm&
-        eventType=events&
-        maxResults=50&
-        initialDelay=1000&
-        delay=5000
+      uri: keycloak:userEvents
+      parameters:
+        realm: my-realm
+        eventType: events
+        maxResults: 50
+        initialDelay: 1000
+        delay: 5000
       steps:
         - log:
             message: "Received user event: ${body}"
@@ -345,7 +345,7 @@ YAML::
 ----
 ====
 
-[summary="Filter options operationTypes, types, dateFrom and dateTo in epoch millis, user, client, ipAddress; Java and YAML examples",summary-hash=acb536c4]
+[summary="Filter options operationTypes, types, dateFrom and dateTo in epoch millis, user, client, ipAddress; Java and YAML examples",summary-hash=988d1e75]
 == Filtering Events
 
 You can filter events using various options to narrow down the events you want to consume:
@@ -399,12 +399,12 @@ YAML::
 # Filter admin events by operation type
 - route:
     from:
-      uri: >
-        keycloak:adminEvents?
-        realm=my-realm&
-        eventType=admin-events&
-        operationTypes=CREATE,UPDATE,DELETE&
-        maxResults=100
+      uri: keycloak:adminEvents
+      parameters:
+        realm: my-realm
+        eventType: admin-events
+        operationTypes: CREATE,UPDATE,DELETE
+        maxResults: 100
       steps:
         - log:
             message: "Filtered admin event: ${body}"
@@ -412,12 +412,12 @@ YAML::
 # Filter user events by type
 - route:
     from:
-      uri: >
-        keycloak:userEvents?
-        realm=my-realm&
-        eventType=events&
-        types=LOGIN,LOGOUT,REGISTER&
-        maxResults=100
+      uri: keycloak:userEvents
+      parameters:
+        realm: my-realm
+        eventType: events
+        types: LOGIN,LOGOUT,REGISTER
+        maxResults: 100
       steps:
         - log:
             message: "Filtered user event: ${body}"
@@ -425,13 +425,13 @@ YAML::
 # Filter by date range
 - route:
     from:
-      uri: >
-        keycloak:adminEvents?
-        realm=my-realm&
-        eventType=admin-events&
-        dateFrom=1609459200000&
-        dateTo=1640995200000&
-        maxResults=100
+      uri: keycloak:adminEvents
+      parameters:
+        realm: my-realm
+        eventType: admin-events
+        dateFrom: 1609459200000
+        dateTo: 1640995200000
+        maxResults: 100
       steps:
         - log:
             message: "Events in date range: ${body}"
@@ -439,14 +439,14 @@ YAML::
 # Filter by user and client
 - route:
     from:
-      uri: >
-        keycloak:userEvents?
-        realm=my-realm&
-        eventType=events&
-        user=user-id-123&
-        client=my-client-id&
-        ipAddress=192.168.1.100&
-        maxResults=50
+      uri: keycloak:userEvents
+      parameters:
+        realm: my-realm
+        eventType: events
+        user: user-id-123
+        client: my-client-id
+        ipAddress: 192.168.1.100
+        maxResults: 50
       steps:
         - log:
             message: "Specific user events: ${body}"
@@ -456,7 +456,7 @@ YAML::
 [summary="Example routes: an audit trail to Kafka and JDBC, security monitoring of failed logins, user activity analytics",summary-hash=e3b0c442]
 == Event Processing Patterns
 
-[summary="Admin events as JSON audit records to Kafka and an audit_trail table via jdbc useHeadersAsParameters and CamelJdbcParameters; Java, YAML",summary-hash=067986f1]
+[summary="Admin events as JSON audit records to Kafka and an audit_trail table via jdbc useHeadersAsParameters and CamelJdbcParameters; Java, YAML",summary-hash=15e7e11f]
 === Audit Trail
 
 The route below sends each admin event as a JSON audit record to Kafka, and inserts the same record into an
@@ -509,12 +509,12 @@ YAML::
 # Audit trail pattern
 - route:
     from:
-      uri: >
-        keycloak:adminEvents?
-        realm=my-realm&
-        eventType=admin-events&
-        maxResults=100&
-        delay=10000
+      uri: keycloak:adminEvents
+      parameters:
+        realm: my-realm
+        eventType: admin-events
+        maxResults: 100
+        delay: 10000
       steps:
         # build the audit record (every named parameter of the SQL insert needs a value, null included)
         - setBody:
@@ -553,7 +553,7 @@ YAML::
 ----
 ====
 
-[summary="Aggregate LOGIN_ERROR events by ipAddress, completionSize 5 within completionTimeout 5 minutes, then alert and block the IP; Java, YAML",summary-hash=370cbd26]
+[summary="Aggregate LOGIN_ERROR events by ipAddress, completionSize 5 within completionTimeout 5 minutes, then alert and block the IP; Java, YAML",summary-hash=44077c26]
 === Security Monitoring
 
 [tabs]
@@ -591,13 +591,13 @@ YAML::
 # Security monitoring pattern
 - route:
     from:
-      uri: >
-        keycloak:userEvents?
-        realm=my-realm&
-        eventType=events&
-        types=LOGIN_ERROR,UPDATE_PASSWORD,UPDATE_EMAIL&
-        maxResults=50&
-        delay=5000
+      uri: keycloak:userEvents
+      parameters:
+        realm: my-realm
+        eventType: events
+        types: LOGIN_ERROR,UPDATE_PASSWORD,UPDATE_EMAIL
+        maxResults: 50
+        delay: 5000
       steps:
         - filter:
             expression:
@@ -621,7 +621,7 @@ YAML::
 ----
 ====
 
-[summary="LOGIN and LOGOUT events mapped to analytics data (userId, sessionId, clientId), sent to a bean and indexed in Elasticsearch; Java, YAML",summary-hash=ae1a0f22]
+[summary="LOGIN and LOGOUT events mapped to analytics data (userId, sessionId, clientId), sent to a bean and indexed in Elasticsearch; Java, YAML",summary-hash=60b068b8]
 === User Activity Analytics
 
 [tabs]
@@ -666,23 +666,25 @@ YAML::
 # User activity analytics
 - route:
     from:
-      uri: >
-        keycloak:userEvents?
-        realm=my-realm&
-        eventType=events&
-        types=LOGIN,LOGOUT&
-        maxResults=100&
-        delay=60000
+      uri: keycloak:userEvents
+      parameters:
+        realm: my-realm
+        eventType: events
+        types: LOGIN,LOGOUT
+        maxResults: 100
+        delay: 60000
       steps:
         - setBody:
-            simple: >
-              {
-                "userId": "${body.userId}",
-                "eventType": "${body.type}",
-                "timestamp": ${body.time},
-                "ipAddress": "${body.ipAddress}",
-                "sessionId": "${body.sessionId}"
-              }
+            expression:
+              simple:
+                expression: >
+                  {
+                    "userId": "${body.userId}",
+                    "eventType": "${body.type}",
+                    "timestamp": ${body.time},
+                    "ipAddress": "${body.ipAddress}",
+                    "sessionId": "${body.sessionId}"
+                  }
         - to:
             uri: bean:analyticsService
             parameters:
@@ -755,7 +757,7 @@ The message body contains:
 * For user events: `org.keycloak.representations.idm.EventRepresentation`
 * For admin events: `org.keycloak.representations.idm.AdminEventRepresentation`
 
-[summary="Component configuration plus routes for admin event audit to Kafka, user activity analytics and failed login monitoring; Java, YAML",summary-hash=31f0bf79]
+[summary="Component configuration plus routes for admin event audit to Kafka, user activity analytics and failed login monitoring; Java, YAML",summary-hash=575a1cb2]
 == Complete Consumer Example
 
 [tabs]
@@ -825,28 +827,30 @@ from("direct:security-check")
 
 YAML::
 +
+The component is configured in `application.properties`:
++
+[source,properties]
+----
+camel.component.keycloak.serverUrl = http://localhost:8080
+camel.component.keycloak.realm = master
+camel.component.keycloak.username = admin
+camel.component.keycloak.password = admin
+----
++
+And the routes:
++
 [source,yaml]
 ----
-# Component configuration
-camel:
-  component:
-    keycloak:
-      server-url: "http://localhost:8080"
-      realm: "master"
-      username: "admin"
-      password: "admin"
-
-# Routes
 - route:
     id: admin-events-audit
     from:
-      uri: >
-        keycloak:adminEvents?
-        realm=production-realm&
-        eventType=admin-events&
-        operationTypes=CREATE,UPDATE,DELETE&
-        maxResults=100&
-        delay=10000
+      uri: keycloak:adminEvents
+      parameters:
+        realm: production-realm
+        eventType: admin-events
+        operationTypes: CREATE,UPDATE,DELETE
+        maxResults: 100
+        delay: 10000
       steps:
         - log:
             message: "Admin event: ${body.operationType} on ${body.resourceType}"
@@ -856,13 +860,13 @@ camel:
 - route:
     id: user-activity-tracking
     from:
-      uri: >
-        keycloak:userEvents?
-        realm=production-realm&
-        eventType=events&
-        types=LOGIN,LOGOUT&
-        maxResults=50&
-        delay=30000
+      uri: keycloak:userEvents
+      parameters:
+        realm: production-realm
+        eventType: events
+        types: LOGIN,LOGOUT
+        maxResults: 50
+        delay: 30000
       steps:
         - log:
             message: "User activity: ${body.type} for user ${body.userId}"
@@ -872,13 +876,13 @@ camel:
 - route:
     id: security-monitoring
     from:
-      uri: >
-        keycloak:userEvents?
-        realm=production-realm&
-        eventType=events&
-        types=LOGIN_ERROR&
-        maxResults=100&
-        delay=5000
+      uri: keycloak:userEvents
+      parameters:
+        realm: production-realm
+        eventType: events
+        types: LOGIN_ERROR
+        maxResults: 100
+        delay: 5000
       steps:
         - log:
             message: "Failed login from IP: ${body.ipAddress}"

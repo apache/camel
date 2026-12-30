@@ -484,7 +484,7 @@ Route: tick	Source: file:shop.camel.yaml:19 Total: 10 Mean: 0 Max: 0 Min: 0 Last
   21:             - to:
 ----
 
-[summary="camel cmd route-diagram in the terminal, --theme=ascii, --output=diagram.png, --errors, from source files; camel cmd route-topology --external",summary-hash=8d1f87af]
+[summary="camel cmd route-diagram in the terminal, --theme=ascii, --output=diagram.png, --errors, from source files; camel cmd route-topology --external",summary-hash=b136b384]
 == Visualizing routes
 
 Render a visual diagram of routes in a running integration:
@@ -515,7 +515,26 @@ camel cmd route-topology myApp
 camel cmd route-topology myApp --external
 ----
 
-The `--external` flag includes external systems (Kafka, databases, etc.) as nodes in the graph.
+The `--external` flag includes external systems (Kafka, databases, etc.) as nodes in the graph. They are in the order
+of the routes that use them, so that few lines cross.
+
+With a `--theme`, the `--description` flag shows the description of a route instead of its id. An external system then
+has the description of the `to` (or `toD`, `wireTap`, `poll`) that sends to it, or of the `from` of the route, instead
+of its address. This helps when the address is a property placeholder:
+
+[source,yaml]
+----
+- route:
+    id: pay
+    description: Pay the order
+    from:
+      uri: direct:pay
+      steps:
+        - to:
+            uri: "{{payment.url}}"
+            description: Payment provider
+----
+
 With a `--theme`, the `--errors` flag also draws the error handling: the routes reached only while a failure is
 handled (such as the target of a dead letter channel), in a frame of their own below the routes, with where their
 failures come from. With `--external` as well, the external systems only they use are in the frame too.
@@ -1146,7 +1165,7 @@ The `--show-...` options choose what is shown of each message, such as `--show-h
 `--show-exchange-properties`; they are the same for `camel debug`, `camel cmd send` and `camel cmd receive` (see
 xref:camel-jbang-debugging.adoc#_what_is_shown_of_a_message[What is shown of a message]).
 
-[summary="camel trace --save=folder --route --count --mask writes 001.json and 001.properties per message to replay with camel cmd send; bodyMaxChars limits",summary-hash=3f282aca]
+[summary="camel trace --save=folder --route --count --mask writes 001.json and 001.properties per message to replay with camel cmd send; bodyMaxChars limits",summary-hash=4cea2b79]
 === Saving the messages of a route
 
 `--save` writes the messages that entered a route, as the tracer traced them, to a folder that `camel cmd send` sends

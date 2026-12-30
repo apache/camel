@@ -14,6 +14,7 @@
 ** xref:exchange-pattern.adoc[Exchange Pattern]
 ** xref:processor.adoc[Processor]
 ** xref:registry.adoc[Registry]
+* xref:choosing.adoc[Which One Should I Use?]
 * xref:examples.adoc[Examples]
 
 .Build
@@ -127,7 +128,8 @@
 ** link:/camel-spring-boot/latest/[Camel Spring Boot]
 ** link:/camel-quarkus/latest/[Camel Quarkus]
 ** xref:production.adoc[Going to Production]
-** xref:camel-jbang-kubernetes.adoc[Kubernetes]
+** xref:kubernetes.adoc[Kubernetes with Spring Boot and Quarkus]
+** xref:camel-jbang-kubernetes.adoc[Kubernetes with the Camel CLI]
 *** xref:camel-jbang-kubernetes-advanced.adoc[Advanced Options]
 * xref:lifecycle.adoc[Route Lifecycle]
 ** xref:route-controller.adoc[RouteController]
@@ -164,6 +166,7 @@
 * xref:security.adoc[Security]
 ** xref:security-model.adoc[Security Model]
 ** xref:security-policy.adoc[Security Policy Enforcement]
+** xref:vaults.adoc[Secrets and Vaults]
 ** xref:tls.adoc[TLS]
 *** xref:camel-configuration-utilities.adoc[JSSE Utility]
 ** xref:authorization-observability.adoc[Authorization Observations]

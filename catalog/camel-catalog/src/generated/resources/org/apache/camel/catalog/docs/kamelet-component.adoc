@@ -154,7 +154,7 @@ Then notice the error handler has been configured to do redeliveries up till 5 t
 Suppose the sink kamelet is throwing an exception, then Camel will now perform the redelivery attempt
 at the point of origin, which means inside the Kamelet.
 
-[summary="Since 4.10 a Kamelet template can call another Kamelet, e.g. log-sink with a passed parameter; beware circular references",summary-hash=6a685f96]
+[summary="Since 4.10 a Kamelet template can call another Kamelet, e.g. log-sink with a passed parameter; beware circular references",summary-hash=0c47c556]
 === Calling a Kamelet from another Kamelet
 
 NOTE: this feature is available since version 4.10.0 onward
@@ -207,7 +207,9 @@ The usage of this Kamelet into a Camel route is going to be the same as any othe
         period: "5000"
       steps:
         - setBody:
-            simple: "Hello Camel from ${routeId}"
+            expression:
+              simple:
+                expression: "Hello Camel from ${routeId}"
         - to:
             uri: kamelet:nested-sink
             parameters:

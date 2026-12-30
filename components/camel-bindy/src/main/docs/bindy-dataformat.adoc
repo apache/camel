@@ -85,7 +85,7 @@ financial messages),
 
 This section will describe them.
 
-[summary="@CsvRecord options table; separator cases (comma, semicolon, escaped pipe, quotes), skipFirstLine, generateHeaderColumns, crlf, isOrdered",summary-hash=9d816568]
+[summary="@CsvRecord options table; separator cases (comma, semicolon, escaped pipe, quotes), skipFirstLine, generateHeaderColumns, crlf, isOrdered",summary-hash=e1322d3e]
 === 1. CsvRecord
 
 The CsvRecord annotation is used to identify the root class of the
@@ -167,7 +167,7 @@ The separator used to segregate the fields in the CSV record is `,` :
 [source,java]
 ----
 @CsvRecord( separator = "," )
-public Class Order {
+public class Order {
 
 }
 ----
@@ -184,7 +184,7 @@ Compare to the previous case, the separator here is `;` instead of `,` :
 [source,java]
 ----
 @CsvRecord( separator = ";" )
-public Class Order {
+public class Order {
 
 }
 ----
@@ -201,7 +201,7 @@ Compare to the previous case, the separator here is `|` instead of `;` :
 [source,java]
 ----
 @CsvRecord( separator = "\\|" )
-public Class Order {
+public class Order {
 
 }
 ----
@@ -230,7 +230,7 @@ In this case, bindy will remove the first and last character of the line which i
 [source,java]
 ----
 @CsvRecord( separator = "\",\"" )
-public Class Order {
+public class Order {
 
 }
 ----
@@ -247,7 +247,7 @@ record is enclosed with either single or double quotes and automatically removes
 [source,java]
 ----
 @CsvRecord( separator = "," )
-public Class Order {
+public class Order {
 
 }
 ----
@@ -260,7 +260,7 @@ attribute on the `@CsvRecord` as shown below:
 [source,java]
 ----
 @CsvRecord( separator = ",", quote = "\"" )
-public Class Order {
+public class Order {
 
 }
 ----
@@ -281,7 +281,7 @@ process, then we use the attribute :
 [source,java]
 ----
 @CsvRecord(separator = ",", skipFirstLine = true)
-public Class Order {
+public class Order {
 
 }
 ----
@@ -295,7 +295,7 @@ To include at the first line of the CSV generated, the attribute
 [source,java]
 ----
 @CsvRecord( generateHeaderColumns = true )
-public Class Order {
+public class Order {
 
 }
 ----
@@ -380,7 +380,7 @@ are available: `WINDOWS`, `UNIX` or `MAC`.
 [source,java]
 ----
 @CsvRecord(separator = ",", crlf="MAC")
-public Class Order {
+public class Order {
 
 }
 ----
@@ -394,7 +394,7 @@ newline character:
 [source,java]
 ----
 @CsvRecord(separator = ",", crlf=",\n")
-public Class Order {
+public class Order {
 
 }
 ----
@@ -411,7 +411,7 @@ annotation.
 [source,java]
 ----
 @CsvRecord(isOrdered = true)
-public Class Order {
+public class Order {
 
    @DataField(pos = 1, position = 11)
    private int orderNr;
@@ -1567,7 +1567,7 @@ public class Order {
 }
 ----
 
-[summary="@Section(number) marks the header (1), body (2) and footer (3) classes of a FIX message model",summary-hash=ab8a4d96]
+[summary="@Section(number) marks the header (1), body (2) and footer (3) classes of a FIX message model",summary-hash=289e77e4]
 === 7. Section
 
 In _FIX message_ of fixed length records, it is common to have different
@@ -1636,6 +1636,7 @@ public class Order {
 
     @KeyValuePairField(tag = 11, position = 3) // Order reference
     private String clOrdId;
+}
 ----
 
 Definition of the footer section:
@@ -1655,6 +1656,7 @@ public class Trailer {
     public int getCheckSum() {
         return checkSum;
     }
+}
 ----
 
 [summary="@OneToMany with mappedTo for List fields; restrictions; generating CSV with repetitive data and reading FIX repeating tag groups",summary-hash=3c1d71a5]

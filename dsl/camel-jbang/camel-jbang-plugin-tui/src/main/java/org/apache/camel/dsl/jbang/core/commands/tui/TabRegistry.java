@@ -484,8 +484,10 @@ class TabRegistry {
             mt.tab().onIntegrationChanged();
         }
         // the tabs load their data when shown: the one on screen loads now, for the new integration
-        if (activeMoreTab != null && tabsState.selected() == TAB_MORE) {
-            activeMoreTab.onTabSelected();
+        int selected = tabsState.selected();
+        MonitorTab shown = selected == TAB_MORE ? activeMoreTab : primaryTab(selected);
+        if (shown != null) {
+            shown.onTabSelected();
         }
         dataService.otelSpans().set(List.of());
         dataService.genAiUsage().set(GenAiConsoleUsage.NONE);

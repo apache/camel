@@ -132,7 +132,7 @@ in the xref:registry.adoc[Registry] that the file endpoint should use.
 file://inbox?idempotentRepository=#type:org.apache.camel.spi.IdempotentRepository
 ----
 
-[summary="Escape & as &amp; (and < >) in XML DSL URIs to avoid SAXParseException; timer URI in Java and XML",summary-hash=3583ee6a]
+[summary="Escape & as &amp; (and < >) in XML DSL URIs to avoid SAXParseException; timer URI in Java and XML",summary-hash=01cc2ce7]
 === Configuring endpoint URIs in XML escaping & sign
 
 If you try and use one of the Camel xref:ROOT:uris.adoc[URIs] in an
@@ -141,7 +141,7 @@ XML DSL using the URI query parameter notation, such as:
 [source,xml]
 ----
 <route>
-  <from uri="direct:start?paramA=1&paramB=2"/>
+  <from uri="file:inbox?delete=true&delay=5000"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -149,7 +149,7 @@ XML DSL using the URI query parameter notation, such as:
 you might get errors such as...
 
 ----
-Caused by: org.xml.sax.SAXParseException: The reference to entity "paramB" must end with the ';' delimiter.
+Caused by: org.xml.sax.SAXParseException: The reference to entity "delay" must end with the ';' delimiter.
   at com.sun.org.apache.xerces.internal.util.ErrorHandlerWrapper.createSAXParseException(ErrorHandlerWrapper.java:236)
   at
 ----
@@ -179,12 +179,12 @@ So if you write the following XML it should work...
 [source,xml]
 ----
 <route>
-  <from uri="direct:start?paramA=1&amp;paramB=2"/>
+  <from uri="file:inbox?delete=true&amp;delay=5000"/>
   <to uri="mock:result"/>
 </route>
 ----
 
-If you do not escape the & sign, then you can `org.xml.sax.SAXParseException` or other kind of XML parsing errors.
+If you do not escape the & sign, then you can get an `org.xml.sax.SAXParseException` or other kind of XML parsing errors.
 
 In the URIs used for specifying Camel endpoints, the `&` is used to
 separate the parameters. However, `&` also is a reserved character in XML.
@@ -427,7 +427,7 @@ The default maximum cache size is 1000.
 
 You need to configure this before xref:ROOT:camelcontext.adoc[CamelContext] is started.
 
-[summary="Duration units d, h, m, s, ms and long names such as 45minutes or days for millisecond options, e.g. timer period=1h15m",summary-hash=7eeddf30]
+[summary="Duration units d, h, m, s, ms and long names such as 45minutes or days for millisecond options, e.g. timer period=1h15m",summary-hash=909188be]
 == Configuring time duration using hours, minutes syntax
 
 Some of the Camel xref:ROOT:component.adoc[components] offers options to
@@ -476,7 +476,9 @@ YAML::
 ----
 - route:
     from:
-      uri: timer:foo?period=45m
+      uri: timer:foo
+      parameters:
+        period: 45m
       steps:
         - to:
             uri: log:foo
@@ -522,19 +524,25 @@ YAML::
 ----
 - route:
     from:
-      uri: timer:foo?period=1h15m
+      uri: timer:foo
+      parameters:
+        period: 1h15m
       steps:
         - to:
             uri: log:foo
 - route:
     from:
-      uri: timer:bar?period=2h30s
+      uri: timer:bar
+      parameters:
+        period: 2h30s
       steps:
         - to:
             uri: log:bar
 - route:
     from:
-      uri: timer:bar?period=3h45m58s
+      uri: timer:bar
+      parameters:
+        period: 3h45m58s
       steps:
         - to:
             uri: log:bar
@@ -578,7 +586,9 @@ YAML::
 ----
 - route:
     from:
-      uri: timer:foo?period=45minutes
+      uri: timer:foo
+      parameters:
+        period: 45minutes
       steps:
         - to:
             uri: log:foo

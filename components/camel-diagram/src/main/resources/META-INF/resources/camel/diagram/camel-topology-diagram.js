@@ -31,11 +31,9 @@ function addExternalEndpoints(nodes, edges, data) {
     const ext = data.externalEndpoints;
     if (!ext) return;
     for (const ep of ext) {
-        const colonIdx = ep.uri.indexOf(':');
-        const desc = colonIdx > 0 ? ep.uri.substring(colonIdx + 1) : ep.uri;
         nodes.push({
             routeId: ep.id,
-            description: desc,
+            description: ep.description ?? null,
             from: ep.uri,
             fromScheme: ep.scheme,
             nodeType: ep.direction === 'in' ? 'external-in' : 'external-out',
@@ -74,7 +72,6 @@ function expandExternalEdges(nodes, edges) {
             routeId: 'ext-' + idx++,
             from: uri,
             nodeType: 'external',
-            description: colonIdx > 0 ? uri.substring(colonIdx + 1) : uri,
             fromScheme: colonIdx > 0 ? uri.substring(0, colonIdx) : undefined,
             exchangesTotal: 0,
             exchangesFailed: 0,
@@ -178,10 +175,13 @@ function keepCallOrders(layer, orders) {
     }
 }
 
-function minimizeCrossings(layerGroups, orders, successors, predecessors) {
-    function orderByBarycenter(layer, refLayer, neighbors) {
+function minimizeCrossings(layerGroups, orders, successors, predecessors, extInLayer, extOutLayer) {
+    function orderByBarycenter(layer, refLayers, neighbors) {
+        // the position from the middle, as the layers are centered
         const refPos = new Map();
-        refLayer.forEach((id, i) => refPos.set(id, i));
+        for (const refLayer of refLayers) {
+            refLayer.forEach((id, i) => refPos.set(id, 2 * i - refLayer.length + 1));
+        }
         const bary = new Map();
         for (const nodeId of layer) {
             const connected = neighbors.get(nodeId) ?? [];
@@ -193,18 +193,25 @@ function minimizeCrossings(layerGroups, orders, successors, predecessors) {
             }
             bary.set(nodeId, count > 0 ? sum / count : Infinity);
         }
-        layer.sort((a, b) => bary.get(a) - bary.get(b));
+        // two without a neighbor are equal (Infinity - Infinity is not a number)
+        layer.sort((a, b) => (bary.get(a) === bary.get(b) ? 0 : bary.get(a) - bary.get(b)));
     }
 
     for (let pass = 0; pass < 4; pass++) {
         for (let i = 1; i < layerGroups.length; i++) {
-            orderByBarycenter(layerGroups[i], layerGroups[i - 1], predecessors);
+            orderByBarycenter(layerGroups[i], [layerGroups[i - 1]], predecessors);
             keepCallOrders(layerGroups[i], orders[i]);
         }
         for (let i = layerGroups.length - 2; i >= 0; i--) {
-            orderByBarycenter(layerGroups[i], layerGroups[i + 1], successors);
+            orderByBarycenter(layerGroups[i], [layerGroups[i + 1]], successors);
             keepCallOrders(layerGroups[i], orders[i]);
         }
+    }
+    // the routes that use the external systems can be in any layer
+    if (extInLayer >= 0) orderByBarycenter(layerGroups[extInLayer], layerGroups, successors);
+    if (extOutLayer >= 0) {
+        orderByBarycenter(layerGroups[extOutLayer], layerGroups, predecessors);
+        keepCallOrders(layerGroups[extOutLayer], orders[extOutLayer]);
     }
 }
 
@@ -258,10 +265,9 @@ function layoutTopology(nodes, edges) {
 
     // the routes that a route calls stay in the order of the calls, also when it gives more crossings
     const orders = layerGroups.map(layer => callOrders(layer, nodeMap, successors, predecessors));
-    minimizeCrossings(layerGroups, orders, successors, predecessors);
-
     const extInLayer = hasExtIn ? 0 : -1;
     const extOutLayer = hasExtOut ? outLayer : -1;
+    minimizeCrossings(layerGroups, orders, successors, predecessors, extInLayer, extOutLayer);
 
     // Assign coordinates
     let maxLayerWidth = 0;
@@ -824,15 +830,17 @@ class CamelTopologyDiagram extends HTMLElement {
             const metricWidth = measureWidth(metricText, 9, fontFamily) ?? 36;
             labelMax = NODE_W - 8 - metricWidth - 6 - 30;
         }
-        const fullLabel = ext ? node.from : (node.description ?? node.routeId);
+        const fullLabel = node.description ?? (ext ? node.from : node.routeId);
         const label = fitText(fullLabel, labelMax, 11, false, fontFamily);
         const subLabel = ext ? null : fitText(node.from, NODE_W - 38, 9, true, fontFamily);
 
         // Only attach a hover tooltip when text was actually trimmed (the label ends with the ellipsis, or the
         // parenthesised sub-label ends with one). Show the full description and the full from-uri.
-        const trimmed = label.endsWith('…') || (!!subLabel && subLabel.endsWith('…)'));
+        // An external system with a description always has one, as its uri is not in the box.
+        const describedExt = ext && !!node.description;
+        const trimmed = describedExt || label.endsWith('…') || (!!subLabel && subLabel.endsWith('…)'));
         let titleText = trimmed ? (fullLabel ?? '') : null;
-        if (titleText != null && !ext && node.from) {
+        if (titleText != null && (!ext || describedExt) && node.from) {
             titleText += `\n(${node.from})`;
         }
         const title = titleText != null ? `<title>${esc(titleText)}</title>` : '';

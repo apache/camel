@@ -219,7 +219,7 @@ YAML::
 ----
 ====
 
-[summary="Each operation in Java, XML, YAML; callFunction body to JSON, InvalidPayloadException, CamelGoogleCloudFunctionsResponseObject; createFunction headers",summary-hash=23a743ee]
+[summary="Each operation in Java, XML, YAML; callFunction body to JSON, InvalidPayloadException, CamelGoogleCloudFunctionsResponseObject; createFunction headers",summary-hash=e704ef12]
 === Google Functions Producer Operation examples
 
 - `ListFunctions`: This operation invokes the Google Functions client and gets the list of cloud Functions
@@ -357,7 +357,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: just a message
+            expression:
+              constant:
+                expression: just a message
         - to:
             uri: google-functions://myCamelFunction
             parameters:
@@ -528,13 +530,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleCloudFunctionsEntryPoint
-            constant: com.example.Example
+            expression:
+              constant:
+                expression: com.example.Example
         - setHeader:
             name: CamelGoogleCloudFunctionsRuntime
-            constant: java11
+            expression:
+              constant:
+                expression: java11
         - setHeader:
             name: CamelGoogleCloudFunctionsSourceArchiveUrl
-            constant: "gs://myBucket/source.zip"
+            expression:
+              constant:
+                expression: "gs://myBucket/source.zip"
         - to:
             uri: google-functions://myCamelFunction
             parameters:

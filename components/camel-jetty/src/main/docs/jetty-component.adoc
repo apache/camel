@@ -31,6 +31,8 @@ you need to access the body multiple times
 Stream caching or convert the message body to
 a `String` which is safe to be re-read multiple times.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_http[Which one should I use] for HTTP.
+
 include::partial$component-facts.adoc[]
 
 [summary="The jetty:http://hostname[:port][/resourceUri][?options] URI; the tables of component and endpoint options and headers",summary-hash=44e53a69]
@@ -367,7 +369,7 @@ public void process(Exchange exchange) throws Exception {
 }
 ----
 
-[summary="https URIs with sslContextParameters (Java or Spring XML), or org.eclipse.jetty.ssl.* properties, or keystore, sslPassword, sslKeyPassword",summary-hash=beb6530e]
+[summary="https URIs with sslContextParameters (Java or Spring XML), or org.eclipse.jetty.ssl.* properties, or keystore, sslPassword, sslKeyPassword",summary-hash=647aaed6]
 === SSL Support (HTTPS)
 
 [[Jetty-UsingtheJSSEConfigurationUtility]]
@@ -447,11 +449,12 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: jetty:https://0.0.0.0/myapp/myservice/
-    steps:
-      - log:
-          message: "${body}"
+- route:
+    from:
+      uri: jetty:https://0.0.0.0/myapp/myservice/
+      steps:
+        - log:
+            message: "${body}"
 ----
 ====
 
@@ -805,7 +808,7 @@ When several parts have the same field name, such as the files of
 name when the part has none. As the client chooses this name, do not use it as
 a file path without a check.
 
-[summary="enableJmx at component or endpoint level, needs JMX in the CamelContext, evaluated once per protocol/host/port; shared MBeanContainer",summary-hash=096a5469]
+[summary="enableJmx at component or endpoint level, needs JMX in the CamelContext, evaluated once per protocol/host/port; shared MBeanContainer",summary-hash=b2d59ab0]
 === Jetty JMX support
 
 The camel-jetty component supports the enabling of Jetty's JMX
@@ -840,13 +843,14 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: jetty:https://0.0.0.0/myapp/myservice1/
-    parameters:
-      enableJmx: true
-    steps:
-      - log:
-          message: "${body}"
+- route:
+    from:
+      uri: jetty:https://0.0.0.0/myapp/myservice1/
+      parameters:
+        enableJmx: true
+      steps:
+        - log:
+            message: "${body}"
 ----
 ====
 
@@ -870,13 +874,14 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: jetty:https://0.0.0.0/myapp/myservice2/
-    parameters:
-      enableJmx: false
-    steps:
-      - log:
-          message: "${body}"
+- route:
+    from:
+      uri: jetty:https://0.0.0.0/myapp/myservice2/
+      parameters:
+        enableJmx: false
+      steps:
+        - log:
+            message: "${body}"
 ----
 ====
 

@@ -8144,6 +8144,10 @@
 														"type": "string",
 														"description": "The ID of the route that uses the endpoint"
 													},
+													"description": {
+														"type": "string",
+														"description": "The description of the EIP that sends to the endpoint, or of the from of the route (only present when it has one)"
+													},
 													"exchangesTotal": {
 														"type": "integer",
 														"description": "Total number of exchanges (only present when metrics were requested and available)"

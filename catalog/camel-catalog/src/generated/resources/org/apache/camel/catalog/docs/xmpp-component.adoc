@@ -92,7 +92,7 @@ headers.
 The *Subject* and *Language* of the XMPP message are also set if they
 are provided as IN headers.
 
-[summary="URIs to join a room or chat with a user; timer producer, private chat and room consumers, short room name, Google serviceName; Java, XML, YAML",summary-hash=610e256b]
+[summary="URIs to join a room or chat with a user; timer producer, private chat and room consumers, short room name, Google serviceName; Java, XML, YAML",summary-hash=58481486]
 == Examples
 
 User `superman` to join room `krypton` at `jabber` server with password,
@@ -145,7 +145,9 @@ YAML::
         period: 10000
       steps:
         - setBody:
-            constant: "I will win! Your Superman."
+            expression:
+              constant:
+                expression: "I will win! Your Superman."
         - to:
             uri: xmpp://superman@jabber.org/joker@jabber.org
             parameters:

@@ -14,6 +14,8 @@ The XSLT component allows you to process a message using an
 http://www.w3.org/TR/xslt[XSLT] template. This can be ideal when using
 Templating to generate response for requests.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_transforming_a_message[Which one should I use] for transformations.
+
 include::partial$component-facts.adoc[]
 
 [summary="The xslt URI names the stylesheet on the classpath, as a file or as a URL; the tables of options and headers",summary-hash=3c507fb6]
@@ -195,7 +197,7 @@ YAML::
 ----
 ====
 
-[summary="All headers and variables are stylesheet parameters: declare them with xsl:param; document() and untrusted headers",summary-hash=2efc5fff]
+[summary="All headers and variables are stylesheet parameters: declare them with xsl:param; document() and untrusted headers",summary-hash=532ec123]
 == Getting Usable Parameters into the XSLT
 
 By default, all headers and variables are added as parameters which are then available in
@@ -236,7 +238,9 @@ YAML::
       steps:
         - setHeader:
             name: myParam
-            constant: "42"
+            expression:
+              constant:
+                expression: "42"
         - to:
             uri: xslt:MyTransform.xsl
 ----
@@ -276,7 +280,9 @@ YAML::
       steps:
         - setVariable:
             name: myParam
-            constant: "42"
+            expression:
+              constant:
+                expression: "42"
         - to:
             uri: xslt:MyTransform.xsl
 ----
@@ -413,7 +419,7 @@ Camel will use the prefix from the endpoint configuration as the default prefix.
 
 You can explicitly specify `file:` or `classpath:` loading. The two loading types can be mixed in an XSLT script, if necessary.
 
-[summary="A stylesheet per message with toD, or the CamelXsltResourceUri and CamelXsltStylesheet headers and allowTemplateFromHeader",summary-hash=fe46589b]
+[summary="A stylesheet per message with toD, or the CamelXsltResourceUri and CamelXsltStylesheet headers and allowTemplateFromHeader",summary-hash=cd8729bf]
 == Dynamic stylesheets
 
 To provide a dynamic stylesheet at runtime, you can either:
@@ -458,7 +464,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelXsltResourceUri
-            simple: "file:styles/${header.region}.xsl"
+            expression:
+              simple:
+                expression: "file:styles/${header.region}.xsl"
         - to:
             uri: xslt:template.xsl
             parameters:

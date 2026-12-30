@@ -21,7 +21,7 @@ The xref:routingSlip-eip.adoc[Routing Slip] and xref:dynamicRouter-eip.adoc[Dyna
 more advanced where you do not use predicates to choose where to route the message, but use an expression
 to choose where the message should go.
 
-[summary="Content-Based Router routing direct:a to direct:b, direct:c or direct:d by simple predicates on a header, with otherwise; Java, XML and YAML",summary-hash=d4eb9c9e]
+[summary="Content-Based Router routing direct:a to direct:b, direct:c or direct:d by simple predicates on a header, with otherwise; Java, XML and YAML",summary-hash=5c22f140]
 == Example
 
 The following example shows how to route a request from an input
@@ -76,13 +76,15 @@ YAML::
       steps:
         - choice:
             when:
-              - simple:
-                  expression: ${header.foo} == 'bar'
+              - expression:
+                  simple:
+                    expression: ${header.foo} == 'bar'
                 steps:
                   - to:
                       uri: direct:b
-              - simple:
-                  expression: ${header.foo} == 'cheese'
+              - expression:
+                  simple:
+                    expression: ${header.foo} == 'cheese'
                 steps:
                   - to:
                       uri: direct:c

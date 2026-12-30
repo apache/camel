@@ -26,7 +26,7 @@ include::partial$component-options-links.adoc[]
 
 The topic producer provides only one operation (publish).
 
-[summary="publish with the CamelHazelcastOperationType header set to publish, in Java, XML and YAML",summary-hash=e1f6b635]
+[summary="publish with the CamelHazelcastOperationType header set to publish, in Java, XML and YAML",summary-hash=e7648fb6]
 === Example for *publish*:
 
 [tabs]
@@ -63,13 +63,15 @@ YAML::
       steps:
         - setHeader:
             name: CamelHazelcastOperationType
-            constant: publish
+            expression:
+              constant:
+                expression: publish
         - to:
             uri: hazelcast-topic:bar
 ----
 ====
 
-[summary="Many consumers per topic, CamelHazelcastListenerAction received; reliable=true ringbuffer, lost messages logged at WARN; Java, XML, YAML",summary-hash=9874e8f8]
+[summary="Many consumers per topic, CamelHazelcastListenerAction received; reliable=true ringbuffer, lost messages logged at WARN; Java, XML, YAML",summary-hash=cc71f3df]
 == Topic consumer – from(“hazelcast-topic:foo”)
 
 The topic consumer provides only one operation (received). This
@@ -124,7 +126,9 @@ YAML::
       steps:
         - choice:
             when:
-              - simple: "${header.CamelHazelcastListenerAction} == 'received'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'received'"
                 steps:
                   - log:
                       message: "...message received"

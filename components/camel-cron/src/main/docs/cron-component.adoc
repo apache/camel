@@ -23,6 +23,8 @@ The following standard Camel components support the Cron endpoints:
 The Cron component is also supported in **Camel K**, which can use the Kubernetes scheduler to trigger the routes when required by the cron expression.
 Camel K does not require additional libraries to be plugged when using cron expressions compatible with Kubernetes cron syntax.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_something_that_runs_again_and_again[Which one should I use] for timers.
+
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
@@ -30,7 +32,7 @@ include::partial$component-options-links.adoc[]
 Additional libraries may be needed to plug a specific implementation.
 
 
-[summary="cron:tab?schedule= example in Java, XML and YAML; parts of the expression, 5 to 7 fields; quartz vs spring day-of-week and year rules",summary-hash=84b85a54]
+[summary="cron:tab?schedule= example in Java, XML and YAML; parts of the expression, 5 to 7 fields; quartz vs spring day-of-week and year rules",summary-hash=01ea9833]
 == Usage
 
 The component can be used to trigger events at specified times, as in the following example:
@@ -71,8 +73,9 @@ YAML::
         schedule: "0/1+*+*+*+*+?"
       steps:
         - setBody:
-            constant:
-              expression: event
+            expression:
+              constant:
+                expression: event
         - to:
             uri: log:info
 ----

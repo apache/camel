@@ -18,7 +18,7 @@ camel.management.port = 9876                 <3>
 With Spring Boot and Quarkus, the `camel.main` and `camel.routecontroller` options are the same. The runtime serves health
 and metrics there, with its own options for the port.
 
-[summary="Table of what to check before production, the setting for it and the section that explains it",summary-hash=7b79ea3c]
+[summary="Table of what to check before production, the setting for it and the section that explains it",summary-hash=7ed7ca15]
 == Checklist
 
 [cols="3,4",options="header"]
@@ -56,7 +56,7 @@ and metrics there, with its own options for the port.
 | Port `9876` is not in the Service or Ingress
 
 | Secrets are not in the image
-| xref:security.adoc#_configuration_security_using_vaults[Vaults], or Kubernetes Secrets as environment variables
+| xref:vaults.adoc[Vaults], or Kubernetes Secrets as environment variables
 |===
 
 [summary="CAMEL_MAIN_PROFILE=prod or camel.main.profile=prod; insecure settings then stop the startup; application-prod.properties",summary-hash=96d62ea7]
@@ -136,7 +136,7 @@ camel.health.excludePattern = partner
 
 Or put the routes in two applications. See xref:health-check.adoc[Health Checks].
 
-[summary="Default error handler does not retry; JMS acknowledges before the route by default and Kafka skips a failed record; transacted, breakOnFirstError; redelivery, dead letter channel, idempotent consumer",summary-hash=12f9b298]
+[summary="Default error handler does not retry; JMS acknowledges before the route by default and Kafka skips a failed record; transacted, breakOnFirstError; redelivery, dead letter channel, idempotent consumer",summary-hash=5e8c5301]
 == Decide what happens to failed messages
 
 By default, Camel does not try again. It logs the error, and gives it back to where the message came from. What happens then is
@@ -166,6 +166,8 @@ different for each:
 | Gone. The next run is a new message.
 | Retry in the route.
 |===
+
+xref:delivery-guarantees.adoc[Delivery Guarantees] has the same for a crash, and what to set for each.
 
 Then decide for each route:
 
@@ -260,7 +262,7 @@ there are messages that use it at the same time.
 
 Measure with real messages before you raise a number. See xref:performance-and-clustering.adoc[Performance and Clustering].
 
-[summary="Which consumers share messages between instances (Kafka, JMS) and which run in all of them (timer, file, FTP); clustering and idempotent repository",summary-hash=c81c12a8]
+[summary="Which consumers share messages between instances (Kafka, JMS) and which run in all of them (timer, file, FTP); clustering and idempotent repository",summary-hash=483d8916]
 == Run more than one instance
 
 Look at the `from` of each route:
@@ -282,7 +284,8 @@ Look at the `from` of each route:
 | *Every instance sees the same files.* Use a read lock with a repository that all share, or a leader.
 |===
 
-A new version is also a moment with two instances, because the new one starts before the old one stops.
+A new version is also a moment with two instances, because the new one starts before the old one stops. See
+xref:kubernetes.adoc[Kubernetes with Spring Boot and Quarkus] for how to do this without lost requests.
 
 [summary="Prometheus metrics to alert on: camel_exchanges_failed_total, camel_exchanges_inflight, camel_routes_running_routes, camel_exchanges_last_timestamp",summary-hash=28d76bd8]
 == Get an alert before your users call

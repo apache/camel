@@ -13,6 +13,8 @@
 
 The Server Message Block (SMB) component provides a way to connect natively to SMB file shares, such as those provided by Microsoft Windows or https://www.samba.org/[Samba].
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_files_on_another_machine[Which one should I use] for files on another machine.
+
 include::partial$component-facts.adoc[]
 
 [summary="smb:hostname[:port]/shareName[/path]; the tables of options and headers",summary-hash=b22771dd]

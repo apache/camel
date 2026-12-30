@@ -37,6 +37,8 @@ xref:manual::camel-3-migration-guide.adoc[Camel 3 migration guide].
 See the JMS component for more documentation and examples
 ====
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_message_brokers[Which one should I use] for message brokers.
+
 include::partial$component-facts.adoc[]
 
 [summary="activemq:[queue:|topic:]destinationName URI, queue by default; the tables of options and headers",summary-hash=d0307175]
@@ -93,7 +95,7 @@ The `username` and `password` options cannot be used with a Spring `CachingConne
 
 The following examples connect to the broker of the `brokerURL` component option, see "Connecting to the broker".
 
-[summary="A timer route sending HELLO from Camel! to activemq:queue:HELLO.WORLD; Java, XML, YAML",summary-hash=dc803b04]
+[summary="A timer route sending HELLO from Camel! to activemq:queue:HELLO.WORLD; Java, XML, YAML",summary-hash=45b8772e]
 === Producer Example
 
 [tabs]
@@ -131,7 +133,9 @@ YAML::
         period: 5000
       steps:
         - setBody:
-            constant: "HELLO from Camel!"
+            expression:
+              constant:
+                expression: "HELLO from Camel!"
         - to:
             uri: activemq:queue:HELLO.WORLD
 ----

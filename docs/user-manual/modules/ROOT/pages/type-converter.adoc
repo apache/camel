@@ -205,7 +205,7 @@ public class MyConverters {
 
 And then you should have the xref:camel-component-maven-plugin.adoc[Camel Component Maven Plugin] as build plugin when compiling the project.
 
-[summary="generateBulkLoader=true bulks a module's converters into one class; no fallback converters; @Converter(order) for class hierarchies",summary-hash=a7ef4ade]
+[summary="generateBulkLoader=true bulks a module's converters into one class; no fallback converters; @Converter(order) for class hierarchies",summary-hash=c65edaa2]
 === Discovering Type Converters in the fastest way
 
 The type converter system is optimized for the built-in converters: all the converters of the same Maven module are
@@ -240,13 +240,14 @@ The following code shows snippet of the source code generated bulk class. As you
 
 [source,java]
 ----
-        } else if (to == javax.xml.transform.dom.DOMSource.class) {
-            if (value instanceof org.w3c.dom.Document) {
-                return getXmlConverter().toDOMSource((org.w3c.dom.Document) value);
-            }
-            if (value instanceof org.w3c.dom.Node) {
-                return getXmlConverter().toDOMSource((org.w3c.dom.Node) value);
-            }
+if (to == javax.xml.transform.dom.DOMSource.class) {
+    if (value instanceof org.w3c.dom.Document) {
+        return getXmlConverter().toDOMSource((org.w3c.dom.Document) value);
+    }
+    if (value instanceof org.w3c.dom.Node) {
+        return getXmlConverter().toDOMSource((org.w3c.dom.Node) value);
+    }
+}
 ----
 
 [summary="META-INF/services/org/apache/camel/TypeConverter lists packages or classes, read only with camel.main.loadTypeConverters=true; WARN otherwise",summary-hash=7823aca5]

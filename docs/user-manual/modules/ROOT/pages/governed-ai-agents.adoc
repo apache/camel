@@ -83,7 +83,7 @@ YAML::
 Because the tool is a route, everything Camel has for routes applies to tool calls: error handling, retries,
 circuit breakers, tracing, and the checks below.
 
-[summary="spiffe:auth?operation=validateJwtSvid checks the caller; keep CamelSpiffeSpiffeId in an exchange property, remove Authorization",summary-hash=479a65c0]
+[summary="spiffe:auth?operation=validateJwtSvid checks the caller; keep CamelSpiffeSpiffeId in an exchange property, remove Authorization",summary-hash=53b42f7c]
 == Who is calling: SPIFFE
 
 https://spiffe.io/[SPIFFE] gives every workload a cryptographic identity, issued and rotated by the local SPIRE
@@ -134,7 +134,10 @@ YAML::
       uri: platform-http:/api
       steps:
         - to:
-            uri: "spiffe:auth?operation=validateJwtSvid&audience=spiffe://example.org/api"
+            uri: "spiffe:auth"
+            parameters:
+              operation: validateJwtSvid
+              audience: spiffe://example.org/api
         # keep the verified caller as an exchange property
         - setProperty:
             name: subject

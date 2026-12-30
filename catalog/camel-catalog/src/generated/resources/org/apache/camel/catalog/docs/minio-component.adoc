@@ -151,7 +151,7 @@ YAML::
 ----
 ====
 
-[summary="Examples per operation with CamelMinioObjectName, DestinationBucketName, Offset, Length, PresignedURLExpirationTime headers; Java, XML, YAML",summary-hash=ebd04f05]
+[summary="Examples per operation with CamelMinioObjectName, DestinationBucketName, Offset, Length, PresignedURLExpirationTime headers; Java, XML, YAML",summary-hash=8bde3775]
 === Minio Producer Operation examples
 
 - `CopyObject`: this operation copies an object from one bucket to a different one
@@ -200,13 +200,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelMinioDestinationBucketName
-            constant: camelDestinationBucket
+            expression:
+              constant:
+                expression: camelDestinationBucket
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelMinioDestinationObjectName
-            constant: camelDestinationKey
+            expression:
+              constant:
+                expression: camelDestinationKey
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -257,7 +263,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -440,7 +448,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -499,13 +509,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelMinioOffset
-            constant: "0"
+            expression:
+              constant:
+                expression: "0"
         - setHeader:
             name: CamelMinioLength
-            constant: "9"
+            expression:
+              constant:
+                expression: "9"
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -559,10 +575,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelMinioPresignedURLExpirationTime
-            constant: "3600"
+            expression:
+              constant:
+                expression: "3600"
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -615,10 +635,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelMinioObjectName
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelMinioPresignedURLExpirationTime
-            constant: "3600"
+            expression:
+              constant:
+                expression: "3600"
         - to:
             uri: minio://mycamelbucket
             parameters:

@@ -31,6 +31,24 @@ The `operation` option of the endpoint, or the `CamelNeo4jOperation` header, sel
 The header, when set, wins over the option, so one endpoint can also run several operations. Without either, the producer fails.
 
 
+[summary="databaseUrl, username and password in application.properties; neo4j+s for TLS; token and kerberosAuthTicket; AuthenticationException",summary-hash=acd493ed]
+== Connect and log in
+
+Set the server and the login once, in `application.properties`. All endpoints use them:
+
+[source,properties]
+----
+camel.component.neo4j.databaseUrl = neo4j://neo4j.example.com:7687
+camel.component.neo4j.username = neo4j
+camel.component.neo4j.password = {{env:NEO4J_PASSWORD}}
+----
+
+For TLS, use `neo4j+s://` in the address.
+
+There are two other ways to log in: `token` for single sign-on, and `kerberosAuthTicket`. When several are set, `kerberosAuthTicket` wins, then `token`.
+
+With a wrong password, the route starts, and the first message fails: `The client is unauthorized due to authentication failure`.
+
 [summary="Node operations without Cypher: CREATE_NODE, RETRIEVE_NODES, DELETE_NODE, detachRelationship, and their use in a route",summary-hash=e3b0c442]
 == Graph database usage - simple operations
 

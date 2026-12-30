@@ -271,7 +271,7 @@ The same configuration in Spring XML:
 </cxf:cxfEndpoint>
 ----
 
-[summary="The consumer returns reply headers except filtered Camel and common request headers (Authorization, Cookie); removeHeaders; isHttpRequestHeader",summary-hash=0dac54c7]
+[summary="The consumer returns reply headers except filtered Camel and common request headers (Authorization, Cookie); removeHeaders; isHttpRequestHeader",summary-hash=b1d86ef9]
 === HTTP headers of the reply
 
 The `cxf` consumer returns the headers of the reply message as HTTP response headers, except the ones the
@@ -324,8 +324,9 @@ YAML::
             pattern: "X-*"
         - setHeader:
             name: X-Reply
-            constant:
-              expression: done
+            expression:
+              constant:
+                expression: done
 ----
 ====
 
@@ -718,7 +719,7 @@ from(simpleEndpointURI + "&dataFormat=PAYLOAD").to("log:info").process(exchange 
 ----
 
 [#propagate-request-response-context]
-[summary="Set Client.REQUEST_CONTEXT (such as ENDPOINT_ADDRESS_PROPERTY) on the producer and read Client.RESPONSE_CONTEXT from the reply; Java example",summary-hash=6448fc16]
+[summary="Set Client.REQUEST_CONTEXT (such as ENDPOINT_ADDRESS_PROPERTY) on the producer and read Client.RESPONSE_CONTEXT from the reply; Java example",summary-hash=3029d4cd]
 === How to propagate a Camel CXF endpoint's request and response context
 
 https://github.com/apache/cxf/blob/master/core/src/main/java/org/apache/cxf/endpoint/Client.java[CXF client API] provides a way to invoke the operation with request and
@@ -741,8 +742,8 @@ CxfExchange exchange = (CxfExchange)template.send(getJaxwsEndpointUri(), ex -> {
 });
 org.apache.camel.Message out = exchange.getMessage();
 // The output is an object array, the first element of the array is the return value
-Object\[\] output = out.getBody(Object\[\].class);
-LOG.info("Received output text: " + output\[0\]);
+Object[] output = out.getBody(Object[].class);
+LOG.info("Received output text: " + output[0]);
 // Get the response context form outMessage
 Map<String, Object> responseContext = CastUtils.cast((Map)out.getHeader(Client.RESPONSE_CONTEXT));
 assertNotNull(responseContext);

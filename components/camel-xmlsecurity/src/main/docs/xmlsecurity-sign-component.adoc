@@ -165,7 +165,7 @@ signature and set to the body of the out-message.
 * The `name` part in the URI can be chosen by the user to distinguish
 between different signer/verifier endpoints within the camel context.
 
-[summary="Sign and verify in Java, XML, YAML with keyAccessor and keySelector beans, DefaultKeyAccessor, DefaultKeySelector; signatureAlgorithm, parentLocalName",summary-hash=74e53425]
+[summary="Sign and verify in Java, XML, YAML with keyAccessor and keySelector beans, DefaultKeyAccessor, DefaultKeySelector; signatureAlgorithm, parentLocalName",summary-hash=22b9db2a]
 == Basic Example
 
 The following example shows the basic usage of the component.
@@ -203,9 +203,13 @@ YAML::
       uri: direct:enveloping
       steps:
         - to:
-            uri: "xmlsecurity-sign://enveloping?keyAccessor=#accessor"
+            uri: "xmlsecurity-sign://enveloping"
+            parameters:
+              keyAccessor: "#accessor"
         - to:
-            uri: "xmlsecurity-verify://enveloping?keySelector=#selector"
+            uri: "xmlsecurity-verify://enveloping"
+            parameters:
+              keySelector: "#selector"
         - to:
             uri: mock:result
 ----
@@ -310,7 +314,7 @@ or the structure:
 </Signature>
 ----
 
-[summary="Nested detached signatures with xpathsToIdAttributes, schemaResourceUri, allowSchemaFromHeader; Java, XML, YAML routes and Spring XPath filter bean",summary-hash=6517996e]
+[summary="Nested detached signatures with xpathsToIdAttributes, schemaResourceUri, allowSchemaFromHeader; Java, XML, YAML routes and Spring XPath filter bean",summary-hash=5a4fcd98]
 == Detached XML Signatures as Siblings of the Signed Elements
 
 You can create detached signatures where the signature is a sibling of
@@ -408,9 +412,16 @@ YAML::
       uri: direct:detached
       steps:
         - to:
-            uri: "xmlsecurity-sign://detached?keyAccessor=#keyAccessorBean&xpathsToIdAttributes=#xpathsToIdAttributesBean&schemaResourceUri=Test.xsd"
+            uri: "xmlsecurity-sign://detached"
+            parameters:
+              keyAccessor: "#keyAccessorBean"
+              xpathsToIdAttributes: "#xpathsToIdAttributesBean"
+              schemaResourceUri: Test.xsd
         - to:
-            uri: "xmlsecurity-verify://detached?keySelector=#keySelectorBean&schemaResourceUri=Test.xsd"
+            uri: "xmlsecurity-verify://detached"
+            parameters:
+              keySelector: "#keySelectorBean"
+              schemaResourceUri: Test.xsd
         - to:
             uri: mock:result
 ----
@@ -440,7 +451,7 @@ YAML::
 ----
 
 
-[summary="XAdES-BES and EPES properties via XAdESSignatureProperties or DefaultXAdESSignatureProperties: policy, signing certificate, roles; Java and Spring XML",summary-hash=46120b98]
+[summary="XAdES-BES and EPES properties via XAdESSignatureProperties or DefaultXAdESSignatureProperties: policy, signing certificate, roles; Java and Spring XML",summary-hash=71888b46]
 == XAdES-BES/EPES for the Signer Endpoint
 
 *Since Camel 2.15.0* 
@@ -506,7 +517,7 @@ can just omit them.
 ._Java-only: programmatic XAdES signature properties configuration_
 [source,java]
 ----
-Keystore keystore = ... // load a keystore
+KeyStore keystore = ... // load a keystore
 DefaultKeyAccessor accessor = new DefaultKeyAccessor();
 accessor.setKeyStore(keystore);
 accessor.setPassword("password");
@@ -517,7 +528,7 @@ props.setNamespace("http://uri.etsi.org/01903/v1.3.2#"); // sets the namespace f
 props.setPrefix("etsi"); // sets the prefix for the XAdES elements, default value is "etsi"
  
 // signing certificate
-props.setKeystore(keystore));
+props.setKeystore(keystore);
 props.setAlias("cert_alias"); // specify the alias of the signing certificate in the keystore = signer key alias
 props.setDigestAlgorithmForSigningCertificate(DigestMethod.SHA256); // possible values for the algorithm are "http://www.w3.org/2000/09/xmldsig#sha1", "http://www.w3.org/2001/04/xmlenc#sha256", "http://www.w3.org/2001/04/xmldsig-more#sha384", "http://www.w3.org/2001/04/xmlenc#sha512", default value is "http://www.w3.org/2001/04/xmlenc#sha256"
 props.setSigningCertificateURIs(Collections.singletonList("http://certuri"));
