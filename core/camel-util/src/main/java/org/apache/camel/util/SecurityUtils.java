@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 
 /**
  * Utility for detecting insecure configuration options.
@@ -41,6 +42,10 @@ public final class SecurityUtils {
     public static final String INSECURE_DEV = "insecure:dev";
 
     private static final String VALUE_FALSE = "false";
+
+    private static final List<String> KEY_MATERIAL_PREFIXES = List.of("pem:", "pem-base64:", "base64:");
+    // one or more {{...}} with nothing but whitespace between and after them
+    private static final Pattern ONLY_PLACEHOLDERS = Pattern.compile("(?:\\{\\{[^{}]+}}\\s*)+");
 
     /**
      * Information about a security-sensitive configuration option.
@@ -541,6 +546,13 @@ public final class SecurityUtils {
         }
         if (v.startsWith("${sys:") || v.startsWith("${SYS:")) {
             return false;
+        }
+        // in-memory key material (see KeyStoreParameters) where all the content comes from property placeholders,
+        // such as pem:{{env:TLS_CRT}}{{env:TLS_KEY}}
+        for (String prefix : KEY_MATERIAL_PREFIXES) {
+            if (v.startsWith(prefix)) {
+                return !ONLY_PLACEHOLDERS.matcher(v.substring(prefix.length())).matches();
+            }
         }
         // property placeholder - could be pointing to a secure source
         return !(v.startsWith("{{") && v.endsWith("}}"));
