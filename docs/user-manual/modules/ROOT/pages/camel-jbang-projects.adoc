@@ -1155,7 +1155,7 @@ What the upgrade brings comes from the catalog of the Camel CLI, so the check wo
 Camel version. Only for a Camel version that was released after the Camel CLI, the catalog of that version is downloaded.
 Use `camel dependency audit` to also check the other libraries of the project for known vulnerabilities.
 
-[summary="camel update check --cves, --cve-id: which Camel release fixes a CVE, numbers per release; --libraries for major steps of the libraries; Spring Boot and Quarkus versions, OSV.dev",summary-hash=bcb73a2d]
+[summary="camel update check --cves, --cve-id: which Camel release fixes a CVE, numbers per release; --libraries for major steps of the libraries; Spring Boot and Quarkus versions, OSV.dev",summary-hash=70f04ff4]
 === Libraries and known vulnerabilities (CVEs)
 
 To see whether an upgrade fixes some CVEs, and from which release on, name them:
@@ -1165,10 +1165,10 @@ To see whether an upgrade fixes some CVEs, and from which release on, name them:
 camel update check 4.18.6 --cve-id=CVE-2026-54512,CVE-2026-55831
 ----
 
-The numbers of the releases are then those of the named CVEs only: the releases can have others. When the fix came between
-two of the releases that are compared, such as between 4.18.6 and 4.22.3, the releases between them are checked too, to
-find the first one that has it. The recommended release is the newest one of the line, such as 4.22.3 for a fix that is in
-4.22.1.
+The numbers of the releases are then those of the named CVEs only: the releases can have others. All the releases up to
+the target are then checked (when they are many, the 12 that tell the most), to find the first one that has the fix, and
+the later ones that do not: a patch release, such as 4.22.3, can be newer than the next minor, such as 4.23.0. The
+recommended release is the newest one of the line that has the fix, such as 4.22.3 for a fix that is in 4.22.1.
 
 Use `--cves` for all the known CVEs, of Camel itself and of the third-party libraries that its components bring, such as
 Kafka, Netty or Jackson. It has the numbers of the version in use, the newer releases of its line, the newest release of
@@ -1194,8 +1194,8 @@ Known vulnerabilities from Camel 4.18.2 (property camel.version in pom.xml) to 4
 ----
 
 Below the numbers it lists the CVEs that the upgrade fixes, each with the first of these releases that does not have it,
-and those that are left in the target. The releases that were not checked, and can have a fix earlier, are named. The
-numbers change over time, as new CVEs become known.
+and those that are left in the target. The releases that were not checked are named. The numbers change over
+time, as new CVEs become known.
 
 To see which libraries take a major step, such as from Kafka 3 to 4, add `--libraries` to the report of the upgrade. It
 also counts the CVEs of the libraries that the upgrade fixes, and lists those that are left:

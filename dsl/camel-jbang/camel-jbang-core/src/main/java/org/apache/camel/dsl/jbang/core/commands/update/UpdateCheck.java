@@ -381,7 +381,7 @@ public class UpdateCheck extends CamelCommand {
         data.add(new Column().header("RELEASE").dataAlign(HorizontalAlign.LEFT).with(UpgradeCves.Release::version));
         if (found.runtime() != null && found.withoutLibs() == null) {
             data.add(new Column().header(found.runtime().toUpperCase(Locale.ROOT)).dataAlign(HorizontalAlign.LEFT)
-                    .with(UpgradeCves.Release::runtime));
+                    .with(r -> r.runtime() != null ? r.runtime() : ""));
         }
         data.add(number("CVES", UpgradeCves.Release::total));
         data.add(number("CAMEL", UpgradeCves.Release::camel));

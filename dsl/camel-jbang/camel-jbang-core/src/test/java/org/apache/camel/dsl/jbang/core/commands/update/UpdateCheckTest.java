@@ -414,7 +414,7 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
         printer = new StringPrinter();
         assertThat(command("4.24.0", "--cve-id=CVE-1").doCall()).isEqualTo(CliExitCode.OK);
         assertThat(printer.getOutput()).contains("Upgrade to 4.18.5, the newest release of 4.18 with a Quarkus platform.")
-                .contains("Not checked, and can have a fix earlier: 4.18.3, 4.18.4.");
+                .contains("Not checked, so they can have a CVE or its fix: 4.18.3, 4.18.4, 4.");
 
         // a release that no platform has
         printer = new StringPrinter();
