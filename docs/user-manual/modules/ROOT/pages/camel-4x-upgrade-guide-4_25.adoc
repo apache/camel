@@ -826,6 +826,20 @@ started without a recording. Add `camel-jfr`, or remove the option. `off` is han
 With the `dev` profile, `camel.main.tracingStandby=false` now wins over the default of the profile, as the other dev
 profile defaults do. Before, the dev profile always turned tracing standby on.
 
+=== camel-main - the start of an argument name must match one argument, and -pro is removed
+
+[.upgrade-impact-breaking]#Breaking#
+
+The command line arguments of `Main` (also the Spring `Main`) can be given by the start of their full name, such as
+`-prop` for `-propertiesLocation`. When the start matches more than one argument, `Main` now prints
+`Ambiguous option`, with the arguments it matches, and stops. Before, the first argument in the list was used:
+`-p`, `-pr` and `-pro` were all `-propertiesLocation`, and `-dur` was `-duration`. Use the short name or more of the
+full name, such as `-pl`, `-prof` or `-profile`.
+
+The short name `-pro` of `-profile` is removed. It never set the profile, as it was taken as the start of
+`-propertiesLocation`: `java -jar myapp.jar -pro dev` failed with `Properties file dev not found in classpath`.
+Use `-profile`.
+
 === camel-main - typeConverterStatisticsEnabled tells what the statistics really do
 
 [.upgrade-impact-behavior]#Behavior change#
