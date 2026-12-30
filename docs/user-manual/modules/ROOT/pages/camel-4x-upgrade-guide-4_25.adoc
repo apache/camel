@@ -3129,6 +3129,17 @@ The `camel-fhir` component has the following behavior changes in Camel 4.25:
 
 * The `deferModelScanning` option has no effect when a user-provided `fhirContext` is set. The user controls the performance options of their own context.
 
+=== camel-fhir - the options of the component apply to the endpoints
+
+[.upgrade-impact-behavior]#Behavior change#
+
+Only `serverUrl`, `fhirContext` and `client` of the component were used by its endpoints. All other options that were set on the component, such
+as `camel.component.fhir.accessToken`, `username`, `password`, the proxy, the timeouts and `validationMode`, were ignored. Now they apply to every endpoint
+that does not set them itself.
+
+Check the options that you have set on the component: they had no effect before. An `accessToken` on the component also wins over
+a `username` on an endpoint, as `accessToken` always wins over `username`.
+
 === camel-file - a file cut off by a route stop is not moved to moveFailed
 
 [.upgrade-impact-behavior]#Behavior change#
