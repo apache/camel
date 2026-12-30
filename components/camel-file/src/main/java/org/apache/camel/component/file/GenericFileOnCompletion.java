@@ -111,6 +111,8 @@ public class GenericFileOnCompletion<T> implements Synchronization {
     protected void onCompletion(Exchange exchange) {
         LOG.debug("Done processing file: {} using exchange: {}", file, exchange);
 
+        restoreReadLockProperties(exchange);
+
         // with preMove the file is no longer where it is polled from, so roll back, as moveFailed can move it back
         if (endpoint.getPreMove() == null && exchange.getException() != null
                 && isCutOffByRouteStop(exchange, exchange.getException(), Collections.newSetFromMap(new IdentityHashMap<>()))) {
@@ -155,14 +157,22 @@ public class GenericFileOnCompletion<T> implements Synchronization {
             // the last file of the poll may complete after this one, and must not delete the done file this one needs
             keptDoneFiles.keep(endpoint.createDoneFileName(absoluteFileName));
         }
-        // the completion can be handed over to another exchange (such as by pollEnrich) without the properties of the
-        // read lock, and the read lock is only released on abort when they say it was acquired
+        abort(exchange);
+    }
+
+    /**
+     * Restores read lock properties captured at poll time when missing on the completing exchange.
+     * <p>
+     * A completion can be handed over to another exchange (for example by {@code pollEnrich} when the aggregation
+     * strategy returns the original exchange) without the read lock properties of the polled exchange, and read lock
+     * strategies only release the lock when those properties indicate it was acquired.
+     */
+    private void restoreReadLockProperties(Exchange exchange) {
         readLockProperties.forEach((k, v) -> {
             if (exchange.getProperty(k) == null) {
                 exchange.setProperty(k, v);
             }
         });
-        abort(exchange);
     }
 
     /**

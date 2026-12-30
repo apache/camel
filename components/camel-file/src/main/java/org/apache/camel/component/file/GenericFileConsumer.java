@@ -694,7 +694,10 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
         if (readLock == null || "none".equals(readLock)) {
             return Map.of();
         }
-        String prefix = file.getAbsoluteFilePath() + "-";
+        // read lock strategies key their properties by the original path (copyFromAbsoluteFilePath when preMove ran)
+        String path
+                = file.getCopyFromAbsoluteFilePath() != null ? file.getCopyFromAbsoluteFilePath() : file.getAbsoluteFilePath();
+        String prefix = path + "-";
         Map<String, Object> answer = new HashMap<>();
         exchange.getProperties().forEach((k, v) -> {
             if (v != null && k.startsWith(prefix)) {
