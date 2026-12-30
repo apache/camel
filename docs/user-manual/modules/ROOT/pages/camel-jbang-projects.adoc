@@ -1093,7 +1093,7 @@ cached; `--fresh` reads it again from the internet.
 
 TIP: Run `camel version list --help` for all options.
 
-[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=8e8a43df]
+[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=150b2c8f]
 == Checking an update
 
 Before you upgrade, see what the newer Camel version brings for your project. The command only reads the project, and
@@ -1121,7 +1121,8 @@ What the project uses comes from the Camel dependencies of its `pom.xml` and fro
 built, so a component that only another library brings in is not seen. The Camel version in use comes from the `pom.xml`,
 with its modules and parents, or from `camel.jbang.camel-version` in `application.properties`. When the files of a Maven
 project do not have it, it is looked up in the Maven repositories: in a parent outside of the project, and in the BOMs
-that the project imports, such as the `quarkus-camel-bom` of a Camel Quarkus project. You can also give it with `--from`:
+that the project imports, such as the `quarkus-camel-bom` of a Camel Quarkus project. You can also give it with `--from`,
+such as when you have already changed the version in the `pom.xml`:
 
 [source,bash]
 ----
@@ -1138,6 +1139,9 @@ camel update check 4.24.0 --from=4.18.2
 | --fail-on | Exits 1 when the version in use has a security advisory for what the project uses (`security`), is past its
   end of life (`eol`), or either of them (`any`), such as in a CI job.
 |===
+
+Passing tests do not show that a note does not apply: many changes are in behavior that the tests of a project do not
+cover. Check each note against the routes, the code and the configuration.
 
 The xref:camel-jbang-tui-observe.adoc#_upgrade[Upgrade] tab of the Camel TUI has the same report, for a running
 integration and for a project you open. An AI coding assistant gets it with the `camel_migration_check` tool of the

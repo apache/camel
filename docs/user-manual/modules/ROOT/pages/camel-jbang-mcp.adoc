@@ -1131,7 +1131,7 @@ followed but listed as a warning, and the samples of the elements in a schema th
   where the route finds the WSDL at runtime (default `classpath:service.wsdl`).
 |===
 
-[summary="camel_migration_recipes (OpenRewrite, LTS recipe, Quarkus update, javaVersion check), camel_migration_check of a project, camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=227ba6e8]
+[summary="camel_migration_recipes (OpenRewrite, LTS recipe, Quarkus update, javaVersion check), camel_migration_check of a project, camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=c8e42650]
 === Migration
 
 [cols="1,3",options="header"]
@@ -1160,7 +1160,7 @@ followed but listed as a warning, and the samples of the elements in a schema th
   deprecated, and the notes of the upgrade guides about what the project uses. It reads the project in `directory` (the
   only root of the client by default) and changes nothing. The Camel version in use comes from the `pom.xml` with its
   modules, its parents and the BOMs it imports, also for Spring Boot and Quarkus projects, or give it as
-  `currentVersion`. `targetVersion` is the newest release the server knows by default. The first answer has the titles of
+  `currentVersion`, such as when the `pom.xml` has the new version already. `targetVersion` is the newest release the server knows by default. The first answer has the titles of
   the notes; call it again with `filter` for their text: a component such as `camel-kafka`, a word of a title, or a
   header, option or method the project uses, which is also searched in the text. See
   xref:camel-jbang-projects.adoc#_checking_an_update[Checking an update].

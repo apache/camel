@@ -139,6 +139,17 @@ public class UpgradeCheckTools {
         } else {
             overview(answer, report, check);
         }
+        if (from.equals(to)) {
+            answer.put("nextStep", "The project is on Camel " + to + " already, so there are no notes. When its version"
+                                   + " was changed as part of this upgrade, call this tool again with the version before"
+                                   + " it as currentVersion: the version control of the project has it, such as git diff"
+                                   + " of the pom.xml."
+                                   + (isSet(targetVersion)
+                                           ? ""
+                                           : " No newer release is known: give targetVersion to check another one."));
+        } else if (!report.notes().isEmpty()) {
+            answer.put("tests", UpgradeReport.TESTS_HINT);
+        }
         return answer;
     }
 
@@ -164,14 +175,10 @@ public class UpgradeCheckTools {
         if (!report.missing().isEmpty()) {
             answer.put("notYetInTarget", titles(report.missing()));
         }
-        if (report.from().equals(report.to())) {
-            answer.put("nextStep", "No newer release is known: give targetVersion to check another one.");
-        } else {
-            answer.put("nextStep", "Read the text of the notes that can apply: call this tool again with filter, such as a"
-                                   + " component of artifacts. Check them against the routes and the configuration: a note"
-                                   + " can be about an option the project does not use. Then call camel_migration_recipes"
-                                   + " for the commands of the upgrade.");
-        }
+        answer.put("nextStep", "Read the text of the notes that can apply: call this tool again with filter, such as a"
+                               + " component of artifacts. Check them against the routes and the configuration: a note"
+                               + " can be about an option the project does not use. Then call camel_migration_recipes"
+                               + " for the commands of the upgrade.");
     }
 
     private static void filtered(JsonObject answer, UpgradeReport report, String filter) {
