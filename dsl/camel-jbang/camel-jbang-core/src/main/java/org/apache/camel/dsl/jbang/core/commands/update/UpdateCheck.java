@@ -22,15 +22,23 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.function.Function;
 
 import com.github.freva.asciitable.AsciiTable;
 import com.github.freva.asciitable.Column;
+import com.github.freva.asciitable.ColumnData;
 import com.github.freva.asciitable.HorizontalAlign;
+import com.github.freva.asciitable.OverflowBehaviour;
 import org.aesh.command.CommandDefinition;
 import org.aesh.command.option.Argument;
 import org.aesh.command.option.Mixin;
 import org.aesh.command.option.Option;
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.catalog.cve.CveFinding;
+import org.apache.camel.catalog.cve.CveScan;
+import org.apache.camel.catalog.cve.OsvClient;
+import org.apache.camel.catalog.cve.VulnerabilitySource;
 import org.apache.camel.dsl.jbang.core.commands.CamelCommand;
 import org.apache.camel.dsl.jbang.core.commands.MavenResolverMixin;
 import org.apache.camel.dsl.jbang.core.commands.update.ProjectUpgradeCheck.InUse;
@@ -38,14 +46,19 @@ import org.apache.camel.dsl.jbang.core.common.CamelTableColumns;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.JsonOutput;
+import org.apache.camel.dsl.jbang.core.common.OsvProxy;
 import org.apache.camel.dsl.jbang.core.common.TerminalWidthHelper;
 import org.apache.camel.dsl.jbang.core.common.outdated.Versions;
+import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeCves;
+import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeLibraries;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport.Advisory;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport.Note;
 import org.apache.camel.dsl.jbang.run.common.CamelJBangConstants;
 import org.apache.camel.dsl.jbang.run.common.CatalogLoader;
 import org.apache.camel.dsl.jbang.run.common.VersionHelper;
+import org.apache.camel.tooling.maven.MavenDownloader;
+import org.apache.camel.tooling.maven.MavenDownloaderImpl;
 import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.tooling.model.UpgradeGuideEntryModel;
 import org.apache.camel.util.json.JsonObject;
@@ -65,9 +78,15 @@ import org.apache.camel.util.json.JsonObject;
                            "  camel update check",
                            "  camel update check 4.22.3",
                            "  camel update check 4.24.0 --from=4.18.2 --all",
+                           "  camel update check --libraries",
+                           "  camel update check 4.18.6 --cves",
+                           "  camel update check 4.18.6 --cve-id=CVE-2026-54512,CVE-2026-42584",
                            "  camel update check --fail-on=security",
                            "  camel update check --json --details" })
 public class UpdateCheck extends CamelCommand {
+
+    // the widest column of the artifacts of a vulnerability
+    private static final int MAX_AFFECTS = 45;
 
     private static final List<String> FAIL_ON = List.of("security", "eol", "any", "none");
 
@@ -87,6 +106,23 @@ public class UpdateCheck extends CamelCommand {
 
     @Option(name = "details", hasValue = false, description = "Prints the whole text of the notes, with their links")
     boolean details;
+
+    @Option(name = "libraries", hasValue = false,
+            description = "Also compares the third-party libraries that the Camel components bring: those that take a major"
+                          + " step, and their known vulnerabilities (CVEs) that the update fixes. Reads the POMs of both"
+                          + " Camel versions from the Maven repositories, and sends the names and versions of the libraries"
+                          + " to OSV.dev")
+    boolean libraries;
+
+    @Option(name = "cves", hasValue = false,
+            description = "Only the known vulnerabilities (CVEs) before and after the update, of Camel and of the third-party"
+                          + " libraries that its components bring: how many each release up to the new version has, and"
+                          + " which release fixes them. Looks them up as --libraries does")
+    boolean cves;
+
+    @Option(name = "cve-id",
+            description = "As --cves, for these CVEs only (Use commas to separate multiple CVEs)")
+    String cveId;
 
     @Option(name = "json", hasValue = false, description = "Output in JSON Format")
     boolean json;
@@ -108,6 +144,14 @@ public class UpdateCheck extends CamelCommand {
         if (!FAIL_ON.contains(failOn)) {
             throw CliException.usage("--fail-on must be one of " + String.join(", ", FAIL_ON) + ", was: " + failOn);
         }
+        List<String> ids = cveId == null
+                ? List.of() : Arrays.stream(cveId.split(",")).map(String::trim)
+                        .filter(s -> !s.isEmpty()).toList();
+        boolean onlyCves = cves || !ids.isEmpty();
+        if ((libraries || onlyCves) && !mavenResolver.download()) {
+            throw CliException.usage((onlyCves ? "--cves" : "--libraries")
+                                     + " reads the Maven repositories: it cannot be used with --download=false");
+        }
         ProjectUpgradeCheck check = new ProjectUpgradeCheck(
                 projectDir, cliCamelVersion(), this::pom, this::loadCatalog);
         InUse inUse = versionInUse(check);
@@ -122,10 +166,31 @@ public class UpdateCheck extends CamelCommand {
         ProjectUpgradeCheck.Result result = check.report(inUse.version(), to, today());
         UpgradeReport report = result.report();
         String warning = result.warning();
+        if (onlyCves) {
+            boolean failed = failed(report);
+            UpgradeCves found = check.cves(result, ids, downloader(), vulnerabilities());
+            if (json) {
+                JsonObject doc = new JsonObject();
+                doc.put("from", report.from());
+                doc.put("to", report.to());
+                doc.put("versionFrom", inUse.where());
+                doc.put("failOn", failOn);
+                doc.put("failed", failed);
+                doc.put("cves", found.toJson());
+                JsonOutput.print(printer(), doc);
+            } else {
+                printCves(found, report, inUse);
+            }
+            return failed ? CliExitCode.FAILURE : CliExitCode.OK;
+        }
+        UpgradeLibraries compared = libraries ? libraries(check, report) : null;
         boolean failed = failed(report);
         if (json) {
             JsonObject doc = report.toJson(details);
             doc.put("versionFrom", inUse.where());
+            if (compared != null) {
+                doc.put("libraries", compared.toJson());
+            }
             doc.put("failOn", failOn);
             doc.put("failed", failed);
             String hint = hint(report, inUse);
@@ -141,6 +206,9 @@ public class UpdateCheck extends CamelCommand {
                 printer().printWarn(warning);
             }
             print(report, inUse);
+            if (compared != null) {
+                printLibraries(compared, report);
+            }
             String hint = hint(report, inUse);
             if (hint != null) {
                 printer().println();
@@ -231,6 +299,28 @@ public class UpdateCheck extends CamelCommand {
         }
     }
 
+    private UpgradeLibraries libraries(ProjectUpgradeCheck check, UpgradeReport report) {
+        try {
+            return check.libraries(report, downloader(), vulnerabilities());
+        } catch (Exception e) {
+            // the rest of the report does not need the libraries. Not the message of the exception, which lists the
+            // repository URLs: they can have credentials
+            return UpgradeLibraries.skipped("The libraries of Camel " + report.from() + " and " + report.to()
+                                            + " could not be read from the Maven repositories");
+        }
+    }
+
+    /** The Maven repositories that the libraries are read from. */
+    protected MavenDownloader downloader() {
+        return mavenResolver.downloader();
+    }
+
+    /** Where the known vulnerabilities of the libraries come from. */
+    protected VulnerabilitySource vulnerabilities() {
+        return new OsvClient(
+                OsvProxy.resolve(downloader() instanceof MavenDownloaderImpl impl ? impl : null, System.getenv()));
+    }
+
     /** The Camel version of the Camel CLI, or null when it cannot be determined. */
     protected String cliCamelVersion() {
         return VersionHelper.extractCamelVersion();
@@ -288,6 +378,142 @@ public class UpdateCheck extends CamelCommand {
             printer().println();
             printer().println(other + " notes about components that were not found in the project are left out");
         }
+    }
+
+    private void printCves(UpgradeCves found, UpgradeReport report, InUse inUse) {
+        printer().println("Known vulnerabilities from Camel " + report.from() + " (" + inUse.where() + ") to " + report.to());
+        printer().println();
+        List<ColumnData<UpgradeCves.Release>> data = new ArrayList<>();
+        data.add(new Column().header("RELEASE").dataAlign(HorizontalAlign.LEFT).with(UpgradeCves.Release::version));
+        data.add(number("CVES", UpgradeCves.Release::total));
+        data.add(number("CAMEL", UpgradeCves.Release::camel));
+        if (found.withoutLibs() == null) {
+            data.add(number("LIBRARIES", UpgradeCves.Release::libraries));
+        }
+        for (String severity : CveScan.SEVERITY_ORDER) {
+            if (found.releases().stream().anyMatch(r -> r.bySeverity().get(severity) > 0)) {
+                data.add(number(severity, r -> r.bySeverity().get(severity)));
+            }
+        }
+        printer().println(AsciiTable.getTable(AsciiTable.NO_BORDERS, found.releases(), data));
+        if (found.withoutLibs() != null) {
+            printer().println();
+            printer().println("Only the CVEs of Camel itself. " + found.withoutLibs());
+        }
+        if (!report.from().equals(report.to())) {
+            title("Fixed in " + report.to() + " (" + found.fixed().size() + ")");
+            printCves(found.fixed(), true);
+        }
+        title("In " + report.to() + " (" + found.left().size() + ")");
+        printCves(found.left(), found.left().stream().anyMatch(c -> c.fixedIn() != null));
+        if (!found.notFound().isEmpty()) {
+            title("Others (" + found.notFound().size() + ")");
+            found.notFound().forEach((id, why) -> printer().println("  " + id + ": " + why));
+        }
+        if (cveId != null && !found.cves().isEmpty()) {
+            String first = found.firstWithout();
+            printer().println();
+            printer().println(first != null
+                    ? "The first release that fixes all of those found: " + first
+                    : "None of these releases fixes all of them");
+        }
+        printVersions(found.pinned(), found.managedBy());
+    }
+
+    private static ColumnData<UpgradeCves.Release> number(String header, Function<UpgradeCves.Release, Integer> value) {
+        return new Column().header(header).headerAlign(HorizontalAlign.RIGHT).dataAlign(HorizontalAlign.RIGHT)
+                .with(r -> String.valueOf(value.apply(r)));
+    }
+
+    private void printCves(List<UpgradeCves.Cve> found, boolean fixedIn) {
+        if (found.isEmpty()) {
+            printer().println("  None");
+            return;
+        }
+        int[] widths = {
+                CamelTableColumns.measure("SEVERITY", Integer.MAX_VALUE, found, UpgradeCves.Cve::severity),
+                CamelTableColumns.measure("CVE", Integer.MAX_VALUE, found, UpgradeCves.Cve::id),
+                CamelTableColumns.measure("AFFECTS", MAX_AFFECTS, found, UpdateCheck::affects),
+                fixedIn ? CamelTableColumns.measure("FIXED IN", Integer.MAX_VALUE, found, UpdateCheck::fixedIn) : 0 };
+        List<ColumnData<UpgradeCves.Cve>> data = new ArrayList<>();
+        data.add(new Column().header("SEVERITY").dataAlign(HorizontalAlign.LEFT).with(UpgradeCves.Cve::severity));
+        data.add(new Column().header("CVE").dataAlign(HorizontalAlign.LEFT).with(UpgradeCves.Cve::id));
+        data.add(new Column().header("AFFECTS").dataAlign(HorizontalAlign.LEFT)
+                .maxWidth(MAX_AFFECTS, OverflowBehaviour.ELLIPSIS_LEFT).with(UpdateCheck::affects));
+        if (fixedIn) {
+            data.add(new Column().header("FIXED IN").dataAlign(HorizontalAlign.LEFT).with(UpdateCheck::fixedIn));
+        }
+        int width = CamelTableColumns.lastColumnWidth(terminalWidth(),
+                TerminalWidthHelper.noBorderOverhead(data.size() + 1), widths);
+        data.add(CamelTableColumns.lastText("SUMMARY", width).with(c -> c.summary() != null ? c.summary() : ""));
+        printer().println(AsciiTable.getTable(AsciiTable.NO_BORDERS, found, data));
+    }
+
+    private static String affects(UpgradeCves.Cve cve) {
+        return cve.affects().get(0) + (cve.affects().size() > 1 ? " (+" + (cve.affects().size() - 1) + ")" : "");
+    }
+
+    private static String fixedIn(UpgradeCves.Cve cve) {
+        return cve.fixedIn() != null ? cve.fixedIn() : "";
+    }
+
+    private void printLibraries(UpgradeLibraries compared, UpgradeReport report) {
+        title("Libraries that Camel brings");
+        if (compared.skipped() != null) {
+            printer().println("  " + compared.skipped());
+            return;
+        }
+        printer().println("  " + compared.libraries() + " in " + report.to() + ", " + compared.changed()
+                          + " with another version than in " + report.from() + ", "
+                          + (compared.steps().isEmpty() ? "none with a major step" : "with a major step:"));
+        if (!compared.steps().isEmpty()) {
+            printer().println(AsciiTable.getTable(AsciiTable.NO_BORDERS, compared.steps(), Arrays.asList(
+                    new Column().header("LIBRARY").dataAlign(HorizontalAlign.LEFT).with(UpgradeLibraries.Step::label),
+                    new Column().header("FROM").dataAlign(HorizontalAlign.LEFT).with(UpgradeLibraries.Step::from),
+                    new Column().header("TO").dataAlign(HorizontalAlign.LEFT).with(UpgradeLibraries.Step::to))));
+        }
+        UpgradeLibraries.Cves cves = compared.cves();
+        title("Known vulnerabilities of these libraries");
+        if (cves == null) {
+            printer().println("  Not checked: " + compared.cveError());
+        } else {
+            printer().println("  " + cves.fixed().size() + " fixed by the update" + inBrackets(cves.fixed()) + ", "
+                              + cves.left().size() + " in " + report.to() + (cves.left().isEmpty() ? "" : ":"));
+            if (!cves.left().isEmpty()) {
+                printLeft(cves.left());
+            }
+        }
+        printVersions(compared.pinned(), compared.managedBy());
+    }
+
+    /** What the project can have another version of than the one Camel brings. */
+    private void printVersions(Set<String> pinned, Set<String> managedBy) {
+        if (!pinned.isEmpty()) {
+            printer().println();
+            printer().println("Left out, as the project gives them a version: " + String.join(", ", pinned));
+        }
+        if (!managedBy.isEmpty()) {
+            printer().println();
+            printer().println("The project can use other versions of the libraries, from " + String.join(", ", managedBy)
+                              + ": camel dependency audit checks those it uses");
+        }
+    }
+
+    private void printLeft(List<CveFinding> findings) {
+        int severityW = CamelTableColumns.measure("SEVERITY", Integer.MAX_VALUE, findings, CveFinding::severity);
+        int cveW = CamelTableColumns.measure("CVE", Integer.MAX_VALUE, findings, CveFinding::canonicalId);
+        int libraryW = CamelTableColumns.measure("LIBRARY", Integer.MAX_VALUE, findings, CveFinding::firstGav);
+        int width = CamelTableColumns.lastColumnWidth(terminalWidth(), TerminalWidthHelper.noBorderOverhead(4), severityW,
+                cveW, libraryW);
+        printer().println(AsciiTable.getTable(AsciiTable.NO_BORDERS, findings, Arrays.asList(
+                new Column().header("SEVERITY").dataAlign(HorizontalAlign.LEFT).with(CveFinding::severity),
+                new Column().header("CVE").dataAlign(HorizontalAlign.LEFT).with(CveFinding::canonicalId),
+                new Column().header("LIBRARY").dataAlign(HorizontalAlign.LEFT).with(CveFinding::firstGav),
+                CamelTableColumns.lastText("SUMMARY", width).with(f -> f.summary() != null ? f.summary() : ""))));
+    }
+
+    private static String inBrackets(List<CveFinding> findings) {
+        return findings.isEmpty() ? "" : " (" + UpgradeLibraries.counts(findings) + ")";
     }
 
     private void title(String title) {

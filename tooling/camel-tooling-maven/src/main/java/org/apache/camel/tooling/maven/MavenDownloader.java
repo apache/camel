@@ -107,6 +107,23 @@ public interface MavenDownloader extends Service {
             throws MavenResolutionException;
 
     /**
+     * The artifacts that the dependencies bring, with the version that Maven selects for each, as
+     * {@link #resolveArtifacts(List, Set, boolean, boolean)} does transitively. It reads the POMs only, and does not
+     * download the JARs. An artifact whose POM the repositories do not have is listed without its dependencies.
+     *
+     * @param dependencyGAVs     a list of Maven coordinates
+     * @param extraRepositories  nullable set of additional repositories to use (except the discovered ones)
+     * @param useApacheSnapshots whether to include Apache Snapshots repository in the list of used repositories
+     * @since                    4.25
+     */
+    default List<MavenGav> collectArtifacts(
+            List<String> dependencyGAVs, Set<String> extraRepositories, boolean useApacheSnapshots)
+            throws MavenResolutionException {
+        return resolveArtifacts(dependencyGAVs, extraRepositories, true, useApacheSnapshots).stream()
+                .map(MavenArtifact::getGav).toList();
+    }
+
+    /**
      * Resolves available versions for groupId + artifactId from single remote repository.
      *
      * @param groupId    groupId

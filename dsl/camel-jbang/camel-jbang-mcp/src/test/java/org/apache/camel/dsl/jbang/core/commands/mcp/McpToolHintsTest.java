@@ -51,6 +51,7 @@ class McpToolHintsTest {
             "camel_get_errors",
             "camel_get_files",
             "camel_get_log",
+            "camel_cve_check",
             "camel_migration_check",
             "camel_migration_guide_search",
             "camel_migration_recipes",
