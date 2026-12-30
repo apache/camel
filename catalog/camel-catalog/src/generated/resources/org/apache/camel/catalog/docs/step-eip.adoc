@@ -6,53 +6,26 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-Camel supports the http://www.enterpriseintegrationpatterns.com/PipesAndFilters.html[Pipes and Filters]
-from the xref:enterprise-integration-patterns.adoc[EIP patterns] in various ways.
+A Step gives a name to some steps of a route. It does not change what the route does. It is for management and
+monitoring: a long route has a few steps such as `validate` and `enrich`, and each of them has its own statistics.
 
-image::eip/PipesAndFilters.gif["An incoming order goes through the filters decrypt, authenticate and de-dup, connected by pipes, and comes out as a clean order"]
+So there are statistics on four levels:
 
-With Camel, you can group your processing across multiple independent EIPs
-which can then be chained together in a logical unit, called a _step_.
+. the application (the CamelContext)
+. each route
+. each Step
+. each processor
 
-A step groups together the child processors into a single composite unit.
-This allows capturing metrics at a group level which can make management and monitoring
-of Camel routes easier by using higher-level abstractions. You can also
-think this as a middle-level between the route and each processor in the routes.
+[[_using_step_eip]]
+[summary="step with an id around two steps of a route; the YAML node is step with steps in it; diagram; Java, XML and YAML",summary-hash=9ce40e4c]
+== Example
 
-You may want to do this when you have large routes and want to break up the routes into
-logical steps.
-
-This means you can monitor your Camel applications and gather statistics at 4-tiers:
-
-- context level
-* route(s) level
-** step(s) level
-*** processor(s) level
-
-[summary="The table of options of the Step EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="The table of exchange properties of the Step EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
-
-[summary="Group processors into a named step: step(name) with end() in Java, the step tag with id in XML, the step node (not steps) in YAML; multiple steps",summary-hash=c00e2401]
-== Using Step EIP
+The bean and the queue are the step `foo`:
 
 [tabs]
 ====
 
 Java::
-+
-In Java, you use `step` to group together sub nodes as shown:
 +
 [source,java]
 ----
@@ -63,9 +36,6 @@ from("activemq:SomeQueue")
     .end()
     .to("direct:bar");
 ----
-+
-As you can see this groups together `.bean("foo")` and `.to("activemq:OutputQueue")`
-into a logical unit with the name foo.
 
 XML::
 +
@@ -84,8 +54,6 @@ In XML, you use the `<step>` tag:
 ----
 
 YAML::
-+
-In YAML, you use the `step:` node, **not** `steps:`.
 +
 [source,yaml]
 ----
@@ -106,11 +74,13 @@ In YAML, you use the `step:` node, **not** `steps:`.
 
 ====
 
+NOTE: In YAML, `step` is the EIP, and `steps` is the list of what is in it.
+
 The route above, drawn by Camel:
 
 image::eip/route-step.png["Diagram: from the queue SomeQueue to a step with a bean and the queue OutputQueue in it, and then to direct:bar",268]
 
-You can have multiple steps:
+A route can have many of them:
 
 [tabs]
 ====
@@ -171,9 +141,27 @@ YAML::
 ----
 ====
 
-[summary="Steps are registered in JMX under type=steps; dumpStepStatsAsXml operation on the CamelContext or Route mbeans",summary-hash=985dd709]
-=== JMX Management of Step EIP
+[[_jmx_management_of_step_eip]]
+[summary="Step MBeans under type=steps in JMX with the same statistics as a route, dumpStepStatsAsXml, and the exchange property CamelStepId",summary-hash=02b2498f]
+== Statistics
 
-Each Step EIP is registered in JMX under the `type=steps` tree, which allows monitoring
-all the steps in the CamelContext. It is also possible to dump statistics in XML format
-by the `dumpStepStatsAsXml` operations on the `CamelContext` or `Route` mbeans.
+Each Step is an MBean in xref:manual::jmx.adoc[JMX], under `type=steps`, with the number of messages and failures, and
+the processing times. The operation `dumpStepStatsAsXml` of the MBeans of the CamelContext and of the route returns the statistics
+of all the steps as XML.
+
+In the route, the exchange property `CamelStepId` has the id of the current step, for example for a log message:
+`+${exchangeProperty.CamelStepId}+`.
+
+[summary="The table of options of the Step EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
+
+[summary="The table of exchange properties of the Step EIP",summary-hash=e0b1924e]
+== Exchange properties
+
+// eip exchangeProperties: START
+include::partial$eip-exchangeProperties.adoc[]
+// eip exchangeProperties: END

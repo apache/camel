@@ -6,53 +6,31 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The Loop EIP allows for processing a message a number of times, possibly in a different way for each iteration.
+The Loop EIP runs some steps several times for the same message.
 
-[summary="The generated table of options of the Loop EIP",summary-hash=a2c40cd3]
-== Options
+[[_looping_modes]]
+[cols="1,3",options="header"]
+|===
+| Mode | How it runs
 
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
+| Default
+| A fixed number of times. Each round starts with the result of the round before.
 
-[summary="The generated table of exchange properties of the Loop EIP",summary-hash=e0b1924e]
-== Exchange properties
+| `copy`
+| A fixed number of times. Each round starts with the original message.
 
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
+| `doWhile`
+| As long as a predicate is `true`. It is checked before each round, so there can be no round at all.
+|===
 
-[summary="Default mode reuses the same Exchange, copy mode copies the original each iteration, while mode loops until false or null",summary-hash=0004386c]
-== Looping modes
+* To process each element of a list, use xref:split-eip.adoc[Split]. It can also run in parallel, and collects the results.
+* To try again when something fails, use the xref:manual::error-handler.adoc[redelivery of the error handler].
 
-The Loop EIP can run in three modes: default, copy, or while mode.
+[[_example]]
+[summary="loop with a fixed number, a property placeholder, a header or XPath; the number must be an int; Java, XML and YAML",summary-hash=2b32128f]
+== Looping a Number of Times
 
-In default mode the Loop EIP uses the same `Exchange` instance throughout the looping.
-So the result from the previous iteration will be used for the next iteration.
-
-In the copy mode, then the Loop EIP uses a copy of the original `Exchange` in each iteration.
-So the result from the previous iteration will *not* be used for the next iteration.
-
-In the while mode, then the Loop EIP will keep looping until the expression evaluates to `false` or `null`.
-The predicate is evaluated before every iteration, also before the first one.
-So if the predicate is `false` from the start, the loop body does not run at all.
-
-NOTE: The Loop EIP is not intended to be looping a very high number. So keep the number of loops to a reasonable
-number such as 10000 or less. A very high number can degrade performance.
-
-[summary="Loop count as a constant, header or xpath expression in Java, XML, YAML; must be an int; property placeholder in constant",summary-hash=8ee2c0d9]
-== Example
-
-The following example shows how to take a request from the `direct:x` endpoint,
-then send the message repetitively to `mock:result`.
-
-The number of times the message is sent is either passed as an argument to `loop`,
-or determined at runtime by evaluating an expression.
-
-The xref:manual::expression.adoc[Expression] *must* evaluate to an `int`,
-otherwise a `RuntimeCamelException` is thrown.
-
-Pass loop count as an argument:
+This route sends the message to `mock:result` 8 times:
 
 [tabs]
 ====
@@ -96,12 +74,10 @@ YAML::
 ----
 ====
 
-The number of iterations can come from a property placeholder: `loop().constant("{{device.count}}")` in Java,
-and `{{device.count}}` as the `constant` in XML and YAML.
-The placeholder is resolved when the route is created.
-`loop(int)` takes a Java `int`, so it cannot take a placeholder.
+The number of rounds can come from a property: `loop().constant("{{device.count}}")` in Java, and `{{device.count}}` as the
+`constant` in XML and YAML. The placeholder is resolved when the route is created.
 
-You can also use a Camel language such as `header` that provides information how many times to loop:
+It can also come from the message, with any xref:languages:index.adoc[language]. Here, it is in a header:
 
 [tabs]
 ====
@@ -145,7 +121,7 @@ YAML::
 ----
 ====
 
-If you work with XML then you can use xref:languages:xpath-language.adoc[XPath] language:
+Or in the attribute `times` of an XML document:
 
 [tabs]
 ====
@@ -189,12 +165,23 @@ YAML::
 ----
 ====
 
+The result of the expression must be a whole number, otherwise the exchange fails. With 0 or a negative number, there is no round.
 
-[summary="loop(3).copy() and copy=true: each iteration starts from a copy of the input, so mock:loop gets AB each time; Java, XML, YAML",summary-hash=1d9abb16]
-== Using copy mode
+NOTE: Loop is not made for a very high number of rounds. Stay below 10,000.
 
-Now suppose we send a message to direct:start endpoint containing the letter A.
-The output of processing this route will be that, each mock:loop endpoint will receive AB as the message.
+[summary="CamelLoopIndex starts at 0, CamelLoopSize is the number of rounds and is only there for a loop with a fixed number",summary-hash=7c075e22]
+== Which Round Is It?
+
+In the loop, the exchange property `CamelLoopIndex` has the number of the round. The first one is 0. `CamelLoopSize` has the number of
+all rounds. A `doWhile` loop has no size, as nobody knows it before the end.
+
+In Simple, these are `+${exchangeProperty.CamelLoopIndex}+` and `+${exchangeProperty.CamelLoopSize}+`.
+
+[[_using_copy_mode]]
+[summary="In copy mode each round starts with the original message, otherwise with the result of the round before; example with letters; diagram",summary-hash=ae1aa503]
+== Copy Mode
+
+This route adds a B to the text in each round. With `copy`, `mock:loop` gets `AB` three times when the message is `A`:
 
 [tabs]
 ====
@@ -203,10 +190,8 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    // instruct loop to use copy mode, which mean it will use a copy of the input exchange
-    // for each loop iteration, instead of keep using the same exchange all over
     .loop(3).copy()
-        .transform(body().append("B"))
+        .setBody(simple("${body}B"))
         .to("mock:loop")
     .end() // end loop
     .to("mock:result");
@@ -221,9 +206,9 @@ XML::
   <!-- enable copy mode for loop eip -->
   <loop copy="true">
     <constant>3</constant>
-    <transform>
+    <setBody>
       <simple>${body}B</simple>
-    </transform>
+    </setBody>
     <to uri="mock:loop"/>
   </loop>
   <to uri="mock:result"/>
@@ -244,7 +229,7 @@ YAML::
               constant:
                 expression: "3"
             steps:
-              - transform:
+              - setBody:
                   expression:
                     simple:
                       expression: "${body}B"
@@ -255,31 +240,116 @@ YAML::
 ----
 ====
 
+Without `copy`, it gets `AB`, `ABB` and `ABBB`.
+
 The route above, drawn by Camel:
 
 image::eip/route-loop.png["Diagram: from direct:start to a loop of 3 with a transform and mock:loop in it, and then to mock:result",268]
 
-However, if we do *not* enable copy mode, then mock:loop will receive `_"AB"_`, `_"ABB"_`, `_"ABBB"_`, etc. messages.
+[[_collecting_the_result_of_each_iteration]]
+[summary="Loop does not collect; add each result to a variable in the loop and use the variable after it, or use Split with an aggregation strategy",summary-hash=dacb808b]
+== Collecting the Results
 
-[summary="Loop keeps only the last iteration message; collect results into a list in a variable in default mode; Multicast does not help",summary-hash=128f95f3]
-== Collecting the result of each iteration
+After the loop, the message is the one of the last round. To keep something of each round, add it to a
+xref:manual::variables.adoc[variable]. This route ends with the body `page 0;page 1;page 2;`:
 
-The Loop EIP does not collect the messages of its iterations. Each iteration continues with the message that the
-previous one left (or a copy of the input message in copy mode), and after the loop the message is the one of the last
-iteration. To keep a result of each iteration, use the default mode (not copy mode), add the result to a list in a
-variable in the loop body (for example with a processor after a `pollEnrich`), and set the body from that variable after
-the loop. A Multicast around the Loop does not help, as the whole Loop is one output of the Multicast.
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .setVariable("all", constant(""))
+    .loop(3)
+        .setBody(simple("page ${exchangeProperty.CamelLoopIndex}"))
+        .setVariable("all", simple("${variable.all}${body};"))
+    .end()
+    .setBody(variable("all"))
+    .to("mock:result");
+----
 
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <setVariable name="all">
+        <constant></constant>
+    </setVariable>
+    <loop>
+        <constant>3</constant>
+        <setBody>
+            <simple>page ${exchangeProperty.CamelLoopIndex}</simple>
+        </setBody>
+        <setVariable name="all">
+            <simple>${variable.all}${body};</simple>
+        </setVariable>
+    </loop>
+    <setBody>
+        <variable>all</variable>
+    </setBody>
+    <to uri="mock:result"/>
+</route>
+----
 
-[summary="loopDoWhile and doWhile=true: a Java while loop that checks the predicate first and can run zero times; Java, XML, YAML",summary-hash=8030f183]
-== Looping using while
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setVariable:
+            name: all
+            expression:
+              constant:
+                expression: ""
+        - loop:
+            expression:
+              constant:
+                expression: "3"
+            steps:
+              - setBody:
+                  expression:
+                    simple:
+                      expression: "page ${exchangeProperty.CamelLoopIndex}"
+              - setVariable:
+                  name: all
+                  expression:
+                    simple:
+                      expression: "${variable.all}${body};"
+        - setBody:
+            expression:
+              variable:
+                expression: all
+        - to:
+            uri: mock:result
+----
+====
 
-The loop can act like a while loop that loops until the expression evaluates to `false` or `null`.
-Despite the name `loopDoWhile`, it works like a Java `while` loop, not a `do ... while` loop:
-the predicate is evaluated before every iteration, so the loop can run zero times.
+This works in the default mode only: in copy mode, each round also starts with the original variables.
 
-For example, the route below loops while the length of the message body is five or fewer characters.
-Notice that the DSL uses `loopDoWhile`.
+When you know the rounds before the start, a xref:split-eip.adoc[Split] with an aggregation strategy does it for you.
+In Java, this gives a list with the result of each number from 1 to 3:
+
+._Java-only: a split over a range of numbers_
+[source,java]
+----
+from("direct:start")
+    .split(simple("${range(1,4)}"), AggregationStrategies.groupedBody())
+        .setBody(simple("page ${body}"))
+    .end()
+    .to("mock:result");
+----
+
+[[_looping_using_while]]
+[summary="loopDoWhile in Java, doWhile true in XML and YAML: loops while the predicate is true, checked before each round",summary-hash=8fe07f70]
+== Looping While Something Is True
+
+This route loops while the text has five or fewer characters. In Java, use `loopDoWhile`:
 
 [tabs]
 ====
@@ -290,7 +360,7 @@ Java::
 from("direct:start")
     .loopDoWhile(simple("${body.length} <= 5"))
         .to("mock:loop")
-        .transform(body().append("A"))
+        .setBody(simple("${body}A"))
     .end() // end loop
     .to("mock:result");
 ----
@@ -306,9 +376,9 @@ Notice that the while loop is turned on using the `doWhile` attribute.
   <loop doWhile="true">
     <simple>${body.length} &lt;= 5</simple>
     <to uri="mock:loop"/>
-    <transform>
-      <simple>A${body}</simple>
-    </transform>
+    <setBody>
+      <simple>${body}A</simple>
+    </setBody>
   </loop>
   <to uri="mock:result"/>
 </route>
@@ -330,14 +400,19 @@ YAML::
             steps:
               - to:
                   uri: mock:loop
-              - transform:
+              - setBody:
                   expression:
                     simple:
-                      expression: "A${body}"
+                      expression: "${body}A"
         - to:
             uri: mock:result
 ----
 ====
+
+Despite the name, it is a `while` loop as in Java, and not `do ... while`: when the predicate is `false` at the start, the
+steps do not run.
+
+WARNING: A loop with a predicate that is always `true` never ends. Make sure that a step in the loop changes the result.
 
 [summary="do ... while pattern: call the step once before loopDoWhile and again in the body, e.g. fetching pages while morePages header",summary-hash=dcb7648b]
 === Running the body once before the predicate is checked
@@ -399,3 +474,17 @@ YAML::
             uri: mock:result
 ----
 ====
+
+[summary="The generated table of options of the Loop EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
+
+[summary="The generated table of exchange properties of the Loop EIP",summary-hash=e0b1924e]
+== Exchange properties
+
+// eip exchangeProperties: START
+include::partial$eip-exchangeProperties.adoc[]
+// eip exchangeProperties: END

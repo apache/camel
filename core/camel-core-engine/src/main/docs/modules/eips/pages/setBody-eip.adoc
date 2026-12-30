@@ -6,39 +6,17 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-Camel supports the
-http://www.enterpriseintegrationpatterns.com/MessageTranslator.html[Message
-Translator] from the xref:enterprise-integration-patterns.adoc[EIP
-patterns].
+Set Body replaces the body of the message with the result of an xref:manual::expression.adoc[expression]. The headers stay as
+they are. It is one way to write a xref:message-translator.adoc[Message Translator] from the
+xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 image::eip/MessageTranslator.gif["A translator receives an incoming message and sends on the same data in another format"]
 
-The xref:message-translator.adoc[Message Translator] can be done in different ways in Camel:
+[[_examples]]
+[summary="setBody with a Simple expression that puts Hello before the body; Java, XML and YAML",summary-hash=79a02ae1]
+== Example
 
-* Using xref:transform-eip.adoc[Transform] or xref:setBody-eip.adoc[Set Body] in the DSL
-* Calling a xref:manual::processor.adoc[Processor] or xref:manual::bean-integration.adoc[bean]
-to perform the transformation
-* Using template-based xref:ROOT:index.adoc[Components], with the template being the source for how the message is translated
-* Messages can also be transformed using xref:manual::data-format.adoc[Data Format]
-to marshal and unmarshal messages in different encodings.
-
-This page is documenting the first approach by using Set Body EIP.
-
-[summary="The table of options of the Set Body EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="setBody with a Simple expression that prepends Hello to the body, in Java, XML and YAML",summary-hash=65bbd417]
-== Examples
-
-You can use a xref:setBody-eip.adoc[Set Body] which uses an
-xref:manual::expression.adoc[Expression] to do the transformation:
-
-In the example below, we prepend Hello to the message body using the
-xref:components:languages:simple-language.adoc[Simple] language:
+This route puts Hello before the text in the body:
 
 [tabs]
 ====
@@ -82,10 +60,40 @@ YAML::
 
 ====
 
-[summary="Transform always sets the OUT message body; Set Body sets the result according to the Exchange Pattern",summary-hash=6d419927]
-== What is the difference between Transform and Set Body?
+[[_what_is_the_difference_between_transform_and_set_body]]
+[summary="Both set the body and keep the headers, so in a route they give the same result; prefer Set Body",summary-hash=83e4212b]
+== Transform or Set Body?
 
-The Transform EIP always sets the result on the OUT message body.
+In a route, both do the same. Most people use Set Body, as the name says what it does, and it goes well with
+xref:setHeader-eip.adoc[Set Header] and xref:setVariable-eip.adoc[Set Variable].
 
-Set Body sets the result accordingly to the xref:manual::exchange-pattern.adoc[Exchange Pattern]
-on the `Exchange`.
+[summary="Table: Set Body, data formats, templates, beans, and data types, and when to use each",summary-hash=e03c1fa9]
+== Other Ways to Change the Message
+
+[cols="2,3",options="header"]
+|===
+| Use | To
+
+| xref:setBody-eip.adoc[Set Body], xref:transform-eip.adoc[Transform]
+| Set the body with one expression, in Simple, Groovy, JQ, XPath and so on
+
+| xref:manual::data-format.adoc[Data formats] with xref:marshal-eip.adoc[Marshal] and xref:unmarshal-eip.adoc[Unmarshal]
+| Go from JSON, XML, CSV or Avro to Java objects, and back
+
+| xref:manual::template-engines.adoc[Templates], such as xref:ROOT:freemarker-component.adoc[Freemarker], and
+xref:ROOT:xslt-component.adoc[XSLT]
+| Write a text or an XML document with values of the message in it
+
+| A xref:manual::bean-integration.adoc[bean] or a xref:manual::processor.adoc[Processor]
+| Do it in Java
+
+| xref:transformDataType-eip.adoc[Transform Data Type]
+| Go from one named data type to another
+|===
+
+[summary="The table of options of the Set Body EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

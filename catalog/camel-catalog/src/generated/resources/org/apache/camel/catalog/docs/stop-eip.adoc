@@ -6,24 +6,18 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-How can I stop routing a message?
+Stop ends the routing of a message: the steps after it do not run.
 
-image::eip/MessageExpirationIcon.gif["A clock: the icon of the Message Expiration pattern"]
+This is not an error. The message is done, as if it had reached the end of the route: a file is moved to the `.camel`
+folder, a message is taken from the queue, a transaction is committed, and the caller of an HTTP service gets the
+message as it is at the Stop. To end the route with an error, use xref:throwException-eip.adoc[Throw Exception].
 
-Use a special filter to mark the message to be stopped.
+[[_using_stop]]
+[summary="stop in one branch of a choice: messages with Bye do not go on after the choice; Java, XML and YAML; diagram",summary-hash=e48cb848]
+== Example
 
-[summary="The table of options of the Stop EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="stop inside a choice when the body contains Bye, so mock:result is not reached; Java stop(), XML stop element, YAML empty stop node",summary-hash=a5160032]
-== Using Stop
-
-We want to stop routing a message if the message body contains the word Bye.
-In the xref:choice-eip.adoc[Content-Based Router] below we use `stop` in such a case.
+A message with the word Bye goes to `mock:bye`, and stops there. All others go on after the xref:choice-eip.adoc[Choice],
+to `mock:result`:
 
 [tabs]
 ====
@@ -37,7 +31,7 @@ from("direct:start")
         .when(body().contains("Bye")).to("mock:bye").stop()
         .otherwise().to("mock:other")
     .end()
-.to("mock:result");
+    .to("mock:result");
 ----
 
 XML::
@@ -66,8 +60,6 @@ XML::
 
 YAML::
 +
-In YAML you use an empty `stop: {}` node as shown:
-
 [source,yaml]
 ----
 - route:
@@ -98,23 +90,76 @@ In YAML you use an empty `stop: {}` node as shown:
 ----
 ====
 
+In YAML, Stop has no options, so it is an empty node: `stop: {}`.
+
 The route above, drawn by Camel:
 
 image::eip/route-stop.png["Diagram: from direct:start to a choice with three branches: Hello goes to mock:hello, Bye goes to mock:bye and then stop, and otherwise to mock:other; after the choice to mock:result",760]
 
-[summary="Mark the exchange to stop routing from Java code with exchange.setRouteStop(true)",summary-hash=9f5caee2]
-=== Stopping Exchange from Java code
+[summary="Table: stop in choice, filter and loop, in a route called with direct, enrich or recipientList, in wireTap or seda, in a part of split or multicast, in doTry",summary-hash=fc69bcfd]
+== What Exactly Stops?
 
-You can also mark an `Exchange` to stop being routed using the `setRouteStop(true)` method
-using Java code:
+Stop is about the whole message, and not only about the block or the route that it is in:
 
+[cols="2,3",options="header"]
+|===
+| Stop in | What stops
+
+| xref:choice-eip.adoc[Choice], xref:filter-eip.adoc[Filter], xref:loop-eip.adoc[Loop], xref:step-eip.adoc[Step]
+| The whole route, and not only the block
+
+| A route called with xref:ROOT:direct-component.adoc[Direct], or by an xref:enrich-eip.adoc[Enrich]
+| That route, *and the route that called it*
+
+| A route called with xref:wireTap-eip.adoc[Wire Tap], or with xref:ROOT:seda-component.adoc[SEDA] when nobody waits for the
+reply
+| Only that route, as it has a message of its own
+
+| A part of a xref:split-eip.adoc[Split]
+| Only this part. The other parts go on, and so does the route after the Split, see below.
+
+| One of the routes of a xref:multicast-eip.adoc[Multicast] or xref:recipientList-eip.adoc[Recipient List]
+| Only this route. The others go on. For the route after it, see below.
+
+| xref:doTry-eip.adoc[Do Try]
+| The whole route. The steps in `doFinally` do *not* run.
+|===
+
+After a Split, Multicast or Recipient List, the route goes on with the message that the
+xref:aggregate-eip.adoc[aggregation strategy] returns. When that is a message that stopped, the route stops too. For
+example, a Multicast and a Recipient List use the last message when you do not set a strategy, so with a single recipient that
+stops, the calling route stops as well. Without a strategy, a Split goes on with the original message, and so never stops
+the route.
+
+TIP: To leave only the route that is called, and go on in the calling route, do not use Stop. Put the steps that must not
+run into a xref:choice-eip.adoc[Choice] or xref:filter-eip.adoc[Filter] instead.
+
+[[_stopping_exchange_from_java_code]]
+[summary="Call setRouteStop(true) on the exchange in a Processor or bean",summary-hash=bbc3d3a4]
+== Stopping From Java
+
+A xref:manual::processor.adoc[Processor] stops the message with `setRouteStop`:
+
+._Java-only: stopping in a processor_
 [source,java]
 ----
-Exchange exchange = ...
-exchange.setRouteStop(true);
+public void process(Exchange exchange) throws Exception {
+    if (exchange.getMessage().getBody() == null) {
+        exchange.setRouteStop(true);
+    }
+}
 ----
 
-[summary="The related Throw Exception EIP",summary-hash=0428baba]
+[summary="The table of options of the Stop EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
+
+[summary="Throw Exception, Rollback and Filter",summary-hash=81736442]
 == See Also
 
-See also the related xref:throwException-eip.adoc[Throw Exception] EIP.
+* xref:throwException-eip.adoc[Throw Exception], to end with an error
+* xref:rollback-eip.adoc[Rollback], to roll the transaction back
+* xref:filter-eip.adoc[Filter], to skip some steps only

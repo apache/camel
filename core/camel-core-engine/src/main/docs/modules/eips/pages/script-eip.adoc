@@ -22,7 +22,7 @@ NOTE: The returned value from the script is discarded and not used. If the retur
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="Calling an inline groovy script from a file route in Java, XML (with CDATA) and YAML (multi-line)",summary-hash=178c0ff4]
+[summary="Calling an inline groovy script from a file route in Java, XML (with CDATA) and YAML (multi-line)",summary-hash=87b9f0a7]
 == Using Script EIP
 
 The route below will read the file contents and call a groovy script
@@ -36,7 +36,7 @@ Java::
 ----
 from("file:inbox")
   .script().groovy("some groovy code goes here")
-  .to("bean:myServiceBean.processLine");
+  .to("bean:myServiceBean?method=processLine");
 ----
 
 XML::
@@ -48,7 +48,7 @@ XML::
   <script>
     <groovy>some groovy code goes here</groovy>
   </script>
-  <to uri="bean:myServiceBean.processLine"/>
+  <to uri="bean:myServiceBean?method=processLine"/>
 </route>
 ----
 +
@@ -61,7 +61,7 @@ Mind that you can use _CDATA_ if the script uses `< >` etc:
   <script>
     <groovy><![CDATA[ some groovy script here that can be multiple lines and whatnot ]]></groovy>
   </script>
-  <to uri="bean:myServiceBean.processLine"/>
+  <to uri="bean:myServiceBean?method=processLine"/>
 </route>
 ----
 
@@ -81,7 +81,7 @@ YAML::
                  that can be in multiple
                  lines and have a lot of code
         - to:
-            uri: bean:myServiceBean.processLine
+            uri: bean:myServiceBean?method=processLine
 ----
 ====
 
@@ -139,7 +139,7 @@ YAML::
 ----
 ====
 
-[summary="Load a groovy script with resource:classpath: or resource:file: instead of inlining it; Java, XML, YAML",summary-hash=0613040b]
+[summary="Load a groovy script with resource:classpath: or resource:file: instead of inlining it; Java, XML, YAML",summary-hash=860633ed]
 === Using external script files
 
 You can refer to external script files instead of inlining the script.
@@ -154,7 +154,7 @@ Java::
 ----
 from("file:inbox")
   .script().groovy("resource:classpath:com/foo/myscript.groovy")
-  .to("bean:myServiceBean.processLine");
+  .to("bean:myServiceBean?method=processLine");
 ----
 
 XML::
@@ -166,7 +166,7 @@ XML::
   <script>
     <groovy>resource:classpath:com/foo/myscript.groovy</groovy>
   </script>
-  <to uri="bean:myServiceBean.processLine"/>
+  <to uri="bean:myServiceBean?method=processLine"/>
 </route>
 ----
 
@@ -183,7 +183,7 @@ YAML::
               groovy:
                 expression: resource:classpath:com/foo/myscript.groovy
         - to:
-            uri: bean:myServiceBean.processLine
+            uri: bean:myServiceBean?method=processLine
 ----
 ====
 
