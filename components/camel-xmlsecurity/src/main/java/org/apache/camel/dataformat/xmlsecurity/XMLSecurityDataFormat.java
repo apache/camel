@@ -28,7 +28,6 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.cert.Certificate;
 import java.security.spec.InvalidKeySpecException;
-import java.util.Arrays;
 import java.util.Map;
 
 import javax.crypto.KeyGenerator;
@@ -709,11 +708,11 @@ public class XMLSecurityDataFormat extends ServiceSupport implements DataFormat,
                 secretKey = new SecretKeySpec(passPhrase, "AES");
             }
         } catch (InvalidKeyException e) {
-            throw new InvalidKeyException("InvalidKeyException due to invalid passPhrase: " + Arrays.toString(passPhrase));
+            throw new InvalidKeyException("InvalidKeyException due to invalid passPhrase: xxxxxx", e);
         } catch (NoSuchAlgorithmException e) {
             throw new NoSuchAlgorithmException("NoSuchAlgorithmException while using algorithm: " + algorithm);
         } catch (InvalidKeySpecException e) {
-            throw new InvalidKeySpecException("Invalid Key generated while using passPhrase: " + Arrays.toString(passPhrase));
+            throw new InvalidKeySpecException("Invalid Key generated while using passPhrase: xxxxxx", e);
         }
         return secretKey;
     }
