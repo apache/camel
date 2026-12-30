@@ -18,6 +18,7 @@ package org.apache.camel.component.resilience4j;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -186,10 +187,10 @@ public class ResilienceReifier extends ProcessorReifier<CircuitBreakerDefinition
             builder.writableStackTraceEnabled(parseBoolean(config.getWritableStackTraceEnabled()));
         }
         if (!config.getRecordExceptions().isEmpty()) {
-            builder.recordException(createExceptionPredicate(createRecordExceptionClasses()));
+            builder.recordException(createExceptionPredicate(resolveExceptions(config.getRecordExceptions())));
         }
         if (!config.getIgnoreExceptions().isEmpty()) {
-            builder.ignoreException(createExceptionPredicate(createIgnoreExceptionClasses()));
+            builder.ignoreException(createExceptionPredicate(resolveExceptions(config.getIgnoreExceptions())));
         }
         CircuitBreakerConfig answer = builder.build();
         if (config.getConfig() != null) {
@@ -345,7 +346,9 @@ public class ResilienceReifier extends ProcessorReifier<CircuitBreakerDefinition
                 Map<String, Object> types = getter.getAllOptions(bean);
                 types.forEach((k, t) -> {
                     Object value = getter.getOptionValue(bean, k, true);
-                    if (value != null) {
+                    // a list of exceptions that is not configured is empty, and must not replace the one of a configuration
+                    // that was loaded before
+                    if (value != null && !(value instanceof Collection<?> list && list.isEmpty())) {
                         properties.put(k, value);
                     }
                 });
@@ -354,14 +357,6 @@ public class ResilienceReifier extends ProcessorReifier<CircuitBreakerDefinition
                 beanIntrospection.getProperties(bean, properties, null, false);
             }
         });
-    }
-
-    private Class<? extends Throwable>[] createRecordExceptionClasses() throws ClassNotFoundException {
-        return resolveExceptions(definition.resilience4jConfiguration().getRecordExceptions());
-    }
-
-    private Class<? extends Throwable>[] createIgnoreExceptionClasses() throws ClassNotFoundException {
-        return resolveExceptions(definition.resilience4jConfiguration().getIgnoreExceptions());
     }
 
     private Class<? extends Throwable>[] resolveExceptions(List<String> list) throws ClassNotFoundException {
