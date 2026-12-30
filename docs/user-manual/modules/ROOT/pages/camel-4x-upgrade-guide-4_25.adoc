@@ -5831,6 +5831,13 @@ to start the producer, where it was turned into `http://`.
 The `routeId` option of the `rest` endpoint is labeled `consumer`, as only the consumer uses it (it stores it in the
 rest registry). The Endpoint DSL no longer has a `routeId` method on the producer builder of `rest`.
 
+=== camel-restdsl-openapi-plugin - generated XML with a rest configuration has camel as root element
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The goals `generate-xml` and `generate-xml-with-dto` put the `restConfiguration` into the root element `rests`. Camel
+could not load such a file: `Unexpected element restConfiguration`. The root element is now `camel`. Without a rest configuration (`restConfiguration=false`), it is still `rests`.
+
 === camel-robotframework - console output is off by default
 
 [.upgrade-impact-behavior]#Behavior change#

@@ -33,6 +33,8 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.parser.OpenAPIV3Parser;
 import org.apache.camel.CamelContext;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.model.app.BeansDefinition;
+import org.apache.camel.xml.in.ModelParser;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -89,6 +91,26 @@ public class RestDslXmlGeneratorV3Test {
             final URI file = RestDslXmlGeneratorV3Test.class.getResource("/OpenApiV3PetstoreWithRestComponentXml.txt").toURI();
             final String expectedContent = new String(Files.readAllBytes(Paths.get(file)), StandardCharsets.UTF_8);
             assertThat(xml).isXmlEqualTo(expectedContent);
+        }
+    }
+
+    @Test
+    public void shouldGenerateXmlThatCamelCanLoad() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            final String xml = RestDslGenerator.toXml(document)
+                    .withRestComponent("platform-http")
+                    .withApiContextPath("/openapi")
+                    .withClientRequestValidation()
+                    .generate(context);
+
+            final BeansDefinition loaded = new ModelParser(new StringReader(xml), "http://camel.apache.org/schema/xml-io")
+                    .parseBeansDefinition().orElseThrow();
+
+            assertThat(loaded.getRestConfigurations()).hasSize(1);
+            assertThat(loaded.getRestConfigurations().get(0).getComponent()).isEqualTo("platform-http");
+            assertThat(loaded.getRestConfigurations().get(0).getClientRequestValidation()).isEqualTo("true");
+            assertThat(loaded.getRests()).hasSize(1);
+            assertThat(loaded.getRests().get(0).getVerbs()).isNotEmpty();
         }
     }
 
