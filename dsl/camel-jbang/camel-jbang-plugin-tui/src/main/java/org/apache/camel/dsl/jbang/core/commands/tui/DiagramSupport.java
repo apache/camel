@@ -2200,15 +2200,8 @@ class DiagramSupport {
             if (externalMode == 2) {
                 TopologyHelper.expandExternalEdges(nodes, edges);
             }
-            if (!showErrors) {
-                // not shown, they are at the right of the other routes, and say that they are for errors
-                TopologyErrorFrame.mark(nodes, edges, errors, showDescription);
-            }
-            // shown, the routes reached only on error are in the frame (whether utility routes are shown or not)
-            TopologyErrorFrame.Taken frameRoutes = showErrors
-                    ? TopologyErrorFrame.take(nodes, edges, errorOnly)
-                    : new TopologyErrorFrame.Taken(List.of(), TopologyErrorFrame.Externals.NONE);
-            List<TopologyNodeInfo> errorNodes = frameRoutes.routes();
+            TopologyErrorFrame.Taken frameRoutes
+                    = DiagramLayouts.errorRoutes(nodes, edges, errors, showErrors ? errorOnly : null, showDescription);
             removeRoutes(nodes, edges, hidden);
             // the folded groups of routes: a box each (Space)
             foldedLines = TopologyGroupFolds.fold(nodes, edges, routeGroups, zoom.foldedGroups());
@@ -2218,8 +2211,7 @@ class DiagramSupport {
                 int columns = TopologyZoom.columns(topoDensity, boxColumns);
                 nodeW = engineFor(columns).getNodeWidth();
                 TopologyErrorFrame.Placed placed = DiagramLayouts.layoutTopology(
-                        nodes, edges, showErrors ? errorNodes : List.of(), frameRoutes.externals(), loadedErrorPaths,
-                        columns);
+                        nodes, edges, frameRoutes.routes(), frameRoutes.externals(), loadedErrorPaths, columns);
                 TopologyZoom.Zoomed zoomed = TopologyZoom.apply(topoDensity, placed.layout(), placed.frame());
                 topoResult = zoomed.layout();
                 loadedErrorLayer = zoomed.frame();
