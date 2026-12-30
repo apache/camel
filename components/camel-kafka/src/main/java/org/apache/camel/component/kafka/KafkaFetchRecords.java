@@ -430,6 +430,20 @@ public class KafkaFetchRecords implements Runnable {
                         }
                     }
 
+                    Map<TopicPartition, OffsetAndMetadata> committedBefore;
+                    try {
+                        committedBefore = snapshotCommittedOffsets();
+                    } catch (WakeupException | InterruptException e) {
+                        throw e;
+                    } catch (Exception e) {
+                        // without the offsets from before this poll the seek-back cannot tell a commit of this poll
+                        // from an old committed offset: reconnect, as a failed seek-back does
+                        LOG.warn("Cannot read committed offsets before breakOnFirstError processing, reconnecting instead: {}",
+                                e.getMessage(), e);
+                        setReconnect(true);
+                        setConnected(false);
+                        continue;
+                    }
                     ProcessingResult result = recordProcessorFacade.processPolledRecords(allRecords);
                     if (result != null && result.getTopic() != null) {
                         metricsCollector.storeLastRecord(result);
@@ -440,7 +454,7 @@ public class KafkaFetchRecords implements Runnable {
                     // again, also when the consumer was just paused
                     if (result != null && result.isBreakOnErrorHit()) {
                         try {
-                            seekBackAfterBreak(allRecords, result);
+                            seekBackAfterBreak(allRecords, result, committedBefore);
                             breakOnError = true;
                         } catch (WakeupException | InterruptException e) {
                             throw e;
@@ -523,11 +537,18 @@ public class KafkaFetchRecords implements Runnable {
      * <p>
      * With {@code offsetRepository} the offsets are not in Kafka: the assignment adapter of a reconnect is applied
      * again. With a resume strategy the consumer of this thread is seeked from the resume cache, so a second fetcher
-     * thread cannot point the shared adapter at its own consumer. Otherwise the committed offsets of Kafka are used. A
-     * partition that has no committed offset is seeked to the first record of this poll, or to the first record of the
-     * failed batch when that batch started in an earlier poll, so {@code autoOffsetReset=latest} does not skip it.
+     * thread cannot point the shared adapter at its own consumer. Otherwise the committed offsets of Kafka are used
+     * when they still match this poll. A committed offset left behind by an earlier run, for example after
+     * {@code seekTo=BEGINNING} or {@code seekTo=END}, is ignored: the partition is seeked to the first record that must
+     * be read again, so the failed record is not skipped and the records {@code seekTo} skipped are not replayed. A
+     * committed offset that changed during this poll is kept, for example when the error handler committed the failed
+     * record. A partition that has no committed offset is seeked to the first record of this poll, or to the first
+     * record of the failed batch when that batch started in an earlier poll, so {@code autoOffsetReset=latest} does not
+     * skip it.
      */
-    private void seekBackAfterBreak(ConsumerRecords<Object, Object> allRecords, ProcessingResult result) {
+    private void seekBackAfterBreak(
+            ConsumerRecords<Object, Object> allRecords, ProcessingResult result,
+            Map<TopicPartition, OffsetAndMetadata> committedBefore) {
         // the asynchronous manual commits of this poll are done by the consumer thread before the next poll: commit
         // them now, otherwise discardRecordedOffset drops them and those records are read again
         commitManager.commitRequestedOffsets();
@@ -549,7 +570,7 @@ public class KafkaFetchRecords implements Runnable {
         } else if (kafkaConsumer.getResumeStrategy() != null) {
             seekBackWithResumeStrategy(assignment, allRecords, result);
         } else {
-            seekBackToCommittedOffsets(assignment, allRecords, result);
+            seekBackToCommittedOffsets(assignment, allRecords, result, committedBefore);
         }
 
         for (TopicPartition partition : assignment) {
@@ -608,44 +629,126 @@ public class KafkaFetchRecords implements Runnable {
         }
     }
 
+    /**
+     * Committed offsets before this poll is processed. A later committed offset that changed is from this poll, for
+     * example the error handler committing the failed record. {@code null} when this seek-back does not use Kafka
+     * committed offsets.
+     */
+    private Map<TopicPartition, OffsetAndMetadata> snapshotCommittedOffsets() {
+        KafkaConfiguration configuration = kafkaConsumer.getEndpoint().getConfiguration();
+        if (!configuration.isBreakOnFirstError() || configuration.getOffsetRepository() != null
+                || kafkaConsumer.getResumeStrategy() != null) {
+            return null;
+        }
+        Set<TopicPartition> assignment = consumer.assignment();
+        if (assignment.isEmpty()) {
+            return Map.of();
+        }
+        return consumer.committed(assignment, Duration.ofMillis(getCloseTimeoutMs()));
+    }
+
     private void seekBackToCommittedOffsets(
-            Set<TopicPartition> assignment, ConsumerRecords<Object, Object> allRecords, ProcessingResult result) {
+            Set<TopicPartition> assignment, ConsumerRecords<Object, Object> allRecords, ProcessingResult result,
+            Map<TopicPartition, OffsetAndMetadata> committedBefore) {
         Map<TopicPartition, OffsetAndMetadata> committed
                 = consumer.committed(assignment, Duration.ofMillis(getCloseTimeoutMs()));
+        boolean batching = kafkaConsumer.getEndpoint().getConfiguration().isBatching();
+        Set<TopicPartition> fullyProcessed = batching ? Set.of() : fullyProcessedPartitions(allRecords, result);
         for (TopicPartition partition : assignment) {
             OffsetAndMetadata offset = committed.get(partition);
-            if (offset != null) {
-                LOG.debug("Seeking partition {} back to the committed offset {} after breakOnFirstError", partition,
-                        offset.offset());
-                consumer.seek(partition, offset.offset());
-            } else {
-                seekToRetryOffset(partition, allRecords, result);
+            Long pollStart = retryOffset(partition, allRecords, result);
+            if (pollStart == null) {
+                // this poll did not move the partition: keep the position seekTo or the last poll left
+                continue;
             }
+            long seekTo = pollStart;
+            boolean changed = committedChanged(partition, committedBefore, offset);
+            if (!batching && fullyProcessed.contains(partition)) {
+                // this poll already processed the partition: keep a committed offset that is not behind the poll
+                if (offset != null && offset.offset() >= pollStart) {
+                    seekTo = offset.offset();
+                }
+            } else if (offset != null && offset.offset() >= pollStart) {
+                long resumeUntil = pollStart;
+                if (!batching && isFailedPartition(partition, result)) {
+                    resumeUntil = result.getOffset();
+                }
+                // use the committed offset when it still sits on a record this poll must read again, or when this
+                // poll changed it, for example the error handler committing the failed record. That commit can move
+                // the offset backward when seekTo started this run after an old committed offset
+                if (offset.offset() <= resumeUntil || changed) {
+                    seekTo = offset.offset();
+                }
+            }
+            LOG.debug("Seeking partition {} back to offset {} after breakOnFirstError", partition, seekTo);
+            consumer.seek(partition, seekTo);
         }
     }
 
+    private static boolean committedChanged(
+            TopicPartition partition, Map<TopicPartition, OffsetAndMetadata> committedBefore,
+            OffsetAndMetadata committedAfter) {
+        if (committedAfter == null || committedBefore == null) {
+            return false;
+        }
+        OffsetAndMetadata before = committedBefore.get(partition);
+        return before == null || committedAfter.offset() != before.offset();
+    }
+
     /**
-     * A partition with no committed offset is seeked to the first record that must be read again: the first record of
-     * this poll, or the first record of the failed batch when that batch started in an earlier poll or was dispatched
-     * on an empty poll. A partition with neither did not move.
+     * Streaming partitions whose records of this poll were all processed, in the same order as
+     * {@code processPolledRecords}. Partitions after the failed one were not processed.
+     */
+    private static Set<TopicPartition> fullyProcessedPartitions(
+            ConsumerRecords<Object, Object> allRecords, ProcessingResult result) {
+        Set<TopicPartition> processed = new HashSet<>();
+        if (result == null || result.getTopic() == null) {
+            return processed;
+        }
+        for (TopicPartition partition : allRecords.partitions()) {
+            if (isFailedPartition(partition, result)) {
+                break;
+            }
+            processed.add(partition);
+        }
+        return processed;
+    }
+
+    private static boolean isFailedPartition(TopicPartition partition, ProcessingResult result) {
+        return result != null && result.getTopic() != null && partition.topic().equals(result.getTopic())
+                && partition.partition() == result.getPartition();
+    }
+
+    /**
+     * The first offset that must be read again. Streaming uses the first record of this poll. Batching uses the first
+     * record of the failed batch, which can be before this poll when the batch spanned polls or was dispatched on an
+     * empty poll, and after the first record of this poll when an earlier batch of the same poll already succeeded.
+     * {@code null} when the partition has neither, so it did not move.
+     */
+    private static Long retryOffset(
+            TopicPartition partition, ConsumerRecords<Object, Object> allRecords, ProcessingResult result) {
+        Long batchOffset = result != null ? result.getBatchFirstOffsets().get(partition) : null;
+        if (batchOffset != null) {
+            return batchOffset;
+        }
+        List<ConsumerRecord<Object, Object>> records = allRecords.records(partition);
+        if (!records.isEmpty()) {
+            return records.get(0).offset();
+        }
+        return null;
+    }
+
+    /**
+     * A partition with no usable committed offset is seeked to the first record that must be read again. A partition
+     * with neither a poll record nor a failed batch did not move.
      */
     private void seekToRetryOffset(
             TopicPartition partition, ConsumerRecords<Object, Object> allRecords, ProcessingResult result) {
-        Long offset = null;
-        List<ConsumerRecord<Object, Object>> records = allRecords.records(partition);
-        if (!records.isEmpty()) {
-            offset = records.get(0).offset();
-        }
-        Long batchOffset = result != null ? result.getBatchFirstOffsets().get(partition) : null;
-        if (batchOffset != null && (offset == null || batchOffset < offset)) {
-            offset = batchOffset;
-        }
+        Long offset = retryOffset(partition, allRecords, result);
         if (offset == null) {
             return;
         }
-        LOG.debug(
-                "Seeking partition {} back to offset {} after breakOnFirstError: no committed offset",
-                partition, offset);
+        LOG.debug("Seeking partition {} back to offset {} after breakOnFirstError", partition, offset);
         consumer.seek(partition, offset);
     }
 

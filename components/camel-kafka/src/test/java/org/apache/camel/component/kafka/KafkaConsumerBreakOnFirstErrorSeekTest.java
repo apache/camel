@@ -68,8 +68,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the poll, or from the first record of a failed batch when that batch was dispatched on an empty poll or spanned more
  * than one poll. {@code offsetRepository} and a resume strategy use their stored offsets, a failed {@code committed()}
  * reconnects, two partitions of one poll are both seeked, and an asynchronous manual commit of another partition is
- * kept even when that commit is not visible until a later {@code commitSync}. A {@link MockConsumer} on a simulated log
- * replaces the broker.
+ * kept even when that commit is not visible until a later {@code commitSync}. {@code seekTo} with an old committed
+ * offset still retries the failed record, and {@code seekTo=END} does not replay the records it skipped. A
+ * {@link MockConsumer} on a simulated log replaces the broker.
  */
 class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
 
@@ -82,6 +83,7 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
     private final Map<TopicPartition, OffsetAndMetadata> committed = new ConcurrentHashMap<>();
     private final AtomicInteger consumersCreated = new AtomicInteger();
     private final AtomicInteger failures = new AtomicInteger();
+    private final AtomicInteger errorCommits = new AtomicInteger();
     private final List<String> failOnce = new CopyOnWriteArrayList<>();
     private final List<String> routed = new CopyOnWriteArrayList<>();
     private final AtomicBoolean timeoutCommitted = new AtomicBoolean();
@@ -159,6 +161,321 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
     }
 
     @Test
+    void testCommittedOffsetMatchingThisPollRetriesFailedRecord() throws Exception {
+        committed.put(PARTITION, new OffsetAndMetadata(0));
+        failOnce.add("a");
+        startRoute("&autoOffsetReset=latest");
+        send(PARTITION, "a", "b", "c");
+
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedBodiesReceived("a", "b", "c");
+        MockEndpoint.assertIsSatisfied(context, 20, TimeUnit.SECONDS);
+        assertEquals(1, failures.get());
+        assertEquals(1, consumersCreated.get(), "The break must keep the same Kafka consumer");
+    }
+
+    @Test
+    void testEarliestWithCommittedOffsetRetriesFailedRecord() throws Exception {
+        committed.put(PARTITION, new OffsetAndMetadata(0));
+        failOnce.add("a");
+        startRoute("&autoOffsetReset=earliest");
+        send(PARTITION, "a", "b", "c");
+
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedBodiesReceived("a", "b", "c");
+        MockEndpoint.assertIsSatisfied(context, 20, TimeUnit.SECONDS);
+        assertEquals(1, failures.get());
+    }
+
+    @Test
+    void testLaterFailWithoutCommittedOffsetRetriesFailedRecord() throws Exception {
+        failOnce.add("b");
+        startRoute("&autoOffsetReset=latest");
+        send(PARTITION, "a", "b", "c");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("a", "b", "c")), "routed=" + routed);
+        });
+        assertEquals(1, failures.get());
+    }
+
+    @Test
+    void testErrorHandlerCommitOfFailedRecordContinuesWithNextRecord() throws Exception {
+        failOnce.add("b");
+        startRoute("&autoOffsetReset=earliest&allowManualCommit=true&commitOnError");
+        send(PARTITION, "a", "b", "c");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("a", "c")), "routed=" + routed);
+        });
+        assertEquals(1, failures.get());
+        assertEquals(1, errorCommits.get());
+        assertEquals(0, routed.stream().filter("b"::equals).count(), "routed=" + routed);
+        assertEquals(1, consumersCreated.get(), "The break must keep the same Kafka consumer");
+    }
+
+    @Test
+    void testSyncCommitManagerRetriesFailedRecordEvenWhenErrorHandlerCommitsIt() throws Exception {
+        failOnce.add("b");
+        startRoute("&autoOffsetReset=earliest&allowManualCommit=true&commitOnError&kafkaManualCommitFactory=#class:"
+                   + "org.apache.camel.component.kafka.consumer.DefaultKafkaManualCommitFactory");
+        send(PARTITION, "a", "b", "c");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("a", "b", "c")), "routed=" + routed);
+        });
+        assertEquals(1, failures.get());
+        assertEquals(1, errorCommits.get());
+        assertEquals(1, routed.stream().filter("a"::equals).count(), "routed=" + routed);
+    }
+
+    @Test
+    void testAsyncCommitManagerRetriesFailedRecordEvenWhenErrorHandlerCommitsIt() throws Exception {
+        failOnce.add("b");
+        startRoute("&autoOffsetReset=earliest&allowManualCommit=true&commitOnError&kafkaManualCommitFactory=#class:"
+                   + "org.apache.camel.component.kafka.consumer.DefaultKafkaManualAsyncCommitFactory");
+        send(PARTITION, "a", "b", "c");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("a", "b", "c")), "routed=" + routed);
+        });
+        assertEquals(1, failures.get());
+        assertEquals(1, errorCommits.get());
+        assertEquals(1, routed.stream().filter("a"::equals).count(), "routed=" + routed);
+    }
+
+    @Test
+    void testNoopCommitWithoutErrorHandlerCommitRetriesFailedRecord() throws Exception {
+        failOnce.add("b");
+        startRoute("&autoOffsetReset=earliest&allowManualCommit=true");
+        send(PARTITION, "a", "b", "c");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("a", "b", "c")), "routed=" + routed);
+        });
+        assertEquals(1, failures.get());
+    }
+
+    @Test
+    void testSeekToBeginningWithOldCommittedOffsetAndErrorHandlerCommitContinuesWithNextRecord() throws Exception {
+        committed.put(PARTITION, new OffsetAndMetadata(2));
+        failOnce.add("a");
+        startRoute("&autoOffsetReset=latest&seekTo=BEGINNING&allowManualCommit=true&commitOnError");
+        send(PARTITION, "a", "b", "c");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("b", "c")), "routed=" + routed);
+        });
+        assertEquals(1, failures.get());
+        assertEquals(1, errorCommits.get());
+        assertEquals(0, routed.stream().filter("a"::equals).count(), "routed=" + routed);
+    }
+
+    @Test
+    void testSeekToEndWithOldCommittedOffsetAndErrorHandlerCommitContinuesWithoutReplayingSkippedRecords()
+            throws Exception {
+        committed.put(PARTITION, new OffsetAndMetadata(1));
+        log.put(PARTITION, new CopyOnWriteArrayList<>(List.of("a", "b", "c")));
+        failOnce.add("d");
+        startRoute("&autoOffsetReset=latest&seekTo=END&allowManualCommit=true&commitOnError");
+        send(PARTITION, "d", "e");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.contains("e"), "routed=" + routed);
+        });
+        assertEquals(1, failures.get());
+        assertEquals(1, errorCommits.get());
+        assertEquals(0, routed.stream().filter("d"::equals).count(), "routed=" + routed);
+        assertEquals(0, routed.stream().filter("a"::equals).count(), "seekTo=END must not replay skipped records: " + routed);
+        assertEquals(0, routed.stream().filter("b"::equals).count(), "seekTo=END must not replay skipped records: " + routed);
+        assertEquals(0, routed.stream().filter("c"::equals).count(), "seekTo=END must not replay skipped records: " + routed);
+    }
+
+    @Test
+    void testEarliestSeekToBeginningWithOldCommittedOffsetRetriesFailedRecord() throws Exception {
+        committed.put(PARTITION, new OffsetAndMetadata(2));
+        failOnce.add("b");
+        startRoute("&autoOffsetReset=earliest&seekTo=BEGINNING");
+        send(PARTITION, "a", "b", "c");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("a", "b", "c")), "routed=" + routed);
+        });
+        assertEquals(1, failures.get());
+    }
+
+    @Test
+    void testBatchingErrorHandlerCommitOfFailedBatchContinuesWithNextBatch() throws Exception {
+        failOnce.add("a");
+        startRoute(
+                "&autoOffsetReset=earliest&batching=true&allowManualCommit=true&commitOnError&maxPollRecords=2&pollTimeoutMs=50");
+        send(PARTITION, "a", "b", "c", "d");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("c", "d")), "routed=" + routed);
+        });
+        assertEquals(1, failures.get());
+        assertEquals(1, errorCommits.get());
+        assertEquals(0, routed.stream().filter("a"::equals).count(), "routed=" + routed);
+        assertEquals(0, routed.stream().filter("b"::equals).count(), "routed=" + routed);
+    }
+
+    @Test
+    void testLaterFailWithManualCommitKeepsCommittedRecords() throws Exception {
+        failOnce.add("b");
+        startRoute("&autoOffsetReset=earliest&allowManualCommit=true&kafkaManualCommitFactory=#class:"
+                   + "org.apache.camel.component.kafka.consumer.DefaultKafkaManualCommitFactory");
+        send(PARTITION, "a", "b", "c");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("a", "b", "c")), "routed=" + routed);
+        });
+        assertEquals(1, failures.get());
+        assertEquals(1, routed.stream().filter("a"::equals).count(), "routed=" + routed);
+    }
+
+    @Test
+    void testSeekToEndWithoutCommittedOffsetRetriesFailedRecordWithoutReplayingSkippedRecords() throws Exception {
+        log.put(PARTITION, new CopyOnWriteArrayList<>(List.of("a", "b", "c")));
+        failOnce.add("d");
+        startRoute("&autoOffsetReset=latest&seekTo=END");
+        send(PARTITION, "d");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.contains("d"), "routed=" + routed);
+            assertEquals(1, failures.get());
+        });
+        assertEquals(0, routed.stream().filter("a"::equals).count(), "seekTo=END must not replay skipped records: " + routed);
+        assertEquals(0, routed.stream().filter("b"::equals).count(), "seekTo=END must not replay skipped records: " + routed);
+        assertEquals(0, routed.stream().filter("c"::equals).count(), "seekTo=END must not replay skipped records: " + routed);
+    }
+
+    @Test
+    void testSeekToBeginningWithOldCommittedOffsetRetriesFailedFirstRecord() throws Exception {
+        committed.put(PARTITION, new OffsetAndMetadata(2));
+        failOnce.add("a");
+        startRoute("&autoOffsetReset=latest&seekTo=BEGINNING");
+        send(PARTITION, "a", "b", "c");
+
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedBodiesReceived("a", "b", "c");
+        MockEndpoint.assertIsSatisfied(context, 20, TimeUnit.SECONDS);
+        assertEquals(1, failures.get());
+        assertEquals(1, consumersCreated.get(), "The break must keep the same Kafka consumer");
+    }
+
+    @Test
+    void testSeekToBeginningWithOldCommittedOffsetRetriesFailedLaterRecord() throws Exception {
+        committed.put(PARTITION, new OffsetAndMetadata(2));
+        failOnce.add("b");
+        startRoute("&autoOffsetReset=latest&seekTo=BEGINNING");
+        send(PARTITION, "a", "b", "c");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("a", "b", "c")), "routed=" + routed);
+        });
+        assertEquals(1, failures.get());
+    }
+
+    @Test
+    void testSeekToBeginningWithOldCommittedOffsetRetriesUnprocessedPartition() throws Exception {
+        twoPartitions = true;
+        committed.put(PARTITION, new OffsetAndMetadata(2));
+        committed.put(PARTITION_1, new OffsetAndMetadata(2));
+        log.put(PARTITION, new CopyOnWriteArrayList<>(List.of("a0", "b0")));
+        log.put(PARTITION_1, new CopyOnWriteArrayList<>(List.of("a1", "b1")));
+        failOnce.add("a0");
+        startRoute("&autoOffsetReset=latest&seekTo=BEGINNING");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("a0", "b0", "a1", "b1")), "routed=" + routed);
+        });
+        assertEquals(1, failures.get());
+    }
+
+    @Test
+    void testSeekToEndWithOldCommittedOffsetRetriesFailedRecordWithoutReplayingSkippedRecords() throws Exception {
+        committed.put(PARTITION, new OffsetAndMetadata(1));
+        log.put(PARTITION, new CopyOnWriteArrayList<>(List.of("a", "b", "c")));
+        failOnce.add("d");
+        startRoute("&autoOffsetReset=latest&seekTo=END");
+        send(PARTITION, "d");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.contains("d"), "routed=" + routed);
+            assertEquals(1, failures.get());
+        });
+        assertEquals(0, routed.stream().filter("a"::equals).count(), "seekTo=END must not replay skipped records: " + routed);
+        assertEquals(0, routed.stream().filter("b"::equals).count(), "seekTo=END must not replay skipped records: " + routed);
+        assertEquals(0, routed.stream().filter("c"::equals).count(), "seekTo=END must not replay skipped records: " + routed);
+    }
+
+    @Test
+    void testTwoPartitionsSeekToEndWithOldCommittedOffsetRetriesUnprocessedPartition() throws Exception {
+        twoPartitions = true;
+        committed.put(PARTITION, new OffsetAndMetadata(1));
+        committed.put(PARTITION_1, new OffsetAndMetadata(1));
+        log.put(PARTITION, new CopyOnWriteArrayList<>(List.of("a0", "b0", "c0")));
+        log.put(PARTITION_1, new CopyOnWriteArrayList<>(List.of("a1", "b1", "c1")));
+        failOnce.add("d0");
+        startRoute("&autoOffsetReset=latest&seekTo=END");
+        sendBoth("d0", "d1");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("d0", "d1")), "routed=" + routed);
+            assertEquals(1, failures.get());
+        });
+        assertEquals(0, routed.stream().filter(body -> body.startsWith("a") || body.startsWith("b") || body.startsWith("c"))
+                .count(), "seekTo=END must not replay skipped records: " + routed);
+    }
+
+    @Test
+    void testBatchingSeekToBeginningWithOldCommittedOffsetRetriesFailedBatch() throws Exception {
+        committed.put(PARTITION, new OffsetAndMetadata(2));
+        failOnce.add("a");
+        startRoute(
+                "&autoOffsetReset=latest&seekTo=BEGINNING&batching=true&allowManualCommit=true&maxPollRecords=5&pollTimeoutMs=50");
+        send(PARTITION, "a", "b");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("a", "b")), "failed batch must be routed again: " + routed);
+            assertEquals(1, failures.get());
+        });
+    }
+
+    @Test
+    void testBatchingSeekToEndWithOldCommittedOffsetRetriesFailedBatchWithoutReplayingSkippedRecords() throws Exception {
+        committed.put(PARTITION, new OffsetAndMetadata(1));
+        log.put(PARTITION, new CopyOnWriteArrayList<>(List.of("a", "b", "c")));
+        failOnce.add("d");
+        startRoute(
+                "&autoOffsetReset=latest&seekTo=END&batching=true&allowManualCommit=true&maxPollRecords=5&pollTimeoutMs=50");
+        send(PARTITION, "d", "e");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("d", "e")), "failed batch must be routed again: " + routed);
+            assertEquals(1, failures.get());
+        });
+        assertEquals(0, routed.stream().filter("a"::equals).count(), "seekTo=END must not replay skipped records: " + routed);
+        assertEquals(0, routed.stream().filter("b"::equals).count(), "seekTo=END must not replay skipped records: " + routed);
+        assertEquals(0, routed.stream().filter("c"::equals).count(), "seekTo=END must not replay skipped records: " + routed);
+    }
+
+    @Test
+    void testBatchingEmptyPollSeekToBeginningWithOldCommittedOffsetRetriesFailedBatch() throws Exception {
+        committed.put(PARTITION, new OffsetAndMetadata(2));
+        failOnce.add("a");
+        startRoute(
+                "&autoOffsetReset=latest&seekTo=BEGINNING&batching=true&allowManualCommit=true&maxPollRecords=5&pollTimeoutMs=50");
+        send(PARTITION, "a", "b");
+
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertTrue(routed.containsAll(List.of("a", "b")), "failed batch must be routed again: " + routed);
+            assertEquals(1, failures.get());
+        });
+    }
+
+    @Test
     void testOffsetRepositoryRetriesFailedRecord() throws Exception {
         failOnce.add("a");
         startRoute("&autoOffsetReset=latest&offsetRepository=#offsetRepo");
@@ -191,8 +508,7 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
         twoPartitions = true;
         failOnce.add("a0");
         startRoute("&autoOffsetReset=earliest");
-        send(PARTITION, "a0", "b0");
-        send(PARTITION_1, "a1", "b1");
+        sendBoth("a0", "b0", "a1", "b1");
 
         await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
             assertTrue(routed.containsAll(List.of("a0", "b0", "a1", "b1")), "routed=" + routed);
@@ -207,8 +523,7 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
         failOnce.add("a1");
         startRoute("&autoOffsetReset=earliest&allowManualCommit=true&kafkaManualCommitFactory=#class:"
                    + "org.apache.camel.component.kafka.consumer.DefaultKafkaManualAsyncCommitFactory");
-        send(PARTITION, "a0", "b0");
-        send(PARTITION_1, "a1", "b1");
+        sendBoth("a0", "b0", "a1", "b1");
 
         await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
             assertTrue(routed.containsAll(List.of("a0", "b0", "a1", "b1")), "routed=" + routed);
@@ -279,8 +594,7 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
         failOnce.add("a1");
         startRoute("&autoOffsetReset=earliest&allowManualCommit=true&kafkaManualCommitFactory=#class:"
                    + "org.apache.camel.component.kafka.consumer.DefaultKafkaManualAsyncCommitFactory");
-        send(PARTITION, "a0", "b0");
-        send(PARTITION_1, "a1", "b1");
+        sendBoth("a0", "b0", "a1", "b1");
 
         await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
             assertTrue(routed.containsAll(List.of("a0", "b0", "a1", "b1")), "routed=" + routed);
@@ -340,9 +654,10 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
     }
 
     private void startRoute(String options, boolean resume) throws Exception {
-        boolean manualCommit = options.contains("kafkaManualCommitFactory");
+        boolean allowManualCommit = options.contains("allowManualCommit=true");
+        boolean commitOnError = options.contains("commitOnError");
         boolean defaultDelay = options.contains("useDefaultDelay");
-        String routeOptions = options.replace("&useDefaultDelay", "");
+        String routeOptions = options.replace("&useDefaultDelay", "").replace("&commitOnError", "");
         InMemoryKafkaResumeStrategy resumeStrategy = resume ? new InMemoryKafkaResumeStrategy() : null;
         context.addRoutes(new RouteBuilder() {
             @Override
@@ -354,6 +669,14 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
                              + (defaultDelay || routeOptions.contains("breakOnFirstErrorDelayMs")
                                      ? "" : "&breakOnFirstErrorDelayMs=0")
                              + routeOptions;
+                if (commitOnError) {
+                    onException(IllegalStateException.class)
+                            .handled(false)
+                            .process(exchange -> {
+                                errorCommits.incrementAndGet();
+                                commitManual(exchange);
+                            });
+                }
                 if (resume) {
                     from(uri).routeId("kafka")
                             .process(exchange -> exchange.getMessage()
@@ -365,9 +688,8 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
                     from(uri).routeId("kafka")
                             .process(KafkaConsumerBreakOnFirstErrorSeekTest.this::process)
                             .process(exchange -> {
-                                if (manualCommit) {
-                                    exchange.getMessage()
-                                            .getHeader(KafkaConstants.MANUAL_COMMIT, KafkaManualCommit.class).commit();
+                                if (allowManualCommit) {
+                                    commitManual(exchange);
                                 }
                             })
                             .to("mock:result");
@@ -386,6 +708,28 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
         }
     }
 
+    private void sendBoth(String partition0, String partition1) {
+        sendAssigned(List.of(partition0), List.of(partition1));
+    }
+
+    private void sendBoth(String partition0a, String partition0b, String partition1a, String partition1b) {
+        sendAssigned(List.of(partition0a, partition0b), List.of(partition1a, partition1b));
+    }
+
+    private void sendAssigned(List<String> first, List<String> second) {
+        LogMockConsumer consumer = current;
+        if (consumer != null) {
+            synchronized (consumer) {
+                log.computeIfAbsent(PARTITION, p -> new CopyOnWriteArrayList<>()).addAll(first);
+                log.computeIfAbsent(PARTITION_1, p -> new CopyOnWriteArrayList<>()).addAll(second);
+                consumer.updateEndOffsets(partitionEndOffsets());
+            }
+        } else {
+            log.computeIfAbsent(PARTITION, p -> new CopyOnWriteArrayList<>()).addAll(first);
+            log.computeIfAbsent(PARTITION_1, p -> new CopyOnWriteArrayList<>()).addAll(second);
+        }
+    }
+
     private Map<TopicPartition, Long> partitionEndOffsets() {
         Map<TopicPartition, Long> ends = new HashMap<>();
         log.forEach((partition, records) -> ends.put(partition, (long) records.size()));
@@ -393,6 +737,13 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
             ends.put(PARTITION, 0L);
         }
         return ends;
+    }
+
+    private static void commitManual(Exchange exchange) {
+        KafkaManualCommit manual = exchange.getMessage().getHeader(KafkaConstants.MANUAL_COMMIT, KafkaManualCommit.class);
+        if (manual != null) {
+            manual.commit();
+        }
     }
 
     private void process(Exchange exchange) {
@@ -441,7 +792,7 @@ class KafkaConsumerBreakOnFirstErrorSeekTest extends CamelTestSupport {
             for (TopicPartition partition : partitions) {
                 List<String> partitionLog = log.getOrDefault(partition, List.of());
                 List<ConsumerRecord<Object, Object>> fetched = new ArrayList<>();
-                int limit = Math.min(partitionLog.size(), (int) position(partition) + maxRecordsPerPoll);
+                long limit = Math.min(partitionLog.size(), position(partition) + (long) maxRecordsPerPoll);
                 for (long offset = position(partition); offset < limit; offset++) {
                     fetched.add(new ConsumerRecord<>(
                             TOPIC, partition.partition(), offset, null, partitionLog.get((int) offset)));
