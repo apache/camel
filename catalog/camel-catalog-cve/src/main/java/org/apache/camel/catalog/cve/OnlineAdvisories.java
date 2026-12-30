@@ -72,6 +72,8 @@ public final class OnlineAdvisories {
     private static final Pattern CVE_ID = Pattern.compile("CVE-(\\d{4})-(\\d+)");
     // downloads at the same time, to be gentle with raw.githubusercontent.com
     private static final int PARALLEL = 8;
+    // 2: the components of the summary and the corrections of the website (CAMEL-29036)
+    private static final int READER_VERSION = 2;
 
     private OnlineAdvisories() {
     }
@@ -188,6 +190,7 @@ public final class OnlineAdvisories {
         Properties newShas = new Properties();
         Map<String, SecurityAdvisoryModel> result = new LinkedHashMap<>();
         Map<String, String> toDownload = new LinkedHashMap<>();
+        Map<String, List<String>> corrections = corrections(client, listing);
         for (Object o : listing) {
             JsonObject file = (JsonObject) o;
             String name = file.getString("name");
@@ -203,6 +206,8 @@ public final class OnlineAdvisories {
                 // unchanged: as downloaded before (a draft has no advisory)
                 SecurityAdvisoryModel before = known.get(name);
                 if (before != null) {
+                    // the corrections change without the advisory
+                    before.setComponents(corrections.getOrDefault(before.getCve(), before.getComponents()));
                     result.put(name, before);
                 }
             } else {
@@ -224,7 +229,7 @@ public final class OnlineAdvisories {
                 if (res.statusCode() != 200) {
                     throw new IOException("HTTP status " + res.statusCode() + " downloading " + toDownload.get(batch.get(j)));
                 }
-                SecurityAdvisoryModel model = SecurityAdvisoryParser.parse(res.body());
+                SecurityAdvisoryModel model = SecurityAdvisoryParser.parse(res.body(), corrections);
                 if (model != null) {
                     result.put(batch.get(j), model);
                 }
@@ -238,6 +243,21 @@ public final class OnlineAdvisories {
         newShas.store(w, "the sha of the advisories of " + url);
         // write() leaves no temporary file behind when the write or move fails
         write(shas, w.toString());
+    }
+
+    /** The components by CVE id that the website corrects, or none when the listing is not the one of camel-website. */
+    private static Map<String, List<String>> corrections(HttpClient client, JsonArray listing)
+            throws IOException, InterruptedException {
+        for (Object o : listing) {
+            JsonObject file = (JsonObject) o;
+            String name = file.getString("name");
+            String download = file.getString("download_url");
+            if (name != null && download != null && SecurityAdvisoryParser.ADVISORY_FILE.matcher(name).matches()) {
+                String url = SecurityAdvisoryParser.correctionsUrl(download);
+                return url != null ? SecurityAdvisoryParser.parseCorrections(get(client, url)) : Map.of();
+            }
+        }
+        return Map.of();
     }
 
     private static String get(HttpClient client, String url) throws IOException, InterruptedException {
@@ -297,10 +317,11 @@ public final class OnlineAdvisories {
         }
     }
 
-    // one cached copy per location
+    // one cached copy per location, and per version of how an advisory is read: an unchanged advisory is not read again
     static String cacheName(String location) {
         try {
-            byte[] hash = MessageDigest.getInstance("SHA-256").digest(location.getBytes(StandardCharsets.UTF_8));
+            byte[] hash = MessageDigest.getInstance("SHA-256")
+                    .digest((location + "#" + READER_VERSION).getBytes(StandardCharsets.UTF_8));
             return "advisories-" + HexFormat.of().formatHex(hash, 0, 8);
         } catch (Exception e) {
             return "advisories-" + Integer.toHexString(location.hashCode());

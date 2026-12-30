@@ -7,7 +7,11 @@
         "affected": "2.9.0 up to 2.9.7, 2.10.0 up to 2.10.6, 2.11.0 up to 2.11.1, 2.12.0",
         "fixed": "2.9.8, 2.10.7, 2.11.2, 2.12.1 and newer",
         "mitigation": "2.9.x users should upgrade to 2.9.8, 2.10.x users should upgrade to 2.10.7, 2.11.x users should upgrade to 2.11.2 and 2.12.0 users should upgrade to 2.12.1. This patch will be included from Camel 2.13.0: https:\/\/git-wip-us.apache.org\/repos\/asf?p=camel.git;a=commitdiff;h=27a9752a565fbef436bac4fcf22d339e3295b2a0",
-        "url": "https:\/\/camel.apache.org\/security\/CVE-2013-4330.html"
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2013-4330.html",
+        "components": [
+            "camel-core",
+            "camel-ftp"
+        ]
     },
     {
         "cve": "CVE-2014-0002",
@@ -17,7 +21,10 @@
         "affected": "2.11.0 up to 2.11.3, 2.12.0 up to 2.12.2",
         "fixed": "2.11.4, 2.12.3, 2.13.0 and newer",
         "mitigation": "2.11.x users should upgrade to 2.11.4, 2.12.x users should upgrade to 2.12.3. This patch will be included from Camel 2.13.0: https:\/\/git-wip-us.apache.org\/repos\/asf?p=camel.git;a=commitdiff;h=341d4e6cca71c53c90962d1c3d45fc9e05cc50c6",
-        "url": "https:\/\/camel.apache.org\/security\/CVE-2014-0002.html"
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2014-0002.html",
+        "components": [
+            "camel-core"
+        ]
     },
     {
         "cve": "CVE-2014-0003",
@@ -27,7 +34,10 @@
         "affected": "2.11.0 up to 2.11.3, 2.12.0 up to 2.12.2",
         "fixed": "2.11.4, 2.12.3, 2.13.0 and newer",
         "mitigation": "2.11.x users should upgrade to 2.11.4, 2.12.x users should upgrade to 2.12.3. This patch will be included from Camel 2.13.0: https:\/\/git-wip-us.apache.org\/repos\/asf?p=camel.git;a=commitdiff;h=e922f89290f236f3107039de61af0375826bd96d",
-        "url": "https:\/\/camel.apache.org\/security\/CVE-2014-0003.html"
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2014-0003.html",
+        "components": [
+            "camel-core"
+        ]
     },
     {
         "cve": "CVE-2015-0263",
@@ -37,7 +47,10 @@
         "affected": "2.13.0 up to 2.13.3, 2.14.0 up to 2.14.1",
         "fixed": "2.13.4, 2.14.2, 2.15.0 and newer",
         "mitigation": "2.13.x users should upgrade to 2.13.4, 2.14.x users should upgrade to 2.14.2. This patch will be included from Camel 2.15.0: https:\/\/git-wip-us.apache.org\/repos\/asf?p=camel.git;a=commitdiff;h=7d19340bcdb42f7aae584d9c5003ac4f7ddaee36",
-        "url": "https:\/\/camel.apache.org\/security\/CVE-2015-0263.html"
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2015-0263.html",
+        "components": [
+            "camel-core"
+        ]
     },
     {
         "cve": "CVE-2015-0264",
@@ -47,7 +60,10 @@
         "affected": "2.13.0 up to 2.13.3, 2.14.0 up to 2.14.1",
         "fixed": "2.13.4, 2.14.2, 2.15.0 and newer",
         "mitigation": "2.13.x users should upgrade to 2.13.4, 2.14.x users should upgrade to 2.14.2. This patch will be included from Camel 2.15.0: https:\/\/git-wip-us.apache.org\/repos\/asf?p=camel.git;a=commitdiff;h=1df559649a96a1ca0368373387e542f46e4820da",
-        "url": "https:\/\/camel.apache.org\/security\/CVE-2015-0264.html"
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2015-0264.html",
+        "components": [
+            "camel-core"
+        ]
     },
     {
         "cve": "CVE-2015-5344",
@@ -70,7 +86,11 @@
         "affected": "2.15.0 up to 2.15.4, 2.16.0",
         "fixed": "2.15.5, 2.16.1 and newer",
         "mitigation": "2.15.x users should upgrade to 2.15.5, 2.16.0 users should upgrade to 2.16.1.",
-        "url": "https:\/\/camel.apache.org\/security\/CVE-2015-5348.html"
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2015-5348.html",
+        "components": [
+            "camel-jetty",
+            "camel-servlet"
+        ]
     },
     {
         "cve": "CVE-2016-8749",
@@ -107,7 +127,10 @@
         "affected": "2.17.0 up to 2.17.5, 2.18.0 up to 2.18.2",
         "fixed": "2.17.6, 2.18.3 and newer",
         "mitigation": "2.17.x users should upgrade to 2.17.6, 2.18.x users should upgrade to 2.18.3.",
-        "url": "https:\/\/camel.apache.org\/security\/CVE-2017-5643.html"
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2017-5643.html",
+        "components": [
+            "camel-core"
+        ]
     },
     {
         "cve": "CVE-2017-12633",
@@ -143,7 +166,10 @@
         "affected": "2.20.0 up to 2.20.3, 2.21.0",
         "fixed": "2.20.4, 2.21.1 and newer",
         "mitigation": "2.20.x users should upgrade to 2.20.4, 2.21.0 users should upgrade to 2.21.1. The JIRA tickets: https:\/\/issues.apache.org\/jira\/browse\/CAMEL-12444 and https:\/\/issues.apache.org\/jira\/browse\/CAMEL-10894 (partial fix) refer to the various commits that resovoled the issue, and have more details.",
-        "url": "https:\/\/camel.apache.org\/security\/CVE-2018-8027.html"
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2018-8027.html",
+        "components": [
+            "camel-core"
+        ]
     },
     {
         "cve": "CVE-2018-8041",
@@ -153,7 +179,10 @@
         "affected": "2.20.0 up to 2.20.3, 2.21.0 up to 2.21.1, 2.22.0",
         "fixed": "2.20.4, 2.21.1, 2.22.1 and newer",
         "mitigation": "2.20.x users should upgrade to 2.20.4, 2.21.0 users should upgrade to 2.21.2 and Camel 2.22.x users should upgrade to 2.22.1",
-        "url": "https:\/\/camel.apache.org\/security\/CVE-2018-8041.html"
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2018-8041.html",
+        "components": [
+            "camel-mail"
+        ]
     },
     {
         "cve": "CVE-2019-0188",
@@ -176,7 +205,10 @@
         "affected": "2.21.0 up to 2.21.3, 2.22.0 up to 2.22.2, 2.23.0",
         "fixed": "2.21.5, 2.22.3, 2.23.1",
         "mitigation": "2.21.x users should upgrade to 2.21.5, 2.22.x users should upgrade to 2.22.3 and Camel 2.23.x users should upgrade to 2.23.1",
-        "url": "https:\/\/camel.apache.org\/security\/CVE-2019-0194.html"
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2019-0194.html",
+        "components": [
+            "camel-core"
+        ]
     },
     {
         "cve": "CVE-2020-11971",
@@ -186,7 +218,10 @@
         "affected": "2.22.x, 2.23.x, 2.24.x, 2.25.x, 3.0.0 up to 3.1.0",
         "fixed": "3.2.0",
         "mitigation": "Users should upgrade to 3.2.0",
-        "url": "https:\/\/camel.apache.org\/security\/CVE-2020-11971.html"
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2020-11971.html",
+        "components": [
+            "camel-management"
+        ]
     },
     {
         "cve": "CVE-2020-11972",
@@ -196,7 +231,10 @@
         "affected": "2.22.x, 2.23.x, 2.24.x, 2.25.0, 3.0.0 up to 3.1.0",
         "fixed": "2.25.1, 3.2.0",
         "mitigation": "2.x users should upgrade to 2.25.1, 3.x users should upgrade to 3.2.0",
-        "url": "https:\/\/camel.apache.org\/security\/CVE-2020-11972.html"
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2020-11972.html",
+        "components": [
+            "camel-rabbitmq"
+        ]
     },
     {
         "cve": "CVE-2020-11973",
@@ -206,7 +244,10 @@
         "affected": "2.22.x, 2.23.x, 2.24.x, 2.25.0, 3.0.0 up to 3.1.0",
         "fixed": "2.25.1, 3.2.0",
         "mitigation": "2.x users should upgrade to 2.25.1, 3.x users should upgrade to 3.2.0",
-        "url": "https:\/\/camel.apache.org\/security\/CVE-2020-11973.html"
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2020-11973.html",
+        "components": [
+            "camel-netty"
+        ]
     },
     {
         "cve": "CVE-2020-11994",
@@ -265,7 +306,10 @@
         "affected": "From 3.0.0 before 3.21.4, from 3.22.0 before 3.22.1, from 4.0.0 before 4.0.4, from 4.1.0 before 4.4.0",
         "fixed": "3.21.4, 3.22.1, 4.0.4 and 4.4.0",
         "mitigation": "Users are recommended to upgrade to version 4.4.0, which fixes the issue. If users are on the 4.0.x LTS releases stream, then they are suggested to upgrade to 4.0.4. If users are on 3.x, they are suggested to move to 3.21.4 or 3.22.1",
-        "url": "https:\/\/camel.apache.org\/security\/CVE-2024-22371.html"
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2024-22371.html",
+        "components": [
+            "camel-core"
+        ]
     },
     {
         "cve": "CVE-2024-23114",
@@ -290,31 +334,12 @@
         "mitigation": "Users are recommended to upgrade to version 4.10.2 for 4.10.x LTS, 4.8.5 for 4.8.x LTS and 3.22.4 for 3.x releases. Also, users could use removeHeaders EIP, to filter out anything like 'cAmel, cAMEL' etc, or in general everything not starting with 'Camel', 'camel' or 'org.apache.camel.'.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2025-27636.html",
         "components": [
-            "camel-activemq",
-            "camel-activemq6",
-            "camel-amqp",
-            "camel-aws2-sqs",
-            "camel-azure-servicebus",
             "camel-bean",
-            "camel-cxf-rest",
-            "camel-cxf-soap",
-            "camel-http",
             "camel-jetty",
-            "camel-jms",
-            "camel-kafka",
-            "camel-knative",
-            "camel-mail",
-            "camel-nats",
             "camel-netty-http",
             "camel-platform-http",
-            "camel-rest",
             "camel-servlet",
-            "camel-sjms",
-            "camel-spring-rabbitmq",
-            "camel-stomp",
-            "camel-tahu",
-            "camel-undertow",
-            "camel-xmpp"
+            "camel-undertow"
         ]
     },
     {
@@ -346,8 +371,6 @@
         "mitigation": "Users are recommended to upgrade to version 4.10.3 for 4.10.x LTS and 4.8.6 for 4.8.x LTS.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2025-30177.html",
         "components": [
-            "camel-bean",
-            "camel-exec",
             "camel-undertow"
         ]
     },
@@ -413,13 +436,7 @@
         "mitigation": "Users are recommended to upgrade to version 4.18.1, which fixes the issue. If users are on the 4.14.x LTS releases stream, then they are suggested to upgrade to 4.14.6. The 4.19.0 development release also contains the fix.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-33453.html",
         "components": [
-            "camel-bean",
-            "camel-coap",
-            "camel-exec",
-            "camel-file",
-            "camel-freemarker",
-            "camel-sql",
-            "camel-velocity"
+            "camel-coap"
         ]
     },
     {
@@ -432,11 +449,7 @@
         "mitigation": "Users are recommended to upgrade to version 4.19.0, which fixes the issue. If users are on the 4.18.x LTS releases stream, then they are suggested to upgrade to 4.18.1. If users are on the 4.14.x LTS releases stream, then they are suggested to upgrade to 4.14.6.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-33454.html",
         "components": [
-            "camel-bean",
-            "camel-exec",
-            "camel-mail",
-            "camel-sql",
-            "camel-undertow"
+            "camel-mail"
         ]
     },
     {
@@ -489,8 +502,6 @@
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-40453.html",
         "components": [
             "camel-coap",
-            "camel-exec",
-            "camel-file",
             "camel-google-pubsub",
             "camel-jms",
             "camel-sjms"
@@ -787,7 +798,8 @@
         "components": [
             "camel-cxf",
             "camel-cxf-common",
-            "camel-cxfrs"
+            "camel-cxf-rest",
+            "camel-cxf-soap"
         ]
     },
     {
@@ -815,12 +827,10 @@
         "components": [
             "camel-cxf",
             "camel-cxf-rest",
+            "camel-cxf-soap",
             "camel-cxf-transport",
-            "camel-exec",
-            "camel-file",
             "camel-knative",
-            "camel-knative-http",
-            "camel-undertow"
+            "camel-knative-http"
         ]
     },
     {
@@ -952,11 +962,7 @@
         "mitigation": "Users are recommended to upgrade to version 4.21.0, which fixes the issue. If users are on the 4.14.x LTS releases stream, then they are suggested to upgrade to 4.14.8. If users are on the 4.18.x releases stream, then they are suggested to upgrade to 4.18.3. For deployments that cannot upgrade immediately, set muteException=true explicitly on the camel-netty-http consumer (for example netty-http:http:\/\/0.0.0.0:8080\/api?muteException=true, or globally via the camel.component.netty-http.configuration.mute-exception=true property), so that processing errors no longer return the stack trace to the client.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-49365.html",
         "components": [
-            "camel-http",
-            "camel-jetty",
-            "camel-netty-http",
-            "camel-platform-http",
-            "camel-servlet"
+            "camel-netty-http"
         ]
     },
     {
@@ -1008,10 +1014,6 @@
         "mitigation": "Users are recommended to upgrade to version 4.21.0, which fixes the issue. If users are on the 4.14.x LTS releases stream, then they are suggested to upgrade to 4.14.8. If users are on the 4.18.x releases stream, then they are suggested to upgrade to 4.18.3. For deployments that cannot upgrade immediately, set muteException=true explicitly on the camel-undertow consumer (for example undertow:http:\/\/0.0.0.0:8080\/api?muteException=true, or globally via the camel.component.undertow.mute-exception=true property), so that processing errors no longer return the stack trace to the client; note that on affected releases this workaround does not cover Rest DSL consumers, whose binding ignores the option until the fix is applied.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-56139.html",
         "components": [
-            "camel-http",
-            "camel-jetty",
-            "camel-platform-http",
-            "camel-servlet",
             "camel-undertow"
         ]
     },
@@ -1025,8 +1027,7 @@
         "mitigation": "This is a defense-in-depth hardening change with no known exploit path in camel-aws2-sns, which is producer-only, so no urgent action or workaround is required. Users who want the aligned behaviour can upgrade to version 4.21.0, or to 4.14.8 on the 4.14.x LTS releases stream, or to 4.18.3 on the 4.18.x releases stream, which contain the change. As a general best practice, operators should continue to apply least-privilege IAM permissions on their SNS topics.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-56140.html",
         "components": [
-            "camel-aws2-sns",
-            "camel-aws2-sqs"
+            "camel-aws2-sns"
         ]
     },
     {
@@ -1039,8 +1040,7 @@
         "mitigation": "Users are recommended to upgrade to version 4.22.0, which fixes the issue. If users are on the 4.14.x LTS releases stream, then they are suggested to upgrade to 4.14.9. If users are on the 4.18.x releases stream, then they are suggested to upgrade to 4.18.4. For deployments that cannot upgrade immediately, leave headersInline at its default of false where the inline headers are not needed, since the copy is only reached when it is enabled. Where it must stay enabled, strip Camel-internal headers immediately after the unmarshal step, for example with removeHeaders(\"Camel*\") placed before any processor or producer that reads control headers, and do not unmarshal MIME content from an untrusted sender into a route that dispatches on header values. As defence in depth, treat the header names of any MIME message arriving from outside the trust boundary as untrusted input.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-59230.html",
         "components": [
-            "camel-mail",
-            "camel-sql"
+            "camel-mail"
         ]
     },
     {
@@ -1053,12 +1053,7 @@
         "mitigation": "Users are recommended to upgrade to version 4.22.0, which fixes the issue. If users are on the 4.14.x LTS releases stream, then they are suggested to upgrade to 4.14.9. If users are on the 4.18.x releases stream, then they are suggested to upgrade to 4.18.4. For deployments that cannot upgrade immediately, constrain the names the consumer will act on using the regex endpoint option, which is applied to each listed path name as a full-string match, so that only simple single-segment names are accepted and any name carrying a path separator or a parent-directory segment is filtered out before an exchange is created. Alternatively, avoid the downloadToFile operation on untrusted filesystems and write the payload from the route under a file name the route itself controls, rather than one taken from the remote listing. As defence in depth, treat the object names in any externally writable Data Lake filesystem as untrusted input and do not derive local filesystem paths from them.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-60093.html",
         "components": [
-            "camel-azure-files",
-            "camel-azure-storage-datalake",
-            "camel-file",
-            "camel-ftp",
-            "camel-mina-sftp",
-            "camel-smb"
+            "camel-azure-storage-datalake"
         ]
     },
     {
@@ -1084,12 +1079,7 @@
         "mitigation": "Users are recommended to upgrade to version 4.22.0, which fixes the issue. If users are on the 4.14.x LTS releases stream, then they are suggested to upgrade to 4.14.9. If users are on the 4.18.x releases stream, then they are suggested to upgrade to 4.18.4. For deployments that cannot upgrade immediately, constrain the names the consumer will act on using the regex endpoint option, which is applied to each listed blob name as a full-string match, so that only simple single-segment names are accepted and any name carrying a path separator or a parent-directory segment is filtered out before an exchange is created; the prefix option can additionally narrow the listing server-side, noting that when both are set regex takes priority and prefix is ignored. Alternatively, avoid the downloadBlobToFile operation on untrusted containers and write the payload from the route under a file name the route itself controls, rather than one taken from the remote listing. As defence in depth, treat the blob names in any externally writable container as untrusted input and do not derive local filesystem paths from them.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-66906.html",
         "components": [
-            "camel-azure-files",
-            "camel-azure-storage-blob",
-            "camel-file",
-            "camel-ftp",
-            "camel-mina-sftp",
-            "camel-smb"
+            "camel-azure-storage-blob"
         ]
     },
     {
@@ -1102,12 +1092,7 @@
         "mitigation": "Users are recommended to upgrade to version 4.22.0, which fixes the issue. If users are on the 4.14.x LTS releases stream, then they are suggested to upgrade to 4.14.9. If users are on the 4.18.x releases stream, then they are suggested to upgrade to 4.18.4. For deployments that cannot upgrade immediately, set the filter option to a regular expression that accepts only simple single-segment object names, so that any name carrying a path separator or a parent-directory segment is excluded before an exchange is created; note that no filtering whatsoever is applied when the option is left unset, and that the expression is matched against the whole object name. Alternatively, give downloadFileName an explicit expression that does not carry the remote path through, for example one built on ${file:onlyname} rather than the implicit ${file:name}, keeping in mind that a downloadFileName containing an expression is treated as route-author-controlled and is not covered by the containment check added in the fix. As defence in depth, treat the object names in any externally writable bucket as untrusted input and do not derive local filesystem paths from them.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-66907.html",
         "components": [
-            "camel-azure-files",
-            "camel-file",
-            "camel-ftp",
-            "camel-google-storage",
-            "camel-mina-sftp",
-            "camel-smb"
+            "camel-google-storage"
         ]
     },
     {
@@ -1120,7 +1105,6 @@
         "mitigation": "Users are recommended to upgrade to version 4.22.0, which fixes the issue. From 4.22.0 the server refuses to start when a JWT keystore is configured but neither jwtIssuer nor jwtAudience is set, naming the properties involved, and a deployment that genuinely wants signature and expiry validation only must say so explicitly with the new jwtAllowMissingIssuerAndAudience option, which defaults to false. This behaviour is fixed only on 4.22.0. The 4.14.9 and 4.18.4 releases do not change the default: they add the jwtIssuer and jwtAudience options so that operators on those maintenance lines can enforce the claims by configuration, and an installation that upgrades to 4.14.9 or 4.18.4 without also setting at least one of those two properties is still accepting any unexpired token signed by a trusted key. Users on 4.14.x or 4.18.x should therefore upgrade to 4.14.9 or 4.18.4 and then set jwtIssuer, jwtAudience, or both. Releases from 4.8.0 up to and including 4.21.x offer no way to enforce these claims and should be moved to a version that does. Independently of version, restrict the JWT keystore to the smallest possible trust set - ideally a signer dedicated to this service rather than a shared identity-provider key - and where a gateway already validates issuer and audience in front of the server, ensure it cannot be bypassed.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-66908.html",
         "components": [
-            "camel-main",
             "camel-platform-http-main"
         ]
     },
@@ -1186,12 +1170,8 @@
         "mitigation": "Users are recommended to upgrade to version 4.23.0, which fixes the issue. If users are on the 4.22.x releases stream, then they are suggested to upgrade to 4.22.1. If users are on the 4.18.x releases stream, then they are suggested to upgrade to 4.18.5. The 4.14.x releases stream and earlier reached end of life before this issue was resolved and will not receive a fix, so deployments on those lines must move to a supported release. For deployments that cannot upgrade immediately, strip the override headers at the trust boundary before the producer with removeHeader(\"CamelHttpUri\") and removeHeader(\"CamelRestHttpUri\"), or set skipControlHeaders=true on camel-http endpoints, which is the only component offering that option. Note that bridgeEndpoint=true is not a workaround: it suppresses the header override when the outbound URL is built but not when the header is re-parsed for the query string. Percent-encoding the placeholder delimiters is likewise not a mitigation for camel-netty-http, whose binding decodes the request path before the value reaches the header, so proxy or WAF rules written against the raw delimiters do not help there. As defence in depth, ensure consumers exposed to untrusted senders apply a strict inbound HeaderFilterStrategy over the Camel namespace, and resolve secrets through a vault rather than through environment variables or system properties that a placeholder can name.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-78164.html",
         "components": [
-            "camel-bean",
             "camel-http",
-            "camel-http-common",
-            "camel-http4",
             "camel-netty-http",
-            "camel-netty4",
             "camel-undertow",
             "camel-vertx-http"
         ]
@@ -1219,7 +1199,6 @@
         "mitigation": "Users are recommended to upgrade to version 4.22.0, which fixes the issue. If users are on the 4.14.x LTS releases stream, then they are suggested to upgrade to 4.14.9. If users are on the 4.18.x releases stream, then they are suggested to upgrade to 4.18.4. For deployments that cannot upgrade immediately, configure the strategy explicitly rather than relying on the default, for example by binding an UndertowHeaderFilterStrategy in the registry and referencing it on the endpoint as undertow:http:\/\/0.0.0.0:8080\/foo?headerFilterStrategy=#myStrategy, and additionally strip the dispatch headers at the trust boundary with removeHeaders(\"websocket.*\"). Note a residual limitation that upgrading does not remove: the undertow component deliberately keeps the websocket. values as part of its externally visible API contract, and UndertowProducer reads them with in.getHeader, which does not consult a HeaderFilterStrategy at all. The restored filtering is therefore defence in depth at the undertow transport boundary only. A route that carries an untrusted message from a non-undertow consumer into an undertow producer is not protected by this fix and must strip those headers itself.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-78329.html",
         "components": [
-            "camel-prefix",
             "camel-undertow"
         ]
     },
@@ -1536,7 +1515,8 @@
         "mitigation": "Upgrade to Apache Camel 4.23.0, which fixes the issue. Users on the 4.18.x LTS releases stream should upgrade to 4.18.5. Users on the 4.22.x LTS releases stream should upgrade to 4.22.1. A muteException consumer option, defaulting to true, replaces an undeclared route failure with a generic fault carrying no class name, message or stack trace. Faults the contract declares are reported exactly as before. Set muteException=false to restore the previous output. For deployments that cannot upgrade immediately, declare the exceptions the service is allowed to report and map every other failure onto one of them in an onException handler, so no undeclared exception reaches the fault.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-85257.html",
         "components": [
-            "camel-cxf"
+            "camel-cxf",
+            "camel-cxf-soap"
         ]
     },
     {
@@ -1735,9 +1715,7 @@
         "mitigation": "Upgrade to Apache Camel 4.23.0, which fixes the issue. Users on the 4.18.x LTS releases stream should upgrade to 4.18.5. Users on the 4.22.x LTS releases stream should upgrade to 4.22.1. FopProducer now also sets ACCESS_EXTERNAL_DTD and ACCESS_EXTERNAL_STYLESHEET to the empty string on the TransformerFactory it creates, the same configuration Camel's XmlConverter applies, so external DTD and stylesheet access is refused on any JAXP implementation that honours those attributes. The camel-4.14.x releases stream and earlier reached end of life before this issue was resolved and will not receive a fix, so deployments on those lines must move to a supported release. For deployments that cannot upgrade immediately, do not send untrusted XSL-FO to a fop producer, or remove the alternative JAXP TransformerFactory such as Saxon-HE from the classpath so that the JDK transformer, which already refuses external DTDs under secure processing, is used.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-91858.html",
         "components": [
-            "camel-fop",
-            "camel-saxon",
-            "camel-xslt-saxon"
+            "camel-fop"
         ]
     },
     {
@@ -1750,13 +1728,7 @@
         "mitigation": "Users are recommended to upgrade to version 4.23.0, which fixes the issue. If users are on the 4.22.x releases stream, then they are suggested to upgrade to 4.22.2. The 4.19.x to 4.21.x release lines reached end of life before this issue was resolved and will not receive a fix, so deployments on them must move to a supported release. For deployments that cannot upgrade immediately, disable token caching on every OAuth profile that shares a token endpoint and client ID with another profile, by setting camel.oauth.NAME.cache-tokens=false for a named profile or camel.oauth.cache-tokens=false for the default one, so that each resolution requests a token with that profile's own scope and client secret, at the cost of a token request on every resolution. Alternatively, register a separate client at the identity provider for each profile that needs a different scope or client secret, so that no two such profiles share a client ID.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-94386.html",
         "components": [
-            "camel-a2a",
-            "camel-docling",
-            "camel-huggingface",
-            "camel-langchain4j-agent",
-            "camel-oauth",
-            "camel-openai",
-            "camel-spring-ai-chat"
+            "camel-oauth"
         ]
     },
     {
@@ -1808,8 +1780,7 @@
         "mitigation": "Users are recommended to upgrade to version 4.23.0, which fixes the issue. If users are on the 4.22.x releases stream, then they are suggested to upgrade to 4.22.2. If users are on the 4.18.x releases stream, then they are suggested to upgrade to 4.18.5. The 4.8.x to 4.17.x and 4.19.x to 4.21.x release lines reached end of life before this issue was resolved and will not receive a fix, so deployments on them must move to a supported release. After upgrading, a key or bucket name supplied through a message header is used literally, so a route that put an unevaluated Simple expression in the CamelAwsS3Key or CamelAwsS3OverrideBucketName header must evaluate it in the route instead, for example with setHeader and simple(), or configure it as the keyName or bucketName option of the endpoint. For deployments that cannot upgrade immediately, do not let a key derived from an object name or from other untrusted message content reach an aws2-s3 producer unchecked: in routes that pass exchanges from an aws2-s3 consumer to an aws2-s3 producer, either remove the CamelAwsS3Key header before the producer with removeHeader(\"CamelAwsS3Key\"), so that the keyName configured on the endpoint is used, or reject exchanges whose CamelAwsS3Key header contains ${ or $simple{. Configuring keyName alone is not a workaround, because the header takes precedence over it. As defence in depth, allow only trusted principals to write to buckets that Camel routes consume.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-95664.html",
         "components": [
-            "camel-aws2-s3",
-            "camel-bean"
+            "camel-aws2-s3"
         ]
     },
     {
@@ -2167,7 +2138,10 @@
         "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-113632.html",
         "components": [
-            "camel-google-mail"
+            "camel-google-calendar",
+            "camel-google-drive",
+            "camel-google-mail",
+            "camel-google-sheets"
         ]
     },
     {
@@ -2417,7 +2391,6 @@
         "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-128982.html",
         "components": [
-            "camel-stripe",
             "camel-wordpress"
         ]
     },
@@ -2431,8 +2404,7 @@
         "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-128984.html",
         "components": [
-            "camel-ftp",
-            "camel-sftp"
+            "camel-ftp"
         ]
     },
     {
@@ -2445,7 +2417,6 @@
         "mitigation": "Upgrade to Apache Camel 4.24.0, which fixes the issue. Users on the 4.22.x LTS release stream should upgrade to 4.22.3. Users on the 4.18.x LTS release stream should upgrade to 4.18.6.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-129893.html",
         "components": [
-            "camel-kafka-connector",
             "camel-main"
         ]
     },
@@ -2485,7 +2456,7 @@
         "mitigation": "Upgrade to Apache Camel Kamelets 4.24.0, which fixes the issue. The fix ships only in 4.24.0; the 4.22.x and 4.18.x maintenance lines are not fixed. On those lines, do not use the spring-rabbitmq Kamelets with protocol amqps; use the camel-spring-rabbitmq component directly with an explicit trust store (SSLContextParameters) instead. After the fix, a broker with a self-signed or private-CA certificate needs that CA in the trust store.",
         "url": "https:\/\/camel.apache.org\/security\/CVE-2026-132172.html",
         "components": [
-            "camel-spring-rabbitmq"
+            "camel-kamelets"
         ]
     },
     {
