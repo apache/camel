@@ -178,10 +178,13 @@ function keepCallOrders(layer, orders) {
     }
 }
 
-function minimizeCrossings(layerGroups, orders, successors, predecessors) {
-    function orderByBarycenter(layer, refLayer, neighbors) {
+function minimizeCrossings(layerGroups, orders, successors, predecessors, extInLayer, extOutLayer) {
+    function orderByBarycenter(layer, refLayers, neighbors) {
+        // the position from the middle, as the layers are centered
         const refPos = new Map();
-        refLayer.forEach((id, i) => refPos.set(id, i));
+        for (const refLayer of refLayers) {
+            refLayer.forEach((id, i) => refPos.set(id, 2 * i - refLayer.length + 1));
+        }
         const bary = new Map();
         for (const nodeId of layer) {
             const connected = neighbors.get(nodeId) ?? [];
@@ -193,18 +196,25 @@ function minimizeCrossings(layerGroups, orders, successors, predecessors) {
             }
             bary.set(nodeId, count > 0 ? sum / count : Infinity);
         }
-        layer.sort((a, b) => bary.get(a) - bary.get(b));
+        // two without a neighbor are equal (Infinity - Infinity is not a number)
+        layer.sort((a, b) => (bary.get(a) === bary.get(b) ? 0 : bary.get(a) - bary.get(b)));
     }
 
     for (let pass = 0; pass < 4; pass++) {
         for (let i = 1; i < layerGroups.length; i++) {
-            orderByBarycenter(layerGroups[i], layerGroups[i - 1], predecessors);
+            orderByBarycenter(layerGroups[i], [layerGroups[i - 1]], predecessors);
             keepCallOrders(layerGroups[i], orders[i]);
         }
         for (let i = layerGroups.length - 2; i >= 0; i--) {
-            orderByBarycenter(layerGroups[i], layerGroups[i + 1], successors);
+            orderByBarycenter(layerGroups[i], [layerGroups[i + 1]], successors);
             keepCallOrders(layerGroups[i], orders[i]);
         }
+    }
+    // the routes that use the external systems can be in any layer
+    if (extInLayer >= 0) orderByBarycenter(layerGroups[extInLayer], layerGroups, successors);
+    if (extOutLayer >= 0) {
+        orderByBarycenter(layerGroups[extOutLayer], layerGroups, predecessors);
+        keepCallOrders(layerGroups[extOutLayer], orders[extOutLayer]);
     }
 }
 
@@ -258,10 +268,9 @@ function layoutTopology(nodes, edges) {
 
     // the routes that a route calls stay in the order of the calls, also when it gives more crossings
     const orders = layerGroups.map(layer => callOrders(layer, nodeMap, successors, predecessors));
-    minimizeCrossings(layerGroups, orders, successors, predecessors);
-
     const extInLayer = hasExtIn ? 0 : -1;
     const extOutLayer = hasExtOut ? outLayer : -1;
+    minimizeCrossings(layerGroups, orders, successors, predecessors, extInLayer, extOutLayer);
 
     // Assign coordinates
     let maxLayerWidth = 0;
