@@ -659,11 +659,11 @@ image::jbang/camel-tui-observe-maven-dependencies.png["The Maven Dependencies ta
 The same check is a command, `camel dependency outdated` (see
 xref:camel-jbang-projects.adoc#_checking_for_outdated_dependencies[Checking for outdated dependencies]).
 
-[summary="Upgrade tab: what a newer Camel version brings for the integration or an opened project (key 3), as camel update check; t target, a all notes, / filter, Shift+F8 plan with AI",summary-hash=8e5370b7]
+[summary="Upgrade tab: what a newer Camel version brings for the integration or an opened project (key 3), as camel update check; t target, c CVEs per release, a all notes, / filter, Shift+F8 plan with AI",summary-hash=ef526361]
 === Upgrade
 
 The Upgrade tab (under More > Project) tells what an upgrade of the selected integration to a newer Camel version
-brings, before you change anything. It only reads, and everything comes from the catalog of the Camel CLI, so it works
+brings, before you change anything. It only reads, and the report comes from the catalog of the Camel CLI, so it works
 offline.
 
 The summary has the release in use (whether it is an LTS release, its end of life, and the newer releases), the Java
@@ -684,6 +684,17 @@ knows. `t` goes to the next target and `T` to the previous one: the newest relea
 such as `kafka`, `4.22` or `breaking`.
 
 image::jbang/camel-tui-observe-upgrade.png["The Upgrade tab for an integration on Camel 4.18.2 and the target 4.24.0: the target needs Java 21 and fixes 12 security advisories, and the table has the breaking changes of camel-kafka, camel-ftp and camel-file, with the text of the selected one"]
+
+Press `c` to compare the known vulnerabilities (CVEs) before and after the upgrade, those of Camel and of the third-party
+libraries that its components bring. The top table has the numbers of the version in use, the releases on the way and the
+target, with the Spring Boot version or the Quarkus platform that goes with each. Below are the CVEs, those left in the
+target first, and the libraries that go to another major version. This is only looked up when you press `c`: it reads the
+libraries of each release from the Maven repositories, which can take a minute the first time, and looks up their CVEs at
+https://osv.dev[OSV.dev], or in the offline database. `c` or `Esc` goes back to the report. See
+xref:camel-jbang-projects.adoc#_libraries_and_known_vulnerabilities_cves[Libraries and known vulnerabilities] for what is
+compared.
+
+image::jbang/camel-tui-observe-upgrade-cves.png["The CVEs of an opened Spring Boot project on Camel 4.18.2 and the target 4.24.0: a table with the Spring Boot version and the number of CVEs of each release, from 51 in 4.18.2 to 4 in 4.24.0, and the list of the CVEs with the 4 left ones first"]
 
 `Shift+F8` asks the AI to plan the upgrade: which of the notes apply to the routes and the configuration, and the
 changes to make. It changes no file unless you agree.

@@ -104,7 +104,7 @@ public final class ProjectUpgradeCheck {
     // the libraries that the project gives a version itself, and what can manage the version of others
     private final Set<String> libraries;
     private final Map<String, String> managedBy;
-    // of a project without a pom.xml
+    // of a project without a pom.xml, or the runtime of some components
     private final Properties properties;
     private final InUse inUse;
 
@@ -147,6 +147,21 @@ public final class ProjectUpgradeCheck {
      * @param catalogs   loads the catalog of a version that the catalog of the Camel CLI does not know
      */
     public ProjectUpgradeCheck(Collection<String> components, String cliVersion, CatalogSource catalogs) {
+        this(components, "main", null, cliVersion, catalogs);
+    }
+
+    /**
+     * For some components on a runtime, without a project, such as those of a running integration.
+     *
+     * @param components     the names or the artifacts of the components, such as kafka or camel-kafka
+     * @param runtime        main, spring-boot or quarkus
+     * @param runtimeVersion the version of Spring Boot or of the Quarkus platform in use, or null when not known
+     * @param cliVersion     the Camel version of the Camel CLI, which its catalog is of; may be null
+     * @param catalogs       loads the catalog of a version that the catalog of the Camel CLI does not know
+     */
+    public ProjectUpgradeCheck(
+                               Collection<String> components, String runtime, String runtimeVersion, String cliVersion,
+                               CatalogSource catalogs) {
         this.projectDir = null;
         this.pom = null;
         this.cliVersion = cliVersion != null && !cliVersion.isBlank() ? cliVersion.trim() : null;
@@ -158,8 +173,14 @@ public final class ProjectUpgradeCheck {
                     ? model.getArtifactId() : name.startsWith("camel-") ? name : "camel-" + name));
         }
         this.libraries = Set.of();
-        this.managedBy = Map.of();
-        this.properties = null;
+        this.properties = new Properties();
+        this.properties.setProperty(CamelJBangConstants.RUNTIME, runtime);
+        if (runtimeVersion != null && !"main".equals(runtime)) {
+            this.properties.setProperty("quarkus".equals(runtime)
+                    ? CamelJBangConstants.QUARKUS_VERSION : CamelJBangConstants.SPRING_BOOT_VERSION,
+                    runtimeVersion);
+        }
+        this.managedBy = declaredRuntime();
         this.inUse = null;
     }
 
