@@ -26,6 +26,7 @@ import java.util.function.BiFunction;
 import java.util.function.ToLongFunction;
 
 import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Processor;
 import org.apache.camel.support.ScheduledBatchPollingConsumer;
 import org.apache.camel.util.CastUtils;
@@ -96,6 +97,10 @@ public class KeycloakConsumer extends ScheduledBatchPollingConsumer {
             if (exchange == null) {
                 break;
             }
+            // add current index and total as properties
+            exchange.setProperty(ExchangePropertyKey.BATCH_INDEX, i);
+            exchange.setProperty(ExchangePropertyKey.BATCH_SIZE, total);
+            exchange.setProperty(ExchangePropertyKey.BATCH_COMPLETE, i == total - 1);
 
             try {
                 getProcessor().process(exchange);
