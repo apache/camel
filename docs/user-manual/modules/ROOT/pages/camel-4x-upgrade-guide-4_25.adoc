@@ -5255,6 +5255,14 @@ The `batch` operation now resolves a `jsonSchema` such as `resource:classpath:sc
 endpoint starts, as the `chat-completion` and `responses` operations do. Before, it took the value as the schema itself
 and failed every exchange with `Invalid JSON schema content provided in header/option`.
 
+=== camel-openapi-rest-dsl-generator - generated XML with a rest configuration has camel as root element
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The goals `generate-xml` and `generate-xml-with-dto` of the `camel-restdsl-openapi-plugin` put the `restConfiguration`
+into the root element `rests`. Camel could not load such a file: `Unexpected element restConfiguration`. The root element
+is now `camel`. Without a rest configuration (`restConfiguration=false`), it is still `rests`.
+
 === camel-openfeature - different provider options for one domain fail, a provider bean is not shut down
 
 [.upgrade-impact-breaking]#Breaking#

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rests>
+<camel>
     <restConfiguration component="servlet" contextPath="/foo"/>
     <rest path="/api/v3">
         <put consumes="application/json,application/xml" id="updatePet" path="/pet">
@@ -89,4 +89,4 @@
             <to uri="direct:deleteUser"/>
         </delete>
     </rest>
-</rests>
+</camel>
