@@ -23,6 +23,11 @@ import java.lang.annotation.Target;
 
 import org.junit.jupiter.api.extension.ExtendWith;
 
+/**
+ * @deprecated Since Camel 4.25. Use {@link org.junit.jupiter.params.ParameterizedClass} with
+ *             {@link org.junit.jupiter.params.provider.MethodSource}.
+ */
+@Deprecated(since = "4.25.0")
 @Target({ ElementType.ANNOTATION_TYPE, ElementType.TYPE })
 @Retention(RetentionPolicy.RUNTIME)
 @ExtendWith(ParameterizedExtension.class)

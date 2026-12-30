@@ -23,14 +23,15 @@ import org.apache.camel.component.salesforce.dto.generated.Account;
 import org.apache.camel.component.salesforce.dto.generated.Account_IndustryEnum;
 import org.apache.camel.component.salesforce.dto.generated.Asset;
 import org.apache.camel.component.salesforce.dto.generated.Contact;
-import org.apache.camel.test.junit6.params.Parameter;
-import org.apache.camel.test.junit6.params.Parameterized;
-import org.apache.camel.test.junit6.params.Parameters;
-import org.apache.camel.test.junit6.params.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-@Parameterized
+@ParameterizedClass(name = "format = {0}")
+@MethodSource("formats")
 public class CompositeApiTreeManualIT extends AbstractSalesforceTestBase {
 
     @Parameter
@@ -99,7 +100,6 @@ public class CompositeApiTreeManualIT extends AbstractSalesforceTestBase {
         assertNotNull(asset.getId(), "Simple asset on the contact of the third account should have Id set");
     }
 
-    @Parameters(name = "format = {0}")
     public static Iterable<String> formats() {
         return Arrays.asList("JSON", "XML");
     }

@@ -36,13 +36,13 @@ import org.apache.camel.component.salesforce.codegen.ObjectDescriptions;
 import org.apache.camel.component.salesforce.codegen.SchemaExecution;
 import org.apache.camel.component.salesforce.internal.client.RestClient;
 import org.apache.camel.component.salesforce.internal.client.RestClient.ResponseCallback;
-import org.apache.camel.test.junit6.params.Parameter;
-import org.apache.camel.test.junit6.params.Parameterized;
-import org.apache.camel.test.junit6.params.Parameters;
-import org.apache.camel.test.junit6.params.Test;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.stubbing.Answer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,7 +55,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 
-@Parameterized
+@ParameterizedClass(name = "json = {0}, source = {2}")
+@MethodSource("parameters")
 public class CamelSalesforceMojoOutputTest {
     private static final String TEST_CALCULATED_FORMULA_FILE = "complex_calculated_formula.json";
     private static final String TEST_CASE_FILE = "case.json";
@@ -107,7 +108,6 @@ public class CamelSalesforceMojoOutputTest {
         }
     }
 
-    @Parameters(name = "json = {0}, source = {2}")
     public static Iterable<Object[]> parameters() throws IOException {
         return Arrays.asList(testCase(TEST_CASE_FILE, "Case.java"),
                 testCase(TEST_CASE_FILE, "Case_PickListAccentMarkEnum.java"),

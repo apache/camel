@@ -7616,3 +7616,45 @@ on host port `8080`. This means they can run at the same time as each other and 
 * pulsar: the admin (HTTP) port is on host port `8089` (was `8080`)
 
 The port inside the container is still `8080`. Use the new host port to connect to these services from the host.
+
+=== camel-test-junit5 and camel-test-junit6 - parameterized tests
+
+[.upgrade-impact-deprecation]#Deprecation#
+
+The types in `org.apache.camel.test.junit5.params` and `org.apache.camel.test.junit6.params` are deprecated.
+Existing tests continue to work.
+
+For class-level parameters, replace Camel's `@Parameterized` with JUnit Jupiter's `@ParameterizedClass`.
+Remove `@Parameters` from the provider method and reference that method with `@MethodSource` on the class.
+Move the display name pattern from `@Parameters(name = ...)` to `@ParameterizedClass(name = ...)`.
+
+.Before (Camel)
+[source,java]
+----
+@Parameterized
+class ExampleTest {
+    @Parameters(name = "format = {0}")
+    public static Iterable<String> formats() {
+        return List.of("JSON", "XML");
+    }
+}
+----
+
+.After (JUnit Jupiter)
+[source,java]
+----
+@ParameterizedClass(name = "format = {0}")
+@MethodSource("formats")
+class ExampleTest {
+    public static Iterable<String> formats() {
+        return List.of("JSON", "XML");
+    }
+}
+----
+
+Use JUnit Jupiter's `@Parameter` on fields and `org.junit.jupiter.api.Test` on test methods.
+For multiple parameter fields, specify an index on each field, starting with `@Parameter(0)`.
+JUnit registers the extension automatically.
+
+JUnit Jupiter 5.14.4 marks `@ParameterizedClass` as maintained, while 6.1.3 marks it as experimental.
+For a single parameterized method, use `@ParameterizedTest` with `@MethodSource`.

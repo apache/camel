@@ -19,6 +19,10 @@ package org.apache.camel.test.junit5.params;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 
+/**
+ * @deprecated Since Camel 4.25. Use {@link org.junit.jupiter.params.Parameter} on fields of a parameterized class.
+ */
+@Deprecated(since = "4.25.0")
 @Retention(RetentionPolicy.RUNTIME)
 public @interface Parameter {
     int value() default 0;

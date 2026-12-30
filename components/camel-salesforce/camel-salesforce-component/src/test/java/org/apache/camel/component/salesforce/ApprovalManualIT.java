@@ -25,15 +25,16 @@ import org.apache.camel.component.salesforce.api.dto.approval.ApprovalRequest.Ac
 import org.apache.camel.component.salesforce.api.dto.approval.ApprovalResult;
 import org.apache.camel.component.salesforce.api.dto.approval.Approvals;
 import org.apache.camel.component.salesforce.api.dto.approval.Approvals.Info;
-import org.apache.camel.test.junit6.params.Parameter;
-import org.apache.camel.test.junit6.params.Parameterized;
-import org.apache.camel.test.junit6.params.Parameters;
-import org.apache.camel.test.junit6.params.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-@Parameterized
+@ParameterizedClass
+@MethodSource("formats")
 public class ApprovalManualIT extends AbstractApprovalManualIT {
 
     @Parameter
@@ -96,7 +97,6 @@ public class ApprovalManualIT extends AbstractApprovalManualIT {
         assertEquals(approvalRequests.size(), approvalResult.size(), "Should have same number of approval results as requests");
     }
 
-    @Parameters
     public static Iterable<String> formats() {
         return Arrays.asList("JSON", "XML");
     }
