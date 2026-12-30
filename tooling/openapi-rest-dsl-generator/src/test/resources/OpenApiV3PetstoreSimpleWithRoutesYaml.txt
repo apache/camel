@@ -6,9 +6,11 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:rest1"
+      to:
+        uri: "direct:rest1"
 - route:
     from:
       uri: "direct:rest1"
       steps:
-      - log: "Not implemented yet: direct:rest1"
+      - log:
+          message: "Not implemented yet: direct:rest1"
