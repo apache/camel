@@ -119,7 +119,7 @@ camel.ssl.keystorePassword = {{env:KEYSTORE_PASSWORD}}
 camel.component.https.useGlobalSslContextParameters = true
 ----
 
-[summary="pem: with certificate and key from environment variables of a kubernetes.io/tls Secret, no key store and no password",summary-hash=82e6b271]
+[summary="pem: with certificate and key from environment variables of a kubernetes.io/tls Secret, no key store and no password",summary-hash=88e87dae]
 == Certificates from Kubernetes
 
 A TLS Secret in Kubernetes has the certificate and the key as text (PEM). Camel reads that directly, without a key store and a
@@ -148,7 +148,7 @@ camel.ssl.keyStore = pem:{{env:TLS_CRT}}{{env:TLS_KEY}}
 ----
 
 `camel.ssl.trustStore = pem:{{env:CA_CRT}}` works in the same way. The text can also come from a
-xref:security.adoc#_configuration_security_using_vaults[vault].
+xref:vaults.adoc[vault].
 
 With the xref:security-policy.adoc[production profile], Camel takes a value that starts with `pem:` for a secret in plain text, also when
 the text comes from the environment, and does not start. Allow these properties by name:
