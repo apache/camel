@@ -122,6 +122,9 @@
                                             <directory>../tooling/maven/camel-maven-plugin/src/main/docs</directory>
                                         </resource>
                                         <resource>
+                                            <directory>../tooling/maven/camel-restdsl-openapi-plugin/src/main/docs</directory>
+                                        </resource>
+                                        <resource>
                                             <directory>../catalog/camel-report-maven-plugin/src/main/docs</directory>
                                         </resource>
                                         <resource>

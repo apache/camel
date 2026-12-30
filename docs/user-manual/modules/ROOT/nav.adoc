@@ -198,6 +198,7 @@
 ** xref:camel-jbang-tui-recording.adoc[Screenshots and Demo Recordings]
 * xref:camel-maven-plugin.adoc[Camel Maven Plugin]
 ** xref:camel-report-maven-plugin.adoc[Camel Report Maven Plugin]
+** xref:camel-restdsl-openapi-plugin.adoc[Camel REST DSL OpenApi Maven Plugin]
 ** xref:camel-yaml-dsl-validator-maven-plugin.adoc[Camel Maven YAML DSL Validator Plugin]
 ** xref:camel-maven-archetypes.adoc[Camel Maven Archetypes]
 * xref:camel-console.adoc[Camel Developer Console]

@@ -1326,6 +1326,10 @@
     },
     {
       "source": "routes.adoc",
+      "yaml": "- route:\n    from:\n      uri: jms:orders\n      steps:\n        - to:\n            uri: sql:insert into audit (body) values (:#${body})\n            note: The audit team needs this\n        - to:\n            uri: http:partner.example.com\/orders\n            disabled: \"{{partner.off}}\"\n        - to:\n            uri: jms:done\n"
+    },
+    {
+      "source": "routes.adoc",
       "yaml": "- route:\n    id: import\n    autoStartup: false\n    from:\n      uri: file:inbox\n      steps:\n        - to:\n            uri: log:import\n"
     }
   ],
