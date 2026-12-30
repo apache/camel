@@ -974,6 +974,29 @@ it was `Serializable`). Convert the body first.
 The default `replace` and `delete(key, expected)` of `KeyValueRepository` now match a stored `null` with an expected
 `null`, as the stores that override them do, and the default `putIfAbsent` no longer replaces a stored `null`.
 
+=== camel-util - more values are shown as xxxxxx in a URI
+
+[.upgrade-impact-behavior]#Behavior change#
+
+Where Camel shows the URI of an endpoint, such as in the log, in JMX and in span attributes, these values are now shown
+as `xxxxxx`:
+
+* the options flagged secret that only an endpoint has: `pass` (`camel-pgevent`), `sharedKey` and `sig`
+  (`camel-azure-files`), `clientKeyData` (`camel-kubernetes`), `clientKey` (`camel-geocoder`), `appid`
+  (`camel-weather`), `account` (`camel-ftp`), `additionalHeader.*` and `hostedMcpTools` (`camel-openai`), `keyPair`
+  (`camel-ftp`, `camel-mina-sftp`), `plaintext` (`camel-alibaba-kms`) and `serviceKeys` (the Alibaba and Huawei Cloud
+  components);
+* the query parameters `Signature`, `sig`, `X-Amz-Signature`, `X-Amz-Credential` and `X-Goog-Signature` of a signed URL;
+* a secret option whose name is percent-encoded, such as `api%5Fkey`;
+* the whole value of a secret option set with `RAW{...}`, also when it has a `&`, where the brackets are
+  percent-encoded (`RAW%7B...%7D`), as they are in the URI of an endpoint;
+* the user of an `http` or `https` URL without a password, such as `https://user@host`.
+
+The names are matched as a whole and in the URI of any component, so the `account` option of `camel-cyberark-vault` and
+the `keyPair` option of `camel-pqc` are shown as `xxxxxx` too. The endpoints work as before. As the name of an endpoint
+MBean has the URI, adapt the tools that look up such an endpoint by its full JMX name. Adapt also the tests that find a
+step by its text with one of these options, such as `weaveByToString("to[pgevent:...?pass=xxxxxx]")`.
+
 === camel-xml-io - the data formats of <camel><dataFormats> are in the XML schema
 
 [.upgrade-impact-behavior]#Behavior change#

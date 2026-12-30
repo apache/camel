@@ -962,6 +962,169 @@ public class URISupportTest {
     }
 
     @Test
+    public void testSanitizeUriEndpointOptions() {
+        assertThat(URISupport.sanitizeUri("pgevent:localhost:5432/db/ch?user=u&pass=p1"))
+                .isEqualTo("pgevent:localhost:5432/db/ch?user=xxxxxx&pass=xxxxxx");
+        assertThat(URISupport.sanitizeUri("azure-files:acc/share?sharedKey=p1&sv=2022-11-02&sp=rl&sig=p2"))
+                .isEqualTo("azure-files:acc/share?sharedKey=xxxxxx&sv=2022-11-02&sp=rl&sig=xxxxxx");
+        assertThat(URISupport.sanitizeUri("kubernetes-pods:https://h?client-key-data=p1&clientKeyFile=client.key"))
+                .isEqualTo("kubernetes-pods:https://h?client-key-data=xxxxxx&clientKeyFile=client.key");
+        assertThat(URISupport.sanitizeUri("openai:CHAT?additionalHeader.X-Foo=p1&model=m"))
+                .isEqualTo("openai:CHAT?additionalHeader.X-Foo=xxxxxx&model=m");
+        // secret for ftp, and masked for every component as the names do not depend on the component
+        assertThat(URISupport.sanitizeUri("ftp:host/dir?account=p1&binary=true"))
+                .isEqualTo("ftp:host/dir?account=xxxxxx&binary=true");
+        assertThat(URISupport.sanitizeUri("cyberark-vault:secret?account=a&url=https://conjur.example.com"))
+                .isEqualTo("cyberark-vault:secret?account=xxxxxx&url=https://conjur.example.com");
+        // these names are matched as a whole
+        assertThat(URISupport.sanitizeUri("ftp:host/dir?passiveMode=true&bypass=true&signal=1&accountName=a"))
+                .isEqualTo("ftp:host/dir?passiveMode=true&bypass=true&signal=1&accountName=a");
+        // in XML
+        assertThat(URISupport.sanitizeUri("pgevent:localhost:5432/db/ch?datasource=#ds&amp;pass=p1&amp;foo=bar"))
+                .isEqualTo("pgevent:localhost:5432/db/ch?datasource=#ds&amp;pass=xxxxxx&amp;foo=bar");
+    }
+
+    @Test
+    public void testSanitizeUriEndpointOptionInText() {
+        // a text block
+        assertThat(URISupport.sanitizeUri("pgevent:h/db/ch?user=joe&\n     pass=p1&\n     foo=bar"))
+                .isEqualTo("pgevent:h/db/ch?user=xxxxxx&\n     pass=xxxxxx&\n     foo=bar");
+        // the label of a step or a route, that has the uri in brackets
+        assertThat(URISupport.sanitizeUri("to[xmlsecurity-sign:sign?plainText=true]"))
+                .isEqualTo("to[xmlsecurity-sign:sign?plainText=true]");
+        assertThat(URISupport.sanitizeUri("[From[a:b?plainText=false] -> [to[a:c?plainText=true]]]"))
+                .isEqualTo("[From[a:b?plainText=false] -> [to[a:c?plainText=true]]]");
+        assertThat(URISupport.sanitizeUri("setBody[constant{http://host or joe@acme.org}]"))
+                .isEqualTo("setBody[constant{http://host or joe@acme.org}]");
+        // only a name that is also a boolean option can have a boolean value that is no secret
+        assertThat(URISupport.sanitizeUri("pgevent:h/db/ch?pass=true")).isEqualTo("pgevent:h/db/ch?pass=xxxxxx");
+        assertThat(URISupport.sanitizeUri("https://host?sig=false")).isEqualTo("https://host?sig=xxxxxx");
+        // a value that only starts with a boolean
+        assertThat(URISupport.sanitizeUri("alibaba-kms:encrypt?plaintext=truep1"))
+                .isEqualTo("alibaba-kms:encrypt?plaintext=xxxxxx");
+        assertThat(URISupport.sanitizeUri("alibaba-kms:encrypt?plaintext=true]p1"))
+                .isEqualTo("alibaba-kms:encrypt?plaintext=xxxxxx");
+        assertThat(URISupport.sanitizeUri("pgevent:h/db/ch?pass=truep1&foo=bar"))
+                .isEqualTo("pgevent:h/db/ch?pass=xxxxxx&foo=bar");
+        assertThat(URISupport.sanitizeUri("pgevent:h/db/ch?pass=true]p1")).isEqualTo("pgevent:h/db/ch?pass=xxxxxx");
+        // a percent sign that is not an encoded character
+        assertThat(URISupport.sanitizeUri("my:host?100%accessKey=p1")).isEqualTo("my:host?100%accessKey=xxxxxx");
+    }
+
+    @Test
+    public void testSanitizeUriEndpointOptionInPassword() {
+        assertThat(URISupport.sanitizeUri("https://joe:p1&sig=p2@host/a")).isEqualTo("https://joe:xxxxxx@host/a");
+        assertThat(URISupport.sanitizeUri("my:h?account=http://o/p?password=RAW(p1&p2)&foo=bar"))
+                .isEqualTo("my:h?account=xxxxxx&foo=bar");
+    }
+
+    @Test
+    public void testSanitizeUriEncodedRawToken() {
+        assertThat(URISupport.sanitizeUri("pgevent:h/db/ch?pass=%52AW%7Bp1&p2%7D&user=joe"))
+                .isEqualTo("pgevent:h/db/ch?pass=xxxxxx&user=xxxxxx");
+        // text after the last bracket
+        assertThat(URISupport.sanitizeUri("my:host?password=RAW%7Bp1&p2%7Dp3&foo=bar"))
+                .isEqualTo("my:host?password=xxxxxx&foo=bar");
+        assertThat(URISupport.sanitizeUri("my:host?password=RAW%7Bp1&p2%7D. Will try again"))
+                .isEqualTo("my:host?password=xxxxxx Will try again");
+    }
+
+    @Test
+    public void testSanitizeParametersEndpointOption() {
+        assertThat(URISupport.sanitizeParameters(Map.of("pass", "p1"))).containsEntry("pass", "xxxxxx");
+        assertThat(URISupport.sanitizeParameters(Map.of("pass", "true"))).containsEntry("pass", "xxxxxx");
+        assertThat(URISupport.sanitizeParameters(Map.of("plaintext", "true&p1"))).containsEntry("plaintext", "xxxxxx");
+        assertThat(URISupport.sanitizeParameters(Map.of("plainText", true))).containsEntry("plainText", true);
+        assertThat(URISupport.sanitizeParameters(Map.of("plainText", "true"))).containsEntry("plainText", "true");
+        assertThat(URISupport.sanitizeParameters(Map.of("keyPair", new Object()))).containsEntry("keyPair", "xxxxxx");
+    }
+
+    @Test
+    public void testSanitizeUriEndpointOptionSyntax() {
+        // the forms of an option name that the property binding supports
+        assertThat(URISupport.sanitizeUri("openai:CHAT?additionalHeader%5BX-Foo%5D=p1&additionalHeader[X.Bar]=p2"))
+                .isEqualTo("openai:CHAT?additionalHeader%5BX-Foo%5D=xxxxxx&additionalHeader[X.Bar]=xxxxxx");
+        assertThat(URISupport.sanitizeUri("openai:CHAT?configuration.additionalHeader.X-Foo=p1&configuration.clientKey=p2"))
+                .isEqualTo("openai:CHAT?configuration.additionalHeader.X-Foo=xxxxxx&configuration.clientKey=xxxxxx");
+        assertThat(URISupport.sanitizeUri("pgevent:h/db/ch?%27pass%27=p1&%3Fpass=p2&%2570ass=p3"))
+                .isEqualTo("pgevent:h/db/ch?%27pass%27=xxxxxx&%3Fpass=xxxxxx&%2570ass=xxxxxx");
+        assertThat(URISupport.sanitizeUri("ftp:h/dir?configuration.account.=p1&configuration[x].account=p2"))
+                .isEqualTo("ftp:h/dir?configuration.account.=xxxxxx&configuration[x].account=xxxxxx");
+        // only an option with a prefix is matched by its first part
+        assertThat(URISupport.sanitizeUri("https://host?signature.version=4&pass.rate=1"))
+                .isEqualTo("https://host?signature.version=4&pass.rate=1");
+        // an option of another component with the same name, that is no secret
+        assertThat(URISupport.sanitizeUri("xmlsecurity-sign:sign?plainText=true"))
+                .isEqualTo("xmlsecurity-sign:sign?plainText=true");
+        assertThat(URISupport.sanitizeUri("alibaba-kms:encrypt?plaintext=p1"))
+                .isEqualTo("alibaba-kms:encrypt?plaintext=xxxxxx");
+    }
+
+    @Test
+    public void testSanitizeUriSignedUrl() {
+        assertThat(URISupport.sanitizeUri("https://host/b/k?X-Amz-Date=1&X-Amz-Credential=p1&X-Amz-Signature=p2"))
+                .isEqualTo("https://host/b/k?X-Amz-Date=1&X-Amz-Credential=xxxxxx&X-Amz-Signature=xxxxxx");
+        assertThat(URISupport.sanitizeUri("https://host/k?AWSAccessKeyId=p1&Expires=1&Signature=p2"))
+                .isEqualTo("https://host/k?AWSAccessKeyId=xxxxxx&Expires=1&Signature=xxxxxx");
+        assertThat(URISupport.sanitizeUri("https://host/k?X-Goog-Expires=1&X-Goog-Signature=p1"))
+                .isEqualTo("https://host/k?X-Goog-Expires=1&X-Goog-Signature=xxxxxx");
+    }
+
+    @Test
+    public void testSanitizeUriEncodedKey() {
+        assertThat(URISupport.sanitizeUri("https://host/k?api%5Fkey=p1&foo%5Fbar=keep"))
+                .isEqualTo("https://host/k?api%5Fkey=xxxxxx&foo%5Fbar=keep");
+        // not percent-encoded
+        assertThat(URISupport.sanitizeUri("https://host/k?100%=keep&%zzpassword=p1"))
+                .isEqualTo("https://host/k?100%=keep&%zzpassword=xxxxxx");
+    }
+
+    @Test
+    public void testSanitizeUriEncodedRawValue() {
+        assertThat(URISupport.sanitizeUri("my:host?password=RAW%7Bp1&p2%7D&foo=bar"))
+                .isEqualTo("my:host?password=xxxxxx&foo=bar");
+        assertThat(URISupport.sanitizeUri("my:host?password=RAW%7bp1&p2%7dp3%7d&foo=bar"))
+                .isEqualTo("my:host?password=xxxxxx&foo=bar");
+        assertThat(URISupport.sanitizeUri("my:host?password=RAW%28p1&p2%29")).isEqualTo("my:host?password=xxxxxx");
+        assertThat(URISupport.sanitizeUri("from[my:host?password=RAW%7Bp1&p2%7D]"))
+                .isEqualTo("from[my:host?password=xxxxxx]");
+        // the closing bracket is missing, so the last one is a part of the value
+        assertThat(URISupport.sanitizeUri("my:host?password=RAW%7Bp1%7Dp2&foo=bar"))
+                .isEqualTo("my:host?password=xxxxxx&foo=bar");
+    }
+
+    @Test
+    public void testSanitizeUriTokenAsUser() {
+        assertThat(URISupport.sanitizeUri("https://p1@host/repo?foo=bar")).isEqualTo("https://xxxxxx@host/repo?foo=bar");
+        assertThat(URISupport.sanitizeUri("https://p1:@host/repo")).isEqualTo("https://xxxxxx@host/repo");
+        assertThat(URISupport.sanitizeUri("netty-http:HTTP://p1@host:8080/x"))
+                .isEqualTo("netty-http:HTTP://xxxxxx@host:8080/x");
+        // a user with a password, and other schemes, keep the user
+        assertThat(URISupport.sanitizeUri("https://joe:p1@host/x")).isEqualTo("https://joe:xxxxxx@host/x");
+        assertThat(URISupport.sanitizeUri("ftp://joe@host:21/dir")).isEqualTo("ftp://joe@host:21/dir");
+        // with a port
+        assertThat(URISupport.sanitizeUri("https://p1@host:8443/users")).isEqualTo("https://xxxxxx@host:8443/users");
+        assertThat(URISupport.sanitizeUri("https://p1@[::1]:8443/users")).isEqualTo("https://xxxxxx@[::1]:8443/users");
+        // the text between the port and an @ of the path can be a password with a slash, so it is masked as well
+        assertThat(URISupport.sanitizeUri("https://p1@host:8443/users/me@acme.org"))
+                .isEqualTo("https://xxxxxx@host:xxxxxx@acme.org");
+        assertThat(URISupport.sanitizeUri("https://joe@acme.org:p1/p2@host/in"))
+                .isEqualTo("https://xxxxxx@acme.org:xxxxxx@host/in");
+        assertThat(URISupport.sanitizeUri("https://joe:p1@host:8443/users/me@acme.org"))
+                .isEqualTo("https://joe:xxxxxx@host:8443/users/me@acme.org");
+        // another scheme that ends with http
+        assertThat(URISupport.sanitizeUri("platform-http://status@v2")).isEqualTo("platform-http://status@v2");
+        assertThat(URISupport.sanitizeUri("git+http://joe@host/repo")).isEqualTo("git+http://joe@host/repo");
+        // the at-sign is in another parameter
+        assertThat(URISupport.sanitizeUri("demo:x?url=https://host&to=ops@acme.org"))
+                .isEqualTo("demo:x?url=https://host&to=ops@acme.org");
+        // no user
+        assertThat(URISupport.sanitizeUri("http://host/users/me@acme.org?to=ops@acme.org"))
+                .isEqualTo("http://host/users/me@acme.org?to=ops@acme.org");
+        assertThat(URISupport.sanitizeUri("http://host#me@acme.org")).isEqualTo("http://host#me@acme.org");
+    }
+
+    @Test
     public void testSanitizeUriNestedUri() {
         assertThat(URISupport.sanitizeUri("http://host/cb?url=http://other/path?token=abc&foo=bar"))
                 .isEqualTo("http://host/cb?url=http://other/path?token=xxxxxx&foo=bar");
