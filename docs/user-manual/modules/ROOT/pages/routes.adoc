@@ -263,6 +263,70 @@ YAML::
 ----
 ====
 
+[summary="disabled leaves a step out when the application starts, with true or a property placeholder; note is a text for the reader; Java, XML, YAML",summary-hash=b143b86f]
+== Leaving out a step, and notes on a step
+
+Each step of a route has the options `disabled` and `note`:
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+from("jms:orders")
+    .to("sql:insert into audit (body) values (:#${body})").note("The audit team needs this")
+    .to("http:partner.example.com/orders").disabled("{{partner.off}}")
+    .to("jms:done");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="jms:orders"/>
+  <to uri="sql:insert into audit (body) values (:#${body})" note="The audit team needs this"/>
+  <to uri="http:partner.example.com/orders" disabled="{{partner.off}}"/>
+  <to uri="jms:done"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: jms:orders
+      steps:
+        - to:
+            uri: sql:insert into audit (body) values (:#${body})
+            note: The audit team needs this
+        - to:
+            uri: http:partner.example.com/orders
+            disabled: "{{partner.off}}"
+        - to:
+            uri: jms:done
+----
+
+====
+
+With `partner.off=true` in `application.properties`, the application starts without this step. The value is read once,
+at the start. To decide for each message, use a xref:components:eips:choice-eip.adoc[Choice].
+
+[cols="1,2",options="header"]
+|===
+| To leave out | Use
+| One step | `disabled`
+| A route | `precondition`, see above
+| The start of a route, to start it later | xref:configuring-route-startup-ordering-and-autostartup.adoc[`autoStartup`]
+|===
+
+A `note` changes nothing at runtime. It is for those who read the route. Unlike a comment in the source, tools can show
+it, and `camel cmd route-dump` prints it.
+
 [summary="12-hex route checksum, stable across runs, and what it ignores; revision per route id on reload; getChecksum, JMX, camel get route --checksum",summary-hash=038aca2f]
 == Route Checksum and Revision
 

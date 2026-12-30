@@ -22,11 +22,12 @@ Camel provides many ways to log the fact that you are processing a message. Here
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="Log EIP logs human messages with Simple; the log component logs message content; logging a formatted exchange with logExchange",summary-hash=f4c67045]
+[summary="Log EIP logs human messages with Simple; the log component logs message content; logging a formatted exchange with logExchange",summary-hash=9433fa5b]
 == Difference between Log EIP and Log component
 
 This log EIP is much lighter and meant for logging human logs such as `Starting to do ...` etc.
-It can only log a message based on the xref:languages:simple-language.adoc[Simple] language.
+The message is in the xref:languages:simple-language.adoc[Simple] language. To use another language in all Log EIPs, set for
+example `camel.main.logLanguage=groovy`. The whole message is then a Groovy script, such as `"Order: ${body.id}"` with the quotes.
 
 The xref:ROOT:log-component.adoc[log] component is meant for logging the message content (body, headers, etc).
 There are many options on the log component to configure what content to log.

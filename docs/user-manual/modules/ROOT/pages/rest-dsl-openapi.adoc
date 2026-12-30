@@ -2,12 +2,15 @@
 
 The xref:rest-dsl.adoc[Rest DSL] supports a _contract-first_ approach using a vanilla OpenAPI specification.
 
-[summary="Rest DSL OpenAPI is a facade over the rest-openapi consumer, on platform-http, for Spring Boot, Quarkus or Camel Main",summary-hash=39dc9ceb]
+[summary="Rest DSL OpenAPI is a facade over the rest-openapi consumer, on platform-http, for Spring Boot, Quarkus or Camel Main",summary-hash=7c42fd95]
 == How it works
 
 The Rest DSL OpenAPI is a facade that builds xref:components::rest-openapi-component.adoc[Rest OpenAPI] endpoint as
 consumer for Camel routes. The actual HTTP transport is leveraged by using the xref:components::platform-http-component.adoc[Platform HTTP],
 so it plugs into Camel Spring Boot, Camel Quarkus, or runs standalone with Camel Main.
+
+To generate the Rest DSL as source code from the specification instead, use the
+xref:camel-restdsl-openapi-plugin.adoc[Camel REST DSL OpenApi Maven Plugin].
 
 [summary="No OpenAPI 3.1 websockets; securitySchemes and operation security requirements are not read, configure endpoint security yourself",summary-hash=a3eecdb9]
 === Limitations
