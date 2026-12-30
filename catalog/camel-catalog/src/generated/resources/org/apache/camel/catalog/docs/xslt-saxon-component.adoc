@@ -243,11 +243,79 @@ the reason is logged as a warning), and `unparsed-text-available()` returns `fal
 in a stylesheet run with `fn:transform()`, and to a *relative* reference when the stylesheet itself was
 loaded from `file:`; for a stylesheet loaded from `classpath:` a relative reference resolves to a
 `classpath:` URI. Camel's internal `classpath:`, `ref:` and `bean:` schemes remain available to
-`document()`, `unparsed-text()` and `json-doc()`. To permit specific external protocols, supply your own
-`TransformerFactory` (through the `transformerFactory` option) whose `ACCESS_EXTERNAL_STYLESHEET`
-allows them: a comma-separated protocol list (such as `file` or `http,https`), or `all`. A stylesheet's
-`xsl:include` / `xsl:import` references are resolved when the stylesheet is compiled and are not
-affected by this restriction.
+`document()`, `unparsed-text()` and `json-doc()`.
+
+When the document is an application resource, prefer loading it with `classpath:` instead of enabling an
+external protocol. To permit a specific external protocol, prefer a
+`transformerFactoryConfigurationStrategy` over supplying a `TransformerFactory`. Camel applies the
+strategy after its secure defaults and Saxon configuration have been applied, so the strategy can
+narrowly override `ACCESS_EXTERNAL_STYLESHEET` while retaining the rest of Camel's factory setup. A
+factory supplied through the `transformerFactory` option bypasses that setup, including secure
+processing, `saxonConfiguration`, Saxon configuration properties, extension functions and the
+external-access settings.
+
+For example, this strategy permits `file:` resources while leaving `ACCESS_EXTERNAL_DTD` denied and
+all other external stylesheet protocols denied:
+
+[source,java]
+----
+package com.acme;
+
+import javax.xml.XMLConstants;
+import javax.xml.transform.TransformerFactory;
+
+import org.apache.camel.component.xslt.TransformerFactoryConfigurationStrategy;
+import org.apache.camel.component.xslt.XsltEndpoint;
+
+public class AllowFileXsltAccess implements TransformerFactoryConfigurationStrategy {
+    @Override
+    public void configure(TransformerFactory factory, XsltEndpoint endpoint) {
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "file");
+    }
+}
+----
+
+In a Java application, bind the strategy and reference it from the endpoint:
+
+[source,java]
+----
+context.getRegistry().bind("allowFileXsltAccess", new AllowFileXsltAccess());
+from("direct:start")
+    .to("xslt-saxon:transform.xsl?transformerFactoryConfigurationStrategy=#allowFileXsltAccess");
+----
+
+In Spring XML, declare the bean in the application context:
+
+[source,xml]
+----
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:camel="http://camel.apache.org/schema/spring">
+  <bean id="allowFileXsltAccess" class="com.acme.AllowFileXsltAccess"/>
+  <camel:camelContext>
+    <camel:route>
+      <camel:from uri="direct:start"/>
+      <camel:to uri="xslt-saxon:transform.xsl?transformerFactoryConfigurationStrategy=#allowFileXsltAccess"/>
+    </camel:route>
+  </camel:camelContext>
+</beans>
+----
+
+In YAML DSL, declare the bean and refer to it from the endpoint URI:
+
+[source,yaml]
+----
+- beans:
+    - name: allowFileXsltAccess
+      type: com.acme.AllowFileXsltAccess
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: "xslt-saxon:transform.xsl?transformFactoryConfigurationStrategy=#allowFileXsltAccess"
+----
+A stylesheet's `xsl:include` / `xsl:import` references are resolved when the stylesheet is compiled and
+are not affected by this runtime restriction.
 ====
 
 [summary="The xslt-saxon route from a JMS queue to another queue, inside a Spring camelContext, also in Java and YAML",summary-hash=1fbfb285]
