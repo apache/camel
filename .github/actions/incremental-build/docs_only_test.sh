@@ -59,6 +59,12 @@ assert_eq false "$(printf '%s\n' "$pages/camel-jbang-configuration.adoc" | isDoc
 assert_eq false "$(printf '' | isDocsOnlyChange)" "no changed file"
 assert_eq false "$(printf '\n\n' | isDocsOnlyChange)" "only blank lines"
 
+# more names than fit in the buffer of a pipe: the command that writes them must not fail
+long=$(printf 'components/camel-kafka/src/main/docs/kafka-component-%s.adoc\n' {1..5000})
+status=0
+actual=$(echo "$long" | isDocsOnlyChange) || status=$?
+assert_eq "false 0" "$actual $status" "a long list of files that starts with a component page"
+
 diff=$(cat <<'DIFF'
 diff --git a/docs/user-manual/modules/ROOT/pages/a.adoc b/docs/user-manual/modules/ROOT/pages/b.adoc
 similarity index 90%

@@ -35,7 +35,7 @@ for this component:
 </dependency>
 ----
 
-[summary="The lpr scheme: lpr://localhost/default or lpr://remotehost:port/path/to/printer; the tables of options and headers",summary-hash=7e800cb1]
+[summary="The lpr scheme: lpr://localhost/default or lpr://remotehost:port/path/to/printer; the tables of options and headers",summary-hash=b723b80b]
 == URI format
 
 Since the URI scheme for a printer has not been standardized (the
@@ -46,13 +46,6 @@ not uniformly applied by vendors, we have chosen *"lpr"* as the scheme.
 lpr://localhost/default[?options]
 lpr://remotehost:port/path/to/printer[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Sending messages to a printer with the producer: doc flavor and PrintException",summary-hash=e3b0c442]
 == Usage
@@ -167,7 +160,7 @@ YAML::
 ----
 ====
 
-[summary="Remote printer with mimeType=JPEG, mediaSize=JAPANESE_POSTCARD, sides=one-sided, copies=2; Java, XML, YAML",summary-hash=6b28bb1d]
+[summary="Remote printer with mimeType=JPEG, mediaSize=JAPANESE_POSTCARD, sides=one-sided, copies=2; Java, XML, YAML",summary-hash=8636dc21]
 === Printing JPEG-based payloads
 
 .Printing JPEG-based payloads on a remote printer using Japanese Postcard stationary and one-sided mode
@@ -211,3 +204,9 @@ YAML::
               flavor: DocFlavor.INPUT_STREAM
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

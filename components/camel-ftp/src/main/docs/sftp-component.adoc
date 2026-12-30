@@ -27,13 +27,6 @@ for this component:
 </dependency>
 ----
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
 [summary="SFTP details: paths, host key checking, private keys, certificates, algorithms, errors, symlinks, read locks, timeouts",summary-hash=e3b0c442]
 == Usage
 
@@ -558,7 +551,13 @@ When the server answers the request with another status than "no such file", for
 support it on the path, the component lists the directory instead and compares the names, as before. This listing is
 the same with and without `fastExistsCheck`.
 
-[summary="Points to the FTP component page for more information",summary-hash=92c06e5a]
+[summary="Points to the FTP component page for more information",summary-hash=1a79751c]
 == More Information
 
 For more information, you can look at the xref:ftp-component.adoc[FTP component].
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

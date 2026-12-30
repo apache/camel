@@ -29,7 +29,7 @@ for this component:
 </dependency>
 ----
 
-[summary="The hivemq:topic URI with the MQTT topic name; the tables of component options, endpoint options and headers",summary-hash=7e84b25c]
+[summary="The hivemq:topic URI with the MQTT topic name; the tables of component options, endpoint options and headers",summary-hash=40f4966e]
 == URI format
 
 ----
@@ -37,12 +37,6 @@ hivemq:topic[?options]
 ----
 
 Where `topic` is the name of the MQTT topic.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Payload handling: binary byte[] payloads by default and type conversion to and from String",summary-hash=e3b0c442]
 == Usage
@@ -307,7 +301,7 @@ success or failure. Manual acknowledgement is not supported.
 The consumer routes the messages one at a time, in the order they arrive. Set `concurrentConsumers` to a value above 1
 to route up to that many messages in parallel, which gives up that order.
 
-[summary="Not implemented: will messages, MQTT 5 publish properties, subscription options, manual ack, WebSocket, connection listeners, sslContextParameters",summary-hash=16333eba]
+[summary="Not implemented: will messages, MQTT 5 publish properties, subscription options, manual ack, WebSocket, connection listeners, sslContextParameters",summary-hash=e6075268]
 === Current limitations
 
 The following MQTT 5 / client features are **not** implemented and may be
@@ -320,3 +314,9 @@ added in follow-up work:
 * WebSocket transport
 * Connection listeners and connection-tuning options
 * Camel `sslContextParameters` (custom keystores / truststores)
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

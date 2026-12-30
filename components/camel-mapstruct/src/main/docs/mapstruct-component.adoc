@@ -14,7 +14,7 @@
 
 The camel-mapstruct component is used for converting POJOs using https://mapstruct.org/[MapStruct].
 
-[summary="The mapstruct URI names the fully qualified class name of the POJO to convert to; the tables of options and headers",summary-hash=a946f44b]
+[summary="The mapstruct URI names the fully qualified class name of the POJO to convert to; the tables of options and headers",summary-hash=8591a35a]
 == URI format
 
 ----
@@ -22,13 +22,6 @@ mapstruct:className[?options]
 ----
 
 Where `className` is the fully qualified class name of the POJO to convert to.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Configuring mapper packages, and converting POJOs with the type converter or the mapstruct endpoint",summary-hash=e3b0c442]
 == Usage
@@ -95,7 +88,7 @@ YAML::
 
 Where `MyFooDto` is a POJO that MapStruct is able to convert to/from.
 
-[summary="mapstruct endpoint as a route step in Java, XML, YAML; mandatory=false gives null body; no void or @MappingTarget methods; duplicate mappers",summary-hash=22a80661]
+[summary="mapstruct endpoint as a route step in Java, XML, YAML; mandatory=false gives null body; no void or @MappingTarget methods; duplicate mappers",summary-hash=2d58dc80]
 === Using the mapstruct endpoint
 
 The same conversion can be a step of the route with the `mapstruct` endpoint, whose path is the fully qualified
@@ -143,3 +136,9 @@ NOTE: Camel does not support mapper methods defined with a `void` return type su
 
 WARNING: If you define multiple mapping methods for the same from / to types, then the implementation chosen by
 Camel to do its type conversion is potentially non-deterministic.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

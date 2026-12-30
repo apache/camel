@@ -26,7 +26,7 @@ signed up to use Amazon Kinesis. More information is available
 at https://aws.amazon.com/kinesis/[AWS Kinesis]
 
 
-[summary="aws2-kinesis://stream-name, the stream must exist first; the options and headers tables; a KinesisClient in the registry is required",summary-hash=5ce340b1]
+[summary="aws2-kinesis://stream-name, the stream must exist first; the options and headers tables; a KinesisClient in the registry is required",summary-hash=fe7b16f9]
 == URI Format
 
 -----------------------------------
@@ -39,12 +39,6 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&...`
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 Required Kinesis component options
 
@@ -357,7 +351,7 @@ the check on the component, for example with `camel.component.aws2-kinesis.healt
 account. With many producers (each endpoint runs its own check), or a short interval between the checks, the probes can
 be throttled, and a throttled probe reports DOWN. Then disable the check, or check less often.
 
-[summary="Maven dependency org.apache.camel:camel-aws2-kinesis for pom.xml",summary-hash=42c0f566]
+[summary="Maven dependency org.apache.camel:camel-aws2-kinesis for pom.xml",summary-hash=89deee2f]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.
@@ -374,3 +368,9 @@ Maven users will need to add the following dependency to their pom.xml.
 ---------------------------------------
 
 where `$\{camel-version}` must be replaced by the actual version of Camel.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

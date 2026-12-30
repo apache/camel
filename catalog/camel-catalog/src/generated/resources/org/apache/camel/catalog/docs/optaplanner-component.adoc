@@ -32,7 +32,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------------------------------
 
-[summary="optaplanner:problemName with query options; the tables of options and headers",summary-hash=3bead8be]
+[summary="optaplanner:problemName with query options; the tables of options and headers",summary-hash=e0f0e2c1]
 == URI format
 
 ----------------------------------
@@ -41,12 +41,6 @@ optaplanner:problemName[?options]
 
 You can append query options to the URI in the following format,
 `?option=value&option=value&...`
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="PlanningSolution body is solved, ProblemChange added; consumer gets CamelOptaPlannerBestSolution; shared SolverManager, CamelOptaPlannerProblemId",summary-hash=f6671e73]
 == Message Body
@@ -74,7 +68,7 @@ To solve several problems at the same time on one endpoint, set a different prob
 exchange with the `CamelOptaPlannerProblemId` header, which overrides the `problemId` option.
 
 
-[summary="Solve problems from an ActiveMQ queue with solverManager, and behind a cxfrs REST service with configFile, in Java, XML and YAML",summary-hash=c04bf94f]
+[summary="Solve problems from an ActiveMQ queue with solverManager, and behind a cxfrs REST service with configFile, in Java, XML and YAML",summary-hash=69b09eba]
 === Examples
 
 Solve a planning problem on the ActiveMQ queue with OptaPlanner, passing the `SolverManager`:
@@ -152,3 +146,9 @@ YAML::
               configFile: org/foo/barSolverConfig.xml
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

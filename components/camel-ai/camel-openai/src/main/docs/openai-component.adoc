@@ -76,7 +76,7 @@ add xref:others:semantic-openai.adoc[camel-semantic-openai]. The OpenAI componen
 dependency on `camel-semantic`. See the
 https://developers.openai.com/api/docs/guides/decisions[Decisions guide] for the provider contract.
 
-[summary="llm:operation or openai: alias; operations chat-completion, decisions, responses, batch, embeddings, audio, moderation, image, webhook",summary-hash=990c674b]
+[summary="llm:operation or openai: alias; operations chat-completion, decisions, responses, batch, embeddings, audio, moderation, image, webhook",summary-hash=a4f55f26]
 == URI Format
 
 [source]
@@ -114,12 +114,6 @@ See xref:others:openai-batch.adoc[Batch API operations] for usage (building the 
 * `image-edit` - Edit an existing image, optionally through a mask, from a text prompt
 * `webhook` - Receive the events OpenAI sends when a background response, a batch or a job finishes. It is a
 consumer: it is used in a `from`, see xref:others:openai-webhooks.adoc[Webhook Events]
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Chat completion usage: authentication, dynamic prompts, temperature, file, image, PDF and audio input, streaming, structured output, memory",summary-hash=e3b0c442]
 == Usage
@@ -1605,9 +1599,15 @@ from("direct:ask")
 
 NOTE: `requestTimeout` bounds a single HTTP request, not the whole retry sequence. At the default `maxRetries=2`, worst-case wall time is roughly three times `requestTimeout` plus the backoff between attempts.
 
-[summary="First-request failures throw from the producer; failures after the first chunk surface in the consuming step such as Split, not the to step",summary-hash=62f85073]
+[summary="First-request failures throw from the producer; failures after the first chunk surface in the consuming step such as Split, not the to step",summary-hash=e0e79f19]
 === Errors in Streaming Mode
 
 With `streaming=true` the producer issues the initial HTTP request and then hands Camel an `Iterator<ChatCompletionChunk>`. Failures on that first request (authentication, rate limiting, connection errors) are thrown by the producer and behave like any other producer exception.
 
 A failure that occurs after the first chunk is different: it surfaces while the iterator is consumed, so it is reported against the step doing the consuming, usually a Split EIP, and not against the `to("openai:...")` step. Route-scoped `onException` still applies, but an error handler attached to the producer step alone will not see it.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

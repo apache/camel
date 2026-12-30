@@ -28,19 +28,12 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
-[summary="hwcloud-functiongraph:operation URI; the tables of component options, endpoint options and headers",summary-hash=819d512d]
+[summary="hwcloud-functiongraph:operation URI; the tables of component options, endpoint options and headers",summary-hash=251c06bf]
 == URI Format
 
 ----
 hwcloud-functiongraph:operation[?options]
 ----
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Producer details: properties it reads and sets, the invokeFunction operation, message body, ServiceKeys bean",summary-hash=e3b0c442]
@@ -97,7 +90,7 @@ an object or an array as JSON. The body is null when the field is null.
 * Otherwise, the body is the whole result as it is, such as a JSON object without a `body` field, a JSON array or
 plain text.
 
-[summary="ServiceKeys bean with accessKey and secretKey referenced by serviceKeys; invokeFunction route with projectId, region; Java, XML, YAML",summary-hash=16db5493]
+[summary="ServiceKeys bean with accessKey and secretKey referenced by serviceKeys; invokeFunction route with projectId, region; Java, XML, YAML",summary-hash=e3d877ac]
 === Using ServiceKey Configuration Bean
 
 Access key and secret keys are required to authenticate against cloud FunctionGraph service. You can avoid having them being exposed
@@ -170,3 +163,9 @@ YAML::
               serviceKeys: "#myServiceKeyConfig"
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -37,19 +37,13 @@ Messages sent to the endpoint from Camel will be available from the OPC UA serve
 Value write requests from OPC UA Client will trigger messages which are sent into Apache Camel.
 
 
-[summary="The milo-server URI names the itemId of the server item; the tables of options and headers",summary-hash=b69762f2]
+[summary="The milo-server URI names the itemId of the server item; the tables of options and headers",summary-hash=2c3694a9]
 == URI format
 
 ------------------------
 milo-server:itemId[?options]
 ------------------------
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Endpoint as server item: producer writes the value, consumer gets client writes as DataValue; port, userAuthenticationCredentials; YAML",summary-hash=5b3e4f3f]
 == Usage
@@ -139,7 +133,7 @@ When neither `userAuthenticationCredentials` nor `enableAnonymousAuthentication`
 user token policy (next to UserName and X509), and lets clients connect without a user name.
 The property is off by default. It is meant for development and testing only: do not set it in production.
 
-[summary="ServerCertificateValidator replaced by org.eclipse.milo.opcua.stack.core.security.CertificateValidator in Milo 1.0.5",summary-hash=8f9fe8bb]
+[summary="ServerCertificateValidator replaced by org.eclipse.milo.opcua.stack.core.security.CertificateValidator in Milo 1.0.5",summary-hash=7b18a689]
 ==== Milo 1.0.5 Migration Notes
 
 With Milo 1.0.5, several security-related API changes were introduced:
@@ -147,3 +141,9 @@ With Milo 1.0.5, several security-related API changes were introduced:
 * The `ServerCertificateValidator` class has been replaced with `CertificateValidator`
 * Certificate validation now uses `org.eclipse.milo.opcua.stack.core.security.CertificateValidator`
 * When configuring custom certificate validators programmatically, ensure you're using the updated API
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

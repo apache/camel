@@ -39,19 +39,13 @@ following dependency to their `pom.xml`:
 </dependency>
 ----
 
-[summary="camunda://endpoint URI, the endpoint names the operation; tables of options and headers",summary-hash=36a794d0]
+[summary="camunda://endpoint URI, the endpoint names the operation; tables of options and headers",summary-hash=e6e7550d]
 == URI format
 
 ----
 camunda://[endpoint]?[options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="How to connect to a Camunda SaaS cluster or to a self-managed Camunda 8 cluster",summary-hash=e3b0c442]
 == Connection Modes
@@ -535,7 +529,7 @@ XML::
 ----
 ====
 
-[summary="From zeebe: to camunda: scheme, grpcAddress and restAddress instead of gatewayHost, jobKey renamed jobType, model package moved",summary-hash=6f76c004]
+[summary="From zeebe: to camunda: scheme, grpcAddress and restAddress instead of gatewayHost, jobKey renamed jobType, model package moved",summary-hash=ccfbc101]
 == Migrating from camel-zeebe
 
 The `camel-camunda` component is the successor of `camel-zeebe`. Key differences:
@@ -546,3 +540,9 @@ The `camel-camunda` component is the successor of `camel-zeebe`. Key differences
 * Supports Camunda SaaS via `clusterId`, `region`, `clientId`, `clientSecret`
 * Consumer `jobKey` parameter is renamed to `jobType` (for clarity)
 * Request/response model classes are in `org.apache.camel.component.camunda.model` instead of `org.apache.camel.component.zeebe.model`
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

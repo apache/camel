@@ -29,19 +29,12 @@ for this component:
 </dependency>
 ----
 
-[summary="grpc:host:port/service URI; the tables of component and endpoint options and headers",summary-hash=a86ec6af]
+[summary="grpc:host:port/service URI; the tables of component and endpoint options and headers",summary-hash=7f259b73]
 == URI format
 
 ----
 grpc:host:port/service[?options]
 ----
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Consumer and producer details: TLS and JWT security, consumer reply, body type mapping, metadata headers, proxy and streaming routes",summary-hash=e3b0c442]
@@ -703,10 +696,16 @@ Insert the gRPC and protobuf Java code generator plugins into the **<plugins>** 
 </plugin>
 ----
 
-[summary="Links to the gRPC project site and the Maven Protocol Buffers Plugin",summary-hash=f9ee7b50]
+[summary="Links to the gRPC project site and the Maven Protocol Buffers Plugin",summary-hash=2278b708]
 == More information
 
 See these resources:
 
 - https://www.grpc.io/[gRPC project site]
 - https://www.xolstice.org/protobuf-maven-plugin[Maven Protocol Buffers Plugin]
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

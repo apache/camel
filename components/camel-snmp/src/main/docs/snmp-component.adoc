@@ -38,7 +38,7 @@ snmp://hostname[:port][?Options]
 The component supports polling OID values from an SNMP enabled device
 and receiving traps.
 
-[summary="Producer type=POLL sends GET of the oids, GET_NEXT walks them, TRAP sends a PDU; SnmpMessage body; default ports 161 and 162",summary-hash=719b38a7]
+[summary="Producer type=POLL sends GET of the oids, GET_NEXT walks them, TRAP sends a PDU; SnmpMessage body; default ports 161 and 162",summary-hash=bde15613]
 == Snmp Producer
 
 It can also be used to request information using GET method: the producer with `type=POLL`, or without a `type`,
@@ -51,12 +51,6 @@ to `String` as the XML text shown in "The result of a poll" below.
 
 Without a port in the endpoint, the default port is 162 for `type=TRAP` and 161 otherwise.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The XML result of polling OIDs, extra entries the device adds, and setting snmpVersion",summary-hash=e3b0c442]
 == Usage
@@ -117,7 +111,7 @@ As you may notice, default `snmpVersion` is 0, which means `version1` in the end
 Make sure you explicitly set `snmpVersion` which is not default value, in a case of where you are able to query SNMP tables with different versions.
 Other possible values are 1, which means `version2c`, and 3, which means `version3`.
 
-[summary="POLL and TRAP URIs; securityName and peerAddress headers; SNMPv3 trap receiver with securityLevel, auth and privacy protocols; Java, XML, YAML route",summary-hash=83d63607]
+[summary="POLL and TRAP URIs; securityName and peerAddress headers; SNMPv3 trap receiver with securityLevel, auth and privacy protocols; Java, XML, YAML route",summary-hash=f8546c5f]
 == Examples
 
 Polling a remote device:
@@ -198,3 +192,9 @@ YAML::
             uri: activemq:snmp.states
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

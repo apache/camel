@@ -41,16 +41,10 @@ versions managed by Spring Boot. See <<hibernate-spring-boot,Using with Spring B
 [summary="The hibernate URI names the entity class; the tables of options and headers",summary-hash=e3b0c442]
 == URI format
 
-[summary="entityClassName is the fully qualified entity class name; the tables of component and endpoint options and headers",summary-hash=f0a2a04e]
+[summary="entityClassName is the fully qualified entity class name; the tables of component and endpoint options and headers",summary-hash=a33b89d9]
 === hibernate:entityClassName
 
 Where `entityClassName` is the fully qualified name of the target entity class.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="SessionFactory setup, producer operations, polling consumer with consumeDelete and skipLocked, and streaming results",summary-hash=e3b0c442]
 == Usage
@@ -391,6 +385,7 @@ The returned stream must be closed after consumption so that the Hibernate sessi
 Streaming is not supported inside a transacted Camel exchange because the stream can
 outlive the route transaction while the Hibernate `Session` and transaction remain open.
 
+[#_query_parameters_2]
 [summary="Named parameters from the CamelHibernateParameters header map are bound to the query; the query cannot be replaced by a header",summary-hash=c04f1fda]
 == Query parameters
 
@@ -842,7 +837,7 @@ Without the Spring Boot JPA and Hibernate auto-configuration, no `SessionFactory
 Configure the component to bootstrap one from a `DataSource` and entity classes, or provide your own Hibernate ORM 8
 `SessionFactory` bean, as described in the SessionFactory configuration section above.
 
-[summary="Not supported: packagesToScan, dynamic-map entities, query replacement by header, transaction-manager and JTA integration, transacted streaming",summary-hash=2737ba56]
+[summary="Not supported: packagesToScan, dynamic-map entities, query replacement by header, transaction-manager and JTA integration, transacted streaming",summary-hash=813803c6]
 == Limitations and deferred features
 
 The following features are intentionally not part of the current implementation:
@@ -853,3 +848,9 @@ The following features are intentionally not part of the current implementation:
 * **Transaction-manager integration:** The component uses native Hibernate transactions and does not use `camel-jpa`, Spring `PlatformTransactionManager`, or Jakarta Persistence.
 * **JTA transaction integration:** The component does not configure or provide JTA transaction coordination itself. When a Camel exchange is already transacted, the configured SessionFactory must provide JTA-backed transaction coordination. Resource-local SessionFactory operations are rejected in that case.
 * **Streaming in transacted exchanges:** `streaming=true` cannot be used inside a transacted Camel exchange because the Hibernate stream and session may outlive the route transaction.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

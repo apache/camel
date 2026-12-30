@@ -29,7 +29,7 @@ for this component:
 </dependency>
 ---------------------------------------------------------------------------------
 
-[summary="mustache:templateName, a classpath resource or a URL such as file:; the tables of options and headers",summary-hash=08fe7679]
+[summary="mustache:templateName, a classpath resource or a URL such as file:; the tables of options and headers",summary-hash=0a3b59a1]
 == URI format
 
 -------------------------------
@@ -39,12 +39,6 @@ mustache:templateName[?options]
 Where *templateName* is the classpath-local URI of the template to
 invoke; or the complete URL of the remote template (e.g.:
 `\file://folder/myfile.mustache`).
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The Mustache context map, dynamic templates from headers, and the content cache",summary-hash=e3b0c442]
 == Usage
@@ -222,7 +216,7 @@ YAML::
 ----
 ====
 
-[summary="A Mustache template for an order confirmation email using headers.lastName, headers.firstName, headers.item and body",summary-hash=544807f3]
+[summary="A Mustache template for an order confirmation email using headers.lastName, headers.firstName, headers.item and body",summary-hash=3f927c22]
 === The Email Example
 
 In this sample, we want to use Mustache templating for an order
@@ -236,3 +230,9 @@ Thanks for the order of {{headers.item}}.
 Regards Camel Riders Bookstore
 {{body}}
 -------------------------------------------------
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

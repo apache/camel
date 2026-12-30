@@ -37,7 +37,7 @@ for this component.
 </dependency>
 ----
 
-[summary="kafka-share:topic with a comma-separated topic list and the required groupId share group name; the options and headers tables",summary-hash=9f47fd6e]
+[summary="kafka-share:topic with a comma-separated topic list and the required groupId share group name; the options and headers tables",summary-hash=cabf233b]
 == URI format
 
 ----
@@ -45,12 +45,6 @@ kafka-share:topic[?options]
 ----
 
 The topic can be a comma-separated list of topics. The `groupId` option, the name of the share group, is required.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Share consumer details: TLS, broker setup, share.auto.offset.reset, acknowledgements, delivery count, consumersCount, semantics, health",summary-hash=e3b0c442]
 == Usage
@@ -261,7 +255,7 @@ The client properties that a share consumer rejects (`auto.offset.reset`, `enabl
 `heartbeat.interval.ms`, `group.protocol` and `group.remote.assignor`) make the consumer fail to start, with an error
 naming them, when they are set as `additionalProperties`.
 
-[summary="Readiness when all share consumers subscribe; down with bootstrap.servers, group.id details; pollOnError and deserializer java.lang.Error",summary-hash=bf8a7b19]
+[summary="Readiness when all share consumers subscribe; down with bootstrap.servers, group.id details; pollOnError and deserializer java.lang.Error",summary-hash=490f9dec]
 === Health check
 
 The consumer is ready when all its share consumers are created and subscribed. When a share consumer cannot be created,
@@ -273,3 +267,9 @@ deserializer in a `RecordDeserializationException`. A `java.lang.Error`, such as
 `NoClassDefFoundError` of a deserializer whose classes cannot be loaded, fails every poll the same way. The consumer
 thread then logs the error, closes its share consumer and terminates, and the health check reports it as down. Fix the
 cause (for example, a dependency version), and then restart the route or the application.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -28,18 +28,12 @@ for this component:
 </dependency>
 ----
 
-[summary="elasticsearch-rest-client://clusterName URI; the tables of component options, endpoint options and headers",summary-hash=7a5a84cb]
+[summary="elasticsearch-rest-client://clusterName URI; the tables of component options, endpoint options and headers",summary-hash=f551aadd]
 == URI format
 
 ----
 elasticsearch-rest-client://clusterName[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="INDEX_OR_UPDATE, GET_BY_ID, DELETE, CREATE_INDEX, DELETE_INDEX, SEARCH; CamelElasticsearchIndexName, Id, SearchQuery headers; id and index encoding",summary-hash=bfba9c7f]
 == Elasticsearch Low level Rest Client Operations
@@ -375,7 +369,7 @@ YAML::
 ----
 ====
 
-[summary="SEARCH with a JSON query in the CamelElasticsearchSearchQuery header (Java, XML, YAML) or the body, or a Map of field criteria (Java)",summary-hash=690f69f9]
+[summary="SEARCH with a JSON query in the CamelElasticsearchSearchQuery header (Java, XML, YAML) or the body, or a Map of field criteria (Java)",summary-hash=2fd358ab]
 === Search Example
 
 Search with a JSON query.
@@ -449,3 +443,9 @@ from("direct:search")
     .setBody().constant(criteria)
     .to("elasticsearch-rest-client://myCluster?operation=SEARCH&indexName=myIndex");
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

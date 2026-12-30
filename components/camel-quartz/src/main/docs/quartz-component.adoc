@@ -29,7 +29,7 @@ for this component:
 ----
 
 
-[summary="quartz://groupName/timerName with cron or simple trigger; default group Camel_ plus the context management name; options and headers tables",summary-hash=53679bd2]
+[summary="quartz://groupName/timerName with cron or simple trigger; default group Camel_ plus the context management name; options and headers tables",summary-hash=735b2a67]
 == URI format
 
 ----
@@ -43,13 +43,6 @@ The component uses either a `CronTrigger` or a `SimpleTrigger`. If no
 cron expression is provided, the component uses a simple trigger. If no
 `groupName` is provided, the quartz component uses the group name `Camel_`
 followed by the management name of the CamelContext.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Each endpoint is a Trigger and JobDetail: quartz.properties, own scheduler, JMX, clustering, headers, cron, time zone, dates, misfires",summary-hash=9ea40b46]
 == Usage
@@ -653,7 +646,7 @@ YAML::
 
 The Quartz component can be used as implementation of the Camel Cron component.
 
-[summary="cron://name?schedule= route with a weekday cron expression backed by Quartz, in Java, XML and YAML",summary-hash=baaf28aa]
+[summary="cron://name?schedule= route with a weekday cron expression backed by Quartz, in Java, XML and YAML",summary-hash=278126a3]
 == Example
 
 Users can then use the cron component instead of the quartz component, as in the following route:
@@ -693,3 +686,9 @@ YAML::
             uri: activemq:Totally.Rocks
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

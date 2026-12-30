@@ -34,7 +34,7 @@ for this component:
 ----
 
 
-[summary="milo-browse:opc.tcp://host:port/path with a node parameter; URI construction as in Milo Client; tables of options and headers",summary-hash=18291ff2]
+[summary="milo-browse:opc.tcp://host:port/path with a node parameter; URI construction as in Milo Client; tables of options and headers",summary-hash=064f5117]
 == URI format
 
 The URI syntax of the endpoint is:
@@ -44,13 +44,6 @@ milo-browse:opc.tcp://[user:password@]host:port/path/to/service?node=RAW(nsu=urn
 ----
 
 Please refer to the xref:milo-client-component.adoc[Milo Client] component for further details about the construction of the URI.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Shares the Milo Client base options: discovery, security policies, server certificate validation, node id construction",summary-hash=81436133]
 === Client
@@ -123,9 +116,15 @@ xref:milo-server-component.adoc[OPC UA Server] example:
 Dependent to the OPC-UA server there it might be required to browse a hierarchy of nodes.
 Be aware that this is potentially a very expensive operation.
 
-[summary="The browse API stays largely compatible in Milo 1.0.5, with the same security configuration changes as the Milo Client",summary-hash=9a469905]
+[summary="The browse API stays largely compatible in Milo 1.0.5, with the same security configuration changes as the Milo Client",summary-hash=a923f39b]
 === Milo 1.0.5 Migration Notes
 
 With Milo 1.0.5, the browse API remains largely compatible, but shares the same security-related
 changes as the client and server components. Please refer to the xref:milo-client-component.adoc[Milo Client]
 documentation for details on security configuration changes.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

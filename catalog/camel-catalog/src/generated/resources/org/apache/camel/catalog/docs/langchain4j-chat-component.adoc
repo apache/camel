@@ -31,7 +31,7 @@ for this component:
 </dependency>
 ----
 
-[summary="langchain4j-chat:chatId, where chatId uniquely identifies the endpoint; the tables of component and endpoint options and headers",summary-hash=05bebb57]
+[summary="langchain4j-chat:chatId, where chatId uniquely identifies the endpoint; the tables of component and endpoint options and headers",summary-hash=b5fe8839]
 == URI format
 
 ----
@@ -39,13 +39,6 @@ langchain4j-chat:chatId[?options]
 ----
 
 Where *chatId* can be any string to uniquely identify the endpoint
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Producer usage: model by provider, body as message, chat model beans, structured output, prompt templates, chat history, RAG",summary-hash=e3b0c442]
@@ -582,7 +575,7 @@ The same properties are set by xref:langchain4j-agent-component.adoc[LangChain4j
 
 IMPORTANT: The mapping is performed by the LangChain4j model implementation, not by Camel. `OpenAiChatModel` and `OllamaChatModel` route their calls through LangChain4j's exception mapper, but a model that does not will propagate the raw exception of its own HTTP client instead. Verify what your provider throws before relying on the type.
 
-[summary="Builder maxRetries (default 2) multiplies with Camel maximumRedeliveries; configure one layer, maxRetries(0) to retry from onException",summary-hash=e2d0f7f4]
+[summary="Builder maxRetries (default 2) multiplies with Camel maximumRedeliveries; configure one layer, maxRetries(0) to retry from onException",summary-hash=9c5581b9]
 === Model retries vs Camel redelivery
 
 Most LangChain4j builders expose `maxRetries`, defaulting to `2`, which means one call already makes up to three attempts before any exception reaches Camel. Adding `maximumRedeliveries(3)` on top of that multiplies out to twelve attempts against a provider that is already rate limiting you.
@@ -597,3 +590,9 @@ ChatModel model = OpenAiChatModel.builder()
         .maxRetries(0)
         .build();
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

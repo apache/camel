@@ -37,7 +37,7 @@ for this component:
 </dependency>
 ----
 
-[summary="pubnub:channel where channel is the PubNub channel to publish or subscribe to; the tables of options and headers",summary-hash=7fccddb8]
+[summary="pubnub:channel where channel is the PubNub channel to publish or subscribe to; the tables of options and headers",summary-hash=16cca25f]
 == URI format
 
 ----
@@ -45,12 +45,6 @@ pubnub:channel[?options]
 ----
 
 Where *channel* is the PubNub channel to publish or subscribe to.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The message body: JSON serializable data sent, PNMessageResult received",summary-hash=e3b0c442]
 == Usage
@@ -153,7 +147,7 @@ YAML::
 ----
 ====
 
-[summary="operation=herenow (occupancy, subscribed user ids) and gethistory in Java, XML, YAML; setstate key/value pairs for a uuid in Java",summary-hash=b1cfc22f]
+[summary="operation=herenow (occupancy, subscribed user ids) and gethistory in Java, XML, YAML; setstate key/value pairs for a uuid in Java",summary-hash=3e687915]
 === Performing operations
 
 - `herenow`: obtain information about the current state of a channel including a list of unique user-ids currently subscribed to the channel and the total occupancy count of the channel:
@@ -249,3 +243,9 @@ YAML::
               uuid: myuuid
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

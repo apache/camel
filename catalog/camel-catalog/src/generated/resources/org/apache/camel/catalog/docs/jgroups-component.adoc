@@ -29,7 +29,7 @@ for this component.
 </dependency>
 ----
 
-[summary="The jgroups:clusterName URI; the tables of component options, endpoint options and headers",summary-hash=6676e6da]
+[summary="The jgroups:clusterName URI; the tables of component options, endpoint options and headers",summary-hash=c7de7aff]
 == URI format
 
 ----
@@ -39,12 +39,6 @@ jgroups:clusterName[?options]
 Where *clusterName* represents the name of the JGroups cluster, the
 component should connect to.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The consumer Java-deserializes cluster messages; default udp.xml stack is unauthenticated, logs a WARN; AUTH, SYM_ENCRYPT, jdk.serialFilter",summary-hash=3fa50aad]
 == Security
@@ -326,7 +320,7 @@ from("jgroups:myCluster").to("mock:messagesFromTheCluster");
 mockEndpoint.assertIsSatisfied();
 ----
 
-[summary="enableViewMessages=true to consume org.jgroups.View membership change notifications; by default only regular messages (Java)",summary-hash=3f267be7]
+[summary="enableViewMessages=true to consume org.jgroups.View membership change notifications; by default only regular messages (Java)",summary-hash=0e34f53e]
 === Receive cluster view change notifications
 
 The snippet below demonstrates how to create the consumer endpoint
@@ -343,3 +337,9 @@ from("jgroups:clusterName?enableViewMessages=true").to(mockEndpoint);
 ...
 mockEndpoint.assertIsSatisfied();
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

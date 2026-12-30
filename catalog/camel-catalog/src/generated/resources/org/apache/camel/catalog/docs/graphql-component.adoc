@@ -28,13 +28,6 @@ for this component:
 ----
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
 [summary="Body is the query when query, queryFile, queryHeader are unset; a Map body gives the variables; response is the JSON String, errors do not fail",summary-hash=8ff1aa1d]
 == Message Body
 
@@ -310,7 +303,7 @@ from("direct:start")
     .to("graphql://http://example.com/graphql?queryFile=bookByIdQuery.graphql&variablesHeader=myVariables")
 ----
 
-[summary="A mutation in addBookMutation.graphql with a JsonObject variables bean from the registry, variables=#addBookMutationVariables; Java only",summary-hash=9d1e94e1]
+[summary="A mutation in addBookMutation.graphql with a JsonObject variables bean from the registry, variables=#addBookMutationVariables; Java only",summary-hash=a6377824]
 === Mutations
 
 Mutations are like queries with variables. They specify a query and a reference to a variables' bean:
@@ -345,3 +338,9 @@ public JsonObject addBookMutationVariables() {
 from("direct:start")
     .to("graphql://http://example.com/graphql?queryFile=addBookMutation.graphql&variables=#addBookMutationVariables")
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

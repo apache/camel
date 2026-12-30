@@ -32,7 +32,7 @@ Maven users will need to add the following dependency to their `pom.xml`.
 </dependency>
 ------------------------------------------------------------
 
-[summary="opa:policyPath names the Rego rule head relative to the data document (authz/orders/allow); the tables of options and headers",summary-hash=6b38d226]
+[summary="opa:policyPath names the Rego rule head relative to the data document (authz/orders/allow); the tables of options and headers",summary-hash=21e792cf]
 == URI Format
 
 ------------------------------------------------------------
@@ -42,12 +42,6 @@ opa:policyPath[?options]
 Where `policyPath` is the path of the Rego rule head to evaluate, relative to the OPA data document. For a rule
 named `allow` in a policy declaring `package authz.orders`, the path is `authz/orders/allow`, which OPA serves at
 `/v1/data/authz/orders/allow`.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Two ways to use it: the opa producer with a filter on the verdict, or OpaSecurityPolicy that stops the route on a deny",summary-hash=aa9c9835]
 == Usage
@@ -893,10 +887,16 @@ threads as described in the xref:manual::threading-model.adoc[Threading Model]. 
 WASM evaluation is in-process CPU work; moving it to another thread does not make the evaluation faster.
 `borrowTimeout` bounds waiting for a free WASM instance, not the evaluation itself.
 
-[summary="Link to the Authorization observations manual page: decision events, low-cardinality metrics, verified-identity examples",summary-hash=9316e55d]
+[summary="Link to the Authorization observations manual page: decision events, low-cardinality metrics, verified-identity examples",summary-hash=9a515b8f]
 == Authorization observations
 
 See xref:manual::authorization-observability.adoc[Authorization observations]
 for optional decision events, low-cardinality metrics and verified-identity
 composition examples. Observations preserve the component's existing decision
 headers and error handling.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

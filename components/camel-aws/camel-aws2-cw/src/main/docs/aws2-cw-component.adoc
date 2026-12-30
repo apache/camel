@@ -25,7 +25,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon CloudWatch. More information is available at
 https://aws.amazon.com/cloudwatch/[Amazon CloudWatch].
 
-[summary="aws2-cw://namespace URI, metrics created if missing; options and headers tables; needs amazonCwClient, accessKey/secretKey or a credentials provider",summary-hash=a91cdc97]
+[summary="aws2-cw://namespace URI, metrics created if missing; options and headers tables; needs amazonCwClient, accessKey/secretKey or a credentials provider",summary-hash=582ae7d1]
 == URI Format
 
 ----
@@ -36,12 +36,6 @@ The metrics will be created if they don't already exist.
 
 You can append query options to the URI in the following format: `?options=value&option2=value&...`
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 Required CW component options
 
@@ -202,7 +196,7 @@ Amazon CloudWatch accepts at most 1000 `MetricDatum` in one `PutMetricData` call
 locally, with a message that gives the size, instead of being rejected by the service after a full round trip; split
 the body first, for example with the split EIP.
 
-[summary="putMetricData, listMetrics with CamelAwsCwNextToken paging, describeAlarms, describeAlarmsForMetric; CamelAwsCwMetricDimensions header as a Map",summary-hash=541d0c7c]
+[summary="putMetricData, listMetrics with CamelAwsCwNextToken paging, describeAlarms, describeAlarmsForMetric; CamelAwsCwMetricDimensions header as a Map",summary-hash=dca2efda]
 === Operations
 
 [cols="1,3"]
@@ -230,3 +224,9 @@ and the `CamelAwsCwMetricDimensions` header narrows the metric further. The body
 The `CamelAwsCwMetricDimensions` header is a `Map`. Its keys and values are converted to `String`, so a map built with
 a Simple expression, which often carries numbers or booleans, works; an entry that cannot be converted fails the
 exchange with a message that names the header.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -38,7 +38,7 @@ The SQL component also supports:
 * A JDBC-based repository for the Idempotent Consumer EIP pattern. See further details below.
 * A JDBC-based repository for the Aggregator EIP pattern. See further details below.
 
-[summary="sql: URI with # positional and :#name named parameters, Simple expressions, query from classpath file; the options and headers",summary-hash=952f3774]
+[summary="sql: URI with # positional and :#name named parameters, Simple expressions, query from classpath file; the options and headers",summary-hash=dfd48fd4]
 == URI format
 
 [TIP]
@@ -111,13 +111,6 @@ order by
 
 In the file, you can use multi-lines and format the SQL as you wish.
 And also use comments such as the – dash line.
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Body as parameters, results, consuming rows, StreamList, DataSource, named/IN parameters, batch, idempotent and aggregation repositories",summary-hash=e3b0c442]
@@ -1572,7 +1565,7 @@ xref:manual::security.adoc[Configuration Security using Vaults] for how to confi
 The `sql` properties function has no secret refresh of its own. The Secret Rotation section below is about the
 connection pools of the DataSources that the `sql:` endpoints use.
 
-[summary="SecretRotationAware evicts pool connections on reload: HikariCP softEvictConnections, Agroal flush; GraalVM, static passwords",summary-hash=3a88f742]
+[summary="SecretRotationAware evicts pool connections on reload: HikariCP softEvictConnections, Agroal flush; GraalVM, static passwords",summary-hash=32bff33b]
 == Secret Rotation
 
 The SQL component implements `SecretRotationAware`. When a secret rotation event is triggered
@@ -1609,3 +1602,9 @@ the pool will re-open connections using the _old_ credentials.
 This feature works out of the box only with pools that resolve credentials dynamically,
 such as `HikariCredentialsProvider` (HikariCP 7.0 or later), the AWS JDBC wrapper secrets plugin,
 or a custom `DataSource` that fetches credentials from a vault at connect time.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

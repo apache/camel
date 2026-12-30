@@ -38,12 +38,6 @@ for this component:
 </dependency>
 ----
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [NOTE]
 ====
 This is an API-based component, so per-call parameters can be supplied through `Camel`-prefixed
@@ -177,7 +171,13 @@ from("direct:foo")
     .to("file://...");
 ----
 
-[summary="A link to the Box API reference at developer.box.com",summary-hash=ca9c740d]
+[summary="A link to the Box API reference at developer.box.com",summary-hash=043fcbb4]
 === More information
 
 See more details at the Box API reference: https://developer.box.com/reference
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

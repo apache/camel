@@ -38,7 +38,7 @@ for this component:
 </dependency>
 ----
 
-[summary="mina:tcp, mina:udp and mina:vm URIs; codec option, textline or object serialization defaults, 30 second producer timeout, transferExchange",summary-hash=b91d41d5]
+[summary="mina:tcp, mina:udp and mina:vm URIs; codec option, textline or object serialization defaults, 30 second producer timeout, transferExchange",summary-hash=55e0f13c]
 == URI format
 
 ----
@@ -67,12 +67,6 @@ content—message headers and exchange properties are not sent. +
  However, the option, *transferExchange*, does allow you to transfer the
 exchange itself over the wire. See options below.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Custom codecs, the consumer reply, IoSession headers, Mina filters, and SSL/TLS",summary-hash=e3b0c442]
 == Usage
@@ -278,7 +272,7 @@ could be implemented as follows:
    }
 ----
 
-[summary="Header CamelMinaCloseSessionWhenComplete=true closes the session after the reply is written; Java, XML, YAML",summary-hash=e0048b0c]
+[summary="Header CamelMinaCloseSessionWhenComplete=true closes the session after the reply is written; Java, XML, YAML",summary-hash=7b12062d]
 == Closing Session When Complete
 
 When acting as a server, you sometimes want to close the session when,
@@ -333,3 +327,9 @@ YAML::
             constant: "true"
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -32,7 +32,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="cometd://host:port/channelName, cometds: for SSL; the channel is a topic to subscribe to; tables of options and headers",summary-hash=7152525e]
+[summary="cometd://host:port/channelName, cometds: for SSL; the channel is a topic to subscribe to; tables of options and headers",summary-hash=7f475a6f]
 == URI format
 
 ----------------------------------------
@@ -49,12 +49,6 @@ cometds://localhost:8443/service/mychannel
 
 where `cometds:` represents an SSL configured endpoint.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="baseResource from file or classpath for web resources; YAML routes that publish to and receive from a channel every five seconds",summary-hash=ae7d2af8]
 == Examples
@@ -116,7 +110,7 @@ http://cometd.org/documentation/howtos/authentication[documented here]
 [summary="SSL/TLS for cometds endpoints, configured with the JSSE Configuration Utility",summary-hash=e3b0c442]
 === Setting up SSL for Cometd Component
 
-[summary="sslContextParameters on the CometdComponent: KeyStoreParameters, KeyManagersParameters, TrustManagersParameters in Java and Spring XML",summary-hash=efa8f568]
+[summary="sslContextParameters on the CometdComponent: KeyStoreParameters, KeyManagersParameters, TrustManagersParameters in Java and Spring XML",summary-hash=0aab60fc]
 ==== Using the JSSE Configuration Utility
 
 The Cometd component supports SSL/TLS configuration
@@ -182,3 +176,9 @@ Spring XML::
 ----
 
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

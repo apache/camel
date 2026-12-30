@@ -33,12 +33,6 @@ following dependency to their `pom.xml`:
 ----
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [summary="The detect and parse operations, and how endpoints load the Tika configuration",summary-hash=e3b0c442]
 == Usage
 
@@ -128,10 +122,16 @@ YAML::
 ----
 ====
 
-[summary="Endpoints share one default Tika loader from the classpath, unless they set tikaConfigFile or tikaLoader",summary-hash=0f6bb7f6]
+[summary="Endpoints share one default Tika loader from the classpath, unless they set tikaConfigFile or tikaLoader",summary-hash=8927dc0f]
 === Tika configuration
 
 Without `tikaLoader` and `tikaConfigFile`, the endpoints use the Tika parsers and detectors found on the classpath.
 Loading them takes some time, as Tika reads the models of its encoding detectors, so all these endpoints of a component
 share one default Tika loader, which the first of them loads. An endpoint with `tikaConfigFile` loads its own
 configuration, and one with `tikaLoader` uses that loader.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

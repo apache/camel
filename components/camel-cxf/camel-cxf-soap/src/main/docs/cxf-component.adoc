@@ -35,7 +35,7 @@ for this component:
 </dependency>
 ----
 
-[summary="cxf:bean:cxfEndpoint or cxf://someAddress; a producer without address uses wsdlURL, serviceName, portName; lazyStartProducer; options tables",summary-hash=e340ddfa]
+[summary="cxf:bean:cxfEndpoint or cxf://someAddress; a producer without address uses wsdlURL, serviceName, portName; lazyStartProducer; options tables",summary-hash=65110d60]
 == URI format
 
 There are two URI formats for this endpoint: *cxfEndpoint* and *someAddress*.
@@ -73,12 +73,6 @@ For either style above, you can append options to the URI as follows:
 ----
 cxf:bean:cxfEndpoint?wsdlURL=wsdl/hello_world.wsdl&dataFormat=PAYLOAD
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 The `serviceName` and `portName` are
 http://en.wikipedia.org/wiki/QName[QNames], so if you provide them be
@@ -768,7 +762,7 @@ assertEquals("Get the wrong wsdl operation name", "{http://apache.org/hello_worl
     responseContext.get("javax.xml.ws.wsdl.operation").toString());
 ----
 
-[summary="Get the CXF message from the CamelCxfMessage header, then its HTTP.REQUEST ServletRequest and getRemoteAddr",summary-hash=174bd30f]
+[summary="Get the CXF message from the CamelCxfMessage header, then its HTTP.REQUEST ServletRequest and getRemoteAddr",summary-hash=61caa11d]
 === How can I get the remote connection IP address from the camel-cxf consumer ?
 
 You can access the CXF Message by using the key of
@@ -786,3 +780,9 @@ org.apache.cxf.message.Message cxfMessage = exchange.getIn().getHeader(
 ServletRequest request = (ServletRequest) cxfMessage.get("HTTP.REQUEST");
 String remoteAddress = request.getRemoteAddr();
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

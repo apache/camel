@@ -31,7 +31,7 @@ for this component:
 </dependency>
 ----
 
-[summary="geocoder:address:name and geocoder:latlng:lat,lng; operation and value as options or from CamelGeoCoderAddress/Latlng headers; options tables",summary-hash=31fd9e06]
+[summary="geocoder:address:name and geocoder:latlng:lat,lng; operation and value as options or from CamelGeoCoderAddress/Latlng headers; options tables",summary-hash=c4db2bfc]
 == URI format
 
 ----
@@ -71,13 +71,6 @@ You can write the path in the URI, or set `operation` and `value` as separate op
               type: NOMINATIM
               serverUrl: https://nominatim.openstreetmap.org
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="The body and headers set per server; not all headers are set, depending on the data and the address or latlng mode",summary-hash=5128c7cf]
 == Exchange data format
@@ -119,7 +112,7 @@ Only Basic authentication is supported: the user name and password are sent Base
 `Proxy-Authorization` header, so use a proxy you reach over a network you trust. Another `proxyAuthMethod`, such as
 `Digest`, fails when the producer starts.
 
-[summary="Lookup of Paris via Nominatim, CamelGeoCoderAddress header override, latlng reverse lookup, address current; Java, XML and YAML",summary-hash=0f449077]
+[summary="Lookup of Paris via Nominatim, CamelGeoCoderAddress header override, latlng reverse lookup, address current; Java, XML and YAML",summary-hash=6d65ffc2]
 == Examples
 
 In the example below, we get the latitude and longitude for Paris, France
@@ -250,3 +243,9 @@ YAML::
             uri: geocoder:address:current
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -32,7 +32,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
-[summary="azure-storage-datalake:accountName/fileSystemName; no deeper path, use directoryName and fileName; tables of options and headers",summary-hash=09f0b0cc]
+[summary="azure-storage-datalake:accountName/fileSystemName; no deeper path, use directoryName and fileName; tables of options and headers",summary-hash=8888ea6f]
 == Uri Format
 
 [source,text]
@@ -47,13 +47,6 @@ The path has no segments after `fileSystemName`: set the directory and file with
 options. A URI such as `azure-storage-datalake:account/filesystem/folder/file.txt` fails at startup.
 
 You can append query options to the URI in the following format: `?option1=value&option2=value&...`
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="credentialType SHARED_KEY_CREDENTIAL, CLIENT_SECRET (default), SERVICE_CLIENT_INSTANCE, AZURE_IDENTITY, AZURE_SAS and the options each needs",summary-hash=5e0833b5]
@@ -823,7 +816,7 @@ YAML::
 ----
 ====
 
-[summary="Running the unit and integration tests with mvn verify and azure.storage.account.name and key, or mvn test only",summary-hash=eafd313f]
+[summary="Running the unit and integration tests with mvn verify and azure.storage.account.name and key, or mvn test only",summary-hash=9f8985a2]
 === Testing
 
 Please run all the unit tests and integration tests while making changes to the component as changes or version upgrades can break things.
@@ -842,3 +835,8 @@ You can also skip the integration test and run only basic unit test by using the
 mvn test
 ----
 
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

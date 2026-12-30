@@ -19,13 +19,6 @@ provides a producer to execute Kubernetes Replication controller operations and 
 consume events related to Replication Controller (RC) objects.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
 [summary="Producer operations supported by the kubernetes-replication-controllers endpoint",summary-hash=e3b0c442]
 == Usage
 
@@ -106,7 +99,7 @@ from("direct:listByLabels")
 
 This operation returns a list of RCs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
 
-[summary="Watch events of all ReplicationControllers in Java, XML, YAML; narrow with labelKey and labelValue, namespace, resourceName",summary-hash=410e7d62]
+[summary="Watch events of all ReplicationControllers in Java, XML, YAML; narrow with labelKey and labelValue, namespace, resourceName",summary-hash=05844770]
 === Kubernetes Replication Controllers Consumer Example
 
 [tabs]
@@ -152,3 +145,9 @@ You can narrow the scope of the consumer using the following query parameter com
 - `namespace` - Watch all Replication Controllers in the specified namespace.
 - `namespace` + `resourceName` - Watch the Replication Controller with the specified name in the given namespace.
 - `namespace` + `labelKey` + `labelValue` - Watch Replication Controllers with the specified label in the given namespace.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

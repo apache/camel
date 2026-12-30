@@ -29,19 +29,13 @@ for this component:
 </dependency>
 ----
 
-[summary="The alibaba-ots:operation URI format; the tables of component options, endpoint options and headers",summary-hash=eb34c441]
+[summary="The alibaba-ots:operation URI format; the tables of component options, endpoint options and headers",summary-hash=8e52b55b]
 == URI format
 
 [source]
 ----
 alibaba-ots:operation[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Operations of the producer and an example route that inserts a row and lists tables",summary-hash=e3b0c442]
 == Usage
@@ -95,7 +89,13 @@ The `listTables` operation needs no message body, so it needs no Java code. In Y
             message: "Tables: ${body}"
 ----
 
-[summary="Points to the unit tests of the camel-alibaba-ots module for more examples",summary-hash=d390af83]
+[summary="Points to the unit tests of the camel-alibaba-ots module for more examples",summary-hash=b06aaea9]
 == Examples
 
 For more examples, see the unit tests in the `camel-alibaba-ots` module.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

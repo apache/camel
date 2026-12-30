@@ -125,7 +125,7 @@ Actions), or service account impersonation, is not exposed as an endpoint option
 components.
 
 
-[summary="The google-functions://functionName form with project, location, operation, serviceAccountKey; Java, XML, YAML; the options and headers tables",summary-hash=2e63357c]
+[summary="The google-functions://functionName form with project, location, operation, serviceAccountKey; Java, XML, YAML; the options and headers tables",summary-hash=19100e38]
 == URI Format
 
 ----
@@ -174,13 +174,6 @@ YAML::
               serviceAccountKey: file:/home/user/Downloads/my-key.json
 ----
 ====
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="The producer operations, a custom client instance, and examples of every operation",summary-hash=e3b0c442]
@@ -242,7 +235,7 @@ YAML::
 ----
 ====
 
-[summary="Each operation in Java, XML, YAML; callFunction body to JSON, InvalidPayloadException, CamelGoogleCloudFunctionsResponseObject; createFunction headers",summary-hash=9bca5756]
+[summary="Each operation in Java, XML, YAML; callFunction body to JSON, InvalidPayloadException, CamelGoogleCloudFunctionsResponseObject; createFunction headers",summary-hash=23a743ee]
 === Google Functions Producer Operation examples
 
 - `ListFunctions`: This operation invokes the Google Functions client and gets the list of cloud Functions
@@ -637,3 +630,9 @@ YAML::
             uri: mock:result
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

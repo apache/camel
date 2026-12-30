@@ -15,7 +15,7 @@
 
 The Bean component binds beans to Camel message exchanges.
 
-[summary="bean:beanName URI, where beanName looks up the bean in the Registry; the tables of options and headers",summary-hash=273c578d]
+[summary="bean:beanName URI, where beanName looks up the bean in the Registry; the tables of options and headers",summary-hash=58425234]
 == URI format
 
 ----
@@ -23,12 +23,6 @@ bean:beanName[?options]
 ----
 
 Where `beanName` can be any string used to look up the bean in the Registry
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer only; call a POJO by class name in Java, XML and YAML; injector needs a no-arg constructor; constructor args via a declared bean",summary-hash=500acc14]
 == Examples
@@ -146,7 +140,7 @@ from("direct:start")
     .bean((ExampleInterface) () -> ""))
 ----
 
-[summary="Bean Binding chooses the method when no method parameter is given and builds parameters from the message; Bean Language",summary-hash=d5d7f75b]
+[summary="Bean Binding chooses the method when no method parameter is given and builds parameters from the message; Bean Language",summary-hash=eaa74b18]
 == Bean Binding
 
 The xref:manual::bean-binding.adoc[Bean Binding] mechanism defines how methods to be invoked are chosen (if they are not specified
@@ -154,3 +148,9 @@ explicitly through the *method* parameter) and how parameter values are construc
 These are used throughout all the various xref:manual::bean-integration.adoc[Bean Integration] mechanisms in Camel.
 
 See also related xref:languages:bean-language.adoc[Bean Language].
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -71,7 +71,7 @@ Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
-[summary="google-bigquery-sql://project-id:query, queries from classpath: or file, component projectId default; the tables of options and headers",summary-hash=caa2706a]
+[summary="google-bigquery-sql://project-id:query, queries from classpath: or file, component projectId default; the tables of options and headers",summary-hash=4f3afbfb]
 == URI Format
 
 ----
@@ -96,12 +96,6 @@ google-bigquery-sql://project-17248459:classpath:delete.sql
 The `projectId` option of the component is the default of the endpoints that leave it empty in the URI: with it set on
 the component, `google-bigquery-sql::classpath:delete.sql` runs the query in that project.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Body is empty or a map of query parameters; @name values from headers or the body map; YAML example deleting a row by id",summary-hash=57aea663]
 == Producer Endpoints
@@ -233,7 +227,7 @@ Returns an `Iterator<Map<String, Object>>` for memory-efficient streaming of lar
 * One-time sequential processing of rows
 * When using Split EIP in streaming mode
 
-[summary="BigQuery types to Java: scalars such as INT64, BOOL, BYTES, TIMESTAMP as String; STRUCT as Map, ARRAY as List, RANGE as Map",summary-hash=7ae907a0]
+[summary="BigQuery types to Java: scalars such as INT64, BOOL, BYTES, TIMESTAMP as String; STRUCT as Map, ARRAY as List, RANGE as Map",summary-hash=43d89f83]
 == Data Type Mapping
 
 BigQuery result types are mapped to Java types. The values of the scalar types are the text
@@ -291,3 +285,9 @@ BigQuery returns for them, as a `String`: convert them where you need a number o
 |null
 |
 |===
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

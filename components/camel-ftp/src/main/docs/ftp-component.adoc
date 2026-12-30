@@ -32,7 +32,7 @@ for this component:
 ----
 
 
-[summary="ftp, sftp and ftps URIs; directory relative to the login directory, default ports, anonymous login, autoCreate; options and headers",summary-hash=4cfaed8f]
+[summary="ftp, sftp and ftps URIs; directory relative to the login directory, default ports, anonymous login, autoCreate; options and headers",summary-hash=319ccd22]
 == URI format
 
 ----
@@ -78,12 +78,6 @@ FTPS, also known as FTP Secure, is an extension to FTP that adds
 support for the Transport Layer Security (TLS) and the Secure Sockets
 Layer (SSL) cryptographic protocols.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="FTP, FTPS and SFTP details: TLS trust, concurrency, timeouts, read locks, local work directory, stepwise, filtering, single files",summary-hash=e3b0c442]
 == Usage
@@ -1279,9 +1273,15 @@ ftp://someoneelse@someotherftpserver.co.uk:12049/reports/2008/password=secret&bi
 ftp://publicftpserver.com/download
 ----
 
-[summary="The FTP component extends the File component; more samples on the File page",summary-hash=453955da]
+[summary="The FTP component extends the File component; more samples on the File page",summary-hash=3ca3bf0d]
 == More information
 
 This component is an extension of the xref:file-component.adoc[File component].
 
 You can find additional samples and details on the File component page.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

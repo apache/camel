@@ -26,18 +26,12 @@ for this component:
     </dependency>
 ----
 
-[summary="consul://domain URI; the tables of component options, endpoint options and headers",summary-hash=57379f83]
+[summary="consul://domain URI; the tables of component options, endpoint options and headers",summary-hash=d7ebb353]
 == URI format
 
 ----
 consul://domain?[options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Which Consul APIs the apiEndpoint addresses and how the aclToken is sent",summary-hash=e3b0c442]
 == Usage
@@ -181,7 +175,7 @@ property (which the consumers set to the received key) before the producer, such
 The client connects to the Consul agent at `http://localhost:8500`, unless you set the `url` option,
 for example with `camel.component.consul.url` in `application.properties`.
 
-[summary="ServiceRegistrationRoutePolicy registers routes as Consul services, with SERVICE_META_ID and SERVICE_META_NAME route properties (Java)",summary-hash=d7d9044d]
+[summary="ServiceRegistrationRoutePolicy registers routes as Consul services, with SERVICE_META_ID and SERVICE_META_NAME route properties (Java)",summary-hash=7872a7b3]
 == Registering Camel Routes with Consul
 
 You can employ a `ServiceRegistrationRoutePolicy` to register Camel routes as services with Consul automatically.
@@ -195,3 +189,9 @@ from("jetty:http://0.0.0.0:8080/service/endpoint").routeId("foo-1")
     .routePolicy(new ServiceRegistrationRoutePolicy())
 ...
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

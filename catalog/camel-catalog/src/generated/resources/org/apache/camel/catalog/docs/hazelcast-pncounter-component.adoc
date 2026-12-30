@@ -20,13 +20,6 @@ A PN Counter is a Conflict-free Replicated Data Type (CRDT) that provides a dist
 This component is not a direct replacement for the hazelcast-atomicvalue component that is available in Camel 2.7 -> 4.19, but it does replicate most of the functionality (get / increment / decrement / getAndAdd / destroy) apart from the compare method.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
 [summary="Producer operations get, increment, decrement, getAndAdd and destroy; a CRDT with eventual consistency, no compareAndSet or set",summary-hash=cbe68653]
 == PN Counter producer - to("hazelcast-pncounter:foo")
 
@@ -232,7 +225,7 @@ Provide the delta value in the message body (e.g., 5 to add 5 to the counter):
 
 The previous value (before the add) will be returned in the message body. Without a numeric body the producer fails.
 
-[summary="destroy with the CamelHazelcastOperationType header in Java, XML and YAML; destroys the PN Counter instance",summary-hash=bf793fea]
+[summary="destroy with the CamelHazelcastOperationType header in Java, XML and YAML; destroys the PN Counter instance",summary-hash=6afb4e26]
 === Example for *destroy*:
 
 [tabs]
@@ -279,3 +272,9 @@ YAML::
 
 Destroys the PN Counter instance:
 `template.sendBody("direct:destroy", null);`
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

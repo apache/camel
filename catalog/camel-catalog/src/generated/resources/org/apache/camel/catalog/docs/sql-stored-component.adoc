@@ -33,7 +33,7 @@ for this component:
 </dependency>
 ----
 
-[summary="sql-stored:template with the procedure name and IN, INOUT, OUT arguments, or a template file via classpath:; tables of options and headers",summary-hash=212581c8]
+[summary="sql-stored:template with the procedure name and IN, INOUT, OUT arguments, or a template file via classpath:; tables of options and headers",summary-hash=d70ba0ad]
 == URI format
 
 The SQL component uses the following endpoint URI notation:
@@ -64,13 +64,6 @@ SUBNUMBERS(
   OUT INTEGER out2
 )
 ----
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Template syntax with IN, OUT and INOUT parameters, query timeout, batch mode, and the Spring Boot starter",summary-hash=e3b0c442]
@@ -285,7 +278,7 @@ To use this feature, add the following dependencies to your spring boot pom.xml 
 
 You should also include the specific database driver, if needed.
 
-[summary="SecretRotationAware evicts pool connections on any context reload: HikariCP softEvictConnections, Agroal flush; credentials not updated",summary-hash=30c4aa14]
+[summary="SecretRotationAware evicts pool connections on any context reload: HikariCP softEvictConnections, Agroal flush; credentials not updated",summary-hash=00a75de2]
 == Secret Rotation
 
 The SQL Stored component implements `SecretRotationAware`. When a secret rotation event is triggered
@@ -321,3 +314,9 @@ the pool will re-open connections using the _old_ credentials.
 This feature works out of the box only with pools that resolve credentials dynamically,
 such as `HikariCredentialsProvider` (HikariCP 7.0 or later), the AWS JDBC wrapper secrets plugin,
 or a custom `DataSource` that fetches credentials from a vault at connect time.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -40,7 +40,7 @@ for this component:
 </dependency>
 ----
 
-[summary="netty:tcp:// and netty:udp:// URIs; host is the server for a producer, the listen address (0.0.0.0) for a consumer; options tables",summary-hash=6e239ebb]
+[summary="netty:tcp:// and netty:udp:// URIs; host is the server for a producer, the listen address (0.0.0.0) for a consumer; options tables",summary-hash=54db8181]
 == URI format
 
 The URI scheme for a netty component is as follows
@@ -62,13 +62,6 @@ UDP.
 For a producer, the host is the server to connect to. For a consumer, the host is the address that the server
 listens on. With `localhost` (or `127.0.0.1`) only clients on the same machine can connect. Use `0.0.0.0` to
 listen on all network interfaces, or the address of one interface.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Registry options, producer and consumer behavior, framing, codecs, closing channels, custom pipelines, thread pools, correlation, native transport",summary-hash=e3b0c442]
 == Usage
@@ -850,7 +843,7 @@ The option applies to the client side only. On a consumer that acts as a server 
 support host name verification on that side of a handshake: asked to do it anyway, it rejects the client certificate
 with `Endpoint Identification Algorithm HTTPS is not supported on the server side`.
 
-[summary="ssl=true with sslContextParameters or passphrase, keyStoreResource, trustStoreResource; CamelNettySSLSession, needClientAuth, sslClientCertHeaders",summary-hash=0aaf4684]
+[summary="ssl=true with sslContextParameters or passphrase, keyStoreResource, trustStoreResource; CamelNettySSLSession, needClientAuth, sslClientCertHeaders",summary-hash=8feba95e]
 === An SSL/TCP-based Netty consumer endpoint using Request-Reply communication
 
 [[Netty-UsingtheJSSEConfigurationUtility]]
@@ -944,3 +937,9 @@ enriches the Camel Message with headers having
 details about the client certificate. For example, the subject name is
 readily available in the header `CamelNettySSLClientCertSubjectName`.
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

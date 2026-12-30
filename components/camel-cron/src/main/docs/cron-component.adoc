@@ -42,13 +42,7 @@ for this component:
 Additional libraries may be needed to plug a specific implementation.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-[summary="cron:tab?schedule= example in Java, XML and YAML; parts of the expression, 5 to 7 fields; quartz vs spring day-of-week and year rules",summary-hash=30ec084a]
+[summary="cron:tab?schedule= example in Java, XML and YAML; parts of the expression, 5 to 7 fields; quartz vs spring day-of-week and year rules",summary-hash=84b85a54]
 == Usage
 
 The component can be used to trigger events at specified times, as in the following example:
@@ -121,3 +115,9 @@ Other valid examples of schedule expressions are:
 
 - `+0/2 * * * ?+` (Five parts, an event every two minutes)
 - `+0 0/2 * * * MON-FRI 2030+` (Seven parts, an event every two minutes only in the year 2030)
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

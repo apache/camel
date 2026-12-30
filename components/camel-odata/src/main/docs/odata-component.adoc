@@ -35,7 +35,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 [summary="The odata URI with the base URL of the entity set, its options and headers tables, and Authorization header notes",summary-hash=e3b0c442]
 == URI Format
 
-[summary="httpUri is the base URL of the OData entity set; query options on the URI, endpoint or headers; options tables; untrusted Authorization header",summary-hash=d9d82178]
+[summary="httpUri is the base URL of the OData entity set; query options on the URI, endpoint or headers; options tables; untrusted Authorization header",summary-hash=4c5cfef2]
 === odata:httpUri
 
 Where `httpUri` is the base URL of the OData entity set or resource.
@@ -53,12 +53,6 @@ The URI can also contain endpoint options as query parameters.
 The OData query options can alternatively be configured on the endpoint or supplied dynamically using message headers.
 
 The component uses Camel HTTP for the underlying HTTP transport.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [NOTE]
 ====
@@ -880,7 +874,7 @@ YAML::
 
 The component sends an HTTP `DELETE` request for the specified entity.
 
-[summary="Producer only; no $batch operation; OData V4 JSON representations only",summary-hash=884021bc]
+[summary="Producer only; no $batch operation; OData V4 JSON representations only",summary-hash=3cfb1dfe]
 == Limitations
 
 The component currently supports producer operations only.
@@ -888,3 +882,9 @@ The component currently supports producer operations only.
 The `$batch` operation is not currently supported.
 
 The component supports OData V4 JSON representations only.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

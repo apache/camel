@@ -41,7 +41,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="activemq6:[queue:|topic:]destinationName URI, queue by default; the tables of options and headers",summary-hash=01473d11]
+[summary="activemq6:[queue:|topic:]destinationName URI, queue by default; the tables of options and headers",summary-hash=b2bda678]
 == URI format
 
 --------------------------------------------
@@ -55,12 +55,6 @@ connect to the queue, `foo` use:
 -----------
 activemq6:foo
 -----------
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer and consumer examples; they need a connectionFactory on the component",summary-hash=be461602]
 == Examples
@@ -174,7 +168,7 @@ with its own `clientId` (for example for a durable subscription) a `connectionFa
 consumer cannot connect and keeps retrying. `useSingleConnection=true` cannot be combined with a `clientId`: the shared
 connection of the Spring `SingleConnectionFactory` refuses to set a client id.
 
-[summary="camel-activemq6-starter with spring-boot-starter-activemq: autowired ConnectionFactory, spring.activemq.* credentials, not username/password",summary-hash=c5a75625]
+[summary="camel-activemq6-starter with spring-boot-starter-activemq: autowired ConnectionFactory, spring.activemq.* credentials, not username/password",summary-hash=6a2a6120]
 == Spring Boot
 
 With Spring Boot, use the `camel-activemq6-starter`. When the application also uses `spring-boot-starter-activemq`,
@@ -196,3 +190,9 @@ The component does not autowire a connection factory when a `transactionManager`
 than one `ConnectionFactory`. Then set it with `camel.component.activemq6.connection-factory = #bean:myConnectionFactory`.
 Without `spring-boot-starter-activemq`, the component creates its own connection factory from
 `camel.component.activemq6.broker-url`.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

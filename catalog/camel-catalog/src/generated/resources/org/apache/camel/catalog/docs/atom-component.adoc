@@ -31,7 +31,7 @@ for this component:
 </dependency>
 ----
 
-[summary="The atom://atomUri form, where atomUri is the feed to poll; the tables of options and headers",summary-hash=720509f2]
+[summary="The atom://atomUri form, where atomUri is the feed to poll; the tables of options and headers",summary-hash=bf322dfe]
 == URI format
 
 ----
@@ -39,13 +39,6 @@ atom://atomUri[?options]
 ----
 
 Where *atomUri* is the URI to the Atom feed to poll.
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="splitEntries=true sets one rssreader Item as body, false a List of Item; the CamelAtomFeed header holds all entries, disabled by feedHeader",summary-hash=d837b546]
@@ -202,7 +195,7 @@ a MemoryIdempotentRepository, but the repository can be changes to any subclass 
 [summary="A consumer example polling a blog feed into a SEDA queue, in Java, XML and YAML",summary-hash=e3b0c442]
 == Examples
 
-[summary="Polls a blog Atom feed and sends the entries to seda:feeds, in Java, XML and YAML",summary-hash=a64acb05]
+[summary="Polls a blog Atom feed and sends the entries to seda:feeds, in Java, XML and YAML",summary-hash=5a08e925]
 === Consumer Example
 
 In this sample, we poll James Strachan's blog.
@@ -243,3 +236,9 @@ In this sample, we want to filter only good blogs we like to a SEDA
 queue.
 The sample also shows how to set up Camel standalone, not running
 in any Container or using Spring.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

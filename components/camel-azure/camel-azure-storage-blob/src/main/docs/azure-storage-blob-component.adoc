@@ -36,7 +36,7 @@ for this component:
 ----
 
 
-[summary="accountName/containerName URI, blobName option (no path after container); options tables; auth: serviceClient, credentialType AZURE_IDENTITY, SAS",summary-hash=f6f65940]
+[summary="accountName/containerName URI, blobName option (no path after container); options tables; auth: serviceClient, credentialType AZURE_IDENTITY, SAS",summary-hash=303154c6]
 == URI Format
 
 [source,text]
@@ -54,12 +54,6 @@ In the case of a producer, it depends on the operation that is being requested, 
 The blob will be created if it does not already exist.
 You can append query options to the URI in the following format, `?options=value&option2=value&...`
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 *Required information options:*
 
@@ -255,7 +249,7 @@ For more details on specific features, see:
 * xref:others:azure-storage-blob-operations.adoc[Producer Operations] - All producer operation examples, blob snapshots/versions, and SAS token generation
 * xref:others:azure-storage-blob-consumer.adoc[Consumer Examples] - Consumer patterns including delete after read and move after read
 
-[summary="Running the Testcontainers integration tests with mvn verify -DaccountName -DaccessKey -DcredentialType=SHARED_ACCOUNT_KEY",summary-hash=a41f7843]
+[summary="Running the Testcontainers integration tests with mvn verify -DaccountName -DaccessKey -DcredentialType=SHARED_ACCOUNT_KEY",summary-hash=facbd27e]
 == Important Development Notes
 
 All integration tests use https://www.testcontainers.org/[Testcontainers] and run by default.
@@ -270,3 +264,9 @@ mvn verify -DaccountName=myacc -DaccessKey=mykey -DcredentialType=SHARED_ACCOUNT
 ----
 
 Whereby `accountName` is your Azure account name and `accessKey` is the access key being generated from Azure portal.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

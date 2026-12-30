@@ -28,18 +28,12 @@ for this component.
 </dependency>
 ----
 
-[summary="kafka:topic syntax; the options and headers tables, links to Kafka consumer and producer configs; CamelKafkaOverrideTopic for a dynamic topic",summary-hash=e14a6407]
+[summary="kafka:topic syntax; the options and headers tables, links to Kafka consumer and producer configs; CamelKafkaOverrideTopic for a dynamic topic",summary-hash=33b8e760]
 == URI format
 
 ----
 kafka:topic[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 For more information about Producer/Consumer configuration:
 
@@ -840,7 +834,7 @@ YAML::
 ----
 ====
 
-[summary="Minimal producer route setting the CamelKafkaKey header, in Java, XML and YAML",summary-hash=aaf94197]
+[summary="Minimal producer route setting the CamelKafkaKey header, in Java, XML and YAML",summary-hash=ec7a1ebb]
 === Producing messages to Kafka
 
 Here is the minimal route you need to produce messages to Kafka.
@@ -894,3 +888,9 @@ YAML::
 ====
 
 TIP: The header name is `CamelKafkaKey`.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

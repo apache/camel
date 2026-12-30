@@ -36,7 +36,7 @@ This will then set up a properly configured xref:mock-component.adoc[Mock]
 endpoint, which is only valid if the received messages match the number
 of expected messages and their message payloads are equal.
 
-[summary="dataset-test URI takes another endpoint URI that the expected message bodies are pulled from before the test; options and headers tables",summary-hash=7f6458d0]
+[summary="dataset-test URI takes another endpoint URI that the expected message bodies are pulled from before the test; options and headers tables",summary-hash=4c40b8a3]
 == URI format
 
 ----
@@ -48,14 +48,7 @@ Component URI that the expected message bodies are
 pulled from before starting the test.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
-[summary="Route to dataset-test:file://data/expectedOutput?noop=true in Java, XML and YAML; MockEndpoint.assertIsSatisfied does the assertions",summary-hash=152116ff]
+[summary="Route to dataset-test:file://data/expectedOutput?noop=true in Java, XML and YAML; MockEndpoint.assertIsSatisfied does the assertions",summary-hash=ac23bead]
 == Example
 
 For example, you could write a test case as follows:
@@ -101,3 +94,9 @@ method], your test case will perform the necessary assertions.
 
 To see how you can set other expectations on the test endpoint, see the
 xref:mock-component.adoc[Mock] component.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

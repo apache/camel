@@ -33,7 +33,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="clickhouse://database.table URI; shared Client bean or serverUrl, username, password, ssl; component-level settings; options and headers tables",summary-hash=9ac249fa]
+[summary="clickhouse://database.table URI; shared Client bean or serverUrl, username, password, ssl; component-level settings; options and headers tables",summary-hash=fa45a358]
 == URI format
 
 -------------------------------
@@ -44,12 +44,6 @@ The producer can either use a shared `com.clickhouse.client.api.Client` bean (au
 its own client from the `serverUrl`, `username`, `password` and `ssl` options. Connection settings can also be
 configured once on the **component** (for example `camel.component.clickhouse.serverUrl`) and inherited by every
 endpoint, so they do not need to be repeated in each URI.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer-only insert, query and ping via operation or CamelClickHouseOperation; body types, batchSize, format, WrittenRows, ReadRows, PingOk headers",summary-hash=168f4d09]
 == Operations
@@ -212,7 +206,7 @@ YAML::
 ----
 ====
 
-[summary="Timer route with operation=ping and a choice on the CamelClickHousePingOk header to mark healthy or alert; Java and YAML",summary-hash=0704d724]
+[summary="Timer route with operation=ping and a choice on the CamelClickHousePingOk header to mark healthy or alert; Java and YAML",summary-hash=75c0e50b]
 === Health check
 
 Verify connectivity to the ClickHouse server:
@@ -261,3 +255,9 @@ YAML::
                     uri: direct:alertOps
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

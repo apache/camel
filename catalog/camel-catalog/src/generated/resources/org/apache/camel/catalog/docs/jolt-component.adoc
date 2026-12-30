@@ -30,7 +30,7 @@ their `pom.xml` for this component:
 ------------------------------------------------------------
 
 
-[summary="jolt:resourceUri with a classpath spec or a full remote URL such as file://; the tables of options and headers",summary-hash=14d2fa43]
+[summary="jolt:resourceUri with a classpath spec or a full remote URL such as file://; the tables of options and headers",summary-hash=a948e1c4]
 == URI format
 
 --------------------------
@@ -41,12 +41,6 @@ Where `resourceUri` is the classpath-local URI of the specification to
 invoke; or the complete URL of the remote specification
 (e.g.: `\file://folder/myspec.json`).
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Which body types the Hydrated and JsonString inputType accept, and the outputType of the transform result",summary-hash=e3b0c442]
 == Usage
@@ -71,7 +65,7 @@ With `inputType=JsonString`, the body is always parsed as JSON, and a Jackson `J
 
 The output is hydrated JSON (a `Map` or a `List`) by default; set `outputType=JsonString` to get a JSON `String`.
 
-[summary="jolt with inputType and outputType JsonString, a file spec with contentCache, and CamelJoltResourceUri with allowTemplateFromHeader; Java, XML, YAML",summary-hash=2b5a34f4]
+[summary="jolt with inputType and outputType JsonString, a file spec with contentCache, and CamelJoltResourceUri with allowTemplateFromHeader; Java, XML, YAML",summary-hash=998fc9c8]
 == Examples
 
 For example, you could use something like
@@ -203,3 +197,9 @@ YAML::
               allowTemplateFromHeader: true
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

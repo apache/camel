@@ -27,19 +27,13 @@ for this component:
 </dependency>
 ----
 
-[summary="The splunk-hec:splunkURL URI with options; the tables of options and headers",summary-hash=1fc99bfb]
+[summary="The splunk-hec:splunkURL URI with options; the tables of options and headers",summary-hash=b9d7bb23]
 == URI format
 
 ----
 splunk-hec:[splunkURL]?[options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="What the Splunk HEC producer accepts as the message body",summary-hash=e3b0c442]
 == Usage
@@ -61,7 +55,7 @@ The Splunk HEC endpoint may be used to stream data to Splunk for ingestion.
 
 It is meant for high-volume ingestion of machine data.
 
-[summary="Default index time is arrival at Splunk; override with the CamelSplunkHECIndexTime header or the time option via toD; Java, XML, YAML",summary-hash=df32552b]
+[summary="Default index time is arrival at Splunk; override with the CamelSplunkHECIndexTime header or the time option via toD; Java, XML, YAML",summary-hash=42dab338]
 === Configuring the index time
 
 By default, the index time for an event is when the event makes it to the Splunk
@@ -146,3 +140,9 @@ YAML::
             uri: "splunk-hec://localhost:8080?token=token&time=${headers[kafka.HEADERS].lastKey('TIME')}"
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

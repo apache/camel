@@ -29,7 +29,7 @@ Maven users will need to add the following dependency to their `pom.xml`:
 </dependency>
 ----
 
-[summary="spring-ai-image:imageId URI, where imageId is any string identifying the endpoint; the tables of options and headers",summary-hash=04d29dc5]
+[summary="spring-ai-image:imageId URI, where imageId is any string identifying the endpoint; the tables of options and headers",summary-hash=74e054e2]
 == URI format
 
 ----
@@ -37,12 +37,6 @@ spring-ai-image:imageId[?options]
 ----
 
 Where *imageId* can be any string to uniquely identify the endpoint.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="ImageModel setup, prompts, image options, saving to files, Ollama, multiple images and type converters",summary-hash=e3b0c442]
 == Usage
@@ -286,8 +280,14 @@ The component registers automatic type converters for `Image` objects:
 | `Image` | `String` | Returns base64 string or URL
 |===
 
-[summary="Links to the Spring AI Image API reference and the Spring AI Chat component",summary-hash=7de597f4]
+[summary="Links to the Spring AI Image API reference and the Spring AI Chat component",summary-hash=94e5e863]
 == See Also
 
 * https://docs.spring.io/spring-ai/reference/api/image.html[Spring AI Image API]
 * xref:spring-ai-chat-component.adoc[Spring AI Chat Component]
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -20,7 +20,7 @@ xref:mail-component.adoc[SMTP] or xref:http-component.adoc[Http] endpoint.
 Add *stub:*
 in front of any endpoint URI to stub out the endpoint.
 
-[summary="stub: in front of any URI with any query parameters; the tables of options and headers",summary-hash=4318055f]
+[summary="stub: in front of any URI with any query parameters; the tables of options and headers",summary-hash=adc762a9]
 == URI format
 
 ----
@@ -29,12 +29,6 @@ stub:someUri
 
 Where *`someUri`* can be any URI with any query parameters.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Stub creates Seda endpoints but ignores the query parameters that Seda would validate, to stub out endpoints quickly",summary-hash=28c83604]
 == Usage
@@ -81,7 +75,7 @@ and the memory it uses stays bounded.
 When a route consumes from the stub endpoint, the messages are queued as with xref:seda-component.adoc[Seda],
 and the `size`, `blockWhenFull` and `discardWhenFull` options apply as usual.
 
-[summary="Stubbed smtp and http URIs; YAML routes sending to a stub smtp endpoint and another route logging what would have been sent",summary-hash=bd387522]
+[summary="Stubbed smtp and http URIs; YAML routes sending to a stub smtp endpoint and another route logging what would have been sent",summary-hash=ab4cfe25]
 == Examples
 
 Here are a few samples of stubbing endpoint uris
@@ -117,3 +111,9 @@ The query parameters do not matter: `stub:smtp://somehost.foo.com` is the same q
         - log:
             message: "Stubbed mail: ${body}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

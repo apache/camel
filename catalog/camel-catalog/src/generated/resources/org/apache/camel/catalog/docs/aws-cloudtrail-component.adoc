@@ -23,7 +23,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon CloudTrail. More information is available
 at https://aws.amazon.com/cloudtrail/[AWS CloudTrail]
 
-[summary="aws-cloudtrail://label URI with query options; tables of options and headers",summary-hash=2609b915]
+[summary="aws-cloudtrail://label URI with query options; tables of options and headers",summary-hash=933b30db]
 == URI Format
 
 -----------------------------------
@@ -34,12 +34,6 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&...`
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Credentials (static, default provider, profile) and what LookupEvents consumes, late events, a YAML example",summary-hash=e3b0c442]
 == Usage
@@ -93,7 +87,7 @@ themselves send at least one request every `delay` (5 seconds by default), and o
 events. Set `lookBackWindow=0` to disable the late-event lookup. A negative `lookBackWindow`,
 or a `lookBackInterval` of 0 or less while the late-event lookup is enabled, fails the start of the consumer.
 
-[summary="YAML route consuming S3 management events by eventSource and logging CamelAwsCloudTrailEventName and CamelAwsCloudTrailEventUsername",summary-hash=1d01b3f7]
+[summary="YAML route consuming S3 management events by eventSource and logging CamelAwsCloudTrailEventName and CamelAwsCloudTrailEventUsername",summary-hash=b7502752]
 === Example
 
 The following route consumes the management events of S3 and logs who did what:
@@ -112,3 +106,9 @@ The following route consumes the management events of S3 and logs who did what:
         - log:
             message: "${header.CamelAwsCloudTrailEventName} by ${header.CamelAwsCloudTrailEventUsername}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -29,7 +29,7 @@ Maven users will need the following dependency:
 </dependency>
 ----
 
-[summary="The ai-prompt URI names the prompt by the promptName identifier shown to MCP clients; the tables of options and headers",summary-hash=160a0357]
+[summary="The ai-prompt URI names the prompt by the promptName identifier shown to MCP clients; the tables of options and headers",summary-hash=7cbfa8ca]
 == URI format
 
 ----
@@ -37,12 +37,6 @@ ai-prompt:promptName[?options]
 ----
 
 The *promptName* is the stable identifier shown to MCP clients.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Arguments as headers via argument.NAME.description and .required, component and endpoint merge; String or List body as user and assistant messages",summary-hash=a1e3078a]
 == Usage
@@ -102,7 +96,7 @@ Missing required arguments are rejected before the route executes. Route excepti
 returned to remote MCP clients as a generic prompt execution error. The MCP server applies a per-prompt execution
 timeout; a timed-out route may continue running on its worker thread until it completes.
 
-[summary="Prompt injection from untrusted data; caller in CamelAiToolSecurityPrincipalName and Roles, CamelMcpSecurityPrincipal, OAuth properties",summary-hash=64c26130]
+[summary="Prompt injection from untrusted data; caller in CamelAiToolSecurityPrincipalName and Roles, CamelMcpSecurityPrincipal, OAuth properties",summary-hash=3d1b5c9d]
 == Security
 
 The messages returned by a prompt route are sent to the MCP client and placed in the model's
@@ -122,3 +116,9 @@ exception to refuse; the client then receives a generic prompt error.
 Take the caller from these properties only, never from the arguments, which are headers set by the
 client. Without an authenticated caller, as over stdio, the properties are not set. The prompt has no
 `allowedRoles` or `authorizationPolicy` option.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

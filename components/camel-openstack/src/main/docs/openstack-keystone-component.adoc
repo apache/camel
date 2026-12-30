@@ -37,19 +37,13 @@ Maven users will need to add the following dependency to their `pom.xml`.
 where `${camel-version`} must be replaced by the actual version of Camel.
 
 
-[summary="openstack-keystone://hosturl with options; the tables of options and headers",summary-hash=7791f531]
+[summary="openstack-keystone://hosturl with options; the tables of options and headers",summary-hash=2f603b21]
 == URI Format
 
 ----------------------------
 openstack-keystone://hosturl[?options]
 ----------------------------
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer operations per Keystone subsystem: domains, groups, projects, regions, users; and a YAML example",summary-hash=cf56469d]
 == Usage
@@ -172,7 +166,7 @@ If you need more precise region settings, you can create a new object of the typ
 
 If you need more precise user settings, you can create a new object of the type `org.openstack4j.model.identity.v3.User` and send in the message body.
 
-[summary="YAML route listing projects: subsystem=projects, operation=getAll, username, password and project as property placeholders",summary-hash=b6a38174]
+[summary="YAML route listing projects: subsystem=projects, operation=getAll, username, password and project as property placeholders",summary-hash=964e1c0e]
 === Example
 
 The following route lists the projects.
@@ -195,3 +189,9 @@ The endpoint is the address of the identity service (Keystone), and the credenti
         - log:
             message: "Found ${body.size()} projects"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

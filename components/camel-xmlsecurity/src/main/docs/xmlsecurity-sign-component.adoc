@@ -49,12 +49,6 @@ for this component:
 ----
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [summary="Enveloped, enveloping and detached signatures: the generated Signature structures with Reference, Transform, KeyInfo and Object elements",summary-hash=f3b8a449]
 == XML Signature Wrapping Modes
 
@@ -638,7 +632,7 @@ from("direct:xades").to("xmlsecurity-sign://xades?keyAccessor=#keyAccessorDefaul
 </bean>
 ----
 
-[summary="No XAdES-T, XAdES-C or verifier; no QualifyingPropertiesReference, CounterSignature, timestamps; one DataObjectFormat and CommitmentTypeIndication",summary-hash=2307ebb7]
+[summary="No XAdES-T, XAdES-C or verifier; no QualifyingPropertiesReference, CounterSignature, timestamps; one DataObjectFormat and CommitmentTypeIndication",summary-hash=a3feb58d]
 === Limitations with regard to XAdES version 1.4.2
 
 * No support for signature form XAdES-T and XAdES-C
@@ -663,3 +657,9 @@ the XML signer endpoint).
 `CommitmentTypeIndication` element is not supported.
 * The `AllDataObjectsTimeStamp` element is not supported
 * The `IndividualDataObjectsTimeStamp` element is not supported
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

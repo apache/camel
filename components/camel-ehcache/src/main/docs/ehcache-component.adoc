@@ -31,18 +31,12 @@ their `pom.xml` for this component:
 </dependency>
 ----
 
-[summary="The ehcache://cacheName form; the tables of component options, endpoint options and headers",summary-hash=20064a91]
+[summary="The ehcache://cacheName form; the tables of component options, endpoint options and headers",summary-hash=30c6e8a1]
 == URI format
 
 ----
 ehcache://cacheName[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Cache PUT and GET in routes, consumer events, and Ehcache based idempotent and aggregation repositories",summary-hash=e3b0c442]
 == Examples
@@ -165,7 +159,7 @@ from("direct:in")
 
  
 
-[summary="A test class using EhcacheAggregationRepository with setCacheManager and setCacheName in an aggregate route; Java only",summary-hash=de00edaf]
+[summary="A test class using EhcacheAggregationRepository with setCacheManager and setCacheName in an aggregate route; Java only",summary-hash=ccc2d167]
 === Ehcache based aggregation repository example:
 
 ._Java-only: full test class with aggregation repository configuration_
@@ -239,3 +233,9 @@ public class EhcacheAggregationRepositoryRoutesTest extends CamelTestSupport {
     }
 }
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

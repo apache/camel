@@ -28,19 +28,12 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="ssh:[username[:password]@]host[:port]; the tables of options and headers",summary-hash=d52167c1]
+[summary="ssh:[username[:password]@]host[:port]; the tables of options and headers",summary-hash=58f7c9f9]
 == URI format
 
 -----------------------------------------------
 ssh:[username[:password]@]host[:port][?options]
 -----------------------------------------------
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Producer use, authentication with keys or password, credentials from headers, known_hosts verification, post-quantum key exchange, dependencies",summary-hash=e3b0c442]
@@ -360,8 +353,14 @@ ssh://host:22?username=admin&kex=mlkem768x25519-sha256,sntrup761x25519-sha512,sn
 The equivalent option on the `sftp` component is `keyExchangeProtocols`.
 
 [[SSH-CertificateDependencies]]
-[summary="camel-ssh brings sshd-core and Bouncy Castle bcpg-jdk18on and bcpkix-jdk18on, so key-based authentication needs no other dependency",summary-hash=47055f2f]
+[summary="camel-ssh brings sshd-core and Bouncy Castle bcpg-jdk18on and bcpkix-jdk18on, so key-based authentication needs no other dependency",summary-hash=3f3f2452]
 === Certificate Dependencies
 
 `camel-ssh` brings `sshd-core` and Bouncy Castle (`bcpg-jdk18on` and `bcpkix-jdk18on`), which it uses to read the keys,
 so certificate-based authentication needs no other dependency.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

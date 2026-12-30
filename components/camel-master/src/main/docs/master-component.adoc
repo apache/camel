@@ -18,7 +18,7 @@ with automatic fail over if that JVM dies.
 This can be handy if you need to consume from some legacy back end that either doesn't support concurrent
 consumption or due to commercial or stability reasons, you can only have a single connection at any point in time.
 
-[summary="master:namespace:endpoint wraps any Camel endpoint to run it in master/slave mode; the tables of options and headers",summary-hash=b696b00f]
+[summary="master:namespace:endpoint wraps any Camel endpoint to run it in master/slave mode; the tables of options and headers",summary-hash=91022462]
 == URI format
 
 ----
@@ -27,12 +27,6 @@ master:namespace:endpoint[?options]
 
 Where endpoint is any Camel endpoint, you want to run in master/slave mode.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Starting the delegated consumer with retries, and prefixing an endpoint with master:someName: for leader election",summary-hash=e3b0c442]
 == Usage
@@ -169,7 +163,7 @@ camel.cluster.zookeeper.basePath = /camel/cluster
 camel.cluster.zookeeper.nodes    = myzk:2181
 ----
 
-[summary="ClusterService implementations: camel-consul, camel-file, camel-infinispan, camel-jgroups-raft, camel-kubernetes, camel-zookeeper",summary-hash=721d75d0]
+[summary="ClusterService implementations: camel-consul, camel-file, camel-infinispan, camel-jgroups-raft, camel-kubernetes, camel-zookeeper",summary-hash=2e53ebfb]
 == Implementations
 
 Camel provides the following ClusterService implementations:
@@ -180,3 +174,9 @@ Camel provides the following ClusterService implementations:
 - camel-jgroups-raft
 - camel-kubernetes
 - camel-zookeeper
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

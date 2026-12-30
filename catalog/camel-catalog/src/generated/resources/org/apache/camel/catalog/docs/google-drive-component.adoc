@@ -47,7 +47,7 @@ for this component:
 </dependency>
 ----
 
-[summary="google-drive:apiName/methodName URI; tables of options and headers; strip Camel headers from untrusted senders; credentials never taken from headers",summary-hash=77795447]
+[summary="google-drive:apiName/methodName URI; tables of options and headers; strip Camel headers from untrusted senders; credentials never taken from headers",summary-hash=8da39b40]
 == URI Format
 
 The GoogleDrive Component uses the following URI format:
@@ -56,12 +56,6 @@ The GoogleDrive Component uses the following URI format:
 google-drive:apiName/methodName[?options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [NOTE]
 ====
@@ -209,10 +203,14 @@ exchange.getMessage().getBody(com.google.api.services.drive.model.File.class).se
 The folder must exist. A folder is a file with the MIME type `application/vnd.google-apps.folder`, which you can
 create with `drive-files/create` as well.
 
-[summary="Link to the Google Drive API v3 reference for endpoints and options",summary-hash=d22b80e8]
+[summary="Link to the Google Drive API v3 reference for endpoints and options",summary-hash=b6f7bc67]
 == More Information
 
 For more information on the endpoints and options see API documentation
 at: https://developers.google.com/drive/api/reference/rest/v3[https://developers.google.com/drive/api/reference/rest/v3]
 
-
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

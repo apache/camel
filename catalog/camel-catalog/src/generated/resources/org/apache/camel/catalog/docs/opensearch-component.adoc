@@ -28,19 +28,13 @@ for this component:
 </dependency>
 ----
 
-[summary="The opensearch://clusterName URI; the tables of component options, endpoint options and headers",summary-hash=8826dc20]
+[summary="The opensearch://clusterName URI; the tables of component options, endpoint options and headers",summary-hash=c4796328]
 == URI format
 
 ----
 opensearch://clusterName[?options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Operations and their bodies, host addresses and basic auth, API keys, per-endpoint clients, documentClass for results",summary-hash=e3b0c442]
 == Usage
@@ -501,7 +495,7 @@ context.getRegistry().bind("myOpenSearchClient", customClient);
 The component will automatically pick up the `OpenSearchClient` from the registry via autowiring.
 When both a `RestClient` and an `OpenSearchClient` are available, the `OpenSearchClient` takes precedence.
 
-[summary="opensearch:application-json turns JsonpSerializable responses and lists of them into JSON with Content-Type application/json; YAML example",summary-hash=d24fa81c]
+[summary="opensearch:application-json turns JsonpSerializable responses and lists of them into JSON with Content-Type application/json; YAML example",summary-hash=7b4c0cb6]
 === JSON data type transformer
 
 The `opensearch:application-json` data type transformer converts OpenSearch Java client response payloads to
@@ -535,3 +529,9 @@ The transformer sets the `Content-Type` header to `application/json` when it con
         - log:
             message: "JSON result: ${body}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

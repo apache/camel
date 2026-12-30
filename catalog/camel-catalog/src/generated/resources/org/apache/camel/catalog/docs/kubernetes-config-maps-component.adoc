@@ -18,12 +18,6 @@ The Kubernetes ConfigMap component is one of xref:kubernetes-summary.adoc[Kubern
 provides a producer to execute Kubernetes ConfigMap operations and a consumer to consume events related to ConfigMap objects.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [summary="The ConfigMap operations supported by the producer",summary-hash=e3b0c442]
 == Usage
 
@@ -264,7 +258,7 @@ You can also provide a default value in case a key does not exist:
     <log message="I want {{configmap:myconfig/second:Heineken}}"/>
 ----
 
-[summary="camel.vault.kubernetescm.refreshEnabled, configmaps regex or list, context-reload-enabled; placeholder configmaps tracked; list and watch RBAC",summary-hash=5e9160bd]
+[summary="camel.vault.kubernetescm.refreshEnabled, configmaps regex or list, context-reload-enabled; placeholder configmaps tracked; list and watch RBAC",summary-hash=68704ca1]
 == Automatic Camel context reloading on Configmaps Refresh
 
 Being able to reload Camel context on a Configmap Refresh could be done by specifying the following properties: 
@@ -286,3 +280,9 @@ Camel lists the ConfigMaps of that namespace and then watches them (with a Kuber
 ServiceAccount needs the `list` and `watch` permissions on `configmaps`. When the API server closes the watch (for example with
 410 Gone because the watch is too old), Camel lists the ConfigMaps again, so an update made in the meantime still reloads the
 context.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

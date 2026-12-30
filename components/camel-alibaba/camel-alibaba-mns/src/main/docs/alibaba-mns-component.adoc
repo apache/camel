@@ -34,7 +34,7 @@ for this component:
 </dependency>
 ----
 
-[summary="alibaba-mns:queueName for queues and alibaba-mns:topic:topicName for topics; the tables of options and headers",summary-hash=1e6d8a82]
+[summary="alibaba-mns:queueName for queues and alibaba-mns:topic:topicName for topics; the tables of options and headers",summary-hash=a6929715]
 == URI format
 
 Queue endpoints:
@@ -50,12 +50,6 @@ Topic endpoints:
 ----
 alibaba-mns:topic:topicName[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer and consumer details: operations, message body handling, queue and topic examples, exchange properties and headers",summary-hash=e3b0c442]
 == Usage
@@ -242,7 +236,13 @@ They also set these exchange properties:
 In Camel 4.23 the producer set the message id and the MD5 only as exchange properties. They are still set as
 properties, so that routes that read them keep working, but prefer the headers.
 
-[summary="Points to the unit tests of the camel-alibaba-mns module for more examples",summary-hash=bd01aeab]
+[summary="Points to the unit tests of the camel-alibaba-mns module for more examples",summary-hash=d80b4610]
 == Examples
 
 For more examples, see the unit tests in the `camel-alibaba-mns` module.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

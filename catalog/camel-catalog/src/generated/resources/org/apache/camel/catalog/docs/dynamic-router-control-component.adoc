@@ -18,18 +18,12 @@ participants can specify their own routing rules and alter the dynamic rule base
 real-time. Participants can choose between using URI query parameters, and sending a control message as the exchange
 message body.
 
-[summary="dynamic-router-control:controlAction with options; the tables of options and headers",summary-hash=67ef2e63]
+[summary="dynamic-router-control:controlAction with options; the tables of options and headers",summary-hash=284715a8]
 == URI format
 
 ----
 dynamic-router-control:controlAction[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="predicateBean, predicate and expressionLanguage on the URI or in the message; allowPredicateFromMessage=true, off by default; endpoint fallbacks",summary-hash=c7cd429c]
 == Supplying the subscription predicate
@@ -299,7 +293,7 @@ following:
 Predicate msgType = header("messageType").isEqualTo("payment");
 ----
 
-[summary="subscribeWithPredicateExpression, subscribeWithPredicateBean, subscribeWithPredicateInstance, removeSubscription, getSubscriptionsMap, statistics",summary-hash=ce85819f]
+[summary="subscribeWithPredicateExpression, subscribeWithPredicateBean, subscribeWithPredicateInstance, removeSubscription, getSubscriptionsMap, statistics",summary-hash=79620119]
 == JMX Control and Monitoring Operations
 
 The Dynamic Router Control component supports some JMX operations that allow you to control and monitor the component.
@@ -394,3 +388,9 @@ Map<String, List<PrioritizedFilterStatistics>> getSubscriptionsStatisticsMap()
 This operation provides the ability to get the subscriptions statistics map.  The map is keyed by channel name, and the
 values are a list of prioritized filter statistics, including the number of messages that have matched the filter, and
 had the exchange sent to the destination URI.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

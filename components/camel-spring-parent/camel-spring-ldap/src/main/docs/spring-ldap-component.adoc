@@ -30,7 +30,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="The spring-ldap URI names the Spring LdapTemplate bean, which holds the LDAP URL and credentials; the tables of options and headers",summary-hash=e283ad9f]
+[summary="The spring-ldap URI names the Spring LdapTemplate bean, which holds the LDAP URL and credentials; the tables of options and headers",summary-hash=475bf21e]
 == URI format
 
 ----------------------------------------
@@ -41,13 +41,6 @@ Where *springLdapTemplate* is the name of the
 http://static.springsource.org/spring-ldap/site/apidocs/org/springframework/ldap/core/LdapTemplate.html[Spring
 LDAP Template bean]. In this bean, you configure the URL and the
 credentials for your LDAP access.
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Producer only; the body must be a java.util.Map with a dn entry unless the ContextSource sets a base DN; InvalidPayloadException; result body",summary-hash=94f461ac]
@@ -142,7 +135,7 @@ The message body must have an entry with the key *`modificationItems`*. The
 value must be an instance of any array of type 
 http://docs.oracle.com/javase/6/docs/api/javax/naming/directory/ModificationItem.html[javax.naming.directory.ModificationItem]
 
-[summary="function (a BiFunction on LdapOperations) and request entries to call any LdapTemplate method; SpringLdapProducer key constants DN, FILTER",summary-hash=8270633e]
+[summary="function (a BiFunction on LdapOperations) and request entries to call any LdapTemplate method; SpringLdapProducer key constants DN, FILTER",summary-hash=1c2a8862]
 === Function-Driven
 
 The message body must have entries with the keys *`function`* and *`request`*. The *`function`* value must be of type `java.util.function.BiFunction<L, Q, S>`. The `L` type parameter must be of type `org.springframework.ldap.core.LdapOperations`. The *`request`* value must be the same type as the `Q` type parameter in the *`function`* and it must encapsulate the parameters expected by the LdapTemplate method being invoked within the *`function`*. The `S` type parameter represents the response type as returned by the LdapTemplate method being invoked.
@@ -160,3 +153,9 @@ in `org.apache.camel.component.springldap.SpringLdapProducer`:
 * `public static final String MODIFICATION_ITEMS = "modificationItems";`
 * `public static final String FUNCTION = "function";`
 * `public static final String REQUEST = "request";`
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

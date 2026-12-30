@@ -22,7 +22,7 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Athena.  More information is available at
 https://aws.amazon.com/athena/[AWS Athena].
 
-[summary="The aws2-athena://label URI; tables of options and headers; amazonAthenaClient in the registry or accessKey and secretKey required",summary-hash=5ecf2e0e]
+[summary="The aws2-athena://label URI; tables of options and headers; amazonAthenaClient in the registry or accessKey and secretKey required",summary-hash=4deea261]
 == URI Format
 
 ----
@@ -31,12 +31,6 @@ aws2-athena://label[?options]
 
 You can append query options to the URI in the following format: `?options=value&option2=value&...`
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 Required Athena component options
 
@@ -1064,7 +1058,7 @@ YAML::
 Caution: the preceding example would block indefinitely, however, if the query did not complete with a
 status of SUCCEEDED.
 
-[summary="Maven dependency camel-aws2-athena for pom.xml",summary-hash=4d404ec1]
+[summary="Maven dependency camel-aws2-athena for pom.xml",summary-hash=b11e3705]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.
@@ -1081,3 +1075,9 @@ Maven users will need to add the following dependency to their pom.xml.
 ----
 
 where `$\{camel-version}` must be replaced by the actual version of Camel.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

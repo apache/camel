@@ -63,19 +63,13 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
-[summary="The debezium-postgres:name URI; tables of options and headers; links to Debezium engine and PostgreSQL connector properties",summary-hash=f8cb0fe2]
+[summary="The debezium-postgres:name URI; tables of options and headers; links to Debezium engine and PostgreSQL connector properties",summary-hash=15b98da3]
 == URI format
 
 ----
 debezium-postgres:name[?options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 For more information about configuration:
 https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine-properties[https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine-properties]
@@ -122,7 +116,7 @@ xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not ap
 [summary="A consumer route that logs PostgreSQL change events and their headers",summary-hash=e3b0c442]
 == Examples
 
-[summary="Route logging CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before in Java, XML, YAML; convertBodyTo Map; Struct schema in a processor",summary-hash=01ef8575]
+[summary="Route logging CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before in Java, XML, YAML; convertBodyTo Map; Struct schema in a processor",summary-hash=c028631d]
 === Consuming events
 
 Here is a basic route that you can use to listen to Debezium events from PostgreSQL connector.
@@ -221,3 +215,8 @@ Therefore, before using this component in production, you need to understand how
 This is especially true in regard to https://debezium.io/documentation/reference/1.9/operations/embedded.html#_handling_failures[handling failures].
 ====
 
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

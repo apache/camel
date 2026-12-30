@@ -22,7 +22,7 @@ xref:eips:enterprise-integration-patterns.adoc[Enterprise Integration
 Patterns] and Camel's large range of Components
 together with the powerful Bean Integration.
 
-[summary="mock:someName URI, where someName uniquely identifies the endpoint; the tables of options and headers",summary-hash=66b16e75]
+[summary="mock:someName URI, where someName uniquely identifies the endpoint; the tables of options and headers",summary-hash=b03511f0]
 == URI format
 
 ----
@@ -31,12 +31,6 @@ mock:someName[?options]
 
 Where `someName` can be any string that uniquely identifies the
 endpoint.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Declarative expectations on counts, payloads, order, predicates; DataSet Test; memory use, retainFirst/retainLast; reset(), resetMocks; log=true",summary-hash=b31b813d]
 == Usage
@@ -646,7 +640,7 @@ methods that work on message bodies, headers, etc. will only operate on
 the retained messages. In the example above, they can test only the
 expectations on the 10 retained messages.
 
-[summary="Exchange.RECEIVED_TIMESTAMP; arrives() with noLaterThan, between, beforeNext, afterPrevious, allMessages; seconds, milliseconds, minutes",summary-hash=15ed4df3]
+[summary="Exchange.RECEIVED_TIMESTAMP; arrives() with noLaterThan, between, beforeNext, afterPrevious, allMessages; seconds, milliseconds, minutes",summary-hash=a88dc9c5]
 === Testing with arrival times
 
 The xref:mock-component.adoc[Mock] endpoint stores the arrival time of the message
@@ -707,3 +701,9 @@ mock.allMessages().arrives().noLaterThan(1).seconds().beforeNext();
 In the example above we use `seconds` as the time unit, but Camel offers
 `milliseconds`, and `minutes` as well.
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -27,18 +27,12 @@ from and a future synchronising engine can find a document's vectors again:
 * `camel_ingest_pipeline` — the pipeline name from the endpoint URI
 * `camel_ingest_document_id` — the stable document id of the ingested payload
 
-[summary="The langchain4j-ingest:pipelineName URI; the tables of options and headers",summary-hash=937646fc]
+[summary="The langchain4j-ingest:pipelineName URI; the tables of options and headers",summary-hash=d24c72cd]
 == URI format
 
 ----
 langchain4j-ingest:pipelineName[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Ingest pipelines: directory and any-consumer sources, filtering, dedup, parsed documents, pre-split segments, size limits, media, failures",summary-hash=e3b0c442]
 == Usage
@@ -534,7 +528,7 @@ Only a listener added by hand is affected; the Quarkus and Spring Boot LangChain
 integrations attach none to embedding models today. Media embedding goes through
 LangChain4j's `EmbeddingRequest` API, still experimental in 1.20, so it may change.
 
-[summary="Split, embed or store failures propagate to the consumer and release the id; file retried each poll, moveFailed; Kafka commits and drops",summary-hash=fd713379]
+[summary="Split, embed or store failures propagate to the consumer and release the id; file retried each poll, moveFailed; Kafka commits and drops",summary-hash=d51b9108]
 === When ingestion fails
 
 A failure while splitting, embedding or storing — a rate-limited model, an unreachable store —
@@ -544,3 +538,9 @@ forever, loudly, on every poll, so remove or fix such a file, or use the file co
 `moveFailed` option to quarantine failures. For other consumers the component's own error
 handling applies: a request-reply caller receives the exception, while a Kafka consumer with
 default settings logs the failure and commits the offset, so the record is dropped.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

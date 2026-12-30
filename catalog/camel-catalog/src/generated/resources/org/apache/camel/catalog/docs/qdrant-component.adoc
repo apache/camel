@@ -18,7 +18,7 @@ The Qdrant Component provides support for interacting with the https://qdrant.te
 
 include::partial$maven-dependencies.adoc[]
 
-[summary="qdrant:collection names a set of points; action option or CamelQdrantAction header (header wins) selects the action; the tables of options and headers",summary-hash=c0e6b138]
+[summary="qdrant:collection names a set of points; action option or CamelQdrantAction header (header wins) selects the action; the tables of options and headers",summary-hash=0037fec7]
 == URI format
 
 ----
@@ -30,12 +30,6 @@ Where *collection* represents a named set of points (vectors with a payload) def
 The `action` option of the endpoint, or the `CamelQdrantAction` header, selects the action, such as `qdrant:myCollection?action=SIMILARITY_SEARCH`.
 The header, when set, wins over the option, so one endpoint can also run several actions. Without either, the producer fails.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Java and YAML examples of collection and point actions; in YAML a Groovy expression builds Qdrant client objects such as VectorParams or PointStruct",summary-hash=aad1be13]
 == Examples
@@ -272,7 +266,7 @@ YAML::
 ====
 
 
-[summary="Java and YAML: DELETE points matching a ConditionFactory.matchKeyword filter as the body",summary-hash=93a0d069]
+[summary="Java and YAML: DELETE points matching a ConditionFactory.matchKeyword filter as the body",summary-hash=adff7454]
 ==== Delete
 
 In the route below, we use the qdrant component to delete points from the collection named `myCollection` according to a criteria:
@@ -312,3 +306,9 @@ YAML::
             uri: qdrant:myCollection
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

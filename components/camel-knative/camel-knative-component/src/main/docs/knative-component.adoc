@@ -42,14 +42,8 @@ You can append query options to the URI in the following format:
 ?option=value&option=value&...
 ----
 
-[summary="The tables of component options, endpoint options and headers",summary-hash=2bbd05c3]
+[summary="The tables of component options, endpoint options and headers",summary-hash=e3b0c442]
 == Options
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Knative resource types, the Knative Environment JSON that describes services, and custom KnativeTransport implementations",summary-hash=e3b0c442]
 == Usage
@@ -480,7 +474,7 @@ The according `Knative Environment` configuration that specifies the Http servic
 This will create a proper Http service with the right resource path routing so that all incoming event requests will be consumed by the Camel route.
 Once again the Knative broker will use CloudEvent data format by default, so you can access the CloudEvent attributes such as event type, id, source, subject in the Camel route.
 
-[summary="Consume from one Knative channel and produce to another, with source and sink channel resources, in Java, XML and YAML",summary-hash=3668fa60]
+[summary="Consume from one Knative channel and produce to another, with source and sink channel resources, in Java, XML and YAML",summary-hash=12d79a13]
 === Bridging channels
 
 The `channel` resource type works the same way with https://knative.dev/docs/eventing/channels/[Knative channels]:
@@ -528,3 +522,9 @@ YAML::
             uri: knative:channel/words
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

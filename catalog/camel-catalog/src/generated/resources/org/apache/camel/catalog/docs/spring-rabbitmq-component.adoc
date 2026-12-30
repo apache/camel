@@ -31,7 +31,7 @@ for this component:
 </dependency>
 ----
 
-[summary="spring-rabbitmq:exchangeName; the exchange producers send to and consumer queues bind to; tables of options and headers",summary-hash=a924da00]
+[summary="spring-rabbitmq:exchangeName; the exchange producers send to and consumer queues bind to; tables of options and headers",summary-hash=27136a02]
 == URI format
 
 ----
@@ -41,13 +41,6 @@ spring-rabbitmq:exchangeName?[options]
 The exchange name determines the exchange to which the produced 
 messages will be sent to. In the case of consumers, the exchange name 
 determines the exchange the queue will be bound to.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Connection factory, TLS, dead brokers, auto declare, message mapping, delayed delivery, request/reply, dynamic destinations, acknowledgement and retries",summary-hash=e3b0c442]
 == Usage
@@ -738,7 +731,7 @@ from("timer:poll?period=5000")
     .to("log:order");
 ----
 
-[summary="acknowledgeMode=MANUAL; get the Channel exchange property and DELIVERY_TAG header, call channel.basicAck (Java)",summary-hash=529e0ad0]
+[summary="acknowledgeMode=MANUAL; get the Channel exchange property and DELIVERY_TAG header, call channel.basicAck (Java)",summary-hash=3e3556bb]
 === Manual Acknowledgement
 
 If we need to manually acknowledge a message for some use case, we can
@@ -755,3 +748,9 @@ from("spring-rabbitmq:%s?queues=%s&acknowledgeMode=MANUAL")
         channel.basicAck(deliveryTag, false);
     })
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

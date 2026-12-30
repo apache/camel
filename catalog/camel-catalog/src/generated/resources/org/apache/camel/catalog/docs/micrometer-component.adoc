@@ -45,15 +45,8 @@ for this component:
 micrometer:[ counter | summary | timer ]:metricname[?options]
 ----
 
-[summary="The tables of component options, endpoint options and message headers",summary-hash=2bbd05c3]
+[summary="The tables of component options, endpoint options and message headers",summary-hash=e3b0c442]
 == Options
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Meter registry, default metrics, producers per meter type, route policy, message history, event notifiers, JMX, Main and Spring Boot",summary-hash=e3b0c442]
 == Usage
@@ -1042,7 +1035,7 @@ for optional decision events, low-cardinality metrics and verified-identity
 composition examples. Observations preserve the component's existing decision
 headers and error handling.
 
-[summary="camel-micrometer-starter enables metrics when a MeterRegistry is present, e.g. micrometer-registry-prometheus; table of options to follow",summary-hash=5f8723aa]
+[summary="camel-micrometer-starter enables metrics when a MeterRegistry is present, e.g. micrometer-registry-prometheus; table of options to follow",summary-hash=9cf0b874]
 === Using Camel Micrometer with Spring Boot
 
 When you use `camel-micrometer-starter` with Spring Boot, then Spring Boot autoconfiguration will automatically enable metrics capture if a `io.micrometer.core.instrument.MeterRegistry` is available.
@@ -1058,3 +1051,9 @@ For example, to capture data with Prometheus, you can add the following dependen
 ----
 
 See the following table for options to specify what metrics to capture, or to turn it off.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -14,7 +14,7 @@
 
 Communicate with the Flowable Event Registry for sending and receiving messages from the Flowable BPMN and CMMN engines.
 
-[summary="flowable:channelKey URI, the key of the channel model in the Flowable Event Registry; the tables of options and headers",summary-hash=4b6cebca]
+[summary="flowable:channelKey URI, the key of the channel model in the Flowable Event Registry; the tables of options and headers",summary-hash=e4b263dc]
 == URI format
 
 ------------------------------
@@ -22,12 +22,6 @@ flowable:channelKey[?options]
 ------------------------------
 
 Where *channelKey* is the unique key value of the channel model deployed in the Flowable Event Registry.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Body content, parsing of XML events, and sending before the channel model is deployed",summary-hash=e3b0c442]
 == Usage
@@ -93,7 +87,7 @@ YAML::
 ----
 ====
 
-[summary="The camel-flowable Maven dependency for pom.xml",summary-hash=3b6bce85]
+[summary="The camel-flowable Maven dependency for pom.xml",summary-hash=e652b6eb]
 == Dependencies
 
 To use Flowable in your Camel routes, you need to add a dependency on
@@ -111,3 +105,9 @@ the download page for the latest versions).
   <version>x.x.x</version>
 </dependency>
 -------------------------------------
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

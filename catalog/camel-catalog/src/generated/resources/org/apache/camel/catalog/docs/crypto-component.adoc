@@ -58,7 +58,7 @@ and how to leverage them with the JCE.
 * The ever insightful Wikipedia
 http://en.wikipedia.org/wiki/Digital_signature[Digital_signatures]
 
-[summary="crypto:sign and crypto:verify endpoints, CamelDigitalSignature header, body unchanged, empty body handling; options and headers tables",summary-hash=5a9abbcf]
+[summary="crypto:sign and crypto:verify endpoints, CamelDigitalSignature header, body unchanged, empty body handling; options and headers tables",summary-hash=467088c7]
 == URI format
 
 As mentioned, Camel provides a pair of crypto endpoints to create and
@@ -91,12 +91,6 @@ complimentary `crypto:verify` in another, though for simplicity in the
 examples they appear one after the other. It goes without saying that
 both signing and verifying should be configured identically.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Ways to supply keys and tune signing: raw KeyPair, keystore aliases, provider and algorithm, signature header, dynamic keys",summary-hash=e3b0c442]
 == Usage
@@ -689,7 +683,7 @@ YAML::
 NOTE: The chaining approach stores two independent signatures in separate headers, while the PQC component's hybrid operations produce a single combined signature.
 For new implementations, the PQC component's hybrid operations are recommended as they handle the wire format, key management, and verification logic in a single step.
 
-[summary="Comparison table: PQC-only, hybrid signatures, key lifecycle, KEM support, dependencies and best use of each component",summary-hash=54462df0]
+[summary="Comparison table: PQC-only, hybrid signatures, key lifecycle, KEM support, dependencies and best use of each component",summary-hash=a53fba5f]
 === Choosing Between camel-crypto and camel-pqc
 
 [cols="1,1,1"]
@@ -720,3 +714,9 @@ For new implementations, the PQC component's hybrid operations are recommended a
 | Adding PQC to existing crypto: routes
 | New PQC-focused implementations
 |===
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -37,7 +37,7 @@ for this component:
 </dependency>
 ----
 
-[summary="ldif:ldapConnectionName names an LdapConnection bean in the registry; producer only; SSL via camel-ldap SocketFactory; tables of options and headers",summary-hash=cc78d9fb]
+[summary="ldif:ldapConnectionName names an LdapConnection bean in the registry; producer only; SSL via camel-ldap SocketFactory; tables of options and headers",summary-hash=c4d91f33]
 == URI format
 
 ----
@@ -54,12 +54,6 @@ the start of a route.
 For SSL configuration, refer to the `camel-ldap` component where there is an example
 of setting up a custom SocketFactory instance.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer details: inline LDIF or URL body, the List of per-entry status results, and the LdapConnection bean setup",summary-hash=e3b0c442]
 == Usage
@@ -148,7 +142,7 @@ A YAML bean is created once, and the component closes the connection after each 
 and binds it again for the next message.
 As the connection is shared, this works when the route processes one message at a time.
 
-[summary="Java ProducerTemplate sending LDIF and checking each entry status; a YAML route applying LDIF files from a folder and logging the result",summary-hash=82456110]
+[summary="Java ProducerTemplate sending LDIF and checking each entry status; a YAML route applying LDIF files from a folder and logging the result",summary-hash=c26c8468]
 == Examples
 
 Following on from the Spring configuration above, the code sample below
@@ -184,3 +178,9 @@ and logs the result:
         - log:
             message: "LDIF result: ${body}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

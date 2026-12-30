@@ -36,7 +36,7 @@ for this component:
 </dependency>
 ----
 
-[summary="openfeature:domain/evaluationType URI; the domain binds the provider, evaluation type boolean, variant or isEnabled; tables of options and headers",summary-hash=5a529f92]
+[summary="openfeature:domain/evaluationType URI; the domain binds the provider, evaluation type boolean, variant or isEnabled; tables of options and headers",summary-hash=5d579bc4]
 == URI format
 
 ----
@@ -49,12 +49,6 @@ type (`boolean`, `variant`, or `isEnabled`).
 
 // component-configure options: START
 // component-configure options: END
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Provider order: provider bean reference, a FeatureProvider bean named flags, then a flagd provider from flags, flagsResource or host",summary-hash=746e3d43]
 == Provider resolution
@@ -727,7 +721,7 @@ YAML::
 ----
 ====
 
-[summary="Using the openfeature language as a filter predicate with a flag key, in Java and YAML",summary-hash=36b624e6]
+[summary="Using the openfeature language as a filter predicate with a flag key, in Java and YAML",summary-hash=9dfc2058]
 === Boolean predicate in filter (language)
 
 For boolean predicates in EIP constructs, use the
@@ -763,5 +757,11 @@ YAML::
                   uri: direct:enrich-order
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END
 
 include::spring-boot:partial$starter.adoc[]

@@ -35,7 +35,7 @@ for this component:
 </dependency>
 ----
 
-[summary="zookeeper://zookeeper-server[:port][/path]; the path is the target znode; the tables of options and headers",summary-hash=c97fa750]
+[summary="zookeeper://zookeeper-server[:port][/path]; the path is the target znode; the tables of options and headers",summary-hash=5e55124d]
 == URI format
 
 ----
@@ -45,12 +45,6 @@ zookeeper://zookeeper-server[:port][/path][?options]
 The path from the URI specifies the node in the ZooKeeper server (a.k.a.
 _znode_) that will be the target of the endpoint:
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Reading znodes with the consumer, the CamelZookeeperEventType header, and writing, creating and deleting znodes with the producer",summary-hash=e3b0c442]
 == Usage
@@ -111,7 +105,7 @@ value from that `WatchedEvent`. If the data is read initially (not
 triggered by a `WatchedEvent`) the `CamelZookeeperEventType` header will not
 be set.
 
-[summary="Write the body as byte[]; CamelZooKeeperNode path header, create=true, CamelZooKeeperVersion, DELETE via CamelZookeeperOperation, createMode",summary-hash=453107be]
+[summary="Write the body as byte[]; CamelZooKeeperNode path header, create=true, CamelZooKeeperVersion, DELETE via CamelZookeeperOperation, createMode",summary-hash=c299d594]
 === Writing to a _znode_
 
 The following snippet will write the payload of the exchange into the
@@ -322,3 +316,9 @@ ZooKeeper is byte-based.
 Object testPayload = ...
 template.sendBodyAndHeader("direct:create-and-write-to-persistent-znode", testPayload, "CamelZookeeperCreateMode", "PERSISTENT");
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

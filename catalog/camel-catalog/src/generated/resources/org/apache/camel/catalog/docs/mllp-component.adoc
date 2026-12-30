@@ -51,13 +51,6 @@ for this component:
 ---------------------------------------------------------
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
 [summary="Consumer and producer behaviour: HL7 acknowledgements, exchange properties, character set, an example, TLS",summary-hash=e3b0c442]
 == Usage
 
@@ -167,7 +160,7 @@ The segments of an HL7 message are separated by a carriage return (`\r`):
             message: "Acknowledgement: ${header.CamelMllpAcknowledgementString}"
 ----
 
-[summary="sslContextParameters or useGlobalSslContextParameters; producer checks the hostname against the certificate, hostnameVerification=false",summary-hash=247586d5]
+[summary="sslContextParameters or useGlobalSslContextParameters; producer checks the hostname against the certificate, hostnameVerification=false",summary-hash=0adde5a2]
 === Using TLS
 
 Set `sslContextParameters` on the endpoint, or `useGlobalSslContextParameters` on the component, to secure the
@@ -178,3 +171,9 @@ The producer checks that the certificate of the server matches the `hostname` of
 an HTTPS client. A producer that connects by IP address needs a certificate that lists that address as a subject
 alternative name, and a producer URI without a host name (such as `mllp://8888`) cannot pass the check. Set
 `hostnameVerification=false` to turn this check off; the certificate chain is still validated against the trust store.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

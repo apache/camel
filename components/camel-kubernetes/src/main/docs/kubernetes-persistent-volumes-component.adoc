@@ -18,13 +18,6 @@ The Kubernetes Persistent Volume component is one of xref:kubernetes-summary.ado
 provides a producer to execute Kubernetes Persistent Volume (PV) operations.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
 [summary="Producer operations of the component: listPersistentVolumes, listPersistentVolumesByLabels, getPersistentVolume",summary-hash=e3b0c442]
 == Usage
 
@@ -38,7 +31,7 @@ include::partial$component-endpoint-headers.adoc[]
 [summary="Producer examples for listing persistent volumes, all or by labels",summary-hash=e3b0c442]
 == Examples
 
-[summary="listPersistentVolumes in Java, XML and YAML; listPersistentVolumesByLabels with a Map in the CamelKubernetesPersistentVolumesLabels header",summary-hash=0efb99ca]
+[summary="listPersistentVolumes in Java, XML and YAML; listPersistentVolumesByLabels with a Map in the CamelKubernetesPersistentVolumesLabels header",summary-hash=0a3a1c58]
 === Kubernetes Persistent Volumes Producer Examples
 
 - `listPersistentVolumes`: this operation lists the PVs on a kubernetes cluster
@@ -100,3 +93,9 @@ from("direct:listByLabels")
 ----
 
 This operation returns a list of PVs from your cluster using a label selector (with key1 and key2, with value value1 and value2)
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

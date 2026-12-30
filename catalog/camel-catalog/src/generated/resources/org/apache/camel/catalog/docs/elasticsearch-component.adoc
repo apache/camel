@@ -28,19 +28,13 @@ for this component:
 </dependency>
 ----
 
-[summary="The elasticsearch://clusterName URI; the tables of component options, endpoint options and headers",summary-hash=98337179]
+[summary="The elasticsearch://clusterName URI; the tables of component options, endpoint options and headers",summary-hash=9b98e063]
 == URI format
 
 ----
 elasticsearch://clusterName[?options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Operations by operation option or CamelElasticsearchOperation: Index, GetById, Delete, Bulk, Search, MultiGet, Update, Exists, Ping; body types",summary-hash=8d3d07a8]
 == Message Operations
@@ -490,7 +484,7 @@ MsearchRequest.Builder builder = new MsearchRequest.Builder().index("twitter").s
 List<MultiSearchResponseItem<?>> response = template.requestBody("direct:multiSearch", builder, List.class);
 ----
 
-[summary="elasticsearch:application-json serializes JsonpSerializable responses and lists to JSON, sets Content-Type; YAML transformDataType example",summary-hash=e9f36986]
+[summary="elasticsearch:application-json serializes JsonpSerializable responses and lists to JSON, sets Content-Type; YAML transformDataType example",summary-hash=155077e8]
 === JSON data type transformer
 
 The `elasticsearch:application-json` data type transformer converts Elasticsearch Java client response payloads to
@@ -524,3 +518,9 @@ The transformer sets the `Content-Type` header to `application/json` when it con
         - log:
             message: "JSON result: ${body}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

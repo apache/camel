@@ -18,13 +18,6 @@ The Kubernetes Resources Quota component is one of xref:kubernetes-summary.adoc[
 provides a producer to execute Kubernetes Resource Quota operations.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
 [summary="Producer operations supported by the kubernetes-resources-quota endpoint",summary-hash=e3b0c442]
 == Usage
 
@@ -41,7 +34,7 @@ include::partial$component-endpoint-headers.adoc[]
 [summary="Producer route examples for resource quotas",summary-hash=e3b0c442]
 == Examples
 
-[summary="listResourcesQuota in Java, XML and YAML; listResourcesQuotaByLabels with the CamelKubernetesResourcesQuotaLabels Map header",summary-hash=6b9b3a8a]
+[summary="listResourcesQuota in Java, XML and YAML; listResourcesQuotaByLabels with the CamelKubernetesResourcesQuotaLabels Map header",summary-hash=368361ce]
 === Kubernetes Resource Quota Producer Examples
 
 - `listResourcesQuota`: this operation lists the resource quotas on a kubernetes cluster
@@ -103,3 +96,9 @@ from("direct:listByLabels")
 ----
 
 This operation returns a list of resource quotas from your cluster using a label selector (with key1 and key2, with value value1 and value2)
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

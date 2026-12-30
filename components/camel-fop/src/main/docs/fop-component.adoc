@@ -38,7 +38,7 @@ fop://outputFormat?[options]
 [summary="Output formats, the FOP configuration file, the CamelFop render and encrypt headers, and an XSLT to PDF example",summary-hash=e3b0c442]
 == Usage
 
-[summary="PDF, PS, PCL, PNG, JPEG, SVG, XML area tree, MIF, RTF, TXT; URI as fop:pdf or fop:application/pdf; tables of options and headers",summary-hash=04d016b8]
+[summary="PDF, PS, PCL, PNG, JPEG, SVG, XML area tree, MIF, RTF, TXT; URI as fop:pdf or fop:application/pdf; tables of options and headers",summary-hash=079b14a6]
 === Output Formats
 
 The primary output format is PDF, but other output
@@ -73,13 +73,6 @@ supported:
 The complete list of valid output formats can be found in the `MimeConstants.java` source file.
 
 The endpoint URI takes either the name in lower case (`fop:pdf`) or the output format (`fop:application/pdf`).
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="FOP configuration file location, loaded from the classpath by default; file: or classpath: prefix",summary-hash=06bdc6c8]
@@ -159,7 +152,7 @@ agent settings are set in the <<Configuration file>> or on a custom `FopFactory`
 |`CamelFop.Render.conserveMemoryPolicy` |  |Whether FOP writes pages to a temporary file to save memory
 |=======================================================================
 
-[summary="Render PDFs from XML data via an XSLT template with fop:pdf and save them to files, in Java, XML and YAML",summary-hash=d65447c0]
+[summary="Render PDFs from XML data via an XSLT template with fop:pdf and save them to files, in Java, XML and YAML",summary-hash=f9f96f48]
 === Example
 
 Below is an example route that renders PDFs from XML data and XSLT
@@ -205,3 +198,9 @@ YAML::
             uri: file:target/data
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

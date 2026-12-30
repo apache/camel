@@ -16,7 +16,7 @@
 
 The LangChain4j embeddings component provides support for compute embeddings using https://docs.langchain4j.dev/[LangChain4j] embeddings.
 
-[summary="The langchain4j-embeddings URI with an embeddingId naming the endpoint; the tables of options and headers",summary-hash=fcbe3032]
+[summary="The langchain4j-embeddings URI with an embeddingId naming the endpoint; the tables of options and headers",summary-hash=44181515]
 == URI format
 
 ----
@@ -24,13 +24,6 @@ langchain4j-embeddings:embeddingId[?options]
 ----
 
 Where *embeddingId* can be any string to uniquely identify the endpoint
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Using the component: provider config, embedding model beans, accepted bodies, Docling chunks, vector stores, error properties",summary-hash=e3b0c442]
@@ -578,7 +571,7 @@ YAML::
 ----
 ====
 
-[summary="CamelAiErrorCategory (RATE_LIMIT, SERVER_ERROR, VALIDATION, AUTH, UNKNOWN) set on failure; CamelAiRetryAfterMillis not populated",summary-hash=98d1b10b]
+[summary="CamelAiErrorCategory (RATE_LIMIT, SERVER_ERROR, VALIDATION, AUTH, UNKNOWN) set on failure; CamelAiRetryAfterMillis not populated",summary-hash=23163a47]
 === Structured error exchange properties
 
 When a LangChain4j embeddings call fails, Camel sets structured metadata on the exchange **before** the model exception propagates. This works even when GenAI observability is disabled.
@@ -592,3 +585,9 @@ When a LangChain4j embeddings call fails, Camel sets structured metadata on the 
 |===
 
 Use categories when a route should branch on failure type without matching every LangChain4j exception class. See xref:langchain4j-chat-component.adoc#_structured_error_exchange_properties[LangChain4j Chat structured error properties] and xref:ai-llm-integration-guide.adoc#_structured_error_exchange_properties[AI LLM integration guide] for related detail.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

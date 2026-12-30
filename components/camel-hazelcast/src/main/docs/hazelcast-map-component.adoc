@@ -17,15 +17,8 @@
 The http://www.hazelcast.com/[Hazelcast] Map component is one of Camel Hazelcast Components which allows you to access a Hazelcast distributed map.
 
 
-[summary="The tables of component options, endpoint options and headers",summary-hash=2bbd05c3]
+[summary="The tables of component options, endpoint options and headers",summary-hash=e3b0c442]
 == Options
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Operations by CamelHazelcastOperationType: put, putIfAbsent, get, getAll, delete, update, query, evict and more; key in CamelHazelcastObjectId",summary-hash=2fe29451]
 == Map cache producer - to("hazelcast-map:foo")
@@ -351,7 +344,7 @@ template.sendBodyAndHeader("direct:query", null, "CamelHazelcastQuery", q1);
 ----
 
 
-[summary="Events added, updated, removed, evicted, expired in CamelHazelcastListenerAction; listener headers; a choice on the action in Java, XML, YAML",summary-hash=687595ff]
+[summary="Events added, updated, removed, evicted, expired in CamelHazelcastListenerAction; listener headers; a choice on the action in Java, XML, YAML",summary-hash=13edf36d]
 == Map cache consumer - from("hazelcast-map:foo")
 
 Hazelcast provides event listeners on their data grid. If you want to be
@@ -485,3 +478,9 @@ YAML::
                     message: "fail!"
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -68,7 +68,7 @@ docling:operation[?options]
 
 Where `operation` represents the document processing operation to perform.
 
-[summary="Operations: CONVERT_TO_MARKDOWN (default), CONVERT_TO_HTML, CONVERT_TO_JSON, EXTRACT_TEXT, EXTRACT_METADATA, async conversion, CHUNK_HYBRID",summary-hash=93bac57c]
+[summary="Operations: CONVERT_TO_MARKDOWN (default), CONVERT_TO_HTML, CONVERT_TO_JSON, EXTRACT_TEXT, EXTRACT_METADATA, async conversion, CHUNK_HYBRID",summary-hash=0a9a474b]
 === Supported Operations
 
 The component supports the following operations:
@@ -109,12 +109,6 @@ option or of the `CamelDoclingOutputFormat` header; `doclang` is DocLang, the na
 | Chunk document using HierarchicalChunker — structure-aware (docling-serve only)
 
 |===
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Accepted body types, opt-in for URL and file path String bodies with base directories, and contentInBody output behavior",summary-hash=e3b0c442]
 == Usage
@@ -1643,7 +1637,7 @@ YAML::
 ----
 ====
 
-[summary="Use useAsyncMode for large documents, tune asyncPollInterval and asyncTimeout, DEBUG logging for API calls and task status",summary-hash=dce1cfb0]
+[summary="Use useAsyncMode for large documents, tune asyncPollInterval and asyncTimeout, DEBUG logging for API calls and task status",summary-hash=9369ebf3]
 === Best Practices
 
 1. **Use async mode for large documents**: Enable `useAsyncMode=true` for documents that may take longer to process. The docling-java library handles polling automatically.
@@ -1653,3 +1647,9 @@ YAML::
 3. **Set appropriate timeouts**: Adjust `asyncTimeout` based on your largest expected document size. The default 5 minutes is suitable for most documents.
 
 4. **Monitor with logging**: Use DEBUG level logging to monitor API calls and async task status.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -14,19 +14,12 @@
 
 The JCache component enables you to perform caching operations using JSR107/JCache as cache implementation.
 
-[summary="The jcache URI names the cache; the tables of options and headers",summary-hash=985c16d4]
+[summary="The jcache URI names the cache; the tables of options and headers",summary-hash=e981c289]
 == URI Format
 
 ----
 jcache:cacheName[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Producer cache operations, consuming cache events, and JCachePolicy route caching with its cache lookup, key and XML setup",summary-hash=e3b0c442]
 == Usage
@@ -502,7 +495,7 @@ For example with Hazelcast, you can add a `hazelcast.xml` to classpath to config
 </hazelcast>
 ----
 
-[summary="Closed cache skips caching; null key does nothing; handled exceptions store the body; keyExpression errors fail the route",summary-hash=49e8a8ee]
+[summary="Closed cache skips caching; null key does nothing; handled exceptions store the body; keyExpression errors fail the route",summary-hash=13b0ec04]
 === Special scenarios and error handling
 
 If the Cache used by the policy is closed (can be done dynamically), the whole caching functionality is skipped,
@@ -513,3 +506,9 @@ If the determined _key_ is _null_, nothing is looked up or stored in cache.
 In case of an exception during the route, the error handled is called as always. If the exception gets `handled()`,
 the policy stores the Exchange body. Otherwise, nothing is added to the cache.
 If an exception happens during evaluating the keyExpression, the routing fails, the error handler is called as normally.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

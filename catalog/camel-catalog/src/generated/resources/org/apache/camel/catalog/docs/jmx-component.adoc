@@ -25,13 +25,7 @@ If you run Camel standalone with just `camel-core` as a dependency, and you want
 ====
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-[summary="YAML consumer on jmx:platform with monitorType=gauge on ThreadCount, thresholdHigh, thresholdLow, notifyHigh; body is XML, format=raw for the object",summary-hash=5e87201d]
+[summary="YAML consumer on jmx:platform with monitorType=gauge on ThreadCount, thresholdHigh, thresholdLow, notifyHigh; body is XML, format=raw for the object",summary-hash=da8c9fdf]
 == Usage
 
 The JMX consumer receives the notifications of an MBean.
@@ -61,3 +55,9 @@ The gauge sends it again only after the value has gone below `thresholdLow`:
 ----
 
 The message body is the notification as XML. Set `format` to `raw` to get the notification object.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

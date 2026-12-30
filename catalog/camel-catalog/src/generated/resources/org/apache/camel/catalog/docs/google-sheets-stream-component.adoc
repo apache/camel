@@ -48,7 +48,7 @@ for this component:
 </dependency>
 ----
 
-[summary="The google-sheets-stream:spreadsheetId URI; tables of component options, endpoint options and headers",summary-hash=34b8a817]
+[summary="The google-sheets-stream:spreadsheetId URI; tables of component options, endpoint options and headers",summary-hash=b06636fa]
 == URI Format
 
 The Google Sheets Component uses the following URI format:
@@ -56,13 +56,6 @@ The Google Sheets Component uses the following URI format:
 ----
 google-sheets-stream:spreadsheetId?[options]
 ----
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Consumer polling a range with majorDimension and splitResults, one message per row with CamelGoogleSheetsValueIndex; OAuth options in YAML",summary-hash=8479302c]
@@ -89,8 +82,14 @@ and the `CamelGoogleSheetsValueIndex` header is its position in the range:
             message: "Row ${header.CamelGoogleSheetsValueIndex}: ${body}"
 ----
 
-[summary="Link to the Google Sheets REST API reference for the endpoints and options",summary-hash=5afafa3d]
+[summary="Link to the Google Sheets REST API reference for the endpoints and options",summary-hash=4a1cfe2f]
 == More information
 
 For more information on the endpoints and options see API documentation
 at: https://developers.google.com/sheets/api/reference/rest/[https://developers.google.com/sheets/api/reference/rest/]
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

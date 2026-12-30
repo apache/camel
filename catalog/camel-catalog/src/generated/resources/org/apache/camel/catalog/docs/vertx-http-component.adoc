@@ -27,19 +27,13 @@ for this component:
 </dependency>
 ----
 
-[summary="The vertx-http:hostname[:port][/resourceUri] URI; the tables of component and endpoint options and headers",summary-hash=837b92a8]
+[summary="The vertx-http:hostname[:port][/resourceUri] URI; the tables of component and endpoint options and headers",summary-hash=7f1b7b91]
 == URI format
 
 ----
 vertx-http:hostname[:port][/resourceUri][?options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Send a request to vertx-http:https://camel.apache.org; override the URI with Exchange.HTTP_URI and Exchange.HTTP_PATH; Java, XML, YAML",summary-hash=f5a27aa7]
 == Usage
@@ -277,8 +271,14 @@ Vert.x creates its own TLS engine from the `sslContextParameters`: the key and t
 protocols and the named groups (including the post-quantum preference of `SSLContextParameters`) are applied. Vert.x has
 no setting for the signature schemes, which are not applied, and a `WARN` is logged when they are configured.
 
-[summary="sessionManagement enables an in-memory cookie store; cookieStore option for a custom CookieStore",summary-hash=ab3ccb22]
+[summary="sessionManagement enables an in-memory cookie store; cookieStore option for a custom CookieStore",summary-hash=650f4707]
 === Session Management
 
 Session management can be enabled via the `sessionManagement` URI option. When enabled, an in-memory cookie store is used to track cookies.
 This can be overridden by providing a custom `CookieStore` via the `cookieStore` URI option.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

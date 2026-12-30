@@ -21,7 +21,7 @@ This component is designed to be very basic and only a few options.
 You can find more features when using the xref:timer-component.adoc[Timer] component,
 which also can be configured to only trigger once with `repeatCount=1`.
 
-[summary="once:name where name is a logical name; the tables of options and headers",summary-hash=3bb4ab54]
+[summary="once:name where name is a logical name; the tables of options and headers",summary-hash=5dd1c014]
 == URI format
 
 ----
@@ -29,13 +29,6 @@ once:name[?options]
 ----
 
 Where `name` is a logical name.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Empty heading with no text; the usage is in the Example section and its subsections",summary-hash=e3b0c442]
 == Usage
@@ -226,7 +219,7 @@ becomes the `Integer` 123). Any other text from a resource is kept as is, line b
 
 And for any other its `String` or the output from executing a language.
 
-[summary="Fires 1 second after Camel has started by default; delay=-1 fires immediately (Java, XML, YAML)",summary-hash=f175dda1]
+[summary="Fires 1 second after Camel has started by default; delay=-1 fires immediately (Java, XML, YAML)",summary-hash=d59b7bc1]
 === Firing as soon as possible
 
 By default, the component is fired after 1 seconds when Camel has been fully started.
@@ -270,3 +263,9 @@ YAML::
 ====
 
 In this way, the timer will fire messages immediately.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END
