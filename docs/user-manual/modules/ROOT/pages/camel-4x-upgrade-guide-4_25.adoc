@@ -7530,6 +7530,16 @@ another of them, as it did on port `8085`. It does not need to: a running Google
 `camel infra run google storage`, already serves Pub/Sub on `localhost:4588`. To start a Pub/Sub dev service of its own
 anyway, give it another port with `--port`.
 
+=== Camel CLI - the Kubernetes probes of a Spring Boot application include the state of Camel
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `camel kubernetes run` and `camel kubernetes export` on Spring Boot, the liveness and readiness probes now include
+the state of Camel, as they do on Quarkus. Before, they only had the state of Spring Boot, so a pod with a route that is
+down was ready. Such a pod now gets no traffic, and a rollout waits for it. To go back, set
+`management.endpoint.health.group.liveness.include=livenessState` and
+`management.endpoint.health.group.readiness.include=readinessState` in `application.properties`.
+
 === Camel CLI - the short commands run with the C1 compiler only
 
 [.upgrade-impact-behavior]#Behavior change#
