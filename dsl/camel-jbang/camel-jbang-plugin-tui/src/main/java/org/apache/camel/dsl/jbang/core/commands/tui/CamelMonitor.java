@@ -1343,7 +1343,8 @@ public class CamelMonitor extends CamelCommand {
             return tabRegistry.handleTabKey(TAB_OVERVIEW);
         }
         if (ke.isChar('3')) {
-            return tabRegistry.handleTabKey(TAB_LOG);
+            // an opened project has no log
+            return isPhantomSelected() ? tabRegistry.selectUpgrade() : tabRegistry.handleTabKey(TAB_LOG);
         }
         if (!isInfraSelected()) {
             if (ke.isChar('2')) {
@@ -1780,7 +1781,7 @@ public class CamelMonitor extends CamelCommand {
         } else {
             if (isPhantomSelected()) {
                 int t = tabRegistry.selectedTabIndex();
-                if (t != TAB_OVERVIEW && t != TAB_SOURCE && !tabRegistry.isTestsSelected()) {
+                if (t != TAB_OVERVIEW && t != TAB_SOURCE && !tabRegistry.isOpenedProjectMoreTab()) {
                     tabsState.select(TAB_OVERVIEW);
                 }
             }
@@ -2016,8 +2017,7 @@ public class CamelMonitor extends CamelCommand {
 
         if (isPhantomSelected()) {
             Line[] labels = TabRegistry.openedProjectTabLabels(!ctx.citrusTestRuns.isEmpty());
-            int phantomTabIdx = tabRegistry.isTestsSelected() ? 2 : tabsState.selected() == TAB_SOURCE ? 1 : 0;
-            TabsState phantomTabsState = new TabsState(phantomTabIdx);
+            TabsState phantomTabsState = new TabsState(tabRegistry.openedProjectTabIndex());
 
             Tabs tabs = Tabs.builder()
                     .titles(labels)

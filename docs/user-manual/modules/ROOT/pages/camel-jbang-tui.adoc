@@ -56,7 +56,7 @@ connecting existing Spring Boot and Quarkus applications.
 TIP: Press `F1` or `?` on any screen for context-sensitive help.
 Keyboard shortcuts are always shown in the footer bar.
 
-[summary="Tabs 1-9 and 0: Overview, Source, Log, Timeline, Diagram, Routes, Endpoints, Inspect, Errors, More; Shift+F2 by name; tab badges with live counts",summary-hash=09cfd5bf]
+[summary="Tabs 1-9 and 0: Overview, Source, Log, Timeline, Diagram, Routes, Endpoints, Inspect, Errors, More; Shift+F2 by name; tab badges with live counts",summary-hash=7078c033]
 == Tabs Overview
 
 The TUI organizes information into tabs. Press the number keys `1` through `0` to jump directly to a tab, or
@@ -79,8 +79,8 @@ services. Start here.
 | 0 | More | 40 more tabs in six groups (see below).
 |===
 
-An opened project that is not running yet has only the Overview and Source tabs (and Tests, once a Citrus test was
-run from it). The Log tab and the Overview are there for an infrastructure service.
+An opened project that is not running yet has only the Overview, Source and Upgrade (key `3`) tabs (and Tests, once a
+Citrus test was run from it). The Log tab and the Overview are there for an infrastructure service.
 
 The tab headers have badges with live counts: the number of running integrations on Overview, the routes on Routes,
 the endpoints on Endpoints, the kept exchanges on Inspect (`(*)` while tracing), the errors on Errors (in red), and

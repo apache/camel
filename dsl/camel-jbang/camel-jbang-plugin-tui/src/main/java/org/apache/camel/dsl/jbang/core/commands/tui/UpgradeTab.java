@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Function;
 
 import dev.tamboui.layout.Constraint;
 import dev.tamboui.layout.Layout;
@@ -46,11 +47,14 @@ import dev.tamboui.widgets.table.Row;
 import dev.tamboui.widgets.table.Table;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.ai.ProjectArtifacts;
+import org.apache.camel.dsl.jbang.core.commands.update.ProjectUpgradeCheck;
 import org.apache.camel.dsl.jbang.core.common.outdated.Versions;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeData;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeReport;
 import org.apache.camel.dsl.jbang.core.common.upgrade.UpgradeTargets;
 import org.apache.camel.dsl.jbang.run.common.VersionHelper;
+import org.apache.camel.tooling.maven.MavenDownloaderImpl;
+import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.tooling.model.ComponentModel;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -60,7 +64,8 @@ import static org.apache.camel.dsl.jbang.core.commands.tui.TuiHelper.*;
 /**
  * The Upgrade tab: what an upgrade of the integration to a newer Camel version brings, as {@code camel update check}
  * tells it for a project. The release in use, the security advisories the upgrade fixes, the components that are gone,
- * and the notes of the upgrade guides about what the integration uses (CAMEL-27352). It only reads.
+ * and the notes of the upgrade guides about what the integration uses (CAMEL-27352). An opened project that is not
+ * running is checked from its files (CAMEL-29027). It only reads.
  */
 class UpgradeTab extends AbstractTableTab {
 
@@ -82,6 +87,8 @@ class UpgradeTab extends AbstractTableTab {
     private List<UpgradeItem> items = List.of();
     // counts the loads, so the result of an earlier one is dropped
     private int load;
+    // the files the report of an opened project is from, to see that they changed
+    private String projectFiles;
 
     UpgradeTab(MonitorContext ctx) {
         super(ctx, "impact", "release", "about");
@@ -104,6 +111,9 @@ class UpgradeTab extends AbstractTableTab {
             clear();
             lastPid = pid;
             load(null);
+        } else if (projectFiles != null && !loading && !projectFiles.equals(projectFiles(ctx.findSelectedIntegration()))) {
+            // the project was changed, such as its Camel version
+            load(report != null ? report.to() : null);
         }
     }
 
@@ -133,6 +143,7 @@ class UpgradeTab extends AbstractTableTab {
         lastPid = null;
         loading = false;
         errorMessage = null;
+        projectFiles = null;
         targets = List.of();
         report = null;
         items = List.of();
@@ -153,11 +164,12 @@ class UpgradeTab extends AbstractTableTab {
             return;
         }
         loading = true;
+        projectFiles = projectFiles(info);
         int current = ++load;
         ctx.backgroundExecutor.execute(() -> {
             Result result;
             try {
-                result = report(info, target);
+                result = info.phantom ? projectReport(Path.of(info.sourceDir), target) : report(info, target);
             } catch (Exception e) {
                 result = new Result(List.of(), null, List.of(), "Error: " + e.getMessage());
             }
@@ -186,6 +198,51 @@ class UpgradeTab extends AbstractTableTab {
             data = d;
         }
         return report(from, target, VersionHelper.extractCamelVersion(), artifacts(info, catalog), catalog, d);
+    }
+
+    /** The report of an opened project, which is not running: from its pom.xml, application.properties and routes. */
+    static Result projectReport(Path dir, String target) throws Exception {
+        return projectReport(dir, target, VersionHelper.extractCamelVersion(), UpgradeTab::pom);
+    }
+
+    static Result projectReport(Path dir, String target, String cli, Function<MavenGav, Path> poms) throws Exception {
+        ProjectUpgradeCheck check = new ProjectUpgradeCheck(dir, cli, poms, version -> {
+            // the targets are releases that the catalog of the CLI has
+            throw new IllegalArgumentException("Camel " + version + " is not known to this Camel CLI");
+        });
+        ProjectUpgradeCheck.InUse inUse = check.versionInUse().orElse(null);
+        if (inUse == null) {
+            return new Result(
+                    List.of(), null, List.of(),
+                    check.hasPom()
+                            ? "No Camel version in the pom.xml, its parents and the BOMs it imports"
+                            : "The project sets no Camel version: it runs with the one of the Camel CLI, " + cli);
+        }
+        List<String> targets = UpgradeTargets.of(inUse.version(), check.data().releases(), cli);
+        String to = target != null && targets.contains(target) ? target : UpgradeTargets.defaultOf(targets, cli);
+        UpgradeReport report
+                = check.report(inUse.version(), to != null ? to : inUse.version(), LocalDate.now()).report();
+        return new Result(targets, report, UpgradeItem.of(report), null);
+    }
+
+    // a pom of the Maven repositories, or null when they do not have it: the Camel version can be in a parent or a BOM
+    private static Path pom(MavenGav gav) {
+        try (MavenDownloaderImpl downloader = new MavenDownloaderImpl()) {
+            downloader.build();
+            return downloader.resolveArtifact(gav).getFile().toPath();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** When the files with the Camel version of an opened project were changed, or null for a running integration. */
+    private static String projectFiles(IntegrationInfo info) {
+        if (info == null || !info.phantom || info.sourceDir == null) {
+            return null;
+        }
+        Path dir = Path.of(info.sourceDir);
+        return dir.resolve("pom.xml").toFile().lastModified() + ":"
+               + dir.resolve("application.properties").toFile().lastModified();
     }
 
     static Result report(

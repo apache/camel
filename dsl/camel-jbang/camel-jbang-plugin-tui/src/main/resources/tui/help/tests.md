@@ -7,8 +7,8 @@ failed. The selected run has the error and its cause, the end of the
 log of the integration the test started, and the end of the log of the
 test, which is live while the test runs. The detail follows the end of
 the log while the test runs and when it passed; a failed run starts at
-its error. An opened project lists Tests next to Overview and Source
-(key 0).
+its error. An opened project lists Tests next to Overview, Source and
+Upgrade (key 0).
 
 ## Steps
 
