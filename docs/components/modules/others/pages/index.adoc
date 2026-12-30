@@ -4,9 +4,9 @@ Number of Miscellaneous Components: indexCount:[] in indexUniqueCount:[format=ar
 
 [{index-table-format}]
 |===
-| Component | Artifact | Support Level | Since | Description
+| Component | Description | Status
 |===
-indexTable::[cellformats="$xref|artifactid|supportlevel|since|description"]
+indexTable::[cellformats="camel.listed(this)|camel.describe(this)|camel.status(this)",requires="camel=xref:ROOT:js/camel.js"]
 
 
 

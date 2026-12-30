@@ -6,6 +6,7 @@
 :since: 4.21
 :supportlevel: Stable
 :tabs-sync-option:
+:category: tooling
 
 *Since Camel {since}*
 

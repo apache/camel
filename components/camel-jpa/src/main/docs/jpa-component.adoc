@@ -7,35 +7,25 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database
+//Manually maintained attributes
+:infra: postgres
 
 The JPA component enables you to store and retrieve Java objects from
 persistent storage using EJB 3's Java Persistence Architecture (JPA).
 JPA is a standard interface layer that wraps Object/Relational Mapping
 (ORM) products such as OpenJPA, Hibernate, TopLink, and so on.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-jpa</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="jpa:entityClassName, optional for the producer and mandatory for the consumer; the tables of options and headers",summary-hash=156da39e]
+[summary="jpa:entityClassName, optional for the producer and mandatory for the consumer; the tables of options and headers",summary-hash=49d3883e]
 == URI format
 
 ----
 jpa:entityClassName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 For sending to the endpoint, the _entityClassName_ is optional. If
 specified, it helps the xref:manual::type-converter.adoc[Type Converter] to

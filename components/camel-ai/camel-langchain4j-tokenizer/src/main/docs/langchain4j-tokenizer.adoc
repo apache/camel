@@ -7,6 +7,7 @@
 :supportlevel: Preview-deprecated
 :deprecated: *deprecated*
 :tabs-sync-option:
+:category: ai
 
 *Since Camel {since}*
 

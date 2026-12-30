@@ -7,14 +7,14 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-
-*{component-header}*
+:category: file
 
 This component can be used to watch file modification events in the folder.
 It is based on the project https://github.com/gmethvin/directory-watcher[directory-watcher].
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="The tables of component options, endpoint options and headers",summary-hash=e3b0c442]
 == URI Options

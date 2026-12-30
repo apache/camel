@@ -8,10 +8,7 @@
 :tabs-sync-option:
 :component-header: Only producer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,testing
 
 Testing of distributed and asynchronous processing is
 notoriously challenging. The xref:mock-component.adoc[Mock]
@@ -22,12 +19,16 @@ xref:eips:enterprise-integration-patterns.adoc[Enterprise Integration
 Patterns] and Camel's large range of Components
 together with the powerful Bean Integration.
 
-[summary="mock:someName URI, where someName uniquely identifies the endpoint; the tables of options and headers",summary-hash=b03511f0]
+include::partial$component-facts.adoc[]
+
+[summary="mock:someName URI, where someName uniquely identifies the endpoint; the tables of options and headers",summary-hash=bc00d0cb]
 == URI format
 
 ----
 mock:someName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `someName` can be any string that uniquely identifies the
 endpoint.

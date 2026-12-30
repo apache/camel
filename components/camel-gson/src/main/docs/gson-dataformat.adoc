@@ -6,6 +6,7 @@
 :since: 2.10
 :supportlevel: Stable
 :tabs-sync-option:
+:category: json
 
 *Since Camel {since}*
 

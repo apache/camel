@@ -7,26 +7,14 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: messaging
+//Manually maintained attributes
+:infra: rocketmq
 
 The RocketMQ component allows you to produce and consume messages from
 https://rocketmq.apache.org/[RocketMQ] instances.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-rocketmq</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 [NOTE]
 ====
@@ -34,12 +22,14 @@ Since RocketMQ 5.x API is compatible with 4.x, this component works with both Ro
 Users could change RocketMQ dependencies on their own.
 ====
 
-[summary="rocketmq:topicName names the topic to send to or subscribe to; push consumer by default; the tables of options and headers",summary-hash=769390da]
+[summary="rocketmq:topicName names the topic to send to or subscribe to; push consumer by default; the tables of options and headers",summary-hash=1bac9690]
 == URI format
 
 ----
 rocketmq:topicName?[options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The topic name determines the topic to which the produced 
 messages will be sent to. In the case of consumers, the topic name 

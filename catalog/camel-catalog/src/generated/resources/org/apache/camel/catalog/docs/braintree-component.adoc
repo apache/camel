@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: saas,finance
 
 The Braintree component provides access to
 https://www.braintreepayments.com/[Braintree Payments] through their https://developers.braintreepayments.com/start/hello-server/java[Java SDK].
@@ -19,19 +16,9 @@ All client applications need API credential to process payments.
 To use camel-braintree with your account, you'll need to create a new https://www.braintreepayments.com/get-started[Sandbox] or https://www.braintreepayments.com/signup[Production]
 account.
 
+include::partial$component-facts.adoc[]
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
-
-[source,xml]
---------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-braintree</artifactId>
-    <version>${camel-version}</version>
-</dependency>
---------------------------------------------
-
+include::partial$component-options-links.adoc[]
 
 [NOTE]
 ====

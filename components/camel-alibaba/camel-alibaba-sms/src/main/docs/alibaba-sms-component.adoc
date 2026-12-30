@@ -7,35 +7,23 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,messaging
 //Manually maintained attributes
 :group: Alibaba Cloud
 
-*Since Camel {since}*
-
-*{component-header}*
-
 The Alibaba Cloud SMS component allows you to send SMS messages using approved templates and sign names.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-alibaba-sms</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The alibaba-sms:operation URI; the tables of component options, endpoint options and headers",summary-hash=6b0354ae]
+[summary="The alibaba-sms:operation URI; the tables of component options, endpoint options and headers",summary-hash=072bfac6]
 == URI format
 
 [source]
 ----
 alibaba-sms:operation[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="The sendSms operation, how its result is checked (Code OK or a TeaException), and a producer example",summary-hash=e3b0c442]
 == Usage

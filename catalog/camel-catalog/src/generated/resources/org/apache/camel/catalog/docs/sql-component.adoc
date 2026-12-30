@@ -7,10 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database
+//Manually maintained attributes
+:infra: postgres
 
 The SQL component allows you to work with databases using JDBC
 queries. The difference between this component and xref:jdbc-component.adoc[JDBC]
@@ -20,25 +19,14 @@ and it uses message payload as parameters passed to the query.
 This component uses `spring-jdbc` behind the scenes for the actual SQL
 handling.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-sql</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 The SQL component also supports:
 
 * A JDBC-based repository for the Idempotent Consumer EIP pattern. See further details below.
 * A JDBC-based repository for the Aggregator EIP pattern. See further details below.
 
-[summary="sql: URI with # positional and :#name named parameters, Simple expressions, query from classpath file; the options and headers",summary-hash=dfd48fd4]
+[summary="sql: URI with # positional and :#name named parameters, Simple expressions, query from classpath file; the options and headers",summary-hash=97f77561]
 == URI format
 
 [TIP]
@@ -52,6 +40,8 @@ The SQL component uses the following endpoint URI notation:
 ----
 sql:select * from table where id=# order by name[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 You can use named parameters by using `:#name_of_the_parameter` style as shown:
 

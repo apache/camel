@@ -7,34 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation
 
 The Mustache component allows for processing a message using a
 http://mustache.github.io/[Mustache] template. This can be ideal when
 using Templating to generate responses for
 requests.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
----------------------------------------------------------------------------------
-<dependency>
-<groupId>org.apache.camel</groupId>
-<artifactId>camel-mustache</artifactId>
-<version>x.x.x</version> <!-- use the same version as your Camel core version -->
-</dependency>
----------------------------------------------------------------------------------
-
-[summary="mustache:templateName, a classpath resource or a URL such as file:; the tables of options and headers",summary-hash=0a3b59a1]
+[summary="mustache:templateName, a classpath resource or a URL such as file:; the tables of options and headers",summary-hash=65614c39]
 == URI format
 
 -------------------------------
 mustache:templateName[?options]
 -------------------------------
+
+include::partial$component-options-links.adoc[]
 
 Where *templateName* is the classpath-local URI of the template to
 invoke; or the complete URL of the remote template (e.g.:

@@ -7,12 +7,9 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The TypeSafe AI component evaluates explicit state against Noul (yes/no), Choice (one category),
 and Score (ordered rubric) questions using https://docs.typesafe.ai/api[TypeSafe AI's HTTP API].
@@ -24,14 +21,7 @@ For named Semantic evaluations, add the separate
 xref:others:semantic-typesafe-ai.adoc[TypeSafe AI Semantic expert] (`camel-semantic-typesafe-ai`).
 The component and its TypeSafe AI language can be used independently of Semantic.
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-typesafe-ai</artifactId>
-    <version>x.x.x</version>
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 [summary="State as String, Map or List of JSON values; binary objects and image, audio, video or file parts are rejected; which shapes count as media",summary-hash=c2bd00c3]
 == Supported input
@@ -52,13 +42,15 @@ Generic media type labels require media-specific payload fields, `bytes`, or an 
 File and document parts require file-specific payload fields (such as `file_data` or `file_url`)
 or a structured `source` with an explicit `type: base64` and `data`, or `type: url` and `url`.
 
-[summary="typesafe-ai:name URI, name not sent to the model; one HTTP client, pool and executor per endpoint; the tables of options and headers",summary-hash=d3a2029c]
+[summary="typesafe-ai:name URI, name not sent to the model; one HTTP client, pool and executor per endpoint; the tables of options and headers",summary-hash=1613a788]
 == URI format
 
 [source,text]
 ----
 typesafe-ai:name[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 `name` identifies an endpoint; it is not sent to the model.
 Producers and predicates using the same URI share its client and configuration.

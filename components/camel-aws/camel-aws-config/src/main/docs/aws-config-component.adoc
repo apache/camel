@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,management
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: aws config
 
 The AWS Config component manages the rules and conformance packs of
 https://aws.amazon.com/config/[AWS Config], the AWS service that records the configuration of your
@@ -41,17 +39,16 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Config. More information is available at
 https://aws.amazon.com/config/[Amazon Config].
 
-[summary="The aws-config://label form; the tables of options and headers; a ConfigClient in the registry, or accessKey and secretKey, is required",summary-hash=d164d99d]
+include::partial$component-facts.adoc[]
+
+[summary="The aws-config://label form; the tables of options and headers; a ConfigClient in the registry, or accessKey and secretKey, is required",summary-hash=f91bcbbd]
 == URI Format
 
 -------------------------
 aws-config://label[?options]
 -------------------------
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 Required Config component options
 

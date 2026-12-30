@@ -6,6 +6,7 @@
 :since: 4.25
 :supportlevel: Preview
 :tabs-sync-option:
+:category: ai
 
 *Since Camel {since}*
 

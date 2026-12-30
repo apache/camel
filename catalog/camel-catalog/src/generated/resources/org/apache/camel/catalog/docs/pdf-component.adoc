@@ -7,32 +7,16 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: document,transformation
 
 The PDF component provides the ability to create, modify or extract
 content from PDF documents. This component uses
 https://pdfbox.apache.org/[Apache PDFBox] as the underlying library to work
 with PDF documents.
 
-To use the PDF component, Maven users will need to add the
-following dependency to their `pom.xml`:
+include::partial$component-facts.adoc[]
 
-*pom.xml*
-
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-pdf</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="The pdf:operation URI, producer only; the tables of options and headers",summary-hash=c3415b72]
+[summary="The pdf:operation URI, producer only; the tables of options and headers",summary-hash=192ae3a0]
 == URI format
 
 The PDF component only supports producer endpoints.
@@ -40,6 +24,8 @@ The PDF component only supports producer endpoints.
 -----------------------
 pdf:operation[?options]
 -----------------------
+
+include::partial$component-options-links.adoc[]
 
 [summary="Reading a PDF body through the type converter, the create operation with page sizes, fonts and fontFile, and merge",summary-hash=e3b0c442]
 == Usage

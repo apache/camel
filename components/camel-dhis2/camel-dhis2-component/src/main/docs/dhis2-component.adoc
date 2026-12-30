@@ -7,31 +7,20 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: api
 
 The Camel DHIS2 component leverages the https://github.com/dhis2/dhis2-java-sdk[DHIS2 Java SDK] to integrate Apache Camel with https://dhis2.org/[DHIS2]. DHIS2 is a free, open-source, fully customizable platform for collecting, analyzing, visualizing, and sharing aggregate and individual-data for district-level, national, regional, and international system and program management in health, education, and other domains.
 
-Maven users will need to add the following dependency to their `+pom.xml+`.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-dhis2</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="dhis2://operation/method URI; tables of options and headers; Camel-prefixed headers override call parameters, removeHeaders for untrusted senders",summary-hash=fb7772e6]
+[summary="dhis2://operation/method URI; tables of options and headers; Camel-prefixed headers override call parameters, removeHeaders for untrusted senders",summary-hash=216956ae]
 == URI Format
 
 ....
 dhis2://operation/method[?options]
 ....
+
+include::partial$component-options-links.adoc[]
 
 [NOTE]
 ====

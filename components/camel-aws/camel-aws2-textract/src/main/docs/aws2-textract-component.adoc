@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cloud,document
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AWS2 Textract component supports extracting text and data from documents
 https://aws.amazon.com/textract/[AWS Textract] 
@@ -23,17 +20,16 @@ You must have a valid Amazon Web Services developer account, and be
 signed up to use Amazon Textract. More information is available at
 https://aws.amazon.com/textract/[Amazon Textract].
 
-[summary="The aws2-textract://label URI and query options; tables of options and headers; textractClient in the registry, or accessKey and secretKey",summary-hash=331bb46e]
+include::partial$component-facts.adoc[]
+
+[summary="The aws2-textract://label URI and query options; tables of options and headers; textractClient in the registry, or accessKey and secretKey",summary-hash=6cf2d98e]
 == URI Format
 
 -------------------------
 aws2-textract://label[?options]
 -------------------------
 
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
+include::partial$component-options-links.adoc[]
 
 Required Textract component options
 
@@ -121,7 +117,7 @@ or else from the message body, so a `get` step can follow a `start` step (the jo
             message: "${body.jobStatus}"
 ----
 
-[summary="YAML route running detectDocumentText on an image in S3 with s3Bucket, s3Object, region, accessKey and secretKey",summary-hash=f25f0691]
+[summary="YAML route running detectDocumentText on an image in S3 with s3Bucket, s3Object, region, accessKey and secretKey",summary-hash=1e217de7]
 === Example
 
 The following route detects the text of an image in S3. Without `s3Bucket` and `s3Object`, the document is the message body:
@@ -144,24 +140,6 @@ The following route detects the text of an image in S3. Without `s3Bucket` and `
         - log:
             message: "${body}"
 ----
-
-[summary="The camel-aws2-textract Maven dependency for pom.xml",summary-hash=6583e163]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
----------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-textract</artifactId>
-    <version>${camel-version}</version>
-</dependency>
----------------------------------------
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

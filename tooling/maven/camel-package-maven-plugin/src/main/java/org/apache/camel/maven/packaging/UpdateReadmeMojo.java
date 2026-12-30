@@ -76,7 +76,9 @@ public class UpdateReadmeMojo extends AbstractGeneratorMojo {
     //Header attributes that are preserved through header generation
     private static final Pattern[] MANUAL_ATTRIBUTES = {
             Pattern.compile(":(group): *(.*)"),
-            Pattern.compile(":(summary-group): *(.*)")
+            Pattern.compile(":(summary-group): *(.*)"),
+            // the camel infra service that runs the external system of the component, such as kafka or aws s3
+            Pattern.compile(":(infra): *(.*)")
     };
 
     /**
@@ -180,8 +182,7 @@ public class UpdateReadmeMojo extends AbstractGeneratorMojo {
 
                     boolean updated = updateHeader(componentName, file, model, " Component");
 
-                    checkComponentHeader(file);
-                    checkSince(file);
+                    checkComponentFacts(file);
 
                     String options = evaluateTemplate("component-options.mvel", model);
                     updated |= updateOptionsIn(file, kind, options);
@@ -551,6 +552,12 @@ public class UpdateReadmeMojo extends AbstractGeneratorMojo {
                 }
             }
 
+            // for the lists of the documentation, which can be filtered by category
+            String category = generateCategory(model);
+            if (!category.isEmpty()) {
+                newLines.add(":category: " + category);
+            }
+
             if (!manualAttributes.isEmpty()) {
                 newLines.add("//Manually maintained attributes");
                 for (Map.Entry<String, String> entry : manualAttributes.entrySet()) {
@@ -610,22 +617,38 @@ public class UpdateReadmeMojo extends AbstractGeneratorMojo {
         return updated;
     }
 
-    private void checkComponentHeader(final File file) throws MojoExecutionException {
+    /**
+     * The labels of a component, data format or miscellaneous component, separated by comma, without the ones that all
+     * data formats have. Languages and EIPs have no category, as most of their labels say the same.
+     */
+    static String generateCategory(BaseModel<?> model) {
+        if (model.getLabel() == null || model instanceof LanguageModel || model instanceof EipModel) {
+            return "";
+        }
+        return Arrays.stream(model.getLabel().split(","))
+                .map(String::trim)
+                .filter(label -> !label.isEmpty())
+                .filter(label -> !(model instanceof DataFormatModel)
+                        || !label.equals("dataformat") && !label.equals("transformation"))
+                .collect(Collectors.joining(","));
+    }
+
+    private void checkComponentFacts(final File file) throws MojoExecutionException {
         if (!file.exists()) {
             return;
         }
 
-        final String headerText = "*{component-header}*";
+        // the quick facts have what a component supports and since when, and how to add it to a project
+        final String facts = "include::partial$component-facts.adoc[]";
         String loadedText;
 
         try {
             loadedText = PackageHelper.loadText(file);
-
         } catch (Exception e) {
             throw new MojoExecutionException("Error reading file " + file + " Reason: " + e, e);
         }
-        if (!loadedText.contains(headerText)) {
-            throw new MojoExecutionException("File " + file + " does not contain required string `" + headerText + "'");
+        if (!loadedText.contains(facts)) {
+            throw new MojoExecutionException("File " + file + " does not contain required string '" + facts + "'");
         }
     }
 

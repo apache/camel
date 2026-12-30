@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: networking
 
 This is an additional component for Camel to run DNS queries, using
 DNSJava. The component is a thin layer on top of
@@ -22,20 +19,9 @@ The component offers the following operations:
 * `dig`: to run DNS queries
 * `wikipedia` (deprecated): to query the Wikipedia over DNS service, which is no longer available
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-dns</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The dns://operation form; the tables of component options, endpoint options and headers",summary-hash=1673a571]
+[summary="The dns://operation form; the tables of component options, endpoint options and headers",summary-hash=17132133]
 == URI format
 
 The URI scheme for a DNS component is as follows
@@ -44,6 +30,7 @@ The URI scheme for a DNS component is as follows
 dns://operation[?options]
 -------------------------
 
+include::partial$component-options-links.adoc[]
 
 [summary="The ip, lookup and dig operations in Java, XML and YAML, and DnsActivationPolicy to start and stop routes by DNS state",summary-hash=e3b0c442]
 == Examples

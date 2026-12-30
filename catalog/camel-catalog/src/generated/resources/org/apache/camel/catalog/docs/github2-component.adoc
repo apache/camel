@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: file,cloud,api
 
 The GitHub2 component interacts with the GitHub API by
 encapsulating the https://github.com/hub4j/github-api[kohsuke github-api] library. It
@@ -32,25 +29,16 @@ where a webhook would fail
 Note that the GitHub API is fairly expansive. Therefore, this component
 could be easily expanded to provide additional interactions.
 
-Maven users will need to add the following dependency to their pom.xml
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-github2</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-[summary="github2://endpoint URI with query options; tables of options and headers",summary-hash=5a2da365]
+[summary="github2://endpoint URI with query options; tables of options and headers",summary-hash=f508f74a]
 == URI format
 
 ----
 github2://endpoint[?options]
 ----
 
+include::partial$component-options-links.adoc[]
 
 // component-configure options: START
 include::partial$component-configure-options.adoc[]

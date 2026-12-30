@@ -7,27 +7,13 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud
 
 The Knative component provides support for interacting with https://knative.dev/[Knative].
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component.
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-knative</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel version -->
-</dependency>
-----
-
-[summary="The knative:type/name URI with query options",summary-hash=0b8cc060]
+[summary="The knative:type/name URI with query options",summary-hash=1f699da1]
 == URI format
 
 [source,text]
@@ -35,12 +21,7 @@ for this component.
 knative:type/name[?options]
 ----
 
-You can append query options to the URI in the following format:
-
-[source,text]
-----
-?option=value&option=value&...
-----
+include::partial$component-options-links.adoc[]
 
 [summary="The tables of component options, endpoint options and headers",summary-hash=e3b0c442]
 == Options

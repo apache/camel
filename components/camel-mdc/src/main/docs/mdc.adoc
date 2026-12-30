@@ -6,6 +6,7 @@
 :since: 4.15
 :supportlevel: Preview
 :tabs-sync-option:
+:category: logging
 
 *Since Camel {since}*
 
@@ -78,7 +79,7 @@ With a tracer of `camel-telemetry` (such as `camel-opentelemetry2` or `camel-mic
 
 The tracer also keeps the ids of the current span on the exchange. When these headers are selected (by name, by a pattern or with `+*+`) and the message has no `CAMEL_TRACE_ID` header, for example after `+removeHeaders("*")+` or in an `onException` that uses `useOriginalMessage`, the MDC gets the kept ids. The kept ids are not written back into the message. A `CAMEL_TRACE_ID` header that is present takes precedence: then no kept id is used, not even for `CAMEL_SPAN_ID`.
 
-[summary="Properties camel.mdc.enabled, customExchangeHeaders, customExchangeProperties with wildcards; older customHeaders and customProperties",summary-hash=feb85bcd]
+[summary="Properties camel.mdc.enabled, customExchangeHeaders, customExchangeProperties with wildcards; older customHeaders and customProperties",summary-hash=7c087f9b]
 == Configuration
 
 The configuration properties for the MDC component are:

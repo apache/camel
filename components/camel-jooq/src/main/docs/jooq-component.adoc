@@ -7,12 +7,13 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: database
 
 The JOOQ component enables you to store and retrieve Java objects from persistent storage using JOOQ library.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="The jOOQ query types: org.jooq.Query to execute and org.jooq.ResultQuery that returns results (Java)",summary-hash=52fc676d]
 == Usage

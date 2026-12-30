@@ -7,17 +7,19 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: cache,clustering
 //Manually maintained attributes
 :group: Ignite
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: ignite
 
 The Ignite Sets endpoint is one of camel-ignite endpoints that allows you to interact with https://apacheignite.readme.io/docs/queue-and-set[Ignite Set data structures].
 
 `ADD`, `CONTAINS`, `REMOVE` and `RETAIN_ALL` use the body as the element, and fail without a body.
 The operation is the `operation` option, or the `CamelIgniteSetsOperation` header; without either, the producer fails.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="Ignite node via ignite-configuration in application.properties, --add-opens on Java 17+; YAML route with operation ADD then SIZE on a set",summary-hash=40730fa6]
 == Usage

@@ -7,10 +7,7 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: rest,api
 
 The REST Postman component configures rest producers and contract-first rest consumers from a
 https://learning.postman.com/docs/collections/collections-overview/[Postman Collection], and delegates to a component
@@ -26,24 +23,16 @@ the description of the API you have, rather than an OpenAPI specification.
 
 IMPORTANT: Only the Postman Collection Format v2.1 is supported.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-rest-postman</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="rest-postman:[collectionSource#]requestId; classpath, file, http or cloud uid sources; request, folder or id selectors; option tables",summary-hash=42dea28c]
+[summary="rest-postman:[collectionSource#]requestId; classpath, file, http or cloud uid sources; request, folder or id selectors; option tables",summary-hash=2af555cc]
 == URI format
 
 ----
 rest-postman:[collectionSource#]requestId
 ----
+
+include::partial$component-options-links.adoc[]
 
 `collectionSource` is either a resource URI of a Collection v2.1 JSON document (`classpath:`, `file:` or `http:`), or
 the uid of a collection to fetch from the Postman cloud. It defaults to `postman-collection.json` on the classpath.

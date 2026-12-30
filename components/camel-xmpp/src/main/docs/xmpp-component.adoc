@@ -7,32 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: chat,messaging
+//Manually maintained attributes
+:infra: xmpp
 
 The XMPP component implements an XMPP (Jabber) transport.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-xmpp</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="xmpp URI with login, hostname, port and participant; room and private chats, producer and consumer; tables of options and headers",summary-hash=003f1618]
+[summary="xmpp URI with login, hostname, port and participant; room and private chats, producer and consumer; tables of options and headers",summary-hash=c76e7f74]
 == URI format
 
 ------------------------------------------------------
 xmpp://[login@]hostname[:port][/participant][?Options]
 ------------------------------------------------------
+
+include::partial$component-options-links.adoc[]
 
 The component supports both room based and private person-person
 conversations. +

@@ -7,12 +7,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cloud,management
 //Manually maintained attributes
 :group: AWS
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: aws event-bridge
 
 The AWS2 Eventbridge component manages the rules and targets of an
 https://aws.amazon.com/eventbridge/[AWS Eventbridge] event bus, sends events to it, and consumes its events.
@@ -28,19 +26,18 @@ https://aws.amazon.com/eventbridge/[Amazon Eventbridge].
 To create a rule that triggers on an action by an AWS service that does not emit events, you can base the rule on API calls made by that service. The API calls are recorded by AWS CloudTrail, so you'll need to have CloudTrail enabled. For more information, check https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html[Services Supported by CloudTrail Event History].
 ====
 
-[summary="aws2-eventbridge://eventbusNameOrArn, the name or ARN of the event bus such as default; the options and headers tables",summary-hash=a865046a]
+include::partial$component-facts.adoc[]
+
+[summary="aws2-eventbridge://eventbusNameOrArn, the name or ARN of the event bus such as default; the options and headers tables",summary-hash=45db6c22]
 == URI Format
 
 ----
 aws2-eventbridge://eventbusNameOrArn[?options]
 ----
 
+include::partial$component-options-links.adoc[]
+
 The path is the name or the ARN of the event bus, such as `default`.
-
-You can append query options to the URI in the following format:
-
-`?options=value&option2=value&...`
-
 
 [summary="Credentials providers, the producer operations on rules, targets and events with examples, and how to update a rule",summary-hash=e3b0c442]
 == Usage
@@ -869,7 +866,7 @@ YAML::
 ----
 ====
 
-[summary="IAM permissions of the consumer: events:PutTargets, RemoveTargets, DescribeRule; sqs:CreateQueue, DeleteQueue, ReceiveMessage, DeleteMessage and more",summary-hash=0f13eac0]
+[summary="IAM permissions of the consumer: events:PutTargets, RemoveTargets, DescribeRule; sqs:CreateQueue, DeleteQueue, ReceiveMessage, DeleteMessage and more",summary-hash=039df79e]
 === IAM Permissions
 
 The consumer's IAM principal needs the following permissions:
@@ -878,24 +875,6 @@ The consumer's IAM principal needs the following permissions:
 - `events:DescribeRule` on the EventBridge rule (if auto-creating)
 - `sqs:CreateQueue`, `sqs:DeleteQueue`, `sqs:SetQueueAttributes` (if auto-creating)
 - `sqs:GetQueueAttributes`, `sqs:ReceiveMessage`, `sqs:DeleteMessage` on the SQS queue
-
-[summary="Maven dependency org.apache.camel:camel-aws2-eventbridge for pom.xml",summary-hash=2ef4bca2]
-== Dependencies
-
-Maven users will need to add the following dependency to their pom.xml.
-
-*pom.xml*
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-aws2-eventbridge</artifactId>
-    <version>${camel-version}</version>
-</dependency>
-----
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

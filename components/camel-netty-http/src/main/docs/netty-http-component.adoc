@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: networking,http
 
 The Netty HTTP component is an extension to xref:netty-component.adoc[Netty]
 component to simplify HTTP transport with xref:netty-component.adoc[Netty].
@@ -39,20 +36,9 @@ and the part of the body that the route did not read is discarded. When the repl
 back, as it is or in another stream); such a reply reads it on the I/O thread, so the body must be received already.
 ====
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-netty-http</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The netty-http:http://0.0.0.0:8080 URI; endpoint options are removed from the target URL, query params stay; inherits Netty options",summary-hash=0ec4c059]
+[summary="The netty-http:http://0.0.0.0:8080 URI; endpoint options are removed from the target URL, query params stay; inherits Netty options",summary-hash=26967363]
 == URI format
 
 The URI scheme for a netty component is as follows
@@ -60,6 +46,8 @@ The URI scheme for a netty component is as follows
 ----
 netty-http:http://0.0.0.0:8080[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [NOTE]
 ====

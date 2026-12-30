@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: testing
 
 *Dummy-Component* is an http://camel.apache.org/[Apache Camel] component that is used for
 various internal tests.
@@ -21,3 +18,6 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]

@@ -8,12 +8,13 @@
 :tabs-sync-option:
 :component-header: Only consumer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,rest
 
 The REST API component is used for providing Swagger API of the REST services which has been defined using the rest-dsl in Camel.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="Not used directly: Rest DSL creates the route when apiContextPath is set, serving the OpenAPI document; needs camel-openapi-java; YAML example",summary-hash=01a20d1d]
 == Usage

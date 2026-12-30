@@ -8,10 +8,7 @@
 :tabs-sync-option:
 :component-header: Only producer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,testing
 
 Testing of distributed and asynchronous processing is
 notoriously difficult. The xref:mock-component.adoc[Mock],
@@ -36,12 +33,16 @@ This will then set up a properly configured xref:mock-component.adoc[Mock]
 endpoint, which is only valid if the received messages match the number
 of expected messages and their message payloads are equal.
 
-[summary="dataset-test URI takes another endpoint URI that the expected message bodies are pulled from before the test; options and headers tables",summary-hash=4c40b8a3]
+include::partial$component-facts.adoc[]
+
+[summary="dataset-test URI takes another endpoint URI that the expected message bodies are pulled from before the test; options and headers tables",summary-hash=6bbe5591]
 == URI format
 
 ----
 dataset-test:expectedMessagesEndpointUri
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *expectedMessagesEndpointUri* refers to some other
 Component URI that the expected message bodies are

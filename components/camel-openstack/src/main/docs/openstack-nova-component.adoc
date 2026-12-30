@@ -8,39 +8,22 @@
 :deprecated: *deprecated*
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: container
 //Manually maintained attributes
 :group: OpenStack
 
-*Since Camel {since}*
-
-*{component-header}*
-
 The Openstack Nova component allows messages to be sent to an OpenStack compute services.
 
-[summary="The Maven dependency camel-openstack to add to pom.xml",summary-hash=f19b7c72]
-== Dependencies
+include::partial$component-facts.adoc[]
 
-Maven users will need to add the following dependency to their `pom.xml`.
-
-.pom.xml
-[source,xml]
----------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-openstack</artifactId>
-    <version>${camel-version}</version>
-</dependency>
----------------------------------------
-
-where `${camel-version`} must be replaced by the actual version of Camel.
-
-
-[summary="openstack-nova://hosturl with options; the tables of options and headers",summary-hash=54975aba]
+[summary="openstack-nova://hosturl with options; the tables of options and headers",summary-hash=36cdb43f]
 == URI Format
 
 ----------------------------
 openstack-nova://hosturl[?options]
 ----------------------------
+
+include::partial$component-options-links.adoc[]
 
 [summary="Operations per subsystem: flavors, servers and key pairs, and a YAML example listing servers",summary-hash=cf56469d]
 == Usage

@@ -7,35 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation,script
 
 The String Template component allows you to process a message using a
 http://www.stringtemplate.org/[String Template]. This can be ideal when
 using Templating to generate responses for
 requests.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-stringtemplate</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="string-template:templateName, a classpath resource or the URL of a remote template; the tables of options and headers",summary-hash=130c5653]
+[summary="string-template:templateName, a classpath resource or the URL of a remote template; the tables of options and headers",summary-hash=e38c9322]
 == URI format
 
 ----
 string-template:templateName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *templateName* is the classpath-local URI of the template to
 invoke; or the complete URL of the remote template.

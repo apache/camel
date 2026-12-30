@@ -6,6 +6,7 @@
 :since: 4.5
 :supportlevel: Stable
 :tabs-sync-option:
+:category: http,monitoring
 
 *Since Camel {since}*
 

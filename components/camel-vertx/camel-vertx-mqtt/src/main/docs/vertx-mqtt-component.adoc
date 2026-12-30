@@ -7,35 +7,25 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: messaging,iot
 //Manually maintained attributes
 :group: Vert.x
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: mosquitto
 
 The Vert.x MQTT component is an MQTT client for MQTT 3.1.1 and MQTT 5. A consumer subscribes to a topic filter, a
 producer publishes on a topic. It uses the https://vertx.io/docs/vertx-mqtt/java/[Vert.x MQTT] client, which the
 Vert.x project marks as a technology preview, its MQTT 5 support included.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-vertx-mqtt</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The vertx-mqtt:topic URI: a producer topic, or a consumer topic filter with + and # wildcards; options and headers tables",summary-hash=15d71f8f]
+[summary="The vertx-mqtt:topic URI: a producer topic, or a consumer topic filter with + and # wildcards; options and headers tables",summary-hash=f2cd3943]
 == URI format
 
 ----
 vertx-mqtt:topic[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The topic of a producer names one topic, the topic filter of a consumer may hold the wildcards `+` and `#`.
 

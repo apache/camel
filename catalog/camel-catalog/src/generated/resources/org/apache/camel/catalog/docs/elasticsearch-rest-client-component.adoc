@@ -7,33 +7,23 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: search
+//Manually maintained attributes
+:infra: elasticsearch
 
 The ElasticSearch component allows you to interface with
 https://www.elastic.co/products/elasticsearch[ElasticSearch] 9.x API or https://opensearch.org/[OpenSearch] using the ElasticSearch Java Low level Rest Client.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-elasticsearch-rest-client</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="elasticsearch-rest-client://clusterName URI; the tables of component options, endpoint options and headers",summary-hash=f551aadd]
+[summary="elasticsearch-rest-client://clusterName URI; the tables of component options, endpoint options and headers",summary-hash=f9036870]
 == URI format
 
 ----
 elasticsearch-rest-client://clusterName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [summary="INDEX_OR_UPDATE, GET_BY_ID, DELETE, CREATE_INDEX, DELETE_INDEX, SEARCH; CamelElasticsearchIndexName, Id, SearchQuery headers; id and index encoding",summary-hash=bfba9c7f]
 == Elasticsearch Low level Rest Client Operations

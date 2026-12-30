@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: security,transformation
 
 With Camel cryptographic endpoints and Java's Cryptographic extension, it
 is possible to create Digital Signatures for Exchanges.
@@ -18,18 +15,7 @@ Camel provides a pair of flexible endpoints which get used in concert to
 create a signature for an exchange in one part of the exchange's
 workflow and then verify the signature in a later part of the workflow.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-crypto</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
 [summary="How digital signatures work: private key signs a message digest, public key verifies it; Camel uses the JCE Signature service",summary-hash=4567bc68]
 == Introduction
@@ -58,7 +44,7 @@ and how to leverage them with the JCE.
 * The ever insightful Wikipedia
 http://en.wikipedia.org/wiki/Digital_signature[Digital_signatures]
 
-[summary="crypto:sign and crypto:verify endpoints, CamelDigitalSignature header, body unchanged, empty body handling; options and headers tables",summary-hash=467088c7]
+[summary="crypto:sign and crypto:verify endpoints, CamelDigitalSignature header, body unchanged, empty body handling; options and headers tables",summary-hash=4a1dc629]
 == URI format
 
 As mentioned, Camel provides a pair of crypto endpoints to create and
@@ -68,6 +54,8 @@ verify signatures
 crypto:sign:name[?options]
 crypto:verify:name[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 * `crypto:sign` creates the signature and stores it in the header
 `CamelDigitalSignature`.

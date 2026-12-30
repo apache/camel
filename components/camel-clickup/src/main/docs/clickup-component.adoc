@@ -7,32 +7,26 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
+:category: cloud
 
 This component is for receiving events from ClickUp.
 
-*{component-header}*
+include::partial$component-facts.adoc[]
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component.
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-clickup</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The clickup URI names the ClickUp workspace ID",summary-hash=0c25da1e]
+[summary="The clickup URI names the ClickUp workspace ID; the tables of options and headers",summary-hash=56356f08]
 == URI format
 
 ----
 clickup:workspaceId[?options]
 ----
+
+include::partial$component-options-links.adoc[]
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END
 
 [summary="The ClickUp component supports only webhook mode",summary-hash=dfe71a4e]
 == Usage

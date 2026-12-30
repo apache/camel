@@ -7,14 +7,16 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: cache,clustering
 //Manually maintained attributes
 :group: Hazelcast
-
-*Since Camel {since}*
-
-*{component-header}*
+:infra: hazelcast
 
 The http://www.hazelcast.com/[Hazelcast] List component is one of Camel Hazelcast Components which allows you to access a Hazelcast distributed list.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="The tables of component options, endpoint options and headers",summary-hash=e3b0c442]
 == Options

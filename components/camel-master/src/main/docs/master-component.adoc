@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only consumer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: clustering
 
 The Camel-Master endpoint provides a way to ensure only a single consumer in a cluster consumes from a given endpoint;
 with automatic fail over if that JVM dies.
@@ -18,12 +15,16 @@ with automatic fail over if that JVM dies.
 This can be handy if you need to consume from some legacy back end that either doesn't support concurrent
 consumption or due to commercial or stability reasons, you can only have a single connection at any point in time.
 
-[summary="master:namespace:endpoint wraps any Camel endpoint to run it in master/slave mode; the tables of options and headers",summary-hash=91022462]
+include::partial$component-facts.adoc[]
+
+[summary="master:namespace:endpoint wraps any Camel endpoint to run it in master/slave mode; the tables of options and headers",summary-hash=e9805a42]
 == URI format
 
 ----
 master:namespace:endpoint[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where endpoint is any Camel endpoint, you want to run in master/slave mode.
 

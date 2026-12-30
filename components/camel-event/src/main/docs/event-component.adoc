@@ -8,21 +8,22 @@
 :tabs-sync-option:
 :component-header: Only consumer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,monitoring
 
 The Event component allows you to subscribe to Camel internal events such as route lifecycle events
 and exchange events. The component leverages Camel's existing `EventNotifier` mechanism to receive events
 and dispatch them as exchanges into a route.
 
-[summary="event:eventTypes, a comma-separated list of CamelEvent.Type values; wildcards Route*, Exchange*, event:*; the tables of options and headers",summary-hash=b0f0a342]
+include::partial$component-facts.adoc[]
+
+[summary="event:eventTypes, a comma-separated list of CamelEvent.Type values; wildcards Route*, Exchange*, event:*; the tables of options and headers",summary-hash=349b85d1]
 == URI format
 
 ----
 event:eventTypes[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where `eventTypes` is a comma-separated list of event types to subscribe to.
 Event types correspond to `CamelEvent.Type` enum values (case-insensitive).

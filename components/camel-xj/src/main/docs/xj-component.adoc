@@ -7,34 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: transformation
 
 The XJ component allows you to convert XML and JSON documents directly forth and back without the need of
 intermediate java objects. You can even specify an XSLT stylesheet to convert directly to the target
 JSON / XML (domain) model.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-xj</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="xj:templateName, transformDirection XML2JSON or JSON2XML required; identity stylesheet; XSLT options that differ: allowStAX, useJsonBody, output=DOM",summary-hash=f34f88ff]
+[summary="xj:templateName, transformDirection XML2JSON or JSON2XML required; identity stylesheet; XSLT options that differ: allowStAX, useJsonBody, output=DOM",summary-hash=76f6746c]
 == URI format
 
 ----
 xj:templateName?transformDirection=XML2JSON|JSON2XML[&options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 [TIP]
 ====

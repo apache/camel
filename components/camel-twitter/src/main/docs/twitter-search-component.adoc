@@ -8,10 +8,7 @@
 :deprecated: *deprecated*
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: saas,social
 
 [NOTE]
 ====
@@ -23,6 +20,10 @@ version 2 with the xref:http-component.adoc[HTTP] component and an OAuth 2.0 tok
 ====
 
 The Twitter Search component consumes search results.
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="Credentials consumer-key, consumer-secret, access-token as component options; YAML consumer polling a search; producer with CamelTwitterKeywords",summary-hash=adbd37ab]
 == Usage

@@ -7,10 +7,7 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: security
 
 Cedar evaluates embedded authorization policies using `com.cedarpolicy:cedar-java:4.11.0` and its bundled JNI engine.
 It supports a producer and an `AuthorizationPolicy` bean, preserves the application body, and makes no authorization-server request.
@@ -18,22 +15,17 @@ The caller supplies principal, action, resource, explicit optional context, and 
 It complements xref:spiffe-component.adoc[SPIFFE identity] and xref:openfga-component.adoc[OpenFGA relationships].
 AWS Verified Permissions and remote policy servers are separate integrations.
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-cedar</artifactId>
-    <version>x.x.x</version>
-</dependency>
-----
+include::partial$component-facts.adoc[]
 
-[summary="cedar:authorize with policiesResource, schemaResource, entitiesResource (classpath or file only); principal, action, resource, context expressions",summary-hash=a7d98398]
+[summary="cedar:authorize with policiesResource, schemaResource, entitiesResource (classpath or file only); principal, action, resource, context expressions",summary-hash=e439235a]
 == URI format
 
 [source,text]
 ----
 cedar:authorize[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 `policiesResource` and `schemaResource` are required `classpath:` or `file:` resource URIs containing Cedar policy text and Cedar schema text.
 `entitiesResource` optionally supplies static Cedar entity JSON through the same local resource schemes.

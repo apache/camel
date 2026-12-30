@@ -7,34 +7,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
 
-*Since Camel {since}*
-
-*{component-header}*
-
 The LangChain4j Web Search component provides support for web searching using the https://docs.langchain4j.dev/[LangChain4j] Web Search Engines.
 
-Maven users will need to add the following dependency to their `pom.xml` for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-langchain4j-web-search</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-
-[summary="langchain4j-web-search:searchId, any string identifying the endpoint; tables of options and headers",summary-hash=79bb592e]
+[summary="langchain4j-web-search:searchId, any string identifying the endpoint; tables of options and headers",summary-hash=754e2360]
 == URI format
 
 ----
 langchain4j-web-search:searchId[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *searchId* can be any string to uniquely identify the endpoint
 

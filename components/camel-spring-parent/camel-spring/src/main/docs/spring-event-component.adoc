@@ -7,12 +7,9 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
+:category: messaging
 //Manually maintained attributes
 :group: Spring
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Spring Event component provides access to the Spring
 `ApplicationEvent` objects. This allows you to publish
@@ -22,12 +19,16 @@ xref:eips:enterprise-integration-patterns.adoc[Enterprise Integration
 Patterns] to process them, such as xref:eips:filter-eip.adoc[Message
 Filter].
 
-[summary="The spring-event URI is spring-event://default; the component has no options of its own yet; the tables of options and headers",summary-hash=f3b2d29a]
+include::partial$component-facts.adoc[]
+
+[summary="The spring-event URI is spring-event://default; the component has no options of its own yet; the tables of options and headers",summary-hash=a9fdc81e]
 == URI format
 
 --------------------------------
 spring-event://default[?options]
 --------------------------------
+
+include::partial$component-options-links.adoc[]
 
 [NOTE]
 At the moment, there are no options for this component.

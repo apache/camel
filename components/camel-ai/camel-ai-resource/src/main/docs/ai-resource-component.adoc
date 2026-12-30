@@ -7,12 +7,9 @@
 :supportlevel: Preview
 :tabs-sync-option:
 :component-header: Only consumer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The AI Resource component exposes Camel routes as read-only resources that an AI client can fetch by uri.
 Where xref:ai-tool-component.adoc[AI Tool] models an action the model decides to invoke, a resource models
@@ -21,25 +18,16 @@ content the client reads: a configuration file, a report on S3, a document on an
 Today the only adapter reading this registry is xref:others:mcp-server.adoc[camel-mcp-server], which publishes the
 selected resources over MCP `resources/list` and `resources/read`.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-ai-resource</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="resourceName and resourceUri, or uriTemplate (RFC 6570 level 1) with its matching and dot-segment rules; tables of options and headers",summary-hash=fcea65e0]
+[summary="resourceName and resourceUri, or uriTemplate (RFC 6570 level 1) with its matching and dot-segment rules; tables of options and headers",summary-hash=756e8a01]
 == URI format
 
 ----
 ai-resource:resourceName?resourceUri=uri[&options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *resourceName* is the human-readable label shown in resource listings, and *resourceUri* is the address
 clients use to read the resource. The uri must be unique within each tag, or within the default pool for a

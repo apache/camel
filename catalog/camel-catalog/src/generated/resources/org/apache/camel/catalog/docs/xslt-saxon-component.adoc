@@ -8,21 +8,22 @@
 :tabs-sync-option:
 :component-header: Only producer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,transformation
 
 The XSLT Saxon component allows you to process a message using an
 http://www.w3.org/TR/xslt[XSLT] template using Saxon. This can be ideal when using
 Templating to generate responses for requests.
 
-[summary="xslt-saxon:templateName on the classpath, file: or http: URLs, with example URIs; the tables of options and headers",summary-hash=42c8e088]
+include::partial$component-facts.adoc[]
+
+[summary="xslt-saxon:templateName on the classpath, file: or http: URLs, with example URIs; the tables of options and headers",summary-hash=a8e686d9]
 == URI format
 
 ----
 xslt-saxon:templateName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The URI format contains *templateName*, which can be one of the following:
 

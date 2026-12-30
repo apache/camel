@@ -7,6 +7,7 @@
 :supportlevel: Stable-deprecated
 :deprecated: *deprecated*
 :tabs-sync-option:
+:category: dsl
 //Manually maintained attributes
 :group: DSL
 

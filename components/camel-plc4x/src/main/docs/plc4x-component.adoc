@@ -7,40 +7,20 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: iot
 
 The Camel Component for PLC4X allows you to create routes using the PLC4X API to read from a Programmable Logic Controllers (PLC) device or write to it.
 
-[summary="The plc4x URI takes the driver and query options; the tables of options and headers",summary-hash=b2f89b38]
+include::partial$component-facts.adoc[]
+
+[summary="The plc4x URI takes the driver and query options; the tables of options and headers",summary-hash=50b2b443]
 == URI Format
 
 ------------------------------
 plc4x://driver[?options]
 ------------------------------
 
-You can append query options to the URI in the following format: `?options=value&option2=value&...`.
-
-
-[summary="Maven dependency camel-plc4x for the pom.xml",summary-hash=39af1baf]
-== Dependencies
-
-Maven users will need to add the following dependency to their `pom.xml`.
-
-*pom.xml*
-
-[source,xml]
----------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-plc4x</artifactId>
-    <version>${camel-version}</version>
-</dependency>
----------------------------------------
-
-where `$\{camel-version}` must be replaced by the actual version of Camel.
+include::partial$component-options-links.adoc[]
 
 [summary="Protocols supported through PLC4X driver dependencies: Allen Bradley ETH, ADS, CANopen, EtherNet/IP, KNXnet/IP, Modbus, OPC UA, S7",summary-hash=0d37d333]
 == Usage

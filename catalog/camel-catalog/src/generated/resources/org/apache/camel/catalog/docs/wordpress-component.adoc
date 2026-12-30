@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud,api,cms
 
 Camel component for the https://developer.wordpress.org/rest-api/reference/[WordPress API].
 
@@ -25,6 +22,10 @@ Take the following `Consumer` as example:
 ----
 wordpress:post?criteria.perPage=10&criteria.orderBy=author&criteria.categories=camel,dozer,json
 ----
+
+include::partial$component-facts.adoc[]
+
+include::partial$component-options-links.adoc[]
 
 [summary="Configuring the WordPress component with WordpressConfiguration in Java or in application.properties",summary-hash=e3b0c442]
 == Usage

@@ -8,39 +8,22 @@
 :deprecated: *deprecated*
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: container
 //Manually maintained attributes
 :group: OpenStack
 
-*Since Camel {since}*
-
-*{component-header}*
-
 The Openstack Cinder component allows messages to be sent to an OpenStack block storage services.
 
-[summary="Maven dependency camel-openstack for the pom.xml",summary-hash=f19b7c72]
-== Dependencies
+include::partial$component-facts.adoc[]
 
-Maven users will need to add the following dependency to their `pom.xml`.
-
-.pom.xml
-[source,xml]
----------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-openstack</artifactId>
-    <version>${camel-version}</version>
-</dependency>
----------------------------------------
-
-where `${camel-version`} must be replaced by the actual version of Camel.
-
-
-[summary="The openstack-cinder URI takes the host URL and options; the tables of options and headers",summary-hash=53b2ed17]
+[summary="The openstack-cinder URI takes the host URL and options; the tables of options and headers",summary-hash=3c22d540]
 == URI Format
 
 ----------------------------
 openstack-cinder://hosturl[?options]
 ----------------------------
+
+include::partial$component-options-links.adoc[]
 
 [summary="Operations of the volumes and snapshots subsystems, and a YAML example that creates a volume",summary-hash=cf56469d]
 == Usage

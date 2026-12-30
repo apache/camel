@@ -8,21 +8,22 @@
 :tabs-sync-option:
 :component-header: Only producer is supported
 :core:
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: core,transformation
 
 The XSLT component allows you to process a message using an
 http://www.w3.org/TR/xslt[XSLT] template. This can be ideal when using
 Templating to generate response for requests.
 
-[summary="The xslt URI names the stylesheet on the classpath, as a file or as a URL; the tables of options and headers",summary-hash=af3972ce]
+include::partial$component-facts.adoc[]
+
+[summary="The xslt URI names the stylesheet on the classpath, as a file or as a URL; the tables of options and headers",summary-hash=3c507fb6]
 == URI format
 
 ----
 xslt:templateName[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 The URI format contains *templateName*, which can be one of the following:
 

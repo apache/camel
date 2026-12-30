@@ -6,7 +6,7 @@ Number of Data Formats: indexCount:[] in indexUniqueCount:[format=artifactid] JA
 
 [{index-table-format}]
 |===
-| Data Format | Artifact | Support Level | Since | Description
+| Data Format | Description | Status
 |===
-indexTable::[cellformats="$xref|artifactid|supportlevel|since|description"]
+indexTable::[cellformats="camel.listed(this)|camel.describe(this)|camel.status(this)",requires="camel=xref:ROOT:js/camel.js"]
 

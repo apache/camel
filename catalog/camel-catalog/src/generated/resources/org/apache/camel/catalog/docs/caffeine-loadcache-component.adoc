@@ -7,36 +7,21 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cache,clustering
 
 The Caffeine LoadCache component enables you to perform caching operations using
 the LoadingCache from Caffeine.
 
-Maven users will need to add the following dependency to
-their `pom.xml` for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-------------------------------------------------------------
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-caffeine</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-------------------------------------------------------------
-
-[summary="caffeine-loadcache://cacheName with query options and bean references; options and headers tables",summary-hash=605fa294]
+[summary="caffeine-loadcache://cacheName with query options and bean references; options and headers tables",summary-hash=c073b865]
 == URI format
 
 -----------------------------
 caffeine-loadcache://cacheName[?options]
 -----------------------------
 
-You can append query options to the URI in the following format: `?option=value&option=#beanRef&...`
-
+include::partial$component-options-links.adoc[]
 
 [summary="cacheLoader loads a missing key on the first GET; cache shared by name; Groovy loader bean and CamelCaffeineKey YAML example",summary-hash=4d791ba1]
 == Usage

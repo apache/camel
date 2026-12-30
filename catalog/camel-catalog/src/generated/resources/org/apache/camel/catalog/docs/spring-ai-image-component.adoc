@@ -7,34 +7,24 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Only producer is supported
+:category: ai
 //Manually maintained attributes
 :group: AI
-
-*Since Camel {since}*
-
-*{component-header}*
 
 The Spring AI Image component generates images from text prompts using any image model
 supported by https://docs.spring.io/spring-ai/reference/[Spring AI], including the OpenAI GPT image models,
 Stability AI, and local models via Ollama.
 
-Maven users will need to add the following dependency to their `pom.xml`:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-spring-ai-image</artifactId>
-    <version>x.x.x</version>
-</dependency>
-----
-
-[summary="spring-ai-image:imageId URI, where imageId is any string identifying the endpoint; the tables of options and headers",summary-hash=74e054e2]
+[summary="spring-ai-image:imageId URI, where imageId is any string identifying the endpoint; the tables of options and headers",summary-hash=233d46a2]
 == URI format
 
 ----
 spring-ai-image:imageId[?options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *imageId* can be any string to uniquely identify the endpoint.
 
@@ -81,7 +71,7 @@ The component includes built-in type converters that automatically convert `Imag
 Control image generation parameters via endpoint configuration or headers.
 Headers override endpoint configuration at runtime.
 
-[summary="Endpoint options model, width, height, responseFormat=b64_json and style in the URI; Java",summary-hash=4d0201ff]
+[summary="Endpoint options model, width, height, responseFormat=b64_json and style in the URI; Java",summary-hash=111525af]
 ==== Via Endpoint Configuration
 
 ._Java-only: Java string concatenation in URI_
@@ -93,7 +83,7 @@ from("direct:generate")
         + "&width=1024&height=1024");
 ----
 
-[summary="SpringAiImageHeaders WIDTH, HEIGHT, MODEL and RESPONSE_FORMAT set per message with a ProducerTemplate; Java",summary-hash=48d3c0f6]
+[summary="SpringAiImageHeaders WIDTH, HEIGHT, MODEL and RESPONSE_FORMAT set per message with a ProducerTemplate; Java",summary-hash=71fe301f]
 ==== Via Headers
 
 ._Java-only: Java test API (ProducerTemplate with lambda)_

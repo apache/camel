@@ -7,10 +7,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 :component-header: Both producer and consumer are supported
-
-*Since Camel {since}*
-
-*{component-header}*
+:category: cloud,file,api
 
 The Dropbox component allows you to treat
 https://www.dropbox.com[Dropbox] remote folders as a producer or
@@ -29,25 +26,16 @@ You can refer to the
 https://dropbox.tech/developers/migrating-app-permissions-and-access-tokens[Dropbox
 documentation] that explains how to get them.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this component:
+include::partial$component-facts.adoc[]
 
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-dropbox</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
-
-[summary="The dropbox://operation URI, where the operation is the action to run on a Dropbox remote folder",summary-hash=7e165576]
+[summary="The dropbox://operation URI, where the operation is the action to run on a Dropbox remote folder",summary-hash=2d4a59d7]
 == URI format
 
 ----
 dropbox://[operation]?[options]
 ----
+
+include::partial$component-options-links.adoc[]
 
 Where *operation* is the specific action (typically is a CRUD action) to
 perform on Dropbox remote folder.
