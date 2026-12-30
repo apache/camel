@@ -1037,6 +1037,45 @@ was only there for the Spring XML support. The Spring annotations for dependency
 `@Autowired`, ...) are still downloaded on demand. Routes or beans that use other Spring classes must add the
 dependency, such as `camel.jbang.dependencies=org.springframework:spring-context:<version>`.
 
+=== camel-xml-jaxp - the SAX parser of XmlConverter refuses a DOCTYPE
+
+[.upgrade-impact-breaking]#Breaking#
+
+`XmlConverter.createSAXParserFactory()` now sets `http://apache.org/xml/features/disallow-doctype-decl` to `true`, as
+`createDocumentBuilderFactory()` already does. A document with a `<!DOCTYPE ...>` declaration, also one with only an
+internal DTD subset, is now refused when it is parsed through a `SAXSource` that Camel creates. Before, it was parsed
+without its external entities. Documents without a `DOCTYPE` are not affected.
+
+This affects:
+
+* the `xslt` component with a message body that Camel has to parse, such as a `String`, `byte[]`, `InputStream` or a
+  file, as in `from("file:inbox").to("xslt:transform.xsl")`. It fails with a `TransformerException`.
+* stream caching of a `SAXSource` without an `XMLReader` of your own. It fails with a `StreamCacheException`.
+* other conversions of a message body to `SAXSource`, when the source is parsed.
+
+The error message names the `disallow-doctype-decl` feature. If your application only gets trusted documents, a system
+property makes the SAX parser accept a `DOCTYPE` again in the whole JVM. Set it when you start the application. External
+entities are still not read:
+
+[source,text]
+----
+-Dorg.apache.camel.xmlconverter.saxParserFactory.feature:http://apache.org/xml/features/disallow-doctype-decl=false
+----
+
+The `org.apache.camel.xmlconverter.documentBuilderFactory.feature:` system properties are only for the DOM parser. If
+you already use one to accept a `DOCTYPE`, set both.
+
+To accept a `DOCTYPE` in a single route only, set the message body to a `SAXSource` with your own `XMLReader`, for
+example in a `Processor` before the `xslt` step. Camel uses that reader with its own features, so configure its access
+to external entities and DTDs yourself.
+
+These endpoints still accept a `DOCTYPE`, as before, and Camel still does not read the external entities of the
+document:
+
+* `xslt` with the `entityResolver` option. The resolver is not called for a body that Camel parses. To resolve external
+  entities with it, set the body to a `SAXSource` with your own `XMLReader`.
+* `xquery` with your own Saxon `Configuration`, when that `Configuration` accepts a `DOCTYPE`.
+
 === camel-yaml-dsl - a top-level errorHandler is for the routes of its own file
 
 [.upgrade-impact-breaking]#Breaking#
