@@ -17,6 +17,8 @@
 package org.apache.camel.component.kafka.consumer.support.classic;
 
 import java.util.Collection;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.camel.component.kafka.KafkaConfiguration;
 import org.apache.camel.component.kafka.consumer.CommitManager;
@@ -34,14 +36,31 @@ public class ClassicRebalanceListener implements ConsumerRebalanceListener {
     private final KafkaConfiguration configuration;
     private final PartitionAssignmentAdapter assignmentAdapter;
     private final CommitManager commitManager;
+    private final Set<TopicPartition> seekToApplied;
+    // the four-argument constructor has no fetcher to mark the first poll of the route
+    private final boolean markSeekToOnAssignment;
 
     public ClassicRebalanceListener(String threadId, KafkaConfiguration configuration,
                                     CommitManager commitManager, Consumer<?, ?> consumer) {
+        this(threadId, configuration, commitManager, consumer, ConcurrentHashMap.newKeySet(), true);
+    }
+
+    public ClassicRebalanceListener(String threadId, KafkaConfiguration configuration,
+                                    CommitManager commitManager, Consumer<?, ?> consumer,
+                                    Set<TopicPartition> seekToApplied) {
+        this(threadId, configuration, commitManager, consumer, seekToApplied, false);
+    }
+
+    private ClassicRebalanceListener(String threadId, KafkaConfiguration configuration,
+                                     CommitManager commitManager, Consumer<?, ?> consumer,
+                                     Set<TopicPartition> seekToApplied, boolean markSeekToOnAssignment) {
         this.threadId = threadId;
         this.configuration = configuration;
         this.commitManager = commitManager;
+        this.seekToApplied = seekToApplied;
+        this.markSeekToOnAssignment = markSeekToOnAssignment;
 
-        assignmentAdapter = AssignmentAdapterHelper.resolveBuiltinResumeAdapters(configuration);
+        assignmentAdapter = AssignmentAdapterHelper.resolveBuiltinResumeAdapters(configuration, seekToApplied);
         assignmentAdapter.setConsumer(consumer);
     }
 
@@ -82,5 +101,8 @@ public class ClassicRebalanceListener implements ConsumerRebalanceListener {
         // only the partitions assigned by this rebalance: with a cooperative assignor (or the consumer group protocol)
         // the consumer keeps the partitions it already had, and their position must not be moved
         assignmentAdapter.handlePartitionAssignment(partitions);
+        if (markSeekToOnAssignment) {
+            seekToApplied.addAll(partitions);
+        }
     }
 }

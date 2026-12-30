@@ -136,7 +136,8 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
 
         assertThat(command("4.24.0").doCall()).isEqualTo(CliExitCode.OK);
 
-        assertThat(printer.getOutput()).contains("The project already uses Camel 4.24.0").doesNotContain("Notes for");
+        assertThat(printer.getOutput()).contains("The project already uses Camel 4.24.0").doesNotContain("Notes for")
+                .contains("Then give the version before it with --from").doesNotContain("Passing tests");
         assertThat(printer.getStderr()).doesNotContain("camel update run");
     }
 
@@ -189,6 +190,7 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
         assertThat(doc).containsEntry("from", "4.18.2").containsEntry("to", "4.22.3").containsEntry("failed", false);
         assertThat((JsonArray) doc.get("artifacts")).containsExactly("camel-kafka");
         assertThat((JsonArray) doc.get("notes")).isNotEmpty();
+        assertThat(doc.getString("hint")).startsWith("Passing tests do not show that a note does not apply");
     }
 
     @ParameterizedTest

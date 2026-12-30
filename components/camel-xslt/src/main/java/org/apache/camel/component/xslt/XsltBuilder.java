@@ -53,6 +53,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
 import org.apache.camel.Message;
 import org.apache.camel.Processor;
+import org.apache.camel.converter.jaxp.XMLReaderPool;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.SynchronizationAdapter;
 import org.apache.camel.support.builder.xml.XMLConverterHelper;
@@ -539,6 +540,11 @@ public class XsltBuilder implements Processor {
                     return;
                 }
             }
+        } else {
+            // An endpoint with an entity resolver keeps accepting a DOCTYPE, which the reader that Camel creates refuses
+            // by default. External entities stay disabled on that reader, so it skips them without calling the resolver.
+            // The features of a reader of the user are not changed.
+            XMLReaderPool.allowDoctype(reader);
         }
         reader.setEntityResolver(this.entityResolver);
     }

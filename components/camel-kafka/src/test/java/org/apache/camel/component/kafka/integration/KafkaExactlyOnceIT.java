@@ -553,7 +553,7 @@ class KafkaExactlyOnceIT extends KafkaExactlyOnceITSupport {
      * The send of big-1 fails in a route called from a doTry, its redelivery is rejected in the open transaction, and
      * the doCatch of the calling route handles the failure: the record is skipped (not replayed), and the consumer does
      * not report it as rolled back although the doCatch leaves the exchange rollback only. With exactlyOnce the
-     * consumer breaks on the first error, so such a report would show as a reconnect: a second Kafka consumer.
+     * consumer breaks on the first error, so such a report would replay the record: a second attempt.
      */
     @Test
     void rejectedRedeliveryCaughtByDoCatchOfCallingRouteSkipsTheRecord() throws Exception {
@@ -565,7 +565,7 @@ class KafkaExactlyOnceIT extends KafkaExactlyOnceITSupport {
         context.getComponent("kafka", KafkaComponent.class).setKafkaClientFactory(new DefaultKafkaClientFactory() {
             @Override
             public Consumer getConsumer(Properties kafkaProps) {
-                // on the first connect, and on each reconnect after a record the consumer reports as failed
+                // on the first connect; breakOnFirstError keeps this consumer and seeks back
                 consumersCreated.incrementAndGet();
                 return super.getConsumer(kafkaProps);
             }
@@ -598,7 +598,7 @@ class KafkaExactlyOnceIT extends KafkaExactlyOnceITSupport {
         assertEquals(1, attempts("big-1"), "The record whose failure the doCatch handled must not be replayed");
         assertEquals(1, caught.get());
         assertEquals(1, consumersCreated.get(),
-                "The skipped record must not be reported as rolled back (which reconnects the consumer)");
+                "The skipped record must not be reported as rolled back (which would replay it)");
     }
 
     @Test

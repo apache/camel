@@ -345,7 +345,10 @@ public interface XsltEndpointBuilderFactory {
          * A custom org.xml.sax.EntityResolver that resolves the external
          * entities of the input document. It is set on the XMLReader of the
          * input only when the input reaches the transformer as a
-         * javax.xml.transform.sax.SAXSource.
+         * javax.xml.transform.sax.SAXSource. It is not called for a message
+         * body that Camel parses, such as a String or InputStream, as external
+         * entities are disabled for it, but a DOCTYPE declaration in such a
+         * body is then accepted.
          * 
          * The option is a: <code>org.xml.sax.EntityResolver</code> type.
          * 
@@ -362,7 +365,10 @@ public interface XsltEndpointBuilderFactory {
          * A custom org.xml.sax.EntityResolver that resolves the external
          * entities of the input document. It is set on the XMLReader of the
          * input only when the input reaches the transformer as a
-         * javax.xml.transform.sax.SAXSource.
+         * javax.xml.transform.sax.SAXSource. It is not called for a message
+         * body that Camel parses, such as a String or InputStream, as external
+         * entities are disabled for it, but a DOCTYPE declaration in such a
+         * body is then accepted.
          * 
          * The option will be converted to a
          * <code>org.xml.sax.EntityResolver</code> type.

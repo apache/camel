@@ -345,12 +345,17 @@ The server registers 91 tools: catalog and authoring tools for building routes, 
 migration, and runtime tools that inspect and control the integrations running on the machine. It also has
 <<_available_resources,resources>> and <<_available_prompts,prompts>>.
 
-[summary="Table of every tool by group, what it does, and its readOnlyHint and destructiveHint, which clients and the security layer use",summary-hash=fdd35ca6]
+[summary="Table of every tool by group, what it does, and its readOnlyHint and destructiveHint; the tools with idempotentHint, safe to call again",summary-hash=005f3dff]
 === All tools at a glance
 
 *Read-only* is the `readOnlyHint` of the tool and *Destructive* its `destructiveHint`. A client that honors them can
 ask before it runs a tool that changes something, and the <<_security_layer,security layer>> offers the tools by them.
 The sections below describe each tool.
+
+Six of the tools that change something also set `idempotentHint`: `camel_write_file`, `camel_save_project_summary`,
+`camel_runtime_route_control`, `camel_runtime_route_resume`, `camel_runtime_trace` and `camel_runtime_chaos_remove`. A
+second call with the same arguments leaves things as the first one did, so a client that got no answer can call them
+again. The other tools that change something do not set it: `camel_runtime_send`, for example, sends the message twice.
 
 [cols="2,4,1,1",options="header"]
 |===
@@ -1136,7 +1141,7 @@ followed but listed as a warning, and the samples of the elements in a schema th
   where the route finds the WSDL at runtime (default `classpath:service.wsdl`).
 |===
 
-[summary="camel_migration_recipes (OpenRewrite, LTS recipe, Quarkus update, javaVersion check), camel_migration_check of a project, camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=227ba6e8]
+[summary="camel_migration_recipes (OpenRewrite, LTS recipe, Quarkus update, javaVersion check), camel_migration_check of a project, camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=c8e42650]
 === Migration
 
 [cols="1,3",options="header"]
@@ -1165,7 +1170,7 @@ followed but listed as a warning, and the samples of the elements in a schema th
   deprecated, and the notes of the upgrade guides about what the project uses. It reads the project in `directory` (the
   only root of the client by default) and changes nothing. The Camel version in use comes from the `pom.xml` with its
   modules, its parents and the BOMs it imports, also for Spring Boot and Quarkus projects, or give it as
-  `currentVersion`. `targetVersion` is the newest release the server knows by default. The first answer has the titles of
+  `currentVersion`, such as when the `pom.xml` has the new version already. `targetVersion` is the newest release the server knows by default. The first answer has the titles of
   the notes; call it again with `filter` for their text: a component such as `camel-kafka`, a word of a title, or a
   header, option or method the project uses, which is also searched in the text. See
   xref:camel-jbang-projects.adoc#_checking_an_update[Checking an update].
@@ -1718,7 +1723,7 @@ calling a tool. All of them are read-only and answer JSON. `resources/list` list
 | The fake worlds of camel-test-dst by component, and the components with a consumer that have none yet.
 |===
 
-[summary="Prompts with arguments: camel_build_integration, migrate_project, security_review, diagnose_route, optimize_route and chaos_explore",summary-hash=b0471004]
+[summary="Prompts with arguments: camel_build_integration, migrate_project, security_review, diagnose_route, optimize_route and chaos_explore",summary-hash=c621044f]
 == Available Prompts
 
 Prompts are structured multi-step workflows that guide the LLM through orchestrating multiple tools in the correct
@@ -1739,7 +1744,7 @@ instructions and executes each step by calling the referenced tools.
   YAML DSL schema, run a security review, and present the final result with explanations and run instructions.
 
 | `camel_migrate_project`
-| `pomContent` (required), `targetVersion` (optional)
+| `pomContent` (optional), `targetVersion` (optional)
 | Guided workflow to migrate a Camel project to a newer version. Walks through six steps: analyze the project's
   `pom.xml`, determine the target version, get the replatforming guidance for WildFly/Karaf, get
   OpenRewrite migration recipes with the Java version check, search migration guides for breaking changes per component, and produce a

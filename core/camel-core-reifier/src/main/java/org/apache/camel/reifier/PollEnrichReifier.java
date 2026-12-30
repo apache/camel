@@ -42,7 +42,10 @@ public class PollEnrichReifier extends ProcessorReifier<PollEnrichDefinition> {
     public Processor createProcessor() throws Exception {
         Expression exp;
         String uri;
-        if (definition.getExpression() instanceof ConstantExpression) {
+        if (definition.getEndpointConsumerBuilder() != null) {
+            uri = definition.getEndpointConsumerBuilder().getRawUri();
+            exp = definition.getEndpointConsumerBuilder().expr(camelContext);
+        } else if (definition.getExpression() instanceof ConstantExpression) {
             exp = createExpression(definition.getExpression());
             Exchange ex = new DefaultExchange(camelContext);
             uri = exp.evaluate(ex, String.class);

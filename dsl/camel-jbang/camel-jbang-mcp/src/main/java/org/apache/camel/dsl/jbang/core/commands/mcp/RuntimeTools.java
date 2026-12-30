@@ -369,7 +369,8 @@ public class RuntimeTools {
     // one tool for the four commands, and the hint is per tool: destructive because stop and suspend take the route's
     // consumer offline; camel_runtime_route_resume has the two commands that do not
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
-    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = true, openWorldHint = false),
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = true, idempotentHint = true,
+                                          openWorldHint = false),
           description = "Control a route: start, stop, suspend, or resume it.")
     public JsonObject camel_runtime_route_control(
             @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
@@ -389,7 +390,8 @@ public class RuntimeTools {
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
-    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true,
+                                          openWorldHint = false),
           description = """
                   Bring a route back: start a stopped route, or resume a suspended one. \
                   camel_runtime_route_control also stops and suspends.""")
@@ -701,7 +703,8 @@ public class RuntimeTools {
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
-    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true,
+                                          openWorldHint = false),
           description = """
                   Enable, disable, or dump message tracing for the running Camel application. \
                   camel_runtime_trace_dump returns the traced messages too, and is offered to read-only clients.""")
@@ -1219,7 +1222,8 @@ public class RuntimeTools {
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
-    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true,
+                                          openWorldHint = false),
           description = "Remove a chaos rule of the Camel application: its faults stop, and the report keeps what it did.")
     public JsonObject camel_runtime_chaos_remove(
             @ToolArg(description = CHAOS_NAME_OR_PID_DESC, required = false) String nameOrPid,

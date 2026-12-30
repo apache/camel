@@ -129,28 +129,27 @@ public class KafkaBatchingProcessingBreakOnFirstErrorManualCommitIT extends Batc
         // the processing should stop when an error occurs and the error handler should commit
         assertTrue(errorThrown, "Error should have been thrown on message-3");
 
-        // Reset error flag and send more messages to test reconnection
+        // Reset error flag and send more messages after the seek-back
         errorThrown = false;
         to.reset();
         to.expectedMinimumMessageCount(1);
 
-        // Send additional messages that should be processed after reconnection
+        // Send additional messages that should be processed after the seek-back
         // These messages don't contain "message-3" so should process successfully
         sendRecords(20, 23, TOPIC);  // message-20, message-21, message-22
 
-        // Wait for the new messages to be processed, indicating successful reconnection
+        // Wait for the new messages to be processed, indicating the consumer continued after the break
         Awaitility.await()
                 .atMost(15, TimeUnit.SECONDS)
                 .until(() -> to.getReceivedCounter() >= 1);
 
         to.assertIsSatisfied(3000);
 
-        // Verify that no error was thrown for the second batch (reconnection successful)
-        assertFalse(errorThrown, "No error should be thrown for the second batch after reconnection");
+        // Verify that no error was thrown for the second batch
+        assertFalse(errorThrown, "No error should be thrown for the second batch after the seek-back");
 
         // The route should have encountered the error, triggered breakOnFirstError,
-        // committed via the error handler, reconnected automatically, and continued processing new messages
+        // committed via the error handler, sought back, and continued processing new messages
         // This verifies that the breakOnFirstError functionality works in batching mode with manual commit
-        // and that automatic reconnection occurs as expected
     }
 }

@@ -212,7 +212,8 @@ public class AuthoringTools {
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
-    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = true, openWorldHint = false),
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = true, idempotentHint = true,
+                                          openWorldHint = false),
           description = "Writes the complete content of a file in the project directory. YAML and .properties "
                         + "content is validated first; invalid content is not written and the errors are returned. "
                         + "An integration running in dev mode reloads the change, otherwise restart it with "
@@ -567,7 +568,8 @@ public class AuthoringTools {
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
-    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, openWorldHint = false),
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, idempotentHint = true,
+                                          openWorldHint = false),
           description = "Saves what you wrote about a project into its camel-summary.md, marked as "
                         + "AI-assisted, beside the facts derived from the sources, so people and tools can tell them "
                         + "apart. Call camel_project_overview first. Omitted parts keep what the file has. Route "

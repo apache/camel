@@ -119,12 +119,39 @@ class UpgradeCheckToolsTest {
         assertThat(notes(check("4.24.0", "tokenize regex"), "notes"))
                 .anySatisfy(n -> assertThat(n.getString("title")).contains("Tokenize"));
 
+        // the component and a word of the text, in the form of a title
+        assertThat(notes(check("4.24.0", "camel-kafka - CamelKafkaKey"), "notes")).isNotEmpty();
+
         // the notes with the term in the title or the component are first
         assertThat(notes(check("4.24.0", "camel-kafka"), "notes").get(0).getString("title")).contains("camel-kafka");
 
         // an impact is not searched in the text
         assertThat(notes(check("4.24.0", "breaking"), "notes"))
                 .allSatisfy(n -> assertThat(n.getString("impact")).isEqualTo("breaking"));
+    }
+
+    @Test
+    void theProjectIsOnTheTargetVersionAlready() throws Exception {
+        pom("<properties><camel.version>4.24.0</camel.version></properties>",
+                "org.apache.camel.springboot", "camel-kafka-starter");
+
+        for (String filter : new String[] { null, "camel-kafka" }) {
+            JsonObject answer = check("4.24.0", filter);
+            assertThat(answer.getString("nextStep")).startsWith("The project is on Camel 4.24.0 already")
+                    .contains("currentVersion").doesNotContain("targetVersion");
+            assertThat(answer).doesNotContainKey("tests");
+        }
+        assertThat(check(null, null).getString("nextStep")).contains("give targetVersion");
+
+        // the version before the upgrade gives the notes
+        JsonObject answer = tools.camel_migration_check(null, project.toString(), "4.24.0", "4.18.2", "camel-kafka");
+        assertThat(notes(answer, "notes")).isNotEmpty();
+    }
+
+    @Test
+    void passingTestsDoNotRuleOutANote() {
+        assertThat(check("4.24.0", null).getString("tests")).startsWith("Passing tests do not show");
+        assertThat(check("4.24.0", "camel-kafka").getString("tests")).startsWith("Passing tests do not show");
     }
 
     @Test
