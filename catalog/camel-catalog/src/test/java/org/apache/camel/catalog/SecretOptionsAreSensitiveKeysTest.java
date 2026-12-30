@@ -87,6 +87,33 @@ class SecretOptionsAreSensitiveKeysTest {
         assertTrue(missing.isEmpty(), "Secret endpoint options that are not masked in a URI: " + missing);
     }
 
+    @Test
+    void booleanOptionWithTheNameOfASecretOptionStaysReadableInAUri() {
+        Set<String> secrets = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (String name : CATALOG.findComponentNames()) {
+            for (BaseOptionModel option : CATALOG.componentModel(name).getEndpointParameterOptions()) {
+                if (option.isSecret() || "secret".equals(option.getSecurity())) {
+                    secrets.add(option.getName());
+                }
+            }
+        }
+
+        // the names do not depend on the component, so such an option must be in BOOLEAN_URI_KEYS of SensitiveUtils
+        Set<String> masked = new TreeSet<>();
+        for (String name : CATALOG.findComponentNames()) {
+            for (BaseOptionModel option : CATALOG.componentModel(name).getEndpointParameterOptions()) {
+                if ("boolean".equals(option.getType()) && secrets.contains(option.getName())) {
+                    String uri = name + ":foo?" + option.getName() + "=true";
+                    if (!uri.equals(URISupport.sanitizeUri(uri))) {
+                        masked.add("component:" + name + " " + option.getName());
+                    }
+                }
+            }
+        }
+
+        assertTrue(masked.isEmpty(), "Boolean endpoint options that are masked in a URI: " + masked);
+    }
+
     private static void collectMissing(String owner, List<? extends BaseOptionModel> options, Set<String> missing) {
         for (BaseOptionModel option : options) {
             boolean secret = option.isSecret() || "secret".equals(option.getSecurity());

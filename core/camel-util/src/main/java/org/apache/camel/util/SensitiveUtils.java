@@ -509,6 +509,9 @@ public final class SensitiveUtils {
     /**
      * Masks the user of every http(s) URL in the URI that has no password, as it can be a token
      * ({@code https://token@host} or {@code https://token:@host}).
+     * <p>
+     * This is only for a URI. {@link #maskUserInfoCredentials(String, String)} keeps such a user on purpose, as it is
+     * for any text, such as a log message, where the user of a link is often no credential.
      *
      * @param uri  the uri
      * @param mask the replacement string for the user

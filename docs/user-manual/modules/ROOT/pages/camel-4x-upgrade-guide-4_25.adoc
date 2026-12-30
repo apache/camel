@@ -968,7 +968,8 @@ as `xxxxxx`:
   components);
 * the query parameters `Signature`, `sig`, `X-Amz-Signature`, `X-Amz-Credential` and `X-Goog-Signature` of a signed URL;
 * a secret option whose name is percent-encoded, such as `api%5Fkey`;
-* the whole value of a secret option set with `RAW{...}`, also when it has a `&`;
+* the whole value of a secret option set with `RAW{...}`, also when it has a `&`, where the brackets are
+  percent-encoded (`RAW%7B...%7D`), as they are in the URI of an endpoint;
 * the user of an `http` or `https` URL without a password, such as `https://user@host`.
 
 The names are matched as a whole and in the URI of any component, so the `account` option of `camel-cyberark-vault` and
