@@ -490,7 +490,7 @@ public class TopologyDiagramWidget implements Widget {
         if (highlighted) {
             Color hlColor = highlightFailed ? highlightFailColor() : highlightOkColor();
             borderStyle = Style.EMPTY.fg(hlColor).bold();
-        } else if (node.onError != null) {
+        } else if (node.onError != null || node.calledOnError) {
             borderStyle = errorStyle();
         } else if (!ext && groupColors.containsKey(node.routeId)) {
             // the colour of the route's group, when groups are shown
@@ -596,7 +596,7 @@ public class TopologyDiagramWidget implements Widget {
         Style markStyle;
         if (highlighted) {
             markStyle = Style.EMPTY.fg(highlightFailed ? highlightFailColor() : highlightOkColor()).bold();
-        } else if (node.onError != null) {
+        } else if (node.onError != null || node.calledOnError) {
             markStyle = errorStyle().bold();
         } else if (!ext && groupColors.containsKey(node.routeId)) {
             markStyle = Style.EMPTY.fg(groupColors.get(node.routeId)).bold();
@@ -702,13 +702,17 @@ public class TopologyDiagramWidget implements Widget {
         if (isHighlighted(edge)) {
             return Style.EMPTY.fg(highlightFailed ? highlightFailColor() : highlightOkColor());
         }
+        if (TopologyErrorFrame.isBetweenErrorRoutes(edge)) {
+            return errorStyle();
+        }
         return isDashed(edge) ? dashedBorderStyle() : Style.EMPTY.fg(Theme.diagramBorder());
     }
 
     private void drawEdges(Buffer buffer, Rect area) {
-        // the highlighted ones over the others, where they share their way
+        // the ones between routes for errors, and then the highlighted ones, over the others where they share their way
         List<TopologyTextLines.Line> sorted = new ArrayList<>(lines().lines());
-        sorted.sort(Comparator.comparing(l -> isHighlighted(l.edge())));
+        sorted.sort(Comparator.comparing((TopologyTextLines.Line l) -> isHighlighted(l.edge()))
+                .thenComparing(l -> TopologyErrorFrame.isBetweenErrorRoutes(l.edge())));
         for (TopologyTextLines.Line line : sorted) {
             Style edgeStyle = edgeStyle(line.edge());
             for (int[] cell : line.cells()) {

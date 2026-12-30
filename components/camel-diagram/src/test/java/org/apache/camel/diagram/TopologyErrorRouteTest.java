@@ -114,8 +114,11 @@ class TopologyErrorRouteTest {
         assertThat(find(result, "bank").x).isLessThan(right);
         assertThat(find(result, "failed").y).isLessThan(find(result, "notify").y);
         assertThat(find(result, "notify").y).isLessThan(find(result, "mail").y);
-        // only the route that gets the failures is marked
+        // only the route that gets the failures says so
         assertThat(find(result, "notify").onError).isNull();
+        assertThat(find(result, "notify").calledOnError).isTrue();
+        assertThat(find(result, "mail").calledOnError).isFalse();
+        assertThat(find(result, "pay").calledOnError).isFalse();
         assertThat(result.edges).hasSameSizeAs(calls);
     }
 
@@ -194,6 +197,55 @@ class TopologyErrorRouteTest {
         assertThat(lines()).containsExactly("from 4 routes: onException, handled", "own failures: onException, handled");
     }
 
+    @Test
+    void theRoutesThatOnlyAnErrorRouteCallsAreInTheFrameBelowIt() {
+        shop();
+        failed("pay", "ship");
+        node("notify", "Tell the shop", "route");
+        node("mail", "Mail", "external-out");
+        node("parked", "Parked orders", "external-out");
+        call("failed", "notify");
+        call("notify", "mail");
+        call("failed", "parked");
+        for (boolean withLines : new boolean[] { true, false }) {
+            Placed placed = TopologyErrorFrame.layout(new TopologyLayoutEngine(), nodes, calls, errors, 20, withLines);
+            TopologyLayoutResult result = placed.layout();
+
+            assertThat(placed.frame().routeIds()).containsExactlyInAnyOrder("failed", "notify");
+            assertThat(find(result, "failed").y).isGreaterThan(placed.frame().topY());
+            assertThat(find(result, "notify").y).isGreaterThan(find(result, "failed").y + find(result, "failed").height);
+            assertThat(find(result, "mail").y).isGreaterThan(find(result, "notify").y + find(result, "notify").height);
+            // next to each other, and not one below the other
+            assertThat(find(result, "parked").y).isEqualTo(find(result, "mail").y);
+            assertThat(find(result, "parked").x).isNotEqualTo(find(result, "mail").x);
+            // all links are drawn
+            assertThat(result.edges).hasSameSizeAs(calls);
+            assertThat(result.totalHeight).isGreaterThan(find(result, "mail").y + find(result, "mail").height);
+        }
+    }
+
+    @Test
+    void aRouteThatOnlyAnErrorRouteCallsHasTheWarningColourOnItsBorder() {
+        shop();
+        failed("pay", "ship");
+        node("notify", "Tell the shop", "route");
+        call("failed", "notify");
+        TopologyLayoutResult result = layout();
+        DiagramColors colors = DiagramColors.parse("light");
+        BufferedImage image = TopologyImageRenderer.renderImage(result, colors, 12, 180, false, true);
+
+        int scale = image.getWidth() / result.totalWidth;
+        TopologyLayoutNode notify = find(result, "notify");
+        assertThat(borderOf(image, notify, scale)).isEqualTo(colors.getWarning());
+        assertThat(borderOf(image, find(result, "order"), scale)).isNotEqualTo(colors.getWarning());
+        assertThat(colorIn(image, notify, scale)).isEqualTo(colorIn(image, find(result, "order"), scale));
+        // the line to it as well, and not the other lines
+        assertThat(new Color(image.getRGB((notify.x + notify.width / 2) * scale, (notify.y - 6) * scale)))
+                .isEqualTo(colors.getWarning());
+        assertThat(result.edges).filteredOn(TopologyErrorFrame::isBetweenErrorRoutes).singleElement()
+                .satisfies(e -> assertThat(e.to).isSameAs(notify));
+    }
+
     private List<String> lines() {
         Placed placed = TopologyErrorFrame.layout(new TopologyLayoutEngine(), nodes, calls, errors, 20);
         List<String> lines = placed.frame().lines("failed", LineStyle.TEXT);
@@ -204,6 +256,10 @@ class TopologyErrorRouteTest {
     private TopologyText text(boolean frame) {
         return new TopologyText(new TopologyLayoutEngine().getNodeWidth()).unicode(false).description(true)
                 .errors(frame, errors);
+    }
+
+    private static Color borderOf(BufferedImage image, TopologyLayoutNode node, int scale) {
+        return new Color(image.getRGB(node.x * scale, (node.y + node.height / 2) * scale));
     }
 
     private static Color colorIn(BufferedImage image, TopologyLayoutNode node, int scale) {

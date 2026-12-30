@@ -439,20 +439,21 @@ draws the topology of source files with the same `zoom` and `rows`. A topology i
 In an image, an external system has an icon for what it is, the same as the endpoints in the `colorful` theme. When its
 box has a description (`--description`), the protocol is below it, such as `http` or `kafka`.
 
-[summary="routes reached only on error, such as dead letter targets, at the side in warning colours, or with --errors in a frame; TopologyErrorFrame",summary-hash=7a81a9c4]
+[summary="routes reached only on error, such as dead letter targets, at the side in warning colours, or with --errors in a frame; TopologyErrorFrame",summary-hash=b32753a9]
 == Error Handling in the Topology
 
 A topology diagram draws the happy path: how routes call each other. A route that is reached only while a failure is
 handled (such as the target of a dead letter channel or an `onException`) is at the right of the other routes, in the
 first row, and does not move them. It has the colours of a warning in an image and a `!` in text, and says where the
-failures come from, such as _on error, from 8 routes_. What only this route calls or sends to is below it. There are
-no arrows into it: with a global error handler every route would have one. A route that is also called in the normal
-flow is drawn as any other route.
+failures come from, such as _on error, from 8 routes_. What only this route calls or sends to is below it: a route
+there has the border and the line to it in the colour of a warning as well. There are no arrows into the first route:
+with a global error handler every route would have one. A route that is also called in the normal flow is drawn as any
+other route.
 
-The routes for errors can also be drawn in a frame of their own below the other routes. In text, the frame has where
-the failures of each come from and how they are handled. More than three routes that are handled the same are one
-line, such as _8 routes: onException, handled_. An image has only the boxes in the frame. The camel-jbang monitor
-draws the frame with `x`.
+The routes for errors, and what only they reach, can also be drawn in a frame of their own below the other routes. In
+text, the frame has where the failures of each come from and how they are handled. More than three routes that are
+handled the same are one line, such as _8 routes: onException, handled_. An image has only the boxes in the frame. The
+camel-jbang monitor draws the frame with `x`.
 
 [source,bash]
 ----
@@ -477,8 +478,8 @@ _handled_ means the message ends there, _continued_ that the route goes on, and 
 goes on to the caller. _own failures_ says the route uses the error handling that sends to it, so a failure in it
 comes back to it. The error paths come from Camel 4.23 or newer.
 
-With `--external`, an external system that only the routes in the frame use, such as the folder or the queue where
-the failed messages end up, is drawn in the frame too, below its route, with the arrow from it.
+A route that only the routes in the frame call is in the frame too, below the route that calls it. With `--external`,
+so is an external system that only these routes use, such as the folder or the queue where the failed messages end up.
 
 ._Java-only: a topology with its error handling in a frame_
 [source,java]

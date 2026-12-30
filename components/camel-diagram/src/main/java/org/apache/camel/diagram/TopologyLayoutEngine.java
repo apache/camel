@@ -88,12 +88,18 @@ public class TopologyLayoutEngine {
      * The routes that are only reached on an error ({@link TopologyErrorFrame#mark}), and what only they send to.
      */
     private static Set<String> onlyOnError(List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> edges) {
-        Set<String> answer = new HashSet<>();
+        Set<String> start = new HashSet<>();
         for (TopologyNodeInfo n : nodes) {
             if (n.onError != null) {
-                answer.add(n.routeId);
+                start.add(n.routeId);
             }
         }
+        return onlyReachedFrom(start, nodes, edges);
+    }
+
+    /** The given routes, and the routes and external systems that only these reach, directly or through each other. */
+    static Set<String> onlyReachedFrom(Set<String> start, List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> edges) {
+        Set<String> answer = new HashSet<>(start);
         if (answer.isEmpty()) {
             return answer;
         }
@@ -167,7 +173,7 @@ public class TopologyLayoutEngine {
         return new TopologyLayoutResult(layoutNodes, layoutEdges, totalWidth, totalHeight);
     }
 
-    private TopologyLayoutResult layoutLayers(List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> edges) {
+    TopologyLayoutResult layoutLayers(List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> edges) {
 
         // Separate external nodes from route nodes
         List<TopologyNodeInfo> externalInNodes = new ArrayList<>();
@@ -537,6 +543,7 @@ public class TopologyLayoutEngine {
                         x, cumulativeY, nodeWidth, nodeHeight, layerIdx);
                 ln.fromScheme = info.fromScheme;
                 ln.onError = info.onError;
+                ln.calledOnError = info.calledOnError;
                 ln.exchangesTotal = info.exchangesTotal;
                 ln.exchangesFailed = info.exchangesFailed;
                 layoutNodes.put(routeId, ln);
@@ -563,6 +570,8 @@ public class TopologyLayoutEngine {
         public String connectionType;
         // for a route that is only reached on an error: from which routes, else null (see TopologyErrorFrame.mark)
         public String onError;
+        // whether only the routes that are reached on an error call it (see TopologyErrorFrame.mark)
+        public boolean calledOnError;
         public long exchangesTotal;
         public long exchangesFailed;
     }
@@ -598,6 +607,8 @@ public class TopologyLayoutEngine {
         public String fromScheme;
         // for a route that is only reached on an error: from which routes, else null
         public String onError;
+        // whether only the routes that are reached on an error call it
+        public boolean calledOnError;
         public int x;
         public int y;
         public int width;

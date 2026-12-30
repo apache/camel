@@ -24,6 +24,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.UnaryOperator;
 
 import org.apache.camel.diagram.TopologyLayoutEngine.TopologyEdgeInfo;
@@ -108,7 +109,8 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
      * Marks the routes that are only reached on an error, for {@link TopologyLayoutEngine#layout} to place them at the
      * side, and for the diagram to draw them as such.
      *
-     * @param nodes       the routes, which get {@link TopologyNodeInfo#onError}
+     * @param nodes       the routes: the target of an error path gets {@link TopologyNodeInfo#onError}, and a route
+     *                    that only these call {@link TopologyNodeInfo#calledOnError}
      * @param calls       the links that are calls, and to the external systems
      * @param errors      the error paths
      * @param description whether to name a route by its description
@@ -116,6 +118,7 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
     public static void mark(
             List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> calls, List<TopologyEdgeInfo> errors, boolean description) {
         Set<String> errorOnly = errorOnlyRoutes(calls, errors);
+        Set<String> reached = TopologyLayoutEngine.onlyReachedFrom(errorOnly, nodes, calls);
         Map<String, String> names = new HashMap<>();
         if (description) {
             nodes.forEach(n -> addName(names, n.routeId, n.description));
@@ -130,8 +133,19 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
                     case 1 -> "on error, from " + names.getOrDefault(from.get(0), from.get(0));
                     default -> "on error, from " + from.size() + " routes";
                 };
+            } else {
+                node.calledOnError = reached.contains(node.routeId) && !isExternal(node);
             }
         }
+    }
+
+    /** Whether a link is between routes that are only reached on an error, as {@link #mark} has marked them. */
+    public static boolean isBetweenErrorRoutes(TopologyLayoutEdge edge) {
+        return isErrorRoute(edge.from) && isErrorRoute(edge.to);
+    }
+
+    private static boolean isErrorRoute(TopologyLayoutNode node) {
+        return node.onError != null || node.calledOnError;
     }
 
     /** How the {@link #lines} name a route: by its id, or with descriptions by its description when it has one. */
@@ -216,7 +230,7 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
 
     /**
      * The external systems only the routes in the frame use (such as where a dead letter channel parks the failed
-     * messages), each under the first route that uses it, and the links to them.
+     * messages), each under the first route that uses it, and the links in the frame: to them, and between its routes.
      */
     public record Externals(Map<String, List<TopologyNodeInfo>> byRoute, List<TopologyEdgeInfo> links) {
 
@@ -248,7 +262,9 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
         List<TopologyEdgeInfo> links = new ArrayList<>();
         for (TopologyEdgeInfo e : calls) {
             TopologyNodeInfo target = byId.get(e.toRouteId);
-            if (errorOnly.contains(e.fromRouteId) && target != null && isExternal(target)
+            if (errorOnly.contains(e.fromRouteId) && errorOnly.contains(e.toRouteId)) {
+                links.add(e);
+            } else if (errorOnly.contains(e.fromRouteId) && target != null && isExternal(target)
                     && !linked.contains(e.toRouteId)) {
                 if (placed.add(target.routeId)) {
                     byRoute.computeIfAbsent(e.fromRouteId, k -> new ArrayList<>()).add(target);
@@ -259,23 +275,33 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
         return new Externals(byRoute, links);
     }
 
+    /** The routes of the frame: the ones reached only on error, and the routes that only these call. */
+    private static Set<String> routesOfFrame(
+            Set<String> errorOnly, List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> calls) {
+        Set<String> answer = TopologyLayoutEngine.onlyReachedFrom(errorOnly, nodes, calls);
+        nodes.stream().filter(TopologyErrorFrame::isExternal).forEach(n -> answer.remove(n.routeId));
+        return answer;
+    }
+
     /** The routes reached only on error and the external systems only they use, taken out of a topology. */
     public record Taken(List<TopologyNodeInfo> routes, Externals externals) {
     }
 
     /**
-     * Takes the routes reached only on error, and the external systems only they use, out of a topology that is laid
-     * out on its own, for {@link #place}: they are removed from the nodes, and their links from the calls.
+     * Takes the routes reached only on error, the routes that only these call, and the external systems only they use,
+     * out of a topology that is laid out on its own, for {@link #place}: they are removed from the nodes, and their
+     * links from the calls.
      *
      * @param nodes     the routes and the external systems
      * @param calls     the links that are calls, and to the external systems
-     * @param errorOnly the routes in the frame ({@link #errorOnlyRoutes})
+     * @param errorOnly the routes reached only on error ({@link #errorOnlyRoutes})
      */
     public static Taken take(List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> calls, Set<String> errorOnly) {
-        List<TopologyNodeInfo> routes = nodes.stream().filter(n -> n.routeId != null && errorOnly.contains(n.routeId))
+        Set<String> inFrame = routesOfFrame(errorOnly, nodes, calls);
+        List<TopologyNodeInfo> routes = nodes.stream().filter(n -> n.routeId != null && inFrame.contains(n.routeId))
                 .toList();
-        Externals externals = externals(nodes, calls, errorOnly);
-        Set<String> taken = new HashSet<>(errorOnly);
+        Externals externals = externals(nodes, calls, inFrame);
+        Set<String> taken = new HashSet<>(inFrame);
         externals.byRoute().values().forEach(list -> list.forEach(n -> taken.add(n.routeId)));
         nodes.removeIf(n -> n.routeId != null && taken.contains(n.routeId));
         calls.removeIf(e -> taken.contains(e.fromRouteId) || taken.contains(e.toRouteId));
@@ -300,7 +326,7 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
 
     /**
      * Places the routes reached only on error in a row below the happy path, under the title of the frame, with room
-     * below them for their lines, and the external systems only they use below that, under their route.
+     * below them for their lines, and below that the routes and the external systems that only they reach.
      *
      * @param externals the external systems of the frame ({@link #externals})
      * @param rowHeight the height of a line of text, in layout units
@@ -332,63 +358,52 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
         int frameTopY = happy.nodes.isEmpty() ? 2 * rowHeight : bottom + 3 * rowHeight;
         // the frame title, then the routes
         int boxesY = frameTopY + 2 * rowHeight;
-        List<TopologyLayoutNode> nodes = new ArrayList<>(happy.nodes);
-        Map<String, TopologyLayoutNode> placed = new HashMap<>();
         Set<String> ids = new LinkedHashSet<>();
-        int x = minX;
+        errorNodes.forEach(n -> ids.add(n.routeId));
+        TopologyErrorFrame frame = new TopologyErrorFrame(frameTopY, ids, paths);
+
+        // what is in the frame is laid out as a topology of its own, and then moved into it
+        List<TopologyNodeInfo> content = new ArrayList<>(errorNodes);
+        externals.byRoute().values().forEach(content::addAll);
+        int scale = RouteDiagramLayoutEngine.SCALE;
+        TopologyLayoutResult inner
+                = new TopologyLayoutEngine(nodeW / scale, nodeH / scale).layoutLayers(content, externals.links());
+        int left = inner.nodes.stream().mapToInt(n -> n.x).min().orElse(0);
+        TreeMap<Integer, Integer> lines = new TreeMap<>();
+        for (TopologyLayoutNode n : inner.nodes) {
+            lines.merge(n.layer, withLines ? frame.lines(n.routeId, LineStyle.TEXT).size() : 0, Math::max);
+        }
+        Map<Integer, Integer> rows = new HashMap<>();
+        int y = boxesY;
+        int frameBottom = boxesY;
+        for (Map.Entry<Integer, Integer> row : lines.entrySet()) {
+            rows.put(row.getKey(), y);
+            int below = row.getValue() > 0 ? (row.getValue() + 3) * rowHeight : 0;
+            frameBottom = y + nodeH + Math.max(below, rowHeight);
+            y += nodeH + Math.max(below, TopologyLayoutEngine.V_GAP);
+        }
         // room for the lines, which are wider than a box
         int step = withLines ? nodeW + nodeW / 2 : nodeW + TopologyLayoutEngine.H_GAP;
-        for (TopologyNodeInfo info : errorNodes) {
-            TopologyLayoutNode ln = layoutNode(info, x, boxesY, nodeW, nodeH, maxLayer + 1);
-            nodes.add(ln);
-            placed.put(info.routeId, ln);
-            ids.add(info.routeId);
-            x += step;
+        int right = 0;
+        for (TopologyLayoutNode n : inner.nodes) {
+            n.x = minX + (int) ((long) (n.x - left) * step / (nodeW + TopologyLayoutEngine.H_GAP));
+            n.y = rows.get(n.layer);
+            n.layer += maxLayer + 1;
+            right = Math.max(right, n.x + step);
         }
-        TopologyErrorFrame frame = new TopologyErrorFrame(frameTopY, ids, paths);
-        // the external systems below the lines of their route, the arrow from the route passing them
-        int externalsY = boxesY + nodeH + (withLines ? (frame.maxLines() + 3) * rowHeight : TopologyLayoutEngine.V_GAP);
-        int frameBottom = withLines ? externalsY : boxesY + nodeH + rowHeight;
-        for (Map.Entry<String, List<TopologyNodeInfo>> e : externals.byRoute().entrySet()) {
-            TopologyLayoutNode route = placed.get(e.getKey());
-            if (route == null) {
-                continue;
-            }
-            int y = externalsY;
-            for (TopologyNodeInfo info : e.getValue()) {
-                TopologyLayoutNode ln = layoutNode(info, route.x, y, nodeW, nodeH, maxLayer + 2);
-                nodes.add(ln);
-                placed.put(info.routeId, ln);
-                y += nodeH + 2 * rowHeight;
-                frameBottom = Math.max(frameBottom, ln.y + nodeH + rowHeight);
-            }
-        }
-        List<TopologyLayoutEdge> edges = new ArrayList<>(happy.edges);
-        for (TopologyEdgeInfo e : externals.links()) {
-            TopologyLayoutNode from = placed.get(e.fromRouteId);
-            TopologyLayoutNode to = placed.get(e.toRouteId);
-            if (from != null && to != null) {
-                edges.add(new TopologyLayoutEdge(from, to, e.endpoint, e.connectionType, false, false));
-            }
-        }
-        int totalHeight = Math.max(happy.totalHeight, frameBottom);
-        int totalWidth = Math.max(happy.totalWidth, x);
-        return new Placed(new TopologyLayoutResult(nodes, edges, totalWidth, totalHeight), frame);
-    }
 
-    private static TopologyLayoutNode layoutNode(TopologyNodeInfo info, int x, int y, int nodeW, int nodeH, int layer) {
-        TopologyLayoutNode ln = new TopologyLayoutNode(
-                info.routeId, info.description, info.from, info.nodeType, info.connectionType, x, y, nodeW, nodeH, layer);
-        ln.fromScheme = info.fromScheme;
-        ln.onError = info.onError;
-        ln.exchangesTotal = info.exchangesTotal;
-        ln.exchangesFailed = info.exchangesFailed;
-        return ln;
+        List<TopologyLayoutNode> nodes = new ArrayList<>(happy.nodes);
+        nodes.addAll(inner.nodes);
+        List<TopologyLayoutEdge> edges = new ArrayList<>(happy.edges);
+        edges.addAll(inner.edges);
+        int totalHeight = Math.max(happy.totalHeight, frameBottom);
+        int totalWidth = Math.max(happy.totalWidth, right);
+        return new Placed(new TopologyLayoutResult(nodes, edges, totalWidth, totalHeight), frame);
     }
 
     /**
      * Lays out a topology with its error handling shown: the routes reached only on error go into the frame, with the
-     * external systems only they use, and the other routes are laid out as usual above it.
+     * routes and the external systems that only they reach, and the other routes are laid out as usual above it.
      *
      * @param nodes     the routes, and the external systems when shown
      * @param calls     the links that are calls (and to the external systems)
@@ -411,7 +426,7 @@ public record TopologyErrorFrame(int topY, Set<String> routeIds, List<ErrorPath>
     public static Placed layout(
             TopologyLayoutEngine engine, List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> calls,
             List<TopologyEdgeInfo> errors, int rowHeight, boolean withLines) {
-        Set<String> errorOnly = errorOnlyRoutes(calls, errors);
+        Set<String> errorOnly = routesOfFrame(errorOnlyRoutes(calls, errors), nodes, calls);
         List<TopologyNodeInfo> errorNodes = nodes.stream().filter(n -> errorOnly.contains(n.routeId)).toList();
         List<TopologyEdgeInfo> edges = calls.stream()
                 .filter(e -> !errorOnly.contains(e.fromRouteId) && !errorOnly.contains(e.toRouteId)).toList();

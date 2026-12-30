@@ -26,6 +26,7 @@ import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -232,7 +233,10 @@ public class TopologyImageRenderer {
             Graphics2D g, TopologyEdgeRouter router, DiagramColors colors,
             float strokeWidth, int arrowSize) {
 
-        for (Map.Entry<TopologyLayoutEdge, List<int[]>> entry : router.lines().entrySet()) {
+        // the ones between routes for errors last, over the others where they share their way
+        List<Map.Entry<TopologyLayoutEdge, List<int[]>>> lines = new ArrayList<>(router.lines().entrySet());
+        lines.sort(Comparator.comparing(l -> TopologyErrorFrame.isBetweenErrorRoutes(l.getKey())));
+        for (Map.Entry<TopologyLayoutEdge, List<int[]>> entry : lines) {
             TopologyLayoutEdge edge = entry.getKey();
             List<int[]> line = entry.getValue();
             boolean isExternalEdge = isExternalNode(edge.from) || isExternalNode(edge.to);
@@ -242,7 +246,7 @@ public class TopologyImageRenderer {
             } else {
                 g.setStroke(new BasicStroke(strokeWidth));
             }
-            g.setColor(colors.getArrow());
+            g.setColor(TopologyErrorFrame.isBetweenErrorRoutes(edge) ? colors.getWarning() : colors.getArrow());
 
             for (int i = 1; i < line.size(); i++) {
                 int[] a = line.get(i - 1);
@@ -309,7 +313,7 @@ public class TopologyImageRenderer {
             }
             g.fillRoundRect(node.x, node.y, nw, node.height, arc, arc);
 
-            g.setColor(node.onError != null ? colors.getWarning() : nodeColor.brighter());
+            g.setColor(node.onError != null || node.calledOnError ? colors.getWarning() : nodeColor.brighter());
             g.drawRoundRect(node.x, node.y, nw, node.height, arc, arc);
             g.setStroke(new BasicStroke(strokeWidth));
 
