@@ -38,7 +38,7 @@ TIP: See xref:pojo-consuming.adoc[POJO Consuming] for how to use a property
 on the bean as endpoint configuration, e.g., using the `property`
 attribute on `@Produce` or `@EndpointInject`.
 
-[summary="@Produce on a business interface injects a proxy that sends calls as InOut messages; @InOnly for one-way methods; ProxyBuilder",summary-hash=5edf6cea]
+[summary="@Produce on a business interface injects a proxy that sends calls as InOut messages; @InOnly for one-way methods; ProxyBuilder",summary-hash=e90e1c6b]
 == Hiding the Camel APIs From Your Code
 
 You can hide Camel APIs from your application code.
@@ -77,7 +77,7 @@ xref:components:eips:requestReply-eip.adoc[Request Reply] (InOut) messaging by d
 method is the reply.
 
 IMPORTANT: A `void` method is also InOut by default, so with JMS it waits for a reply. Annotate the method (or the
-interface) with `@InOnly` to use xref:components:eips:event-message.adoc[Event Message] (InOnly) messaging instead.
+interface) with `@InOnly` to use xref:next@components:eips:requestReply-eip.adoc#_event_message[Event Message] (InOnly) messaging instead.
 
 [source,java]
 ----

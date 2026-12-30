@@ -4,7 +4,7 @@ Camel supports the https://en.wikipedia.org/wiki/Change_data_capture[Change Data
 
 This pattern allows tracking changes in databases, and then let applications listen to change events,
 and react accordingly.
-For example, this can be used as a xref:messaging-bridge.adoc[Messaging Bridge] to
+For example, this can be used as a xref:messaging-concepts.adoc#_messaging_bridge[Messaging Bridge] to
 bridge two systems.
 
 image::eip/CDC-Debezium.png["Debezium connectors in Kafka Connect read the changes of a MySQL and a Postgres database into Apache Kafka, from where another connector writes them to Elasticsearch"]

@@ -8,8 +8,14 @@
 
 Sticky mode for the xref:loadBalance-eip.adoc[Load Balancer] EIP.
 
-A stick mode means that a correlation key (calculated as xref:manual::expression.adoc[Expression])
+Sticky mode means that a correlation key (calculated as xref:manual::expression.adoc[Expression])
 is used to determine the destination. This allows routing all messages with the same key to the same destination.
+
+The first message with a new key goes to the next endpoint in turn. Camel remembers this in memory: it starts anew when the
+application restarts, and each instance of the application has its own memory.
+
+NOTE: When an endpoint fails, the exchange fails. The message does not go to another endpoint. See
+xref:loadBalance-eip.adoc#_when_an_endpoint_is_down[When an Endpoint Is Down].
 
 [summary="The table of EIP options",summary-hash=a2c40cd3]
 == Options

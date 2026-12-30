@@ -56,7 +56,7 @@
 ** xref:components:eips:aggregate-eip.adoc[Aggregate]
 ** xref:components:eips:multicast-eip.adoc[Multicast]
 ** xref:components:eips:recipientList-eip.adoc[Recipient List]
-** xref:components:eips:content-enricher.adoc[Content Enricher]
+** xref:components:eips:enrich-eip.adoc[Content Enricher]
 ** xref:components:eips:wireTap-eip.adoc[Wire Tap]
 ** xref:components:eips:circuitBreaker-eip.adoc[Circuit Breaker]
 ** xref:components:eips:idempotentConsumer-eip.adoc[Idempotent Consumer]

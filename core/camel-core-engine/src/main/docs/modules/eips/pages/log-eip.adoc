@@ -6,7 +6,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-How can I log the processing of a xref:message.adoc[Message]?
+How can I log the processing of a xref:messaging-concepts.adoc#_message[Message]?
 
 Camel provides many ways to log the fact that you are processing a message. Here are just a few examples:
 

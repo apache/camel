@@ -20,7 +20,7 @@ component or when invoking beans in the xref:dsl.adoc[DSL]
 
 Annotations can be used to define an xref:expression.adoc[Expression] or
 to extract various headers, properties or payloads from a
-xref:components:eips:message.adoc[Message] when invoking a bean method. See
+xref:next@components:eips:messaging-concepts.adoc#_message[Message] when invoking a bean method. See
 xref:bean-integration.adoc[Bean Integration] for more in depth details on invoking beans.
 
 If no annotations are used then Camel assumes that a single parameter is

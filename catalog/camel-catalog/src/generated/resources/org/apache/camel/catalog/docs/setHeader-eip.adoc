@@ -6,7 +6,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The SetHeader EIP is used for setting a xref:message.adoc[message] header.
+The SetHeader EIP is used for setting a xref:messaging-concepts.adoc#_message[message] header.
 
 [summary="The generated table of options of the Set Header EIP",summary-hash=a2c40cd3]
 == Options

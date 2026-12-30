@@ -7,7 +7,10 @@
 :tabs-sync-option:
 
 Topic mode for the xref:loadBalance-eip.adoc[Load Balancer] EIP.
-With this policy, then all destinations are selected.
+With this policy, all endpoints get a copy of the message.
+
+NOTE: The endpoints get the message one after the other. When one fails, the exchange fails, and the endpoints after it do
+not get the message. To go on after a failure, or to collect the replies, use xref:multicast-eip.adoc[Multicast].
 
 [summary="The table of options of the Topic Load Balancer EIP",summary-hash=a2c40cd3]
 == Options

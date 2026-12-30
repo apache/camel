@@ -141,12 +141,6 @@
       "yaml": "- route:\n    from:\n      uri: direct:clearAll\n      steps:\n        - bean:\n            ref: productCache\n            method: clear\n"
     }
   ],
-  "channelAdapter": [
-    {
-      "source": "channel-adapter.adoc",
-      "yaml": "- route:\n    from:\n      uri: kafka\n      parameters:\n        topic: cheese\n        brokers: \"{{kafka.host}}:{{kafka.port}}\"\n      steps:\n        - to:\n            uri: bean\n            parameters:\n              beanName: cheeseBean\n"
-    }
-  ],
   "choice": [
     {
       "source": "choice-eip.adoc",
@@ -229,24 +223,6 @@
     {
       "source": "composed-message-processor.adoc",
       "yaml": "- route:\n    from:\n      uri: direct\n      parameters:\n        name: start\n      steps:\n        - split:\n            aggregationStrategy: myStrategy\n            expression:\n              simple:\n                expression: \"${split(@)}\"\n            steps:\n              - to:\n                  uri: bean\n                  parameters:\n                    beanName: MyOrderService\n                    method: handleOrder\n        - to:\n            uri: bean\n            parameters:\n              beanName: MyOrderService\n              method: buildCombinedResponse\n"
-    }
-  ],
-  "contentEnricher": [
-    {
-      "source": "content-enricher.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq:My.Queue\n      steps:\n        - to:\n            uri: velocity:com\/acme\/MyResponse.vm\n        - to:\n            uri: activemq:Another.Queue\n"
-    },
-    {
-      "source": "content-enricher.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - setBody:\n            expression:\n              simple:\n                expression: \"${body} World!\"\n        - to:\n            uri: mock:result\n"
-    },
-    {
-      "source": "content-enricher.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:result\n"
-    },
-    {
-      "source": "content-enricher.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq:My.Queue\n      steps:\n        - bean:\n            ref: myBeanName\n            method: doTransform\n        - to:\n            uri: activemq:Another.Queue\n"
     }
   ],
   "contentFilter": [
@@ -451,26 +427,6 @@
     {
       "source": "error-handler.adoc",
       "yaml": "- onException:\n    # in case of io exception then try to redeliver up till 2 times\n    # (do not use any delay due faster unit testing)\n    exception:\n      - java.io.IOException\n    redeliveryPolicy:\n      maximumRedeliveries: 2\n      redeliveryDelay: \"0\"\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:a\n        - to:\n            uri: direct:sub\n        - to:\n            uri: mock:c\n- route:\n    errorHandler:\n      noErrorHandler: {}\n    from:\n      uri: direct:sub\n      steps:\n        - to:\n            uri: mock:b\n        - process:\n            ref: myProcessor\n"
-    }
-  ],
-  "eventDrivenConsumer": [
-    {
-      "source": "eventDrivenConsumer-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: jms:queue:foo\n      steps:\n        - bean:\n            beanType: com.foo.MyBean\n"
-    }
-  ],
-  "eventMessage": [
-    {
-      "source": "event-message.adoc",
-      "yaml": "- route:\n    from:\n      uri: mq:someQueue\n      parameters:\n        exchangePattern: InOnly\n      steps:\n        - to:\n            uri: activemq:queue:one-way\n"
-    },
-    {
-      "source": "event-message.adoc",
-      "yaml": "- route:\n    from:\n      uri: mq:someQueue\n      steps:\n        - setExchangePattern:\n            pattern: InOnly\n        - to:\n            uri: activemq:queue:one-way\n"
-    },
-    {
-      "source": "event-message.adoc",
-      "yaml": "- route:\n    from:\n      uri: mq:someQueue\n      steps:\n        - setExchangePattern:\n            pattern: InOnly\n        - to:\n            uri: activemq:queue:one-way\n        - setExchangePattern:\n            pattern: InOut\n        - to:\n            uri: activemq:queue:in-and-out\n        - log:\n            message: \"InOut MEP received ${body}\"\n"
     }
   ],
   "failoverLoadBalancer": [
@@ -683,6 +639,12 @@
       "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - aggregate:\n            correlationExpression:\n              header:\n                expression: orderId\n            aggregationStrategy: groupedBodyStrategy\n            aggregationRepository: aggregationRepo\n            completionSize: 10\n            steps:\n              - to:\n                  uri: direct:process\n"
     }
   ],
+  "loadBalance": [
+    {
+      "source": "loadBalance-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            roundRobinLoadBalancer: {}\n            steps:\n              - to:\n                  uri: http:service1\n              - to:\n                  uri: http:service2\n"
+    }
+  ],
   "log": [
     {
       "source": "log-eip.adoc",
@@ -757,24 +719,6 @@
       "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - to:\n            uri: bean:findOrder\n        - marshal:\n            allowNullBody: true\n            json: {}\n        - to:\n            uri: mock:result\n"
     }
   ],
-  "messageBus": [
-    {
-      "source": "message-bus.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - to:\n            uri: jms:inbox\n"
-    }
-  ],
-  "messageChannel": [
-    {
-      "source": "message-channel.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:foo\n      steps:\n        - to:\n            uri: jms:queue:foo\n"
-    }
-  ],
-  "messageEndpoint": [
-    {
-      "source": "message-endpoint.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:messages\/foo\n      steps:\n        - to:\n            uri: jms:queue:foo\n"
-    }
-  ],
   "messageExpiration": [
     {
       "source": "message-expiration.adoc",
@@ -795,12 +739,6 @@
       "yaml": "- errorHandler:\n    defaultErrorHandler:\n      redeliveryPolicy:\n        logExhaustedMessageHistory: false\n        logExhaustedMessageBody: true\n- route:\n    from:\n      uri: jms:cheese\n      steps:\n        - to:\n            uri: bean:validate\n        - to:\n            uri: bean:transform\n        - to:\n            uri: jms:wine\n"
     }
   ],
-  "messageRouter": [
-    {
-      "source": "message-router.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - choice:\n            when:\n              - expression:\n                  simple:\n                    expression: ${header.foo} == 'bar'\n                steps:\n                  - to:\n                      uri: direct:b\n              - expression:\n                  simple:\n                    expression: ${header.foo} == 'cheese'\n                steps:\n                  - to:\n                      uri: direct:c\n            otherwise:\n              steps:\n                - to:\n                    uri: direct:d\n"
-    }
-  ],
   "messageTranslator": [
     {
       "source": "message-translator.adoc",
@@ -819,10 +757,22 @@
       "yaml": "- route:\n    from:\n      uri: activemq\n      parameters:\n        destinationName: cheese\n      steps:\n        - to:\n            uri: velocity\n            parameters:\n              resourceUri: com\/acme\/MyResponse.vm\n        - to:\n            uri: activemq\n            parameters:\n              destinationName: wine\n"
     }
   ],
-  "messagingBridge": [
+  "messagingConcepts": [
     {
-      "source": "messaging-bridge.adoc",
-      "yaml": "- route:\n    from:\n      uri: mq:queue:foo\n      steps:\n        - to:\n            uri: jms:queue:foo\n"
+      "source": "messaging-concepts.adoc",
+      "yaml": "- route:\n    from:\n      uri: file:messages\/foo\n      steps:\n        - to:\n            uri: jms:queue:foo\n"
+    },
+    {
+      "source": "messaging-concepts.adoc",
+      "yaml": "- route:\n    from:\n      uri: jms:queue:foo\n      steps:\n        - bean:\n            beanType: com.foo.MyBean\n"
+    },
+    {
+      "source": "messaging-concepts.adoc",
+      "yaml": "- route:\n    from:\n      uri: kafka\n      parameters:\n        topic: cheese\n        brokers: \"{{kafka.host}}:{{kafka.port}}\"\n      steps:\n        - to:\n            uri: bean\n            parameters:\n              beanName: cheeseBean\n"
+    },
+    {
+      "source": "messaging-concepts.adoc",
+      "yaml": "- route:\n    from:\n      uri: kafka:orders\n      parameters:\n        groupId: bridge\n      steps:\n        - to:\n            uri: jms:queue:orders\n"
     }
   ],
   "multicast": [
@@ -1090,11 +1040,7 @@
   "requestReply": [
     {
       "source": "requestReply-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: jms:someQueue\n      parameters:\n        exchangePattern: InOut\n      steps:\n        - to:\n            uri: bean:processMessage\n"
-    },
-    {
-      "source": "requestReply-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:foo\n      steps:\n        - setExchangePattern:\n            pattern: InOut\n        - to:\n            uri: jms:queue:cheese\n"
+      "yaml": "- route:\n    from:\n      uri: platform-http:\/orders\n      steps:\n        - to:\n            uri: jms:queue:orders\n            pattern: InOnly\n        - setBody:\n            expression:\n              constant:\n                expression: Accepted\n"
     },
     {
       "source": "requestReply-eip.adoc",

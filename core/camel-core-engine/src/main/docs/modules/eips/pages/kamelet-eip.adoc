@@ -10,7 +10,7 @@ Kamelets (Kamel route snippets) allow users to connect to external systems via a
 hiding all the low-level details about how those connections are implemented.
 
 [IMPORTANT]
-By default, calling kamelets should be done as xref:message-endpoint.adoc[endpoints] with
+By default, calling kamelets should be done as xref:messaging-concepts.adoc#_message_endpoint[endpoints] with
 the xref:components::kamelet-component.adoc[kamelet] component, such as `to("kamelet:mykamelet")`.
 
 The Kamelet EIP allows calling Kamelets (i.e., xref:manual::route-template.adoc[Route Template]),

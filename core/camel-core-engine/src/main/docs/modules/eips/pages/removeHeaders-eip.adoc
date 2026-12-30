@@ -6,7 +6,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The Remove Headers EIP allows you to remove one or more headers from the xref:message.adoc[Message],
+The Remove Headers EIP allows you to remove one or more headers from the xref:messaging-concepts.adoc#_message[Message],
 based on pattern syntax.
 
 [summary="The table of EIP options",summary-hash=a2c40cd3]

@@ -11,6 +11,6 @@ In Apache Camel, the Message Dispatcher can be achieved in different ways such a
 * You can use a component like xref:ROOT:jms-component.adoc[JMS] with selectors
 to implement a xref:selective-consumer.adoc[Selective Consumer] as the Message Dispatcher implementation.
 
-* Or you can use a xref:message-endpoint.adoc[Message Endpoint] as the Message Dispatcher itself, or
+* Or you can use a xref:messaging-concepts.adoc#_message_endpoint[Message Endpoint] as the Message Dispatcher itself, or
   combine this with the xref:choice-eip.adoc[Content-Based Router] as the Message Dispatcher.
 

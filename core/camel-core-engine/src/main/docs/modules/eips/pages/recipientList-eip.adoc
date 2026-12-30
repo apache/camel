@@ -644,7 +644,7 @@ The timeout is total, which means that after X time, Camel will aggregate the me
 The remainder will be canceled. Camel will also only invoke the `timeout` method in the `AggregationStrategy` once, for the first index which caused the timeout.
 ====
 
-[summary="exchangePattern=InOut on a recipient endpoint for JMS request/reply from an InOnly file route; original pattern unchanged",summary-hash=ddc188f4]
+[summary="exchangePattern=InOut on a recipient endpoint for JMS request/reply from an InOnly file route; original pattern unchanged",summary-hash=dff17d70]
 === Using ExchangePattern in recipients
 
 The recipient list will by default use the current Exchange Pattern. Though one can imagine use-cases where one wants to send
@@ -706,7 +706,7 @@ The recipient list will not alter the original exchange pattern. So in the examp
 be `InOnly` when the message is routed to the `file:outbox endpoint`.
 If you want to alter the exchange pattern permanently then use `.setExchangePattern` in the route.
 
-See more details at xref:event-message.adoc[Event Message] and xref:requestReply-eip.adoc[Request Reply] EIPs.
+See more details at xref:requestReply-eip.adoc#_event_message[Event Message] and xref:requestReply-eip.adoc[Request Reply] EIPs.
 ====
 
 [summary="@RecipientList on a bean method with delimiter, parallelProcessing, stopOnException; call it with the Bean EIP, not recipientList",summary-hash=20aa2b6b]

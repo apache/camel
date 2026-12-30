@@ -271,13 +271,13 @@ YAML::
 ----
 ====
 
-[summary="correlationExpression such as the region header throttles each group independently; blocking without asyncDelayed, JMS asyncConsumer=true",summary-hash=4a82e2d1]
+[summary="correlationExpression such as the region header throttles each group independently; blocking without asyncDelayed, JMS asyncConsumer=true",summary-hash=aae66aa5]
 === Throttling per group
 
 The Throttler will by default throttle all messages in the same group. However, it is possible to use
 a _correlation expression_ to diving into multiple groups, where each group is throttled independently.
 
-For example, you can throttle by a xref:message.adoc[message] header as shown in the following example:
+For example, you can throttle by a xref:messaging-concepts.adoc#_message[message] header as shown in the following example:
 
 [tabs]
 ====

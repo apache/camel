@@ -6,14 +6,14 @@ messaging.
 From the xref:components:eips:enterprise-integration-patterns.adoc[Enterprise
 Integration Patterns] they are:
 
-* xref:components:eips:event-message.adoc[Event Message] (or one-way)
+* xref:next@components:eips:requestReply-eip.adoc#_event_message[Event Message] (or one-way)
 * xref:components:eips:requestReply-eip.adoc[Request Reply]
 
 In Camel, we have an
 `org.apache.camel.ExchangePattern`
 enumeration which can be configured on the *exchangePattern* property on
 the Message Exchange indicating if a message
-exchange is a one way xref:components:eips:event-message.adoc[Event Message] (*InOnly*) or
+exchange is a one way xref:next@components:eips:requestReply-eip.adoc#_event_message[Event Message] (*InOnly*) or
 a xref:components:eips:requestReply-eip.adoc[Request Reply] message exchange (*InOut*).
 
 [summary="InOnly vs InOut is a contract with the producer endpoint, not EIPs; fixed for HTTP and Kafka; JMS, SEDA, AMQP use it; requestTimeout",summary-hash=38d3fea7]

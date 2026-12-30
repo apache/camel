@@ -33,11 +33,11 @@ The Poll EIP is a simplified xref:pollEnrich-eip.adoc[Poll Enrich] which only su
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="poll uses a Polling Consumer, for example to read or download a file; the receive, receiveNoWait and receive(timeout) methods",summary-hash=5c584726]
+[summary="poll uses a Polling Consumer, for example to read or download a file; the receive, receiveNoWait and receive(timeout) methods",summary-hash=36bab760]
 == Polling a message using Poll EIP
 
 `poll` uses a xref:polling-consumer.adoc[Polling Consumer] to obtain the data.
-It is usually used for xref:event-message.adoc[Event Message] messaging,
+It is usually used for xref:requestReply-eip.adoc#_event_message[Event Message] messaging,
 for instance, to read a file or download a file using FTP.
 
 We have three methods when polling:

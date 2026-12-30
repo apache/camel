@@ -11,17 +11,17 @@ TIP: If you come from an AI, data engineering, or modern distributed systems bac
 see xref:ai-patterns.adoc[AI Patterns] for a mapping of common terms
 like fan-out, scatter-gather, and retry to the corresponding Camel EIPs.
 
-[summary="Links to Message Channel, Message, Pipes and Filters, Message Router, Message Translator and Message Endpoint",summary-hash=0c9de918]
+[summary="Links to Message Channel, Message, Pipes and Filters, Message Router, Message Translator and Message Endpoint",summary-hash=37d4322d]
 == Messaging Systems
 
 [width="100%",cols="10%,10%,80%",]
 |===
 a|image::eip/ChannelIcon.gif[Message Channel icon]
-|xref:message-channel.adoc[Message Channel] |How does one application
+|xref:messaging-concepts.adoc#_message_channel[Message Channel] |How does one application
 communicate with another using messaging?
 
 a|image::eip/MessageIcon.gif[Message icon]
-|xref:message.adoc[Message] |How can two applications be connected by a
+|xref:messaging-concepts.adoc#_message[Message] |How can two applications be connected by a
 message channel exchange a piece of information?
 
 a|image::eip/PipesAndFiltersIcon.gif[Pipes and Filters icon]
@@ -30,7 +30,7 @@ complex processing on a message while maintaining independence and
 flexibility?
 
 a|image::eip/ContentBasedRouterIcon.gif[Message Router icon]
-|xref:message-router.adoc[Message Router] |How can you decouple
+|xref:choice-eip.adoc[Message Router] |How can you decouple
 individual processing steps so that messages can be passed to different
 filters depending on a set of conditions?
 
@@ -39,11 +39,11 @@ a|image::eip/MessageTranslatorIcon.gif[Message Translator icon]
 different data formats communicate with each other using messaging?
 
 a|image::eip/MessageEndpointIcon.gif[Message Endpoint icon]
-|xref:message-endpoint.adoc[Message Endpoint] |How does an application
+|xref:messaging-concepts.adoc#_message_endpoint[Message Endpoint] |How does an application
 connect to a messaging channel to send and receive messages?
 |===
 
-[summary="Links to Point to Point, Publish Subscribe, Dead Letter, Guaranteed Delivery, Channel Adapter, Messaging Bridge, Message Bus, Change Data Capture",summary-hash=09054afc]
+[summary="Links to Point to Point, Publish Subscribe, Dead Letter, Guaranteed Delivery, Channel Adapter, Messaging Bridge, Message Bus, Change Data Capture",summary-hash=bdd67bc0]
 == Messaging Channels
 
 [width="100%",cols="10%,10%,80%",]
@@ -67,15 +67,15 @@ make sure that a message will be delivered, even if the messaging system
 fails?
 
 a|image::eip/ChannelAdapterIcon.gif[Channel Adapter icon]
-|xref:channel-adapter.adoc[Channel Adapter] |How can you connect an
+|xref:messaging-concepts.adoc#_channel_adapter[Channel Adapter] |How can you connect an
 application to the messaging system so that it can send and receive messages?
 
 a|image::eip/MessagingBridgeIcon.gif[Messaging Bridge icon]
-|xref:messaging-bridge.adoc[Messaging Bridge] |How can multiple messaging systems
+|xref:messaging-concepts.adoc#_messaging_bridge[Messaging Bridge] |How can multiple messaging systems
 be connected so that messages available on one are also available on the others?
 
 a|image::eip/MessageBusIcon.gif[Message Bus icon]
-|xref:message-bus.adoc[Message Bus] |What is an architecture that
+|xref:messaging-concepts.adoc#_message_bus[Message Bus] |What is an architecture that
 enables separate applications to work together, but in a de-coupled
 fashion such that applications can be easily added or removed without
 affecting the others?
@@ -85,13 +85,13 @@ a|image::eip/MessagingBridgeIcon.gif[Change Data Capture icon]
 changes made to a database, and apply those changes to another system.
 |===
 
-[summary="Links to Event Message, Request Reply, Return Address, Correlation Identifier and Message Expiration",summary-hash=b0111f4a]
+[summary="Links to Event Message, Request Reply, Return Address, Correlation Identifier and Message Expiration",summary-hash=4677829a]
 == Message Construction
 
 [width="100%",cols="10%,10%,80%",]
 |===
 a|image::eip/EventMessageIcon.gif[Event Message icon]
-|xref:event-message.adoc[Event Message] |How can messaging be used to
+|xref:requestReply-eip.adoc#_event_message[Event Message] |How can messaging be used to
 transmit events from one application to another?
 
 a|image::eip/RequestReplyIcon.gif[Request Reply icon]
@@ -112,7 +112,7 @@ a|image::eip/MessageExpirationIcon.gif[Message Expiration icon]
 when a message should be considered stale and thus shouldn't be processed?
 |===
 
-[summary="Links to Content-Based Router, Switch, Filter, Dynamic Router, Recipient List, Routing Slip, Process Manager, Multicast, Load Balancer, Sampling",summary-hash=ca7b29d4]
+[summary="Links to Content-Based Router, Switch, Filter, Dynamic Router, Recipient List, Routing Slip, Process Manager, Multicast, Load Balancer, Sampling",summary-hash=2f5012d8]
 == Message Routing
 
 [width="100%",cols="10%,10%,80%",]
@@ -150,7 +150,7 @@ through multiple processing steps when the required steps may not be known
 at design-time and may not be sequential?
 
 a|image::eip/MessageBrokerIcon.gif[Message Broker icon]
-|xref:message-broker.adoc[Message Broker] |How can you decouple the
+|xref:messaging-concepts.adoc#_message_broker[Message Broker] |How can you decouple the
 destination of a message from the sender and maintain central control
 over the flow of messages?
 
@@ -228,13 +228,13 @@ overall message flow when a message needs to be sent to multiple
 recipients, each of which may send a reply?
 |===
 
-[summary="Links to Content Enricher, Enrich, Poll Enrich, Poll, Content Filter, Claim Check, Normalizer, Sort, Script and Validate",summary-hash=6a11821d]
+[summary="Links to Content Enricher, Enrich, Poll Enrich, Poll, Content Filter, Claim Check, Normalizer, Sort, Script and Validate",summary-hash=55c3ca6d]
 == Message Transformation
 
 [width="100%",cols="10%,10%,80%",]
 |===
 a|image::eip/DataEnricherIcon.gif[Content Enricher icon]
-|xref:content-enricher.adoc[Content Enricher] |How do we communicate
+|xref:enrich-eip.adoc[Content Enricher] |How do we communicate
 with another system if the message originator does not have all the
 required data items available?
 
@@ -351,7 +351,7 @@ a|image::eip/MessagingAdapterIcon.gif[Process icon]
 |xref:process-eip.adoc[Process] |Invokes a custom Camel Processor for programmatic message processing.
 |===
 
-[summary="Links to Event Driven, Polling, Competing, Selective, Idempotent and Resumable consumers, Durable Subscriber, Transactional Client, Gateway",summary-hash=210e9904]
+[summary="Links to Event Driven, Polling, Competing, Selective, Idempotent and Resumable consumers, Durable Subscriber, Transactional Client, Gateway",summary-hash=1d6f1f0e]
 == Messaging Endpoints
 
 [width="100%",cols="10%,10%,80%",]
@@ -362,7 +362,7 @@ between domain objects and the messaging infrastructure while keeping
 the two independent of each other?
 
 a|image::eip/EventDrivenConsumerIcon.gif[Event Driven Consumer icon]
-|xref:eventDrivenConsumer-eip.adoc[Event Driven Consumer] |How can an
+|xref:messaging-concepts.adoc#_event_driven_consumer[Event Driven Consumer] |How can an
 application automatically consume messages as they become available?
 
 a|image::eip/PollingConsumerIcon.gif[Polling Consumer icon]
@@ -398,7 +398,7 @@ a|image::eip/TransactionalClientIcon.gif[Transactional Client icon]
 control its transactions with the messaging system?
 
 a|image::eip/MessagingGatewayIcon.gif[Messaging Gateway icon]
-|xref:messaging-gateway.adoc[Messaging Gateway] |How do you encapsulate
+|xref:messaging-concepts.adoc#_messaging_gateway[Messaging Gateway] |How do you encapsulate
 access to the messaging system from the rest of the application?
 
 a|image::eip/MessagingAdapterIcon.gif[Service Activator icon]

@@ -11,7 +11,7 @@ InOut means that there is an In message for the input and an Out for the output/
 Other books, posts and reference guides may use the terms In/Out and In/Only for the patterns. In this guide we use InOut and InOnly respectively, as these are the names used within Camel.
 ====
 
-You can also implement support for xref:components:eips:event-message.adoc[Event Messages] with Apache Camel, using the InOnly xref:exchange-pattern.adoc[pattern]. These are often called "fire and forget" (i.e., like sending a JMS message but not waiting for any response).
+You can also implement support for xref:next@components:eips:requestReply-eip.adoc#_event_message[Event Messages] with Apache Camel, using the InOnly xref:exchange-pattern.adoc[pattern]. These are often called "fire and forget" (i.e., like sending a JMS message but not waiting for any response).
 
 [summary="InOut is the default, also for void methods; @InOnly on an interface method makes it a one-way call; Java example",summary-hash=424f1b72]
 == Specifying InOnly and InOut methods

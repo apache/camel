@@ -7,7 +7,10 @@
 :tabs-sync-option:
 
 Weighted mode for xref:loadBalance-eip.adoc[Load Balancer] EIP.
-With this policy in case of failures, the exchange will be tried on the next endpoint.
+Each endpoint has a number, and gets that share of the messages.
+
+NOTE: When an endpoint fails, the exchange fails. The message does not go to another endpoint. See
+xref:loadBalance-eip.adoc#_when_an_endpoint_is_down[When an Endpoint Is Down].
 
 [summary="The table of options of the Weighted Load Balancer EIP",summary-hash=a2c40cd3]
 == Options
@@ -16,13 +19,13 @@ With this policy in case of failures, the exchange will be tried on the next end
 include::partial$eip-options.adoc[]
 // eip options: END
 
-[summary="weighted distributionRatio 4,2,1 over three seda endpoints; ratios zero or positive, at least one positive, sum limit; Java, XML, YAML",summary-hash=d5f3d231]
+[summary="weighted distributionRatio 4,2,1 over three seda endpoints; ratios zero or positive, at least one positive, sum limit; Java, XML, YAML",summary-hash=905af866]
 == Examples
 
-In this example, we want to send the most message to the first endpoint, then the second, and only a few to the last.
+In this example, most messages go to the first endpoint, and only a few to the last.
 
 The distribution ratio is `7 = 4 + 2 + 1`.
-This means that for every seventh message then 4 goes to the first, 2 for the second, and 1 for the last.
+Of every 7 messages, 4 go to the first endpoint, 2 to the second, and 1 to the last.
 
 Each ratio must be zero or a positive number.
 At least one ratio must be positive, and the sum must not be greater than `2147483647`.
@@ -51,7 +54,7 @@ XML::
 <route>
     <from uri="direct:start"/>
       <loadBalance>
-        <weightedLoadBalancer distributionRatio="4 2 1"/>
+        <weightedLoadBalancer distributionRatio="4,2,1"/>
         <to uri="seda:x"/>
         <to uri="seda:y"/>
         <to uri="seda:z"/>

@@ -1,7 +1,7 @@
 = Bean Binding
 
 Bean Binding in Camel defines both which methods are invoked and also
-how the xref:components:eips:message.adoc[Message] is converted into the parameters of
+how the xref:next@components:eips:messaging-concepts.adoc#_message[Message] is converted into the parameters of
 the method invoked.
 
 NOTE: This requires to include `camel-bean` as dependency on the classpath.
@@ -162,12 +162,12 @@ We can use annotations to help us or specify the binding in the method name opti
 
 See the following sections for more detail.
 
-[summary="Parameter Binding Annotations customize parameter values; examples of bean methods and the @Handler annotation",summary-hash=6328779f]
+[summary="Parameter Binding Annotations customize parameter values; examples of bean methods and the @Handler annotation",summary-hash=9b220252]
 == Binding Annotations
 
 You can use the xref:parameter-binding-annotations.adoc[Parameter
 Binding Annotations] to customize how parameter values are created from
-the xref:components:eips:message.adoc[Message]
+the xref:next@components:eips:messaging-concepts.adoc#_message[Message]
 
 [summary="Java bean classes: a method taking the body as String and returning a reply, and a void method taking the Exchange",summary-hash=edeb458e]
 === Examples

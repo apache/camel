@@ -19,7 +19,7 @@ image::eip/MessageEndpointSolution.gif["The message endpoint of the sender appli
 
 Connect an application to a messaging channel using a Message Endpoint, a client of the messaging system that the application can then use to send or receive messages.
 
-In Camel the To EIP is used for sending xref:message.adoc[messages] to static xref:message-endpoint.adoc[endpoints].
+In Camel the To EIP is used for sending xref:messaging-concepts.adoc#_message[messages] to static xref:messaging-concepts.adoc#_message_endpoint[endpoints].
 
 The To and xref:toD-eip.adoc[ToD] EIPs are the most common patterns to use in Camel xref:manual:ROOT:routes.adoc[routes].
 
@@ -37,13 +37,13 @@ include::partial$eip-options.adoc[]
 include::partial$eip-exchangeProperties.adoc[]
 // eip exchangeProperties: END
 
-[summary="to sends to one static endpoint; toD computes the endpoint URI per message from an expression, Simple by default; toF in the Java DSL",summary-hash=023be880]
+[summary="to sends to one static endpoint; toD computes the endpoint URI per message from an expression, Simple by default; toF in the Java DSL",summary-hash=7842c6a5]
 == Different between To and ToD
 
-The `to` is used for sending messages to a static xref:message-endpoint.adoc[endpoint].
+The `to` is used for sending messages to a static xref:messaging-concepts.adoc#_message_endpoint[endpoint].
 In other words `to` sends messages only to the *same* endpoint.
 
-The `toD` is used for sending messages to a dynamic xref:message-endpoint.adoc[endpoint].
+The `toD` is used for sending messages to a dynamic xref:messaging-concepts.adoc#_message_endpoint[endpoint].
 The dynamic endpoint is evaluated _on-demand_ by an xref:manual:ROOT:expression.adoc[Expression].
 By default, the xref:components:languages:simple-language.adoc[Simple] expression is used to compute
 the dynamic endpoint URI.

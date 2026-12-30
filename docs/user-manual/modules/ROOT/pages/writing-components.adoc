@@ -80,14 +80,14 @@ class=com.example.FooComponent
 You do not write this file by hand. Annotate the component class with `@Component("foo")`
 (`org.apache.camel.spi.annotations.Component`), and the Camel Component Maven Plugin generates it.
 
-[summary="An endpoint extends DefaultEndpoint and implements createProducer, createConsumer or both; consumer, producer and bean wiring below",summary-hash=ec77d670]
+[summary="An endpoint extends DefaultEndpoint and implements createProducer, createConsumer or both; consumer, producer and bean wiring below",summary-hash=3da0398b]
 == Writing endpoints
 
 An xref:endpoint.adoc[Endpoint] usually extends `DefaultEndpoint` and implements one or both of these methods:
 
 * `createProducer` creates a producer that sends exchanges to the endpoint.
 * `createConsumer` creates a consumer that receives messages from the endpoint, as an
-xref:components:eips:eventDrivenConsumer-eip.adoc[Event Driven Consumer].
+xref:next@components:eips:messaging-concepts.adoc#_event_driven_consumer[Event Driven Consumer].
 
 [summary="Consumers only from routes (unit of work); event-driven DefaultConsumer, createExchange, releaseExchange, async callback; reader thread; poll()",summary-hash=30166fad]
 === Writing a consumer

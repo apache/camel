@@ -13,26 +13,30 @@ patterns].
 
 image::eip/DataEnricher.gif["An enricher receives a basic message, gets the missing data from a resource, and sends on the enriched message"]
 
-In Camel the Content Enricher can be done in several ways:
+The Enrich EIP gets the data from another system with xref:requestReply-eip.adoc[request-reply], such as a web service.
+There are other ways to add data to a message:
 
-* Using xref:enrich-eip.adoc[Enrich] EIP or xref:pollEnrich-eip.adoc[Poll Enrich] EIP
-* Using a xref:message-translator.adoc[Message Translator]
-* Using a xref:manual::processor.adoc[Processor] with the enrichment programmed in Java
-* Using a xref:bean-eip.adoc[Bean] EIP with the enrichment programmed in Java
+[cols="3,2",options="header"]
+|===
+| Where the data comes from | Use
 
-The most natural Camel approach is using xref:enrich-eip.adoc[Enrich] EIP,
-which comes as two kinds:
+| Another system that answers a request, such as a web service or a database
+| Enrich, or xref:to-eip.adoc[To] with `variableReceive`
 
-* xref:enrich-eip.adoc[Enrich] EIP: This is the most common content enricher that uses a `Producer` to obtain the data.
-It is usually used for xref:requestReply-eip.adoc[Request Reply] messaging,
-for instance, to invoke an external web service.
+| A place to read from, such as a file, an FTP server or a queue
+| xref:pollEnrich-eip.adoc[Poll Enrich], or xref:poll-eip.adoc[Poll]
 
-* xref:pollEnrich-eip.adoc[Poll Enrich] EIP: Uses a xref:polling-consumer.adoc[Polling
-Consumer] to obtain the additional data. It is usually used for
-xref:event-message.adoc[Event Message] messaging, for instance, to read a
-file or download one using xref:ROOT:ftp-component.adoc[FTP].
+| The message itself, its headers or variables
+| xref:setBody-eip.adoc[Set Body] or xref:setHeader-eip.adoc[Set Header] with an expression such as
+xref:languages:simple-language.adoc[Simple]
 
-NOTE: This page documents the Enrich EIP.
+| A template with values of the message in it
+| A template component, such as xref:ROOT:velocity-component.adoc[Velocity]. See
+xref:message-translator.adoc[Message Translator].
+
+| Java code
+| xref:bean-eip.adoc[Bean], or a xref:manual::processor.adoc[Processor]
+|===
 
 // eip options: START
 include::partial$eip-options.adoc[]

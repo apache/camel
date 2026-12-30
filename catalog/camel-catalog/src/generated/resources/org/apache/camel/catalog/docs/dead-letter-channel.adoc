@@ -13,7 +13,7 @@ The Dead Letter Channel is an xref:manual::error-handler.adoc[Error Handler]
 that implements the principles from the Dead Letter Channel EIP.
 From the illustration above, we can see the pattern is that if a message cannot be processed or fails during sending, it should be moved to a dead letter queue.
 The dead letter queue is based on a Camel
-xref:message-endpoint.adoc[Endpoint], allowing you to use any of the many Camel components, such as a file system, database, or a log.
+xref:messaging-concepts.adoc#_message_endpoint[Endpoint], allowing you to use any of the many Camel components, such as a file system, database, or a log.
 
 The Dead Letter Channel is similar to the default error handler, but with the following differences:
 
