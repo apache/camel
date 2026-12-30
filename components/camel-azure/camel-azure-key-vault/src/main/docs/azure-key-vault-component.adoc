@@ -45,7 +45,7 @@ without the `secretClient` option, and no credentials are needed.
 These options can also be set on the component, for example `camel.component.azure-key-vault.client-id`, as the
 values that each endpoint starts from; an option set on the endpoint replaces the value of the component.
 
-[summary="azure:name placeholders with #field, :default and @version; camel.vault.azure tenantId, clientId, clientSecret, vaultName or azureIdentityEnabled",summary-hash=c05177ad]
+[summary="azure:name placeholders with #field, :default and @version; camel.vault.azure tenantId, clientId, clientSecret, vaultName or azureIdentityEnabled",summary-hash=0559c63f]
 === Using Azure Key Vault Property Function
 
 To use this function, you'll need to provide credentials to Azure Key Vault Service as environment variables:
@@ -105,12 +105,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{azure:route}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{azure:route}}"/>
+</route>
 ----
 
 YAML::
@@ -144,12 +142,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{azure:route:default}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{azure:route:default}}"/>
+</route>
 ----
 
 YAML::
@@ -197,12 +193,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{azure:database#username}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{azure:database#username}}"/>
+</route>
 ----
 
 YAML::
@@ -236,12 +230,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{azure:database#username:admin}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{azure:database#username:admin}}"/>
+</route>
 ----
 
 YAML::
@@ -275,12 +267,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{azure:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{azure:route@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
+</route>
 ----
 
 YAML::
@@ -312,12 +302,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{azure:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{azure:route:default@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
+</route>
 ----
 
 YAML::
@@ -349,12 +337,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{azure:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{azure:database#username:admin@bf9b4f4b-8e63-43fd-a73c-3e2d3748b451}}"/>
+</route>
 ----
 
 YAML::
