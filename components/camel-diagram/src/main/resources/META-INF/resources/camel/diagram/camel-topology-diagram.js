@@ -24,6 +24,10 @@ const H_GAP = 30;
 const BAND_GAP = 80;
 const PADDING = 30;
 const ARROW_SIZE = 6;
+// a line that goes back up: the space to the box above and below it, and to the line next to it
+const LOOP_ABOVE = 12;
+const LOOP_BELOW = 9;
+const LANE_GAP = 4;
 
 // ─── External endpoint helpers (ported from TopologyHelper.java) ────────────
 
@@ -391,6 +395,64 @@ function layoutLayers(nodes, edges) {
     return { layoutNodes: allNodes, layoutEdges, totalWidth, totalHeight };
 }
 
+// ─── Lines that go back up ──────────────────────────────────────────────────
+
+/** Whether a line goes to a route in the same row or above, such as in a loop. */
+function goesBack(edge) {
+    return !edge.selfLoop && edge.to.y <= edge.from.y;
+}
+
+/**
+ * The corners of the lines that go back up. Such a line goes out below its box, up through a gap between the boxes, and
+ * in from above, as straight up it would be behind the boxes.
+ */
+function routeLoops(nodes, edges) {
+    const answer = new Map();
+    const loops = edges.filter(goesBack);
+    if (!loops.length) return answer;
+    // the vertical ways that are taken: by the long lines down, and by the loops themselves
+    const taken = edges.filter(e => !goesBack(e) && !e.selfLoop && e.to.y - e.from.y - NODE_H > BAND_GAP)
+        .map(e => ({ x: e.to.x + NODE_W / 2, top: e.from.y + NODE_H, bottom: e.to.y }));
+    const leftmost = Math.min(...nodes.map(n => n.x));
+    const rightmost = Math.max(...nodes.map(n => n.x + NODE_W));
+    const perRow = new Map();
+    // lines next to each other in the space between two rows
+    const nextInRow = key => {
+        const count = perRow.get(key) ?? 0;
+        perRow.set(key, count + 1);
+        return (count % 3) * LANE_GAP;
+    };
+    // the short ones first, so they are the inner ones
+    for (const e of [...loops].sort((a, b) => (a.from.y - a.to.y) - (b.from.y - b.to.y))) {
+        const fromCx = e.from.x + NODE_W / 2;
+        const toCx = e.to.x + NODE_W / 2;
+        const top = e.to.y - LOOP_ABOVE - nextInRow(`above ${e.to.y}`);
+        const bottom = e.from.y + NODE_H + LOOP_BELOW + nextInRow(`below ${e.from.y}`);
+        const between = nodes.filter(n => n.y < bottom && n.y + NODE_H > top);
+        const free = x => x > leftmost
+            && !between.some(n => x > n.x - LANE_GAP && x < n.x + NODE_W + LANE_GAP)
+            && !taken.some(t => Math.abs(t.x - x) < LANE_GAP && t.top < bottom && t.bottom > top);
+        const lanes = [];
+        for (const n of between) {
+            for (let d = 2 * LANE_GAP; d < H_GAP - LANE_GAP; d += LANE_GAP) {
+                lanes.push(n.x + NODE_W + d, n.x - d);
+            }
+        }
+        // there is always a way at the right of all boxes
+        for (let i = 0; i <= taken.length; i++) lanes.push(rightmost + (i + 2) * LANE_GAP);
+        const way = x => Math.abs(x - fromCx) + Math.abs(x - toCx);
+        const x = lanes.filter(free).sort((a, b) => way(a) - way(b) || b - a)[0];
+        taken.push({ x, top, bottom });
+        answer.set(e, [[fromCx, e.from.y + NODE_H], [fromCx, bottom], [x, bottom], [x, top], [toCx, top], [toCx, e.to.y]]);
+    }
+    return answer;
+}
+
+/** The first coordinate at the right that the lines do not reach. */
+function rightOfLoops(loops) {
+    return Math.max(0, ...[...loops.values()].flat().map(p => p[0]));
+}
+
 // ─── Error handling (ported from TopologyErrorFrame.java) ───────────────────
 
 /** The given routes, and all that the links lead to from them. */
@@ -570,13 +632,18 @@ function placeErrorFrame(taken, happyWidth, happyHeight) {
     const left = Math.min(...inner.layoutNodes.map(n => n.x));
     let width = happyWidth;
     let bottom = boxesY;
+    let lastRow = 0;
     for (const n of inner.layoutNodes) {
         n.x += PADDING - left;
         n.y = boxesY + n.layer * (NODE_H + V_GAP);
         width = Math.max(width, n.x + NODE_W + PADDING);
         bottom = Math.max(bottom, n.y + NODE_H + 16);
+        lastRow = Math.max(lastRow, n.y);
     }
-    return { top, nodes: inner.layoutNodes, edges: inner.layoutEdges, bottom, width, height: bottom + 12 };
+    const loops = routeLoops(inner.layoutNodes, inner.layoutEdges);
+    if ([...loops.keys()].some(e => e.from.y === lastRow)) bottom += 2 * LOOP_BELOW;
+    width = Math.max(width, rightOfLoops(loops) + PADDING);
+    return { top, nodes: inner.layoutNodes, edges: inner.layoutEdges, loops, bottom, width, height: bottom + 12 };
 }
 
 // ─── Web component ──────────────────────────────────────────────────────────
@@ -906,10 +973,11 @@ class CamelTopologyDiagram extends HTMLElement {
         const { layoutNodes, layoutEdges, totalWidth, totalHeight } = layoutTopology(nodes, edges);
         if (!layoutNodes.length && !taken?.routes.length) return '<p class="loading">No routes</p>';
 
-        let edgeSvg = errorEdgesLast(layoutEdges).map(e => this.#edgeHTML(e)).join('');
+        const loops = routeLoops(layoutNodes, layoutEdges);
+        let edgeSvg = errorEdgesLast(layoutEdges).map(e => this.#edgeHTML(e, loops.get(e))).join('');
         let nodeSvg = layoutNodes.map(n => this.#nodeHTML(n, fontFamily)).join('');
         let frameSvg = '';
-        let width = totalWidth;
+        let width = Math.max(totalWidth, rightOfLoops(loops) + PADDING / 2);
         let height = totalHeight;
         if (taken?.routes.length) {
             const frame = placeErrorFrame(taken, totalWidth, totalHeight);
@@ -922,7 +990,7 @@ class CamelTopologyDiagram extends HTMLElement {
             rx="8" ry="8" fill="none" stroke="var(--ctd-edge, #94a3b8)" stroke-width="1.5" stroke-dasharray="6 4"/>
       <rect x="${PADDING}" y="${frame.top - 8}" width="${titleW}" height="16" fill="var(--ctd-node-bg, #ffffff)"/>
       <text x="${PADDING + 4}" y="${frame.top + 4}" font-size="11" font-weight="600" fill="currentColor">${title}</text>`;
-            edgeSvg += errorEdgesLast(frame.edges).map(e => this.#edgeHTML(e)).join('');
+            edgeSvg += errorEdgesLast(frame.edges).map(e => this.#edgeHTML(e, frame.loops.get(e))).join('');
             nodeSvg += frame.nodes.map(n => this.#nodeHTML(n, fontFamily)).join('');
         }
 
@@ -932,7 +1000,7 @@ class CamelTopologyDiagram extends HTMLElement {
         </svg>`;
     }
 
-    #edgeHTML(edge) {
+    #edgeHTML(edge, corners) {
         if (edge.selfLoop) return '';
 
         const ext = isExternal(edge.from.nodeType) || isExternal(edge.to.nodeType);
@@ -946,7 +1014,9 @@ class CamelTopologyDiagram extends HTMLElement {
 
         // a line that passes a row bends right below its start, as it would else pass behind the box below that
         const bendY = toTy - fromBy > BAND_GAP ? fromBy + V_GAP / 2 : (fromBy + toTy) / 2;
-        const path = fromCx === toCx
+        const path = corners
+            ? 'M' + [...corners.slice(0, -1), [toCx, endY]].map(p => p.join(',')).join(' L')
+            : fromCx === toCx
             ? `M${fromCx},${fromBy} L${toCx},${endY}`
             : `M${fromCx},${fromBy} L${fromCx},${bendY} L${toCx},${bendY} L${toCx},${endY}`;
 
