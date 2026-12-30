@@ -30,7 +30,7 @@ for this component:
 </dependency>
 ----
 
-[summary="ldap:ldapServerBean names a DirContext bean in the registry; producer only, not usable in from; the tables of options and headers",summary-hash=9f0a4e51]
+[summary="ldap:ldapServerBean names a DirContext bean in the registry; producer only, not usable in from; the tables of options and headers",summary-hash=b639ac81]
 == URI format
 
 ----
@@ -43,12 +43,6 @@ bean in the registry. The LDAP component only supports producer
 endpoints, which means that an `ldap` URI cannot appear in the `from` at
 the start of a route.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Search results, the ldap:application-json transformer, DirContext beans and their scope, LDAP injection",summary-hash=e3b0c442]
 == Usage
@@ -292,7 +286,7 @@ reg.bind("myldap", props);
 from("direct:start").to("ldap:myldap?base=ou=test");
 ----
 
-[summary="ldaps with a custom SSLSocketFactory in java.naming.ldap.factory.socket; Quarkus truststore via ConfigProvider, Spring sslContextParameters",summary-hash=0a18dcde]
+[summary="ldaps with a custom SSLSocketFactory in java.naming.ldap.factory.socket; Quarkus truststore via ConfigProvider, Spring sslContextParameters",summary-hash=0e2455b9]
 == Configuring SSL
 
 All that is required is to create a custom socket factory and reference it in
@@ -549,3 +543,9 @@ public class CustomSocketFactory extends SSLSocketFactory {
 }
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

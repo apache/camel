@@ -48,7 +48,7 @@ for this component:
 </dependency>
 ----
 
-[summary="The google-mail-stream://index URI; the tables of component options, endpoint options and headers",summary-hash=b42bdff5]
+[summary="The google-mail-stream://index URI; the tables of component options, endpoint options and headers",summary-hash=e2ee35b8]
 == URI Format
 
 The GoogleMail Component uses the following URI format:
@@ -58,13 +58,7 @@ google-mail-stream://index?[options]
 ----
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-[summary="Polls the messages that match query (default is:unread) and marks them read (markAsRead); YAML with clientId, refreshToken, CamelGoogleMailStreamFrom",summary-hash=b407ef1b]
+[summary="Polls the messages that match query (default is:unread) and marks them read (markAsRead); YAML with clientId, refreshToken, CamelGoogleMailStreamFrom",summary-hash=2986f855]
 == Usage
 
 The consumer polls the mailbox for the messages that match `query`, and marks them as read.
@@ -87,3 +81,9 @@ does with the `CamelGoogleMailId` header. The headers carry the sender, the subj
         - log:
             message: "Mail from ${header.CamelGoogleMailStreamFrom}: ${header.CamelGoogleMailStreamSubject}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

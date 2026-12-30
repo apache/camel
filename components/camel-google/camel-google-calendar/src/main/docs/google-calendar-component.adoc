@@ -48,12 +48,6 @@ for this component:
 </dependency>
 ----
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [NOTE]
 ====
 This is an API-based component, so per-call parameters can be supplied through `Camel`-prefixed
@@ -66,7 +60,7 @@ of the Google API are never set on the request from options or headers: the clie
 with the credential of the endpoint.
 ====
 
-[summary="Endpoint is API name and method (events/quickAdd); parameters as options or CamelGoogleCalendar. headers, inBody; YAML quickAdd route",summary-hash=9fba096d]
+[summary="Endpoint is API name and method (events/quickAdd); parameters as options or CamelGoogleCalendar. headers, inBody; YAML quickAdd route",summary-hash=4d0cd59d]
 == Usage
 
 The endpoint is the API name and the method name, such as `events/quickAdd`.
@@ -93,3 +87,9 @@ such as `Lunch with the team tomorrow at noon`:
         - log:
             message: "Created event ${body.htmlLink}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

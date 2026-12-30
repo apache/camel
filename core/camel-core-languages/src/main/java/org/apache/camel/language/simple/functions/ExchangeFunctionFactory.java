@@ -30,7 +30,6 @@ import static org.apache.camel.language.simple.SimpleFunctionHelper.ifStartsWith
 /**
  * Built-in Simple function for exchange-related OGNL navigation: {@code ${camelContext.OGNL}},
  * {@code ${exception.OGNL}}, {@code ${exceptionAs(type).OGNL}}, {@code ${exchangeProperty.name}},
- * {@code ${exchangePropertyAs(key,type)}}, {@code ${exchangePropertyAsIndex(key,type,index)}},
  * {@code ${exchange.OGNL}}.
  */
 public final class ExchangeFunctionFactory implements SimpleLanguageFunctionFactory {

@@ -4,15 +4,32 @@
 
 Start a chaos exploration in a running integration: a time to try chaos rules in, that camel-chaos enforces
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel cmd chaos-explore-start [options]
+camel cmd chaos-explore-start [options] [<name>]
 ----
 
+While the exploration runs, camel-chaos keeps its journal: the baseline (the counts per route before its first rule), the rules tried, and the experiments (camel cmd chaos-experiment). A rule ends at the deadline at the latest, and at the deadline the rules are removed and the exploration is finished, whatever happens. One exploration runs at a time. camel get chaos --report shows it.
 
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of the running Camel integration (must match one); without it, the only one running, or the only one with chaos switched on
+|===
+
+== Examples
+
+[source,bash]
+----
+camel cmd chaos-explore-start
+camel cmd chaos-explore-start myApp --budget=30m --focus=orders
+----
 
 == Options
 
@@ -25,4 +42,8 @@ camel cmd chaos-explore-start [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-cmd.adoc[camel cmd]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

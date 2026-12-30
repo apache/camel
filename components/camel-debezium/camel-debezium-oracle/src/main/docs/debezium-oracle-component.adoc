@@ -63,19 +63,13 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
-[summary="debezium-oracle:name URI; the tables of options and headers; links to the Debezium engine and Oracle connector properties",summary-hash=3daf9144]
+[summary="debezium-oracle:name URI; the tables of options and headers; links to the Debezium engine and Oracle connector properties",summary-hash=eb16d890]
 == URI format
 
 ----
 debezium-oracle:name[?options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 For more information about configuration:
 https://debezium.io/documentation/reference/1.18/operations/embedded.html#engine-properties[https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine-properties]
@@ -125,7 +119,7 @@ xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not ap
 [summary="A consumer route that logs Debezium events and their headers",summary-hash=e3b0c442]
 == Examples
 
-[summary="Route logging the body and CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before headers; Java, XML, YAML; Struct to Map; Schema",summary-hash=0b8c4eb1]
+[summary="Route logging the body and CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before headers; Java, XML, YAML; Struct to Map; Schema",summary-hash=b673c145]
 === Consuming events
 
 Here is a basic route that you can use to listen to Debezium events from oracle connector.
@@ -224,3 +218,8 @@ Therefore, before using this component in production, you need to understand how
 This is especially true in regard to https://debezium.io/documentation/reference/1.9/operations/embedded.html#_handling_failures[handling failures].
 ====
 
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

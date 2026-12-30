@@ -44,7 +44,7 @@ The `putIfAbsent`, `replace`, and `delete(key, expected)` methods have default i
 that are **not atomic**. Backends that support native atomic operations override these for
 better concurrency guarantees -- see the atomicity column in the table below.
 
-[summary="Table of the backends with class, module, TTL handling and atomic CAS: Memory, JDBC, JPA, Cassandra, MongoDB, Kafka, caches, Redis and more",summary-hash=061fa81b]
+[summary="Table of the backends with class, module, TTL handling and atomic CAS: Memory, JDBC, JPA, Cassandra, MongoDB, Kafka, caches, Redis and more",summary-hash=af1a5718]
 == Available Backends
 
 Camel provides the following `KeyValueRepository` implementations out of the box:
@@ -63,19 +63,19 @@ Camel provides the following `KeyValueRepository` implementations out of the box
 | `JdbcKeyValueRepository`
 | `camel-sql`
 | `expires_at` column
-| No (default)
+| Yes (primary key, `WHERE ITEM_VALUE = ?`)
 
 | *JPA*
 | `JpaKeyValueRepository`
 | `camel-jpa`
 | `expiresAt` field
-| No (default)
+| `putIfAbsent` only (primary key)
 
 | *Cassandra*
 | `CassandraKeyValueRepository`
 | `camel-cassandraql`
 | Native `USING TTL`
-| No (default)
+| Yes (lightweight transactions)
 
 | *MongoDB*
 | `MongoDbKeyValueRepository`
@@ -87,7 +87,7 @@ Camel provides the following `KeyValueRepository` implementations out of the box
 | `KafkaKeyValueRepository`
 | `camel-kafka`
 | Envelope timestamp
-| No (default)
+| No (within one JVM only)
 
 | *Caffeine*
 | `CaffeineKeyValueRepository`
@@ -99,13 +99,13 @@ Camel provides the following `KeyValueRepository` implementations out of the box
 | `EhcacheKeyValueRepository`
 | `camel-ehcache`
 | Lazy eviction
-| No (default)
+| Yes (`Cache.replace`)
 
 | *JCache (JSR-107)*
 | `JCacheKeyValueRepository`
 | `camel-jcache`
 | Lazy eviction
-| No (default)
+| Depends on the provider
 
 | *Hazelcast*
 | `HazelcastKeyValueRepository`

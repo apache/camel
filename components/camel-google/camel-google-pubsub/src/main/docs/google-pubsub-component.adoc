@@ -31,7 +31,7 @@ for this component:
 </dependency>
 ----
 
-[summary="google-pubsub://project-id:destinationName, where the destination is a topic or a subscription; the tables of options and headers",summary-hash=470d779b]
+[summary="google-pubsub://project-id:destinationName, where the destination is a topic or a subscription; the tables of options and headers",summary-hash=c5258f5e]
 == URI Format
 
 The Google Pubsub Component uses the following URI format:
@@ -42,12 +42,6 @@ google-pubsub://project-id:destinationName?[options]
 
 Destination Name can be either a topic or a subscription name.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer and consumer details: body conversion, ordering, acks, concurrency, dead letter topics, message body, authentication, manual ack",summary-hash=e3b0c442]
 == Usage
@@ -293,7 +287,7 @@ Actions), or service account impersonation, is not exposed as an endpoint option
 components.
 
 
-[summary="ackMode=NONE and the GooglePubsubAcknowledge header for ack or nack; synchronousPull uses ACK_ID; acking an aggregated List of exchanges",summary-hash=329f80a8]
+[summary="ackMode=NONE and the GooglePubsubAcknowledge header for ack or nack; synchronousPull uses ACK_ID; acking an aggregated List of exchanges",summary-hash=00492947]
 === Manual Acknowledgement
 
 By default, the PubSub consumer will acknowledge messages once the exchange has been processed, or negative-acknowledge them if the exchange has failed.
@@ -332,3 +326,9 @@ from("google-pubsub:{{project.name}}:{{subscription.name}}?synchronousPull=true&
 The request goes to the subscription of the `GooglePubsubAcknowledge` used, so every grouped exchange must come from that same subscription, that is from the same consumer endpoint.
 The synchronous consumer does not extend the ack deadline of the messages it pulls, so the aggregated exchange must be acknowledged before the ack deadline of the subscription expires, otherwise the grouped messages are delivered again.
 With the asynchronous consumer, acknowledge each grouped exchange with its own `GooglePubsubAcknowledge` header.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

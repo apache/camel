@@ -9,7 +9,7 @@ various AI-related technologies.
 
 New to Camel AI? Start with the xref:ai-llm-integration-guide.adoc[LLM Integration Guide] — it explains when to use xref:openai-component.adoc[LLM (OpenAI-compatible)] vs xref:langchain4j-chat-component.adoc[LangChain4j Chat], structured JSON extraction, streaming to browsers, dynamic prompts, and prompt management patterns.
 
-[summary="camel-openai (llm: scheme) vs camel-langchain4j-chat: providers, streaming, structured output, prompt templates, RAG, embeddings compared in a table",summary-hash=8bb10aa1]
+[summary="camel-openai (llm: scheme) vs camel-langchain4j-chat: providers, streaming, structured output, prompt templates, RAG, embeddings compared in a table",summary-hash=849f3055]
 == Choosing the Right AI Component
 
 Camel offers two main paths for integrating Large Language Models (LLMs) into routes:
@@ -32,11 +32,11 @@ Camel offers two main paths for integrating Large Language Models (LLMs) into ro
 
 | Streaming responses
 | Yes
-| Manual (via `StreamingChatLanguageModel`)
+| Manual (via `StreamingChatModel`)
 
 | Structured output (JSON schema)
 | Yes (`outputClass`, `jsonSchema`)
-| No
+| Yes (`jsonSchema`, `responseFormat`)
 
 | Prompt templates with variables
 | No (use Simple expressions)

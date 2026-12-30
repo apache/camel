@@ -29,6 +29,7 @@ import javax.tools.ToolProvider;
 
 import org.apache.camel.tooling.model.JBangCommandModel;
 import org.apache.camel.tooling.model.JBangCommandModel.JBangCommand;
+import org.apache.camel.tooling.model.JBangCommandModel.JBangCommandArgument;
 import org.apache.camel.tooling.model.JBangCommandModel.JBangCommandOption;
 import org.apache.camel.tooling.model.JsonMapper;
 import org.apache.maven.model.Build;
@@ -103,6 +104,107 @@ class PrepareCamelJBangCommandsMojoTest {
         assertThat(step.getType()).isEqualTo("array");
         // a placeholder that AsciiDoctor would read as an attribute is left out
         assertThat(bind.getOptions().get(1).getDefaultValue()).isEqualTo("");
+    }
+
+    @Test
+    void testFooter() {
+        JBangCommand cmd = new JBangCommand();
+        PrepareCamelJBangCommandsMojo.addFooter(cmd, List.of(
+                "The rule is checked,",
+                "and then added.",
+                "",
+                "Examples:",
+                "  camel foo --rule='${body}' \\",
+                "      --wait=90s",
+                "  camel foo                    (interactive)",
+                "",
+                "Press Ctrl-C to exit."));
+
+        assertThat(cmd.getExamples()).isEqualTo("""
+                camel foo --rule='${body}' \\
+                    --wait=90s
+                camel foo   # interactive""");
+        assertThat(cmd.getNotes()).isEqualTo("""
+                The rule is checked, and then added.
+
+                Press Ctrl-C to exit.""");
+    }
+
+    @Test
+    void testUsageAndJson() {
+        JBangCommand cmd = new JBangCommand("infra", "Services");
+        cmd.setFullName("infra");
+        cmd.setGroup("Catalog");
+        cmd.setOrder(3);
+        cmd.setNotes("Some notes");
+        assertThat(cmd.getUsage()).isEqualTo("camel infra");
+        JBangCommandOption help = new JBangCommandOption();
+        help.setNames("-h,--help");
+        cmd.addOption(help);
+        JBangCommand sub = new JBangCommand("run", "Run a service");
+        sub.setFullName("infra run");
+        cmd.addSubcommand(sub);
+        assertThat(cmd.getUsage()).isEqualTo("camel infra <subcommand>");
+
+        sub.addArgument(argument("service", true, false));
+        sub.addArgument(argument("more", false, true));
+        assertThat(sub.getUsage()).isEqualTo("camel infra run <service> [<more>...]");
+        cmd.addArgument(argument("name", false, false));
+        assertThat(cmd.getUsage()).isEqualTo("camel infra [options] [<name>]\ncamel infra <subcommand>");
+
+        JBangCommandModel model = new JBangCommandModel();
+        model.addCommand(cmd);
+        JBangCommand read = JsonMapper.generateJBangCommandModel(JsonMapper.createJsonSchema(model)).getCommands().get(0);
+        assertThat(read).usingRecursiveComparison().isEqualTo(cmd);
+    }
+
+    private static JBangCommandArgument argument(String name, boolean required, boolean many) {
+        JBangCommandArgument answer = new JBangCommandArgument();
+        answer.setName(name);
+        answer.setDescription("The " + name);
+        answer.setRequired(required);
+        answer.setMany(many);
+        return answer;
+    }
+
+    @Test
+    void testPagesOfCommands() throws Exception {
+        Path pages = Files.createDirectories(tempDir.resolve("docs/pages"));
+        Files.writeString(pages.resolve("camel-jbang-running.adoc"), "= Running\n");
+        Path resources = tempDir.resolve("jbang/camel-jbang-core/src/generated/resources");
+        Files.createDirectories(resources.resolve("META-INF"));
+        JBangCommand run = new JBangCommand("run", "Run it");
+        run.setFullName("run");
+        run.setGroup("Running");
+        run.setOrder(0);
+        run.setExamples("camel run hello.java");
+        run.addArgument(argument("files", true, true));
+        JBangCommand other = new JBangCommand("foo", "Foo | bar");
+        other.setFullName("foo");
+        JBangCommandModel model = new JBangCommandModel();
+        model.addCommand(other);
+        model.addCommand(run);
+        Path metadata = resources.resolve(PrepareCamelJBangCommandsMojo.CORE_METADATA_FILE);
+        Files.writeString(metadata, JsonMapper.createJsonSchema(model));
+
+        PrepareCamelJBangCommandsDocMojo mojo = new PrepareCamelJBangCommandsDocMojo(null, null);
+        mojo.docDir = pages.toFile();
+        mojo.jbangDir = tempDir.resolve("jbang").toFile();
+        mojo.commandsJsonFile = metadata.toFile();
+        mojo.execute();
+
+        assertThat(pages.resolve("jbang-commands/camel-jbang-run.adoc")).content()
+                .contains("Guide: xref:camel-jbang-running.adoc[Running]")
+                .contains("camel run <files>...\n----")
+                .contains("| `<files>` _(required)_ | The files")
+                .contains("== Examples\n\n[source,bash]\n----\ncamel run hello.java\n----")
+                .doesNotContain("== Options");
+        assertThat(pages.resolve("jbang-commands/camel-jbang-foo.adoc")).content()
+                .doesNotContain("Guide:", "== Arguments", "== Examples");
+        // in the order of the help of the CLI, and not the alphabet
+        assertThat(pages.resolve("jbang-commands/camel-jbang-commands.adoc")).content()
+                .containsSubsequence("=== Running", "[camel run]", "=== Other", "[camel foo] | Foo \\| bar")
+                .doesNotContain("== Plugin commands");
     }
 
     @Test

@@ -79,14 +79,8 @@ for this component:
 Where _someId_ can be any string that uniquely identifies the
 endpoint within the current CamelContext.
 
-[summary="The tables of component options, endpoint options and headers",summary-hash=2bbd05c3]
+[summary="The tables of component options, endpoint options and headers",summary-hash=e3b0c442]
 == Options
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="YAML: a timer route sends to disruptor-vm:orders, a second route reads with concurrentConsumers=4; readable from another CamelContext of the JVM",summary-hash=700dc649]
 == Example
@@ -121,9 +115,15 @@ of the same JVM.
             message: "Processing ${body}"
 ----
 
-[summary="Points to the Disruptor component page for more information",summary-hash=3b004753]
+[summary="Points to the Disruptor component page for more information",summary-hash=7f64a5ea]
 == More Documentation
 
 See the xref:disruptor-component.adoc[Disruptor] component for more information.
 
 // shared with disruptor
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

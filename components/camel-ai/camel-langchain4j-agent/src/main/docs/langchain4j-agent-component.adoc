@@ -40,7 +40,7 @@ The component has been simplified to use only two main options:
 
 All other configuration (chat models, memory, RAG, guardrails, custom tools, MCP clients) is now handled through the `AgentConfiguration` when creating agents.
 
-[summary="langchain4j-agent:agentId, where agentId identifies the agent; tables of options and headers",summary-hash=504c56b8]
+[summary="langchain4j-agent:agentId, where agentId identifies the agent; tables of options and headers",summary-hash=5d6d1409]
 == URI format
 
 [source]
@@ -50,12 +50,6 @@ langchain4j-agent:agentId[?options]
 
 Where *agentId* is a unique identifier for the agent instance.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="OAuth for MCP servers and LLM providers: Quarkus OIDC provider, oauthProfile with camel-oauth, OAuthHelper",summary-hash=e3b0c442]
 == OAuth Authentication
@@ -1523,7 +1517,7 @@ onException(Exception.class)
 
 See xref:ai-llm-integration-guide.adoc#_structured_error_exchange_properties[AI LLM integration guide] for a cross-component overview.
 
-[summary="Links to the guardrails page (presets, Spring Boot), the MCP tools page (clients, filtering) and the multimodal page (images, PDF, audio, video)",summary-hash=28144486]
+[summary="Links to the guardrails page (presets, Spring Boot), the MCP tools page (clients, filtering) and the multimodal page (images, PDF, audio, video)",summary-hash=68323953]
 == Sub-Pages
 
 For more details on specific features, see:
@@ -1531,3 +1525,9 @@ For more details on specific features, see:
 * xref:others:langchain4j-agent-guardrails.adoc[Input and Output Guardrails] - Custom and built-in guardrails, presets, advanced configuration, and Spring Boot integration
 * xref:others:langchain4j-agent-mcp.adoc[MCP Tools Integration] - Model Context Protocol client configuration, tool filtering, and endpoint-level MCP setup
 * xref:others:langchain4j-agent-multimodal.adoc[Multimodal Content Support] - Image, PDF, audio, and video processing with automatic file conversion
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

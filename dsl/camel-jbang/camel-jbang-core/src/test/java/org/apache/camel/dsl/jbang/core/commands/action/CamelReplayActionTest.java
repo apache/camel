@@ -80,7 +80,7 @@ class CamelReplayActionTest extends ActionCommandTestSupport {
             }
             String name = Path.of(action.getString("body").substring(5)).getFileName().toString();
             JsonObject answer = answer(answers.get(name));
-            if (!played.isEmpty()) {
+            if (!played.isEmpty() && action.get("calls") instanceof JsonArray calls && !calls.isEmpty()) {
                 answer.put("calls", played);
             }
             return answer;
@@ -170,7 +170,7 @@ class CamelReplayActionTest extends ActionCommandTestSupport {
     private void recordCalls(int number) throws Exception {
         RecordedCalls.write(dir, number, RecordedCalls.of(new JsonArray(
                 List.of(RecordedCallsTest.traced("sql:lookup", "7", "{\"type\": \"java.lang.String\", \"value\": \"Ann\"}"))),
-                false));
+                RecordedCallsTest.entered(), false));
     }
 
     /** The stubs answer what the real systems did, after the same time (CAMEL-29022). */
@@ -201,25 +201,47 @@ class CamelReplayActionTest extends ActionCommandTestSupport {
         }
     }
 
+    /** What the route sends to external systems is compared as well (CAMEL-29029). */
     @Test
-    void theRouteCallsSomethingElse() throws Exception {
+    void theRouteSendsSomethingElse() throws Exception {
         record(1, "7", "ok");
         recordCalls(1);
-        played.put("changed", new JsonArray(List.of("sql:lookup")));
-
-        assertThat(replay(Map.of("001.txt", "ok"), "shop", "--endpoint=orders", "--from=" + dir)).isEqualTo(CliExitCode.OK);
-        assertThat(printer.getStdout().lines()).containsExactly("001  same",
-                "     sent something else than recorded to: sql:lookup", "1 of 1 the same");
-
-        played.put("notRecorded", new JsonArray(List.of("sql:other")));
-        played.put("notRestored", new JsonArray(List.of("the exception of sql:lookup (a.B)")));
+        played.put("changed", new JsonArray(
+                List.of(Jsoner.deserialize("{\"call\": 0, \"body\": {\"type\": \"java.lang.String\", \"value\": \"8\"}}"))));
 
         assertThat(replay(Map.of("001.txt", "ok"), "shop", "--endpoint=orders", "--from=" + dir))
                 .isEqualTo(CliExitCode.FAILURE);
-        assertThat(printer.getStdout().lines().skip(3)).containsExactly(
-                "001  different (called sql:other, which has no recorded answer)",
-                "     not given to the route as it was recorded: the exception of sql:lookup (a.B)",
-                "     sent something else than recorded to: sql:lookup", "0 of 1 the same");
+        assertThat(printer.getStdout().lines()).containsExactly("001  different", "     sent to sql:lookup: body",
+                "       recorded  7", "       now       8", "0 of 1 the same");
+
+        assertThat(replay(Map.of("001.txt", "ok"), "shop", "--endpoint=orders", "--from=" + dir, "--ignore=calls"))
+                .isEqualTo(CliExitCode.OK);
+    }
+
+    @Test
+    void theRouteMakesOtherCalls() throws Exception {
+        record(1, "7", "ok");
+        recordCalls(1);
+        record(2, "8", "ok");
+        played.put("notCalled", new JsonArray(List.of(0)));
+        played.put("notRecorded", new JsonArray(List.of(new JsonObject(Map.of("endpoint", "sql:other")))));
+        played.put("notRestored", new JsonArray(List.of("the exception of sql:lookup (a.B)")));
+
+        assertThat(replay(Map.of("001.txt", "ok", "002.txt", "ok"), "shop", "--endpoint=orders", "--from=" + dir, "--json"))
+                .isEqualTo(CliExitCode.FAILURE);
+
+        JsonObject first = (JsonObject) ((JsonArray) ((JsonObject) Jsoner.deserialize(printer.getStdout())).get("results"))
+                .get(0);
+        assertThat(first.getString("status")).isEqualTo("different");
+        assertThat(first.get("calls")).isEqualTo(new JsonArray(
+                List.of(
+                        new JsonObject(Map.of("endpoint", "sql:other", "change", "new")),
+                        new JsonObject(Map.of("endpoint", "sql:lookup", "change", "gone")))));
+        assertThat(first.get("notRestored").toString()).contains("the exception of sql:lookup");
+        assertThat((JsonArray) sent.get(0).get("callsGone")).isEmpty();
+        // no need to wait for it again
+        assertThat(sent.get(1).get("callsGone")).isEqualTo(new JsonArray(List.of("sql:lookup")));
+        assertThat((JsonArray) sent.get(1).get("calls")).isEmpty();
     }
 
     private void withVersion(String version) throws Exception {
@@ -354,7 +376,8 @@ class CamelReplayActionTest extends ActionCommandTestSupport {
             // an HTTP request cannot carry the recorded calls: the integration gets them before it (CAMEL-29022)
             recordCalls(1);
             replay(Map.of(), "shop", "--endpoint=orders", "--from=" + dir);
-            assertThat(sent).hasSize(2);
+            assertThat(sent).hasSize(8);
+            // before and after each request, also of a message that made no calls when it was recorded
             assertThat(sent.get(0).getString("route")).isEqualTo("orders");
             assertThat((JsonArray) sent.get(0).get("calls")).hasSize(1);
             assertThat(sent.get(1).keySet()).doesNotContain("route", "calls");

@@ -4,15 +4,32 @@
 
 Finish the chaos exploration of a running integration before its deadline
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel cmd chaos-explore-finish [options]
+camel cmd chaos-explore-finish [options] [<name>]
 ----
 
+The rules are removed (an open experiment is ended with what came of it so far), and the journal stays in the report (camel get chaos --report) until the next exploration starts or the report is reset.
 
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of the running Camel integration (must match one); without it, the only one running, or the only one with chaos switched on
+|===
+
+== Examples
+
+[source,bash]
+----
+camel cmd chaos-explore-finish
+camel cmd chaos-explore-finish myApp
+----
 
 == Options
 
@@ -23,4 +40,8 @@ camel cmd chaos-explore-finish [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-cmd.adoc[camel cmd]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

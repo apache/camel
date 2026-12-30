@@ -4,15 +4,31 @@
 
 The state of a running Camel integration in one call: where it runs and its files, its routes, health, last errors and last reload, its JVM, and the end of its log
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel status [options]
+camel status [options] [<name>]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of the running Camel integration (default: the only one running)
+|===
+
+== Examples
+
+[source,bash]
+----
+camel status
+camel status myapp --json
+camel status myapp --log-lines=50
+----
 
 == Options
 
@@ -26,4 +42,7 @@ camel status [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

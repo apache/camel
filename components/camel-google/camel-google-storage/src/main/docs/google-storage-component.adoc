@@ -81,7 +81,7 @@ String endpoint = "google-storage://myCamelBucket?useWorkloadIdentityFederation=
 ----
 
 
-[summary="google-storage://bucketNameOrArn with options; bucket created by default; read hello.txt with objectName; Java, XML, YAML; options tables",summary-hash=09421590]
+[summary="google-storage://bucketNameOrArn with options; bucket created by default; read hello.txt with objectName; Java, XML, YAML; options tables",summary-hash=69214b8a]
 == URI Format
 
 ----
@@ -128,13 +128,6 @@ YAML::
             uri: file:/var/downloaded
 ----
 ====
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Producer operations and examples, a custom storageClient, autoCreateBucket, storage classes, and moveAfterRead on the consumer",summary-hash=e3b0c442]
@@ -640,7 +633,7 @@ the object they read. A route that copies objects from one bucket to another wit
 storage class of each object. Remove the header to use the `objectStorageClass` option or the default of the
 destination bucket instead.
 
-[summary="moveAfterRead with destinationBucket moves consumed objects, with deleteAfterRead; object name and bucket headers do not change it",summary-hash=a3c0fe12]
+[summary="moveAfterRead with destinationBucket moves consumed objects, with deleteAfterRead; object name and bucket headers do not change it",summary-hash=fe3769db]
 === MoveAfterRead consumer option
 
 In addition to `deleteAfterRead` it has been added another option, `moveAfterRead`.
@@ -693,4 +686,8 @@ The consumer deletes or moves the object it consumed, whatever the route does wi
 and `CamelGoogleCloudStorageBucketName` headers. A route can set the object name header to write a copy of the object
 under another name.
 
-
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

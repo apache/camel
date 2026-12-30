@@ -15,19 +15,13 @@
 
 The Kamelet Component provides support for interacting with the xref:manual::route-template.adoc[Camel Route Template] engine using Endpoint semantic.
 
-[summary="kamelet:templateId/routeId URI; options and headers; the endpoint is lenient and passes extra parameters to the route template",summary-hash=fad354c6]
+[summary="kamelet:templateId/routeId URI; options and headers; the endpoint is lenient and passes extra parameters to the route template",summary-hash=62464e5e]
 == URI format
 
 ----
 kamelet:templateId/routeId[?options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [NOTE]
 ====
@@ -289,7 +283,7 @@ and repeated parameters reach the wrapped endpoint the same way as when the opti
 
 When `advancedOptions` is disabled or omitted, the Kamelet retains its existing configuration behavior.
 
-[summary="A routeTemplate with kamelet:source and kamelet:sink called as kamelet:setMyBody in Java, XML and YAML; TemplatedRouteBuilder equivalent",summary-hash=5a83b6a2]
+[summary="A routeTemplate with kamelet:source and kamelet:sink called as kamelet:setMyBody in Java, XML and YAML; TemplatedRouteBuilder equivalent",summary-hash=c649ba0b]
 == Examples
 
 _Kamelets_ can be used as if they were standard Camel components.
@@ -370,3 +364,9 @@ from("direct:template")
     .to("direct:bar");
 
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -30,7 +30,7 @@ for this component:
 </dependency>
 ----
 
-[summary="paho-mqtt5:topic with options; the tables of component and endpoint options and headers",summary-hash=81a451a9]
+[summary="paho-mqtt5:topic with options; the tables of component and endpoint options and headers",summary-hash=177740f7]
 == URI format
 
 ----
@@ -39,12 +39,6 @@ paho-mqtt5:topic[?options]
 
 Where `topic` is the name of the topic.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Payload handling (binary byte[] by default, type conversion) and manual acknowledgements with QoS, sessions and reconnects",summary-hash=e3b0c442]
 == Usage
@@ -114,7 +108,7 @@ second time possibly while its first exchange is still running. A message that a
 and again; use a Camel error handler, for example a dead letter channel, for such messages.
 
 
-[summary="Consume from a local or remote broker (brokerUrl), produce, CamelPahoMqtt5OverrideTopic for dynamic topics; Java, XML, YAML; one client per endpoint",summary-hash=e25f0480]
+[summary="Consume from a local or remote broker (brokerUrl), produce, CamelPahoMqtt5OverrideTopic for dynamic topics; Java, XML, YAML; one client per endpoint",summary-hash=65d1d950]
 == Examples
 
 For example, the following snippet reads messages from the MQTT broker
@@ -271,3 +265,9 @@ Each endpoint has its own producer, which connects its own MQTT client, with a g
 is not set. To publish to many topics, use one endpoint and the `CamelPahoMqtt5OverrideTopic` header, or
 xref:eips:toD-eip.adoc[toD], which sends to one endpoint and gives the topic in this header. Do not send to an endpoint
 URI per topic, for example with a `ProducerTemplate`: each URI keeps a connected client until its producer is stopped.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

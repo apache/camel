@@ -52,7 +52,7 @@ The consumer allows listening for events from local infinispan cache.
 
 If no cache configuration is provided, embedded cacheContainer is created directly in the component.
 
-[summary="configurationUri, cacheContainer, cacheContainerConfiguration, flags apply on the component only (endpoint logs a WARN); options and headers tables",summary-hash=4998aa18]
+[summary="configurationUri, cacheContainer, cacheContainerConfiguration, flags apply on the component only (endpoint logs a WARN); options and headers tables",summary-hash=00bf0cbc]
 === Options read on the component only
 
 All the endpoints of the component share one cache manager, which the component creates when it starts. So the
@@ -67,13 +67,6 @@ camel.component.infinispan-embedded.configuration-uri = file:/etc/infinispan/inf
 
 The `configurationUri` is read with the resource loader of Camel, so it can be a name on the class path, a
 `classpath:` or `file:` uri, or an absolute path, and it can use property placeholders.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="The producer operations with their headers, and how key and cache name headers take precedence",summary-hash=e3b0c442]
 == Usage
@@ -440,7 +433,7 @@ YAML::
 
 ====
 
-[summary="InfinispanEmbeddedAggregationRepository with configurationUri in an aggregate with completionSize; Java, XML, YAML; Infinispan 11 encoding note",summary-hash=96fbf22b]
+[summary="InfinispanEmbeddedAggregationRepository with configurationUri in an aggregate with completionSize; Java, XML, YAML; Infinispan 11 encoding note",summary-hash=1569a3fa]
 === Using the Infinispan based aggregation repository
 
 In this section, we will use the Infinispan based aggregation repository.
@@ -544,3 +537,9 @@ YAML::
 With the release of Infinispan 11, it is required to set the encoding configuration on any cache created. This is critical for consuming events too.
 For more information, have a look at https://infinispan.org/docs/stable/titles/developing/developing.html#data_encoding[Data Encoding and MediaTypes] in the official Infinispan documentation.
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

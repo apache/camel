@@ -23,7 +23,7 @@ to look at the https://github.com/apache/camel/tree/main/components/camel-salesf
 set up your environment for running integration tests.
 ====
 
-[summary="Steps: free developer org, Connected App with OAuth scopes, consumer key and secret, camel-salesforce dependency, DTOs, routes",summary-hash=a2fbcd10]
+[summary="Steps: free developer org, Connected App with OAuth scopes, consumer key and secret, camel-salesforce dependency, DTOs, routes",summary-hash=f8b9aa1d]
 == Getting Started
 
 Follow these steps to get started with the Salesforce component.
@@ -53,13 +53,6 @@ Spring Boot users should use the starter instead.
 . *Generate DTOs*. Optionally, generate Java DTOs to represent your salesforce objects. This step isn't a hard requirement per se, but most use cases will benefit from the type safety and auto-completion. Use the <<MavenPlugin,maven plugin>> to generate DTOs for the salesforce objects you'll be working with.
 . *Configure authentication*. Using the OAuth key and secret, you generated previously, configure salesforce <<AuthenticatingToSalesforce,authentication>>.
 . *Create routes*. Starting creating routes that interact with salesforce!
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Authentication flows and credentials, URI format, operation parameters as headers, Sforce headers, supported APIs, apexCall",summary-hash=e3b0c442]
@@ -494,7 +487,7 @@ The following YAML route transforms a Salesforce response to JSON:
 ----
 
 [[MavenPlugin]]
-[summary="The Maven plugin generates Java DTOs for Salesforce objects; usage in its README",summary-hash=331cd08a]
+[summary="The Maven plugin generates Java DTOs for Salesforce objects; usage in its README",summary-hash=3302ef26]
 === Camel Salesforce Maven Plugin
 
 The Maven plugin generates Java DTOs to represent salesforce objects.
@@ -502,3 +495,9 @@ The Maven plugin generates Java DTOs to represent salesforce objects.
 Please refer to
 https://github.com/apache/camel/tree/main/components/camel-salesforce/camel-salesforce-maven-plugin[README.md]
 for details on how to use the plugin.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

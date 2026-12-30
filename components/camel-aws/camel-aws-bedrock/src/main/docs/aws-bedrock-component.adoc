@@ -24,7 +24,7 @@ signed up to use Amazon Bedrock. More information is available at
 https://aws.amazon.com/bedrock/[Amazon Bedrock].
 
 
-[summary="aws-bedrock://label URI; the tables of options and headers; required bedrockRuntimeClient, bedrockRuntimeAsyncClient or accessKey and secretKey",summary-hash=6d6ea101]
+[summary="aws-bedrock://label URI; the tables of options and headers; required bedrockRuntimeClient, bedrockRuntimeAsyncClient or accessKey and secretKey",summary-hash=b5146c4f]
 == URI Format
 
 ----
@@ -34,13 +34,6 @@ aws-bedrock://label[?options]
 You can append query options to the URI in the following format:
 
 `?options=value&option2=value&...`
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 Required Bedrock component options
@@ -366,7 +359,7 @@ For more details on specific features, see:
 * xref:others:aws-bedrock-models.adoc[Supported Models] - Complete list of supported AWS Bedrock models with JSON request schemas
 * xref:others:aws-bedrock-examples.adoc[Examples] - Producer examples for text, image, embeddings, streaming, conversation, and guardrails
 
-[summary="The camel-aws-bedrock Maven dependency",summary-hash=996f37de]
+[summary="The camel-aws-bedrock Maven dependency",summary-hash=7dba5a62]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.
@@ -383,3 +376,9 @@ Maven users will need to add the following dependency to their pom.xml.
 ----
 
 where `$\{camel-version}` must be replaced by the actual version of Camel.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

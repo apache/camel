@@ -19,7 +19,7 @@ Prerequisites
 You must have access to a CyberArk Conjur instance and have the necessary credentials
 (username/password, API key, or auth token) to access it.
 
-[summary="cyberark-vault:label URI with the Conjur variable ID; secretId option and CamelCyberArkVaultSecretId header override it; options and headers tables",summary-hash=791e2ab3]
+[summary="cyberark-vault:label URI with the Conjur variable ID; secretId option and CamelCyberArkVaultSecretId header override it; options and headers tables",summary-hash=8e076f50]
 == URI Format
 
 ----
@@ -35,12 +35,6 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&...`
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Username/password, API key or authToken; startup fails without credentials or conjurClient; re-authenticate and retry once on HTTP 401",summary-hash=8ce09f22]
 === Authentication Methods
@@ -761,7 +755,7 @@ mvn clean verify \
 
 Replace `YOUR_API_KEY_HERE` with the actual API key from your Conjur instance.
 
-[summary="-Dit.test=CyberArkVaultPropertiesSourceIT or CyberArkVaultProducerIT with the camel.cyberark.* properties",summary-hash=6d0662a4]
+[summary="-Dit.test=CyberArkVaultPropertiesSourceIT or CyberArkVaultProducerIT with the camel.cyberark.* properties",summary-hash=57c02fdb]
 ==== Running Specific Test Classes
 
 [source,bash]
@@ -780,3 +774,9 @@ mvn clean verify -Dit.test=CyberArkVaultProducerIT \
   -Dcamel.cyberark.username=admin \
   -Dcamel.cyberark.apiKey=YOUR_API_KEY_HERE
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

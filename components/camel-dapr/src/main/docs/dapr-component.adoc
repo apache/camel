@@ -14,7 +14,7 @@
 
 The Dapr Component provides support for interacting with the https://docs.dapr.io/developing-applications/building-blocks/[Dapr Building Blocks].
 
-[summary="The dapr:operation URI, where the operation names the Dapr building block; the tables of component and endpoint options and headers",summary-hash=12cbcaa8]
+[summary="The dapr:operation URI, where the operation names the Dapr building block; the tables of component and endpoint options and headers",summary-hash=a6de2d10]
 == URI format
 
 ----
@@ -23,12 +23,6 @@ dapr:operation[?options]
 
 Where *operation* indicates the specific Dapr building block to interact with.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer keeps message headers and adds Dapr response headers; body conversion to bytes or JSON; contentType or CamelDaprContentType for pubSub",summary-hash=d67c4abd]
 === Dapr Producer operations
@@ -1082,7 +1076,7 @@ YAML::
 ----
 ====
 
-[summary="Consumer routes in Java, XML and YAML for pubSub (pubSubName, topic) and configuration (configStore, configKeys)",summary-hash=cde74bfa]
+[summary="Consumer routes in Java, XML and YAML for pubSub (pubSubName, topic) and configuration (configStore, configKeys)",summary-hash=a26da2f8]
 === Consumer Operations Examples
 
 - `pubSub` -
@@ -1166,3 +1160,9 @@ YAML::
             uri: mock:result
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

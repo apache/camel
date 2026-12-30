@@ -18,12 +18,6 @@ The Kubernetes Custom Resources component is one of xref:kubernetes-summary.adoc
 provides a producer to execute Kubernetes Custom Resources operations and a consumer to consume events related to custom resources.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [summary="listCustomResources, listCustomResourcesByLabels, getCustomResource, deleteCustomResource, createCustomResource, updateCustomResource",summary-hash=08723c55]
 == Supported producer operation
 
@@ -34,7 +28,7 @@ include::partial$component-endpoint-headers.adoc[]
 - `createCustomResource`
 - `updateCustomResource`
 
-[summary="YAML route doing listCustomResources with the namespace and CamelKubernetesCRDName, CRDGroup, CRDScope, CRDVersion, CRDPlural headers",summary-hash=e86c6428]
+[summary="YAML route doing listCustomResources with the namespace and CamelKubernetesCRDName, CRDGroup, CRDScope, CRDVersion, CRDPlural headers",summary-hash=d06f7de4]
 == Example
 
 The following route lists the custom resources of one kind in the `default` namespace.
@@ -84,3 +78,9 @@ The headers name the custom resource definition, here the GitHub source of Knati
         - log:
             message: "Found ${body.size()} GitHub sources"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

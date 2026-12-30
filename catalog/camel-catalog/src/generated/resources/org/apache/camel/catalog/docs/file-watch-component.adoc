@@ -16,15 +16,8 @@
 This component can be used to watch file modification events in the folder.
 It is based on the project https://github.com/gmethvin/directory-watcher[directory-watcher].
 
-[summary="The tables of component options, endpoint options and headers",summary-hash=2bbd05c3]
+[summary="The tables of component options, endpoint options and headers",summary-hash=e3b0c442]
 == URI Options
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="What can be watched (local directories only) and how to start faster on large directory trees",summary-hash=e3b0c442]
 == Usage
@@ -130,7 +123,7 @@ YAML::
 ----
 ====
 
-[summary="events=MODIFY and recursive=false; copies the file to a snapshots directory named with CamelFileLastModified; Java, XML and YAML",summary-hash=8f3d7894]
+[summary="events=MODIFY and recursive=false; copies the file to a snapshots directory named with CamelFileLastModified; Java, XML and YAML",summary-hash=726bd13d]
 === Create a snapshot of file when modified:
 
 [tabs]
@@ -177,3 +170,9 @@ YAML::
             uri: file:some-directory/snapshots
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

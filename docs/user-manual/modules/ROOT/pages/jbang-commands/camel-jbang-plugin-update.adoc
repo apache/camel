@@ -4,15 +4,33 @@
 
 Update the community plugins to the releases built for this Camel CLI
 
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
 == Usage
 
 [source,bash]
 ----
-camel plugin update [options]
+camel plugin update [options] [<name>]
 ----
 
+Only a community plugin whose release camel plugin add selected is changed. A plugin added with --version or --gav, a plugin of the Apache Camel project, and a plugin added before the CLI selected releases are only reported.
 
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | The plugin to update (default: all the plugins)
+|===
+
+== Examples
+
+[source,bash]
+----
+camel plugin update
+camel plugin update forage
+camel plugin update --dry-run
+----
 
 == Options
 
@@ -24,4 +42,8 @@ camel plugin update [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-plugin.adoc[camel plugin]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

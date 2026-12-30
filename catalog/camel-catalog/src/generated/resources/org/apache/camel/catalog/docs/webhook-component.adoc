@@ -37,19 +37,13 @@ for this component:
 
 Typically, other components that support webhook will bring this dependency transitively.
 
-[summary="The webhook:endpoint URI wrapping a delegate endpoint; the tables of options and headers",summary-hash=82728a3c]
+[summary="The webhook:endpoint URI wrapping a delegate endpoint; the tables of options and headers",summary-hash=8f7f8f72]
 == URI Format
 
 ----
 webhook:endpoint[?options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="webhook: prefix; webhookAutoRegister, webhookExternalUrl, webhookComponentName (platform-http), webhookPath, webhookBasePath; YAML Telegram route",summary-hash=4bd9245d]
 == Usage
@@ -86,7 +80,13 @@ The webhook options can also be set once on the component, for example in `appli
 camel.component.webhook.webhook-external-url = https://camel.example.com
 ----
 
-[summary="Examples are in the docs of the delegate components that support webhooks",summary-hash=abf3593a]
+[summary="Examples are in the docs of the delegate components that support webhooks",summary-hash=895c5dcc]
 == Examples
 
 Examples of the webhook component are provided in the documentation of the delegate components that support it.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

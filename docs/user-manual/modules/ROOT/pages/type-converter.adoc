@@ -22,19 +22,21 @@ Document document = message.getBody(Document.class);
 Notice that the code only tells Camel what you *want* as the result type (`Document`)
 and not what the input type is, or how Camel should do this.
 
-[summary="getBody(Class) returns null when it cannot convert, getMandatoryBody throws InvalidPayloadException with the reason; convertBodyTo is mandatory",summary-hash=efc47dc8]
+[summary="getBody(Class) returns null without a converter and throws TypeConversionException when the converter fails; getMandatoryBody throws InvalidPayloadException with the reason; convertBodyTo is mandatory",summary-hash=d116b1f0]
 == Converting the message body
 
 There are two ways to get the body as a type in Java, and they differ when the conversion is not possible:
 
 [source,java]
 ----
-Order order = message.getBody(Order.class);          // null when it cannot convert
+Order order = message.getBody(Order.class);          // null when there is no converter
 Order other = message.getMandatoryBody(Order.class); // throws, and says why
 ----
 
-* `getBody(Class)` returns `null` when the body is `null` or when no type converter can convert the body to the type.
-* `getMandatoryBody(Class)` throws an `InvalidPayloadException` instead. Its cause says which conversion is missing,
+* `getBody(Class)` returns `null` when the body is `null`, or when there is no type converter from the type of the body to
+the type you ask for. When there is a converter and it fails, `getBody(Class)` throws a `TypeConversionException`: for
+example, the text `abc` as an `Integer`.
+* `getMandatoryBody(Class)` never returns `null`: it throws an `InvalidPayloadException` instead. Its cause says which conversion is missing,
 such as `No type converter available to convert from type: java.lang.String to the required type: com.acme.Order`.
 * The xref:components:eips:convertBodyTo-eip.adoc[Convert Body To] EIP is mandatory by default, so it fails in the
 same way.

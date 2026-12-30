@@ -4,6 +4,7 @@
 
 Install Camel wrapper scripts for version pinning
 
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
 == Usage
 
@@ -12,7 +13,13 @@ Install Camel wrapper scripts for version pinning
 camel wrapper [options]
 ----
 
+== Examples
 
+[source,bash]
+----
+camel wrapper
+camel wrapper --camel-version=4.18.2
+----
 
 == Options
 
@@ -22,8 +29,11 @@ camel wrapper [options]
 | `--camel-version` | Camel version to pin (defaults to current version) |  | String
 | `--command-name` | The name of the command to use (camel or camelw) | camel | String
 | `--dir,--directory` | Directory where wrapper files will be created | . | String
-| `--repo-url` | Maven repository URL for downloading the launcher | https://repo1.maven.org/maven2 | String
+| `--repo-url` | Maven repository URL for downloading the launcher | \https://repo1.maven.org/maven2 | String
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

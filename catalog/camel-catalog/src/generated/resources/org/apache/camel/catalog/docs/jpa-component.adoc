@@ -30,7 +30,7 @@ for this component:
 </dependency>
 ----
 
-[summary="jpa:entityClassName, optional for the producer and mandatory for the consumer; the tables of options and headers",summary-hash=8e6e0db4]
+[summary="jpa:entityClassName, optional for the producer and mandatory for the consumer; the tables of options and headers",summary-hash=156da39e]
 == URI format
 
 ----
@@ -43,12 +43,6 @@ ensure the body is of the correct type.
 
 For consuming, the _entityClassName_ is mandatory.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer and consumer, transactions, locking, EntityManagerFactory, TransactionStrategy, enhancement, queries, idempotent repository",summary-hash=e3b0c442]
 == Usage
@@ -905,7 +899,7 @@ public class MyApplication {
 Create the table of the `MessageProcessed` entity in the database, or let Hibernate create it
 (`spring.jpa.hibernate.ddl-auto=update`).
 
-[summary="OpenJPA ArgumentException about non-enhanced types when running tests in an IDE; pass the openjpa -javaagent to the JVM",summary-hash=0ac117c0]
+[summary="OpenJPA ArgumentException about non-enhanced types when running tests in an IDE; pass the openjpa -javaagent to the JVM",summary-hash=4d4ec88a]
 == Important Development Notes
 
 If you run the
@@ -938,3 +932,9 @@ argument to the JVM:
 ----
 -javaagent:<path_to_your_local_m2_cache>/org/apache/openjpa/openjpa/4.1.1/openjpa-4.1.1.jar
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

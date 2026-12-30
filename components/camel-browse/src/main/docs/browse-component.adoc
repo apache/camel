@@ -16,7 +16,7 @@
 The Browse component provides a simple BrowsableEndpoint which can be useful for testing, visualization tools or debugging.
 The exchanges sent to the endpoint are all available to be browsed.
 
-[summary="The browse:someId URI, someId any unique string; the tables of component options, endpoint options and headers",summary-hash=4a11d07d]
+[summary="The browse:someId URI, someId any unique string; the tables of component options, endpoint options and headers",summary-hash=43f814fd]
 == URI format
 
 ----
@@ -26,14 +26,7 @@ browse:someId[?options]
 Where _someId_ can be any string to uniquely identify the endpoint.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
-[summary="browse: in a route (Java, XML, YAML), BrowsableEndpoint.getExchanges(); exchanges kept are not copies, wireTap for a copy; the filter option",summary-hash=8384e374]
+[summary="browse: in a route (Java, XML, YAML), BrowsableEndpoint.getExchanges(); exchanges kept are not copies, wireTap for a copy; the filter option",summary-hash=a68220e4]
 == Examples
 
 In the route below, we insert a `browse:` component to be able to browse
@@ -101,3 +94,9 @@ shared.
 
 The `filter` option only chooses which exchanges are kept for browsing. A route that consumes from the same endpoint
 gets every exchange, also the ones the filter does not keep.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

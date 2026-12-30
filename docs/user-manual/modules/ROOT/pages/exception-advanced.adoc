@@ -149,7 +149,7 @@ for nested error handlers. So if a
 *`MyTechnicalException`* is thrown then it's the global exception policy
 that is selected.
 
-[summary="onWhen predicate selects an onException clause, such as a header not null, with a fallback clause; order matters; Java, XML and YAML",summary-hash=8563ccab]
+[summary="onWhen predicate selects an onException clause, such as a header not null, with a fallback clause; order matters; Java, XML and YAML",summary-hash=f90b087a]
 === Using Fine Grained Selection Using `onWhen` Predicate
 
 You can attach an xref:expression.adoc[Expression] to the exception
@@ -186,20 +186,22 @@ XML::
 +
 [source,xml]
 ----
-<onException>
-    <exception>com.foo.MyUserException</exception>
-    <onWhen>
-        <simple>${header.user} != null</simple>
-    </onWhen>
-    <redeliveryPolicy maximumRedeliveries="1" redeliveryDelay="0"/>
-    <to uri="mock:error"/>
-</onException>
+<routeConfiguration>
+    <onException>
+        <exception>com.foo.MyUserException</exception>
+        <onWhen>
+            <simple>${header.user} != null</simple>
+        </onWhen>
+        <redeliveryPolicy maximumRedeliveries="1" redeliveryDelay="0"/>
+        <to uri="mock:error"/>
+    </onException>
 
-<onException>
-    <exception>com.foo.MyUserException</exception>
-    <redeliveryPolicy maximumRedeliveries="2" redeliveryDelay="0"/>
-    <to uri="mock:error"/>
-</onException>
+    <onException>
+        <exception>com.foo.MyUserException</exception>
+        <redeliveryPolicy maximumRedeliveries="2" redeliveryDelay="0"/>
+        <to uri="mock:error"/>
+    </onException>
+</routeConfiguration>
 ----
 
 YAML::
@@ -244,7 +246,7 @@ This is not required, if the second clause is omitted, then the
 error handler (here the dead letter channel) handles it.
 ====
 
-[summary="onRedelivery processor per onException runs before each redelivery attempt; onRedeliveryRef in XML and YAML; CamelRedeliveryCounter header",summary-hash=812e0d6b]
+[summary="onRedelivery processor per onException runs before each redelivery attempt; onRedeliveryRef in XML and YAML; CamelRedeliveryCounter header",summary-hash=476cf965]
 === Using onRedelivery Processor
 
 xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] has support
@@ -284,10 +286,12 @@ In XML then you refer to the redelivery process using `onRedeliveryRef` which is
 +
 [source,xml]
 ----
-<onException onRedeliveryRef="myIORedeliverProcessor">
-    <exception>java.io.IOException</exception>
-    <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="0"/>
-</onException>
+<routeConfiguration>
+    <onException onRedeliveryRef="myIORedeliverProcessor">
+        <exception>java.io.IOException</exception>
+        <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="0"/>
+    </onException>
+</routeConfiguration>
 ----
 
 YAML::
@@ -331,7 +335,7 @@ public static class MyIORedeliverProcessor implements Processor {
 }
 ----
 
-[summary="onExceptionOccurred runs right after the exception, unlike onRedelivery, also without redelivery; its errors logged as WARN; onExceptionOccurredRef",summary-hash=0551daa8]
+[summary="onExceptionOccurred runs right after the exception, unlike onRedelivery, also without redelivery; its errors logged as WARN; onExceptionOccurredRef",summary-hash=15b0e4cd]
 === Using onExceptionOccurred Processor
 
 xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] has support
@@ -375,11 +379,13 @@ XML::
 +
 [source,xml]
 ----
-<errorHandler>
-    <defaultErrorHandler onExceptionOccurredRef="myProcessor">
-        <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="5000"/>
-    </defaultErrorHandler>
-</errorHandler>
+<routeConfiguration>
+    <errorHandler>
+        <defaultErrorHandler onExceptionOccurredRef="myProcessor">
+            <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="5000"/>
+        </defaultErrorHandler>
+    </errorHandler>
+</routeConfiguration>
 ----
 
 YAML::

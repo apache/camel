@@ -29,19 +29,20 @@ DOCS_ONLY_GENERATED_PAGES='^docs/user-manual/modules/ROOT/(pages|partials)/jbang
 isDocsOnlyChange() {
   local file
   local count=0
+  local docsOnly=true
   while IFS= read -r file; do
     [[ -z "$file" ]] && continue
     count=$((count + 1))
     if [[ ! "$file" =~ ^docs/user-manual/ ]] || [[ "$file" =~ $DOCS_ONLY_GENERATED_PAGES ]]; then
-      echo false
-      return 0
+      # read on to the end: with a long list, the command that writes it into the
+      # pipe fails (broken pipe) when this function returns early
+      docsOnly=false
     fi
   done
   if [[ "$count" -eq 0 ]]; then
-    echo false
-  else
-    echo true
+    docsOnly=false
   fi
+  echo "$docsOnly"
 }
 
 # The old and new paths of every file in a unified diff, one per line.

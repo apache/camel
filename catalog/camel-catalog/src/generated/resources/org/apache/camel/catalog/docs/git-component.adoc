@@ -30,19 +30,13 @@ The Git component allows you to work with a generic Git repository.
 git://localRepositoryPath[?options]
 ----
 
-[summary="The producer does operations on a repository, the consumer consumes commits, tags and branches; tables of options and headers",summary-hash=576b1bb1]
+[summary="The producer does operations on a repository, the consumer consumes commits, tags and branches; tables of options and headers",summary-hash=6c7c7024]
 == URI Options
 
 The producer allows doing operations on a specific repository.
 The consumer allows consuming commits, tags, and branches in a specific
 repository.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer, consumer, shallow clone and custom .gitconfig examples",summary-hash=e3b0c442]
 == Examples
@@ -172,7 +166,7 @@ YAML::
 
 A `depth` of 1 fetches only the latest commit. The value must be a positive integer. When set to 0 or omitted, a full clone is performed.
 
-[summary="gitConfigFile loads a .gitconfig from file:, classpath: or http instead of the user home folder",summary-hash=09816e5a]
+[summary="gitConfigFile loads a .gitconfig from file:, classpath: or http instead of the user home folder",summary-hash=81a035c9]
 === Custom config file
 
 By default, camel-git will load ``.gitconfig`` file from user home folder.
@@ -190,3 +184,9 @@ from("git:///tmp/testRepo?type=commit&gitConfigFile=classpath:configfile")
 from("git:///tmp/testRepo?type=commit&gitConfigFile=http://somedomain.xyz/gitconfigfile")
     .to(....); // will load from http. You could also use https
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

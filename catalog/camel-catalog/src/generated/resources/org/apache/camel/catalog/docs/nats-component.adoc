@@ -27,7 +27,7 @@ their `pom.xml` for this component.
 </dependency>
 ----
 
-[summary="nats:topic with options; the tables of component and endpoint options and headers",summary-hash=bb4a30e9]
+[summary="nats:topic with options; the tables of component and endpoint options and headers",summary-hash=625b187a]
 == URI format
 
 ----
@@ -35,13 +35,6 @@ nats:topic[?options]
 ----
 
 Where *topic* is the topic name
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Configuring servers and credentials on the component or endpoint, and request/reply on the producer and consumer",summary-hash=e3b0c442]
 == Usage
@@ -335,7 +328,7 @@ from("nats:mytopic?jetstreamEnabled=true&jetstreamName=mystream&durableName=myco
 If the route completes without calling any NatsManualAck method, the message remains unacknowledged
 and NATS will redeliver it after `ackWait` expires (default 30 seconds).
 
-[summary="Ephemeral push consumers deleted on disconnect are recreated after reconnect from the first unacked message; durable consumers are not; retries",summary-hash=6af6db60]
+[summary="Ephemeral push consumers deleted on disconnect are recreated after reconnect from the first unacked message; durable consumers are not; retries",summary-hash=9d3235e3]
 === JetStream push consumer whose consumer was deleted
 
 With `jetstreamEnabled=true` and `pullSubscription=false`, the server deletes an ephemeral
@@ -365,3 +358,9 @@ messages arrive again when the durable is created again with the same deliver su
 The consumer is checked only after a reconnect. A consumer that is deleted while the
 connection stays up (for example with `nats consumer rm`) is not detected, and the route
 receives nothing more until it is restarted.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

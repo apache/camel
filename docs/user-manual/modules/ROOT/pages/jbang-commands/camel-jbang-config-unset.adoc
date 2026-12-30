@@ -4,15 +4,29 @@
 
 Remove user configuration value
 
+Guide: xref:camel-jbang-configuration.adoc[Camel CLI - Configuration]
 
 == Usage
 
 [source,bash]
 ----
-camel config unset [options]
+camel config unset [options] <key>
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<key>` _(required)_ | Configuration key
+|===
+
+== Examples
+
+[source,bash]
+----
+camel config unset myKey
+----
 
 == Options
 
@@ -23,4 +37,8 @@ camel config unset [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-config.adoc[camel config]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

@@ -28,7 +28,7 @@ for this component:
 </dependency>
 ----
 
-[summary="as2://apiName/methodName with client/send, server/listen and receipt/receive; options and headers tables; strip Camel* headers",summary-hash=cdf079cc]
+[summary="as2://apiName/methodName with client/send, server/listen and receipt/receive; options and headers tables; strip Camel* headers",summary-hash=814200c1]
 == URI format
 
 ----
@@ -42,12 +42,6 @@ apiName can be one of:
 * receipt: `receipt/receive` receives the asynchronous MDNs (receipts) that a `client/send` asked for with
   `receiptDeliveryOption`
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [NOTE]
 ====
@@ -263,7 +257,7 @@ delivered directly.
               # ... the AS2 message options
 ----
 
-[summary="MDN to the Receipt-Delivery-Option address; asyncMdnAllowedHosts host and port matching, IPv6 brackets; mdnUserName credentials",summary-hash=2746a081]
+[summary="MDN to the Receipt-Delivery-Option address; asyncMdnAllowedHosts host and port matching, IPv6 brackets; mdnUserName credentials",summary-hash=65a4cf72]
 === Delivering asynchronous MDNs
 
 When a received message asks for an asynchronous MDN, the `as2://server/listen` consumer delivers the MDN to the
@@ -276,3 +270,9 @@ attached only for such an address. Each entry of the list is a host with an opti
 * a host and a port, such as `partner.example:8443`, match that port only;
 * an IPv6 literal is written in square brackets, as in a URL: `[::1]` matches the default port, and `[::1]:8443`
 matches port 8443. Without the brackets, `::1:8443` is read as another IPv6 address, not as `::1` with a port.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

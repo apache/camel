@@ -30,7 +30,7 @@ for this component:
 </dependency>
 ----
 
-[summary="stax:content-handler-class, or stax:#myHandler looked up per message; a singleton bean is shared by concurrent messages, use prototype scope",summary-hash=cc6faa86]
+[summary="stax:content-handler-class, or stax:#myHandler looked up per message; a singleton bean is shared by concurrent messages, use prototype scope",summary-hash=50f64286]
 == URI format
 
 ----
@@ -57,12 +57,6 @@ the same handler, and these messages get the same handler as their body.
 Register the bean with the prototype scope to get a new `ContentHandler` per message,
 or use the class name of the handler instead of the `#` syntax.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Parsing with a SAX ContentHandler, and splitting JAXB records with StAXBuilder",summary-hash=e3b0c442]
 == Usage
@@ -102,7 +96,7 @@ For example, with a counting handler that has a `getNumber()` method:
             message: "The file has ${body.number} elements"
 ----
 
-[summary="JAXB Records and Record classes; split(stax(Record.class)).streaming(), namespace aware toggle; StAXBuilder bean in Spring XML and YAML",summary-hash=e659b039]
+[summary="JAXB Records and Record classes; split(stax(Record.class)).streaming(), namespace aware toggle; StAXBuilder bean in Spring XML and YAML",summary-hash=81aa52b1]
 === Iterate over a collection using JAXB and StAX
 
 First, we suppose you have JAXB objects.
@@ -267,3 +261,9 @@ YAML::
 ====
 
 To turn off namespace awareness in YAML, add `1: false` to the `constructors` of the bean.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

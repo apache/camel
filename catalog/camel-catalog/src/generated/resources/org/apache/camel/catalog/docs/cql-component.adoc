@@ -26,12 +26,6 @@ This component aims at integrating Cassandra 2.0+ using the CQL3 API instead of 
 It's based on https://github.com/datastax/java-driver[Cassandra Java Driver] provided by DataStax.
 ====
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [summary="Using the cql endpoint: connection URIs, message body and headers, streaming results, the JSON transformer, idempotent and aggregation repositories",summary-hash=e3b0c442]
 == Usage
 
@@ -269,7 +263,7 @@ While deserializing, it's important to notice that the `unmarshallExchange` meth
 and org.apache.camel packages and subpackages. The remaining classes will be blacklisted. So you'll need to change the filter in case of need.
 This could be accomplished by changing the deserializationFilter field in the repository.
 
-[summary="Insert with a list body for ? markers or a Map body for named markers, select with resultSetConversionStrategy=ONE; Java and YAML",summary-hash=080b0300]
+[summary="Insert with a list body for ? markers or a Map body for named markers, select with resultSetConversionStrategy=ONE; Java and YAML",summary-hash=c375c36c]
 == Examples
 
 To insert something on a table, you can use the following code:
@@ -346,3 +340,9 @@ For example, a query with `resultSetConversionStrategy` set to `ONE` returns a s
         - log:
             message: "Found ${body.getString('first_name')} ${body.getString('last_name')}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

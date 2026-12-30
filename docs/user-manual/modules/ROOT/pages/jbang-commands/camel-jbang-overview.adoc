@@ -4,15 +4,33 @@
 
 High-level overview of the integrations in a project, optionally explained by AI/LLM
 
+Guide: xref:camel-jbang-ai.adoc[Camel CLI - AI Tools]
 
 == Usage
 
 [source,bash]
 ----
-camel overview [options]
+camel overview [options] [<directory>]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<directory>` | Project directory (default: the current directory)
+|===
+
+== Examples
+
+[source,bash]
+----
+camel overview
+camel overview src/main/resources/camel --format=json
+camel overview --ai
+camel overview --ai --api-type=anthropic
+camel overview --apply-descriptions
+----
 
 == Options
 
@@ -33,4 +51,7 @@ camel overview [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

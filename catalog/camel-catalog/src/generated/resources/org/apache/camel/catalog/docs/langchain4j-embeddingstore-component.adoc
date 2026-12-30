@@ -36,7 +36,7 @@ The component supports three main operations controlled by the `CamelLangchain4j
 * **REMOVE** - Delete embeddings by single ID, collection of IDs, or metadata filter.
 * **SEARCH** - Perform similarity search with configurable filters and scoring
 
-[summary="The embeddingStoreId is a free name, not a lookup; the store comes from embeddingStore or embeddingStoreFactory; the tables of options and headers",summary-hash=d6e5b20f]
+[summary="The embeddingStoreId is a free name, not a lookup; the store comes from embeddingStore or embeddingStoreFactory; the tables of options and headers",summary-hash=6937d153]
 == URI format
 
 [source]
@@ -46,13 +46,6 @@ langchain4j-embeddingstore:embeddingStoreId[?options]
 
 Where *embeddingStoreId* is a name of your choosing for the endpoint. The component does not use it to look up the
 store: the `EmbeddingStore` comes from the `embeddingStore` or `embeddingStoreFactory` option.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Configuring the store, auto-embedding with embeddingModel, ADD with IDs and batches, SEARCH with returnTextContent, REMOVE strategies, a RAG pipeline",summary-hash=e3b0c442]
 == Usage
@@ -370,7 +363,7 @@ from("direct:query")
     .to("langchain4j-embeddingstore:ragStore?action=SEARCH&maxResults=3&returnTextContent=true");
 ----
 
-[summary="Any LangChain4j EmbeddingStore: PGVector, Qdrant, Milvus, Weaviate, Chroma, Pinecone, Neo4j, InMemoryEmbeddingStore for tests",summary-hash=053dd5e7]
+[summary="Any LangChain4j EmbeddingStore: PGVector, Qdrant, Milvus, Weaviate, Chroma, Pinecone, Neo4j, InMemoryEmbeddingStore for tests",summary-hash=d4ed3fed]
 === Supported Vector Databases
 
 The component supports any vector database that LangChain4j provides an `EmbeddingStore` implementation for:
@@ -385,3 +378,9 @@ The component supports any vector database that LangChain4j provides an `Embeddi
 * **InMemoryEmbeddingStore** - For testing purposes
 
 Refer to the https://docs.langchain4j.dev/integrations/embedding-stores/[LangChain4j Embedding Stores documentation] for the complete list and configuration options.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

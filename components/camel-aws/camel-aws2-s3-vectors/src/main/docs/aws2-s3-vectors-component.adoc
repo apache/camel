@@ -20,7 +20,7 @@ Prerequisites
 
 You need an AWS account with access to S3 Vectors. See https://aws.amazon.com/s3/features/vectors/[Amazon S3 Vectors].
 
-[summary="The aws2-s3-vectors URI names the vector bucket; the tables of component options, endpoint options and headers",summary-hash=c3a4ee20]
+[summary="The aws2-s3-vectors URI names the vector bucket; the tables of component options, endpoint options and headers",summary-hash=003284d9]
 == URI Format
 
 ------------------------------
@@ -30,13 +30,6 @@ aws2-s3-vectors://vectorBucketName[?options]
 You can append query options to the URI:
 
 `?option1=value&option2=value&...`
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Producer operations, bucket and index per message, vector keys, data and metadata, metadata filter, distance, paging, consumer",summary-hash=e3b0c442]
@@ -335,7 +328,7 @@ YAML::
 ----
 ====
 
-[summary="The Maven dependency camel-aws2-s3-vectors for pom.xml, with the same version as Camel core",summary-hash=69a5bd06]
+[summary="The Maven dependency camel-aws2-s3-vectors for pom.xml, with the same version as Camel core",summary-hash=2a155571]
 == Dependencies
 
 Maven users will need to add the following dependency to their `pom.xml`.
@@ -354,3 +347,8 @@ Maven users will need to add the following dependency to their `pom.xml`.
 
 where `x.x.x` is the version number of the latest Camel release.
 
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

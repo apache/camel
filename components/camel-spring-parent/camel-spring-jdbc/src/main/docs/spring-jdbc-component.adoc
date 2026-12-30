@@ -33,13 +33,7 @@ for this component:
 ----
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-[summary="Body is the SQL as with JDBC; DataSourceUtils joins the Spring transaction, auto-commit untouched whatever resetAutoCommit; YAML example",summary-hash=50067ae0]
+[summary="Body is the SQL as with JDBC; DataSourceUtils joins the Spring transaction, auto-commit untouched whatever resetAutoCommit; YAML example",summary-hash=8dff77b4]
 == Usage
 
 The message body is the SQL to run, as with the xref:jdbc-component.adoc[JDBC] component.
@@ -63,3 +57,9 @@ instead of closing it, whatever the value of `resetAutoCommit`.
         - log:
             message: "Found ${body.size} orders: ${body}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

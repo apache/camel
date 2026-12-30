@@ -4,6 +4,7 @@
 
 List all available plugins
 
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
 == Usage
 
@@ -12,7 +13,13 @@ List all available plugins
 camel plugin list [options]
 ----
 
+== Examples
 
+[source,bash]
+----
+camel plugin list
+camel plugin list --json
+----
 
 == Options
 
@@ -25,4 +32,8 @@ camel plugin list [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-plugin.adoc[camel plugin]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

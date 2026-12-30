@@ -46,7 +46,7 @@ Maven users will need to add the following dependency to their `pom.xml`.
 </dependency>
 ------------------------------------------------------------
 
-[summary="The openfga URI names the operation: check, batchCheck, listObjects, readTuples, readChanges, writeTuples, write and more; options tables",summary-hash=5bc05cef]
+[summary="The openfga URI names the operation: check, batchCheck, listObjects, readTuples, readChanges, writeTuples, write and more; options tables",summary-hash=c727dd48]
 == URI Format
 
 ------------------------------------------------------------
@@ -55,12 +55,6 @@ openfga:operation[?options]
 
 Where `operation` is one of `check`, `batchCheck`, `listObjects`, `streamedListObjects`, `listRelations`, `listUsers`, `readTuples`,
 `readChanges`, `expand`, `writeTuples`, `deleteTuples` or `write`.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="user, object and relation are Simple expressions per exchange, no toD; take the subject from an exchange property such as CamelKeycloakTokenSubject",summary-hash=87851c74]
 == Resolving the subject and the object
@@ -1054,7 +1048,7 @@ for optional decision events, low-cardinality metrics and verified-identity
 composition examples. Observations preserve the component's existing decision
 headers and error handling.
 
-[summary="asyncProcessing=true completes operations from the SDK CompletableFuture without blocking a routing thread; timeouts, cancellation, the policy flag",summary-hash=3f95592a]
+[summary="asyncProcessing=true completes operations from the SDK CompletableFuture without blocking a routing thread; timeouts, cancellation, the policy flag",summary-hash=fc329640]
 == Asynchronous SDK requests
 
 Set `asyncProcessing=true` to complete producer operations from the SDK's
@@ -1093,3 +1087,9 @@ Camel's own template future and wait lifecycle may stop waiting independently.
 The guarded processor is resumed only after authorization succeeds.
 `streamedListObjects` keeps its lazy, closeable iterator handoff in either mode:
 iteration and early closure remain the caller's responsibility.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

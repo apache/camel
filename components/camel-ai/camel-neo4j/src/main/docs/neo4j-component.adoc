@@ -26,7 +26,7 @@ The Neo4j component provides support for Neo4j graph database.
 </dependency>
 ----
 
-[summary="neo4j:name URI with the database name; operation option or CamelNeo4jOperation header, header wins; the tables of options and headers",summary-hash=0d534401]
+[summary="neo4j:name URI with the database name; operation option or CamelNeo4jOperation header, header wins; the tables of options and headers",summary-hash=e66734bd]
 == URI format
 
 ----
@@ -37,13 +37,6 @@ Where *name* is the database name.
 
 The `operation` option of the endpoint, or the `CamelNeo4jOperation` header, selects the operation, such as `neo4j:test?operation=RETRIEVE_NODES`.
 The header, when set, wins over the option, so one endpoint can also run several operations. Without either, the producer fails.
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Node operations without Cypher: CREATE_NODE, RETRIEVE_NODES, DELETE_NODE, detachRelationship, and their use in a route",summary-hash=e3b0c442]
@@ -387,7 +380,7 @@ YAML::
 ----
 ====
 
-[summary="neo4j:embeddings then VECTOR_SIMILARITY_SEARCH and the neo4j:rag DataType giving a List of text for LangChain4jRagAggregatorStrategy",summary-hash=cdfc07ee]
+[summary="neo4j:embeddings then VECTOR_SIMILARITY_SEARCH and the neo4j:rag DataType giving a List of text for LangChain4jRagAggregatorStrategy",summary-hash=88c8efec]
 == Similarity Search for LangChain4j RAG
 You can enhance the Camel LangChain4j chat RAG experience by integrating Neo4j similarity search with Camel Neo4j DataTypes.
 
@@ -440,3 +433,9 @@ YAML::
             toType: neo4j:rag
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

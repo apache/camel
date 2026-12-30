@@ -4,15 +4,32 @@
 
 Tail logs from running Camel integrations
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel log [options]
+camel log [options] [<name>]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of running Camel integration, or of the run that ended with --previous. (default selects all)
+|===
+
+== Examples
+
+[source,bash]
+----
+camel log hello
+camel log *
+camel log hello --tail=50
+camel log hello --previous
+----
 
 == Options
 
@@ -33,4 +50,7 @@ camel log [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

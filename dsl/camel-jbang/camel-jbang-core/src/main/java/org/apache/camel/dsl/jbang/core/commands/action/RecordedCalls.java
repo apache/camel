@@ -23,8 +23,12 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
 
 import org.apache.camel.cli.connector.RecordedTypes;
+import org.apache.camel.util.FileUtil;
 import org.apache.camel.util.URISupport;
 import org.apache.camel.util.json.DeserializationException;
 import org.apache.camel.util.json.JsonArray;
@@ -44,29 +48,30 @@ final class RecordedCalls {
     /**
      * The calls as they are saved.
      *
-     * @param traced the calls of the last trace of a message in the route, or null
-     * @param mask   whether to hide the values of sensitive headers
+     * @param traced  the calls of the last trace of a message in the route, or null
+     * @param entered the message as it entered the route, in the first trace
+     * @param mask    whether to hide the values of sensitive headers
      */
-    static JsonArray of(JsonArray traced, boolean mask) {
+    static JsonArray of(JsonArray traced, JsonObject entered, boolean mask) {
         JsonArray answer = new JsonArray();
         if (traced != null) {
             for (Object o : traced) {
                 if (o instanceof JsonObject call && call.getString("endpointUri") != null) {
-                    answer.add(call(call, mask));
+                    answer.add(call(call, entered, mask));
                 }
             }
         }
         return answer;
     }
 
-    private static JsonObject call(JsonObject traced, boolean mask) {
+    private static JsonObject call(JsonObject traced, JsonObject entered, boolean mask) {
         JsonObject jo = new JsonObject();
         if (traced.getString("nodeId") != null) {
             jo.put("step", traced.getString("nodeId"));
         }
         jo.put("endpoint", URISupport.sanitizeUri(traced.getString("endpointUri")));
         JsonObject request = traced.get("request") instanceof JsonObject r ? r : new JsonObject();
-        jo.put("request", request(request, mask));
+        jo.put("request", request(request, entered, mask));
         if (traced.containsKey("elapsed")) {
             jo.put("elapsed", traced.get("elapsed"));
         }
@@ -82,7 +87,7 @@ final class RecordedCalls {
         return jo;
     }
 
-    private static JsonObject request(JsonObject request, boolean mask) {
+    private static JsonObject request(JsonObject request, JsonObject entered, boolean mask) {
         JsonObject jo = new JsonObject();
         JsonObject headers = new JsonObject();
         headers(request).forEach((name, header) -> {
@@ -93,6 +98,15 @@ final class RecordedCalls {
         });
         if (!headers.isEmpty()) {
             jo.put("headers", headers);
+        }
+        // those that the route set or removed, and did not come with the message, are compared on a replay
+        Map<String, JsonObject> before = headers(entered);
+        Map<String, JsonObject> now = headers(request);
+        Set<String> changed = new TreeSet<>(before.keySet());
+        changed.addAll(now.keySet());
+        changed.removeIf(name -> Objects.equals(before.get(name), now.get(name)));
+        if (!changed.isEmpty()) {
+            jo.put("changedHeaders", new JsonArray(changed));
         }
         if (TraceRecorder.body(request).refused() == null) {
             jo.put("body", content(request));
@@ -150,6 +164,12 @@ final class RecordedCalls {
             }
         }
         return answer;
+    }
+
+    /** Whether the calls were recorded: a message without a file of them then made none. */
+    static boolean isRecorded(List<Path> messages) {
+        return messages.stream().map(m -> m.resolveSibling(FileUtil.stripExt(m.getFileName().toString()) + ".calls.json"))
+                .anyMatch(Files::isRegularFile);
     }
 
     /** The body: data as JSON, and anything else as text. */

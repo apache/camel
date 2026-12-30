@@ -4,16 +4,16 @@
 
 Generate source code
 
-NOTE: This command is provided by the `generate` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add generate` adds it ahead of time.
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
+NOTE: This command is provided by the `generate` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add generate` adds it ahead of time.
 
 == Usage
 
 [source,bash]
 ----
-camel generate [options]
+camel generate <subcommand>
 ----
-
 
 == Subcommands
 
@@ -25,8 +25,6 @@ camel generate [options]
 | xref:jbang-commands/camel-jbang-generate-wsdl.adoc[wsdl] | List the services, ports and operations of a WSDL, or scaffold a cxf route in PAYLOAD mode
 |===
 
-
-
 == Options
 
 [cols="2,5,1,2",options="header"]
@@ -35,4 +33,7 @@ camel generate [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

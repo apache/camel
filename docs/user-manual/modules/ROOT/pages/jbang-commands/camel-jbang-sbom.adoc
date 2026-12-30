@@ -4,15 +4,31 @@
 
 Generate a CycloneDX or SPDX SBOM for a specific project
 
+Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
 
 == Usage
 
 [source,bash]
 ----
-camel sbom [options]
+camel sbom [options] [<files>...]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<files>` | The Camel file(s) to export. If no files is specified then what was last run will be exported.
+|===
+
+== Examples
+
+[source,bash]
+----
+camel sbom hello.java
+camel sbom hello.java --sbom-format=spdx
+camel sbom hello.java --sbom-output-format=xml
+----
 
 == Options
 
@@ -80,4 +96,7 @@ camel sbom [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

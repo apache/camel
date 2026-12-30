@@ -49,7 +49,7 @@ you will need to import the Netty 4.2.x BOM in your `dependencyManagement` secti
 </dependencyManagement>
 ------------------------------------------------------------
 
-[summary="The iggy URI names the topic; the tables of component options, endpoint options and headers",summary-hash=62570d21]
+[summary="The iggy URI names the topic; the tables of component options, endpoint options and headers",summary-hash=1d8847ab]
 == URI format
 
 ---------------------------
@@ -60,12 +60,6 @@ iggy:topic[?options]
 // component-configure options: START
 
 // component-configure options: END
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 // endpoint options: START
 
@@ -136,7 +130,7 @@ YAML::
 ----
 ====
 
-[summary="Producer sending a constant text body to a topic with streamName, host and port; Java, XML and YAML",summary-hash=c5c591ba]
+[summary="Producer sending a constant text body to a topic with streamName, host and port; Java, XML and YAML",summary-hash=b1bbe6d2]
 === Producing messages to Iggy
 
 Here is a minimal route to produce messages to an Iggy topic:
@@ -183,3 +177,9 @@ YAML::
               port: 8090
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

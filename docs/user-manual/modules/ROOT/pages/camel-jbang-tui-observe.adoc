@@ -475,7 +475,7 @@ are not UP (see <<_troubleshooting_errors,Troubleshooting Errors>>).
 
 `camel get health` shows the checks from the command line.
 
-[summary="Deep-dive tabs under More: Chaos, CVE Audit, Maven Dependencies, Upgrade, Tests, Kafka, SQL, Transform, Memory Leak, JFR and Catalog",summary-hash=48da2391]
+[summary="Deep-dive tabs under More: Chaos, CVE Audit, Maven Dependencies, Upgrade, Tests, Replay, Kafka, SQL, Transform, Memory Leak, JFR and Catalog",summary-hash=48da2391]
 == Highlighted Features
 
 Beyond the main tabs described above, these tabs under _More_ go deeper into one subject.
@@ -639,7 +639,7 @@ image::jbang/camel-tui-observe-maven-dependencies.png["The Maven Dependencies ta
 The same check is a command, `camel dependency outdated` (see
 xref:camel-jbang-projects.adoc#_checking_for_outdated_dependencies[Checking for outdated dependencies]).
 
-[summary="Upgrade tab: what a newer Camel version brings for the integration, as camel update check; t target, a all notes, / filter, Shift+F8 plan with AI",summary-hash=c3e2fe27]
+[summary="Upgrade tab: what a newer Camel version brings for the integration or an opened project (key 3), as camel update check; t target, a all notes, / filter, Shift+F8 plan with AI",summary-hash=8e5370b7]
 === Upgrade
 
 The Upgrade tab (under More > Project) tells what an upgrade of the selected integration to a newer Camel version
@@ -668,16 +668,23 @@ image::jbang/camel-tui-observe-upgrade.png["The Upgrade tab for an integration o
 `Shift+F8` asks the AI to plan the upgrade: which of the notes apply to the routes and the configuration, and the
 changes to make. It changes no file unless you agree.
 
-For a project, the same check is a command, `camel update check` (see
+The project does not have to run. Open it with `F2` > _Open Project..._ or `camel tui <directory>`, and press `3`. The
+version in use is then read from its `pom.xml` (also from a parent or an imported BOM, which can need a lookup in the
+Maven repositories) or from `application.properties`, and what it uses from its dependencies and route files. When you
+change the version in the project, the tab checks it again.
+
+image::jbang/camel-tui-observe-upgrade-project.png["The Upgrade tab of an opened Spring Boot project that is not running, on Camel 4.18.2 and the target 4.24.0, filtered to the breaking changes, such as Spring Boot 4 and those of camel-ftp and camel-kafka"]
+
+The same check is a command, `camel update check` (see
 xref:camel-jbang-projects.adoc#_checking_an_update[Checking an update]), and `camel update run` does the upgrade.
 
-[summary="Tests tab: Citrus test runs with outcome, action steps as arrows, error and logs; camel test run --json, one at a time; r rerun, c clear",summary-hash=0e815b9a]
+[summary="Tests tab: Citrus test runs with outcome, action steps as arrows, error and logs; camel test run --json, one at a time; r rerun, c clear",summary-hash=7f683865]
 === Tests
 
 The Tests tab (under More > Project) has the xref:camel-jbang-test.adoc[Citrus tests] run from the run options form,
 as the Chaos tab has the reports of chaos: each run with its outcome (passed, failed, error when no test ran, or
-timeout), how long it took and the action that failed. The tab is listed once a test was run, also next to Overview
-and Source of an opened project (key `0`).
+timeout), how long it took and the action that failed. The tab is listed once a test was run, also next to Overview,
+Source and Upgrade of an opened project (key `0`).
 
 Below the table, the selected run starts with the steps of the test, the actions it runs, on one line: a green arrow
 into an action that passed, a red one into the action that failed, and a dotted one into the actions still to come
@@ -701,6 +708,40 @@ integration it started.
 * `r` runs the test of the selected run again, as a new run
 * `c` clears the runs that have ended
 * `Tab` moves between the table and the detail, which `PgUp`/`PgDn` scroll
+
+[summary="Replay tab: F2 Replay Messages form (folder, route, delay, ignore), report per message, calls as steps, recorded and now; r again, i ignore, e change",summary-hash=ed8ced32]
+=== Replay
+
+The Replay tab (under More > Project) sends recorded messages to a route again, and shows what the route does
+differently, as xref:camel-jbang-managing.adoc#_replaying_recorded_messages_and_comparing_the_answers[camel cmd replay]
+does. Use it while you change a route: record some messages once, and replay them after each change.
+
+Record the messages with their answers first:
+
+[source,bash]
+----
+camel trace shop --save=recordings/orders --route=orders --with-reply
+----
+
+Then run the integration with stubs in the place of the external systems (such as `camel run --stub=sql,http`), and
+select _Replay Messages..._ from the `F2` menu. The form asks for the folder with the recording (`Ctrl+F` browses), the
+route to send the messages to, how long the stubs wait before they give the recorded answer, and what to ignore as it
+is different each time. When the route calls a system that is not stubbed, nothing is sent, and the tab says which
+system to stub.
+
+The report fills in while the messages are replayed: each message with its outcome (same, different or skipped), how many
+values are different, and how many calls to external systems are not as recorded. The selected message starts with
+the calls of the route and its answer as steps: `✔` as recorded, `✘` something else was sent, `+` a call that was not
+recorded, and `-` a call that is no longer made. Under the steps is each value that is different, as it was recorded and
+as it is now.
+
+image::jbang/camel-tui-replay.png["The Replay tab after a change of the route: one of the four orders in detail, with the calls to the database, shipping, audit and payments as steps on top, and the currency that was EUR in the recording and is now USD"]
+
+* `r` replays the messages again, such as after a change of the route: the title says how many were the same before
+* `i` ignores the selected value, such as a timestamp: it is left out of the report, and the next time
+* `e` opens the form again with the values of the replay, to change them
+* `s` stops a replay that runs, after the message it is at
+* `Tab` moves between the messages and the detail, where `Up`/`Down` select a value
 
 [summary="Kafka tab: consumers with group, topics, partitions, offsets, reconnection state, Shift+F8 fix; Recovery Tasks tab for reconnects",summary-hash=d70d7d82]
 === Kafka
@@ -829,7 +870,7 @@ It lists Kamelets too: the project's own Kamelet files first, marked `project`, 
 routes use (all of them with the full catalog, `a`). `f` cycles the kind, `kamelet` included, and `d` shows the
 properties of a Kamelet: required, type, default and description.
 
-[summary="Table of the other More tabs and their keys: Browse Endpoints, Consumers, Inflight, Producers, Circuit Breaker, Metrics, Secrets, Threads, Beans, ...",summary-hash=7005addc]
+[summary="Table of the other More tabs and their keys: Browse Endpoints, Consumers, Inflight, Producers, Circuit Breaker, Metrics, Secrets, Threads, Beans, ...",summary-hash=4df6c011]
 == More Tabs
 
 The tabs below are under _More_ (key `0`) and have no section of their own above. Each is listed in the More menu only
@@ -950,7 +991,8 @@ The tabs with their own sections are on this page: <<_chaos,Chaos>>, <<_health,H
 <<_opentelemetry_spans,OTel Spans>>, <<_jfr_runtime_profiling,JFR>>, <<_kafka,Kafka>>,
 <<_sql_query_and_sql_trace,SQL Query and SQL Trace>>, <<_transform,Transform>>, <<_memory_leak_detection,Memory Leak>>,
 <<_process_information,Process>>, <<_catalog,Catalog>>, <<_cve_audit,CVE Audit>>,
-<<_maven_dependencies,Maven Dependencies>>, <<_upgrade,Upgrade>>, <<_tests,Tests>> and <<_semantic,Semantic>>. The Ollama tab is on the
+<<_maven_dependencies,Maven Dependencies>>, <<_upgrade,Upgrade>>, <<_tests,Tests>>, <<_replay,Replay>> and
+<<_semantic,Semantic>>. The Ollama tab is on the
 xref:camel-jbang-tui-local-models.adoc#_ollama_tab[Local Models] page.
 
 [summary="Keys of each tab; Source, Diagram and global keys are on the Source Editor, Diagram and Camel TUI pages",summary-hash=cbd24da5]

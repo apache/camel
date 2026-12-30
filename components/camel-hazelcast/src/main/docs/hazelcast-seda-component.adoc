@@ -18,13 +18,6 @@ The http://www.hazelcast.com/[Hazelcast] SEDA component is one of Camel Hazelcas
 SEDA component differs from the rest components provided. It implements a work-queue in order to support asynchronous SEDA architectures, similar to the core "SEDA" component.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
 [summary="The producer has no operations, it only sends to the Hazelcast queue; route in Java, XML and YAML",summary-hash=20cf1d2c]
 == SEDA producer – to(“hazelcast-seda:foo”)
 
@@ -103,7 +96,7 @@ YAML::
 ----
 ====
 
-[summary="transferExchange=true on producer and consumer keeps headers and exchange properties of simple types; by default only the body; YAML",summary-hash=38764e98]
+[summary="transferExchange=true on producer and consumer keeps headers and exchange properties of simple types; by default only the body; YAML",summary-hash=7424219c]
 == Transferring the whole exchange
 
 By default only the message body goes on the queue. With `transferExchange=true` the producer puts the whole exchange
@@ -130,3 +123,9 @@ exchange: set `transferExchange=true` on both endpoints to keep the headers and 
         - to:
             uri: mock:result
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

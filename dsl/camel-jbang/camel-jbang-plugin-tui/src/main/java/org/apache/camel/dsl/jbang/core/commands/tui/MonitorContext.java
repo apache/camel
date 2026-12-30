@@ -111,6 +111,11 @@ class MonitorContext {
     final Timeline timeline = new Timeline();
     // the Citrus tests run from the run options form, for the Tests screen (CAMEL-26849)
     final CitrusTestRuns citrusTestRuns = new CitrusTestRuns();
+    // the replay of recorded messages, for the Replay screen (CAMEL-29031)
+    final MessageReplays messageReplays = new MessageReplays();
+    // opens the Replay screen, and the form of a replay with what was replayed, to change it
+    Runnable showReplay;
+    Consumer<MessageReplays.Request> changeReplay;
     // whether the integrations were ready and live, second by second, for the strip of the Health tab
     final HealthHistory healthHistory = new HealthHistory();
     BiConsumer<String, String> openMarkdownCallback;

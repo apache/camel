@@ -19,7 +19,7 @@ Object model. You can not (yet) write from Object model to flatpack
 format.
 
 
-[summary="flatpack:delim or flatpack:fixed with a pzmap.xml config file, or flatpack:someName for delimited without config; tables of options and headers",summary-hash=98c3a321]
+[summary="flatpack:delim or flatpack:fixed with a pzmap.xml config file, or flatpack:someName for delimited without config; tables of options and headers",summary-hash=21db3dcc]
 == URI format
 
 ----
@@ -31,13 +31,6 @@ Or for a delimited file handler with no configuration file just use
 ----
 flatpack:someName[?options]
 ----
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="flatpack:fixed:foo.pzmap.xml, flatpack:delim:bar.pzmap.xml and flatpack:foo endpoints; then body, header and trailer records, data format",summary-hash=a6b7759d]
@@ -287,7 +280,7 @@ YAML::
 ----
 ====
 
-[summary="Maven dependency camel-flatpack for pom.xml",summary-hash=f74fce64]
+[summary="Maven dependency camel-flatpack for pom.xml",summary-hash=49580e5e]
 === Dependencies
 
 To use Flatpack in your camel routes, you need to add a dependency on
@@ -304,3 +297,9 @@ substituting the version number for the latest release.
   <version>x.x.x</version>
 </dependency>
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

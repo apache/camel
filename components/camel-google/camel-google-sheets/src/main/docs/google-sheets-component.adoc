@@ -48,7 +48,7 @@ for this component:
 </dependency>
 ----
 
-[summary="google-sheets://endpoint-prefix/endpoint with prefix spreadsheets or data; options tables; strip Camel-prefixed headers from untrusted senders",summary-hash=189d96d9]
+[summary="google-sheets://endpoint-prefix/endpoint with prefix spreadsheets or data; options tables; strip Camel-prefixed headers from untrusted senders",summary-hash=f6c6fd7d]
 == URI Format
 
 The GoogleSheets Component uses the following URI format:
@@ -62,12 +62,6 @@ Endpoint prefix can be one of:
 * spreadsheets
 * data
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [NOTE]
 ====
@@ -130,10 +124,14 @@ the request body (`BatchUpdateValuesRequest`) instead:
 | `CamelGoogleSheets.valueInputOption` | `USER_ENTERED` | The values will be parsed as if the user typed them into the UI. Numbers will stay as numbers, but strings may be converted to numbers, dates, etc. following the same rules that are applied when entering text into a cell via the Google Sheets UI.
 |====
 
-[summary="Link to the Google Sheets REST API reference for endpoints and options",summary-hash=5afafa3d]
+[summary="Link to the Google Sheets REST API reference for endpoints and options",summary-hash=4a1cfe2f]
 == More information
 
 For more information on the endpoints and options see API documentation
 at: https://developers.google.com/sheets/api/reference/rest/[https://developers.google.com/sheets/api/reference/rest/]
 
-
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

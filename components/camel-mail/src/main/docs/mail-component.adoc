@@ -46,7 +46,7 @@ endpoints at it, for example `smtp://localhost:<port>` and `imap://localhost:<po
 The tests of camel-mail itself do this.
 ====
 
-[summary="The smtp, pop3 and imap URIs, smtps, pop3s and imaps for TLS, and the tables of options and headers",summary-hash=b540a58d]
+[summary="The smtp, pop3 and imap URIs, smtps, pop3s and imaps for TLS, and the tables of options and headers",summary-hash=1e167cbe]
 == URI format
 
 Mail endpoints can have one of the following URI formats (for the
@@ -67,13 +67,6 @@ smtps://[username@]host[:port][?options]
 pop3s://[username@]host[:port][?options]
 imaps://[username@]host[:port][?options]
 ----
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Login credentials in the URI, as user info or as the username and password options",summary-hash=99278a84]
@@ -1079,7 +1072,7 @@ Each term is combined with all the terms before it, from left to right, without 
 combined with `Op.or` first: `unseen().from("foo").from(Op.or, "bar")` would be `(unseen and from foo) or from bar`.
 Bind the result of `build()` as a bean, and use it with `searchTerm=#mySearchTerm`, as shown above.
 
-[summary="mail.smtp.* headers as JavaMail properties of one mail, only with useJavaMailSessionPropertiesFromHeaders=true",summary-hash=b89a8f54]
+[summary="mail.smtp.* headers as JavaMail properties of one mail, only with useJavaMailSessionPropertiesFromHeaders=true",summary-hash=331757cc]
 === Using headers with additional Java Mail Sender properties
 
 When sending mails, then you can provide dynamic java mail properties for the `JavaMailSender` from
@@ -1108,3 +1101,9 @@ messages from untrusted producers) an attacker could weaken transport security (
 the option when these headers are set exclusively by trusted route logic, and strip the namespace
 with `+removeHeaders("mail.smtp.*", "mail.smtps.*")+` before the producer when bridging an untrusted
 source. See the xref:manual::security-model.adoc[Camel Security Model] for the general pattern.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

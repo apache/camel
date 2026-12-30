@@ -45,9 +45,10 @@ import org.apache.camel.util.json.JsonObject;
  */
 public final class BacklogTracerCalls implements SafeCopyProperty {
 
+    /** How many calls are recorded for a message: they are kept in memory until the traces are read. */
+    public static final int MAX_CALLS = 500;
+
     private static final String KEY = "CamelBacklogTracerCalls";
-    // the calls are kept in memory until the traces are read
-    private static final int MAX_CALLS = 500;
     private static final int MAX_CAUSES = 5;
     private static final String HTTP_EXCEPTION = "org.apache.camel.http.base.HttpOperationFailedException";
 

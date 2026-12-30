@@ -47,18 +47,12 @@ for this component:
 </dependency>
 ----
 
-[summary="The jetty:http://hostname[:port][/resourceUri][?options] URI; the tables of component and endpoint options and headers",summary-hash=6786e9ea]
+[summary="The jetty:http://hostname[:port][/resourceUri][?options] URI; the tables of component and endpoint options and headers",summary-hash=98d1ac67]
 == URI format
 
 ----
 jetty:http://hostname[:port][/resourceUri][?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="oauthProfile validates Bearer tokens via OAuthTokenValidationFactory (camel-oauth); 401, 400, 503 replies; CamelOAuthTokenValidationResult",summary-hash=93544492]
 == OAuth Bearer token validation
@@ -823,7 +817,7 @@ When several parts have the same field name, such as the files of
 name when the part has none. As the client chooses this name, do not use it as
 a file path without a check.
 
-[summary="enableJmx at component or endpoint level, needs JMX in the CamelContext, evaluated once per protocol/host/port; shared MBeanContainer",summary-hash=fb1d56d2]
+[summary="enableJmx at component or endpoint level, needs JMX in the CamelContext, evaluated once per protocol/host/port; shared MBeanContainer",summary-hash=096a5469]
 === Jetty JMX support
 
 The camel-jetty component supports the enabling of Jetty's JMX
@@ -904,3 +898,9 @@ running another instance of Jetty outside of the Camel context and
 sharing the same MBeanServer between the instances, you can provide both
 instances with a reference to the same MBeanContainer to avoid
 name collisions when registering Jetty MBeans.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

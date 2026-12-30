@@ -47,6 +47,10 @@ public class JBangCommandModel {
         private String sourceClass;
         private String examples;
         private String plugin;
+        private String group;
+        private Integer order;
+        private String notes;
+        private final List<JBangCommandArgument> arguments = new ArrayList<>();
         private final List<JBangCommandOption> options = new ArrayList<>();
         private final List<JBangCommand> subcommands = new ArrayList<>();
 
@@ -130,6 +134,76 @@ public class JBangCommandModel {
             return examples != null && !examples.isBlank();
         }
 
+        /**
+         * The group of the command in the help of the CLI, such as Running or Monitoring, or null.
+         */
+        public String getGroup() {
+            return group;
+        }
+
+        public void setGroup(String group) {
+            this.group = group;
+        }
+
+        /**
+         * The place of the command in the help of the CLI, or null for a command without a group.
+         */
+        public Integer getOrder() {
+            return order;
+        }
+
+        public void setOrder(Integer order) {
+            this.order = order;
+        }
+
+        /**
+         * What the help says about the command besides its description: paragraphs separated by an empty line, or null.
+         */
+        public String getNotes() {
+            return notes;
+        }
+
+        public void setNotes(String notes) {
+            this.notes = notes;
+        }
+
+        public List<JBangCommandArgument> getArguments() {
+            return arguments;
+        }
+
+        public void addArgument(JBangCommandArgument argument) {
+            arguments.add(argument);
+        }
+
+        public boolean hasArguments() {
+            return !arguments.isEmpty();
+        }
+
+        /**
+         * How to write the command, such as {@code camel run [options] [<files>...]}: one line, and a second one for a
+         * command that both does something itself and has sub-commands.
+         */
+        public String getUsage() {
+            String command = "camel " + (fullName != null ? fullName : name);
+            // every command has the help option
+            boolean onlyGroup = hasSubcommands() && !hasArguments()
+                    && options.stream().allMatch(o -> o.getNames().contains("--help"));
+            if (onlyGroup) {
+                return command + " <subcommand>";
+            }
+            StringBuilder sb = new StringBuilder(command);
+            if (hasOptions()) {
+                sb.append(" [options]");
+            }
+            for (JBangCommandArgument argument : arguments) {
+                sb.append(' ').append(argument.getUsage());
+            }
+            if (hasSubcommands()) {
+                sb.append('\n').append(command).append(" <subcommand>");
+            }
+            return sb.toString();
+        }
+
         public List<JBangCommandOption> getOptions() {
             return options;
         }
@@ -174,6 +248,60 @@ public class JBangCommandModel {
          */
         public String getDocXref() {
             return "jbang-commands/" + getDocFileName();
+        }
+    }
+
+    /**
+     * Represents an argument of a JBang CLI command: a value without a name, such as the files of {@code camel run}.
+     */
+    public static class JBangCommandArgument {
+
+        private String name;
+        private String description;
+        private boolean required;
+        private boolean many;
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+
+        public void setDescription(String description) {
+            this.description = description;
+        }
+
+        public boolean isRequired() {
+            return required;
+        }
+
+        public void setRequired(boolean required) {
+            this.required = required;
+        }
+
+        /**
+         * Whether the argument takes several values.
+         */
+        public boolean isMany() {
+            return many;
+        }
+
+        public void setMany(boolean many) {
+            this.many = many;
+        }
+
+        /**
+         * The argument as in the usage of the command: {@code <name>}, {@code [<name>]} or {@code [<name>...]}.
+         */
+        public String getUsage() {
+            String usage = "<" + name + ">" + (many ? "..." : "");
+            return required ? usage : "[" + usage + "]";
         }
     }
 

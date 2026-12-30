@@ -4,15 +4,30 @@
 
 Displays running services
 
+Guide: xref:camel-jbang-dev-services.adoc[Camel CLI - Dev Services]
 
 == Usage
 
 [source,bash]
 ----
-camel infra ps [options]
+camel infra ps [options] [<serviceName>...]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<serviceName>` | Service name
+|===
+
+== Examples
+
+[source,bash]
+----
+camel infra ps
+camel infra ps kafka
+----
 
 == Options
 
@@ -23,4 +38,8 @@ camel infra ps [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-infra.adoc[camel infra]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

@@ -17,14 +17,7 @@
 The http://www.hazelcast.com/[Hazelcast] instance component is one of Camel Hazelcast Components which allows you to consume join/leave events of the cache instance in the cluster.
 Hazelcast makes sense in one single "server node", but it's extremely powerful in a clustered environment.
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
-[summary="Consumer fires when a cache instance joins or leaves the cluster; choice on CamelHazelcastListenerAction added or removed in Java, XML, YAML",summary-hash=08660298]
+[summary="Consumer fires when a cache instance joins or leaves the cluster; choice on CamelHazelcastListenerAction added or removed in Java, XML, YAML",summary-hash=bdc3838f]
 == instance consumer - from("hazelcast-instance:foo")
 
 The instance consumer fires if a new cache instance joins or leaves the cluster.
@@ -95,3 +88,9 @@ YAML::
                     uri: mock:removed
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

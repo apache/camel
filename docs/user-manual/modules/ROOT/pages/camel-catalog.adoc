@@ -5,7 +5,7 @@ and transformer, with all their options, as JSON, and their documentation. It sh
 JAR, with a Java API. Use it when you write tooling for Camel, such as an editor, a validator, a code generator or an
 AI agent: it tells you what exists in a given Camel version without starting Camel.
 
-[summary="JSON of components, data formats, languages, EIPs, consoles with all options; docs, Main and CLI options, XML schemas, YAML model, releases, CVEs",summary-hash=76170ba2]
+[summary="JSON of components, data formats, languages, EIPs, consoles with all options; docs, Main and CLI options, XML schemas, YAML model, releases, CVEs, upgrade guides",summary-hash=8087f9b5]
 == What is in the catalog
 
 * The components, data formats, languages, EIPs, transformers, dev consoles, beans and other artifacts of the release,
@@ -15,6 +15,8 @@ AI agent: it tells you what exists in a given Camel version without starting Cam
 * The configuration options of Camel Main and of the Camel CLI.
 * The XML schemas of the XML DSLs, and the model of the YAML DSL.
 * The Camel and Camel Quarkus releases, and the Apache Camel security advisories.
+* The entries of the Camel 4.x upgrade guides (see
+  xref:camel-4x-upgrade-guide.adoc#_the_upgrade_guides_as_json[The upgrade guides as JSON]).
 * The OpenAPI specification of the dev console endpoints, the model of the camel-chaos rules, and pattern recipes for
   AI tools.
 
@@ -37,7 +39,7 @@ from a map of options.
   xref:jbang-commands/camel-jbang-catalog.adoc[camel catalog]), and `camel doc` shows their documentation (see
   xref:jbang-commands/camel-jbang-doc.adoc[camel doc]).
 
-[summary="camel-catalog dependency, DefaultCamelCatalog(true); table of CamelCatalog methods: find, suggest, JSON schema, models, validate, endpoint URI parsing",summary-hash=78fc882a]
+[summary="camel-catalog dependency, DefaultCamelCatalog(true); table of CamelCatalog methods: find, suggest, JSON schema, models, validate, endpoint URI parsing",summary-hash=11aa75c9]
 == Using the catalog from Java
 
 Add the dependency:
@@ -118,6 +120,10 @@ the classpath.
 
 |`camelReleases`, `camelQuarkusReleases`, `camelSecurityAdvisories`
 |The releases of Camel and Camel Quarkus, and the Apache Camel security advisories.
+
+|`camelUpgradeGuideEntries`
+|The entries of the Camel 4.x upgrade guides. `UpgradeGuideHelper.entries` finds those that apply to an upgrade from one
+version to another.
 
 |`devConsolesOpenApiSpec`, `chaosModelJSon`, `patternRecipesJSon`
 |The OpenAPI specification of the dev consoles, the model of the camel-chaos rules, and the pattern recipes.

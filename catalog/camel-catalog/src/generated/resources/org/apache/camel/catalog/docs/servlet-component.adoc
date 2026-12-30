@@ -45,19 +45,13 @@ Stream caching or convert the message body to
 a `String` which is safe to be read multiple times.
 ====
 
-[summary="The servlet://relative_path URI; the tables of component and endpoint options and headers",summary-hash=e2cc0131]
+[summary="The servlet://relative_path URI; the tables of component and endpoint options and headers",summary-hash=f9f31858]
 == URI format
 
 ----
 servlet://relative_path[?options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="oauthProfile validates Bearer tokens via OAuthTokenValidationFactory; 401, 400, 503; CamelOAuthTokenValidationResult; avoid with container security",summary-hash=501e5930]
 == OAuth Bearer token validation
@@ -414,7 +408,7 @@ On other runtimes you can configure these parameters in `web.xml` as follows.
 </web-app>
 ----
 
-[summary="Shared servlet mappings with Camel on the boot classpath: unique servlet-name with servletName option; ignoreDuplicateServletName init param",summary-hash=c8f63e21]
+[summary="Shared servlet mappings with Camel on the boot classpath: unique servlet-name with servletName option; ignoreDuplicateServletName init param",summary-hash=90b7decc]
 === Camel JARs on an application server boot classpath
 
 If deploying into an application server / servlet container and you choose to have Camel JARs such as `camel-core`, `camel-servlet`, etc on the boot classpath.
@@ -499,3 +493,9 @@ follows:
 But it is *strongly advised* to use unique `servlet-name` for each Camel
 application to avoid this duplication clash, as well any unforeseen
 side effects.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

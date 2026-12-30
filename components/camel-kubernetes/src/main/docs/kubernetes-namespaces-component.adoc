@@ -18,12 +18,6 @@ The Kubernetes Namespaces component is one of xref:kubernetes-summary.adoc[Kuber
 provides a producer to execute Kubernetes Namespace operations and a consumer to consume events related to Namespace events.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [summary="The producer operations that the component supports, listed in the subsection",summary-hash=e3b0c442]
 == Usage
 
@@ -103,7 +97,7 @@ from("direct:listByLabels")
 
 This operation returns a list of namespaces from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
 
-[summary="Watch namespace events with oauthToken in Java, XML and YAML; narrow with labelKey plus labelValue, or resourceName",summary-hash=a62d8d47]
+[summary="Watch namespace events with oauthToken in Java, XML and YAML; narrow with labelKey plus labelValue, or resourceName",summary-hash=dbf97ae9]
 === Kubernetes Namespaces Consumer Example
 
 [tabs]
@@ -148,4 +142,8 @@ You can narrow the scope of the consumer using the following query parameter com
 - `labelKey` + `labelValue` - Watch Namespaces with the specified label.
 - `resourceName` - Watch the Namespace with the specified name.
 
-
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

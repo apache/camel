@@ -36,7 +36,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
-[summary="stripe:operation: charges, customers, paymentIntents, paymentMethods, refunds, subscriptions, invoices, products, prices...; CamelStripeOperation",summary-hash=7ae94dd5]
+[summary="stripe:operation: charges, customers, paymentIntents, paymentMethods, refunds, subscriptions, invoices, products, prices...; CamelStripeOperation",summary-hash=35645286]
 == URI format
 
 ----
@@ -57,40 +57,6 @@ Where `operation` is one of the following:
 * `balanceTransactions` - Retrieve and list balance transactions
 
 The `CamelStripeOperation` header overrides the operation of the endpoint for a single call.
-
-// component-configure options: START
-
-[summary="Options are set on the component level, inherited by the endpoints, and on the endpoint level",summary-hash=084c5238]
-== Configuring Options
-
-Camel components are configured on two separate levels:
-
-- component level
-- endpoint level
-
-[summary="Shared component-level options set in Java or with the properties component, such as StripeComponent.setApiKey",summary-hash=970704fa]
-=== Configuring Component Options
-
-At the component level, you set general and shared configurations that are, then, inherited by the endpoints.
-You can set them directly via Java code, or through the properties component.
-
-._Java-only: programmatic component configuration_
-[source,java]
-----
-StripeComponent stripe = context.getComponent("stripe", StripeComponent.class);
-stripe.setApiKey("sk_test_...");
-----
-
-[summary="Endpoint options for the API operation and per-call parameters; the tables of component options, endpoint options and headers",summary-hash=af540095]
-=== Configuring Endpoint Options
-
-You usually use the endpoint for configuring the API operation and parameters specific to each call.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="A Stripe secret API key is required: how to get it from the Stripe Dashboard and how to set it in Camel",summary-hash=fd4439e8]
 == Authentication
@@ -786,10 +752,16 @@ from("direct:createPayment")
     .end();
 ----
 
-[summary="Links to the Stripe API documentation, the testing guide, the API keys documentation and the Stripe Java SDK",summary-hash=83fe6c46]
+[summary="Links to the Stripe API documentation, the testing guide, the API keys documentation and the Stripe Java SDK",summary-hash=4a143c0e]
 == Additional Resources
 
 * https://stripe.com/docs/api[Stripe API Documentation]
 * https://stripe.com/docs/testing[Stripe Testing Guide]
 * https://stripe.com/docs/keys[API Keys Documentation]
 * https://github.com/stripe/stripe-java[Stripe Java SDK]
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -30,7 +30,7 @@ To use the KServe component, Maven users will need to add the following dependen
 </dependency>
 ----
 
-[summary="The kserve:api URI, where api is one of the KServe Open Inference Protocol gRPC APIs; the tables of options and headers",summary-hash=bc12c8a8]
+[summary="The kserve:api URI, where api is one of the KServe Open Inference Protocol gRPC APIs; the tables of options and headers",summary-hash=cc1a8ac5]
 == URI format
 
 ----
@@ -38,12 +38,6 @@ kserve:api[?options]
 ----
 
 Where `api` represents one of the https://kserve.github.io/website/latest/reference/swagger-ui/#grpc[KServe Open Inference Protocol GRPC API].
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="rpcDeadline and DEADLINE_EXCEEDED; table of APIs (infer, model/ready, model/metadata, server/*) with body types; InvalidPayloadException",summary-hash=e784ca96]
 == Usage
@@ -466,7 +460,7 @@ YAML::
 ----
 ====
 
-[summary="kserve:server/metadata to fetch server metadata; Java, XML and YAML",summary-hash=b5154c41]
+[summary="kserve:server/metadata to fetch server metadata; Java, XML and YAML",summary-hash=2d5487a2]
 === ServerMetadata API
 
 .Fetch server metadata
@@ -507,3 +501,9 @@ YAML::
             message: "Metadata: ${body}"
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -53,7 +53,7 @@ This is where Camel stores any caught exception during processing. So
 you can fetch this property and check what the exception message and do
 what you want.
 
-[summary="handled(true): original route stops, the onException block builds the response; handled as Boolean, Predicate or Expression; Java, XML, YAML",summary-hash=5b052e81]
+[summary="handled(true): original route stops, the onException block builds the response; handled as Boolean, Predicate or Expression; Java, XML, YAML",summary-hash=f8d7816c]
 == Marking Exceptions as Handled
 
 See also the section <<Handle and Continue Exceptions>> below.
@@ -106,12 +106,14 @@ XML::
 +
 [source,xml]
 ----
-<onException>
-    <exception>org.apache.camel.ValidationException</exception>
-    <handled>
-      <constant>true</constant>
-    </handled>
-</onException>
+<routeConfiguration>
+    <onException>
+        <exception>org.apache.camel.ValidationException</exception>
+        <handled>
+          <constant>true</constant>
+        </handled>
+    </onException>
+</routeConfiguration>
 ----
 
 YAML::
@@ -229,7 +231,7 @@ fabricated in the *`orderFailed`* method in our *`OrderService`*. So the
 caller receives an Exchange with the payload *`Order ERROR`* and a
 *`orderid=failed`* in a header.
 
-[summary="The OrderFailedException example in YAML: beans, deadLetterChannel errorHandler, onException with handled and bean steps",summary-hash=d327c160]
+[summary="The OrderFailedException example in YAML: beans, deadLetterChannel errorHandler, onException with handled and bean steps",summary-hash=a2ca6250]
 === Using Handled with YAML DSL
 
 And the same example in YAML DSL
@@ -243,14 +245,14 @@ And the same example in YAML DSL
 - errorHandler:
     deadLetterChannel:
       deadLetterUri: mock:error
+      redeliveryPolicy:
+        maximumRedeliveries: 1
 - onException:
     exception:
       - com.foo.OrderFailedException
     handled:
       constant:
         expression: "true"
-    redeliveryPolicy:
-      maximumRedeliveries: 1
     steps:
       - bean:
           ref: orderService
@@ -361,7 +363,7 @@ onException(MyFunctionalException.class)
   .transform().simple("Error reported: ${exception.message} - cannot process this message.");
 ----
 
-[summary="continued(true) handles the exception and resumes the original route, like try-catch around each step; Java, XML, YAML",summary-hash=0b687d84]
+[summary="continued(true) handles the exception and resumes the original route, like try-catch around each step; Java, XML, YAML",summary-hash=2b5f9333]
 == Handle and Continue Exceptions
 
 The option `continued` allows you to
@@ -386,12 +388,14 @@ XML::
 +
 [source,xml]
 ----
-<onException>
-    <exception>com.foo.IDontCareException</exception>
-    <continued>
-      <constant>true</constant>
-    </continued>
-</onException>
+<routeConfiguration>
+    <onException>
+        <exception>com.foo.IDontCareException</exception>
+        <continued>
+          <constant>true</constant>
+        </continued>
+    </onException>
+</routeConfiguration>
 ----
 
 YAML::
@@ -413,7 +417,7 @@ makes it easier in Camel as you otherwise had to use
 xref:try-catch-finally.adoc[Try Catch Finally] style for this kind of
 use case.
 
-[summary="Route where throwException IllegalArgumentException is ignored with continued(true) and routing goes on to mock:result; Java, XML, YAML",summary-hash=81bceb30]
+[summary="Route where throwException IllegalArgumentException is ignored with continued(true) and routing goes on to mock:result; Java, XML, YAML",summary-hash=d1d026bc]
 === Example Using continued
 
 In this route below we want to do special handling of
@@ -438,18 +442,22 @@ XML::
 +
 [source,xml]
 ----
-<onException>
-    <exception>java.lang.IllegalArgumentException</exception>
-    <!-- tell Camel to handle and continue when this exception was thrown -->
-    <continued><constant>true</constant></continued>
-</onException>
+<camel>
+    <routeConfiguration>
+        <onException>
+            <exception>java.lang.IllegalArgumentException</exception>
+            <!-- tell Camel to handle and continue when this exception was thrown -->
+            <continued><constant>true</constant></continued>
+        </onException>
+    </routeConfiguration>
 
-<route>
-    <from uri="direct:start"/>
-    <to uri="mock:start"/>
-    <throwException message="Forced" exceptionType="java.lang.IllegalArgumentException"/>
-    <to uri="mock:result"/>
-</route>
+    <route>
+        <from uri="direct:start"/>
+        <to uri="mock:start"/>
+        <throwException message="Forced" exceptionType="java.lang.IllegalArgumentException"/>
+        <to uri="mock:result"/>
+    </route>
+</camel>
 ----
 
 YAML::
@@ -493,7 +501,7 @@ you have a route configured in the *`onException`* it will route that
 route first, before it will continue routing in the original route.
 
 
-[summary="useOriginalMessage sends the original JMS input (body and headers) to a failed queue for manual retry; Java, XML, YAML",summary-hash=bb6dd74c]
+[summary="useOriginalMessage sends the original JMS input (body and headers) to a failed queue for manual retry; Java, XML, YAML",summary-hash=a21d21c2]
 == Using the original message with onException
 
 The option *`useOriginalMessage`* is used for routing the original input
@@ -577,20 +585,24 @@ XML::
 +
 [source,xml]
 ----
-<onException useOriginalMessage="true">
-    <exception>com.foo.MyOrderException</exception>
-    <handled>
-        <constant>true</constant>
-    </handled>
-    <to uri="jms:queue:order:failed"/>
-</onException>
+<camel>
+    <routeConfiguration>
+        <onException useOriginalMessage="true">
+            <exception>com.foo.MyOrderException</exception>
+            <handled>
+                <constant>true</constant>
+            </handled>
+            <to uri="jms:queue:order:failed"/>
+        </onException>
+    </routeConfiguration>
 
-<route>
-    <from uri="jms:queue:order:input"/>
-    <to uri="bean:validateOrder"/>
-    <to uri="bean:transformOrder"/>
-    <to uri="bean:handleOrder"/>
-</route>
+    <route>
+        <from uri="jms:queue:order:input"/>
+        <to uri="bean:validateOrder"/>
+        <to uri="bean:transformOrder"/>
+        <to uri="bean:handleOrder"/>
+    </route>
+</camel>
 ----
 
 YAML::
@@ -641,7 +653,7 @@ NOTE: The original message is a copy of the message, but its body is the same ob
 body object in place, for example by calling a setter on a POJO or adding to a `List`, then the original body has
 the change too. Set a new body instead of changing it in place, or keep a copy of it in an exchange property.
 
-[summary="useOriginalBody keeps the original body but the current headers, such as an added application header; Java, XML, YAML",summary-hash=6d9b5183]
+[summary="useOriginalBody keeps the original body but the current headers, such as an added application header; Java, XML, YAML",summary-hash=7c29a0d5]
 === Using the original body with onException
 
 The `useOriginalBody` is similar to `useOriginalMessage` as documented above.
@@ -673,23 +685,27 @@ XML::
 +
 [source,xml]
 ----
-<onException useOriginalBody="true">
-    <exception>com.foo.MyOrderException</exception>
-    <handled>
-        <constant>true</constant>
-    </handled>
-    <to uri="jms:queue:order:failed"/>
-</onException>
+<camel>
+    <routeConfiguration>
+        <onException useOriginalBody="true">
+            <exception>com.foo.MyOrderException</exception>
+            <handled>
+                <constant>true</constant>
+            </handled>
+            <to uri="jms:queue:order:failed"/>
+        </onException>
+    </routeConfiguration>
 
-<route>
-    <from uri="jms:queue:order:input"/>
-    <setHeader name="application">
-        <constant>OrderApp</constant>
-    </setHeader>
-    <to uri="bean:validateOrder"/>
-    <to uri="bean:transformOrder"/>
-    <to uri="bean:handleOrder"/>
-</route>
+    <route>
+        <from uri="jms:queue:order:input"/>
+        <setHeader name="application">
+            <constant>OrderApp</constant>
+        </setHeader>
+        <to uri="bean:validateOrder"/>
+        <to uri="bean:transformOrder"/>
+        <to uri="bean:handleOrder"/>
+    </route>
+</camel>
 ----
 
 YAML::

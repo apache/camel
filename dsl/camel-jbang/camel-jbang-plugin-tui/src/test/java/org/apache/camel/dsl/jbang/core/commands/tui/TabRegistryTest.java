@@ -125,13 +125,22 @@ class TabRegistryTest {
         registry.handleTabKey(TabRegistry.TAB_SOURCE);
         assertFalse(registry.isTestsSelected());
 
-        // an opened project: Overview and Source, and Tests once a test ran; a click on its label shows it
-        assertEquals(2, TabRegistry.openedProjectTabLabels(false).length);
-        assertTrue(TabRegistry.openedProjectTabLabels(true)[2].toString().contains("Tests"));
-        registry.selectOpenedProjectTab(2);
+        // an opened project: Overview, Source and Upgrade, and Tests once a test ran; a click on its label shows it
+        assertEquals(3, TabRegistry.openedProjectTabLabels(false).length);
+        assertTrue(TabRegistry.openedProjectTabLabels(false)[2].toString().contains("Upgrade"));
+        assertTrue(TabRegistry.openedProjectTabLabels(true)[3].toString().contains("Tests"));
+        registry.selectOpenedProjectTab(3);
         assertTrue(registry.isTestsSelected());
+        assertTrue(registry.isOpenedProjectMoreTab());
+        assertEquals(3, registry.openedProjectTabIndex());
+        registry.selectOpenedProjectTab(2);
+        assertTrue(registry.isUpgradeSelected());
+        assertTrue(registry.isOpenedProjectMoreTab());
+        assertEquals(2, registry.openedProjectTabIndex());
         registry.selectOpenedProjectTab(1);
         assertEquals(TabRegistry.TAB_SOURCE, registry.selectedTabIndex());
+        assertFalse(registry.isOpenedProjectMoreTab());
+        assertEquals(1, registry.openedProjectTabIndex());
     }
 
     @Test
@@ -245,9 +254,10 @@ class TabRegistryTest {
     void allTabEntriesExposeDigitsIconsAndMoreShortcuts() {
         List<TabRegistry.TabEntry> entries = registry.allTabEntries();
         // the Ollama tab is listed only while a server answers, and this registry has no monitor; the Tests tab once a
-        // Citrus test was run, and none was
-        assertEquals(registry.moreTabs().size() - 2, registry.activeMoreTabs(null).size());
+        // Citrus test was run, and none was, as the Replay tab once messages were replayed
+        assertEquals(registry.moreTabs().size() - 3, registry.activeMoreTabs(null).size());
         assertTrue(registry.activeMoreTabs(null).stream().noneMatch(t -> "Tests".equals(t.name())));
+        assertTrue(registry.activeMoreTabs(null).stream().noneMatch(t -> "Replay".equals(t.name())));
         assertEquals(9 + registry.activeMoreTabs(null).size(), entries.size());
 
         // Primary tabs: digit shortcuts 1-9, moreIndex -1, icon indexed by tabIndex.

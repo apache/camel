@@ -42,7 +42,7 @@ controlbus:command[?options]
 
 Where `command` can be any string to identify which type of command to use.
 
-[summary="The route command (routeId and action) and the language command that evaluates the body; then the tables of options and headers",summary-hash=38bdbb6d]
+[summary="The route command (routeId and action) and the language command that evaluates the body; then the tables of options and headers",summary-hash=b536e846]
 == Commands
 
 [width="100%",cols="10%,90%",options="header",]
@@ -56,12 +56,6 @@ evaluating the message body. If there is any result from the evaluation,
 then the result is put in the message body.
 |===
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Controlling routes with the route command, getting route and context statistics, and the language command with Simple",summary-hash=e3b0c442]
 == Examples
@@ -204,7 +198,7 @@ To get statistics for the entire `CamelContext` you just omit the routeId parame
 String xml = template.requestBody("controlbus:route?action=stats", null, String.class);
 ----
 
-[summary="language command off by default: allowedLanguages on component or endpoint; untrusted-body warning; stop or status a route, stop Camel with async=true",summary-hash=2bbe57a2]
+[summary="language command off by default: allowedLanguages on component or endpoint; untrusted-body warning; stop or status a route, stop Camel with async=true",summary-hash=2f4b24b6]
 === Using Simple language
 
 You can use the xref:languages:simple-language.adoc[Simple] language with the control bus.
@@ -268,3 +262,9 @@ message we sent to the control bus component.
 ====
 You can also use other languages such as xref:languages:groovy-language.adoc[Groovy], etc., when they are listed in the `allowedLanguages` option.
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

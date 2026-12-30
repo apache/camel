@@ -36,7 +36,7 @@ for this component:
 </dependency>
 ----
 
-[summary="accountName and queueName rules per consumer/producer; queue must exist unless createQueue=true; credentialType options; options tables",summary-hash=cea725ce]
+[summary="accountName and queueName rules per consumer/producer; queue must exist unless createQueue=true; credentialType options; options tables",summary-hash=2fc53314]
 == URI Format
 
 [source,text]
@@ -56,12 +56,6 @@ the consumer logs a WARN once and receives no messages until the queue is create
 
 You can append query options to the URI in the following format: `?options=value&option2=value&...`
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 *Required information options:*
 
@@ -727,7 +721,7 @@ YAML::
 ====
 
 
-[summary="Run the integration tests with mvn verify -DaccountName and -DaccessKey on every change or client upgrade",summary-hash=9e02cc52]
+[summary="Run the integration tests with mvn verify -DaccountName and -DaccessKey on every change or client upgrade",summary-hash=dfd3b66c]
 == Important Development Notes
 
 When developing on this component, you will need to obtain your Azure `accessKey` to run the integration tests. In addition to the mocked unit tests,
@@ -740,3 +734,9 @@ mvn verify -DaccountName=myacc -DaccessKey=mykey
 ----
 
 Whereby `accountName` is your Azure account name and `accessKey` is the access key being generated from Azure portal.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

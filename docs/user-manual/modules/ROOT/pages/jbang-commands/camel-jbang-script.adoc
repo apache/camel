@@ -4,15 +4,30 @@
 
 Run Camel integration as shell script for terminal scripting
 
+Guide: xref:camel-jbang-devtools.adoc[Camel CLI - Development Tools]
 
 == Usage
 
 [source,bash]
 ----
-camel script [options]
+camel script [options] <file>
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<file>` _(required)_ | Name of file
+|===
+
+== Examples
+
+[source,bash]
+----
+camel script hello.java
+camel script hello.java --max-messages=10
+----
 
 == Options
 
@@ -29,4 +44,7 @@ camel script [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

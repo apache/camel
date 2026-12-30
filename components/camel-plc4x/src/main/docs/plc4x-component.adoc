@@ -14,7 +14,7 @@
 
 The Camel Component for PLC4X allows you to create routes using the PLC4X API to read from a Programmable Logic Controllers (PLC) device or write to it.
 
-[summary="The plc4x URI takes the driver and query options; the tables of options and headers",summary-hash=2635d5d6]
+[summary="The plc4x URI takes the driver and query options; the tables of options and headers",summary-hash=b2f89b38]
 == URI Format
 
 ------------------------------
@@ -22,13 +22,6 @@ plc4x://driver[?options]
 ------------------------------
 
 You can append query options to the URI in the following format: `?options=value&option2=value&...`.
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Maven dependency camel-plc4x for the pom.xml",summary-hash=39af1baf]
@@ -147,7 +140,7 @@ Without a timeout, for example in a Poll Enrich EIP that sets none, a read that 
 seconds also fails the exchange. With a timeout, nothing is received when the PLC does not answer in time.
 Without `autoReconnect=true`, a connection that cannot be set up when the polling consumer starts fails its start.
 
-[summary="Write with a Map of tag name to a one-entry Map of address and value; PlcInvalidTagException; autoReconnect; YAML S7 example",summary-hash=624ef04c]
+[summary="Write with a Map of tag name to a one-entry Map of address and value; PlcInvalidTagException; autoReconnect; YAML S7 example",summary-hash=2642c75b]
 === Producer
 
 To write data to the PLC, the body of the message must be a `Map<String,Map<String,Object>>`. Its keys are the names of
@@ -171,3 +164,9 @@ The following route writes `21` to the address `%DB1:DINT` under the tag name `t
         - to:
             uri: plc4x:s7://192.168.0.10
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

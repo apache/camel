@@ -41,10 +41,13 @@ import org.apache.camel.dsl.jbang.core.common.Plugin;
  * commands.
  * <p/>
  * A command is a map with {@code name}, {@code description}, {@code hidden}, {@code deprecated}, {@code sourceClass},
- * {@code options} and {@code subcommands}. An option is a map with {@code names} (comma separated),
- * {@code description}, {@code defaultValue}, {@code javaType}, {@code required}, {@code hidden}, {@code deprecated},
- * {@code paramLabel} and {@code completionCandidates}. Descriptions and default values are as written in the
- * annotations, with their placeholders, such as {@code ${camel-version}}.
+ * {@code group} and {@code order} (its place in the help of the CLI, or null), {@code footer} (the lines of the text
+ * after the options, such as the examples), {@code arguments}, {@code options} and {@code subcommands}. An argument is
+ * a map with {@code name}, {@code description}, {@code required} and {@code many} (takes several values). An option is
+ * a map with {@code names} (comma separated), {@code description}, {@code defaultValue}, {@code javaType},
+ * {@code required}, {@code hidden}, {@code deprecated}, {@code paramLabel} and {@code completionCandidates}.
+ * Descriptions and default values are as written in the annotations, with their placeholders, such as
+ * {@code ${camel-version}}.
  */
 public final class CommandMetadata {
 
@@ -99,12 +102,41 @@ public final class CommandMetadata {
         answer.put("hidden", false);
         answer.put("deprecated", command.getClass().isAnnotationPresent(Deprecated.class));
         answer.put("sourceClass", command.getClass().getCanonicalName());
+        answer.put("group", tree.getHelpGroup());
+        answer.put("order", tree.getHelpGroup() != null ? tree.getHelpOrder() : null);
+        answer.put("footer", annotation != null ? List.of(annotation.footer()) : List.of());
+        List<Map<String, Object>> arguments = new ArrayList<>();
+        for (ProcessedOption argument : processed.getArgumentOptions()) {
+            arguments.add(argument(argument, false));
+        }
+        if (processed.getArguments() != null) {
+            arguments.add(argument(processed.getArguments(), true));
+        }
+        answer.put("arguments", arguments);
         List<Map<String, Object>> options = new ArrayList<>();
         for (ProcessedOption option : processed.getOptions()) {
             options.add(option(command, option));
         }
         answer.put("options", options);
         answer.put("subcommands", commands(tree));
+        return answer;
+    }
+
+    private static Map<String, Object> argument(ProcessedOption argument, boolean many) {
+        Map<String, Object> answer = new LinkedHashMap<>();
+        // the label as in the help, without its brackets
+        String name = argument.getDisplayLabel();
+        if (name.startsWith("<") && name.endsWith(">")) {
+            name = name.substring(1, name.length() - 1);
+        }
+        answer.put("name", name);
+        answer.put("description", argument.description() != null ? argument.description() : "");
+        answer.put("required", argument.isRequired());
+        answer.put("many", many);
+        List<String> candidates = completionCandidates(argument);
+        if (!candidates.isEmpty()) {
+            answer.put("completionCandidates", candidates);
+        }
         return answer;
     }
 
@@ -128,18 +160,26 @@ public final class CommandMetadata {
                 ? o.argument()
                 : option.getArgument();
         answer.put("paramLabel", label == null || label.isEmpty() ? null : label);
-        if (description.contains("${COMPLETION-CANDIDATES}")) {
-            List<String> candidates = new ArrayList<>();
+        List<String> candidates = completionCandidates(option);
+        if (!candidates.isEmpty()) {
+            answer.put("completionCandidates", candidates);
+        }
+        return answer;
+    }
+
+    /**
+     * The values for a description that lists them, else empty.
+     */
+    private static List<String> completionCandidates(ProcessedOption option) {
+        List<String> candidates = new ArrayList<>();
+        if (option.description() != null && option.description().contains("${COMPLETION-CANDIDATES}")) {
             if (option.completer() instanceof Iterable<?> iterable) {
                 iterable.forEach(c -> candidates.add(String.valueOf(c)));
             } else if (option.hasAllowedValues()) {
                 candidates.addAll(option.getAllowedValues());
             }
-            if (!candidates.isEmpty()) {
-                answer.put("completionCandidates", candidates);
-            }
         }
-        return answer;
+        return candidates;
     }
 
     /**

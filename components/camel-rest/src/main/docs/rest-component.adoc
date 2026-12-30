@@ -18,19 +18,12 @@ Rest DSL and plugin to other Camel components as the REST transport.
 
 The REST component can also be used as a client (producer) to call REST services.
 
-[summary="The rest:method:path[:uriTemplate] URI; the tables of component and endpoint options and headers",summary-hash=032f06cb]
+[summary="The rest:method:path[:uriTemplate] URI; the tables of component and endpoint options and headers",summary-hash=9719b618]
 == URI format
 
 ----
 rest://method:path[:uriTemplate]?[options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Consumer transports: netty-http, jetty, servlet, undertow, platform-http; producers: http, netty-http, undertow, vertx-http",summary-hash=ca36eda9]
 == Supported REST components
@@ -454,7 +447,7 @@ For example, if the REST service returns a JSON payload that binds to `com.foo.M
 IMPORTANT: You must configure `outType` option if you want POJO binding to happen for the response messages received from calling the REST service.
 
 
-[summary="Pointers to the Rest DSL page and the camel-example-servlet-rest-tomcat example with Servlet transport",summary-hash=8958cc04]
+[summary="Pointers to the Rest DSL page and the camel-example-servlet-rest-tomcat example with Servlet transport",summary-hash=230ddea5]
 === More examples
 
 See Rest DSL, which offers more examples and how you
@@ -465,3 +458,9 @@ Camel distribution, that demonstrates how to use the
 Rest DSL with Servlet as
 transport that can be deployed on Apache Tomcat, or similar web
 containers.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

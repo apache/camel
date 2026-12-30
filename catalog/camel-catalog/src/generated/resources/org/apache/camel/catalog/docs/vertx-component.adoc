@@ -32,19 +32,13 @@ for this component:
 </dependency>
 ----
 
-[summary="The vertx URI names the event bus address; the tables of options and headers",summary-hash=f59901ff]
+[summary="The vertx URI names the event bus address; the tables of options and headers",summary-hash=320616dc]
 == URI format
 
 ----
 vertx:address[?options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Send, publish with pubSub (InOnly only) and InOut request-reply on the event bus; no type conversion, streams as Buffer, codecs, null body; YAML",summary-hash=1e71ba09]
 == Usage
@@ -115,7 +109,7 @@ replies with a `Buffer` again. Any other body needs a codec too: when the reply 
 that is not `Serializable`, the consumer logs the error and the sender gets a failure reply (a `ReplyException` with
 failure code 500) instead of waiting until its reply timeout.
 
-[summary="Java-only: set an existing Vertx instance on VertxComponent with setVertx and add the component to the CamelContext",summary-hash=02cca848]
+[summary="Java-only: set an existing Vertx instance on VertxComponent with setVertx and add the component to the CamelContext",summary-hash=8ff026ac]
 == Connecting to the existing Vert.x instance
 
 If you would like to connect to the Vert.x instance already existing in
@@ -129,3 +123,9 @@ VertxComponent vertxComponent = new VertxComponent();
 vertxComponent.setVertx(vertx);
 camelContext.addComponent("vertx", vertxComponent);
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

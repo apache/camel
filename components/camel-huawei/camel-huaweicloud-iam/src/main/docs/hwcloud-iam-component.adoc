@@ -28,19 +28,12 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
-[summary="hwcloud-iam:operation URI; the tables of component options, endpoint options and headers",summary-hash=2e8432ba]
+[summary="hwcloud-iam:operation URI; the tables of component options, endpoint options and headers",summary-hash=a190c25c]
 == URI Format
 
 ----
 hwcloud-iam:operation[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="Exchange properties, supported IAM operations, update options in the body, result JSON and the ServiceKeys bean",summary-hash=e3b0c442]
 == Usage
@@ -198,7 +191,7 @@ The operations set the exchange body to the JSON of their result, as text: the a
 {"domain_id":"1234","name":"user","email":"user@email.com","pwd_status":true}
 ----
 
-[summary="Keep accessKey and secretKey out of the URI in a ServiceKeys bean referenced with serviceKeys=#bean; Java, XML and YAML",summary-hash=c86551dc]
+[summary="Keep accessKey and secretKey out of the URI in a ServiceKeys bean referenced with serviceKeys=#bean; Java, XML and YAML",summary-hash=44aacce0]
 === Using ServiceKey Configuration Bean
 
 Access key and secret keys are required to authenticate against cloud IAM service. You can avoid having them being exposed
@@ -271,3 +264,9 @@ YAML::
               serviceKeys: "#myServiceKeyConfig"
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

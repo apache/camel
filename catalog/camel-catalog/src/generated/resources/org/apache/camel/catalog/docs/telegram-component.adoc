@@ -43,19 +43,12 @@ for this component:
 </dependency>
 ----
 
-[summary="The telegram:type URI, e.g. telegram:bots with authorizationToken; the tables of options and headers",summary-hash=ea661b68]
+[summary="The telegram:type URI, e.g. telegram:bots with authorizationToken; the tables of options and headers",summary-hash=efa4d8a4]
 == URI format
 
 ----
 telegram:type[?options]
 ----
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Producer, consumer and reactive chatbot mode; JSON transformer, finding the chat ID, custom keyboards, webhook mode",summary-hash=18d338fb]
@@ -486,7 +479,7 @@ from("telegram:bots?authorizationToken=123456789:insertYourAuthorizationTokenHer
 ----
 
 
-[summary="webhook:telegram URI with camel-webhook and netty-http; webhook-external-url; webhookSecretToken, X-Telegram-Bot-Api-Secret-Token 403, webhookPath",summary-hash=9742bf47]
+[summary="webhook:telegram URI with camel-webhook and netty-http; webhook-external-url; webhookSecretToken, X-Telegram-Bot-Api-Secret-Token 403, webhookPath",summary-hash=0d2b1e8a]
 === Webhook Mode
 
 The Telegram component supports usage in the *webhook mode* using the *camel-webhook* component.
@@ -561,3 +554,9 @@ changes the path. When the webhook is registered outside Camel, set the path wit
 
 Setting `webhookSecretTokenEnabled=false` registers the webhook without a secret token, and accepts webhook requests
 without verifying them, as earlier versions did.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

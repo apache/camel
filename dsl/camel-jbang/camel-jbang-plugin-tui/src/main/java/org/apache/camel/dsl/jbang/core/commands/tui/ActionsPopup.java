@@ -54,6 +54,7 @@ class ActionsPopup {
         GOTO_TAB,
         SWITCH_INTEGRATION,
         SEND_MESSAGE,
+        REPLAY_MESSAGES,
         RUN_EXAMPLE,
         BROWSE_RECIPES,
         OPEN_PROJECT,
@@ -135,6 +136,7 @@ class ActionsPopup {
     private final DoctorPopup doctorPopup = new DoctorPopup();
     private final FolderBrowser sendFileBrowser = new FolderBrowser();
     private final SendMessagePopup sendMessagePopup = new SendMessagePopup();
+    private final ReplayForm replayForm = new ReplayForm();
     private final StopAllPopup stopAllPopup;
     private final CaptionOverlay captionOverlay;
 
@@ -188,6 +190,8 @@ class ActionsPopup {
         // a Citrus test says when it starts and ends, and the integration it starts is selected once it is up
         ctx.citrusTestRuns.setNotifier(this::setNotification);
         ctx.citrusTestRuns.setAutoSelect(launchManager::autoSelect);
+        ctx.messageReplays.setNotifier(this::setNotification);
+        ctx.changeReplay = this::openReplay;
         ctx.onProjectOpened = docViewerPopup::closeFailureLog;
         docViewerPopup.setContext(ctx);
         folderInputPopup.setContext(ctx);
@@ -310,8 +314,8 @@ class ActionsPopup {
         flat.add(Action.GOTO_TAB);
         flat.add(Action.SWITCH_INTEGRATION);
         flat.add(null);
-        flat.addAll(List.of(Action.SEND_MESSAGE, Action.RUN_EXAMPLE, Action.BROWSE_RECIPES, Action.OPEN_PROJECT,
-                Action.RUN_INFRA, Action.BROWSE_FILES));
+        flat.addAll(List.of(Action.SEND_MESSAGE, Action.REPLAY_MESSAGES, Action.RUN_EXAMPLE, Action.BROWSE_RECIPES,
+                Action.OPEN_PROJECT, Action.RUN_INFRA, Action.BROWSE_FILES));
         flat.add(null);
         flat.addAll(List.of(Action.DOCTOR, Action.RESET_STATS, Action.SCREEN_SUBMENU, Action.SETTINGS));
         flat.add(null);
@@ -388,7 +392,8 @@ class ActionsPopup {
                 || optionsViewerPopup.isVisible()
                 || infraBrowserPopup.isVisible()
                 || mcpLogPopup.isVisible() || aiLogPopup.isVisible() || doctorPopup.isVisible()
-                || sendMessagePopup.isVisible() || stopAllPopup.isVisible() || captionOverlay.isInlineMode();
+                || sendMessagePopup.isVisible() || replayForm.isVisible() || stopAllPopup.isVisible()
+                || captionOverlay.isInlineMode();
     }
 
     SelectionContext getSelectionContext() {
@@ -458,6 +463,7 @@ class ActionsPopup {
         labels.add("Switch Integration (F3)");
         labels.add("───");
         labels.add("Send Message");
+        labels.add("Replay Messages...");
         labels.add("Run an Example...");
         labels.add("Browse Recipes...");
         labels.add("Open Project...");
@@ -502,6 +508,7 @@ class ActionsPopup {
         aiLogPopup.close();
         doctorPopup.close();
         sendMessagePopup.close();
+        replayForm.close();
         stopAllPopup.close();
         captionOverlay.close();
     }
@@ -517,6 +524,8 @@ class ActionsPopup {
     void handlePaste(String text) {
         if (sendMessagePopup.isVisible()) {
             sendMessagePopup.handlePaste(text);
+        } else if (replayForm.isVisible()) {
+            replayForm.handlePaste(text);
         }
     }
 
@@ -540,6 +549,16 @@ class ActionsPopup {
                 sendMessagePopup.doSend(ctx, ctx.backgroundExecutor);
             } else {
                 sendMessagePopup.handleKeyEvent(ke);
+            }
+            return true;
+        }
+        if (replayForm.isVisible()) {
+            MessageReplays.Request request = replayForm.handleKeyEvent(ke);
+            if (request != null) {
+                ctx.messageReplays.run(request, replayForm.messages());
+                if (ctx.showReplay != null) {
+                    ctx.showReplay.run();
+                }
             }
             return true;
         }
@@ -789,6 +808,11 @@ class ActionsPopup {
                     showActionsMenu = false;
                     openSendMessage();
                 }
+            } else if (action == Action.REPLAY_MESSAGES) {
+                if (ctx != null && ctx.selectedPid != null && !ctx.isInfraSelected()) {
+                    showActionsMenu = false;
+                    openReplay(null);
+                }
             } else if (action == Action.RESET_STATS) {
                 showActionsMenu = false;
                 if (resetStatsAction != null) {
@@ -858,6 +882,9 @@ class ActionsPopup {
         }
         if (folderInputPopup.isVisible()) {
             return folderInputPopup.handleMouseEvent(me);
+        }
+        if (replayForm.isVisible()) {
+            return replayForm.handleMouseEvent(me);
         }
         // Other sub-popups (forms, viewers) stay modal: consume the event without acting on it.
         return true;
@@ -948,6 +975,9 @@ class ActionsPopup {
         if (sendMessagePopup.isVisible()) {
             sendMessagePopup.render(frame, area);
         }
+        if (replayForm.isVisible()) {
+            replayForm.render(frame, area);
+        }
         if (captionOverlay.isInlineMode()) {
             captionOverlay.render(frame, area);
         }
@@ -956,6 +986,10 @@ class ActionsPopup {
     void renderFooter(List<Span> spans) {
         if (sendMessagePopup.isVisible()) {
             sendMessagePopup.renderFooter(spans);
+            return;
+        }
+        if (replayForm.isVisible()) {
+            replayForm.renderFooter(spans);
             return;
         }
         if (captionOverlay.isInlineMode()) {
@@ -1071,6 +1105,9 @@ class ActionsPopup {
         items.add(hasSelection
                 ? ListItem.from(TuiIcons.menuItem(TuiIcons.MESSAGE, "Send Message"))
                 : ListItem.from(TuiIcons.menuItem(TuiIcons.MESSAGE, "Send Message")).style(Style.EMPTY.dim()));
+        items.add(hasSelection
+                ? ListItem.from(TuiIcons.menuItem(TuiIcons.TAB_REPLAY, "Replay Messages..."))
+                : ListItem.from(TuiIcons.menuItem(TuiIcons.TAB_REPLAY, "Replay Messages...")).style(Style.EMPTY.dim()));
         items.add(ListItem.from(TuiIcons.menuItem(TuiIcons.CAMEL, "Run an Example...")));
         items.add(ListItem.from(TuiIcons.menuItem(TuiIcons.README, "Browse Recipes...")));
         items.add(ListItem.from(TuiIcons.menuItem(TuiIcons.FOLDER_OPEN, "Open Project...")));
@@ -1294,6 +1331,29 @@ class ActionsPopup {
         preSelectedRouteId = null;
     }
 
+    /**
+     * Opens the form of a replay: for the selected integration, or with what was replayed, for the integration it was
+     * replayed to, which has another pid when it was started again.
+     */
+    private void openReplay(MessageReplays.Request replayed) {
+        IntegrationInfo info = replayed == null ? findIntegration(ctx.selectedPid) : findIntegration(replayed.pid());
+        if (info == null && replayed != null) {
+            info = integrations.get().stream()
+                    .filter(i -> !i.vanishing && replayed.name().equals(i.name)).findFirst().orElse(null);
+        }
+        if (info == null || info.routes.isEmpty()) {
+            setNotification(info == null && replayed != null ? replayed.name() + " is not running" : "No routes available",
+                    true);
+            return;
+        }
+        if (replayed == null) {
+            replayForm.open(info, preSelectedRouteId);
+        } else {
+            replayForm.open(info, replayed);
+        }
+        preSelectedRouteId = null;
+    }
+
     private IntegrationInfo findIntegration(String pid) {
         for (IntegrationInfo i : integrations.get()) {
             if (pid.equals(i.pid)) {
@@ -1512,6 +1572,7 @@ class ActionsPopup {
             case "go to" -> Action.GOTO_TAB;
             case "switch integration" -> Action.SWITCH_INTEGRATION;
             case "send message" -> Action.SEND_MESSAGE;
+            case "replay messages" -> Action.REPLAY_MESSAGES;
             case "run an example", "run example" -> Action.RUN_EXAMPLE;
             case "browse recipes", "browse pattern recipes" -> Action.BROWSE_RECIPES;
             case "open project" -> Action.OPEN_PROJECT;
@@ -1610,6 +1671,12 @@ class ActionsPopup {
                     return false;
                 }
                 openSendMessage();
+            }
+            case REPLAY_MESSAGES -> {
+                if (ctx == null || ctx.selectedPid == null || ctx.isInfraSelected()) {
+                    return false;
+                }
+                openReplay(null);
             }
             case BROWSE_FILES -> {
                 if (ctx == null || ctx.selectedPid == null || ctx.isInfraSelected() || browseFilesAction == null) {

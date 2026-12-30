@@ -8,19 +8,7 @@
 |util.valueAsString(value.defaultValue) \
 |util.javaSimpleName(value.javaType)
 include::jsonpath$example$json/{shortname}.json[query='$.component',formats='name,scheme,pascalcasescheme=util.pascalCase(scheme),syntax,apiSyntax', requires={requires}]
-include::jsonpathcount$example$json/{shortname}.json[queries='pathparametercount=nodes$.properties[?(@.kind=="path")],queryparametercount=nodes$.properties[?(@.kind=="parameter")],apicount=nodes$.apis.*']
-
-== Component Options
-
-The {doctitle} component supports the following options which are listed below.
-
-[{tablespec}]
-|===
-| Name | Description | Default | Type
-|===
-
-jsonpathTable::example$json/{shortname}.json['nodes$.componentProperties.*','{component-option-name}{last-cell-formats}',{requires}]
-
+include::jsonpathcount$example$json/{shortname}.json[queries='componentoptioncount=nodes$.componentProperties.*,pathparametercount=nodes$.properties[?(@.kind=="path")],queryparametercount=nodes$.properties[?(@.kind=="parameter")],apicount=nodes$.apis.*']
 
 // endpoint options: START
 == Endpoint Options
@@ -65,6 +53,22 @@ ifeval::[{queryparametercount} != 0]
 
 jsonpathTable::example$json/{shortname}.json['nodes$.properties[?(@.kind=="parameter")]','{endpoint-query-option-name}{last-cell-formats}',{requires}]
 endif::[]
+
+== Component Options
+
+These options are set once, on the component, and are the defaults of all its endpoints. You often need none of them.
+In `application.properties` the name of an option starts with `camel.component.{shortname}.`
+
+.All {componentoptioncount} component options
+[%collapsible]
+=====
+[{tablespec}]
+|===
+| Name | Description | Default | Type
+|===
+
+jsonpathTable::example$json/{shortname}.json['nodes$.componentProperties.*','{component-option-name}{last-cell-formats}',{requires}]
+=====
 
 ifeval::[{apicount} != 0]
 

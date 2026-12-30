@@ -4,6 +4,7 @@
 
 Check if there are dirty files from previous Camel runs that did not terminate gracefully
 
+Guide: xref:camel-jbang-configuration.adoc[Camel CLI - Configuration]
 
 == Usage
 
@@ -12,7 +13,13 @@ Check if there are dirty files from previous Camel runs that did not terminate g
 camel dirty [options]
 ----
 
+== Examples
 
+[source,bash]
+----
+camel dirty
+camel dirty --clean
+----
 
 == Options
 
@@ -23,4 +30,7 @@ camel dirty [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

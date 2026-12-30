@@ -249,6 +249,11 @@ final class ExternalCalls {
         return answer.isEmpty() ? null : answer;
     }
 
+    /** Whether the component is one of an external system, or runs a program. */
+    boolean isExternal(String scheme) {
+        return isRemote(scheme) || RUNS_PROGRAMS.contains(scheme);
+    }
+
     private boolean isRemote(String scheme) {
         if (RUNS_PROGRAMS.contains(scheme)) {
             return true;

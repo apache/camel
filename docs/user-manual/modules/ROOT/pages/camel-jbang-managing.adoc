@@ -1185,11 +1185,11 @@ and edit the files before you commit them.
 
 A chaos experiment sends such a folder with `--body=file:<folder>` (see xref:next@components:others:chaos.adoc[Chaos]).
 
-[summary="camel trace --save --with-reply records answers; camel cmd replay sends the messages again and compares: --ignore JSON paths, stubs or --allow-remote, exit codes",summary-hash=270cf8a0]
+[summary="camel trace --save --with-reply records answers; camel cmd replay sends the messages again and compares: --ignore JSON paths, stubs or --allow-remote, exit codes",summary-hash=91866432]
 === Replaying recorded messages and comparing the answers
 
-Record what a route answers today, change the route, and check that it still answers the same. This also compares an
-application that you migrated with the behavior you recorded before.
+Record what a route answers today, change the route, and check that it still answers the same, and still sends the same
+to other systems. This also compares an application that you migrated with the behavior you recorded before.
 
 First record the messages with their answers. `--with-reply` saves what the route answered next to each message:
 `001.reply.json` has the body and `001.reply.properties` the headers. When the route failed, `001.reply.properties` has
@@ -1220,14 +1220,16 @@ camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/creat
 2 of 3 the same
 ----
 
-The command exits with `1` when an answer is different, and with `2` when it refuses to replay, so a build can use it.
+The command exits with `1` when a message is different, and with `2` when it refuses to replay, so a build can use it.
+The xref:camel-jbang-tui-observe.adoc#_replay[Replay tab] of the Camel TUI does the same with the report on the screen.
 `--json` prints the outcome as JSON.
 
 * JSON is compared by its structure, so the order of the keys and the whitespace do not matter. Any other body is
 compared as text.
-* `--ignore` leaves out the values in a JSON answer that are different each time, such as a time or a generated id. A
-`*` stands for any key or index.
-* Of the headers, only `Content-Type` and the HTTP status code (`CamelHttpResponseCode`) are compared, when they were
+* `--ignore` leaves out what is different each time, such as a time or a generated id. `/lines/*/id` is a value in JSON,
+where a `*` stands for any key or index. `header:orderTime` is a header.
+* What the route sends to external systems is compared as well (see <<Comparing what a route sends>>).
+* Of the headers of an answer, only `Content-Type` and the HTTP status code (`CamelHttpResponseCode`) are compared, when they were
 recorded.
 * When every message was skipped, such as when no answer was recorded, the command exits with `1` as well.
 
@@ -1346,7 +1348,7 @@ message from the queue or to move the file.
 * Exchange properties, such as `CamelBatchIndex`, are not recorded.
 * The integration must run with Camel 4.25 or newer. An older one gets the text of the message only.
 
-[summary="001.calls.json has the answers of SQL, HTTP, Kafka calls and the time they took; stubs play them back on camel cmd replay; --delay; limits",summary-hash=4caaf1a2]
+[summary="001.calls.json has the answers of SQL, HTTP, Kafka calls and the time they took; stubs play them back on camel cmd replay; --delay; limits",summary-hash=46762632]
 === Replaying the answers of external systems
 
 A route often needs what another system answers, such as a customer from a database. `--with-reply` therefore also saves
@@ -1392,13 +1394,11 @@ which shows how the route copes with it.
 The route can have changed since the recording:
 
 * A stub gives the answer that was recorded for the same endpoint and the same message. When the route now sends something
-else to that endpoint, it gets the recorded answer, and the command tells that something else was sent.
-* When the route calls an endpoint that has no recorded answer, the message is reported as different:
+else to that endpoint, it still gets the recorded answer.
+* When the route calls an endpoint that was not recorded, the stub has no answer, and the route goes on with the message
+that it sent.
 
-[source,bash]
-----
-001  different (called sql://select%20*%20from%20address, which has no recorded answer)
-----
+The command reports both as different (see <<Comparing what a route sends>>).
 
 You can edit the file, or write it yourself, for example to see what the route does when a system fails.
 
@@ -1415,6 +1415,72 @@ nearest class that it extends. When the message is then different, the command l
 * Calls at the same time, with the same endpoint and the same message, can get the answer of each other.
 * Only passwords in an endpoint are hidden, and with `--mask` sensitive headers. The answers are real data of your
 systems: do not commit them.
+
+[summary="camel cmd replay compares the calls of a route to external systems: body, headers the route set, calls that are new or gone; --ignore=header:name or calls",summary-hash=16d8d07e]
+=== Comparing what a route sends
+
+Many routes give no answer that tells much: they end by sending to a queue, or with an insert into a database. The
+command therefore also compares what the route sends to external systems with the calls that were recorded:
+
+[source,bash]
+----
+camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/sentAt,header:orderTime
+001  same
+002  different
+     sent to kafka://shipping: body /country
+       recorded  "DK"
+       now       (none)
+     sent to kafka://shipping: header priority
+       recorded  high
+       now       low
+     now calls http://payments/charge, which was not recorded
+     no longer calls sql://insert into audit (id) values (:#id)
+1 of 2 the same
+----
+
+* The body is compared as the body of an answer is.
+* Of the headers, those that the route sets, changes or removes are compared. A header that came with the message, such as
+the `Host` of an HTTP request, is not.
+* `--ignore` works for these messages too. `--ignore=calls` compares the answers only. A call that was not recorded is
+then still reported, as the route got no answer for it.
+* With `--allow-remote` the real systems are called and give their own answers. What the route sends to them is compared
+in the same way.
+
+With `--json` a script or an AI agent gets all of it, with the values in full:
+
+[source,json]
+----
+{
+  "route": "orders", "messages": 2, "same": 1, "different": 1, "skipped": 0,
+  "results": [
+    { "message": "001", "status": "same" },
+    {
+      "message": "002",
+      "status": "different",
+      "differences": [
+        { "where": "body /total", "recorded": "120.50", "now": "99.00" },
+        { "call": "kafka://shipping", "where": "header priority", "recorded": "high", "now": "low" }
+      ],
+      "calls": [
+        { "endpoint": "http://payments/charge", "change": "new" },
+        { "endpoint": "sql://insert%20into%20audit%20(id)%20values%20(:%23id)", "change": "gone" }
+      ]
+    }
+  ]
+}
+----
+
+A difference with a `call` is in what the route sent to that endpoint, and one without is in the answer of the route.
+The `change` of a call is `new`, `gone`, `more` or `less` than recorded.
+
+The limits are:
+
+* When a part of the endpoint is different each time, such as an id in the address of a `toD`, the call is reported as
+new, and the recorded one as gone.
+* A value that is different each time in a body that is not JSON cannot be left out.
+* Calls to the same endpoint are matched by what is sent. When the route sends something else in many of them, such as
+in a `split`, a call can be compared with the recorded one of another item.
+* The order of the calls is not compared.
 
 [summary="camel cmd span lists OpenTelemetry spans; --filter by trace, route, component or exchange; --trace waterfall; --flat",summary-hash=7300abc0]
 === OpenTelemetry spans

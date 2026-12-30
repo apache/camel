@@ -4,14 +4,14 @@
 
 Evaluate Camel expressions and scripts
 
+Guide: xref:camel-jbang-transforming.adoc[Camel CLI - Data Transformation]
 
 == Usage
 
 [source,bash]
 ----
-camel eval [options]
+camel eval <subcommand>
 ----
-
 
 == Subcommands
 
@@ -21,8 +21,6 @@ camel eval [options]
 | xref:jbang-commands/camel-jbang-eval-expression.adoc[expression] | Evaluates Camel expression
 |===
 
-
-
 == Options
 
 [cols="2,5,1,2",options="header"]
@@ -31,4 +29,7 @@ camel eval [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

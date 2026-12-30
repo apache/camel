@@ -26,7 +26,7 @@ both as a source of messages and as a way to assert that the data set is receive
 
 Camel will use the xref:log-component.adoc[throughput logger] when sending the dataset.
 
-[summary="dataset:name looks up a DataSet bean in the Registry; DataSetSupport base class, SimpleDataSet, ListDataSet and FileDataSet; options tables",summary-hash=4d5a47e9]
+[summary="dataset:name looks up a DataSet bean in the Registry; DataSetSupport base class, SimpleDataSet, ListDataSet and FileDataSet; options tables",summary-hash=e5d21893]
 == URI format
 
 ----
@@ -46,12 +46,6 @@ some implementations that can be used for testing:
 and `org.apache.camel.component.dataset.FileDataSet`, all of which
 extend `DataSetSupport`.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The DataSet implementations and their properties: DataSetSupport, SimpleDataSet, ListDataSet, FileDataSet; registering a DataSet bean",summary-hash=e3b0c442]
 == Usage
@@ -163,7 +157,7 @@ the bodies from a file.
 the file into multiple payloads.
 |===
 
-[summary="Send a dataset to a queue and consume it back into dataset:foo to check no message is lost; Java, XML and YAML",summary-hash=e8a01491]
+[summary="Send a dataset to a queue and consume it back into dataset:foo to check no message is lost; Java, XML and YAML",summary-hash=eb61a8c5]
 == Example
 
 For example, to test that a set of messages are sent to a queue and then
@@ -225,3 +219,9 @@ The above would look in the Registry to find the
 Then you create a `DataSet` implementation, such as using the
 `SimpleDataSet` as described below, configuring things like how big the
 data set is and what the messages look like etc.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -29,7 +29,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="pgevent://host:port/database/channel or with the datasource option; default port 5432 and host localhost; tables of options and headers",summary-hash=f8026f07]
+[summary="pgevent://host:port/database/channel or with the datasource option; default port 5432 and host localhost; tables of options and headers",summary-hash=1549c279]
 == URI format
 
 The pgevent component uses the following two styles of endpoint URI
@@ -43,12 +43,6 @@ pgevent:///database/channel?datasource=#myDataSource[&parameters]
 The port can be left out (`pgevent://host/database/channel`) and is then 5432.
 With only the database and the channel (`pgevent:database/channel`), the host is localhost and the port 5432.
 With the `datasource` option, the connection comes from the data source, and the host and port are not used.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="LISTEN and NOTIFY routes, and a common problem connecting through a DataSource",summary-hash=e3b0c442]
 == Usage
@@ -90,8 +84,14 @@ The producer sends the message body as the payload of a notification on the chan
 [summary="Known connection problem: the PostgreSQL JDBC driver does not work with a DataSource, use pgjdbc-ng",summary-hash=e3b0c442]
 === Common problems
 
-[summary="The PostgreSQL driver (jdbc:postgresql:) does not work with a DataSource; use the pgjdbc-ng driver (jdbc:pgsql:) instead",summary-hash=2eef93c0]
+[summary="The PostgreSQL driver (jdbc:postgresql:) does not work with a DataSource; use the pgjdbc-ng driver (jdbc:pgsql:) instead",summary-hash=1ac9de0b]
 ==== Unable to connect to PostgreSQL database using DataSource
 Using the driver provided by PostgreSQL itself (`jdbc:postgresql:/...`) when using a DataSource to connect to a PostgreSQL database does not work.
 
 Please use the pgjdbc-ng driver (`jdbc:pgsql:/...`) instead.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

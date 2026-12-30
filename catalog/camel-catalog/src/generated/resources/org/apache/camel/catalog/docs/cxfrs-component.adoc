@@ -26,7 +26,7 @@ for this component:
 </dependency>
 ----
 
-[summary="cxfrs://address or cxfrs:bean:rsEndpoint, with options such as resourceClasses; the tables of options and headers; Spring configuration",summary-hash=f2289d61]
+[summary="cxfrs://address or cxfrs:bean:rsEndpoint, with options such as resourceClasses; the tables of options and headers; Spring configuration",summary-hash=6af4ea29]
 == URI format
 
 ----
@@ -48,12 +48,6 @@ For either style above, you can append options to the URI as follows:
 cxfrs:bean:cxfEndpoint?resourceClasses=org.apache.camel.rs.Example
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 You can also configure the CXF REST endpoint through the spring
 configuration.
@@ -628,7 +622,7 @@ Bind it in the registry, for example as `timeoutConfigurer`, and refer to it fro
 The same `HTTPClientPolicy` controls chunking (`setAllowChunking`, `setChunkingThreshold`). For HTTPS, set the
 `sslContextParameters` and `hostnameVerifier` options of the endpoint.
 
-[summary="Spring Boot serves cxfrs:/api under cxf.path; Camel Main a full URL and a Jetty or Undertow transport; TLS via server.ssl.* or tlsServerParameters",summary-hash=a51f194e]
+[summary="Spring Boot serves cxfrs:/api under cxf.path; Camel Main a full URL and a Jetty or Undertow transport; TLS via server.ssl.* or tlsServerParameters",summary-hash=181e5a25]
 === The address of the consumer
 
 The `cxfrs` consumer needs an HTTP server, and its address depends on where it runs:
@@ -646,3 +640,9 @@ xref:cxf-component.adoc[CXF component] page. The `sslContextParameters` and `hos
 producer only. The consumer does not use them, and logs a warning when they are set on its endpoint.
 
 The xref:others:cxf-platform-http.adoc[CXF Platform HTTP] module serves only `cxf` (SOAP) consumers, not `cxfrs`.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -18,12 +18,6 @@ The Kubernetes CronJob component is one of xref:kubernetes-summary.adoc[Kubernet
 provides a producer to execute kubernetes CronJob operations.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [summary="listCronJob, listCronJobByLabels, getCronJob, createCronJob, updateCronJob and deleteCronJob",summary-hash=6f21384f]
 == Supported producer operation
 
@@ -34,7 +28,7 @@ include::partial$component-endpoint-headers.adoc[]
 - `updateCronJob`
 - `deleteCronJob`
 
-[summary="YAML timer route running listCronJob every minute with a kubernetesClient bean, logging the number of cron jobs",summary-hash=b4ed9f9e]
+[summary="YAML timer route running listCronJob every minute with a kubernetesClient bean, logging the number of cron jobs",summary-hash=828d1244]
 == Example
 
 The following route lists the cron jobs of the cluster every minute.
@@ -56,3 +50,9 @@ The `kubernetesClient` bean is the client of the cluster, as in the other Kubern
         - log:
             message: "The cluster has ${body.size()} cron jobs"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

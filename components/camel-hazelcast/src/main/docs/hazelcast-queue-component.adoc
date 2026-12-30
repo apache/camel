@@ -17,13 +17,6 @@
 The http://www.hazelcast.com/[Hazelcast] Queue component is one of Camel Hazelcast Components which allows you to access Hazelcast distributed queue.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
 [summary="The 12 producer operations: add, put, poll, peek, offer, removevalue, remainingCapacity, removeAll, removeIf, drainTo, take, retainAll",summary-hash=1f66d9e3]
 == Queue producer – to(“hazelcast-queue:foo”)
 
@@ -565,7 +558,7 @@ YAML::
 ----
 ====
 
-[summary="queueConsumerMode=Poll returns the head of the queue or null; Listen mode with CamelHazelcastListenerAction added or removed; Java, XML, YAML",summary-hash=a34d7f97]
+[summary="queueConsumerMode=Poll returns the head of the queue or null; Listen mode with CamelHazelcastListenerAction added or removed; Java, XML, YAML",summary-hash=da78366e]
 == Queue consumer – from(“hazelcast-queue:foo”)
 
 The queue consumer provides two different modes:
@@ -695,3 +688,9 @@ YAML::
                     message: "fail!"
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

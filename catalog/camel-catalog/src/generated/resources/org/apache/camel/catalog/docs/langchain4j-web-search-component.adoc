@@ -29,7 +29,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 ----
 
 
-[summary="langchain4j-web-search:searchId, any string identifying the endpoint; tables of options and headers",summary-hash=c563b11a]
+[summary="langchain4j-web-search:searchId, any string identifying the endpoint; tables of options and headers",summary-hash=79bb592e]
 == URI format
 
 ----
@@ -37,13 +37,6 @@ langchain4j-web-search:searchId[?options]
 ----
 
 Where *searchId* can be any string to uniquely identify the endpoint
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Using the component: picking a web search engine, maxResults, resultType kinds and a WebSearchRequest bean",summary-hash=e3b0c442]
@@ -160,7 +153,7 @@ When `resultType` = SNIPPET, you will get a single or list (depending on `maxRes
 
 When `resultType` = LANGCHAIN4J_WEB_SEARCH_ORGANIC_RESULT, you will get a single or list (depending on `maxResults` value) of Objects of type `WebSearchOrganicResult` containing all the response created under the hood by Langchain4j Web Search.
 
-[summary="A WebSearchRequest bean set with the webSearchRequest option overrides body and parameters; not autowired; Java, XML, YAML",summary-hash=0eeb9f32]
+[summary="A WebSearchRequest bean set with the webSearchRequest option overrides body and parameters; not autowired; Java, XML, YAML",summary-hash=dcabbc8c]
 === Advanced usage of WebSearchRequest
 
 When defining a WebSearchRequest, the Camel LangChain4j web search component will default to this request, instead of creating one from the body and config parameters.
@@ -219,3 +212,9 @@ YAML::
               webSearchRequest: "#web-search-request"
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

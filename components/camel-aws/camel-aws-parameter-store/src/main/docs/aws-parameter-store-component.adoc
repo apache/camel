@@ -23,7 +23,7 @@ signed up to use Amazon Systems Manager Parameter Store. More information is ava
 https://aws.amazon.com/systems-manager/features/#Parameter_Store[AWS Systems Manager Parameter Store].
 
 
-[summary="aws-parameter-store://label URI with query options; the tables of options and headers",summary-hash=c74a34e0]
+[summary="aws-parameter-store://label URI with query options; the tables of options and headers",summary-hash=7b432f12]
 == URI Format
 
 -------------------------
@@ -34,12 +34,6 @@ You can append query options to the URI in the following format:
 
 `?options=value&option2=value&...`
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one kind at a time",summary-hash=297ddbac]
 === Static credentials, Default Credential Provider and Profile Credentials Provider
@@ -769,7 +763,7 @@ YAML::
 ----
 ====
 
-[summary="Maven dependency camel-aws-parameter-store with the Camel version",summary-hash=add2be4f]
+[summary="Maven dependency camel-aws-parameter-store with the Camel version",summary-hash=173e4311]
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.
@@ -787,4 +781,8 @@ Maven users will need to add the following dependency to their pom.xml.
 
 where `$\{camel-version}` must be replaced by the actual version of Camel.
 
-
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

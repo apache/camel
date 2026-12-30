@@ -41,19 +41,13 @@ for this component:
 </dependency>
 ----
 
-[summary="lucene:searcherName:insert and lucene:searcherName:query endpoints; the tables of options and headers",summary-hash=94468323]
+[summary="lucene:searcherName:insert and lucene:searcherName:query endpoints; the tables of options and headers",summary-hash=d0c8cf82]
 == URI format
 
 ----
 lucene:searcherName:insert[?options]
 lucene:searcherName:query[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The insert and query producers, and the LuceneQueryProcessor for queries without a producer",summary-hash=e3b0c442]
 == Usage
@@ -215,7 +209,7 @@ YAML::
 ----
 ====
 
-[summary="Java: CamelLuceneQuery header with new LuceneQueryProcessor(indexDir, analyzer, null, 20) in place of an endpoint",summary-hash=75b18b3d]
+[summary="Java: CamelLuceneQuery header with new LuceneQueryProcessor(indexDir, analyzer, null, 20) in place of an endpoint",summary-hash=57719483]
 === Example 3: Performing searches using a Query Processor
 
 ._Java-only: uses LuceneQueryProcessor_
@@ -230,3 +224,9 @@ from("direct:next")
     .to("bean:searchResultProcessor")
     .to("mock:searchResult");
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

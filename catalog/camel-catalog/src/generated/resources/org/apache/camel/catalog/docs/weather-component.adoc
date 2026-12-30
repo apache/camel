@@ -34,19 +34,13 @@ for this component:
 </dependency>
 ----
 
-[summary="weather URI with an unused name; the tables of options and headers",summary-hash=449d4518]
+[summary="weather URI with an unused name; the tables of options and headers",summary-hash=5fcaf727]
 == URI format
 
 ----
 weather://<unused name>[?options]
 ----
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The format of the weather data in the message body",summary-hash=e3b0c442]
 == Usage
@@ -57,7 +51,7 @@ include::partial$component-endpoint-headers.adoc[]
 Camel will deliver the body as a json formatted `java.lang.String` (see
 the `mode` option above).
 
-[summary="Poll a 7-day forecast or current weather with location, period, appid, geolocation options; producer; CamelWeatherLocation header",summary-hash=3e401413]
+[summary="Poll a 7-day forecast or current weather with location, period, appid, geolocation options; producer; CamelWeatherLocation header",summary-hash=0b705d4e]
 == Examples
 
 In this sample we find the 7-day weather forecast for Madrid, Spain:
@@ -197,3 +191,9 @@ And to get the weather at the current location, then:
 ----
 String json = template.requestBodyAndHeader("direct:start", "", "CamelWeatherLocation", "current&appid=APIKEY", String.class);
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

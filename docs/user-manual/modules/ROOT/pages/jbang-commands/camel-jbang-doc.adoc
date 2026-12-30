@@ -4,15 +4,36 @@
 
 Shows documentation for kamelet, component, EIP, and other Camel resources
 
+Guide: xref:camel-jbang-getting-started.adoc[Camel CLI - Getting Started]
 
 == Usage
 
 [source,bash]
 ----
-camel doc [options]
+camel doc [options] <name>
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` _(required)_ | Name of kamelet, component, dataformat, language, EIP, or other Camel resource (prefix with eip: for an EIP with the name of a component, such as eip:log)
+|===
+
+== Examples
+
+[source,bash]
+----
+camel doc kafka
+camel doc timer
+camel doc aws-s3-source
+camel doc jsonpath
+camel doc split
+camel doc kafka --example
+camel doc split --example
+camel doc jsonpath --example --json
+----
 
 == Options
 
@@ -38,4 +59,7 @@ camel doc [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

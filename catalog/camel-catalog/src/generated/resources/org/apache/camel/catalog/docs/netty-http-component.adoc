@@ -52,7 +52,7 @@ for this component:
 </dependency>
 ----
 
-[summary="The netty-http:http://0.0.0.0:8080 URI; endpoint options are removed from the target URL, query params stay; inherits Netty options",summary-hash=8d361ea2]
+[summary="The netty-http:http://0.0.0.0:8080 URI; endpoint options are removed from the target URL, query params stay; inherits Netty options",summary-hash=0ec4c059]
 == URI format
 
 The URI scheme for a netty component is as follows
@@ -92,12 +92,6 @@ Notice that some options from xref:netty-component.adoc[Netty] are not
 applicable when using this Netty HTTP component, such as options
 related to UDP transport.
 ====
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="OAuth bearer tokens, HTTPS and host name verification, access to Netty request types, HTTP Basic authentication and ACLs",summary-hash=e3b0c442]
 == Usage
@@ -937,7 +931,7 @@ void processResponse(final Exchange exchange) {
 }
 ----
 
-[summary="Producer reuses CamelHttpPath, CamelHttpQuery, CamelHttpMethod from the consumer; removeHeaders CamelHttp*, bridgeEndpoint, throwExceptionOnFailure",summary-hash=39a14a3e]
+[summary="Producer reuses CamelHttpPath, CamelHttpQuery, CamelHttpMethod from the consumer; removeHeaders CamelHttp*, bridgeEndpoint, throwExceptionOnFailure",summary-hash=c37ab377]
 === Calling an HTTP service from an HTTP route
 
 A route that starts from a `netty-http` consumer has the `CamelHttp*` headers of the incoming request.
@@ -1005,3 +999,9 @@ and body:
 from("netty-http:http://0.0.0.0:8080/api?matchOnUriPrefix=true")
     .to("netty-http:http://backend:9090/backend?bridgeEndpoint=true&throwExceptionOnFailure=false");
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

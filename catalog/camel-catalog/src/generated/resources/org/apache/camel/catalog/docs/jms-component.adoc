@@ -216,7 +216,7 @@ You append query options to the URI by using the following format,
 [summary="Connection pooling with JmsTemplate and ActiveMQ, plus the component options, endpoint options and headers tables",summary-hash=e3b0c442]
 == Notes
 
-[summary="Without a pool JmsTemplate opens a connection per message; the ActiveMQ component pools with pooled-jms (usePooledConnection)",summary-hash=48a078eb]
+[summary="Without a pool JmsTemplate opens a connection per message; the ActiveMQ component pools with pooled-jms (usePooledConnection)",summary-hash=aa0899c9]
 === Using ActiveMQ
 
 The JMS component reuses Spring's `JmsTemplate` for sending messages. Without a connection pool, `JmsTemplate` opens
@@ -236,12 +236,6 @@ uses for sending and receiving messages. So you can get more information
 about these properties by consulting the relevant Spring documentation.
 ====
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Sample routes: receiving, request-reply, routing, sending, annotations, JMS as dead letter queue",summary-hash=7f403e5e]
 == Examples
@@ -827,7 +821,7 @@ which blocks a send until it is connected again.
 A message that must not be lost when the application stops should come from a transacted or acknowledged source,
 so that it is not taken from there before it is sent.
 
-[summary="IBM WebSphere MQ targetClient set in CamelJmsDestinationName such as queue:///MY_QUEUE?targetClient=1; Java, XML, YAML",summary-hash=df1596cb]
+[summary="IBM WebSphere MQ targetClient set in CamelJmsDestinationName such as queue:///MY_QUEUE?targetClient=1; Java, XML, YAML",summary-hash=84f8a8f4]
 === Setting JMS provider options on the destination
 
 Some JMS providers, like IBM's WebSphere MQ, need options to be set on
@@ -898,3 +892,9 @@ Do not cast the session to an IBM MQ class such as `MQQueueSession`. A pooled co
 (`JmsPoolConnectionFactory`) or Spring's `CachingConnectionFactory` hands out a wrapper or a proxy of the session,
 so the cast fails with a `ClassCastException`. The wrapper passes `createQueue` on to the IBM MQ session, which parses
 the `queue:///` name itself.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

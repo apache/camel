@@ -21,7 +21,7 @@ JDK `ScheduledExecutorService`, whereas the timer uses a JDK `Timer`.
 
 You can only consume events from this endpoint.
 
-[summary="scheduler:name URI; endpoints with the same name share one thread pool; the body is null; the tables of options and headers",summary-hash=e0a14951]
+[summary="scheduler:name URI; endpoints with the same name share one thread pool; the body is null; the tables of options and headers",summary-hash=ba770c13]
 == URI format
 
 ----
@@ -35,13 +35,6 @@ you can configure the thread pool to allow more concurrent threads.
 
 *Note:* The IN body of the generated exchange is `null`. So
 `exchange.getIn().getBody()` returns `null`.
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="The scheduler is a Polling Consumer; link to the Polling Consumer page for its options and examples",summary-hash=e4c5f145]
@@ -119,7 +112,7 @@ Each instance of the application runs its own scheduler. To fire on one node of 
 xref:master-component.adoc[Master] component with a cluster service (see xref:manual::clustering.adoc[Clustering]),
 for example `from("master:myLock:scheduler:job?delay=600000")`.
 
-[summary="Fire every 60 seconds with delay=60000 and call a bean method, in Java, XML and YAML",summary-hash=e133ca60]
+[summary="Fire every 60 seconds with delay=60000 and call a bean method, in Java, XML and YAML",summary-hash=7ed6ecaa]
 == Example
 
 To set up a route that generates an event every 60 seconds:
@@ -163,3 +156,9 @@ YAML::
 The above route will generate an event and then invoke the
 `someMethodName` method on the bean called `myBean` in the
 Registry such as JNDI or Spring.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -810,7 +810,7 @@ public class LocalCliConnector extends ServiceSupport
                     calls != null ? calls::start : null));
             JsonObject answer = (JsonObject) dc.call(DevConsole.MediaType.JSON, args);
             if (calls != null) {
-                answer.put("calls", calls.report());
+                answer.put("calls", calls.report(root.getCollection("callsGone")));
             }
             return answer;
         } else {
@@ -834,7 +834,7 @@ public class LocalCliConnector extends ServiceSupport
     private void doActionReplayCallsTask(JsonObject root) throws Exception {
         JsonObject answer = new JsonObject();
         if (replayStart != null) {
-            answer.put("calls", replayStart.stop(camelContext));
+            answer.put("calls", replayStart.stop(camelContext, root.getCollection("callsGone")));
             replayStart = null;
         }
         String route = root.getString("route");

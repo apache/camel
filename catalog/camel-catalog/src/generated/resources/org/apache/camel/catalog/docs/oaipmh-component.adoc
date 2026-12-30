@@ -28,19 +28,12 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="oaipmh:baseUrl endpoint URI; the tables of options and headers",summary-hash=5319670b]
+[summary="oaipmh:baseUrl endpoint URI; the tables of options and headers",summary-hash=c8070183]
 == URI format
 
 ----------------------------------------------------
 oaipmh:baseUrl[?options]
 ----------------------------------------------------
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Both consumer and producer endpoints are supported; examples of each",summary-hash=3c774632]
@@ -133,7 +126,13 @@ YAML::
 ----
 ====
 
-[summary="Link to the OAI-PMH protocol documentation at openarchives.org",summary-hash=fbb62869]
+[summary="Link to the OAI-PMH protocol documentation at openarchives.org",summary-hash=bf047af0]
 == More Information
 
 For more details see the http://www.openarchives.org/pmh/[OAI-PMH documentation].
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

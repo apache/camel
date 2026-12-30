@@ -55,7 +55,7 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
 
-[summary="The google-vision://operation URI; a labelDetection example in Java, XML and YAML; tables of options and headers",summary-hash=0e384b13]
+[summary="The google-vision://operation URI; a labelDetection example in Java, XML and YAML; tables of options and headers",summary-hash=7c53aece]
 == URI Format
 
 ----
@@ -101,13 +101,6 @@ YAML::
               serviceAccountKey: /home/user/Downloads/my-key.json
 ----
 ====
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Usage details: the image body, the producer operations, a custom ImageAnnotatorClient, and examples per operation",summary-hash=e3b0c442]
@@ -180,7 +173,7 @@ YAML::
 ----
 ====
 
-[summary="Routes and result types for label, text, face, safe search, object and web detection; pojoRequest=true; overriding the operation by header",summary-hash=8f1a7cfe]
+[summary="Routes and result types for label, text, face, safe search, object and web detection; pojoRequest=true; overriding the operation by header",summary-hash=01ee6e22]
 === Google Cloud Vision Producer Operation examples
 
 - `labelDetection`: this operation detects labels in an image. The message body should contain the image data as a `byte[]`.
@@ -545,3 +538,9 @@ YAML::
             uri: mock:result
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

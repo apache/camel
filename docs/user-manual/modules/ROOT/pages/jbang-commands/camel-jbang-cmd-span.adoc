@@ -4,15 +4,33 @@
 
 Display OpenTelemetry spans from running Camel integrations
 
+Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
 
 == Usage
 
 [source,bash]
 ----
-camel cmd span [options]
+camel cmd span [options] [<name>]
 ----
 
+== Arguments
 
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<name>` | Name or pid of running Camel integration
+|===
+
+== Examples
+
+[source,bash]
+----
+camel cmd span
+camel cmd span --sort=duration
+camel cmd span --trace=4bb73039
+camel cmd span --flat
+camel cmd span --filter=kafka
+----
 
 == Options
 
@@ -30,4 +48,8 @@ camel cmd span [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-cmd.adoc[camel cmd]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

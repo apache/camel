@@ -4,6 +4,7 @@
 
 Convert DataWeave scripts to DataSonnet format
 
+Guide: xref:camel-jbang-transforming.adoc[Camel CLI - Data Transformation]
 
 == Usage
 
@@ -12,7 +13,12 @@ Convert DataWeave scripts to DataSonnet format
 camel transform dataweave [options]
 ----
 
+== Examples
 
+[source,bash]
+----
+camel transform dataweave --input=script.dwl --output=script.ds
+----
 
 == Options
 
@@ -26,4 +32,8 @@ camel transform dataweave [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:jbang-commands/camel-jbang-transform.adoc[camel transform]: the command that this command is part of
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

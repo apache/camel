@@ -22,7 +22,7 @@ xref:eips:enterprise-integration-patterns.adoc[Enterprise Integration
 Patterns] to process them, such as xref:eips:filter-eip.adoc[Message
 Filter].
 
-[summary="The spring-event URI is spring-event://default; the component has no options of its own yet; the tables of options and headers",summary-hash=0ed37146]
+[summary="The spring-event URI is spring-event://default; the component has no options of its own yet; the tables of options and headers",summary-hash=f3b2d29a]
 == URI format
 
 --------------------------------
@@ -34,13 +34,7 @@ At the moment, there are no options for this component.
 That may change in future releases, so please check back.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-[summary="Consume each Spring ApplicationContext event as the body and filter them; publish the body as ApplicationEvent or as a CamelEvent; YAML",summary-hash=7c9103eb]
+[summary="Consume each Spring ApplicationContext event as the body and filter them; publish the body as ApplicationEvent or as a CamelEvent; YAML",summary-hash=57633d75]
 == Usage
 
 A route that consumes from `spring-event:default` gets each application event of the Spring `ApplicationContext`
@@ -73,3 +67,9 @@ otherwise a `CamelEvent` that holds the exchange:
         - to:
             uri: spring-event:default
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

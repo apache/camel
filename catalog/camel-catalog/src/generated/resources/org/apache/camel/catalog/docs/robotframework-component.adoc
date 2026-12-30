@@ -35,7 +35,7 @@ data into the test cases implemented.
 </dependency>
 ----
 
-[summary="robotframework:resourceUri, a file system path to a .robot suite or directory, no classpath: or file:; one run at a time per JVM",summary-hash=67f6b676]
+[summary="robotframework:resourceUri, a file system path to a .robot suite or directory, no classpath: or file:; one run at a time per JVM",summary-hash=db53bc95]
 == URI format
 
 ----
@@ -50,13 +50,7 @@ NOTE: Robot Framework runs in the JVM of the application and redirects the JVM w
 standard error during a run. The component therefore runs one Robot Framework execution at a time in a JVM:
 concurrent exchanges, consumers and routes wait for the run in progress to complete.
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-[summary="CamelRobotResourceUri with allowTemplateFromHeader; body, headers, variables, properties (allowContextMapAll) as string variables; null not passed",summary-hash=deb5a474]
+[summary="CamelRobotResourceUri with allowTemplateFromHeader; body, headers, variables, properties (allowContextMapAll) as string variables; null not passed",summary-hash=32f03b95]
 == Examples
 
 For example, you could use something like:
@@ -181,3 +175,9 @@ exchange), there is no `+${body}+` variable. A test can give such a variable a d
 IMPORTANT: Compare the values as strings, for example with `Should Be Equal`. Do not put them into an expression that
 Robot Framework evaluates as Python, such as `Should Be True` or `Evaluate`, as the message body and headers may come
 from an untrusted sender.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

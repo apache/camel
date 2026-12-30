@@ -55,7 +55,7 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
 
-[summary="The google-text-to-speech://operation URI; synthesize route in Java, XML and YAML; the tables of options and headers",summary-hash=48ff8180]
+[summary="The google-text-to-speech://operation URI; synthesize route in Java, XML and YAML; the tables of options and headers",summary-hash=451f26cd]
 == URI Format
 
 ----
@@ -101,13 +101,6 @@ YAML::
               serviceAccountKey: /home/user/Downloads/my-key.json
 ----
 ====
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Message body per operation, the synthesize and listVoices operations, a custom TextToSpeechClient, and operation examples",summary-hash=e3b0c442]
@@ -176,7 +169,7 @@ YAML::
 ----
 ====
 
-[summary="synthesize to byte[] with languageCode, voiceName, audioEncoding, speakingRate, pitch; listVoices; pojoRequest; operation header override",summary-hash=a4cf9cdc]
+[summary="synthesize to byte[] with languageCode, voiceName, audioEncoding, speakingRate, pitch; listVoices; pojoRequest; operation header override",summary-hash=99347f95]
 === Google Cloud Text-to-Speech Producer Operation examples
 
 - `synthesize`: this operation converts text to speech audio. The message body should contain the text to synthesize as a `String`.
@@ -452,3 +445,9 @@ YAML::
             uri: mock:result
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

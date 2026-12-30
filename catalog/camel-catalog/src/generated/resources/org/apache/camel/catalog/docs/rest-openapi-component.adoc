@@ -38,7 +38,7 @@ Maven users will need to add the following dependency to their
 </dependency>
 ----
 
-[summary="rest-openapi:[specificationPath#]operationId; spec loading, host and basePath overrides, componentName delegate lookup, auth options",summary-hash=a2d75a87]
+[summary="rest-openapi:[specificationPath#]operationId; spec loading, host and basePath overrides, componentName delegate lookup, auth options",summary-hash=9ceea836]
 == URI format
 
 ----
@@ -107,12 +107,6 @@ rest-openapi endpoint, such as
 or the `oauth2ClientId`, `oauth2ClientSecret` and `oauth2TokenEndpoint` options.
 Each rest-openapi endpoint uses its own options, also when other
 rest-openapi endpoints call the same operation.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Contract-first Rest DSL, calling operations, consumer OAuth bearer validation and restricting $ref external references",summary-hash=e3b0c442]
 == Usage
@@ -537,7 +531,7 @@ public class JsonErrorHandler implements RestUnmatchedRequestHandler {
 [summary="A PetStore example with Spring Boot, the HTTP component and ProducerTemplate",summary-hash=e3b0c442]
 == Examples
 
-[summary="Spring Boot PetStore: camel-http-starter, a RestOpenApiComponent bean with specificationUri and host, ProducerTemplate call",summary-hash=31830791]
+[summary="Spring Boot PetStore: camel-http-starter, a RestOpenApiComponent bean with specificationUri and host, ProducerTemplate call",summary-hash=171f68b6]
 === PetStore
 
 Checkout the `rest-openapi-simple` example project in
@@ -614,3 +608,9 @@ String getPetJsonById(int petId) {
     return template.requestBodyAndHeader("petstore:getPetById", null, "petId", petId);
 }
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

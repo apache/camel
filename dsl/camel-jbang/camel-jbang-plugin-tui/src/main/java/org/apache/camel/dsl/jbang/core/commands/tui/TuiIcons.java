@@ -169,6 +169,7 @@ final class TuiIcons {
     static final String TAB_PROCESS = CLIPBOARD;
     static final String TAB_STARTUP = QUARKUS;
     static final String TAB_THREADS = "🧵";
+    static final String TAB_REPLAY = "📼";
     static final String TAB_TESTS = CITRUS;
     static final String TAB_PRODUCERS = "📤";
     static final String TAB_EVENTS = "📣";

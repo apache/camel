@@ -22,7 +22,7 @@ The Dead Letter Channel is similar to the default error handler, but with the fo
 - The dead letter channel is by default configured to not log any activity when it handles exceptions.
 - The dead letter channel supports using the original input message when a message is moved to the dead letter queue.
 
-[summary="deadLetterChannel with a dead letter uri such as log:dead?level=ERROR; Java, YAML, XML type=DeadLetterChannel with errorHandlerRef",summary-hash=c87bd521]
+[summary="deadLetterChannel with a dead letter uri such as log:dead?level=ERROR; Java, YAML, XML type=DeadLetterChannel with errorHandlerRef",summary-hash=0b8304b9]
 == Using Dead Letter Error Handler
 
 When using the dead letter channel error handler, you must configure the dead letter queue as an endpoint, so the handler knows where to move the failed messages.
@@ -117,9 +117,8 @@ which means this error handler is used globally. You can override this per route
 individual routes used another error handler.
 In Java and YAML, the error handler applies to the routes in the same `RouteBuilder` class or YAML file.
 
-NOTE: The DSLs is planned to be improved in the near future to have a unified
-way of configuring error handling across all DSLs with xref:manual::route-configuration.adoc[Route Configuration].
-When fully implemented, then configuring error handler in Java and Spring XML DSL would be much more similar than currently.
+TIP: To use the same error handler for several routes in any DSL, put it in a
+xref:manual::route-configuration.adoc[Route Configuration].
 
 [summary="The dead letter uri is created once; no Simple per message; use direct:dlq as dead letter queue and toD with a header",summary-hash=17483980]
 === Choosing the dead letter queue per message
@@ -158,7 +157,7 @@ You can customize things like:
 
 Only when all redelivery attempts have failed, then the message is moved to the dead letter queue.
 
-[summary="Defaults: maximumRedeliveries 0, redeliveryDelay 1000, maximumRedeliveryDelay 60s, retriesExhaustedLogLevel, logExhaustedMessageBody; -1 is unlimited",summary-hash=ff754a6c]
+[summary="Defaults: maximumRedeliveries 0, redeliveryDelay 1000, maximumRedeliveryDelay 60s, retriesExhaustedLogLevel, logExhaustedMessageBody; -1 is unlimited",summary-hash=280ddb47]
 ==== Redelivery default values
 
 Redelivery is disabled by default.
@@ -172,9 +171,9 @@ The default redeliver policy will use the following values:
 * The `retriesExhaustedLogLevel` is set to `LoggingLevel.ERROR`.
 * The `retryAttemptedLogLevel` is set to `LoggingLevel.DEBUG`.
 * Stack traces are logged for exhausted messages.
-* Handled exceptions are not logged.
+* Handled exceptions are not logged, and the dead letter channel handles the exception by default.
 * The `allowRedeliveryWhileStopping` is set to `true`.
-* The `logExhaustedMessageHistory` is set to `false`.
+* The `logExhaustedMessageHistory` is set to `true`.
 * The `logExhaustedMessageBody` is disabled by default to avoid logging sensitive message body/header details.
   If this option is true, then `logExhaustedMessageHistory` must also be true.
 
@@ -185,8 +184,21 @@ The maximum redeliveries are the number of redelivery attempts.
 Setting the `maximumRedeliveries` to a negative value such as -1 will then always redelivery (unlimited).
 Setting the `maximumRedeliveries` to 0 will disable any redelivery attempt.
 
-Camel will log delivery failures at the DEBUG logging level by default.
-You can change this by specifying `retriesExhaustedLogLevel` and/or `retryAttemptedLogLevel`.
+By default, the dead letter channel logs nothing at `INFO` level or above when a message fails, as it handles the exception: the
+message is in the dead letter queue. To see what happens:
+
+[cols="2,1,3",options="header"]
+|===
+| What | Level | Change it with
+
+| Each failed attempt
+| `DEBUG`
+| `retryAttemptedLogLevel`
+
+| All attempts failed
+| not logged
+| `logHandled=true` logs it at `retriesExhaustedLogLevel`, which is `ERROR`
+|===
 
 You can turn logging of stack traces on/off.
 If turned off Camel will still log the redelivery attempt, it's just much less verbose.
@@ -433,10 +445,10 @@ This means you can do special on redelivery for different exceptions, as opposed
 Dead Letter Channel (or xref:manual::defaulterrorhandler.adoc[Default Error Handler]) can be viewed as global scoped.
 
 
-[summary="onPrepareFailure processor prepares the exchange, e.g. a FailedBecause header; onPrepareFailureRef; if it throws, deadLetterHandleNewException",summary-hash=f9b0f8a5]
+[summary="onPrepareFailure processor prepares the exchange, e.g. a FailedBecause header; onPrepareFailureRef; if it throws, deadLetterHandleNewException",summary-hash=ddb9d692]
 === Calling a processor before sending a message to the dead letter queue using OnPrepareFailure
 
-Before the exchange is sent to the dead letter queue, you can use `onPrepare` to allow a custom `Processor` to prepare the exchange, such as adding information why the Exchange failed.
+Before the exchange is sent to the dead letter queue, you can use `onPrepareFailure` to allow a custom `Processor` to prepare the exchange, such as adding information why the Exchange failed.
 
 For example, the following processor adds a header with the exception message:
 

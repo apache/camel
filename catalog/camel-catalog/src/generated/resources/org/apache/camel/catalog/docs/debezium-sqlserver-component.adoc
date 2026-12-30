@@ -68,18 +68,12 @@ for this component.
 </dependency>
 ----
 
-[summary="debezium-sqlserver:name URI; the tables of options and headers; links to the Debezium engine and SQL Server connector properties",summary-hash=29225f0d]
+[summary="debezium-sqlserver:name URI; the tables of options and headers; links to the Debezium engine and SQL Server connector properties",summary-hash=1c61b434]
 == URI format
 
 ----
 debezium-sqlserver:name[?options]
 ----
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 For more information about configuration:
 https://debezium.io/documentation/reference/stable/development/engine.html#engine-properties[Debezium engine properties]
@@ -149,7 +143,7 @@ xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not ap
 [summary="Consuming SQL Server change events and reading their headers, Struct and Schema",summary-hash=e3b0c442]
 == Examples
 
-[summary="Route logging CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before, DdlSQL (Java, XML, YAML); Struct to Map converter, Struct schema",summary-hash=cddaba28]
+[summary="Route logging CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before, DdlSQL (Java, XML, YAML); Struct to Map converter, Struct schema",summary-hash=3b4c5048]
 === Consuming events
 
 Here is a very simple route that you can use in order to listen to Debezium events from SQL Server connector.
@@ -248,4 +242,8 @@ Therefore, before using this component in production, you need to understand how
 This is especially true in regard to https://debezium.io/documentation/reference/stable/development/engine.html#_handling_failures[handling failures].
 ====
 
-
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

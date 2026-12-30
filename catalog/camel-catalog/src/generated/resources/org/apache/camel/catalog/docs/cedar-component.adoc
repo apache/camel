@@ -27,7 +27,7 @@ AWS Verified Permissions and remote policy servers are separate integrations.
 </dependency>
 ----
 
-[summary="cedar:authorize with policiesResource, schemaResource, entitiesResource (classpath or file only); principal, action, resource, context expressions",summary-hash=720f79f4]
+[summary="cedar:authorize with policiesResource, schemaResource, entitiesResource (classpath or file only); principal, action, resource, context expressions",summary-hash=a7d98398]
 == URI format
 
 [source,text]
@@ -43,12 +43,6 @@ or a canonical UID string, for example `Action::"read"`.
 An optional `context` expression explicitly selects a POJO or map; nothing implicitly reads the body or forwards headers.
 Expression references use normal registry binding, for example `principal=#bean:workloadPrincipal`.
 Policy selection and input expressions are fixed by configuration; there are no dispatch headers.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="CamelCedarAuthorizationResult property: outcome, engineDecision, policyIds, revision; strict=true vs false; CedarSecurityPolicy throws",summary-hash=d69a8718]
 == Decision and enforcement
@@ -265,7 +259,7 @@ from("direct:verifiedWorkload")
             - to: bean:orderService
 ----
 
-[summary="Cedar Java 4.11.0 uber native library: tested on Linux amd64 glibc, no musl, ppc64le, s390x or native image; noexec temp dirs",summary-hash=88c13ac8]
+[summary="Cedar Java 4.11.0 uber native library: tested on Linux amd64 glibc, no musl, ppc64le, s390x or native image; noexec temp dirs",summary-hash=02a61903]
 == Deployment targets
 
 This preview uses Cedar Java 4.11.0's `uber` classifier, including its native library.
@@ -282,3 +276,9 @@ Startup errors name the exception class, the operating system and the architectu
 initialized, and the engine version when the SDK JAR declares one.
 Cedar uses Jackson 2 in its normal packages; it does not use Camel's Jackson 3 serializer.
 The first implementation does not modify the SDK's JVM-global native cache settings.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

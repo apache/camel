@@ -28,7 +28,7 @@ for this component:
 </dependency>
 ----
 
-[summary="slack:#channel to send to a channel and slack:@userID for a direct message; the tables of options and headers",summary-hash=1ddb4c22]
+[summary="slack:#channel to send to a channel and slack:@userID for a direct message; the tables of options and headers",summary-hash=4d01cb5b]
 == URI format
 
 To send a message to a channel.
@@ -42,13 +42,6 @@ To send a direct message to a Slack user.
 ----
 slack:@userID[?options]
 ----
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Producer needs an incoming webhook or Slack app token; body sent as text, Message body with blocks and attachments, Map sent as toString",summary-hash=f969a693]
@@ -163,7 +156,7 @@ For User tokens, you'll need the following permissions:
 - channels:history
 - chat:write
 
-[summary="Polls channel history as Message; maxResults paging, rate limit WARN, naturalOrder, conversationType (IM by user ID), history and read scopes",summary-hash=c70bb5e1]
+[summary="Polls channel history as Message; maxResults paging, rate limit WARN, naturalOrder, conversationType (IM by user ID), history and read scopes",summary-hash=0a59c837]
 === Consumer
 
 You can also use a consumer for messages in a channel
@@ -254,3 +247,9 @@ Use the `conversationType` option to specify the type of the conversation (`PUBL
 The consumer looks up the conversation by its name, given as the channel without `#`. A direct message (`IM`) has no
 name: for `conversationType=IM`, give the user ID of the other member (such as `U0123ABCD`) or the ID of the conversation
 (such as `D0123ABCD`) as the channel.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

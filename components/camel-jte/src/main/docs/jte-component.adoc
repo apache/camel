@@ -32,7 +32,7 @@ for this component:
 </dependency>
 ----
 
-[summary="jte:templateName URI, a classpath template or a remote URL such as file:; the tables of options and headers",summary-hash=21aa3524]
+[summary="jte:templateName URI, a classpath template or a remote URL such as file:; the tables of options and headers",summary-hash=ce63b346]
 == URI format
 
 ----
@@ -43,12 +43,6 @@ Where *templateName* is the classpath-local URI of the template to
 invoke; or the complete URL of the remote template (e.g.:
 `\file://folder/myfile.jte`).
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The JTE Model context, templates from headers, and reloading or precompiling templates",summary-hash=e3b0c442]
 == Usage
@@ -103,7 +97,7 @@ loaded again.
 With `preCompile=true`, the templates are precompiled, so `contentCache` has no effect, and the `resourceUri` must be
 the name of a precompiled template, without a scheme such as `classpath:` or `ref:`.
 
-[summary="A REST get route rendering jte:com/acme/response.jte in Java, XML and YAML, and the template reading model.header for the id",summary-hash=3ea61779]
+[summary="A REST get route rendering jte:com/acme/response.jte in Java, XML and YAML, and the template reading model.header for the id",summary-hash=fda79eda]
 == Examples
 
 For example, you could use something like:
@@ -151,3 +145,9 @@ To use a JTE template to formulate a response to the REST get call:
 
 The item ${model.header("id")} is being processed.
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

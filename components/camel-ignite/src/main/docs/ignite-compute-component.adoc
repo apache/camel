@@ -20,12 +20,6 @@ The host part of the endpoint URI is a symbolic endpoint ID, it is not used for 
 
 The endpoint tries to run the object passed in the body of the IN message as the compute job. It expects different payload types depending on the execution type.
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [summary="Body per executionType: CALL, BROADCAST, APPLY, EXECUTE with taskName, RUN, AFFINITY_CALL, AFFINITY_RUN; propagateIncomingBodyIfNoReturnValue",summary-hash=2c44c8e3]
 == Expected payload types
 
@@ -45,7 +39,7 @@ Each operation expects the indicated types:
 Without a body the producer fails, except EXECUTE with the `taskName` option, which then passes the `CamelIgniteComputeParameters` header to the task.
 RUN and AFFINITY_RUN have no result: they keep the body, or leave no body when `propagateIncomingBodyIfNoReturnValue` is `false`.
 
-[summary="Ignite node via ignite-configuration in application.properties, --add-opens on Java 17+; YAML route running an IgniteCallable with executionType=CALL",summary-hash=a61ee664]
+[summary="Ignite node via ignite-configuration in application.properties, --add-opens on Java 17+; YAML route running an IgniteCallable with executionType=CALL",summary-hash=05ea6e30]
 == Usage
 
 The component needs an Ignite node: xref:ignite-summary.adoc[Ignite] describes the ways to give it one.
@@ -77,3 +71,9 @@ becomes the body:
         - log:
             message: "Result: ${body}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

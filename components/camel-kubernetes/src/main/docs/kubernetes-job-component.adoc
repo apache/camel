@@ -18,12 +18,6 @@ The Kubernetes Job component is one of xref:kubernetes-summary.adoc[Kubernetes C
 provides a producer to execute kubernetes Job operations.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [summary="The producer operations supported by the Kubernetes Job component",summary-hash=e3b0c442]
 == Usage
 
@@ -40,7 +34,7 @@ include::partial$component-endpoint-headers.adoc[]
 [summary="Producer examples for the Kubernetes Job operations",summary-hash=e3b0c442]
 == Examples
 
-[summary="listJob in Java, XML and YAML; listJobByLabels with CamelKubernetesJobLabels; createJob with a Fabric8 JobSpec in CamelKubernetesJobSpec",summary-hash=6169f681]
+[summary="listJob in Java, XML and YAML; listJobByLabels with CamelKubernetesJobLabels; createJob with a Fabric8 JobSpec in CamelKubernetesJobSpec",summary-hash=660c64aa]
 === Kubernetes Job Producer Examples
 
 - `listJob`: this operation lists the jobs on a kubernetes cluster
@@ -142,4 +136,8 @@ from("timer:foo?delay=1000&repeatCount=1")
     .to("log:output");
 ----
 
-
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

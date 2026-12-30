@@ -53,7 +53,7 @@ Maven users will need to add the following dependency to their `pom.xml`:
 
 Consumer routes also need an HTTP server component at runtime. For example, add `camel-platform-http-vertx` for JSON-RPC agents and REST custom-method routes (including SSE streaming), or `camel-undertow` / `camel-jetty` for REST custom-method routes. See <<Dependencies>> and <<HTTP Server Component Discovery>>.
 
-[summary="agentCardSource as remote URL (partial or full), classpath, file or plain name with params; the tables of options and headers",summary-hash=d2f84f5a]
+[summary="agentCardSource as remote URL (partial or full), classpath, file or plain name with params; the tables of options and headers",summary-hash=1c87e798]
 == URI Format
 
 ----
@@ -83,12 +83,6 @@ How *agentCardSource* determines where the agent card is loaded from:
 |===
 
 The same URI works in both `from()` (consumer: "I am this agent") and `to()` (producer: "I am calling this agent").
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Links to the Consumer Guide (auth, SSE streaming, async tasks, push notifications) and the Producer Guide (streaming, multicast)",summary-hash=69500e0e]
 == Sub-Pages
@@ -820,10 +814,16 @@ Add the HTTP server component you want as a runtime dependency. Consumer routes 
 </dependency>
 ----
 
-[summary="Links to the Camel 4.21 upgrade notes, the A2A v1.0 specification, protocol definitions and the A2A GitHub project",summary-hash=c72a9944]
+[summary="Links to the Camel 4.21 upgrade notes, the A2A v1.0 specification, protocol definitions and the A2A GitHub project",summary-hash=c65edfcb]
 == See Also
 
 * xref:manual::camel-4x-upgrade-guide-4_21.adoc[Camel 4.21 upgrade notes for A2A]
 * https://a2a-protocol.org/latest/specification/[A2A v1.0 Protocol Specification]
 * https://a2a-protocol.org/latest/definitions/[A2A Protocol Definitions]
 * https://github.com/a2aproject/A2A[A2A Protocol GitHub]
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

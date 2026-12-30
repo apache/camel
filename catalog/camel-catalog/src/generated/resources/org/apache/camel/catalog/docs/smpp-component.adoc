@@ -188,7 +188,7 @@ that has been split may be counted separately by the provider's
 throttling mechanism.  The Camel Throttler component can be useful for
 throttling messages in the SMPP route before handing them to the SMSC.
 
-[summary="smpp and smpps URIs, default user smppclient and port 2775; usingSSL, sslContextParameters, useGlobalSslContextParameters, hostnameVerification",summary-hash=a23484e5]
+[summary="smpp and smpps URIs, default user smppclient and port 2775; usingSSL, sslContextParameters, useGlobalSslContextParameters, hostnameVerification",summary-hash=8d7fa947]
 == URI format
 
 ----
@@ -239,13 +239,6 @@ consumer fail to start with an `IOException` caused by an
 `No subject alternative DNS name matching ... found` for a host name). An IP address has to be listed as a subject
 alternative name of the certificate; a certificate issued for the host name alone does not match a connection made to
 its address.
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="lazySessionCreation=true connects on the first message; allowSystemIdAndPasswordFromHeaders with CamelSmppSystemId and CamelSmppPassword",summary-hash=07bce0b6]
@@ -413,7 +406,7 @@ provided by
 https://github.com/opentelecoms-org/jsmpp/wiki/GettingStarted#running-smpp-server[JSMPP].
 ====
 
-[summary="Set the org.apache.camel.component.smpp logger to DEBUG, for example in log4j",summary-hash=6343ca75]
+[summary="Set the org.apache.camel.component.smpp logger to DEBUG, for example in log4j",summary-hash=b3700a8f]
 == Debug logging
 
 This component has log level *DEBUG*, which can be helpful in debugging
@@ -424,3 +417,9 @@ configuration:
 ----
 log4j.logger.org.apache.camel.component.smpp=DEBUG
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

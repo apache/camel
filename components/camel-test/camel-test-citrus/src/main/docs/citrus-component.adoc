@@ -31,7 +31,7 @@ This component is intended for use in Camel route unit and integration tests.
 </dependency>
 ----
 
-[summary="citrus:operation/name URI: validate for pass-through validation, receive for simulated responses; the tables of options and headers",summary-hash=3e252936]
+[summary="citrus:operation/name URI: validate for pass-through validation, receive for simulated responses; the tables of options and headers",summary-hash=ca3f0dfa]
 == URI format
 
 ----
@@ -45,12 +45,6 @@ multiple Citrus endpoints in the same route.
   failures are collected silently and only surface when `assertIsSatisfied()` is called.
 * `receive` — validates exchanges and returns a simulated response (request/response simulation).
   Validation failures remain on the exchange and trigger Camel's `onException` handlers.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Producer-only endpoint the route sends to; set up specs before exchanges arrive (async consumers like SEDA, timer); YAML route with messageType",summary-hash=516143fe]
 == Usage
@@ -481,7 +475,7 @@ in expected message templates and response bodies.
 Variables extracted by Citrus during validation (e.g., via `@variable('name')@`) are written back
 to the exchange as exchange variables, making them available for downstream route processing.
 
-[summary="validate() with DefaultValidations jsonPath() and xpath() expression checks on validateAll, in Java",summary-hash=aff3a2c9]
+[summary="validate() with DefaultValidations jsonPath() and xpath() expression checks on validateAll, in Java",summary-hash=7aa2b4e2]
 === Path validation
 
 Use the `validate()` method on a `MessageValidationSpec` to add Citrus validation context builders
@@ -502,3 +496,9 @@ citrus.validateAll().validate(new DefaultValidations().xpath()
     .expression("/order/status", "completed")
     .expression("/order/total", "99.99"));
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

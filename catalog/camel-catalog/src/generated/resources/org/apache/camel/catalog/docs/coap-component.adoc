@@ -31,12 +31,6 @@ for this component:
 ----
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 [summary="URI schemes coap, coaps (DTLS), coap+tcp and coaps+tcp (TLS); sslContextParameters, advancedPskStore for PSK, privateKey and publicKey",summary-hash=aa54faba]
 == Usage
 
@@ -117,7 +111,7 @@ The second route asks it every ten seconds: without a body and without a query, 
 ----
 
 
-[summary="configurationFile with a Californium3.properties file, on CoAPComponent or camel.component.coap.configuration-file; sample COAP, DTLS, TCP keys",summary-hash=3280f6ab]
+[summary="configurationFile with a Californium3.properties file, on CoAPComponent or camel.component.coap.configuration-file; sample COAP, DTLS, TCP keys",summary-hash=438c2f7f]
 == Configuring COAP Server
 
 The COAP server has many configuration options, and this can be configured from a properties file such as `Californium3.properties`.
@@ -592,3 +586,9 @@ UDP.SENDER_THREAD_COUNT=2
 # UDP send-buffer size. Empty or 0 to use the OS default.
 UDP.SEND_BUFFER_SIZE=
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -29,19 +29,13 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="The hwcloud-imagerecognition:operation URI; tables of options and headers; RAW() for a base64 imageContent value",summary-hash=d235583a]
+[summary="The hwcloud-imagerecognition:operation URI; tables of options and headers; RAW() for a base64 imageContent value",summary-hash=e3c7dd77]
 == URI format
 
 [source,text]
 ------------------------
 hwcloud-imagerecognition:operation[?options]
 ------------------------
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [NOTE]
 ====
@@ -138,7 +132,7 @@ YAML::
 ----
 ====
 
-[summary="tagRecognition with image content, threshold, tag language and tag limit properties in Java, XML and YAML",summary-hash=6b2ee9f5]
+[summary="tagRecognition with image content, threshold, tag language and tag limit properties in Java, XML and YAML",summary-hash=42bb66c5]
 ==== tagRecognition
 
 [tabs]
@@ -214,3 +208,9 @@ YAML::
               region: cn-north-4
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

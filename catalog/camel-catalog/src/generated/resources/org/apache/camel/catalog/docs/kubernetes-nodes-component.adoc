@@ -18,13 +18,6 @@ The Kubernetes Nodes component is one of xref:kubernetes-summary.adoc[Kubernetes
 provides a producer to execute Kubernetes Node operations and a consumer to consume events related to Node objects.
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
 [summary="The supported producer operations, listNodes to deleteNode",summary-hash=e3b0c442]
 == Usage
 
@@ -104,7 +97,7 @@ from("direct:listByLabels")
 
 This operation returns a list of nodes from your cluster, using a label selector (with key1 and key2, with value value1 and value2)
 
-[summary="Consumer with oauthToken in Java, XML and YAML, one message per Node event; narrow with labelKey and labelValue, or resourceName",summary-hash=d319f596]
+[summary="Consumer with oauthToken in Java, XML and YAML, one message per Node event; narrow with labelKey and labelValue, or resourceName",summary-hash=f41acdcd]
 === Kubernetes Nodes Consumer Example
 
 [tabs]
@@ -149,4 +142,8 @@ You can narrow the scope of the consumer using the following query parameter com
 - `labelKey` + `labelValue` - Watch Nodes with the specified label.
 - `resourceName` - Watch the Nodes with the specified name.
 
-
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

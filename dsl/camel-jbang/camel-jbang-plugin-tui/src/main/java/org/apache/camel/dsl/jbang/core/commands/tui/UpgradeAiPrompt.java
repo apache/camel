@@ -31,8 +31,8 @@ final class UpgradeAiPrompt {
     // the most notes listed for each group, so the question stays small enough for a local model
     private static final int MAX_NOTES = 25;
 
-    private static final String TAIL = "Read the routes and the configuration of the integration, and tell which of these"
-                                       + " it is affected by, and which not. Then give a plan: the changes to make, each"
+    private static final String TAIL = "Read the routes and the configuration, and tell which of these it is affected by,"
+                                       + " and which not. Then give a plan: the changes to make, each"
                                        + " with the file, and in which order. tui_get_table on the Upgrade tab has all"
                                        + " the notes with their text. Say so when you are not sure that a note applies."
                                        + " Make no changes to the files unless I agree.";
@@ -41,9 +41,14 @@ final class UpgradeAiPrompt {
     }
 
     static String of(IntegrationInfo info, UpgradeReport report) {
-        StringBuilder sb = new StringBuilder("Plan the upgrade of the running integration");
+        boolean project = info != null && info.phantom;
+        StringBuilder sb = new StringBuilder("Plan the upgrade of the ").append(project ? "project" : "running integration");
         if (info != null && info.name != null) {
             sb.append(' ').append(info.name);
+        }
+        if (project) {
+            // it is not running, so the AI has only its files
+            sb.append(" in ").append(info.sourceDir);
         }
         sb.append(" from Camel ").append(report.from()).append(" to ").append(report.to()).append(".\n");
         if (!report.artifacts().isEmpty()) {

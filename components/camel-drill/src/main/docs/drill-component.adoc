@@ -37,19 +37,13 @@ for this component:
 drill://host[?options]
 --------------------------------
 
-[summary="The tables of component and endpoint options and of the message headers",summary-hash=2bbd05c3]
+[summary="The tables of component and endpoint options and of the message headers",summary-hash=e3b0c442]
 == Options
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="The Drill producer: running a query from the CamelDrillQuery header, with a YAML example",summary-hash=e3b0c442]
 == Usage
 
-[summary="Query from the CamelDrillQuery header, results in the body; YAML example querying Drill sample data with mode=DRILLBIT and port 31010",summary-hash=6ee412cb]
+[summary="Query from the CamelDrillQuery header, results in the body; YAML example querying Drill sample data with mode=DRILLBIT and port 31010",summary-hash=38718ea1]
 === Drill Producer
 
 The producer executes a query using the *CamelDrillQuery* header and puts the results into the body.
@@ -77,3 +71,9 @@ For example, the following route queries the sample data that comes with Drill, 
         - log:
             message: "${body}"
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -4,15 +4,24 @@
 
 Nano editor to edit file
 
+Guide: xref:camel-jbang-devtools.adoc[Camel CLI - Development Tools]
 
 == Usage
 
 [source,bash]
 ----
-camel nano [options]
+camel nano [options] <file>
 ----
 
+Press Ctrl-X to exit.
 
+== Arguments
+
+[cols="2,7",options="header"]
+|===
+| Argument | Description
+| `<file>` _(required)_ | Name of file
+|===
 
 == Options
 
@@ -22,4 +31,7 @@ camel nano [options]
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 
+== See also
 
+* xref:camel-jbang-exit-codes.adoc[Exit codes and output]: how to tell from a script whether the command worked
+* xref:jbang-commands/camel-jbang-commands.adoc[Command reference]: all commands of the Camel CLI

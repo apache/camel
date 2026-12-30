@@ -26,13 +26,7 @@ Without either, the producer fails.
 
 With `fireExistingQueryResults=true`, the consumer first sends the entries that the initial query finds, each with the value as the body and the key in the `CamelIgniteCacheKey` header, like the events that follow.
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-[summary="Ignite node via ignite-configuration in application.properties, --add-opens on Java 17+; YAML PUT and GET routes with CamelIgniteCacheKey",summary-hash=2fa25b17]
+[summary="Ignite node via ignite-configuration in application.properties, --add-opens on Java 17+; YAML PUT and GET routes with CamelIgniteCacheKey",summary-hash=8ddfafa3]
 == Usage
 
 The component needs an Ignite node: xref:ignite-summary.adoc[Ignite] describes the ways to give it one.
@@ -75,3 +69,9 @@ The following routes put an order in the `orders` cache, and get it back by its 
             parameters:
               operation: GET
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

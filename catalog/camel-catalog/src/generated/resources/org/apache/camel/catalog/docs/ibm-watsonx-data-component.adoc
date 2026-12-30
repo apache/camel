@@ -32,7 +32,7 @@ To use this component, you need:
 * An IBM Cloud API key
 * The watsonx.data service URL for your region
 
-[summary="ibm-watsonx-data:label, where label is a logical endpoint name; the tables of options and headers",summary-hash=35ee79a4]
+[summary="ibm-watsonx-data:label, where label is a logical endpoint name; the tables of options and headers",summary-hash=f46da5a8]
 == URI Format
 
 ----
@@ -43,12 +43,6 @@ Where `label` is a logical name for the endpoint.
 
 // component-configure options: START
 // component-configure options: END
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 // endpoint options: START
 // endpoint options: END
@@ -426,7 +420,7 @@ YAML::
 ----
 ====
 
-[summary="Java: the CamelIBMWatsonxDataOperation header set to a WatsonxDataOperations constant such as listPrestoEngines",summary-hash=b7144dd4]
+[summary="Java: the CamelIBMWatsonxDataOperation header set to a WatsonxDataOperations constant such as listPrestoEngines",summary-hash=c779a153]
 === Using Dynamic Operations via Headers
 
 ._Java-only: requires Java enum WatsonxDataOperations constant_
@@ -438,3 +432,9 @@ from("direct:dynamic")
     .to("ibm-watsonx-data:lakehouse?apiKey={{ibm.apiKey}}&serviceUrl={{ibm.watsonxdata.url}}")
     .log("Engines: ${body}");
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

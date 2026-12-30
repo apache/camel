@@ -80,7 +80,7 @@ own client and connection pool, and closes it when it stops (for example when it
 the CamelContext stops). The endpoint never closes a client it did not create. To share one client between endpoints,
 bind a `MongoClient` and have the endpoints use it instead of `connectionUriString` or `hosts`.
 
-[summary="replicaSet, readPreference, timeouts, pool sizes override connectionUriString; ignored for a provided MongoClient; SslAwareMongoClient; option tables",summary-hash=caf375c8]
+[summary="replicaSet, readPreference, timeouts, pool sizes override connectionUriString; ignored for a provided MongoClient; SslAwareMongoClient; option tables",summary-hash=8d0640e9]
 === Client options
 
 The client options of the endpoint (`replicaSet`, `readPreference`, `readPreferenceTags`, `maxStalenessSeconds`,
@@ -108,13 +108,6 @@ The `org.apache.camel.component.mongodb.SslAwareMongoClient` client, which the M
 the properties `hosts`, `username`, `password` (of a user defined in the `admin` database), `ssl`,
 `sslValidationEnabled` and `readPreference` (the same values as the endpoint option). The username and password are
 given as they are: the client percent-encodes them.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
 
 [summary="MongoClient binding, Spring Boot, producer operations, tailable and change stream consumers, tail tracking, key-value repository, conversions",summary-hash=e3b0c442]
 == Usage
@@ -1655,7 +1648,7 @@ The transformer sets the `Content-Type` header to `application/json` when it con
 [summary="A route example running getDbStats",summary-hash=e3b0c442]
 == Examples
 
-[summary="getDbStats on a collection with a mongoBean and property placeholders, in Java, XML and YAML",summary-hash=b73e1c28]
+[summary="getDbStats on a collection with a mongoBean and property placeholders, in Java, XML and YAML",summary-hash=d6f0c778]
 === Example route
 
 The following route defined in Spring XML executes the operation
@@ -1704,3 +1697,9 @@ YAML::
             uri: direct:result
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

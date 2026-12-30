@@ -24,6 +24,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -38,33 +40,97 @@ import org.apache.camel.util.json.Jsoner;
  * text. Of the headers, only those that are a part of the answer count, and only when they were recorded: the content
  * type and the status code of HTTP. Of an exception, the type and the message.
  */
-final class ReplyComparison {
+public final class ReplyComparison {
 
     private static final List<String> HEADERS = List.of("Content-Type", TraceRecorder.HTTP_CODE);
     private static final Pattern STATUS_CODE = Pattern.compile("statusCode: (\\d{3})");
     // what a value that is not there is shown as
     private static final String NONE = "(none)";
 
-    /** Something that is not the same: where, and what it was and is. */
-    record Difference(String where, String recorded, String now) {
+    // to leave out a header, and all that is sent to other systems
+    private static final String IGNORE_HEADER = "header:";
+    private static final String IGNORE_CALLS = "calls";
+    // where a difference is
+    private static final String HEADER = "header ";
+    private static final String BODY = "body ";
+
+    /**
+     * Something that is not the same: where, and what it was and is; and the endpoint of the external system it was
+     * sent to, or null for the answer of the route.
+     */
+    public record Difference(String where, String recorded, String now, String call) {
+
+        Difference(String where, String recorded, String now) {
+            this(where, recorded, now, null);
+        }
+
+        /**
+         * What to ignore to leave this out, for any index of a list; null when it cannot be: a body that is not JSON.
+         */
+        public String ignore() {
+            if (where.startsWith(HEADER)) {
+                return IGNORE_HEADER + where.substring(HEADER.length());
+            }
+            return where.startsWith(BODY) && where.length() > BODY.length() + 1
+                    ? where.substring(BODY.length()).replaceAll("/\\d+(?=/|$)", "/*") : null;
+        }
     }
 
     private final List<Pattern> ignored;
+    private final Set<String> ignoredHeaders = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+    private final boolean ignoreCalls;
 
     /**
      * @param  ignore                   the JSON pointers of the values to leave out, such as /createdAt; a * stands for
-     *                                  any key or index, as in /items/&#42;/id
-     * @throws IllegalArgumentException when one is not a JSON pointer
+     *                                  any key or index, as in /items/&#42;/id; a header as header:name; or calls for
+     *                                  all that is sent to other systems
+     * @throws IllegalArgumentException when one is none of these
      */
     ReplyComparison(List<String> ignore) {
-        this.ignored = ignore.stream().map(ReplyComparison::pointer).toList();
+        List<Pattern> pointers = new ArrayList<>();
+        boolean calls = false;
+        for (String s : ignore) {
+            if (IGNORE_CALLS.equals(s)) {
+                calls = true;
+            } else if (s.startsWith(IGNORE_HEADER) && s.length() > IGNORE_HEADER.length()) {
+                ignoredHeaders.add(s.substring(IGNORE_HEADER.length()).strip());
+            } else {
+                pointers.add(pointer(s));
+            }
+        }
+        this.ignored = List.copyOf(pointers);
+        this.ignoreCalls = calls;
+    }
+
+    /** Whether a difference that was found is one to leave out. */
+    boolean isIgnored(Difference d) {
+        if (d.where().startsWith(HEADER)) {
+            return ignoredHeaders.contains(d.where().substring(HEADER.length()));
+        }
+        if (!d.where().startsWith(BODY)) {
+            return false;
+        }
+        String path = d.where().substring(BODY.length());
+        // a value in something that is ignored is ignored as well
+        for (int i = path.length(); i > 0; i = path.lastIndexOf('/', i - 1)) {
+            String parent = path.substring(0, i);
+            if (ignored.stream().anyMatch(p -> p.matcher(parent).matches())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether to leave out what the route sends to other systems. */
+    boolean isIgnoreCalls() {
+        return ignoreCalls;
     }
 
     private static Pattern pointer(String pointer) {
         if (!pointer.startsWith("/") || pointer.length() == 1) {
             throw new IllegalArgumentException(
-                    "--ignore takes the path of a value in the JSON of the answer, such as /createdAt or /items/*/id,"
-                                               + " was: " + pointer);
+                    "--ignore takes the path of a value in JSON, such as /createdAt or /items/*/id, a header such as"
+                                               + " header:orderTime, or calls, was: " + pointer);
         }
         StringBuilder sb = new StringBuilder();
         for (String part : pointer.substring(1).split("/", -1)) {
@@ -97,8 +163,8 @@ final class ReplyComparison {
         for (String header : HEADERS) {
             String before = header(recorded.headers(), header);
             String after = header(now.headers(), header);
-            if (before != null && !before.equalsIgnoreCase(after)) {
-                answer.add(new Difference("header " + header, before, after != null ? after : NONE));
+            if (before != null && !before.equalsIgnoreCase(after) && !ignoredHeaders.contains(header)) {
+                answer.add(new Difference(HEADER + header, before, after != null ? after : NONE));
             }
         }
         compareBody(recorded.body(), now.body(), answer);
@@ -160,6 +226,49 @@ final class ReplyComparison {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    /**
+     * What is not the same in the message that was sent to an external system and the one that is sent now
+     * (CAMEL-29029).
+     *
+     * @param request the recorded message
+     * @param now     what is not the same now, as the integration tells: the body, and the headers (a header that is
+     *                not there now has a name only)
+     * @param call    the endpoint of the system
+     */
+    List<Difference> compareCall(JsonObject request, JsonObject now, String call) {
+        List<Difference> found = new ArrayList<>();
+        if (now.get("headers") instanceof JsonArray headers) {
+            Map<String, Object> before = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+            if (request.get("headers") instanceof JsonObject recorded) {
+                before.putAll(recorded);
+            }
+            for (Object o : headers) {
+                JsonObject header = (JsonObject) o;
+                String name = header.getString("key");
+                String recorded = headerText(before.get(name));
+                String current = headerText(TraceRecorder.value(header));
+                if (recorded.contains(TraceRecorder.MASKED)) {
+                    // the recording does not have its value
+                    current = headerText(TraceRecorder.mask(name, TraceRecorder.value(header)));
+                }
+                if (!ignoredHeaders.contains(name) && !recorded.equals(current)) {
+                    found.add(new Difference(HEADER + name, recorded, current));
+                }
+            }
+        }
+        if (now.containsKey("body") && request.containsKey("body")) {
+            Object content = request.get("body");
+            TraceRecorder.Body body = TraceRecorder.body(now);
+            compareBody(content instanceof String text ? text : content != null ? Jsoner.serialize(content) : "",
+                    body.refused() != null ? "(" + body.refused() + ")" : body.text(), found);
+        }
+        return found.stream().map(d -> new Difference(d.where(), d.recorded(), d.now(), call)).toList();
+    }
+
+    private static String headerText(Object value) {
+        return value == null ? NONE : value instanceof String text ? text : Jsoner.serialize(value);
     }
 
     /** The status code of an HTTP call that failed, or null when it failed before there was an answer. */
@@ -239,7 +348,7 @@ final class ReplyComparison {
                         i < after.size(), i < after.size() ? after.get(i) : null, answer);
             }
         } else if (!sameValue(recorded, now)) {
-            answer.add(new Difference("body " + (path.isEmpty() ? "/" : path), text(recorded), text(now)));
+            answer.add(new Difference(BODY + (path.isEmpty() ? "/" : path), text(recorded), text(now)));
         }
     }
 
@@ -248,7 +357,7 @@ final class ReplyComparison {
         if (inRecorded && inNow) {
             compareJson(path, recorded, now, answer);
         } else if (ignored.stream().noneMatch(p -> p.matcher(path).matches())) {
-            answer.add(new Difference("body " + path, inRecorded ? text(recorded) : NONE, inNow ? text(now) : NONE));
+            answer.add(new Difference(BODY + path, inRecorded ? text(recorded) : NONE, inNow ? text(now) : NONE));
         }
     }
 

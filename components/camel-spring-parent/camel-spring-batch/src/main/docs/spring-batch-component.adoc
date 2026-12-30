@@ -31,7 +31,7 @@ for this component:
 </dependency>
 ----
 
-[summary="spring-batch:jobName URI; job from jobRegistry or a Job bean; jobFromHeader=true uses CamelSpringBatchJobName; producer only; options tables",summary-hash=9fd1b446]
+[summary="spring-batch:jobName URI; job from jobRegistry or a Job bean; jobFromHeader=true uses CamelSpringBatchJobName; producer only; options tables",summary-hash=b2c624d4]
 == URI format
 
 ----
@@ -48,13 +48,6 @@ The *jobName* path is part of the URI syntax and must be given, but its value is
 WARNING: This component can only be used to define producer endpoints, which
 means that you cannot use the Spring Batch component in a `from()`
 statement.
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="How the JobLauncher or jobOperator is chosen and its order; incrementer caveat of JobOperator.start; headers as job parameters; jobFromHeader",summary-hash=36afcc06]
@@ -292,7 +285,7 @@ the xref:languages:simple-language.adoc[Simple expression language].
 </batch:job>
 ----
 
-[summary="CamelJobExecutionListener sends the JobExecution to an endpoint, with SPRING_BATCH_JOB_EVENT_TYPE header BEFORE or AFTER; Spring XML example",summary-hash=c4d76a8f]
+[summary="CamelJobExecutionListener sends the JobExecution to an endpoint, with SPRING_BATCH_JOB_EVENT_TYPE header BEFORE or AFTER; Spring XML example",summary-hash=dd1cd1e9]
 ==== CamelJobExecutionListener
 
 `CamelJobExecutionListener` is the implementation of the
@@ -326,3 +319,9 @@ JMS queue.
   </batch:listeners>
 </batch:job>
 ----
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

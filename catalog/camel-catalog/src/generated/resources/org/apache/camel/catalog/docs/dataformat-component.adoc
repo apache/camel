@@ -27,18 +27,11 @@ And then followed by the operation which must either be `marshal` or `unmarshal`
 The options are used for configuring the xref:manual::data-format.adoc[Data Format] in use.
 See the Data Format documentation for which options it supports.
 
-[summary="The tables of component options, endpoint options and headers",summary-hash=2bbd05c3]
+[summary="The tables of component options, endpoint options and headers",summary-hash=e3b0c442]
 == DataFormat Options
 
 
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
-
-
-[summary="Unmarshal with JAXB via dataformat:jaxb:unmarshal?contextPath=com.acme.model between two queues; Java, XML and YAML",summary-hash=d9c25584]
+[summary="Unmarshal with JAXB via dataformat:jaxb:unmarshal?contextPath=com.acme.model between two queues; Java, XML and YAML",summary-hash=4b9afe90]
 == Examples
 
 For example, to use the xref:dataformats:jaxb-dataformat.adoc[JAXB] xref:manual::data-format.adoc[Data Format], we can do as follows:
@@ -81,3 +74,9 @@ YAML::
             uri: mqseries:Another.Queue
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

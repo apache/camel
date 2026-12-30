@@ -39,7 +39,7 @@ Maven users will need to add the following dependency to their `pom.xml`.
 </dependency>
 ------------------------------------------------------------
 
-[summary="The mtconnect:agentUrl URI (http or https, host, port, base path); device option by name or uuid; tables of options and headers",summary-hash=585c7eca]
+[summary="The mtconnect:agentUrl URI (http or https, host, port, base path); device option by name or uuid; tables of options and headers",summary-hash=9ee41319]
 == URI format
 
 ----
@@ -49,12 +49,6 @@ mtconnect:agentUrl[?options]
 The `agentUrl` is the agent address: `http` or `https`, host, port and an optional base path, such as
 `http://agent:5000`. The `device` option selects one device by name or uuid; without it the consumer
 receives every device the agent serves.
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Consumer streaming and polling, outages, message bodies, assets; producer requests; TLS and gzip compression",summary-hash=e3b0c442]
 == Usage
@@ -297,7 +291,7 @@ from("mtconnect:https://agent:5443?device=Mill-1&sslContextParameters=#agentTls"
     .to("log:observations");
 ----
 
-[summary="Producer holds answers in memory bounded by count; polling consumer never throws to pollStrategy; JSON and MQTT bindings not supported",summary-hash=b68c206b]
+[summary="Producer holds answers in memory bounded by count; polling consumer never throws to pollStrategy; JSON and MQTT bindings not supported",summary-hash=0dbcbe8c]
 == Notes
 
 * The producer holds the whole answer in memory; `count`, at most the agent's buffer size, bounds
@@ -306,5 +300,11 @@ from("mtconnect:https://agent:5443?device=Mill-1&sslContextParameters=#agentTls"
   returns 0 instead of throwing, so the scheduler's `pollStrategy` never sees a failure.
 * The component requests and reads XML. The JSON documents and the MQTT binding of MTConnect 2.x
   are not supported.
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END
 
 include::spring-boot:partial$starter.adoc[]

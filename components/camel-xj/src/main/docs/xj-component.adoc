@@ -29,7 +29,7 @@ for this component:
 </dependency>
 ------------------------------------------------------------
 
-[summary="xj:templateName, transformDirection XML2JSON or JSON2XML required; identity stylesheet; XSLT options that differ: allowStAX, useJsonBody, output=DOM",summary-hash=818fd05f]
+[summary="xj:templateName, transformDirection XML2JSON or JSON2XML required; identity stylesheet; XSLT options that differ: allowStAX, useJsonBody, output=DOM",summary-hash=f34f88ff]
 == URI format
 
 ----
@@ -59,12 +59,6 @@ Some options inherited from the XSLT component work differently in XJ:
 * `resultHandlerFactory` is used instead of the `output` option, in both directions. With
   `transformDirection=XML2JSON` the custom result handler gets the XML that the stylesheet writes, not JSON.
 
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 [summary="Converting JSON to XML and XML to JSON, with the identity transform or a stylesheet, and the xj:type hints",summary-hash=e3b0c442]
 == Usage
@@ -621,7 +615,7 @@ As seen in the example above:
 
 This is required when you want to generate key names that contain chars that aren't allowed in XML element names.
 
-[summary="Table of xj:type values: object, array, string, int, float, boolean and null",summary-hash=a4db9a66]
+[summary="Table of xj:type values: object, array, string, int, float, boolean and null",summary-hash=3ad351f6]
 === Available type hints
 
 [width="100%",cols="2,4",options="header"]
@@ -635,3 +629,9 @@ This is required when you want to generate key names that contain chars that are
 | `boolean` | Generate a JSON boolean
 | `null` | Generate an empty value using the word null
 |===
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END

@@ -126,6 +126,10 @@ final class TraceRecorder {
     record Recorded(Message message, Reply reply, JsonArray calls) {
     }
 
+    /** A message that entered the route and is not answered yet, and its first trace. */
+    record Entered(Message message, JsonObject traced) {
+    }
+
     private TraceRecorder() {
     }
 
@@ -161,7 +165,7 @@ final class TraceRecorder {
      *                call to the next, as the answer can come in a later line
      */
     static List<Recorded> exchanges(
-            List<String> lines, String route, boolean mask, Set<String> seen, Map<String, Message> pending) {
+            List<String> lines, String route, boolean mask, Set<String> seen, Map<String, Entered> pending) {
         List<Recorded> answer = new ArrayList<>();
         for (JsonObject trace : traces(lines, route)) {
             JsonObject m = trace.getMap("message");
@@ -171,17 +175,18 @@ final class TraceRecorder {
             }
             if (trace.getBooleanOrDefault("first", false)) {
                 if (seen.add(exchangeId)) {
-                    pending.put(exchangeId, message(exchangeId, trace, mask));
+                    pending.put(exchangeId, new Entered(message(exchangeId, trace, mask), m));
                 }
             } else if (trace.getBooleanOrDefault("last", false)) {
-                Message message = pending.remove(exchangeId);
-                if (message != null) {
+                Entered entered = pending.remove(exchangeId);
+                if (entered != null) {
                     // an event written before it was complete may lack the exception
                     Reply reply = trace.getBooleanOrDefault("done", true)
                             ? reply(m, trace.getMap("exception"), mask) : null;
                     answer.add(new Recorded(
-                            message, reply,
-                            RecordedCalls.of(trace.get("calls") instanceof JsonArray calls ? calls : null, mask)));
+                            entered.message(), reply,
+                            RecordedCalls.of(
+                                    trace.get("calls") instanceof JsonArray calls ? calls : null, entered.traced(), mask)));
                 }
             }
         }

@@ -30,7 +30,7 @@ their `pom.xml` for this component:
 ------------------------------------------------------------
 
 
-[summary="jslt:resourceUri URI: a classpath JSLT expression or a remote URL such as file://; tables of options and headers",summary-hash=fb880fc4]
+[summary="jslt:resourceUri URI: a classpath JSLT expression or a remote URL such as file://; tables of options and headers",summary-hash=5d2cabcc]
 == URI format
 
 --------------------------
@@ -40,13 +40,6 @@ jslt:resourceUri[?options]
 Where *resourceUri* is the classpath-local URI of the JSLT expression to
 apply; or the complete URL of the remote JSLT expression
 (e.g.: `\file://folder/myfile.json`).
-
-
-// component options: START
-include::partial$component-configure-options.adoc[]
-include::partial$component-endpoint-options.adoc[]
-include::partial$component-endpoint-headers.adoc[]
-// component options: END
 
 
 [summary="Passing exchange headers, variables and properties to the JSLT expression",summary-hash=e3b0c442]
@@ -77,7 +70,7 @@ For example, the header named `type` and the exchange property `instance` can be
 }
 --------------------------------------
 
-[summary="Classpath and file resources, contentCache; CamelJsltResourceUri and CamelJsltString with allowTemplateFromHeader; allowContextMapAll; Java, XML, YAML",summary-hash=d789d9c0]
+[summary="Classpath and file resources, contentCache; CamelJsltResourceUri and CamelJsltString with allowTemplateFromHeader; allowContextMapAll; Java, XML, YAML",summary-hash=b205b4f8]
 == Examples
 
 For example, you could use something like:
@@ -285,3 +278,9 @@ YAML::
               allowContextMapAll: true
 ----
 ====
+
+// component options: START
+include::partial$component-configure-options.adoc[]
+include::partial$component-endpoint-options.adoc[]
+include::partial$component-endpoint-headers.adoc[]
+// component options: END
