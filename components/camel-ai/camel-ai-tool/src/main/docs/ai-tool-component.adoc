@@ -374,7 +374,7 @@ These headers are populated independently of `argumentsAsBody`. An unavailable i
 For example, use `${header.CamelAiToolCallId}` to correlate route processing with a particular tool invocation.
 Several calls in the same conversation can share `CamelAiToolConversationId` while having different call IDs.
 
-[summary="Tags group tools so AI producers select subsets; weather and lookupUser tools with tags in Java, XML and YAML",summary-hash=b42039bd]
+[summary="Tags group tools so AI producers select subsets; weather and lookupUser tools with tags in Java, XML and YAML",summary-hash=b2a367ea]
 === Tag-Based Discovery
 
 Tags group tools so that AI producers can select relevant subsets.
@@ -439,7 +439,9 @@ YAML::
         parameter.id.required: true
       steps:
         - to:
-            uri: "bean:userService?method=findById(${header.id})"
+            uri: "bean:userService"
+            parameters:
+              method: "findById(${header.id})"
 ----
 ====
 

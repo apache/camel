@@ -409,7 +409,7 @@ are passed on as they are written as well.
 
 Here CXF gets the properties `ws-security.username` and `security.callback-handler` as they are written.
 
-[summary="beans with name, type and properties bound to the registry, called from a bean step; map or dotted properties style; root only",summary-hash=efcc5448]
+[summary="beans with name, type and properties bound to the registry, called from a bean step; map or dotted properties style; root only",summary-hash=ab445963]
 == Defining beans
 
 In addition to the general support for creating beans provided by xref:others:main.adoc#_specifying_custom_beans[Camel Main], the YAML DSL provides a convenient syntax to define and configure them:
@@ -437,12 +437,15 @@ calling it with the xref:eips:bean-eip.adoc[Bean] EIP:
       type: "#class:com.acme.MyBean"
 - route:
     from:
-      uri: timer:tick?period=5000
+      uri: timer:tick
+      parameters:
+        period: 5000
       steps:
         - bean:
             ref: myBean
             method: hello
-        - log: "${body}"
+        - log:
+            message: "${body}"
 ----
 
 The properties of the bean can be defined using either a map or properties style, as shown in the example below:
@@ -747,7 +750,7 @@ You then have to declare those methods in YAML DSL as follows:
 The init and destroy methods are optional, so a bean does not have to have both,
 for example you may only have destroy methods.
 
-[summary="Language options inline in YAML: jsonpath with suppressExceptions in a choice, for JSON payloads that lack a field",summary-hash=d8ae3775]
+[summary="Language options inline in YAML: jsonpath with suppressExceptions in a choice, for JSON payloads that lack a field",summary-hash=89226a77]
 == Configuring options on languages
 
 Some xref:components:languages:index.adoc[Languages] have additional configurations
@@ -769,15 +772,17 @@ as shown below:
       steps:
         - choice:
             when:
-            - jsonpath:
-                expression: "person.middlename"
-                suppressExceptions: true
+            - expression:
+                jsonpath:
+                  expression: "person.middlename"
+                  suppressExceptions: true
               steps:
               - to:
                   uri: mock:middle
-            - jsonpath:
-                expression: "person.lastname"
-                suppressExceptions: true
+            - expression:
+                jsonpath:
+                  expression: "person.lastname"
+                  suppressExceptions: true
               steps:
               - to:
                   uri: mock:last
@@ -954,7 +959,7 @@ choice:
 ----
 ====
 
-[summary="A timer route with setBody and log in classic and canonical form; both accepted by the runtime, canonical a strict subset",summary-hash=286b3550]
+[summary="A timer route with setBody and log in classic and canonical form; both accepted by the runtime, canonical a strict subset",summary-hash=52f8c7fb]
 ==== Example: complete route
 
 [tabs]
@@ -968,8 +973,11 @@ Classic::
       uri: timer:yaml
       steps:
         - setBody:
-            simple: "Hello Camel from ${routeId}"
-        - log: "${body}"
+            expression:
+              simple:
+                expression: "Hello Camel from ${routeId}"
+        - log:
+            message: "${body}"
 ----
 
 Canonical::

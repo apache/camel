@@ -99,7 +99,7 @@ generated keys will be provided as headers, see <<_message_headers>>.
 The generated keys in the header `CamelGeneratedKeysRows` are a `List` of `Map` objects with the key columns,
 whatever the `outputClass` and `readSize` of the endpoint.
 
-[summary=":?name parameters from headers with useHeadersAsParameters, or a Map in CamelJdbcParameters; no escaping of SQL text; Java, XML, YAML",summary-hash=f288fe6f]
+[summary=":?name parameters from headers with useHeadersAsParameters, or a Map in CamelJdbcParameters; no escaping of SQL text; Java, XML, YAML",summary-hash=d6e50b4e]
 === Using named parameters
 
 In the given route below, we want to get all the projects from the
@@ -152,12 +152,18 @@ YAML::
       steps:
         - setHeader:
             name: lic
-            constant: ASF
+            expression:
+              constant:
+                expression: ASF
         - setHeader:
             name: min
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - setBody:
-            constant: "select * from projects where license = :?lic and id > :?min order by id"
+            expression:
+              constant:
+                expression: "select * from projects where license = :?lic and id > :?min order by id"
         - to:
             uri: jdbc:myDataSource
             parameters:
@@ -374,7 +380,7 @@ many rows to fetch at a time, and `statement.maxRows` limits the number of rows 
   the rows are read or the result set is closed.
 * The Oracle driver fetches 10 rows at a time by default: set a larger `statement.fetchSize` for a large result.
 
-[summary="Polling with a timer or Quartz every 60 seconds and sending the rows to a queue; Java, XML, YAML",summary-hash=be24d9af]
+[summary="Polling with a timer or Quartz every 60 seconds and sending the rows to a queue; Java, XML, YAML",summary-hash=f299487c]
 === Polling the database every minute
 
 If we want to poll a database using the JDBC component, we need to
@@ -419,7 +425,9 @@ YAML::
         period: "60000"
       steps:
         - setBody:
-            constant: "select * from customer"
+            expression:
+              constant:
+                expression: "select * from customer"
         - to:
             uri: jdbc:testdb
         - to:

@@ -1011,7 +1011,7 @@ To instruct MongoDB to continue to process remaining write operations in the lis
 Unordered operations are executed in parallel, and this behavior is not guaranteed.
 
 
-[summary="aggregate with a pipeline as List or JSON text, outputType=MongoIterable with split streaming; getDbStats, getColStats, command",summary-hash=8ab09cfc]
+[summary="aggregate with a pipeline as List or JSON text, outputType=MongoIterable with split streaming; getDbStats, getColStats, command",summary-hash=c28858ea]
 ==== Other operations
 
 ===== aggregate
@@ -1030,7 +1030,9 @@ The pipeline can be a `List<Bson>`, or a JSON array of its stages as text: a `St
       uri: direct:aggregate
       steps:
         - setBody:
-            constant: '[{"$match": {"scientist": "Darwin"}}, {"$group": {"_id": "$scientist", "count": {"$sum": 1}}}]'
+            expression:
+              constant:
+                expression: '[{"$match": {"scientist": "Darwin"}}, {"$group": {"_id": "$scientist", "count": {"$sum": 1}}}]'
         - to:
             uri: mongodb:myDb
             parameters:

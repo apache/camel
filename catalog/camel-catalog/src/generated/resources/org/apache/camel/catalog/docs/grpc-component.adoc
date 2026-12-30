@@ -362,7 +362,7 @@ YAML::
 ----
 ====
 
-[summary="Java, XML and YAML examples: sync and async invoke, PROPAGATION consumer, STREAMING producer, consumer and producer TLS, JWT authentication",summary-hash=31debaba]
+[summary="Java, XML and YAML examples: sync and async invoke, PROPAGATION consumer, STREAMING producer, consumer and producer TLS, JWT authentication",summary-hash=7812aaab]
 == Examples
 
 Below is a simple synchronous method invoke with host and port parameters
@@ -524,7 +524,8 @@ YAML::
     from:
       uri: direct:grpc-response-stream
       steps:
-        - log: "Response received: ${body}"
+        - log:
+            message: "Response received: ${body}"
 ----
 ====
 

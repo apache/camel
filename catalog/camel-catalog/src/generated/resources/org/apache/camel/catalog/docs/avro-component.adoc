@@ -178,7 +178,7 @@ resolution in the JVM: for every Avro RPC endpoint, every xref:dataformats:avro-
 every Camel context in the same JVM. A trusted package stays trusted until the JVM is restarted; stopping the endpoint
 or the route does not remove it. Only add packages that hold your own Avro model classes.
 
-[summary="http producer with CamelAvroMessageName or message in the URI; netty consumer with choice; a route per message, singleParameter; Java, XML, YAML",summary-hash=a19a5723]
+[summary="http producer with CamelAvroMessageName or message in the URI; netty consumer with choice; a route per message, singleParameter; Java, XML, YAML",summary-hash=1b0f31c2]
 == Examples
 
 An example of using camel avro producers via http:
@@ -312,11 +312,15 @@ YAML::
       steps:
         - choice:
             when:
-              - simple: "${header.CamelAvroMessageName} == 'put'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelAvroMessageName} == 'put'"
                 steps:
                   - process:
                       ref: putProcessor
-              - simple: "${header.CamelAvroMessageName} == 'get'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelAvroMessageName} == 'get'"
                 steps:
                   - process:
                       ref: getProcessor

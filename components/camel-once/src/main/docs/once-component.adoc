@@ -77,7 +77,7 @@ YAML::
 The above route will trigger once and load the `data.json` from file system and use as message body.
 And then route to call the bean.
 
-[summary="Multivalue header.key and variable.key options (Java, XML, YAML); YAML headers map needs uri: once with no name in the URI",summary-hash=bdeee843]
+[summary="Multivalue header.key and variable.key options (Java, XML, YAML); YAML headers map needs uri: once with no name in the URI",summary-hash=81e58430]
 === Using headers and variables
 
 You can also specify headers and variables using _multivalue_, where each header is prefixed with `header.<key>`.
@@ -136,7 +136,8 @@ And in YAML DSL you can use YAML map's directly as shown below:
           foo: foolish
           bar: 456
       steps:
-        - to: mock:result
+        - to:
+            uri: mock:result
 ----
 
 IMPORTANT: This requires that the `uri` does not have any configuration so it must be `uri: once` and not `uri: once:hello`.

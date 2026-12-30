@@ -90,7 +90,7 @@ an object or an array as JSON. The body is null when the field is null.
 * Otherwise, the body is the whole result as it is, such as a JSON object without a `body` field, a JSON array or
 plain text.
 
-[summary="ServiceKeys bean with accessKey and secretKey referenced by serviceKeys; invokeFunction route with projectId, region; Java, XML, YAML",summary-hash=e3d877ac]
+[summary="ServiceKeys bean with accessKey and secretKey referenced by serviceKeys; invokeFunction route with projectId, region; Java, XML, YAML",summary-hash=c25fec99]
 === Using ServiceKey Configuration Bean
 
 Access key and secret keys are required to authenticate against cloud FunctionGraph service. You can avoid having them being exposed
@@ -148,13 +148,19 @@ YAML::
       steps:
         - setProperty:
             name: CamelHwCloudFgOperation
-            constant: invokeFunction
+            expression:
+              constant:
+                expression: invokeFunction
         - setProperty:
             name: CamelHwCloudFgFunction
-            constant: your_function_name
+            expression:
+              constant:
+                expression: your_function_name
         - setProperty:
             name: CamelHwCloudFgPackage
-            constant: your_function_package
+            expression:
+              constant:
+                expression: your_function_package
         - to:
             uri: hwcloud-functiongraph:invokeFunction
             parameters:

@@ -237,7 +237,7 @@ You can call them in your test class with:
 template.sendBodyAndHeader("direct:[put|get|removevalue|delete]", "my-foo", "CamelHazelcastObjectId", "4711");
 ----
 
-[summary="Same listeners as the map consumer without update and eviction; choice on CamelHazelcastListenerAction added or removed; Java, XML, YAML",summary-hash=893091eb]
+[summary="Same listeners as the map consumer without update and eviction; choice on CamelHazelcastListenerAction added or removed; Java, XML, YAML",summary-hash=d1bb14b8]
 == multimap cache consumer - from("hazelcast-multimap:foo")
 
 For the multimap cache this component provides the same listeners /
@@ -301,13 +301,17 @@ YAML::
             message: "object..."
         - choice:
             when:
-              - simple: "${header.CamelHazelcastListenerAction} == 'added'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'added'"
                 steps:
                   - log:
                       message: "...added"
                   - to:
                       uri: mock:added
-              - simple: "${header.CamelHazelcastListenerAction} == 'removed'"
+              - expression:
+                  simple:
+                    expression: "${header.CamelHazelcastListenerAction} == 'removed'"
                 steps:
                   - log:
                       message: "...removed"

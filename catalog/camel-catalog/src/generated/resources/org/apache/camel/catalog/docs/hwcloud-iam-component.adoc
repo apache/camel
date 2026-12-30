@@ -65,7 +65,7 @@ If any of the above properties are set, they will override their corresponding q
 - getGroupUsers - `groupId` is *required*
 - updateGroup - `groupId` is *required*
 
-[summary="updateUser body as UpdateUserOption or JSON, updateGroup as KeystoneUpdateGroupOption or JSON; Java, XML, YAML; other bodies fail",summary-hash=e454c050]
+[summary="updateUser body as UpdateUserOption or JSON, updateGroup as KeystoneUpdateGroupOption or JSON; Java, XML, YAML; other bodies fail",summary-hash=63101e69]
 === Passing Options Through Exchange Body
 There are many options that can be submitted to https://support.huaweicloud.com/en-us/api-iam/iam_08_0011.html[update a user] (Table 4) or to https://support.huaweicloud.com/en-us/api-iam/iam_09_0004.html[update a group] (Table 4). Since there are multiple user/group options, they must be passed through the exchange body.
 
@@ -113,7 +113,9 @@ YAML::
       uri: direct:triggerRoute
       steps:
         - setBody:
-            constant: '{"name":"user","description":"employee","email":"user@email.com"}'
+            expression:
+              constant:
+                expression: '{"name":"user","description":"employee","email":"user@email.com"}'
         - to:
             uri: hwcloud-iam:updateUser
             parameters:
@@ -168,7 +170,9 @@ YAML::
       uri: direct:triggerRoute
       steps:
         - setBody:
-            constant: '{"name":"group","description":"employees","domain_id":"1234"}'
+            expression:
+              constant:
+                expression: '{"name":"group","description":"employees","domain_id":"1234"}'
         - to:
             uri: hwcloud-iam:updateGroup
             parameters:
@@ -191,7 +195,7 @@ The operations set the exchange body to the JSON of their result, as text: the a
 {"domain_id":"1234","name":"user","email":"user@email.com","pwd_status":true}
 ----
 
-[summary="Keep accessKey and secretKey out of the URI in a ServiceKeys bean referenced with serviceKeys=#bean; Java, XML and YAML",summary-hash=44aacce0]
+[summary="Keep accessKey and secretKey out of the URI in a ServiceKeys bean referenced with serviceKeys=#bean; Java, XML and YAML",summary-hash=3ba5d288]
 === Using ServiceKey Configuration Bean
 
 Access key and secret keys are required to authenticate against cloud IAM service. You can avoid having them being exposed
@@ -250,13 +254,19 @@ YAML::
       steps:
         - setProperty:
             name: CamelHwCloudIamOperation
-            constant: listUsers
+            expression:
+              constant:
+                expression: listUsers
         - setProperty:
             name: CamelHwCloudIamUserId
-            constant: your_user_id
+            expression:
+              constant:
+                expression: your_user_id
         - setProperty:
             name: CamelHwCloudIamGroupId
-            constant: your_group_id
+            expression:
+              constant:
+                expression: your_group_id
         - to:
             uri: hwcloud-iam:listUsers
             parameters:

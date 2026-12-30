@@ -76,7 +76,7 @@ producerTemplate.sendBody("paho:topic", payload);
 ----
 
 
-[summary="Consume from a local or remote broker (brokerUrl), produce, and set a dynamic topic with CamelPahoOverrideTopic; Java, XML and YAML",summary-hash=aaa74409]
+[summary="Consume from a local or remote broker (brokerUrl), produce, and set a dynamic topic with CamelPahoOverrideTopic; Java, XML and YAML",summary-hash=ed8c8daf]
 == Examples
 
 For example, the following snippet reads messages from the MQTT broker
@@ -223,7 +223,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelPahoOverrideTopic
-            simple: "${header.customerId}"
+            expression:
+              simple:
+                expression: "${header.customerId}"
         - to:
             uri: paho:some/target/queue
 ----

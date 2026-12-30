@@ -29,7 +29,7 @@ include::partial$language-options.adoc[]
 
 You can use namespaces with XPath expressions using the `Namespaces` helper class.
 
-[summary="namespacesRef to a Namespaces bean with namespaces[prefix] properties, for XML and YAML DSL; inline namespaces win",summary-hash=fad5c81f]
+[summary="namespacesRef to a Namespaces bean with namespaces[prefix] properties, for XML and YAML DSL; inline namespaces win",summary-hash=795b4e9a]
 === Sharing namespaces via a registry bean
 
 When the same prefix to URI mappings are needed by several expressions, you can register a
@@ -97,7 +97,8 @@ YAML::
                 expression: "/c:number = 55"
                 namespacesRef: "myNamespaces"
             steps:
-              - to: "mock:result"
+              - to:
+                  uri: "mock:result"
 ----
 ====
 
@@ -110,7 +111,7 @@ If an expression declares namespaces inline as well, then the inline namespaces 
 The `namespacesRef` option is also available on the xref:xquery-language.adoc[XQuery] and
 xref:xtokenize-language.adoc[XML Tokenize] languages.
 
-[summary="namespaceMappings as prefix=uri pairs separated by commas or new lines, from a property placeholder; precedence rules",summary-hash=e3591a56]
+[summary="namespaceMappings as prefix=uri pairs separated by commas or new lines, from a property placeholder; precedence rules",summary-hash=5d513575]
 === Several namespaces in one string
 
 The `namespaceMappings` option takes the namespaces inline, as one string of `prefix=uri` mappings separated by commas
@@ -143,7 +144,8 @@ YAML::
                 expression: "/c:order/w:wine = 'Rioja'"
                 namespaceMappings: "{{namespaces}}"
             steps:
-              - to: "mock:rioja"
+              - to:
+                  uri: "mock:rioja"
 ----
 ====
 
@@ -1211,7 +1213,7 @@ e.g., to refer to a file on the classpath you can do:
 .setHeader("myHeader").xpath("resource:classpath:myxpath.txt", String.class)
 ----
 
-[summary="A simple template with the xpath function of simple to build smaller XML or plain text from the body; Java, XML, YAML",summary-hash=e248ad9a]
+[summary="A simple template with the xpath function of simple to build smaller XML or plain text from the body; Java, XML, YAML",summary-hash=3c146feb]
 == Transforming an XML message
 
 For basic XML transformation where you have a fixed structure, you can represent with a combination of using
@@ -1287,12 +1289,14 @@ YAML::
       uri: direct:start
       steps:
         - transform:
-            simple: |
-              <user>
-                <rool>${xpath(/order/@id)}</rool>
-                <country>${xpath(/order/address/co/text())}</country>
-                <fullname>${xpath(/order/first/text())}</fullname>
-              </user>
+            expression:
+              simple:
+                expression: |
+                  <user>
+                    <rool>${xpath(/order/@id)}</rool>
+                    <country>${xpath(/order/address/co/text())}</country>
+                    <fullname>${xpath(/order/first/text())}</fullname>
+                  </user>
         - to:
             uri: mock:result
 ----
@@ -1336,7 +1340,9 @@ YAML::
       uri: direct:start
       steps:
         - transform:
-            simple: "The order ${xpath(/order/@id)} is being shipped to ${xpath(/order/address/co/text())}"
+            expression:
+              simple:
+                expression: "The order ${xpath(/order/@id)} is being shipped to ${xpath(/order/address/co/text())}"
         - to:
             uri: mock:result
 ----

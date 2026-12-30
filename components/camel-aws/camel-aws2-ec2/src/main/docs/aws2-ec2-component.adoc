@@ -120,7 +120,7 @@ AWS string value (for example `running` or `STANDARD_IA`). The SDK transport met
 [summary="Producer examples for the instance operations and sending an AWS SDK request as a POJO body",summary-hash=e3b0c442]
 == Examples
 
-[summary="createAndRunInstances with CamelAwsEC2ImageId and other headers in Java, XML, YAML; start, stop, terminate with CamelAwsEC2InstancesIds",summary-hash=17e89a7f]
+[summary="createAndRunInstances with CamelAwsEC2ImageId and other headers in Java, XML, YAML; start, stop, terminate with CamelAwsEC2InstancesIds",summary-hash=98bc66f5]
 === Producer Examples
 
 - createAndRunInstances: this operation will create an EC2 instance and run it
@@ -171,16 +171,24 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsEC2ImageId
-            constant: "ami-fd65ba94"
+            expression:
+              constant:
+                expression: "ami-fd65ba94"
         - setHeader:
             name: CamelAwsEC2InstanceType
-            constant: "t2.micro"
+            expression:
+              constant:
+                expression: "t2.micro"
         - setHeader:
             name: CamelAwsEC2InstanceMinCount
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - setHeader:
             name: CamelAwsEC2InstanceMaxCount
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - to:
             uri: aws2-ec2://TestDomain
             parameters:

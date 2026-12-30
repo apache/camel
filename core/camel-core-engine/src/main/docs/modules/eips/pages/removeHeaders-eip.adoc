@@ -68,7 +68,7 @@ YAML::
 ----
 ====
 
-[summary="removeHeaders with Camel* removes the headers whose names start with Camel, in Java, XML and YAML",summary-hash=eb2ead09]
+[summary="removeHeaders with Camel* removes the headers whose names start with Camel, in Java, XML and YAML",summary-hash=f760eee1]
 == Remove all Camel headers
 
 To remove all headers that start with `Camel` then use `Camel*` as shown:
@@ -103,7 +103,8 @@ YAML::
     from:
       uri: seda:b
       steps:
-        - removeHeaders: "Camel*"
+        - removeHeaders:
+            pattern: "Camel*"
         - to:
             uri: mock:result
 ----

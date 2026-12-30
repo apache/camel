@@ -44,7 +44,7 @@ If you need to use a type that is not in the table above, then you can combine t
 
 `${xpath(//food[name='food1']/price/text())} ~> ${convertTo(java.math.BigDecimal)}`
 
-[summary="body, bodyAs, headerAs, variableAs, convertTo, exchangeProperty, setHeader, setVariable, val, exception.message, properties, routeId",summary-hash=b6a4c4d6]
+[summary="body, bodyAs, headerAs, variableAs, convertTo, exchangeProperty, setHeader, setVariable, val, exception.message, properties, routeId",summary-hash=482f8f66]
 === Core Camel Functions
 
 The Camel functions are as the name implies specific to Apache Camel and these functions are primary used
@@ -190,11 +190,12 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: direct:email
-    steps:
-      - log:
-          message: "Sending welcome email to customer ${header.id} with status ${variable.level}"
+- route:
+    from:
+      uri: direct:email
+      steps:
+        - log:
+            message: "Sending welcome email to customer ${header.id} with status ${variable.level}"
 ----
 ====
 
@@ -746,7 +747,7 @@ to call the `safeQuote` function as shown below:
 |`semantic(name)` | `Object` | Invokes a named xref:semantic-language.adoc[Semantic evaluation], for example `${semantic('injection')}`. Returns its typed result, preserves the body, and publishes `CamelSemanticResult`. Each occurrence invokes the expert. Requires camel-semantic.
 |===
 
-[summary="jq, jsonpath, simpleJsonpath, xpath for data mapping; toJson, pretty, compact, stripXml functions, canonicalXml, isValidXml, isValidJson",summary-hash=85f4f07b]
+[summary="jq, jsonpath, simpleJsonpath, xpath for data mapping; toJson, pretty, compact, stripXml functions, canonicalXml, isValidXml, isValidJson",summary-hash=7fabf395]
 === XML & JSON Functions
 
 Functions to work with XML and JSON payloads.
@@ -836,12 +837,14 @@ YAML::
       uri: direct:map
       steps:
         - transform:
-            simple: |-
-              {
-                "roll": ${jq(.id)},
-                "country": "${jq(.country // constant("sweden"))}",
-                "fullname": "${jq(.name)}"
-              }
+            expression:
+              simple:
+                expression: |-
+                  {
+                    "roll": ${jq(.id)},
+                    "country": "${jq(.country // constant("sweden"))}",
+                    "fullname": "${jq(.name)}"
+                  }
         - to:
             uri: log:data
 ----
@@ -894,12 +897,14 @@ YAML::
       uri: direct:map
       steps:
         - transform:
-            simple: |-
-              {
-                "roll": ${jsonpath($.id)},
-                "years": ${jsonpath($.age)},
-                "fullname": "${jsonpath($.name)}"
-              }
+            expression:
+              simple:
+                expression: |-
+                  {
+                    "roll": ${jsonpath($.id)},
+                    "years": ${jsonpath($.age)},
+                    "fullname": "${jsonpath($.name)}"
+                  }
         - to:
             uri: log:data
 ----
@@ -967,12 +972,14 @@ YAML::
       uri: direct:map
       steps:
         - transform:
-            simple: |-
-              {
-                "roll": ${simpleJsonpath(id)},
-                "years": ${simpleJsonpath(age)},
-                "fullname": "${simpleJsonpath(name)}"
-              }
+            expression:
+              simple:
+                expression: |-
+                  {
+                    "roll": ${simpleJsonpath(id)},
+                    "years": ${simpleJsonpath(age)},
+                    "fullname": "${simpleJsonpath(name)}"
+                  }
         - to:
             uri: log:data
 ----
@@ -1124,12 +1131,14 @@ YAML::
       uri: direct:map
       steps:
         - transform:
-            simple: |-
-              {
-                "id": ${xpath(/order/@id)},
-                "item": "${xpath(/order/item)}",
-                "fullname": "${xpath(/order/first)} ${xpath(/order/last)}"
-              }
+            expression:
+              simple:
+                expression: |-
+                  {
+                    "id": ${xpath(/order/@id)},
+                    "item": "${xpath(/order/item)}",
+                    "fullname": "${xpath(/order/first)} ${xpath(/order/last)}"
+                  }
         - to:
             uri: log:data
 ----

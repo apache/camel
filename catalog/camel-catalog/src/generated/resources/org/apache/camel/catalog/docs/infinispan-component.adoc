@@ -217,7 +217,7 @@ from("infinispan:source")
     .to("infinispan:target?operation=PUT&key=myKey&value=myValue");
 ----
 
-[summary="PUT with key and value headers and cacheContainer, lifespan headers (Java, XML, YAML); QUERY with InfinispanQueryBuilder; customListener consumer",summary-hash=9cc52315]
+[summary="PUT with key and value headers and cacheContainer, lifespan headers (Java, XML, YAML); QUERY with InfinispanQueryBuilder; customListener consumer",summary-hash=4c7a4602]
 == Examples
 
 * Put a key/value into a named cache:
@@ -268,13 +268,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelInfinispanOperation
-            constant: PUT
+            expression:
+              constant:
+                expression: PUT
         - setHeader:
             name: CamelInfinispanKey
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - setHeader:
             name: CamelInfinispanValue
-            constant: Hello
+            expression:
+              constant:
+                expression: Hello
         - to:
             uri: infinispan:myCacheName
             parameters:
@@ -332,16 +338,24 @@ YAML::
       steps:
         - setHeader:
             name: CamelInfinispanOperation
-            constant: GET
+            expression:
+              constant:
+                expression: GET
         - setHeader:
             name: CamelInfinispanKey
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - setHeader:
             name: CamelInfinispanLifespanTime
-            constant: "100"
+            expression:
+              constant:
+                expression: "100"
         - setHeader:
             name: CamelInfinispanTimeUnit
-            constant: MILLISECONDS
+            expression:
+              constant:
+                expression: MILLISECONDS
         - to:
             uri: infinispan:myCacheName
 ----

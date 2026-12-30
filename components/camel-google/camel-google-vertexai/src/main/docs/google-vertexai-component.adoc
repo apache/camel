@@ -114,7 +114,7 @@ Partner models require the `publisher` parameter: `anthropic`, `meta`, or `mistr
 [summary="Java, XML and YAML examples: Gemini text, chat streaming, Imagen, embeddings, multimodal input, Claude with rawPredict and streamRawPredict",summary-hash=e3b0c442]
 == Examples
 
-[summary="Java, XML and YAML routes sending a text prompt to gemini-2.0-flash and logging the answer",summary-hash=5409abf5]
+[summary="Java, XML and YAML routes sending a text prompt to gemini-2.0-flash and logging the answer",summary-hash=b16268a1]
 === Text Generation with Gemini
 
 [tabs]
@@ -152,7 +152,9 @@ YAML::
       uri: direct:prompt
       steps:
         - setBody:
-            constant: Explain quantum computing briefly
+            expression:
+              constant:
+                expression: Explain quantum computing briefly
         - to:
             uri: google-vertexai:my-project:us-central1:gemini-2.0-flash
         - log:
@@ -228,7 +230,7 @@ When the safety filters block the prompt, the response has no text: the body is 
 `CamelGoogleVertexAISafetyRatings` header. When they stop the answer, the exchange fails with an `IllegalArgumentException`
 that names the finish reason, such as `SAFETY`.
 
-[summary="Java, XML and YAML routes calling claude-sonnet-4 with operation=rawPredict and publisher=anthropic; plain prompts wrapped automatically",summary-hash=c3ced0c7]
+[summary="Java, XML and YAML routes calling claude-sonnet-4 with operation=rawPredict and publisher=anthropic; plain prompts wrapped automatically",summary-hash=07a528a4]
 === Calling Claude with rawPredict
 
 [tabs]
@@ -266,7 +268,9 @@ YAML::
       uri: direct:claude
       steps:
         - setBody:
-            constant: What is Apache Camel?
+            expression:
+              constant:
+                expression: What is Apache Camel?
         - to:
             uri: "google-vertexai:my-project:us-east5:claude-sonnet-4@20250514"
             parameters:
@@ -279,7 +283,7 @@ YAML::
 
 The component automatically wraps simple text prompts in the required Anthropic format.
 
-[summary="Java, XML and YAML routes with generateChatStreaming and maxOutputTokens; accumulated text and CamelGoogleVertexAIChunkCount header",summary-hash=ada8e7a8]
+[summary="Java, XML and YAML routes with generateChatStreaming and maxOutputTokens; accumulated text and CamelGoogleVertexAIChunkCount header",summary-hash=1683b1f3]
 === Streaming Chat with Gemini
 
 [tabs]
@@ -317,7 +321,9 @@ YAML::
       uri: direct:streaming
       steps:
         - setBody:
-            constant: Tell me a story
+            expression:
+              constant:
+                expression: Tell me a story
         - to:
             uri: google-vertexai:my-project:us-central1:gemini-2.0-flash
             parameters:
@@ -328,7 +334,7 @@ YAML::
 ----
 ====
 
-[summary="Java, XML and YAML routes with generateImage on imagen-3.0 and CamelGoogleVertexAIImageNumberOfImages; body is a List of Image",summary-hash=06d89a2b]
+[summary="Java, XML and YAML routes with generateImage on imagen-3.0 and CamelGoogleVertexAIImageNumberOfImages; body is a List of Image",summary-hash=15ae46eb]
 === Image Generation with Imagen
 
 [tabs]
@@ -370,10 +376,14 @@ YAML::
       uri: direct:image
       steps:
         - setBody:
-            constant: A sunset over mountains
+            expression:
+              constant:
+                expression: A sunset over mountains
         - setHeader:
             name: CamelGoogleVertexAIImageNumberOfImages
-            constant: "1"
+            expression:
+              constant:
+                expression: "1"
         - to:
             uri: google-vertexai:my-project:us-central1:imagen-3.0-generate-002
             parameters:
@@ -385,7 +395,7 @@ YAML::
 
 The body will contain a `List<Image>` with the generated images. Each `Image` has `imageBytes()` and `mimeType()` methods.
 
-[summary="Java, XML and YAML routes with generateEmbeddings on text-embedding-005; List of float vectors, List of String body for batches",summary-hash=7a49aa48]
+[summary="Java, XML and YAML routes with generateEmbeddings on text-embedding-005; List of float vectors, List of String body for batches",summary-hash=4bc3a320]
 === Text Embeddings
 
 [tabs]
@@ -423,7 +433,9 @@ YAML::
       uri: direct:embed
       steps:
         - setBody:
-            constant: Apache Camel is an integration framework
+            expression:
+              constant:
+                expression: Apache Camel is an integration framework
         - to:
             uri: google-vertexai:my-project:us-central1:text-embedding-005
             parameters:
@@ -435,7 +447,7 @@ YAML::
 
 The body will contain a `List<List<Float>>` — one embedding vector per input text. For batch embeddings, pass a `List<String>` as the body.
 
-[summary="generateMultimodal with CamelGoogleVertexAIPrompt, MediaGcsUri, MediaData and MediaMimeType headers; body as media, file consumer example",summary-hash=2b8243cd]
+[summary="generateMultimodal with CamelGoogleVertexAIPrompt, MediaGcsUri, MediaData and MediaMimeType headers; body as media, file consumer example",summary-hash=6ebcd285]
 === Multimodal Input (Image + Text)
 
 [tabs]
@@ -482,13 +494,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleVertexAIPrompt
-            constant: Describe this image
+            expression:
+              constant:
+                expression: Describe this image
         - setHeader:
             name: CamelGoogleVertexAIMediaGcsUri
-            constant: "gs://my-bucket/photo.jpg"
+            expression:
+              constant:
+                expression: "gs://my-bucket/photo.jpg"
         - setHeader:
             name: CamelGoogleVertexAIMediaMimeType
-            constant: image/jpeg
+            expression:
+              constant:
+                expression: image/jpeg
         - to:
             uri: google-vertexai:my-project:us-central1:gemini-2.0-flash
             parameters:
@@ -545,7 +563,7 @@ YAML::
 ----
 ====
 
-[summary="Java, XML and YAML routes calling claude-sonnet-4 with operation=streamRawPredict and publisher=anthropic",summary-hash=7b91600a]
+[summary="Java, XML and YAML routes calling claude-sonnet-4 with operation=streamRawPredict and publisher=anthropic",summary-hash=15376d27]
 === Streaming Claude with streamRawPredict
 
 [tabs]
@@ -583,7 +601,9 @@ YAML::
       uri: direct:stream-claude
       steps:
         - setBody:
-            constant: What is Apache Camel?
+            expression:
+              constant:
+                expression: What is Apache Camel?
         - to:
             uri: "google-vertexai:my-project:us-east5:claude-sonnet-4@20250514"
             parameters:

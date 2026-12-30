@@ -234,7 +234,7 @@ engine), and connects with the `host`, `port`, `scheme` and `token` endpoint opt
 selects what to do, and `secretPath` names the secret to work on; the `CamelHashicorpVaultProducerOperation`
 and `CamelHashicorpVaultSecretPath` headers override them per message.
 
-[summary="createSecret with a Map, POJO or JSON body of key/value pairs; an empty body fails; examples in Java, XML and YAML",summary-hash=9cf5b813]
+[summary="createSecret with a Map, POJO or JSON body of key/value pairs; an empty body fails; examples in Java, XML and YAML",summary-hash=768517fb]
 ==== Creating a secret
 
 The message body is the map of key/value pairs to store as the secret. A POJO is written as JSON, and text, bytes,
@@ -272,11 +272,18 @@ YAML::
       uri: direct:createSecret
       steps:
         - to:
-            uri: hashicorp-vault:secret?operation=createSecret&secretPath=database&host=localhost&port=8200&scheme=http&token={{vault.token}}
+            uri: hashicorp-vault:secret
+            parameters:
+              operation: createSecret
+              secretPath: database
+              host: localhost
+              port: 8200
+              scheme: http
+              token: "{{vault.token}}"
 ----
 ====
 
-[summary="getSecret body is a Map with data and metadata; CamelHashicorpVaultSecretVersion and CamelHashicorpVaultSecretPath headers; Java, XML, YAML",summary-hash=7e43e524]
+[summary="getSecret body is a Map with data and metadata; CamelHashicorpVaultSecretVersion and CamelHashicorpVaultSecretPath headers; Java, XML, YAML",summary-hash=0b5d05dc]
 ==== Getting a secret
 
 The message body becomes a Map with the fields of the secret under `data` and its version details under
@@ -316,7 +323,14 @@ YAML::
       uri: direct:getSecret
       steps:
         - to:
-            uri: hashicorp-vault:secret?operation=getSecret&secretPath=database&host=localhost&port=8200&scheme=http&token={{vault.token}}
+            uri: hashicorp-vault:secret
+            parameters:
+              operation: getSecret
+              secretPath: database
+              host: localhost
+              port: 8200
+              scheme: http
+              token: "{{vault.token}}"
         - log:
             message: "The database secret is ${body}"
 ----
@@ -364,11 +378,17 @@ YAML::
               constant:
                 expression: database
         - to:
-            uri: hashicorp-vault:secret?operation=getSecret&host=localhost&port=8200&scheme=http&token={{vault.token}}
+            uri: hashicorp-vault:secret
+            parameters:
+              operation: getSecret
+              host: localhost
+              port: 8200
+              scheme: http
+              token: "{{vault.token}}"
 ----
 ====
 
-[summary="deleteSecret examples with secretPath in Java, XML and YAML",summary-hash=8967910a]
+[summary="deleteSecret examples with secretPath in Java, XML and YAML",summary-hash=12744190]
 ==== Deleting a secret
 
 [tabs]
@@ -402,11 +422,18 @@ YAML::
       uri: direct:deleteSecret
       steps:
         - to:
-            uri: hashicorp-vault:secret?operation=deleteSecret&secretPath=database&host=localhost&port=8200&scheme=http&token={{vault.token}}
+            uri: hashicorp-vault:secret
+            parameters:
+              operation: deleteSecret
+              secretPath: database
+              host: localhost
+              port: 8200
+              scheme: http
+              token: "{{vault.token}}"
 ----
 ====
 
-[summary="listSecrets returns the list of secret names in the engine; examples in Java, XML and YAML",summary-hash=20fdf50d]
+[summary="listSecrets returns the list of secret names in the engine; examples in Java, XML and YAML",summary-hash=ce3487c6]
 ==== Listing the secrets
 
 The message body becomes the list of the names of the secrets in the engine:
@@ -444,7 +471,13 @@ YAML::
       uri: direct:listSecrets
       steps:
         - to:
-            uri: hashicorp-vault:secret?operation=listSecrets&host=localhost&port=8200&scheme=http&token={{vault.token}}
+            uri: hashicorp-vault:secret
+            parameters:
+              operation: listSecrets
+              host: localhost
+              port: 8200
+              scheme: http
+              token: "{{vault.token}}"
         - log:
             message: "The secrets are ${body}"
 ----

@@ -59,7 +59,7 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
 
 
-[summary="The google-firestore URI names the collection; getDocumentById example with CamelGoogleFirestoreDocumentId in Java, XML and YAML; options tables",summary-hash=2f742907]
+[summary="The google-firestore URI names the collection; getDocumentById example with CamelGoogleFirestoreDocumentId in Java, XML and YAML; options tables",summary-hash=e0b0829c]
 == URI Format
 
 ----
@@ -106,7 +106,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - to:
             uri: google-firestore://users
             parameters:
@@ -138,7 +140,7 @@ Google Firestore component provides the following operations on the producer sid
 
 If you don't specify an operation explicitly, the producer will perform a `setDocument` operation.
 
-[summary="Body for setDocument, createDocument and updateDocument: a Map, a JSON object string or a convertible object; JSON example in Java, XML, YAML",summary-hash=b77ebc55]
+[summary="Body for setDocument, createDocument and updateDocument: a Map, a JSON object string or a convertible object; JSON example in Java, XML, YAML",summary-hash=b26380b0]
 === Supported Input Formats
 
 For operations that require document data (`setDocument`, `createDocument`, `updateDocument`), the component accepts the following input formats:
@@ -186,10 +188,14 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: '{"name":"John Doe","email":"john@example.com","age":30,"active":true}'
+            expression:
+              constant:
+                expression: '{"name":"John Doe","email":"john@example.com","age":30,"active":true}'
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - to:
             uri: google-firestore://users
             parameters:
@@ -303,7 +309,7 @@ YAML::
 [summary="Examples of each producer operation: create, set, merge, get, update, delete, list documents, query and list collections",summary-hash=e3b0c442]
 == Producer Operation Examples
 
-[summary="createDocument with a JSON body, logging the CamelGoogleFirestoreResponseDocumentId header; Java, XML and YAML",summary-hash=3dea563e]
+[summary="createDocument with a JSON body, logging the CamelGoogleFirestoreResponseDocumentId header; Java, XML and YAML",summary-hash=87be6586]
 === Create Document with Auto-Generated ID
 
 This operation creates a new document with an auto-generated unique ID:
@@ -343,7 +349,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: '{"name":"John Doe","email":"john@example.com","age":30}'
+            expression:
+              constant:
+                expression: '{"name":"John Doe","email":"john@example.com","age":30}'
         - to:
             uri: google-firestore://users
             parameters:
@@ -353,7 +361,7 @@ YAML::
 ----
 ====
 
-[summary="setDocument to create or overwrite a document with the CamelGoogleFirestoreDocumentId header; Java, XML and YAML",summary-hash=290e21c3]
+[summary="setDocument to create or overwrite a document with the CamelGoogleFirestoreDocumentId header; Java, XML and YAML",summary-hash=0714bd33]
 === Set Document with Specific ID
 
 This operation creates or overwrites a document with a specific ID:
@@ -397,10 +405,14 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: '{"name":"Jane Doe","email":"jane@example.com"}'
+            expression:
+              constant:
+                expression: '{"name":"Jane Doe","email":"jane@example.com"}'
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - to:
             uri: google-firestore://users
             parameters:
@@ -410,7 +422,7 @@ YAML::
 ----
 ====
 
-[summary="setDocument with the CamelGoogleFirestoreMerge header to merge fields into an existing document; Java, XML and YAML",summary-hash=91f422f0]
+[summary="setDocument with the CamelGoogleFirestoreMerge header to merge fields into an existing document; Java, XML and YAML",summary-hash=bcb4dd49]
 === Set Document with Merge
 
 To merge data with an existing document instead of overwriting:
@@ -458,13 +470,19 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: '{"lastLogin":"2025-01-15T10:30:00Z"}'
+            expression:
+              constant:
+                expression: '{"lastLogin":"2025-01-15T10:30:00Z"}'
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - setHeader:
             name: CamelGoogleFirestoreMerge
-            constant: "true"
+            expression:
+              constant:
+                expression: "true"
         - to:
             uri: google-firestore://users
             parameters:
@@ -474,7 +492,7 @@ YAML::
 ----
 ====
 
-[summary="getDocumentById with CamelGoogleFirestoreDocumentId; the body is a Map of the document, or null if missing; Java, XML and YAML",summary-hash=38922400]
+[summary="getDocumentById with CamelGoogleFirestoreDocumentId; the body is a Map of the document, or null if missing; Java, XML and YAML",summary-hash=81379aea]
 === Get Document by ID
 
 This operation retrieves a document by its ID:
@@ -515,7 +533,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - to:
             uri: google-firestore://users
             parameters:
@@ -527,7 +547,7 @@ YAML::
 
 The response body will contain a `Map<String, Object>` with the document data, or `null` if the document doesn't exist.
 
-[summary="updateDocument changes specific fields without overwriting the document; Java, XML and YAML",summary-hash=d7de78a1]
+[summary="updateDocument changes specific fields without overwriting the document; Java, XML and YAML",summary-hash=7bc7bde7]
 === Update Document
 
 This operation updates specific fields without overwriting the entire document:
@@ -571,10 +591,14 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: '{"status":"active","updatedAt":"2025-01-15T10:30:00Z"}'
+            expression:
+              constant:
+                expression: '{"status":"active","updatedAt":"2025-01-15T10:30:00Z"}'
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - to:
             uri: google-firestore://users
             parameters:
@@ -584,7 +608,7 @@ YAML::
 ----
 ====
 
-[summary="deleteDocument with the CamelGoogleFirestoreDocumentId header; Java, XML and YAML",summary-hash=732173d5]
+[summary="deleteDocument with the CamelGoogleFirestoreDocumentId header; Java, XML and YAML",summary-hash=e1b4da04]
 === Delete Document
 
 This operation deletes a document:
@@ -625,7 +649,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - to:
             uri: google-firestore://users
             parameters:
@@ -635,7 +661,7 @@ YAML::
 ----
 ====
 
-[summary="listDocuments returns a List of Maps, each with _id and _path fields; Java, XML and YAML",summary-hash=e0ae45e2]
+[summary="listDocuments returns a List of Maps, each with _id and _path fields; Java, XML and YAML",summary-hash=0b0594ac]
 === List Documents
 
 This operation lists all documents in a collection:
@@ -674,14 +700,15 @@ YAML::
             uri: google-firestore://users
             parameters:
               operation: listDocuments
-        - log: "Found ${body.size()} documents"
+        - log:
+            message: "Found ${body.size()} documents"
 ----
 ====
 
 The response body will contain a `List<Map<String, Object>>` with each document's data.
 Each document includes `_id` and `_path` fields with the document ID and path.
 
-[summary="queryCollection with the QueryField, QueryOperator, QueryValue, QueryLimit and QueryOrderBy headers; the operators ==, in, array-contains and more",summary-hash=fcfc74d0]
+[summary="queryCollection with the QueryField, QueryOperator, QueryValue, QueryLimit and QueryOrderBy headers; the operators ==, in, array-contains and more",summary-hash=41e71bb6]
 === Query Collection
 
 This operation queries documents with filters:
@@ -738,19 +765,29 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleFirestoreQueryField
-            constant: age
+            expression:
+              constant:
+                expression: age
         - setHeader:
             name: CamelGoogleFirestoreQueryOperator
-            constant: ">="
+            expression:
+              constant:
+                expression: ">="
         - setHeader:
             name: CamelGoogleFirestoreQueryValue
-            constant: "21"
+            expression:
+              constant:
+                expression: "21"
         - setHeader:
             name: CamelGoogleFirestoreQueryLimit
-            constant: "10"
+            expression:
+              constant:
+                expression: "10"
         - setHeader:
             name: CamelGoogleFirestoreQueryOrderBy
-            constant: age
+            expression:
+              constant:
+                expression: age
         - to:
             uri: google-firestore://users
             parameters:
@@ -773,7 +810,7 @@ Supported query operators:
 - `array-contains-any` - Array contains any value in list
 - `not-in` - Value not in list
 
-[summary="listCollections for the database, or the subcollections of a document with CamelGoogleFirestoreDocumentId; Java, XML and YAML",summary-hash=cab08feb]
+[summary="listCollections for the database, or the subcollections of a document with CamelGoogleFirestoreDocumentId; Java, XML and YAML",summary-hash=8dc54b77]
 === List Collections
 
 This operation lists all collections in the database:
@@ -812,7 +849,8 @@ YAML::
             uri: google-firestore://anyCollection
             parameters:
               operation: listCollections
-        - log: "Collections: ${body}"
+        - log:
+            message: "Collections: ${body}"
 ----
 ====
 
@@ -854,7 +892,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            constant: user123
+            expression:
+              constant:
+                expression: user123
         - to:
             uri: google-firestore://users
             parameters:
@@ -867,7 +907,7 @@ YAML::
 [summary="Consumer examples: polling documents with delay, and real-time updates with change types",summary-hash=e3b0c442]
 == Consumer Examples
 
-[summary="Poll all documents of a collection every 30 seconds with delay=30000, logging the document ID header and data; Java, XML and YAML",summary-hash=3d098f5f]
+[summary="Poll all documents of a collection every 30 seconds with delay=30000, logging the document ID header and data; Java, XML and YAML",summary-hash=bb5a0c8d]
 === Poll Documents
 
 Poll all documents from a collection every 30 seconds:
@@ -906,14 +946,16 @@ YAML::
       parameters:
         delay: 30000
       steps:
-        - log: "Document ID: ${header.CamelGoogleFirestoreResponseDocumentId}"
-        - log: "Document data: ${body}"
+        - log:
+            message: "Document ID: ${header.CamelGoogleFirestoreResponseDocumentId}"
+        - log:
+            message: "Document data: ${body}"
         - to:
             uri: mock:result
 ----
 ====
 
-[summary="realtimeUpdates=true with the CamelGoogleFirestoreChangeType header: ADDED, MODIFIED or REMOVED; Java, XML and YAML",summary-hash=bc8fd3c3]
+[summary="realtimeUpdates=true with the CamelGoogleFirestoreChangeType header: ADDED, MODIFIED or REMOVED; Java, XML and YAML",summary-hash=0eb4d9eb]
 === Real-time Updates
 
 Listen for document changes in real-time:
@@ -954,9 +996,12 @@ YAML::
       parameters:
         realtimeUpdates: true
       steps:
-        - log: "Change type: ${header.CamelGoogleFirestoreChangeType}"
-        - log: "Document ID: ${header.CamelGoogleFirestoreResponseDocumentId}"
-        - log: "Document data: ${body}"
+        - log:
+            message: "Change type: ${header.CamelGoogleFirestoreChangeType}"
+        - log:
+            message: "Document ID: ${header.CamelGoogleFirestoreResponseDocumentId}"
+        - log:
+            message: "Document data: ${body}"
         - to:
             uri: mock:result
 ----
@@ -1016,7 +1061,7 @@ from("direct:start")
     .to("google-firestore://users?operation=createDocument");
 ----
 
-[summary="Import JSON files from a file endpoint with setDocument, using ${file:name.noext} as the document ID; Java, XML and YAML",summary-hash=9feaafab]
+[summary="Import JSON files from a file endpoint with setDocument, using ${file:name.noext} as the document ID; Java, XML and YAML",summary-hash=816a632d]
 ==== Reading JSON from Files
 
 [tabs]
@@ -1058,7 +1103,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleFirestoreDocumentId
-            simple: "${file:name.noext}"
+            expression:
+              simple:
+                expression: "${file:name.noext}"
         - to:
             uri: google-firestore://users
             parameters:
@@ -1068,7 +1115,7 @@ YAML::
 ----
 ====
 
-[summary="A rest:post endpoint calls createDocument and returns the new document ID from the response header; Java, XML and YAML",summary-hash=4cc1924f]
+[summary="A rest:post endpoint calls createDocument and returns the new document ID from the response header; Java, XML and YAML",summary-hash=aec3c065]
 ==== REST API Integration
 
 [tabs]
@@ -1108,7 +1155,9 @@ YAML::
             parameters:
               operation: createDocument
         - setBody:
-            simple: '{"id": "${header.CamelGoogleFirestoreResponseDocumentId}"}'
+            expression:
+              simple:
+                expression: '{"id": "${header.CamelGoogleFirestoreResponseDocumentId}"}'
 ----
 ====
 

@@ -148,7 +148,7 @@ from("direct:init")
 ----
 ====
 
-[summary="YAML route that sets CamelStateStoreKey and calls state-store:myStore?operation=put",summary-hash=1484cd61]
+[summary="YAML route that sets CamelStateStoreKey and calls state-store:myStore?operation=put",summary-hash=276f075f]
 === YAML DSL
 
 [source,yaml]
@@ -159,9 +159,13 @@ from("direct:init")
       steps:
         - setHeader:
             name: CamelStateStoreKey
-            constant: myKey
+            expression:
+              constant:
+                expression: myKey
         - to:
-            uri: state-store:myStore?operation=put
+            uri: state-store:myStore
+            parameters:
+              operation: put
 ----
 
 [summary="Choosing the KeyValueRepository: registry auto-discovery, a backend factory per store name, in-memory default and other backends",summary-hash=e3b0c442]

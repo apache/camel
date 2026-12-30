@@ -250,7 +250,7 @@ Spring starts the `CamelContext` when the web application starts, and stops it w
 </web-app>
 ----
 
-[summary="A servlet:hello route that replies with the Content-Type and CamelHttpUri headers; Java, XML, YAML",summary-hash=07d7cb3a]
+[summary="A servlet:hello route that replies with the Content-Type and CamelHttpUri headers; Java, XML, YAML",summary-hash=0935a2bc]
 === Example route
 
 [tabs]
@@ -284,7 +284,9 @@ YAML::
       uri: servlet:hello
       steps:
         - setBody:
-            simple: "<b>Got Content-Type: ${header.Content-Type}, URI: ${header.CamelHttpUri}</b>"
+            expression:
+              simple:
+                expression: "<b>Got Content-Type: ${header.Content-Type}, URI: ${header.CamelHttpUri}</b>"
 ----
 ====
 

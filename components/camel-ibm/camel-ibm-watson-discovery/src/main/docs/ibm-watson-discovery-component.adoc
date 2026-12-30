@@ -73,7 +73,7 @@ You can find your service credentials and project ID in the IBM Cloud console.
 [summary="Java and YAML examples: query, filtered query, list and create collections, add and delete documents, custom serviceUrl",summary-hash=e3b0c442]
 == Examples
 
-[summary="Natural language query with operation=query, reading the QueryResponse matching results; Java and YAML",summary-hash=7fb17e04]
+[summary="Natural language query with operation=query, reading the QueryResponse matching results; Java and YAML",summary-hash=c4542485]
 === Query Documents
 
 Search for documents using natural language:
@@ -100,22 +100,26 @@ YAML::
 +
 [source,yaml]
 --------------------------------------------------------------------------------
-- from:
-    uri: direct:search
-    steps:
-      - setBody:
-          constant: "What is artificial intelligence?"
-      - to:
-          uri: ibm-watson-discovery:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            projectId: yourProjectId
-            operation: query
-      - log: "Found ${body.matchingResults} results"
+- route:
+    from:
+      uri: direct:search
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "What is artificial intelligence?"
+        - to:
+            uri: ibm-watson-discovery:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              projectId: yourProjectId
+              operation: query
+        - log:
+            message: "Found ${body.matchingResults} results"
 --------------------------------------------------------------------------------
 ====
 
-[summary="Query narrowed with the CamelIBMWatsonDiscoveryFilter and CamelIBMWatsonDiscoveryCount headers; Java and YAML",summary-hash=38456976]
+[summary="Query narrowed with the CamelIBMWatsonDiscoveryFilter and CamelIBMWatsonDiscoveryCount headers; Java and YAML",summary-hash=7fcf4189]
 === Query with Filters
 
 Apply filters to narrow down search results:
@@ -139,27 +143,34 @@ YAML::
 +
 [source,yaml]
 --------------------------------------------------------------------------------
-- from:
-    uri: direct:searchFiltered
-    steps:
-      - setBody:
-          constant: "cloud computing"
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryFilter
-          constant: "enriched_text.entities.type:Company"
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryCount
-          constant: 10
-      - to:
-          uri: ibm-watson-discovery:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            projectId: yourProjectId
-            operation: query
+- route:
+    from:
+      uri: direct:searchFiltered
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "cloud computing"
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryFilter
+            expression:
+              constant:
+                expression: "enriched_text.entities.type:Company"
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryCount
+            expression:
+              constant:
+                expression: 10
+        - to:
+            uri: ibm-watson-discovery:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              projectId: yourProjectId
+              operation: query
 --------------------------------------------------------------------------------
 ====
 
-[summary="operation=listCollections returning a ListCollectionsResponse with collection names and ids; Java and YAML",summary-hash=61d16f48]
+[summary="operation=listCollections returning a ListCollectionsResponse with collection names and ids; Java and YAML",summary-hash=f41e3c9e]
 === List Collections
 
 List all collections in your project:
@@ -184,20 +195,22 @@ YAML::
 +
 [source,yaml]
 --------------------------------------------------------------------------------
-- from:
-    uri: direct:listCollections
-    steps:
-      - to:
-          uri: ibm-watson-discovery:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            projectId: yourProjectId
-            operation: listCollections
-      - log: "Collections: ${body}"
+- route:
+    from:
+      uri: direct:listCollections
+      steps:
+        - to:
+            uri: ibm-watson-discovery:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              projectId: yourProjectId
+              operation: listCollections
+        - log:
+            message: "Collections: ${body}"
 --------------------------------------------------------------------------------
 ====
 
-[summary="operation=createCollection with CamelIBMWatsonDiscoveryCollectionName and CollectionDescription headers, returns CollectionDetails",summary-hash=52e4f179]
+[summary="operation=createCollection with CamelIBMWatsonDiscoveryCollectionName and CollectionDescription headers, returns CollectionDetails",summary-hash=4b51a625]
 === Create Collection
 
 Create a new document collection:
@@ -224,26 +237,32 @@ YAML::
 +
 [source,yaml]
 --------------------------------------------------------------------------------
-- from:
-    uri: direct:createCollection
-    steps:
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryCollectionName
-          constant: "My Documents"
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryCollectionDescription
-          constant: "Collection for project documents"
-      - to:
-          uri: ibm-watson-discovery:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            projectId: yourProjectId
-            operation: createCollection
-      - log: "Created collection: ${body.collectionId}"
+- route:
+    from:
+      uri: direct:createCollection
+      steps:
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryCollectionName
+            expression:
+              constant:
+                expression: "My Documents"
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryCollectionDescription
+            expression:
+              constant:
+                expression: "Collection for project documents"
+        - to:
+            uri: ibm-watson-discovery:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              projectId: yourProjectId
+              operation: createCollection
+        - log:
+            message: "Created collection: ${body.collectionId}"
 --------------------------------------------------------------------------------
 ====
 
-[summary="Files from a file route added with operation=addDocument, CollectionId, DocumentFilename and DocumentContentType headers; DocumentId result",summary-hash=0f478afe]
+[summary="Files from a file route added with operation=addDocument, CollectionId, DocumentFilename and DocumentContentType headers; DocumentId result",summary-hash=f13e58ea]
 === Add Document
 
 Add a document to a collection:
@@ -272,29 +291,39 @@ YAML::
 +
 [source,yaml]
 --------------------------------------------------------------------------------
-- from:
-    uri: file:input?noop=true
-    steps:
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryCollectionId
-          constant: "your-collection-id"
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryDocumentFilename
-          simple: "${header.CamelFileName}"
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryDocumentContentType
-          constant: "application/pdf"
-      - to:
-          uri: ibm-watson-discovery:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            projectId: yourProjectId
-            operation: addDocument
-      - log: "Added document: ${header.CamelIBMWatsonDiscoveryDocumentId}"
+- route:
+    from:
+      uri: file:input
+      parameters:
+        noop: true
+      steps:
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryCollectionId
+            expression:
+              constant:
+                expression: "your-collection-id"
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryDocumentFilename
+            expression:
+              simple:
+                expression: "${header.CamelFileName}"
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryDocumentContentType
+            expression:
+              constant:
+                expression: "application/pdf"
+        - to:
+            uri: ibm-watson-discovery:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              projectId: yourProjectId
+              operation: addDocument
+        - log:
+            message: "Added document: ${header.CamelIBMWatsonDiscoveryDocumentId}"
 --------------------------------------------------------------------------------
 ====
 
-[summary="operation=deleteDocument with the CamelIBMWatsonDiscoveryCollectionId and CamelIBMWatsonDiscoveryDocumentId headers; Java and YAML",summary-hash=e543c36b]
+[summary="operation=deleteDocument with the CamelIBMWatsonDiscoveryCollectionId and CamelIBMWatsonDiscoveryDocumentId headers; Java and YAML",summary-hash=58c6b720]
 === Delete Document
 
 Delete a document from a collection:
@@ -318,26 +347,32 @@ YAML::
 +
 [source,yaml]
 --------------------------------------------------------------------------------
-- from:
-    uri: direct:deleteDoc
-    steps:
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryCollectionId
-          constant: "your-collection-id"
-      - setHeader:
-          name: CamelIBMWatsonDiscoveryDocumentId
-          constant: "document-to-delete"
-      - to:
-          uri: ibm-watson-discovery:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            projectId: yourProjectId
-            operation: deleteDocument
-      - log: "Document deleted successfully"
+- route:
+    from:
+      uri: direct:deleteDoc
+      steps:
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryCollectionId
+            expression:
+              constant:
+                expression: "your-collection-id"
+        - setHeader:
+            name: CamelIBMWatsonDiscoveryDocumentId
+            expression:
+              constant:
+                expression: "document-to-delete"
+        - to:
+            uri: ibm-watson-discovery:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              projectId: yourProjectId
+              operation: deleteDocument
+        - log:
+            message: "Document deleted successfully"
 --------------------------------------------------------------------------------
 ====
 
-[summary="serviceUrl for a regional instance, e.g. api.us-south.discovery.watson.cloud.ibm.com; Java and YAML",summary-hash=827c636a]
+[summary="serviceUrl for a regional instance, e.g. api.us-south.discovery.watson.cloud.ibm.com; Java and YAML",summary-hash=9e1a5b4f]
 === Custom Service URL
 
 If your Watson service is in a specific region, specify the service URL:
@@ -356,16 +391,17 @@ YAML::
 +
 [source,yaml]
 --------------------------------------------------------------------------------
-- from:
-    uri: direct:search
-    steps:
-      - to:
-          uri: ibm-watson-discovery:default
-          parameters:
-            apiKey: RAW(yourApiKey)
-            projectId: yourProjectId
-            serviceUrl: "https://api.us-south.discovery.watson.cloud.ibm.com"
-            operation: query
+- route:
+    from:
+      uri: direct:search
+      steps:
+        - to:
+            uri: ibm-watson-discovery:default
+            parameters:
+              apiKey: RAW(yourApiKey)
+              projectId: yourProjectId
+              serviceUrl: "https://api.us-south.discovery.watson.cloud.ibm.com"
+              operation: query
 --------------------------------------------------------------------------------
 ====
 

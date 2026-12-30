@@ -22,7 +22,7 @@ The Message Translator can be done in different ways in Camel:
 
 Each of the approaches above is documented in the following examples:
 
-[summary="Prepending Hello to the body with a Simple expression in transform (setBody in the Java example), in Java, XML and YAML",summary-hash=e7cc1022]
+[summary="Prepending Hello to the body with a Simple expression in transform (setBody in the Java example), in Java, XML and YAML",summary-hash=7bfe28c4]
 === Message Translator with Transform EIP
 
 You can use a xref:transform-eip.adoc[Transform] which uses an
@@ -65,8 +65,9 @@ YAML::
         destinationName: cheese
       steps:
         - transform:
-            simple:
-              expression: Hello ${body}
+            expression:
+              simple:
+                expression: Hello ${body}
         - to:
             uri: activemq
             parameters:

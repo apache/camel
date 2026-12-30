@@ -611,7 +611,7 @@ template.requestBodyAndHeader("direct:vector-memory",
 
 NOTE: The component automatically configures conversation isolation using metadata filters, ensuring each conversation ID maintains separate memory context. However, conversation isolation via metadata filtering requires a VectorStore implementation that supports filter expressions.
 
-[summary="tags option discovers ai-tool routes as LLM tools; tool parameters tags, description, name, inputType; Java, XML, YAML; best practices",summary-hash=bcf26c8a]
+[summary="tags option discovers ai-tool routes as LLM tools; tool parameters tags, description, name, inputType; Java, XML, YAML; best practices",summary-hash=8e8e24ae]
 === Function Calling / Tool Integration
 
 The component integrates with the xref:ai-tool-component.adoc[AI Tool Component] to enable LLMs to call Camel routes as functions/tools. This extends the LLM's capabilities with custom logic, external APIs, database queries, and more.
@@ -695,7 +695,9 @@ YAML::
         description: Get current weather for a location
       steps:
         - setBody:
-            constant: Sunny
+            expression:
+              constant:
+                expression: Sunny
 
 - route:
     from:
@@ -705,7 +707,9 @@ YAML::
         description: Evaluate mathematical expressions
       steps:
         - setBody:
-            constant: "42"
+            expression:
+              constant:
+                expression: "42"
 
 - route:
     from:
@@ -715,7 +719,9 @@ YAML::
         description: Get current stock price
       steps:
         - setBody:
-            constant: "42"
+            expression:
+              constant:
+                expression: "42"
 
 # Chat endpoints with different tool combinations
 - route:
@@ -774,7 +780,7 @@ YAML::
 4. **Parameter Validation**: Validate input parameters in tool processors
 5. **Response Format**: Return clear, concise text responses from tools
 
-[summary="byte[], File, Path, InputStream, WrappedFile bodies with userMessage; MIME detection order; supported formats; maxFileSize default 1MB",summary-hash=7066fd3e]
+[summary="byte[], File, Path, InputStream, WrappedFile bodies with userMessage; MIME detection order; supported formats; maxFileSize default 1MB",summary-hash=2880dd77]
 === Multimodal Support (Images, Audio, and Documents)
 
 The component supports multimodal input for models that support vision, audio, and document capabilities.
@@ -914,7 +920,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelSpringAiChatMaxFileSize
-            constant: "10485760"
+            expression:
+              constant:
+                expression: "10485760"
         - to:
             uri: spring-ai-chat:vision
             parameters:

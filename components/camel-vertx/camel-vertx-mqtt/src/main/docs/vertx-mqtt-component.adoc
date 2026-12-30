@@ -181,7 +181,7 @@ creates one of its own, configured by `vertxOptions`, and closes it when it shut
 [summary="Examples: receiving, publishing retained over TLS, MQTT 5 properties, MQTT 3.1.1",summary-hash=e3b0c442]
 == Examples
 
-[summary="Consumer on sensors/+/temperature with brokerUrl and qos=1, logging CamelVertxMqttTopic, in Java and YAML",summary-hash=d47a6208]
+[summary="Consumer on sensors/+/temperature with brokerUrl and qos=1, logging CamelVertxMqttTopic, in Java and YAML",summary-hash=fbafb8c1]
 === Receiving messages
 
 [tabs]
@@ -198,13 +198,15 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: vertx-mqtt:sensors/+/temperature
-    parameters:
-      brokerUrl: tcp://broker.example.com:1883
-      qos: 1
-    steps:
-      - log: "${header.CamelVertxMqttTopic}: ${body}"
+- route:
+    from:
+      uri: vertx-mqtt:sensors/+/temperature
+      parameters:
+        brokerUrl: tcp://broker.example.com:1883
+        qos: 1
+      steps:
+        - log:
+            message: "${header.CamelVertxMqttTopic}: ${body}"
 ----
 ====
 

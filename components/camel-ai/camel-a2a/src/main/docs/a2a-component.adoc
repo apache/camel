@@ -588,7 +588,7 @@ Tested behavior in this Preview release:
 * `camel-undertow` and `camel-jetty` - suitable for REST custom-method paths and real-time SSE streaming.
 * `camel-netty-http` - not suited for SSE streaming: it buffers the response until the stream ends.
 
-[summary="dataFormat PAYLOAD (text), POJO (Message, Task, lazy Iterator) or RAW (JSON, InputStream passthrough); YAML examples",summary-hash=a33421f9]
+[summary="dataFormat PAYLOAD (text), POJO (Message, Task, lazy Iterator) or RAW (JSON, InputStream passthrough); YAML examples",summary-hash=41dafd2b]
 == Data Format
 
 The `dataFormat` parameter controls what the exchange body contains, following the same convention as the xref:cxf-component.adoc[CXF component]. It applies to both consumer (inbound request) and producer (response) sides.
@@ -616,7 +616,9 @@ Example — consumer in POJO mode for multimodal processing:
 ----
 - route:
     from:
-      uri: a2a:classpath:agent-card.json?dataFormat=POJO
+      uri: a2a:classpath:agent-card.json
+      parameters:
+        dataFormat: POJO
       steps:
         - log:
             message: "Received ${body.parts().size()} parts"
@@ -635,7 +637,9 @@ Example — producer in RAW mode for proxying:
       uri: direct:proxy
       steps:
         - to:
-            uri: a2a:http://remote-agent:8080?dataFormat=RAW
+            uri: a2a:http://remote-agent:8080
+            parameters:
+              dataFormat: RAW
         - log:
             message: "Raw JSON: ${body}"
 ----

@@ -126,7 +126,7 @@ YAML::
 ----
 ====
 
-[summary="Headers and variables become XSLT parameters, declared with xsl:param; external URIs in document() and unparsed-text() denied by default",summary-hash=785d5625]
+[summary="Headers and variables become XSLT parameters, declared with xsl:param; external URIs in document() and unparsed-text() denied by default",summary-hash=cec57df4]
 === Getting Usable Parameters into the XSLT
 
 By default, all headers and variables are added as parameters which are then available in
@@ -167,7 +167,9 @@ YAML::
       steps:
         - setHeader:
             name: myParam
-            constant: "42"
+            expression:
+              constant:
+                expression: "42"
         - to:
             uri: xslt-saxon:MyTransform.xsl
 ----
@@ -207,7 +209,9 @@ YAML::
       steps:
         - setVariable:
             name: myParam
-            constant: "42"
+            expression:
+              constant:
+                expression: "42"
         - to:
             uri: xslt-saxon:MyTransform.xsl
 ----
@@ -390,7 +394,7 @@ A custom `saxonConfiguration` does not relax secure processing: the `secureProce
 Saxon uses that configuration by reference, so endpoints that share one must use the same `secureProcessing` value.
 
 
-[summary="CamelXsltResourceUri or CamelXsltStylesheet header with allowTemplateFromHeader=true; toD; contentCache=false with a dummy template",summary-hash=2da3bde6]
+[summary="CamelXsltResourceUri or CamelXsltStylesheet header with allowTemplateFromHeader=true; toD; contentCache=false with a dummy template",summary-hash=c8f9e4eb]
 === Dynamic stylesheets
 
 To provide a dynamic stylesheet at runtime, you can either:
@@ -435,7 +439,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelXsltResourceUri
-            simple: "file:styles/${header.region}.xsl"
+            expression:
+              simple:
+                expression: "file:styles/${header.region}.xsl"
         - to:
             uri: xslt-saxon:template.xsl
             parameters:

@@ -53,7 +53,7 @@ resource with the delete.
 The `get/collection` consumer sends one message per item of the collection, a `Dhis2Resource`, which is a `Map` of
 the JSON fields of the item.
 
-[summary="get/resource, get/collection with arrayName, fields, filter; post, put, delete, resourceTables/analytics, client bean, CamelDhis2.queryParams",summary-hash=2afe9a30]
+[summary="get/resource, get/collection with arrayName, fields, filter; post, put, delete, resourceTables/analytics, client bean, CamelDhis2.queryParams",summary-hash=8a719538]
 == Examples
 
 * Fetch an organisation unit by ID:
@@ -252,13 +252,15 @@ YAML::
       uri: direct:postResource
       steps:
         - setBody:
-            groovy: |
-              new org.hisp.dhis.api.model.v40_2_2.DataValueSet()
-                .withCompleteDate(java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE))
-                .withOrgUnit('O6uvpzGd5pu')
-                .withDataSet('lyLU2wR22tC')
-                .withPeriod(org.hisp.dhis.integration.sdk.support.period.PeriodBuilder.monthOf(new Date(), -1))
-                .withDataValues([new org.hisp.dhis.api.model.v40_2_2.DataValue().withDataElement('aIJZ2d2QgVV').withValue('20')])
+            expression:
+              groovy:
+                expression: |
+                  new org.hisp.dhis.api.model.v40_2_2.DataValueSet()
+                    .withCompleteDate(java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE))
+                    .withOrgUnit('O6uvpzGd5pu')
+                    .withDataSet('lyLU2wR22tC')
+                    .withPeriod(org.hisp.dhis.integration.sdk.support.period.PeriodBuilder.monthOf(new Date(), -1))
+                    .withDataValues([new org.hisp.dhis.api.model.v40_2_2.DataValue().withDataElement('aIJZ2d2QgVV').withValue('20')])
         - to:
             uri: dhis2:post/resource
             parameters:
@@ -270,7 +272,9 @@ YAML::
             json: {}
         - choice:
             when:
-              - groovy: body.status != 'OK'
+              - expression:
+                  groovy:
+                    expression: body.status != 'OK'
                 steps:
                   - log:
                       loggingLevel: ERROR
@@ -305,11 +309,13 @@ YAML::
       uri: direct:putResource
       steps:
         - setBody:
-            groovy: |
-              new org.hisp.dhis.api.model.v40_2_2.OrganisationUnit()
-                .withName('Acme')
-                .withShortName('Acme')
-                .withOpeningDate(new Date())
+            expression:
+              groovy:
+                expression: |
+                  new org.hisp.dhis.api.model.v40_2_2.OrganisationUnit()
+                    .withName('Acme')
+                    .withShortName('Acme')
+                    .withOpeningDate(new Date())
         - to:
             uri: dhis2:put/resource
             parameters:
@@ -321,7 +327,9 @@ YAML::
             json: {}
         - choice:
             when:
-              - groovy: body.status != 'OK'
+              - expression:
+                  groovy:
+                    expression: body.status != 'OK'
                 steps:
                   - log:
                       loggingLevel: ERROR
@@ -364,7 +372,9 @@ YAML::
             json: {}
         - choice:
             when:
-              - groovy: body.status != 'OK'
+              - expression:
+                  groovy:
+                    expression: body.status != 'OK'
                 steps:
                   - log:
                       loggingLevel: ERROR
@@ -467,7 +477,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelDhis2.queryParams
-            groovy: "['cacheClear':'true']"
+            expression:
+              groovy:
+                expression: "['cacheClear':'true']"
         - to:
             uri: dhis2:post/resource
             parameters:

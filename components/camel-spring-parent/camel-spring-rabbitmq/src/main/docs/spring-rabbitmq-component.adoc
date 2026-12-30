@@ -378,7 +378,7 @@ YAML::
 ----
 ====
 
-[summary="CamelSpringRabbitmqDeliveryTime header: time to deliver at, quorum queues of RabbitMQ 4.4; accepted types, x-opt-delivery-time, TTL, x-delay plugin",summary-hash=8ba064bc]
+[summary="CamelSpringRabbitmqDeliveryTime header: time to deliver at, quorum queues of RabbitMQ 4.4; accepted types, x-opt-delivery-time, TTL, x-delay plugin",summary-hash=03ad4d3b]
 === Delayed delivery
 
 A quorum queue of RabbitMQ 4.4 or newer holds a message back until its delivery time. No plugin and no queue argument is
@@ -426,7 +426,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelSpringRabbitmqDeliveryTime
-            simple: "${date:now+15m}"
+            expression:
+              simple:
+                expression: "${date:now+15m}"
         - to:
             uri: spring-rabbitmq:orders
             parameters:

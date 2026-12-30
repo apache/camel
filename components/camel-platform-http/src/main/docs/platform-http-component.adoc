@@ -208,7 +208,7 @@ missing issuer/audience policy and plain HTTP endpoints by default; use its expl
 properties only for legacy providers or local development. Do not return token validation diagnostic
 details directly to external clients.
 
-[summary="httpMethodRestrict=QUERY serves the QUERY method of RFC 10008, a GET with a body; no form bodies with Vert.x, 415 with consumes, Accept-Query, CORS",summary-hash=f4eb3fd2]
+[summary="httpMethodRestrict=QUERY serves the QUERY method of RFC 10008, a GET with a body; no form bodies with Vert.x, 415 with consumes, Accept-Query, CORS",summary-hash=a9edd2b2]
 === HTTP QUERY method
 
 QUERY is the method of https://www.rfc-editor.org/rfc/rfc10008.html[RFC 10008] for a request that is safe and
@@ -254,7 +254,8 @@ YAML::
         - setHeader:
             name: Accept-Query
             expression:
-              constant: application/json
+              constant:
+                expression: application/json
 ----
 ====
 

@@ -141,7 +141,7 @@ committed, the broker delivers the records again.
 The `CamelKafkaShareAcknowledge` header starts with `Camel`, so a header with this name in a Kafka record is removed
 by the header filter strategy: only the route can set it.
 
-[summary="CamelKafkaShareDeliveryCount header to REJECT and send a record to a DLQ after repeated failures; noErrorHandler; Java and YAML",summary-hash=c359723a]
+[summary="CamelKafkaShareDeliveryCount header to REJECT and send a record to a DLQ after repeated failures; noErrorHandler; Java and YAML",summary-hash=20afe656]
 === Delivery count and poison records
 
 The `CamelKafkaShareDeliveryCount` header holds how many times the record has been delivered, this delivery included.
@@ -182,19 +182,30 @@ YAML::
         groupId: invoice-ocr
       steps:
         - filter:
-            simple: "${header.CamelKafkaShareDeliveryCount} >= 4"
+            expression:
+              simple:
+                expression: "${header.CamelKafkaShareDeliveryCount} >= 4"
             steps:
               - setHeader:
                   name: CamelKafkaShareAcknowledge
-                  constant: REJECT
-              - to: "kafka:invoices-dlq?brokers={{kafka.brokers}}"
+                  expression:
+                    constant:
+                      expression: REJECT
+              - to:
+                  uri: "kafka:invoices-dlq"
+                  parameters:
+                    brokers: "{{kafka.brokers}}"
               - stop: {}
-        - to: "http://ocr-service/extract"
-        - to: "kafka:invoices-extracted?brokers={{kafka.brokers}}"
+        - to:
+            uri: "http://ocr-service/extract"
+        - to:
+            uri: "kafka:invoices-extracted"
+            parameters:
+              brokers: "{{kafka.brokers}}"
 ----
 ====
 
-[summary="consumersCount threads each with own share consumer; consumers beyond the partition count still receive records; Java and YAML",summary-hash=16a7d819]
+[summary="consumersCount threads each with own share consumer; consumers beyond the partition count still receive records; Java and YAML",summary-hash=f31f8b01]
 === Consumers count
 
 Each consumer (`consumersCount`) runs on its own thread with its own share consumer, as the Kafka client is not thread
@@ -224,8 +235,12 @@ YAML::
         groupId: ticket-triage
         consumersCount: 20
       steps:
-        - to: "langchain4j-chat:triage"
-        - to: "kafka:tickets-triaged?brokers={{kafka.brokers}}"
+        - to:
+            uri: "langchain4j-chat:triage"
+        - to:
+            uri: "kafka:tickets-triaged"
+            parameters:
+              brokers: "{{kafka.brokers}}"
 ----
 ====
 

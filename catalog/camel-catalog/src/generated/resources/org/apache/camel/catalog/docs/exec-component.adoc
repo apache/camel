@@ -45,7 +45,7 @@ executable must be in the system path.
 [summary="Control headers that override URI options (allowControlHeaders) and the message body: stdin input and the ExecResult result",summary-hash=e3b0c442]
 == Usage
 
-[summary="CamelExecCommand* headers, CamelExecExitValues and CamelExecUseStderrOnEmptyStdout ignored by default since 4.20; allowControlHeaders=true opt-in",summary-hash=733344cd]
+[summary="CamelExecCommand* headers, CamelExecExitValues and CamelExecUseStderrOnEmptyStdout ignored by default since 4.20; allowControlHeaders=true opt-in",summary-hash=53a24587]
 === Control headers
 
 Since Camel 4.20, the exec in-headers that override URI options (`CamelExecCommand*`,
@@ -75,7 +75,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelExecCommandArgs
-            constant: "ARGS-WORK"
+            expression:
+              constant:
+                expression: "ARGS-WORK"
         - to:
             uri: exec:echo
             parameters:

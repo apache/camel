@@ -14,7 +14,7 @@
 
 Camel supports http://www.w3.org/TR/xquery/[XQuery] component for message transformation
 
-[summary="filter() with an xquery predicate in Java, XML and YAML; functions need a result type such as String.class to avoid HIERARCHY_REQUEST_ERR",summary-hash=54975dc2]
+[summary="filter() with an xquery predicate in Java, XML and YAML; functions need a result type such as String.class to avoid HIERARCHY_REQUEST_ERR",summary-hash=cd74133a]
 == Examples
 
 [tabs]
@@ -50,8 +50,9 @@ YAML::
       uri: queue:foo
       steps:
         - filter:
-            xquery:
-              expression: //foo
+            expression:
+              xquery:
+                expression: //foo
             steps:
               - to:
                   uri: queue:bar
@@ -101,7 +102,7 @@ with their own key name, for instance, if there is an exchange property with the
 key name *foo* then it is added as *foo*.
 |=======================================================================
 
-[summary="Spring XML filter with a namespace prefix in the xquery, also Java and YAML; resultType attribute when using functions",summary-hash=a4d2c10e]
+[summary="Spring XML filter with a namespace prefix in the xquery, also Java and YAML; resultType attribute when using functions",summary-hash=a18bf46e]
 === Using XML configuration
 
 If you prefer to configure your routes in your Spring
@@ -150,8 +151,9 @@ YAML::
       uri: activemq:MyQueue
       steps:
         - filter:
-            xquery:
-              expression: "/foo:person[@name='James']"
+            expression:
+              xquery:
+                expression: "/foo:person[@name='James']"
             steps:
               - to:
                   uri: mqseries:SomeOtherQueue

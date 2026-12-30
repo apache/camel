@@ -397,7 +397,7 @@ YAML::
 To replace a document, for example when its text changes, set its ID in the `CamelSpringAiVectorStoreUpsertDocumentId`
 header (or the IDs in `CamelSpringAiVectorStoreUpsertDocumentIds` for a List of texts) before UPSERT.
 
-[summary="Java, XML and YAML routes with SIMILARITY_SEARCH, topK and similarityThreshold, logging the SimilarDocuments and DocumentIds headers",summary-hash=88bc94de]
+[summary="Java, XML and YAML routes with SIMILARITY_SEARCH, topK and similarityThreshold, logging the SimilarDocuments and DocumentIds headers",summary-hash=7a7f8a14]
 === Similarity Search
 
 [tabs]
@@ -435,7 +435,9 @@ YAML::
       uri: direct:search
       steps:
         - setBody:
-            constant: "What is AI?"
+            expression:
+              constant:
+                expression: "What is AI?"
         - to:
             uri: spring-ai-vector-store:myStore
             parameters:

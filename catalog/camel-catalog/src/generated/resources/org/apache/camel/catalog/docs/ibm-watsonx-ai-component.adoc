@@ -364,7 +364,7 @@ For more details, see:
 
 * xref:others:ibm-watsonx-ai-examples.adoc[Examples] - Comprehensive examples for chat, embeddings, reranking, content detection, document processing, forecasting, and model operations
 
-[summary="camel.component.ibm-watsonx-ai.configuration.* properties (api-key, base-url, project-id, model-id); routes in Java, XML and YAML",summary-hash=e976c1e7]
+[summary="camel.component.ibm-watsonx-ai.configuration.* properties (api-key, base-url, project-id, model-id); routes in Java, XML and YAML",summary-hash=00b77497]
 == Spring Boot and Camel Main Configuration
 
 When using Spring Boot or Camel Main, you can configure the component in `application.properties`:
@@ -419,7 +419,9 @@ YAML::
       uri: direct:generate
       steps:
         - setBody:
-            constant: "Explain microservices architecture"
+            expression:
+              constant:
+                expression: "Explain microservices architecture"
         - to:
             uri: ibm-watsonx-ai:gen
             parameters:

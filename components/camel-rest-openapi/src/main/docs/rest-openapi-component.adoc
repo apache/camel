@@ -111,7 +111,7 @@ rest-openapi endpoints call the same operation.
 [summary="Contract-first Rest DSL, calling operations, consumer OAuth bearer validation and restricting $ref external references",summary-hash=e3b0c442]
 == Usage
 
-[summary="Serve a contract with rest().openApi(): each operation routed to direct:operationId; Java, XML, YAML",summary-hash=579e9452]
+[summary="Serve a contract with rest().openApi(): each operation routed to direct:operationId; Java, XML, YAML",summary-hash=fe6452b6]
 === Contract-first REST DSL
 
 To serve the operations of an OpenAPI contract, use the Rest DSL in _contract-first_ mode rather than a
@@ -158,7 +158,9 @@ YAML::
       uri: direct:getPetById
       steps:
         - setBody:
-            simple: '{"id": ${header.petId}, "name": "Rex"}'
+            expression:
+              simple:
+                expression: '{"id": ${header.petId}, "name": "Rex"}'
 ----
 ====
 

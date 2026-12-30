@@ -98,7 +98,7 @@ At least one of the two variables must be set.
 
 Both system labels (INBOX, UNREAD, STARRED, SPAM, TRASH, IMPORTANT, etc.) and custom user-defined labels are resolved via the Gmail labels/list API.
 
-[summary="messages/modify with inBody=modifyMessageRequest and CamelGoogleMailId from google-mail-stream; add Work, remove INBOX,UNREAD; Java, YAML, XML",summary-hash=4c00192b]
+[summary="messages/modify with inBody=modifyMessageRequest and CamelGoogleMailId from google-mail-stream; add Work, remove INBOX,UNREAD; Java, YAML, XML",summary-hash=3a1b6cf0]
 === Examples
 
 The `messages/modify` method takes the `ModifyMessageRequest` from the body with `inBody=modifyMessageRequest`,
@@ -127,10 +127,14 @@ YAML::
       steps:
         - setVariable:
             name: addLabels
-            constant: "Work"
+            expression:
+              constant:
+                expression: "Work"
         - setVariable:
             name: removeLabels
-            constant: "INBOX,UNREAD"
+            expression:
+              constant:
+                expression: "INBOX,UNREAD"
         - transformDataType:
             toType: "google-mail:update-message-labels"
         - to:
@@ -218,7 +222,7 @@ The transformer:
 * Sets `In-Reply-To` and `References` headers when `messageId` is present
 * Associates the draft with the correct thread when `threadId` is present
 
-[summary="drafts/create with inBody=content: a draft reply to a received message and a new draft from headers; Java, YAML and XML",summary-hash=25d83af3]
+[summary="drafts/create with inBody=content: a draft reply to a received message and a new draft from headers; Java, YAML and XML",summary-hash=e8cf445a]
 === Examples
 
 [tabs]
@@ -253,7 +257,9 @@ YAML::
       uri: "google-mail-stream:0"
       steps:
         - setBody:
-            constant: "Thank you for your message. I will respond soon."
+            expression:
+              constant:
+                expression: "Thank you for your message. I will respond soon."
         - transformDataType:
             toType: "google-mail:draft"
         - to:
@@ -268,16 +274,24 @@ YAML::
       uri: "direct:newDraft"
       steps:
         - setBody:
-            constant: "This is a new draft message"
+            expression:
+              constant:
+                expression: "This is a new draft message"
         - setHeader:
             name: CamelGoogleMailStreamFrom
-            constant: "sender@example.com"
+            expression:
+              constant:
+                expression: "sender@example.com"
         - setHeader:
             name: CamelGoogleMailStreamTo
-            constant: "recipient@example.com"
+            expression:
+              constant:
+                expression: "recipient@example.com"
         - setHeader:
             name: CamelGoogleMailStreamSubject
-            constant: "New Draft"
+            expression:
+              constant:
+                expression: "New Draft"
         - transformDataType:
             toType: "google-mail:draft"
         - to:

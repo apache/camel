@@ -225,7 +225,7 @@ from("direct:verifiedWorkload")
 </beans>
 ----
 
-[summary="YAML beans for the CedarEntityUidExpression principal, action, resource and the CedarSecurityPolicy, used in a policy step",summary-hash=33231f06]
+[summary="YAML beans for the CedarEntityUidExpression principal, action, resource and the CedarSecurityPolicy, used in a policy step",summary-hash=77391145]
 === YAML
 
 [source,yaml]
@@ -250,13 +250,15 @@ from("direct:verifiedWorkload")
         principal: '#bean:principal'
         action: '#bean:action'
         resource: '#bean:resource'
-- from:
-    uri: direct:verifiedWorkload
-    steps:
-      - policy:
-          ref: cedarPolicy
-          steps:
-            - to: bean:orderService
+- route:
+    from:
+      uri: direct:verifiedWorkload
+      steps:
+        - policy:
+            ref: cedarPolicy
+            steps:
+              - to:
+                  uri: bean:orderService
 ----
 
 [summary="Cedar Java 4.11.0 uber native library: tested on Linux amd64 glibc, no musl, ppc64le, s390x or native image; noexec temp dirs",summary-hash=02a61903]

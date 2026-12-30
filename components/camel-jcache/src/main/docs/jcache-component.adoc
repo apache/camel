@@ -24,7 +24,7 @@ jcache:cacheName[?options]
 [summary="Producer cache operations, consuming cache events, and JCachePolicy route caching with its cache lookup, key and XML setup",summary-hash=e3b0c442]
 == Usage
 
-[summary="action option or CamelJCacheAction header: PUT, PUTALL, GET, GETALL, REMOVE, REPLACE, CLEAR, INVOKE; CamelJCacheKey; Java, XML, YAML",summary-hash=c91b8303]
+[summary="action option or CamelJCacheAction header: PUT, PUTALL, GET, GETALL, REMOVE, REPLACE, CLEAR, INVOKE; CamelJCacheKey; Java, XML, YAML",summary-hash=b3835dda]
 === Producer operations
 
 The producer performs one cache operation per message: the `action` option sets the default, and the
@@ -75,7 +75,9 @@ YAML::
               constant:
                 expression: "123"
         - to:
-            uri: jcache:orders?action=PUT
+            uri: jcache:orders
+            parameters:
+              action: PUT
 ----
 ====
 
@@ -136,7 +138,7 @@ YAML::
 ----
 ====
 
-[summary="CamelJCacheEventType CREATED, UPDATED, REMOVED, EXPIRED; oldValueRequired and CamelJCacheOldValue; filteredEvents; Java, XML, YAML",summary-hash=b6686e23]
+[summary="CamelJCacheEventType CREATED, UPDATED, REMOVED, EXPIRED; oldValueRequired and CamelJCacheOldValue; filteredEvents; Java, XML, YAML",summary-hash=4fe6d367]
 === Consuming cache events
 
 The consumer receives the events of the cache: the `CamelJCacheEventType` header is `CREATED`, `UPDATED`,
@@ -170,7 +172,9 @@ YAML::
 ----
 - route:
     from:
-      uri: jcache:orders?filteredEvents=EXPIRED
+      uri: jcache:orders
+      parameters:
+        filteredEvents: EXPIRED
       steps:
         - log:
             message: "Order ${header.CamelJCacheKey} was ${header.CamelJCacheEventType}: ${body}"
@@ -341,7 +345,7 @@ is executed as normal, and the returned value is inserted into the cache for fut
 [summary="Using JCachePolicy from XML: policy ref in a route, a JCachePolicy bean in Spring XML, a Hazelcast cache configuration",summary-hash=e3b0c442]
 === Camel XML DSL examples
 
-[summary="policy ref to a registered JCachePolicy, whole route and partially wrapped; Java, XML, YAML",summary-hash=d6ee5bda]
+[summary="policy ref to a registered JCachePolicy, whole route and partially wrapped; Java, XML, YAML",summary-hash=780ed03b]
 === Use JCachePolicy in an XML route
 
 In Camel XML DSL, we need a named reference to the JCachePolicy instance (registered in CamelContext or simply in Spring).
@@ -387,9 +391,10 @@ YAML::
             ref: jCachePolicy
             steps:
               - setBody:
-                  method:
-                    ref: orderService
-                    method: "findOrderById(${body})"
+                  expression:
+                    method:
+                      ref: orderService
+                      method: "findOrderById(${body})"
 ----
 ====
 
@@ -445,9 +450,10 @@ YAML::
               - log:
                   message: "Executing route, not found in cache. body:${body}"
               - setBody:
-                  method:
-                    ref: orderService
-                    method: "findOrderById(${body})"
+                  expression:
+                    method:
+                      ref: orderService
+                      method: "findOrderById(${body})"
         - log:
             message: "End - This is always called. body:${body}"
 ----

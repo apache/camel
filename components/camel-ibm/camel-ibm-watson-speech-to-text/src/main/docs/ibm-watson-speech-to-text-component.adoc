@@ -353,7 +353,7 @@ from("direct:speakers")
   });
 ----
 
-[summary="Recognize with a custom model by setting its GUID in the CamelIBMWatsonSTTModel header; Java, XML, YAML",summary-hash=b796557d]
+[summary="Recognize with a custom model by setting its GUID in the CamelIBMWatsonSTTModel header; Java, XML, YAML",summary-hash=e7632d45]
 === Using Custom Language Models
 
 If you have created a custom language model, you can use it for recognition:
@@ -394,7 +394,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMWatsonSTTModel
-            constant: your-custom-model-guid
+            expression:
+              constant:
+                expression: your-custom-model-guid
         - to:
             uri: ibm-watson-speech-to-text:mySTT
             parameters:

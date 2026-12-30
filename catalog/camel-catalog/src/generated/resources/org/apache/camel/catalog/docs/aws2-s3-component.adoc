@@ -246,7 +246,7 @@ YAML::
 ----
 ====
 
-[summary="Encrypt uploads with AWS KMS using useAwsKMS and awsKMSKeyId, key from CamelAwsS3Key; Java, XML, YAML",summary-hash=d786a416]
+[summary="Encrypt uploads with AWS KMS using useAwsKMS and awsKMSKeyId, key from CamelAwsS3Key; Java, XML, YAML",summary-hash=9e29d5ba]
 === Use KMS with the S3 component
 
 To use AWS KMS to encrypt/decrypt data by using AWS infrastructure, you can use the options introduced in 2.21.x like in the following example
@@ -287,7 +287,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsS3Key
-            constant: testFile
+            expression:
+              constant:
+                expression: testFile
         - to:
             uri: aws2-s3://mybucket
             parameters:

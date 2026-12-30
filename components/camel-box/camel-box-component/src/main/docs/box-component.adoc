@@ -70,7 +70,7 @@ The Box component supports three different types of authenticated connections.
 
 *App User Authentication* uses the *OAuth 2.0 with JSON Web Tokens (JWT)* to authenticate its connections as an *App User* for a *Box Application*. This type of authentication enables app users to access, edit, and save their Box content in its *Box Application* through the Box component.
 
-[summary="Uploading files with box://files/upload and CamelBox.fileName, polling box://events/listen, downloading with CamelBox.fileId and CamelBox.output",summary-hash=e00e0940]
+[summary="Uploading files with box://files/upload and CamelBox.fileName, polling box://events/listen, downloading with CamelBox.fileId and CamelBox.output",summary-hash=4ca27ca9]
 == Examples
 
 The following route uploads new files to the user's root folder:
@@ -109,7 +109,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelBox.fileName
-            header: CamelFileName
+            expression:
+              header:
+                expression: CamelFileName
         - to:
             uri: box://files/upload
             parameters:

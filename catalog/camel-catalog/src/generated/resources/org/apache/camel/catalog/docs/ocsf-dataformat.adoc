@@ -175,7 +175,7 @@ YAML::
 ----
 ====
 
-[summary="Unmarshal aws-securityhub findings as DetectionFinding and route by severityId with choice; Java, XML, YAML",summary-hash=0512ccd5]
+[summary="Unmarshal aws-securityhub findings as DetectionFinding and route by severityId with choice; Java, XML, YAML",summary-hash=c8698e8e]
 === Using with AWS Security Hub
 
 AWS Security Hub now outputs findings in OCSF format. You can use this data format to process those findings:
@@ -229,7 +229,9 @@ YAML::
               unmarshalType: org.apache.camel.dataformat.ocsf.model.DetectionFinding
         - choice:
             when:
-              - simple: "${body.severityId} >= 4"
+              - expression:
+                  simple:
+                    expression: "${body.severityId} >= 4"
                 steps:
                   - to:
                       uri: direct:high-severity

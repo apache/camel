@@ -294,7 +294,7 @@ The component supports the following operations:
 [summary="Route examples: invoke a function, list and stop function apps, update app settings, create a function app",summary-hash=e3b0c442]
 == Examples
 
-[summary="Send a JSON body to a function with functionKey and log the response; Java, XML, YAML",summary-hash=04b03c10]
+[summary="Send a JSON body to a function with functionKey and log the response; Java, XML, YAML",summary-hash=3e07f54f]
 === Invoke a Function
 
 [tabs]
@@ -332,7 +332,9 @@ YAML::
       uri: direct:invoke
       steps:
         - setBody:
-            constant: '{"name": "World"}'
+            expression:
+              constant:
+                expression: '{"name": "World"}'
         - to:
             uri: azure-functions:myFunctionApp/HelloFunction
             parameters:

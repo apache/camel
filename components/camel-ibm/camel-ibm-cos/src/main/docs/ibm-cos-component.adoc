@@ -204,7 +204,7 @@ https://cloud.ibm.com/docs/cloud-object-storage?topic=cloud-object-storage-endpo
 
 Note that several operations requires a regional endpoint, as opposed to a cross-region endpoint.
 
-[summary="Upload, multipart upload, copyObject, deleteObject(s), listBuckets, createBucket, listObjects with prefix, getObjectRange, headBucket examples",summary-hash=69e62d77]
+[summary="Upload, multipart upload, copyObject, deleteObject(s), listBuckets, createBucket, listObjects with prefix, getObjectRange, headBucket examples",summary-hash=c3ab0de0]
 === IBM COS Producer Operation examples
 
 - Single Upload: This operation will upload a file to IBM COS based on the body content
@@ -249,9 +249,13 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMCOSKey
-            constant: camel.txt
+            expression:
+              constant:
+                expression: camel.txt
         - setBody:
-            constant: "Camel rocks!"
+            expression:
+              constant:
+                expression: "Camel rocks!"
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:
@@ -328,13 +332,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMCOSBucketDestinationName
-            constant: camelDestinationBucket
+            expression:
+              constant:
+                expression: camelDestinationBucket
         - setHeader:
             name: CamelIBMCOSKey
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelIBMCOSDestinationKey
-            constant: camelDestinationKey
+            expression:
+              constant:
+                expression: camelDestinationKey
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:
@@ -385,7 +395,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMCOSKey
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:
@@ -541,7 +553,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMCOSOverrideBucketName
-            constant: newBucket
+            expression:
+              constant:
+                expression: newBucket
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:
@@ -636,7 +650,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMCOSPrefix
-            constant: "backup/"
+            expression:
+              constant:
+                expression: "backup/"
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:
@@ -687,7 +703,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMCOSKey
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:
@@ -746,13 +764,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMCOSKey
-            constant: camelKey
+            expression:
+              constant:
+                expression: camelKey
         - setHeader:
             name: CamelIBMCOSRangeStart
-            constant: "0"
+            expression:
+              constant:
+                expression: "0"
         - setHeader:
             name: CamelIBMCOSRangeEnd
-            constant: "9"
+            expression:
+              constant:
+                expression: "9"
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:

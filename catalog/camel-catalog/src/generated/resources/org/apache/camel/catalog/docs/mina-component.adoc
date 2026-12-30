@@ -159,7 +159,7 @@ template.sendBody("mina:tcp://localhost:" + port1 + "?textline=true&sync=false",
 MockEndpoint.assertIsSatisfied(context);
 ----
 
-[summary="textline TCP consumer with sync=true that replies Bye plus the body, in Java, XML, YAML; tested with requestBody",summary-hash=6d032118]
+[summary="textline TCP consumer with sync=true that replies Bye plus the body, in Java, XML, YAML; tested with requestBody",summary-hash=1b8b892d]
 === Example with sync=true
 
 In the next sample, we have a more common use case where we expose a TCP
@@ -201,7 +201,9 @@ YAML::
         sync: true
       steps:
         - setBody:
-            simple: "Bye ${body}"
+            expression:
+              simple:
+                expression: "Bye ${body}"
 ----
 ====
 
@@ -272,7 +274,7 @@ could be implemented as follows:
    }
 ----
 
-[summary="Header CamelMinaCloseSessionWhenComplete=true closes the session after the reply is written; Java, XML, YAML",summary-hash=7b12062d]
+[summary="Header CamelMinaCloseSessionWhenComplete=true closes the session after the reply is written; Java, XML, YAML",summary-hash=7d19c8e2]
 == Closing Session When Complete
 
 When acting as a server, you sometimes want to close the session when,
@@ -321,10 +323,14 @@ YAML::
         textline: true
       steps:
         - setBody:
-            simple: "Bye ${body}"
+            expression:
+              simple:
+                expression: "Bye ${body}"
         - setHeader:
             name: CamelMinaCloseSessionWhenComplete
-            constant: "true"
+            expression:
+              constant:
+                expression: "true"
 ----
 ====
 

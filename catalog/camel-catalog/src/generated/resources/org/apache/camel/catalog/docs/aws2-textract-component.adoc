@@ -86,7 +86,7 @@ or else `TABLES` and `FORMS`.
 The header can be a list (or array) of `FeatureType` or `String` values, or one `String` with comma separated values, such as `TABLES,SIGNATURES`.
 The `String` values are case-insensitive, and an unknown value fails with an `IllegalArgumentException`.
 
-[summary="start operations set CamelAwsTextractJobId, get operations read it from that header or the body; YAML startDocumentAnalysis then get",summary-hash=d13ae0ec]
+[summary="start operations set CamelAwsTextractJobId, get operations read it from that header or the body; YAML startDocumentAnalysis then get",summary-hash=6a2a4ff8]
 === Asynchronous operations
 
 The `startDocumentTextDetection`, `startDocumentAnalysis` and `startExpenseAnalysis` operations return the start response as the body,
@@ -102,8 +102,9 @@ or else from the message body, so a `get` step can follow a `start` step (the jo
       steps:
         - setHeader:
             name: CamelAwsTextractFeatureTypes
-            constant:
-              expression: "TABLES,SIGNATURES"
+            expression:
+              constant:
+                expression: "TABLES,SIGNATURES"
         - to:
             uri: aws2-textract:textract
             parameters:
@@ -111,8 +112,9 @@ or else from the message body, so a `get` step can follow a `start` step (the jo
               s3Bucket: my-documents
               s3Object: contracts/contract-1.pdf
         - delay:
-            constant:
-              expression: "10000"
+            expression:
+              constant:
+                expression: "10000"
         - to:
             uri: aws2-textract:textract
             parameters:

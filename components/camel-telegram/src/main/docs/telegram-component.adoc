@@ -322,7 +322,7 @@ public class ChatBotLogic {
 Every non-null string returned by the `chatBotProcess` method is automatically routed to the
 chat that originated the request (as the `CamelTelegramChatId` header is used to route the message).
 
-[summary="Log incoming messages with showHeaders to find CamelTelegramChatId, then push messages with the chatId option from a timer route",summary-hash=ed53b012]
+[summary="Log incoming messages with showHeaders to find CamelTelegramChatId, then push messages with the chatId option from a timer route",summary-hash=6f1a15ae]
 === Getting the Chat ID
 
 If you want to push messages to a specific Telegram chat when an event occurs, you need to
@@ -406,7 +406,9 @@ YAML::
       uri: timer:tick
       steps:
         - setBody:
-            constant: Hello
+            expression:
+              constant:
+                expression: Hello
         - to:
             uri: telegram:bots
             parameters:

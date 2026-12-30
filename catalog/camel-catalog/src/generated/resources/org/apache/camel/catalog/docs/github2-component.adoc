@@ -216,7 +216,7 @@ YAML::
 ----
 ====
 
-[summary="createIssue producer with the CamelGitHubIssueTitle header and the issue text as body, in Java, XML and YAML",summary-hash=ebbe82cb]
+[summary="createIssue producer with the CamelGitHubIssueTitle header and the issue text as body, in Java, XML and YAML",summary-hash=2effd277]
 === Example: Creating an issue
 
 [tabs]
@@ -257,9 +257,13 @@ YAML::
       steps:
         - setHeader:
             name: CamelGitHubIssueTitle
-            constant: Bug Report
+            expression:
+              constant:
+                expression: Bug Report
         - setBody:
-            constant: This is the issue description
+            expression:
+              constant:
+                expression: This is the issue description
         - to:
             uri: github2:createIssue
             parameters:

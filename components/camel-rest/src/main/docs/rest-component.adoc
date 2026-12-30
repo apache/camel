@@ -65,7 +65,7 @@ Use the Rest DSL to build a REST service.
 `to("rest:...")` is the REST client.
 It has a binding of its own, see <<_rest_producer_binding,Rest producer binding>>.
 
-[summary="Path only, path parameters in braces mapped to headers, base path plus uriTemplates; Java, XML, YAML",summary-hash=173d1a4e]
+[summary="Path only, path parameters in braces mapped to headers, base path plus uriTemplates; Java, XML, YAML",summary-hash=95d52d95]
 === Path and uriTemplate syntax
 
 The path and uriTemplate option is defined using a REST syntax where you
@@ -114,7 +114,9 @@ YAML::
       uri: rest:get:hello
       steps:
         - transform:
-            constant: "Bye World"
+            expression:
+              constant:
+                expression: "Bye World"
 ----
 ====
 
@@ -152,7 +154,9 @@ YAML::
       uri: rest:get:hello/{me}
       steps:
         - transform:
-            simple: "Bye ${header.me}"
+            expression:
+              simple:
+                expression: "Bye ${header.me}"
 ----
 ====
 
@@ -199,13 +203,17 @@ YAML::
       uri: rest:get:hello:/{me}
       steps:
         - transform:
-            simple: "Hi ${header.me}"
+            expression:
+              simple:
+                expression: "Hi ${header.me}"
 - route:
     from:
       uri: rest:get:hello:/french/{me}
       steps:
         - transform:
-            simple: "Bonjour ${header.me}"
+            expression:
+              simple:
+                expression: "Bonjour ${header.me}"
 ----
 ====
 

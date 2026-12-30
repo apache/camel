@@ -173,7 +173,7 @@ YAML::
 ----
 ====
 
-[summary="Routes and result types for label, text, face, safe search, object and web detection; pojoRequest=true; overriding the operation by header",summary-hash=01ee6e22]
+[summary="Routes and result types for label, text, face, safe search, object and web detection; pojoRequest=true; overriding the operation by header",summary-hash=cc2dd2f7]
 === Google Cloud Vision Producer Operation examples
 
 - `labelDetection`: this operation detects labels in an image. The message body should contain the image data as a `byte[]`.
@@ -527,7 +527,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleCloudVisionOperation
-            constant: logoDetection
+            expression:
+              constant:
+                expression: logoDetection
         - to:
             uri: google-vision://labelDetection
             parameters:

@@ -27,7 +27,7 @@ include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
 
-[summary="Marshal a payload into a single-entry Tar File; entry name from CamelFileName, output name with .tar suffix or message ID; Java, XML, YAML",summary-hash=f2aa27eb]
+[summary="Marshal a payload into a single-entry Tar File; entry name from CamelFileName, output name with .tar suffix or message ID; Java, XML, YAML",summary-hash=3ed985c1]
 == Marshal
 
 In this example, we marshal a regular text/XML payload to a Tar File
@@ -168,7 +168,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelFileName
-            constant: report.txt
+            expression:
+              constant:
+                expression: report.txt
         - marshal:
             tarFile: {}
         - to:

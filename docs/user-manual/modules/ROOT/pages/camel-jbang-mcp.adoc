@@ -1058,7 +1058,7 @@ reported as errors. No value of a property is repeated in `summary`, `notChecked
   no equivalent on the other runtimes.
 |===
 
-[summary="camel_render_route_diagram with PNG and text themes and zoom levels; camel_render_route_topology as JSON nodes and edges, text or PNG",summary-hash=21c98846]
+[summary="camel_render_route_diagram with PNG and text themes and zoom levels; camel_render_route_topology as JSON nodes and edges, text or PNG",summary-hash=02ca6469]
 === Route Diagram and Topology
 
 [cols="1,3",options="header"]

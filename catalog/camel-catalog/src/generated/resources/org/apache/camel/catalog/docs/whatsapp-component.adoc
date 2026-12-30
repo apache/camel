@@ -52,7 +52,7 @@ The WhatsApp component supports only producer endpoints.
 [summary="Sending a message through the Business Cloud API, and receiving events in webhook mode",summary-hash=e3b0c442]
 == Examples
 
-[summary="Send a TextMessageRequest in Java or a plain-text message in YAML; Messages and Media APIs",summary-hash=61ebfcd2]
+[summary="Send a TextMessageRequest in Java or a plain-text message in YAML; Messages and Media APIs",summary-hash=80a634ce]
 === Producer Example
 
 The following is a basic example of how to send a message to a WhatsApp chat through the
@@ -84,7 +84,9 @@ In YAML, a plain-text body can be sent without scripting by setting the `recipie
       uri: direct:start
       steps:
         - setBody:
-            constant: "This is an auto-generated message from Camel"
+            expression:
+              constant:
+                expression: "This is an auto-generated message from Camel"
         - to:
             uri: "whatsapp:{{whatsapp.phone-number-id}}"
             parameters:

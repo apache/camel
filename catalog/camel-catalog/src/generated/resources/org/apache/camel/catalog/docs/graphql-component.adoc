@@ -52,7 +52,7 @@ The headers the producer set for the request (`CamelHttpMethod`, `Accept` and `A
 [summary="Query and mutation examples: query in URI, body, header or file, operationName, variables",summary-hash=e3b0c442]
 == Examples
 
-[summary="query in the URI, body or queryHeader; queryFile with operationName; variables=#bean JsonObject or variablesHeader; Java, XML and YAML",summary-hash=438ac548]
+[summary="query in the URI, body or queryHeader; queryFile with operationName; variables=#bean JsonObject or variablesHeader; Java, XML and YAML",summary-hash=1b621e6a]
 === Queries
 
 Simple queries can be defined directly in the URI:
@@ -127,7 +127,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: "{books{id name}}"
+            expression:
+              constant:
+                expression: "{books{id name}}"
         - to:
             uri: graphql://http://example.com/graphql
 ----
@@ -169,7 +171,9 @@ YAML::
       steps:
         - setHeader:
             name: myQuery
-            constant: "{books{id name}}"
+            expression:
+              constant:
+                expression: "{books{id name}}"
         - to:
             uri: graphql://http://example.com/graphql
             parameters:

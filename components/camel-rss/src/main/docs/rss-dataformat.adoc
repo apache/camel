@@ -38,7 +38,7 @@ you can for example do
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
-[summary="marshal().rss() from SyndFeed to XML, unmarshal from XML to SyndFeed; filter feed entries by title with XPath; Java, XML and YAML",summary-hash=f58fba02]
+[summary="marshal().rss() from SyndFeed to XML, unmarshal from XML to SyndFeed; filter feed entries by title with XPath; Java, XML and YAML",summary-hash=54024463]
 == Example
 
 The RSS component ships with an RSS dataformat that can be used to
@@ -132,7 +132,9 @@ YAML::
         - marshal:
             rss: {}
         - filter:
-            xpath: "//item/title[contains(.,'Camel')]"
+            expression:
+              xpath:
+                expression: "//item/title[contains(.,'Camel')]"
             steps:
               - to:
                   uri: mock:result

@@ -298,7 +298,7 @@ from("azure-storage-datalake:cameltesting/filesystem?accountKey=yourAccountKey&p
     .to("mock:results");
 ----
 
-[summary="A route per operation: getFile with OutputStream or InputStream and CamelAzureStorageDataLakeFileRange, flushToFile position, upload, createFile",summary-hash=c704997b]
+[summary="A route per operation: getFile with OutputStream or InputStream and CamelAzureStorageDataLakeFileRange, flushToFile position, upload, createFile",summary-hash=b6dcf598]
 === Producer Examples
 -  `listFileSystem`
 
@@ -352,7 +352,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakeFileSystemName
-            constant: test1
+            expression:
+              constant:
+                expression: test1
         - to:
             uri: azure-storage-datalake:cameltesting
             parameters:
@@ -401,7 +403,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakeFileSystemName
-            constant: test1
+            expression:
+              constant:
+                expression: test1
         - to:
             uri: azure-storage-datalake:cameltesting
             parameters:
@@ -624,7 +628,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakePosition
-            constant: "120"
+            expression:
+              constant:
+                expression: "120"
         - to:
             uri: azure-storage-datalake:cameltesting/filesystem
             parameters:
@@ -705,7 +711,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakePath
-            constant: test/file.txt
+            expression:
+              constant:
+                expression: test/file.txt
         - to:
             uri: azure-storage-datalake:cameltesting/filesystem
             parameters:
@@ -755,7 +763,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakeDirectoryName
-            constant: "test/file/"
+            expression:
+              constant:
+                expression: "test/file/"
         - to:
             uri: azure-storage-datalake:cameltesting/filesystem
             parameters:
@@ -805,7 +815,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakeDirectoryName
-            constant: "test/file/"
+            expression:
+              constant:
+                expression: "test/file/"
         - to:
             uri: azure-storage-datalake:cameltesting/filesystem
             parameters:

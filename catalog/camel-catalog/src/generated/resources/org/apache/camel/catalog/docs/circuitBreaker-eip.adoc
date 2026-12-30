@@ -120,7 +120,7 @@ The route above, drawn by Camel:
 
 image::eip/route-circuitBreaker.png["Diagram: from direct:start to a circuit breaker with the call of the slow service on the left and the onFallback branch with a transform on the right, and then to mock:result",538]
 
-[summary="onFallback with a choice on CamelCircuitBreakerResponseRejected to answer differently when the service is down; Java, XML, YAML",summary-hash=32a4e60d]
+[summary="onFallback with a choice on CamelCircuitBreakerResponseRejected to answer differently when the service is down; Java, XML, YAML",summary-hash=8974c6b6]
 === Using the exchange properties in the fallback
 
 A fallback that answers differently when the service is down rather than failing once:
@@ -177,7 +177,9 @@ YAML::
 ----
 - route:
     from:
-      uri: timer:stock?period=1000
+      uri: timer:stock
+      parameters:
+        period: 1000
       steps:
         - circuitBreaker:
             steps:

@@ -85,7 +85,7 @@ an increasing delay, up to the maximum reconsume times of the consumer group (16
 goes to the dead letter queue of the consumer group. To acknowledge a message whose processing failed, handle the
 exception in the route, for example with `onException(...).handled(true)`.
 
-[summary="Topic to topic routes with namesrvAddr and groups; CamelRocketMQOverrideTopicName, OverrideTag, OverrideMessageKey headers; Java, XML, YAML",summary-hash=9cc46ab1]
+[summary="Topic to topic routes with namesrvAddr and groups; CamelRocketMQOverrideTopicName, OverrideTag, OverrideMessageKey headers; Java, XML, YAML",summary-hash=be29a6b3]
 == Examples
 
 Receive messages from a topic named `from_topic`, route to `to_topic`.
@@ -178,19 +178,27 @@ YAML::
       steps:
         - setHeader:
             name: CamelRocketMQOverrideTopicName
-            constant: ACTUAL_TARGET
+            expression:
+              constant:
+                expression: ACTUAL_TARGET
         - setHeader:
             name: CamelRocketMQOverrideTag
-            constant: OVERRIDE_TAG
+            expression:
+              constant:
+                expression: OVERRIDE_TAG
         - setHeader:
             name: CamelRocketMQOverrideMessageKey
-            constant: OVERRIDE_MESSAGE_KEY
+            expression:
+              constant:
+                expression: OVERRIDE_MESSAGE_KEY
         - to:
             uri: rocketmq:ORIGIN_TARGET
             parameters:
               producerGroup: producer
         - to:
-            uri: log:RocketRoute?showAll=true
+            uri: log:RocketRoute
+            parameters:
+              showAll: true
 ----
 ====
 

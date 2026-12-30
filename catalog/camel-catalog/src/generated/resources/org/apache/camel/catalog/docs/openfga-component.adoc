@@ -305,7 +305,7 @@ YAML::
 `listRelations` and `listUsers` round this out: what a subject may do with one object, and who may do something
 with it. Both replace the body with a `List<String>`.
 
-[summary="streamedListObjects returns a closeable OpenFgaObjectIterator for a streaming split; streamMaxResults, streamMaxLineLength, streamingClient",summary-hash=91febe91]
+[summary="streamedListObjects returns a closeable OpenFgaObjectIterator for a streaming split; streamMaxResults, streamMaxLineLength, streamingClient",summary-hash=af246178]
 === Streaming object queries
 
 `streamedListObjects` uses OpenFGA's streamed object query and returns an
@@ -349,7 +349,9 @@ YAML::
               user: "user:${exchangeProperty.subject}"
               type: document
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             streaming: true
             steps:
               - to:

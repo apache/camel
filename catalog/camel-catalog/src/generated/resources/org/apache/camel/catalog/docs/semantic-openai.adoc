@@ -24,7 +24,7 @@ It has no routing endpoint of its own. It depends on `camel-semantic` and `camel
 </dependency>
 ----
 
-[summary="OpenAIDecisionsSemanticAdapter bean over an openai:decisions endpoint; endpointUri, explicit Decisions model, maxImageBytes; YAML example",summary-hash=b12d552e]
+[summary="OpenAIDecisionsSemanticAdapter bean over an openai:decisions endpoint; endpointUri, explicit Decisions model, maxImageBytes; YAML example",summary-hash=bab13689]
 == Register an expert
 
 The adapter uses an `openai:decisions` endpoint's managed client, credentials, base URL,
@@ -65,7 +65,8 @@ camel.component.openai.api-key={{env:OPENAI_API_KEY}}
             expression:
               simple:
                 expression: "${semantic('damaged')}"
-        - to: direct:route-policy
+        - to:
+            uri: direct:route-policy
 ----
 
 `endpointUri` defaults to `openai:decisions`; set it before the first evaluation.
