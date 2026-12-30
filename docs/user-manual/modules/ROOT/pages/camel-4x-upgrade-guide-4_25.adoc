@@ -632,6 +632,21 @@ with the values separated by commas, `is null` and `!is null`, and the words `an
 and `!`. The words are operators only in a predicate: in the name of a function, such as `${header.foo and bar}`,
 they are text, as before. `not in` is no longer deprecated.
 
+=== camel-core - simple language: arithmetic inside a function fails
+
+[.upgrade-impact-breaking]#Breaking#
+
+The simple language has no arithmetic operators (`+ - * / %`). Arithmetic inside the braces of a function gave a wrong
+value without an error, and now fails when the expression is created, with an error that says what to write:
+
+* `${header.x + 1}` read a header named `x + 1`, which gave `null`. The same goes for variables and exchange properties.
+* `${sum(1,2) + 1}` and `${sum(1,2)-1}` left out the text after the closing parenthesis, and gave `3`.
+
+Write `${sum(${header.x},1)}` to add, `${sum(${header.x},-1)}` to subtract, and use another language, such as `groovy`,
+for any other calculation. A header, variable or exchange property whose name has an operator in it, such as `x + 1`,
+`x+1` or `x++`, is read with brackets: `${header[x + 1]}`. A name with a minus, slash or percent sign without spaces, such as `item-1`,
+is read as before.
+
 === camel-core - simple language: method calls on message values use the value unchanged
 
 [.upgrade-impact-behavior]#Behavior change#

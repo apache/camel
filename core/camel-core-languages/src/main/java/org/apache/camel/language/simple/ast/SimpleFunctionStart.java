@@ -68,16 +68,40 @@ public class SimpleFunctionStart extends BaseSimpleNode implements BlockStart {
 
     @Override
     public Expression createExpression(CamelContext camelContext, String expression) {
-        // Check if the block contains ternary expression nodes - if so, process them first
-        if (containsTernaryExpressionNodes()) {
-            return doCreateTernaryExpression(camelContext, expression);
-        }
+        try {
+            // Check if the block contains ternary expression nodes - if so, process them first
+            if (containsTernaryExpressionNodes()) {
+                return doCreateTernaryExpression(camelContext, expression);
+            }
 
-        // a function can either be a simple literal function, or contain nested functions
-        if (block.getChildren().size() == 1 && block.getChildren().get(0) instanceof LiteralNode) {
-            return doCreateLiteralExpression(camelContext, expression);
-        } else {
-            return doCreateCompositeExpression(camelContext, expression);
+            // a function can either be a simple literal function, or contain nested functions
+            if (block.getChildren().size() == 1 && block.getChildren().get(0) instanceof LiteralNode) {
+                return doCreateLiteralExpression(camelContext, expression);
+            } else {
+                checkArithmetic();
+                return doCreateCompositeExpression(camelContext, expression);
+            }
+        } catch (SimpleIllegalSyntaxException e) {
+            // a part that was parsed on its own: say what is wrong with it at the function, as its own index is not an
+            // index of the expression
+            throw new SimpleParserException(e.getShortMessage(), getToken().getIndex());
+        }
+    }
+
+    /**
+     * Fails on arithmetic in this function and the functions nested in it (CAMEL-28680). The nested functions are
+     * created when they are evaluated, so their text is checked here, as it is written, to fail before that.
+     */
+    private void checkArithmetic() {
+        String written = buildTextFromNodes(block.getChildren(), null);
+        String arithmetic = SimpleSyntaxHints.arithmeticWritten(written);
+        if (arithmetic != null) {
+            throw new SimpleParserException("${" + written + "}: " + arithmetic, getToken().getIndex());
+        }
+        for (SimpleNode child : block.getChildren()) {
+            if (child instanceof SimpleFunctionStart function) {
+                function.checkArithmetic();
+            }
         }
     }
 

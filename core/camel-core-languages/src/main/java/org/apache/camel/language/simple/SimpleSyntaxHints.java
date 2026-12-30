@@ -23,6 +23,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Hints that turn a Simple parser error into a message that says what to write (CAMEL-24703). Every consumer of the
@@ -109,6 +111,47 @@ public final class SimpleSyntaxHints {
             "range", "!range", "startsWith", "!startsWith", "endsWith", "!endsWith", "equals", "!equals",
             "equalsIgnoreCase", "!equalsIgnoreCase", "&&", "||" };
 
+    /** The words between the values of a predicate, with and and or. */
+    private static final Set<String> PREDICATE_WORDS
+            = Stream.concat(Stream.of(OPERATOR_WORDS), Stream.of("and", "or")).collect(Collectors.toUnmodifiableSet());
+
+    private static final String NO_ARITHMETIC = "simple has no arithmetic operators (+ - * / %): ";
+
+    private static final String NUMBER = "(?:\\d+(?:\\.\\d+)?|\\.\\d+)";
+
+    /** A number as Java or Groovy writes it: 1, 1.5, .5, 1e3 or 1L. */
+    private static final String ANY_NUMBER = NUMBER + "(?:[eE]\\d+)?[LlDdFf]?";
+
+    /**
+     * Arithmetic after a space: an operator before a number, a quote, a parenthesis, the body or another function. The
+     * word in the group is only a function when its name is known: ${header.a - foo.bar} is a name.
+     */
+    private static final Pattern SPACED_ARITHMETIC = Pattern.compile(
+            "\\s++(?:\\*\\*|[-+*/%]=?)\\s*+(?:[-+]?" + ANY_NUMBER + "(?=[+*\\s]|$)|\\$\\{|[('\"]|body(?=\\s|$)|(\\w+)[.(\\[])");
+
+    /**
+     * Arithmetic without a space before it: + or * before a number or a function, any operator before a space and a
+     * number, or ++ and -- at the end. Any other minus, slash or percent sign is part of the name, as in
+     * ${header.item-1}. The word in the group is only a function when its name is known.
+     */
+    private static final Pattern GLUED_ARITHMETIC = Pattern.compile(
+            "[+*](?:" + ANY_NUMBER + "(?=[-+*/%\\s]|$)|\\$\\{|body$|(\\w+)[.(\\[])|[-+*/%]=?\\s++" + ANY_NUMBER
+                                                                    + "(?=\\s|$)|(?:\\+\\+|--)$");
+
+    /**
+     * A number added or subtracted, with no further arithmetic after it: + 1, -1, + -2.5, or + 1) > 5 where the
+     * parenthesis closes a group.
+     */
+    private static final Pattern ADD_NUMBER = Pattern.compile(
+            "\\s*([-+])\\s*([-+]?)(" + NUMBER + ")\\)*(?:\\s+[^-+*/%\\s].*)?", Pattern.DOTALL);
+
+    /** ++ or --, with or without a space before it. */
+    private static final Pattern INCREMENT = Pattern.compile("\\s*(\\+\\+|--)(?:\\s.*)?", Pattern.DOTALL);
+
+    /** A header, variable or exchange property read by its name, after a dot or a colon. */
+    private static final Pattern NAMED_VALUE
+            = Pattern.compile("(?:in\\.)?(headers?|variables?|exchangeProperty)[.:]([^\\[\\](){}?'\"]+)");
+
     private SimpleSyntaxHints() {
     }
 
@@ -186,6 +229,10 @@ public final class SimpleSyntaxHints {
                        + "negates its operator instead, e.g. != or !contains";
             default:
         }
+        String arithmetic = arithmeticToken(expression, index, word);
+        if (arithmetic != null) {
+            return "Unexpected token " + word + ": " + arithmetic;
+        }
         String foreign = foreignOperator(word);
         if (foreign != null) {
             return "Unknown operator " + word + ": " + foreign;
@@ -210,6 +257,233 @@ public final class SimpleSyntaxHints {
                + OPERATORS + ")";
     }
 
+    /**
+     * As {@link #arithmeticInside(String)}, for the text of a function as it is written, which may be a predicate, or
+     * have a ternary or elvis operator: each side of an operator, and each value of a ternary, is checked on its own.
+     * The value after ?: is not checked, nor is a value of a ternary in quotes, or one in a function that has a nested
+     * function, as it may be plain text.
+     */
+    public static String arithmeticWritten(String text) {
+        if (hasPrefix(text)) {
+            return null;
+        }
+        boolean[] top = topLevel(text);
+        int from = 0;
+        int word = 0;
+        boolean ternary = false;
+        for (int i = 0; i < text.length(); i++) {
+            if (!top[i] || !Character.isWhitespace(text.charAt(i))) {
+                continue;
+            }
+            String operator = text.substring(word, i);
+            boolean question = "?".equals(operator);
+            boolean last = "?:".equals(operator) || question && text.contains("${");
+            if (last || question || ternary && ":".equals(operator) || PREDICATE_WORDS.contains(operator)) {
+                String hint = arithmeticPart(text.substring(from, word).strip(), ternary);
+                if (hint != null || last) {
+                    return hint;
+                }
+                ternary |= question;
+                from = i + 1;
+            }
+            word = i + 1;
+        }
+        return arithmeticPart(text.substring(from).strip(), ternary);
+    }
+
+    /** One side of an operator, or a value of a ternary, which is text when it is in quotes. */
+    private static String arithmeticPart(String text, boolean value) {
+        return value && text.matches("(?s)(['\"]).*\\1") ? null : arithmeticSide(text);
+    }
+
+    /** One side of an operator: a function, which may be negated, or a group in parentheses. */
+    private static String arithmeticSide(String text) {
+        String side = text.startsWith("!") ? text.substring(1).strip() : text;
+        String group = groupInside(side);
+        return group != null ? arithmeticWritten(group.strip()) : arithmeticInside(side);
+    }
+
+    /**
+     * What to write for arithmetic inside the braces, as in ${header.x + 1}, or null when there is none. Simple would
+     * read a header of that name, or drop the text after the closing parenthesis as in ${sum(1,2) + 1}, and give a
+     * wrong value without an error (CAMEL-28680). It is also null for the text after a prefix, as in ${date:now - 1h},
+     * and for a function with an unknown name, which {@link #unknownFunction(String)} tells.
+     */
+    public static String arithmeticInside(String function) {
+        int at = hasPrefix(function) ? -1 : arithmeticIndex(function);
+        if (at <= 0) {
+            return null;
+        }
+        String head = function.substring(0, at).strip();
+        boolean braces = functionStart(head, head.length()) == 0;
+        boolean known = braces || isKnownFunction(functionName(head.startsWith("in.") ? head.substring(3) : head));
+        if (!known && head.matches("[\\w\\s]+")) {
+            // ${exchangeCounter % 3}
+            return null;
+        }
+        String hint = known
+                ? calculation(braces ? head : "${" + head + "}", function.substring(at), false) : anyArithmetic(null);
+        Matcher named = NAMED_VALUE.matcher(function);
+        if (named.matches()) {
+            hint += ". A name with an operator in it is written in brackets: ${" + named.group(1) + "[" + named.group(2)
+                    + "]}";
+        }
+        return hint;
+    }
+
+    /**
+     * Whether the text after the colon of the function is its own syntax, as in ${date:now - 1h:yyyy}, ${bean:foo} and
+     * ${properties:key:a + 1}. In ${header:x} it is a name, as after a dot.
+     */
+    private static boolean hasPrefix(String function) {
+        String name = functionName(function);
+        return function.startsWith(":", name.length()) && !name.matches("!?(?:in\\.)?(?:headers?|variables?|exchangeProperty)");
+    }
+
+    /** The index where the first arithmetic at the top level starts, or -1. */
+    private static int arithmeticIndex(String text) {
+        boolean[] top = topLevel(text);
+        // the last character before the index that is not a space
+        char before = ' ';
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            boolean space = Character.isWhitespace(c);
+            boolean operator = "+-*/%".indexOf(c) >= 0;
+            if (top[i] && operator && (before == ')' || before == ']')) {
+                // a name cannot go on after a closing parenthesis or bracket: ${sum(1,2)-1}
+                return i;
+            }
+            if (top[i] && (operator || space && i > 0 && !Character.isWhitespace(text.charAt(i - 1)))) {
+                Matcher matcher = (space ? SPACED_ARITHMETIC : GLUED_ARITHMETIC).matcher(text).region(i, text.length());
+                if (matcher.lookingAt() && (matcher.group(1) == null || isKnownFunction(matcher.group(1)))) {
+                    return i;
+                }
+            }
+            if (!space) {
+                before = c;
+            }
+        }
+        return -1;
+    }
+
+    /** Which characters are outside quotes, brackets, parentheses and nested functions. */
+    private static boolean[] topLevel(String text) {
+        boolean[] answer = new boolean[text.length()];
+        boolean single = false;
+        boolean dubble = false;
+        int depth = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '\'' && !dubble) {
+                single = !single;
+            } else if (c == '"' && !single) {
+                dubble = !dubble;
+            } else if (!single && !dubble && (c == '(' || c == '[' || c == '{')) {
+                depth++;
+            } else if (!single && !dubble && (c == ')' || c == ']' || c == '}')) {
+                depth--;
+            } else {
+                answer[i] = !single && !dubble && depth == 0;
+            }
+        }
+        return answer;
+    }
+
+    /**
+     * What to write for the calculation after the function: the sum when it adds or subtracts one number.
+     *
+     * @param function    the function, in its braces
+     * @param calculation the text from the operator on
+     * @param increment   whether ++ and -- can be written there too, which is not so for an argument or a ternary value
+     */
+    private static String calculation(String function, String calculation, boolean increment) {
+        Matcher unary = INCREMENT.matcher(calculation);
+        if (unary.matches()) {
+            return unary.group(1) + " is written right after the closing brace of the function: " + function
+                   + unary.group(1);
+        }
+        Matcher add = ADD_NUMBER.matcher(calculation);
+        if (!add.matches()) {
+            return anyArithmetic(function);
+        }
+        // - -1 adds one
+        boolean minus = "-".equals(add.group(1)) != "-".equals(add.group(2));
+        String number = add.group(3);
+        return NO_ARITHMETIC + "write ${sum(" + function + "," + (minus ? "-" : "") + number + ")}"
+               + (increment && "1".equals(number) ? " or " + function + (minus ? "--" : "++") : "");
+    }
+
+    /**
+     * What to write instead of arithmetic that has no rewrite, with the function, in its braces, as the example.
+     * Without a function that can be used the example is a header.
+     */
+    private static String anyArithmetic(String function) {
+        String f = function != null ? function : "${header.x}";
+        return NO_ARITHMETIC + "${sum(" + f + ",1)} adds, ${sum(" + f + ",-1)} subtracts, " + f + "++ and " + f
+               + "-- add and subtract one; compute any other value in a groovy expression (groovy: \"...\") or in a bean,"
+               + " and use the result here";
+    }
+
+    /** What to write for a word of a predicate that is arithmetic, as in ${header.x} + 1 > 10, or null. */
+    private static String arithmeticToken(String expression, int index, String word) {
+        int start = Math.min(Math.max(index, 0), expression.length());
+        while (start > 0 && !Character.isWhitespace(expression.charAt(start - 1))) {
+            start--;
+        }
+        // ${header.x}+1, also as the first in a group: the function and the operator are one word
+        int function = start;
+        while (function < expression.length() && expression.charAt(function) == '(') {
+            function++;
+        }
+        if (word.startsWith("${", function - start)) {
+            int close = closingBrace(word.substring(function - start));
+            return close > 0 ? arithmeticAfter(expression, function + close + 1) : null;
+        }
+        boolean operator = word.matches("\\*\\*|[-+*/%]=?");
+        if (!operator && !word.matches("\\+\\+|--|[-+*/%](?:" + NUMBER + "\\)*|\\$\\{.*)")) {
+            return null;
+        }
+        String before = expression.substring(0, start).stripTrailing();
+        int open = functionStart(before, before.length());
+        if (open < 0) {
+            // 5 + 1 is arithmetic too, but -1 on its own is a number
+            return operator && !before.isEmpty() ? anyArithmetic(null) : null;
+        }
+        return calculation(before.substring(open), expression.substring(start), true);
+    }
+
+    /**
+     * What to write for arithmetic right after the closing brace of a function, as in 10 &lt; ${header.x}+1, or null.
+     *
+     * @param expression the expression
+     * @param index      the index of the first character after the closing brace of the function
+     */
+    public static String arithmeticAfter(String expression, int index) {
+        int open = functionStart(expression, index);
+        if (open < 0) {
+            return null;
+        }
+        String rest = expression.substring(index);
+        return rest.matches("(?s)[-+*/%](?:[\\d.$\\s].*)?") ? calculation(expression.substring(open, index), rest, true) : null;
+    }
+
+    /** The index of the ${ that the closing brace before the given index closes, or -1. */
+    private static int functionStart(String expression, int index) {
+        if (expression == null || index < 3 || index > expression.length() || expression.charAt(index - 1) != '}') {
+            return -1;
+        }
+        int depth = 0;
+        for (int i = index - 1; i > 0; i--) {
+            char c = expression.charAt(i);
+            if (c == '}') {
+                depth++;
+            } else if (c == '{' && expression.charAt(i - 1) == '$' && --depth == 0) {
+                return i - 1;
+            }
+        }
+        return -1;
+    }
+
     /** The functions whose value can be read further with a field, a method or an index, as ${body.lines.size()}. */
     private static final Pattern READ_FURTHER = Pattern.compile(
             "(?:in\\.)?(?:body|headers?|exchangeProperty|variables?|exception)(?:[.\\[?].*)?"
@@ -231,23 +505,13 @@ public final class SimpleSyntaxHints {
      * @return            the hint, or null
      */
     public static String afterFunction(String expression, int index) {
-        if (expression == null || index < 3 || index >= expression.length() || expression.charAt(index - 1) != '}') {
+        int open = functionStart(expression, index);
+        if (open < 0) {
             return null;
-        }
-        // the ${ that the brace closes
-        int depth = 0;
-        int open = -1;
-        for (int i = index - 1; i > 0 && open < 0; i--) {
-            char c = expression.charAt(i);
-            if (c == '}') {
-                depth++;
-            } else if (c == '{' && expression.charAt(i - 1) == '$' && --depth == 0) {
-                open = i - 1;
-            }
         }
         String rest = expression.substring(index);
         Matcher path = PATH.matcher(rest);
-        if (open < 0 || !path.lookingAt() || rest.matches("(?s)\\??\\.[?^$!]\\[.*|\\[\\?\\(.*")) {
+        if (!path.lookingAt() || rest.matches("(?s)\\??\\.[?^$!]\\[.*|\\[\\?\\(.*")) {
             return null;
         }
         String inner = expression.substring(open + 2, index - 1);
@@ -760,9 +1024,8 @@ public final class SimpleSyntaxHints {
             return parentheses(bare, "exp");
         }
         if (function.matches(".*\\S\\s+[-+*/%]\\s+\\S.*")) {
-            // ${exchangeCounter % 3}, ${header.total * 2}: there is no arithmetic in simple
-            return "simple has no arithmetic operators (+ - * / %): compute the value in a groovy expression"
-                   + " (groovy: \"...\") or in a bean, and use the result here";
+            // ${exchangeCounter % 3}: there is no arithmetic in simple
+            return anyArithmetic(null);
         }
         String name = functionName(function);
         String rest = function.substring(name.length());
