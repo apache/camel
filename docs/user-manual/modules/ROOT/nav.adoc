@@ -124,7 +124,8 @@
 
 .Run
 * xref:runtimes-and-deployment.adoc[Runtimes and Deployment]
-** xref:components:others:main.adoc[Camel Main]
+** xref:camel-main.adoc[Camel Main]
+*** xref:components:others:main.adoc[Camel Main Options]
 ** link:/camel-spring-boot/latest/[Camel Spring Boot]
 ** link:/camel-quarkus/latest/[Camel Quarkus]
 ** xref:production.adoc[Going to Production]

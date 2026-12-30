@@ -182,7 +182,7 @@ xref:components:eips:enterprise-integration-patterns.adoc[Enterprise Integration
 `xpath("/person/city = 'London'")` is a xref:predicate.adoc[predicate]: an expression in one of the
 xref:languages.adoc[languages] of Camel, that is true or false for a message.
 
-[summary="MainApp uses Camel Main to create the CamelContext, add the route and run until ctrl+c",summary-hash=ae2cf9a8]
+[summary="MainApp uses Camel Main to create the CamelContext, add the route and run until ctrl+c",summary-hash=014493ac]
 === CamelContext
 
 `MainApp.java` starts Camel:
@@ -198,7 +198,7 @@ public class MainApp {
 }
 ----
 
-xref:components:others:main.adoc[Camel Main] creates the xref:camelcontext.adoc[CamelContext], adds the route to it, and
+xref:camel-main.adoc[Camel Main] creates the xref:camelcontext.adoc[CamelContext], adds the route to it, and
 runs until you stop it with `ctrl` + `c`. The `CamelContext` is the Camel runtime, which holds the routes, endpoints and
 components. An application normally has one. On Spring Boot and Quarkus, the runtime creates it for you.
 
