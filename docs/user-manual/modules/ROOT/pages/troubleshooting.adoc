@@ -218,7 +218,7 @@ xref:large-payloads.adoc[Large payloads].
 | A message is in progress. See xref:graceful-shutdown.adoc[Graceful Shutdown].
 |===
 
-[summary="camel trace, camel get error, camel debug, camel ask, TUI errors tab, log level of a component",summary-hash=ff79de62]
+[summary="camel trace, camel get error, camel debug, camel ask, TUI errors tab, log level of a component",summary-hash=8064754b]
 == Look closer
 
 [cols="2,3",options="header"]
@@ -235,7 +235,7 @@ xref:large-payloads.adoc[Large payloads].
 | `camel debug`
 
 | the errors on the route diagram
-| the xref:camel-jbang-tui-observe.adoc#_troubleshooting_errors[Errors tab] of the Camel TUI
+| the xref:camel-jbang-tui-errors.adoc#_troubleshooting_errors[Errors tab] of the Camel TUI
 
 | more of what one component does
 | `logging.level.org.apache.camel.component.http = DEBUG`

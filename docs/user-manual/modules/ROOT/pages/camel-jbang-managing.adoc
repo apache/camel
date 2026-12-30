@@ -1206,7 +1206,7 @@ and edit the files before you commit them.
 
 A chaos experiment sends such a folder with `--body=file:<folder>` (see xref:next@components:others:chaos.adoc[Chaos]).
 
-[summary="camel trace --save --with-reply records answers; camel cmd replay sends the messages again and compares: --ignore JSON paths, stubs or --allow-remote, exit codes",summary-hash=8e9f3ff1]
+[summary="camel trace --save --with-reply records answers; camel cmd replay sends the messages again and compares: --ignore JSON paths, stubs or --allow-remote, exit codes",summary-hash=e53417e6]
 === Replaying recorded messages and comparing the answers
 
 Record what a route answers today, change the route, and check that it still answers the same, and still sends the same
@@ -1242,7 +1242,7 @@ camel cmd replay shop --endpoint=orders --from=recordings/orders --ignore=/creat
 ----
 
 The command exits with `1` when a message is different, and with `2` when it refuses to replay, so a build can use it.
-The xref:camel-jbang-tui-observe.adoc#_replay[Replay tab] of the Camel TUI does the same with the report on the screen, and its
+The xref:camel-jbang-tui-testing.adoc#_replay[Replay tab] of the Camel TUI does the same with the report on the screen, and its
 xref:camel-jbang-tui-observe.adoc#_recording_messages[Inspect tab] records the messages.
 `--json` prints the outcome as JSON.
 
