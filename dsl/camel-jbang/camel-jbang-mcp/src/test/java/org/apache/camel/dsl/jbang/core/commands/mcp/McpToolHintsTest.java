@@ -135,12 +135,31 @@ class McpToolHintsTest {
             "camel_runtime_sql",
             "camel_write_file");
 
+    /**
+     * Safe to retry: a second call with the same arguments leaves things as the first one did, so a client that got no
+     * answer can call again. Not here on purpose: camel_runtime_route_control, as a stop sent again undoes a start made
+     * in between, and camel_runtime_chaos_clear, as with reset=true it drops what the report counted since.
+     */
+    private static final Set<String> IDEMPOTENT = Set.of(
+            "camel_runtime_chaos_remove",
+            "camel_runtime_route_resume",
+            "camel_runtime_trace",
+            "camel_save_project_summary",
+            "camel_write_file");
+
     @Test
     void everyToolHasTheHintsOfItsGroup() throws Exception {
         assertThat(tools(a -> a.readOnlyHint() && !a.destructiveHint())).isEqualTo(new TreeSet<>(READ_ONLY));
         assertThat(tools(a -> !a.readOnlyHint() && !a.destructiveHint())).isEqualTo(new TreeSet<>(WRITE));
         assertThat(tools(a -> !a.readOnlyHint() && a.destructiveHint())).isEqualTo(new TreeSet<>(DESTRUCTIVE));
         assertThat(tools(a -> a.readOnlyHint() && a.destructiveHint())).as("read-only and destructive").isEmpty();
+    }
+
+    @Test
+    void onlyTheWriteToolsThatAreSafeToRetryAreIdempotent() throws Exception {
+        // a read-only tool in the list fails too: the MCP specification gives the hint no meaning there
+        assertThat(tools(Tool.Annotations::idempotentHint)).isEqualTo(new TreeSet<>(IDEMPOTENT));
+        assertThat(tools(a -> a.readOnlyHint() && a.idempotentHint())).as("read-only and idempotent").isEmpty();
     }
 
     @ParameterizedTest
