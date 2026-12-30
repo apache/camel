@@ -24,7 +24,9 @@ import org.apache.camel.component.jms.JmsEndpoint;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.qpid.jms.JmsConnectionFactory;
+import org.apache.qpid.jms.message.JmsBytesMessage;
 import org.apache.qpid.jms.message.JmsTextMessage;
+import org.apache.qpid.jms.provider.amqp.message.AmqpJmsBytesMessageFacade;
 import org.apache.qpid.jms.provider.amqp.message.AmqpJmsTextMessageFacade;
 import org.apache.qpid.proton.amqp.Symbol;
 import org.junit.jupiter.api.AfterEach;
@@ -91,10 +93,10 @@ class AMQPContentTypeTest {
     }
 
     @Test
-    void appendJmsPropertiesSetsAmqpContentTypeWithoutApplicationProperty() throws Exception {
+    void appendJmsPropertiesSetsAmqpContentTypeOnBytesMessageWithoutApplicationProperty() throws Exception {
         AMQPJmsBinding binding = binding(false);
-        AmqpJmsTextMessageFacade facade = new AmqpJmsTextMessageFacade();
-        JmsTextMessage message = facade.asJmsMessage();
+        AmqpJmsBytesMessageFacade facade = new AmqpJmsBytesMessageFacade();
+        JmsBytesMessage message = facade.asJmsMessage();
         Exchange exchange = new DefaultExchange(context);
         exchange.getIn().setHeader("CamelAmqpContentType", "application/json");
 
@@ -105,10 +107,24 @@ class AMQPContentTypeTest {
     }
 
     @Test
-    void appendJmsPropertiesIgnoresNullOrBlankContentType() throws Exception {
+    void appendJmsPropertiesIgnoresContentTypeOnNonBytesMessage() throws Exception {
         AMQPJmsBinding binding = binding(false);
         AmqpJmsTextMessageFacade facade = new AmqpJmsTextMessageFacade();
         JmsTextMessage message = facade.asJmsMessage();
+        Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setHeader("CamelAmqpContentType", "application/json");
+
+        binding.appendJmsProperties(message, exchange);
+
+        assertNull(facade.getContentType());
+        assertFalse(message.propertyExists("CamelAmqpContentType"));
+    }
+
+    @Test
+    void appendJmsPropertiesIgnoresNullOrBlankContentType() throws Exception {
+        AMQPJmsBinding binding = binding(false);
+        AmqpJmsBytesMessageFacade facade = new AmqpJmsBytesMessageFacade();
+        JmsBytesMessage message = facade.asJmsMessage();
 
         Exchange nullExchange = new DefaultExchange(context);
         nullExchange.getIn().setHeader("CamelAmqpContentType", null);

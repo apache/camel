@@ -7518,7 +7518,8 @@ public interface AMQPEndpointBuilderFactory {
          * The AMQP content-type property of the message (such as
          * application/json or text/plain). The consumer sets it from the
          * received AMQP message, and the producer sets the AMQP content-type of
-         * the sent message from it.
+         * the sent message from it when sending a BytesMessage (a data section,
+         * such as with jmsMessageType=Bytes).
          * 
          * The option is a: {@code String} type.
          * 

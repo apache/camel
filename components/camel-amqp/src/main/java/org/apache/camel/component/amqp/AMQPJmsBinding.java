@@ -26,6 +26,7 @@ import org.apache.camel.component.jms.JmsBinding;
 import org.apache.camel.component.jms.JmsEndpoint;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.qpid.jms.message.JmsMessage;
+import org.apache.qpid.jms.provider.amqp.message.AmqpJmsBytesMessageFacade;
 import org.apache.qpid.jms.provider.amqp.message.AmqpJmsMessageFacade;
 import org.apache.qpid.proton.amqp.Symbol;
 import org.slf4j.Logger;
@@ -86,7 +87,13 @@ public class AMQPJmsBinding extends JmsBinding {
             if (facade != null && headerValue != null) {
                 String contentType = ExchangeHelper.convertToType(exchange, String.class, headerValue);
                 if (contentType != null && !contentType.isBlank()) {
-                    facade.setContentType(Symbol.valueOf(contentType));
+                    if (facade instanceof AmqpJmsBytesMessageFacade) {
+                        facade.setContentType(Symbol.valueOf(contentType));
+                    } else {
+                        LOG.debug("Ignoring {} header '{}' for message facade type {} "
+                                  + "(AMQP content-type is only set on data sections / BytesMessage)",
+                                AMQPConstants.CONTENT_TYPE, contentType, facade.getClass().getSimpleName());
+                    }
                 }
             }
             return;
