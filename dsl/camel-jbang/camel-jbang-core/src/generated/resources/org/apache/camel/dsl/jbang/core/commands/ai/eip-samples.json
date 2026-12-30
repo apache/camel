@@ -520,11 +520,11 @@
     },
     {
       "source": "filter-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - filter:\n            statusPropertyName: gold\n            expression:\n              method:\n                method: isGoldCustomer\n                beanType: com.foo.MyBean\n            steps:\n              - to:\n                  uri: mock:gold\n        - to:\n            uri: mock:all\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - filter:\n            expression:\n              method:\n                method: isGoldCustomer\n                beanType: com.foo.MyBean\n            steps:\n              - to:\n                  uri: mock:gold\n              - stop: {}\n        - to:\n            uri: mock:all\n"
     },
     {
       "source": "filter-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - filter:\n            expression:\n              method:\n                method: isGoldCustomer\n                beanType: com.foo.MyBean\n            steps:\n              - to:\n                  uri: mock:gold\n              - stop: {}\n        - to:\n            uri: mock:all\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - filter:\n            statusPropertyName: gold\n            expression:\n              method:\n                method: isGoldCustomer\n                beanType: com.foo.MyBean\n            steps:\n              - to:\n                  uri: mock:gold\n        - to:\n            uri: mock:all\n"
     }
   ],
   "from": [
@@ -732,11 +732,15 @@
     },
     {
       "source": "loop-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loop:\n            copy: true\n            expression:\n              constant:\n                expression: \"3\"\n            steps:\n              - transform:\n                  expression:\n                    simple:\n                      expression: \"${body}B\"\n              - to:\n                  uri: mock:loop\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loop:\n            copy: true\n            expression:\n              constant:\n                expression: \"3\"\n            steps:\n              - setBody:\n                  expression:\n                    simple:\n                      expression: \"${body}B\"\n              - to:\n                  uri: mock:loop\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "loop-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loop:\n            doWhile: true\n            expression:\n              simple:\n                expression: \"${body.length} <= 5\"\n            steps:\n              - to:\n                  uri: mock:loop\n              - transform:\n                  expression:\n                    simple:\n                      expression: \"A${body}\"\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - setVariable:\n            name: all\n            expression:\n              constant:\n                expression: \"\"\n        - loop:\n            expression:\n              constant:\n                expression: \"3\"\n            steps:\n              - setBody:\n                  expression:\n                    simple:\n                      expression: \"page ${exchangeProperty.CamelLoopIndex}\"\n              - setVariable:\n                  name: all\n                  expression:\n                    simple:\n                      expression: \"${variable.all}${body};\"\n        - setBody:\n            expression:\n              variable:\n                expression: all\n        - to:\n            uri: mock:result\n"
+    },
+    {
+      "source": "loop-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loop:\n            doWhile: true\n            expression:\n              simple:\n                expression: \"${body.length} <= 5\"\n            steps:\n              - to:\n                  uri: mock:loop\n              - setBody:\n                  expression:\n                    simple:\n                      expression: \"${body}A\"\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "loop-eip.adoc",
@@ -916,15 +920,15 @@
   "pipeline": [
     {
       "source": "pipeline-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: activemq:SomeQueue\n      steps:\n        - multicast:\n            steps:\n              - pipeline:\n                  steps:\n                    - to:\n                        uri: bean:something\n                    - to:\n                        uri: log:something\n              - pipeline:\n                  steps:\n                    - to:\n                        uri: bean:foo\n                    - to:\n                        uri: bean:bar\n                    - to:\n                        uri: activemq:OutputQueue\n        - to:\n            uri: log:result\n"
+    },
+    {
+      "source": "pipeline-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: activemq:cheese\n      steps:\n        - pipeline:\n            steps:\n              - to:\n                  uri: bean:foo\n              - to:\n                  uri: bean:bar\n              - to:\n                  uri: activemq:wine\n"
     },
     {
       "source": "pipeline-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq:SomeQueue\n      steps:\n        - to:\n            uri: bean:foo\n        - to:\n            uri: bean:bar\n        - to:\n            uri: activemq:OutputQueue\n"
-    },
-    {
-      "source": "pipeline-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq:SomeQueue\n      steps:\n        - multicast:\n            steps:\n              - pipeline:\n                  steps:\n                    - to:\n                        uri: bean:something\n                    - to:\n                        uri: log:something\n              - pipeline:\n                  steps:\n                    - to:\n                        uri: bean:foo\n                    - to:\n                        uri: bean:bar\n                    - to:\n                        uri: activemq:OutputQueue\n        - to:\n            uri: log:result\n"
+      "yaml": "- route:\n    from:\n      uri: activemq:cheese\n      steps:\n        - to:\n            uri: bean:foo\n        - to:\n            uri: bean:bar\n        - to:\n            uri: activemq:wine\n"
     }
   ],
   "pointToPointChannel": [
@@ -1290,7 +1294,7 @@
   "rollback": [
     {
       "source": "rollback-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - choice:\n            when:\n              - expression:\n                  simple:\n                    expression: \"${body} contains 'error'\"\n                steps:\n                  - rollback:\n                      message: That do not work\n            otherwise:\n              steps:\n                - to:\n                    uri: direct:continue\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - choice:\n            when:\n              - expression:\n                  simple:\n                    expression: \"${body} contains 'error'\"\n                steps:\n                  - rollback:\n                      message: That does not work\n            otherwise:\n              steps:\n                - to:\n                    uri: direct:continue\n"
     },
     {
       "source": "rollback-eip.adoc",
@@ -1452,10 +1456,6 @@
   "sample": [
     {
       "source": "sample-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:sample\n      steps:\n        - sample: {}\n        - to:\n            uri: direct:sampled\n"
-    },
-    {
-      "source": "sample-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:sample\n      steps:\n        - sample:\n            samplePeriod: 5s\n        - to:\n            uri: direct:sampled\n"
     },
     {
@@ -1480,7 +1480,7 @@
   "script": [
     {
       "source": "script-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - script:\n            expression:\n              groovy:\n                expression: >\n                 some groovy code goes here\n                 that can be in multiple\n                 lines and have a lot of code\n        - to:\n            uri: bean:myServiceBean.processLine\n"
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - script:\n            expression:\n              groovy:\n                expression: >\n                 some groovy code goes here\n                 that can be in multiple\n                 lines and have a lot of code\n        - to:\n            uri: bean:myServiceBean?method=processLine\n"
     },
     {
       "source": "script-eip.adoc",
@@ -1488,7 +1488,7 @@
     },
     {
       "source": "script-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - script:\n            expression:\n              groovy:\n                expression: resource:classpath:com\/foo\/myscript.groovy\n        - to:\n            uri: bean:myServiceBean.processLine\n"
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - script:\n            expression:\n              groovy:\n                expression: resource:classpath:com\/foo\/myscript.groovy\n        - to:\n            uri: bean:myServiceBean?method=processLine\n"
     }
   ],
   "selectiveConsumer": [
@@ -1586,15 +1586,15 @@
   "sort": [
     {
       "source": "sort-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - sort:\n            expression:\n              tokenize:\n                token: \"\\n\"\n        - to:\n            uri: bean:myServiceBean.processLine\n"
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - sort:\n            expression:\n              tokenize:\n                token: \"\\n\"\n        - to:\n            uri: bean:myService\n            parameters:\n              method: processLines\n"
     },
     {
       "source": "sort-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - sort:\n            comparator: myComparator\n            expression:\n              tokenize:\n                token: \"\\n\"\n        - to:\n            uri: bean:MyServiceBean.processLine\n"
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - sort:\n            comparator: \"#class:com.acme.NumberComparator\"\n            expression:\n              tokenize:\n                token: \"\\n\"\n        - bean:\n            ref: myService\n            method: processLines\n"
     },
     {
       "source": "sort-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - sort:\n            comparator: \"#class:com.mycompany.MyReverseComparator\"\n            expression:\n              tokenize:\n                token: \"\\n\"\n        - bean:\n            ref: MyServiceBean\n            method: processLine\n"
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - sort:\n            comparator: myComparator\n            expression:\n              tokenize:\n                token: \"\\n\"\n        - to:\n            uri: bean:myService\n            parameters:\n              method: processLines\n"
     }
   ],
   "split": [
@@ -1802,7 +1802,7 @@
   "throwException": [
     {
       "source": "throwException-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - choice:\n            when:\n              - expression:\n                  simple:\n                    expression: \"${body} contains 'Hello'\"\n                steps:\n                  - to:\n                      uri: mock:hello\n              - expression:\n                  simple:\n                    expression: \"${body} contains 'Bye'\"\n                steps:\n                  - to:\n                      uri: mock:bye\n                  - throwException:\n                      exceptionType: \"java.lang.IllegalArgumentException\"\n                      message: \"Not Allowed\"\n            otherwise:\n              steps:\n                - to:\n                    uri: mock:other\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - choice:\n            when:\n              - expression:\n                  simple:\n                    expression: \"${body} contains 'Hello'\"\n                steps:\n                  - to:\n                      uri: mock:hello\n              - expression:\n                  simple:\n                    expression: \"${body} contains 'Bye'\"\n                steps:\n                  - to:\n                      uri: mock:bye\n                  - throwException:\n                      exceptionType: java.lang.IllegalArgumentException\n                      message: \"Not allowed: ${body}\"\n            otherwise:\n              steps:\n                - to:\n                    uri: mock:other\n        - to:\n            uri: mock:result\n"
     }
   ],
   "to": [
@@ -1946,7 +1946,7 @@
     },
     {
       "source": "validate-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - validate:\n            expression:\n              simple:\n                expression: \"${header.bar} > 100\"\n        - to:\n            uri: bean:myServiceBean.processLine\n"
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - validate:\n            expression:\n              simple:\n                expression: \"${header.bar} > 100\"\n        - to:\n            uri: bean:myServiceBean?method=processLine\n"
     }
   ],
   "validators": [

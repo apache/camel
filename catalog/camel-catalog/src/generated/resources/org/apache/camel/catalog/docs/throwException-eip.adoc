@@ -6,24 +6,18 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-How can I throw an exception
+Throw Exception makes the message fail. Use it when the route finds out that something is wrong, such as an order without a
+customer.
 
-image::eip/MessageExpirationIcon.gif["Message expiration icon: a clock"]
+The xref:manual::error-handler.adoc[error handler] then deals with the exception as with any other one: `onException`,
+redelivery and the dead letter queue all work. To end the route without an error, use xref:stop-eip.adoc[Stop].
 
-Use a special processor to throw an exception.
+[[_using_throw_exception]]
+[summary="throwException with a class and a Simple message in one branch of a choice; Java, XML and YAML",summary-hash=8c3b34d7]
+== Example
 
-[summary="The table of EIP options",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="throwException inside a choice to fail a message; exception instance in Java, exceptionType and message in XML and YAML",summary-hash=be405a11]
-== Using Throw Exception
-
-In a specific situation we want to fail processing the current message by throwing an exception.
-In the xref:choice-eip.adoc[Content-Based Router] below we use `throwException` in such a case.
+A message with the word Bye goes to `mock:bye`, and fails there. Give the class of the exception, and a message, which can use the
+xref:languages:simple-language.adoc[Simple] language:
 
 [tabs]
 ====
@@ -34,7 +28,7 @@ Java::
 from("direct:start")
     .choice()
         .when(simple("${body} contains 'Hello'")).to("mock:hello")
-        .when(simple("${body} contains 'Bye'")).to("mock:bye").throwException(new IllegalArgumentException("Not allowed"))
+        .when(simple("${body} contains 'Bye'")).to("mock:bye").throwException(IllegalArgumentException.class, "Not allowed: ${body}")
         .otherwise().to("mock:other")
     .end()
 .to("mock:result");
@@ -68,8 +62,6 @@ In XML you specify the FQN class name via `exceptionType` and the `message` is t
 
 YAML::
 +
-In YML you specify the FQN class name via `exceptionType` and the `message` is the caused text to include in the exception.
-+
 [source,yaml]
 ----
 - route:
@@ -91,8 +83,8 @@ In YML you specify the FQN class name via `exceptionType` and the `message` is t
                   - to:
                       uri: mock:bye
                   - throwException:
-                      exceptionType: "java.lang.IllegalArgumentException"
-                      message: "Not Allowed"
+                      exceptionType: java.lang.IllegalArgumentException
+                      message: "Not allowed: ${body}"
             otherwise:
               steps:
                 - to:
@@ -122,7 +114,17 @@ onException(IOException.class)
     .throwException(IllegalStateException.class, "Cannot process order ${header.orderId}");
 ----
 
-[summary="Points to the related Stop EIP",summary-hash=096b01c8]
+[summary="The table of EIP options",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
+
+[summary="Stop, Rollback, Validate and the Error Handling guide",summary-hash=7d9787ca]
 == See Also
 
-See also the related xref:stop-eip.adoc[Stop] EIP.
+* xref:validate-eip.adoc[Validate], to fail when the message does not match a condition
+* xref:stop-eip.adoc[Stop], to end the route without an error
+* xref:rollback-eip.adoc[Rollback], to roll a transaction back
+* xref:manual::error-handler.adoc[Error Handling], what happens with the exception
