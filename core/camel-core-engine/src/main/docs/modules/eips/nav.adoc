@@ -101,6 +101,8 @@
 ** xref:sort-eip.adoc[Sort]
 ** xref:tokenizer-eip.adoc[Specialized tokenizer for AI applications]
 ** xref:split-eip.adoc[Split]
+** xref:split-streaming.adoc[Splitting Big Messages]
+** xref:split-errors.adoc[Splitting When Parts Fail]
 ** xref:step-eip.adoc[Step]
 ** xref:stickyLoadBalancer-eip.adoc[Sticky Load Balancer]
 ** xref:stop-eip.adoc[Stop]
