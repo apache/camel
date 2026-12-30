@@ -248,7 +248,7 @@ public class UpdateCheck extends CamelCommand {
     /** The Camel version in use: the given one, else the one of the project. */
     private InUse versionInUse(ProjectUpgradeCheck check) {
         if (from != null && !from.isBlank()) {
-            return new InUse(checked("--from", from), "--from");
+            return new InUse(check.firstRelease(checked("--from", from)), "--from");
         }
         return check.versionInUse().orElseThrow(() -> CliException.usage(check.hasPom()
                 ? "Cannot find a Camel version in the pom.xml, its parents and the BOMs it imports: give it with --from,"
@@ -414,6 +414,10 @@ public class UpdateCheck extends CamelCommand {
             printer().println(first != null
                     ? "The first release that fixes all of those found: " + first
                     : "None of these releases fixes all of them");
+        }
+        if (found.onlyIds()) {
+            printer().println();
+            printer().println(UpgradeCves.ONLY_IDS);
         }
         printVersions(found.pinned(), found.managedBy());
     }

@@ -52,10 +52,14 @@ import org.apache.camel.util.json.JsonObject;
  * @param pinned      the libraries that the project gives a version itself, which are left out
  * @param managedBy   the BOMs and parents of the project that can give the libraries another version
  * @param runtime     the runtime that gives libraries a version, such as Spring Boot, or null when only Camel does
+ * @param onlyIds     whether only the vulnerabilities asked for are part of it, so the releases can have others
  */
 public record UpgradeCves(
         List<Release> releases, List<Cve> cves, Map<String, String> notFound, String withoutLibs, Set<String> pinned,
-        Set<String> managedBy, String runtime) {
+        Set<String> managedBy, String runtime, boolean onlyIds) {
+
+    /** Goes with an answer about some vulnerabilities only, as the numbers of a release then look like all it has. */
+    public static final String ONLY_IDS = "Only these CVEs were checked: the releases can have others.";
 
     /**
      * How many vulnerabilities a release has.
@@ -65,11 +69,19 @@ public record UpgradeCves(
      * @param camel      those of Camel itself and its components
      * @param libraries  those of the third-party libraries
      * @param bySeverity how many of each severity ({@link CveScan#SEVERITY_ORDER}), of both
+     * @param fixed      how many of each severity the version in use has and this release does not
      */
-    public record Release(String version, String runtime, int camel, int libraries, Map<String, Integer> bySeverity) {
+    public record Release(
+            String version, String runtime, int camel, int libraries, Map<String, Integer> bySeverity,
+            Map<String, Integer> fixed) {
 
         public int total() {
             return camel + libraries;
+        }
+
+        /** How many the version in use has and this release does not. */
+        public int totalFixed() {
+            return fixed.values().stream().mapToInt(Integer::intValue).sum();
         }
     }
 
@@ -188,13 +200,7 @@ public record UpgradeCves(
                 List<String> same = found.values().stream().filter(f -> f.is(id)).map(f -> f.id).toList();
                 if (same.isEmpty()) {
                     String advisory = ofCamel(id, advisories);
-                    notFound.put(id.toUpperCase(Locale.ROOT),
-                            (advisory != null ? advisory + ": " : "")
-                                                              + "not in these releases for the components in use"
-                                                              + (advisory == null && !libraries.isEmpty()
-                                                                      ? ""
-                                                                      : advisory == null ? " (the libraries are not checked)"
-                                                                      : ""));
+                    notFound.put(id.toUpperCase(Locale.ROOT), notFound(advisory, !libraries.isEmpty()));
                 }
                 keep.addAll(same);
             }
@@ -210,14 +216,33 @@ public record UpgradeCves(
         for (int i = 0; i <= last; i++) {
             int index = i;
             List<Found> has = found.values().stream().filter(f -> f.in.contains(index)).toList();
-            Map<String, Integer> bySeverity = new LinkedHashMap<>();
-            CveScan.SEVERITY_ORDER
-                    .forEach(s -> bySeverity.put(s, (int) has.stream().filter(f -> s.equals(f.severity)).count()));
+            List<Found> gone = found.values().stream().filter(f -> f.in.contains(0) && !f.in.contains(index)).toList();
             int camel = (int) has.stream().filter(f -> f.camel).count();
             releases.add(new Release(
-                    versions.get(i), without == null ? runtimes.get(i) : null, camel, has.size() - camel, bySeverity));
+                    versions.get(i), without == null ? runtimes.get(i) : null, camel, has.size() - camel, bySeverity(has),
+                    bySeverity(gone)));
         }
-        return new UpgradeCves(releases, cves, notFound, without, leftOut, managedBy, resolver.runtimeName());
+        return new UpgradeCves(
+                releases, cves, notFound, without, leftOut, managedBy, resolver.runtimeName(), !ids.isEmpty());
+    }
+
+    private static Map<String, Integer> bySeverity(List<Found> found) {
+        Map<String, Integer> answer = new LinkedHashMap<>();
+        CveScan.SEVERITY_ORDER
+                .forEach(s -> answer.put(s, (int) found.stream().filter(f -> s.equals(f.severity)).count()));
+        return answer;
+    }
+
+    /** Why a vulnerability that was asked for is not in any of the releases. */
+    private static String notFound(String advisory, boolean libraries) {
+        if (advisory != null) {
+            return advisory + ": not in these releases for the components in use";
+        }
+        return "not a CVE of Camel itself, and "
+               + (libraries
+                       ? "none of the libraries that the components in use bring has it in these releases, so an upgrade of"
+                         + " Camel does not change it"
+                       : "the libraries are not checked");
     }
 
     /**
@@ -323,31 +348,24 @@ public record UpgradeCves(
                     : "None of the releases checked fixes all of them.");
         }
         parts.add("Releases checked: " + releases.stream().map(Release::version).collect(Collectors.joining(", ")) + ".");
+        if (onlyIds) {
+            parts.add(ONLY_IDS);
+        }
         return String.join(" ", parts);
     }
 
     /** The comparison as JSON. */
     public JsonObject toJson() {
         JsonObject doc = new JsonObject();
-        JsonArray list = new JsonArray();
-        for (Release r : releases) {
-            JsonObject o = new JsonObject();
-            o.put("version", r.version());
-            if (r.runtime() != null) {
-                o.put("runtimeVersion", r.runtime());
-            }
-            o.put("total", r.total());
-            o.put("camel", r.camel());
-            if (withoutLibs == null) {
-                o.put("libraries", r.libraries());
-            }
-            r.bySeverity().forEach((severity, n) -> o.put(severity.toLowerCase(Locale.ROOT), n));
-            list.add(o);
-        }
         if (runtime != null) {
             doc.put("runtime", runtime);
         }
-        doc.put("releases", list);
+        if (onlyIds) {
+            // without numbers: a low one reads as if the release has no others
+            doc.put("releasesChecked", new JsonArray(releases.stream().map(Release::version).toList()));
+        } else {
+            doc.put("releases", releasesToJson());
+        }
         doc.put("fixed", toJson(fixed()));
         doc.put("left", toJson(left()));
         if (!notFound.isEmpty()) {
@@ -363,6 +381,32 @@ public record UpgradeCves(
             doc.put("managedBy", new JsonArray(managedBy));
         }
         return doc;
+    }
+
+    private JsonArray releasesToJson() {
+        JsonArray list = new JsonArray();
+        for (Release r : releases) {
+            JsonObject o = new JsonObject();
+            o.put("version", r.version());
+            if (r.runtime() != null) {
+                o.put("runtimeVersion", r.runtime());
+            }
+            o.put("total", r.total());
+            o.put("camel", r.camel());
+            if (withoutLibs == null) {
+                o.put("libraries", r.libraries());
+            }
+            r.bySeverity().forEach((severity, n) -> o.put(severity.toLowerCase(Locale.ROOT), n));
+            if (r != releases.get(0)) {
+                // what an AI model counts wrongly in the lists
+                o.put("fixed", r.totalFixed());
+                JsonObject fixed = new JsonObject();
+                r.fixed().forEach((severity, n) -> fixed.put(severity.toLowerCase(Locale.ROOT), n));
+                o.put("fixedBySeverity", fixed);
+            }
+            list.add(o);
+        }
+        return list;
     }
 
     private static JsonArray toJson(List<Cve> cves) {

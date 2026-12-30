@@ -239,6 +239,20 @@ public final class ProjectUpgradeCheck {
     }
 
     /**
+     * The version, or the first known release of the line when it is one, such as 4.18: with a version in use that is
+     * not known better, the fixes in the later releases of the line are not left out.
+     */
+    public String firstRelease(String version) {
+        String v = version.trim();
+        if (v.chars().filter(c -> c == '.').count() != 1) {
+            return v;
+        }
+        return data.releases().stream().map(r -> r.getVersion())
+                .filter(r -> Versions.isStable(r) && v.equals(Versions.lineOf(r)))
+                .min(Versions::compare).orElse(v + ".0");
+    }
+
+    /**
      * The report of the upgrade.
      *
      * @param  from      the Camel version in use

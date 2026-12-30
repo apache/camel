@@ -106,6 +106,7 @@ class UpgradeCheckToolsTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        tools.catalogService = new CatalogService();
         pom("<properties><camel.version>4.18.2</camel.version></properties>",
                 "org.apache.camel.springboot", "camel-kafka-starter");
     }
@@ -207,37 +208,104 @@ class UpgradeCheckToolsTest {
                 "4.18.6");
         assertThat(answer.getString("answer")).isEqualTo(
                 "CVE-2026-115689 (camel-netty-http): fixed in Camel 4.18.6. CVE-1 (org.a:client): fixed in Camel 4.18.3."
-                                                         + " CVE-2020-1: not in these releases for the components in use."
+                                                         + " CVE-2020-1: not a CVE of Camel itself, and none of the"
+                                                         + " libraries that the components in use bring has it in these"
+                                                         + " releases, so an upgrade of Camel does not change it."
                                                          + " The first release after 4.18.2 that fixes all of those found is"
                                                          + " Camel 4.18.6. Releases checked: 4.18.2, 4.18.3, 4.18.4, 4.18.5,"
-                                                         + " 4.18.6.");
-        assertThat(answer).containsEntry("from", "4.18.2").containsKeys("releases", "fixed", "left", "notFound");
+                                                         + " 4.18.6. Only these CVEs were checked: the releases can have"
+                                                         + " others.");
+        // no numbers: a model reads those of some CVEs as all that a release has
+        assertThat(answer).containsEntry("from", "4.18.2")
+                .containsEntry("releasesChecked", List.of("4.18.2", "4.18.3", "4.18.4", "4.18.5", "4.18.6"))
+                .containsKeys("fixed", "left", "notFound").doesNotContainKey("releases");
 
         // without a project
         JsonObject same = tools.camel_cve_check(null, "CVE-2026-115689", null, "4.18.2", "netty-http", "4.18.6");
         assertThat(same.getString("answer")).contains("fixed in Camel 4.18.6");
         assertThat((JsonArray) same.get("artifacts")).contains("camel-netty-http");
 
-        assertThat(same).doesNotContainKey("nextStep");
+        assertThat(same.getString("answer")).endsWith("the releases can have others.");
 
         // which components is not known
-        assertThat(tools.camel_cve_check(null, "CVE-1", null, "4.18.2", null, "4.18.6").getString("nextStep"))
-                .startsWith("Only the core of Camel was checked.");
-
-        // all of them
-        assertThat(tools.camel_cve_check(null, null, project.toString(), null, null, "4.18.6"))
-                .containsKeys("releases", "fixed", "left").doesNotContainKeys("answer", "notFound");
+        assertThat(tools.camel_cve_check(null, "CVE-1", null, "4.18.2", null, "4.18.6").getString("answer"))
+                .contains("Only the core of Camel was checked.");
     }
 
     @Test
-    void aCveWithoutAVersion() {
+    void theCvesOfEachRelease() throws Exception {
+        pom("<properties><camel.version>4.18.2</camel.version></properties>", "org.apache.camel", "camel-netty-http");
+        vulnerable = true;
+
+        JsonObject answer = tools.camel_cve_check(null, null, project.toString(), null, null, "4.18.6");
+
+        assertThat(answer).containsKeys("fixed", "left").doesNotContainKeys("answer", "note", "notFound", "releasesChecked");
+        List<JsonObject> releases = notes(answer, "releases");
+        assertThat(releases.get(0)).doesNotContainKeys("fixed", "fixedBySeverity");
+        JsonObject target = releases.get(releases.size() - 1);
+        int fixed = target.getInteger("fixed");
+        assertThat(fixed).isPositive().isEqualTo(notes(answer, "fixed").size());
+        assertThat(target.getMap("fixedBySeverity").values().stream().mapToInt(n -> (Integer) n).sum()).isEqualTo(fixed);
+    }
+
+    @Test
+    void theComponentsOfACveCheck() throws Exception {
+        // names of a data format, a language, an artifact and a removed component, and some that Camel does not have
+        JsonObject answer = tools.camel_cve_check(null, "CVE-2020-1", null, "4.18.2",
+                "netty-http,jacksonXml,jsonpath,camel-main,log4j2 oauth5", "4.18.6");
+        assertThat((JsonArray) answer.get("artifacts"))
+                .contains("camel-netty-http", "camel-jackson3xml", "camel-jacksonxml",
+                        "camel-jsonpath", "camel-main")
+                .doesNotContain("camel-log4j2", "camel-oauth5");
+        assertThat(answer.getString("answer")).contains("Not a Camel component, so not checked: log4j2, oauth5.")
+                .doesNotContain("Only the core");
+
+        assertThat(tools.camel_cve_check(null, "CVE-2020-1", null, "4.18.2", "log4j2", "4.18.6").getString("answer"))
+                .contains("so not checked: log4j2.", "Only the core of Camel was checked.");
+
+        // the project has its components
+        pom("<properties><camel.version>4.18.2</camel.version></properties>", "org.apache.camel", "camel-netty-http");
+        answer = tools.camel_cve_check(null, "CVE-2026-115689", project.toString(), null, "kafka", "4.18.6");
+        assertThat((JsonArray) answer.get("artifacts")).contains("camel-netty-http").doesNotContain("camel-kafka");
+        assertThat(answer.getString("answer")).contains("fixed in Camel 4.18.6")
+                .contains("components are those of the project");
+        assertThat(tools.camel_cve_check(null, null, project.toString(), null, "kafka", "4.18.6").getString("note"))
+                .contains("components are those of the project");
+    }
+
+    @Test
+    void theLineOfTheVersionInUse() {
+        // the fixes in all releases of the line, not only in the newest one
+        JsonObject answer = tools.camel_cve_check(null, "CVE-2026-115689", null, "4.18", "netty-http", "4.18.6");
+
+        assertThat(answer).containsEntry("from", "4.18.0")
+                .containsEntry("versionFrom", "camelVersion 4.18, its first release");
+        assertThat(answer.getString("answer")).contains("fixed in Camel 4.18.6");
+        assertThat(tools.camel_migration_check(null, project.toString(), "4.24.0", "4.22", null, null))
+                .containsEntry("from", "4.22.0");
+    }
+
+    @Test
+    void aCveWithoutAVersion() throws Exception {
         JsonObject answer = tools.camel_cve_check(null, "CVE-2026-115689", null, null, null, null);
         assertThat(answer.getString("answer")).startsWith("CVE-2026-115689: of camel-netty-http, fixed in ");
-        assertThat(answer).doesNotContainKey("nextStep");
+        assertThat(answer.getString("answer")).doesNotContain("guess");
 
         answer = tools.camel_cve_check(null, "CVE-2020-1", null, null, null, null);
         assertThat(answer.getString("answer")).contains("not a CVE of Camel itself");
-        assertThat(answer.getString("nextStep")).contains("camelVersion and components");
+        assertThat(answer.getString("answer")).contains("call this tool again with directory", "ask the user",
+                "Do not guess the version.");
+        assertThat(tools.camel_cve_check(null, "CVE-2020-1", null, null, "kafka", null)).isEqualTo(answer);
+
+        // the project does not have it
+        pom("", "org.apache.camel", "camel-kafka");
+        assertThat(tools.camel_cve_check(null, "CVE-2020-1", project.toString(), null, null, null).getString("answer"))
+                .contains("which the project does not have", "camelVersion").doesNotContain("with directory");
+        assertError(() -> tools.camel_cve_check(null, null, project.toString(), null, null, null),
+                "give the version in use as camelVersion");
+        assertError(() -> tools.camel_cve_check(null, null, null, null, "kafka", null),
+                "camelVersion is required with components");
+        assertError(() -> tools.camel_cve_check(null, null, null, null, null, null), "directory is required");
     }
 
     @Test

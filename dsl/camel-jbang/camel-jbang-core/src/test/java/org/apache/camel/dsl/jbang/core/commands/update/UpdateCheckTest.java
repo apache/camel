@@ -339,13 +339,17 @@ class UpdateCheckTest extends CamelCommandBaseTestSupport {
         printer = new StringPrinter();
         assertThat(command("4.24.0", "--cve-id=CVE-1,CVE-2020-1").doCall()).isEqualTo(CliExitCode.OK);
         assertThat(printer.getOutput()).contains("The first release that fixes all of those found: 4.18.3")
-                .contains("CVE-2020-1: not in these releases for the components in use");
+                .contains("CVE-2020-1: not a CVE of Camel itself", "Only these CVEs were checked");
 
         JsonObject doc = json("4.24.0", "--cve-id=CVE-1,CVE-2020-1");
         assertThat(doc).containsEntry("from", "4.18.2").containsEntry("to", "4.24.0").doesNotContainKey("notes");
         Map<String, Object> cves = doc.getMap("cves");
         assertThat(cves).hasEntrySatisfying("notFound", v -> assertThat(v).asString().contains("CVE-2020-1"));
         assertThat((JsonArray) cves.get("fixed")).hasSize(1);
+        assertThat(cves).containsKey("releasesChecked").doesNotContainKey("releases");
+
+        // a line is its first release, so the fixes of all the later ones are found
+        assertThat(json("4.24.0", "--from=4.18")).containsEntry("from", "4.18.0");
     }
 
     @Test

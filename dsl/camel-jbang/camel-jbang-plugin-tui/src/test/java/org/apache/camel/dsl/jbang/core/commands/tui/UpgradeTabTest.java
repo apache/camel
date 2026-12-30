@@ -505,9 +505,13 @@ class UpgradeTabTest {
                 "CVE-2026-1", "HIGH", true, List.of("camel-kafka"), "Kafka headers are not filtered", true, false, "4.18.6"));
         return UpgradeCvesView.Result.of(
                 new UpgradeCves(
-                        List.of(new UpgradeCves.Release("4.18.2", runtime != null ? "3.5.1" : null, 1, 1, severities(0, 2, 0)),
-                                new UpgradeCves.Release("4.24.0", runtime != null ? "4.2.0" : null, 0, 2, severities(1, 0, 1))),
-                        cves, Map.of(), withoutLibs, libraries ? Set.of("org.p:pinned") : Set.of(), Set.of(), runtime),
+                        List.of(new UpgradeCves.Release(
+                                "4.18.2", runtime != null ? "3.5.1" : null, 1, 1, severities(0, 2, 0),
+                                severities(0, 0, 0)),
+                                new UpgradeCves.Release(
+                                        "4.24.0", runtime != null ? "4.2.0" : null, 0, 2, severities(1, 0, 1),
+                                        severities(0, 1, 0))),
+                        cves, Map.of(), withoutLibs, libraries ? Set.of("org.p:pinned") : Set.of(), Set.of(), runtime, false),
                 libraries
                         ? new UpgradeLibraries(
                                 null, 20, 9,

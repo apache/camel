@@ -122,15 +122,17 @@ java -Dquarkus.http.host-enabled=true -Dquarkus.http.port=8080 -jar camel-jbang-
 
 IMPORTANT: The MCP server does **not** expose REST endpoints — all communication uses JSON-RPC over the MCP protocol.
 
-[summary="The initialize instructions: version summary, rules (URI schemes, top-level onException, ports, mail headers), which tool answers what; override it",summary-hash=d6816e4c]
+[summary="The initialize instructions: version summary, rules (URI schemes, top-level onException, ports, mail headers), which tool answers what; override it",summary-hash=6ea8fc83]
 == Server instructions
 
 The `initialize` response carries `instructions`: a short plain-text guide (under 4096 characters) that the agent
 host gives the model at session start, before any tool call and before any tool description is loaded. It answers the
 questions that no tool answers and that agents otherwise go hunting for:
 
-* The first line is a one-sentence summary with the Camel version of the server: look components up by URI scheme
-  and validate with `camel_validate_source` before finishing.
+* The first line is a one-sentence summary: look components up by URI scheme and validate with
+  `camel_validate_source` before finishing.
+* The Camel version of the catalog of the server, and that a project can use another one: the agent reads it from the
+  project or asks the user, and does not guess it.
 * The rules: components by URI scheme (`smtp`, not `mail`; `platform-http` for an HTTP server); `onException`,
   `errorHandler`, `routeConfiguration`, `intercept` and `onCompletion` are top-level entries, not steps, and
   `handled`/`continued` are expressions; under `camel run`, `camel.server.port` (or `--port`) sets the HTTP port, and
@@ -142,7 +144,8 @@ questions that no tool answers and that agents otherwise go hunting for:
 * Which tool answers which question, by tool name: `camel_catalog_doc`, `camel_catalog_find`,
   `camel_catalog_sample`, `camel_catalog_examples`,
   `camel_dependency_for_class`, `camel_validate_source`,
-  `camel_run`, `camel_test_run`, `camel_get_log`, `camel_get_errors` and `camel_project_overview`; that the
+  `camel_run`, `camel_test_run`, `camel_get_log`, `camel_get_errors`, `camel_project_overview`, `camel_cve_check` and
+  `camel_migration_check`; that the
   `optionsFilter` of `camel_catalog_doc` checks several options in one call; and that a Citrus test runs with
   `camel_test_run`, not with `camel_run`.
 
@@ -970,7 +973,7 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
   world yet. A test of a consumer extends or copies the world of a component that is alike, following the guide
   "Writing a fake world" of the camel-test-dst page.
 
-[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=3847f291]
+[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=fa74b596]
 === Security Analysis
 
 [cols="1,3",options="header"]
@@ -979,8 +982,8 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
 
 | `camel_security_advisories`
 | Lists the published Apache Camel CVE security advisories (the data behind
-  link:/security/[camel.apache.org/security]), optionally filtered by Camel version, component
-  and severity. Each advisory includes the summary, affected and fixed versions, mitigation, and a best-effort
+  link:/security/[camel.apache.org/security]), optionally filtered by CVE id (`cves`), Camel version,
+  component and severity. Each advisory includes the summary, affected and fixed versions, mitigation, and a best-effort
   verdict on whether the given Camel version is affected, with the release to upgrade to from that version
   (`upgradeTo`: the fixed release of the same line when there is one, such as 4.18.3 for 4.18.1). Use it to answer questions such as "is my Camel 4.10.1
   project affected by known CVEs?".
@@ -989,9 +992,11 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
 | Tells which Camel release fixes a CVE: one of Camel itself, or of the third-party libraries that its components bring,
   such as Kafka, Netty or Jackson. It checks the version in use, the newer releases of its line, the newest release of
   each later LTS line, and the `targetVersion` (the newest release the server knows by default). Give the CVE ids as
-  `cves`, or none for all of them with the numbers of each release. The `answer` says in words which release fixes each
-  CVE, and which one all of them. The components and the version come from the project in `directory`, or give them as
-  `components` and `camelVersion`. Without a version, only the published advisories of Camel are used. The names and
+  `cves`, or none for all of them, with how many each release has and fixes, also per severity. With ids, the `answer`
+  says in words which release fixes each CVE, and which one all of them; other CVEs are then not checked. The components
+  and the version come from the project in `directory`, or give them as `components` and `camelVersion` (a line such as
+  4.18 is its first release, so the fixes of all the later ones are found). Without a version, only the published
+  advisories of Camel are used, and the `answer` tells the AI model to ask for the version. The names and
   versions of the libraries are sent to https://osv.dev[OSV.dev]. For a Spring Boot or Quarkus project, the libraries
   have the versions of the Spring Boot version or the Quarkus platform that goes with each release. See
   xref:camel-jbang-projects.adoc#_libraries_and_known_vulnerabilities_cves[Libraries and known vulnerabilities].

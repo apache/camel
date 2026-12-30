@@ -145,6 +145,10 @@ class UpgradeLibrariesTest {
                         tuple("4.24.0", 0, 2));
         assertThat(cves.releases().get(0).bySeverity()).containsEntry("CRITICAL", 1).containsEntry("HIGH", 2)
                 .containsEntry("MEDIUM", 1).containsEntry("LOW", 0);
+        // CVE-3 is fixed in 4.18.3 only, and CVE-2 stays there
+        assertThat(cves.releases()).extracting(UpgradeCves.Release::totalFixed).containsExactly(0, 3, 3);
+        assertThat(cves.releases().get(1).fixed()).containsEntry("CRITICAL", 1).containsEntry("LOW", 0);
+        assertThat(cves.toJson()).containsKey("releases").doesNotContainKey("releasesChecked");
         assertThat(cves.fixed()).extracting(UpgradeCves.Cve::id, UpgradeCves.Cve::fixedIn).containsExactly(
                 tuple("CVE-1", "4.18.3"),
                 tuple("CVE-9", "4.18.3"),
@@ -166,9 +170,13 @@ class UpgradeLibrariesTest {
         assertThat(cves.notFound()).containsOnlyKeys("CVE-2020-1");
         assertThat(cves.firstWithout()).isEqualTo("4.18.3");
         assertThat(cves.answer()).isEqualTo("CVE-3 (org.b:same): Camel 4.18.3 does not have it, but 4.24.0 has it. CVE-1"
-                                            + " (org.a:client): fixed in Camel 4.18.3. CVE-2020-1: not in these releases for"
-                                            + " the components in use. The first release after 4.18.2 that fixes all of"
-                                            + " those found is Camel 4.18.3. Releases checked: 4.18.2, 4.18.3, 4.24.0.");
+                                            + " (org.a:client): fixed in Camel 4.18.3. CVE-2020-1: not a CVE of Camel itself,"
+                                            + " and none of the libraries that the components in use bring has it in"
+                                            + " these releases, so an upgrade of Camel does not change it. The first release after 4.18.2 that fixes all of"
+                                            + " those found is Camel 4.18.3. Releases checked: 4.18.2, 4.18.3, 4.24.0."
+                                            + " Only these CVEs were checked: the releases can have others.");
+        assertThat(cves.toJson()).containsEntry("releasesChecked", List.of("4.18.2", "4.18.3", "4.24.0"))
+                .doesNotContainKey("releases");
     }
 
     @Test
@@ -182,7 +190,7 @@ class UpgradeLibrariesTest {
         assertThat(cves.cves()).extracting(UpgradeCves.Cve::id).containsExactly("CVE-9");
         assertThat(cves.toJson()).containsKey("withoutLibraries");
         assertThat(cves(List.of("CVE-1")).answer())
-                .contains("CVE-1: not in these releases for the components in use (the libraries are not checked)");
+                .contains("CVE-1: not a CVE of Camel itself, and the libraries are not checked.");
     }
 
     private UpgradeLibraries libraries() throws Exception {

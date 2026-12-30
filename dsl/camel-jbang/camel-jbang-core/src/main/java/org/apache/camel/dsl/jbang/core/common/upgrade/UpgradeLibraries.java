@@ -271,6 +271,8 @@ public record UpgradeLibraries(
                 }
                 list.add(cve);
             }
+            o.put("leftCount", cves.left().size());
+            o.put("leftBySeverity", new JsonObject(bySeverity(cves.left())));
             o.put("left", list);
             doc.put("cves", o);
         }

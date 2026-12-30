@@ -17,6 +17,7 @@
 package org.apache.camel.dsl.jbang.core.commands.mcp;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -44,9 +45,10 @@ public class AdvisoryTools {
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
           description = "List published Apache Camel CVE security advisories (the data behind "
-                        + "https://camel.apache.org/security/), optionally filtered by Camel version, component and "
-                        + "severity. When camelVersion is set, advisories whose parsed affected ranges exclude that "
-                        + "version are dropped; advisories whose ranges cannot be parsed are kept with "
+                        + "https://camel.apache.org/security/), optionally filtered by CVE id, Camel version, "
+                        + "component and severity. For which Camel release fixes a CVE, also one of a library, use "
+                        + "camel_cve_check. When camelVersion is set, advisories whose parsed affected ranges exclude "
+                        + "that version are dropped; advisories whose ranges cannot be parsed are kept with "
                         + "affectsGivenVersion unset - judge those from the 'affected' text. The advisory data ships "
                         + "with the Camel catalog (synced from the published advisories when Camel is released), so "
                         + "advisories published after this Camel version was released are not included - check the "
@@ -61,11 +63,19 @@ public class AdvisoryTools {
                      required = false) String component,
             @ToolArg(description = "Severity to filter by: LOW, MEDIUM, HIGH, or CRITICAL "
                                    + "(optional)",
-                     required = false) String severity) {
+                     required = false) String severity,
+            @ToolArg(description = "Only these CVE ids, separated by comma (optional)", required = false) String cves) {
+
+        List<String> ids = cves == null
+                ? List.of() : Stream.of(cves.split("[,\\s]+")).filter(s -> !s.isEmpty()).toList();
         try {
             List<SecurityAdvisoryModel> advisories = advisoryService.advisories();
             List<AdvisoryService.AdvisoryView> matches
-                    = AdvisoryService.query(advisories, camelVersion, component, severity);
+                    = AdvisoryService.query(
+                            advisories.stream().filter(a -> ids.isEmpty() || isOneOf(a, ids)).toList(), camelVersion,
+                            component, severity);
+            List<String> notOfCamel = ids.stream()
+                    .filter(id -> advisories.stream().noneMatch(a -> isOneOf(a, List.of(id)))).toList();
             return new AdvisoriesResult(
                     AdvisoryService.SECURITY_PAGE_URL,
                     advisories.size(),
@@ -73,6 +83,10 @@ public class AdvisoryTools {
                     blankToNull(camelVersion),
                     blankToNull(component),
                     blankToNull(severity),
+                    notOfCamel.isEmpty()
+                            ? null
+                            : "Not a CVE of Camel itself: " + String.join(", ", notOfCamel)
+                              + ". It can be one of a library that Camel brings: camel_cve_check checks those.",
                     matches);
         } catch (AdvisoryService.AdvisoriesUnavailableException e) {
             throw new ToolCallException(e.getMessage(), e);
@@ -84,6 +98,10 @@ public class AdvisoryTools {
         }
     }
 
+    private static boolean isOneOf(SecurityAdvisoryModel advisory, List<String> ids) {
+        return ids.stream().anyMatch(id -> id.equalsIgnoreCase(advisory.getCve()));
+    }
+
     private static String blankToNull(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }
@@ -92,6 +110,6 @@ public class AdvisoryTools {
 
     public record AdvisoriesResult(
             String source, int totalPublished, int matched, String camelVersion, String component, String severity,
-            List<AdvisoryService.AdvisoryView> advisories) {
+            String note, List<AdvisoryService.AdvisoryView> advisories) {
     }
 }

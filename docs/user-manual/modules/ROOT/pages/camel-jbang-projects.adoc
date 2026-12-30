@@ -1154,7 +1154,7 @@ What the upgrade brings comes from the catalog of the Camel CLI, so the check wo
 Camel version. Only for a Camel version that was released after the Camel CLI, the catalog of that version is downloaded.
 Use `camel dependency audit` to also check the other libraries of the project for known vulnerabilities.
 
-[summary="camel update check --cves, --cve-id: which Camel release fixes a CVE, numbers per release; --libraries for major steps of the libraries; Spring Boot and Quarkus versions, OSV.dev",summary-hash=0382d1ee]
+[summary="camel update check --cves, --cve-id: which Camel release fixes a CVE, numbers per release; --libraries for major steps of the libraries; Spring Boot and Quarkus versions, OSV.dev",summary-hash=0fac751f]
 === Libraries and known vulnerabilities (CVEs)
 
 To see whether an upgrade fixes some CVEs, and from which release on, name them:
@@ -1163,6 +1163,8 @@ To see whether an upgrade fixes some CVEs, and from which release on, name them:
 ----
 camel update check 4.18.6 --cve-id=CVE-2026-54512,CVE-2026-55831
 ----
+
+The numbers of the releases are then those of the named CVEs only: the releases can have others.
 
 Use `--cves` for all the known CVEs, of Camel itself and of the third-party libraries that its components bring, such as
 Kafka, Netty or Jackson. It has the numbers of the version in use, the newer releases of its line, the newest release of
