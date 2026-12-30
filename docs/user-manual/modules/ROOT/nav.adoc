@@ -122,6 +122,7 @@
 ** xref:components:others:main.adoc[Camel Main]
 ** link:/camel-spring-boot/latest/[Camel Spring Boot]
 ** link:/camel-quarkus/latest/[Camel Quarkus]
+** xref:production.adoc[Going to Production]
 ** xref:camel-jbang-kubernetes.adoc[Kubernetes]
 *** xref:camel-jbang-kubernetes-advanced.adoc[Advanced Options]
 * xref:lifecycle.adoc[Route Lifecycle]

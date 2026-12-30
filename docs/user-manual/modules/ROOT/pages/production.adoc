@@ -1,0 +1,328 @@
+= Going to Production
+:description: What to set before a Camel application goes to production, with the options for each: profile, shutdown and grace period, health probes, errors, timeouts, startup, memory, several instances, alerts and internal ports.
+
+The defaults of Camel suit most applications. This page is about the few that depend on where and how you run it, and that
+are better changed before the first incident than after it. Start with this file, and then read why:
+
+[source,properties]
+----
+# application-prod.properties of a Camel Main application
+camel.main.shutdownTimeout = 45              <1>
+camel.routecontroller.enabled = true         <2>
+camel.management.port = 9876                 <3>
+----
+<1> Together with a grace period of the platform that is longer, see <<_stop_without_losing_messages>>.
+<2> One system that is down does not stop the application from starting, see <<_start_when_a_system_is_down>>.
+<3> Health and metrics on a port of their own, see <<_keep_internal_endpoints_internal>>.
+
+With Spring Boot and Quarkus, the `camel.main` and `camel.routecontroller` options are the same. The runtime serves health
+and metrics there, with its own options for the port.
+
+[summary="Table of what to check before production, the setting for it and the section that explains it",summary-hash=7b79ea3c]
+== Checklist
+
+[cols="3,4",options="header"]
+|===
+| Check | Setting
+
+| <<_turn_on_the_production_profile,The production profile is on>>
+| `CAMEL_MAIN_PROFILE=prod`
+
+| <<_stop_without_losing_messages,Messages in progress are finished when the application stops>>
+| `terminationGracePeriodSeconds: 60`, longer than `camel.main.shutdownTimeout`
+
+| <<_let_the_platform_check_the_application,The platform knows if the application is alive and ready>>
+| Probes on `/observe/health/live` and `/observe/health/ready`
+
+| <<_decide_what_happens_to_failed_messages,Failed messages are retried or kept>>
+| An error handler with redeliveries, and a dead letter queue
+
+| <<_limit_every_wait,No call waits forever>>
+| The timeouts of each client
+
+| <<_start_when_a_system_is_down,The application starts when another system is down>>
+| `camel.routecontroller.enabled=true`
+
+| <<_give_it_the_right_size,The heap fits in the container>>
+| A memory limit, and `-XX:MaxRAMPercentage`
+
+| <<_run_more_than_one_instance,Routes that must run once do so>>
+| The cluster services, or an idempotent repository that all instances share
+
+| <<_get_an_alert_before_your_users_call,You hear about problems first>>
+| Alerts on failed messages, messages in progress and routes that are down
+
+| <<_keep_internal_endpoints_internal,Internal endpoints are not public>>
+| Port `9876` is not in the Service or Ingress
+
+| Secrets are not in the image
+| xref:security.adoc#_configuration_security_using_vaults[Vaults], or Kubernetes Secrets as environment variables
+|===
+
+[summary="CAMEL_MAIN_PROFILE=prod or camel.main.profile=prod; insecure settings then stop the startup; application-prod.properties",summary-hash=96d62ea7]
+== Turn on the production profile
+
+Without a profile, Camel only warns about an insecure setting, such as a password in plain text or TLS that trusts every
+certificate. With the `prod` profile, the application does not start:
+
+[source,bash]
+----
+CAMEL_MAIN_PROFILE=prod java -jar orders.jar
+----
+
+Camel Main then also reads `application-prod.properties`. See xref:profiles.adoc[Profiles], and
+xref:security-policy.adoc[Security Policy Enforcement] for what is checked and how to allow an exception.
+
+[summary="Kubernetes kills after 30 seconds, Camel waits 45; terminationGracePeriodSeconds longer than camel.main.shutdownTimeout; add the web server on Spring Boot",summary-hash=045b8d82]
+== Stop without losing messages
+
+When the platform stops an instance, such as for a new version, it sends a `SIGTERM`. Camel then takes no new messages, and
+finishes the ones in progress, for up to 45 seconds. But *Kubernetes waits only 30 seconds* by default, and then kills the
+process:
+
+image::shutdown-grace-period.svg["Timeline of a pod that stops. With the defaults, Kubernetes kills the pod after 30 seconds while Camel would wait up to 45: the connections of the callers break. With a grace period of 60 seconds, Camel completes the messages that need up to 45 seconds, and answers the callers of the rest with an error."]
+
+Give the platform more time than Camel needs:
+
+[source,yaml]
+----
+spec:
+  template:
+    spec:
+      terminationGracePeriodSeconds: 60
+----
+
+Or make Camel wait less, when your messages are always fast: `camel.main.shutdownTimeout = 20`.
+
+On Spring Boot, the web server stops first, and can take 30 seconds for its own requests. Then Camel starts its 45 seconds.
+Count both. With `docker stop`, the time is only 10 seconds: use `docker stop -t 60`.
+
+A message that is only in memory, such as in a xref:components::seda-component.adoc[SEDA] queue, is lost when the process is
+killed. Whether a broker delivers a message again depends on when it was acknowledged, see
+<<_decide_what_happens_to_failed_messages>>. For the shutdown itself, see xref:graceful-shutdown.adoc[Graceful Shutdown].
+
+[summary="camel-observability-services with probe paths per runtime and Deployment YAML; one consumer that is down makes the whole pod not ready; camel.health.excludePattern",summary-hash=bb1eda97]
+== Let the platform check the application
+
+Add xref:components:others:observability-services.adoc[camel-observability-services], or its Spring Boot starter or Quarkus extension.
+It serves the health and the metrics on port `9876`. Then tell the platform where to look:
+
+[source,yaml]
+----
+livenessProbe:
+  httpGet:
+    path: /observe/health/live
+    port: 9876
+readinessProbe:
+  httpGet:
+    path: /observe/health/ready
+    port: 9876
+----
+
+For Spring Boot, the paths are `/observe/health/liveness` and `/observe/health/readiness`.
+
+* *Liveness* is about Camel itself. When it fails, the pod is restarted.
+* *Readiness* also covers each route and consumer. When it fails, the pod gets no HTTP traffic.
+
+WARNING: One consumer that is down makes the _whole_ application not ready. In an application with an HTTP route and a route that
+polls an FTP server, the HTTP route gets no traffic while the FTP server is down.
+
+When the routes do not depend on each other, leave the checks of that route out, by its id:
+
+[source,properties]
+----
+camel.health.excludePattern = partner
+----
+
+Or put the routes in two applications. See xref:health-check.adoc[Health Checks].
+
+[summary="Default error handler does not retry; JMS acknowledges before the route by default and Kafka skips a failed record; transacted, breakOnFirstError; redelivery, dead letter channel, idempotent consumer",summary-hash=12f9b298]
+== Decide what happens to failed messages
+
+By default, Camel does not try again. It logs the error, and gives it back to where the message came from. What happens then is
+different for each:
+
+[cols="1,3,3",options="header"]
+|===
+| From | A message that fails, by default | To get it again
+
+| HTTP
+| The caller gets an error.
+| The caller tries again.
+
+| JMS
+| *Gone.* It is acknowledged before the route runs, so it is also gone when the process is killed.
+| `transacted=true`, see xref:next@components:others:jms-consumer.adoc[Consumers and Transactions]
+
+| Kafka
+| *Skipped.* Camel logs it, and goes on with the next record.
+| `breakOnFirstError=true`, see xref:components::kafka-component.adoc[Kafka]
+
+| File, FTP
+| The file stays, and the next poll reads it again.
+| Nothing. Use `moveFailed` to move it away instead.
+
+| Timer
+| Gone. The next run is a new message.
+| Retry in the route.
+|===
+
+Then decide for each route:
+
+* The problem goes away by itself, such as a connection that breaks: try again, with a delay that grows. See
+xref:exception-redelivery.adoc[Redelivery].
+* The message is the problem: keep it, for someone to look at. See the
+xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel].
+* The service is down for longer: stop calling it for a while. See the
+xref:components:eips:circuitBreaker-eip.adoc[Circuit Breaker].
+
+A message that is tried again can arrive twice at the other system. When that is a problem, use the
+xref:components:eips:idempotentConsumer-eip.adoc[Idempotent Consumer].
+
+[summary="Table of default timeouts of http, netty-http, vertx-http, FTP, JMS, MongoDB and SQL; a call that hangs holds a thread",summary-hash=ce0c6c37]
+== Limit every wait
+
+A system that does not answer is worse than one that is down: each message holds a thread, until none is left. Some defaults are
+long, and some clients wait forever:
+
+[cols="2,2,3",options="header"]
+|===
+| Component | Waits for an answer | Set
+
+| xref:components::http-component.adoc[HTTP]
+| 3 minutes
+| `responseTimeout`, `connectTimeout`
+
+| xref:components::netty-http-component.adoc[Netty HTTP]
+| Forever
+| `requestTimeout`
+
+| xref:components::vertx-http-component.adoc[Vert.x HTTP Client]
+| Forever
+| `timeout`
+
+| xref:components::ftp-component.adoc[FTP], xref:components::sftp-component.adoc[SFTP]
+| 5 minutes
+| `soTimeout`
+
+| xref:components::jms-component.adoc[JMS] request and reply
+| 20 seconds
+| `requestTimeout`
+
+| xref:components::mongodb-component.adoc[MongoDB]
+| Forever
+| `socketTimeoutMS`
+
+| xref:components::sql-component.adoc[SQL], xref:components::jdbc-component.adoc[JDBC]
+| Depends on the driver
+| The timeouts of the `DataSource`: for a connection of the pool, and for the network
+|===
+
+Set them for all endpoints of a component at once, in milliseconds:
+
+[source,properties]
+----
+camel.component.http.connectTimeout = 5000
+camel.component.http.responseTimeout = 10000
+----
+
+[summary="By default a route that cannot start stops the application; camel.routecontroller.enabled retries in the background; readiness is DOWN meanwhile",summary-hash=3c7f03d8]
+== Start when a system is down
+
+By default, a route that cannot start stops the application. On Kubernetes, the pod then restarts again and again, also when only one
+of ten routes has the problem. With the supervising route controller, the other routes start, and Camel keeps trying the one that
+failed:
+
+[source,properties]
+----
+camel.routecontroller.enabled = true
+----
+
+[source,text]
+----
+Routes startup (total:2 started:1 restarting:1 exhausted:0)
+    Started api (platform-http:///hello)
+    Restarting partner (netty://tcp://0.0.0.0:8095) with BackOff[delay=2000, remove=false]
+----
+
+The application is alive, but not ready, until all routes run. To be ready without a route, leave its checks out with
+`camel.health.excludePattern`, as above. See xref:route-controller.adoc[Route Controller].
+
+[summary="The JVM uses a quarter of the container memory for the heap by default; MaxRAMPercentage; streaming for large files; consumers and connection pools",summary-hash=0a661141]
+== Give it the right size
+
+* *Memory*. In a container, Java uses only a quarter of the memory limit for the heap, unless you say otherwise. For a container that
+runs one application, `-XX:MaxRAMPercentage=70` is a common start. The rest is for threads, classes and network buffers.
+* *Large messages*. A file that is read into memory needs a multiple of its size, times the number of messages at the same time. See
+xref:large-payloads.adoc[Large payloads].
+* *Connections*. More threads do not help when they wait for a connection. The pool of the database needs about as many connections as
+there are messages that use it at the same time.
+
+Measure with real messages before you raise a number. See xref:performance-and-clustering.adoc[Performance and Clustering].
+
+[summary="Which consumers share messages between instances (Kafka, JMS) and which run in all of them (timer, file, FTP); clustering and idempotent repository",summary-hash=c81c12a8]
+== Run more than one instance
+
+Look at the `from` of each route:
+
+[cols="2,3",options="header"]
+|===
+| The route starts with | With several instances
+
+| A queue or topic of a broker, such as Kafka or JMS queues
+| The instances share the messages. With Kafka, instances above the number of partitions get nothing.
+
+| HTTP
+| The load balancer shares the requests.
+
+| `timer`, `scheduler`, `quartz`
+| *Runs in every instance.* Let one instance be the leader, see xref:clustering.adoc[Clustering].
+
+| `file`, `ftp`, `sftp` and other polling consumers
+| *Every instance sees the same files.* Use a read lock with a repository that all share, or a leader.
+|===
+
+A new version is also a moment with two instances, because the new one starts before the old one stops.
+
+[summary="Prometheus metrics to alert on: camel_exchanges_failed_total, camel_exchanges_inflight, camel_routes_running_routes, camel_exchanges_last_timestamp",summary-hash=28d76bd8]
+== Get an alert before your users call
+
+`camel-observability-services` has the metrics at `/observe/metrics`, for Prometheus. Four of them find most problems:
+
+[cols="3,4",options="header"]
+|===
+| Metric | Alert when
+
+| `camel_exchanges_failed_total`
+| It grows faster than usual, per route. `rate(camel_exchanges_failed_total[5m])`
+
+| `camel_exchanges_inflight`
+| It keeps growing: messages come in faster than they go out, or wait for a system that does not answer.
+
+| `camel_routes_running_routes`
+| It is lower than `camel_routes_added_routes`: a route is stopped, or could not start.
+
+| `camel_exchanges_last_timestamp`
+| It is older than the longest normal pause, in milliseconds: nothing comes in anymore. No error tells you that.
+|===
+
+Also alert on the length of your dead letter queue. For traces and logs, see xref:observability.adoc[Observability].
+
+[summary="Management port 9876 only for the platform; developer console, upload and CLI connector off; read-only access",summary-hash=52964401]
+== Keep internal endpoints internal
+
+The management port has the names of your routes, and metrics about your business. It is for the platform and the monitoring, not for
+the Internet: leave port `9876` out of the public Service and Ingress.
+
+Do not turn on the developer console (`camel.main.devConsoleEnabled`) or the options for uploading and sending messages
+(`camel.management.uploadEnabled`, `camel.management.sendEnabled`). The `prod` profile refuses to start with them. See
+xref:management-http-server.adoc[HTTP Management Server].
+
+[summary="Before a release: camel test, chaos testing, sbom, dependency updates and security advisories; kill a pod under load",summary-hash=1a3e3648]
+== Try it before you need it
+
+* Stop an instance while messages go through it. Are all of them done, or delivered again?
+* Make another system slow, or stop it. See xref:chaos-testing.adoc[Chaos Testing] for how to do that without touching the system.
+* Restart everything at the same time, with one system down.
+* Follow the link:/security/[security advisories] of Camel, and plan for updates. The LTS releases get fixes for longer, see the
+link:/download/[download page].
