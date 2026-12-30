@@ -1,12 +1,12 @@
 = Miscellaneous Components
 
-Number of Miscellaneous Components: indexCount:[] in indexUniqueCount:[format=artifactid] JAR artifacts (indexCount:[attributes=deprecated] deprecated)
+Number of Miscellaneous Components: indexCount:[attributes="since,description"] in indexUniqueCount:[attributes="since,description",format=artifactid] JAR artifacts (indexCount:[attributes="since,description,deprecated"] deprecated)
 
 [{index-table-format}]
 |===
 | Component | Description | Status
 |===
-indexTable::[cellformats="camel.listed(this)|camel.describe(this)|camel.status(this)",requires="camel=xref:ROOT:js/camel.js"]
+indexTable::[attributes="since,description",cellformats="camel.listed(this)|camel.describe(this)|camel.status(this)",requires="camel=xref:ROOT:js/camel.js"]
 
 
 

@@ -6,7 +6,7 @@
 :since: 4.23
 :supportlevel: Preview
 :tabs-sync-option:
-:category: json
+:category: json,ai
 
 *Since Camel {since}*
 

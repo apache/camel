@@ -618,18 +618,18 @@ public class UpdateReadmeMojo extends AbstractGeneratorMojo {
     }
 
     /**
-     * The labels of a component, data format or miscellaneous component, separated by comma, without the ones that all
-     * data formats have. Languages and EIPs have no category, as most of their labels say the same.
+     * The labels of a component, data format, language or miscellaneous component, separated by comma, without the ones
+     * that all data formats or languages have. An EIP has no category.
      */
     static String generateCategory(BaseModel<?> model) {
-        if (model.getLabel() == null || model instanceof LanguageModel || model instanceof EipModel) {
+        if (model.getLabel() == null || model instanceof EipModel) {
             return "";
         }
+        final Set<String> common = model instanceof DataFormatModel
+                ? Set.of("dataformat", "transformation") : model instanceof LanguageModel ? Set.of("language") : Set.of();
         return Arrays.stream(model.getLabel().split(","))
                 .map(String::trim)
-                .filter(label -> !label.isEmpty())
-                .filter(label -> !(model instanceof DataFormatModel)
-                        || !label.equals("dataformat") && !label.equals("transformation"))
+                .filter(label -> !label.isEmpty() && !common.contains(label))
                 .collect(Collectors.joining(","));
     }
 

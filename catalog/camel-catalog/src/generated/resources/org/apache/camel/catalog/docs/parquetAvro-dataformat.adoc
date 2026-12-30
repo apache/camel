@@ -6,7 +6,7 @@
 :since: 4.0
 :supportlevel: Stable
 :tabs-sync-option:
-:category: file
+:category: file,binary,bigdata
 
 *Since Camel {since}*
 

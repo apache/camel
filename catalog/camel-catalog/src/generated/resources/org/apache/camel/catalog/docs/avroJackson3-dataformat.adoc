@@ -6,6 +6,7 @@
 :since: 4.19
 :supportlevel: Stable
 :tabs-sync-option:
+:category: binary
 
 *Since Camel {since}*
 

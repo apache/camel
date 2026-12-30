@@ -6,7 +6,7 @@
 :since: 2.11
 :supportlevel: Stable
 :tabs-sync-option:
-:category: file
+:category: file,compression
 
 *Since Camel {since}*
 

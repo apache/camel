@@ -19,6 +19,7 @@ package org.apache.camel.maven.packaging;
 import org.apache.camel.tooling.model.BaseModel;
 import org.apache.camel.tooling.model.ComponentModel;
 import org.apache.camel.tooling.model.DataFormatModel;
+import org.apache.camel.tooling.model.EipModel;
 import org.apache.camel.tooling.model.LanguageModel;
 import org.apache.camel.tooling.model.OtherModel;
 import org.junit.jupiter.api.Test;
@@ -45,8 +46,13 @@ class UpdateReadmeMojoCategoryTest {
     }
 
     @Test
-    void languageHasNoCategory() {
-        assertEquals("", category(new LanguageModel(), "language,core"));
+    void languageHasNotTheLabelOfAllLanguages() {
+        assertEquals("core,xml", category(new LanguageModel(), "language,core,xml"));
+    }
+
+    @Test
+    void eipHasNoCategory() {
+        assertEquals("", category(new EipModel(), "eip,routing"));
     }
 
     private static String category(BaseModel<?> model, String label) {

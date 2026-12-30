@@ -212,8 +212,8 @@ module.exports = {
   // the name of a label of the catalog, such as Cloud, IoT or Big Data
   category: (label) => {
     const names = {
-      ai: 'AI', api: 'API', aws: 'AWS', bigdata: 'Big Data', cms: 'CMS', csv: 'CSV', dsl: 'DSL', eip: 'EIP', eventbus: 'Event Bus', hl7: 'HL7',
-      http: 'HTTP', iot: 'IoT', json: 'JSON', rest: 'REST', rpc: 'RPC', saas: 'SaaS', soap: 'SOAP', webservice: 'Web Service', xml: 'XML', yaml: 'YAML',
+      ai: 'AI', api: 'API', aws: 'AWS', bigdata: 'Big Data', cms: 'CMS', csv: 'CSV', dataformat: 'Data Format', dsl: 'DSL', edi: 'EDI', eip: 'EIP', eventbus: 'Event Bus', hl7: 'HL7',
+      http: 'HTTP', iot: 'IoT', javascript: 'JavaScript', jbang: 'JBang', json: 'JSON', rest: 'REST', rpc: 'RPC', saas: 'SaaS', soap: 'SOAP', webservice: 'Web Service', xml: 'XML', yaml: 'YAML',
     }
     return names[label] || label.charAt(0).toUpperCase() + label.slice(1)
   },

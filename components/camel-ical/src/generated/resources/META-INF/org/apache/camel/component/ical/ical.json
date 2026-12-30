@@ -6,7 +6,7 @@
     "description": "Marshal and unmarshal iCal (*.ics) documents to\/from model objects",
     "deprecated": false,
     "firstVersion": "2.12.0",
-    "label": "dataformat,transformation",
+    "label": "dataformat,transformation,calendar",
     "javaType": "org.apache.camel.component.ical.ICalDataFormat",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",

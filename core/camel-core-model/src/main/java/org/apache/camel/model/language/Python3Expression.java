@@ -26,7 +26,7 @@ import org.apache.camel.spi.Metadata;
 /**
  * Evaluates a Python 3 expression.
  */
-@Metadata(firstVersion = "4.23.0", label = "language,python", title = "Python 3",
+@Metadata(firstVersion = "4.23.0", label = "language,python,script", title = "Python 3",
           description = "Evaluates a Python 3 expression")
 @XmlRootElement(name = "python3")
 @XmlAccessorType(XmlAccessType.FIELD)

@@ -6,7 +6,7 @@
     "description": "Evaluates a Java (Java compiled once at runtime) expression",
     "deprecated": false,
     "firstVersion": "4.3.0",
-    "label": "language",
+    "label": "language,java,script",
     "javaType": "org.apache.camel.model.language.JavaExpression",
     "abstract": false,
     "input": false,

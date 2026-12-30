@@ -34,6 +34,7 @@
 
     <properties>
         <firstVersion>3.18.4</firstVersion>
+        <label>mail,security,cloud</label>
     </properties>
 
     <dependencies>

@@ -6,7 +6,7 @@
     "description": "Marshal and unmarshal JSON:API resources using JSONAPI-Converter library",
     "deprecated": false,
     "firstVersion": "3.0.0",
-    "label": "dataformat,transformation",
+    "label": "dataformat,transformation,json",
     "javaType": "org.apache.camel.component.jsonapi.JsonApiDataFormat",
     "supportLevel": "Stable",
     "groupId": "org.apache.camel",

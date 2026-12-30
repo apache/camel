@@ -6,6 +6,7 @@
 :since: 2.11
 :supportlevel: Stable
 :tabs-sync-option:
+:category: hl7,health
 
 *Since Camel {since}*
 
