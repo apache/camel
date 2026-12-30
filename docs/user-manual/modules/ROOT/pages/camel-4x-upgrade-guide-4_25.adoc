@@ -3799,6 +3799,15 @@ The Spring Boot starter now reads its options from `camel.security.jasypt.*`, th
 `camel.component.jasypt.<option>` to `camel.security.jasypt.<option>` (for example
 `camel.security.jasypt.password=sysenv:JASYPT_PASSWORD`). The old keys are no longer read.
 
+=== camel-java-joor-dsl, Camel CLI - a bean in a Java file is post-processed once
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With the Camel CLI, a class with `@BindToRegistry`, `@Configuration`, `@Component` or `@ApplicationScoped` in a `.java`
+file was post-processed twice. A method with `@Consume` had two consumers, so a timer or a consumer with
+`multipleConsumers=true` called it twice for each message. A method with `@BindToRegistry` was called twice, and made two
+beans. Both now happen once.
+
 === camel-jaxb - failures that were hidden
 
 [.upgrade-impact-breaking]#Breaking#
