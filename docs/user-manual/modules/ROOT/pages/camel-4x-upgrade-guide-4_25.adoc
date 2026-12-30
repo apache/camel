@@ -2077,6 +2077,23 @@ Other errors (such as `NoSuchBucket` or `403 AccessDenied`) still fail the poll.
 calls `HeadBucket` once on the first missing object to distinguish a missing bucket from a missing key (a `403` from
 `HeadBucket` keeps the empty poll for object-only permissions).
 
+=== camel-aws2-s3 - copyObject applies CamelAwsS3CannedAcl, CamelAwsS3Metadata, CamelAwsS3StorageClass and storageClass
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `copyObject` producer operation of `camel-aws2-s3` now applies the `CamelAwsS3CannedAcl`, `CamelAwsS3Metadata`
+(with `MetadataDirective.REPLACE` when the map is non-empty), and `CamelAwsS3StorageClass` headers as well as the
+`storageClass` endpoint option. Before, `copyObject` ignored them.
+
+Because the `aws2-s3` consumer and the `getObject` and `headObject` operations set `CamelAwsS3Metadata` and
+`CamelAwsS3StorageClass` on the message, routes that consume or fetch an object and then run `copyObject` on the same
+exchange will now apply those headers to the copied object (and send `MetadataDirective.REPLACE` when
+`CamelAwsS3Metadata` is non-empty). Remove those headers before `copyObject` if you want S3 to keep its default
+server-side copy behavior.
+
+In addition, `CamelAwsS3CannedAcl` now accepts S3 canned ACL values such as `public-read` as well as `ObjectCannedACL`
+enum names such as `PUBLIC_READ`, and fails with the list of allowed values when an unknown value is given.
+
 === camel-aws2-s3 - includeFolders=false also skips zero-byte objects whose key ends with /
 
 [.upgrade-impact-behavior]#Behavior change#

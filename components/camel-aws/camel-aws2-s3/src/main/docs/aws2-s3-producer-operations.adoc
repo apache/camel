@@ -254,7 +254,7 @@ YAML::
 
 | `putObjectAcl`
 | Set the ACL on an object.
-| Use `CamelAwsS3CannedAcl` header with the name of an `ObjectCannedACL` constant (e.g., `PUBLIC_READ`)
+| Use `CamelAwsS3CannedAcl` header with an S3 canned ACL value (e.g., `public-read`) or `ObjectCannedACL` constant name (e.g., `PUBLIC_READ`)
 
 | `getBucketTagging`
 | Get the tags of a bucket.
@@ -467,6 +467,12 @@ YAML::
 ====
 
 This copies the object `camelKey` from `mycamelbucket` to `camelDestinationBucket` with the key `camelDestinationKey`.
+
+`copyObject` also applies the `CamelAwsS3CannedAcl`, `CamelAwsS3Metadata` (sending `MetadataDirective.REPLACE` when
+the map is non-empty), and `CamelAwsS3StorageClass` headers, as well as the `storageClass` endpoint option. Because the
+consumer and the `getObject` and `headObject` operations populate `CamelAwsS3Metadata` and `CamelAwsS3StorageClass`,
+a consume-then-copy or `getObject`-then-copy route will forward those headers onto the copied object unless removed
+beforehand.
 
 [[getObjectRange]]
 [summary="Download a byte range with the CamelAwsS3RangeStart and CamelAwsS3RangeEnd headers; Java example of the first 10 bytes",summary-hash=20fc038b]

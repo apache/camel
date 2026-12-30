@@ -29,6 +29,7 @@ import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.s3.model.CreateMultipartUploadRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
+import software.amazon.awssdk.services.s3.model.ObjectCannedACL;
 import software.amazon.awssdk.services.s3.model.ServerSideEncryption;
 
 import static org.apache.camel.support.LanguageSupport.hasSimpleFunction;
@@ -75,6 +76,29 @@ public final class AWS2S3Utils {
         }
 
         return storageClass;
+    }
+
+    /**
+     * Parses a canned ACL from either its S3 wire value (such as {@code public-read}) or its {@link ObjectCannedACL}
+     * enum constant name (such as {@code PUBLIC_READ}).
+     *
+     * @throws IllegalArgumentException if the value does not match any known {@link ObjectCannedACL}
+     */
+    public static ObjectCannedACL parseObjectCannedAcl(String cannedAcl) {
+        ObjectCannedACL acl = ObjectCannedACL.fromValue(cannedAcl);
+        if (acl != null && acl != ObjectCannedACL.UNKNOWN_TO_SDK_VERSION) {
+            return acl;
+        }
+        try {
+            acl = ObjectCannedACL.valueOf(cannedAcl);
+            if (acl != ObjectCannedACL.UNKNOWN_TO_SDK_VERSION) {
+                return acl;
+            }
+        } catch (IllegalArgumentException ignored) {
+            // fall through to throw with allowed values
+        }
+        throw new IllegalArgumentException(
+                "Unknown canned ACL '" + cannedAcl + "'. Allowed values: " + ObjectCannedACL.knownValues());
     }
 
     public static String determineFileExtension(String keyName) {

@@ -163,11 +163,11 @@ public interface AWS2S3Constants {
               javaType = "Date")
     String LAST_MODIFIED = "CamelAwsS3LastModified";
     /**
-     * The storage class of the object, set by the consumer and the getObject operation. An upload uses it instead of
-     * the storageClass option.
+     * The storage class of the object, set by the consumer and the getObject operation. An upload or copyObject
+     * operation uses it instead of the storageClass option.
      */
     @Metadata(description = "The storage class of the object, set by the consumer and the getObject operation. An upload"
-                            + " uses it instead of the storageClass option.",
+                            + " or copyObject operation uses it instead of the storageClass option.",
               javaType = "String")
     String STORAGE_CLASS = "CamelAwsS3StorageClass";
     /**
@@ -183,14 +183,17 @@ public interface AWS2S3Constants {
               javaType = "String")
     String VERSION_ID = "CamelAwsS3VersionId";
     /**
-     * The canned ACL to apply to the uploaded object, and the one that the putObjectAcl operation sets (required
-     * there). The value is the name of a constant of {@code software.amazon.awssdk.services.s3.model.ObjectCannedACL},
-     * such as PRIVATE or BUCKET_OWNER_FULL_CONTROL.
+     * The canned ACL to apply to the uploaded or copied object, and the one that the putObjectAcl operation sets
+     * (required there). Accepts either an S3 canned ACL value (such as private, public-read or
+     * bucket-owner-full-control) or the name of a constant of {@code
+     * software.amazon.awssdk.services.s3.model.ObjectCannedACL} (such as PRIVATE or BUCKET_OWNER_FULL_CONTROL).
      */
     @Metadata(label = "producer", description = """
-            The canned ACL to apply to the uploaded object, and the one that the putObjectAcl operation sets (required
-            there). The value is the name of a constant of `software.amazon.awssdk.services.s3.model.ObjectCannedACL`,
-            such as PRIVATE or BUCKET_OWNER_FULL_CONTROL.""",
+            The canned ACL to apply to the uploaded or copied object, and the one that the putObjectAcl operation sets
+            (required there). Accepts either an S3 canned ACL value (such as private, public-read or
+            bucket-owner-full-control) or the name of a constant of
+            `software.amazon.awssdk.services.s3.model.ObjectCannedACL` (such as PRIVATE or
+            BUCKET_OWNER_FULL_CONTROL).""",
               javaType = "String")
     String CANNED_ACL = "CamelAwsS3CannedAcl";
     /**
@@ -335,13 +338,15 @@ public interface AWS2S3Constants {
     String DOWNLOAD_LINK_SIGNED_PAYLOAD = "CamelAwsS3DownloadLinkSignedPayload";
     /**
      * The user-defined metadata of the object (the x-amz-meta-* headers), as a map. An upload stores it with the object
-     * (not in streaming upload mode), and the consumer and the getObject operation set it. More details about metadata
+     * (not in streaming upload mode), copyObject applies it with MetadataDirective.REPLACE when non-empty, and the
+     * consumer and the getObject operation set it. More details about metadata
      * https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingMetadata.html[here].
      */
     @Metadata(description = """
             The user-defined metadata of the object (the x-amz-meta-* headers), as a map. An upload stores it with the
-            object (not in streaming upload mode), and the consumer and the getObject operation set it. More details about
-            metadata https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingMetadata.html[here].""",
+            object (not in streaming upload mode), copyObject applies it with MetadataDirective.REPLACE when
+            non-empty, and the consumer and the getObject operation set it. More details about metadata
+            https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingMetadata.html[here].""",
               javaType = "Map<String, String>")
     String METADATA = "CamelAwsS3Metadata";
     /**
