@@ -19,7 +19,9 @@ package org.apache.camel.dsl.jbang.core.commands.mcp;
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import jakarta.annotation.Priority;
 import jakarta.inject.Inject;
@@ -46,6 +48,13 @@ import io.quarkiverse.mcp.server.ToolCallException;
 @Priority(Interceptor.Priority.APPLICATION)
 public class McpSecurityInterceptor {
 
+    /**
+     * A conservative allow-list of the non-code, data-navigation expression languages the eval tool accepts below the
+     * admin access level; the default (a blank language, which is {@code simple}) is accepted too. Every other language
+     * needs the admin level. Extend this set as more data languages are confirmed for the lower levels.
+     */
+    private static final Set<String> ALLOWED_LANGUAGES_BELOW_ADMIN = Set.of("simple", "jsonpath", "jq", "xpath");
+
     @Inject
     McpSecurityConfig config;
 
@@ -70,6 +79,23 @@ public class McpSecurityInterceptor {
 
         // Input sanitization
         sanitizeParameters(ctx);
+
+        // The eval tool is annotated read-only, but several expression languages (groovy, java, bean, python3, ...) run
+        // code when evaluated, in the running integration or in this process when none is selected. Below the admin
+        // access level the tool therefore accepts only the data-navigation languages in ALLOWED_LANGUAGES_BELOW_ADMIN
+        // (and the default), and refuses every other language. The access filter is tool-granularity and never sees the
+        // language argument; this per-argument allow-list completes it.
+        if (config.getAccessLevel() != McpSecurityConfig.AccessLevel.ADMIN) {
+            String refusedLanguage = refusedLanguageArgument(method, ctx.getParameters());
+            if (refusedLanguage != null) {
+                throw new ToolCallException(
+                        "The '" + refusedLanguage + "' language needs the admin access level; the current"
+                                            + " level is "
+                                            + config.getAccessLevel().name().toLowerCase(Locale.ROOT).replace("_", "-")
+                                            + ". Evaluate with a data-navigation language (simple, jsonpath, jq,"
+                                            + " xpath), or set camel.mcp.security.access-level=admin.");
+            }
+        }
 
         // TODO: CDI interceptors do not have access to MCP connection context (connectionId, clientName).
         // These will be populated once global guardrail support is available in Quarkus MCP Server.
@@ -148,6 +174,27 @@ public class McpSecurityInterceptor {
         if (modified) {
             ctx.setParameters(params);
         }
+    }
+
+    /**
+     * The value of a {@code language} argument that is not in the allow-list {@link #ALLOWED_LANGUAGES_BELOW_ADMIN}, so
+     * it is refused below the admin access level; or {@code null} when the call carries no language, a blank one, or
+     * one in the allow-list. A blank or absent language is the default ({@code simple}), which is allowed. The match
+     * ignores case and surrounding space.
+     */
+    static String refusedLanguageArgument(Method method, Object[] params) {
+        if (params == null) {
+            return null;
+        }
+        for (int i = 0; i < params.length; i++) {
+            if (params[i] instanceof String s && "language".equals(parameterName(method, i))) {
+                String language = s.strip();
+                if (!language.isEmpty() && !ALLOWED_LANGUAGES_BELOW_ADMIN.contains(language.toLowerCase(Locale.ROOT))) {
+                    return language;
+                }
+            }
+        }
+        return null;
     }
 
     /** The name the client gives the argument (its {@code @ToolArg} name, else the parameter name). */

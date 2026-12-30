@@ -7887,6 +7887,21 @@ The reference data of the server changed too:
   service and the types it needs. `factoryClass` is absent for a service that is created with its constructor (`sftp` and
   `mina-sftp`), and several entries of the list can have the same `serviceClass`.
 
+=== camel-jbang-mcp - camel_eval_expression accepts only data-navigation languages below admin
+
+[.upgrade-impact-breaking]#Breaking#
+
+With the security layer of the Camel CLI MCP server enabled (`camel.mcp.security.enabled=true`) and the access level
+(`camel.mcp.security.access-level`) set below `admin`, the `camel_eval_expression` tool now accepts only the
+data-navigation expression languages (`simple`, `jsonpath`, `jq`, `xpath`) and the default (`simple`, used when no
+language is given). A call at `read-only` or `read-write` that asks for any other language, such as `groovy`, `java`,
+`bean`, `python3`, `js` or `mvel`, is now refused where it was evaluated before. Set
+`camel.mcp.security.access-level=admin` for a client that must evaluate those languages. The access level defaults to
+`admin`, so a server left at the default, or with the security layer off, is unchanged. The `simple` language stays
+available below `admin` and can still call static methods through a bean reference (`${bean:type:Foo?method=...}`), so
+this is not a hard boundary against running code; `read-write` also still offers `camel_edit_file` and `camel_run`.
+`camel_eval_dataformat` has no `language` argument and is unaffected.
+
 === camel-jbang-mcp - camel_security_advisories needs a camelVersion of the form x.y.z
 
 [.upgrade-impact-breaking]#Breaking#
