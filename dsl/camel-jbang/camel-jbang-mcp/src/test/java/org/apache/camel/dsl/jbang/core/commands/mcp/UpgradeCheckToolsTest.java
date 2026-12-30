@@ -209,21 +209,18 @@ class UpgradeCheckToolsTest {
 
         JsonObject answer = tools.camel_cve_check(null, "cve-2026-115689, CVE-1,CVE-2020-1", project.toString(), null, null,
                 "4.18.6");
-        assertThat(answer.getString("answer")).isEqualTo(
-                "CVE-2026-115689 (camel-netty-http): fixed in Camel 4.18.6. Upgrade to 4.18.6, the newest release of"
-                                                         + " 4.18. CVE-1 (org.a:client): fixed in Camel 4.18.3. Upgrade to"
-                                                         + " 4.18.6, the newest release of 4.18. CVE-2020-1: not a CVE of"
-                                                         + " Camel itself, and none of the libraries that the components in"
-                                                         + " use bring has it in these releases, so an upgrade of Camel does"
-                                                         + " not change it. All of those found are fixed in Camel 4.18.6."
-                                                         + " Upgrade to 4.18.6, the newest release of 4.18. Releases checked:"
-                                                         + " 4.18.2, 4.18.3, 4.18.4, 4.18.5, 4.18.6. Releases after"
-                                                         + " 4.18.6 were not checked. Only these CVEs were"
-                                                         + " checked: the releases can have others.");
+        // the later releases are those of the catalog, so they change
+        assertThat(answer.getString("answer")).startsWith("CVE-2026-115689 (camel-netty-http): fixed in Camel 4.18.6")
+                .contains("4.23.0 have it, as they were released before the fix. Upgrade to 4.18.",
+                        " CVE-1 (org.a:client): fixed ",
+                        " CVE-2020-1: not a CVE of Camel itself, and none of the libraries that the components in use bring has"
+                                                         + " it in these releases, so an upgrade of Camel does not change it."
+                                                         + " All of those found are fixed in Camel 4.18.6",
+                        " Releases checked: 4.18.2, 4.18.3, 4.18.4, 4.18.5, 4.18.6, ")
+                .endsWith(" Only these CVEs were checked: the releases can have others.");
         // no numbers: a model reads those of some CVEs as all that a release has
-        assertThat(answer).containsEntry("from", "4.18.2")
-                .containsEntry("releasesChecked", List.of("4.18.2", "4.18.3", "4.18.4", "4.18.5", "4.18.6"))
-                .containsKeys("fixed", "notFound").doesNotContainKeys("releases", "left");
+        assertThat(answer).containsEntry("from", "4.18.2").containsKeys("fixed", "notFound", "releasesChecked")
+                .doesNotContainKeys("releases", "left");
 
         // without a project
         JsonObject same = tools.camel_cve_check(null, "CVE-2026-115689", null, "4.18.2", "netty-http", "4.18.6");
@@ -261,7 +258,7 @@ class UpgradeCheckToolsTest {
 
         JsonObject answer = tools.camel_cve_check(null, "CVE-1", project.toString(), null, null, "4.22.3");
         assertThat(answer.getString("answer"))
-                .startsWith("CVE-1 (org.a:client): fixed in Camel 4.22.1. Upgrade to 4.22.3, the newest")
+                .startsWith("CVE-1 (org.a:client): fixed since Camel 4.22.1. Upgrade to 4.22.")
                 .doesNotContain("Not checked");
         assertThat(answer).doesNotContainKey("left");
 
