@@ -578,6 +578,8 @@ class DiagramSupport {
 
     void reset() {
         close();
+        // a load that runs is of the integration before: it does not keep the next one from loading
+        endLoad();
         invalidateCache();
     }
 
@@ -658,21 +660,6 @@ class DiagramSupport {
         hint(spans, TuiIcons.HINT_NAV, "scroll");
         hint(spans, "PgUp/PgDn", "page");
         hint(spans, "Home/End", "top/end");
-    }
-
-    // ---- Node selection ----
-
-    private static int findTopLeftNode(List<TopologyAsciiRenderer.NodeBox> boxes) {
-        int bestIdx = 0;
-        for (int i = 1; i < boxes.size(); i++) {
-            TopologyAsciiRenderer.NodeBox nb = boxes.get(i);
-            TopologyAsciiRenderer.NodeBox best = boxes.get(bestIdx);
-            if (nb.startRow() < best.startRow()
-                    || (nb.startRow() == best.startRow() && nb.startCol() < best.startCol())) {
-                bestIdx = i;
-            }
-        }
-        return bestIdx;
     }
 
     // ---- Node selection navigation ----
@@ -2265,6 +2252,10 @@ class DiagramSupport {
         Map<String, List<TopologyDiagramWidget.NodeLine>> finalFoldedLines = foldedLines;
         RouteDensity finalTopoDensity = topoDensity;
         ctx.runner.runOnRenderThread(() -> {
+            if (ctx.selectedPid != null && !ctx.selectedPid.equals(pid)) {
+                // another integration was selected meanwhile
+                return;
+            }
             layoutHidden = hidden;
             layoutBoxColumns = boxColumns;
             layoutShowErrorPaths = showErrors;
@@ -2293,21 +2284,7 @@ class DiagramSupport {
                 List<TopologyAsciiRenderer.NodeBox> boxes
                         = computeNodeBoxes(finalTopoResult, finalNodeW, metrics);
                 nodeBoxes = boxes;
-
-                if (prevRouteId != null && !boxes.isEmpty()) {
-                    int newIdx = -1;
-                    for (int i = 0; i < boxes.size(); i++) {
-                        if (prevRouteId.equals(boxes.get(i).routeId())) {
-                            newIdx = i;
-                            break;
-                        }
-                    }
-                    selectedNodeIndex = newIdx >= 0 ? newIdx : 0;
-                } else if (!boxes.isEmpty() && selectedNodeIndex < 0) {
-                    selectedNodeIndex = findTopLeftNode(boxes);
-                } else if (boxes.isEmpty()) {
-                    selectedNodeIndex = -1;
-                }
+                selectedNodeIndex = DiagramLayouts.selectedBox(boxes, prevRouteId, selectedNodeIndex);
             }
         });
     }

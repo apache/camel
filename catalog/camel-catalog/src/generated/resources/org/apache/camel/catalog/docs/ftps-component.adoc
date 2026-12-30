@@ -14,6 +14,8 @@
 This component provides access to remote file systems over the FTP secure and
 SFTP protocols.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_files_on_another_machine[Which one should I use] for files on another machine.
+
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]

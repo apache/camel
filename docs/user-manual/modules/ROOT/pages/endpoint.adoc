@@ -132,7 +132,7 @@ in the xref:registry.adoc[Registry] that the file endpoint should use.
 file://inbox?idempotentRepository=#type:org.apache.camel.spi.IdempotentRepository
 ----
 
-[summary="Escape & as &amp; (and < >) in XML DSL URIs to avoid SAXParseException; timer URI in Java and XML",summary-hash=3583ee6a]
+[summary="Escape & as &amp; (and < >) in XML DSL URIs to avoid SAXParseException; timer URI in Java and XML",summary-hash=01cc2ce7]
 === Configuring endpoint URIs in XML escaping & sign
 
 If you try and use one of the Camel xref:ROOT:uris.adoc[URIs] in an
@@ -141,7 +141,7 @@ XML DSL using the URI query parameter notation, such as:
 [source,xml]
 ----
 <route>
-  <from uri="direct:start?paramA=1&paramB=2"/>
+  <from uri="file:inbox?delete=true&delay=5000"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -149,7 +149,7 @@ XML DSL using the URI query parameter notation, such as:
 you might get errors such as...
 
 ----
-Caused by: org.xml.sax.SAXParseException: The reference to entity "paramB" must end with the ';' delimiter.
+Caused by: org.xml.sax.SAXParseException: The reference to entity "delay" must end with the ';' delimiter.
   at com.sun.org.apache.xerces.internal.util.ErrorHandlerWrapper.createSAXParseException(ErrorHandlerWrapper.java:236)
   at
 ----
@@ -179,12 +179,12 @@ So if you write the following XML it should work...
 [source,xml]
 ----
 <route>
-  <from uri="direct:start?paramA=1&amp;paramB=2"/>
+  <from uri="file:inbox?delete=true&amp;delay=5000"/>
   <to uri="mock:result"/>
 </route>
 ----
 
-If you do not escape the & sign, then you can `org.xml.sax.SAXParseException` or other kind of XML parsing errors.
+If you do not escape the & sign, then you can get an `org.xml.sax.SAXParseException` or other kind of XML parsing errors.
 
 In the URIs used for specifying Camel endpoints, the `&` is used to
 separate the parameters. However, `&` also is a reserved character in XML.

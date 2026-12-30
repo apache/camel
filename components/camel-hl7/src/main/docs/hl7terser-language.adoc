@@ -26,7 +26,7 @@ include::partial$language-options.adoc[]
 // language options: END
 
 
-[summary="hl7terser QRD-8(0)-1 sets a PATIENT_ID header in Java, XML, YAML; Java filter comparing the field with a header via isEqualTo",summary-hash=fba93908]
+[summary="hl7terser QRD-8(0)-1 sets a PATIENT_ID header in Java, XML, YAML; Java filter comparing the field with a header via isEqualTo",summary-hash=01fe57ac]
 == Examples
 
 In the example below, we want to set a header with the patent id
@@ -84,7 +84,7 @@ the extracted field equals a message header:
 [source,java]
 ----
 from("direct:test2")
-   .filter(hl7terser("QRD-8(0)-1").isEqualTo(header("PATIENT_ID"))
+   .filter(hl7terser("QRD-8(0)-1").isEqualTo(header("PATIENT_ID")))
    .to("mock:test2");
 ----
 
@@ -185,7 +185,7 @@ from("direct:test1")
   .transform(ack())
 ----
 
-[summary="Custom ack without exceptions: ack(AcknowledgmentCode.AR, text, ErrorCode) into the CamelMllpAcknowledgement property; Java",summary-hash=d6614f1c]
+[summary="Custom ack without exceptions: ack(AcknowledgmentCode.AR, text, ErrorCode) into the CamelMllpAcknowledgement property; Java",summary-hash=b876c152]
 === Custom Acknowledgement for MLLP
 
 In special situations, you may want to set a custom acknowledgement without using Exceptions.
@@ -200,5 +200,5 @@ import ca.uhn.hl7v2.ErrorCode;
 
 // In process block
 exchange.setProperty("CamelMllpAcknowledgement",
-  ack(AcknowledgmentCode.AR, "Server didn't accept this message", ErrorCode.UNKNOWN_KEY_IDENTIFIER).evaluate(exchange, Object.class)
+  ack(AcknowledgmentCode.AR, "Server didn't accept this message", ErrorCode.UNKNOWN_KEY_IDENTIFIER).evaluate(exchange, Object.class));
 ----

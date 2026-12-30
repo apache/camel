@@ -103,7 +103,7 @@ For non-standard ports, use: `[myserver.example.com]:2222 ssh-rsa AAAA...`
 . **Test Authentication**: Verify public key and password work correctly
 . **Test Host Key Verification**: Verify known_hosts entries match
 
-[summary="existDirCheckUsingLs, jschLoggingLevel and serverMessageLoggingLevel are ignored with a warning; remove them from the URI",summary-hash=f28ada04]
+[summary="existDirCheckUsingLs, jschLoggingLevel and serverMessageLoggingLevel are ignored with a warning; remove them from the URI",summary-hash=c50a964d]
 == Deprecated JSch Parameters
 
 These JSch parameters are accepted for backward compatibility but ignored with a deprecation warning:
@@ -128,7 +128,7 @@ These JSch parameters are accepted for backward compatibility but ignored with a
 [source,java]
 ----
 // Before (sftp with JSch-specific parameters)
-from("sftp://user@host/path?existDirCheckUsingLs=false&jschLoggingLevel=WARN")
+from("sftp://user@host/path?existDirCheckUsingLs=false&jschLoggingLevel=WARN");
 
 // After (mina-sftp) - remove JSch-specific parameters
 from("mina-sftp://user@host/path")

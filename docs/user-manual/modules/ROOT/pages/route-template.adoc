@@ -451,7 +451,7 @@ YAML::
 ----
 ====
 
-[summary="The simple fluent builder such as isEqualTo is not supported in templates; use a String literal Simple predicate instead",summary-hash=5c5ccb82]
+[summary="The simple fluent builder such as isEqualTo is not supported in templates; use a String literal Simple predicate instead",summary-hash=fe9aa58e]
 === Using template parameters with Java DSL Simple builder
 
 When using Java DSL and xref:components:languages:simple-language.adoc[Simple] language, then beware that you should
@@ -490,7 +490,7 @@ Instead, the simple expression should be a literal String value _only_ as follow
 ._Java-only: correct Simple expression syntax for route templates_
 [source,java]
 ----
-.when(simple("'{{color}}' == 'red'")
+.when(simple("'{{color}}' == 'red'"))
 ----
 
 So the correct solution would be as follows:

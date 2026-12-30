@@ -11,6 +11,8 @@
 
 The camel-mapstruct component is used for converting POJOs using https://mapstruct.org/[MapStruct].
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_transforming_a_message[Which one should I use] for transformations.
+
 include::partial$component-facts.adoc[]
 
 [summary="The mapstruct URI names the fully qualified class name of the POJO to convert to; the tables of options and headers",summary-hash=1f59edac]

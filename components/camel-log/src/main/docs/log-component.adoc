@@ -367,7 +367,7 @@ in either of two ways:
 </bean>
 ----
 
-[summary="A bean named logFormatter is picked up for all log endpoints; prototype scope so URI parameters configure each formatter",summary-hash=7806b48d]
+[summary="A bean named logFormatter is picked up for all log endpoints; prototype scope so URI parameters configure each formatter",summary-hash=2385a61b]
 ==== Convention over configuration:*
 
 Simply by registering a bean with the name `logFormatter`; the Log
@@ -403,6 +403,7 @@ different parameters, e.g.:
 And then we can have Camel routes using the log uri with different
 options:
 
+// doc-examples: skip
 ._XML-only: example `<to>` elements showing different log endpoint URIs_
 [source,xml]
 ----
