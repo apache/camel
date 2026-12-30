@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.inject.Inject;
@@ -86,7 +87,7 @@ public class PrepareCamelMainDocMojo extends AbstractGeneratorMojo {
         try {
             String json = PackageHelper.loadText(mainJsonFile);
             MainModel model = JsonMapper.generateMainModel(json);
-            String options = evaluateTemplate("main-options.mvel", model);
+            String options = groupsTable(model) + evaluateTemplate("main-options.mvel", model);
             updated = updateOptionsIn(file, "main", options);
         } catch (IOException e) {
             throw new MojoExecutionException("Error preparing main docs", e);
@@ -101,6 +102,25 @@ public class PrepareCamelMainDocMojo extends AbstractGeneratorMojo {
         } else {
             getLog().warn("No main doc file: " + file);
         }
+    }
+
+    /**
+     * A table with all the groups, which links to the options of each group.
+     */
+    static String groupsTable(MainModel model) {
+        StringBuilder sb = new StringBuilder(4096);
+        sb.append("[width=\"100%\",cols=\"3,5,^1\",options=\"header\"]\n|===\n| Options | What they configure | Number\n\n");
+        for (MainModel.MainGroupModel group : model.getGroups()) {
+            String description = group.getDescription();
+            // the same id as AsciiDoc gives the heading of the group
+            String id = "_" + description.toLowerCase(Locale.ENGLISH).replaceAll("[^\\w\\s.-]", "").replaceAll("[\\s.-]+", "_");
+            String text = description.endsWith(" configurations")
+                    ? description.substring(0, description.length() - " configurations".length()) : description;
+            sb.append("| <<").append(id).append(",`").append(group.getName()).append(".*`>> | ").append(text)
+                    .append(" | ").append(model.getGroupOptions(group).size()).append("\n");
+        }
+        sb.append("|===\n\n");
+        return sb.toString();
     }
 
     private static String evaluateTemplate(final String templateName, final MainModel model) throws MojoExecutionException {

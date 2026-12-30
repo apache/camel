@@ -367,10 +367,10 @@ an object given to an endpoint DSL option, such as a `DataSource`, which is a be
 route without an id of its own gets an id such as `route3`, which can move to another route when routes are added to or
 removed from its file: match such routes by their checksum.
 
-[summary="Camel Main options routesIncludePattern, javaRoutesIncludePattern, routeFilterIncludePattern, autoStartupExcludePattern and exclude counterparts",summary-hash=c096eb5a]
+[summary="Camel Main options routesIncludePattern, javaRoutesIncludePattern, routeFilterIncludePattern, autoStartupExcludePattern and exclude counterparts",summary-hash=0bbcd960]
 == Loading and filtering routes
 
-xref:components:others:main.adoc[Camel Main], which the Camel CLI uses as well, finds the routes to load in
+xref:camel-main.adoc[Camel Main], which the Camel CLI uses as well, finds the routes to load in
 two places: route files (YAML, XML, Java source, ...) in the directories of `camel.main.routesIncludePattern`, and
 `RouteBuilder` classes in the registry or found by the classpath scanning of `camel.main.basePackageScan`. These options
 select which files, classes and routes Camel loads and starts:

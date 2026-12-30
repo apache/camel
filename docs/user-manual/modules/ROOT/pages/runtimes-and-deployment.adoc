@@ -4,7 +4,7 @@
 A Camel application is a normal Java application. Pick a runtime for it, build it with Maven or Gradle, and deploy it the
 way you deploy your other Java applications. Camel needs no server of its own.
 
-[summary="Table comparing Spring Boot, Quarkus and Camel Main; the Camel CLI is a development tool, not a production runtime",summary-hash=6cf8aa4e]
+[summary="Table comparing Spring Boot, Quarkus and Camel Main; the Camel CLI is a development tool, not a production runtime",summary-hash=2a5fc460]
 == Which runtime to choose
 
 The routes are the same on every runtime, and so are most of the `camel.*` options. What differs is what surrounds them.
@@ -23,7 +23,7 @@ The routes are the same on every runtime, and so are most of the `camel.*` optio
 
 | Camel Main
 | You want Camel alone, with few dependencies and no application framework
-| xref:components:others:main.adoc[Camel Main]
+| xref:camel-main.adoc[Camel Main]
 |===
 
 The xref:camel-jbang.adoc[Camel CLI] is a development tool, not a runtime for production. Use it to write and run the

@@ -254,11 +254,11 @@ MyDriver driver = PropertyBindingSupport.build()
 Notice how we use the `build(MyDriver.class)` to build the bean via the target class `.withTarget(new MyDriverBuilder())`.
 The build method will by default invoke `build` as the builder method, but you can specify the name, such as `.build(MyDriver.class, "myBuilderMethod");`
 
-[summary="Property binding is used mainly with Camel Main; Spring Boot and Quarkus do their own injection and binding; link to Camel Main",summary-hash=faa34d90]
+[summary="Property binding is used mainly with Camel Main; Spring Boot and Quarkus do their own injection and binding; link to Camel Main",summary-hash=978f99b5]
 == More details
 
 Property binding is notably used when running Camel in standalone mode such as with Camel Main.
 
 When using Camel Spring Boot, or Camel Quarkus, then these runtimes have their own way of doing dependency injection and property binding.
 
-See more at xref:components:others:main.adoc[Camel Main]
+See more at xref:camel-main.adoc[Camel Main]
