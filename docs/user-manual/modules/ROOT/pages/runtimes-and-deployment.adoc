@@ -55,31 +55,8 @@ Deployment, and how to stop without losing work.
 To let the Camel CLI build the image and write the manifests, use `camel kubernetes run` and `camel kubernetes export`,
 see xref:camel-jbang-kubernetes.adoc[Kubernetes].
 
-[summary="Checklist: prod profile, secrets in a vault, health checks, observability, graceful shutdown, error handling, clustering",summary-hash=75ca9217]
+[summary="Link to the Going to Production guide: profile, shutdown, probes, errors, timeouts, startup, memory, instances, alerts",summary-hash=5a40a990]
 == Before you go to production
 
-[cols="2,3",options="header"]
-|===
-| Check | See
-
-| The production profile is on, so an insecure configuration stops the startup
-| xref:profiles.adoc[Profiles] and xref:security-policy.adoc[Security Policy Enforcement]
-
-| Secrets come from a vault, not from a file in the image
-| xref:security.adoc#_configuration_security_using_vaults[Configuration security using vaults]
-
-| The platform can ask if the application is alive and ready
-| xref:health-check.adoc[Health Checks]
-
-| Metrics, traces and logs reach your monitoring
-| xref:observability.adoc[Observability]
-
-| Messages in flight are finished when the application stops
-| xref:graceful-shutdown.adoc[Graceful Shutdown]
-
-| Failed messages are retried or kept, not lost
-| xref:error-handler.adoc[Error Handling]
-
-| With several instances, a route that must run only once does so
-| xref:performance-and-clustering.adoc[Performance and Clustering]
-|===
+xref:production.adoc[Going to Production] is a checklist with the settings for each point: the production profile, a shutdown that loses no
+messages, health probes, failed messages, timeouts, memory, several instances, alerts and internal endpoints.

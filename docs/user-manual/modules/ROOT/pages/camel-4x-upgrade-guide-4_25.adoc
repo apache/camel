@@ -3612,7 +3612,7 @@ can override `parsePath` to keep the decoded path.
 
 === camel-http-starter - the SSL bundle of the HTTP component is applied
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 `camel.component.http.ssl-bundle` had no effect with SSL bundles that are defined with the `spring.ssl.bundle.*`
 properties. The bundle is now set on the `http` and `https` components. If your application has this option, check the
@@ -3624,14 +3624,16 @@ following:
   bundle on the component: use the `sslContextParameters` option of the endpoints that need it.
 * The bundle is used instead of `camel.component.http.ssl-context-parameters` and of the global SSL parameters. An endpoint
   that has its own `sslContextParameters` keeps them. A `clientConnectionManager` that is set on the component does not use
-  the bundle, and a warning is logged.
+  the bundle, and a warning is logged. Do not combine such a `clientConnectionManager` with
+  `camel.component.http.ssl-bundle-hot-reload=true`: an update of the bundle closes it.
 * The application does not start when there is no bundle with this name.
 
-To keep the previous behavior, remove the option.
+To keep the previous behavior, remove the option. If the application has its own `SslBundles` bean, the bundle was already
+used: keep the option.
 
 === camel-http-starter, camel-cli-connector-starter - the options of the SSL bundle are applied
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 The Spring Boot starters of HTTP and of the CLI connector now apply the options of the SSL bundle set with
 `camel.component.http.ssl-bundle` and `camel.cli.websocket.ssl-bundle`: `+spring.ssl.bundle.*.options.ciphers+` and
@@ -3640,9 +3642,9 @@ defaults of the JDK.
 
 If the bundle has options, check that the servers you connect to support one of the enabled protocols and ciphers,
 otherwise the TLS handshake now fails. The application does not start when the options cannot be applied: the JDK does not
-know one of the names, none of the ciphers can be used with the enabled protocols, or (with HTTP) all the enabled protocols
-are older than TLSv1.2. A cipher that is disabled in the JDK is left out, with a warning in the log. To keep the previous
-behavior, remove the options, or use another bundle without options.
+know one of the names or does not support one of the protocols, none of the ciphers can be used with the enabled protocols,
+or (with HTTP) all the enabled protocols are older than TLSv1.2. A cipher that is disabled in the JDK is left out, with a
+warning in the log. To keep the previous behavior, remove the options, or use another bundle without options.
 
 === camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="330" viewBox="0 0 880 330" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>Who holds which store. The server has a key store with its certificate and private key, and the client has a trust store with the certificate authority of the server. With mutual TLS, the client also has a key store, and the server a trust store with the certificate authority of the client.</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="330" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">Key store: who I am. Trust store: whom I believe.</text>
+
+  <g filter="url(#shadow)"><rect x="24" y="56" width="290" height="252" rx="8" fill="#ffffff" stroke="#c7c7c7"/></g>
+  <text x="42" y="82" font-size="14" font-weight="600" fill="#151515">Client</text>
+  <g filter="url(#shadow)"><rect x="566" y="56" width="290" height="252" rx="8" fill="#ffffff" stroke="#c7c7c7"/></g>
+  <text x="584" y="82" font-size="14" font-weight="600" fill="#151515">Server</text>
+  <rect x="42" y="100" width="254" height="66" rx="6" fill="#f0ab00"/>
+  <text x="56" y="127" font-size="13" font-weight="600" fill="#151515">Trust store</text>
+  <text x="56" y="147" font-size="12" fill="#151515">the CA of the server</text>
+  <rect x="584" y="100" width="254" height="66" rx="6" fill="#0066cc"/>
+  <text x="598" y="127" font-size="13" font-weight="600" fill="#ffffff">Key store</text>
+  <text x="598" y="147" font-size="12" fill="#ffffff">my certificate and private key</text>
+  <rect x="42" y="220" width="254" height="66" rx="6" fill="#ffffff" stroke="#0066cc" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="56" y="247" font-size="13" font-weight="600" fill="#151515">Key store</text>
+  <text x="56" y="267" font-size="12" fill="#151515">my certificate and private key</text>
+  <rect x="584" y="220" width="254" height="66" rx="6" fill="#ffffff" stroke="#f0ab00" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="598" y="247" font-size="13" font-weight="600" fill="#151515">Trust store</text>
+  <text x="598" y="267" font-size="12" fill="#151515">the CA of the clients</text>
+  <line x1="582" y1="133" x2="300" y2="133" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="440" y="122" font-size="12" fill="#151515" text-anchor="middle">certificate of the server</text>
+  <text x="440" y="152" font-size="11" fill="#6a6e73" text-anchor="middle">always</text>
+  <line x1="298" y1="253" x2="580" y2="253" stroke="#8a8d90" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="440" y="242" font-size="12" fill="#151515" text-anchor="middle">certificate of the client</text>
+  <text x="440" y="272" font-size="11" fill="#6a6e73" text-anchor="middle">only with mutual TLS</text>
+</svg>

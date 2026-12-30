@@ -87,6 +87,20 @@ the same key. Keep the primary key on `processorName` and `messageId` when you c
 * `KafkaIdempotentRepository` is eventually consistent. Two applications can both accept the same key before they see
 each other's add, see xref:ROOT:kafka-component.adoc[Kafka].
 
+[summary="With eager=true and a persistent repository, a key added before a crash stays, and the redelivered message is skipped; same transaction, eager=false or JdbcOrphanLockAwareIdempotentRepository",summary-hash=c1ea9837]
+=== When the application crashes
+
+With the default `eager=true`, the key is added before the message is processed. When the application crashes in between, a
+repository that survives a restart, such as a file or a database, still has the key. If the source delivers the message
+again, it is then skipped as a duplicate, although it was never processed. To avoid that:
+
+* add the key in the same database transaction as the work, with a `JdbcMessageIdRepository` in a `transacted` route, or
+* set `eager=false`, which adds the key when the message is done. A crash just before that repeats the message, and two
+messages with the same key that are in progress at the same time are both processed, or
+* use the `JdbcOrphanLockAwareIdempotentRepository`, see xref:ROOT:sql-component.adoc[SQL].
+
+See xref:manual::delivery-guarantees.adoc[Delivery Guarantees] for an example with a queue, a database and Kafka.
+
 [summary="remove(key) and clear(); remove the key as last step to reject only in-progress duplicates; JMX DuplicateMessageCount, resetDuplicateMessageCount",summary-hash=8404968d]
 === Managing the repository
 

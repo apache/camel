@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="410" viewBox="0 0 880 410" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The states of a circuit breaker with the Resilience4j options that move it between them: closed opens when too many calls fail, open becomes half open after a wait, and half open closes when the trial calls work or opens again when they fail</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6a6e73"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="410" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">Circuit breaker states</text>
+
+  <!-- closed -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="72" width="240" height="112" rx="8" fill="#ffffff" stroke="#3e8635" stroke-width="1.5"/>
+  </g>
+  <path d="M 24 104 V 80 A 8 8 0 0 1 32 72 H 256 A 8 8 0 0 1 264 80 V 104 Z" fill="#3e8635"/>
+  <text x="40" y="93" font-size="14" font-weight="600" fill="#ffffff">Closed</text>
+  <text x="40" y="128" font-size="12" fill="#151515">Every message calls the service.</text>
+  <text x="40" y="148" font-size="12" fill="#151515">A failed call runs the fallback,</text>
+  <text x="40" y="164" font-size="12" fill="#151515">and is counted.</text>
+
+  <!-- open -->
+  <g filter="url(#shadow)">
+    <rect x="616" y="72" width="240" height="112" rx="8" fill="#ffffff" stroke="#c9190b" stroke-width="1.5"/>
+  </g>
+  <path d="M 616 104 V 80 A 8 8 0 0 1 624 72 H 848 A 8 8 0 0 1 856 80 V 104 Z" fill="#c9190b"/>
+  <text x="632" y="93" font-size="14" font-weight="600" fill="#ffffff">Open</text>
+  <text x="632" y="128" font-size="12" fill="#151515">No message calls the service.</text>
+  <text x="632" y="148" font-size="12" fill="#151515">Every message runs the fallback</text>
+  <text x="632" y="164" font-size="12" fill="#151515">at once.</text>
+
+  <!-- half open -->
+  <g filter="url(#shadow)">
+    <rect x="320" y="272" width="240" height="112" rx="8" fill="#ffffff" stroke="#f0ab00" stroke-width="1.5"/>
+  </g>
+  <path d="M 320 304 V 280 A 8 8 0 0 1 328 272 H 552 A 8 8 0 0 1 560 280 V 304 Z" fill="#f0ab00"/>
+  <text x="336" y="293" font-size="14" font-weight="600" fill="#151515">Half open</text>
+  <text x="336" y="328" font-size="12" fill="#151515">A few messages call the service,</text>
+  <text x="336" y="344" font-size="12" fill="#151515">as a trial. The others run the</text>
+  <text x="336" y="360" font-size="12" fill="#151515">fallback.</text>
+
+  <!-- closed to open -->
+  <line x1="264" y1="128" x2="612" y2="128" stroke="#6a6e73" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="440" y="94" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Too many calls fail or are slow</text>
+  <text x="440" y="114" font-size="11" fill="#6a6e73" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">failureRateThreshold (50%)</text>
+  <text x="440" y="148" font-size="11" fill="#6a6e73" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">slidingWindowSize (100 calls)</text>
+  <text x="440" y="166" font-size="11" fill="#6a6e73" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">minimumNumberOfCalls (100)</text>
+
+  <!-- open to half open, and back -->
+  <path d="M 780 184 V 348 H 564" fill="none" stroke="#6a6e73" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="586" y="370" font-size="12" font-weight="600" fill="#151515">After a while</text>
+  <text x="586" y="388" font-size="11" fill="#6a6e73" font-family="'Red Hat Mono', Menlo, monospace">waitDurationInOpenState (60s)</text>
+  <path d="M 520 272 V 236 H 680 V 188" fill="none" stroke="#6a6e73" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="600" y="228" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Trial calls fail</text>
+
+  <!-- half open to closed -->
+  <path d="M 360 272 V 236 H 144 V 188" fill="none" stroke="#6a6e73" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="252" y="228" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Trial calls work</text>
+  <text x="24" y="320" font-size="12" font-weight="600" fill="#151515">Number of trial calls</text>
+  <text x="24" y="338" font-size="11" fill="#6a6e73" font-family="'Red Hat Mono', Menlo, monospace">permittedNumberOfCallsIn</text>
+  <text x="24" y="354" font-size="11" fill="#6a6e73" font-family="'Red Hat Mono', Menlo, monospace">HalfOpenState (10)</text>
+</svg>

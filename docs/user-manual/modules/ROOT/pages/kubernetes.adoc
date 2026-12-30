@@ -365,9 +365,11 @@ When the leader stops, another pod takes over in a few seconds. If the node of t
 | The `preStop` line is missing.
 |===
 
-[summary="Links: Camel CLI Kubernetes plugin, health checks, observability, security policy, clustering",summary-hash=70d829e3]
+[summary="Links: Camel CLI Kubernetes plugin, health checks, observability, security policy, clustering",summary-hash=d6984b54]
 == More
 
+* xref:production.adoc[Going to Production], for what to decide on any platform
+* xref:delivery-guarantees.adoc[Delivery Guarantees], for what happens to a message when a pod is killed
 * xref:health-check.adoc[Health Checks] and xref:observability.adoc[Observability]
 * xref:security.adoc#_configuration_security_using_vaults[Secrets from Kubernetes and from vaults]
 * xref:security-policy.adoc[Security Policy Enforcement], with the production profile
