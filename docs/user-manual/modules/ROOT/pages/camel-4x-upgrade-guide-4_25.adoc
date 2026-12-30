@@ -2088,8 +2088,13 @@ The `copyObject` producer operation of `camel-aws2-s3` now applies the `CamelAws
 Because the `aws2-s3` consumer and the `getObject` and `headObject` operations set `CamelAwsS3Metadata` and
 `CamelAwsS3StorageClass` on the message, routes that consume or fetch an object and then run `copyObject` on the same
 exchange will now apply those headers to the copied object (and send `MetadataDirective.REPLACE` when
-`CamelAwsS3Metadata` is non-empty). Remove those headers before `copyObject` if you want S3 to keep its default
-server-side copy behavior.
+`CamelAwsS3Metadata` is non-empty). With `MetadataDirective.REPLACE`, S3 replaces system metadata (`Content-Type`,
+`Cache-Control`, `Content-Disposition`, and `Content-Encoding`) as well as user metadata; `copyObject` forwards
+`CamelAwsS3ContentType`, `CamelAwsS3ContentControl`, `CamelAwsS3ContentDisposition`, and `CamelAwsS3ContentEncoding`
+when set, otherwise S3 defaults `Content-Type` to `binary/octet-stream` and clears the other system headers. For
+example, a restored `GLACIER` object reports `CamelAwsS3StorageClass=GLACIER`, so a restore-then-copy route will now
+archive the copy again instead of creating a `STANDARD` copy unless `CamelAwsS3StorageClass` is removed or overridden.
+Remove those headers before `copyObject` if you want S3 to keep its default server-side copy behavior.
 
 In addition, `CamelAwsS3CannedAcl` now accepts S3 canned ACL values such as `public-read` as well as `ObjectCannedACL`
 enum names such as `PUBLIC_READ`, and fails with the list of allowed values when an unknown value is given.

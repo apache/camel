@@ -155,6 +155,48 @@ class AWS2S3ProducerCopyObjectHeadersTest {
     }
 
     @Test
+    void copyObjectForwardsSystemMetadataHeadersWhenReplacingMetadata() throws Exception {
+        when(configuration.getOperation()).thenReturn(AWS2S3Operations.copyObject);
+
+        Exchange exchange = copyExchange();
+        exchange.getIn().setHeader(AWS2S3Constants.METADATA, Map.of("k1", "v1"));
+        exchange.getIn().setHeader(AWS2S3Constants.CONTENT_TYPE, "application/json");
+        exchange.getIn().setHeader(AWS2S3Constants.CACHE_CONTROL, "max-age=3600");
+        exchange.getIn().setHeader(AWS2S3Constants.CONTENT_DISPOSITION, "attachment; filename=\"a.json\"");
+        exchange.getIn().setHeader(AWS2S3Constants.CONTENT_ENCODING, "gzip");
+
+        producer.process(exchange);
+
+        ArgumentCaptor<CopyObjectRequest> captor = ArgumentCaptor.forClass(CopyObjectRequest.class);
+        verify(s3Client).copyObject(captor.capture());
+        CopyObjectRequest request = captor.getValue();
+        assertEquals(Map.of("k1", "v1"), request.metadata());
+        assertEquals(MetadataDirective.REPLACE, request.metadataDirective());
+        assertEquals("application/json", request.contentType());
+        assertEquals("max-age=3600", request.cacheControl());
+        assertEquals("attachment; filename=\"a.json\"", request.contentDisposition());
+        assertEquals("gzip", request.contentEncoding());
+    }
+
+    @Test
+    void copyObjectDoesNotSetSystemMetadataHeadersWhenMetadataIsAbsent() throws Exception {
+        when(configuration.getOperation()).thenReturn(AWS2S3Operations.copyObject);
+
+        Exchange exchange = copyExchange();
+        exchange.getIn().setHeader(AWS2S3Constants.CONTENT_TYPE, "application/json");
+        exchange.getIn().setHeader(AWS2S3Constants.CACHE_CONTROL, "no-cache");
+
+        producer.process(exchange);
+
+        ArgumentCaptor<CopyObjectRequest> captor = ArgumentCaptor.forClass(CopyObjectRequest.class);
+        verify(s3Client).copyObject(captor.capture());
+        CopyObjectRequest request = captor.getValue();
+        assertNull(request.metadataDirective());
+        assertNull(request.contentType());
+        assertNull(request.cacheControl());
+    }
+
+    @Test
     void putObjectAndPutObjectAclAcceptWireCannedAclValue() throws Exception {
         Exchange putWire = new DefaultExchange(camelContext);
         putWire.getIn().setHeader(AWS2S3Constants.KEY, "file.txt");

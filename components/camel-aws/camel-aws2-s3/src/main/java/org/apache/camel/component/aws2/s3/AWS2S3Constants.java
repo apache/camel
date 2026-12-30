@@ -338,14 +338,18 @@ public interface AWS2S3Constants {
     String DOWNLOAD_LINK_SIGNED_PAYLOAD = "CamelAwsS3DownloadLinkSignedPayload";
     /**
      * The user-defined metadata of the object (the x-amz-meta-* headers), as a map. An upload stores it with the object
-     * (not in streaming upload mode), copyObject applies it with MetadataDirective.REPLACE when non-empty, and the
-     * consumer and the getObject operation set it. More details about metadata
+     * (not in streaming upload mode), copyObject applies it with MetadataDirective.REPLACE when non-empty (which
+     * replaces system metadata too, forwarding CamelAwsS3ContentType, CamelAwsS3ContentControl,
+     * CamelAwsS3ContentDisposition and CamelAwsS3ContentEncoding when set), and the consumer and the getObject
+     * operation set it. More details about metadata
      * https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingMetadata.html[here].
      */
     @Metadata(description = """
             The user-defined metadata of the object (the x-amz-meta-* headers), as a map. An upload stores it with the
             object (not in streaming upload mode), copyObject applies it with MetadataDirective.REPLACE when
-            non-empty, and the consumer and the getObject operation set it. More details about metadata
+            non-empty (which replaces system metadata too, forwarding CamelAwsS3ContentType, CamelAwsS3ContentControl,
+            CamelAwsS3ContentDisposition and CamelAwsS3ContentEncoding when set), and the consumer and the getObject
+            operation set it. More details about metadata
             https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingMetadata.html[here].""",
               javaType = "Map<String, String>")
     String METADATA = "CamelAwsS3Metadata";

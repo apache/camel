@@ -840,6 +840,22 @@ public class AWS2S3Producer extends DefaultProducer {
             if (!objectMetadata.isEmpty()) {
                 copyObjectRequest.metadata(objectMetadata);
                 copyObjectRequest.metadataDirective(MetadataDirective.REPLACE);
+                String contentType = exchange.getIn().getHeader(AWS2S3Constants.CONTENT_TYPE, String.class);
+                if (ObjectHelper.isNotEmpty(contentType)) {
+                    copyObjectRequest.contentType(contentType);
+                }
+                String cacheControl = exchange.getIn().getHeader(AWS2S3Constants.CACHE_CONTROL, String.class);
+                if (ObjectHelper.isNotEmpty(cacheControl)) {
+                    copyObjectRequest.cacheControl(cacheControl);
+                }
+                String contentDisposition = exchange.getIn().getHeader(AWS2S3Constants.CONTENT_DISPOSITION, String.class);
+                if (ObjectHelper.isNotEmpty(contentDisposition)) {
+                    copyObjectRequest.contentDisposition(contentDisposition);
+                }
+                String contentEncoding = exchange.getIn().getHeader(AWS2S3Constants.CONTENT_ENCODING, String.class);
+                if (ObjectHelper.isNotEmpty(contentEncoding)) {
+                    copyObjectRequest.contentEncoding(contentEncoding);
+                }
             }
 
             if (getConfiguration().isUseAwsKMS()) {
