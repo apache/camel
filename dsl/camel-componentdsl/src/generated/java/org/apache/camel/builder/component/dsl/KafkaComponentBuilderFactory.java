@@ -2332,6 +2332,38 @@ public interface KafkaComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * Path to the Kerberos keytab file used when saslAuthType is set to
+         * KERBEROS.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * &#64;param kerberosKeytab the value to set
+         * &#64;return the dsl builder
+         */
+        default KafkaComponentBuilder kerberosKeytab(java.lang.String kerberosKeytab) {
+            doSetProperty("kerberosKeytab", kerberosKeytab);
+            return this;
+        }
+    
+        /**
+         * Kerberos principal used when saslAuthType is set to KERBEROS.
+         * Optional when using an external JAAS configuration.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * &#64;param kerberosPrincipal the value to set
+         * &#64;return the dsl builder
+         */
+        default KafkaComponentBuilder kerberosPrincipal(java.lang.String kerberosPrincipal) {
+            doSetProperty("kerberosPrincipal", kerberosPrincipal);
+            return this;
+        }
+    
         
         /**
          * A list of rules for mapping from principal names to short names
@@ -3099,6 +3131,8 @@ public interface KafkaComponentBuilderFactory {
             case "kerberosBeforeReloginMinTime": getOrCreateConfiguration((KafkaComponent) component).setKerberosBeforeReloginMinTime((java.lang.Integer) value); return true;
             case "kerberosConfigLocation": getOrCreateConfiguration((KafkaComponent) component).setKerberosConfigLocation((java.lang.String) value); return true;
             case "kerberosInitCmd": getOrCreateConfiguration((KafkaComponent) component).setKerberosInitCmd((java.lang.String) value); return true;
+            case "kerberosKeytab": getOrCreateConfiguration((KafkaComponent) component).setKerberosKeytab((java.lang.String) value); return true;
+            case "kerberosPrincipal": getOrCreateConfiguration((KafkaComponent) component).setKerberosPrincipal((java.lang.String) value); return true;
             case "kerberosPrincipalToLocalRules": getOrCreateConfiguration((KafkaComponent) component).setKerberosPrincipalToLocalRules((java.lang.String) value); return true;
             case "kerberosRenewJitter": getOrCreateConfiguration((KafkaComponent) component).setKerberosRenewJitter((java.lang.Double) value); return true;
             case "kerberosRenewWindowFactor": getOrCreateConfiguration((KafkaComponent) component).setKerberosRenewWindowFactor((java.lang.Double) value); return true;

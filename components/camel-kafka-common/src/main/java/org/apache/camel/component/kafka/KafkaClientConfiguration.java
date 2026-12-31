@@ -255,6 +255,12 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
               description = "The Kerberos principal name that Kafka runs as. This can be defined either in Kafka's JAAS "
                             + "config or in Kafka's config.")
     private String saslKerberosServiceName;
+    @UriParam(label = "common,security",
+              description = "Kerberos principal used when saslAuthType is set to KERBEROS. Optional when using an external JAAS configuration.")
+    private String kerberosPrincipal;
+    @UriParam(label = "common,security",
+              description = "Path to the Kerberos keytab file used when saslAuthType is set to KERBEROS.")
+    private String kerberosKeytab;
     // security.protocol
     @UriParam(label = "common,security", defaultValue = CommonClientConfigs.DEFAULT_SECURITY_PROTOCOL,
               description = "Protocol used to communicate with brokers. SASL_PLAINTEXT, PLAINTEXT, SASL_SSL and SSL are "
@@ -440,8 +446,7 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
                     configurer.withOAuthScope(oauthScope);
                 }
             } else if (saslAuthType.requiresKerberos()) {
-                // For Kerberos, we still use the existing kerberos properties
-                // The saslAuthType just helps set the mechanism and protocol
+                configurer.withKerberos(kerberosPrincipal, kerberosKeytab);
             }
 
             // For SASL types, the configurer defaults to useSsl=true (SASL_SSL).
@@ -1209,6 +1214,32 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
      */
     public void setSaslKerberosServiceName(String saslKerberosServiceName) {
         this.saslKerberosServiceName = saslKerberosServiceName;
+    }
+
+    public String getKerberosPrincipal() {
+        return kerberosPrincipal;
+    }
+
+    /**
+     * Kerberos principal used when saslAuthType is set to KERBEROS. Optional when using an external JAAS configuration.
+     *
+     * @param kerberosPrincipal the Kerberos principal
+     */
+    public void setKerberosPrincipal(String kerberosPrincipal) {
+        this.kerberosPrincipal = kerberosPrincipal;
+    }
+
+    public String getKerberosKeytab() {
+        return kerberosKeytab;
+    }
+
+    /**
+     * Path to the Kerberos keytab file used when saslAuthType is set to KERBEROS.
+     *
+     * @param kerberosKeytab the keytab file path
+     */
+    public void setKerberosKeytab(String kerberosKeytab) {
+        this.kerberosKeytab = kerberosKeytab;
     }
 
     public String getSaslMechanism() {
