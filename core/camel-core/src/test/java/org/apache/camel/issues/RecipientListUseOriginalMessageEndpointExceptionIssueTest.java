@@ -39,7 +39,7 @@ public class RecipientListUseOriginalMessageEndpointExceptionIssueTest extends C
 
     @Test
     public void testRecipientListUseOriginalMessageIssue() throws Exception {
-        template.sendBodyAndHeader(fileUri("inbox"), "A",
+        template.sendBodyAndHeader(atomicFileUri("inbox"), "A",
                 Exchange.FILE_NAME, "hello.txt");
 
         assertMockEndpointsSatisfied();

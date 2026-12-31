@@ -231,7 +231,7 @@ from("file://inbox/order").setHeader("CamelJmsMessageType", JmsMessageType.Text)
 The possible values are defined in the `enum` class,
 `org.apache.camel.jms.JmsMessageType`.
 
-[summary="Header key rules for JMSX, JMS_ vendor and JMS keys; _DOT_ and _HYPHEN_ replacement, jmsKeyFormatStrategy; allowed value types, dropped headers",summary-hash=98bf998e]
+[summary="Header key rules for JMSX, JMS_ vendor and JMS keys; _DOT_ and _HYPHEN_ replacement, jmsKeyFormatStrategy; allowed value types, dropped headers",summary-hash=b8ee6ffe]
 == Message format when sending
 
 The exchange sent over the JMS wire must conform to the
@@ -251,9 +251,9 @@ JMS headers: Camel sets the ones it supports on the message and drops the others
 identifiers (do not use dots in the key name).
 * Camel replaces dots & hyphens and the reverse when consuming JMS
 messages: +
- `.` is replaced by `_DOT_` and the reverse replacement when Camel
+ `.` is replaced by `+_DOT_+` and the reverse replacement when Camel
 consumes the message. +
- `-` is replaced by `_HYPHEN_` and the reverse replacement when Camel
+ `-` is replaced by `+_HYPHEN_+` and the reverse replacement when Camel
 consumes the message.
 * See also the option `jmsKeyFormatStrategy`, which allows use of your
 own custom strategy for formatting keys.

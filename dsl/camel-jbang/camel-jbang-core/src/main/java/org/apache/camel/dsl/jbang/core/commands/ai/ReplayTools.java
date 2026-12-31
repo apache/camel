@@ -17,6 +17,7 @@
 package org.apache.camel.dsl.jbang.core.commands.ai;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -257,6 +258,10 @@ final class ReplayTools {
         int timeout = ToolLimits.limit("timeout", args.get("timeout"), DEFAULT_TIMEOUT);
         CamelProcess process = process(ctx);
         Path path = folder(directory(ctx, args, process), folder);
+        if (!Files.isDirectory(path)) {
+            throw new ToolExecutionException(
+                    "There is no recording in " + path + ": record messages of the route with record_messages first");
+        }
         try {
             MessageReplay.Options options = new MessageReplay.Options(
                     route, path, MessageReplay.ignore(args.get("ignore")), false, timeout, args.get("delay"));
@@ -315,7 +320,7 @@ final class ReplayTools {
 
     /** The names of the messages that a text such as 003 or 001,021-040 names; all of them without a text. */
     static List<String> select(List<String> names, String text) {
-        if (text == null || text.isBlank()) {
+        if (text == null || text.isBlank() || "all".equalsIgnoreCase(text.strip())) {
             return names;
         }
         Set<String> selected = new LinkedHashSet<>();

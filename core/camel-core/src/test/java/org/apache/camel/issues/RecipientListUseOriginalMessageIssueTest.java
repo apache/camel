@@ -34,7 +34,7 @@ public class RecipientListUseOriginalMessageIssueTest extends ContextTestSupport
     public void testRecipientListUseOriginalMessageIssue() throws Exception {
         getMockEndpoint("mock:error").expectedMinimumMessageCount(1);
 
-        template.sendBodyAndHeader(fileUri("inbox"), "A", Exchange.FILE_NAME,
+        template.sendBodyAndHeader(atomicFileUri("inbox"), "A", Exchange.FILE_NAME,
                 "hello.txt");
 
         assertMockEndpointsSatisfied();

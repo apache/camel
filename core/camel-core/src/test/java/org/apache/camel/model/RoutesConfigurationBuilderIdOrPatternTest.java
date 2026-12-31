@@ -20,6 +20,8 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.RouteConfigurationsBuilder;
@@ -27,17 +29,55 @@ import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.builder.RouteConfigurationBuilder;
 import org.apache.camel.support.OrderedComparator;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class RoutesConfigurationBuilderIdOrPatternTest extends ContextTestSupport {
 
+    // unique per test class instance, so the warnings of other tests running at the same time are not counted
+    private final String routeId = "route-config-warn-" + UUID.randomUUID();
+    private final List<String> warnings = new CopyOnWriteArrayList<>();
+    private AbstractAppender appender;
+
     @Override
     public boolean isUseRouteBuilder() {
         return false;
+    }
+
+    @BeforeEach
+    public void addAppender() {
+        appender = new AbstractAppender(
+                "route-config-warnings-" + UUID.randomUUID(), null, null, true, Property.EMPTY_ARRAY) {
+            @Override
+            public void append(LogEvent event) {
+                String message = event.getMessage().getFormattedMessage();
+                if (event.getLevel() == Level.WARN && message.contains(routeId)) {
+                    warnings.add(message);
+                }
+            }
+        };
+        appender.start();
+        LoggerContext logging = (LoggerContext) LogManager.getContext(false);
+        logging.getConfiguration().getRootLogger().addAppender(appender, Level.WARN, null);
+    }
+
+    @AfterEach
+    public void removeAppender() {
+        LoggerContext logging = (LoggerContext) LogManager.getContext(false);
+        logging.getConfiguration().getRootLogger().removeAppender(appender.getName());
+        appender.stop();
     }
 
     @Test
@@ -270,5 +310,98 @@ public class RoutesConfigurationBuilderIdOrPatternTest extends ContextTestSuppor
         template.sendBody("direct:start", "Hello World");
 
         assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testRouteConfigurationIdThatMatchesNothingIsWarned() throws Exception {
+        context.addRoutesConfigurations(new RouteConfigurationBuilder() {
+            @Override
+            public void configuration() {
+                routeConfiguration().onException(Exception.class).handled(true).log("default");
+                routeConfiguration("retryError").onException(Exception.class).maximumRedeliveries(5);
+            }
+        });
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                // a typo: the route gets no route configuration, also not the default one
+                from("direct:start").routeId(routeId).routeConfigurationId("retryErrors")
+                        .to("mock:result");
+            }
+        });
+        context.start();
+
+        assertThat(warnings).singleElement().asString()
+                .contains("retryErrors")
+                .contains("does not match any route configuration");
+        assertThat(context.getRoute(routeId).getConfigurationId()).isNull();
+    }
+
+    @Test
+    public void testEachRouteConfigurationIdThatMatchesNothingIsWarned() throws Exception {
+        context.addRoutesConfigurations(new RouteConfigurationBuilder() {
+            @Override
+            public void configuration() {
+                routeConfiguration("known").onCompletion().to("mock:known");
+            }
+        });
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start").routeId(routeId).routeConfigurationId("known,missing*,alsoMissing")
+                        .to("mock:result");
+            }
+        });
+        context.start();
+
+        // one warning for each id or pattern that matches nothing, none for the one that matches
+        assertThat(warnings).hasSize(2);
+        assertThat(warnings.get(0)).contains("missing*");
+        assertThat(warnings.get(1)).contains("alsoMissing");
+        assertThat(context.getRoute(routeId).getConfigurationId()).isEqualTo("known");
+    }
+
+    @Test
+    public void testRouteConfigurationIdThatMatchesIsNotWarned() throws Exception {
+        context.addRoutesConfigurations(new RouteConfigurationBuilder() {
+            @Override
+            public void configuration() {
+                routeConfiguration().onCompletion().to("mock:default");
+                routeConfiguration("retryError").onCompletion().to("mock:retry");
+            }
+        });
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start").routeId(routeId).routeConfigurationId("retry*")
+                        .to("mock:result");
+                // no routeConfigurationId: the default configuration applies, and its absence is not warned either
+                from("direct:other").routeId(routeId + "-other")
+                        .to("mock:result");
+            }
+        });
+        context.start();
+
+        assertThat(warnings).isEmpty();
+        assertThat(context.getRoute(routeId).getConfigurationId()).isEqualTo("retryError");
+        assertThat(context.getRoute(routeId + "-other").getConfigurationId()).isEqualTo("<default>");
+    }
+
+    @Test
+    public void testRouteConfigurationIdWithNoRouteConfigurationsRegisteredIsWarned() throws Exception {
+        // no route configurations are registered at all
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start").routeId(routeId).routeConfigurationId("retryErrors")
+                        .to("mock:result");
+            }
+        });
+        context.start();
+
+        assertThat(warnings).singleElement().asString()
+                .contains("retryErrors")
+                .contains("does not match any route configuration");
+        assertThat(context.getRoute(routeId).getConfigurationId()).isNull();
     }
 }

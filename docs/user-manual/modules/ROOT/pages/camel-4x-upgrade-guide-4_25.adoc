@@ -219,6 +219,19 @@ A tool that compares or reads the dumps may have to be updated.
 `org.apache.camel.model.Model` has the new methods `getRestConfigurationDefinitions` and
 `addRestConfigurationDefinition`, which a custom implementation of `Model` must have.
 
+=== camel-core - a routeConfigurationId that matches no route configuration is warned about
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When a route selects a route configuration with `routeConfigurationId`, and an id or pattern of it matches no route
+configuration, Camel now logs a WARN at startup for each such id or pattern, naming the route and the id. Before,
+nothing was logged: the route started without any route configuration, also without the default one, so a typo in
+the id was only seen when the first message failed without the expected error handling. The route still starts, as
+the configuration can be optional, or have a precondition that is not met. A route without a `routeConfigurationId`
+is not warned about, also when there is no default route configuration. In XML, each id of a comma separated
+`routeConfigurationId` is now trimmed, as it already was in Java, so `routeConfigurationId="first, second"` now
+selects both configurations; before, the second id did not match because of the leading space.
+
 === camel-core - adviceWith no longer merges the route configurations into the route a second time
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -309,25 +322,27 @@ another route. Now this is rejected with `Duplicate id detected`, as for the oth
 [.upgrade-impact-breaking]#Breaking#
 
 `enrich` and `enrichWith` now resolve an Endpoint DSL builder as `toD` does. `saga`, and a `wireTap` that resolves its
-endpoint once, now resolve it as `to` does. For them, these are the main changes:
+endpoint once, now resolve it as `to` does. So an object-valued option can now take effect, such as the queue in
+`seda("orders").advanced().queue(myQueue)`, and the builder binds the object to the registry. An option that a method of
+the builder sets to `{{?key}}`, an optional placeholder, can now take effect too. Before, these EIPs left out both kinds
+of option, and the endpoint uri had a `hash` parameter in place of the object. A value from a property placeholder in an
+option, such as `a+b`, can now reach the endpoint as it is. Before, it could arrive as `a b`. Write `a b` in the
+property if the endpoint must still get `a b`.
 
-* The builder binds an object-valued option to the registry under a name, and its uri refers to that name. An example is
-  the queue in `seda("orders").advanced().queue(myQueue)`. Before, these EIPs left out such an option, and that uri had
-  a `hash` parameter instead.
-* An option that a method of the builder sets to `{{?key}}`, an optional placeholder, can now take effect. Before, these
-  EIPs left out such an option.
-* The builder can now resolve the property placeholders in the values of its options itself. So a property value such as
-  `a+b` or `a%20b` can reach the endpoint as it is. Before, it could arrive as `a b`.
-* `enrich`, `enrichWith`, `pollEnrich` and `pollEnrichWith` now read the builder when Camel creates their processor.
-  Before, they read it in the DSL method, so a later change of the same builder object did not count.
+A route can now fail where these EIPs left out an option before. To leave out such an option as before, use a builder
+without it for these EIPs. `enrich`, `pollEnrich` and `toD` can now fail for each message when a file endpoint has
+`fileName("{{?key}}")` and the property has a value (CAMEL-28992).
 
-A route can now fail where these EIPs left out an option before. `enrich` can fail for each message when a file
-endpoint has `fileName("{{?key}}")` and the property has a value. `toD` with such a builder can fail in the same way
-(CAMEL-28992).
+`enrich`, `enrichWith`, `pollEnrich` and `pollEnrichWith` now read the builder again when Camel creates their processor.
+Before, they read it only in the DSL method. So do not change a builder after you pass it to one of them.
 
-To leave out such an option as before, use a builder without it for these EIPs. For the third point, write `a b` into
-the property when the endpoint must still get `a b`. For the fourth point, do not change a builder after you pass it to
-`enrich`, `enrichWith`, `pollEnrich` or `pollEnrichWith`.
+=== camel-core - Failover load balancer in round robin mode waits before it calls all endpoints again
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `roundRobin` and no `maximumFailoverAttempts` (or `-1`), the Failover load balancer never gives up. When all endpoints have failed for a message, it now waits one second before it starts again with the first one. Before, it started again at once, and called the endpoints as fast as it could. The message waits without a thread, except in a transaction.
+
+The new option `roundRobinDelay` changes the delay, and `0` turns it off. With `maximumFailoverAttempts`, there is no delay, unless you set the option.
 
 === camel-core - global route configurations are replaced and removed
 
@@ -402,6 +417,17 @@ The other changes are to routes that failed before and still fail, with a messag
   (`Only one input is allowed per route`) have a new text.
 
 A test or a log alert that checks the old messages or the exception type can need an update.
+
+=== camel-core - logMask masks JSON and XML anywhere in the text
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `logMask` turned on, the values of JSON fields such as `password` and of XML elements such as `<password>` were masked only when the text started with the JSON or XML. A log line such as `+Order {"password": "secret"}+` showed the value.
+They are masked anywhere in the text now, and so are `key=value` pairs inside of JSON.
+
+So some log lines can have more masked values than before. There is nothing to change, unless a tool of yours reads these values from the log.
+
+A `MaskingFormatter` of your own that extends `DefaultMaskingFormatter` with other patterns: a pattern is used only when the text has the characters of its format, which are `</` for XML, a double quote for JSON and `=` for `key=value`.
 
 === camel-core - java() of the bean factory DSL uses the java language
 
@@ -765,6 +791,15 @@ The option `camel.main.tracingPattern`, and `setTracingPattern` of the `CamelCon
 were logged. Now only those that match the pattern are logged, as the documentation says. The lines for the start and the end of a
 route are only logged when the pattern matches the id of the route, also when the pattern is set on the `Tracer` or in JMX.
 
+=== camel-core - Throttle EIP: a correlation expression that gives no value fails with a message
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With a `correlationExpression` on the Throttle EIP, a message for which the expression gives no value (such as a message
+without the header that the expression reads) failed with a `NullPointerException` without a message, in both throttling
+modes. It now fails with a `RuntimeExchangeException` that says `The correlationExpression was evaluated as null`, as a
+limit expression that gives no value already did. A correlation value of an empty string is still a group of its own.
+
 === camel-health - unhealthyOnRestarting=false and unhealthyOnExhausted=false keep the route and consumer checks UP
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -833,6 +868,19 @@ of the previous one can now keep running, where it could stop before: for exampl
 message every 5 seconds that takes 3.5 seconds. `durationMaxMessages` or `durationMaxSeconds` can stop Camel after a
 number of messages or after a time.
 
+=== camel-main - policies and strategies with @BindToRegistry are in use
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A `RoutePolicyFactory`, `InterceptStrategy`, `LifecycleStrategy`, `ModelLifecycleStrategy` or `EventNotifier` that was
+bound with `@BindToRegistry` or `camel.beans` was in the registry, but Camel Main and `camel run` did not use it, and
+nothing was logged about it (only an `EventNotifier` in a Java file of `camel run` was in use). Now they are all in use, as
+when they are bound with `main.bind` or in the `beans` of a YAML file. If you have such a bean that should not apply to all
+the routes, remove it from the registry. If you also add it in code, such as with `addRoutePolicyFactory`, make sure that it
+is the same instance, or remove one of the two.
+
+A bean with `@BindToRegistry(lazy = true)` is still not used this way.
+
 === camel-main - port options can be set with environment variables
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -841,6 +889,15 @@ The environment variables `CAMEL_SERVER_PORT`, `CAMEL_MANAGEMENT_PORT`, `CAMEL_R
 Main skipped every variable with a name that ends in `_PORT`. They now set `camel.server.port`, `camel.management.port`, `camel.rest.port` and
 `camel.vault.hashicorp.port`, and win over `application.properties`, like all others. The variables that Kubernetes adds for its services, such as
 `CAMEL_SERVER_PORT=tcp://10.0.0.11:8080`, are still skipped.
+
+=== camel-main - startup conditions bound with @BindToRegistry or camel.beans are now checked
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`StartupCondition` beans registered after Camel Main configures the `CamelContext` (for example with `@BindToRegistry` or
+`camel.beans.*`) were previously ignored because the early check marked startup conditions as done. They are now checked
+when the `CamelContext` starts, so an application with such a bean that does not pass waits up to `timeout` and then
+stops (or fails, depending on `onTimeout`).
 
 === camel-main - startupRecorder jfr fails the start without camel-jfr, and the dev profile honors tracingStandby=false
 
@@ -1137,6 +1194,34 @@ was only there for the Spring XML support. The Spring annotations for dependency
 `@Autowired`, ...) are still downloaded on demand. Routes or beans that use other Spring classes must add the
 dependency, such as `camel.jbang.dependencies=org.springframework:spring-context:<version>`.
 
+=== camel-xml-io-dsl, camel-yaml-dsl - transformers and validators in XML and YAML files are used
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `transformers` and `validators` of a YAML file, and of an XML file with `<transformers>` or `<validators>` as the root element, are now registered, and the routes use them. Before, they were read, or ignored, without a message, and a route with a matching `inputType` or `outputType` failed with `No Transformer found` or `No Validator found`.
+
+They can also be inside `<camel>`, after `<dataFormats>`:
+
+[source,xml]
+----
+<camel>
+  <transformers>
+    <endpointTransformer uri="direct:upper" fromType="raw" toType="shout"/>
+  </transformers>
+  <validators>
+    <predicateValidator type="shout">
+      <simple>${body} contains '!'</simple>
+    </predicateValidator>
+  </validators>
+  <!-- routes -->
+</camel>
+----
+
+If you have such definitions in your files, check them before you upgrade:
+
+* A validator can now reject messages, and a transformer changes them.
+* Camel does not start if a definition refers to a class, bean, or endpoint that does not exist.
+
 === camel-xml-jaxp - the SAX parser of XmlConverter refuses a DOCTYPE
 
 [.upgrade-impact-breaking]#Breaking#
@@ -1202,6 +1287,18 @@ The top-level `errorHandler` of a file is now also used before the one of a rout
 the one of a route configuration in some of the routes of the file, write the `errorHandler` on the other routes
 instead of at the top level.
 
+=== camel-yaml-dsl - map keys in brackets of bean properties are kept as written
+
+[.upgrade-impact-behavior]#Behavior change#
+
+In the properties of a bean and the parameters of a Kamelet in YAML, keys inside `[...]` are now passed as written
+instead of being converted from dash-case to camelCase. For example, `args[x-message-ttl]` used to bind as the key
+`xMessageTtl`, and now binds as `x-message-ttl`. Code that reads the camel-cased key from that map must be updated.
+The property name outside the brackets is still converted from dash-case to camelCase.
+
+A YAML list as a property value still fails, but the error now names the property and suggests `name[0]: value` or
+`name[key]: value` instead of only `Unsupported type: SEQUENCE`.
+
 === camel-yaml-dsl - the steps after an onException with no steps of its own stay in the route
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -1241,7 +1338,7 @@ of `camel-openapi-validator` (which a client gets with `Accept: application/json
 
 With `bindingMode` `auto` or `json_xml`, an `Accept` header that names only one of JSON and XML selected that format, even
 when `produces` named only the other one or, with `auto`, the service had no data format for it. A browser, which accepts XML and
-`*/*`, then got a 500, the `toString()` of the object, or XML with the `Content-Type` `application/json` from a service
+`+*/*+`, then got a 500, the `toString()` of the object, or XML with the `Content-Type` `application/json` from a service
 that answers JSON. The object is now written in the other format in these cases. A `Content-Type` of the selected format
 that the route sets, and a body that is already text, bytes or a stream, are kept.
 
@@ -1844,6 +1941,18 @@ A route that tests the `code` key of the body for an error needs `onException`, 
 handler that redelivers now sends such a request again. A test that mocks the client must return a body with the `Code`
 `OK` for a send that succeeds.
 
+=== camel-amqp - CamelAmqpContentType header maps AMQP content-type
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `camel-amqp` consumer now sets the `CamelAmqpContentType` header from the AMQP `content-type` property of each
+received message (regardless of `includeAmqpAnnotations`), and the producer sets the AMQP `content-type` property of
+the sent message from `CamelAmqpContentType` when sending a `BytesMessage` (an AMQP `data` section, such as a `byte[]`
+body or with `jmsMessageType=Bytes`). Previously, `CamelAmqpContentType` was dropped by the default `Camel*`/`camel*`
+out filter of `JmsHeaderFilterStrategy` and was never sent. A bridging route (`from("amqp:...") ... .to("amqp:...")`)
+now forwards the received `content-type` when sending a `BytesMessage`, even if the route changed the body. To opt out,
+remove the header with `removeHeader("CamelAmqpContentType")` before the producer.
+
 === camel-amqp - includeAmqpAnnotations with a plain JmsConfiguration
 
 [.upgrade-impact-breaking]#Breaking#
@@ -1974,6 +2083,18 @@ The default `delay` of the `aws-cloudtrail` consumer is now 5000 ms (5 seconds) 
 `LookupEvents` requests per second per account and Region, so one consumer polling every 500 ms used the whole quota,
 and CloudTrail makes events visible minutes after they happen anyway. Set `delay=500` on the endpoint to keep the old
 polling rate.
+
+=== camel-aws-cloudtrail, camel-couchdb, camel-jooq, camel-keycloak - the consumers set the batch properties
+
+[.upgrade-impact-behavior]#Behavior change#
+
+These consumers now set the `CamelBatchSize`, `CamelBatchIndex` and `CamelBatchComplete` exchange properties on each
+exchange of a poll, as the other batch consumers do. The batch of the `couchdb` consumer has only the changes that it
+routes, not the ones skipped by `updates=false` or `deletes=false`.
+
+An aggregator with `completionFromBatchConsumer` now completes its groups at the end of each poll of these consumers.
+Before, it only completed them by another completion, such as `completionTimeout` or `completionSize`. If the groups
+should still collect the exchanges of several polls, remove `completionFromBatchConsumer` from the aggregator.
 
 === camel-aws-parameter-store - the names in the CamelAwsParameterStoreNames header are trimmed
 
@@ -2760,7 +2881,7 @@ most of these cases. Generate it again for the new results. The new script needs
 [.upgrade-impact-breaking]#Breaking#
 
 DataSonnet read every number of more than 15 digits in a JSON document, also a decimal such as `51.50735091234567`, as a
-string with an internal marker, and wrote it in JSON as `"__LARGE_INT__51.50735091234567"`. Such a number is now written as
+string with an internal marker, and wrote it in JSON as `+"__LARGE_INT__51.50735091234567"+`. Such a number is now written as
 the number. A script that removed the marker itself can stop doing that.
 
 A number below 2^53 is an ordinary number that a script can calculate with. A larger number, such as the id
@@ -3248,6 +3369,26 @@ that goes above the working directory. The remote file producers (`ftp`, `ftps`,
 When the endpoint has a directory, an absolute name is relative to it, as before. To write files at absolute paths,
 put the directory in the endpoint uri and use a relative file name, or set `jailStartingDirectory=false` on the
 endpoint. The `smb` producer is not affected: without a path, it writes in the root directory of the share.
+
+=== camel-file - local work file handle is updated after rename
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When a `file` producer renames a local work file (from `CamelFileLocalWorkPath`) to its target and clears the header,
+it now updates the message body's `java.io.File` handle (a `File` body, `GenericFile.getBody()`, and/or
+`GenericFile.getFile()`) to the renamed target file. When `tempFileName` or `tempPrefix` is used, the handle is also
+updated after the temporary file is renamed to the final target.
+
+A plain route pipeline with a second `file` producer (or a later step that reads the body) no longer fails and no
+longer needs the `convertBodyTo(byte[].class)` workaround described in the Camel 4.24 entry
+"camel-mina-sftp - the local work file is deleted when the exchange is done".
+
+An exchange copy made before the rename (for example with `multicast`, `wireTap`, or `aggregate`) still has the
+`CamelFileLocalWorkPath` header, so a `file` producer in that copy fails. When the `CamelFileLocalWorkPath` header
+names a local work file that no longer exists, the `file` producer now throws a `GenericFileOperationFailedException`
+naming the missing file instead of falling back to streaming the body and failing to read the missing file. A route
+that replaces the body with another `File` while keeping the `CamelFileLocalWorkPath` header used to write that file,
+and now gets this exception; remove the header when setting the new body (`removeHeader(Exchange.FILE_LOCAL_WORK_PATH)`).
 
 === camel-file - readLock=fileLock deletes orphaned marker files on startup
 
@@ -5175,7 +5316,7 @@ appended, so a key such as `'A%2FB'` was sent as `'A/B'`.
 
 [.upgrade-impact-behavior]#Behavior change#
 
-A value of the `body`, `header.*`, `variable.*` or `exchangeProperty.*` options that is loaded from a resource
+A value of the `body`, `+header.*+`, `+variable.*+` or `+exchangeProperty.*+` options that is loaded from a resource
 (`file:`, `classpath:`, `http:` and so on) is now converted in the same way as a value written in the option: a whole
 number becomes an `Integer`, or a `Long` if it is too large for an `Integer`. Before, only `true` and `false` were
 converted (to a `Boolean`), and a number loaded from a resource stayed a `String`.
@@ -6125,6 +6266,36 @@ starts, the same error that was already raised when the endpoint was still activ
 queue was silently replaced with a fresh one,
 which caused the buffered messages to be discarded.
 
+=== camel-seda - failed multicast copies are reported to the consumer ExceptionHandler
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `multipleConsumers=true` (even with a single consumer), a multicast copy that still has an exception when the
+consumer finishes is now reported to that consumer's `ExceptionHandler`. The multicast has no aggregation strategy, so
+previously the original exchange never received the copy's exception and the consumer's `ExceptionHandler` was not
+called.
+
+This changes the runtime behavior in three cases:
+
+* `@Consume` and `noErrorHandler()` consumers now log a `WARN` where they were previously silent.
+* Routes using the default error handler now log a `WARN` with a stack trace after the `Failed delivery` `ERROR`,
+  matching the single-consumer path.
+* With `bridgeErrorHandler=true`, the failure is also bridged.
+
+Exceptions that are handled by an error handler (such as `onException().handled(true)` or a dead letter channel) are
+cleared from the exchange and are not reported. The single-consumer path is unchanged.
+
+=== camel-seda - idle consumers no longer delay the shutdown
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When Camel stops, the idle threads of a `seda` consumer now end at once. Before, each consumer waited up to its
+`pollTimeout` (1 second by default), one consumer after the other, so an application with many `seda` routes stopped
+slowly or reached the shutdown timeout.
+
+Messages that are on the queue when Camel stops are still processed. A message that is sent to the queue while Camel
+already stops was often still processed during this wait. Now this is less likely, so stop sending before you stop Camel.
+
 === camel-seda - size and concurrentConsumers sentinel values are now respected
 
 [.upgrade-impact-breaking]#Breaking#
@@ -6694,9 +6865,9 @@ statement for the table name.
 [.upgrade-impact-breaking]#Breaking#
 
 `camel-sql` now provides a properties function named `sql`, which reads secrets from a database table configured with
-the `camel.vault.sql.*` options (see xref:security.adoc[Configuration Security using Vaults]). When `camel-sql` is on the
+the `+camel.vault.sql.*+` options (see xref:security.adoc[Configuration Security using Vaults]). When `camel-sql` is on the
 classpath, a placeholder that starts with `sql:`, such as `{{sql:timeout}}` for a property named `sql` with a default
-value, is now resolved by this function, which fails when the `camel.vault.sql.*` options are not set. Rename such a
+value, is now resolved by this function, which fails when the `+camel.vault.sql.*+` options are not set. Rename such a
 property.
 
 === camel-sql - with allowNamedParameters=false, :#name text in the query is not a named parameter
@@ -6983,9 +7154,9 @@ that dependency to `maven-resolver-transport-apache` (the artifact was renamed i
 `aether.transport.http.connectTimeout` and `aether.transport.http.requestTimeout` (in millis).
 The previous names `aether.connector.connectTimeout` and `aether.connector.requestTimeout` are
 no longer recognised. The default connect timeout increased from 10 seconds to 30 seconds; Camel
-keeps its own default of 60 seconds for the request timeout. The full family of `aether.connector.*`
+keeps its own default of 60 seconds for the request timeout. The full family of `+aether.connector.*+`
 properties (including `aether.connector.http.connectionMaxTtl`, `aether.connector.http.retryHandler.count`,
-`aether.connector.http.headers`, and others) has moved to `aether.transport.http.*` and
+`aether.connector.http.headers`, and others) has moved to `+aether.transport.http.*+` and
 `aether.transport.https.*`. Only `aether.connector.http.userAgent` still reads its old name as a
 fallback. Update any `JAVA_TOOL_OPTIONS` or JVM system property overrides to the new names.
 
@@ -7050,6 +7221,20 @@ The producer now fails the exchange with an `InvalidPayloadException` for any me
 and TRACE when the body is a Map, a List or an object, as it does for a POST, PUT or PATCH. This is new for methods such as
 QUERY, or PROPFIND and SEARCH of WebDAV. Before, it sent such a request without a body. Marshal the body first, for example
 with `marshal().json()`.
+
+=== camel-univocity-parsers - the columns of a message do not stay for the following messages
+
+[.upgrade-impact-breaking]#Breaking#
+
+When marshalling without configured headers, the columns were the keys of all maps marshalled so far: a key of one
+message added an empty column to all later messages, so the rows of a message depended on the messages before it and
+differed after a restart. Now the columns are the keys of the maps of the message that is marshalled. A key that a
+later row of a list adds is still a column of its own row and of the rows after it in that list (the rows before it
+are shorter), but it does not stay for the following messages. The column order now follows the maps of each message,
+in the order in which their keys first come, so a message whose map has the same keys in another order writes its
+columns in that order, and the values silently swap places for a reader that expects a fixed order. Set the headers
+when all messages must have the same columns in the same order, in particular when the messages are appended to the
+same file.
 
 === camel-velocity - logger name of the Velocity engine, encoding of included classpath templates
 

@@ -39,12 +39,12 @@ public class FileConsumerIncludeAndExcludeNameTest extends ContextTestSupport {
     }
 
     private void sendFiles() {
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
-        template.sendBodyAndHeader(fileUri(), "Report 1", Exchange.FILE_NAME, "report1.xml");
-        template.sendBodyAndHeader(fileUri(), "Report 2", Exchange.FILE_NAME, "report2.txt");
-        template.sendBodyAndHeader(fileUri(), "Report 3", Exchange.FILE_NAME, "report3.txt");
-        template.sendBodyAndHeader(fileUri(), "Report 4", Exchange.FILE_NAME, "Report4.txt");
-        template.sendBodyAndHeader(fileUri(), "Secret", Exchange.FILE_NAME, "Secret.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Report 1", Exchange.FILE_NAME, "report1.xml");
+        template.sendBodyAndHeader(atomicFileUri(), "Report 2", Exchange.FILE_NAME, "report2.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Report 3", Exchange.FILE_NAME, "report3.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Report 4", Exchange.FILE_NAME, "Report4.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Secret", Exchange.FILE_NAME, "Secret.txt");
     }
 
     @Override

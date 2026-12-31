@@ -88,6 +88,11 @@ public class ManagedFailoverLoadBalancer extends ManagedProcessor implements Man
     }
 
     @Override
+    public Long getRoundRobinDelay() {
+        return getProcessor().getRoundRobinDelay();
+    }
+
+    @Override
     public String getExceptions() {
         if (exceptions != null) {
             return exceptions;

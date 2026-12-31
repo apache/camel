@@ -144,6 +144,7 @@ import org.apache.camel.support.ObjectHelper;
 import org.apache.camel.support.OrderedComparator;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.util.StringHelper;
+import org.apache.camel.util.URISupport;
 import org.apache.camel.util.concurrent.ThreadPoolRejectedPolicy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -740,10 +741,23 @@ public abstract class AbstractCamelContextFactoryBean<T extends ModelCamelContex
                             : new String[] { "*" };
                     for (String id : ids) {
                         // sort according to ordered
-                        globalConfigurations.stream().sorted(OrderedComparator.get())
-                                .filter(routesByIdOrPattern(route, id))
-                                .forEach(getRouteConfigurationDefinitionConsumer(route, errorHandler, oe, icp, ifrom,
-                                        ito, oc, transacted));
+                        List<RouteConfigurationDefinition> matched
+                                = globalConfigurations.stream().sorted(OrderedComparator.get())
+                                        .filter(routesByIdOrPattern(route, id.trim()))
+                                        .toList();
+                        if (route.getRouteConfigurationId() != null && matched.isEmpty() && !id.trim().isEmpty()) {
+                            // as in RoutesDefinition: say so instead of starting silently without the route
+                            // configuration the author expects; a blank id, as in "a, " or "a,,b", is not warned
+                            // about (split drops the trailing empty id of "a,")
+                            LOG.warn(
+                                    "Route: {} has routeConfigurationId: {} which does not match any route configuration",
+                                    route.getId() != null ? route.getId()
+                                            : route.getInput() != null ? URISupport.sanitizeUri(route.getInput().getUri())
+                                            : null,
+                                    id.trim());
+                        }
+                        matched.forEach(getRouteConfigurationDefinitionConsumer(route, errorHandler, oe, icp, ifrom,
+                                ito, oc, transacted));
                     }
                 }
             }

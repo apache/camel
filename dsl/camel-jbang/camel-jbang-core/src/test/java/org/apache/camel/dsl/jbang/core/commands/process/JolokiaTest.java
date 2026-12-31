@@ -16,6 +16,8 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.process;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.LongStream;
 
@@ -24,9 +26,11 @@ import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mockStatic;
 
@@ -55,6 +59,27 @@ class JolokiaTest extends ProcessCommandTestSupport {
                 .isInstanceOf(CliException.class)
                 .hasMessageStartingWith("Name or pid orders matches 2 running Camel integrations")
                 .extracting(e -> ((CliException) e).getExitCode()).isEqualTo(CliExitCode.NOT_FOUND);
+    }
+
+    @Test
+    void findsTheAgentInTheBinFolderOfTheDistribution(@TempDir Path home) throws Exception {
+        Path lib = Files.createDirectory(home.resolve("lib"));
+        Path bin = Files.createDirectory(home.resolve("bin"));
+        Path jar = Files.createFile(lib.resolve("jolokia-agent-jvm-2.7.0.jar"));
+
+        assertThat(Jolokia.findJolokiaAgentJar(jar.toFile())).isNull();
+
+        Path agent = Files.createFile(bin.resolve("jolokia-agent-jvm-2.7.0-javaagent.jar"));
+
+        assertThat(Jolokia.findJolokiaAgentJar(jar.toFile())).isEqualTo(agent.toFile());
+    }
+
+    @Test
+    void findsTheAgentBesideTheLauncher(@TempDir Path home) throws Exception {
+        Path jar = Files.createFile(home.resolve("camel-launcher.jar"));
+        Path agent = Files.createFile(home.resolve("jolokia-agent-jvm-2.7.0-javaagent.jar"));
+
+        assertThat(Jolokia.findJolokiaAgentJar(jar.toFile())).isEqualTo(agent.toFile());
     }
 
     private int call(String name, long... pids) throws Exception {

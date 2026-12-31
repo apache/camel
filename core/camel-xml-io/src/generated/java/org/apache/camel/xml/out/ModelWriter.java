@@ -2208,6 +2208,8 @@ public class ModelWriter extends BaseWriter {
                 case "ZipFileDataFormat" -> doWriteZipFileDataFormat("zipFile", (ZipFileDataFormat) v);
             }
         });
+        doWriteElement("transformers", def.getTransformers(), this::doWriteTransformersDefinition);
+        doWriteElement("validators", def.getValidators(), this::doWriteValidatorsDefinition);
         doWriteList(null, "restConfiguration", def.getRestConfigurations(), this::doWriteRestConfigurationDefinition);
         doWriteList(null, "rest", def.getRests(), this::doWriteRestDefinition);
         doWriteList(null, "routeConfiguration", def.getRouteConfigurations(), this::doWriteRouteConfigurationDefinition);
@@ -3333,6 +3335,7 @@ public class ModelWriter extends BaseWriter {
         doWriteAttribute("roundRobin", def.getRoundRobin(), null);
         doWriteAttribute("sticky", def.getSticky(), null);
         doWriteAttribute("maximumFailoverAttempts", def.getMaximumFailoverAttempts(), "-1");
+        doWriteAttribute("roundRobinDelay", def.getRoundRobinDelay(), null);
         doWriteAttribute("inheritErrorHandler", def.getInheritErrorHandler(), "true");
         doWriteList(null, "exception", def.getExceptions(), this::doWriteString);
         endElement(name);

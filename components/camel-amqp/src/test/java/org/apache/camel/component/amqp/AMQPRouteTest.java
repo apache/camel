@@ -21,6 +21,8 @@ import java.util.function.Consumer;
 import jakarta.jms.Connection;
 import jakarta.jms.ConnectionFactory;
 import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+import jakarta.jms.MessageConsumer;
 import jakarta.jms.MessageProducer;
 import jakarta.jms.Session;
 import jakarta.jms.TextMessage;
@@ -34,12 +36,16 @@ import org.apache.camel.test.infra.core.annotations.ContextFixture;
 import org.apache.camel.test.infra.core.annotations.RouteFixture;
 import org.apache.qpid.jms.message.JmsMessage;
 import org.apache.qpid.jms.provider.amqp.message.AmqpJmsMessageFacade;
+import org.apache.qpid.proton.amqp.Symbol;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.apache.camel.component.amqp.AMQPComponent.amqpComponent;
 import static org.apache.camel.component.amqp.AMQPConnectionDetails.discoverAMQP;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class AMQPRouteTest extends AMQPTestSupport {
 
@@ -125,6 +131,57 @@ public class AMQPRouteTest extends AMQPTestSupport {
                     }
                 });
         resultEndpoint.assertIsSatisfied();
+    }
+
+    @Test
+    public void testContentTypeFromAmqpMessage() throws Exception {
+        resultEndpoint.expectedMessageCount(1);
+        resultEndpoint.message(0).header(AMQPConstants.CONTENT_TYPE).isEqualTo("application/json");
+        sendAmqpMessage(contextExtension.getContext().getComponent("amqp-customized", AMQPComponent.class),
+                "ping", "{\"hello\":\"world\"}", facade -> facade.setContentType(Symbol.valueOf("application/json")));
+        resultEndpoint.assertIsSatisfied();
+    }
+
+    @Test
+    public void testContentTypeRoundTripBytesMessage() throws Exception {
+        AMQPComponent component = contextExtension.getContext().getComponent("amqp-customized", AMQPComponent.class);
+        template.sendBodyAndHeader("amqp-customized:queue:contentTypeBytes?jmsMessageType=Bytes",
+                "{\"hello\":\"world\"}", AMQPConstants.CONTENT_TYPE, "application/json");
+
+        Message received = receiveAmqpMessage(component, "contentTypeBytes");
+        assertNotNull(received);
+        AmqpJmsMessageFacade facade = (AmqpJmsMessageFacade) ((JmsMessage) received).getFacade();
+        assertEquals(Symbol.valueOf("application/json"), facade.getContentType());
+        assertFalse(received.propertyExists(AMQPConstants.CONTENT_TYPE));
+
+        resultEndpoint.expectedMessageCount(1);
+        resultEndpoint.message(0).header(AMQPConstants.CONTENT_TYPE).isEqualTo("application/json");
+        template.sendBodyAndHeader("amqp-customized:queue:ping?jmsMessageType=Bytes",
+                "{\"hello\":\"world\"}", AMQPConstants.CONTENT_TYPE, "application/json");
+        resultEndpoint.assertIsSatisfied();
+    }
+
+    @Test
+    public void testContentTypeNotSetOnTextMessage() throws Exception {
+        AMQPComponent component = contextExtension.getContext().getComponent("amqp-customized", AMQPComponent.class);
+        template.sendBodyAndHeader("amqp-customized:queue:contentTypeText",
+                expectedBody, AMQPConstants.CONTENT_TYPE, "application/json");
+
+        Message received = receiveAmqpMessage(component, "contentTypeText");
+        assertNotNull(received);
+        AmqpJmsMessageFacade facade = (AmqpJmsMessageFacade) ((JmsMessage) received).getFacade();
+        assertNull(facade.getContentType());
+        assertFalse(received.propertyExists(AMQPConstants.CONTENT_TYPE));
+    }
+
+    private Message receiveAmqpMessage(AMQPComponent component, String queue) throws JMSException {
+        ConnectionFactory factory = component.getConfiguration().getConnectionFactory();
+        try (Connection connection = factory.createConnection();
+             Session session = connection.createSession();
+             MessageConsumer consumer = session.createConsumer(session.createQueue(queue))) {
+            connection.start();
+            return consumer.receive(5000);
+        }
     }
 
     private void sendAmqpMessage(

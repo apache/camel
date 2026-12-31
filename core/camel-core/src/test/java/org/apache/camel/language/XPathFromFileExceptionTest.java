@@ -31,7 +31,7 @@ public class XPathFromFileExceptionTest extends ContextTestSupport {
         getMockEndpoint("mock:result").expectedMessageCount(1);
         getMockEndpoint("mock:error").expectedMessageCount(0);
 
-        template.sendBodyAndHeader(fileUri(), "<hello>world!</hello>", Exchange.FILE_NAME, "hello.xml");
+        template.sendBodyAndHeader(atomicFileUri(), "<hello>world!</hello>", Exchange.FILE_NAME, "hello.xml");
 
         assertMockEndpointsSatisfied();
 
@@ -47,7 +47,7 @@ public class XPathFromFileExceptionTest extends ContextTestSupport {
         getMockEndpoint("mock:error").expectedMessageCount(1);
 
         // the last tag is not ended properly
-        template.sendBodyAndHeader(fileUri(), "<hello>world!</hello", Exchange.FILE_NAME, "hello2.xml");
+        template.sendBodyAndHeader(atomicFileUri(), "<hello>world!</hello", Exchange.FILE_NAME, "hello2.xml");
 
         assertMockEndpointsSatisfied();
 

@@ -375,7 +375,7 @@ When a message has no such header, the last limit stays. So only a message that 
 fails.
 
 [[_throttling_per_group]]
-[summary="correlationExpression with the header region, so each region has its own limit; a message without the header fails; Java, XML and YAML",summary-hash=526f035a]
+[summary="correlationExpression with the header region, so each region has its own limit; a message without the header fails; Java, XML and YAML",summary-hash=d6d75005]
 == A Limit for Each Group
 
 With a _correlation expression_, each group of messages has its own limit. Here, each region can have 100 messages per second:
@@ -427,8 +427,8 @@ YAML::
 ----
 ====
 
-CAUTION: Every message must have the header `region`. Without it, the message fails with a `NullPointerException`
-(https://issues.apache.org/jira/browse/CAMEL-29082[CAMEL-29082]).
+CAUTION: Every message must have the header `region`. Without it, the message fails, and the exception says that
+the correlation expression was evaluated as null.
 
 One group can still hold up the others. By default, the thread waits with the message, and a consumer with one thread then takes no other
 message. Use `asyncDelayed`, or more `concurrentConsumers`. A consumer such as xref:ROOT:jms-component.adoc[JMS], which waits until the message

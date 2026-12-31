@@ -5899,7 +5899,7 @@
         "type" : "boolean",
         "description" : "Whether exhausted exceptions should be logged including message history. Can be used to include or reduce verbose logging.",
         "title" : "Log Exhausted Message History",
-        "default" : "false",
+        "default" : "true",
         "displayName" : "Log Exhausted Message History",
         "kind" : "attribute",
         "index" : 19,
@@ -17064,6 +17064,15 @@
         "index" : 4,
         "group" : "common"
       }, {
+        "name" : "roundRobinDelay",
+        "type" : "string",
+        "description" : "Delay before round robin starts again with the first endpoint, when all endpoints have failed for the message. The default is 1 second when the load balancer never gives up, and no delay when maximumFailoverAttempts is set. Use 0 for no delay.",
+        "title" : "Round Robin Delay",
+        "displayName" : "Round Robin Delay",
+        "kind" : "attribute",
+        "index" : 5,
+        "group" : "common"
+      }, {
         "name" : "inheritErrorHandler",
         "type" : "boolean",
         "description" : "Whether to inherit the error handler. If turned off, the load balancer will fail over immediately on an error instead of waiting for Camel error handler to exhaust retries.",
@@ -17071,7 +17080,7 @@
         "default" : "true",
         "displayName" : "Inherit Error Handler",
         "kind" : "attribute",
-        "index" : 5,
+        "index" : 6,
         "group" : "advanced",
         "label" : "advanced"
       } ]

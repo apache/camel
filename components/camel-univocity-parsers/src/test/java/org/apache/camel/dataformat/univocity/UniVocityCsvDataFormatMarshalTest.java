@@ -86,6 +86,59 @@ public final class UniVocityCsvDataFormatMarshalTest extends CamelTestSupport {
     }
 
     /**
+     * Tests that the columns of one message do not stay for the following messages (CAMEL-29064)
+     */
+    @Test
+    public void shouldNotRememberColumnsOfPreviousMessages() throws Exception {
+        template.sendBody("direct:default", asMap("id", "1"));
+        template.sendBody("direct:default", asMap("name", "x"));
+        template.sendBody("direct:default", asMap("id", "2"));
+
+        result.expectedMessageCount(3);
+        result.assertIsSatisfied();
+
+        assertEquals(join("1"), result.getExchanges().get(0).getIn().getBody(String.class));
+        assertEquals(join("x"), result.getExchanges().get(1).getIn().getBody(String.class));
+        assertEquals(join("2"), result.getExchanges().get(2).getIn().getBody(String.class));
+    }
+
+    /**
+     * Tests that columns added by the rows of a list message do not stay for the following message, while the rows of
+     * the list itself still add columns on the fly (CAMEL-29064)
+     */
+    @Test
+    public void shouldNotRememberColumnsOfPreviousListMessage() throws Exception {
+        template.sendBody("direct:default", Arrays.asList(
+                asMap("A", "1", "B", "2"),
+                asMap("C", "three", "A", "one", "B", "two")));
+        template.sendBody("direct:default", asMap("A", "1"));
+
+        result.expectedMessageCount(2);
+        result.assertIsSatisfied();
+
+        assertEquals(join("1,2", "one,two,three"), result.getExchanges().get(0).getIn().getBody(String.class));
+        assertEquals(join("1"), result.getExchanges().get(1).getIn().getBody(String.class));
+    }
+
+    /**
+     * Tests that without headers the column order follows the map of each message, so the same keys in another order
+     * write their values in that order (CAMEL-29064)
+     */
+    @Test
+    public void shouldWriteColumnsInTheOrderOfEachMessageMap() throws Exception {
+        template.sendBody("direct:default", asMap("name", "apple", "qty", "5"));
+        template.sendBody("direct:default", asMap("qty", "12", "name", "pear"));
+
+        result.expectedMessageCount(2);
+        result.assertIsSatisfied();
+
+        // appended to the same file, the second line would silently swap the values for a reader that expects the
+        // order of the first: set the headers to fix the column order
+        assertEquals(join("apple,5"), result.getExchanges().get(0).getIn().getBody(String.class));
+        assertEquals(join("12,pear"), result.getExchanges().get(1).getIn().getBody(String.class));
+    }
+
+    /**
      * Tests that we can marshal CSV with specific headers
      */
     @Test

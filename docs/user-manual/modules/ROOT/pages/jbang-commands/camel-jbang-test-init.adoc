@@ -31,6 +31,8 @@ camel test init [options] <file>
 | `--directory` | Directory where the files will be created | . | String
 | `--example` | Writes a Citrus test that works, with the route it tests, as the test file: http-server, log, kafka or sql (camel test doc examples describes them). Files that exist are kept unless --force is given |  | String
 | `--force` | Overwrite existing files | false | boolean
+| `--ignore` | What is different each time in the answers of --recording, comma-separated: the path of a value in JSON such as /createdAt or /items/&#42;/id, or header:Content-Type |  | String
+| `--recording` | Writes a Citrus test that sends the recorded HTTP requests of a folder (camel trace --save --with-reply) and checks the answers, with the recorded answers in the place of the external systems. A test that exists is kept unless --force is given |  | String
 | `-h,--help` | Display this help and exit |  | boolean
 |===
 

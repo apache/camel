@@ -38,7 +38,7 @@ public class SplitGroupMultiXmlTest extends ContextTestSupport {
         mock.message(2).body().isEqualTo("<order id=\"5\" xmlns=\"http:acme.com\">Groovy in Action</order>");
 
         String body = createBody();
-        template.sendBodyAndHeader(fileUri(), body, Exchange.FILE_NAME, "orders.xml");
+        template.sendBodyAndHeader(atomicFileUri(), body, Exchange.FILE_NAME, "orders.xml");
 
         assertMockEndpointsSatisfied();
     }

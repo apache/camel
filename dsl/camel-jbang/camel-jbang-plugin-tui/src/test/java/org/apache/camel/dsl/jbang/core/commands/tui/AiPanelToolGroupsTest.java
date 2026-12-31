@@ -163,6 +163,35 @@ class AiPanelToolGroupsTest {
         assertTrue(toolNames(core).containsAll(TuiReplayTools.TOOLS));
     }
 
+    /** They are offered to the question that asks for them as well (CAMEL-29095). */
+    @Test
+    void theReplayToolsAreOfferedWhenTheQuestionAsksForThem() {
+        MonitorContext ctx = new MonitorContext(new AtomicReference<>(List.of()), new AtomicReference<>(List.of()));
+        AiToolSet tools = new AiToolSet();
+        tools.setMode(AiPanel.TOOL_MODE_CORE);
+        tools.setRegistry(new TuiToolRegistry(
+                new McpFacade(
+                        ctx, new AtomicReference<>(List.of()), null, null, null, null, null, null, null, null, null, null,
+                        null)));
+
+        for (String other : List.of("Why does the orders route fail?", "What does the recorder do?")) {
+            tools.noteQuestion(other);
+            assertFalse(names(tools).contains(TuiReplayTools.RECORD), other);
+        }
+        assertFalse(names(tools).contains(TuiReplayTools.RUN));
+        tools.noteQuestion("Record 3 messages of the orders route");
+        assertTrue(names(tools).containsAll(TuiReplayTools.TOOLS));
+        // a replay is refused until the integration runs with stubs
+        assertTrue(names(tools).contains(TuiReplayTools.RUN));
+        // they stay
+        tools.noteQuestion("And now?");
+        assertTrue(names(tools).containsAll(TuiReplayTools.TOOLS));
+    }
+
+    private static List<String> names(AiToolSet tools) {
+        return tools.definitions(null).stream().map(LlmClient.ToolDef::name).toList();
+    }
+
     @Test
     void theSqlGroupAddsTheSqlTools() {
         AiPanel panel = panel(AiPanel.TOOL_MODE_CORE, new FakeApp());

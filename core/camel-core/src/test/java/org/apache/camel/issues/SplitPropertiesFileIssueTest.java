@@ -42,7 +42,7 @@ public class SplitPropertiesFileIssueTest extends ContextTestSupport {
         MockEndpoint bar = getMockEndpoint("mock:bar");
         bar.expectedBodiesReceived("[bar=2, bar=3]");
 
-        template.sendBodyAndHeader(fileUri(), body, Exchange.FILE_NAME, "myprop.txt");
+        template.sendBodyAndHeader(atomicFileUri(), body, Exchange.FILE_NAME, "myprop.txt");
 
         assertMockEndpointsSatisfied();
     }

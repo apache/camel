@@ -23,16 +23,13 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
 
 public class FileConsumerPreMoveWithProbeContentTypeTest extends ContextTestSupport {
-    // write through a temp file in a sub directory and rename it, so the consumer never polls a partly written (empty) file
-    private static final String PRODUCER_OPTIONS = "?tempFileName=tmp/${file:name}";
-
     @Test
     public void testContentTypeWithPremoveAndProbeContentTypeOptions() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceived("Hello World");
         mock.expectedHeaderReceived(Exchange.FILE_CONTENT_TYPE, "txt");
 
-        template.sendBodyAndHeader(fileUri(PRODUCER_OPTIONS), "Hello World", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
 
         assertMockEndpointsSatisfied();
     }

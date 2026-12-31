@@ -31,7 +31,7 @@ for this component:
 </dependency>
 ----
 
-[summary="Deprecated Main command line tool: -c encrypt or decrypt, -p password, -i input, -a algorithm; running it with JBang; ENC() values in properties files",summary-hash=35ba2273]
+[summary="Deprecated Main command line tool: -c encrypt or decrypt, -p password, -i input, -a algorithm; running it with JBang; ENC() values in properties files",summary-hash=c4ed927e]
 == Tooling
 
 [WARNING]
@@ -48,15 +48,15 @@ The usage documentation can be output to the console to describe the syntax and 
 
 [source,text]
 ----
-Apache Camel Jasypt takes the following options
+Apache Camel Jasypt takes the following options:
 
   -h or -help = Displays the help screen
-  -c or -command <command> = Command either encrypt or decrypt
+  -c or -command <command> = Command can be encrypt or decrypt
   -p or -password <password> = Password to use
   -i or -input <input> = Text to encrypt or decrypt
   -a or -algorithm <algorithm> = Optional algorithm to use
-  -rsga or -algorithm <algorithm> = Optional random salt generator algorithm to use
-  -riga or -algorithm <algorithm> = Optional random iv generator algorithm to use
+  -rsga or -salt <salt> = Optional random salt generator algorithm to use
+  -riga or -iv <iv> = Optional random iv generator algorithm to use
 ----
 
 A simple way of running the tool is with https://www.jbang.dev/[JBang].

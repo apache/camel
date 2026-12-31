@@ -348,7 +348,7 @@ the user logged in with HTTP Basic. When the endpoint has no `securityConfigurat
 restricted, the header is not set, even if the request has an `Authorization` header. In that case the consumer also
 removes a `CamelHttpAuthentication` header that a custom `nettyHttpBinding` set.
 
-[summary="SecurityConstraintMapping inclusions and exclusions by path and roles; trailing slash and regex matching; roleClassNames; securityConstraint",summary-hash=f49edb51]
+[summary="SecurityConstraintMapping inclusions and exclusions by path and roles; trailing slash and regex matching; roleClassNames; securityConstraint",summary-hash=d87dfefe]
 ==== Specifying ACL on web resources
 
 The `org.apache.camel.component.netty.http.SecurityConstraint` allows
@@ -406,7 +406,7 @@ The comparison is case-sensitive, whitespace around each name and blank
 entries are ignored, and a value of `*` accepts any role.
 
 The patterns match the path of the request relative to the path of the endpoint. For the endpoint `/foo` below,
-`/admin/*` restricts `/foo/admin/x`, and a request to `/foo` itself has the empty path, which `/*` matches. When
+`+/admin/*+` restricts `/foo/admin/x`, and a request to `/foo` itself has the empty path, which `+/*+` matches. When
 there are inclusions and none of them matches the path, the path is not restricted.
 
 An inclusion matches the path with or without one trailing slash, and the empty path the same as `/`: `/admin`
@@ -459,12 +459,12 @@ YAML::
 ----
 ====
 
-[summary="Each Rest DSL operation sees the empty path, so path patterns do not match; set securityConfiguration.realm via endpointProperty; Java, XML, YAML",summary-hash=b3c7d10e]
+[summary="Each Rest DSL operation sees the empty path, so path patterns do not match; set securityConfiguration.realm via endpointProperty; Java, XML, YAML",summary-hash=aaf59975]
 ==== Using HTTP Basic Authentication with the Rest DSL
 
 Each operation of the Rest DSL is a consumer of its own, at the full path of the operation. So a security constraint
-sees the empty path for every request: path patterns such as `/admin/*` or `/public/*` do not match it, and an
-inclusion of `/*` applies its roles to all the operations.
+sees the empty path for every request: path patterns such as `+/admin/*+` or `+/public/*+` do not match it, and an
+inclusion of `+/*+` applies its roles to all the operations.
 
 To require a login for all the REST operations, set the realm as an endpoint property of the REST configuration:
 

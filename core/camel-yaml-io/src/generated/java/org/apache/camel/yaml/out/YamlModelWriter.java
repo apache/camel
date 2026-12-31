@@ -2211,6 +2211,8 @@ public class YamlModelWriter extends YamlModelWriterSupport {
             }
             return child.isEmpty() ? null : child;
         });
+        doWriteChildElement(jo, "transformers", def.getTransformers(), this::doWriteTransformersDefinition);
+        doWriteChildElement(jo, "validators", def.getValidators(), this::doWriteValidatorsDefinition);
         doWriteChildList(jo, null, "restConfiguration", def.getRestConfigurations(), this::doWriteRestConfigurationDefinition);
         doWriteChildList(jo, null, "rest", def.getRests(), this::doWriteRestDefinition);
         doWriteChildList(jo, null, "routeConfiguration", def.getRouteConfigurations(), this::doWriteRouteConfigurationDefinition);
@@ -3338,6 +3340,7 @@ public class YamlModelWriter extends YamlModelWriterSupport {
         doWriteAttribute(jo, "roundRobin", def.getRoundRobin(), null);
         doWriteAttribute(jo, "sticky", def.getSticky(), null);
         doWriteAttribute(jo, "maximumFailoverAttempts", def.getMaximumFailoverAttempts(), "-1");
+        doWriteAttribute(jo, "roundRobinDelay", def.getRoundRobinDelay(), null);
         doWriteAttribute(jo, "inheritErrorHandler", def.getInheritErrorHandler(), "true");
         doWriteStringList(jo, null, "exception", def.getExceptions());
         return jo;

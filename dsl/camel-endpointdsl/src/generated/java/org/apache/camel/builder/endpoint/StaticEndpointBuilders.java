@@ -8430,7 +8430,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * GraphQL (camel-graphql)
-     * Send GraphQL queries and mutations to external systems.
+     * Send GraphQL queries and mutations and receive subscription events.
      * 
      * Category: api
      * Since: 3.0
@@ -8439,11 +8439,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>graphql:httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The URL of the GraphQL endpoint of the server, such as
-     * http://example.com/graphql (http or https). Each request is an HTTP POST
-     * with a JSON body that holds the query, operationName and variables.
-     * Endpoint parameters that are not options of this component are added to
-     * the query string of this URL.
+     * The URL of the GraphQL server. Use http or https for queries and
+     * mutations and ws or wss for subscriptions over the graphql-transport-ws
+     * WebSocket subprotocol. Endpoint parameters that are not options of this
+     * component are added to the query string of this URL.
      * 
      * @param path httpUri
      * @return the dsl builder
@@ -8453,7 +8452,7 @@ public class StaticEndpointBuilders {
     }
     /**
      * GraphQL (camel-graphql)
-     * Send GraphQL queries and mutations to external systems.
+     * Send GraphQL queries and mutations and receive subscription events.
      * 
      * Category: api
      * Since: 3.0
@@ -8462,11 +8461,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>graphql:httpUri</code>
      * 
      * Path parameter: httpUri (required)
-     * The URL of the GraphQL endpoint of the server, such as
-     * http://example.com/graphql (http or https). Each request is an HTTP POST
-     * with a JSON body that holds the query, operationName and variables.
-     * Endpoint parameters that are not options of this component are added to
-     * the query string of this URL.
+     * The URL of the GraphQL server. Use http or https for queries and
+     * mutations and ws or wss for subscriptions over the graphql-transport-ws
+     * WebSocket subprotocol. Endpoint parameters that are not options of this
+     * component are added to the query string of this URL.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

@@ -28,7 +28,7 @@ public class FileMoveAndMoveFailedIssueTest extends ContextTestSupport {
         getMockEndpoint("mock:result").expectedMessageCount(1);
         getMockEndpoint("mock:result").expectedFileExists(testFile("input.bak/somedate/hello.txt"));
 
-        template.sendBodyAndHeader(fileUri("input"), "Hello World", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri("input"), "Hello World", Exchange.FILE_NAME, "hello.txt");
 
         assertMockEndpointsSatisfied();
     }
@@ -38,7 +38,7 @@ public class FileMoveAndMoveFailedIssueTest extends ContextTestSupport {
         getMockEndpoint("mock:result").expectedMessageCount(0);
         getMockEndpoint("mock:result").expectedFileExists(testFile("input.err/somedate/bomb.txt"));
 
-        template.sendBodyAndHeader(fileUri("input"), "Kaboom", Exchange.FILE_NAME, "bomb.txt");
+        template.sendBodyAndHeader(atomicFileUri("input"), "Kaboom", Exchange.FILE_NAME, "bomb.txt");
 
         assertMockEndpointsSatisfied();
     }

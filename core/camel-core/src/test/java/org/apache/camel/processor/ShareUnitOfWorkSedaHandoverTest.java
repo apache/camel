@@ -45,7 +45,7 @@ class ShareUnitOfWorkSedaHandoverTest extends ContextTestSupport {
         NotifyBuilder file = new NotifyBuilder(context).fromRoute("file").whenDone(1).create();
         NotifyBuilder seda = new NotifyBuilder(context).fromRoute("seda").whenDone(1).create();
 
-        template.sendBodyAndHeader(fileUri(), "a,bad", Exchange.FILE_NAME, "lines.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "a,bad", Exchange.FILE_NAME, "lines.txt");
 
         assertTrue(file.matches(20, TimeUnit.SECONDS));
         assertTrue(seda.matches(20, TimeUnit.SECONDS));
@@ -59,7 +59,7 @@ class ShareUnitOfWorkSedaHandoverTest extends ContextTestSupport {
         NotifyBuilder file = new NotifyBuilder(context).fromRoute("file").whenDone(1).create();
         NotifyBuilder seda = new NotifyBuilder(context).fromRoute("seda").whenDone(1).create();
 
-        template.sendBodyAndHeader(fileUri(), "a,b", Exchange.FILE_NAME, "lines.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "a,b", Exchange.FILE_NAME, "lines.txt");
 
         assertTrue(file.matches(20, TimeUnit.SECONDS));
         assertTrue(seda.matches(20, TimeUnit.SECONDS));

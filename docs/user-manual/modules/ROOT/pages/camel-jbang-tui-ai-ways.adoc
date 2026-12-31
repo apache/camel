@@ -124,7 +124,7 @@ to the TUI; the agent then has both servers.
 
 * xref:camel-jbang-mcp.adoc[Camel CLI MCP Server]
 
-[summary="camel_write_file writes wait for a diff confirm or /write live; AI log and MCP log; Shift+F8 fix or explain with AI; /overview needs a model",summary-hash=7a721378]
+[summary="camel_write_file writes wait for a diff confirm or /write live; AI log and MCP log; Shift+F8 fix or explain with AI; /overview needs a model",summary-hash=5f1e2e67]
 == What is the same in every way inside the TUI
 
 * *Changes to files wait for you.* A file the model writes through `camel_write_file` is validated first, and then
@@ -134,7 +134,7 @@ to the TUI; the agent then has both servers.
   answers of the panel; the MCP log records the calls agents made through the MCP server.
 * *The same shortcuts open the panel.* `Shift+F8` in the Source editor, the Log tab, the Errors view, the Health
   tab, and on a failing route, SQL statement or Kafka consumer writes the question for you ("fix with AI"). On the
-  Timeline, Chaos, Circuit Breaker and CVE Audit screens and on a slow route or SQL statement, it writes a question that
+  Timeline, Chaos, Circuit Breaker, CVE Audit and Replay screens and on a slow route or SQL statement, it writes a question that
   asks for an explanation ("explain with AI"), and on the Upgrade screen it asks for a plan ("plan with AI"). The panel
   sends the question to whichever provider or agent it uses. `/overview`, which explains the project, needs a model
   (way 1); an agent explains it with the `camel_project_overview` and `camel_save_project_summary` tools when you ask it

@@ -60,12 +60,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Send GraphQL queries and mutations to external systems.
+ * Send GraphQL queries and mutations and receive subscription events.
  */
 @UriEndpoint(firstVersion = "3.0.0", scheme = "graphql", title = "GraphQL", syntax = "graphql:httpUri",
-             category = { Category.API }, producerOnly = true, lenientProperties = true,
+             category = { Category.API }, lenientProperties = true,
              headersClass = GraphqlConstants.class)
-@BodyTypes(producerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.STREAM, Carrier.FILE },
+@BodyTypes(consumerOut = @BodyType(value = Carrier.TEXT,
+                                   description = "The GraphQL result of each subscription event as JSON text, including any data and errors."),
+           producerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.STREAM, Carrier.FILE },
                                   dependsOn = { "query", "queryFile", "queryHeader" },
                                   description = "The query, when none of query, queryFile and queryHeader is set: text, or"
                                                 + " bytes, a stream or a file of it; another body, such as a Map, fails. With"
@@ -81,28 +83,44 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
 
     private static final Logger LOG = LoggerFactory.getLogger(GraphqlEndpoint.class);
 
-    @UriPath(description = "The URL of the GraphQL endpoint of the server, such as http://example.com/graphql (http or https). "
-                           + "Each request is an HTTP POST with a JSON body that holds the query, operationName and variables. "
+    @UriPath(description = "The URL of the GraphQL server. Use http or https for queries and mutations and ws or wss for "
+                           + "subscriptions over the graphql-transport-ws WebSocket subprotocol. "
                            + "Endpoint parameters that are not options of this component are added to the query string of this "
                            + "URL.")
     @Metadata(required = true)
     private URI httpUri;
-    @UriParam(description = "The HTTP proxy to send the requests through, as hostname:port, such as proxy:3128. Without a port, "
+    @UriParam(label = "producer",
+              description = "The HTTP proxy to send the requests through, as hostname:port, such as proxy:3128. Without a port, "
                             + "port 80 is used. An IPv6 address is written in brackets, such as [::1]:3128. The connection to the "
                             + "proxy is plain HTTP, and an https request is tunneled through it with CONNECT. Proxy "
                             + "authentication cannot be configured with this option.")
     private String proxyHost;
     @UriParam(label = "security", security = "secret",
-              description = "The access token sent in the Authorization header of every request to the scheme, host and port of "
-                            + "httpUri, as the jwtAuthorizationType followed by the token. The header is not added when the request "
-                            + "already has an Authorization header, such as one from a header of the message.")
+              description = "The access token sent in the Authorization header, prefixed by jwtAuthorizationType. The consumer "
+                            + "sends it in the WebSocket handshake. The producer sends it to the scheme, host and port of httpUri "
+                            + "unless the request already has an Authorization header.")
     private String accessToken;
-    @UriParam(label = "security", security = "secret",
+    @UriParam(label = "consumer", defaultValue = "10000",
+              description = "How long to wait in milliseconds for connection_ack after sending connection_init. Must be positive.")
+    private long connectionInitWaitTimeout = 10000;
+    @UriParam(label = "consumer,advanced", defaultValue = "10000",
+              description = "Timeout in milliseconds for opening the WebSocket, sending a message or closing the connection. "
+                            + "Must be positive. Camel's graceful shutdown timeout governs delivery of accepted events.")
+    private long webSocketTimeout = 10000;
+    @UriParam(label = "consumer,advanced", defaultValue = "16",
+              description = "Maximum number of subscription events waiting for the current exchange to finish. Must be positive. "
+                            + "If the queue overflows, the consumer reports an error, closes the connection and drains accepted events.")
+    private int queueSize = 16;
+    @UriParam(label = "consumer,advanced", defaultValue = "1048576",
+              description = "Maximum incoming WebSocket text message length in UTF-16 code units, across all fragments. "
+                            + "Must be positive. A larger message ends the subscription.")
+    private int maxMessageSize = 1048576;
+    @UriParam(label = "producer,security", security = "secret",
               description = "The username for HTTP authentication with the server, used together with password. Apache HttpClient "
                             + "sends the credentials only after the server answers with a 401 challenge (such as Basic or Digest), "
                             + "and only to the scheme, host and port of httpUri.")
     private String username;
-    @UriParam(label = "security", security = "secret",
+    @UriParam(label = "producer,security", security = "secret",
               description = "The password for HTTP authentication with the server, used together with username. Apache HttpClient "
                             + "sends the credentials only after the server answers with a 401 challenge (such as Basic or Digest), "
                             + "and only to the scheme, host and port of httpUri.")
@@ -111,8 +129,8 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
               description = "The authorization scheme written before the accessToken in the Authorization header. The token does "
                             + "not need to be a JWT.")
     private String jwtAuthorizationType;
-    @UriParam(description = "The GraphQL document to send, with the query or mutation to execute, as the query field of the JSON "
-                            + "body. It takes precedence over queryFile, queryHeader and the message body.")
+    @UriParam(description = "The GraphQL document with the query, mutation or subscription to execute. It takes precedence "
+                            + "over queryFile, queryHeader and the message body. A consumer requires query or queryFile.")
     private String query;
     @UriParam(description = "The resource with the GraphQL document to send, read once when the endpoint starts; the endpoint "
                             + "fails to start when the resource does not exist. A name without a "
@@ -127,14 +145,16 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
                             + "sent as the variables field of the JSON body. It takes precedence over variablesHeader and a Map "
                             + "body. Without variables, an empty JSON object is sent.")
     private JsonObject variables;
-    @UriParam(description = "The name of a header with the variables of the operation, as a Map such as a JsonObject. Used when "
+    @UriParam(label = "producer",
+              description = "The name of a header with the variables of the operation, as a Map such as a JsonObject. Used when "
                             + "variables is not set, and it takes precedence over a Map body. The header is not sent as an HTTP "
                             + "header.")
     private String variablesHeader;
-    @UriParam(description = "The name of a header with the GraphQL document to send, as text. Used when query and queryFile are "
+    @UriParam(label = "producer",
+              description = "The name of a header with the GraphQL document to send, as text. Used when query and queryFile are "
                             + "not set, instead of the message body. The header is not sent as an HTTP header.")
     private String queryHeader;
-    @UriParam(label = "advanced",
+    @UriParam(label = "producer,advanced",
               description = "A custom Apache HttpClient 5 (classic) to send the requests with, instead of one that the http "
                             + "component creates. The proxyHost, accessToken, username and password options, and the client "
                             + "settings of the http component, are not applied to it: configure them on the client itself.")
@@ -145,7 +165,7 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
                             + " with the code in the CamelHttpResponseCode header. GraphQL errors in a 2xx response do not"
                             + " fail the exchange.")
     private boolean throwExceptionOnFailure = true;
-    @UriParam(label = "common,advanced",
+    @UriParam(label = "producer,advanced",
               description = "The HeaderFilterStrategy that decides which headers of the message are sent as HTTP request"
                             + " headers, and which HTTP response headers are set on the message. The default"
                             + " HttpHeaderFilterStrategy filters out the Camel headers and HTTP headers such as Content-Length"
@@ -184,7 +204,11 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
 
     @Override
     public String getServiceProtocol() {
-        return "rest";
+        return isWebSocket() ? httpUri.getScheme() : "rest";
+    }
+
+    boolean isWebSocket() {
+        return httpUri != null && ("ws".equalsIgnoreCase(httpUri.getScheme()) || "wss".equalsIgnoreCase(httpUri.getScheme()));
     }
 
     @Override
@@ -194,7 +218,17 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
-        throw new UnsupportedOperationException("You cannot receive messages at this endpoint: " + getEndpointUri());
+        GraphqlConsumer consumer = new GraphqlConsumer(this, processor);
+        configureConsumer(consumer);
+        return consumer;
+    }
+
+    static JsonObject createRequest(String query, String operationName, JsonObject variables) {
+        JsonObject request = new JsonObject();
+        request.put("query", query);
+        request.put("operationName", operationName);
+        request.put("variables", variables != null ? variables : new JsonObject());
+        return request;
     }
 
     /**
@@ -314,9 +348,9 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
     }
 
     /**
-     * The URL of the GraphQL endpoint of the server, such as http://example.com/graphql (http or https). Each request
-     * is an HTTP POST with a JSON body that holds the query, operationName and variables. Endpoint parameters that are
-     * not options of this component are added to the query string of this URL.
+     * The URL of the GraphQL server. Use http or https for queries and mutations and ws or wss for subscriptions over
+     * the graphql-transport-ws WebSocket subprotocol. Endpoint parameters that are not options of this component are
+     * added to the query string of this URL.
      */
     public void setHttpUri(URI httpUri) {
         this.httpUri = httpUri;
@@ -340,12 +374,71 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
     }
 
     /**
-     * The access token sent in the Authorization header of every request to the scheme, host and port of httpUri, as
-     * the jwtAuthorizationType followed by the token. The header is not added when the request already has an
-     * Authorization header, such as one from a header of the message.
+     * The access token sent in the Authorization header, prefixed by jwtAuthorizationType. The consumer sends it in the
+     * WebSocket handshake. The producer sends it to the scheme, host and port of httpUri unless the request already has
+     * an Authorization header.
      */
     public void setAccessToken(String accessToken) {
         this.accessToken = accessToken;
+    }
+
+    public long getConnectionInitWaitTimeout() {
+        return connectionInitWaitTimeout;
+    }
+
+    /**
+     * How long to wait in milliseconds for connection_ack after sending connection_init. Must be positive.
+     */
+    public void setConnectionInitWaitTimeout(long connectionInitWaitTimeout) {
+        if (connectionInitWaitTimeout <= 0) {
+            throw new IllegalArgumentException("connectionInitWaitTimeout must be positive");
+        }
+        this.connectionInitWaitTimeout = connectionInitWaitTimeout;
+    }
+
+    public long getWebSocketTimeout() {
+        return webSocketTimeout;
+    }
+
+    /**
+     * Timeout in milliseconds for opening the WebSocket, sending a message or closing the connection. Must be positive.
+     * Camel's graceful shutdown timeout governs delivery of accepted events.
+     */
+    public void setWebSocketTimeout(long webSocketTimeout) {
+        if (webSocketTimeout <= 0) {
+            throw new IllegalArgumentException("webSocketTimeout must be positive");
+        }
+        this.webSocketTimeout = webSocketTimeout;
+    }
+
+    public int getQueueSize() {
+        return queueSize;
+    }
+
+    /**
+     * Maximum number of subscription events waiting for the current exchange to finish. Must be positive. If the queue
+     * overflows, the consumer reports an error, closes the connection and drains accepted events.
+     */
+    public void setQueueSize(int queueSize) {
+        if (queueSize <= 0) {
+            throw new IllegalArgumentException("queueSize must be positive");
+        }
+        this.queueSize = queueSize;
+    }
+
+    public int getMaxMessageSize() {
+        return maxMessageSize;
+    }
+
+    /**
+     * Maximum incoming WebSocket text message length in UTF-16 code units, across all fragments. Must be positive. A
+     * larger message ends the subscription.
+     */
+    public void setMaxMessageSize(int maxMessageSize) {
+        if (maxMessageSize <= 0) {
+            throw new IllegalArgumentException("maxMessageSize must be positive");
+        }
+        this.maxMessageSize = maxMessageSize;
     }
 
     public String getUsername() {
@@ -408,8 +501,8 @@ public class GraphqlEndpoint extends DefaultEndpoint implements EndpointServiceL
     }
 
     /**
-     * The GraphQL document to send, with the query or mutation to execute, as the query field of the JSON body. It
-     * takes precedence over queryFile, queryHeader and the message body.
+     * The GraphQL document with the query, mutation or subscription to execute. It takes precedence over queryFile,
+     * queryHeader and the message body. A consumer requires query or queryFile.
      */
     public void setQuery(String query) {
         this.query = query;

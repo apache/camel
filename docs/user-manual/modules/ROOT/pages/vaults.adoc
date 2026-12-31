@@ -675,7 +675,7 @@ For the refresh, the events must go to IBM Event Streams, where Camel reads them
 | In milliseconds, 3000 by default
 |===
 
-[summary="secret and configmap prefixes with name/key, binary variants, mount path or API server, RBAC; reload with camel.vault.kubernetes and kubernetescm",summary-hash=59835e40]
+[summary="secret and configmap prefixes with name/key, binary variants, mount path or API server, RBAC; reload with camel.vault.kubernetes and kubernetescm",summary-hash=255a1cc2]
 === Kubernetes Secrets and ConfigMaps
 
 The `camel-kubernetes` component reads Kubernetes Secrets and ConfigMaps. Refer to a key of a Secret with the
@@ -695,8 +695,8 @@ The `camel-kubernetes` component reads Kubernetes Secrets and ConfigMaps. Refer 
 configured, and else from the Kubernetes API server. When RBAC is enabled on the cluster, the service account of the
 application needs the permission to read them.
 
-Camel can reload the `CamelContext` when a Secret or ConfigMap changes, with the `camel.vault.kubernetes.*` options
-for Secrets and the `camel.vault.kubernetescm.*` options for ConfigMaps:
+Camel can reload the `CamelContext` when a Secret or ConfigMap changes, with the `+camel.vault.kubernetes.*+` options
+for Secrets and the `+camel.vault.kubernetescm.*+` options for ConfigMaps:
 
 [source,properties]
 ----
@@ -735,7 +735,7 @@ With `refreshEnabled`, Camel checks the server every `refreshPeriod` (30 seconds
 `CamelContext` when a property that it read has changed. See the
 xref:components:others:spring-cloud-config.adoc[Spring Cloud Config component] for the details.
 
-[summary="Secrets table: camel.vault.sql dataSource or url, table, keyColumn, valueColumn, env variables; sql prefix with default; no field, version or refresh",summary-hash=d6dcbd54]
+[summary="Secrets table: camel.vault.sql dataSource or url, table, keyColumn, valueColumn, env variables; sql prefix with default; no field, version or refresh",summary-hash=125068e5]
 === SQL database
 
 Secrets can also be kept in a table of a SQL database, one row per secret, such as:
@@ -779,7 +779,7 @@ or else from their properties, so the database can come from the environment and
 When a data source is set, the URL options are not used.
 
 The `DataSource` bean is looked up when the first `{{sql:...}}` placeholder is resolved, so it must be in the registry
-by then. Placeholders in routes and in `camel.component.*` options are fine, but Camel Main resolves the `camel.main.*`
+by then. Placeholders in routes and in `+camel.component.*+` options are fine, but Camel Main resolves the `+camel.main.*+`
 options before it binds the `camel.beans.*` beans: for `{{sql:...}}` placeholders in those options, use the URL options.
 
 You can then refer to a secret with the `sql:` prefix in the `{{ }}` syntax:

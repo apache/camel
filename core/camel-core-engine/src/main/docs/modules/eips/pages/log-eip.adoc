@@ -201,6 +201,8 @@ YAML::
 ----
 ====
 
+The values are found in JSON fields, XML elements and `key=value` pairs, anywhere in the text.
+
 It is also for the xref:ROOT:log-component.adoc[log] component. Passwords in URIs, such as `+https://user:password@host+`, and private keys are masked too.
 
 For your own rules, put a `MaskingFormatter` with the name `CamelCustomLogMask` into the xref:manual::registry.adoc[Registry].

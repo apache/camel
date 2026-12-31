@@ -60,8 +60,9 @@ public class FileRouteJmsPreMoveIT extends AbstractJMSTest {
         getMockEndpoint("mock:result").expectedMessageCount(1);
         getMockEndpoint("mock:result").expectedFileExists("target/FileRouteJmsPreMoveIT/outbox/hello.txt", "Hello World");
 
-        template.sendBodyAndHeader("file://target/FileRouteJmsPreMoveIT/inbox", "Hello World", Exchange.FILE_NAME,
-                "hello.txt");
+        // write through a temp file and rename it, so the consumer never polls a file that is still empty
+        template.sendBodyAndHeader("file://target/FileRouteJmsPreMoveIT/inbox?tempFileName=.camel/tmp/${file:name}",
+                "Hello World", Exchange.FILE_NAME, "hello.txt");
 
         MockEndpoint.assertIsSatisfied(context);
     }

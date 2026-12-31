@@ -152,7 +152,7 @@ as they find a `RouteBuilder`. In plain Java, add it with `camelContext.addRoute
 NOTE: In Java, the method is `configuration()` and not `configure()`. For the xref:Endpoint-dsl.adoc[Endpoint DSL], extend
 `EndpointRouteConfigurationBuilder` from `camel-endpointdsl`.
 
-[summary="routeConfigurationId takes an id, several ids separated by comma, a wildcard or a regular expression; an id that matches nothing is not reported",summary-hash=2a28be6c]
+[summary="routeConfigurationId takes an id, several ids separated by comma, a wildcard or a regular expression; an id that matches nothing is warned about at startup",summary-hash=bc19a738]
 == Select Configurations
 
 [cols="2,3",options="header"]
@@ -175,8 +175,11 @@ NOTE: In Java, the method is `configuration()` and not `configure()`. For the xr
 | All whose id matches the regular expression
 |===
 
-IMPORTANT: A route that selects a configuration does not get the default one, also not when the id matches _nothing_. Camel does not
-report a wrong id: a route with a typo in it has no error handling from any configuration. See <<_logging_summary>> for how to check it.
+IMPORTANT: A route that selects a configuration does not get the default one, also not when the id matches _nothing_: a route with a
+typo in it has no error handling from any configuration. Camel logs a WARN at startup for each id or pattern of a route that matches
+no route configuration, so that a typo is seen then and not when the first message fails. It is a warning and not a failure, as the
+configuration can be optional, or have a precondition that is not met. See <<_logging_summary>> for how to check which configurations
+a route got.
 
 [summary="Who wins: onException by the most specific class then the route; onCompletion of the route replaces; errorHandler of the RouteBuilder wins",summary-hash=31232e41]
 == When the Route Has Its Own

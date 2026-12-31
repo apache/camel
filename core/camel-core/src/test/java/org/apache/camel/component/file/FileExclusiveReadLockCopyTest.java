@@ -43,7 +43,7 @@ public class FileExclusiveReadLockCopyTest extends ContextTestSupport {
         final Path path = testFile(DEST + File.separator + "hello.txt");
         mock.expectedFileExists(path, "Hello World");
 
-        template.sendBodyAndHeader(fileUri(FILE_QUERY), "Hello World", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
 
         // The file may have been created, but not yet flushed.
         Awaitility.await()

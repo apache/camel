@@ -135,6 +135,12 @@ public class XmlRoutesBuilderLoader extends RouteBuilderLoaderSupport {
                         case "dataFormats", "dataFormat" -> new XmlModelParser(resource, xmlInfo.getRootElementNamespace())
                                 .parseDataFormatsDefinition()
                                 .ifPresent(this::addDataFormats);
+                        case "transformers" -> new XmlModelParser(resource, xmlInfo.getRootElementNamespace())
+                                .parseTransformersDefinition()
+                                .ifPresent(XmlRoutesBuilderLoader.this::registerTransformers);
+                        case "validators" -> new XmlModelParser(resource, xmlInfo.getRootElementNamespace())
+                                .parseValidatorsDefinition()
+                                .ifPresent(XmlRoutesBuilderLoader.this::registerValidators);
                         case "routeTemplate", "routeTemplates" ->
                             new XmlModelParser(resource, xmlInfo.getRootElementNamespace())
                                     .parseRouteTemplatesDefinition()
@@ -243,6 +249,13 @@ public class XmlRoutesBuilderLoader extends RouteBuilderLoaderSupport {
                     DataFormatsDefinition list = new DataFormatsDefinition();
                     list.setDataFormats(app.getDataFormats());
                     addDataFormats(list);
+                }
+
+                if (app.getTransformers() != null) {
+                    registerTransformers(app.getTransformers());
+                }
+                if (app.getValidators() != null) {
+                    registerValidators(app.getValidators());
                 }
 
                 if (!app.getRests().isEmpty()) {
@@ -444,15 +457,6 @@ public class XmlRoutesBuilderLoader extends RouteBuilderLoaderSupport {
                 throw new RuntimeException(msg, e);
             }
         }
-    }
-
-    /**
-     * Whether the routes are only loaded to work on the model, such as to write them in another format: beans and
-     * processors are not called.
-     */
-    private boolean isModelOnly() {
-        // the option of ProcessorReifier.DISABLE_BEAN_OR_PROCESS_PROCESSORS
-        return "true".equalsIgnoreCase(getCamelContext().getGlobalOption("DisableBeanOrProcessProcessors"));
     }
 
     private void addToModel(BeanFactoryDefinition<?> def) {

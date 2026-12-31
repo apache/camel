@@ -40,6 +40,18 @@ public final class AMQPConstants {
      */
     public static final String JMS_AMQP_DA_PREFIX = "JMS_AMQP_DA_";
 
+    /**
+     * The AMQP content-type property of the message (such as application/json or text/plain). The consumer sets it from
+     * the received AMQP message, and the producer sets the AMQP content-type of the sent message from it when sending a
+     * BytesMessage (a data section, such as with jmsMessageType=Bytes).
+     */
+    @Metadata(description = "The AMQP content-type property of the message (such as application/json or text/plain)."
+                            + " The consumer sets it from the received AMQP message, and the producer sets the AMQP"
+                            + " content-type of the sent message from it when sending a BytesMessage (a data section,"
+                            + " such as with jmsMessageType=Bytes).",
+              javaType = "String")
+    public static final String CONTENT_TYPE = "CamelAmqpContentType";
+
     private AMQPConstants() {
         // utility class
     }

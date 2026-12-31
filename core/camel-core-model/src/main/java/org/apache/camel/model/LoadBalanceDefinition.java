@@ -202,6 +202,29 @@ public class LoadBalanceDefinition extends OutputDefinition<LoadBalanceDefinitio
     }
 
     /**
+     * Uses fail over load balancer
+     *
+     * @param  maximumFailoverAttempts maximum number of failover attempts before exhausting. Use -1 to never exhaust
+     *                                 when round robin is also enabled. If round robin is disabled then it will exhaust
+     *                                 when there are no more endpoints to failover
+     * @param  inheritErrorHandler     whether or not to inherit error handler. If <code>false</code> then it will
+     *                                 failover immediately in case of an exception
+     * @param  roundRobin              whether or not to use round robin (which keeps state)
+     * @param  sticky                  whether or not to use sticky (which keeps state)
+     * @param  roundRobinDelay         delay (such as 5s) before round robin starts again with the first endpoint, when
+     *                                 all endpoints have failed. Use 0 for no delay
+     * @param  exceptions              exception classes which we want to failover if one of them was thrown
+     * @return                         the builder
+     */
+    public LoadBalanceDefinition failover(
+            int maximumFailoverAttempts, boolean inheritErrorHandler, boolean roundRobin, boolean sticky,
+            String roundRobinDelay, Class<?>... exceptions) {
+        failover(maximumFailoverAttempts, inheritErrorHandler, roundRobin, sticky, exceptions);
+        ((FailoverLoadBalancerDefinition) getLoadBalancerType()).setRoundRobinDelay(roundRobinDelay);
+        return this;
+    }
+
+    /**
      * Uses weighted load balancer
      *
      * @param  distributionRatio String of weighted ratios for distribution of messages.

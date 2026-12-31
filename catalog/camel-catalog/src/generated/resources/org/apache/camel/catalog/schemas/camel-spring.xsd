@@ -2825,7 +2825,7 @@ Sets whether exhausted exceptions should be logged or not. Default value: true
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Sets whether to log exhausted errors including message history. Default value: false
+Sets whether to log exhausted errors including message history. Default value: true
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -6293,7 +6293,7 @@ true
             <xs:documentation xml:lang="en">
 <![CDATA[
 Whether exhausted exceptions should be logged including message history. Can be used to include or reduce verbose
-logging. Default value: false
+logging. Default value: true
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -7324,6 +7324,17 @@ Default value: false
 A value to indicate after X failover attempts we should exhaust (give up). Use -1 to indicate never give up and
 continuously try to failover. Use 0 to never failover. Use e.g. 3 to failover at most 3 times before giving up. Default
 value: -1
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="roundRobinDelay" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Delay before round robin starts again with the first endpoint, when all endpoints have failed for the message. The
+default is 1 second when the load balancer never gives up, and no delay when maximumFailoverAttempts is set. Use 0 for
+no delay.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -15741,6 +15752,8 @@ List of data formats.
           </xs:sequence>
         </xs:complexType>
       </xs:element>
+      <xs:element minOccurs="0" ref="tns:transformers"/>
+      <xs:element minOccurs="0" ref="tns:validators"/>
       <xs:element maxOccurs="unbounded" minOccurs="0" ref="tns:restConfiguration"/>
       <xs:element maxOccurs="unbounded" minOccurs="0" ref="tns:rest"/>
       <xs:element maxOccurs="unbounded" minOccurs="0" ref="tns:routeConfiguration"/>
@@ -15752,6 +15765,301 @@ List of data formats.
   <xs:complexType name="componentScanDefinition">
     <xs:sequence/>
     <xs:attribute name="base-package" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="transformersDefinition">
+    <xs:sequence>
+      <xs:choice maxOccurs="unbounded" minOccurs="0">
+        <xs:element ref="tns:dataFormatTransformer"/>
+        <xs:element ref="tns:endpointTransformer"/>
+        <xs:element ref="tns:loadTransformer"/>
+        <xs:element ref="tns:customTransformer"/>
+      </xs:choice>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="dataFormatTransformerDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:transformer">
+        <xs:sequence>
+          <xs:choice minOccurs="0">
+            <xs:element ref="tns:asn1"/>
+            <xs:element ref="tns:avro"/>
+            <xs:element ref="tns:barcode"/>
+            <xs:element ref="tns:base64"/>
+            <xs:element ref="tns:beanio"/>
+            <xs:element ref="tns:bindy"/>
+            <xs:element ref="tns:cbor"/>
+            <xs:element ref="tns:crypto"/>
+            <xs:element ref="tns:csv"/>
+            <xs:element ref="tns:custom"/>
+            <xs:element ref="tns:dfdl"/>
+            <xs:element ref="tns:fhirJson"/>
+            <xs:element ref="tns:fhirXml"/>
+            <xs:element ref="tns:flatpack"/>
+            <xs:element ref="tns:fory"/>
+            <xs:element ref="tns:grok"/>
+            <xs:element ref="tns:groovyJson"/>
+            <xs:element ref="tns:groovyXml"/>
+            <xs:element ref="tns:gzipDeflater"/>
+            <xs:element ref="tns:hl7"/>
+            <xs:element ref="tns:ical"/>
+            <xs:element ref="tns:iso8583"/>
+            <xs:element ref="tns:jacksonXml"/>
+            <xs:element ref="tns:jaxb"/>
+            <xs:element ref="tns:json"/>
+            <xs:element ref="tns:jsonApi"/>
+            <xs:element ref="tns:lzf"/>
+            <xs:element ref="tns:mimeMultipart"/>
+            <xs:element ref="tns:ocsf"/>
+            <xs:element ref="tns:parquetAvro"/>
+            <xs:element ref="tns:pgp"/>
+            <xs:element ref="tns:pqc"/>
+            <xs:element ref="tns:protobuf"/>
+            <xs:element ref="tns:rss"/>
+            <xs:element ref="tns:smooks"/>
+            <xs:element ref="tns:soap"/>
+            <xs:element ref="tns:swiftMt"/>
+            <xs:element ref="tns:swiftMx"/>
+            <xs:element ref="tns:syslog"/>
+            <xs:element ref="tns:tarFile"/>
+            <xs:element ref="tns:toon"/>
+            <xs:element ref="tns:ubl"/>
+            <xs:element ref="tns:thrift"/>
+            <xs:element ref="tns:univocityCsv"/>
+            <xs:element ref="tns:univocityFixed"/>
+            <xs:element ref="tns:univocityTsv"/>
+            <xs:element ref="tns:xmlSecurity"/>
+            <xs:element ref="tns:xsdJson"/>
+            <xs:element ref="tns:yaml"/>
+            <xs:element ref="tns:zipDeflater"/>
+            <xs:element ref="tns:zipFile"/>
+          </xs:choice>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType abstract="true" name="transformer">
+    <xs:sequence/>
+    <xs:attribute name="scheme" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+Scheme name supported by the transformer. If specified, the transformer will be picked up for all from/to transformation
+of this scheme. Scheme matching is performed only when no exactly matched transformer exists.
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="name" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+Name under which the transformer gets referenced when specifying input/output data type on routes. If the name matches a
+data type scheme, the transformer will be picked up as a fallback.
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="fromType" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+The source (from) data type name. If you specify 'xml:XYZ', the transformer is picked up when source type matches. If
+you specify just 'xml', it matches all xml source types.
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="toType" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+The destination (to) data type name. If you specify 'json:XYZ', the transformer is picked up when destination type
+matches. If you specify just 'json', it matches all json destination types.
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+  </xs:complexType>
+  <xs:complexType name="endpointTransformerDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:transformer">
+        <xs:sequence/>
+        <xs:attribute name="ref" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Reference of the Endpoint used for transformation.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="uri" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+URI of the Endpoint used for transformation.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="loadTransformerDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:transformer">
+        <xs:sequence/>
+        <xs:attribute name="packageScan" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+The classpath location to scan for annotated transformers.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="defaults" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Whether to enable loading of default transformers. Default value: false
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="customTransformerDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:transformer">
+        <xs:sequence/>
+        <xs:attribute name="ref" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Reference to a custom Transformer bean in the registry.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="className" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Fully qualified class name of the custom Transformer implementation.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="validatorsDefinition">
+    <xs:sequence>
+      <xs:choice maxOccurs="unbounded" minOccurs="0">
+        <xs:element ref="tns:endpointValidator"/>
+        <xs:element ref="tns:predicateValidator"/>
+        <xs:element ref="tns:customValidator"/>
+      </xs:choice>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="endpointValidatorDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:validator">
+        <xs:sequence/>
+        <xs:attribute name="ref" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Reference of the Endpoint used for validation.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="uri" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+URI of the Endpoint used for validation.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType abstract="true" name="validator">
+    <xs:sequence/>
+    <xs:attribute name="type" type="xs:string">
+      <xs:annotation>
+        <xs:documentation xml:lang="en">
+<![CDATA[
+The data type name to validate. If you specify 'xml:XYZ', the validator is picked up when message type is 'xml:XYZ'. If
+you specify just 'xml', the validator matches all xml message types.
+]]>
+        </xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+  </xs:complexType>
+  <xs:complexType name="predicateValidatorDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:validator">
+        <xs:choice>
+          <xs:element ref="tns:expressionDefinition"/>
+          <xs:element ref="tns:constant"/>
+          <xs:element ref="tns:datasonnet"/>
+          <xs:element ref="tns:exchangeProperty"/>
+          <xs:element ref="tns:groovy"/>
+          <xs:element ref="tns:header"/>
+          <xs:element ref="tns:hl7terser"/>
+          <xs:element ref="tns:jactl"/>
+          <xs:element ref="tns:java"/>
+          <xs:element ref="tns:js"/>
+          <xs:element ref="tns:jq"/>
+          <xs:element ref="tns:jsonpath"/>
+          <xs:element ref="tns:language"/>
+          <xs:element ref="tns:method"/>
+          <xs:element ref="tns:mvel"/>
+          <xs:element ref="tns:python3"/>
+          <xs:element ref="tns:python"/>
+          <xs:element ref="tns:quickjs"/>
+          <xs:element ref="tns:ref"/>
+          <xs:element ref="tns:simple"/>
+          <xs:element ref="tns:spel"/>
+          <xs:element ref="tns:tokenize"/>
+          <xs:element ref="tns:variable"/>
+          <xs:element ref="tns:xtokenize"/>
+          <xs:element ref="tns:xpath"/>
+          <xs:element ref="tns:xquery"/>
+        </xs:choice>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="customValidatorDefinition">
+    <xs:complexContent>
+      <xs:extension base="tns:validator">
+        <xs:sequence/>
+        <xs:attribute name="ref" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Reference to a custom Validator bean in the registry.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+        <xs:attribute name="className" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Fully qualified class name of the custom Validator implementation.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
+      </xs:extension>
+    </xs:complexContent>
   </xs:complexType>
   <xs:complexType name="restConfigurationDefinition">
     <xs:sequence>
@@ -17740,301 +18048,6 @@ Sets the component name that this definition will apply to.
         </xs:sequence>
       </xs:extension>
     </xs:complexContent>
-  </xs:complexType>
-  <xs:complexType name="customTransformerDefinition">
-    <xs:complexContent>
-      <xs:extension base="tns:transformer">
-        <xs:sequence/>
-        <xs:attribute name="ref" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-Reference to a custom Transformer bean in the registry.
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-        <xs:attribute name="className" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-Fully qualified class name of the custom Transformer implementation.
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
-  <xs:complexType abstract="true" name="transformer">
-    <xs:sequence/>
-    <xs:attribute name="scheme" type="xs:string">
-      <xs:annotation>
-        <xs:documentation xml:lang="en">
-<![CDATA[
-Scheme name supported by the transformer. If specified, the transformer will be picked up for all from/to transformation
-of this scheme. Scheme matching is performed only when no exactly matched transformer exists.
-]]>
-        </xs:documentation>
-      </xs:annotation>
-    </xs:attribute>
-    <xs:attribute name="name" type="xs:string">
-      <xs:annotation>
-        <xs:documentation xml:lang="en">
-<![CDATA[
-Name under which the transformer gets referenced when specifying input/output data type on routes. If the name matches a
-data type scheme, the transformer will be picked up as a fallback.
-]]>
-        </xs:documentation>
-      </xs:annotation>
-    </xs:attribute>
-    <xs:attribute name="fromType" type="xs:string">
-      <xs:annotation>
-        <xs:documentation xml:lang="en">
-<![CDATA[
-The source (from) data type name. If you specify 'xml:XYZ', the transformer is picked up when source type matches. If
-you specify just 'xml', it matches all xml source types.
-]]>
-        </xs:documentation>
-      </xs:annotation>
-    </xs:attribute>
-    <xs:attribute name="toType" type="xs:string">
-      <xs:annotation>
-        <xs:documentation xml:lang="en">
-<![CDATA[
-The destination (to) data type name. If you specify 'json:XYZ', the transformer is picked up when destination type
-matches. If you specify just 'json', it matches all json destination types.
-]]>
-        </xs:documentation>
-      </xs:annotation>
-    </xs:attribute>
-  </xs:complexType>
-  <xs:complexType name="dataFormatTransformerDefinition">
-    <xs:complexContent>
-      <xs:extension base="tns:transformer">
-        <xs:sequence>
-          <xs:choice minOccurs="0">
-            <xs:element ref="tns:asn1"/>
-            <xs:element ref="tns:avro"/>
-            <xs:element ref="tns:barcode"/>
-            <xs:element ref="tns:base64"/>
-            <xs:element ref="tns:beanio"/>
-            <xs:element ref="tns:bindy"/>
-            <xs:element ref="tns:cbor"/>
-            <xs:element ref="tns:crypto"/>
-            <xs:element ref="tns:csv"/>
-            <xs:element ref="tns:custom"/>
-            <xs:element ref="tns:dfdl"/>
-            <xs:element ref="tns:fhirJson"/>
-            <xs:element ref="tns:fhirXml"/>
-            <xs:element ref="tns:flatpack"/>
-            <xs:element ref="tns:fory"/>
-            <xs:element ref="tns:grok"/>
-            <xs:element ref="tns:groovyJson"/>
-            <xs:element ref="tns:groovyXml"/>
-            <xs:element ref="tns:gzipDeflater"/>
-            <xs:element ref="tns:hl7"/>
-            <xs:element ref="tns:ical"/>
-            <xs:element ref="tns:iso8583"/>
-            <xs:element ref="tns:jacksonXml"/>
-            <xs:element ref="tns:jaxb"/>
-            <xs:element ref="tns:json"/>
-            <xs:element ref="tns:jsonApi"/>
-            <xs:element ref="tns:lzf"/>
-            <xs:element ref="tns:mimeMultipart"/>
-            <xs:element ref="tns:ocsf"/>
-            <xs:element ref="tns:parquetAvro"/>
-            <xs:element ref="tns:pgp"/>
-            <xs:element ref="tns:pqc"/>
-            <xs:element ref="tns:protobuf"/>
-            <xs:element ref="tns:rss"/>
-            <xs:element ref="tns:smooks"/>
-            <xs:element ref="tns:soap"/>
-            <xs:element ref="tns:swiftMt"/>
-            <xs:element ref="tns:swiftMx"/>
-            <xs:element ref="tns:syslog"/>
-            <xs:element ref="tns:tarFile"/>
-            <xs:element ref="tns:toon"/>
-            <xs:element ref="tns:ubl"/>
-            <xs:element ref="tns:thrift"/>
-            <xs:element ref="tns:univocityCsv"/>
-            <xs:element ref="tns:univocityFixed"/>
-            <xs:element ref="tns:univocityTsv"/>
-            <xs:element ref="tns:xmlSecurity"/>
-            <xs:element ref="tns:xsdJson"/>
-            <xs:element ref="tns:yaml"/>
-            <xs:element ref="tns:zipDeflater"/>
-            <xs:element ref="tns:zipFile"/>
-          </xs:choice>
-        </xs:sequence>
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
-  <xs:complexType name="endpointTransformerDefinition">
-    <xs:complexContent>
-      <xs:extension base="tns:transformer">
-        <xs:sequence/>
-        <xs:attribute name="ref" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-Reference of the Endpoint used for transformation.
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-        <xs:attribute name="uri" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-URI of the Endpoint used for transformation.
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
-  <xs:complexType name="loadTransformerDefinition">
-    <xs:complexContent>
-      <xs:extension base="tns:transformer">
-        <xs:sequence/>
-        <xs:attribute name="packageScan" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-The classpath location to scan for annotated transformers.
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-        <xs:attribute name="defaults" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-Whether to enable loading of default transformers. Default value: false
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
-  <xs:complexType name="transformersDefinition">
-    <xs:sequence>
-      <xs:choice maxOccurs="unbounded" minOccurs="0">
-        <xs:element ref="tns:dataFormatTransformer"/>
-        <xs:element ref="tns:endpointTransformer"/>
-        <xs:element ref="tns:loadTransformer"/>
-        <xs:element ref="tns:customTransformer"/>
-      </xs:choice>
-    </xs:sequence>
-  </xs:complexType>
-  <xs:complexType name="customValidatorDefinition">
-    <xs:complexContent>
-      <xs:extension base="tns:validator">
-        <xs:sequence/>
-        <xs:attribute name="ref" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-Reference to a custom Validator bean in the registry.
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-        <xs:attribute name="className" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-Fully qualified class name of the custom Validator implementation.
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
-  <xs:complexType abstract="true" name="validator">
-    <xs:sequence/>
-    <xs:attribute name="type" type="xs:string">
-      <xs:annotation>
-        <xs:documentation xml:lang="en">
-<![CDATA[
-The data type name to validate. If you specify 'xml:XYZ', the validator is picked up when message type is 'xml:XYZ'. If
-you specify just 'xml', the validator matches all xml message types.
-]]>
-        </xs:documentation>
-      </xs:annotation>
-    </xs:attribute>
-  </xs:complexType>
-  <xs:complexType name="endpointValidatorDefinition">
-    <xs:complexContent>
-      <xs:extension base="tns:validator">
-        <xs:sequence/>
-        <xs:attribute name="ref" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-Reference of the Endpoint used for validation.
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-        <xs:attribute name="uri" type="xs:string">
-          <xs:annotation>
-            <xs:documentation xml:lang="en">
-<![CDATA[
-URI of the Endpoint used for validation.
-]]>
-            </xs:documentation>
-          </xs:annotation>
-        </xs:attribute>
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
-  <xs:complexType name="predicateValidatorDefinition">
-    <xs:complexContent>
-      <xs:extension base="tns:validator">
-        <xs:choice>
-          <xs:element ref="tns:expressionDefinition"/>
-          <xs:element ref="tns:constant"/>
-          <xs:element ref="tns:datasonnet"/>
-          <xs:element ref="tns:exchangeProperty"/>
-          <xs:element ref="tns:groovy"/>
-          <xs:element ref="tns:header"/>
-          <xs:element ref="tns:hl7terser"/>
-          <xs:element ref="tns:jactl"/>
-          <xs:element ref="tns:java"/>
-          <xs:element ref="tns:js"/>
-          <xs:element ref="tns:jq"/>
-          <xs:element ref="tns:jsonpath"/>
-          <xs:element ref="tns:language"/>
-          <xs:element ref="tns:method"/>
-          <xs:element ref="tns:mvel"/>
-          <xs:element ref="tns:python3"/>
-          <xs:element ref="tns:python"/>
-          <xs:element ref="tns:quickjs"/>
-          <xs:element ref="tns:ref"/>
-          <xs:element ref="tns:simple"/>
-          <xs:element ref="tns:spel"/>
-          <xs:element ref="tns:tokenize"/>
-          <xs:element ref="tns:variable"/>
-          <xs:element ref="tns:xtokenize"/>
-          <xs:element ref="tns:xpath"/>
-          <xs:element ref="tns:xquery"/>
-        </xs:choice>
-      </xs:extension>
-    </xs:complexContent>
-  </xs:complexType>
-  <xs:complexType name="validatorsDefinition">
-    <xs:sequence>
-      <xs:choice maxOccurs="unbounded" minOccurs="0">
-        <xs:element ref="tns:endpointValidator"/>
-        <xs:element ref="tns:predicateValidator"/>
-        <xs:element ref="tns:customValidator"/>
-      </xs:choice>
-    </xs:sequence>
   </xs:complexType>
   <xs:complexType name="camelBeanPostProcessor">
     <xs:sequence/>

@@ -1314,6 +1314,12 @@ class McpFacade {
         return ctx != null && (ctx.messageRecordings.isUsed() || !ctx.messageReplays.isEmpty());
     }
 
+    /** The folder of the project of the selected integration, where its recordings are; or null. */
+    Path selectedProjectDirectory() {
+        IntegrationInfo info = ctx.findSelectedIntegration();
+        return info != null ? FormHelper.directory(info) : null;
+    }
+
     MessageRecordings messageRecordings() {
         return ctx.messageRecordings;
     }

@@ -79,7 +79,7 @@ consumer is created, also with `poll` and `pollEnrich`, with `IllegalArgumentExc
 The `readLock` option is not checked when a custom `exclusiveReadLockStrategy` or `processStrategy`
 is set, as it does not apply then.
 
-[summary="Servers requiring TLS session reuse (vsftpd require_ssl_reuse, 522): custom FTPSClient overriding _prepareDataSocket_ via ftpClient",summary-hash=906f794c]
+[summary="Servers requiring TLS session reuse (vsftpd require_ssl_reuse, 522): custom FTPSClient overriding _prepareDataSocket_ via ftpClient",summary-hash=98ea8425]
 === TLS session reuse on the data connection
 
 Some FTPS servers, such as vsftpd with `require_ssl_reuse=YES`, require that the data connection reuses
@@ -91,7 +91,7 @@ You can solve this in one of two ways:
 
 * Turn off the requirement on the server, when you manage the server.
 * Set a custom client with the `ftpClient` option, an `FTPSClient` subclass that overrides the
-  `_prepareDataSocket_(Socket)` method, which Commons Net calls before it starts TLS on a data connection,
+  `+_prepareDataSocket_(Socket)+` method, which Commons Net calls before it starts TLS on a data connection,
   to reuse the session of the control connection. Camel does not provide such a subclass.
 
 [source,java]
@@ -101,7 +101,7 @@ from("ftps://myserver:21/orders?username=foo&password=secret&ftpClient=#mySessio
 ----
 
 A custom client is used as it is: Camel does not apply the `sslContextParameters`, `securityProtocol`,
-`implicit`, `hostnameVerification` and `ftpClient.keyStore.*` / `ftpClient.trustStore.*` options to it,
+`implicit`, `hostnameVerification` and `+ftpClient.keyStore.*+` / `+ftpClient.trustStore.*+` options to it,
 so configure TLS on the client itself. All the consumers and producers of the endpoint use this same client.
 
 [summary="See the FTP component for more information",summary-hash=e9f523be]

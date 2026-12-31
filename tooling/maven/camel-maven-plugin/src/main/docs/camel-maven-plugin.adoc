@@ -137,7 +137,7 @@ to `target/classes` for it, which then replaces the one of the project in `targe
 `camel:dev` is `camel:run` in developer mode. It runs the application with the `dev`
 xref:profiles.adoc[profile] (unless you set `profile`), which turns on developer features such as the
 xref:camel-console.adoc[developer console], message history and the backlog tracer in standby. It also reloads the
-routes when a route file changes: XML, YAML and Java DSL files (`*.xml`, `*.yaml` and `*.java`) in
+routes when a route file changes: XML, YAML and Java DSL files (`+*.xml+`, `+*.yaml+` and `+*.java+`) in
 `src/main/resources` and its subdirectories.
 
 [source,bash]

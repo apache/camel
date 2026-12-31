@@ -39,7 +39,7 @@ public class FileNoOpLockFileTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:report");
         mock.expectedBodiesReceived("Hello Locked");
 
-        template.sendBodyAndHeader(fileUri("locked"), "Hello Locked", Exchange.FILE_NAME, "report.txt");
+        template.sendBodyAndHeader(atomicFileUri("locked"), "Hello Locked", Exchange.FILE_NAME, "report.txt");
 
         mock.assertIsSatisfied();
 
@@ -55,7 +55,7 @@ public class FileNoOpLockFileTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:report");
         mock.expectedBodiesReceived("Hello Not Locked");
 
-        template.sendBodyAndHeader(fileUri("notlocked"), "Hello Not Locked", Exchange.FILE_NAME, "report.txt");
+        template.sendBodyAndHeader(atomicFileUri("notlocked"), "Hello Not Locked", Exchange.FILE_NAME, "report.txt");
 
         mock.assertIsSatisfied();
 

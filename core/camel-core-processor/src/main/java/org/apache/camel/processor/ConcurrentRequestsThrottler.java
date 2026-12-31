@@ -58,8 +58,6 @@ public class ConcurrentRequestsThrottler extends AbstractThrottler {
 
     private static final Logger LOG = LoggerFactory.getLogger(ConcurrentRequestsThrottler.class);
 
-    private static final String DEFAULT_KEY = "CamelThrottlerDefaultKey";
-
     private static final String PROPERTY_EXCHANGE_QUEUED_TIME = "CamelThrottlerExchangeQueuedTime";
     private static final String PROPERTY_EXCHANGE_STATE = "CamelThrottlerExchangeState";
     private static final long CLEAN_PERIOD = 1000L * 10;
@@ -106,10 +104,7 @@ public class ConcurrentRequestsThrottler extends AbstractThrottler {
 
     private boolean doProcess(Exchange exchange, AsyncCallback callback, State state, long queuedStart, boolean doneSync)
             throws Exception {
-        String key = DEFAULT_KEY;
-        if (correlationExpression != null) {
-            key = correlationExpression.evaluate(exchange, String.class);
-        }
+        String key = correlationKey(exchange);
         ThrottlingState throttlingState = states.computeIfAbsent(key, ThrottlingState::new);
         throttlingState.calculateAndSetMaxConcurrentRequestsExpression(exchange);
 

@@ -323,7 +323,7 @@ YAML::
 
 The `type` option does the same for the body of the request (such as for a `post`).
 
-[summary="Base path in rest() and URI templates in verbs; path parameters must be whole segments; split with Simple; wildcard * and CamelHttpUri",summary-hash=78f40257]
+[summary="Base path in rest() and URI templates in verbs; path parameters must be whole segments; split with Simple; wildcard * and CamelHttpUri",summary-hash=38f6d59d]
 == Using a base path
 
 The REST DSL allows defining a base path to help applying the _"don't repeat yourself"_ (DRY) practice.
@@ -485,10 +485,10 @@ To split the value of the parameter, use the xref:components:languages:simple-la
 For `GET items/123/report.pdf`, `${substringBefore(${header.filename},'.')}` returns `report`
 and `${substringAfter(${header.filename},'.')}` returns `pdf`.
 
-A path that ends with `*`, such as `rest().get("/files/*")`, matches every request path that starts with the part before
-the `*`, such as `/files/2026/report.pdf`.
+A path that ends with `+*+`, such as `+rest().get("/files/*")+`, matches every request path that starts with the part before
+the `+*+`, such as `/files/2026/report.pdf`.
 This is how platform-http with Vert.x, and servlet, jetty, netty-http and undertow match such a path.
-The part that `*` matches is not a header: read the request path from the `CamelHttpUri` header.
+The part that `+*+` matches is not a header: read the request path from the `CamelHttpUri` header.
 
 [summary="Each rest service becomes a Camel route; start, stop and metrics over JMX with camel-management; the Rest Registry MBean",summary-hash=d66a12d7]
 == Managing Rest services

@@ -22,6 +22,7 @@ import java.lang.reflect.Field;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.jar.JarFile;
 import java.util.jar.Manifest;
 
@@ -72,10 +73,9 @@ public class Jolokia extends ProcessBaseCommand {
                         null, "--port", Long.toString(p), "--discoveryEnabled", "true", "start", Long.toString(pid));
             }
 
-            // When running from a Spring Boot nested JAR (e.g. camel-launcher),
-            // OptionsAndArgs resolves the fat JAR instead of the Jolokia agent JAR.
-            // The camel-launcher distribution ships the Jolokia agent JAR alongside
-            // the launcher in the same directory, so look for it there.
+            // OptionsAndArgs resolves the JAR that has its own class. In the camel-launcher
+            // distribution this is a JAR in lib/ that is not an agent. The distribution ships
+            // the Jolokia agent JAR in bin/, so look for it there.
             File resolvedJar = OptionsAndArgs.lookupJarFile();
             if (!isJolokiaAgentJar(resolvedJar)) {
                 File agentJar = findJolokiaAgentJar(resolvedJar);
@@ -126,23 +126,25 @@ public class Jolokia extends ProcessBaseCommand {
     }
 
     /**
-     * Finds the Jolokia agent JAR in the same directory as the given JAR file. The camel-launcher distribution ships
-     * the Jolokia agent JAR alongside the launcher JAR in the bin/ directory.
+     * Finds the Jolokia agent JAR that the camel-launcher distribution ships in the bin/ directory. The given JAR file
+     * is in the lib/ directory of the distribution, or in bin/ itself.
      */
-    private File findJolokiaAgentJar(File launcherJar) {
+    static File findJolokiaAgentJar(File launcherJar) {
         if (launcherJar == null || !launcherJar.isFile()) {
             return null;
         }
-        Path dir = launcherJar.toPath().getParent();
-        if (dir == null) {
-            return null;
-        }
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir, "jolokia-*-javaagent.jar")) {
-            for (Path entry : stream) {
-                return entry.toFile();
+        Path dir = launcherJar.toPath().toAbsolutePath().getParent();
+        for (Path candidate : List.of(dir, dir.resolveSibling("bin"))) {
+            if (!Files.isDirectory(candidate)) {
+                continue;
             }
-        } catch (IOException e) {
-            // directory not readable
+            try (DirectoryStream<Path> stream = Files.newDirectoryStream(candidate, "jolokia-*-javaagent.jar")) {
+                for (Path entry : stream) {
+                    return entry.toFile();
+                }
+            } catch (IOException e) {
+                // directory not readable
+            }
         }
         return null;
     }

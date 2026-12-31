@@ -198,7 +198,7 @@ The other pages of this manual configure Camel with Java, the `camel.main.*` opt
 the XML and YAML DSL. In a Spring XML file, the `<camelContext>` element has its own attributes and child elements
 for the same configuration. This section shows them.
 
-[summary="Table of camelContext attributes: id, autoStartup, trace, backlogTrace, streamCache, delayer, useMDCLogging, threadNamePattern, errorHandlerRef",summary-hash=5ad6276f]
+[summary="Table of camelContext attributes: id, autoStartup, trace, backlogTrace, streamCache, delayer, useMDCLogging, threadNamePattern, errorHandlerRef",summary-hash=463d5417]
 === CamelContext attributes
 
 [source,xml]
@@ -216,14 +216,14 @@ for the same configuration. This section shows them.
 See xref:configuring-route-startup-ordering-and-autostartup.adoc[Route Startup Ordering and Autostartup].
 |`trace` |Set to `true` to enable the xref:tracer.adoc[Tracer], or `standby` to make it available to turn on later.
 |`traceLoggingFormat` |The format of the lines that the xref:tracer.adoc[Tracer] logs.
-|`backlogTrace` |Set to `true` to enable the xref:backlog-tracer.adoc[Backlog Tracer].
+|`backlogTrace` |Set to `true` to enable the xref:tracer.adoc#_keep_messages_for_a_tool[Backlog Tracer].
 |`streamCache` |Set to `false` to turn off xref:stream-caching.adoc[Stream Caching].
 |`delayer` |The delay in milliseconds of the xref:tracer.adoc#_using_delayer[delayer].
 |`typeConverterStatisticsEnabled` |Set to `true` to collect the statistics of the xref:type-converter.adoc[Type Converter].
 |`useMDCLogging` |Set to `true` to use the xref:mdc.adoc[MDC] logging.
 |`loadHealthChecks` |Set to `true` to load the custom xref:health-check.adoc[Health Checks] from the classpath.
 |`threadNamePattern` |The pattern of the thread names. See xref:threading-model.adoc[Threading Model].
-|`managementNamePattern` |The pattern of the name in the xref:jmx.adoc[JMX] names, for example `#name#`.
+|`managementNamePattern` |The pattern of the name in the xref:jmx.adoc[JMX] names, for example `+#name#+`.
 |`errorHandlerRef` |The error handler that all routes use. See <<_error_handler>>.
 |===
 
@@ -498,7 +498,7 @@ Spring resolves `$\{key}` placeholders only in the Spring beans. Camel reads the
 `$\{key}` in a route, such as in the `uri` of `<from>`, is not resolved: it stays as it is, and the endpoint gets the
 text `$\{key}`. Use `{\{key}}` in the routes. With the bridge bean, Camel resolves it from the Spring properties.
 
-[summary="Spring bean types Camel looks up: one at most (ExecutorServiceManager, Registry, Tracer...) and any number (EventNotifier, InterceptStrategy)",summary-hash=e3140af6]
+[summary="Spring bean types Camel looks up: one at most (ExecutorServiceManager, Registry, Tracer...) and any number (EventNotifier, InterceptStrategy)",summary-hash=8aec6d49]
 == Additional configuration of Spring XML
 
 Camel looks for beans of these types in the Spring application context, and uses them instead of its own services.
@@ -509,7 +509,7 @@ Define one bean at most of these types. When there are more, Camel uses none of 
 |===
 |Type |Description
 |`AsyncProcessorAwaitManager` |A custom async process await manager.
-|`BacklogTracer` |A custom xref:backlog-tracer.adoc[BacklogTracer].
+|`BacklogTracer` |A custom xref:tracer.adoc#_keep_messages_for_a_tool[BacklogTracer].
 |`ClassResolver` |A custom class resolver. More details at xref:extending-camel.adoc#_class_and_resource_resolvers[Class and resource resolvers].
 |`Debugger` |To use a xref:debugger.adoc[Debugger] usually for tooling.
 |`DevConsoleRegistry` |A custom xref:camel-console.adoc[Developer Console] registry.

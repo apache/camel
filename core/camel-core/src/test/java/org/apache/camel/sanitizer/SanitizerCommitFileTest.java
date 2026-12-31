@@ -145,7 +145,7 @@ class SanitizerCommitFileTest extends ContextTestSupport {
     }
 
     private void drop(String dir, String name, String body) {
-        template.sendBodyAndHeader(fileUri(dir), body, Exchange.FILE_NAME, name);
+        template.sendBodyAndHeader(atomicFileUri(dir), body, Exchange.FILE_NAME, name);
     }
 
     private void awaitMoved(String dir, String name) {

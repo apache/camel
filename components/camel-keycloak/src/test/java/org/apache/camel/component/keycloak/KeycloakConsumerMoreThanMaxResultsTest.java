@@ -21,6 +21,7 @@ import java.util.List;
 
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
@@ -229,6 +230,49 @@ class KeycloakConsumerMoreThanMaxResultsTest extends CamelTestSupport {
         assertEquals(2, poll("admin-events"));
         assertEquals(0, poll("events"));
         assertEquals(0, poll("admin-events"));
+    }
+
+    @Test
+    void setsTheBatchPropertiesOnTheEvents() throws Exception {
+        events.add(event(1000, "user-1"));
+        assertEquals(1, poll("events"));
+
+        // the batch is all the new events of the poll, which reads two pages, and not the events of a page
+        events.add(0, event(2000, "user-2"));
+        events.add(0, event(3000, "user-3"));
+        events.add(0, event(4000, "user-4"));
+        assertEquals(3, poll("events"));
+
+        assertBatches("mock:events");
+    }
+
+    @Test
+    void setsTheBatchPropertiesOnTheAdminEvents() throws Exception {
+        adminEvents.add(adminEvent(1000, "users/1"));
+        assertEquals(1, poll("admin-events"));
+
+        adminEvents.add(0, adminEvent(2000, "users/2"));
+        adminEvents.add(0, adminEvent(3000, "users/3"));
+        adminEvents.add(0, adminEvent(4000, "users/4"));
+        assertEquals(3, poll("admin-events"));
+
+        assertBatches("mock:admin-events");
+    }
+
+    // a batch of one exchange, and then a batch of three
+    private void assertBatches(String uri) {
+        List<Exchange> exchanges = getMockEndpoint(uri).getReceivedExchanges();
+        assertEquals(4, exchanges.size());
+        assertBatch(exchanges.get(0), 0, 1, true);
+        assertBatch(exchanges.get(1), 0, 3, false);
+        assertBatch(exchanges.get(2), 1, 3, false);
+        assertBatch(exchanges.get(3), 2, 3, true);
+    }
+
+    private static void assertBatch(Exchange exchange, int index, int size, boolean complete) {
+        assertEquals(index, exchange.getProperty(ExchangePropertyKey.BATCH_INDEX));
+        assertEquals(size, exchange.getProperty(ExchangePropertyKey.BATCH_SIZE));
+        assertEquals(complete, exchange.getProperty(ExchangePropertyKey.BATCH_COMPLETE));
     }
 
     private int poll(String routeId) throws Exception {
