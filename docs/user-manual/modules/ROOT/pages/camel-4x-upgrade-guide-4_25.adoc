@@ -313,7 +313,8 @@ endpoint once, now resolve it as `to` does. So an object-valued option can now t
 `seda("orders").advanced().queue(myQueue)`, and the builder binds the object to the registry. An option that a method of
 the builder sets to `{{?key}}`, an optional placeholder, can now take effect too. Before, these EIPs left out both kinds
 of option, and the endpoint uri had a `hash` parameter in place of the object. A value from a property placeholder in an
-option, such as `a+b`, can now reach the endpoint as it is. Before, it could arrive as `a b`.
+option, such as `a+b`, can now reach the endpoint as it is. Before, it could arrive as `a b`. Write `a b` in the
+property if the endpoint must still get `a b`.
 
 A route can now fail where these EIPs left out an option before. To leave out such an option as before, use a builder
 without it for these EIPs. `enrich`, `pollEnrich` and `toD` can now fail for each message when a file endpoint has
