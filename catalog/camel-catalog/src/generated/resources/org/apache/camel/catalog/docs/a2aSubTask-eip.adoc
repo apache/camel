@@ -15,13 +15,6 @@ to the calling agent as the route processes different stages of work.
 The `emitBefore`, `emitAfter`, and `emitOnError` fields are optional and are evaluated as
 xref:languages:simple-language.adoc[Simple] expressions against the current Exchange.
 
-[summary="The table of options of the a2aSubTask EIP",summary-hash=a2c40cd3]
-== EIP options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
 [summary="Two a2aSubTask blocks on an a2a consumer route with id, emitBefore, emitAfter and emitOnError Simple messages; YAML and Java",summary-hash=cab0b90b]
 == Example
 
@@ -100,6 +93,13 @@ from("a2a:classpath:agent-card.json")
   Set `failIfNoTaskContext=true` when a route should fail if the current Exchange
   does not carry an active A2A task.
 * Use stable `id` values on long-lived sub-tasks so route tracing and route-structure views keep stable node names.
+
+[summary="The table of options of the a2aSubTask EIP",summary-hash=a2c40cd3]
+== [[_eip_options]]Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
 
 [summary="Links to the A2A component page and the A2A Consumer Guide",summary-hash=e2c7eda7]
 == See Also

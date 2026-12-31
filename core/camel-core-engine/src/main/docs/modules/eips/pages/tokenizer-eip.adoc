@@ -19,13 +19,6 @@ for https://en.wikipedia.org/wiki/Retrieval-augmented_generation[retrieval-augme
 This EIP uses the https://docs.langchain4j.dev/tutorials/rag/#document-splitter[LangChain4j document splitter]
 to handle chunking.
 
-[summary="The table of options of the deprecated Tokenizer EIP",summary-hash=a2c40cd3]
-== EIP options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
 [summary="Splitter DSL methods: tokenizer().byParagraph(), bySentence(), byWord(), byLine() and byCharacter()",summary-hash=70727fd0]
 == Supported Splitters
 
@@ -196,6 +189,13 @@ The application must also provide the specific tokenizer implementation from Lan
 * OpenAI: `dev.langchain4j:langchain4j-open-ai`
 * Azure: `dev.langchain4j:langchain4j-azure-open-ai`
 * Qwen: `dev.langchain4j:langchain4j-community-dashscope`
+
+[summary="The table of options of the deprecated Tokenizer EIP",summary-hash=a2c40cd3]
+== [[_eip_options]]Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
 
 [summary="Links to the Chunk EIP and Split EIP pages",summary-hash=34561acc]
 == See Also

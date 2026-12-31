@@ -8,10 +8,6 @@
 
 This EIP allows you to use your own xref:loadBalance-eip.adoc[Load Balancer] implementation.
 
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
 [summary="loadBalance with a custom balancer over seda endpoints: new MyLoadBalancer() in Java, customLoadBalancer ref in XML and YAML",summary-hash=a7aec5a1]
 == Example
 
@@ -105,3 +101,10 @@ public class MyLoadBalancer extends LoadBalancerSupport {
 ----
 
 Return what the endpoint returns, and do not call the callback yourself: the endpoint calls it when it is done.
+
+[summary="The table of options of the EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
