@@ -150,7 +150,7 @@ public class SpringConfigProvider {
         SpringCloudConfigConfiguration defaults = new SpringCloudConfigConfiguration();
         String uris = configuration.getUris();
         if (uris != null && !uris.isEmpty() && !uris.equals(defaults.getUris())) {
-            String[] uri = uris.split(",");
+            String[] uri = Arrays.stream(uris.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toArray(String[]::new);
             if (!Arrays.equals(uri, answer.getUri())) {
                 // do not send the credentials of Spring to another server than the one they are for
                 answer.setUsername(null);

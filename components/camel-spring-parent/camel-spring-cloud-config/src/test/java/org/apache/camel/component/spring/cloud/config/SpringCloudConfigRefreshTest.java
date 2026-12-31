@@ -577,6 +577,27 @@ public class SpringCloudConfigRefreshTest {
     }
 
     @Test
+    void credentialsOfSpringAreUsedForAListWithSpaces() {
+        environment.getPropertySources().addFirst(new MapPropertySource(
+                "boot", Map.of("spring.cloud.config.uri",
+                        serverUri() + ", http://localhost:8888",
+                        "spring.cloud.config.username", "jack",
+                        "spring.cloud.config.password", "pw")));
+        context.getVaultConfiguration().springConfig().setUris(serverUri() + ", http://localhost:8888");
+
+        function.apply("greeting");
+        assertEquals(basic("jack:pw"), requestAuthorization);
+    }
+
+    @Test
+    void urisAreTrimmedWithoutEnvironment() {
+        function.setEnvironment(null);
+        context.getVaultConfiguration().springConfig().setUris(" , " + serverUri());
+
+        assertEquals("server", function.apply("greeting"));
+    }
+
+    @Test
     void settingsThatSpringBootResolvedAreUsedAndNotChanged() {
         // the server of spring.config.import is only in the bean
         ConfigClientProperties bean = springBean();
