@@ -35,10 +35,9 @@ Quarkus::
 ----
 ====
 
-[[_options]]
 [[_using_fault_tolerance_eip]]
 [summary="faultToleranceConfiguration with a 2-second timeout, in Java, XML and YAML; where else to set the options",summary-hash=2b661717]
-== Configuring Fault Tolerance
+== [[_options]]Configuring Fault Tolerance
 
 This circuit breaker looks at the last 10 calls, and a call that takes more than 2 seconds has failed:
 

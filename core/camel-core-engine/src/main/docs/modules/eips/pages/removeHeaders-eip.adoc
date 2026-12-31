@@ -8,10 +8,9 @@
 
 Removes all headers whose names match a pattern. For one header, use xref:removeHeader-eip.adoc[Remove Header].
 
-[[_remove_all_camel_headers]]
 [[_leaking_camel_headers_when_sending_to_an_endpoint]]
 [summary="A web service that calls another one must remove CamelHttp* first, or the call goes to the path of its own request; error Invalid url, bridgeEndpoint; Java, XML and YAML",summary-hash=c105160e]
-== Example
+== [[_remove_all_camel_headers]]Example
 
 This is the most common use. A web service calls another web service. The message still has the headers of the first request, such as
 `CamelHttpPath` and `CamelHttpQuery`, and the HTTP component would use them for the second one. So remove them:

@@ -258,10 +258,9 @@ A caller that waits is blocked. This costs little for a virtual thread, but a pl
 NOTE: A task that gives more work to its _own_ pool, such as a parallel Split inside a parallel Split, never waits: when there is no free place, it runs this work itself at
 once, whatever the policy. Otherwise, it could wait for the place that it has itself. This work is not counted in the limit.
 
-[[_creating_custom_thread_pools]]
 [[_what_is_the_difference_between_thread_pool_and_thread_pool_profile]]
 [summary="Use a profile for settings and an ExecutorService for one shared pool; ThreadPoolProfileBuilder and ThreadPoolBuilder",summary-hash=1c3108d5]
-== Create a Pool in Java
+== [[_creating_custom_thread_pools]]Create a Pool in Java
 
 [cols="1,2,2",options="header"]
 |===
@@ -348,11 +347,9 @@ camelContext.getExecutorServiceManager().setThreadNamePattern("Riding the thread
 ----
 ====
 
-[[_component_developers]]
-[[_shutting_down_thread_pools]]
 [[_jmx_management]]
 [summary="For component developers: create pools with ExecutorServiceManager; shutdown methods; own ThreadPoolFactory",summary-hash=1fe6903e]
-== For Component Developers
+== [[_component_developers]][[_shutting_down_thread_pools]]For Component Developers
 
 Create the pools of your component with the `ExecutorServiceManager`, from `CamelContext.getExecutorServiceManager()`, and not with the JDK. The pools then use the
 profiles and the names of this page, can use virtual threads, are visible in xref:jmx.adoc[JMX] under `threadpools`, and are shut down when Camel stops.

@@ -57,10 +57,9 @@ public void onOrder(String body) {
 
 The first method that fits gets the message. A message that no method wants is dropped, without an error.
 
-[[_using_a_property_to_define_the_endpoint]]
 [[_advanced_use_with_property_naming_convention]]
 [summary="Placeholders in the URI, or the property attribute that reads the URI from a getter of the bean, with a naming convention",summary-hash=ac130b00]
-== The endpoint from the configuration
+== [[_using_a_property_to_define_the_endpoint]]The endpoint from the configuration
 
 Use a xref:using-propertyplaceholder.adoc[property placeholder] in the URI:
 

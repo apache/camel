@@ -196,10 +196,9 @@ YAML::
 To call the xref:ROOT:language-component.adoc[Language] component with `toD`, name the language of the URI first:
 `+language:simple:language:groovy:resource:classpath:scripts/${header.type}.groovy+`.
 
-[[_avoid_creating_endless_dynamic_endpoints_that_take_up_resources]]
 [[_using_static_endpoints_to_avoid_endless_dynamic_endpoints]]
 [summary="Each computed URI is an endpoint with a producer; cacheSize keeps the last 1000 producers; optimized components use one endpoint; others with to and headers",summary-hash=12862936]
-== Many Different URIs
+== [[_avoid_creating_endless_dynamic_endpoints_that_take_up_resources]]Many Different URIs
 
 Each different URI is an endpoint of its own, with its own producer and maybe its own connection. For a few regions this is fine. For a URI with an
 order number in it, it would be very slow. So the components that are used most only need one endpoint for all these URIs:

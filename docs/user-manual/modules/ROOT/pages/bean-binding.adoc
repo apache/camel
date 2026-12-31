@@ -58,12 +58,9 @@ This is called _bean binding_. It works in the same way for the xref:components:
 (`.bean(OrderService.class, "confirm")`), the xref:components:languages:bean-language.adoc[Bean Method] language, and methods with xref:pojo-consuming.adoc[`@Consume`]. The
 artifact is `camel-bean`.
 
-[[_parameter_binding]]
-[[_binding_annotations]]
-[[_using_bean_parameter_binding_annotations]]
 [[_calling_bean_from_camel_routes]]
 [summary="Body to the first parameter, types such as Exchange and CamelContext, annotations such as @Header, else null",summary-hash=83440abb]
-== What each parameter gets
+== [[_parameter_binding]][[_binding_annotations]][[_using_bean_parameter_binding_annotations]]What each parameter gets
 
 [cols="2,3",options="header"]
 |===
@@ -135,11 +132,9 @@ that wait.
 
 A method that returns a `boolean` can be a condition too, such as in a xref:components:eips:filter-eip.adoc[Filter]: `.filter(method(OrderService.class, "isBig"))`.
 
-[[_choosing_the_method_to_invoke]]
-[[_using_handler]]
 [[_examples]]
 [summary="Give the method name; else @Handler, a Processor, the only method, one with Camel annotations, then by the type of the body; AmbiguousMethodCallException",summary-hash=17e1b887]
-== Which method Camel calls
+== [[_choosing_the_method_to_invoke]][[_using_handler]]Which method Camel calls
 
 Best give the name of the method in the route. When someone adds a method to the class later, the route still calls the right one.
 
@@ -171,9 +166,8 @@ public class OrderService {
 }
 ----
 
-[[_parameter_binding_using_method_option]]
 [summary="Parameters in the method option: the body, headers, *, text in quotes, numbers, true, null; Simple expressions; no quotes around objects",summary-hash=41807c4c]
-== Say the parameters in the route
+== [[_parameter_binding_using_method_option]]Say the parameters in the route
 
 When you cannot change the class, or do not want Camel annotations in it, write the values after the method name:
 
@@ -238,10 +232,9 @@ NOTE: Do not put quotes around an expression. `+'${body}'+` turns the body into 
 
 Java variables do not work here, as this is only text: `"confirm(body)"` passes the word `body`.
 
-[[_using_type_qualifiers_to_select_among_overloaded_methods]]
 [[_declaring_parameter_type_and_value]]
 [summary="Select an overloaded method with types such as hello(String.class, int.class), refresh() for the one without parameters, and type plus value",summary-hash=f1356e63]
-== Several methods with the same name
+== [[_using_type_qualifiers_to_select_among_overloaded_methods]]Several methods with the same name
 
 Say the types of the parameters, each with `.class` at the end:
 
@@ -268,11 +261,8 @@ Say the types of the parameters, each with `.class` at the end:
 | `hello(String, int)`, with these values
 |===
 
-[[_annotation_based_expression_language]]
-[[_advanced_example_using_bean]]
-[[_example_using_groovy]]
 [summary="Language annotations on parameters: @Simple, @XPath, @JsonPath, @Groovy and @Bean, each from the JAR of its language",summary-hash=9b768cc7]
-== Expressions as parameters
+== [[_annotation_based_expression_language]][[_advanced_example_using_bean]][[_example_using_groovy]]Expressions as parameters
 
 Most xref:languages.adoc[languages] have an annotation for a parameter. This method gets two values of a JSON message, and not the message:
 

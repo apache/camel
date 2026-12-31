@@ -86,11 +86,9 @@ can read it again.
 | You want to see these steps only when a message fails
 |===
 
-[[_logging_message_body_with_streaming]]
-[[_configuring_logging_name]]
 [[_configuring_logging_name_globally]]
 [summary="loggingLevel and logName; the default logger is the route id, or file and line with the Camel CLI; a root level of WARN hides it; camel.main.logName for all",summary-hash=e68e4c73]
-== The Level and the Name
+== [[_logging_message_body_with_streaming]][[_configuring_logging_name]]The Level and the Name
 
 The level is `INFO`. The name is the id of the route, or the file and the line when xref:message-history.adoc#_enabling_source_location_information[source location] is on, as it is with the
 Camel CLI. To set them:
@@ -149,10 +147,9 @@ route, or for the name that you gave.
 
 Set `camel.main.logLanguage=groovy`, for example. Then all messages of the Log EIP are Groovy scripts, such as `+"Order: ${body.id}"+` with the quotes.
 
-[[_masking_sensitive_information_like_password]]
 [[_using_custom_masking_formatter]]
 [summary="camel.main.logMask=true or logMask on a route; additionalSensitiveKeywords; custom MaskingFormatter",summary-hash=279050f8]
-== Passwords in the Log
+== [[_masking_sensitive_information_like_password]]Passwords in the Log
 
 Do not log what is secret, such as the whole body of a login. As a safety net, Camel can replace the values of known names, such as `password`, `accessToken` or `apiKey`, with `xxxxx`. This is off by default.
 Turn it on for all routes, and add names of your own:
@@ -208,10 +205,9 @@ It is also for the xref:ROOT:log-component.adoc[log] component. Passwords in URI
 
 For your own rules, put a `MaskingFormatter` with the name `CamelCustomLogMask` into the xref:manual::registry.adoc[Registry].
 
-[[_using_custom_logger_from_the_registry]]
 [[_using_custom_logger]]
 [summary="The logger option with a bean of the type org.slf4j.Logger; a single Logger in the registry is used by default",summary-hash=bf5a2723]
-== Use Your Own Logger
+== [[_using_custom_logger_from_the_registry]]Use Your Own Logger
 
 `logger` is the name of a bean of the type `org.slf4j.Logger`. When the xref:manual::registry.adoc[Registry] has exactly one such bean, Camel uses it for all Log EIPs without a `logger`.
 

@@ -12,10 +12,9 @@ xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 image::eip/DataEnricher.gif["An enricher receives a basic message, gets the missing data from a resource, and sends on the enriched message"]
 
-[[_content_enrichment_using_enrich_eip]]
 [[_keeping_the_message_the_reply_in_a_variable]]
 [summary="The answer of the stock service goes into a variable with variableReceive, and the order stays the body; reply headers as header:stock.name; Java, XML and YAML",summary-hash=380b4ea2]
-== Example
+== [[_content_enrichment_using_enrich_eip]]Example
 
 The order goes to the stock service, and the route waits for the answer. `variableReceive` puts the answer into the xref:manual::variables.adoc[variable]
 `stock`. The body is still the order:
@@ -93,10 +92,9 @@ To send something else than the body, put it in a variable, and give its name as
 To add a value that is in the message already, use xref:setBody-eip.adoc[Set Body] or xref:setHeader-eip.adoc[Set Header]. See also
 xref:message-translator.adoc[Message Translator].
 
-[[_merging_the_reply_with_an_aggregation_strategy]]
 [[_using_out_of_the_box_aggregation_strategies]]
 [summary="aggregationStrategy with a bean that gets both bodies, or an AggregationStrategy class with both exchanges; Java, XML and YAML",summary-hash=92ec98cd]
-== Merge the Answer with the Message
+== [[_merging_the_reply_with_an_aggregation_strategy]]Merge the Answer with the Message
 
 To make a new body from the message and the answer, write a method that takes both bodies:
 
