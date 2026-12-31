@@ -318,6 +318,7 @@ YAML::
 ====
 
 `org.apache.camel.support.processor.DefaultMaskingFormatter` is used for the masking by default.
+It masks the values of JSON fields, XML elements and `key=value` pairs with a sensitive name, anywhere in the text.
 If you want to use a custom masking formatter, put it into registry with the name `CamelCustomLogMask`.
 Note that the masking formatter must implement `org.apache.camel.spi.MaskingFormatter`.
 

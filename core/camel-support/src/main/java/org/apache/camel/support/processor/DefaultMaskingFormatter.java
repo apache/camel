@@ -32,6 +32,8 @@ import org.slf4j.LoggerFactory;
  * The {@link MaskingFormatter} that searches the specified keywords in the source and replace its value with mask
  * string.
  * <p>
+ * The values of XML elements, JSON fields and key=value pairs are masked, anywhere in the source.
+ * <p>
  * By default all the known secret keys from {@link SensitiveUtils#getSensitiveKeys()} are used. Custom keywords can be
  * added with the {@link #addKeyword(String)} method.
  * <p>
@@ -127,20 +129,17 @@ public class DefaultMaskingFormatter implements MaskingFormatter {
         String answer = source;
         if (keywords != null && !keywords.isEmpty()) {
             String replacement = Matcher.quoteReplacement(maskString);
-            // xml,json or key=value pairs is the formats supported
-            boolean xml = maskXmlElement && source.startsWith("<");
-            boolean json = maskJson && !xml && (source.startsWith("{") || source.startsWith("["));
-
-            if (xml) {
+            // the text can have the formats in any mix, such as a message with a JSON body after some words, so apply all of
+            // them, but skip a format when the text does not have the characters it cannot do without, as this is much
+            // faster than its pattern
+            if (maskXmlElement && xmlElementMaskPattern != null && answer.contains("</")) {
                 answer = xmlElementMaskPattern.matcher(answer).replaceAll("$1" + replacement + "$3");
-                if (maskKeyValue) {
-                    // used for the attributes in the XML tags
-                    answer = keyValueMaskPattern.matcher(answer).replaceAll("$1" + replacement);
-                }
-            } else if (json) {
+            }
+            if (maskJson && jsonMaskPattern != null && answer.indexOf('"') != -1) {
                 answer = jsonMaskPattern.matcher(answer).replaceAll("\"$1\"$2:$3\"" + replacement + "\"");
-            } else if (maskKeyValue) {
-                // key=value pairs
+            }
+            if (maskKeyValue && keyValueMaskPattern != null && answer.indexOf('=') != -1) {
+                // key=value pairs, and the attributes in the XML tags
                 answer = keyValueMaskPattern.matcher(answer).replaceAll("$1" + replacement);
             }
         }
@@ -212,7 +211,7 @@ public class DefaultMaskingFormatter implements MaskingFormatter {
             return null;
         }
         regex.insert(0, "(<([\\w]*(?:");
-        regex.append(")[\\w]*)(?:[\\s]+.+)*?>[\\s]*?)(?:[\\S&&[^<]]+(?:\\s+[\\S&&[^<]]+)*?)([\\s]*?</\\2>)");
+        regex.append(")[\\w]*)(?:[\\s][^>]*)?>[\\s]*?)(?:[\\S&&[^<]]+(?:\\s+[\\S&&[^<]]+)*?)([\\s]*?</\\2>)");
 
         if (LOG.isDebugEnabled()) {
             LOG.debug("XML Pattern: {}", regex);
