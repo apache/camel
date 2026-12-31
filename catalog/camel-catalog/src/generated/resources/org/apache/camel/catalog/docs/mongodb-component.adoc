@@ -174,9 +174,8 @@ The user is looked up in the `admin` database. For a user in another database, s
 [summary="MongoClient binding, Spring Boot, producer operations, tailable and change stream consumers, tail tracking, key-value repository, conversions",summary-hash=e3b0c442]
 == Usage
 
-[[MongoDB-ConfigurationofdatabaseinSpringXML]]
 [summary="Bind a shared MongoClient from MongoClients.create in Java, XML or YAML; autowired when only one; the application closes it",summary-hash=5fe057a8]
-=== Binding a MongoClient bean
+=== [[MongoDB-ConfigurationofdatabaseinSpringXML]]Binding a MongoClient bean
 
 To share one client between endpoints, create a `MongoClient` with `MongoClients.create` and bind it in the registry.
 The connection string can also set the write concern and the read preference. Use the bean name as the endpoint
@@ -1646,12 +1645,12 @@ If the oplog no longer has the token to resume after (MongoDB answers ChangeStre
 route was stopped for longer than the oplog window, the consumer logs a WARN and opens the change stream at the current
 time: the changes made since that token may not have been consumed.
 
-[summary="MongoDbKeyValueRepository with optional time to live, a store for Idempotent Consumer, Aggregator, Cache EIP and State Store",summary-hash=b7551176]
+[summary="MongoDbKeyValueRepository with optional time to live, a store for Idempotent Consumer, Aggregator, Cache EIP and State Store",summary-hash=9c56125c]
 === Key-value repository
 
 Since Camel 4.25, the `MongoDbKeyValueRepository` stores key-value entries in a MongoDB collection, with an optional time to
 live. Use it as the store of the Idempotent Consumer, the Aggregator, the Cache EIP and the State Store component. See
-xref:eips:keyValueRepository.adoc[KeyValueRepository Backends].
+xref:eips:keyValueRepository.adoc[Key-Value Stores].
 
 [summary="MongoDbBasicConverters: Map, String, File and InputStream to Document; String to ObjectId; String to List of Bson; auto-discovered",summary-hash=ee5f0894]
 === Type conversions

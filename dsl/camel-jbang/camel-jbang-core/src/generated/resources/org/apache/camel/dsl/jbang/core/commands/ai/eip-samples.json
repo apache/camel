@@ -116,23 +116,15 @@
   "cache": [
     {
       "source": "cache-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - cache:\n            expression:\n              simple:\n                expression: \"${header.productId}\"\n            steps:\n              - to:\n                  uri: http:\/\/product-service\/api\/product\n        - unmarshal:\n            json: {}\n        - to:\n            uri: direct:continue\n"
+      "yaml": "- route:\n    from:\n      uri: direct:product\n      steps:\n        - cache:\n            expression:\n              simple:\n                expression: \"product-${header.productId}\"\n            ttl: 10m\n            steps:\n              - toD:\n                  uri: \"http:\/\/product-service\/api\/product\/${header.productId}\"\n              - convertBodyTo:\n                  type: String\n        - to:\n            uri: direct:continue\n"
     },
     {
       "source": "cache-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - cache:\n            expression:\n              simple:\n                expression: \"${header.productId}\"\n            keyValueRepository: myCache\n            ttl: 10m\n            steps:\n              - to:\n                  uri: http:\/\/product-service\/api\/product\n        - to:\n            uri: direct:continue\n"
+      "yaml": "- beans:\n    - name: productCache\n      type: org.apache.camel.component.caffeine.processor.CaffeineKeyValueRepository\n      properties:\n        maximumSize: 10000\n- route:\n    from:\n      uri: direct:product\n      steps:\n        - cache:\n            expression:\n              simple:\n                expression: \"product-${header.productId}\"\n            ttl: 10m\n            keyValueRepository: productCache\n            steps:\n              - toD:\n                  uri: \"http:\/\/product-service\/api\/product\/${header.productId}\"\n              - convertBodyTo:\n                  type: String\n"
     },
     {
       "source": "cache-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - cache:\n            expression:\n              simple:\n                expression: \"${header.key}\"\n            keyValueRepository: myCache\n            steps:\n              - to:\n                  uri: http:\/\/service\n"
-    },
-    {
-      "source": "cache-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:getProduct\n      steps:\n        - cache:\n            expression:\n              simple:\n                expression: \"${header.productId}\"\n            keyValueRepository: productCache\n            ttl: 30m\n            steps:\n              - to:\n                  uri: http:\/\/product-service\/api\/product\n\n# Invalidation route\n- route:\n    from:\n      uri: jms:topic:product.changes\n      steps:\n        - bean:\n            ref: productCache\n            method: \"delete(${header.productId})\"\n        - log:\n            message: \"Invalidated cache for product ${header.productId}\"\n"
-    },
-    {
-      "source": "cache-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:clearAll\n      steps:\n        - bean:\n            ref: productCache\n            method: clear\n"
+      "yaml": "- route:\n    from:\n      uri: jms:topic:product.changes\n      steps:\n        - bean:\n            ref: productCache\n            method: \"delete('product-${header.productId}')\"\n"
     }
   ],
   "choice": [
@@ -554,59 +546,51 @@
   "keyValueRepository": [
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- beans:\n    - name: myMemoryKvr\n      type: org.apache.camel.support.MemoryKeyValueRepository\n"
+      "yaml": "- beans:\n    - name: store\n      type: org.apache.camel.component.redis.RedisKeyValueRepository\n      properties:\n        endpoint: \"localhost:6379\"\n- route:\n    from:\n      uri: jms:queue:orders\n      steps:\n        - idempotentConsumer:\n            expression:\n              header:\n                expression: orderId\n            steps:\n              - to:\n                  uri: direct:order\n"
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- beans:\n    - name: caffeineKvr\n      type: org.apache.camel.component.caffeine.processor.CaffeineKeyValueRepository\n      properties:\n        maximumSize: 10000\n"
+      "yaml": "- beans:\n    - name: orderStore\n      type: org.apache.camel.support.NamespacedKeyValueRepository\n      properties:\n        delegate: \"#bean:store\"\n        namespace: orders\n    - name: orderIds\n      type: org.apache.camel.support.KeyValueIdempotentRepository\n      properties:\n        repository: \"#bean:orderStore\"\n- route:\n    from:\n      uri: jms:queue:orders\n      steps:\n        - idempotentConsumer:\n            expression:\n              header:\n                expression: orderId\n            idempotentRepository: orderIds\n            steps:\n              - to:\n                  uri: direct:order\n# the same for the invoices, with invoiceStore and invoiceIds\n"
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- beans:\n    - name: ehcacheKvr\n      type: org.apache.camel.component.ehcache.processor.EhcacheKeyValueRepository\n      properties:\n        cacheManager: \"#bean:ehcacheManager\"\n        cacheName: products\n"
+      "yaml": "- beans:\n    - name: store\n      type: org.apache.camel.support.MemoryKeyValueRepository\n"
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- beans:\n    - name: jcacheKvr\n      type: org.apache.camel.component.jcache.processor.JCacheKeyValueRepository\n      properties:\n        configuration.cacheName: products\n"
+      "yaml": "- beans:\n    - name: store\n      type: org.apache.camel.component.caffeine.processor.CaffeineKeyValueRepository\n      properties:\n        maximumSize: 10000\n"
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- beans:\n    - name: hazelcastKvr\n      type: org.apache.camel.component.hazelcast.HazelcastKeyValueRepository\n      properties:\n        hazelcastInstance: \"#bean:hazelcastInstance\"\n        mapName: camel-products\n"
+      "yaml": "- beans:\n    - name: store\n      type: org.apache.camel.component.jcache.processor.JCacheKeyValueRepository\n      properties:\n        cacheName: products\n"
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- beans:\n    - name: redisKvr\n      type: org.apache.camel.component.redis.RedisKeyValueRepository\n      properties:\n        endpoint: \"localhost:6379\"\n        keyPrefix: \"myapp:\"\n"
+      "yaml": "- beans:\n    - name: store\n      type: org.apache.camel.component.hazelcast.HazelcastKeyValueRepository\n      properties:\n        mapName: products\n"
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- beans:\n    - name: infinispanKvr\n      type: org.apache.camel.component.infinispan.remote.InfinispanRemoteKeyValueRepository\n      properties:\n        cacheContainer: \"#bean:infinispanManager\"\n        cacheName: products\n"
+      "yaml": "- beans:\n    - name: store\n      type: org.apache.camel.component.redis.RedisKeyValueRepository\n      properties:\n        endpoint: \"localhost:6379\"\n        keyPrefix: \"shop:\"\n"
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- beans:\n    - name: jdbcKvr\n      type: org.apache.camel.processor.keyvalue.jdbc.JdbcKeyValueRepository\n      properties:\n        dataSource: \"#bean:myDataSource\"\n        tableName: product_cache\n        createTableIfNotExists: true\n"
+      "yaml": "- beans:\n    - name: store\n      type: org.apache.camel.component.infinispan.remote.InfinispanRemoteKeyValueRepository\n      properties:\n        cacheName: products\n        configuration.hosts: \"localhost:11222\"\n        configuration.secure: true\n        configuration.username: \"{{infinispan.username}}\"\n        configuration.password: \"{{infinispan.password}}\"\n"
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- beans:\n    - name: jpaKvr\n      type: org.apache.camel.processor.keyvalue.jpa.JpaKeyValueRepository\n      properties:\n        entityManagerFactory: \"#bean:emf\"\n        joinTransaction: false\n        sharedEntityManager: true\n"
+      "yaml": "- beans:\n    - name: db\n      type: com.zaxxer.hikari.HikariDataSource\n      properties:\n        jdbcUrl: \"jdbc:mariadb:\/\/localhost:3306\/shop\"\n        username: \"{{db.username}}\"\n        password: \"{{db.password}}\"\n    - name: store\n      type: org.apache.camel.processor.keyvalue.jdbc.JdbcKeyValueRepository\n      properties:\n        dataSource: \"#bean:db\"\n"
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- beans:\n    - name: cassandraKvr\n      type: org.apache.camel.processor.keyvalue.cassandra.CassandraKeyValueRepository\n      properties:\n        session: \"#bean:cassandraSession\"\n        table: product_cache\n        readConsistencyLevel: LOCAL_QUORUM\n        writeConsistencyLevel: LOCAL_QUORUM\n"
+      "yaml": "- beans:\n    - name: store\n      type: org.apache.camel.processor.keyvalue.jpa.JpaKeyValueRepository\n      properties:\n        entityManagerFactory: \"#bean:entityManagerFactory\"\n"
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- beans:\n    - name: mongoKvr\n      type: org.apache.camel.component.mongodb.processor.keyvalue.MongoDbKeyValueRepository\n      properties:\n        mongoClient: \"#bean:mongoClient\"\n        dbName: myapp\n        collectionName: product_cache\n"
+      "yaml": "- beans:\n    - name: mongoClient\n      type: com.mongodb.client.MongoClients\n      factoryMethod: create\n      constructors:\n        \"0\": \"mongodb:\/\/localhost:27017\"\n    - name: store\n      type: org.apache.camel.component.mongodb.processor.keyvalue.MongoDbKeyValueRepository\n      properties:\n        mongoClient: \"#bean:mongoClient\"\n        dbName: shop\n        collectionName: product_cache\n"
     },
     {
       "source": "keyValueRepository.adoc",
-      "yaml": "- beans:\n    - name: kafkaKvr\n      type: org.apache.camel.processor.keyvalue.kafka.KafkaKeyValueRepository\n      properties:\n        topic: camel-kvr-products\n        bootstrapServers: \"kafka1:9092,kafka2:9092\"\n        maxCacheSize: 50000\n        groupId: camel-kvr-consumer\n"
-    },
-    {
-      "source": "keyValueRepository.adoc",
-      "yaml": "- route:\n    from:\n      uri: jms:queue:orders\n      steps:\n        - idempotentConsumer:\n            expression:\n              header:\n                expression: JMSMessageID\n            idempotentRepository: idempotentRepo\n            steps:\n              - to:\n                  uri: direct:processOrder\n"
-    },
-    {
-      "source": "keyValueRepository.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - aggregate:\n            correlationExpression:\n              header:\n                expression: orderId\n            aggregationStrategy: groupedBodyStrategy\n            aggregationRepository: aggregationRepo\n            completionSize: 10\n            steps:\n              - to:\n                  uri: direct:process\n"
+      "yaml": "- beans:\n    - name: store\n      type: org.apache.camel.processor.keyvalue.kafka.KafkaKeyValueRepository\n      properties:\n        topic: product-cache\n        bootstrapServers: \"localhost:9092\"\n        maxCacheSize: 50000\n"
     }
   ],
   "loadBalance": [
