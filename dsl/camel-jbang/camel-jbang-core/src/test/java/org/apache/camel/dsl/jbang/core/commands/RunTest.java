@@ -488,6 +488,53 @@ class RunTest extends CamelCommandBaseTestSupport {
         assertThat(e).hasMessage("--chaos-report needs --chaos");
     }
 
+    private static Run stubAnswers(String... args) {
+        Run command = new CamelJBangMain().command(new Run());
+        CommandLineTestHelper.parse(command, args);
+        return command;
+    }
+
+    @Test
+    void stubAnswersNeedsAFolderWithRecordedCalls(@TempDir Path dir) throws Exception {
+        Files.createDirectories(dir.resolve("recordings/orders"));
+        Files.writeString(dir.resolve("recordings/orders/001.calls.json"), "[]");
+        Files.createDirectories(dir.resolve("empty"));
+
+        Run command = stubAnswers("--stub-answers=" + dir.resolve("recordings"), "--stub-delay=0.5", "route.yaml");
+        command.prepareStubAnswers();
+        assertThat(command.toRunRequest(dir).stubAnswers).isEqualTo(dir.resolve("recordings").toAbsolutePath().toString());
+        assertThat(command.toRunRequest(dir).stubDelay).isEqualTo("0.5");
+
+        CliException e = Assertions.assertThrows(CliException.class,
+                stubAnswers("--stub-answers=" + dir.resolve("missing"), "route.yaml")::prepareStubAnswers);
+        assertThat(e.getExitCode()).isEqualTo(CliExitCode.FILE_NOT_FOUND);
+        e = Assertions.assertThrows(CliException.class,
+                stubAnswers("--stub-answers=" + dir.resolve("empty"), "route.yaml")::prepareStubAnswers);
+        assertThat(e).hasMessageContaining("has no recorded answers of external systems");
+        e = Assertions.assertThrows(CliException.class, stubAnswers("--stub-delay=none", "route.yaml")::prepareStubAnswers);
+        assertThat(e).hasMessage("--stub-delay needs --stub-answers");
+        e = Assertions.assertThrows(CliException.class, stubAnswers(
+                "--stub-answers=" + dir.resolve("recordings"), "--stub-delay=fast", "route.yaml")::prepareStubAnswers);
+        assertThat(e).hasMessage("--stub-delay must be recorded, none or a factor such as 0.5 or 3, was: fast");
+        e = Assertions.assertThrows(CliException.class, stubAnswers("--stub-answers=" + dir.resolve("recordings"),
+                "--camel-version=4.22.0", "route.yaml")::prepareStubAnswers);
+        assertThat(e).hasMessage("--stub-answers needs Camel 4.25 or newer, was: 4.22.0");
+    }
+
+    @Test
+    void stubsNeedTheJBangRuntime(@TempDir Path dir) {
+        Run command = new CamelJBangMain().withPrinter(printer).command(new Run());
+        CommandLineTestHelper.parse(command, "--stub=remote", "--runtime=spring-boot", "route.yaml");
+        command.checkStubRuntime();
+        assertThat(printer.getOutput()).contains("--stub has no effect with --runtime=spring-boot")
+                .contains("the real systems are called");
+
+        CliException e = Assertions.assertThrows(CliException.class,
+                stubAnswers("--stub-answers=" + dir, "--runtime=main", "route.yaml")::checkStubRuntime);
+        assertThat(e).hasMessage("--stub-answers is only supported with --runtime=jbang");
+        stubAnswers("--stub-answers=" + dir, "--stub=http", "route.yaml").checkStubRuntime();
+    }
+
     @Test
     void chaosWithProfileProdSaysThatChaosStaysOff() {
         Run command = new CamelJBangMain().withPrinter(printer).command(new Run());

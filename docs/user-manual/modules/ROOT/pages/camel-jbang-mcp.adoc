@@ -481,7 +481,7 @@ again. The other tools that change something do not set it: `camel_runtime_send`
 
 |===
 
-[summary="Tools shared with camel tui --mcp: directory and MCP roots, paths kept inside it; table of catalog, validate, file, run, test, log and eval tools",summary-hash=a103016c]
+[summary="Tools shared with camel tui --mcp: directory and MCP roots, paths kept inside it; table of catalog, validate, file, run, test, log and eval tools",summary-hash=903fb8fd]
 === Authoring (shared with the Camel TUI)
 
 The tools an agent needs to build and edit an integration are defined once, in the Camel CLI, and exposed
@@ -678,7 +678,8 @@ passed as the file name, is answered with the argument the source goes in.
   reloaded. It is scanned every 500 ms (`camel.main.routesReloadInterval`), not every 2 seconds as by
   `camel run --dev`, so a write is reloaded and answered sooner. Name files to run only those, for a directory
   that holds several apps. `stub` names the components that are stubbed instead of calling the real system, such as
-  `http,sql`, or `remote`, as `--stub` of `camel run`. Returns the pid, name and log file once the integration is up. When an integration already runs from the directory, or one started
+  `http,sql`, or `remote`, as `--stub` of `camel run`. `stubAnswers` names the folder of a recording whose answers the
+  stubs give. Returns the pid, name and log file once the integration is up. When an integration already runs from the directory, or one started
   earlier is still starting, no second copy is started: the answer is that one (`status: running` with its
   pid, name and log file, or `status: starting`), with what dev mode and `camel_control restart` do for it.
   When the start fails, the answer has the cause from the console output: each log record with its exception
@@ -1646,7 +1647,7 @@ a| Trace how a running application used AI. The answer starts with the GenAI cal
   return (50 by default) and `bodyMaxChars` the most characters of each body (32768 by default).
 |===
 
-[summary="camel_runtime_record saves the messages, answers and external calls of a route; camel_runtime_replay sends them again and compares: stubs, ignore, limits, masking",summary-hash=9a8b5961]
+[summary="camel_runtime_record saves the messages, answers and external calls of a route; camel_runtime_replay sends them again and compares: stubs, ignore, limits, masking",summary-hash=c7238b88]
 ==== Recording and replaying messages
 
 An AI agent can work on a route with the same messages over and over again, without the real systems.
@@ -1661,6 +1662,8 @@ The steps:
 of the integration: the messages, what the route answered, and what it sent to external systems and got back.
 . Stop the integration with `camel_control`, and start it with `camel_run` and `stub`, such as `http,sql`. The stubs
 answer what the real systems did.
+. To try the route with other messages, start it with `stubAnswers` and the folder: the stubs then give the closest
+recorded answer to any message.
 . Change the route, and call `camel_runtime_replay`: it tells how many messages are the same and which are different, with
 the differences. Repeat this until the result is right.
 

@@ -51,6 +51,8 @@ import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.PACKAGE_
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.PROMPT;
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.SPRING_BOOT_VERSION;
 import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.STUB;
+import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.STUB_ANSWERS;
+import static org.apache.camel.dsl.jbang.run.common.CamelJBangConstants.STUB_DELAY;
 
 /**
  * The application properties of a run: application.properties of the files (or of the source directory), and the one of
@@ -196,6 +198,8 @@ public final class RunProfileProperties {
                 request.quarkusPlatform != null ? request.quarkusPlatform : new QuarkusPlatform());
         request.gav = value(request, "gav", properties, GAV, request.gav);
         request.stub = value(request, "stub", properties, STUB, request.stub);
+        request.stubAnswers = value(request, "stub-answers", properties, STUB_ANSWERS, request.stubAnswers);
+        request.stubDelay = value(request, "stub-delay", properties, STUB_DELAY, request.stubDelay);
         request.dataDir = value(request, "data-dir", properties, DATA_DIR, request.dataDir);
         if (!request.given("exclude")) {
             request.excludes = RuntimeUtil.getCommaSeparatedPropertyAsList(properties, EXCLUDES, request.excludes);

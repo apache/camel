@@ -40,6 +40,7 @@ import java.util.stream.Stream;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.cli.connector.RecordedTypes;
 import org.apache.camel.cli.connector.RepeatedSend;
+import org.apache.camel.cli.connector.StubAnswers;
 import org.apache.camel.dsl.jbang.core.common.ActionClient;
 import org.apache.camel.dsl.jbang.core.common.ActionClient.ActionResult;
 import org.apache.camel.dsl.jbang.core.common.CliException;
@@ -243,16 +244,11 @@ public final class MessageReplay {
     }
 
     private static double factor(String delay) {
-        if (delay == null || "recorded".equals(delay)) {
-            return 1;
+        try {
+            return StubAnswers.delay(delay);
+        } catch (IllegalArgumentException e) {
+            throw CliException.usage("--delay " + e.getMessage());
         }
-        if ("none".equals(delay)) {
-            return 0;
-        }
-        if (delay.matches("\\d{1,4}(\\.\\d{1,4})?")) {
-            return Double.parseDouble(delay);
-        }
-        throw CliException.usage("--delay must be recorded, none or a factor such as 0.5 or 3, was: " + delay);
     }
 
     /** The files with the recorded messages, of which at least one has a recorded answer. */

@@ -2175,7 +2175,8 @@ Usage: camel debug [-h] [--remote-attach] [--breakpoint=<breakpoint>]
                     [--health] [--metrics] [--observe] [--jvm-debug]
                     [--jvm-args=<jvm-args>] [--name=<name>]
                     [--exclude=<exclude>] [--reload] [--properties=<properties>]
-                    [--prop=<prop>] [--stub=<stub>] [--chaos]
+                    [--prop=<prop>] [--stub=<stub>] [--stub-answers=<folder>]
+                    [--stub-delay=<recorded|none|factor>] [--chaos]
                     [--chaos-report=<file>] [--sanitizer]
                     [--local-kamelet-dir=<local-kamelet-dir>] [--modeline]
                     [--open-api=<open-api>] [--code=<code>] [--verbose]
@@ -2466,6 +2467,17 @@ Options:
                             component name or pattern. Multiple names can be
                             separated by comma. (all = stub all endpoints,
                             remote = stub only remote components).
+      --stub-answers=<folder>
+                            The stubs give the answers that external systems
+                            gave when the messages were recorded in this folder
+                            (camel trace --save --with-reply), to develop
+                            without these systems. Without --stub it stubs all
+                            remote components
+      --stub-delay=<recorded|none|factor>
+                            How long the stubs of --stub-answers wait before
+                            they answer: recorded is as long as the real system
+                            took (the default), none is not at all, and a number
+                            such as 0.5 or 3 is a factor of the recorded time
       --chaos=<file>        Add camel-chaos, to turn on faults while running
                             (camel cmd chaos-add); on with profile dev, never
                             with prod. With a scenario file (such as
@@ -3757,10 +3769,12 @@ Usage: camel dev [-h] [--runtime=<runtime>] [--source-dir=<source-dir>]
                   [--health] [--metrics] [--observe] [--jvm-debug]
                   [--jvm-args=<jvm-args>] [--name=<name>] [--exclude=<exclude>]
                   [--reload] [--properties=<properties>] [--prop=<prop>]
-                  [--stub=<stub>] [--chaos] [--chaos-report=<file>]
-                  [--sanitizer] [--local-kamelet-dir=<local-kamelet-dir>]
-                  [--modeline] [--open-api=<open-api>] [--code=<code>]
-                  [--verbose] [--ignore-loading-error] [--lazy-bean] [--prompt]
+                  [--stub=<stub>] [--stub-answers=<folder>]
+                  [--stub-delay=<recorded|none|factor>] [--chaos]
+                  [--chaos-report=<file>] [--sanitizer]
+                  [--local-kamelet-dir=<local-kamelet-dir>] [--modeline]
+                  [--open-api=<open-api>] [--code=<code>] [--verbose]
+                  [--ignore-loading-error] [--lazy-bean] [--prompt]
                   [--skip-plugins] [--example] [<files>]
 
 Options:
@@ -4000,6 +4014,17 @@ Options:
                             component name or pattern. Multiple names can be
                             separated by comma. (all = stub all endpoints,
                             remote = stub only remote components).
+      --stub-answers=<folder>
+                            The stubs give the answers that external systems
+                            gave when the messages were recorded in this folder
+                            (camel trace --save --with-reply), to develop
+                            without these systems. Without --stub it stubs all
+                            remote components
+      --stub-delay=<recorded|none|factor>
+                            How long the stubs of --stub-answers wait before
+                            they answer: recorded is as long as the real system
+                            took (the default), none is not at all, and a number
+                            such as 0.5 or 3 is a factor of the recorded time
       --chaos=<file>        Add camel-chaos, to turn on faults while running
                             (camel cmd chaos-add); on with profile dev, never
                             with prod. With a scenario file (such as
@@ -6241,10 +6266,12 @@ Usage: camel run [-h] [--runtime=<runtime>] [--source-dir=<source-dir>]
                   [--health] [--metrics] [--observe] [--jvm-debug]
                   [--jvm-args=<jvm-args>] [--name=<name>] [--exclude=<exclude>]
                   [--reload] [--properties=<properties>] [--prop=<prop>]
-                  [--stub=<stub>] [--chaos] [--chaos-report=<file>]
-                  [--sanitizer] [--local-kamelet-dir=<local-kamelet-dir>]
-                  [--modeline] [--open-api=<open-api>] [--code=<code>]
-                  [--verbose] [--ignore-loading-error] [--lazy-bean] [--prompt]
+                  [--stub=<stub>] [--stub-answers=<folder>]
+                  [--stub-delay=<recorded|none|factor>] [--chaos]
+                  [--chaos-report=<file>] [--sanitizer]
+                  [--local-kamelet-dir=<local-kamelet-dir>] [--modeline]
+                  [--open-api=<open-api>] [--code=<code>] [--verbose]
+                  [--ignore-loading-error] [--lazy-bean] [--prompt]
                   [--skip-plugins] [--example] [<files>]
 
 Options:
@@ -6484,6 +6511,17 @@ Options:
                             component name or pattern. Multiple names can be
                             separated by comma. (all = stub all endpoints,
                             remote = stub only remote components).
+      --stub-answers=<folder>
+                            The stubs give the answers that external systems
+                            gave when the messages were recorded in this folder
+                            (camel trace --save --with-reply), to develop
+                            without these systems. Without --stub it stubs all
+                            remote components
+      --stub-delay=<recorded|none|factor>
+                            How long the stubs of --stub-answers wait before
+                            they answer: recorded is as long as the real system
+                            took (the default), none is not at all, and a number
+                            such as 0.5 or 3 is a factor of the recorded time
       --chaos=<file>        Add camel-chaos, to turn on faults while running
                             (camel cmd chaos-add); on with profile dev, never
                             with prod. With a scenario file (such as
@@ -7884,10 +7922,12 @@ stderr:
                     [--health] [--metrics] [--observe] [--jvm-debug]
                     [--jvm-args=<jvm-args>] [--name=<name>] [--exclude=<exclude>]
                     [--reload] [--properties=<properties>] [--prop=<prop>]
-                    [--stub=<stub>] [--chaos] [--chaos-report=<file>]
-                    [--sanitizer] [--local-kamelet-dir=<local-kamelet-dir>]
-                    [--modeline] [--open-api=<open-api>] [--code=<code>]
-                    [--verbose] [--ignore-loading-error] [--lazy-bean] [--prompt]
+                    [--stub=<stub>] [--stub-answers=<folder>]
+                    [--stub-delay=<recorded|none|factor>] [--chaos]
+                    [--chaos-report=<file>] [--sanitizer]
+                    [--local-kamelet-dir=<local-kamelet-dir>] [--modeline]
+                    [--open-api=<open-api>] [--code=<code>] [--verbose]
+                    [--ignore-loading-error] [--lazy-bean] [--prompt]
                     [--skip-plugins] [--example] [<files>]
   Try 'camel run --help' for more information.
 

@@ -385,8 +385,11 @@ public class AuthoringTools {
             @ToolArg(description = "Integration name (default: from the first file)", required = false) String name,
             @ToolArg(description = "Dev mode with reload on file change (default true)", required = false) Boolean dev,
             @ToolArg(description = org.apache.camel.dsl.jbang.core.commands.ai.AuthoringTools.STUB_DESC,
-                     required = false) String stub) {
-        return call("camel_run", args("directory", directory, "files", files, "name", name, "dev", dev, "stub", stub));
+                     required = false) String stub,
+            @ToolArg(description = org.apache.camel.dsl.jbang.core.commands.ai.AuthoringTools.STUB_ANSWERS_DESC,
+                     required = false) String stubAnswers) {
+        return call("camel_run", args("directory", directory, "files", files, "name", name, "dev", dev, "stub", stub,
+                "stubAnswers", stubAnswers));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
