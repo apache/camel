@@ -79,6 +79,10 @@ public class KafkaConsumer extends DefaultConsumer
     // a rebalance or a reconnect, keeps the committed offset (CAMEL-27892). Until that poll, a rebalance that moves
     // the partition applies seekTo again on the new owner
     private final Set<TopicPartition> seekToApplied = ConcurrentHashMap.newKeySet();
+    // the last offset that this route committed for each partition since it started: with seekTo, breakOnFirstError must
+    // tell it from a committed offset that an earlier run left (CAMEL-28672). Kept when a Kafka consumer is recreated or
+    // a partition is assigned again, as seekTo is not applied again either
+    private final Map<TopicPartition, Long> committedOffsets = new ConcurrentHashMap<>();
 
     public KafkaConsumer(KafkaEndpoint endpoint, Processor processor) {
         super(endpoint, processor);
@@ -167,6 +171,7 @@ public class KafkaConsumer extends DefaultConsumer
         }
         super.doStart();
         seekToApplied.clear();
+        committedOffsets.clear();
         if (endpoint.getConfiguration().isExactlyOnce()) {
             KafkaRecordStreamingProcessorFacade.validateNoKafkaWireTaps(endpoint.getCamelContext(), getRouteId());
         }
@@ -358,6 +363,7 @@ public class KafkaConsumer extends DefaultConsumer
             super.doStop();
         } finally {
             seekToApplied.clear();
+            committedOffsets.clear();
             unregisterAsynchronousHandoffTracking();
         }
     }
@@ -368,6 +374,27 @@ public class KafkaConsumer extends DefaultConsumer
      */
     Set<TopicPartition> getSeekToApplied() {
         return seekToApplied;
+    }
+
+    /**
+     * Records an offset that this route committed to Kafka. Called by the commit managers, only after the commit
+     * succeeded.
+     *
+     * @param partition       the committed partition
+     * @param committedOffset the committed offset, which is the one after the last committed record
+     */
+    public void recordCommittedOffset(TopicPartition partition, long committedOffset) {
+        committedOffsets.put(partition, committedOffset);
+    }
+
+    /**
+     * Whether the given committed offset of a partition is the last one that this route committed since it started. A
+     * commit that does not go through the commit manager, such as one of a custom {@code KafkaManualCommitFactory} on
+     * the Kafka consumer, is not known.
+     */
+    boolean isCommittedByThisRoute(TopicPartition partition, long committedOffset) {
+        Long offset = committedOffsets.get(partition);
+        return offset != null && offset == committedOffset;
     }
 
     @Override

@@ -208,7 +208,7 @@ from("kafka:topic?groupId=myGroup&pollTimeoutMs=1000&batching=true&maxPollRecord
 
 TIP: In a production scenario, applications should send failed records to a separate topic (dead-letter queue) or fix the condition that led to the failure.
 
-[summary="breakOnFirstError with batching: auto commit retries the whole batch from its first offset; manual commit in the error handler; Java and YAML",summary-hash=8027801e]
+[summary="breakOnFirstError with batching: auto commit retries the whole batch from its first offset; manual commit in the error handler; Java and YAML",summary-hash=094be6fc]
 ==== Break on First Error in Batching Mode
 
 The `breakOnFirstError` option is also supported in batching mode, providing the same error handling behavior as in streaming mode but applied to batch processing.
@@ -219,7 +219,7 @@ When `breakOnFirstError=true` is configured with batching enabled:
 
 * **Manual Commit Mode**: When an error occurs, the route's error handler is responsible for performing the manual commit (if desired) before the consumer seeks back.
 
-* **Seek back**: After an error triggers `breakOnFirstError`, the same Kafka consumer seeks back to the committed position, waits `breakOnFirstErrorDelayMs`, and polls again. The committed offset is used only when it still matches the failed batch. A partition with no committed offset, or with a committed offset left by an earlier run, is seeked to the first record of the failed batch. When `seekTo=BEGINNING` or `seekTo=END` started this run away from an old committed offset, the failed batch is still consumed again. It does not leave the consumer group.
+* **Seek back**: After an error triggers `breakOnFirstError`, the same Kafka consumer seeks back to the committed position, waits `breakOnFirstErrorDelayMs`, and polls again. A partition with no committed offset is seeked to the first record of the failed batch. With `seekTo=BEGINNING` or `seekTo=END`, a committed offset that an earlier run left is not used, so the failed batch is still consumed again. It does not leave the consumer group.
 
 The behavior is consistent with streaming mode, ensuring that error handling patterns work similarly across both processing modes.
 

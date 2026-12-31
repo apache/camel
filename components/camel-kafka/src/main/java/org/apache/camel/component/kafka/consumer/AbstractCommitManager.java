@@ -92,6 +92,7 @@ public abstract class AbstractCommitManager implements CommitManager {
         consumer.commitSync(
                 Collections.singletonMap(partition, new OffsetAndMetadata(partitionLastOffset + 1)),
                 Duration.ofMillis(timeout));
+        kafkaConsumer.recordCommittedOffset(partition, partitionLastOffset + 1);
 
         StateRepository<String, String> offsetRepository = configuration.getOffsetRepository();
         if (offsetRepository != null) {

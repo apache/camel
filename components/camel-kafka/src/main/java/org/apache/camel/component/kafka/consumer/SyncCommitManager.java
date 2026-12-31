@@ -90,6 +90,7 @@ public class SyncCommitManager extends AbstractCommitManager {
                 = Collections.singletonMap(partition, new OffsetAndMetadata(lastOffset));
         long timeout = configuration.getCommitTimeoutMs();
         consumer.commitSync(offsets, Duration.ofMillis(timeout));
+        kafkaConsumer.recordCommittedOffset(partition, lastOffset);
 
         if (offsetRepository != null) {
             saveStateToOffsetRepository(partition, offset, offsetRepository);

@@ -91,7 +91,7 @@ The factory is invoked each time a consumer thread creates its Kafka consumer, s
 it when the endpoint runs more than one consumer thread (`consumersCount` > 1), or to decorate a built-in strategy by
 extending `org.apache.camel.component.kafka.consumer.errorhandler.DefaultPollExceptionStrategyFactory`.
 
-[summary="breakOnFirstError=true stops at the failed record and repolls from the committed offset; what each CommitManager commits at the break",summary-hash=fd87936a]
+[summary="breakOnFirstError=true stops at the failed record and repolls from the committed offset; what each CommitManager commits at the break",summary-hash=dba5757f]
 === Consumer error handling (advanced)
 
 By default, Camel will poll using the *ERROR_HANDLER* to process exceptions.
@@ -99,12 +99,12 @@ How Camel handles a message that results in an exception can be altered using th
 By default, a record that fails is logged and skipped, and the consumer continues with the next record.
 With `breakOnFirstError=true`, the consumer stops routing the records of the poll at the failed record.
 It keeps the same Kafka consumer, seeks back to the last committed offset, waits `breakOnFirstErrorDelayMs` (1000 ms by default), and polls again.
-The committed offset is used only when it still matches this poll: it is not behind the first record that must be read again, and it is not past the failed record unless this poll committed that record, for example in the error handler.
-A partition with no committed offset, or with a committed offset left by an earlier run, is seeked to the first record of the poll, or to the first record of the failed batch when that batch started in an earlier poll, so `autoOffsetReset=latest` does not skip it.
-When `seekTo=BEGINNING` or `seekTo=END` started this run away from an old committed offset, `breakOnFirstError` still retries the failed record, and `seekTo=END` does not replay the records it skipped.
+A partition with no committed offset is seeked to the first record of the poll, or to the first record of the failed batch when that batch started in an earlier poll, so `autoOffsetReset=latest` does not skip it.
+With `seekTo=BEGINNING` or `seekTo=END`, the committed offset can be one that an earlier run left. It is then used only when this run committed it, for example in the error handler, or when it is neither behind the first record that must be read again nor past the records that were processed. Otherwise the partition is seeked as one with no committed offset. So the failed record is retried, and `seekTo=END` does not replay the records it skipped.
+Camel knows the commits that go through its commit manager, as those of the built-in manual commit factories do. When a custom `KafkaManualCommitFactory` commits on the Kafka consumer itself, Camel only sees that the committed offset changed while the records of the poll were processed. So with `seekTo`, such a commit is not used when it was made before the poll and is behind it, or when it does not change the committed offset. In the last case the failed record is retried, also when the error handler committed it.
 With `offsetRepository` or a resume strategy, the consumer seeks to the stored offset instead of the Kafka committed offset.
-If the seek-back cannot work out the position, the consumer reconnects and starts from the committed offset. A partition with no committed offset then follows `autoOffsetReset`.
 So the record that failed is consumed again when its offset was not committed.
+If the seek-back cannot work out the position, the consumer reconnects and starts from the committed offset. A partition with no committed offset then follows `autoOffsetReset`. `seekTo` is not applied again, so the consumer can then start from a committed offset that an earlier run left, and skip the failed record.
 The consumer does not leave the group, so a failed record does not trigger a rebalance.
 
 What is committed at the break depends on the `CommitManager`. With a synchronous or asynchronous commit manager,
