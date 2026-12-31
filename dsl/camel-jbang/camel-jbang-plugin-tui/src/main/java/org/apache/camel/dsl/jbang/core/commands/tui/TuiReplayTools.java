@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.tui;
 
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,13 +53,16 @@ final class TuiReplayTools {
     /** The tools, which the core set gets once messages were recorded or replayed. */
     static final List<String> TOOLS = List.of(TRACE, RECORD, REPLAY);
 
+    /** Starts the integration with stubs, which a replay needs: offered with the others. */
+    static final String RUN = "camel_run";
+
     // the names in the texts of the shared tools
     private static final Map<String, String> NAMES
             = Map.of("trace_control", TRACE, "record_messages", RECORD, "replay_messages", REPLAY);
     private static final Pattern NAME = Pattern.compile("\\b(" + String.join("|", NAMES.keySet()) + ")\\b");
     // what changes how the route works, so the same replay can have another outcome
     private static final Set<String> CHANGES = Set.of(TuiToolRegistry.WRITE_TOOL, TuiToolRegistry.EDIT_TOOL,
-            TuiToolRegistry.CONTROL_TOOL, "camel_run");
+            TuiToolRegistry.CONTROL_TOOL, RUN);
 
     private TuiReplayTools() {
     }
@@ -132,6 +136,11 @@ final class TuiReplayTools {
         ctx.setMessageToolsListener(new OnScreen(facade, facade.getSelectedIntegrationName()));
         Map<String, String> args = new HashMap<>(TuiToolRegistry.stringArgs(given));
         args.keySet().retainAll(offered);
+        Path directory = facade.selectedProjectDirectory();
+        if (directory != null) {
+            // the same as on the screens
+            args.put("directory", directory.toString());
+        }
         if (RECORD.equals(NAMES.get(shared))) {
             JsonObject rejected
                     = facade.confirm(ToolConfirms.record(args.get("routeId"), args.get("folder"), args.get("mask")));

@@ -61,6 +61,11 @@ one of now.
 
 ## With the AI
 
+`Shift+F8` on a message that is different opens the AI panel with a
+question: the values that are different, and where the route is. The AI
+tells which step makes the difference, and whether it looks like a
+mistake or a value that is different each time.
+
 The AI panel (F8) can record messages and replay them too, such as "replay
 recordings/orders after each change until all messages are the same". A
 recording asks first. The report of its replay is on this screen, and one
@@ -75,4 +80,5 @@ replay runs at a time.
 - **i** — ignore the selected value: it is left out of the report, and
   the next time
 - **e** — change the replay: opens the form again
+- **Shift+F8** — ask the AI why the selected message is different
 - **s** — stop, after the message that is replayed

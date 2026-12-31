@@ -5,7 +5,7 @@ endpoints, and its process.
 
 See xref:camel-jbang-tui-observe.adoc[Observing Integrations] for a table of all tabs.
 
-[summary="Errors tab (key 9): rows per kind with COUNT, [ and ] older exchanges, d diagram replay, ! chaos rule from an error, t Transform, Shift+F8 fix with AI",summary-hash=8544edf7]
+[summary="Errors tab (key 9): rows per kind with COUNT, [ and ] older exchanges, d diagram replay, ! chaos rule from an error, t Transform, Shift+F8 fix with AI",summary-hash=19baf92d]
 == Troubleshooting Errors
 
 The Errors tab (key `9`) collects failures with full stack traces and exchange context.
@@ -49,7 +49,8 @@ listed once.
 
 image::jbang/camel-tui-log-fix-with-ai-pick.png[Shift+F8 in the Log tab with two different ERRORs on the screen]
 
-The Routes, SQL Trace, Health, Circuit Breaker, Kafka, CVE Audit and Upgrade tabs have the key too:
+The Routes, SQL Trace, Health, Circuit Breaker, Kafka, CVE Audit, Upgrade and
+xref:camel-jbang-tui-testing.adoc#_replay[Replay] tabs have the key too:
 
 * *Routes*: `Shift+F8` on a route whose exchanges fail asks the AI to fix it, with the steps they fail at, their source
 lines and the last error of the route. On a route without failures, it asks the AI to explain where the time goes, with

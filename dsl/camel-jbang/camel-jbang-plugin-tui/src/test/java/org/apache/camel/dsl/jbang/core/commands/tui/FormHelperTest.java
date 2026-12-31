@@ -16,6 +16,8 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.tui;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,6 +31,7 @@ import dev.tamboui.tui.event.KeyModifiers;
 import dev.tamboui.widgets.input.TextAreaState;
 import dev.tamboui.widgets.input.TextInputState;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -39,6 +42,35 @@ class FormHelperTest {
     private static final String FAMILY = "👨\u200D👩\u200D👧";
     private static final KeyModifiers CTRL = KeyModifiers.of(true, false, false);
     private static final KeyModifiers ALT = KeyModifiers.of(false, true, false);
+
+    private static ConfigurationTab.ConfigProperty property(String key, String value) {
+        ConfigurationTab.ConfigProperty answer = new ConfigurationTab.ConfigProperty();
+        answer.key = key;
+        answer.value = value;
+        return answer;
+    }
+
+    @Test
+    void theFolderIsTheProjectItRunsFrom(@TempDir Path dir) throws Exception {
+        // CAMEL-29095: the TUI starts an opened project from the folder that the TUI itself runs in
+        Path shop = Files.createDirectories(dir.resolve("shop"));
+        IntegrationInfo info = new IntegrationInfo();
+        info.directory = dir.toString();
+        assertThat(FormHelper.directory(info)).isEqualTo(dir);
+
+        // the files were named: camel run shop/orders.yaml --dev
+        info.configProperties.add(property("camel.main.routesReloadDirectory", shop.toString()));
+        assertThat(FormHelper.directory(info)).isEqualTo(dir);
+        // Camel Main
+        info.configProperties.add(property("camel.main.routesReloadDirectoryRecursive", "true"));
+        assertThat(FormHelper.directory(info)).isEqualTo(shop);
+
+        info.configProperties.clear();
+        info.configProperties.add(property("camel.jbang.sourceDir", "shop"));
+        assertThat(FormHelper.directory(info)).isEqualTo(shop);
+        info.configProperties.set(0, property("camel.jbang.sourceDir", "gone"));
+        assertThat(FormHelper.directory(info)).isEqualTo(dir);
+    }
 
     @Test
     void typedTextIsTheWholeCharacter() {

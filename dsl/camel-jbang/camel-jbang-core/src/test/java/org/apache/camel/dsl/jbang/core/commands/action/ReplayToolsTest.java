@@ -263,7 +263,8 @@ class ReplayToolsTest extends ActionCommandTestSupport {
     @Test
     void aReplayWithoutARecording() {
         assertThatThrownBy(() -> call("replay_messages", Map.of("routeId", "orders", "folder", "recordings/orders")))
-                .isInstanceOf(ToolExecutionException.class).hasMessageContaining("does not exist");
+                .isInstanceOf(ToolExecutionException.class).hasMessageContaining("There is no recording in ")
+                .hasMessageEndingWith("record messages of the route with record_messages first");
         assertThatThrownBy(() -> call("replay_messages", Map.of("routeId", "orders")))
                 .isInstanceOf(ToolExecutionException.class).hasMessage("folder is required");
     }
