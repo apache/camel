@@ -4,10 +4,8 @@
 
 When a step throws an exception, Camel can try it again before it gives up. This helps when another system is away for a moment. By default, Camel does _not_ try again.
 
-[[_configuring_redeliverypolicy_redeliver_options]]
-[[_catching_multiple_exceptions]]
 [summary="Try again three times for an IOException, and wait longer each time; Java, XML and YAML",summary-hash=2b09ed0b]
-== Example
+== [[_configuring_redeliverypolicy_redeliver_options]][[_catching_multiple_exceptions]]Example
 
 When the call fails with an `IOException`, Camel tries it again after 1, 2 and 4 seconds. Then, it gives up, and the message goes to a queue:
 
@@ -79,9 +77,8 @@ YAML::
 
 NOTE: Camel tries only the _step_ again that failed, and not the complete route. The steps before it do not run a second time.
 
-[[_no_redelivery_is_default_for_onexception]]
 [summary="Which options count when the error handler and the clause both have some; a clause with steps does not try again by default",summary-hash=a1842111]
-== For All Exceptions or for One
+== [[_no_redelivery_is_default_for_onexception]]For All Exceptions or for One
 
 Set the options on the xref:error-handler.adoc[error handler] for all exceptions, and on an xref:exception-clause.adoc[exception clause] for some of them. With 3 redeliveries on the error
 handler:
@@ -107,9 +104,8 @@ handler:
 | The clause wins
 |===
 
-[[_redelivery_options]]
 [summary="Table of the options for the number of attempts and the delay",summary-hash=bd643b8b]
-== Options
+== [[_redelivery_options]]Options
 
 [cols="3,1,5",options="header"]
 |===
@@ -143,9 +139,8 @@ The delays for 4 redeliveries:
 | 50, 50, 200, 200
 |===
 
-[[_using_fine_grained_retry_using_retrywhile_predicate]]
 [summary="retryWhile tries again as long as a condition is true, with Simple or a bean",summary-hash=b08cc7e5]
-== Try Again While a Condition Is True
+== [[_using_fine_grained_retry_using_retrywhile_predicate]]Try Again While a Condition Is True
 
 With `retryWhile`, a condition decides if Camel tries again, and not a number. `maximumRedeliveries` is then not used. The header `CamelRedeliveryCounter` has the number of the next attempt,
 beginning with 1:
@@ -204,10 +199,8 @@ YAML::
 
 This calls the step up to 3 times: the first call, and 2 more. For more complex conditions, call a bean, for example with `retryWhile(method("retryHandler"))`.
 
-[[_using_onredelivery_processor]]
-[[_using_onexceptionoccurred_processor]]
 [summary="onExceptionOccurred runs right after each failure, onRedelivery right before each new attempt; they can change the message",summary-hash=7cf264b7]
-== Run Your Own Code
+== [[_using_onredelivery_processor]][[_using_onexceptionoccurred_processor]]Run Your Own Code
 
 Two xref:processor.adoc[processors] can run around the attempts:
 
@@ -261,9 +254,8 @@ YAML::
 
 In XML and YAML, `renewToken` is the name of a processor in the xref:registry.adoc[registry]. Both options are also on the error handler.
 
-[[_asynchronous_delayed_redelivery]]
 [summary="asyncDelayedRedelivery frees the thread during the delay; not with transactions",summary-hash=2bf12d1a]
-== Do Not Block the Thread
+== [[_asynchronous_delayed_redelivery]]Do Not Block the Thread
 
 During the delay, the thread of the route waits. When many messages fail at the same time, no thread is left for other messages. With `asyncDelayedRedelivery`, the thread is free for other work, and a thread of a pool goes on
 after the delay:
@@ -383,9 +375,8 @@ This gives a line for each attempt, and one when the last attempt failed. When n
 consumers, such as `timer`, then log a warning of their own, with a stack trace. With an `onException` that handles it,
 or a dead letter channel, they do not.
 
-[[_point_of_entry_for_redelivery_attempts]]
 [summary="Links to exception clause, error handler, circuit breaker and dead letter channel",summary-hash=df85c882]
-== See Also
+== [[_point_of_entry_for_redelivery_attempts]]See Also
 
 * xref:exception-clause.adoc[Exception Clause], for what happens after the last attempt
 * xref:error-handler.adoc[Error Handler]

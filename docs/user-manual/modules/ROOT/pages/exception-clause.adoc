@@ -6,11 +6,8 @@
 An _exception clause_ (`onException`) says what to do when a step of a route throws a certain exception: which steps to run, what the caller gets, and how many
 times to try again.
 
-[[_handling_and_sending_a_fixed_response_back_to_the_client]]
-[[_example_using_handled_in_java_dsl]]
-[[_using_handled_with_yaml_dsl]]
 [summary="An HTTP service answers with status 400 and a JSON body when an order is wrong; Java, XML and YAML",summary-hash=7cbf5ba4]
-== Example
+== [[_handling_and_sending_a_fixed_response_back_to_the_client]][[_example_using_handled_in_java_dsl]][[_using_handled_with_yaml_dsl]]Example
 
 This service checks an order. When the bean throws an `IllegalArgumentException`, the client gets the status 400 and the message of the exception, and not an
 error 500:
@@ -105,12 +102,8 @@ YAML::
 
 NOTE: In the XML DSL, `onException` is in a `<routeConfiguration>`, for all routes, or in a `<route>`. A file with an `<onException>` next to the routes does not start.
 
-[[_marking_exceptions_as_handled]]
-[[_handle_and_continue_exceptions]]
-[[_example_using_continued]]
-[[_what_is_the_difference_between_handled_and_continued]]
 [summary="Without an option the caller gets the exception; handled gives the message of the clause; continued goes on with the next step",summary-hash=67457a82]
-== What the Caller Gets: handled and continued
+== [[_marking_exceptions_as_handled]][[_handle_and_continue_exceptions]][[_example_using_continued]][[_what_is_the_difference_between_handled_and_continued]]What the Caller Gets: handled and continued
 
 image::exception-clause-outcomes.svg["Step 2 of a route with three steps throws an exception. By default, the steps of the clause run and the caller gets the exception. With handled, the caller gets the message of the clause. With continued, step 3 runs after the clause, and the caller gets the message of the route."]
 
@@ -174,10 +167,8 @@ YAML::
 `handled` and `continued` can also be a condition, such as `+${header.type} == 'test'+`. When it is false, the steps of the clause run, and the caller gets the exception.
 In the Java DSL of version 4.24 and older, write `+handled((Predicate) simple("..."))+`, as the call without the cast does not compile.
 
-[[_why_is_the_exception_null_when_i_use_onexception]]
-[[_using_a_processor_as_a_failure_handler]]
 [summary="exception.message in Simple; Exchange.EXCEPTION_CAUGHT in Java, as getException returns null; the endpoint and the route that failed",summary-hash=2a37a7e4]
-== Get the Exception in the Clause
+== [[_why_is_the_exception_null_when_i_use_onexception]][[_using_a_processor_as_a_failure_handler]]Get the Exception in the Clause
 
 [cols="2,3",options="header"]
 |===
@@ -213,9 +204,8 @@ public class FailureProcessor implements Processor {
 
 When a step of the clause throws an exception itself, the caller gets this new exception. No other clause runs for it.
 
-[[_how_does_camel_select_which_clause_should_handle_a_given_thrown_exception]]
 [summary="Several exceptions in one clause; the closest class wins, also among the causes; route before RouteBuilder; order with onWhen",summary-hash=2667fc9a]
-== Which Clause Camel Uses
+== [[_how_does_camel_select_which_clause_should_handle_a_given_thrown_exception]]Which Clause Camel Uses
 
 A clause can be for many exceptions, and a route can have many clauses. Camel compares the exception _and all its causes_ with the classes of the clauses. The closest
 class wins, and the order of the clauses does not matter.
@@ -297,9 +287,8 @@ YAML::
 ----
 ====
 
-[[_using_fine_grained_selection_using_onwhen_predicate]]
 [summary="onWhen uses a clause only when a condition is true; write the clause with onWhen before the general one",summary-hash=75d573f8]
-=== A Clause with a Condition
+=== [[_using_fine_grained_selection_using_onwhen_predicate]]A Clause with a Condition
 
 With `onWhen`, Camel uses a clause only when a condition is true, for example for important customers:
 
@@ -376,12 +365,8 @@ YAML::
 IMPORTANT: Write the clauses with `onWhen` _before_ the general clause for the same exception. After it, they are never used. When the conditions of two clauses are true, the
 first one is used.
 
-[[_advanced_usage_of_exception_clause]]
-[[_using_global_and_per_route_exception_clauses]]
-[[_must_use_end_for_route_specific_exception_policies]]
-[[_global_exception_policies_and_nested_error_handlers]]
 [summary="Where a clause works: route, RouteBuilder, YAML file, route configuration, Spring camelContext; and routes that call other routes",summary-hash=c5767517]
-== Scopes
+== [[_advanced_usage_of_exception_clause]][[_using_global_and_per_route_exception_clauses]][[_must_use_end_for_route_specific_exception_policies]][[_global_exception_policies_and_nested_error_handlers]]Scopes
 
 [cols="2,3",options="header"]
 |===
@@ -429,10 +414,8 @@ A clause also works in a route with its own `errorHandler`.
 When a route calls another one, for example with `direct`, a failure in the called route belongs to the _called_ route. The clauses of the calling route do not run for it, unless the
 called route has no error handler. See xref:error-handler.adoc#_error_handling_across_routes[Error handling across routes].
 
-[[_using_the_original_message_with_onexception]]
-[[_using_the_original_body_with_onexception]]
 [summary="useOriginalMessage and useOriginalBody give the clause the message as the route received it",summary-hash=eb2cd899]
-== Use the Original Message
+== [[_using_the_original_message_with_onexception]][[_using_the_original_body_with_onexception]]Use the Original Message
 
 A clause gets the message as it was when the step failed. To put a message in a queue for failures, and to try it again later, you want the message that the route received:
 
@@ -517,9 +500,8 @@ YAML::
 | Received by the route
 |===
 
-[[_boundary_of_original_message]]
 [summary="Original message across direct, seda, JMS, Split and Multicast; objects that a route changes",summary-hash=1ed842fd]
-=== What Is the Original Message?
+=== [[_boundary_of_original_message]]What Is the Original Message?
 
 [cols="2,3",options="header"]
 |===
@@ -582,9 +564,8 @@ A clause wins over the xref:components:eips:dead-letter-channel.adoc[Dead Letter
 | Try again first, see xref:exception-redelivery.adoc[Redelivery]
 |===
 
-[[_more_information]]
 [summary="Links to redelivery, error handlers and doTry",summary-hash=24922da2]
-== See Also
+== [[_more_information]]See Also
 
 * xref:exception-redelivery.adoc[Redelivery], to try a step again before the clause runs
 * xref:error-handler.adoc[Error Handler], with a picture of the complete way of a message that fails
