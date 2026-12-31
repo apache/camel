@@ -50,15 +50,19 @@
   "bean": [
     {
       "source": "bean-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - bean:\n            ref: myBean\n            method: myMethod\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - bean:\n            ref: myBean\n- beans:\n    - name: myBean\n      type: com.foo.ExampleBean\n"
-    },
-    {
-      "source": "bean-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:foo\n      steps:\n        - bean:\n            beanType: com.foo.ExampleBean\n            method: myMethod\n- route:\n    from:\n      uri: direct:bar\n      steps:\n        - bean:\n            beanType: com.foo.ExampleBean\n- route:\n    from:\n      uri: direct:cheese\n      steps:\n        - bean:\n            beanType: com.foo.ExampleBean\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - bean:\n            ref: greeter\n            method: hello\n        - log:\n            message: \"${body}\"\n"
     },
     {
       "source": "bean-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - setHeader:\n            name: count\n            expression:\n              method:\n                ref: myBean\n                method: count\n        - setVariable:\n            name: total\n            expression:\n              method:\n                ref: myBean\n                method: total\n        - to:\n            uri: direct:next\n"
+    },
+    {
+      "source": "bean-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:price\n      steps:\n        - bean:\n            ref: shop\n            method: \"price(${body}, ${header.country}, 5)\"\n"
+    },
+    {
+      "source": "bean-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - bean:\n            beanType: com.foo.Greeter\n            method: hello\n"
     }
   ],
   "beans": [
@@ -144,11 +148,11 @@
   "choice": [
     {
       "source": "choice-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - choice:\n            when:\n              - expression:\n                  simple:\n                    expression: \"${header.foo} == 'bar'\"\n                steps:\n                  - to:\n                      uri: direct:b\n              - expression:\n                  simple:\n                    expression: \"${header.foo} == 'cheese'\"\n                steps:\n                  - to:\n                      uri: direct:c\n            otherwise:\n              steps:\n                - to:\n                    uri: direct:d\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - choice:\n            when:\n              - expression:\n                  simple:\n                    expression: \"${header.country} == 'DK'\"\n                steps:\n                  - to:\n                      uri: direct:denmark\n              - expression:\n                  simple:\n                    expression: \"${header.country} == 'DE'\"\n                steps:\n                  - to:\n                      uri: direct:germany\n            otherwise:\n              steps:\n                - to:\n                    uri: direct:world\n        - to:\n            uri: direct:audit\n"
     },
     {
       "source": "choice-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - choice:\n            precondition: true\n            when:\n              - expression:\n                  simple:\n                    expression: \"{{?foo}}\"\n                steps:\n                  - to:\n                      uri: direct:foo\n              - expression:\n                  simple:\n                    expression: \"{{?bar}}\"\n                steps:\n                  - to:\n                      uri: direct:bar\n            otherwise:\n              steps:\n                - to:\n                    uri: direct:other\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - choice:\n            precondition: true\n            when:\n              - expression:\n                  simple:\n                    expression: \"{{?useKafka}}\"\n                steps:\n                  - to:\n                      uri: kafka:orders\n            otherwise:\n              steps:\n                - to:\n                    uri: jms:queue:orders\n"
     }
   ],
   "chunker": [
