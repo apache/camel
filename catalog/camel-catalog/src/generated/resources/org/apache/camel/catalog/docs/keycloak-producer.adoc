@@ -149,7 +149,8 @@ whose messages come from a trusted source; it can also be set on the component f
 (`camel.component.keycloak.allowOperationHeader=true`).
 
 When the messages come from an untrusted producer through a consumer that does not filter out `Camel*` headers,
-remove them with `removeHeaders("CamelKeycloak*")` before the `keycloak` endpoint.
+remove them with `removeHeaders("CamelKeycloak*")` right after the consumer, before the route sets its own
+`CamelKeycloak*` headers.
 
 == User Operations
 
