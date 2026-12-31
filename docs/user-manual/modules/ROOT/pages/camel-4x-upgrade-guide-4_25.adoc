@@ -7040,6 +7040,20 @@ and TRACE when the body is a Map, a List or an object, as it does for a POST, PU
 QUERY, or PROPFIND and SEARCH of WebDAV. Before, it sent such a request without a body. Marshal the body first, for example
 with `marshal().json()`.
 
+=== camel-univocity-parsers - the columns of a message do not stay for the following messages
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When marshalling without configured headers, the columns were the keys of all maps marshalled so far: a key of one
+message added an empty column to all later messages, so the rows of a message depended on the messages before it and
+differed after a restart. Now the columns are the keys of the maps of the message that is marshalled. A key that a
+later row of a list adds is still a column of its own row and of the rows after it in that list (the rows before it
+are shorter), but it does not stay for the following messages. The column order now follows the maps of each message,
+in the order in which their keys first come, so a message whose map has the same keys in another order writes its
+columns in that order, and the values silently swap places for a reader that expects a fixed order. Set the headers
+when all messages must have the same columns in the same order, in particular when the messages are appended to the
+same file.
+
 === camel-velocity - logger name of the Velocity engine, encoding of included classpath templates
 
 [.upgrade-impact-behavior]#Behavior change#
