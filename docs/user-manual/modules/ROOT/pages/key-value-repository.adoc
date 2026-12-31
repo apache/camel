@@ -17,7 +17,7 @@ implementation can serve as the backing store for multiple Camel patterns:
 This means you can configure a single backend (e.g. Redis) and use it across all four patterns
 without duplicating configuration or managing separate repository instances.
 
-[summary="KeyValueRepository methods: get, put with TTL, delete, contains, keys, clear, size, putIfAbsent, replace; TTL Duration; default CAS not atomic",summary-hash=5616778e]
+[summary="KeyValueRepository methods: get, put with TTL, delete, contains, keys, clear, size, putIfAbsent, replace; TTL Duration; default CAS not atomic",summary-hash=8110e8e6]
 == API
 
 The `KeyValueRepository` interface extends `Service` and defines the following operations:
@@ -42,16 +42,16 @@ TTL is specified as `java.time.Duration`. A `null`, zero, or negative duration m
 
 The `putIfAbsent`, `replace`, and `delete(key, expected)` methods have default implementations
 that are **not atomic**. Backends that support native atomic operations override these for
-better concurrency guarantees. See xref:next@components:eips:keyValueRepository.adoc#_atomicity_guarantees[Atomicity Guarantees].
+better concurrency guarantees. The table in xref:next@components:eips:keyValueRepository.adoc#_available_backends[Choose a Store] says for which stores this is so.
 
-[summary="Memory by default; link to the page with the 12 stores: Caffeine, Ehcache, JCache, Hazelcast, Redis, Infinispan, JDBC, JPA, Cassandra, MongoDB, Kafka",summary-hash=e19cce71]
+[summary="Memory by default; link to the page with the 12 stores: Caffeine, Ehcache, JCache, Hazelcast, Redis, Infinispan, JDBC, JPA, Cassandra, MongoDB, Kafka",summary-hash=5fe8e828]
 == Available Backends
 
 Without a bean of your own, Camel keeps the entries in memory.
 
 There are 11 other stores: Caffeine, Ehcache, JCache, Hazelcast, Redis, Infinispan, JDBC, JPA, Cassandra, MongoDB and
-Kafka. The page xref:next@components:eips:keyValueRepository.adoc[KeyValueRepository Backends] compares them, and has the
-options and an example in Java, XML and YAML for each one. It also says which ones are safe with more than one node.
+Kafka. The page xref:next@components:eips:keyValueRepository.adoc[Key-Value Stores] compares them, and has the
+options and an example for each one. It also says which ones are safe with more than one node.
 
 [summary="Only String, byte[] or null; no Java serialization; where each backend keeps the type; aggregation stored as JSON, allowed body and header types",summary-hash=17a20e68]
 == Value types
@@ -152,7 +152,7 @@ No explicit wiring is needed.
 NOTE: With a persistent store, give the routes and aggregators that use it an id of your own. Camel finds the exchanges to
 recover by these ids. See xref:next@components:eips:keyValueRepository.adoc#_keyvalueaggregationrepository[KeyValueAggregationRepository].
 
-[summary="Java: wrap a JdbcKeyValueRepository in KeyValueIdempotentRepository and KeyValueAggregationRepository yourself",summary-hash=19a5ed47]
+[summary="Java: wrap a JdbcKeyValueRepository in KeyValueIdempotentRepository and KeyValueAggregationRepository yourself",summary-hash=4285e591]
 === Explicit wiring
 
 You can also wire the backend explicitly when you need more control:
@@ -186,7 +186,7 @@ The same in XML, here with Redis as the store:
 ----
 
 For routes that use them, in Java, XML and YAML, see
-xref:next@components:eips:keyValueRepository.adoc#_using_adapters_idempotent_consumer_and_aggregator[Using Adapters].
+xref:next@components:eips:keyValueRepository.adoc#_using_adapters_idempotent_consumer_and_aggregator[More Than One Use of a Store].
 
 [summary="Extend ServiceSupport and implement KeyValueRepository get, put, delete, contains, keys, clear; override the CAS methods if atomic",summary-hash=e759f212]
 == Writing a Custom Backend
