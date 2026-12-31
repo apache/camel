@@ -6,24 +6,103 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The
-http://www.enterpriseintegrationpatterns.com/ContentBasedRouter.html[Content-Based Router] from the xref:enterprise-integration-patterns.adoc[EIP
-patterns] allows you to route messages to the correct destination based
-on the contents of the message exchanges.
+Sends each message down one of several branches, like `if`, `else if` and `else` in Java. The conditions are checked from the top, and the first one that is true wins.
 
 image::eip/ContentBasedRouter.gif["A new order goes through a router, which sends it to the widget inventory or to the gadget inventory"]
 
-TIP: For a decision table based on the literal value of one expression, use
-xref:switch-eip.adoc[Switch]. Each Switch case sends to one endpoint, with no inline
-processing steps. Branches can be separate routes linked through
-xref:ROOT:direct-component.adoc[Direct] or xref:ROOT:seda-component.adoc[SEDA].
-Choice supports predicates, ranges, and inline processing steps.
+It is the https://www.enterpriseintegrationpatterns.com/patterns/messaging/ContentBasedRouter.html[Content-Based Router] from the xref:enterprise-integration-patterns.adoc[EIP patterns].
 
-[summary="Table of the EIPs that choose where a message goes: choice, switch, filter, toD, recipientList, routingSlip, dynamicRouter",summary-hash=8005f2dd]
+[summary="choice with two when branches on the header country and an otherwise, then a step for all messages; Java, XML and YAML; diagram",summary-hash=9476eb05]
+== Example
+
+Orders from Denmark and from Germany go to their own endpoint, and all others to `direct:world`. At the end, every order goes to `direct:audit`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .choice()
+        .when(simple("${header.country} == 'DK'"))
+            .to("direct:denmark")
+        .when(simple("${header.country} == 'DE'"))
+            .to("direct:germany")
+        .otherwise()
+            .to("direct:world")
+    .end()
+    .to("direct:audit");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:order"/>
+  <choice>
+    <when>
+      <simple>${header.country} == 'DK'</simple>
+      <to uri="direct:denmark"/>
+    </when>
+    <when>
+      <simple>${header.country} == 'DE'</simple>
+      <to uri="direct:germany"/>
+    </when>
+    <otherwise>
+      <to uri="direct:world"/>
+    </otherwise>
+  </choice>
+  <to uri="direct:audit"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.country} == 'DK'"
+                steps:
+                  - to:
+                      uri: direct:denmark
+              - expression:
+                  simple:
+                    expression: "${header.country} == 'DE'"
+                steps:
+                  - to:
+                      uri: direct:germany
+            otherwise:
+              steps:
+                - to:
+                    uri: direct:world
+        - to:
+            uri: direct:audit
+----
+====
+
+The route above, drawn by Camel:
+
+image::eip/route-choice.png["Diagram: from direct:order to a choice with three branches, for Denmark, for Germany, and otherwise for the world, and then all of them to direct:audit",760]
+
+* Only one branch runs, also when more than one condition is true. So put the special cases first.
+* Without `otherwise`, a message that matches nothing skips the Choice, and goes on after it.
+* A branch can have many steps. When it gets long, move it to a route of its own, and call it with xref:ROOT:direct-component.adoc[Direct].
+
+A condition is a xref:manual::predicate.adoc[predicate], in xref:languages:simple-language.adoc[Simple] or any other language, such as xref:languages:jq-language.adoc[jq] for a JSON body.
+
+[summary="Table of the EIPs that choose where a message goes: choice, switch, filter, toD, recipientList, routingSlip, dynamicRouter",summary-hash=83f11ea6]
 == Which Router?
 
-A https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageRouter.html[Message Router] sends a message to
-one of several places. Choice is the most used one. The others are:
+Choice is the most used https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageRouter.html[Message Router]. These are the others:
 
 [cols="3,2",options="header"]
 |===
@@ -51,125 +130,64 @@ one of several places. Choice is the most used one. The others are:
 | xref:dynamicRouter-eip.adoc[Dynamic Router]
 |===
 
-[summary="The table of options of the Choice EIP",summary-hash=a2c40cd3]
-== Choice options
+[summary="end() closes the whole choice; steps after it run for every message; without it they belong to the last branch",summary-hash=dc684210]
+== [[_closing_a_choice_in_the_java_dsl]]End of a Choice in Java
 
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
+In XML and YAML, you see where a Choice ends. In Java, `.end()` closes the whole Choice, and not only the current branch. Without it, the next step is a part of the last branch:
 
-[summary="choice with when predicates in Simple on header values and otherwise, shown in Java, XML and YAML",summary-hash=08cc00ee]
-== Example
-
-The Camel xref:languages:simple-language.adoc[Simple] language
-is great to use with the Choice EIP when routing is based on the content of the message,
-such as checking message headers.
-
-[tabs]
-====
-Java::
-+
+._Java-only: the audit is a part of otherwise, as end() is missing_
 [source,java]
 ----
-from("direct:a")
+from("direct:order")
     .choice()
-        .when(simple("${header.foo} == 'bar'"))
-            .to("direct:b")
-        .when(simple("${header.foo} == 'cheese'"))
-            .to("direct:c")
+        .when(simple("${header.country} == 'DK'"))
+            .to("direct:denmark")
         .otherwise()
-            .to("direct:d");
+            .to("direct:world")
+            .to("direct:audit"); // not called for Denmark
 ----
 
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:a"/>
-    <choice>
-        <when>
-            <simple>${header.foo} == 'bar'</simple>
-            <to uri="direct:b"/>
-        </when>
-        <when>
-            <simple>${header.foo} == 'cheese'</simple>
-            <to uri="direct:c"/>
-        </when>
-        <otherwise>
-            <to uri="direct:d"/>
-        </otherwise>
-    </choice>
-</route>
-----
+[summary="After Split, Multicast, Load Balance, Filter, Do Try, marshal().json() or setHeader().simple() in a when, call endChoice() so that when and otherwise compile",summary-hash=b8fe6fa4]
+=== [[_why_can_i_not_use_otherwise_in_java_dsl]][[_still_problems]]When the Compiler Does Not Accept otherwise
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:a
-      steps:
-        - choice:
-            when:
-              - expression:
-                  simple:
-                    expression: "${header.foo} == 'bar'"
-                steps:
-                  - to:
-                      uri: direct:b
-              - expression:
-                  simple:
-                    expression: "${header.foo} == 'cheese'"
-                steps:
-                  - to:
-                      uri: direct:c
-            otherwise:
-              steps:
-                - to:
-                    uri: direct:d
-----
-====
+After some steps, the Java compiler does not know any more that it is in a Choice, and `.when()` and `.otherwise()` do not compile. Call `.endChoice()` after these steps to go back to the Choice:
 
-The route above, drawn by Camel:
-
-image::eip/route-choice.png["Diagram: from direct:a to a choice with three branches: header foo is bar goes to direct:b, header foo is cheese goes to direct:c, and otherwise to direct:d",760]
-
-[summary="Java DSL end() closes the whole Choice; nested Choice needs end().endChoice() since 4.10.4/4.12; Wire Tap, Recipient List own end()",summary-hash=5ccdd957]
-=== Closing a Choice in the Java DSL
-
-In XML and YAML, the structure shows where a Choice ends. In the Java DSL, you end it with `.end()`.
-
-`.end()` closes the whole Choice, not only the current `when` or `otherwise`.
-The steps after `.end()` run for every message, whichever branch it took, and also when no branch matched:
-
-._Java-only: the steps after end() run for every message_
+._Java-only: endChoice() goes back to the Choice_
 [source,java]
 ----
-from("direct:start")
+from("direct:order")
     .choice()
-        .when(header("type").isEqualTo("gold"))
-            .to("direct:gold")
+        .when(simple("${header.country} == 'DK'"))
+            .split(body())
+                .to("direct:line")
+            .endChoice()
         .otherwise()
-            .to("direct:other")
-    .end()
-    .to("direct:audit"); // every message comes here
+            .setHeader("region").simple("${header.country}-1")
+            .to("direct:world")
+    .end();
 ----
 
-Without the `.end()`, `.to("direct:audit")` is the last step of the `otherwise` branch.
+You need it after:
 
-A Choice inside a `when` (a nested Choice) ends with `.end()`, which brings you back to the outer Choice.
-To continue with a `when` or `otherwise` of the outer Choice, add `.endChoice()` after it:
+* EIPs with steps of their own, such as xref:split-eip.adoc[Split], xref:multicast-eip.adoc[Multicast], xref:loadBalance-eip.adoc[Load Balance], xref:filter-eip.adoc[Filter] and xref:doTry-eip.adoc[Do Try]. When there are more steps in the branch after it, use `.end()`
+first, and `.endChoice()` at the end of the branch.
+* Steps that you write in two calls, such as `.marshal().json()` and `.setHeader("region").simple(...)`
+
+A route of its own for the branch, called with xref:ROOT:direct-component.adoc[Direct], always works, and is often easier to read.
+
+[summary="A nested choice ends with end().endChoice(); Wire Tap, Recipient List, Routing Slip and Dynamic Router have their own end()",summary-hash=fcc0906b]
+=== A Choice in a Choice
+
+End the inner Choice with `.end().endChoice()`:
 
 ._Java-only: a nested Choice ends with end().endChoice()_
 [source,java]
 ----
-from("direct:start")
+from("direct:order")
     .choice()
-        .when(header("amount").isGreaterThan(100))
+        .when(simple("${header.amount} > 100"))
             .choice()
-                .when(header("vip").isEqualTo(true))
+                .when(simple("${header.vip} == true"))
                     .to("direct:vip")
                 .otherwise()
                     .to("direct:big")
@@ -180,152 +198,27 @@ from("direct:start")
     .to("direct:audit");
 ----
 
-NOTE: Since Camel 4.10.4 and 4.12, `.endChoice()` alone does not end a nested Choice: use `.end().endChoice()`.
-See the xref:manual::camel-4x-upgrade-guide-4_12.adoc[upgrade guide].
+NOTE: Before Camel 4.10.4 and 4.12, `.endChoice()` was enough. See the xref:manual::camel-4x-upgrade-guide-4_12.adoc[upgrade guide].
 
-Some EIPs have their own `.end()`: xref:wireTap-eip.adoc[Wire Tap], xref:recipientList-eip.adoc[Recipient List],
-xref:routingSlip-eip.adoc[Routing Slip] and xref:dynamicRouter-eip.adoc[Dynamic Router].
-Inside a `when`, their `.end()` ends only that EIP, and you are back in the open Choice: the next steps are still in
-the same `when`. To close the Choice, add another `.end()`:
+xref:wireTap-eip.adoc[Wire Tap], xref:recipientList-eip.adoc[Recipient List], xref:routingSlip-eip.adoc[Routing Slip] and xref:dynamicRouter-eip.adoc[Dynamic Router] have an `.end()` of their own. In a branch, this ends only that EIP. To end the Choice, you
+need another one:
 
-._Java-only: end() after a Wire Tap ends only the Wire Tap_
+._Java-only: the first end() is for the Wire Tap_
 [source,java]
 ----
-from("direct:start")
+from("direct:order")
     .choice()
-        .when(header("type").isEqualTo("gold"))
-            .wireTap("direct:tap").end() // ends the wire tap
-    .end()                               // ends the choice
+        .when(simple("${header.country} == 'DK'"))
+            .wireTap("direct:tap").end() // ends the Wire Tap
+    .end()                               // ends the Choice
     .to("direct:audit");
 ----
 
-With only one `.end()`, `.to("direct:audit")` is part of the `when`, and only the gold messages reach it.
+[summary="precondition=true picks one branch at startup from an optional property placeholder; the value must be true or false; Java, XML and YAML",summary-hash=f3de8b6b]
+== [[_precondition_mode]]Choosing at the Start
 
-When the compiler does not accept `.when()` or `.otherwise()` after a step, see the next section.
-
-[summary="Compiler rejects when() or otherwise() after loadBalance or Split inside a when; use endChoice() to return to the Choice scope",summary-hash=eb4b7d89]
-=== Why can I not use otherwise in Java DSL?
-
-When using the Choice EIP in the Java DSL you may have a situation where the compiler will not accept
-`when()` or `otherwise()` statements.
-
-For example, as shown in the route below where we use the
-xref:loadBalance-eip.adoc[Load Balancer] EIP inside the Choice EIP in the first when:
-
-*Code will not compile*
-
-._Java-only: incorrect use of loadBalance inside choice_
-[source,java]
-----
-from("direct:start")
-    .choice()
-        .when(body().contains("Camel"))
-            .loadBalance().roundRobin().to("mock:foo").to("mock:bar")
-        .otherwise()
-            .to("mock:result");
-----
-
-Well, the first issue is that the xref:loadBalance-eip.adoc[Load Balancer] EIP
-uses the additional routing to know what to use in the load balancing.
-In this example, that would be:
-
-._Java-only: load balancer routing snippet_
-[source,java]
-----
-.to("mock:foo").to("mock:bar")
-----
-
-To indicate when the balancing stops, you should use `.end()` to denote
-the end.
-So the route is updated as follows:
-
-*Code will still not compile*
-
-._Java-only: using end() does not fix the compilation issue_
-[source,java]
-----
-from("direct:start")
-    .choice()
-        .when(body().contains("Camel"))
-            .loadBalance().roundRobin().to("mock:foo").to("mock:bar").end()
-        .otherwise()
-            .to("mock:result");
-----
-
-However, the code will still not compile.
-
-The reason is we have stretched how far we can take the good old Java language in terms of
-xref:manual::dsl.adoc[DSL]. In a more dynamic or modern language such as Groovy
-you would be able to let it be stack based, so the `.end()` will pop the last type of the
-stack, and you would return to the scope of the Choice EIP.
-
-That's not doable in Java. So we need to help Java a bit, which you do by
-using `.endChoice()`, which tells Camel to "pop the stack" and return
-to the scope of the Choice EIP.
-
-*Code compiles*
-
-._Java-only: using endChoice() to fix the compilation issue_
-[source,java]
-----
-from("direct:start")
-    .choice()
-        .when(body().contains("Camel"))
-            .loadBalance().roundRobin().to("mock:foo").to("mock:bar").endChoice()
-        .otherwise()
-            .to("mock:result");
-----
-
-You only need to use `.endChoice()` when using certain
-xref:eips:enterprise-integration-patterns.adoc[EIP]s which often have additional
-methods to configure or as part of the EIP itself.
-For example, the xref:split-eip.adoc[Split] EIP has a sub-route which denotes the
-routing of each _split_ message.
-You would also have to use
-`.endChoice()` to indicate the end of the sub-route and to return
-to the Choice EIP.
-
-[summary="If the fluent Java DSL still hits limits, split the route into multiple routes linked with the Direct component",summary-hash=630b1943]
-==== Still problems
-
-If there are still problems, then you can split your route into multiple
-routes, and link them together using the xref:ROOT:direct-component.adoc[Direct]
-component.
-
-There can be some combinations of xref:eips:enterprise-integration-patterns.adoc[EIP]s
-that can hit limits in how far we can take the fluent builder DSL with
-generics you can do in Java programming language.
-
-[summary="precondition mode picks one when/otherwise branch at startup from placeholders, system properties or env variables; use with route templates",summary-hash=a7eb5bdd]
-== Precondition Mode
-
-In precondition mode,
-the Choice EIP is an optimized http://www.enterpriseintegrationpatterns.com/ContentBasedRouter.html[Content-Based Router]
-that selects a single branch (when/otherwise) during startup,
-and always executes the same branch.
-This allows optimizing the runtime Camel to avoid
-this evaluation process for every message; because they are supposed
-to always be routed on the same branch.
-
-NOTE: Because the Choice EIP in precondition mode evaluates the predicates during startup, then the predicates
-cannot be based on the content of the message. Therefore, the predicates would often
-be based on property placeholders, JVM system properties, or OS Environment variables.
-
-The Choice EIP in precondition mode combined with xref:manual:ROOT:route-template.adoc[Route Templates] allows
-for more flexible templates, as the template parameters can be used as the predicates in the Choice EIP.
-This means that the Choice EIP in precondition mode is fully parameterized,
-but is optimized for the best runtime performance.
-
-[summary="choice().precondition() selecting a branch from optional property placeholders in Simple; Java, XML and YAML; otherwise is optional",summary-hash=614786d5]
-=== Example
-
-The Camel xref:languages:simple-language.adoc[Simple] language
-is great to use with the Choice EIP in precondition mode to select a specific branch based
-on xref:manual:ROOT:using-propertyplaceholder.adoc[property placeholders].
-
-Here we select from the Choice the first predicate that matches. So if there is
-a property placeholder with the key `foo` then it is selected, and so on.
-Notice how we can use `{{?foo}}` to mark the property placeholder as optional.
+With `precondition`, Camel checks the conditions only once, when the route starts, and leaves out all other branches. Use this to turn a part of a route on with a xref:manual::using-propertyplaceholder.adoc[property], or with a parameter of a
+xref:manual::route-template.adoc[route template]:
 
 [tabs]
 ====
@@ -333,11 +226,13 @@ Java::
 +
 [source,java]
 ----
-from("direct:a")
+from("direct:order")
     .choice().precondition()
-        .when(simple("{{?foo}}")).to("direct:foo")
-        .when(simple("{{?bar}}")).to("direct:bar")
-        .otherwise().to("direct:other");
+        .when(simple("{{?useKafka}}"))
+            .to("kafka:orders")
+        .otherwise()
+            .to("jms:queue:orders")
+    .end();
 ----
 
 XML::
@@ -345,20 +240,16 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:a"/>
-    <choice precondition="true">
-        <when>
-            <simple>{{?foo}}</simple>
-            <to uri="direct:foo"/>
-        </when>
-        <when>
-            <simple>{{?bar}}</simple>
-            <to uri="direct:bar"/>
-        </when>
-        <otherwise>
-            <to uri="direct:other"/>
-        </otherwise>
-    </choice>
+  <from uri="direct:order"/>
+  <choice precondition="true">
+    <when>
+      <simple>{{?useKafka}}</simple>
+      <to uri="kafka:orders"/>
+    </when>
+    <otherwise>
+      <to uri="jms:queue:orders"/>
+    </otherwise>
+  </choice>
 </route>
 ----
 
@@ -368,28 +259,29 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:a
+      uri: direct:order
       steps:
         - choice:
             precondition: true
             when:
               - expression:
                   simple:
-                    expression: "{{?foo}}"
+                    expression: "{{?useKafka}}"
                 steps:
                   - to:
-                      uri: direct:foo
-              - expression:
-                  simple:
-                    expression: "{{?bar}}"
-                steps:
-                  - to:
-                      uri: direct:bar
+                      uri: kafka:orders
             otherwise:
               steps:
                 - to:
-                    uri: direct:other
+                    uri: jms:queue:orders
 ----
 ====
 
-TIP: Otherwise, it is optional, and if none of the predicate matches, then no branches are selected.
+The property must be `true` or `false`. The question mark in `+{{?useKafka}}+` means that it is optional: when it is not set, the condition is false. As there is no message yet, the conditions cannot use the body or headers.
+
+[summary="The table of options of the Choice EIP",summary-hash=a2c40cd3]
+== [[_choice_options]]Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
