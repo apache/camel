@@ -1801,7 +1801,7 @@ instructions and executes each step by calling the referenced tools.
   routes; camel-chaos removes the rules at the deadline. The same playbook as `camel cmd chaos-explore`.
 |===
 
-[summary="Optional, off by default: camel.mcp.security.enabled, access-level read-only, read-write or admin, audit, redaction, max-argument-length",summary-hash=83bad67e]
+[summary="Optional, off by default: camel.mcp.security.enabled, access-level read-only, read-write or admin, audit, redaction, max-argument-length",summary-hash=f71b9235]
 == Security layer
 
 The server has an optional security layer, off by default, for a server that is shared or reached over HTTP. It is
@@ -1831,3 +1831,14 @@ or as environment variables, which `camel mcp` passes on to the server (`CAMEL_M
 The Read-only and Destructive columns of <<_all_tools_at_a_glance>> show what each access level offers. For example,
 `read-write` does not offer `camel_control`, `camel_runtime_route_control`, `camel_runtime_sql`,
 `camel_runtime_send`, `camel_runtime_replay` and the chaos tools that add rules, and `read-only` offers no tool that writes a file.
+
+The read-only `camel_eval_expression` tool is offered at every access level, but below `admin` it accepts only the
+data-navigation expression languages (`simple`, `jsonpath`, `jq`, `xpath`) and the default (`simple`, used when no
+language is given). A call at `read-only` or `read-write` that asks for any other language, such as `groovy`, `java`,
+`bean`, `python3`, `js` or `mvel`, is refused; set `camel.mcp.security.access-level=admin` for a client that must
+evaluate those. `camel_eval_dataformat` has no `language` argument and is not affected.
+
+This gate removes the languages that run code outright, but `read-only` is not a hard boundary against running code:
+the `simple` language stays available, and it can call static methods through a bean reference such as
+`${bean:type:Foo?method=...}`. The gate therefore matters mainly for `read-only`, since `read-write` already offers
+`camel_edit_file` and `camel_run`, which run project code anyway.
