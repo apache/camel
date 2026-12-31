@@ -177,8 +177,9 @@ public interface AzureStorageBlobComponentBuilderFactory {
          * otherwise the DefaultAzureCredential of azure-identity, which takes
          * the identity from environment variables, a managed identity or a
          * developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when
-         * credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails
-         * to start with any other value.
+         * credentials is set, otherwise SHARED_ACCOUNT_KEY when accessKey is
+         * set, otherwise AZURE_SAS when sasToken is set, and otherwise
+         * AZURE_IDENTITY. The endpoint fails to start with any other value.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.azure.common.CredentialType&lt;/code&gt; type.
@@ -975,8 +976,9 @@ public interface AzureStorageBlobComponentBuilderFactory {
         /**
          * The account key of the storage account, which authenticates the
          * client together with accountName when credentialType is
-         * SHARED_ACCOUNT_KEY, for which it is required. Not used when the
-         * credentials option or the serviceClient option is set.
+         * SHARED_ACCOUNT_KEY, for which it is required. If credentialType is
+         * not set, SHARED_ACCOUNT_KEY is inferred when this option is set. Not
+         * used when the credentials option or the serviceClient option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -1046,7 +1048,9 @@ public interface AzureStorageBlobComponentBuilderFactory {
     
         /**
          * The shared access signature (SAS) token that authenticates the client
-         * when credentialType is AZURE_SAS. Not used when serviceClient is set.
+         * when credentialType is AZURE_SAS. If credentialType is not set,
+         * AZURE_SAS is inferred when this option is set. Not used when
+         * serviceClient is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

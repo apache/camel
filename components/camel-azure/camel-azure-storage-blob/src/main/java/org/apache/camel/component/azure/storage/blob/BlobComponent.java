@@ -101,16 +101,16 @@ public class BlobComponent extends HealthCheckComponent {
     private void initCredentialConfig(final BlobConfiguration configuration) {
         final BlobServiceClient client = configuration.getServiceClient();
 
-        if (client == null) {
-            // ensure we use default credential type if not configured
-            if (configuration.getCredentials() == null) {
-                if (configuration.getCredentialType() == null) {
-                    configuration.setCredentialType(AZURE_IDENTITY);
-                }
+        if (client == null && configuration.getCredentialType() == null) {
+            // Prefer configured credentials in the same order as the other Azure storage components.
+            if (configuration.getCredentials() != null) {
+                configuration.setCredentialType(CredentialType.SHARED_KEY_CREDENTIAL);
+            } else if (configuration.getAccessKey() != null) {
+                configuration.setCredentialType(SHARED_ACCOUNT_KEY);
+            } else if (configuration.getSasToken() != null) {
+                configuration.setCredentialType(AZURE_SAS);
             } else {
-                if (configuration.getCredentialType() == null) {
-                    configuration.setCredentialType(CredentialType.SHARED_KEY_CREDENTIAL);
-                }
+                configuration.setCredentialType(AZURE_IDENTITY);
             }
         }
     }

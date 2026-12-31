@@ -2322,6 +2322,16 @@ Previously no checkpoint was written, so after a restart the task started at `Ev
 secret values when it starts). Now a restart replays the `SecretNewVersionCreated` events since the last checkpoint,
 up to the retention of the hub, and a matching event triggers a context reload right after startup.
 
+=== camel-azure-storage-blob - accessKey and sasToken infer credentialType when it is not set
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When `credentialType` is not set, an endpoint with `accessKey` now uses `SHARED_ACCOUNT_KEY`, and one with `sasToken`
+uses `AZURE_SAS`. A configured `credentials` object still selects `SHARED_KEY_CREDENTIAL`, and when none of these
+options is set the component still uses `AZURE_IDENTITY`. If both `accessKey` and `sasToken` are set, the access key
+takes precedence. An explicitly configured `credentialType` is unchanged. If an endpoint sets `accessKey` or `sasToken`
+but intends to use `AZURE_IDENTITY`, set `credentialType=AZURE_IDENTITY` explicitly.
+
 === camel-azure-storage-blob - an unsupported credentialType fails at startup
 
 [.upgrade-impact-breaking]#Breaking#

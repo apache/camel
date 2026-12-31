@@ -95,6 +95,35 @@ class BlobComponentTest extends CamelTestSupport {
         doTestCreateEndpointWithSasConfig(endpoint);
     }
 
+    @Test
+    void testCreateEndpointWithAccessKeyInfersSharedAccountKey() {
+        final BlobEndpoint endpoint = (BlobEndpoint) context
+                .getEndpoint("azure-storage-blob://camelazure/container?blobName=blob&accessKey=RAW(ZmFrZQ==)");
+
+        assertEquals(CredentialType.SHARED_ACCOUNT_KEY, endpoint.getConfiguration().getCredentialType());
+        final BlobServiceClient client = BlobClientFactory.createBlobServiceClient(endpoint.getConfiguration());
+        assertEquals("camelazure", client.getAccountName());
+    }
+
+    @Test
+    void testCreateEndpointWithSasTokenInfersAzureSas() {
+        final BlobEndpoint endpoint = (BlobEndpoint) context
+                .getEndpoint("azure-storage-blob://camelazure/container?blobName=blob&sasToken=blabla");
+
+        assertEquals(CredentialType.AZURE_SAS, endpoint.getConfiguration().getCredentialType());
+        final BlobServiceClient client = BlobClientFactory.createBlobServiceClient(endpoint.getConfiguration());
+        assertEquals("camelazure", client.getAccountName());
+    }
+
+    @Test
+    void testExplicitCredentialTypeIsNotOverriddenByAccessKey() {
+        final BlobEndpoint endpoint = (BlobEndpoint) context
+                .getEndpoint("azure-storage-blob://camelazure/container?blobName=blob&accessKey=RAW(ZmFrZQ==)"
+                             + "&credentialType=AZURE_IDENTITY");
+
+        assertEquals(CredentialType.AZURE_IDENTITY, endpoint.getConfiguration().getCredentialType());
+    }
+
     private void doTestCreateEndpointWithMinConfig(BlobEndpoint endpoint, boolean clientExpected) {
         assertEquals("camelazure", endpoint.getConfiguration().getAccountName());
         assertEquals("container", endpoint.getConfiguration().getContainerName());
@@ -254,6 +283,7 @@ class BlobComponentTest extends CamelTestSupport {
         assertEquals("container", endpoint.getConfiguration().getContainerName());
         assertEquals("blob", endpoint.getConfiguration().getBlobName());
         assertNull(endpoint.getConfiguration().getCredentials());
+        assertEquals(CredentialType.AZURE_IDENTITY, endpoint.getConfiguration().getCredentialType());
         assertEquals(BlobType.blockblob, endpoint.getConfiguration().getBlobType());
         assertNull(endpoint.getConfiguration().getFileDir());
         assertEquals(Long.valueOf(0L), endpoint.getConfiguration().getBlobOffset());
