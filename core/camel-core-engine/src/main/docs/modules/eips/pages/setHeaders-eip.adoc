@@ -6,19 +6,13 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The SetHeaders EIP is used for setting multiple xref:messaging-concepts.adoc#_message[message] headers at the same time.
+Sets several headers of the message in one step. For one header, use xref:setHeader-eip.adoc[Set Header], which also says more about the names.
 
-[summary="The generated table of options of the Set Headers EIP",summary-hash=a2c40cd3]
-== Options
+[[_using_set_headers]]
+[summary="setHeaders with pairs of name and expression in Java, nested setHeader in XML, a list in YAML",summary-hash=3dc37ce6]
+== Example
 
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="setHeaders with name and expression pairs in Java, nested setHeader in XML, a headers list in YAML; constant and simple values",summary-hash=912bded1]
-== Using Set Headers
-
-The following example shows how to set multiple headers in a Camel route using Java, XML or YAML. Note that the syntax is slightly different in each case.
+Each value is an xref:manual::expression.adoc[expression]:
 
 [tabs]
 ====
@@ -27,63 +21,9 @@ Java::
 [source,java]
 ----
 from("direct:a")
-    .setHeaders("myHeader", constant("test"), "otherHeader", constant("other"))
-    .to("direct:b");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:a"/>
-    <setHeaders>
-        <setHeader name="myHeader">
-            <constant>test</constant>
-        </setHeader>
-        <setHeader name="otherHeader">
-            <constant>other</constant>
-        </setHeader>
-    </setHeaders>
-    <to uri="direct:b"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:a
-      steps:
-        - setHeaders:
-            headers:
-              - name: myHeader
-                expression:
-                  constant:
-                    expression: test
-              - name: otherHeader
-                expression:
-                  constant:
-                    expression: other
-        - to:
-            uri: direct:b
-----
-====
-
-For example, the header values are xref:components:languages:constant-language.adoc[constants].
-
-Any of the Camel languages can be used, such as xref:components:languages:simple-language.adoc[Simple].
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:a")
-    .setHeaders("randomNumber", simple("${random(1,100)}"), "body", simple("${body}"))
+    .setHeaders(
+        "randomNumber", simple("${random(1,100)}"),
+        "source", constant("web"))
     .to("direct:b");
 ----
 
@@ -97,8 +37,8 @@ XML::
         <setHeader name="randomNumber">
             <simple>${random(1,100)}</simple>
         </setHeader>
-        <setHeader name="body">
-            <simple>${body}</simple>
+        <setHeader name="source">
+            <constant>web</constant>
         </setHeader>
     </setHeaders>
     <to uri="direct:b"/>
@@ -119,21 +59,21 @@ YAML::
                 expression:
                   simple:
                     expression: "${random(1,100)}"
-              - name: body
+              - name: source
                 expression:
-                  simple:
-                    expression: "${body}"
+                  constant:
+                    expression: web
         - to:
             uri: direct:b
 ----
 ====
 
-[summary="Later headers use earlier ones: foo from the body, bar as a Boolean from header.foo greater than 10 with resultType; Java, XML, YAML",summary-hash=ab46ad1e]
-=== Setting a header from another header
+[[_setting_a_header_from_another_header]]
+[summary="The headers are set in order, so a later one can use an earlier one; Java, XML and YAML",summary-hash=ea3d52ed]
+== A Header That Needs Another One
 
-You can also set several headers where later ones depend on earlier ones.
+The headers are set one after the other, so the second one can use the first one. Here, `bar` is `true` when `foo` is greater than 10:
 
-In the example, we first set the header foo to the body and then set bar based on comparing foo with a value.
 [tabs]
 ====
 Java::
@@ -141,7 +81,9 @@ Java::
 [source,java]
 ----
 from("direct:a")
-    .setHeaders("foo", simple("${body}"), "bar", simple("${header.foo} > 10", Boolean.class))
+    .setHeaders(
+        "foo", simple("${body}"),
+        "bar", simple("${header.foo} > 10", Boolean.class))
     .to("direct:b");
 ----
 
@@ -187,30 +129,25 @@ YAML::
 ----
 ====
 
-[summary="Java-only setHeaders(Map): a LinkedHashMap of Expressions to keep the order, or Map.of when the order does not matter",summary-hash=18c79cad]
-=== Using a Map with Java DSL
+[[_using_a_map_with_java_dsl]]
+[summary="Java-only setHeaders(Map): a LinkedHashMap of Expressions to keep the order, or Map.of when the order does not matter",summary-hash=8f995cc6]
+== Headers from a Map
 
-It's also possible to build a Map and pass it as the single argument to `setHeaders().`
-If the order in which the headers should be set is important, use a `LinkedHashMap`.
+In Java, the headers can come from a `Map`:
 
-._Java-only: using a LinkedHashMap to set headers in order_
+._Java-only: headers from a Map_
 [source,java]
 ----
-Map<String, Expression> headerMap = new java.util.LinkedHashMap<>();
-headerMap.put("foo", ConstantLanguage.constant("ABC"));
-headerMap.put("bar", ConstantLanguage.constant("XYZ"));
-
-from("direct:startMap")
-    .setHeaders(headerMap)
-    .to("direct:b");
-----
-
-If the ordering is not critical, then `Map.of(name1, expr1, name2, expr2...)` can be used.
-
-._Java-only: using Map.of for unordered headers_
-[source,java]
-----
-from("direct:startMap")
+from("direct:a")
     .setHeaders(Map.of("foo", "ABC", "bar", "XYZ"))
     .to("direct:b");
 ----
+
+When a header needs the value of another one, the order is important. Use a `LinkedHashMap` then.
+
+[summary="The generated table of options of the Set Headers EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
