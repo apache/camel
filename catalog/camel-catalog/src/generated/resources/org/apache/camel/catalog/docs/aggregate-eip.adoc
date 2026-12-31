@@ -6,171 +6,35 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The
-http://www.enterpriseintegrationpatterns.com/Aggregator.html[Aggregator]
-from the xref:enterprise-integration-patterns.adoc[EIP patterns] allows
-you to combine a number of messages into a single message.
-
-How do we combine the results of individual, but related, messages so that they can be processed as a whole?
+Collects messages that belong together, and sends them on as one message. Use it to write 500 rows to a database at once, to wait for the order and its payment, or to send one e-mail for all the alerts of an hour.
 
 image::eip/Aggregator.gif["Three messages with an inventory item each go through an aggregator, and come out as one inventory order"]
 
-Use a stateful filter, an Aggregator, to collect and store individual messages until a complete set of related messages has been received. Then, the Aggregator publishes a single message distilled from the individual messages.
+It is the https://www.enterpriseintegrationpatterns.com/patterns/messaging/Aggregator.html[Aggregator] from the xref:enterprise-integration-patterns.adoc[EIP patterns]. You always answer three questions:
 
-The aggregator is one of the most complex EIP and has many features and configurations.
+[cols="2,2,3",options="header"]
+|===
+| Question | Set | Such as
 
-The logic for combing messages together is _correlated_ in buckets based on a _correlation key_.
-Messages with the same correlation key are aggregated together, using an `AggregationStrategy`.
+| Which messages belong together?
+| `correlationExpression`
+| The header `orderId`. Use `constant(true)` to put all the messages into one group.
 
-[summary="The table of options of the Aggregate EIP",summary-hash=a2c40cd3]
-== Aggregate options
+| How do they become one message?
+| `aggregationStrategy`
+| A list of the bodies. See xref:aggregation-strategy.adoc[Aggregation Strategies].
 
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
+| When is a group complete?
+| One or more completions
+| After 10 messages, or after 5 seconds without a new one. See <<_completion>>.
+|===
 
-[summary="The table of exchange properties the Aggregate EIP sets",summary-hash=e0b1924e]
-== Exchange properties
+TIP: To take one message apart and join its parts again, use the xref:split-eip.adoc[Split] EIP alone. It knows when all the parts are done. See <<_split_then_aggregate,Aggregate After a Split>>.
 
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
+[summary="Lines of an order collected into a list by orderId, complete with 10 lines or after 5 seconds without a new one; Java, XML and YAML",summary-hash=7bcf7ced]
+== Example
 
-[summary="Outgoing pool: custom executorService, parallelProcessing default pool, else single thread; SynchronousExecutorService and its async limit",summary-hash=65e94b25]
-== Worker pools
-
-The aggregate EIP will always use a worker pool used to process all the outgoing messages from the aggregator.
-The worker pool is determined accordingly:
-
-- If a custom `ExecutorService` has been configured, then this is used as worker pool.
-- If `parallelProcessing=true` then a _default_ worker pool (is 10 worker threads by default) is created.
-However, the thread pool size and other configurations can be configured using _thread pool profiles_.
-- Otherwise, a single threaded worker pool is created.
-- To achieve synchronous aggregation, use an instance of `SynchronousExecutorService` for the
-`executorService` option. The aggregated output will execute in the same thread that called the aggregator.
-This holds up to the first asynchronous endpoint in the output, such as `elasticsearch`, `http` or `netty-http`:
-that endpoint completes on a thread of its own, and the thread that called the aggregator goes on without waiting for
-it. To process the parts in batches and wait for each batch, use the `group` option of the Split EIP (see
-xref:split-eip.adoc#_chunking_with_group[Chunking with group]) instead of an aggregator.
-
-[summary="One lock for all correlation keys; optimisticLocking with OptimisticLockingAggregationRepository and optimisticLockRetryPolicy for parallel keys",summary-hash=3f1edcc6]
-== Concurrency
-
-The aggregator adds one incoming message to a group at a time, also when several threads send messages to it, and for
-all the correlation keys. Getting the group from the repository, calling the `AggregationStrategy` and storing the
-group run under one lock. So a slow `AggregationStrategy` or repository slows down the aggregation of every key.
-
-With `optimisticLocking` set to `true`, the aggregator does not use this lock, and the messages of different
-correlation keys are aggregated in parallel. The `AggregationStrategy` is then called by several threads at the same
-time. The aggregation repository must implement `OptimisticLockingAggregationRepository`, or the aggregator fails to
-start. The default memory repository does, and so do the JDBC, Hazelcast, Redis and JCache repositories. When two
-messages change the same group at the same time, the repository detects the conflict, and the aggregator tries the
-message again, as configured with `optimisticLockRetryPolicy`.
-
-The `parallelProcessing` and `executorService` options do not change this: they only apply to sending the completed
-groups (see <<_worker_pools,Worker pools>>).
-
-[summary="Incoming exchange commits on its own, failures not returned to senders, InOut reply is the original message; in-memory groups lost on crash",summary-hash=6050e1f7]
-== What happens to the incoming message
-
-The aggregator adds a copy of each incoming message to its group.
-The aggregated message is a new exchange, which is processed in its own unit of work.
-This has three consequences:
-
-- The aggregator is done with the incoming exchange once its message is in the group.
-When the route of the incoming exchange completes, its consumer commits: a file is moved, a JMS message is acknowledged,
-or a transaction is committed.
-This happens whatever becomes of the group later.
-So the messages of a group are not processed in one transaction: the transaction of each incoming message commits
-when its route completes, before the group is complete. To process the messages of a JMS queue as one batch in one
-transaction, use the batch consumer of the xref:ROOT:sjms-component.adoc#_batch_consuming[Simple JMS] component
-(`batching=true` with `transacted=true`) instead of the aggregator.
-- A failure while processing the aggregated exchange goes to the error handler of the route.
-If the error handler does not handle it, the aggregator logs it with its `ExceptionHandler`.
-The failure is never returned to the senders of the incoming messages, also not with `SynchronousExecutorService`.
-- The aggregator does not change the message of the incoming exchange. When its consumer sends a reply (InOut,
-such as a JMS message with a `JMSReplyTo`, or an HTTP request), the reply is the incoming message as it is at the end
-of its route, not the aggregated message. To reply with a combined result of the parts of one message, split and
-combine them with the `AggregationStrategy` of the Split EIP (see <<_split_then_aggregate,Split then aggregate>>):
-the incoming exchange then carries the result to the end of its route.
-
-The default repository keeps the groups in memory. They are lost when Camel crashes, or when it stops without
-`forceCompletionOnStop` or `completeAllOnStop`.
-To keep them, use a persistent repository (see <<_aggregate_with_persistent_repository,Aggregate with persistent repository>>).
-A repository that supports recovery (`RecoverableAggregationRepository`) also sends an aggregated exchange that failed
-again.
-
-[summary="The mandatory AggregationStrategy, return old or new exchange; Java StringAggregationStrategy and ArrayList examples; AggregationStrategies builder",summary-hash=79149fcb]
-== Aggregating
-
-The `AggregationStrategy` is used for aggregating the old, and the new exchanges together into a single exchange;
-that becomes the next old, when the next message is aggregated, and so forth.
-
-Possible implementations include performing some kind of combining or
-delta processing.
-For instance, adding line items together into an invoice or
-just using the newest exchange and removing old exchanges such as for
-state tracking or market data prices, where old values are of little
-use.
-
-Notice the aggregation strategy is a mandatory option and must be
-provided to the aggregator.
-
-IMPORTANT: In the aggregate method, do not create a new exchange instance to return,
-instead return either the old or new exchange from the input parameters;
-favor returning the old exchange whenever possible.
-
-Here are a few example `AggregationStrategy` implementations that should
-help you create your own custom strategy.
-
-._Java-only: example AggregationStrategy implementations_
-[source,java]
-----
-//simply combines Exchange String body values using '+' as a delimiter
-class StringAggregationStrategy implements AggregationStrategy {
-
-    public Exchange aggregate(Exchange oldExchange, Exchange newExchange) {
-        if (oldExchange == null) {
-            return newExchange;
-        }
-
-        String oldBody = oldExchange.getIn().getBody(String.class);
-        String newBody = newExchange.getIn().getBody(String.class);
-        oldExchange.getIn().setBody(oldBody + "+" + newBody);
-        return oldExchange;
-    }
-}
-
-//simply combines Exchange body values into an ArrayList<Object>
-class ArrayListAggregationStrategy implements AggregationStrategy {
-
-    public Exchange aggregate(Exchange oldExchange, Exchange newExchange) {
-        Object newBody = newExchange.getIn().getBody();
-        ArrayList<Object> list = null;
-        if (oldExchange == null) {
-            list = new ArrayList<Object>();
-            list.add(newBody);
-            newExchange.getIn().setBody(list);
-            return newExchange;
-        } else {
-            list = oldExchange.getIn().getBody(ArrayList.class);
-            list.add(newBody);
-            return oldExchange;
-        }
-    }
-}
-----
-
-TIP: The `org.apache.camel.builder.AggregationStrategies` is a builder that can
-be used for creating commonly used aggregation strategies without having to create a class.
-
-[summary="Several routes send to one direct endpoint; correlate on an orderId header, completionSize(2) and completionTimeout; Java, XML, YAML",summary-hash=aee343b1]
-=== Aggregating messages from several sources
-
-The aggregator is a step of one route. To combine messages that arrive on different endpoints, such as two JMS topics
-or two directories, let a route for each source send to the same `direct` (or `seda`) endpoint, and aggregate in the
-route of that endpoint. Correlate on a value that the related messages share, such as an order id header, complete
-with `completionSize(2)`, and add a `completionTimeout` for when one of them never arrives:
+Each message is one line of an order. The route collects the lines of each order in a list, and sends the list on when it has 10 lines, or when there is no new line for 5 seconds:
 
 [tabs]
 ====
@@ -178,10 +42,231 @@ Java::
 +
 [source,java]
 ----
-from("jms:topic:orders")
+from("direct:lines")
+    .aggregate(header("orderId"), new GroupedBodyAggregationStrategy())
+        .completionSize(10)
+        .completionTimeout(5000)
+        .to("direct:order")
+    .end()
+    .log("Got a line of order ${header.orderId}");
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+
+  <bean name="toList"
+        type="org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"/>
+
+  <route>
+    <from uri="direct:lines"/>
+    <aggregate aggregationStrategy="toList"
+               completionSize="10" completionTimeout="5s">
+      <correlationExpression>
+        <header>orderId</header>
+      </correlationExpression>
+      <to uri="direct:order"/>
+    </aggregate>
+    <log message="Got a line of order ${header.orderId}"/>
+  </route>
+
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: toList
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
+- route:
+    from:
+      uri: direct:lines
+      steps:
+        - aggregate:
+            aggregationStrategy: toList
+            completionSize: 10
+            completionTimeout: 5s
+            correlationExpression:
+              header:
+                expression: orderId
+            steps:
+              - to:
+                  uri: direct:order
+        - log:
+            message: "Got a line of order ${header.orderId}"
+----
+====
+
+* `direct:order` is called once for each group, with the list as the body. The headers are those of the first message.
+* The log is called once for each line that comes in, right away. So put everything that needs the complete order *into* the Aggregate. In Java, this is before `end()`.
+
+[summary="Table of all completions: size, timeout, interval, predicate, batch consumer, new correlation group; what comes first wins; timeline",summary-hash=10eb4680]
+== [[_completion]]When Is a Group Complete?
+
+Set at least one completion, or the route does not start. You can use many together, and the first one that is true completes the group:
+
+image::eip/aggregate-completion.svg["Timeline of five messages. completionSize 3 sends messages 1 to 3 after the third one, and 4 and 5 wait. completionTimeout and completionInterval send them later. With size and timeout together, 1 to 3 are sent after the third one, and 4 and 5 after the timeout",900]
+
+[cols="2,3",options="header"]
+|===
+| Option | The group is complete
+
+| `completionSize`
+| When it has this number of messages. Add a timeout, or the last messages wait for ever.
+
+| `completionTimeout`
+| When there is no new message for the group for this time
+
+| `completionInterval`
+| Every time this time has passed, for all the groups. Not together with `completionTimeout`.
+
+| `completionPredicate`
+| When the condition is true, see <<_completing_with_a_condition>>
+
+| `completionFromBatchConsumer`
+| When all the files, rows or mails of one poll are in it, see xref:manual::batch-consumer.adoc[Batch Consumer]. Set `eagerCheckCompletion` too.
+
+| `completionOnNewCorrelationGroup`
+| When a message for another group arrives. For sorted data only. The last group needs another completion, such as a timeout.
+
+| `forceCompletionOnStop`
+| When the application or the route stops, see <<_stopping_the_application>>
+|===
+
+Camel looks for groups with a timeout once per second, so they can be up to one second late. For short timeouts, set `completionTimeoutCheckerInterval` to a smaller value, such as `100` milliseconds.
+
+In the aggregated message, the exchange property `CamelAggregatedCompletedBy` says why the group was complete: `size`, `timeout`, `interval`, `predicate`, `consumer`, `strategy` or `force`. `CamelAggregatedSize` is the number of messages.
+
+[summary="completionPredicate on the aggregated exchange or, with eagerCheckCompletion, on the incoming message; a list is not in the body yet, use CamelAggregatedSize",summary-hash=fd6257ab]
+=== Completing With a Condition
+
+With `eagerCheckCompletion`, the condition looks at the message that comes in. Here, the last line of an order has the header `last`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:lines")
+    .aggregate(header("orderId"), new GroupedBodyAggregationStrategy())
+        .completionPredicate(simple("${header.last} == true"))
+        .eagerCheckCompletion()
+        .completionTimeout(60000)
+        .to("direct:order");
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+
+  <bean name="toList"
+        type="org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"/>
+
+  <route>
+    <from uri="direct:lines"/>
+    <aggregate aggregationStrategy="toList"
+               eagerCheckCompletion="true" completionTimeout="1m">
+      <correlationExpression>
+        <header>orderId</header>
+      </correlationExpression>
+      <completionPredicate>
+        <simple>${header.last} == true</simple>
+      </completionPredicate>
+      <to uri="direct:order"/>
+    </aggregate>
+  </route>
+
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: toList
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
+- route:
+    from:
+      uri: direct:lines
+      steps:
+        - aggregate:
+            aggregationStrategy: toList
+            eagerCheckCompletion: true
+            completionTimeout: 1m
+            correlationExpression:
+              header:
+                expression: orderId
+            completionPredicate:
+              simple:
+                expression: "${header.last} == true"
+            steps:
+              - to:
+                  uri: direct:order
+----
+====
+
+Without `eagerCheckCompletion`, the condition looks at the aggregated message so far. With a strategy that keeps the first message, such as `GroupedBodyAggregationStrategy`, these are the headers of the *first* line.
+
+WARNING: The strategies that make a list or join text only set the body when the group is complete. In a condition, `+${body}+` is still the body of the first message, so `+${body.size}+` fails. For the number of messages, use
+`+${exchangeProperty.CamelAggregatedSize}+`.
+
+[summary="Send a signal message with CamelAggregationCompleteAllGroups or CamelAggregationCompleteAllGroupsInclusive; or AggregateController in Java; or JMX",summary-hash=ab471efc]
+=== [[_manually_force_the_completion_of_all_aggregated_exchanges_immediately]][[_using_a_controller_to_force_the_aggregator_to_complete]]Completing By Hand
+
+Send a message with one of these exchange properties (or headers), set to `true`, to the Aggregate to complete all its groups:
+
+[cols="3,2",options="header"]
+|===
+| Property | The message itself
+
+| `CamelAggregationCompleteAllGroups`
+| Is only a signal, and is not added to a group
+
+| `CamelAggregationCompleteAllGroupsInclusive`
+| Is added to its group first
+|===
+
+In Java, an `AggregateController` can also complete a single group:
+
+._Java-only: a controller for an Aggregate_
+[source,java]
+----
+AggregateController controller = new DefaultAggregateController();
+
+from("direct:lines")
+    .aggregate(header("orderId"), new GroupedBodyAggregationStrategy())
+        .completionSize(10)
+        .aggregateController(controller)
+        .to("direct:order");
+----
+
+`controller.forceCompletionOfGroup("123")` completes one group, and `forceCompletionOfAllGroups()` all of them. In XML and YAML, set `aggregateController` to the name of a bean. The same operations are in xref:manual::jmx.adoc[JMX], on the MBean of the
+Aggregate.
+
+[summary="Two routes send to the same direct endpoint, where the Aggregate joins an order and its payment by orderId; Java, XML and YAML; diagram",summary-hash=237d0ded]
+== [[_aggregating_messages_from_several_sources]]Messages From Several Sources
+
+An Aggregate is a step of one route. To join messages from two queues, let the route of each queue send to the same xref:ROOT:direct-component.adoc[Direct] endpoint. This example joins each order with its payment. When one of the two never
+arrives, the other one goes on alone after 30 seconds:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("jms:queue:orders")
     .to("direct:combine");
 
-from("jms:topic:payments")
+from("jms:queue:payments")
     .to("direct:combine");
 
 from("direct:combine")
@@ -195,38 +280,51 @@ XML::
 +
 [source,xml]
 ----
-<route>
-    <from uri="jms:topic:orders"/>
+<camel>
+
+  <bean name="toList"
+        type="org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"/>
+
+  <route>
+    <from uri="jms:queue:orders"/>
     <to uri="direct:combine"/>
-</route>
-<route>
-    <from uri="jms:topic:payments"/>
+  </route>
+
+  <route>
+    <from uri="jms:queue:payments"/>
     <to uri="direct:combine"/>
-</route>
-<route>
+  </route>
+
+  <route>
     <from uri="direct:combine"/>
-    <aggregate aggregationStrategy="groupedBodies" completionSize="2" completionTimeout="30000">
-        <correlationExpression>
-            <header>orderId</header>
-        </correlationExpression>
-        <to uri="direct:orderAndPayment"/>
+    <aggregate aggregationStrategy="toList"
+               completionSize="2" completionTimeout="30s">
+      <correlationExpression>
+        <header>orderId</header>
+      </correlationExpression>
+      <to uri="direct:orderAndPayment"/>
     </aggregate>
-</route>
+  </route>
+
+</camel>
 ----
 
 YAML::
 +
 [source,yaml]
 ----
+- beans:
+    - name: toList
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
 - route:
     from:
-      uri: jms:topic:orders
+      uri: jms:queue:orders
       steps:
         - to:
             uri: direct:combine
 - route:
     from:
-      uri: jms:topic:payments
+      uri: jms:queue:payments
       steps:
         - to:
             uri: direct:combine
@@ -235,964 +333,143 @@ YAML::
       uri: direct:combine
       steps:
         - aggregate:
+            aggregationStrategy: toList
+            completionSize: 2
+            completionTimeout: 30s
             correlationExpression:
               header:
                 expression: orderId
-            aggregationStrategy: groupedBodies
-            completionSize: 2
-            completionTimeout: "30000"
             steps:
               - to:
                   uri: direct:orderAndPayment
-- beans:
-    - name: groupedBodies
-      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
 ----
 ====
 
-How the routes above are connected, drawn by Camel:
-
-image::eip/route-aggregate.png["Diagram: the routes from the topics orders and payments both send to a third route, from direct:combine, which aggregates",480]
-
-[summary="GroupedExchangeAggregationStrategy with constant(true) and completionTimeout; result is a List of exchanges in the body; Java, XML, YAML",summary-hash=02ee3b6b]
-=== Aggregate by grouping exchanges
-
-In the route below we group all the exchanges together using
-`GroupedExchangeAggregationStrategy`:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    // aggregates all using the same expression and group the
-    // exchanges, so we get one single exchange containing all
-    // the others
-    .aggregate(new GroupedExchangeAggregationStrategy()).constant(true)
-    // wait for 0.5 seconds to aggregate
-    .completionTimeout(500L).to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <aggregate aggregationStrategy="groupedExchangeStrategy" completionTimeout="500">
-        <correlationExpression>
-            <constant>true</constant>
-        </correlationExpression>
-        <to uri="mock:result"/>
-    </aggregate>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - aggregate:
-            aggregationStrategy: groupedExchangeStrategy
-            completionTimeout: "500"
-            correlationExpression:
-              constant:
-                expression: "true"
-            steps:
-              - to:
-                  uri: mock:result
-- beans:
-    - name: groupedExchangeStrategy
-      type: org.apache.camel.processor.aggregate.GroupedExchangeAggregationStrategy
-----
-====
-
-As a result we have one outgoing `Exchange` being
-routed to the `"mock:result"` endpoint. The exchange is a holder
-containing all the incoming Exchanges.
-
-The output of the aggregator will then contain the exchanges grouped
-together in a list as shown below:
-
-._Java-only: retrieving grouped exchanges from message body_
-[source,java]
-----
-List<Exchange> grouped = exchange.getMessage().getBody(List.class);
-----
-
-[summary="Extend AbstractListAggregationStrategy and implement getValue for a List in the body; or AggregationStrategies.flexible().accumulateInCollection",summary-hash=c325f812]
-=== Aggregating into a List
-
-If you want to aggregate some value from the messages `<V>` into a `List<V>`
-then you can use the
-`org.apache.camel.processor.aggregate.AbstractListAggregationStrategy`
-abstract class.
-
-The completed Exchange sent out of the aggregator will contain the `List<V>` in
-the message body.
-
-For example, to aggregate a `List<Integer>` you can extend this class as
-shown below, and implement the `getValue` method:
-
-._Java-only: extending AbstractListAggregationStrategy_
-[source,java]
-----
-public class MyListOfNumbersStrategy extends AbstractListAggregationStrategy<Integer> {
-
-    @Override
-    public Integer getValue(Exchange exchange) {
-        // the message body contains a number, so return that as-is
-        return exchange.getIn().getBody(Integer.class);
-    }
-}
-----
-
-The `org.apache.camel.builder.AggregationStrategies` is a builder that can
-be used for creating commonly used aggregation strategies without having to create a class.
-
-The previous example can also be built using the builder as shown:
-
-._Java-only: using AggregationStrategies builder_
-[source,java]
-----
-AggregationStrategy agg = AggregationStrategies.flexible(Integer.class)
-    .accumulateInCollection(ArrayList.class)
-    .pick(body());
-----
-
-[summary="The timeout method of AggregationStrategy: index and total are -1, timeout value only when fixed; must not throw",summary-hash=ce064f19]
-=== Aggregating on timeout
-
-Camel invokes the `timeout` method on `AggregationStrategy` when the timeout occurs.
-Notice that the values for index and
-total parameters will be -1, and the timeout parameter will be provided
-only if configured as a fixed value. You must *not* throw any exceptions
-from the `timeout` method.
-
-[summary="Pluggable AggregationRepository; persistent ones from Caffeine, CassandraQL, EHCache, Infinispan, JCache, Redis and SQL",summary-hash=a1236e5c]
-=== Aggregate with persistent repository
-
-The aggregator provides a pluggable repository which you can implement
-your own `org.apache.camel.spi.AggregationRepository`.
-
-If you need a persistent repository, then Camel provides numerous implementations, such as from the
-xref:ROOT:caffeine-cache-component.adoc[Caffeine],
-xref:ROOT:cql-component.adoc[CassandraQL],
-xref:ROOT:ehcache-component.adoc[EHCache],
-xref:ROOT:infinispan-component.adoc[Infinispan],
-xref:ROOT:jcache-component.adoc[JCache],
-xref:others:redis.adoc[Redis],
-or xref:ROOT:sql-component.adoc[SQL] components.
-
-[summary="Completion conditions: completionTimeout, completionInterval, completionSize, completionPredicate, forceCompletionOnStop, AggregateController",summary-hash=1c49d322]
-== Completion
-
-When aggregation xref:manual::exchange.adoc[Exchange]s at some point, you need to
-indicate that the aggregated exchanges are complete, so they can be sent
-out of the aggregator. Camel allows you to indicate completion in
-various ways as follows:
-
-* _completionTimeout_: Is an inactivity timeout in that is triggered if
-no new exchanges have been aggregated for that particular correlation
-key within the period.
-* _completionInterval_: Once every X period all the current aggregated
-exchanges are completed.
-* _completionSize_: Is a number indicating that after X aggregated
-exchanges its complete.
-* _completionPredicate_: Runs a xref:manual::predicate.adoc[Predicate] when a new
-exchange is aggregated to determine if we are complete or not.
-The predicate is evaluated on the aggregated exchange, after the new exchange is aggregated.
-When _eagerCheckCompletion_ is enabled, it is evaluated on the new incoming exchange instead,
-before it is aggregated (the new exchange is still added to the group).
-The configured aggregationStrategy can implement the
-Predicate interface and will be used as the completionPredicate if no
-completionPredicate is configured. The configured aggregationStrategy can
-override the `preComplete` method and will be used as
-the completionPredicate in pre-complete check mode. See further below
-for more details.
-* _completionFromBatchConsumer_: Special option for
-xref:manual::batch-consumer.adoc[Batch Consumer], which allows you to complete
-when all the messages from the batch have been aggregated.
-This needs the `CamelBatchSize` exchange property, which most batch consumers (such as file, ftp and jpa) set on each
-exchange. If the input of the route does not set it, set it in the route, at least on the last exchange of the batch, or
-use another completion.
-An exchange without the property never triggers this completion, and the aggregator logs a WARN the first time this
-happens. The exchange is still counted, and its group is completed together with the others when a later exchange with
-the property completes the batch. So when exchanges with and without the property are mixed, a batch can complete too early.
-Enable _eagerCheckCompletion_ as well, so the property is read from the incoming exchange. Otherwise it is read from the
-aggregated exchange, which does not have it if the `AggregationStrategy` does not keep it, or if the aggregation
-repository does not store it (such as the JDBC and Cassandra repositories).
-* _forceCompletionOnStop_: Indicates to complete all current
-aggregated exchanges when the context (or the route) is stopped. A suspend
-does not force their completion: the groups go on aggregating after the resume
-(completionTimeout and completionInterval still apply).
-* _AggregateController_: which allows to use an external source (`AggregateController` implementation) to complete groups or all groups.
-This can be done using Java or JMX API.
-
-All the different completions are per correlation key. You can
-combine them in any way you like. It's basically the first that
-triggers that wins. So you can use a completion size together with a
-completion timeout. Only completionTimeout and completionInterval cannot
-be used at the same time.
-
-Completion is mandatory and must be configured on the aggregation.
-
-For example, to collect the order lines of each order into a List, and send the order on when it has 10 lines, or when
-no new line has arrived for 5 seconds:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:lines")
-    .aggregate(header("orderId"), new GroupedBodyAggregationStrategy())
-        .completionSize(10)
-        .completionTimeout(5000)
-        .to("direct:order");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:lines"/>
-    <aggregate aggregationStrategy="groupedBodies" completionSize="10" completionTimeout="5000">
-        <correlationExpression>
-            <header>orderId</header>
-        </correlationExpression>
-        <to uri="direct:order"/>
-    </aggregate>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:lines
-      steps:
-        - aggregate:
-            correlationExpression:
-              header:
-                expression: orderId
-            aggregationStrategy: groupedBodies
-            completionSize: 10
-            completionTimeout: "5000"
-            steps:
-              - to:
-                  uri: direct:order
-- beans:
-    - name: groupedBodies
-      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
-----
-====
-
-[summary="canPreComplete and preComplete start a new group with the incoming exchange; CamelAggregatedSize, CamelAggregatedCorrelationKey",summary-hash=6c2e5896]
-=== Pre-completion mode
-
-There can be use-cases where you want the incoming
-xref:manual::exchange.adoc[Exchange] to determine if the correlation group
-should pre-complete, and then the incoming
-xref:manual::exchange.adoc[Exchange] is starting a new group from scratch.
-The pre-completion mode must be enabled by the `AggregationStrategy` by overriding the `canPreComplete` method
-to return a `true` value.
-
-When pre-completion is enabled then the `preComplete` method is invoked:
-
-._Java-only: preComplete method signature_
-[source,java]
-----
-/**
- * Determines if the aggregation should complete the current group, and start a new group, or the aggregation
- * should continue using the current group.
- *
- * @param oldExchange the oldest exchange (is <tt>null</tt> on first aggregation as we only have the new exchange)
- * @param newExchange the newest exchange (can be <tt>null</tt> if there was no data possible to acquire)
- * @return <tt>true</tt> to complete current group and start a new group, or <tt>false</tt> to keep using current
- */
-boolean preComplete(Exchange oldExchange, Exchange newExchange);
-----
-
-If the `preComplete` method returns `true`, then the existing correlation group is
-completed (without aggregating the incoming exchange (`newExchange`).
-Then the `newExchange` is used to start the correlation group from scratch,
-so the group would contain only that new incoming exchange. This is
-known as pre-completion mode.
-
-The `newExchange` contains the following exchange properties, which can be used
-to determine whether to pre complete.
-
-[width="100%",cols="3,1m,6",options="header"]
-|=======================================================================
-| Property | Type | Description
-| `CamelAggregatedSize` | `int` | The total number of messages aggregated.
-| `CamelAggregatedCorrelationKey` | `String` | The correlation identifier as a `String`.
-|=======================================================================
-
-When the aggregation is in _pre-completion_ mode, then only the following completions are in use:
-
-* _completionTimeout_ or _completionInterval_ can also be used as fallback
-completions
-* any other completions are not used (such as by size, from batch consumer, etc.)
-* _eagerCheckCompletion_ is implied as `true`, but the option has no effect
-
-[summary="The onComplete method of AggregationStrategy, called when the group completes, for last-minute logic; must not throw",summary-hash=c9a26cdd]
-=== Completion AggregationStrategy
-
-Camel invokes the `onComplete` on `AggregationStrategy` method when the aggregated `Exchange` is completed. This
-allows you to do any last minute custom logic such as to clean up some
-resources, or additional work on the exchange as it's now completed.
-You must *not* throw any exceptions from the `onCompletion` method.
-
-[summary="Set the Exchange.AGGREGATION_COMPLETE_CURRENT_GROUP property on the returned exchange to complete the group; Java example",summary-hash=a3d54529]
-=== Completing the current group decided from the AggregationStrategy
-
-The `AggregationStrategy` supports checking for the exchange property (`Exchange.AGGREGATION_COMPLETE_CURRENT_GROUP`)
-on the returned `Exchange` that contains a boolean to indicate if the current
-group should be completed. This allows to overrule any existing
-completion predicates / sizes / timeouts etc., and complete the group.
-
-For example, the following logic will complete the
-group if the message body size is larger than 5. This is done by setting
-the exchange property `Exchange.AGGREGATION_COMPLETE_CURRENT_GROUP` to `true`.
-
-._Java-only: completing current group from AggregationStrategy_
-[source,java]
-----
-public final class MyCompletionStrategy implements AggregationStrategy {
-    @Override
-    public Exchange aggregate(Exchange oldExchange, Exchange newExchange) {
-        if (oldExchange == null) {
-            return newExchange;
-        }
-        String body = oldExchange.getIn().getBody(String.class) + "+"
-            + newExchange.getIn().getBody(String.class);
-        oldExchange.getIn().setBody(body);
-        if (body.length() >= 5) {
-            oldExchange.setProperty(Exchange.AGGREGATION_COMPLETE_CURRENT_GROUP, true);
-        }
-        return oldExchange;
-    }
-}
-----
-
-[summary="Set Exchange.AGGREGATION_COMPLETE_ALL_GROUPS on the returned exchange to complete all previous groups and start a new one; Java example",summary-hash=9c626d81]
-=== Completing all previous group decided from the AggregationStrategy
-
-The `AggregationStrategy` checks an exchange property, from the returned exchange,
-indicating if all previous groups should be completed.
-
-This allows to overrule any existing
-completion predicates / sizes / timeouts etc., and complete all the existing
-previous group.
-
-The following logic will complete all the
-previous groups, and start a new aggregation group.
-
-This is done by setting the property `Exchange.AGGREGATION_COMPLETE_ALL_GROUPS` to `true`
-on the returned exchange.
-
-._Java-only: completing all previous groups from AggregationStrategy_
-[source,java]
-----
-public final class MyCompletionStrategy implements AggregationStrategy {
-    @Override
-    public Exchange aggregate(Exchange oldExchange, Exchange newExchange) {
-        if (oldExchange == null) {
-            // we start a new correlation group, so complete all previous groups
-            newExchange.setProperty(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS, true);
-            return newExchange;
-        }
-
-        String body1 = oldExchange.getIn().getBody(String.class);
-        String body2 = newExchange.getIn().getBody(String.class);
-
-        oldExchange.getIn().setBody(body1 + body2);
-        return oldExchange;
-    }
-}
-----
-
-[summary="Send a signal message with AGGREGATION_COMPLETE_ALL_GROUPS, or AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE to include the current message",summary-hash=fb8bcba9]
-=== Manually force the completion of all aggregated Exchanges immediately
-
-You can manually trigger completion of all current aggregated exchanges
-by sending an exchange containing the exchange property
-`Exchange.AGGREGATION_COMPLETE_ALL_GROUPS` set to `true`. The message is
-considered a signal message only, the message headers/contents will not
-be processed otherwise.
-
-You can alternatively set the exchange property (or message header)
-`Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE` to `true` to trigger
-completion of all groups after processing the current message.
-
-[summary="aggregateController with DefaultAggregateController; forceCompletionOfGroup and forceCompletionOfAllGroups; JMX; Java, XML, YAML",summary-hash=297cbc01]
-=== Using a controller to force the aggregator to complete
-
-The `org.apache.camel.processor.aggregate.AggregateController` allows
-you to control the aggregate at runtime using Java or JMX API. This can
-be used to force completing groups of exchanges, or query its current
-runtime statistics.
-
-The aggregator provides a default implementation if no custom one has been
-configured, which can be accessed using `getAggregateController()` method.
-Though it may be easier to configure a controller in the route using
-`aggregateController` as shown below:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-private AggregateController controller = new DefaultAggregateController();
-
-from("direct:start")
-   .aggregate(header("id"), new MyAggregationStrategy())
-      .completionSize(10).id("myAggregator")
-      .aggregateController(controller)
-      .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<camel>
-  <bean name="myController" type="org.apache.camel.processor.aggregate.DefaultAggregateController"/>
-
-  <route>
-    <from uri="direct:start"/>
-    <aggregate id="myAggregator" aggregationStrategy="myAppender" completionSize="10"
-               aggregateController="myController">
-      <correlationExpression>
-        <header>id</header>
-      </correlationExpression>
-      <to uri="mock:result"/>
-    </aggregate>
-  </route>
-</camel>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - aggregate:
-            id: myAggregator
-            aggregateController: myController
-            aggregationStrategy: myAppender
-            completionSize: 10
-            correlationExpression:
-              header:
-                expression: id
-            steps:
-              - to:
-                  uri: mock:result
-----
-====
-
-Then there is API on `AggregateController` to force completion. For
-example, to complete a group with key foo:
-
-._Java-only: forcing completion of a group via AggregateController_
-[source,java]
-----
-int groups = controller.forceCompletionOfGroup("foo");
-----
-
-The returned value is the number of groups completed.
-A value of 1 is returned if the foo group existed, otherwise 0 is returned.
-
-There is also a method to complete all groups:
-
-._Java-only: forcing completion of all groups_
-[source,java]
-----
-int groups = controller.forceCompletionOfAllGroups();
-----
-
-There is also JMX API on the aggregator which is available under the processors node in the Camel JMX tree.
-
-[summary="Bean method conventions with paired body, headers and properties parameters; AggregationStrategies.bean, aggregationStrategyMethodName",summary-hash=ca11e200]
-== Aggregating with Beans
-
-To use the `AggregationStrategy` you had to implement the
-`org.apache.camel.AggregationStrategy` interface,
-which means your logic would be tied to the Camel API.
-You can use a bean for the logic and let Camel adapt to your
-bean. To use a bean, then a convention must be followed:
-
-* there must be a public method to use
-* the method must not be void
-* the method can be static or non-static
-* the method must have two or more parameters
-* the parameters are paired, so the first half is applied to the
-`oldExchange`, and the reminder half is for the `newExchange`.
- Therefore, there must be an equal number of parameters, e.g., 2, 4, 6, etc.
-
-The paired methods are expected to be ordered as follows:
-
-* the first parameter is the message body
-* optional, the second parameter is a `Map` of the headers
-* optional, the third parameter is a `Map` of the exchange properties
-
-This convention is best explained with some examples.
-
-In the method below, we have only two parameters, so the first parameter is
-the body of the `oldExchange`, and the second is paired to the body of the
-`newExchange`:
-
-._Java-only: bean method with two parameters_
-[source,java]
-----
-public String append(String existing, String next) {
-    return existing + next;
-}
-----
-
-In the method below, we have only four parameters, so the first parameter is
-the body of the `oldExchange`, and the second is the `Map` of the
-`oldExchange` headers, and the third is paired to the body of the `newExchange`,
-and the fourth parameter is the `Map` of the `newExchange` headers:
-
-._Java-only: bean method with four parameters_
-[source,java]
-----
-public String append(String existing, Map existingHeaders, String next, Map nextHeaders) {
-    return existing + next;
-}
-----
-
-And finally, if we have six parameters, that includes the exchange properties:
-
-._Java-only: bean method with six parameters_
-[source,java]
-----
-public String append(String existing, Map existingHeaders, Map existingProperties,
-                     String next, Map nextHeaders, Map nextProperties) {
-    return existing + next;
-}
-----
-
-To use this with the aggregate EIP, we can use a bean with the aggregate logic as follows:
-
-._Java-only: bean class for aggregation_
-[source,java]
-----
-public class MyBodyAppender {
-
-    public String append(String existing, String next) {
-        return next + existing;
-    }
-
-}
-----
-
-And then in the Camel route we create an instance of our bean, and then
-refer to the bean in the route using `bean` method from
-`org.apache.camel.builder.AggregationStrategies` as shown:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-private MyBodyAppender appender = new MyBodyAppender();
-
-public void configure() throws Exception {
-    from("direct:start")
-        .aggregate(constant(true), AggregationStrategies.bean(appender, "append"))
-            .completionSize(3)
-            .to("mock:result");
-}
-----
-
-XML::
-+
-[source,xml]
-----
-<camel>
-  <bean name="myAppender" type="com.foo.MyBodyAppender"/>
-
-  <route>
-    <from uri="direct:start"/>
-    <aggregate aggregationStrategy="myAppender" aggregationStrategyMethodName="append" completionSize="3">
-      <correlationExpression>
-        <constant>true</constant>
-      </correlationExpression>
-      <to uri="mock:result"/>
-    </aggregate>
-  </route>
-</camel>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - aggregate:
-            aggregationStrategy: myAppender
-            aggregationStrategyMethodName: append
-            completionSize: 3
-            correlationExpression:
-              constant:
-                expression: "true"
-            steps:
-              - to:
-                  uri: mock:result
-----
-====
-
-You can also provide the bean class type directly.
-In Java DSL you pass the class to `AggregationStrategies.bean`, and in XML or YAML DSL
-you specify the bean class in `aggregationStrategy` using the `#class:` syntax as shown:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-public void configure() throws Exception {
-    from("direct:start")
-        .aggregate(constant(true), AggregationStrategies.bean(MyBodyAppender.class, "append"))
-            .completionSize(3)
-            .to("mock:result");
-}
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <aggregate aggregationStrategy="#class:com.foo.MyBodyAppender" aggregationStrategyMethodName="append" completionSize="3">
-        <correlationExpression>
-            <constant>true</constant>
-        </correlationExpression>
-        <to uri="mock:result"/>
-    </aggregate>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - aggregate:
-            aggregationStrategy: "#class:com.foo.MyBodyAppender"
-            aggregationStrategyMethodName: append
-            completionSize: 3
-            correlationExpression:
-              constant:
-                expression: "true"
-            steps:
-              - to:
-                  uri: mock:result
-----
-====
-
-And if the bean has only one method, we do not need to specify the name
-of the method:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-public void configure() throws Exception {
-    from("direct:start")
-        .aggregate(constant(true), AggregationStrategies.bean(MyBodyAppender.class))
-            .completionSize(3)
-            .to("mock:result");
-}
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <aggregate aggregationStrategy="#class:com.foo.MyBodyAppender" completionSize="3">
-        <correlationExpression>
-            <constant>true</constant>
-        </correlationExpression>
-        <to uri="mock:result"/>
-    </aggregate>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - aggregate:
-            aggregationStrategy: "#class:com.foo.MyBodyAppender"
-            completionSize: 3
-            correlationExpression:
-              constant:
-                expression: "true"
-            steps:
-              - to:
-                  uri: mock:result
-----
-====
-
-And the `append` method could be static:
-
-._Java-only: bean class with static method_
-[source,java]
-----
-public class MyBodyAppender {
-
-    public static String append(String existing, String next) {
-        return next + existing;
-    }
-
-}
-----
-
-[summary="aggregationStrategyMethodAllowNull and AggregationStrategies.beanAllowNull call the bean on a null body; pollEnrich example; Java, XML, YAML",summary-hash=490a0a27]
-=== Aggregating when no data
-
-When using bean as `AggregationStrategy`, then the method is
-*only* invoked when there is data to be aggregated, meaning that the message body
-is not `null`. In cases where you want to have the method invoked, even when there are no data (message body is `null`),
-then set the `aggregationStrategyMethodAllowNull` to `true`.
-
-When using beans in Java DSL, this can be configured a bit easier using the `beanAllowNull` method
-from `AggregationStrategies`. In XML and YAML DSL you set the `aggregationStrategyMethodAllowNull`
-option to `true`, as shown:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-public void configure() throws Exception {
-    from("direct:start")
-        .pollEnrich("seda:foo", 1000, AggregationStrategies.beanAllowNull(appender, "append"))
-            .to("mock:result");
-}
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <pollEnrich timeout="1000"
-                aggregationStrategy="myAppender"
-                aggregationStrategyMethodName="append"
-                aggregationStrategyMethodAllowNull="true">
-        <constant>seda:foo</constant>
-    </pollEnrich>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - pollEnrich:
-            expression:
-              constant:
-                expression: seda:foo
-            timeout: "1000"
-            aggregationStrategy: myAppender
-            aggregationStrategyMethodName: append
-            aggregationStrategyMethodAllowNull: "true"
-        - to:
-            uri: mock:result
-----
-====
-
-Then the `append` method in the bean would need to deal with the
-situation that `newExchange` can be `null`:
-
-._Java-only: bean class handling null values_
-[source,java]
-----
-public class MyBodyAppender {
-
-    public String append(String existing, String next) {
-        if (next == null) {
-            return "NewWasNull" + existing;
-        } else {
-            return existing + next;
-        }
-    }
-
-}
-----
-
-In the example above we use the xref:enrich-eip.adoc[Content Enricher]
-EIP using `pollEnrich`. The `newExchange` will be `null` in the
-situation we could not get any data from the "seda:foo" endpoint, and
-a timeout was hit after 1 second.
-
-So if we need to do special merge logic, we would need to set `setAllowNullNewExchange=true`.
-If we didn't do this, then on timeout the append method would normally not be
-invoked, meaning the xref:enrich-eip.adoc[Content Enricher] did
-not merge/change the message.
-
-The same works with the aggregate EIP, as shown below:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-public void configure() throws Exception {
-    from("direct:start")
-        .aggregate(constant(true), AggregationStrategies.beanAllowNull(appender, "append"))
-            .completionSize(3)
-            .to("mock:result");
-}
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <aggregate aggregationStrategy="myAppender"
-               aggregationStrategyMethodName="append"
-               aggregationStrategyMethodAllowNull="true"
-               completionSize="3">
-        <correlationExpression>
-            <constant>true</constant>
-        </correlationExpression>
-        <to uri="mock:result"/>
-    </aggregate>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - aggregate:
-            aggregationStrategy: myAppender
-            aggregationStrategyMethodName: append
-            aggregationStrategyMethodAllowNull: true
-            completionSize: 3
-            correlationExpression:
-              constant:
-                expression: "true"
-            steps:
-              - to:
-                  uri: mock:result
-----
-====
-
-[summary="With aggregationStrategyMethodAllowNull the bodies can differ: a bean that adds User names into a List",summary-hash=b2b9c0e4]
-=== Aggregating with different body types
-
-When, for example, using `aggregationStrategyMethodAllowNull` as `true`, then the
-parameter type of the message bodies does not have to be the same.
-For example suppose we want to aggregate from a `com.foo.User` type to a
-`List<String>` that contains the name of the user. We could code a bean as follows:
-
-._Java-only: bean class aggregating different body types_
-[source,java]
-----
-public final class MyUserAppender {
-
-    public List addUsers(List names, User user) {
-        if (names == null) {
-            names = new ArrayList();
-        }
-        names.add(user.getName());
-        return names;
-    }
-}
-----
-
-Notice that the return type is a `List` which we want to contain the name of the users.
-The first parameter is the `List` of names, and the second parameter is the incoming `com.foo.User` type.
-
-[summary="Prefer the Split EIP strategy; an aggregator after split correlates on a shared header, completes on CamelSplitComplete or completionTimeout",summary-hash=dc270590]
-=== Split then aggregate
-
-To split a message, process the parts and combine the results, prefer the `AggregationStrategy` of the
-xref:split-eip.adoc[Split] EIP itself, as shown in xref:split-eip.adoc#_split_and_aggregate_example[Split and aggregate example].
-The Split EIP knows when all the parts are done, so it needs no correlation key and no completion condition.
-To combine every N parts into one message, use the `group` option of the Split EIP
-(see xref:split-eip.adoc#_chunking_with_group[Chunking with group]).
-
-A separate aggregator after the split does not know how many parts there are.
-When you need one, configure it as follows:
-
-* Correlate on a key that all the parts of the same input message share, such as a header set before the split.
-  The parts have the headers of the input message.
-* Complete the group with the exchange property `CamelSplitComplete`, which is `true` on the last part only,
-  and enable `eagerCheckCompletion`.
-  Without it, the predicate is evaluated on the aggregated exchange.
-  Many aggregation strategies keep the first exchange of the group as the aggregated exchange, where `CamelSplitComplete` is `false`.
-* Or complete the group with `completionTimeout`, once no part has arrived for a while.
-  It also serves as a safety net with the predicate, when the last part never arrives.
-
-The `CamelSplitComplete` property only works when the last part arrives last.
-With `parallelProcessing` on the Split EIP, or an asynchronous endpoint between the Split and the aggregator,
-the last part can arrive before the others.
-
-When the parts of one input message go to several groups, for example correlated on a field of each part,
-`CamelSplitComplete` completes only the group of the last part.
-To complete all the groups with the last part instead, set the exchange property (or header) `CamelAggregationCompleteAllGroupsInclusive`
-to `true` on the part where the exchange property `CamelSplitComplete` is `true`, before the aggregator,
-such as `.setProperty(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE, exchangeProperty(Exchange.SPLIT_COMPLETE))`.
-This completes all the groups of the aggregator, also those of other input messages,
-so use it when one input message is aggregated at a time, or use `completionTimeout` instead.
-
-The example below collects the lines of each file, using the file name as the correlation key:
+How these routes are connected, drawn by Camel:
+
+image::eip/route-aggregate.png["Diagram: the routes from the queues orders and payments both send to a third route, from direct:combine, which aggregates",480]
+
+The two can arrive in any order. When the next steps must know which one is which, use your own xref:aggregation-strategy.adoc#_as_a_java_class[strategy], or look at the headers with `GroupedMessageAggregationStrategy`.
+
+[summary="Table: each sender goes on at once; transactions commit per message; errors of the group do not reach the sender; the reply is not the aggregated message",summary-hash=b1cb9345]
+== What Happens to the Incoming Message
+
+The Aggregate puts a copy of each message into its group. For the message that came in, the work is then done:
+
+[cols="1,2",options="header"]
+|===
+| | What it means
+
+| The consumer
+| Commits at the end of the route, also when the group is not complete yet: the file is moved, and the message is deleted from the queue.
+
+| The reply
+| Is the message that came in, and not the aggregated one. To answer a web service with the joined result, use xref:split-eip.adoc[Split] or xref:multicast-eip.adoc[Multicast].
+
+| Errors in the group
+| Go to the error handler of the route. The senders of the messages do not get them.
+
+| Errors in the strategy, or in the correlation expression
+| Go back to the sender of this message. The group stays as it is. With `ignoreInvalidCorrelationKeys`, a message without a key is ignored instead.
+|===
+
+IMPORTANT: By default, the groups are only in memory. When the application crashes, their messages are lost, as the queue has already deleted them. Use a <<_aggregate_with_persistent_repository,repository>>. To process many messages of a JMS queue in one
+transaction, use the xref:ROOT:sjms-component.adoc#_batch_consuming[batch consumer of SJMS] instead.
+
+[summary="Table of aggregation repositories: JDBC, Cassandra, Redis, Infinispan, Hazelcast, Ehcache, JCache, Caffeine, KeyValue; which survive a restart, can be shared, recover failed groups",summary-hash=4cf7f72c]
+== [[_aggregate_with_persistent_repository]]Keeping the Groups
+
+Set `aggregationRepository` to a bean that stores the groups outside of the memory of the application:
+
+[cols="3,2,2",options="header"]
+|===
+| Repository | Groups are in | Sends a failed group again
+
+| `JdbcAggregationRepository` and three more, see xref:ROOT:sql-component.adoc[SQL]
+| A database
+| Yes
+
+| `CassandraAggregationRepository`, see xref:ROOT:cql-component.adoc[CQL]
+| Cassandra
+| Yes
+
+| `RedisAggregationRepository`, see xref:others:redis.adoc[Redis]
+| Redis
+| Yes
+
+| `InfinispanRemoteAggregationRepository`, see xref:ROOT:infinispan-component.adoc[Infinispan]
+| Infinispan
+| Yes
+
+| `HazelcastAggregationRepository`, see xref:ROOT:hazelcast-summary.adoc[Hazelcast]
+| The memory of a cluster
+| Yes
+
+| `EhcacheAggregationRepository`, see xref:ROOT:ehcache-component.adoc[Ehcache]
+| Memory, or a disk
+| Yes
+
+| `JCacheAggregationRepository`, see xref:ROOT:jcache-component.adoc[JCache]
+| Depends on the cache that you use
+| No
+
+| `KeyValueAggregationRepository`, see xref:manual::key-value-repository.adoc[Key-Value Repository]
+| Any key-value store of Camel, as JSON
+| Yes
+|===
+
+With the ones that say _yes_, Camel stores a complete group until the steps in the Aggregate are done. When they fail, or the application crashes, it sends the group again. So the steps can get a group twice.
+
+IMPORTANT: Most of them store the messages with Java serialization. A body that is not `Serializable` is left out, with only a warning in the log. Convert streams and other such bodies before the Aggregate, for example to a `String`.
+
+[summary="forceCompletionOnStop and completeAllOnStop send incomplete groups when the application stops; by default groups in memory are lost",summary-hash=f1cbe856]
+== Stopping the Application
+
+By default, groups that are not complete are lost when the application stops, as with a crash. With `forceCompletionOnStop`, Camel completes all groups at the stop, and sends them. `completeAllOnStop` does the same, and also waits for the
+groups of messages that were still on their way.
+
+With a repository that keeps the groups, you do not need this: they go on after the next start.
+
+[summary="Complete groups run on one thread, or 10 with parallelProcessing; 1000 can wait, then the sender runs them; one lock for adding, optimisticLocking for many keys",summary-hash=a97a3d81]
+== [[_worker_pools]][[_concurrency]]Threads
+
+Adding a message and sending a group on are two separate jobs:
+
+[cols="1,2,2",options="header"]
+|===
+| | Adding a message to its group | Sending a complete group
+
+| Runs on
+| The thread of the message
+| Another thread, named _Aggregator_
+
+| By default
+| One message at a time, for all groups together
+| One group after the other
+
+| To do more at a time
+| `optimisticLocking`
+| `parallelProcessing`, with up to 10 groups at a time, or your own `executorService`
+|===
+
+So a slow step in the Aggregate does not stop the messages that come in. Up to 1,000 complete groups wait for their turn. When there are more, the thread of the incoming message must do the work itself, which slows down the sender. To change these numbers,
+see xref:manual::threading-model.adoc[Threading Model].
+
+But a slow _strategy_ stops all others, as only one message is added at a time. With `optimisticLocking`, messages of different groups are added at the same time. The strategy must then be safe for many threads, and the repository must support it: the
+default one does, and so do JDBC, Redis, Hazelcast and JCache. When two messages change the same group, the second one tries again, see `optimisticLockRetryPolicy`.
+
+With an instance of `SynchronousExecutorService` as the `executorService`, there is no other thread: the message that completes the group also runs the steps in the Aggregate. Errors still do not reach its sender.
+
+[summary="Prefer the strategy or the group option of Split; a separate Aggregate needs CamelSplitComplete with eagerCheckCompletion, or a timeout; example per file",summary-hash=70f9f9c1]
+== [[_split_then_aggregate]][[_aggregating_after_large_split]]Aggregate After a Split
+
+Most of the time, you do not need an Aggregate here:
+
+* To join the parts of a message again, use the xref:split-eip.adoc#_split_and_aggregate_example[aggregation strategy of the Split].
+* To make bigger parts, such as 100 lines each, use the xref:split-eip.adoc#_chunking_with_group[`group` option of the Split].
+
+A separate Aggregate is useful when the parts of one message go to different groups. It does not know how many parts there are. So complete the groups with a timeout, or with the exchange property `CamelSplitComplete`, which is `true` for the last part. This
+example collects the lines of each file:
 
 [tabs]
 ====
@@ -1205,8 +482,8 @@ from("file:inbox")
         .to("direct:line");
 
 from("direct:line")
-    .aggregate(header(Exchange.FILE_NAME), new GroupedBodyAggregationStrategy())
-        .completionPredicate(exchangeProperty(Exchange.SPLIT_COMPLETE))
+    .aggregate(header("CamelFileName"), new GroupedBodyAggregationStrategy())
+        .completionPredicate(exchangeProperty("CamelSplitComplete"))
         .eagerCheckCompletion()
         .completionTimeout(60000)
         .to("direct:file");
@@ -1216,31 +493,43 @@ XML::
 +
 [source,xml]
 ----
-<route>
+<camel>
+
+  <bean name="toList"
+        type="org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"/>
+
+  <route>
     <from uri="file:inbox"/>
     <split>
-        <tokenize token="\n"/>
-        <to uri="direct:line"/>
+      <tokenize token="\n"/>
+      <to uri="direct:line"/>
     </split>
-</route>
-<route>
+  </route>
+
+  <route>
     <from uri="direct:line"/>
-    <aggregate aggregationStrategy="groupedBodies" eagerCheckCompletion="true" completionTimeout="60000">
-        <correlationExpression>
-            <header>CamelFileName</header>
-        </correlationExpression>
-        <completionPredicate>
-            <exchangeProperty>CamelSplitComplete</exchangeProperty>
-        </completionPredicate>
-        <to uri="direct:file"/>
+    <aggregate aggregationStrategy="toList"
+               eagerCheckCompletion="true" completionTimeout="1m">
+      <correlationExpression>
+        <header>CamelFileName</header>
+      </correlationExpression>
+      <completionPredicate>
+        <exchangeProperty>CamelSplitComplete</exchangeProperty>
+      </completionPredicate>
+      <to uri="direct:file"/>
     </aggregate>
-</route>
+  </route>
+
+</camel>
 ----
 
 YAML::
 +
 [source,yaml]
 ----
+- beans:
+    - name: toList
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
 - route:
     from:
       uri: file:inbox
@@ -1257,34 +546,43 @@ YAML::
       uri: direct:line
       steps:
         - aggregate:
+            aggregationStrategy: toList
+            eagerCheckCompletion: true
+            completionTimeout: 1m
             correlationExpression:
               header:
                 expression: CamelFileName
             completionPredicate:
               exchangeProperty:
                 expression: CamelSplitComplete
-            aggregationStrategy: groupedBodies
-            eagerCheckCompletion: true
-            completionTimeout: "60000"
             steps:
               - to:
                   uri: direct:file
-- beans:
-    - name: groupedBodies
-      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
 ----
 ====
 
-If the split is large, see also xref:aggregate-eip.adoc#_aggregating_after_large_split[Aggregating after large split].
+* The last part must arrive last. With `parallelProcessing` of the Split, or an asynchronous endpoint between the two, it can overtake others. Use only the timeout then.
+* When the parts of a file go to many groups, `CamelSplitComplete` completes only the group of the last part. To complete all of them, set the exchange property `CamelAggregationCompleteAllGroupsInclusive` to the value of `CamelSplitComplete` before the
+Aggregate. This also completes the groups of other files, so use it when there is only one file at a time.
 
-[summary="completionSize(1) after a large split can cause StackOverflowException from deep stacks; enable parallelProcessing(true)",summary-hash=1b9fcb53]
-=== Aggregating after large split
+[summary="The table of options of the Aggregate EIP",summary-hash=a2c40cd3]
+== [[_aggregate_options]]Options
 
-If you use the xref:split-eip.adoc[Split] EIP before this aggregator then beware that if you
-use a completion condition, such as `completionSize(1)`, then this can lead to the current thread
-being over utilized and its thread-stack becoming very large. This can cause the JVM to throw `StackOverflowException`.
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
 
-The reason is that the same thread is both doing the large split, the aggregation, and also the completion
-of the aggregator all in the same thread. This can lead to deep thread-stacks. To avoid this,
-you can ensure the aggregator uses a different thread to process the completion routing, by enabling `parallelProcessing(true)`.
+[summary="The table of exchange properties the Aggregate EIP sets",summary-hash=e0b1924e]
+== Exchange properties
 
+// eip exchangeProperties: START
+include::partial$eip-exchangeProperties.adoc[]
+// eip exchangeProperties: END
+
+[summary="Aggregation Strategies, Split, Batch Consumer, Resequence and Delivery Guarantees",summary-hash=ea37cb53]
+== [[_aggregating]][[_aggregate_by_grouping_exchanges]][[_aggregating_into_a_list]][[_aggregating_on_timeout]][[_pre_completion_mode]][[_completion_aggregationstrategy]][[_completing_the_current_group_decided_from_the_aggregationstrategy]][[_completing_all_previous_group_decided_from_the_aggregationstrategy]][[_aggregating_with_beans]][[_aggregating_when_no_data]][[_aggregating_with_different_body_types]]See Also
+
+* xref:aggregation-strategy.adoc[Aggregation Strategies]: the ready ones, your own as a bean or a Java class, and strategies that decide when a group is complete
+* xref:split-eip.adoc[Split], xref:multicast-eip.adoc[Multicast] and xref:scatter-gather.adoc[Scatter-Gather], which join answers by themselves
+* xref:resequence-eip.adoc[Resequence], to sort messages without joining them
+* xref:manual::delivery-guarantees.adoc[Delivery Guarantees]
