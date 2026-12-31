@@ -6,55 +6,97 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-Kamelets (Kamel route snippets) allow users to connect to external systems via a simplified interface,
-hiding all the low-level details about how those connections are implemented.
+Calls a Kamelet that decides itself when the route goes on, such as one that collects five messages into one. For all other Kamelets, use the
+xref:ROOT:kamelet-component.adoc[kamelet] component, as in `to("kamelet:name")`.
 
-[IMPORTANT]
-By default, calling kamelets should be done as xref:message-endpoint.adoc[endpoints] with
-the xref:components::kamelet-component.adoc[kamelet] component, such as `to("kamelet:mykamelet")`.
+[[_using_kamelet_eip]]
+[summary="A Kamelet with an aggregate that sends to kamelet:sink after five messages, and a route that calls it with the kamelet EIP; Java, XML and YAML",summary-hash=c2b521f7]
+== Example
 
-The Kamelet EIP allows calling Kamelets (i.e., xref:manual::route-template.adoc[Route Template]),
-**for special use-cases**.
+This Kamelet collects messages, and sends one to `kamelet:sink` when it has enough. Here, it is a xref:manual::route-template.adoc[route template]:
 
-When a Kamelet is designed for a special use-case such as aggregating messages, and returning
-a response message only when a group of aggregated messages is completed.
-In other words, kamelet does not return a response message for every incoming message.
-
-In special situations like these, then you **must** use this Kamelet EIP instead of using the xref:components::kamelet-component.adoc[kamelet] component.
-
-Given the following Kamelet (as a route template):
-
-._Java-only: defining a route template (Kamelet) with an aggregation strategy_
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-routeTemplate("my-aggregate")
-        .templateParameter("count")
-        .from("kamelet:source")
-        .aggregate(constant(true))
+routeTemplate("collect")
+    .templateParameter("count")
+    .from("kamelet:source")
+    .aggregate(constant(true))
             .completionSize("{{count}}")
             .aggregationStrategy(AggregationStrategies.string(","))
-            .to("log:aggregate")
-            .to("kamelet:sink")
-        .end();
+        .to("kamelet:sink")
+    .end();
 ----
 
-NOTE: Note how the route template above uses _kamelet:sink_ as a special endpoint
-to send out a result message. This is only done when the xref:aggregate-eip.adoc[Aggregate EIP]
-has completed a group of messages.
+XML::
++
+[source,xml]
+----
+<camel>
 
-And the following route using the kamelet:
+  <bean name="join" type="org.apache.camel.processor.aggregate.StringAggregationStrategy">
+    <properties>
+      <property key="delimiter" value=","/>
+    </properties>
+  </bean>
+
+  <routeTemplate id="collect">
+    <templateParameter name="count"/>
+    <route>
+      <from uri="kamelet:source"/>
+      <aggregate completionSize="{{count}}" aggregationStrategy="join">
+        <correlationExpression>
+          <constant>true</constant>
+        </correlationExpression>
+        <to uri="kamelet:sink"/>
+      </aggregate>
+    </route>
+  </routeTemplate>
+
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: join
+      type: org.apache.camel.processor.aggregate.StringAggregationStrategy
+      properties:
+        delimiter: ","
+- routeTemplate:
+    id: collect
+    parameters:
+      - name: count
+    from:
+      uri: kamelet:source
+      steps:
+        - aggregate:
+            completionSize: "{{count}}"
+            aggregationStrategy: join
+            correlationExpression:
+              constant:
+                expression: "true"
+            steps:
+              - to:
+                  uri: kamelet:sink
+----
+====
+
+The route calls it with `kamelet`. The steps after it run once for five messages:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
 from("direct:start")
-    // this is not possible, you must use Kamelet EIP instead
-    .to("kamelet:my-aggregate?count=5")
-    .to("log:info")
+    .kamelet("collect?count=5")
     .to("mock:result");
 ----
 
@@ -63,59 +105,10 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:start"/>
-    <to uri="kamelet:my-aggregate?count=5"/>
-    <to uri="log:info"/>
+  <from uri="direct:start"/>
+  <kamelet name="collect?count=5">
     <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-// yaml-validator: skip
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: kamelet:my-aggregate
-            parameters:
-              count: 5
-        - to:
-            uri: log:info
-        - to:
-            uri: mock:result
-----
-====
-
-
-Then this does not work, instead you **must** use Kamelet EIP instead:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .kamelet("my-aggregate?count=5")
-    .to("log:info")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <kamelet name="my-aggregate?count=5">
-        <to uri="log:info"/>
-        <to uri="mock:result"/>
-    </kamelet>
+  </kamelet>
 </route>
 ----
 
@@ -128,88 +121,30 @@ YAML::
       uri: direct:start
       steps:
         - kamelet:
-            name: my-aggregate?count=5
-            steps:
-              - to:
-                  uri: log:info
-              - to:
-                  uri: mock:result
-----
-====
-
-When calling a Kamelet, you may refer to the name (template id) of the Kamelet in the EIP as shown below:
-
-[summary="The table of options of the Kamelet EIP",summary-hash=a2c40cd3]
-== Options
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="kamelet with name foo and nested steps in Java, XML and YAML; at startup Camel looks up the route template by id and creates a route from it",summary-hash=fcd3e647]
-== Using Kamelet EIP
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .kamelet("foo")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <kamelet name="foo">
-        <to uri="mock:result"/>
-    </kamelet>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - kamelet:
-            name: foo
+            name: collect?count=5
             steps:
               - to:
                   uri: mock:result
 ----
-
 ====
 
-Camel will then, when starting:
+With `to("kamelet:collect?count=5")` instead, the steps after it run for each message, with the message as it was.
 
-* Lookup the xref:manual::route-template.adoc[Route Template] with the given id (in the example above its foo) from the `CamelContext`
-* Create a new route based on the xref:manual::route-template.adoc[Route Template]
-
-[summary="The Kamelet EIP is in the camel-kamelet JAR; the Maven dependency to add",summary-hash=33ec480b]
+[summary="The camel-kamelet dependency",summary-hash=ba4e59a3]
 == Dependency
 
-The implementation of the Kamelet EIP is located in the `camel-kamelet` JAR, so you should add the following dependency:
+The EIP is in `camel-kamelet`. The Camel CLI adds it itself.
 
 [source,xml]
 ----
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-kamelet</artifactId>
-    <!-- use the same version as your Camel core version -->
-    <version>x.y.z</version>
 </dependency>
 ----
 
-[summary="Link to the camel-example-kamelet example in camel-examples",summary-hash=cecbbd40]
-== See Also
-
-See the example https://github.com/apache/camel-examples/tree/main/kamelet[camel-example-kamelet].
+[summary="The table of options of the Kamelet EIP",summary-hash=a2c40cd3]
+== Options
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

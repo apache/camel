@@ -16,8 +16,6 @@
  */
 package org.apache.camel.model;
 
-import java.util.concurrent.ForkJoinPool;
-
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlRootElement;
@@ -445,8 +443,8 @@ public class Resilience4jConfigurationDefinition extends Resilience4jConfigurati
     }
 
     /**
-     * References to a custom thread pool to use when timeout is enabled (uses {@link ForkJoinPool#commonPool()} by
-     * default)
+     * References to a custom thread pool to use when timeout is enabled. By default, a thread pool is created from the
+     * default thread pool profile. When asynchronous is enabled, this must be a ScheduledExecutorService.
      */
     public Resilience4jConfigurationDefinition timeoutExecutorService(String executorService) {
         setTimeoutExecutorService(executorService);

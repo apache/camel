@@ -93,7 +93,7 @@ and re-elect another node to be active, which will then become active and start 
 TIP: Apache ActiveMQ 5.x has such a feature out of the box called https://activemq.apache.org/exclusive-consumer.html[Exclusive Consumers].
 
 
-[summary="Files consumed on one active node via master:myGroup:file:...; ZooKeeperClusterService in Java, Spring XML and camel.cluster.zookeeper properties",summary-hash=04b83593]
+[summary="Files consumed on one active node via master:myGroup:file:...; ZooKeeperClusterService in Java and camel.cluster.zookeeper properties",summary-hash=afd4d234]
 == Example
 
 You can protect a clustered Camel application to only consume files from one active node.
@@ -126,32 +126,6 @@ service.setNodes("myzk:2181");
 service.setBasePath("/camel/cluster");
 
 context.addService(service)
-----
-
-* *Xml (Spring)*
-+
-[source,xml]
-----
-<beans xmlns="http://www.springframework.org/schema/beans"
-   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-   xsi:schemaLocation="
-     http://www.springframework.org/schema/beans
-     http://www.springframework.org/schema/beans/spring-beans.xsd
-     http://camel.apache.org/schema/spring
-     http://camel.apache.org/schema/spring/camel-spring.xsd">
-
-
-  <bean id="cluster" class="org.apache.camel.component.zookeeper.cluster.ZooKeeperClusterService">
-    <property name="id" value="camel-node-1"/>
-    <property name="basePath" value="/camel/cluster"/>
-    <property name="nodes" value="myzk:2181"/>
-  </bean>
-
-  <camelContext xmlns="http://camel.apache.org/schema/spring" autoStartup="false">
-    ...
-  </camelContext>
-
-</beans>
 ----
 
 * *Camel Main / Spring Boot*

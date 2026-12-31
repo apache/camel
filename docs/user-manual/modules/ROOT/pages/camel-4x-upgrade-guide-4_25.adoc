@@ -321,9 +321,9 @@ endpoint once, now resolve it as `to` does. For them, these are the main changes
 * `enrich`, `enrichWith`, `pollEnrich` and `pollEnrichWith` now read the builder when Camel creates their processor.
   Before, they read it in the DSL method, so a later change of the same builder object did not count.
 
-A route can now fail where these EIPs left out an option before. An option with the value `null` can now stop the route
-from starting, as for `to` (CAMEL-28997). `enrich` can fail for each message when a file endpoint has
-`fileName("{{?key}}")` and the property has a value. `toD` with such a builder can fail in the same way (CAMEL-28992).
+A route can now fail where these EIPs left out an option before. `enrich` can fail for each message when a file
+endpoint has `fileName("{{?key}}")` and the property has a value. `toD` with such a builder can fail in the same way
+(CAMEL-28992).
 
 To leave out such an option as before, use a builder without it for these EIPs. For the third point, write `a b` into
 the property when the endpoint must still get `a b`. For the fourth point, do not change a builder after you pass it to
@@ -756,6 +756,14 @@ The SPI interfaces `org.apache.camel.spi.BacklogTracer` and `org.apache.camel.sp
 `isIncludeAttachments` and `setIncludeAttachments`, which a custom implementation must implement.
 `org.apache.camel.attachment.Attachment` (camel-attachments) extends the new
 `org.apache.camel.trait.message.AttachmentDetails`, with default methods for `getContentType` and `getFileName`.
+
+=== camel-core - the tracing pattern is in use
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The option `camel.main.tracingPattern`, and `setTracingPattern` of the `CamelContext`, had no effect: with tracing enabled, all routes and nodes
+were logged. Now only those that match the pattern are logged, as the documentation says. The lines for the start and the end of a
+route are only logged when the pattern matches the id of the route, also when the pattern is set on the `Tracer` or in JMX.
 
 === camel-main - a class in routesBuilderClasses that cannot be found fails the start
 
@@ -1854,6 +1862,19 @@ It is now converted with `Timeout.ofMilliseconds(duration.toMillis())`, so a val
 configured. Users who relied on the accidental no-timeout behaviour by setting an `httpSocketTimeout` below 1 second
 should either switch to a value of 1 second or more, or set it to `0` (no timeout). Note that removing the option
 restores the default of 5 seconds, not no timeout.
+
+=== camel-as2 - server/listen: Disposition-Notification-Options without an importance
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A `Disposition-Notification-Options` parameter that leaves out the importance of RFC 4130 section 7.3
+(`signed-receipt-micalg=sha-512` instead of `signed-receipt-micalg=optional, sha-512`) is now read as the values it
+carries. Before, the first value was read as the importance and dropped, so the `Received-Content-MIC` of the MDN used
+the next algorithm, or `sha1` when there was none; and a parameter without an importance swallowed the parameter after
+it, which could leave `signed-receipt-micalg` unread and close the connection with a `NullPointerException` and no MDN.
+A header without `signed-receipt-micalg` now gets an MDN with a `sha1` MIC instead of no answer.
+The same applies to `signed-receipt-protocol=pkcs7-signature` without an importance: its value is now kept, instead
+of being dropped or swallowing the `signed-receipt-micalg` after it.
 
 === camel-as2 - server/listen: MIC of a message signed, then compressed, then encrypted
 
@@ -3108,6 +3129,13 @@ documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized,
 `allowDocumentClassFromHeader` endpoint option is set to `true`. Without it, the producer uses the `documentClass`
 option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set
 `allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
+
+=== camel-endpointdsl - an option with the value null is left out
+
+[.upgrade-impact-behavior]#Behavior change#
+
+An Endpoint DSL option set to `null`, such as `file(dir).fileName(name)` with a `null` name, now counts as not set
+and is left out of the endpoint uri. Before, it stopped the route from starting with a `NullPointerException`.
 
 === camel-exec - an invalid exitValues fails at startup
 
@@ -6512,6 +6540,21 @@ keeps the old flags by default, as RabbitMQ declares quorum and stream queues on
 auto-delete (`arg.queue.exclusive=false`, `arg.queue.durable=true` and `arg.queue.autoDelete=false`). Set
 `arg.queue.durable=true`, `arg.queue.autoDelete=false` and `arg.queue.exclusive=false` for the old behaviour. The queues
 of the `queues` option are not changed: they are still durable by default.
+
+=== camel-spring-rabbitmq - missing connectionFactory fails at startup
+
+[.upgrade-impact-breaking]#Breaking#
+
+Creating a `spring-rabbitmq` producer (as well as `createConsumer`, `createPollingConsumer`, `createInOnlyTemplate`,
+`createInOutTemplate`, and `createMessageListenerContainer`) now fails with an `IllegalArgumentException` when no
+`connectionFactory` is configured on the component or endpoint, or bound in the registry for autowiring. Previously,
+with the default `autoDeclareProducer=false` and `testConnectionOnStartup=false`, a route with a `to("spring-rabbitmq:...")`
+producer and no `connectionFactory` started and only failed when sending a message; now the route fails to start.
+
+`SpringRabbitMQEndpoint` also logs a `WARN` during initialization when an entry in the `args` option (or an `arg.*`
+endpoint URI parameter) does not start with one of the recognized prefixes (`consumer.`, `exchange.`, `queue.`,
+`binding.`, `dlq.exchange.`, `dlq.queue.`, `dlq.binding.`) or match `x-dead-letter-exchange` or
+`x-dead-letter-routing-key`.
 
 === camel-spring-rabbitmq - retryDelay 0 retries without a delay, a negative retryDelay fails at startup
 

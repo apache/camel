@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="472" viewBox="0 0 840 472" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>A message of six parts, where part 3 and part 5 fail, with each option for errors of the Split EIP: which parts are processed, and what happens to the message after the split</title>
+  <rect x="0" y="0" width="840" height="472" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="840" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="840" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="840" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">A message of six parts, where part 3 and part 5 fail</text>
+  <text x="32" y="66" font-size="11" fill="#6a6e73">Option</text>
+  <text x="361" y="66" font-size="11" fill="#6a6e73" text-anchor="middle">The parts</text>
+  <text x="530" y="66" font-size="11" fill="#6a6e73">The message after the split</text>
+  <rect x="16" y="78" width="808" height="34" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+  <text x="32" y="100" font-size="12" font-weight="600" fill="#151515">Default</text>
+  <rect x="232" y="83" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="251" y="99" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">1</text>
+  <rect x="276" y="83" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="295" y="99" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">2</text>
+  <rect x="320" y="83" width="38" height="24" rx="5" fill="#fce3e3" stroke="#c9190b"/>
+  <text x="339" y="99" font-size="12" font-weight="600" fill="#7d1007" text-anchor="middle">3</text>
+  <rect x="364" y="83" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="383" y="99" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">4</text>
+  <rect x="408" y="83" width="38" height="24" rx="5" fill="#fce3e3" stroke="#c9190b"/>
+  <text x="427" y="99" font-size="12" font-weight="600" fill="#7d1007" text-anchor="middle">5</text>
+  <rect x="452" y="83" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="471" y="99" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">6</text>
+  <circle cx="536" cy="95" r="5" fill="#c9190b"/>
+  <text x="550" y="99" font-size="12" fill="#151515">Fails with the last exception</text>
+  <rect x="16" y="118" width="808" height="34" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+  <text x="32" y="140" font-size="12" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">stopOnException</text>
+  <rect x="232" y="123" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="251" y="139" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">1</text>
+  <rect x="276" y="123" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="295" y="139" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">2</text>
+  <rect x="320" y="123" width="38" height="24" rx="5" fill="#fce3e3" stroke="#c9190b"/>
+  <text x="339" y="139" font-size="12" font-weight="600" fill="#7d1007" text-anchor="middle">3</text>
+  <rect x="364" y="123" width="38" height="24" rx="5" fill="#f5f6f7" stroke="#c7c7c7" stroke-dasharray="3 3"/>
+  <text x="383" y="139" font-size="12" font-weight="600" fill="#a0a3a6" text-anchor="middle">4</text>
+  <rect x="408" y="123" width="38" height="24" rx="5" fill="#f5f6f7" stroke="#c7c7c7" stroke-dasharray="3 3"/>
+  <text x="427" y="139" font-size="12" font-weight="600" fill="#a0a3a6" text-anchor="middle">5</text>
+  <rect x="452" y="123" width="38" height="24" rx="5" fill="#f5f6f7" stroke="#c7c7c7" stroke-dasharray="3 3"/>
+  <text x="471" y="139" font-size="12" font-weight="600" fill="#a0a3a6" text-anchor="middle">6</text>
+  <circle cx="536" cy="135" r="5" fill="#c9190b"/>
+  <text x="550" y="139" font-size="12" fill="#151515">Fails at once</text>
+  <rect x="16" y="158" width="808" height="34" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+  <text x="32" y="180" font-size="12" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">maxFailedRecords = 2</text>
+  <rect x="232" y="163" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="251" y="179" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">1</text>
+  <rect x="276" y="163" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="295" y="179" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">2</text>
+  <rect x="320" y="163" width="38" height="24" rx="5" fill="#fce3e3" stroke="#c9190b"/>
+  <text x="339" y="179" font-size="12" font-weight="600" fill="#7d1007" text-anchor="middle">3</text>
+  <rect x="364" y="163" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="383" y="179" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">4</text>
+  <rect x="408" y="163" width="38" height="24" rx="5" fill="#fce3e3" stroke="#c9190b"/>
+  <text x="427" y="179" font-size="12" font-weight="600" fill="#7d1007" text-anchor="middle">5</text>
+  <rect x="452" y="163" width="38" height="24" rx="5" fill="#f5f6f7" stroke="#c7c7c7" stroke-dasharray="3 3"/>
+  <text x="471" y="179" font-size="12" font-weight="600" fill="#a0a3a6" text-anchor="middle">6</text>
+  <circle cx="536" cy="175" r="5" fill="#c9190b"/>
+  <text x="550" y="179" font-size="12" fill="#151515">Fails at the second failed part</text>
+  <rect x="16" y="198" width="808" height="34" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+  <text x="32" y="220" font-size="12" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">maxFailedRecords = 3</text>
+  <rect x="232" y="203" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="251" y="219" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">1</text>
+  <rect x="276" y="203" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="295" y="219" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">2</text>
+  <rect x="320" y="203" width="38" height="24" rx="5" fill="#fce3e3" stroke="#c9190b"/>
+  <text x="339" y="219" font-size="12" font-weight="600" fill="#7d1007" text-anchor="middle">3</text>
+  <rect x="364" y="203" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="383" y="219" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">4</text>
+  <rect x="408" y="203" width="38" height="24" rx="5" fill="#fce3e3" stroke="#c9190b"/>
+  <text x="427" y="219" font-size="12" font-weight="600" fill="#7d1007" text-anchor="middle">5</text>
+  <rect x="452" y="203" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="471" y="219" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">6</text>
+  <circle cx="536" cy="215" r="5" fill="#3e8635"/>
+  <text x="550" y="219" font-size="12" fill="#151515">Goes on</text>
+  <rect x="16" y="238" width="808" height="34" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+  <text x="32" y="260" font-size="12" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">errorThreshold = 0.3</text>
+  <rect x="232" y="243" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="251" y="259" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">1</text>
+  <rect x="276" y="243" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="295" y="259" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">2</text>
+  <rect x="320" y="243" width="38" height="24" rx="5" fill="#fce3e3" stroke="#c9190b"/>
+  <text x="339" y="259" font-size="12" font-weight="600" fill="#7d1007" text-anchor="middle">3</text>
+  <rect x="364" y="243" width="38" height="24" rx="5" fill="#f5f6f7" stroke="#c7c7c7" stroke-dasharray="3 3"/>
+  <text x="383" y="259" font-size="12" font-weight="600" fill="#a0a3a6" text-anchor="middle">4</text>
+  <rect x="408" y="243" width="38" height="24" rx="5" fill="#f5f6f7" stroke="#c7c7c7" stroke-dasharray="3 3"/>
+  <text x="427" y="259" font-size="12" font-weight="600" fill="#a0a3a6" text-anchor="middle">5</text>
+  <rect x="452" y="243" width="38" height="24" rx="5" fill="#f5f6f7" stroke="#c7c7c7" stroke-dasharray="3 3"/>
+  <text x="471" y="259" font-size="12" font-weight="600" fill="#a0a3a6" text-anchor="middle">6</text>
+  <circle cx="536" cy="255" r="5" fill="#c9190b"/>
+  <text x="550" y="259" font-size="12" fill="#151515">Fails: 1 of 3 parts is over 0.3</text>
+  <rect x="16" y="292" width="808" height="34" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+  <text x="32" y="314" font-size="12" font-weight="600" fill="#151515">Dead letter channel</text>
+  <rect x="232" y="297" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="251" y="313" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">1</text>
+  <rect x="276" y="297" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="295" y="313" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">2</text>
+  <rect x="320" y="297" width="38" height="24" rx="5" fill="#fdf0dc" stroke="#ec7a08"/>
+  <text x="339" y="313" font-size="12" font-weight="600" fill="#8f4700" text-anchor="middle">3</text>
+  <rect x="364" y="297" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="383" y="313" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">4</text>
+  <rect x="408" y="297" width="38" height="24" rx="5" fill="#fdf0dc" stroke="#ec7a08"/>
+  <text x="427" y="313" font-size="12" font-weight="600" fill="#8f4700" text-anchor="middle">5</text>
+  <rect x="452" y="297" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="471" y="313" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">6</text>
+  <circle cx="536" cy="309" r="5" fill="#3e8635"/>
+  <text x="550" y="313" font-size="12" fill="#151515">Goes on</text>
+  <rect x="16" y="332" width="808" height="34" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+  <text x="32" y="354" font-size="12" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">+ shareUnitOfWork</text>
+  <rect x="232" y="337" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="251" y="353" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">1</text>
+  <rect x="276" y="337" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="295" y="353" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">2</text>
+  <rect x="320" y="337" width="38" height="24" rx="5" fill="#fdf0dc" stroke="#ec7a08"/>
+  <text x="339" y="353" font-size="12" font-weight="600" fill="#8f4700" text-anchor="middle">3</text>
+  <rect x="364" y="337" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="383" y="353" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">4</text>
+  <rect x="408" y="337" width="38" height="24" rx="5" fill="#fdf0dc" stroke="#ec7a08"/>
+  <text x="427" y="353" font-size="12" font-weight="600" fill="#8f4700" text-anchor="middle">5</text>
+  <rect x="452" y="337" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="471" y="353" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">6</text>
+  <circle cx="536" cy="349" r="5" fill="#c9190b"/>
+  <text x="550" y="353" font-size="12" fill="#151515">Ends, sent to the queue twice</text>
+  <rect x="16" y="372" width="808" height="34" rx="6" fill="#ffffff" stroke="#e0e0e0"/>
+  <text x="32" y="394" font-size="12" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">+ stopOnException</text>
+  <rect x="232" y="377" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="251" y="393" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">1</text>
+  <rect x="276" y="377" width="38" height="24" rx="5" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="295" y="393" font-size="12" font-weight="600" fill="#1e4f18" text-anchor="middle">2</text>
+  <rect x="320" y="377" width="38" height="24" rx="5" fill="#fdf0dc" stroke="#ec7a08"/>
+  <text x="339" y="393" font-size="12" font-weight="600" fill="#8f4700" text-anchor="middle">3</text>
+  <rect x="364" y="377" width="38" height="24" rx="5" fill="#f5f6f7" stroke="#c7c7c7" stroke-dasharray="3 3"/>
+  <text x="383" y="393" font-size="12" font-weight="600" fill="#a0a3a6" text-anchor="middle">4</text>
+  <rect x="408" y="377" width="38" height="24" rx="5" fill="#f5f6f7" stroke="#c7c7c7" stroke-dasharray="3 3"/>
+  <text x="427" y="393" font-size="12" font-weight="600" fill="#a0a3a6" text-anchor="middle">5</text>
+  <rect x="452" y="377" width="38" height="24" rx="5" fill="#f5f6f7" stroke="#c7c7c7" stroke-dasharray="3 3"/>
+  <text x="471" y="393" font-size="12" font-weight="600" fill="#a0a3a6" text-anchor="middle">6</text>
+  <circle cx="536" cy="389" r="5" fill="#c9190b"/>
+  <text x="550" y="393" font-size="12" fill="#151515">Ends, sent to the queue once</text>
+  <rect x="32" y="426" width="18" height="14" rx="3" fill="#e9f7e6" stroke="#3e8635"/>
+  <text x="57" y="437" font-size="11" fill="#6a6e73">processed</text>
+  <rect x="130" y="426" width="18" height="14" rx="3" fill="#fce3e3" stroke="#c9190b"/>
+  <text x="155" y="437" font-size="11" fill="#6a6e73">failed</text>
+  <rect x="213" y="426" width="18" height="14" rx="3" fill="#fdf0dc" stroke="#ec7a08"/>
+  <text x="238" y="437" font-size="11" fill="#6a6e73">failed, and sent to the dead letter queue</text>
+  <rect x="471" y="426" width="18" height="14" rx="3" fill="#f5f6f7" stroke="#c7c7c7" stroke-dasharray="3 3"/>
+  <text x="496" y="437" font-size="11" fill="#6a6e73">not processed</text>
+  <text x="32" y="456" font-size="11" fill="#6a6e73">With shareUnitOfWork, the dead letter queue gets the whole message and not the part.</text>
+</svg>

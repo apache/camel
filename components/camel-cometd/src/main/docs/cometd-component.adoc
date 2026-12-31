@@ -98,7 +98,7 @@ http://cometd.org/documentation/howtos/authentication[documented here]
 [summary="SSL/TLS for cometds endpoints, configured with the JSSE Configuration Utility",summary-hash=e3b0c442]
 === Setting up SSL for Cometd Component
 
-[summary="sslContextParameters on the CometdComponent: KeyStoreParameters, KeyManagersParameters, TrustManagersParameters in Java and Spring XML",summary-hash=0aab60fc]
+[summary="sslContextParameters on the CometdComponent: KeyStoreParameters, KeyManagersParameters, TrustManagersParameters in Java and XML",summary-hash=4fa1eae0]
 ==== Using the JSSE Configuration Utility
 
 The Cometd component supports SSL/TLS configuration
@@ -137,30 +137,26 @@ CometdComponent commetdComponent = getContext().getComponent("cometds", CometdCo
 commetdComponent.setSslContextParameters(scp);
 ----
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-  <camel:sslContextParameters
-      id="sslContextParameters">
-    <camel:keyManagers
-        keyPassword="keyPassword">
-      <camel:keyStore
-          resource="/users/home/server/keystore.jks"
-          password="keystorePassword"/>
-    </camel:keyManagers>
-    <camel:trustManagers>
-      <camel:keyStore
-          resource="/users/home/server/keystore.jks"
-          password="keystorePassword"/>
-    </camel:trustManagers>
-  </camel:sslContextParameters>
- 
-  <bean id="cometd" class="org.apache.camel.component.cometd.CometdComponent">
-    <property name="sslContextParameters" ref="sslContextParameters"/>
+<camel>
+  <bean name="cometds" type="org.apache.camel.component.cometd.CometdComponent">
+    <properties>
+      <property key="sslContextParameters" value="#bean:sslContextParameters"/>
+    </properties>
   </bean>
 
-  <to uri="cometds://127.0.0.1:443/service/test?baseResource=file:./target/test-classes/webapp&amp;timeout=240000&amp;interval=0&amp;maxInterval=30000&amp;multiFrameInterval=1500&amp;jsonCommented=true&amp;logLevel=2"/>...
+  <sslContextParameters id="sslContextParameters"
+                        keyStore="/users/home/server/keystore.jks" keystorePassword="keystorePassword"
+                        trustStore="/users/home/server/keystore.jks" trustStorePassword="keystorePassword"/>
+
+  <route>
+    <from uri="direct:start"/>
+    <to uri="cometds://127.0.0.1:443/service/test?baseResource=file:./target/test-classes/webapp&amp;timeout=240000&amp;interval=0&amp;maxInterval=30000&amp;multiFrameInterval=1500&amp;jsonCommented=true&amp;logLevel=2"/>
+  </route>
+</camel>
 ----
 
 ====

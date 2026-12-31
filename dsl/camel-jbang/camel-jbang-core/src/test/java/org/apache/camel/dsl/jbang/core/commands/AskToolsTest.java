@@ -160,6 +160,13 @@ class AskToolsTest {
                 .contains("rejected").contains("record messages of route orders to files");
         assertThat(asked).singleElement().extracting(ToolConfirms.Call::target).isEqualTo("recordings/orders");
 
+        // the user knows when the files get the secrets
+        assertThat(asked.get(0).reason()).doesNotContain("not hidden");
+        asked.clear();
+        tools.executeTool("record_messages", new JsonObject(Map.of("routeId", "orders", "mask", false)));
+        assertThat(asked).singleElement().extracting(ToolConfirms.Call::reason).asString()
+                .contains("Authorization", "not hidden");
+
         // the messages of another folder may be anything
         asked.clear();
         assertThat(tools.executeTool("replay_messages",

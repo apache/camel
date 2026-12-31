@@ -256,6 +256,16 @@ public final class CatalogSamples {
             = Map.of("interceptFrom", "intercept", "interceptSendToEndpoint", "intercept");
 
     /**
+     * The patterns of the book that have no page of their own, to the page that describes them and has their examples.
+     */
+    static final Map<String, String> PATTERNS_ON_PAGE_OF = Map.of(
+            "eventMessage", "requestReply",
+            "channelAdapter", "messagingConcepts", "eventDrivenConsumer", "messagingConcepts",
+            "messageBus", "messagingConcepts", "messageChannel", "messagingConcepts",
+            "messageEndpoint", "messagingConcepts", "messagingBridge", "messagingConcepts",
+            "contentEnricher", "enrich", "messageRouter", "choice");
+
+    /**
      * The EIPs whose own page has no example: their samples are the examples on the pages of what they belong to that
      * write them, the first of each page first (CAMEL-25774). loadBalance is on the pages of its policies, the circuit
      * breaker settings on the pages of Resilience4j and Fault Tolerance, and the resequencer settings on its page.
@@ -284,6 +294,10 @@ public final class CatalogSamples {
             }
             List<Map<String, String>> all = interleave(perPage);
             return all.isEmpty() ? Found.NONE : new Found(all, false);
+        }
+        String patternPage = PATTERNS_ON_PAGE_OF.get(key);
+        if (patternPage != null) {
+            return eipSamples(catalog, patternPage);
         }
         String host = SAMPLES_ON_PAGE_OF.get(key);
         if (host != null) {
@@ -694,7 +708,7 @@ public final class CatalogSamples {
         }
         List<Map<String, String>> list = fromCatalog(catalog, "eip", key).samples();
         if (list.isEmpty()) {
-            list = samples().getOrDefault(key, List.of());
+            list = samples().getOrDefault(PATTERNS_ON_PAGE_OF.getOrDefault(key, key), List.of());
         }
         if (partOf != null) {
             answer.put("note", given + " is a part of " + partOf + "; " + (shows(list, given)
@@ -1034,6 +1048,12 @@ public final class CatalogSamples {
         }
         // an EIP whose examples are on the pages of what it belongs to (CAMEL-25774)
         for (String k : SAMPLES_IN_PAGES_OF.keySet()) {
+            if (k.equalsIgnoreCase(n)) {
+                return k;
+            }
+        }
+        // a pattern of the book that is described on the page of another one
+        for (String k : PATTERNS_ON_PAGE_OF.keySet()) {
             if (k.equalsIgnoreCase(n)) {
                 return k;
             }

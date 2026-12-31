@@ -986,7 +986,7 @@ public class MyBodyAppender {
 }
 ----
 
-[summary="aggregationStrategyMethodAllowNull and AggregationStrategies.beanAllowNull call the bean on a null body; pollEnrich example; Java, XML, YAML",summary-hash=24ee581f]
+[summary="aggregationStrategyMethodAllowNull and AggregationStrategies.beanAllowNull call the bean on a null body; pollEnrich example; Java, XML, YAML",summary-hash=490a0a27]
 === Aggregating when no data
 
 When using bean as `AggregationStrategy`, then the method is
@@ -1067,14 +1067,14 @@ public class MyBodyAppender {
 }
 ----
 
-In the example above we use the xref:content-enricher.adoc[Content Enricher]
+In the example above we use the xref:enrich-eip.adoc[Content Enricher]
 EIP using `pollEnrich`. The `newExchange` will be `null` in the
 situation we could not get any data from the "seda:foo" endpoint, and
 a timeout was hit after 1 second.
 
 So if we need to do special merge logic, we would need to set `setAllowNullNewExchange=true`.
 If we didn't do this, then on timeout the append method would normally not be
-invoked, meaning the xref:content-enricher.adoc[Content Enricher] did
+invoked, meaning the xref:enrich-eip.adoc[Content Enricher] did
 not merge/change the message.
 
 The same works with the aggregate EIP, as shown below:

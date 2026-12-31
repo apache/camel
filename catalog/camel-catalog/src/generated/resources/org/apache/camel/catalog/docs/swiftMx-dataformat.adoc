@@ -12,24 +12,23 @@ The SWIFT MX data format is used to encode and decode SWIFT MX messages. The dat
 
 include::partial$dataformat-facts.adoc[]
 
-[summary="The table of options; a swiftMx data format with writeInJson in Spring XML used by reference, or inline marshal swiftMx, in Java, XML and YAML",summary-hash=55491319]
+[summary="The table of options; a swiftMx data format with writeInJson in XML used by reference, or inline marshal swiftMx, in Java, XML and YAML",summary-hash=88eba95c]
 == Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
-In Spring DSL, you configure the data format using this tag:
+In XML, define a data format with its options once in `dataFormats`:
 
-._XML-only: Spring XML data format configuration_
+._XML-only: a data format to use in several routes_
 [source,xml]
 ----
-<camelContext>
-    <dataFormats>
-        <swiftMx id="swiftInJson" writeInJson="true"/>
-    </dataFormats>
-    ...
-</camelContext>
+<camel>
+  <dataFormats>
+    <swiftMx id="swiftInJson" writeInJson="true"/>
+  </dataFormats>
+</camel>
 ----
 
 Then you can use it later by its reference:

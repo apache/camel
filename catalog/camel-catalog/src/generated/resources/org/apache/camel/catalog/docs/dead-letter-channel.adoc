@@ -13,7 +13,7 @@ The Dead Letter Channel is an xref:manual::error-handler.adoc[Error Handler]
 that implements the principles from the Dead Letter Channel EIP.
 From the illustration above, we can see the pattern is that if a message cannot be processed or fails during sending, it should be moved to a dead letter queue.
 The dead letter queue is based on a Camel
-xref:message-endpoint.adoc[Endpoint], allowing you to use any of the many Camel components, such as a file system, database, or a log.
+xref:messaging-concepts.adoc#_message_endpoint[Endpoint], allowing you to use any of the many Camel components, such as a file system, database, or a log.
 
 The Dead Letter Channel is similar to the default error handler, but with the following differences:
 
@@ -400,7 +400,7 @@ body object in place, for example by calling a setter on a POJO or adding to a `
 the change too. Set a new body instead of changing it in place, or keep a copy of it in an exchange property.
 
 
-[summary="onRedelivery processor runs before each redelivery attempt to alter the message; onRedeliveryRef in XML and YAML; onRedeliver on onException",summary-hash=c28da859]
+[summary="onRedelivery processor runs before each redelivery attempt to alter the message; onRedeliveryRef in XML and YAML; onRedeliver on onException",summary-hash=f7542809]
 === Calling a processor before redelivery using OnRedelivery
 
 When the Dead Letter Channel is doing redelivery, it's possible to configure a xref:manual::processor.adoc[Processor]
@@ -456,7 +456,7 @@ YAML::
 
 TIP: Camel also supports xref:manual::exception-clause.adoc[onException] to use `onRedeliver`.
 This means you can do special on redelivery for different exceptions, as opposed to `onRedelivery` set on
-Dead Letter Channel (or xref:manual::defaulterrorhandler.adoc[Default Error Handler]) can be viewed as global scoped.
+Dead Letter Channel (or xref:manual::error-handler.adoc#_defaulterrorhandler[Default Error Handler]) can be viewed as global scoped.
 
 
 [summary="onPrepareFailure processor prepares the exchange, e.g. a FailedBecause header; onPrepareFailureRef; if it throws, deadLetterHandleNewException",summary-hash=d07a09d0]

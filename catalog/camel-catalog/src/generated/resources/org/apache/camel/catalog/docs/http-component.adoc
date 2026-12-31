@@ -486,34 +486,26 @@ The option, `throwExceptionOnFailure`, can be set to `false` to prevent
 the `HttpOperationFailedException` from being thrown for failed response
 codes. This allows you to get any response from the remote server.
 
-[summary="Retry-After makes HttpClient wait and retry, appearing to hang; automaticRetriesDisabled=true to fail at once",summary-hash=ab282a2a]
-=== Handling HTTP 429 Too Many Requests
+[[_handling_http_429_too_many_requests]]
+[summary="HttpClient sends a request again once after 429 or 503, also a POST, after one second or the time of Retry-After; automaticRetriesDisabled=true",summary-hash=72206276]
+=== Requests that are sent again on 429 and 503
 
-When a server responds with HTTP 429 (Too Many Requests) and includes a
-`Retry-After` header, the underlying Apache HttpClient 5 will automatically
-wait for the specified duration before retrying the request. If the server
-returns a long retry delay (for example, `Retry-After: 3600` for one hour),
-the HTTP component will appear to hang for that duration.
+When a server answers with 429 (Too Many Requests) or 503 (Service Unavailable), the Apache HttpClient that Camel uses sends the request
+again, once. The route only sees the second answer.
 
-To avoid this, you can disable automatic retries on the component:
+* This is done for every method, also for a `POST`. If the server had already done the work before it answered with 503, the work is done twice.
+* The second request is sent after one second. If the answer has the header `Retry-After`, it is sent after that time. With `Retry-After: 3600`,
+the route seems to hang for one hour.
 
-._Java-only: programmatic `HttpComponent` configuration_
-[source,java]
+To get the first answer, and leave the retry to the xref:manual::error-handler.adoc[error handler] of the route, set `automaticRetriesDisabled`
+to `true`. This is an option of the component, not of the endpoint:
+
+[source,properties]
 ----
-HttpComponent httpComponent = context.getComponent("https", HttpComponent.class);
-httpComponent.setAutomaticRetriesDisabled(true);
-----
-
-Or as a URI option on the endpoint:
-
-[source,text]
-----
-https://myhost/mypath?automaticRetriesDisabled=true
+camel.component.https.automatic-retries-disabled = true
 ----
 
-With automatic retries disabled, a 429 response is treated as an error and
-a `HttpOperationFailedException` is thrown immediately (unless
-`throwExceptionOnFailure=false`).
+The answers 429 and 503 then fail at once with an `HttpOperationFailedException`, unless `throwExceptionOnFailure=false` is set.
 
 [summary="What HttpOperationFailedException holds: status code, status line, redirect location and response body",summary-hash=a3ee90f4]
 === Exceptions
@@ -884,7 +876,7 @@ Camel connects to the proxy with plain HTTP (`proxyAuthScheme=http`, the default
 `https` endpoint made Camel connect to the proxy with TLS, which fails on a plain HTTP proxy:
 set `proxyAuthScheme=http` on those versions.
 
-[summary="Deprecated http.proxyHost and http.proxyPort global options of the CamelContext, http.proxyScheme, and their precedence",summary-hash=a885b3d1]
+[summary="Deprecated http.proxyHost and http.proxyPort global options of the CamelContext, http.proxyScheme, and their precedence",summary-hash=45cb4b17]
 ==== Using proxy settings outside of URI
 
 *Deprecated*
@@ -898,19 +890,6 @@ only from the CamelContext or URI. +
 ----
 context.getGlobalOptions().put("http.proxyHost", "172.168.18.9");
 context.getGlobalOptions().put("http.proxyPort", "8080");
-----
-
-Spring XML
-
-._XML-only: Spring XML global options configuration (deprecated)_
-[source,xml]
-----
-<camelContext>
-    <globalOptions>
-        <globalOption key="http.proxyHost" value="172.168.18.9"/>
-        <globalOption key="http.proxyPort" value="8080"/>
-    </globalOptions>
-</camelContext>
 ----
 
 Camel uses these global options only when `useSystemProperties` is `false`, the default. The JVM system properties,
@@ -1387,7 +1366,7 @@ If you need more control over the HTTP producer, you should use the
 `HttpComponent` where you can set various classes to give you custom
 behavior.
 
-[summary="sslContextParameters in Java and Spring XML, HttpClientConfigurer, custom HttpContext, per-endpoint SSL, camel.ssl global",summary-hash=508d4d79]
+[summary="sslContextParameters in Java and XML, HttpClientConfigurer, custom HttpContext, per-endpoint SSL, camel.ssl global",summary-hash=8fdebd27]
 ==== Setting up SSL for HTTP Client
 
 [[HTTP-UsingtheJSSEConfigurationUtility]]
@@ -1423,22 +1402,20 @@ httpComponent.setSslContextParameters(scp);
 
 [[HTTP-SpringDSLbasedconfigurationofendpoint]]
 
-Spring DSL based configuration of endpoint
+XML DSL based configuration of endpoint
 
-._XML-only: Spring XML SSL context parameters and endpoint reference_
+._XML-only: SSL context parameters and endpoint reference_
 [source,xml]
 ----
-  <camel:sslContextParameters
-      id="sslContextParameters">
-    <camel:keyManagers
-        keyPassword="keyPassword">
-      <camel:keyStore
-          resource="file:/users/home/server/keystore.jks"
-          password="keystorePassword"/>
-    </camel:keyManagers>
-  </camel:sslContextParameters>
+<camel>
+  <sslContextParameters id="sslContextParameters"
+                        keyStore="file:/users/home/server/keystore.jks" keystorePassword="keystorePassword"/>
 
-  <to uri="https://127.0.0.1/mail/?sslContextParameters=#sslContextParameters"/>
+  <route>
+    <from uri="direct:mail"/>
+    <to uri="https://127.0.0.1/mail/?sslContextParameters=#sslContextParameters"/>
+  </route>
+</camel>
 ----
 
 [[HTTP-ConfiguringApacheHTTPClientDirectly]]
@@ -1467,17 +1444,19 @@ HttpComponent httpComponent = getContext().getComponent("http", HttpComponent.cl
 httpComponent.setHttpClientConfigurer(new MyHttpClientConfigurer());
 ----
 
-If you are doing this using the Spring DSL, you can specify your
-`HttpClientConfigurer` using the URI. For example:
+You can also specify your `HttpClientConfigurer` as a bean in the URI. For example:
 
-._XML-only: Spring bean and endpoint reference for `HttpClientConfigurer`_
+._XML-only: bean and endpoint reference for `HttpClientConfigurer`_
 [source,xml]
 ----
-<bean id="myHttpClientConfigurer"
- class="my.https.HttpClientConfigurer">
-</bean>
+<camel>
+  <bean name="myHttpClientConfigurer" type="my.https.HttpClientConfigurer"/>
 
-<to uri="https://myhostname.com:443/myURL?httpClientConfigurer=#myHttpClientConfigurer"/>
+  <route>
+    <from uri="direct:start"/>
+    <to uri="https://myhostname.com:443/myURL?httpClientConfigurer=#myHttpClientConfigurer"/>
+  </route>
+</camel>
 ----
 
 [[HTTP-UsingHTTPStoauthenticategotchas]]

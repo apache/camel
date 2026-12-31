@@ -6,62 +6,18 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-Camel supports the
-http://www.enterpriseintegrationpatterns.com/DataEnricher.html[Content
-Enricher] from the xref:enterprise-integration-patterns.adoc[EIP
-patterns].
+The Enrich EIP asks another system for data, and adds the answer to the message. For example, the message is an order, and the stock service says how
+many there are. It is the https://www.enterpriseintegrationpatterns.com/patterns/messaging/DataEnricher.html[Content Enricher] from the
+xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 image::eip/DataEnricher.gif["An enricher receives a basic message, gets the missing data from a resource, and sends on the enriched message"]
 
-In Camel the Content Enricher can be done in several ways:
+[[_keeping_the_message_the_reply_in_a_variable]]
+[summary="The answer of the stock service goes into a variable with variableReceive, and the order stays the body; reply headers as header:stock.name; Java, XML and YAML",summary-hash=380b4ea2]
+== [[_content_enrichment_using_enrich_eip]]Example
 
-* Using xref:enrich-eip.adoc[Enrich] EIP or xref:pollEnrich-eip.adoc[Poll Enrich] EIP
-* Using a xref:message-translator.adoc[Message Translator]
-* Using a xref:manual::processor.adoc[Processor] with the enrichment programmed in Java
-* Using a xref:bean-eip.adoc[Bean] EIP with the enrichment programmed in Java
-
-The most natural Camel approach is using xref:enrich-eip.adoc[Enrich] EIP,
-which comes as two kinds:
-
-* xref:enrich-eip.adoc[Enrich] EIP: This is the most common content enricher that uses a `Producer` to obtain the data.
-It is usually used for xref:requestReply-eip.adoc[Request Reply] messaging,
-for instance, to invoke an external web service.
-
-* xref:pollEnrich-eip.adoc[Poll Enrich] EIP: Uses a xref:polling-consumer.adoc[Polling
-Consumer] to obtain the additional data. It is usually used for
-xref:event-message.adoc[Event Message] messaging, for instance, to read a
-file or download one using xref:ROOT:ftp-component.adoc[FTP].
-
-NOTE: This page documents the Enrich EIP.
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="The table of exchange properties of the Enrich EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
-[summary="Enrich sends to a resource endpoint with a Producer; subsections on variableReceive, aggregation strategies and dynamic uris",summary-hash=b537dd22]
-== Content enrichment using Enrich EIP
-
-Enrich EIP is the most common content enricher that uses a `Producer` to obtain the data.
-
-The content enricher (`enrich`) retrieves additional data from a _resource endpoint_
-to enrich an incoming message (contained in the _original exchange_).
-
-[summary="variableReceive keeps the body and headers and stores the reply; reply headers as header:var.name variables; variableSend; Java, XML, YAML",summary-hash=fa167009]
-=== Keeping the message: the reply in a variable
-
-By default, the reply of the resource endpoint becomes the message, as with `to`: the reply body replaces the body.
-To keep the message as it is, set `variableReceive`: the reply body is stored in that variable, and the message body
-and headers stay unchanged. This is the simplest way to enrich, with no aggregation strategy to write.
-
-For example, the body is an order that is sent to the stock service with request-reply, and the order stays the body,
-so it can be sent on after the stock service has answered:
+The order goes to the stock service, and the route waits for the answer. `variableReceive` puts the answer into the xref:manual::variables.adoc[variable]
+`stock`. The body is still the order:
 
 [tabs]
 ====
@@ -70,9 +26,9 @@ Java::
 [source,java]
 ----
 from("jms:queue:orders")
-  .enrich().constant("jms:queue:stock").variableReceive("stock")
-  .log("Stock service answered for ${header.orderId}: ${variable.stock}")
-  .to("jms:queue:reserved");
+    .enrich().constant("jms:queue:stock").variableReceive("stock")
+    .log("Stock service answered for ${header.orderId}: ${variable.stock}")
+    .to("jms:queue:reserved");
 ----
 
 XML::
@@ -109,101 +65,52 @@ YAML::
 ----
 ====
 
-The headers of the reply are stored as variables too, using the pattern `header:<variable>.<headerName>`, for example
-`header:stock.JMSCorrelationID`. To send something other than the message body to the resource endpoint,
-set `variableSend` to the name of a variable that holds the request body; the message body is then not sent at all.
+The headers of the answer are variables too, such as `header:stock.JMSCorrelationID`.
 
-`variableReceive` works the same with `to` when it uses request-reply (`exchangePattern: InOut`) and with
-xref:pollEnrich-eip.adoc[Poll Enrich]. See xref:manual::variables.adoc[Variables] for more about `variableSend`
-and `variableReceive`. When an aggregation strategy is set as well, the result of the strategy is stored in the
-variable.
+To send something else than the body, put it in a variable, and give its name as `variableSend`.
 
-[summary="AggregationStrategy.aggregate(original, resource) merging bodies with a colon; enrich from http with aggregationStrategy; Java, XML, YAML",summary-hash=414a27f5]
-=== Merging the reply with an aggregation strategy
+[summary="Enrich for request and reply, Poll and Poll Enrich to fetch a message, To when no merge is needed",summary-hash=83dd83e0]
+== Which One to Use
 
-An `AggregationStrategy` is used to combine the original exchange and the _resource exchange_. The first parameter of the `AggregationStrategy.aggregate(Exchange, Exchange)` method corresponds to the original exchange, the second parameter the resource exchange.
+[cols="1,3",options="header"]
+|===
+| Use | When
 
-Here's an example for implementing an `AggregationStrategy`, which merges the two data
-as a `String` with colon separator:
+| Enrich
+| You ask another system and it answers, such as a web service, a database or another route
 
+| xref:poll-eip.adoc[Poll]
+| You fetch one message from a place, such as a file or a queue, and it replaces the body
+
+| xref:pollEnrich-eip.adoc[Poll Enrich]
+| The same, but you want to merge the message with the one that you have
+
+| xref:to-eip.adoc[To]
+| You ask another system, and the answer replaces the body, or goes into a variable
+|===
+
+To add a value that is in the message already, use xref:setBody-eip.adoc[Set Body] or xref:setHeader-eip.adoc[Set Header]. See also
+xref:message-translator.adoc[Message Translator].
+
+[[_using_out_of_the_box_aggregation_strategies]]
+[summary="aggregationStrategy with a bean that gets both bodies, or an AggregationStrategy class with both exchanges; Java, XML and YAML",summary-hash=92ec98cd]
+== [[_merging_the_reply_with_an_aggregation_strategy]]Merge the Answer with the Message
+
+To make a new body from the message and the answer, write a method that takes both bodies:
+
+._Java-only: the bean_
 [source,java]
 ----
-public class ExampleAggregationStrategy implements AggregationStrategy {
+@BindToRegistry("merger")
+public class Merger {
 
-    public Exchange aggregate(Exchange original, Exchange resource) {
-        // this is just an example, for real-world use-cases the
-        // aggregation strategy would be specific to the use-case
-
-        if (resource == null) {
-            return original;
-        }
-        Object oldBody = original.getIn().getBody();
-        Object newBody = resource.getIn().getBody();
-        original.getIn().setBody(oldBody + ":" + newBody);
-        return original;
+    public String merge(String original, String resource) {
+        return original + ":" + resource;
     }
-
 }
 ----
 
-In the example Camel will call the http endpoint to collect some data, that will then
-be merged with the original message using the `AggregationStrategy`:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-AggregationStrategy aggregationStrategy = ...
-
-from("direct:start")
-  .enrich("http:remoteserver/foo", aggregationStrategy)
-  .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-  <route>
-    <from uri="direct:start"/>
-    <enrich aggregationStrategy="myStrategy">
-      <constant>http:remoteserver/foo</constant>
-    </enrich>
-    <to uri="mock:result"/>
-  </route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - enrich:
-            expression:
-              constant:
-                expression: http:remoteserver/foo
-            aggregationStrategy: "#myStrategy"
-        - to:
-            uri: mock:result
-- beans:
-    - name: myStrategy
-      type: com.foo.ExampleAggregationStrategy
-----
-====
-
-[summary="Without an aggregationStrategy the reply replaces the body, the same as to; Java, XML, YAML examples of both",summary-hash=eb10a5cd]
-=== Aggregation Strategy is optional
-
-The aggregation strategy is optional.
-If not provided, then Camel will just use the result exchange as the result: the reply replaces the message body.
-To keep the message, store the reply in a variable with `variableReceive`, as shown above.
-
-The following example:
+Give the name of the bean as `aggregationStrategy`:
 
 [tabs]
 ====
@@ -212,8 +119,8 @@ Java::
 [source,java]
 ----
 from("direct:start")
-  .enrich("http:remoteserver/foo")
-  .to("direct:result");
+    .enrich().constant("http:stock.acme.com/count").aggregationStrategy("merger")
+    .to("mock:result");
 ----
 
 XML::
@@ -221,11 +128,11 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:start"/>
-    <enrich>
-        <constant>http:remoteserver/foo</constant>
-    </enrich>
-    <to uri="mock:result"/>
+  <from uri="direct:start"/>
+  <enrich aggregationStrategy="merger">
+    <constant>http:stock.acme.com/count</constant>
+  </enrich>
+  <to uri="mock:result"/>
 </route>
 ----
 
@@ -238,15 +145,47 @@ YAML::
       uri: direct:start
       steps:
         - enrich:
+            aggregationStrategy: merger
             expression:
               constant:
-                expression: http:remoteserver/foo
+                expression: http:stock.acme.com/count
         - to:
             uri: mock:result
 ----
 ====
 
-Would be the same as using `to`:
+When you need the headers too, implement `AggregationStrategy`. The first exchange is your message, and the second one is the answer:
+
+._Java-only: an AggregationStrategy_
+[source,java]
+----
+@BindToRegistry("merger")
+public class Merger implements AggregationStrategy {
+
+    @Override
+    public Exchange aggregate(Exchange original, Exchange resource) {
+        String count = resource.getMessage().getBody(String.class);
+        original.getMessage().setHeader("stock", count);
+        return original;
+    }
+}
+----
+
+NOTE: Enrich only calls the `aggregate` method. A strategy that sets the body in `onCompletion`, such as `AggregationStrategies.string(":")`, does not
+change the message.
+
+[[_aggregation_strategy_is_optional]]
+[summary="Without variableReceive and aggregationStrategy the answer replaces the body, the same as to",summary-hash=dfc4a4da]
+== Without a Variable or a Strategy
+
+Then the answer replaces the body, and Enrich does the same as xref:to-eip.adoc[To]. Use To in that case, it is easier to read.
+
+[[_using_dynamic_uris]]
+[summary="The URI is an expression, such as a Simple expression with the header orderId; safe use, allowedSchemes, cacheSize; Java, XML and YAML",summary-hash=50873253]
+== An Endpoint That Depends on the Message
+
+The endpoint is an xref:manual::expression.adoc[expression]. With xref:languages:simple-language.adoc[Simple], the URI can have values of the message
+in it:
 
 [tabs]
 ====
@@ -255,50 +194,8 @@ Java::
 [source,java]
 ----
 from("direct:start")
-  .to("http:remoteserver/foo")
-  .to("direct:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <to uri="http:remoteserver/foo"/>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: http:remoteserver/foo
-        - to:
-            uri: mock:result
-----
-====
-
-[summary="enrich and pollEnrich with a simple expression using the orderId header in the http uri; cacheSize; Java, XML, YAML",summary-hash=3c44aa68]
-=== Using dynamic uris
-
-Both `enrich` and `pollEnrich` supports using dynamic uris computed based on information from the current Exchange. For example, to enrich from a HTTP endpoint where the header with key orderId is used as part of the content-path of the HTTP url:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-  .enrich().simple("http:myserver/${header.orderId}/order")
-  .to("direct:result");
+    .enrich().simple("http:shop.acme.com/orders/${header.orderId}")
+    .to("direct:result");
 ----
 
 XML::
@@ -308,7 +205,7 @@ XML::
 <route>
   <from uri="direct:start"/>
   <enrich>
-    <simple>http:myserver/${header.orderId}/order</simple>
+    <simple>http:shop.acme.com/orders/${header.orderId}</simple>
   </enrich>
   <to uri="direct:result"/>
 </route>
@@ -325,42 +222,96 @@ YAML::
         - enrich:
             expression:
               simple:
-                expression: "http:myserver/${header.orderId}/order"
+                expression: "http:shop.acme.com/orders/${header.orderId}"
+        - to:
+            uri: direct:result
+----
+====
+
+This works as with xref:toD-eip.adoc[To D]. Read there how to xref:toD-eip.adoc#_restricting_the_allowed_component_schemes[keep control of the URI], and about
+xref:toD-eip.adoc#_avoid_creating_endless_dynamic_endpoints_that_take_up_resources[many different URIs].
+
+[summary="An error of the resource goes to the error handler of the route; aggregateOnException calls the strategy with the failed exchange so the route can go on",summary-hash=4a212904]
+== When the Other System Fails
+
+The message does not go to the next step, and the xref:manual::error-handler.adoc[error handler] of the route handles the error, as with any endpoint.
+
+Sometimes the route can go on without the data. With `aggregateOnException=true`, Camel calls the strategy also after an error. The second exchange then
+has the exception:
+
+._Java-only: go on without the data_
+[source,java]
+----
+@BindToRegistry("optionalStock")
+public class OptionalStock implements AggregationStrategy {
+
+    @Override
+    public Exchange aggregate(Exchange original, Exchange resource) {
+        if (resource.isFailed()) {
+            original.getMessage().setHeader("stock", "unknown");
+        } else {
+            String count = resource.getMessage().getBody(String.class);
+            original.getMessage().setHeader("stock", count);
+        }
+        return original;
+    }
+}
+----
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .enrich().constant("http:stock.acme.com/count")
+        .aggregationStrategy("optionalStock").aggregateOnException(true)
+    .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <enrich aggregationStrategy="optionalStock" aggregateOnException="true">
+    <constant>http:stock.acme.com/count</constant>
+  </enrich>
+  <to uri="mock:result"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - enrich:
+            aggregationStrategy: optionalStock
+            aggregateOnException: true
+            expression:
+              constant:
+                expression: http:stock.acme.com/count
         - to:
             uri: mock:result
 ----
 ====
 
-TIP: See the `cacheSize` option for more details on _how much cache_ to use depending on how many or few unique endpoints are used.
+[summary="The table of options of the Enrich EIP",summary-hash=a2c40cd3]
+== Options
 
-[summary="AggregationStrategies builder, AggregationStrategies.bean with a POJO merge method; enrich calls aggregate only, not onCompletion",summary-hash=af8664ef]
-=== Using out-of-the-box Aggregation Strategies
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
 
-The `org.apache.camel.builder.AggregationStrategies` is a builder that can
-be used for creating commonly used aggregation strategies without having to create a class.
+[summary="The table of exchange properties of the Enrich EIP",summary-hash=e0b1924e]
+== Exchange properties
 
-For example, the `ExampleAggregationStrategy` from previously can be built from a method of a POJO,
-which gets the body of the original exchange and the body of the resource exchange:
-
-[source,java]
-----
-public class MyMerger {
-
-    public String merge(String original, String resource) {
-        return original + ":" + resource;
-    }
-}
-
-AggregationStrategy agg = AggregationStrategies.bean(MyMerger.class, "merge");
-----
-
-NOTE: Enrich calls only the `aggregate` method of the strategy, not `onCompletion`. A strategy that sets the message body
-in `onCompletion`, such as `AggregationStrategies.string(":")`, therefore leaves the body unchanged.
-
-There are many other possibilities with the `AggregationStrategies` builder, and for
-more details see the https://www.javadoc.io/doc/org.apache.camel/camel-core-model/latest/org/apache/camel/builder/AggregationStrategies.html[AggregationStrategies javadoc].
-
-[summary="Link to the Poll Enrich EIP page",summary-hash=e7525236]
-== See More
-
-See xref:pollEnrich-eip.adoc[Poll Enrich] EIP
+// eip exchangeProperties: START
+include::partial$eip-exchangeProperties.adoc[]
+// eip exchangeProperties: END

@@ -6,42 +6,16 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The
-http://www.enterpriseintegrationpatterns.com/DynamicRouter.html[Dynamic
-Router] from the xref:enterprise-integration-patterns.adoc[EIP patterns]
-allows you to route messages while avoiding the dependency of the router
-on all possible destinations while maintaining its efficiency.
+A Dynamic Router sends a message from one endpoint to the next, and asks after each one: where to now? It is the
+https://www.enterpriseintegrationpatterns.com/patterns/messaging/DynamicRouter.html[Dynamic Router] from the
+xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 image::eip/DynamicRouter.gif["A dynamic router sends each message to one of the output channels A, B and C, by the rules in its rule base; the receivers change the rules over a control channel"]
 
-[summary="The table of options of the Dynamic Router EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="The table of exchange properties set by the Dynamic Router EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
-[summary="Like the Routing Slip but the slip is evaluated on-the-fly after each step; Exchange.SLIP_ENDPOINT holds the current slip",summary-hash=4194304a]
-== Dynamic Router
-
-The Dynamic Router is similar to the xref:routingSlip-eip.adoc[Routing Slip] EIP,
-but with the slip evaluated dynamically _on-the-fly_. The xref:routingSlip-eip.adoc[Routing Slip]
-on the other hand evaluates the slip only once in the beginning.
-
-The Dynamic Router sets the exchange property (`Exchange.SLIP_ENDPOINT`)
-with the current slip. This allows you to know how far we have processed in the overall slip.
-
-[summary="dynamicRouter with a bean method in Java, XML and YAML; the slip bean returns endpoints per call and must return null to end",summary-hash=de92152f]
+[summary="A bean that returns the next endpoint from the previous one and the message, and null at the end; Java, XML and YAML",summary-hash=926fceaf]
 == Example
 
-You can use the `dynamicRouter` as shown below:
+Every order is checked first. A big order then needs an approval, and all others are done:
 
 [tabs]
 ====
@@ -50,8 +24,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    // use a bean as the dynamic router
-    .dynamicRouter(method(MySlipBean.class, "slip"));
+    .dynamicRouter(method(OrderRouter.class, "next"));
 ----
 
 XML::
@@ -62,7 +35,7 @@ XML::
     <from uri="direct:start"/>
     <dynamicRouter>
         <!-- use a method call on a bean as dynamic router -->
-        <method beanType="com.foo.MySlipBean" method="slip"/>
+        <method beanType="com.acme.OrderRouter" method="next"/>
     </dynamicRouter>
 </route>
 ----
@@ -78,98 +51,68 @@ YAML::
         - dynamicRouter:
             expression:
               method:
-                beanType: com.foo.MySlipBean
-                method: slip
+                beanType: com.acme.OrderRouter
+                method: next
 ----
 ====
 
-Which will call a xref:languages:bean-language.adoc[Bean Method] to compute the slip
-_on-the-fly_. The bean could be implemented as follows:
+The method of the xref:languages:bean-language.adoc[bean] returns the next endpoint, or `null` when there is no other one:
 
+._Java-only: the bean_
 [source,java]
 ----
-/**
- * Use this method to compute dynamic where we should route next.
- *
- * @param body the message body
- * @return endpoints to go, or <tt>null</tt> to indicate the end
- */
-public String slip(String body) {
-    bodies.add(body);
-    invoked++;
- 
-    if (invoked == 1) {
-        return "mock:a";
-    } else if (invoked == 2) {
-        return "mock:b,mock:c";
-    } else if (invoked == 3) {
-        return "direct:foo";
-    } else if (invoked == 4) {
-        return "mock:result";
+public class OrderRouter {
+
+    public String next(
+            @ExchangeProperty(Exchange.SLIP_ENDPOINT) String previous,
+            @Header("amount") int amount) {
+
+        if (previous == null) {
+            return "direct:check";
+        }
+        if (previous.endsWith("check") && amount > 1000) {
+            return "direct:approve";
+        }
+        return null;
     }
- 
-    // no more so return null
-    return null;
 }
 ----
 
-WARNING: *Beware*
-You must ensure the expression used for the `dynamicRouter` such as a
-bean, will return `null` to indicate the end. Otherwise, the
-`dynamicRouter` will keep repeating endlessly.
+Camel calls the method before the first endpoint, and again after each one. The exchange property `CamelSlipEndpoint`
+(`Exchange.SLIP_ENDPOINT`) has the endpoint that the message comes from, and is empty the first time. The method can
+return several endpoints with a comma between them.
 
-[summary="Keep the slip state in exchange properties via @ExchangeProperties for thread safety, not in bean fields or headers",summary-hash=480652f5]
-=== Thread safety beans
+WARNING: The method must return `null` at some time. Otherwise, the message goes round and round, and never stops.
 
-Mind that this example is only for show and tell. The current
-implementation is not thread safe. You would have to store the state on
-the `Exchange`, to ensure thread safety, as shown
-below:
+[[_thread_safety_beans]]
+[summary="Keep the state of the router in the exchange properties or a variable, not in a field of the bean, which all messages share",summary-hash=3a5a8476]
+=== Remembering More Than the Last Endpoint
 
+All messages use the same bean, also at the same time. So do not count or remember anything in a field of it. Keep it in the
+properties of the exchange:
+
+._Java-only: a router with its own state_
 [source,java]
 ----
-/**
- * Use this method to compute dynamic where we should route next.
- *
- * @param body the message body
- * @param properties the exchange properties where we can store state between invocations
- * @return endpoints to go, or <tt>null</tt> to indicate the end
- */
-public String slip(String body, @ExchangeProperties Map<String, Object> properties) {
-    bodies.add(body);
- 
-    // get the state from the exchange properties and keep track how many times
-    // we have been invoked
-    int invoked = 0;
-    Object current = properties.get("invoked");
-    if (current != null) {
-        invoked = Integer.parseInt(current.toString());
-    }
-    invoked++;
-    // and store the state back on the properties
-    properties.put("invoked", invoked);
- 
-    if (invoked == 1) {
-        return "mock:a";
-    } else if (invoked == 2) {
-        return "mock:b,mock:c";
-    } else if (invoked == 3) {
-        return "direct:foo";
-    } else if (invoked == 4) {
-        return "mock:result";
-    }
- 
-    // no more so return null
-    return null;
+public String next(@ExchangeProperties Map<String, Object> properties) {
+    int round = (int) properties.getOrDefault("round", 0) + 1;
+    properties.put("round", round);
+
+    return switch (round) {
+        case 1 -> "mock:a";
+        case 2 -> "mock:b,mock:c";
+        case 3 -> "mock:result";
+        default -> null;
+    };
 }
 ----
 
-You could also store state as message headers, but they are not
-guaranteed to be preserved during routing, whereas properties on the
-Exchange are.
+WARNING: Never take the endpoints from a header or body that somebody else can set, such as a client of an HTTP service: they
+could send the message to any endpoint, for example to a file or a server of their choice. Let the route compute them, and only
+from values that you know.
 
 [summary="A failing step stops the router; redelivery with errorHandler or onException retries only that step; doTry steps skip the error handler",summary-hash=160ba0e4]
-=== When a step fails
+== When a step fails
 
 When a step fails with an exception, the Dynamic Router stops.
 The expression is not called again for the next step, and the exception is handled by the error handler
@@ -183,6 +126,35 @@ Inside a xref:doTry-eip.adoc[doTry] block, the steps are not wrapped in the erro
 so a failing step is not redelivered and the exception goes to the `doCatch`.
 
 A step that is a route of its own, such as `direct:foo`, can also have its own error handling.
+
+[[_dynamic_router]]
+[summary="Table: Choice, To D, Recipient List, Routing Slip and Dynamic Router, when to use each",summary-hash=8b811e42]
+== Which One Do I Need?
+
+[cols="2,3,2",options="header"]
+|===
+| Use | When | The route decides
+
+| xref:choice-eip.adoc[Choice]
+| The route has all the ways in it, and one of them is for this message
+| Once
+
+| xref:toD-eip.adoc[To D]
+| The address of one endpoint depends on the message
+| Once
+
+| xref:recipientList-eip.adoc[Recipient List]
+| Many endpoints get a copy of the same message
+| Once
+
+| xref:routingSlip-eip.adoc[Routing Slip]
+| The message goes through many endpoints, one after the other
+| Once, at the start
+
+| xref:dynamicRouter-eip.adoc[Dynamic Router]
+| The same, but the next endpoint depends on the result of the last one
+| After each endpoint
+|===
 
 [summary="@DynamicRouter with @Consume on a bean method returning the next endpoint URIs (comma-separated) or null; Bean Parameter Binding",summary-hash=4e969814]
 == @DynamicRouter annotation
@@ -211,3 +183,17 @@ public class MyDynamicRouter {
 
 The parameters on the `route` method is bound to information from the Exchange using
 xref:manual::bean-binding.adoc[Bean Parameter Binding].
+
+[summary="The table of options of the Dynamic Router EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
+
+[summary="The table of exchange properties set by the Dynamic Router EIP",summary-hash=e0b1924e]
+== Exchange properties
+
+// eip exchangeProperties: START
+include::partial$eip-exchangeProperties.adoc[]
+// eip exchangeProperties: END

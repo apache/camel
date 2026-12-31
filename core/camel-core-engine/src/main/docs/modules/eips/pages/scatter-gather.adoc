@@ -17,7 +17,7 @@ after the Scatter-Gather is complete.
 - one-way mode, where the response message is being routed asynchronous separately from
 the incoming message thread.
 
-[summary="Request/reply uses only the Recipient List with built-in aggregation; one-way combines Recipient List and Aggregate EIPs, Event Message style",summary-hash=2596d040]
+[summary="Request/reply uses only the Recipient List with built-in aggregation; one-way combines Recipient List and Aggregate EIPs, Event Message style",summary-hash=05494999]
 == Request/Reply vs. One-Way messaging modes
 
 In Camel, the request/reply mode is done by using only the xref:recipientList-eip.adoc[Recipient List]
@@ -29,7 +29,7 @@ This allows for xref:requestReply-eip.adoc[Request Reply] messaging style.
 
 The one-way mode refers to the fact that the response message is not tied to the incoming message (which will continue).
 And the response message (when its ready) will continue being routed independently of the incoming message.
-This only allows for xref:event-message.adoc[Event Message] messaging style.
+This only allows for xref:requestReply-eip.adoc#_event_message[Event Message] messaging style.
 
 In the one-way mode, then you combine the xref:recipientList-eip.adoc[Recipient List] and xref:aggregate-eip.adoc[Aggregate] EIPs
 together as the Scatter-Gather EIP solution.

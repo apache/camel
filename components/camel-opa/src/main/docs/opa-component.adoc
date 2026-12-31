@@ -231,7 +231,7 @@ conversion applies at depth.
 The component's own `+CamelOpa*+` decision headers are never sent back to OPA, so a policy cannot be shown a
 verdict that an inbound message claimed for itself.
 
-[summary="inputExpression=#bean builds the whole policy input in REST and WASM modes; never take identity from the body; per-element in batch; Java, XML, YAML",summary-hash=17fcf24e]
+[summary="inputExpression=#bean builds the whole policy input in REST and WASM modes; never take identity from the body; per-element in batch; Java, XML, YAML",summary-hash=2377c292]
 === Custom input expressions
 
 Set `+inputExpression=#domainInput+` to evaluate a configured Camel `Expression` bean that produces the complete
@@ -266,15 +266,15 @@ XML::
 +
 [source,xml]
 ----
-<!-- a small Expression class of the application, with the evaluate(Exchange) method of the Java tab -->
-<bean id="domainInput" class="com.example.orders.DomainInputExpression"/>
+<camel>
+  <!-- a small Expression class of the application, with the evaluate(Exchange) method of the Java tab -->
+  <bean name="domainInput" type="com.example.orders.DomainInputExpression"/>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:orders"/>
-        <to uri="opa:authz/orders/allow?inputExpression=#domainInput"/>
-    </route>
-</camelContext>
+  <route>
+    <from uri="direct:orders"/>
+    <to uri="opa:authz/orders/allow?inputExpression=#domainInput"/>
+  </route>
+</camel>
 ----
 
 YAML::

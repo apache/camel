@@ -1,0 +1,682 @@
+= Splitting Big Messages
+:description: Splitting big messages with the Split EIP: streaming mode, big XML files, groups of lines, and watermarks to go on where the last run stopped.
+:tabs-sync-option:
+
+This page is about messages that are too big to have in memory at once, such as a file with a million lines.
+The xref:split-eip.adoc[Split] page has the basics.
+
+[summary="Which language or option to use to split a big message: tokenize with streaming, group or xml, xtokenize, a bean with an Iterator, a watermark",summary-hash=61d3387d]
+== Which One Do I Need?
+
+[cols="2,3",options="header"]
+|===
+| The message is | Use
+
+| A text file with many lines | `tokenize` with `streaming`, see <<_using_streaming_mode>>
+| Many lines, and the receiver takes them in groups | `tokenize` with its `group` option, see <<_splitting_files_by_grouping_n_lines_together>>
+| A big XML file with simple elements | `tokenize` with `xml`, see <<_streaming_big_xml_payloads_using_tokenize_language>>
+| A big XML file with namespaces or nested elements | `xtokenize`, see <<_streaming_big_xml_payloads_using_xml_tokenize_language>>
+| Something else, that Java code can read piece by piece | A bean that returns an `Iterator`, see <<_using_streaming_mode>>
+| A list that grows, where each run takes only the new items | A watermark, see <<_watermark_tracking>>
+|===
+
+[summary="Default mode keeps all parts in memory and knows the split size; streaming mode iterates on demand without a known size",summary-hash=776cbd98]
+== Splitting modes
+
+The Split EIP operates in two modes when splitting:
+
+- _default mode_:  The message is split into sub messages, which allows to know the total split size. However, this causes all sub messages to be kept temporary in-memory.
+- _streaming mode_:  The message is split on-demand. This uses an iterator to keep track of the splitting index, but avoids loading all sub messages into memory. However, the total size cannot be known ahead of time.
+
+[summary="streaming with tokenize, or a custom bean splitter method returning a List or Iterator; returning a List of Message replaces headers, CamelFileName",summary-hash=5fcde1b0]
+== Using streaming mode
+
+You can split in streaming mode as shown:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:streaming")
+  .split(body().tokenize(",")).streaming()
+    .to("activemq:my.parts");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:streaming"/>
+    <split streaming="true">
+        <tokenize token=","/>
+        <to uri="activemq:my.parts"/>
+    </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:streaming
+      steps:
+        - split:
+            streaming: true
+            expression:
+              tokenize:
+                token: ","
+            steps:
+              - to:
+                  uri: activemq:my.parts
+----
+====
+
+You can also supply a custom xref:components:languages:bean-language.adoc[Bean]
+to perform the splitting in streaming mode like this:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:streaming")
+  .split(method(new MyCustomSplitter(), "splitMe")).streaming()
+    .to("activemq:my.parts");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:streaming"/>
+    <split streaming="true">
+        <method ref="#class:com.foo.MyCustomSplitter" method="splitMe"/>
+        <to uri="activemq:my.parts"/>
+    </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:streaming
+      steps:
+        - split:
+            streaming: true
+            expression:
+              method:
+                ref: "#class:com.foo.MyCustomSplitter"
+                method: splitMe
+            steps:
+              - to:
+                  uri: activemq:my.parts
+----
+====
+
+Then the custom bean could, for example, be implemented as follows:
+
+[source,java]
+----
+public class MyCustomSplitter {
+
+    public List splitMe(Exchange exchange) {
+        Object body = exchange.getMessage().getBody();
+
+        List answer = new ArrayList();
+        // split the message body how you like
+        return answer;
+    }
+}
+----
+
+The bean should just return something that the splitter can work with when splitting, such as a `List` or `Iterator` etc.
+
+TIP: The bean method `splitMe` uses `Exchange` as parameter, however, Camel supports
+xref:manual:ROOT:bean-binding.adoc[Bean Parameter Binding], which allows using other parameters types instead.
+
+The bean can also return a `List` of `Message` objects, to give each split message headers of its own.
+A returned `Message` replaces the whole message of the split exchange, headers and attachments included.
+So the split message has only the headers set on the returned `Message`, and not the headers of the input message.
+Copy the headers you still need, such as `CamelFileName`:
+
+[source,java]
+----
+public class MyCustomSplitter {
+
+    public List<Message> splitMe(Exchange exchange) {
+        String fileName = exchange.getMessage().getHeader(Exchange.FILE_NAME, String.class);
+        List<Message> answer = new ArrayList<>();
+        for (String line : exchange.getMessage().getBody(String.class).split("\n")) {
+            Message message = new DefaultMessage(exchange.getContext());
+            message.setHeader(Exchange.FILE_NAME, fileName);
+            message.setHeader("lineLength", line.length());
+            message.setBody(line);
+            answer.add(message);
+        }
+        return answer;
+    }
+}
+----
+
+[summary="Streaming takes the next element after the previous part is done; hasNext and next returning null; CamelSplitComplete false, no CamelSplitSize",summary-hash=5b32f740]
+=== Reading one element at a time
+
+In streaming mode (without parallel processing and without `group`), the Splitter takes the next element from the
+iterator only when the previous split message is done, also when it completes asynchronously.
+So an element can be a stream, such as a part of a multipart message read from one input stream, that the route
+consumes before the next element is read.
+
+Such an iterator often cannot tell whether there is a next element without reading it.
+The Splitter calls `hasNext()` right after `next()`, before it routes the element, so `hasNext()` must not wait
+for the element to be consumed: it can answer `true`, and `next()` returns `null` when it finds that there are no more
+elements, with `hasNext()` answering `false` from then on.
+The Splitter skips the `null` element and completes; a `null` element while `hasNext()` still answers `true` is skipped
+too, and the split goes on.
+
+As the end of such an iterator is not known when the last element is routed, the Splitter sets `CamelSplitComplete`
+to `false` on all the split messages, and does not set `CamelSplitSize` on any of them.
+To do something after the last element, use the steps after the Split, or the `onCompletion` method of the
+`AggregationStrategy`.
+In the default (non-streaming) mode, the Splitter reads all the elements before it routes the first one (dropping
+the `null` element), so the size is known and the last split message is complete.
+
+[summary="XPath and Saxon load the whole XML into memory; stream big XML with the Tokenize or XML Tokenize language",summary-hash=aa32f73b]
+== Streaming big XML payloads
+
+The xref:components:languages:xpath-language.adoc[XPath] language, also with Saxon, loads the whole XML document into memory.
+So it is not the right one for a big file. These two languages read the document as a stream:
+
+- xref:components:languages:tokenize-language.adoc[Tokenize] looks for the start and the end tag in the text
+- xref:components:languages:xtokenize-language.adoc[XML Tokenize] reads the document with an XML parser, and so knows about namespaces and nested elements
+
+[summary="tokenizeXML with start and end tags in streaming mode, xml=true, inheritNamespaceTagName (also *) for namespaces; StAX component alternative",summary-hash=9e4068cc]
+== Streaming big XML payloads using Tokenize language
+
+The first tokenizer uses the same principle as in the text tokenizer to scan the XML payload and extract a sequence of tokens.
+If you have a big XML payload, from a file source, and want to split it in streaming mode, then you can use the
+xref:components:languages:tokenize-language.adoc[Tokenize] language with start/end tokens to do this with low memory footprint.
+
+[NOTE]
+====
+*StAX component*
+
+The Camel StAX component can also be used to split big XML files in a streaming mode.
+See more details at xref:components::stax-component.adoc[StAX].
+====
+
+For example, you may have an XML payload structured as follows:
+
+[source,xml]
+----
+<orders>
+  <order>
+    <!-- order stuff here -->
+  </order>
+  <order>
+    <!-- order stuff here -->
+  </order>
+...
+  <order>
+    <!-- order stuff here -->
+  </order>
+</orders>
+----
+
+Now to split this big file using xref:components:languages:xpath-language.adoc[XPath]
+would cause the entire content to be loaded into memory. So instead, we can use the
+xref:components:languages:tokenize-language.adoc[Tokenize] language to do this as follows:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+  .split().tokenizeXML("order").streaming()
+     .to("activemq:queue:order");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox"/>
+  <split streaming="true">
+    <tokenize token="order" xml="true"/>
+    <to uri="activemq:queue:order"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - split:
+            streaming: true
+            expression:
+              tokenize:
+                token: order
+                xml: true
+            steps:
+              - to:
+                  uri: activemq:queue:order
+----
+====
+
+This will split the file using the tag name of the child nodes (more precisely speaking, the local name of the element without its namespace prefix if any),
+which mean it will grab the content between the `<order>` and `</order>` tags (incl. the tags).
+
+So for example, a split message would be structured as follows:
+
+[source,xml]
+----
+<order>
+  <!-- order stuff here -->
+</order>
+----
+
+If you want to inherit namespaces from a root/parent tag, then you can do this as well by providing the name of the root/parent tag:
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+from("file:inbox")
+  .split().tokenizeXML("order", "orders").streaming()
+     .to("activemq:queue:order");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox"/>
+  <split streaming="true">
+    <tokenize token="order" inheritNamespaceTagName="orders" xml="true"/>
+    <to uri="activemq:queue:order"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - split:
+            streaming: true
+            expression:
+              tokenize:
+                token: order
+                inheritNamespaceTagName: orders
+                xml: true
+            steps:
+              - to:
+                  uri: activemq:queue:order
+----
+====
+
+You can set `inheritNamespaceTagName` property to `*` to include the preceding context in each token (i.e., generating each token enclosed in its ancestor elements). It is noted that each token must share the same ancestor elements in this case.
+The above tokenizer works well on simple structures but has some inherent limitations in handling more complex XML structures.
+
+[summary="xtokenize with a StAX parser, namespaces and path notation; extraction modes i, w, u, t; needs a StAX reader such as Woodstox",summary-hash=57bc71ac]
+== Streaming big XML payloads using XML Tokenize language
+
+The second tokenizer (xref:components:languages:xtokenize-language.adoc[XML Tokenize]) uses a StAX parser
+to overcome these limitations. This tokenizer recognizes XML namespaces and also handles simple and complex XML
+structures more naturally and efficiently.
+
+To split with XML namespaces on a tag with a local namespace such as `{urn:shop}order`, we can write:
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+var ns = new org.apache.camel.support.builder.Namespaces("ns1", "urn:shop");
+
+from("file:inbox")
+  .split().xtokenize("//ns1:order", 'i', ns).streaming()
+    .to("activemq:queue:order");
+----
+
+XML::
++
+[source,xml]
+----
+<route xmlns:ns1="urn:shop">
+    <from uri="file:inbox"/>
+    <split streaming="true">
+        <xtokenize>//ns1:order</xtokenize>
+        <to uri="activemq:queue:order"/>
+    </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - split:
+            streaming: true
+            expression:
+              xtokenize:
+                expression: //ns1:order
+                namespace:
+                  - key: ns1
+                    value: urn:shop
+            steps:
+              - to:
+                  uri: activemq:queue:order
+----
+====
+
+Two arguments control the behavior of the tokenizer:
+
+. The first argument specifies the element using a path notation This path notation uses a subset of xpath with wildcard support.
+. The second argument represents the extraction mode.
+
+The available extraction modes are:
+
+[width="100%",cols="3,6",options="header"]
+|===
+| Mode | Description
+| i | injecting the contextual namespace bindings into the extracted token (default)
+| w | wrapping the extracted token in its ancestor context
+| u | unwrapping the extracted token to its child content
+| t | extracting the text content of the specified element
+|===
+
+Having an input XML:
+
+[source,xml]
+----
+<m:orders xmlns:m="urn:shop" xmlns:cat="urn:shop:catalog">
+  <m:order><id>123</id><date>2014-02-25</date>...</m:order>
+...
+</m:orders>
+----
+
+Each mode will result in the following tokens:
+
+[width="100%",cols="3,6",options="header"]
+|===
+| Mode | Description
+| i | <m:order xmlns:m="urn:shop" xmlns:cat="urn:shop:catalog"><id>123</id><date>2014-02-25</date>...</m:order>
+| w | <m:orders xmlns:m="urn:shop" xmlns:cat="urn:shop:catalog">
+
+  <m:order><id>123</id><date>2014-02-25</date>...</m:order>
+
+</m:orders>
+| u | <id>123</id><date>2014-02-25</date>...
+| t | 1232014-02-25...
+|===
+
+In XML, the namespace is declared on the root element, or on the route itself:
+
+._XML-only: the namespace of an XML tokenizer_
+[source,xml]
+----
+<route xmlns:ns1="urn:shop">
+  <from uri="file:inbox"/>
+  <split streaming="true">
+    <xtokenize>//ns1:order</xtokenize>
+    <to uri="activemq:queue:order"/>
+  </split>
+</route>
+----
+
+or setting the extraction mode explicitly as
+
+[source,xml]
+----
+<xtokenize mode="i">//ns1:order</xtokenize>
+----
+
+Note that this StAX based tokenizer uses StAX Location API and requires a StAX Reader implementation (such as Woodstox)
+that correctly returns the offset position pointing to the beginning of each event triggering segment (the offset position
+of `<` at each start and end element event). If you use a StAX Reader which does not implement that API correctly,
+it results in invalid XML snippets after the split.
+
+For example, the snippet could be wrongly terminated:
+
+[source,xml]
+----
+<Start>...<</Start> .... <Start>...</</Start>
+----
+
+[summary="tokenize with group=1000 to split big files into chunks of N lines in streaming mode; the output is always a String",summary-hash=523bdf52]
+== Splitting files by grouping N lines together
+
+The xref:components:languages:tokenize-language.adoc[Tokenize] language
+can be used for grouping N parts together, for example, to split big files into chunks of 1000 lines.
+
+Doing this is easy as the following example shows:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+  .split().tokenize("\n", 1000).streaming()
+     .to("activemq:queue:order");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox"/>
+  <split streaming="true">
+    <tokenize token="\n" group="1000"/>
+    <to uri="activemq:queue:order"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - split:
+            streaming: true
+            expression:
+              tokenize:
+                token: "\n"
+                group: "1000"
+            steps:
+              - to:
+                  uri: activemq:queue:order
+----
+====
+
+The `group` value must be a positive number dictating how many elements to combine in a group.
+Each part will be combined using the token.
+
+In the example above, the message being sent to the activemq order queue, will contain 1000 lines,
+and each line separated by the token (which is a new line token).
+
+The output when using the group option is always a `java.lang.String` type.
+
+[summary="Watermarks with the ResumeStrategy SPI to skip already processed items on repeated runs, in memory or backed by Kafka",summary-hash=65561263]
+== Watermark tracking
+
+The Splitter supports watermark tracking for incremental processing scenarios using Camel's
+`ResumeStrategy` SPI. A watermark records how far processing has progressed, so subsequent
+runs can skip already-processed items.
+
+This is useful when processing a data source repeatedly (e.g., polling a database or file)
+where you want to resume from where the last run left off. You can use any `ResumeStrategy`
+implementation for persistence — from a simple in-memory strategy for testing to a Kafka-backed
+strategy for production use.
+
+[summary="resumeStrategy with a watermarkKey stores the last processed split index and skips those items on the next run",summary-hash=8fbf241c]
+=== Index-based watermark
+
+The simplest form uses the split index as the watermark. On each run, items up to and including
+the stored watermark index are skipped. After successful processing, the watermark is updated
+to the last processed index.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+ResumeStrategy strategy = ... // any ResumeStrategy implementation
+
+from("direct:start")
+    .split(body()).resumeStrategy(strategy, "myJob")
+        .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <split resumeStrategy="#myStrategy" watermarkKey="myJob">
+        <simple>${body}</simple>
+        <to uri="mock:result"/>
+    </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - split:
+            resumeStrategy: "#myStrategy"
+            watermarkKey: myJob
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - to:
+                  uri: mock:result
+----
+====
+
+On the first run with 5 items, all are processed and the watermark is stored as `"4"` (the last 0-based index).
+On the next run with the same 5 items, items 0 through 4 are skipped and nothing is processed.
+If the data source grows to 8 items, only items 5, 6, and 7 are processed.
+
+[summary="watermarkExpression stores a value of the last processed item; CamelSplitWatermark property; not updated on abort; sequential runs only",summary-hash=f93a3c18]
+=== Value-based watermark
+
+For more control, you can use a `watermarkExpression` to extract a watermark value from each processed item.
+The value from the last successfully processed item (by index order) is stored.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+ResumeStrategy strategy = ... // any ResumeStrategy implementation
+
+from("direct:start")
+    .split(body())
+        .resumeStrategy(strategy, "dateJob")
+        .watermarkExpression("${body}")
+        .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <split resumeStrategy="#myStrategy" watermarkKey="dateJob" watermarkExpression="${body}">
+        <simple>${body}</simple>
+        <to uri="mock:result"/>
+    </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - split:
+            resumeStrategy: "#myStrategy"
+            watermarkKey: dateJob
+            watermarkExpression: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - to:
+                  uri: mock:result
+----
+====
+
+With value-based watermarking, the previous watermark value is exposed as the exchange property
+`CamelSplitWatermark` before split processing begins. You can use this to filter items in your
+processing logic.
+
+NOTE: The `watermarkExpression` option uses the Simple language for expression evaluation.
+
+NOTE: The watermark is only updated when the split completes successfully. If the split is aborted
+(e.g., due to exceeding `maxFailedRecords`), the watermark is not updated, which allows the
+failed batch to be retried. The same applies when the `watermarkExpression` fails, or when the resume
+strategy fails to store the watermark: the split fails with that exception, and the items are processed again.
+
+IMPORTANT: Watermark tracking assumes sequential route invocations (e.g., batch jobs triggered by
+a `timer` or `scheduler`). If multiple exchanges hit the same route concurrently, they will read
+the same watermark and may process duplicate items. Use a single-consumer pattern for watermark-based routes.
+
+[summary="Links to the Split page, what happens when parts fail, and the file component",summary-hash=94ae04cc]
+== See Also
+
+* xref:split-eip.adoc[Split]
+* xref:split-errors.adoc[Splitting When Parts Fail]
+* xref:components::file-component.adoc[File] component

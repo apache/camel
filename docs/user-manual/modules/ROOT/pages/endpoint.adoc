@@ -1,6 +1,6 @@
 = Endpoints
 
-Camel supports the xref:components:eips:message-endpoint.adoc[Message Endpoint] pattern
+Camel supports the xref:next@components:eips:messaging-concepts.adoc#_message_endpoint[Message Endpoint] pattern
 using the https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html[Endpoint]
 interface.
 
@@ -596,7 +596,7 @@ YAML::
 ====
 
 
-[summary="Endpoint methods createProducer(), createConsumer() for an Event Driven Consumer, and createPollingConsumer() for a Polling Consumer",summary-hash=f93bb6fd]
+[summary="Endpoint methods createProducer(), createConsumer() for an Event Driven Consumer, and createPollingConsumer() for a Polling Consumer",summary-hash=5b39e48f]
 == Java Endpoint API
 
 You will almost never have the need for creating endpoints manually via Java API.
@@ -609,7 +609,7 @@ https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Pr
 for sending message exchanges to the endpoint.
 
 * https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html#createConsumer(org.apache.camel.Processor)[`createConsumer()`]
-implements the xref:components:eips:eventDrivenConsumer-eip.adoc[Event Driven Consumer]
+implements the xref:next@components:eips:messaging-concepts.adoc#_event_driven_consumer[Event Driven Consumer]
 pattern for consuming message exchanges from the endpoint via a
 https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Processor.html[Processor]
 when creating a

@@ -6,14 +6,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The SetVariables EIP is used for setting multiple xref:manual:ROOT:exchange.adoc[Exchange] variables at the same time.
-
-[summary="The table of options of the Set Variables EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
+Sets several xref:manual::variables.adoc[variables] in one step. For one variable, use xref:setVariable-eip.adoc[Set Variable].
 
 [summary="setVariables with several constant or Simple expressions, e.g. random(1,100), in Java, XML (nested setVariable) and YAML (variables list)",summary-hash=3ae4bbcf]
 == Using Set Variables
@@ -187,7 +180,7 @@ YAML::
 ----
 ====
 
-[summary="Java-only: pass a Map of name to Expression to setVariables; LinkedHashMap keeps the order, Map.of when order does not matter",summary-hash=0c1eae63]
+[summary="Java-only: pass a Map of name to Expression to setVariables; LinkedHashMap keeps the order, Map.of when order does not matter",summary-hash=165d6167]
 === Using a Map with Java DSL
 
 It's also possible to build a Map and pass it as the single argument to `setVariables().`
@@ -196,9 +189,9 @@ If the order in which the variables should be set is important, use a `LinkedHas
 ._Java-only: using a LinkedHashMap to set variables in order_
 [source,java]
 ----
-Map<String, Expression> variableMap = new java.util.LinkedHashMap<>();
-variableMap.put("foo", ConstantLanguage.constant("ABC"));
-variableMap.put("bar", ConstantLanguage.constant("XYZ"));
+Map<String, Expression> variableMap = new LinkedHashMap<>();
+variableMap.put("foo", constant("ABC"));
+variableMap.put("bar", constant("XYZ"));
 
 from("direct:startMap")
     .setVariables(variableMap)
@@ -214,3 +207,10 @@ from("direct:startMap")
     .setVariables(Map.of("foo", "ABC", "bar", "XYZ"))
     .to("direct:b");
 ----
+
+[summary="The table of options of the Set Variables EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

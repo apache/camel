@@ -69,6 +69,8 @@ final class MessageRecordings {
         private boolean stopped;
         private boolean closed;
         private boolean ended;
+        // the thread of the AI tool that records, or null
+        private Thread tool;
 
         Run(Request request) {
             this.request = request;
@@ -107,6 +109,9 @@ final class MessageRecordings {
         synchronized void close() {
             closed = true;
             notifyAll();
+            if (tool != null && !ended) {
+                tool.interrupt();
+            }
         }
 
         private synchronized void end() {
@@ -174,15 +179,46 @@ final class MessageRecordings {
         return answer;
     }
 
+    /** Whether messages were recorded, or are. */
+    boolean isUsed() {
+        return current != null;
+    }
+
     /** Records in the background, unless a recording runs. */
     void start(Request request) {
-        if (running() != null) {
+        Run run = begin(new Run(request));
+        if (run == null) {
             notifier.accept("A recording is running", true);
             return;
         }
-        Run run = new Run(request);
-        current = run;
         executor.execute(() -> execute(run));
+    }
+
+    /**
+     * A recording that an AI tool makes, on the thread of the caller, which ends it with {@link #end}.
+     *
+     * @return the recording, or null when another one runs
+     */
+    Run begin(Request request) {
+        Run run = new Run(request);
+        run.tool = Thread.currentThread();
+        return begin(run);
+    }
+
+    private synchronized Run begin(Run run) {
+        if (running() != null) {
+            return null;
+        }
+        current = run;
+        return run;
+    }
+
+    /** Ends a recording of an AI tool: with answers of the route it can be replayed. */
+    void end(Run run, int withReply) {
+        if (withReply > 0) {
+            recorded(run.request());
+        }
+        run.end();
     }
 
     /** Ends the recording that runs: what it has so far is kept. */

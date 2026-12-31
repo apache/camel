@@ -103,11 +103,10 @@ with their own key name, for instance, if there is an exchange property with the
 key name *foo* then it is added as *foo*.
 |=======================================================================
 
-[summary="Spring XML filter with a namespace prefix in the xquery, also Java and YAML; resultType attribute when using functions",summary-hash=a18bf46e]
+[summary="XML filter with a namespace prefix in the xquery, also Java and YAML; resultType attribute when using functions",summary-hash=0e5a9f0e]
 === Using XML configuration
 
-If you prefer to configure your routes in your Spring
-XML file, then you can use XPath expressions as follows
+A route that filters with a namespace:
 
 [tabs]
 ====
@@ -124,23 +123,13 @@ XML::
 +
 [source,xml]
 ----
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xmlns:foo="http://example.com/person"
-       xsi:schemaLocation="
-       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
-
-  <camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-    <route>
-      <from uri="activemq:MyQueue"/>
-      <filter>
-        <xquery>/foo:person[@name='James']</xquery>
-        <to uri="mqseries:SomeOtherQueue"/>
-      </filter>
-    </route>
-  </camelContext>
-</beans>
+<route xmlns:foo="http://example.com/person">
+  <from uri="activemq:MyQueue"/>
+  <filter>
+    <xquery>/foo:person[@name='James']</xquery>
+    <to uri="mqseries:SomeOtherQueue"/>
+  </filter>
+</route>
 ----
 
 YAML::
@@ -174,7 +163,7 @@ attribute:
 ----
 
 
-[summary="Transform a message with an xquery: endpoint naming a .xquery template on the classpath; Java, XML and YAML",summary-hash=ef64ced0]
+[summary="Transform a message with an xquery: endpoint naming a .xquery template on the classpath; Java, XML and YAML",summary-hash=1c9e89ff]
 === Using XQuery as an endpoint
 
 Sometimes an XQuery expression can be quite large; it can essentially be
@@ -200,13 +189,11 @@ XML::
 +
 [source,xml]
 ----
-<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-  <route>
-    <from uri="activemq:MyQueue"/>
-    <to uri="xquery:com/acme/someTransform.xquery"/>
-    <to uri="mqseries:SomeOtherQueue"/>
-  </route>
-</camelContext>
+<route>
+  <from uri="activemq:MyQueue"/>
+  <to uri="xquery:com/acme/someTransform.xquery"/>
+  <to uri="mqseries:SomeOtherQueue"/>
+</route>
 ----
 
 YAML::

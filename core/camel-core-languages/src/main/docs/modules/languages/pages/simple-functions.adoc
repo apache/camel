@@ -639,7 +639,7 @@ Assume message body is `[10, 20, 30]` (as `List<Integer>` or similar) then `${su
 You can also use the `sum` function to add or subtract numbers. For example if you want to add 2 to a number, you can do
 `${sum($\{body},2)}`, and likewise to subtract you use negative number, such as `${sum($\{body},-2)}`.
 
-[summary="env.key, sysenv.key, hash (SHA-256, SHA3-256), hostname, null, threadId, threadName, uuid kinds or custom UuidGenerator, load from classpath",summary-hash=4315327d]
+[summary="env.key, sysenv.key, hash (SHA-256, SHA3-256), hostname, null, threadId, threadName, uuid kinds or custom UuidGenerator, load from classpath",summary-hash=9b457564]
 === Other Functions
 
 Other kind of functions.
@@ -680,7 +680,7 @@ To use OS environment variables you can also use the `${sysenv.key}` function (a
 You can get the current thread id by the `$\{threadId}` function (returns a numeric id),
 and the name via `$\{threadName}` (returns the thread name such as `Camel (camel-1) thread #1 - direct://start`).
 
-And you can generate unique IDs with the xref:manual::uuidgenerator.adoc[Camel UUID Generator] by the `uuid` function.
+And you can generate unique IDs with the xref:manual::extending-camel.adoc#_uuid_generator[Camel UUID Generator] by the `uuid` function.
 The generator supports different kinds `default`, `classic`, `short`, `simple` and `random`, such as `${uuid(random)}`.
 For example `$\{uuid}` returns an id like `6E23F27996D9DC6-0000000000000000`, `${uuid(classic)}` one with the host name such as
 `ID-myhost-1798664778500-0-1`, `${uuid(short)}` one such as `20358-0000000000`, and `${uuid(random)}` a standard random UUID.
@@ -1387,7 +1387,7 @@ There is no `body` input: to use the message body, leave out the input, as in `$
 A function such as `${jsonpath(body, '$.id')}` does not read the body: the text `body, '$.id'` is
 then used as the expression, and it fails.
 
-[summary="attachmentContent, attachmentContentAsText, attachmentHeader, attachmentsKeys, attachments.size, setAttachment, clearAttachments",summary-hash=c0b7813d]
+[summary="attachmentContent, attachmentContentAsText, attachmentHeader, attachmentsKeys, attachments.size, setAttachment, clearAttachments",summary-hash=e8a44c52]
 === Attachment Functions
 
 From *Camel 4.10* onwards then Camel has built-in attachment functions making it easy to obtain
@@ -1412,7 +1412,7 @@ This requires having `camel-attachments` JAR on the classpath.
 |[[fn-clearattachments]]`clearAttachments` | `null` | Removes all existing attachments on the message.
 |====
 
-The attachment functions are only used with components that supports `javax.attachments` APIs
+The attachment functions are only used with components that support attachments (`camel-attachments`),
 such as `camel-cxf`, `camel-http`, `camel-mail`, `camel-platform-http`, `camel-spring-ws`, etc.
 
 NOTE: The _key_ is the attachment filename such as `mydata.xml` or an `int` to lookup by index (0 = first).

@@ -1,157 +1,55 @@
-= Stream caching
+= Stream Caching
+:description: Why a message body can be empty after it was read, how Camel keeps streams so that they can be read again, writing big ones to disk, and logging streams.
+:tabs-sync-option:
 
-While stream types (like `StreamSource`, `InputStream` and `Reader`) are commonly used in messaging for performance reasons, they also have an important drawback: they can only be read once. In order to be able to work with message content multiple times, the stream needs to be cached.
+A stream, such as the body of an HTTP response or a file, can only be read once. Stream caching keeps its content, so that each step of the
+route can read it from the start. It is on by default.
 
-Stream caching is enabled by default. You can turn it off on the `CamelContext` or on a single route.
+[summary="Three causes of an empty body: stream caching is off, the same step reads twice, or the file is gone after the exchange",summary-hash=8dadf887]
+== Why Is My Message Empty?
 
-Streams are cached in memory. However, for large stream messages, you can set `spoolEnabled=true`
-and then large message (over 128 KB) will be cached in a temporary file instead.
-Camel itself will handle deleting the temporary file once the cached stream is no longer necessary.
-The file is deleted when the exchange completes, so to use the body after that, convert it to an in-memory type, such as
-`String` or `byte[]`, before the exchange completes (with `convertBodyTo`, or `requestBody` with a result type), or raise
-`spoolThreshold` to keep it in memory. Converting to `InputStream` or `Reader` is not enough, as these still read from the file.
+When a body is empty although there was something in it, it was a stream that somebody has read before. These are the causes:
 
-TIP: For routes that move large payloads, such as big files, see xref:large-payloads.adoc[Large payloads].
-
-[summary="Streams such as InputStream read only once; when the body is still empty with caching on; the body becomes a StreamCache via the type converter",summary-hash=0d02edd3]
-== Why is my message empty?
-
-In Camel the message body can be of any types. Some types are safely
-readable multiple times, and therefore do not _suffer_ from becoming
-_empty_.
-
-So when you message body suddenly is empty, then that is often related
-to using a message type that is no re-readable; in other words, the
-message body can only be read once. On subsequent reads the body is now empty.
-This happens with types that are streaming based, such as `java.util.InputStream`, etc.
-
-A number of Camel components supports and use streaming types out of the
-box. For example the HTTP related components, CXF, etc.
-
-Camel comes with Stream Caching that caches the stream, so it can be re-readable.
-It is enabled by default, so a body can still be empty when:
-
-* stream caching is turned off on the route or on the `CamelContext`;
-* your own code reads the body twice within the same processor or bean (see <<Reading the body more than once in your own code>>).
-
-[IMPORTANT]
-====
-*StreamCache - Affecting the message payload*
-
-The `StreamCache` will affect your payload object as it will replace the `Stream` payload with a `org.apache.camel.StreamCache` object.
-This `StreamCache` is capable of being re-readable and thus possible to better be routed within Camel using redelivery
-or xref:components:eips:choice-eip.adoc[Content Based Router] or the likes.
-====
-
-In order to determine if a message payload requires caching, then Camel uses
-the xref:type-converter.adoc[Type Converter] functionality, to determine if
-the message payload type can be converted into an `org.apache.camel.StreamCache` instance.
-
-[IMPORTANT]
-====
-All the classes from the Camel release that implements `org.apache.camel.StreamCache` is NOT intended for end users
-to create as instances, but they are part of Camels stream-caching functionality.
-====
-
-[summary="Table of StreamCachingStrategy options: spoolEnabled, spoolThreshold 128 KB, spoolDirectory, spoolCipher, bufferSize, allowClasses and denyClasses",summary-hash=12177fe8]
-== Configuring Stream Caching
-
-Stream caching is configured using `org.apache.camel.spi.StreamCachingStrategy`.
-
-The strategy has the following options:
-
-[width="100%",cols="1m,1,4",options="header"]
+[cols="2,3",options="header"]
 |===
-| Option | Default | Description
-| allowClasses | | To filter stream caching of a given set of allowed/denied classes. By default, all classes that are `java.io.InputStream` is allowed. Multiple class names can be separated by comma.
-| anySpoolRules | false | Whether any or all ``SpoolRule``s must return `true` to determine if the stream should be spooled or not. This can be used as applying AND/OR binary logic to all the rules. By default it's AND based.
-| bufferSize | 16384 | Sets the buffer size to use when allocating in-memory buffers used for in-memory stream caches.
-| denyClasses | | To filter stream caching of a given set of allowed/denied classes. By default, all classes that are `java.io.InputStream` is allowed. Multiple class names can be separated by comma.
-| enabled | true | Whether stream caching is enabled
-| removeSpoolDirectoryWhenStopping | true | Whether to remove the spool directory when stopping xref:camelcontext.adoc[CamelContext].
-| spoolCipher | null | If set, the temporary files are encrypted using the specified cipher transformation (i.e., a valid stream or 8-bit cipher name such as "RC4", "AES/CTR/NoPadding". An empty name "" is treated as null).
-| spoolDirectory | ${java.io.tmpdir}/camel/camel-tmp-\#uuid# | Base directory where temporary files for spooled streams should be stored. This option supports naming patterns as documented below.
-| spoolEnabled | false | Whether spool to disk is enabled
-| spoolThreshold | 128 KB | Size in bytes when the stream should be spooled to disk instead of keeping in memory. Use a value of 0 or negative to disable it all together so streams is always kept in memory regardless of their size.
-| spoolUsedHeapMemoryLimit | Max | If `spoolUsedHeapMemoryThreshold` is in use, then whether the used heap memory upper limit is either Max or Committed.
-| spoolUsedHeapMemoryThreshold | 0 | A percentage (1 to 99) of current used heap memory to use as threshold for spooling streams to disk. The upper bound is the maximum heap by default, or the committed heap with `spoolUsedHeapMemoryLimit=Committed`. This can be used to spool to disk when running low on memory.
-| statisticsEnabled | false | Whether utilization statistics is enabled. By enabling this you can see these statistics for example with JMX.
+| Cause | What to do
+
+| Stream caching is off, for the route or for Camel. Then a predicate in a xref:components:eips:choice-eip.adoc[Choice] is enough: it reads the
+  body, and the next step gets nothing.
+| Turn it on again, or convert the body to a `String` or `byte[]` first, with xref:components:eips:convertBodyTo-eip.adoc[Convert Body To]
+
+| Your processor or bean reads the body twice. Camel goes back to the start of the stream between two steps, but not within a step.
+| Read it once and keep it in a Java variable, or see <<_reading_the_body_more_than_once_in_your_own_code>>
+
+| The body is read after the exchange is done, for example with `ProducerTemplate`, and was cached on disk: the file is gone then. This gives
+  a `NoSuchFileException`.
+| Ask for a `String` or a `byte[]`: `requestBody(uri, body, String.class)`
 |===
 
-[summary="Patterns for spoolDirectory: #uuid#, #camelId#, #name#, #counter#, OSGi #bundleId# on Karaf, env variables and system properties; examples",summary-hash=9f85b366]
-=== SpoolDirectory naming pattern
+[[_configuring_streamcachingstrategy_in_java]]
+[summary="camel.main.streamCachingEnabled for all routes, streamCache on one route; Java, XML and YAML",summary-hash=228f41cf]
+== Turn It On or Off
 
-The following patterns is supported:
-
-* `\#uuid#` = a random UUID
-* `\#camelId#` = the CamelContext id (e.g. the name)
-* `\#name#` = same as `\#camelId#`
-* `\#counter#` = an incrementing counter
-* `\#bundleId#` = the OSGi bundle id (only with Camel Karaf)
-* `\#symbolicName#` = the OSGi symbolic name (only with Camel Karaf)
-* `\#version#` = the OSGi bundle version (only with Camel Karaf)
-* `${env:key}` = the environment variable with the key
-* `$\{key}` = the JVM system property with the key
-
-A couple of examples:
-
-To store in the java temp directory with a sub directory using the `CamelContext` name:
-
-[source,java]
-----
-context.getStreamCachingStrategy().setSpoolDirectory("${java.io.tmpdir}/#name#/");
-----
-
-With Camel Karaf, to store in the `KARAF_HOME/tmp/bundleId` directory:
-
-[source,java]
-----
-context.getStreamCachingStrategy().setSpoolDirectory("${env:KARAF_HOME}/tmp/bundle#bundleId#");
-----
-
-[summary="Java setters setSpoolEnabled, setSpoolDirectory, setSpoolThreshold, setSpoolCipher; setStreamCaching(false); streamCache per route in Java, XML, YAML",summary-hash=95c7289d]
-== Configuring StreamCachingStrategy in Java
-
-You can configure the `StreamCachingStrategy` in Java as shown below:
-
-[source,java]
-----
-context.getStreamCachingStrategy().setSpoolEnabled(true);
-context.getStreamCachingStrategy().setSpoolDirectory("/tmp/cachedir");
-context.getStreamCachingStrategy().setSpoolThreshold(64 * 1024);
-context.getStreamCachingStrategy().setBufferSize(16 * 1024);
-// to encrypt the spooled files
-// context.getStreamCachingStrategy().setSpoolCipher("AES/CTR/NoPadding");
-----
-
-Stream caching is enabled by default. To turn it off on the `CamelContext`:
-
-[source,java]
-----
-context.setStreamCaching(false);
-----
-
-or on routes (here it is turned on for a single route, when it is off on the `CamelContext`):
+Without stream caching, Camel does not have to keep the content. This helps a route that only moves big messages from one place to another,
+and never looks into them. Turn it off for one route:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-from("file:inbox")
-  .streamCache(true)
-  .to("bean:foo");
+from("file:inbox").streamCache(false)
+    .to("ftp:server/outbox");
 ----
 
 XML::
 +
 [source,xml]
 ----
-<route streamCache="true">
+<route streamCache="false">
     <from uri="file:inbox"/>
-    <to uri="bean:foo"/>
+    <to uri="ftp:server/outbox"/>
 </route>
 ----
 
@@ -160,130 +58,188 @@ YAML::
 [source,yaml]
 ----
 - route:
-    streamCache: true
+    streamCache: false
     from:
       uri: file:inbox
       steps:
         - to:
-            uri: bean:foo
+            uri: ftp:server/outbox
 ----
 ====
 
-[summary="camel.main.streamCachingSpoolEnabled, SpoolDirectory, SpoolThreshold and BufferSize in application.properties; camel doc main --filter=stream",summary-hash=d72f585b]
-== Configuring Stream Caching using Application Properties
+For all routes, use `camel.main.streamCachingEnabled = false` in `application.properties`, or `camelContext.setStreamCaching(false)` in Java. See also
+xref:large-payloads.adoc[Large payloads].
 
-When using Spring Boot, Quarkus or Camel Standalone It's recommended to configure stream caching in the `application.properties` configuration file:
+[[_configuring_stream_caching_using_application_properties]]
+[summary="Write streams above 128 KB to temporary files with camel.main.streamCachingSpoolEnabled",summary-hash=fe90fc11]
+== Big Messages: Write Them to Disk
 
-.Application Properties
-[source,properties]
-----
-camel.main.streamCachingSpoolEnabled = true
-camel.main.streamCachingSpoolDirectory = /tmp/cachedir
-camel.main.streamCachingSpoolThreshold = 65536
-camel.main.streamCachingBufferSize = 16384
-----
-
-TIP: You can run Camel CLI: `camel doc main --filter=stream` from CLI to see all the options.
-
-
-[summary="Link to the stream caching section of the Spring XML page",summary-hash=f4c413bb]
-== Configuring StreamCachingStrategy in Spring XML
-
-See xref:spring-xml-extensions.adoc#_stream_caching[Spring XML].
-
-[summary="Spool when used heap passes a percentage; AND with spoolThreshold by default, OR with anySpoolRules=true; spoolThreshold=-1; spoolUsedHeapMemoryLimit",summary-hash=78e94abc]
-== Using spoolUsedHeapMemoryThreshold
-
-When `spoolEnabled` is `true`, stream caching spools only big payloads (128 KB or bigger) to disk. By default, `spoolEnabled` is `false` and nothing is spooled. You can also set the `spoolUsedHeapMemoryThreshold` option which is a percentage of used heap memory. This can be used to also spool to disk when running low on memory.
-
-For example with:
+Camel keeps the streams in memory. To write the big ones to temporary files instead, set in `application.properties`:
 
 [source,properties]
 ----
 camel.main.streamCachingSpoolEnabled = true
-camel.main.streamCachingSpoolDirectory = /tmp/cachedir
-camel.main.streamCachingSpoolUsedHeapMemoryThreshold = 70
 ----
 
-Then notice that as `spoolThreshold` is default enabled with 128 KB, then we have both thresholds in use (`spoolThreshold` and `spoolUsedHeapMemoryThreshold`). And in this example then we only spool to disk if payload is > 128 KB and that used heap memory is > 70%. The reason is that we have the option `anySpoolRules` as default `false`. That means both rules must be `true` (e.g. AND).
-
-If we want to spool to disk if either of the rules (e.g. OR), then we can do:
+Streams above 128 KB then go to a file. Camel deletes it when the exchange is done. These settings change it:
 
 [source,properties]
 ----
-camel.main.streamCachingSpoolEnabled = true
-camel.main.streamCachingSpoolDirectory = /tmp/cachedir
-camel.main.streamCachingSpoolUsedHeapMemoryThreshold = 70
-camel.main.streamCachingAnySpoolRules = true
+# only streams above this size, in bytes
+camel.main.streamCachingSpoolThreshold = 1048576
+
+# where the files are
+camel.main.streamCachingSpoolDirectory = /var/tmp/camel-streams
+
+# encrypt the files
+camel.main.streamCachingSpoolCipher = AES/CTR/NoPadding
 ----
 
+[[_using_spoolusedheapmemorythreshold]]
+[summary="spoolUsedHeapMemoryThreshold writes to disk when the heap is used more than a percentage; AND or OR with the size",summary-hash=965c865f]
+=== When Memory Is Short
 
-If we only want to spool to disk if we run low on memory then we can set:
+You can also let it depend on how much of the memory is used, in percent. By default, both must be true: the message is big, _and_ the memory is short.
 
-[source,properties]
-----
-camel.main.streamCachingSpoolEnabled = true
-camel.main.streamCachingSpoolDirectory = /tmp/cachedir
-camel.main.streamCachingSpoolThreshold = -1
-camel.main.streamCachingSpoolUsedHeapMemoryThreshold = 70
-----
+[cols="3,2",options="header"]
+|===
+| Settings, after `camel.main.` | Written to disk
 
-then we do not use the `spoolThreshold` rule, and only the heap memory based is in use.
+| `streamCachingSpoolUsedHeapMemoryThreshold = 70`
+| Streams above 128 KB, when more than 70% of the memory is used
 
-By default, the upper limit of the used heap memory is based on the maximum heap size. Though you can also configure to use the committed heap size as the upper limit, this is done using the `spoolUsedHeapMemoryLimit` option as shown below:
+| `streamCachingSpoolUsedHeapMemoryThreshold = 70` +
+  `streamCachingAnySpoolRules = true`
+| Streams above 128 KB, and all streams when more than 70% is used
 
-[source,properties]
-----
-camel.main.streamCachingSpoolEnabled = true
-camel.main.streamCachingSpoolDirectory = /tmp/cachedir
-camel.main.streamCachingSpoolUsedHeapMemoryThreshold = 70
-camel.main.streamCachingSpoolUsedHeapMemoryLimit = Committed
-----
+| `streamCachingSpoolUsedHeapMemoryThreshold = 70` +
+  `streamCachingSpoolThreshold = -1`
+| All streams when more than 70% is used, whatever their size
+|===
 
-[summary="Implement StreamCachingStrategy.SpoolRule shouldSpoolCache(length); addSpoolRule in Java or camel.main.streamCachingSpoolRules by bean id or #class:",summary-hash=2dc101cf]
-== Using custom SpoolRule implementations (advanced)
+The percentage is of the maximum heap. With `streamCachingSpoolUsedHeapMemoryLimit = Committed`, it is of what the JVM has reserved so far.
 
-You can implement your custom rules to determine if the stream should be spooled to disk. This can be done by implementing the interface `org.apache.camel.spi.StreamCachingStrategy.SpoolRule` which has a single method:
+[[_spooldirectory_naming_pattern]]
+[summary="Placeholders for the spool directory: #uuid#, #camelId#, #name#, #counter#, environment variables and system properties",summary-hash=2bc49738]
+=== The Folder
+
+The default is `+${java.io.tmpdir}/camel/camel-tmp-#uuid#+`. A name can have these parts:
+
+[cols="1,2",options="header"]
+|===
+| Part | Is replaced with
+
+| `+#uuid#+`
+| A random UUID
+
+| `+#camelId#+` or `+#name#+`
+| The name of the CamelContext
+
+| `+#counter#+`
+| A number that counts up
+
+| `+${env:key}+`
+| An environment variable
+
+| `+${key}+`
+| A system property of the JVM
+|===
+
+Camel removes the folder when it stops. In a container, check that there is enough space in it. In Kubernetes, this is often an `emptyDir` volume.
+
+[summary="Reset the stream cache within a processor with ExchangeHelper.getBodyAndResetStreamCache or MessageHelper.resetStreamCache",summary-hash=b2836c1a]
+== Reading the Body More Than Once in Your Own Code
+
+Camel goes back to the start of the stream before and after each step of the route. When one processor or bean reads the body twice, the
+second read is empty. Read it once into a Java variable, or go back to the start yourself:
 
 [source,java]
 ----
-boolean shouldSpoolCache(long length);
+public void process(Exchange exchange) {
+    // goes back to the start, and reads the body
+    String first = ExchangeHelper.getBodyAndResetStreamCache(exchange, String.class);
+    String second = ExchangeHelper.getBodyAndResetStreamCache(exchange, String.class);
+
+    // or only go back to the start
+    MessageHelper.resetStreamCache(exchange.getMessage());
+}
 ----
 
-The `length` is the length of the stream.
-To use the rule then add it to the `StreamCachingStrategy` as shown below:
+The same holds for the original message, `exchange.getUnitOfWork().getOriginalInMessage()`: when it was a stream, call `MessageHelper.resetStreamCache` on it
+first.
 
-[tabs]
-====
+[[_how_do_i_enable_streams_when_debug_logging_messages_in_camel]]
+[summary="Streams are not written to the log; turn it on with the global option CamelLogDebugStreams",summary-hash=c52e404c]
+== Streams in the Log
 
-Java::
-+
-[source,java]
+The xref:components::log-component.adoc[Log] component and the xref:tracer.adoc[Tracer] do not write the content of a stream, only its type:
+
+[source,text]
 ----
-SpoolRule mySpoolRule = ...
-context.getStreamCachingStrategy().addSpoolRule(mySpoolRule);
+[Body is instance of java.io.InputStream]
 ----
 
-Application Properties::
-+
-When using Spring Boot or Camel Standalone you can also configure in `application.properties`:
-+
+To see the content, set in `application.properties`:
+
 [source,properties]
 ----
-# refers to the bean id of the rule object
-camel.main.streamCachingSpoolRules=mySpoolRule
-# you can also specify the class via
-camel.main.streamCachingSpoolRules=#class:com.foo.MySpoolRule
+camel.main.globalOptions[CamelLogDebugStreams] = true
 ----
-====
 
+Or in Java: `+context.getGlobalOptions().put(Exchange.LOG_DEBUG_BODY_STREAMS, "true")+`.
 
-[summary="Override resolveSpoolDirectory of DefaultStreamCachingStrategy to pick a spool directory per exchange, such as a subdirectory per route id",summary-hash=2d4aec39]
-== Using custom spool directory per Exchange (advanced)
+[[_configuring_streamcachingstrategy_in_spring_xml]]
+[summary="All options of stream caching with their defaults",summary-hash=880d7e00]
+== [[_configuring_stream_caching]]Options
 
-By default, all spooled streams are written to a single spool directory. If you want to control where each exchange's spool files are written (for example, to isolate spool data per route), you can implement a custom `StreamCachingStrategy` that overrides the `resolveSpoolDirectory` method.
+In `application.properties`, each option starts with `camel.main.streamCaching`, for example `camel.main.streamCachingBufferSize`. In Java, they are on
+`camelContext.getStreamCachingStrategy()`. For classic Spring XML, see xref:spring-xml-extensions.adoc#_stream_caching[Spring XML].
 
-The `resolveSpoolDirectory` method is called for each exchange when a stream is about to be spooled to disk. The default implementation returns the configured `spoolDirectory`. Custom implementations can return a different directory based on the exchange, for example using the route id as a subdirectory:
+[cols="2,1,3",options="header"]
+|===
+| Option | Default | Description
+
+| `enabled` | `true` | Turns stream caching on or off
+| `allowClasses` | | The only classes to cache, separated by comma. By default, Camel caches all streams, also readers.
+| `denyClasses` | | Classes that are not cached, separated by comma
+| `bufferSize` | `16384` | The size of the buffer in memory, in bytes
+| `spoolEnabled` | `false` | Writes big streams to disk
+| `spoolThreshold` | `131072` | Bigger streams go to disk, in bytes. With `0` or `-1`, the size does not matter.
+| `spoolDirectory` | in the temporary folder | Where the files are
+| `spoolCipher` | | Encrypts the files, for example with `AES/CTR/NoPadding`
+| `spoolUsedHeapMemoryThreshold` | `0` | From how much used memory on, in percent, 1 to 99
+| `spoolUsedHeapMemoryLimit` | `Max` | `Max` or `Committed`: the percentage is of the maximum heap or of the reserved one
+| `anySpoolRules` | `false` | With `true`, one rule is enough. Otherwise, all must agree.
+| `removeSpoolDirectoryWhenStopping` | `true` | Removes the folder when Camel stops
+| `statisticsEnabled` | `false` | Counts the streams in memory and on disk, to see them in JMX
+|===
+
+[[_using_streamcachingprocessor]]
+[summary="Implement SpoolRule, override resolveSpoolDirectory, or call StreamCachingProcessor at one point in a route",summary-hash=5df44825]
+== [[_using_custom_spoolrule_implementations_advanced]]In Java Code
+
+*Your own rule for what goes to disk*: implement `StreamCachingStrategy.SpoolRule`, with the method `boolean shouldSpoolCache(long length)`. Add it with
+`getStreamCachingStrategy().addSpoolRule(rule)`, or with the name of a bean or a class:
+
+[source,properties]
+----
+camel.main.streamCachingSpoolRules = #class:com.foo.MySpoolRule
+----
+
+*Cache at one point only*: in a route without stream caching, `StreamCachingProcessor` makes the body readable more than once from there on:
+
+[source,java]
+----
+from("direct:start").streamCache(false)
+    .process(new StreamCachingProcessor())
+    .to("log:cached");
+----
+
+[[_using_custom_spool_directory_per_exchange_advanced]]
+[summary="Override resolveSpoolDirectory to write the files of each route to a folder of its own",summary-hash=ce63e2b2]
+=== A Folder for Each Route
+
+To choose the folder for each exchange, override `resolveSpoolDirectory`. Camel creates the folder when it is not there:
 
 [source,java]
 ----
@@ -299,85 +255,3 @@ DefaultStreamCachingStrategy strategy = new DefaultStreamCachingStrategy() {
 };
 context.setStreamCachingStrategy(strategy);
 ----
-
-The resolved directory is created automatically if it does not exist.
-
-[summary="StreamCachingProcessor converts the current body to a StreamCache at any point of a route; Java example",summary-hash=ace6d9b5]
-== Using StreamCachingProcessor
-
-This processor can be used to convert the current message body to a `StreamCache`. This allows the body to be re-read multiple times and can be placed at any point in a Camel route.
-
-[source, java]
-----
-from("direct:start")
-    .process(new StreamCachingProcessor())
-    .to("log:cached");
-----
-
-[summary="Camel resets the cache between steps, not within one; ExchangeHelper.getBodyAndResetStreamCache, MessageHelper.resetStreamCache, the original message",summary-hash=2fac56c6]
-== Reading the body more than once in your own code
-
-Camel resets the stream cache before and after each step of the route (for example a processor, a bean or a `to`).
-It does not reset it within a step. When a processor or a bean reads a streaming body twice, the second read is empty.
-The next step reads the whole body again.
-
-Read the body once into a variable, or reset the stream cache before reading it again:
-
-[source,java]
-----
-public void process(Exchange exchange) {
-    // resets the stream cache, then converts the body
-    String first = ExchangeHelper.getBodyAndResetStreamCache(exchange, String.class);
-    String second = ExchangeHelper.getBodyAndResetStreamCache(exchange, String.class);
-
-    // or reset the stream cache yourself
-    MessageHelper.resetStreamCache(exchange.getMessage());
-}
-----
-
-The same applies to the original message (`exchange.getUnitOfWork().getOriginalInMessage()`): when the incoming body
-is a stream, its body is a `StreamCache`. Call `MessageHelper.resetStreamCache` on it before reading its body.
-
-[summary="Stream bodies are not logged at DEBUG, shown as Body is instance of; enable with Exchange.LOG_DEBUG_BODY_STREAMS or globalOptions CamelLogDebugStreams",summary-hash=42f1f125]
-== How do I enable streams when debug logging messages in Camel
-
-When you run Camel with `DEBUG` level as logging, it will log the
-messages and its content from time to time.
-As some messages can contain streams, which are prone to be not readable
-multiple times, and therefore Camel will by default *not* log these
-types.
-
-These are typical instances which are not logged by default:
-
-* `org.apache.camel.StreamCache`
-* `java.io.InputStream`
-* `java.io.OutputStream`
-* `java.io.Reader`
-* `java.io.Writer`
-* `javax.xml.transform.stax.StAXSource`
-
-Instead of the body, the log (such as the xref:components::log-component.adoc[Log] component or the
-xref:tracer.adoc[Tracer]) shows the type of the body:
-
-[source,text]
-----
-[Body is instance of java.io.InputStream]
-----
-
-You can customize whether Camel should log the payload anyway.
-
-You can enable this as a global option on `CamelContext` from Java:
-
-[source,java]
-----
-context.getGlobalOptions().put(Exchange.LOG_DEBUG_BODY_STREAMS, "true");
-----
-
-In `application.properties` this can also be done as shown:
-
-[source,properties]
-----
-camel.main.globalOptions[CamelLogDebugStreams] = true
-----
-
-Notice default is `false`.

@@ -50,7 +50,7 @@ number of options to configure for performance, and clustered
 environments.
 ====
 
-[summary="connectionFactory bean with a pooled-jms pool for Artemis (properties, Java, Spring XML); autowiring, connectionFactory must be specified, IBM MQ",summary-hash=5fb2d8f1]
+[summary="connectionFactory bean with a pooled-jms pool for Artemis (properties, Java, XML); autowiring, connectionFactory must be specified, IBM MQ",summary-hash=f20ee25a]
 == Connecting to a broker
 
 The JMS component needs a `ConnectionFactory` from the client library of the broker. Create it as a bean, and set it
@@ -87,24 +87,32 @@ pool.setMaxConnections(8);
 context.getComponent("jms", JmsComponent.class).setConnectionFactory(pool);
 ----
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-<bean id="artemisCF" class="org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory">
-  <property name="brokerURL" value="tcp://localhost:61616"/>
-  <property name="user" value="artemis"/>
-  <property name="password" value="artemis"/>
-</bean>
+<camel>
+  <bean name="artemisCF" type="org.apache.activemq.artemis.jms.client.ActiveMQConnectionFactory">
+    <properties>
+      <property key="brokerURL" value="tcp://localhost:61616"/>
+      <property key="user" value="artemis"/>
+      <property key="password" value="artemis"/>
+    </properties>
+  </bean>
 
-<bean id="pooledCF" class="org.messaginghub.pooled.jms.JmsPoolConnectionFactory" destroy-method="stop">
-  <property name="connectionFactory" ref="artemisCF"/>
-  <property name="maxConnections" value="8"/>
-</bean>
+  <bean name="pooledCF" type="org.messaginghub.pooled.jms.JmsPoolConnectionFactory" destroyMethod="stop">
+    <properties>
+      <property key="connectionFactory" value="#bean:artemisCF"/>
+      <property key="maxConnections" value="8"/>
+    </properties>
+  </bean>
 
-<bean id="jms" class="org.apache.camel.component.jms.JmsComponent">
-  <property name="connectionFactory" ref="pooledCF"/>
-</bean>
+  <bean name="jms" type="org.apache.camel.component.jms.JmsComponent">
+    <properties>
+      <property key="connectionFactory" value="#bean:pooledCF"/>
+    </properties>
+  </bean>
+</camel>
 ----
 ====
 
@@ -746,7 +754,7 @@ The Camel CLI browses the queues of the `jms` endpoints of a running integration
 The xref:browse-component.adoc[Browse] component is not for JMS queues: it keeps the exchanges that were sent to a
 `browse:` endpoint in memory.
 
-[summary="Several named JmsComponent instances each with its own connection factory (properties, Spring XML), e.g. artemis: scheme",summary-hash=dd46b313]
+[summary="Several named JmsComponent instances each with its own connection factory (properties, XML), e.g. artemis: scheme",summary-hash=9d14a630]
 === Configuring different JMS providers
 
 You can configure as many JMS component instances as you wish, each with its own connection factory, and give each a
@@ -763,12 +771,14 @@ camel.beans.artemis = #class:org.apache.camel.component.jms.JmsComponent
 camel.beans.artemis.connectionFactory = #bean:pooledCF
 ----
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-<bean id="artemis" class="org.apache.camel.component.jms.JmsComponent">
-  <property name="connectionFactory" ref="pooledCF"/>
+<bean name="artemis" type="org.apache.camel.component.jms.JmsComponent">
+  <properties>
+    <property key="connectionFactory" value="#bean:pooledCF"/>
+  </properties>
 </bean>
 ----
 ====
@@ -777,27 +787,20 @@ Once you have a named JMS component, you can refer to destinations of that compo
 example `artemis:[queue:|topic:]destinationName`. Camel looks up the component by that name in the registry. You can
 do the same for other JMS providers, such as IBM MQ or TIBCO EMS.
 
-[summary="Look up the ConnectionFactory with jee:jndi-lookup in Spring XML, e.g. for WebLogic",summary-hash=fc32e31e]
+[summary="Look up the ConnectionFactory in the JNDI of an application server, e.g. WebLogic, and set it on the JMS component",summary-hash=38b8190d]
 ==== Using JNDI to find the ConnectionFactory
 
-If you are using a J2EE container, you might need to look up JNDI to
-find the JMS `ConnectionFactory` rather than use the usual `<bean>`
-mechanism in Spring. You can do this using Spring's factory bean or the
-new Spring XML namespace. For example:
+In an application server, the `ConnectionFactory` can come from JNDI. Look it up, and set it on the component:
 
-[source,xml]
+._Java-only: a connection factory from JNDI_
+[source,java]
 ----
-<bean id="weblogic" class="org.apache.camel.component.jms.JmsComponent">
-  <property name="connectionFactory" ref="myConnectionFactory"/>
-</bean>
+ConnectionFactory cf = InitialContext.doLookup("jms/connectionFactory");
 
-<jee:jndi-lookup id="myConnectionFactory" jndi-name="jms/connectionFactory"/>
+JmsComponent weblogic = new JmsComponent();
+weblogic.setConnectionFactory(cf);
+context.addComponent("weblogic", weblogic);
 ----
-
-See
-http://static.springsource.org/spring/docs/3.0.x/spring-framework-reference/html/xsd-config.html#xsd-config-body-schemas-jee[The
-jee schema] in the Spring reference documentation for more details about
-JNDI lookup.
 
 [summary="Send fails to the error handler, no store and forward; maximumRedeliveries, asyncDelayedRedelivery, failover: transport",summary-hash=f6c6ea92]
 === Sending while the broker cannot be reached

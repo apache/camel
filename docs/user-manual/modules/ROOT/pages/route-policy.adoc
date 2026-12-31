@@ -223,7 +223,7 @@ YAML::
 ----
 ====
 
-[summary="Quartz route activation, deactivation, suspension and resumption; SimpleScheduledRoutePolicy and CronScheduledRoutePolicy",summary-hash=68ccc6a6]
+[summary="Quartz route activation, deactivation, suspension and resumption; SimpleScheduledRoutePolicy and CronScheduledRoutePolicy",summary-hash=2304591d]
 == ScheduledRoutePolicy
 
 The `org.apache.camel.routepolicy.quartz.ScheduledRoutePolicy` of the xref:components::quartz-component.adoc[Quartz]
@@ -235,10 +235,8 @@ component is an abstract route policy that schedules routes at runtime:
 The route is still started.
 * _Route resumption_: resumes the consumer of a suspended route, so it takes messages again.
 
-Camel provides two such policies:
-
-* xref:simplescheduledroutepolicy.adoc[SimpleScheduledRoutePolicy]: schedules the routes with a Quartz simple trigger.
-* xref:cronscheduledroutepolicy.adoc[CronScheduledRoutePolicy]: schedules the routes with a Quartz cron trigger.
+Camel provides two such policies: `CronScheduledRoutePolicy` for cron expressions, and `SimpleScheduledRoutePolicy` for
+a date. See xref:scheduled-route-policy.adoc[Scheduled Route Policy] for examples and all the options.
 
 [summary="routePolicy in Java and routePolicyRef in XML and YAML, with one policy or several separated by comma",summary-hash=d34f0446]
 == Using RoutePolicy in Camel routes
@@ -422,4 +420,3 @@ YAML::
 
 TIP: You can have as many route policy factories as you want, so if you have two factories,
 you can just add  both of them.
-

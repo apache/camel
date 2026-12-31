@@ -1,4 +1,5 @@
 = Tracer
+:page-aliases: delay-interceptor.adoc
 
 Camel's tracer is used for logging message details during routing, where
 you can see the route path of each message as they happen. Details of the message is also logged such as the message body, and headers.
@@ -161,6 +162,53 @@ You can use a limit of 0 to disable limit, so the entire body is
 shown. Setting a negative value, such as -1, means
 the message body is not logged at all.
 
+
+[summary="Delay each step of a route while you watch the log: delayer option on a route in Java, XML, YAML, camelContext.setDelayer for all routes",summary-hash=bd5f6771]
+[[_using_delayer]]
+== Slowing down the routes with the delayer
+
+A route can be too fast to follow in the log. The delayer waits a fixed time before each step, which is handy in a demo,
+or while you trace a route. Do not use it in production: to delay messages there, use the
+xref:components:eips:delay-eip.adoc[Delay] EIP.
+
+This route waits 200 milliseconds before each step:
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+from("direct:start").delayer(200)
+    .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<route delayer="200">
+    <from uri="direct:start"/>
+    <to uri="mock:result"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    delayer: "200"
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: mock:result
+----
+====
+
+To delay all the routes, use `camelContext.setDelayer(200)` in Java. The `delayer` of a route overrides it.
 
 [summary="Links to the Backlog Tracer, Debugger and Backlog Debugger pages",summary-hash=e0abd340]
 == See Also

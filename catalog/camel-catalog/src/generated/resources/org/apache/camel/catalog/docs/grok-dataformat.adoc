@@ -121,11 +121,11 @@ YAML::
 This component comes with preregistered patterns, which are based on Logstash patterns.
 All https://github.com/thekrakken/java-grok/tree/master/src/main/resources/patterns/patterns[Java Grok Default Patterns] are preregistered and as such could be used without manual registration.
 
-[summary="GrokPattern beans in the registry are auto loaded as custom patterns; bindToRegistry in Java or a Spring XML bean",summary-hash=d5051ce7]
+[summary="GrokPattern beans in the registry are auto loaded as custom patterns; bindToRegistry in Java or an XML bean",summary-hash=c5b2ed99]
 === Custom patterns
 
 Camel Grok DataFormat supports pluggable patterns, which are auto loaded from Camel Registry.
-You can register patterns with Java DSL and Spring DSL:
+You can register patterns in Java, or as a bean:
 
 ._Java-only: registering a custom Grok pattern_
 [source,java]
@@ -137,17 +137,17 @@ from("direct:in")
     .to("log:out");
 ----
 
-In Spring XML, you register the custom pattern as a bean:
+In XML, you register the custom pattern as a bean:
 
-._XML-only: Spring XML bean registration_
+._XML-only: bean registration_
 [source,xml]
 ----
-<beans>
-    <bean id="myCustomPatternBean" class="org.apache.camel.component.grok.GrokPattern">
-        <constructor-arg value="FOOBAR"/>
-        <constructor-arg value="foo|bar"/>
-    </bean>
-</beans>
+<bean name="myCustomPatternBean" type="org.apache.camel.component.grok.GrokPattern">
+  <constructors>
+    <constructor index="0" value="FOOBAR"/>
+    <constructor index="1" value="foo|bar"/>
+  </constructors>
+</bean>
 ----
 
 [summary="The table of options of the Grok data format",summary-hash=6a8a9705]

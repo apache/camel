@@ -6,20 +6,13 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The ConvertBodyTo EIP allows you to transform the message body to a different type.
+Converts the message body to another Java type, with the xref:manual::type-converter.adoc[type converters] of Camel. To turn JSON or XML into a Java object, use
+xref:unmarshal-eip.adoc[Unmarshal].
 
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-NOTE: The type is a FQN class name (fully qualified), so for example `java.lang.String`, `com.foo.MyBean` etc.
-However, Camel has shorthand for common Java types, most noticeable `String` can be used instead of `java.lang.String`.
-You can also use `byte[]` for a byte array.
-
-[summary="Convert a file body to String with convertBodyTo(String.class) or type=String, then log it, in Java, XML and YAML",summary-hash=9eb214c6]
+[summary="Convert a file body to String with convertBodyTo(String.class) or type=String, then log it, in Java, XML and YAML",summary-hash=38217d27]
 == Example
 
-A common use-case is for converting the message body to a `String`:
+A file is not read before something needs its content. This reads it into memory as text:
 
 [tabs]
 ====
@@ -28,8 +21,8 @@ Java::
 [source,java]
 ----
 from("file:inbox")
-  .convertBodyTo(String.class)
-  .log("The file content: ${body}");
+    .convertBodyTo(String.class)
+    .log("The file content: ${body}");
 ----
 
 XML::
@@ -58,21 +51,46 @@ YAML::
 ----
 ====
 
-[summary="charset option applies to this conversion only; CamelCharsetName or UTF-8 by default; bytes vs text direction; keep binary as byte[]",summary-hash=9c8071ac]
-== Converting with a charset
+This is also useful for a stream, which can only be read once. See xref:manual::stream-caching.adoc[Stream Caching].
 
-The `charset` option sets the character encoding for this conversion only.
-Camel restores the previous charset after the conversion, so it does not affect later steps.
-Without a charset, Camel uses the `CamelCharsetName` header or exchange property, or else UTF-8.
+[cols="1,2",options="header"]
+|===
+| `type` | What it means
 
-The charset means different things depending on the direction of the conversion:
+| `String`, `byte[]`, `int`, `Integer`, `long`, `boolean` and other basic types
+| The short name is enough
 
-* From bytes to text, such as `byte[]` or `InputStream` to `String`, the charset is the encoding of the bytes.
-* From text to bytes, such as `String` to `byte[]`, the charset is the encoding of the bytes created.
+| `java.io.InputStream`, `org.w3c.dom.Document`, `com.acme.Order`
+| All other classes need the full name
+|===
 
-A file consumer with the `charset` option set reads the file with that charset, and not with the charset of this EIP.
+[summary="A failed conversion is an InvalidPayloadException; a null body stays null; mandatory=false sets the body to null instead of an error",summary-hash=c06b5c9d]
+== When the Conversion Is Not Possible
 
-For example, to read a file as UTF-8 text and write it as ISO-8859-1:
+The message fails with an `InvalidPayloadException`, such as when the body `abc` should be an `Integer`, or when there is no type converter for the two types.
+A body that is `null` stays `null`.
+
+CAUTION: With `mandatory=false`, the body is `null` when there is no type converter, and the route goes on. The old body is lost.
+
+[[_converting_with_a_charset]]
+[summary="charset option applies to this conversion only; CamelCharsetName or UTF-8 by default; bytes vs text direction; keep binary as byte[]",summary-hash=92f1e0e7]
+== Characters That Look Wrong
+
+When letters such as `é` look wrong, the bytes were read with the wrong character set. The default is UTF-8, or the header or exchange property `CamelCharsetName`.
+Set another one for this step with `charset`:
+
+[cols="1,2",options="header"]
+|===
+| Conversion | What `charset` means
+
+| From bytes to text, such as a file to `String`
+| How the bytes were written
+
+| From text to bytes, such as `String` to `byte[]`
+| How to write the bytes
+|===
+
+This reads files that are UTF-8, and writes them as ISO-8859-1:
 
 [tabs]
 ====
@@ -81,9 +99,9 @@ Java::
 [source,java]
 ----
 from("file:inbox")
-  .convertBodyTo(String.class, "UTF-8")
-  .convertBodyTo(byte[].class, "ISO-8859-1")
-  .to("file:outbox");
+    .convertBodyTo(String.class, "UTF-8")
+    .convertBodyTo(byte[].class, "ISO-8859-1")
+    .to("file:outbox");
 ----
 
 XML::
@@ -117,6 +135,14 @@ YAML::
 ----
 ====
 
-Only convert text to `String`. Binary content, such as images, zip files or Excel files, is not text in any charset.
-Converting it to `String` and back to bytes changes the content and breaks the file. Keep such a body as `byte[]` or
+When the `file` endpoint has the option `charset`, this one is used to read the file.
+
+WARNING: Never convert an image, a zip file or an Excel file to `String`. It is not text in any character set, and the file is broken after it. Keep it as `byte[]` or
 `InputStream`.
+
+[summary="The table of options of the Convert Body To EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

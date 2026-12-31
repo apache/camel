@@ -36,13 +36,13 @@ template.sendBodyAndHeader("activemq:MyQueue",
 
 You can also supply an `Exchange` or a `Processor` to customize the exchange.
 
-[summary="sendXXX methods are InOnly (Event Message), requestXXX methods are InOut (Request Reply); requestBody with a type to convert the reply",summary-hash=5dd20c27]
+[summary="sendXXX methods are InOnly (Event Message), requestXXX methods are InOut (Request Reply); requestBody with a type to convert the reply",summary-hash=321d0a2d]
 == Send vs Request methods
 
 The `ProducerTemplate` supports xref:exchange-pattern.adoc[Message Exchange Patterns] (MEP)
 that are used to control the messaging style to use:
 
-* _send methods_ - xref:components:eips:event-message.adoc[Event Message] (InOnly)
+* _send methods_ - xref:next@components:eips:requestReply-eip.adoc#_event_message[Event Message] (InOnly)
 * _request methods_ - xref:components:eips:requestReply-eip.adoc[Request Reply] (InOut)
 
 In other words, all the methods on the `ProducerTemplate` that starts with `sendXXX` are for InOnly messaging,

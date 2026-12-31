@@ -304,7 +304,7 @@ xref:components:eips:circuitBreaker-eip.adoc#_exchange_properties[Exchange prope
 * For a dashboard or an alert, publish the metrics with
 xref:components:others:resilience4j-micrometer.adoc[Resilience4j Micrometer].
 
-[summary="One breaker per service, state per instance and lost on route restart, retries in or around the breaker, stop consuming with ThrottlingExceptionRoutePolicy",summary-hash=de7f4964]
+[summary="One breaker per service, state per instance and lost on route restart, retries in or around the breaker, stop consuming with ThrottlingExceptionRoutePolicy",summary-hash=c5ce4021]
 == Good to know
 
 * *One circuit breaker for each service.* When one circuit breaker has calls of two services in it, the one that is down
@@ -313,16 +313,16 @@ also stops the calls of the other.
 is also gone when the route or the application restarts.
 * *It is not a retry.* The error handler of the route does not redeliver a call in a circuit breaker, unless you set
 `inheritErrorHandler: true`. See
-xref:components:eips:resilience4j-eip.adoc#_camels_error_handler_and_circuit_breaker_eip[Camel's Error Handler and Circuit Breaker EIP].
+xref:next@components:eips:circuitBreaker-eip.adoc#_camels_error_handler_and_circuit_breaker_eip[Error Handling and Redelivery].
 * *Messages from a queue can wait.* When the messages do not have to be handled now, it is often better to stop
 consuming while the service is down than to run a fallback for each. Use the
 xref:route-policy.adoc#_throttlingexceptionroutepolicy[ThrottlingExceptionRoutePolicy], which is a circuit breaker for
 the consumer.
 
-[summary="Table with the options and defaults of both implementations; Fault Tolerance opens after 20 calls, 5 seconds open, 1 trial call",summary-hash=4bf7d08b]
+[summary="Table with the options and defaults of both implementations; Fault Tolerance opens after 20 calls, 5 seconds open, 1 trial call",summary-hash=fb43ee22]
 == Resilience4j or Fault Tolerance
 
-`camel-resilience4j` works on all runtimes. `camel-microprofile-fault-tolerance` is for Camel Quarkus and Camel Main, and has
+`camel-resilience4j` is for Camel Main and Spring Boot. `camel-microprofile-fault-tolerance` is for Quarkus and Camel Main, and has
 fewer options, set with `faultToleranceConfiguration` or `camel.faulttolerance.` properties. The same settings have other
 names and defaults:
 

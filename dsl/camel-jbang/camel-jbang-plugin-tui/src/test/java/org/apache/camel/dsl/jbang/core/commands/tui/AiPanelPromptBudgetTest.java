@@ -91,7 +91,10 @@ class AiPanelPromptBudgetTest {
     // raised from 11450 for the Citrus functions and validation matchers of camel_catalog_doc (CAMEL-26563), measured
     // ~11457 (~56 for its description and docPage): a model writing a Citrus test asks for the call of a function in
     // argument order rather than guessing it
-    static final int FULL_BUDGET_TOKENS = 11_550;
+    // raised from 11550 for tui_record_messages, tui_replay_messages and tui_trace_control (CAMEL-29092), measured
+    // ~11976: a model checks a change of a route with the same messages again, rather than with a message it makes up;
+    // a local model gets them only once messages were recorded or replayed
+    static final int FULL_BUDGET_TOKENS = 12_000;
     /** Measured ~5.5k tokens for 28 tools: the core set (~4.7k) plus every tool group (CAMEL-24834). */
     // the SQL group adds tui_execute_sql and tui_update_row (~385 tokens), each group one guidance line in the prompt
     // (~130 for all three); an integration rarely has all of them, and the groups only load for the integration that
@@ -214,8 +217,9 @@ class AiPanelPromptBudgetTest {
             // camel_test_run (CAMEL-28261); both raised by 100 and 150 for the options argument of
             // camel_eval_expression (CAMEL-28604), measured ~6459 and ~11471; full raised by 150 for
             // camel_eval_dataformat (CAMEL-24908), measured ~11709; full raised by 100 for the Citrus functions and
-            // validation matchers of camel_catalog_doc (CAMEL-26563), measured ~11794
-            assertTrue(prefix.totalTokens() <= (AiPanel.TOOL_MODE_CORE.equals(mode) ? 6550 : 11850));
+            // validation matchers of camel_catalog_doc (CAMEL-26563), measured ~11794; full raised by 500 for the tools
+            // that record and replay messages (CAMEL-29092), measured ~12313
+            assertTrue(prefix.totalTokens() <= (AiPanel.TOOL_MODE_CORE.equals(mode) ? 6550 : 12350));
         }
     }
 

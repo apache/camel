@@ -19,6 +19,38 @@ processing steps. Branches can be separate routes linked through
 xref:ROOT:direct-component.adoc[Direct] or xref:ROOT:seda-component.adoc[SEDA].
 Choice supports predicates, ranges, and inline processing steps.
 
+[summary="Table of the EIPs that choose where a message goes: choice, switch, filter, toD, recipientList, routingSlip, dynamicRouter",summary-hash=8005f2dd]
+== Which Router?
+
+A https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageRouter.html[Message Router] sends a message to
+one of several places. Choice is the most used one. The others are:
+
+[cols="3,2",options="header"]
+|===
+| What decides | EIP
+
+| Conditions, checked in order until one is true
+| Choice
+
+| One value, such as a country code, with an endpoint for each value
+| xref:switch-eip.adoc[Switch]
+
+| One condition: the message goes on, or it stops
+| xref:filter-eip.adoc[Filter]
+
+| An endpoint URI with a value of the message in it
+| xref:toD-eip.adoc[To D]
+
+| An expression that gives a list of endpoints, and all of them get the message
+| xref:recipientList-eip.adoc[Recipient List]
+
+| An expression that gives a list of endpoints, one after the other
+| xref:routingSlip-eip.adoc[Routing Slip]
+
+| Your own code, asked again after each step for the next endpoint
+| xref:dynamicRouter-eip.adoc[Dynamic Router]
+|===
+
 [summary="The table of options of the Choice EIP",summary-hash=a2c40cd3]
 == Choice options
 

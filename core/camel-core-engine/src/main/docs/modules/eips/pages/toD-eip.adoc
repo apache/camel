@@ -6,53 +6,71 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-Camel supports the
-http://www.enterpriseintegrationpatterns.com/MessageEndpoint.html[Message
-Endpoint] from the xref:enterprise-integration-patterns.adoc[EIP
-patterns] using the
-https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html[Endpoint]
-interface.
+To D sends the message to an endpoint that depends on the message, such as a queue for each region. The _D_ stands for _dynamic_: Camel computes the
+URI for each message, and then does the same as xref:to-eip.adoc[To].
 
-How does an application connect to a messaging channel to send and receive messages?
+[[_using_tod]]
+[summary="A queue name from a header, with the scheme and the start of the name fixed; Java, XML and YAML",summary-hash=c87b4bc6]
+== Example
 
-image::eip/MessageEndpointSolution.gif["The message endpoint of the sender application turns data into a message and sends it to a channel; the message endpoint of the receiver application turns the message into data again"]
+The URI is a xref:languages:simple-language.adoc[Simple] expression. When the header `region` is `emea`, the order goes to the queue `orders-emea`:
 
-Connect an application to a messaging channel using a Message Endpoint, a client of the messaging system that the application can then use to send or receive messages.
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .toD("jms:queue:orders-${header.region}");
+----
 
-In Camel the ToD EIP is used for sending xref:message.adoc[messages] to dynamic xref:message-endpoint.adoc[endpoints].
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:order"/>
+  <toD uri="jms:queue:orders-${header.region}"/>
+</route>
+----
 
-The xref:to-eip.adoc[To] and ToD EIPs are the most common patterns to use in Camel xref:manual::routes.adoc[routes].
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - toD:
+            uri: "jms:queue:orders-${header.region}"
+----
+====
 
-[summary="The table of options of the ToD EIP",summary-hash=a2c40cd3]
-== Options
+[cols="1,3",options="header"]
+|===
+| Use | When
 
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
+| xref:to-eip.adoc[To]
+| The endpoint is always the same. This is the normal case, and the fastest.
 
-[summary="The table of exchange properties set by the ToD EIP",summary-hash=e0b1924e]
-== Exchange properties
+| To D
+| The endpoint depends on the message, such as a queue for each region
 
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
+| xref:recipientList-eip.adoc[Recipient List]
+| The message goes to several endpoints, and the message says which ones
+|===
 
-[summary="to sends to one static endpoint; toD computes the endpoint URI per message from an expression, Simple by default",summary-hash=345fe8bf]
-== Different between To and ToD
+[[_restricting_the_allowed_component_schemes]]
+[summary="Never take the whole URI from a message; keep the scheme and host fixed; allowedSchemes rejects all other components; Java, XML and YAML",summary-hash=f12e0ba7]
+== Keep Control of the URI
 
-The `to` is used for sending messages to a static xref:message-endpoint.adoc[endpoint].
-In other words `to` sends messages only to the *same* endpoint.
+WARNING: Never take the whole URI from the message, as in `+toD("${header.target}")+`, when somebody else can set the header, such as the client of a web
+service. That person could send the message to any component in your application, such as a file or a server of their choice.
 
-The `toD` is used for sending messages to a dynamic xref:message-endpoint.adoc[endpoint].
-The dynamic endpoint is evaluated _on-demand_ by an xref:manual::expression.adoc[Expression].
-By default, the xref:languages:simple-language.adoc[Simple] expression is used to compute
-the dynamic endpoint URI.
-
-[summary="toD with a URI from a header, and with a static prefix such as mock: plus a header value, in Java, XML and YAML",summary-hash=b01022fa]
-== Using ToD
-
-For example, to send a message to an endpoint which is dynamically determined by a
-xref:message.adoc[message header], you can do as shown below:
+Write as much of the URI as you can in the route, at least the component and the server. When the URI has to come from the message, say with
+`allowedSchemes` which components it can use. Camel rejects all others:
 
 [tabs]
 ====
@@ -61,7 +79,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-  .toD("${header.foo}");
+    .toD().allowedSchemes("http,https").uri("${header.target}");
 ----
 
 XML::
@@ -70,7 +88,7 @@ XML::
 ----
 <route>
   <from uri="direct:start"/>
-  <toD uri="${header.foo}"/>
+  <toD uri="${header.target}" allowedSchemes="http,https"/>
 </route>
 ----
 
@@ -83,12 +101,19 @@ YAML::
       uri: direct:start
       steps:
         - toD:
-            uri: "${header.foo}"
+            uri: "${header.target}"
+            allowedSchemes: "http,https"
 ----
 ====
 
-You can also prefix the uri with a value because the endpoint xref:manual::uris.adoc[URI] is
-evaluated using the xref:languages:simple-language.adoc[Simple] language:
+This limits the components, but not the servers. xref:wireTap-eip.adoc[Wire Tap] has this option too.
+
+[[_values_with_special_characters]]
+[summary="Wrap a value in RAW(...) in a query, as + becomes a space and an ampersand ends the value; Java, XML and YAML",summary-hash=61a4108c]
+== Values with Special Characters
+
+A `+` in a value becomes a space, and a `&` ends the value. This is so in every URI, but here you do not know the values. Put a value in `+RAW(...)+`, and it
+is used as it is:
 
 [tabs]
 ====
@@ -96,8 +121,8 @@ Java::
 +
 [source,java]
 ----
-from("direct:start")
-  .toD("mock:${header.foo}");
+from("direct:search")
+    .toD("http:shop.acme.com/search?q=RAW(${header.query})");
 ----
 
 XML::
@@ -105,8 +130,8 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:start"/>
-  <toD uri="mock:${header.foo}"/>
+  <from uri="direct:search"/>
+  <toD uri="http:shop.acme.com/search?q=RAW(${header.query})"/>
 </route>
 ----
 
@@ -116,25 +141,24 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:start
+      uri: direct:search
       steps:
         - toD:
-            uri: "mock:${header.foo}"
+            uri: http:shop.acme.com/search
+            parameters:
+              q: "RAW(${header.query})"
 ----
 ====
 
-In the example above, we compute the dynamic endpoint with a prefix "mock:" and
-then the header foo is appended. So, for example, if the header foo has
-value order, then the endpoint is computed as "mock:order".
+When the value can have a `)` in it, use `+RAW{...}+`. See
+xref:manual::endpoint.adoc#_configuring_parameter_values_using_raw_values_such_as_passwords[raw values].
 
-[summary="Prefix the URI with language: to use XPath or another language; calling the Language component needs language:simple:language: first",summary-hash=610fdad2]
-=== Using other languages with toD
+[[_using_other_languages_with_tod]]
+[summary="language: in front of the URI to use XPath or another language; language:simple:language: to call the Language component; Java, XML and YAML",summary-hash=6cfd85ad]
+== Other Languages
 
-You can also use other languages such as xref:languages:xpath-language.adoc[XPath].
-Doing this requires starting with `language:` as shown below. If you do not
-specify `language:` then the endpoint is a component name. And in some
- cases, there is both a component and language with the same name such as
-xquery.
+For another xref:languages:index.adoc[language] than Simple, start with `language:` and its name. Here, xref:languages:xpath-language.adoc[XPath]
+reads the URI from the XML document of the message:
 
 [tabs]
 ====
@@ -143,7 +167,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-  .toD("language:xpath:/order/@uri");
+    .toD("language:xpath:/order/@uri");
 ----
 
 XML::
@@ -169,34 +193,45 @@ YAML::
 ----
 ====
 
-As `language:` at the start of a `toD` names the language of the uri, a `toD` that calls the
-xref:components::language-component.adoc[Language] component must name the language of the uri first, such as
-`toD("language:simple:language:groovy:resource:classpath:scripts/${header.type}.groovy")`.
+To call the xref:ROOT:language-component.adoc[Language] component with `toD`, name the language of the URI first:
+`+language:simple:language:groovy:resource:classpath:scripts/${header.type}.groovy+`.
 
-[summary="toD option values are URL-decoded (+ becomes space, ampersand ends a value); wrap computed values in RAW(...) to keep them as is",summary-hash=87f680ce]
-=== Values with special characters
+[[_using_static_endpoints_to_avoid_endless_dynamic_endpoints]]
+[summary="Each computed URI is an endpoint with a producer; cacheSize keeps the last 1000 producers; optimized components use one endpoint; others with to and headers",summary-hash=12862936]
+== [[_avoid_creating_endless_dynamic_endpoints_that_take_up_resources]]Many Different URIs
 
-The uri of `toD` is computed first, and then read like any endpoint uri: its option values are URL-decoded,
-so a `+` in a value becomes a space, and a `&` ends the value. Wrap a value computed from the message in `RAW(...)`,
-so it is used as it is (or in `RAW{...}` when the value can contain `)`). See xref:manual::endpoint.adoc#_configuring_parameter_values_using_raw_values_such_as_passwords[raw values].
+Each different URI is an endpoint of its own, with its own producer and maybe its own connection. For a few regions this is fine. For a URI with an
+order number in it, it would be very slow. So the components that are used most only need one endpoint for all these URIs:
 
-._Java-only: a computed query value in RAW_
-[source,java]
-----
-from("direct:search")
-  .toD("http://myserver/search?q=RAW(${header.query})");
-----
+[cols="1,3",options="header"]
+|===
+| Kind | Components with this optimization
 
-For a percent-encoded character in the path of an HTTP uri, such as `%2F`, see
-xref:toD-eip.adoc#_using_optimized_components_with_tod[Using optimized components with toD].
+| HTTP
+| `camel-http`, `camel-jetty`, `camel-netty-http`, `camel-undertow`, `camel-vertx-http`
 
-[summary="Each distinct computed URI creates an endpoint and producer; cacheSize limits the toD cache but does not solve it; Java, XML, YAML",summary-hash=fff20b86]
-=== Avoid creating endless dynamic endpoints that take up resources
+| Messaging
+| `camel-activemq`, `camel-activemq6`, `camel-amqp`, `camel-hivemq`, `camel-jms`, `camel-kafka`, `camel-paho`, `camel-paho-mqtt5`, `camel-sjms`,
+`camel-sjms2`, `camel-spring-rabbitmq`
 
-When using dynamic computed endpoints with `toD` then you may compute a lot of dynamic endpoints,
-which results in an overhead of resources in use, by each dynamic endpoint uri, and its associated producer.
+| Files
+| `camel-azure-files`, `camel-file`, `camel-ftp`, `camel-jsch`, `camel-mina-sftp`, `camel-smb`
 
-For example, HTTP-based endpoints where you may have dynamic values in URI parameters when calling the HTTP service, such as:
+| Others
+| `camel-caffeine`, `camel-dynamic-router`, `camel-sql`
+|===
+
+Nothing needs to be configured. The name of the component must be written in the route, or come from a
+xref:manual::using-propertyplaceholder.adoc[property placeholder], so Camel knows it when the route starts.
+
+For all other components, the best way is a fixed endpoint with xref:to-eip.adoc[To], and the values in headers, when the component has headers for them.
+Otherwise, `toD` keeps the last 1000 producers. Set another number with `cacheSize`, or `-1` for no cache.
+
+[[_using_optimized_components_with_tod]]
+[summary="HTTP: path and query are sent in the headers CamelHttpPath and CamelHttpQuery, so do not set these; CamelToEndpoint has only host and port; percent-encoded path; Kafka and JMS: the name is in a header; mockEndpoints; allowOptimisedComponents",summary-hash=745a0359]
+== What Is Different with One Endpoint
+
+You can see the optimization in logs, in tests and in the headers. For HTTP, this route:
 
 [tabs]
 ====
@@ -205,7 +240,7 @@ Java::
 [source,java]
 ----
 from("direct:login")
-  .toD("http:myloginserver:8080/login?userid=${header.userName}");
+    .toD("http:myloginserver:8080/login?userid=${header.userName}");
 ----
 
 XML::
@@ -233,280 +268,54 @@ YAML::
 ----
 ====
 
-In the example above then the parameter `userid` is dynamically computed, and would result in one instance of endpoint and producer
-for each different userid. To avoid having too many dynamic endpoints you can configure `toD` to reduce its cache size, for example,
-to use a cache size of 10:
+does the same as this one:
 
-[tabs]
-====
-Java::
-+
+._Java-only: what Camel does_
 [source,java]
 ----
 from("direct:login")
-  .toD("http:myloginserver:8080/login?userid=${header.userName}", 10);
+    .setHeader(Exchange.HTTP_PATH, constant("/login"))
+    .setHeader(Exchange.HTTP_QUERY, simple("userid=${header.userName}"))
+    .to("http:myloginserver:8080")
+    .removeHeader(Exchange.HTTP_PATH)
+    .removeHeader(Exchange.HTTP_QUERY);
 ----
 
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:login"/>
-  <toD uri="http:myloginserver:8080/login?userid=${header.userName}" cacheSize="10"/>
-</route>
-----
+[cols="1,3",options="header"]
+|===
+| Component | What is different
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:login
-      steps:
-        - toD:
-            uri: http:myloginserver:8080/login
-            parameters:
-              userid: "${header.userName}"
-            cacheSize: 10
-----
-====
+| HTTP
+a| * Do not set the headers `CamelHttpPath` and `CamelHttpQuery` yourself. `toD` uses them. To set them, use `to`.
+* The exchange property `CamelToEndpoint` has only the server, `myloginserver:8080`. To log the whole URL, set `logHttpActivity=true` on the
+xref:ROOT:http-component.adoc[HTTP] endpoint.
+* An encoded character in the path, such as `%2F`, is sent as it is. With `to`, or with `camel-undertow`, it can become a `/`.
 
-IMPORTANT: this will only reduce the endpoint cache of the `toD` that has a chance
-of being reused in case a message is routed with the same `userName` header. Therefore, reducing the cache size
-will not solve the _endless dynamic endpoint_ problem. Instead, you should use static endpoints with `to` and
-provide the dynamic parts in Camel message headers (if possible).
+| Kafka, JMS and other messaging
+a| * The endpoint has the text of the expression as its name, such as `+kafka:${header.topic}+`. The real name is in a header, such as
+`CamelKafkaOverrideTopic` or `CamelJmsDestinationName`.
+* In tests, `mockEndpoints("kafka:orders")` does not find it. Use a pattern such as `kafka:*`, and check the header.
+|===
 
-[summary="Use a single static HTTP endpoint and pass the dynamic parts in CamelHttpPath and CamelHttpQuery headers; Java, XML and YAML",summary-hash=cb6b148c]
-==== Using static endpoints to avoid endless dynamic endpoints
-
-In the example above then the parameter `userid` is dynamically computed, and would result in one instance of endpoint and producer
-for each different userid. To avoid having too dynamic endpoints, you use a single static endpoint and use headers to provide the dynamic parts:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:login")
-  .setHeader(Exchange.HTTP_PATH, constant("/login"))
-  .setHeader(Exchange.HTTP_QUERY, simple("userid=${header.userName}"))
-  .toD("http:myloginserver:8080");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:login"/>
-    <setHeader name="CamelHttpPath">
-        <constant>/login</constant>
-    </setHeader>
-    <setHeader name="CamelHttpQuery">
-        <simple>userid=${header.userName}</simple>
-    </setHeader>
-    <toD uri="http:myloginserver:8080"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:login
-      steps:
-        - setHeader:
-            name: CamelHttpPath
-            expression:
-              constant:
-                expression: /login
-        - setHeader:
-            name: CamelHttpQuery
-            expression:
-              simple:
-                expression: "userid=${header.userName}"
-        - toD:
-            uri: http:myloginserver:8080
-----
-====
-
-However, you can use optimized components for `toD` that can _solve_ this out of the box,
-as documented next.
-
-[summary="Components optimized for toD (http, jms, kafka...); HTTP_PATH, HTTP_QUERY, CamelToEndpoint, percent-encoded path, allowOptimisedComponents, DEBUG log",summary-hash=af53c3c0]
-=== Using optimized components with toD
-
-A better solution would be if the HTTP component could be optimized to handle the variations of dynamic computed endpoint uris.
-This is with among the following components, which have been optimized for `toD`:
-
-- camel-http
-- camel-jetty
-- camel-netty-http
-- camel-undertow
-- camel-vertx-http
-
-A number of non-HTTP components has been optimized as well:
-
-- camel-activemq
-- camel-amqp
-- camel-azure-files
-- camel-caffeine
-- camel-dynamic-router
-- camel-file
-- camel-ftp
-- camel-jms
-- camel-kafka
-- camel-paho-mqtt5
-- camel-paho
-- camel-sjms
-- camel-sjms2
-- camel-smb
-- camel-spring-rabbitmq
-
-For the optimization to work, then:
-
-. The optimization is detected and activated during startup of the Camel routes with `toD`.
-. The dynamic uri in `toD` must provide the component name as either static or resolved via xref:manual::using-propertyplaceholder.adoc[property placeholders].
-. The supported components must be on the classpath.
-
-The HTTP based components will be optimized to use the same hostname:port for each endpoint, and the dynamic values
-for context-path and query parameters will be provided as headers:
-
-For example, this route:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("direct:login")
-  .toD("http:myloginserver:8080/login?userid=${header.userName}");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:login"/>
-    <toD uri="http:myloginserver:8080/login?userid=${header.userName}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:login
-      steps:
-        - toD:
-            uri: http:myloginserver:8080/login
-            parameters:
-              userid: "${header.userName}"
-----
-====
-
-This will essentially be optimized to (**internally** pseudo route):
-
-._Java-only: pseudo code showing the internal optimization_
-[source,java]
-----
-from("direct:login")
-  .setHeader(Exchange.HTTP_PATH, expression("/login"))
-  .setHeader(Exchange.HTTP_QUERY, expression("userid=${header.userName}"))
-  .toD("http:myloginserver:8080")
-  .removeHeader(Exchange.HTTP_PATH)
-  .removeHeader(Exchange.HTTP_QUERY);
-----
-
-Where _expression_ will be evaluated dynamically. Notice how the uri in `toD` is now static (`http:myloginserver:8080`).
-This optimization allows Camel to reuse the same endpoint and its associated producer for all dynamic variations.
-This yields much lower resource overhead as the same http producer will be used for all the different variations of `userids`.
-
-[NOTE]
-====
-When the optimized component is in use, then you cannot use the headers `Exchange.HTTP_PATH` and `Exchange.HTTP_QUERY`
-to provide dynamic values to override the uri in `toD`. If you want to use these headers, then use the plain `to` DSL instead.
-In other words these headers are used internally by `toD` to carry the dynamic details of the endpoint.
-====
-
-As the optimized endpoint is shared, the `CamelToEndpoint` exchange property has only its static uri
-(the host and port, `myloginserver:8080` in the example above), without the path and query of the call. `toD` removes the `CamelHttpPath`
-and `CamelHttpQuery` headers after the call. To log the whole URL that is called, use `logHttpActivity=true` of the
-xref:components::http-component.adoc[HTTP] component.
-
-A `toD` that camel-http, camel-netty-http or camel-vertx-http optimizes does not decode the path of its uri for the
-`CamelHttpPath` header. So it can send a percent-encoded character of the path, such as `%2F`, as it is. A plain `to`,
-and a `toD` without the optimization, can send `/a%2Fb` as `/a/b`. Camel can decode the path when it normalizes the
-uri of an endpoint. A `toD` that camel-undertow optimizes decodes the path that it takes from its uri for the
-`CamelHttpPath` header. So it can send `/a/b` too.
-
-Other optimized components, such as `kafka` and `jms`, keep one endpoint whose uri is the `toD` uri as written, such as
-`kafka:${header.topic}`, and give the computed topic or queue name in a header (`CamelKafkaOverrideTopic`,
-`CamelJmsDestinationName`). Tests see that endpoint: `mockEndpoints`, `mockEndpointsAndSkip` or
-`interceptSendToEndpoint` with the computed uri, such as `kafka:orders`, match nothing. Match a pattern such as `kafka:*`
-and check the header, or turn the optimization off for that `toD` with `allowOptimisedComponents(false)`, so each
-computed uri is an endpoint of its own.
-
-In case of problems then you can turn on `DEBUG` logging level on `org.apache.camel.processor.SendDynamicProcessor` which will log
-during startup if `toD` was optimized, or if there was a failure loading the optimized component, with a stacktrace logged.
+To turn this off, set `allowOptimisedComponents` to `false`. To see if it is used, set the log level of `org.apache.camel.processor.SendDynamicProcessor` to
+`DEBUG`. When the route starts, Camel logs:
 
 [source,text]
 ----
-Detected SendDynamicAware component: http optimising toD: http:myloginserver:8080/login?userid=${header.userName}
+Detected SendDynamicAware component: http optimising toD:
+ http:myloginserver:8080/login?userid=${header.userName}
 ----
 
-[summary="allowedSchemes allow-list of component schemes for the computed URI, rejecting others; Java, XML and YAML; wireTap honors it too",summary-hash=cd682e87]
-== Restricting the allowed component schemes
+[summary="The table of options of the ToD EIP",summary-hash=a2c40cd3]
+== Options
 
-Because `toD` computes its endpoint uri at runtime, a route that interpolates message content into the uri
-(for example `toD("${header.target}")`) can end up resolving to any component on the classpath. In low-code or
-Kamelet-style deployments you may want to constrain this to a fixed set of components. The optional `allowedSchemes`
-option takes a comma-separated allow-list of component schemes; a resolved recipient whose scheme is not in the list
-is rejected (independently of `ignoreInvalidEndpoint`). By default the option is unset and any scheme is allowed.
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
 
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    // only http and https recipients are permitted
-    .toD().allowedSchemes("http,https").uri("${header.target}");
-----
+[summary="The table of exchange properties set by the ToD EIP",summary-hash=e0b1924e]
+== Exchange properties
 
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <toD uri="${header.target}" allowedSchemes="http,https"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - toD:
-            uri: "${header.target}"
-            allowedSchemes: "http,https"
-----
-====
-
-NOTE: `wireTap` extends `toD` and therefore honours the same `allowedSchemes` option.
+// eip exchangeProperties: START
+include::partial$eip-exchangeProperties.adoc[]
+// eip exchangeProperties: END

@@ -34,7 +34,7 @@ determines the exchange the queue will be bound to.
 [summary="Connection factory, TLS, dead brokers, auto declare, message mapping, delayed delivery, request/reply, dynamic destinations, acknowledgement and retries",summary-hash=e3b0c442]
 == Usage
 
-[summary="CachingConnectionFactory bean; a single ConnectionFactory in the registry is used; connectionFactory per endpoint for several brokers",summary-hash=a2505832]
+[summary="CachingConnectionFactory bean; a single ConnectionFactory in the registry is used; connectionFactory per endpoint for several brokers",summary-hash=5476bacf]
 === Using a connection factory
 
 To connect to RabbitMQ, you need to set up a `ConnectionFactory` (same as with JMS) with the login details such as:
@@ -43,8 +43,10 @@ TIP: It is recommended to use `CachingConnectionFactory` from spring-rabbit as i
 
 [source,xml]
 ----
-<bean id="rabbitConnectionFactory" class="org.springframework.amqp.rabbit.connection.CachingConnectionFactory">
-  <property name="uri" value="amqp://localhost:5672"/>
+<bean name="rabbitConnectionFactory" type="org.springframework.amqp.rabbit.connection.CachingConnectionFactory">
+  <properties>
+    <property key="uri" value="amqp://localhost:5672"/>
+  </properties>
 </bean>
 ----
 
@@ -65,12 +67,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-  <route>
-    <from uri="direct:cheese"/>
-    <to uri="spring-rabbitmq:foo?routingKey=cheese"/>
-  </route>
-</camelContext>
+<route>
+  <from uri="direct:cheese"/>
+  <to uri="spring-rabbitmq:foo?routingKey=cheese"/>
+</route>
 ----
 
 YAML::
@@ -122,7 +122,7 @@ CachingConnectionFactory connectionFactory = new CachingConnectionFactory(rabbit
 WARNING: An `amqps://` URI on its own, or `useSslProtocol()` without an `SSLContext`, makes the RabbitMQ client trust
 every server certificate. Use it only for tests.
 
-[summary="Publisher confirms with confirm=auto and confirmTimeout; heartbeat, channelRpcTimeout; duplicates up to prefetchCount; shutdownTimeout on stop",summary-hash=40df6751]
+[summary="Publisher confirms with confirm=auto and confirmTimeout; heartbeat, channelRpcTimeout; duplicates up to prefetchCount; shutdownTimeout on stop",summary-hash=59b4c3dd]
 === Noticing a dead or silent broker
 
 How soon a route notices a broker that stopped answering without closing the connection (the host is gone, or a
@@ -148,10 +148,12 @@ of the client, 10 minutes by default.
 
 [source,xml]
 ----
-<bean id="rabbitConnectionFactory" class="org.springframework.amqp.rabbit.connection.CachingConnectionFactory">
-  <property name="uri" value="amqp://localhost:5672"/>
-  <property name="publisherConfirmType" value="SIMPLE"/>
-  <property name="requestedHeartBeat" value="15"/>
+<bean name="rabbitConnectionFactory" type="org.springframework.amqp.rabbit.connection.CachingConnectionFactory">
+  <properties>
+    <property key="uri" value="amqp://localhost:5672"/>
+    <property key="publisherConfirmType" value="SIMPLE"/>
+    <property key="requestedHeartBeat" value="15"/>
+  </properties>
 </bean>
 ----
 

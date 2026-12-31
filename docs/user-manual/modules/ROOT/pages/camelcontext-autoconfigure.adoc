@@ -22,7 +22,7 @@ This is used for configuring the standard set of more than 100 options which are
 NOTE: The same `camel.main.*` options are used on Spring Boot; only a few Spring Boot specific options are named
 `camel.springboot.*`.
 
-[summary="SPI services looked up in the registry: singletons such as UnitOfWorkFactory, ShutdownStrategy, vault configs; multiple such as EventNotifier",summary-hash=ceb1db0c]
+[summary="SPI services looked up in the registry: singletons such as UnitOfWorkFactory, ShutdownStrategy, vault configs; multiple such as EventNotifier",summary-hash=0e9aa744]
 === Autoconfiguration of Optional Services
 
 After configuring the standard options, then Camel will look in the xref:registry.adoc[Registry] for custom
@@ -65,7 +65,7 @@ The following SPI services can only a single instance (singleton) be in the xref
 | StartupStepRecorder | To use a custom startup recorder
 | ThreadPoolFactory | To use a custom xref:threading-model.adoc[thread pool factory]
 | UnitOfWorkFactory | To use a custom unit of work factory
-| UuidGenerator | To use a custom xref:uuidgenerator.adoc[uuid generator]
+| UuidGenerator | To use a custom xref:extending-camel.adoc#_uuid_generator[uuid generator]
 | VariableRepositoryFactory | To use a custom factory of xref:variables.adoc[variable] repositories
 | AwsVaultConfiguration, AzureVaultConfiguration, CyberArkVaultConfiguration, GcpVaultConfiguration, HashicorpVaultConfiguration, KubernetesVaultConfiguration, SqlVaultConfiguration | To configure the access to a xref:security.adoc#_configuration_security_using_vaults[vault]
 |===

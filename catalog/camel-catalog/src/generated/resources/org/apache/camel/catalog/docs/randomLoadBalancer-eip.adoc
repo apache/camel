@@ -11,6 +11,9 @@ Random mode for the xref:loadBalance-eip.adoc[Load Balancer] EIP.
 The destination endpoints are selected randomly.
 This is a well-known and classic policy, which spreads the load randomly.
 
+NOTE: When an endpoint fails, the exchange fails. The message does not go to another endpoint. See
+xref:loadBalance-eip.adoc#_when_an_endpoint_is_down[When an Endpoint Is Down].
+
 // eip options: START
 include::partial$eip-options.adoc[]
 // eip options: END

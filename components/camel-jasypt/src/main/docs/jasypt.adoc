@@ -212,7 +212,7 @@ adds the dependency to the exported project.
 When the properties component already has a properties parser of its own (such as one set in Java), it is kept, and the
 `camel.security.jasypt` options are not used.
 
-[summary="JasyptPropertiesParser on the PropertiesComponent in Java, custom algorithms; Spring XML bean, propertyPlaceholder propertiesParserRef; ENC() values",summary-hash=fee41194]
+[summary="JasyptPropertiesParser on the PropertiesComponent in Java, custom algorithms; ENC() values",summary-hash=82f482c0]
 == Example configuration
 
 [tabs]
@@ -269,56 +269,4 @@ and is surrounded like `ENC(value here)`.
 my.secret.password=ENC(bsW9uV37gQ0QHFu7KO03Ww==)
 ----
 
-XML (Spring)::
-+
-In Spring XML you need to configure the `JasyptPropertiesParser` which
-is shown below. Then the Camel xref:ROOT:properties-component.adoc[Properties]
-component is told to use `jasypt` as the property parser, which means
-Jasypt has its chance to decrypt values looked up in
-the properties file.
-+
-[source,xml]
-----
-<!-- define the jasypt properties parser with the given password to be used -->
-<bean id="jasypt" class="org.apache.camel.component.jasypt.JasyptPropertiesParser">
-    <property name="password" value="secret"/>
-</bean>
-
-<!-- define the camel properties component -->
-<bean id="properties" class="org.apache.camel.component.properties.PropertiesComponent">
-    <!-- the properties file is in the classpath -->
-    <property name="location" value="classpath:org/apache/camel/component/jasypt/secret.properties"/>
-    <!-- and let it leverage the jasypt parser -->
-    <property name="propertiesParser" ref="jasypt"/>
-    <!-- end enable nested placeholder -->
-    <property name="nestedPlaceholder" value="true"/>
-</bean>
-----
-+
-The xref:ROOT:properties-component.adoc[Properties] component can also be inlined
-inside the `<camelContext>` tag which is shown below. Notice how we use
-the `propertiesParserRef` attribute to refer to
-Jasypt.
-+
-[source,xml]
-----
-<!-- define the jasypt properties parser with the given password to be used -->
-<bean id="jasypt" class="org.apache.camel.component.jasypt.JasyptPropertiesParser">
-    <!-- password is mandatory, you can prefix it with sysenv: or sys: to indicate it should use
-         an OS environment or JVM system property value, so you don't have the master password defined here -->
-    <property name="password" value="secret"/>
-</bean>
-
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <!-- define the camel properties placeholder, and let it leverage jasypt -->
-    <propertyPlaceholder id="properties"
-                         location="classpath:org/apache/camel/component/jasypt/secret.properties"
-                         nestedPlaceholder="true"
-                         propertiesParserRef="jasypt"/>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{cool.result}}"/>
-    </route>
-</camelContext>
-----
 ====
