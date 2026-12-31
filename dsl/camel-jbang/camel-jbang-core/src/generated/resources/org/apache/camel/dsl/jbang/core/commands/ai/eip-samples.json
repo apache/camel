@@ -1702,21 +1702,25 @@
     },
     {
       "source": "to-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:messages\/foo\n      steps:\n        - toD:\n            uri: \"freemarker:\/\/templateHome\/${header.templateName}.ftl\"\n        - to:\n            uri: jms:queue:foo\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - to:\n            uri: http:stock.acme.com\/count\n            variableReceive: stock\n        - log:\n            message: \"Order ${body}, in stock: ${variable.stock}\"\n"
     },
     {
       "source": "to-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:messages\/foo\n      steps:\n        - recipientList:\n            expression:\n              simple:\n                expression: \"freemarker:\/\/templateHome\/${header.templateName}.ftl\"\n        - to:\n            uri: jms:queue:foo\n"
+      "yaml": "- route:\n    from:\n      uri: direct:invoice\n      steps:\n        - toD:\n            uri: \"freemarker:invoices\/${header.template}.ftl\"\n        - to:\n            uri: jms:queue:invoices\n"
     }
   ],
   "toD": [
     {
       "source": "toD-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - toD:\n            uri: \"${header.foo}\"\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - toD:\n            uri: \"jms:queue:orders-${header.region}\"\n"
     },
     {
       "source": "toD-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - toD:\n            uri: \"mock:${header.foo}\"\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - toD:\n            uri: \"${header.target}\"\n            allowedSchemes: \"http,https\"\n"
+    },
+    {
+      "source": "toD-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:search\n      steps:\n        - toD:\n            uri: http:shop.acme.com\/search\n            parameters:\n              q: \"RAW(${header.query})\"\n"
     },
     {
       "source": "toD-eip.adoc",
@@ -1725,22 +1729,6 @@
     {
       "source": "toD-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:login\n      steps:\n        - toD:\n            uri: http:myloginserver:8080\/login\n            parameters:\n              userid: \"${header.userName}\"\n"
-    },
-    {
-      "source": "toD-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:login\n      steps:\n        - toD:\n            uri: http:myloginserver:8080\/login\n            parameters:\n              userid: \"${header.userName}\"\n            cacheSize: 10\n"
-    },
-    {
-      "source": "toD-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:login\n      steps:\n        - setHeader:\n            name: CamelHttpPath\n            expression:\n              constant:\n                expression: \/login\n        - setHeader:\n            name: CamelHttpQuery\n            expression:\n              simple:\n                expression: \"userid=${header.userName}\"\n        - toD:\n            uri: http:myloginserver:8080\n"
-    },
-    {
-      "source": "toD-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:login\n      steps:\n        - toD:\n            uri: http:myloginserver:8080\/login\n            parameters:\n              userid: \"${header.userName}\"\n"
-    },
-    {
-      "source": "toD-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - toD:\n            uri: \"${header.target}\"\n            allowedSchemes: \"http,https\"\n"
     }
   ],
   "tokenizer": [
