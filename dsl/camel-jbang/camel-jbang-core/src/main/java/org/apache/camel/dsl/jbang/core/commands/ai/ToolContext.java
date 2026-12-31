@@ -61,6 +61,7 @@ public class ToolContext {
     private volatile Function<String, String> propertyLineValidator;
     private volatile boolean autoSelectSingleProcess = true;
     private volatile Predicate<ToolConfirms.Call> confirmer;
+    private volatile MessageToolsListener messageToolsListener = MessageToolsListener.NONE;
 
     public long pid() {
         return pid;
@@ -196,6 +197,15 @@ public class ToolContext {
     public boolean confirm(ToolConfirms.Call call) {
         Predicate<ToolConfirms.Call> c = confirmer;
         return call == null || c == null || c.test(call);
+    }
+
+    /** Who follows the tools that record messages and replay them while they run: the TUI, which shows them. */
+    public MessageToolsListener messageToolsListener() {
+        return messageToolsListener;
+    }
+
+    public void setMessageToolsListener(MessageToolsListener messageToolsListener) {
+        this.messageToolsListener = messageToolsListener;
     }
 
     /**

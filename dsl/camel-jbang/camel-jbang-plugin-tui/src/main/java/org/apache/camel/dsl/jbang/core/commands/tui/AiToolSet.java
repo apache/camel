@@ -81,16 +81,18 @@ final class AiToolSet {
 
     /**
      * The tools the groups of the integration add, and the tool that hands a fixed script back to the Transform tab
-     * once Shift+F8 there asked for a fix (CAMEL-28614; and from then on, so the tools stay the same from question to
-     * question).
+     * once Shift+F8 there asked for a fix (CAMEL-28614), and those that record and replay messages once that was done
+     * (CAMEL-29092); from then on, so the tools stay the same from question to question.
      */
     private List<String> extraTools() {
         McpFacade facade = toolRegistry != null ? toolRegistry.facade() : null;
-        if (facade == null || !facade.transformFixOffered()) {
-            return toolGroups.tools();
-        }
         List<String> tools = new ArrayList<>(toolGroups.tools());
-        tools.add(TransformAiFix.TOOL);
+        if (facade != null && facade.transformFixOffered()) {
+            tools.add(TransformAiFix.TOOL);
+        }
+        if (facade != null && facade.replayOffered()) {
+            tools.addAll(TuiReplayTools.TOOLS);
+        }
         return tools;
     }
 

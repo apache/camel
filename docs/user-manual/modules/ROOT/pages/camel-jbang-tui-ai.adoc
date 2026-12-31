@@ -232,7 +232,7 @@ input tokens served from the provider's prompt cache, when the provider reports 
 
 image::jbang/camel-tui-ai-usage-agent-runs.png["The AI Usage view of an integration whose agent calls a route tool, at GenAI level detailed"]
 
-[summary="Tools run without asking, except file writes, sends to endpoints the integration lacks, files outside the project, non-SELECT SQL, Groovy",summary-hash=c6f36040]
+[summary="Tools run without asking, except file writes, sends to endpoints the integration lacks, files outside the project, recordings, non-SELECT SQL, Groovy",summary-hash=44c18610]
 == What asks first
 
 Camel TUI is a developer tool: the model works on your own machine, with your own integrations, and runs the
@@ -250,6 +250,8 @@ code ask you first, in a dialog that shows the call:
   seldom used;
 * sending a file from outside the project folder as the message body (a body that is `file:` and a path), wherever
   the message goes; a file in the project, such as `file:data/order.json`, goes ahead;
+* recording the messages of a route to files, with a warning when the values of sensitive headers are not hidden (see
+  xref:camel-jbang-tui-testing.adoc#_replay[Replay]);
 * SQL other than a single `SELECT`, `SHOW` or `DESCRIBE`, and updating a row;
 * evaluating an expression in a language that runs code, such as Groovy, Java, JavaScript or Python.
 

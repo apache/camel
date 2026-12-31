@@ -143,6 +143,26 @@ class AiPanelToolGroupsTest {
         }
     }
 
+    /** A local model gets the tools that replay messages once messages were recorded or replayed (CAMEL-29092). */
+    @Test
+    void theReplayToolsAreOfferedOnceMessagesWereRecorded() {
+        MonitorContext ctx = new MonitorContext(new AtomicReference<>(List.of()), new AtomicReference<>(List.of()));
+        TuiToolRegistry registry = new TuiToolRegistry(
+                new McpFacade(
+                        ctx, new AtomicReference<>(List.of()), null, null, null, null, null, null, null, null, null, null,
+                        null));
+        AiPanel full = panel(AiPanel.TOOL_MODE_FULL, new FakeApp());
+        full.setToolRegistryForTesting(registry);
+        assertTrue(toolNames(full).containsAll(TuiReplayTools.TOOLS));
+        AiPanel core = panel(AiPanel.TOOL_MODE_CORE, new FakeApp());
+        core.setToolRegistryForTesting(registry);
+        assertFalse(toolNames(core).contains(TuiReplayTools.REPLAY));
+
+        ctx.messageRecordings.end(ctx.messageRecordings.begin(MessageRecordingsTest.request()), 3);
+
+        assertTrue(toolNames(core).containsAll(TuiReplayTools.TOOLS));
+    }
+
     @Test
     void theSqlGroupAddsTheSqlTools() {
         AiPanel panel = panel(AiPanel.TOOL_MODE_CORE, new FakeApp());
