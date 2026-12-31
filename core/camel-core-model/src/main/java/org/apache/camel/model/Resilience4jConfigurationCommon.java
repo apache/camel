@@ -53,7 +53,8 @@ public class Resilience4jConfigurationCommon extends IdentifiedType {
     @XmlAttribute
     @Metadata(defaultValue = "false", javaType = "java.lang.Boolean",
               description = "Whether to throw io.github.resilience4j.circuitbreaker.CallNotPermittedException when the call is rejected"
-                            + " because the circuit breaker is half open or open.")
+                            + " because the circuit breaker is half open or open, and there is no fallback."
+                            + " This is always the case when inheritErrorHandler is enabled, unless this option is set to false.")
     private String throwExceptionWhenHalfOpenOrOpenState;
     @XmlAttribute
     @Metadata(defaultValue = "100", javaType = "java.lang.Integer",

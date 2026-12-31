@@ -6387,7 +6387,7 @@
       }, {
         "name" : "throwExceptionWhenHalfOpenOrOpenState",
         "type" : "boolean",
-        "description" : "Whether to throw io.github.resilience4j.circuitbreaker.CallNotPermittedException when the call is rejected because the circuit breaker is half open or open.",
+        "description" : "Whether to throw io.github.resilience4j.circuitbreaker.CallNotPermittedException when the call is rejected because the circuit breaker is half open or open, and there is no fallback. This is always the case when inheritErrorHandler is enabled, unless this option is set to false.",
         "title" : "Throw Exception When Half Open Or Open State",
         "default" : "false",
         "displayName" : "Throw Exception When Half Open Or Open State",
