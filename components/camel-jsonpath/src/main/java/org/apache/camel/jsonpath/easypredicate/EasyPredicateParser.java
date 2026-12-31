@@ -25,8 +25,10 @@ import static org.apache.camel.jsonpath.easypredicate.EasyPredicateOperators.isO
 /**
  * To allow defining very easy jsonpath predicates using the syntax: left OP right
  * <p/>
- * The easy parser is only in use if the predicate do not start with the <tt>$</tt> sign which is used by jsonpath. The
- * parser is intended for predicates only.
+ * The easy parser handles predicates written without a root (such as <tt>price &lt; 10</tt>), with a root (such as
+ * <tt>$.status == 'paid'</tt>), or with a deep scan (such as <tt>$..price &lt; 10</tt>). Regular jsonpath expressions
+ * that already contain a filter (<tt>[?(</tt>) or have no operator are returned as-is. The parser is intended for
+ * predicates only.
  */
 public class EasyPredicateParser {
 
@@ -48,7 +50,7 @@ public class EasyPredicateParser {
             // the filter goes on the parent of the field, the root here
             rooted = true;
             predicate = predicate.substring(1);
-            if (predicate.startsWith(".")) {
+            if (predicate.startsWith(".") && !predicate.startsWith("..")) {
                 predicate = predicate.substring(1);
             }
         }
@@ -73,9 +75,13 @@ public class EasyPredicateParser {
                 String after;
                 int pos = prev.lastIndexOf('.');
                 if (pos == -1) {
-                    // without a root the field is looked for anywhere ($..*), with a root ($.status) at the root
-                    before = rooted ? "" : "..*";
+                    // without a root the field is looked for anywhere ($.., including the root), with a root ($.status) at the root
+                    before = rooted ? "" : "..";
                     after = prev;
+                } else if (pos == 1 && prev.startsWith("..")) {
+                    // rooted deep scan ($..price < 10) keeps the ..
+                    before = "..";
+                    after = prev.substring(pos + 1);
                 } else {
                     before = prev.substring(0, pos);
                     after = prev.substring(pos + 1);
