@@ -4583,7 +4583,7 @@
             "type" : "boolean",
             "title" : "Log Exhausted Message History",
             "description" : "Whether exhausted exceptions should be logged including message history. Can be used to include or reduce verbose logging.",
-            "default" : false
+            "default" : true
           },
           "logHandled" : {
             "type" : "boolean",

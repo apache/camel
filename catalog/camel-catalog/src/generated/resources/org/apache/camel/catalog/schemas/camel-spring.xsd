@@ -2825,7 +2825,7 @@ Sets whether exhausted exceptions should be logged or not. Default value: true
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Sets whether to log exhausted errors including message history. Default value: false
+Sets whether to log exhausted errors including message history. Default value: true
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -6293,7 +6293,7 @@ true
             <xs:documentation xml:lang="en">
 <![CDATA[
 Whether exhausted exceptions should be logged including message history. Can be used to include or reduce verbose
-logging. Default value: false
+logging. Default value: true
 ]]>
             </xs:documentation>
           </xs:annotation>

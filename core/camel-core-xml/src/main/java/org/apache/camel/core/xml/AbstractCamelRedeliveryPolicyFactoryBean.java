@@ -106,7 +106,7 @@ public abstract class AbstractCamelRedeliveryPolicyFactoryBean extends AbstractC
               description = "Sets whether exhausted exceptions should be logged or not")
     private String logExhausted;
     @XmlAttribute
-    @Metadata(defaultValue = "false", javaType = "java.lang.Boolean",
+    @Metadata(defaultValue = "true", javaType = "java.lang.Boolean",
               description = "Sets whether to log exhausted errors including message history")
     private String logExhaustedMessageHistory;
     @XmlAttribute
