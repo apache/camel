@@ -146,7 +146,7 @@ The name, `cleanup` here, is the *namespace*. Each namespace has its own leader.
 
 Start the application two times. Only one of them logs the message. Stop that one, and the other takes over.
 
-[summary="Takeover times measured per service after a stop and a crash: file 53 s, Kubernetes 21 to 64 s, ZooKeeper 40 s, Consul 124 s, Infinispan 20 s, Raft 3 s; what each needs",summary-hash=c001518c]
+[summary="Takeover times measured per service after a stop and a crash: file 53 s, Kubernetes 21 to 64 s, ZooKeeper 40 s, Consul 124 s, Infinispan 20 s, Raft 3 s; what each needs",summary-hash=109d7a40]
 == Which cluster service
 
 Use the one whose server you have already. On Kubernetes, nothing else is needed.
@@ -203,7 +203,8 @@ The dependencies:
 | JGroups Raft | `camel-jgroups-raft` | `camel-jgroups-raft-cluster-service-starter`
 |===
 
-On Spring Boot, use exactly these. The starter of the component, such as `camel-file-starter`, does not set up the cluster service. On Quarkus, the extension for Kubernetes is
+On Spring Boot, use exactly these. The starter of the component, such as `camel-file-starter`, does not set up the cluster service. From Camel 4.25,
+`camel export --runtime=spring-boot` adds them for you. On Quarkus, the extension for Kubernetes is
 `camel-quarkus-kubernetes-cluster-service`, see xref:kubernetes.adoc#_run_a_route_in_one_pod_only[Camel on Kubernetes].
 
 NOTE: Before Camel 4.25, Camel Main cannot start the service of JGroups Raft with `camel.cluster.jgroups-raft`. Add it in Java instead.

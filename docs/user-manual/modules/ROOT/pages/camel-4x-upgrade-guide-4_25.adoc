@@ -7640,6 +7640,18 @@ takes its value from the file. A value of the user configuration (`camel config 
 the file wins over it, with `camel export` and also with `camel run`, where in 4.24 the user configuration won over the
 file.
 
+=== Camel CLI - camel export to Spring Boot adds the starter of the cluster service
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `camel.cluster.<type>.` options in `application.properties`, `camel export --runtime=spring-boot` now adds the starter
+of the cluster service, such as `camel-kubernetes-cluster-service-starter`, for `consul`, `file`, `infinispan`,
+`jgroups-raft`, `kubernetes` and `zookeeper`. Before, the project had only the starter of the component, which does not
+set up the cluster service. If you added the starter with `--dep`, you no longer need it.
+
+The export also renames the options that have another name on Spring Boot, such as `camel.cluster.infinispan.hosts` to
+`camel.cluster.infinispan.remote.hosts`.
+
 === Camel CLI - camel export without files has the routes of the directory
 
 [.upgrade-impact-behavior]#Behavior change#

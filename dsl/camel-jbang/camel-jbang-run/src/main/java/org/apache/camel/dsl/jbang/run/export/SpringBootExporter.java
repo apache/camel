@@ -53,6 +53,7 @@ import org.apache.camel.tooling.model.ArtifactModel;
 import org.apache.camel.util.CamelCaseOrderedProperties;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.StringHelper;
 
 import static org.apache.camel.dsl.jbang.run.common.ExportHelper.exportPackageName;
 
@@ -60,6 +61,21 @@ import static org.apache.camel.dsl.jbang.run.common.ExportHelper.exportPackageNa
  * Exports to a Camel Spring Boot Maven project.
  */
 class SpringBootExporter extends Exporter {
+
+    // the cluster services that have a starter of their own, with the options that have another name than with Camel Main
+    private static final Map<String, Map<String, String>> CLUSTER_SERVICE_OPTIONS = Map.of(
+            "consul", Map.of(),
+            "file", Map.of(),
+            "infinispan", Map.of(),
+            "jgroups-raft", Map.of(
+                    "jgroupsClusterName", "jgroupsRaftClusterName",
+                    "jgroupsConfig", "jgroupsRaftConfig"),
+            "kubernetes", Map.of(
+                    "namespace", "kubernetesNamespace",
+                    "connectionTimeout", "connectionTimeoutMillis",
+                    "kubernetesResourceName", "configMapName"),
+            "zookeeper", Map.of(
+                    "connectTimeout", "connectionTimeout"));
 
     SpringBootExporter(ExportRequest request, ExportContext context) {
         super(request, context);
@@ -555,6 +571,14 @@ class SpringBootExporter extends Exporter {
             answer.add("mvn:org.apache.camel:camel-console");
             answer.add("mvn:org.apache.camel:camel-management");
         }
+        if (hasClusterServiceStarters()) {
+            // the starter of the component (such as camel-kubernetes-starter) does not set up its cluster service
+            for (String type : clusterServiceTypes(profile)) {
+                if (CLUSTER_SERVICE_OPTIONS.containsKey(type)) {
+                    answer.add("mvn:org.apache.camel.springboot:camel-" + type + "-cluster-service-starter");
+                }
+            }
+        }
 
         return answer;
     }
@@ -605,6 +629,28 @@ class SpringBootExporter extends Exporter {
         }
     }
 
+    private boolean hasClusterServiceStarters() {
+        // before 4.6, the cluster services were in the starters of the components
+        return request.camelSpringBootVersion == null || VersionHelper.isGE(request.camelSpringBootVersion, "4.6.0");
+    }
+
+    /**
+     * The key on Spring Boot of an option of a cluster service, as a few have another name than with Camel Main.
+     */
+    private static String clusterServiceKey(String key) {
+        String type = clusterServiceType(key);
+        Map<String, String> renamed = type != null ? CLUSTER_SERVICE_OPTIONS.get(type) : null;
+        if (renamed == null) {
+            return key;
+        }
+        String option = StringHelper.after(key.substring(CLUSTER_PREFIX.length()), ".");
+        option = renamed.getOrDefault(StringHelper.dashToCamelCase(option), option);
+        if ("infinispan".equals(type) && !option.startsWith("remote.")) {
+            option = "remote." + option;
+        }
+        return CLUSTER_PREFIX + type + "." + option;
+    }
+
     @Override
     protected String applicationPropertyLine(String key, String value) {
         if (key.startsWith("camel.cxf.")) {
@@ -620,6 +666,9 @@ class SpringBootExporter extends Exporter {
         if (key.startsWith("camel.server.") || key.startsWith("camel.management.")) {
             // skip "camel.server." or "camel.management." as this is for camel-main only
             return null;
+        }
+        if (hasClusterServiceStarters()) {
+            key = clusterServiceKey(key);
         }
         boolean camel44orOlder
                 = request.camelSpringBootVersion != null && VersionHelper.isGE("4.4.0", request.camelSpringBootVersion);
