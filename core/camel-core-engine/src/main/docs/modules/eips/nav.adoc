@@ -4,6 +4,7 @@
 * xref:eips:enterprise-integration-patterns.adoc[Enterprise Integration Patterns]
 ** xref:a2aSubTask-eip.adoc[A2A Sub Task]
 ** xref:aggregate-eip.adoc[Aggregate]
+** xref:aggregation-strategy.adoc[Aggregation Strategies]
 ** xref:batchConfig-eip.adoc[BatchConfig]
 ** xref:bean-eip.adoc[Bean]
 ** xref:cache-eip.adoc[Cache]
