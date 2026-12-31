@@ -82,9 +82,8 @@ components that support resume.
 NOTE: Without the `CamelOffset` header, the exchange fails with a `NoOffsetException`. Set `intermittent` to `true` if the
 route sets the offset only now and then: see xref:resume-strategies.adoc#_intermittent_mode[Intermittent Mode].
 
-[[_eip_options]]
 [summary="The table of EIP options",summary-hash=a2c40cd3]
-== Options
+== [[_eip_options]]Options
 
 // eip options: START
 include::partial$eip-options.adoc[]

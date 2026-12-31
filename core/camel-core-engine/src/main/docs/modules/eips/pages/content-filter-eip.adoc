@@ -93,9 +93,8 @@ is then:
 
 The `transform` changes the message for all steps after it. To keep the complete one for later, put it into a xref:manual::variables.adoc[variable] first, or send a copy to another route with xref:wireTap-eip.adoc[Wire Tap].
 
-[[_message_content_filtering_using_expression]]
 [summary="setBody with XPath selects the item elements of an order; the result is a node list; Java, XML and YAML",summary-hash=ef43b922]
-== Example with XML
+== [[_message_content_filtering_using_expression]]Example with XML
 
 This keeps only the address of an order:
 
@@ -144,10 +143,8 @@ YAML::
 ----
 ====
 
-[[_message_content_filtering_using_a_processor]]
-[[_message_content_filtering_using_a_bean_eip]]
 [summary="A bean method gets the object and returns a smaller one; Java, XML and YAML",summary-hash=19604a0b]
-== Example with Java
+== [[_message_content_filtering_using_a_processor]][[_message_content_filtering_using_a_bean_eip]]Example with Java
 
 A method gets the complete object, and returns the smaller one:
 

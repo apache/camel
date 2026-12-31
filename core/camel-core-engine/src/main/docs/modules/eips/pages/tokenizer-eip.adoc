@@ -190,9 +190,8 @@ The application must also provide the specific tokenizer implementation from Lan
 * Azure: `dev.langchain4j:langchain4j-azure-open-ai`
 * Qwen: `dev.langchain4j:langchain4j-community-dashscope`
 
-[[_eip_options]]
 [summary="The table of options of the deprecated Tokenizer EIP",summary-hash=a2c40cd3]
-== Options
+== [[_eip_options]]Options
 
 // eip options: START
 include::partial$eip-options.adoc[]

@@ -101,9 +101,8 @@ image::eip/route-composed-message-processor.png["Diagram: from direct:order to a
 * `GroupedBodyAggregationStrategy` makes a list. For another result, such as one JSON document, write your own xref:aggregate-eip.adoc[aggregation strategy].
 * To ask the services at the same time, set `parallelProcessing` of the Split.
 
-[[_more_details]]
 [summary="Split for the parts of one message, Scatter-Gather for many answers to the same message, Aggregate for messages that come one by one",summary-hash=61315c81]
-== See Also
+== [[_more_details]]See Also
 
 * xref:split-eip.adoc[Split], for all its options, and what happens when a part fails
 * xref:scatter-gather.adoc[Scatter-Gather], to send the same message to many services, and join the answers

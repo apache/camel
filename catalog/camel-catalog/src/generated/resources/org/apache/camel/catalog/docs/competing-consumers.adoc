@@ -8,9 +8,8 @@ image::eip/CompetingConsumers.gif["A sender sends messages 1, 2 and 3; each is t
 
 There are two ways, and you can use both: more consumers in one application, and more instances of the application.
 
-[[_competing_consumers_with_jms]]
 [summary="jms with concurrentConsumers=5 in Java, XML and YAML",summary-hash=4c1eca1c]
-== Example
+== [[_competing_consumers_with_jms]]Example
 
 This route reads up to 5 messages of the queue at the same time:
 
@@ -87,9 +86,8 @@ IMPORTANT: With many consumers, the messages are not processed in order any more
 | A queue in the memory of one application
 |===
 
-[[_competing_consumers_with_thread_pool]]
 [summary="A file consumer has one thread; threads(10) after it processes the files at the same time; Java, XML and YAML",summary-hash=9cf07e1f]
-== When There Is Only One Consumer
+== [[_competing_consumers_with_thread_pool]]When There Is Only One Consumer
 
 Some components only have one consumer, such as xref:ROOT:file-component.adoc[File], which reads a folder with one thread. When the processing is the slow part, hand the files over to a thread pool with xref:threads-eip.adoc[Threads]. One thread finds
 the files, and up to 10 process them:

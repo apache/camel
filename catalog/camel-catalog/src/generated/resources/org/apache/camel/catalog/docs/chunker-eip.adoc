@@ -526,9 +526,8 @@ they use, if any:
 
 See xref:others:langchain4j-chunker.adoc[LangChain4j Chunker] for the versions of the LangChain4j dependencies.
 
-[[_eip_options]]
 [summary="The table of options of the Chunk EIP",summary-hash=a2c40cd3]
-== Options
+== [[_eip_options]]Options
 
 // eip options: START
 include::partial$eip-options.adoc[]

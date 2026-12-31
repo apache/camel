@@ -94,9 +94,8 @@ from("a2a:classpath:agent-card.json")
   does not carry an active A2A task.
 * Use stable `id` values on long-lived sub-tasks so route tracing and route-structure views keep stable node names.
 
-[[_eip_options]]
 [summary="The table of options of the a2aSubTask EIP",summary-hash=a2c40cd3]
-== Options
+== [[_eip_options]]Options
 
 // eip options: START
 include::partial$eip-options.adoc[]

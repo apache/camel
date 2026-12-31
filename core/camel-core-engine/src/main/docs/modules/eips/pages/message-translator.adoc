@@ -6,7 +6,6 @@ https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageTranslat
 
 image::eip/MessageTranslator.gif["A translator receives an incoming message and sends on the same data in another format"]
 
-[[_example]]
 [summary="Table: jq, JSLT, DataSonnet for JSON; XSLT, XQuery for XML; marshal and unmarshal for formats; Velocity, FreeMarker for text; bean, MapStruct for objects",summary-hash=2f111aaa]
 == What to Use
 
@@ -33,10 +32,8 @@ image::eip/MessageTranslator.gif["A translator receives an incoming message and 
 | xref:convertBodyTo-eip.adoc[Convert Body To]
 |===
 
-[[_message_translator_with_transform_eip]]
-[[_message_translator_using_data_format]]
 [summary="transform with jq gives the fields other names and adds the prices; Java, XML and YAML",summary-hash=a2485e69]
-== Example
+== [[_message_translator_with_transform_eip]][[_message_translator_using_data_format]]Example
 
 A shop sends an order, but the warehouse has other names for the fields, and wants the total:
 
@@ -93,10 +90,8 @@ is then:
 {"ref": 12, "total": 22.5}
 ----
 
-[[_message_translator_with_bean]]
-[[_message_translator_with_processor]]
 [summary="A bean method gets an object and returns another one; Java, XML and YAML",summary-hash=84f47f50]
-== With Your Own Java Code
+== [[_message_translator_with_bean]][[_message_translator_with_processor]]With Your Own Java Code
 
 A method of a xref:bean-eip.adoc[bean] gets the object, and returns the new one. It does not need any class of Camel, so you can test it alone:
 
@@ -153,9 +148,8 @@ YAML::
 
 When the code needs headers or other parts of the exchange, use a xref:manual::processor.adoc[Processor].
 
-[[_message_translator_using_templating_components]]
 [summary="A Velocity template makes the text of an e-mail; Java, XML and YAML",summary-hash=9fb25899]
-== With a Template
+== [[_message_translator_using_templating_components]]With a Template
 
 For a longer text, use a template. Here, `mail.vm` is a file of xref:ROOT:velocity-component.adoc[Velocity] in the resources of your application, such as `+Dear ${headers.name}, we have sent your order.+`:
 

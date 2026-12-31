@@ -94,9 +94,8 @@ xref:circuitBreaker-eip.adoc#_circuit_breaker_per_endpoint_in_a_failover_load_ba
 | A main service and a reserve, without a slow call of the one that is down for each message
 |===
 
-[[_using_round_robin_mode]]
 [summary="roundRobin with maximumFailoverAttempts, or it loops for ever when all are down; failover(5, false, true) in Java, attributes in XML and YAML",summary-hash=5fbf1faa]
-=== Round Robin
+=== [[_using_round_robin_mode]]Round Robin
 
 With `roundRobin`, Camel starts again with the first endpoint after the last one, so set a limit:
 
@@ -157,9 +156,8 @@ In Java, the values are `maximumFailoverAttempts`, `inheritErrorHandler` and `ro
 
 WARNING: Without a limit, and when all the endpoints are down, Camel calls them again and again without a pause, and the message never ends.
 
-[[_using_sticky_mode]]
 [summary="sticky=true starts at the last endpoint that worked; failover(-1, false, false, true) in Java, sticky attribute in XML and YAML",summary-hash=4b2fc23c]
-=== Sticky
+=== [[_using_sticky_mode]]Sticky
 
 When `service1` is down and `service2` works, the next messages go to `service2` at once. Camel stays there until `service2` fails, also when `service1` works again:
 
@@ -216,9 +214,8 @@ YAML::
 
 In Java, `sticky` is the fourth value.
 
-[[_fail_over_on_specific_exceptions]]
 [summary="Fail over only on IOException or HttpOperationFailedException, in Java, XML and YAML; causes matched like onException, suppressed ones not",summary-hash=7efb37bd]
-== Only for Some Exceptions
+== [[_fail_over_on_specific_exceptions]]Only for Some Exceptions
 
 By default, every exception goes to the next endpoint. Often, this makes no sense for some of them: when the message itself is wrong, `service2` does not accept it either. Give the exceptions that go to the next endpoint. For all others, the exchange fails at once:
 
@@ -280,9 +277,8 @@ YAML::
 
 As with xref:manual::exception-clause.adoc[`onException`], Camel also looks at the causes of the exception, and subclasses count too.
 
-[[_failing_over_on_some_http_status_codes]]
 [summary="okStatusCodeRange on the http endpoint decides which status codes fail; fail over on HttpOperationFailedException",summary-hash=66df3103]
-=== For Some HTTP Status Codes
+=== [[_failing_over_on_some_http_status_codes]]For Some HTTP Status Codes
 
 Each status code outside of 200 to 299 is an `HttpOperationFailedException`. To only go to the next service for errors of the server, tell the endpoint that the codes below 500 are fine:
 

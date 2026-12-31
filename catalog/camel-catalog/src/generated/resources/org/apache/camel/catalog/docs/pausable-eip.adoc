@@ -115,9 +115,8 @@ YAML::
 ----
 ====
 
-[[_eip_options]]
 [summary="The generated table of options of the Pausable EIP",summary-hash=a2c40cd3]
-== Options
+== [[_eip_options]]Options
 
 // eip options: START
 include::partial$eip-options.adoc[]
