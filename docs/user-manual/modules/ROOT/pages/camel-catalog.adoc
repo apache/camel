@@ -323,7 +323,7 @@ public class MailEndpoint extends ScheduledPollEndpoint {
 
 Aliases are descriptive names for discovery only; they cannot be used as the scheme in an endpoint URI.
 
-[summary="The bodyTypes section per side (producerIn, producerOut, carriers) and BodyTypeModel from componentModel getBodyType",summary-hash=b9992f72]
+[summary="The bodyTypes section per side (producerIn, producerOut, carriers) and BodyTypeModel from componentModel getBodyType",summary-hash=8fb14545]
 == Body types in the Catalog
 
 The options of a component say how to configure it, but not what the message body is after a step. That is the
@@ -355,7 +355,7 @@ out.getCarriers();     // [text]
 out.getJavaType();     // java.lang.String
 ----
 
-See xref:body-types.adoc[Message Body Types] for what the body types are, the tools that use them, how components
+See xref:body-types-reference.adoc[Message Body Types] for what the body types are, the tools that use them, how components
 declare them, and the JSON of each side with the rule to read it for the options of a step.
 
 [summary="The dstWorlds section from @DstWorld: fake, covers, faults, invariants, issues, tests; getDstWorlds on the component model",summary-hash=0cd8793e]

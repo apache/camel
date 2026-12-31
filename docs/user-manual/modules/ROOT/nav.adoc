@@ -59,6 +59,7 @@
 ** xref:components:eips:intercept.adoc[Intercept]
 * xref:message-transformation.adoc[Messages and Data Transformation]
 ** xref:body-types.adoc[Message Body Types]
+*** xref:body-types-reference.adoc[Body Types Reference]
 ** xref:type-converter.adoc[Type Converter]
 ** xref:data-format.adoc[Data Format]
 ** xref:transformer.adoc[Transformer]
