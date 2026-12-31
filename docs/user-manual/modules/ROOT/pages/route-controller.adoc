@@ -150,27 +150,30 @@ camel.routecontroller.excludeRoutes = aws*
 
 ====
 
-[summary="A supervised route that is down makes the readiness check DOWN; unhealthyOnExhausted and unhealthyOnRestarting",summary-hash=bd04a728]
+[summary="A supervised route that is down makes the readiness check DOWN; unhealthyOnExhausted and unhealthyOnRestarting",summary-hash=cadf9046]
 == Health
 
 While a route is not started, the xref:health-check.adoc[readiness check] says `DOWN`. On Kubernetes, the pod then gets no
 requests, also not for the routes that work. This is often not what you want with the supervising route controller.
 
-Three checks report the problem: the one of the route controller, and those of the route and its consumer. To stay `UP` while the route
-with the id `cheese` is tried again, turn off all three:
+Three checks report the problem: the one of the route controller, and those of the route and its consumer. With
+`unhealthyOnRestarting=false`, all three stay `UP` while the controller tries the route again:
 
 [source,properties]
 ----
-# the check of the route controller
 camel.routecontroller.unhealthyOnRestarting = false
-camel.routecontroller.unhealthyOnExhausted = false
+----
 
-# the checks of the route and its consumer
-camel.health.exclude-pattern = cheese*
+When the controller gives up on a route, the route is exhausted and the checks report it as `DOWN` again. With
+`unhealthyOnExhausted=false`, all three stay `UP` also then:
+
+[source,properties]
+----
+camel.routecontroller.unhealthyOnExhausted = false
 ----
 
 [[_supervising_route_controller_options]]
-[summary="All options of the supervising route controller with their defaults",summary-hash=0dcfb72d]
+[summary="All options of the supervising route controller with their defaults",summary-hash=9da9665e]
 == Options
 
 In `application.properties`, the options start with `camel.routecontroller.`:
@@ -222,11 +225,11 @@ In `application.properties`, the options start with `camel.routecontroller.`:
 
 | `unhealthyOnRestarting`
 | `true`
-| The readiness check is `DOWN` while the controller tries a route again
+| The readiness check is `DOWN` while the controller tries a route again, unless this is `false`
 
 | `unhealthyOnExhausted`
 | `true`
-| The health check is `DOWN` when the controller gave up on a route
+| The health check is `DOWN` when the controller gave up on a route, unless this is `false`
 |===
 
 [[_jmx_management]]
