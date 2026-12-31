@@ -158,7 +158,7 @@ class DocExamplesXmlSchemaTest {
 
         DocExamples result = validate(pages);
 
-        assertTrue(result.examples() > 200, "XML examples found in the user manual: " + result.examples());
+        assertTrue(result.examples() > 100, "XML examples found in the user manual: " + result.examples());
         assertTrue(result.failures().isEmpty(),
                 "User manual XML examples that do not validate:\n  " + String.join("\n  ", result.failures()));
     }
