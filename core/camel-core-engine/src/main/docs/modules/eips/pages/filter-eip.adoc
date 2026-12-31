@@ -6,32 +6,22 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The http://www.enterpriseintegrationpatterns.com/Filter.html[Message
-Filter] from the xref:enterprise-integration-patterns.adoc[EIP patterns]
-allows you to filter messages.
-
-How can a component avoid receiving uninteresting messages?
+Only some of the messages are interesting: the orders above 1,000, or the customers with the level gold. The
+https://www.enterpriseintegrationpatterns.com/patterns/messaging/Filter.html[Message Filter] from the
+xref:enterprise-integration-patterns.adoc[EIP patterns] lets these messages through.
 
 image::eip/MessageFilter.gif["Widget and gadget quotes go through a message filter, and only the widget quotes come out"]
 
-Use a special kind of Message Router, a Message Filter, to eliminate undesired messages from a channel based on a set of criteria.
+In Camel, the filter works like `if (predicate) { ... }` in Java: the steps in the filter run for a message when the
+predicate is `true`. After the filter, the route goes on with every message.
 
-The message filter implemented in Camel is similar to `if (predicate) { block }`
-in Java. The filter will *include* the message if the predicate evaluated to `true`.
+* For more than one condition, or an else part, use xref:choice-eip.adoc[Choice].
+* To drop the messages that you have processed before, use the xref:idempotentConsumer-eip.adoc[Idempotent Consumer].
 
-[summary="The table of options of the Filter EIP",summary-hash=a2c40cd3]
-== EIP options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="filter with a Simple header predicate, XPath, and a bean method returning boolean (isGoldCustomer), in Java, XML and YAML",summary-hash=f3f90ce7]
+[summary="filter with a Simple header predicate, XPath, and a bean method returning boolean (isGoldCustomer), in Java, XML and YAML",summary-hash=71237c45]
 == Example
 
-The Camel xref:languages:simple-language.adoc[Simple] language
-is great to use with the Filter EIP when routing is based on the content of the message,
-such as checking message headers.
+The xref:languages:simple-language.adoc[Simple] language is a good fit for a condition on a header or on the body:
 
 [tabs]
 ====
@@ -43,7 +33,7 @@ from("direct:a")
     .filter(simple("${header.foo} == 'bar'"))
         .to("direct:bar")
     .end()
-    .to("direct:b")
+    .to("direct:b");
 ----
 
 XML::
@@ -84,7 +74,7 @@ The route above, drawn by Camel:
 
 image::eip/route-filter.png["Diagram: from direct:a to a filter with direct:bar in it, for messages where header foo is bar, and then every message goes to direct:b",268]
 
-You can use many languages as the predicate, such as xref:languages:xpath-language.adoc[XPath]:
+The predicate can be in any xref:languages:index.adoc[language], such as xref:languages:xpath-language.adoc[XPath] for XML:
 
 [tabs]
 ====
@@ -128,8 +118,7 @@ YAML::
 ----
 ====
 
-Here is another example of calling a xref:languages:bean-language.adoc[method on a bean]
-to define the filter behavior:
+Or it is a xref:languages:bean-language.adoc[method of a bean], which returns a `boolean`:
 
 [tabs]
 ====
@@ -180,24 +169,86 @@ YAML::
 ----
 ====
 
-The bean can have a method that returns a `boolean` as the predicate:
-
+._Java-only: the bean_
 [source,java]
 ----
-public static class MyBean {
+public class MyBean {
 
     public boolean isGoldCustomer(@Header("level") String level) {
-        return level.equals("gold");
+        return "gold".equals(level);
     }
-
 }
 ----
 
-[summary="statusPropertyName stores the boolean filter result as an exchange property; Java, XML and YAML",summary-hash=dfa6725d]
-=== Filtering with status property
+[[_filtering_and_stopping]]
+[summary="The route goes on after the filter for every message; use stop in the filter to end the route for the matching messages, or put the rest of the route in the filter",summary-hash=1931b14c]
+== Stopping After the Filter
 
-To know whether an `Exchange` was filtered or not, then you can choose to specify a name of a property
-to store on the exchange with the result (boolean), using `statusPropertyName` as shown below:
+The filter is only about the steps in it. In the last example, a gold customer goes to `mock:gold` and then to
+`mock:all`. All others go to `mock:all` only.
+
+When the messages in the filter must not go on, end the filter with a xref:stop-eip.adoc[Stop]. Now a gold customer goes
+to `mock:gold` only:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .filter().method(MyBean.class, "isGoldCustomer")
+      .to("mock:gold")
+      .stop()
+    .end()
+    .to("mock:all");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <filter>
+        <method beanType="com.foo.MyBean" method="isGoldCustomer"/>
+        <to uri="mock:gold"/>
+        <stop/>
+    </filter>
+    <to uri="mock:all"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - filter:
+            expression:
+              method:
+                method: isGoldCustomer
+                beanType: com.foo.MyBean
+            steps:
+              - to:
+                  uri: mock:gold
+              - stop: {}
+        - to:
+            uri: mock:all
+----
+====
+
+When it is the other way round, and only the messages in the filter must go on, put all the next steps in the filter.
+
+[[_filtering_with_status_property]]
+[summary="statusPropertyName stores in an exchange property if the message matched the filter, true or false, for a later step",summary-hash=ae9c7dca]
+== Did the Message Match?
+
+A later step may want to know if the message matched. Give the name of an exchange property as `statusPropertyName`, and
+the filter stores the result there, `true` or `false`:
 
 [tabs]
 ====
@@ -248,68 +299,12 @@ YAML::
 ----
 ====
 
-In the example above then Camel will store an exchange property with key `gold` with the result of the filtering,
-whether it was `true` or `false`.
+Here, `mock:all` gets every message with the exchange property `gold`. In Simple, that is `+${exchangeProperty.gold}+`.
 
-[summary="The filter applies only to its children; add the Stop EIP inside the filter to end routing after the block; Java, XML and YAML",summary-hash=944b07b3]
-=== Filtering and stopping
+[[_eip_options]]
+[summary="The table of options of the Filter EIP",summary-hash=a2c40cd3]
+== Options
 
-When using the Message Filter EIP, then it only applies to its children.
-
-For example, in the previous example then for a message that is a gold customer will be routed to both `mock:gold` and `mock:all` (predicate is true).
-However, for a non-gold message (predicate is false) then the message will not be routed in the filter block,
-but will be routed to mock:all.
-
-Sometimes you may want to stop routing for messages that were filtered.
-To do this, you can use the xref:stop-eip.adoc[Stop] EIP as shown:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .filter().method(MyBean.class, "isGoldCustomer").statusPropertyName("gold")
-      .to("mock:gold")
-      .stop()
-    .end()
-    .to("mock:all");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <filter>
-        <method beanType="com.foo.MyBean" method="isGoldCustomer"/>
-        <to uri="mock:gold"/>
-        <stop/>
-    </filter>
-    <to uri="mock:all"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - filter:
-            expression:
-              method:
-                method: isGoldCustomer
-                beanType: com.foo.MyBean
-            steps:
-              - to:
-                  uri: mock:gold
-              - stop: {}
-        - to:
-            uri: mock:all
-----
-====
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

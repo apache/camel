@@ -789,7 +789,7 @@ All bulk operations return a consistent response format:
 4. **Transactions**: Note that Keycloak operations are not transactional - some items may succeed while others fail
 5. **Not-found behaviour**: When `continueOnError=false`, unmatched usernames do not stop the batch — they are always recorded as `notFound`. Role lookups (`bulkAssignRolesToUser`) follow the standard `continueOnError` behaviour: a missing role stops the batch only when `continueOnError=false`; otherwise it counts as `failed`.
 
-[summary="Route that creates a realm, role, client and user, sets a password and assigns a role, in Java and YAML; application.properties config",summary-hash=039c850b]
+[summary="Route that creates a realm, role, client and user, sets a password and assigns a role, in Java and YAML; application.properties config",summary-hash=f80db21c]
 == Complete Producer Example
 
 [tabs]
@@ -916,9 +916,9 @@ YAML::
               constant:
                 expression: "User environment setup completed successfully"
 ----
-
++
 The component configuration, in `application.properties`:
-
++
 [source,properties]
 ----
 camel.component.keycloak.server-url = http://localhost:8080

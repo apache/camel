@@ -201,13 +201,13 @@ input such as message headers or query parameters. A path taken from untrusted
 data can cause Camel to load and evaluate an unexpected Python script.
 ====
 
-[summary="GraalPy is 100+ MB, embeds CPython 3.12; --enable-native-access on JDK 24+; not on s390x and ppc64le; licenses",summary-hash=8a061eee]
+[summary="GraalPy is 100+ MB, embeds CPython 3.12; --enable-native-access on JDK 24+; not on s390x and ppc64le; licenses",summary-hash=09ff4622]
 == Dependencies
 
 `camel-python3` implements the Python 3 language with GraalPy. The GraalPy runtime (language + standard library + Truffle) is large, on the order of
 100+ MB of JARs. That is expected for embedding CPython-compatible Python 3 on the JVM.
 
-GraalPy 25.x embeds CPython 3.12, and can use the optimizing runtime on JDK 21+ and on a GraalVM JDK. On JDK 24+ you may
+GraalPy 25.x embeds CPython 3.12. On JDK 24+ you may
 need `--enable-native-access=ALL-UNNAMED` (the unit tests already set this).
 GraalPy is skipped on `s390x` and `ppc64le` in the same way as camel-javascript.
 

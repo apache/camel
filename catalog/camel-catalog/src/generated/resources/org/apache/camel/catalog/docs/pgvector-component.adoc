@@ -497,7 +497,7 @@ YAML::
 ----
 ====
 
-[summary="docling:chunk-texts, CamelDoclingChunkMetadatas copied to CamelPgVectorMetadatas, maxEmbeddingInputsPerRequest; delete by filename, stable IDs",summary-hash=1dd3cc1f]
+[summary="docling:chunk-texts, CamelDoclingChunkMetadatas copied to CamelPgVectorMetadatas, maxEmbeddingInputsPerRequest; delete by filename, stable IDs",summary-hash=97458da0]
 === The chunks of Docling, with their metadata
 
 The xref:docling-component.adoc[Docling] component chunks a document along its structure, and its
@@ -529,8 +529,8 @@ from("direct:ingest-chunks")
 ----
 
 YAML::
-+
 // yaml-validator: skip
++
 [source,yaml]
 ----
 - route:

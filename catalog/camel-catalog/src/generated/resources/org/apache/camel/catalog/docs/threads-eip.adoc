@@ -167,7 +167,7 @@ an HTTP consumer waits for the reply to send it back to the client.
 To process messages at the same time, use `parallelProcessing` on the EIP, the concurrency options of the consumer
 (such as `concurrentConsumers` of xref:ROOT:jms-component.adoc[JMS] and SEDA), or `asyncConsumer=true` on JMS.
 
-[summary="Full queue and maxPoolSize reject tasks; rejectedPolicy, callerRunsWhenRejected (default), Abort throws RejectedExecutionException; Discard removed",summary-hash=41abbfe9]
+[summary="Full queue and maxPoolSize reject tasks; rejectedPolicy, callerRunsWhenRejected (default), Abort throws RejectedExecutionException; Discard removed",summary-hash=f4bc93fc]
 === About rejected tasks
 
 The Threads EIP uses a thread pool which has a worker queue for tasks.
@@ -185,7 +185,7 @@ behavior.
 The `Abort` policy, means the task is rejected, and a
 `RejectedExecutionException` is thrown.
 
-IMPORTANT: The reject policy options `Discard` and `DiscardOldest` is deprecated in Camel 3.x and removed in Camel 4 onwards.
+NOTE: The policies `Discard` and `DiscardOldest` of the JDK, which drop tasks without an error, are not supported.
 
 [summary="Default thread pool profile: poolSize 10, keepAliveTime 60, maxPoolSize 20, maxQueueSize 1000, allowCoreThreadTimeOut, rejectedPolicy CallerRuns",summary-hash=6bcc35b6]
 === Default values
