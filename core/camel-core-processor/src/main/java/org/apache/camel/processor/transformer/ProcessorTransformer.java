@@ -23,6 +23,7 @@ import org.apache.camel.Processor;
 import org.apache.camel.spi.DataType;
 import org.apache.camel.spi.Transformer;
 import org.apache.camel.support.DefaultExchange;
+import org.apache.camel.support.MessageSupport;
 import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
@@ -76,7 +77,17 @@ public class ProcessorTransformer extends Transformer {
         if (exchange.hasVariables()) {
             transformExchange.getVariables().putAll(exchange.getVariables());
         }
-        processor.process(transformExchange);
+        try {
+            processor.process(transformExchange);
+        } finally {
+            // the message was moved to the transform exchange, and must belong to its own exchange again
+            if (message instanceof MessageSupport messageSupport) {
+                messageSupport.setExchange(exchange);
+            }
+        }
+        if (transformExchange.getException() != null) {
+            throw transformExchange.getException();
+        }
         Message answer = transformExchange.getMessage();
 
         if (to.isJavaType()) {

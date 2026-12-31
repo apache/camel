@@ -317,6 +317,17 @@ The check for duplicate node ids now also looks at the steps inside a `transacte
 were not checked, so a custom id of a step inside a `transacted` (or `saga`) could repeat an id of the same route or of
 another route. Now this is rejected with `Duplicate id detected`, as for the other steps. Give such steps unique ids.
 
+=== camel-core - Endpoint transformer: an error is no longer ignored
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When the endpoint of an `endpointTransformer` (`transformer().withUri(...)` in Java) fails, the message fails too, and
+the error handler of the route handles the error. Before, the error was ignored, and the route went on with the old
+body.
+
+An `endpointValidator` that runs after such a transformer now rejects a message that is not valid. Before, the message
+was accepted. Check that your routes can handle these errors, such as with `onException`.
+
 === camel-core - enrich, wireTap and saga keep the object-valued options of an Endpoint DSL builder
 
 [.upgrade-impact-breaking]#Breaking#
