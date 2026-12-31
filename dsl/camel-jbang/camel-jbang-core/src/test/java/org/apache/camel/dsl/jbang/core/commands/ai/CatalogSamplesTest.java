@@ -131,14 +131,15 @@ public class CatalogSamplesTest {
     @Test
     void theIdempotentConsumerHasSamples() {
         // CAMEL-25774: its page had no example, so the sample tool answered "no YAML sample"
-        JsonArray samples = (JsonArray) CatalogSamples.sample(new DefaultCamelCatalog(), "idempotentConsumer", 2)
+        JsonArray samples = (JsonArray) CatalogSamples.sample(new DefaultCamelCatalog(), "idempotentConsumer", 4)
                 .get("samples");
-        assertThat(samples).hasSize(2);
-        assertThat(((JsonObject) samples.get(0)).getString("yaml")).contains("idempotentRepository: myRepo")
-                .contains("MemoryIdempotentRepository");
+        assertThat(samples).hasSize(4);
         // each sample declares the repository it uses, so it works on its own
-        assertThat(((JsonObject) samples.get(1)).getString("yaml")).contains("skipDuplicate: false")
-                .contains("CamelDuplicateMessage").contains("MemoryIdempotentRepository");
+        assertThat(samples).allSatisfy(sample -> assertThat(((JsonObject) sample).getString("yaml"))
+                .contains("- name: myRepo").contains("idempotentRepository: myRepo"));
+        assertThat(((JsonObject) samples.get(0)).getString("yaml")).contains("KeyValueIdempotentRepository");
+        assertThat(((JsonObject) samples.get(3)).getString("yaml")).contains("skipDuplicate: false")
+                .contains("CamelDuplicateMessage");
     }
 
     @Test
