@@ -38,7 +38,7 @@ Often not. Many systems share the work between the instances:
 | Use a leader.
 |===
 
-[summary="Three steps: camel.cluster properties for file, Kubernetes, ZooKeeper, Consul, Infinispan or JGroups Raft; the master endpoint; the dependencies",summary-hash=b5036bcc]
+[summary="Three steps: camel.cluster properties for file, Kubernetes, ZooKeeper, Consul, Infinispan or JGroups Raft; the master endpoint; the dependencies",summary-hash=dbe63cd7]
 [[_configuration_examples]]
 == Run a route on one node only
 
@@ -69,7 +69,6 @@ ZooKeeper::
 camel.cluster.zookeeper.enabled = true
 camel.cluster.zookeeper.nodes = zk1:2181,zk2:2181,zk3:2181
 camel.cluster.zookeeper.basePath = /orders
-camel.cluster.zookeeper.id = {{env:HOSTNAME}}
 ----
 
 Consul::
@@ -89,7 +88,6 @@ camel.cluster.infinispan.hosts = infinispan:11222
 camel.cluster.infinispan.username = orders
 camel.cluster.infinispan.password = {{env:INFINISPAN_PASSWORD}}
 camel.cluster.infinispan.secure = true
-camel.cluster.infinispan.id = {{env:HOSTNAME}}
 ----
 
 JGroups Raft::
@@ -146,7 +144,7 @@ The name, `cleanup` here, is the *namespace*. Each namespace has its own leader.
 
 Start the application two times. Only one of them logs the message. Stop that one, and the other takes over.
 
-[summary="Takeover times measured per service after a stop and a crash: file 53 s, Kubernetes 21 to 64 s, ZooKeeper 40 s, Consul 124 s, Infinispan 20 s, Raft 3 s; what each needs",summary-hash=109d7a40]
+[summary="Takeover times measured per service after a stop and a crash: file 53 s, Kubernetes 21 to 64 s, ZooKeeper 40 s, Consul 124 s, Infinispan 20 s, Raft 3 s; what each needs",summary-hash=7e99bf4c]
 == Which cluster service
 
 Use the one whose server you have already. On Kubernetes, nothing else is needed.
@@ -166,7 +164,7 @@ Use the one whose server you have already. On Kubernetes, nothing else is needed
 | 21 s when the process crashes, 64 s when the node dies: Kubernetes must notice it first, then 15 s, `leaseDurationMillis`
 
 | <<_zookeeperclusterservice,ZooKeeper>>
-| ZooKeeper, and an `id` for each instance
+| ZooKeeper
 | 1 s
 | 40 s: the session time-out. Camel asks for 60 s, and the server allows up to 40 s by default.
 
@@ -176,7 +174,7 @@ Use the one whose server you have already. On Kubernetes, nothing else is needed
 | 124 s: up to two times `sessionTtl`, and `sessionLockDelay`
 
 | <<_infinispanclusterservice,Infinispan>>
-| Infinispan with a cache that has the name of the namespace, and an `id` for each instance
+| Infinispan with a cache that has the name of the namespace
 | 1 s
 | 20 s, up to about 30 s: `lifespan`
 
@@ -208,6 +206,19 @@ On Spring Boot, use exactly these. The starter of the component, such as `camel-
 `camel-quarkus-kubernetes-cluster-service`, see xref:kubernetes.adoc#_run_a_route_in_one_pod_only[Camel on Kubernetes].
 
 NOTE: Before Camel 4.25, Camel Main cannot start the service of JGroups Raft with `camel.cluster.jgroups-raft`. Add it in Java instead.
+
+[[_the_id_of_a_member]]
+.The id of a member
+[WARNING]
+====
+With ZooKeeper, Infinispan and JGroups Raft, each member has an `id`. Never use the same `id` two times in a cluster. With
+Infinispan, both members are then the leader at the same time, and both do the work.
+
+* *ZooKeeper and Infinispan*: do not set the `id`. From Camel 4.25, Camel then uses a random one, and logs it when the
+application starts. To recognize the leader by its name, use a value that is different on each machine, such as
+`camel.cluster.infinispan.id = {{env:HOSTNAME}}`.
+* *JGroups Raft*: the `id` is required, and must be one of the members in the Raft configuration.
+====
 
 There is no cluster service that uses a database (JDBC). `camel-infinispan-embedded` has one that you set up in Java,
 `org.apache.camel.component.infinispan.embedded.cluster.InfinispanEmbeddedClusterService`.
@@ -523,13 +534,13 @@ Without the permission no pod becomes the leader, and the log has the warning `U
 resource`. With `leaseResourceType=ConfigMap` the role needs the same verbs on `configmaps`, in the API group `""`, instead of
 `leases`.
 
-[summary="nodes, Curator namespace, basePath, reconnect backoff and max retries, sessionTimeout, connectionTimeout, authInfoList, maxCloseWait, retryPolicy",summary-hash=6c7f6640]
+[summary="nodes, Curator namespace, basePath, reconnect backoff and max retries, sessionTimeout, connectionTimeout, authInfoList, maxCloseWait, retryPolicy",summary-hash=81e8a01e]
 === ZooKeeperClusterService
 
 [options="header", cols="15,55,15,15"]
 |===
 | Name | Description | Default | Type
-| id | The id of this member. Required, and different for each member. | | String
+| id | The id of this member, different for each member, see <<_the_id_of_a_member>>. | A random id | String
 | nodes | The ZooKeeper servers to connect to, as host:port separated by commas, for example zk1:2181,zk2:2181,zk3:2181. |  | List
 | namespace | The Curator namespace, a path (without a leading slash) that Curator puts in front of all the paths it uses, basePath included. |  | String
 | reconnectBaseSleepTime | The base sleep time in milliseconds of the exponential backoff between two retries: the n-th retry waits this time multiplied by a random number from 1 to 2^n - 1. Not used when retryPolicy is set. | 1000 | long
@@ -561,13 +572,13 @@ resource`. With `leaseResourceType=ConfigMap` the role needs the same verbs on `
 | rootPath | The key prefix in the Consul key/value store under which each cluster namespace has its lock key, named rootPath/namespace. | /camel | String
 |===
 
-[summary="lifespan of the leader key and membership entry, refreshed every half lifespan, and lifespanTimeUnit",summary-hash=60d16320]
+[summary="lifespan of the leader key and membership entry, refreshed every half lifespan, and lifespanTimeUnit",summary-hash=7737c940]
 === InfinispanClusterService
 
 [options="header", cols="15,55,15,15"]
 |===
 | Name | Description | Default | Type
-| id | The id of this member. Required, and different for each member. | | String
+| id | The id of this member, different for each member, see <<_the_id_of_a_member>>. | A random id | String
 | hosts | The Infinispan servers, as host:port separated by semicolons. | | String
 | lifespan | The lifespan of the leader key and of the membership entry of this member in the cache; they are refreshed every half lifespan, so a leader that stops refreshing loses the leadership when its key expires. In the unit of lifespanTimeUnit, and at least 2. | 30 | long
 | lifespanTimeUnit | The time unit of lifespan. | SECONDS | TimeUnit

@@ -37,8 +37,8 @@ import org.infinispan.client.hotrod.configuration.Configuration;
 public class InfinispanRemoteClusterService extends InfinispanClusterService {
 
     @Metadata(description = "The id of this cluster member, stored as the value of the leader key of the cache while this"
-                            + " member is the leader. Must be unique among the cluster members.",
-              required = true)
+                            + " member is the leader. Must be unique among the cluster members: two members"
+                            + " with the same id can be the leader at the same time. A random id is generated when not set.")
     private String id;
     @Metadata(label = "advanced",
               description = "The location of a Hot Rod client properties file for the RemoteCacheManager that the cluster"

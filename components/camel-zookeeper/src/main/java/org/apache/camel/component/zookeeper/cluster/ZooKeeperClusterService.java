@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.zookeeper.cluster;
 
+import java.util.UUID;
+
 import org.apache.camel.component.zookeeper.ZooKeeperCuratorConfiguration;
 import org.apache.camel.component.zookeeper.ZooKeeperCuratorHelper;
 import org.apache.camel.spi.Configurer;
@@ -47,8 +49,7 @@ public class ZooKeeperClusterService extends AbstractCamelClusterService<ZooKeep
               required = true)
     private String basePath;
     @Metadata(description = "The id of this cluster member, used as its participant id in the leader election. Must be"
-                            + " unique among the cluster members.",
-              required = true)
+                            + " unique among the cluster members. A random id is generated when not set.")
     private String id;
     @Metadata(description = "The Curator namespace, a path (without a leading slash) that Curator puts in front of all the"
                             + " paths it uses, basePath included.")
@@ -226,6 +227,11 @@ public class ZooKeeperClusterService extends AbstractCamelClusterService<ZooKeep
     protected void doInit() throws Exception {
         super.doInit();
 
+        if (ObjectHelper.isEmpty(getId())) {
+            // not the UUID generator of the CamelContext, as the simple one is a counter: the same id for each member
+            setId(UUID.randomUUID().toString());
+            LOGGER.info("The ZooKeeper cluster service has no id: this cluster member uses the generated id {}", getId());
+        }
         if (configuration == null) {
             configuration = new ZooKeeperCuratorConfiguration();
         }

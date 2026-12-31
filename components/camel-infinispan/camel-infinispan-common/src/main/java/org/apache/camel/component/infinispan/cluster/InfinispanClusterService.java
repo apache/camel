@@ -16,8 +16,26 @@
  */
 package org.apache.camel.component.infinispan.cluster;
 
+import java.util.UUID;
+
 import org.apache.camel.support.cluster.AbstractCamelClusterService;
+import org.apache.camel.util.ObjectHelper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public abstract class InfinispanClusterService extends AbstractCamelClusterService<InfinispanClusterView> {
     public static final String LEADER_KEY = "__camel_leader";
+
+    private static final Logger LOG = LoggerFactory.getLogger(InfinispanClusterService.class);
+
+    @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+
+        if (ObjectHelper.isEmpty(getId())) {
+            // not the UUID generator of the CamelContext, as the simple one is a counter: the same id for each member
+            setId(UUID.randomUUID().toString());
+            LOG.info("The Infinispan cluster service has no id: this cluster member uses the generated id {}", getId());
+        }
+    }
 }
