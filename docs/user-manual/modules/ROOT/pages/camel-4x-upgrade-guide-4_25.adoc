@@ -7156,7 +7156,7 @@ with `marshal().json()`.
 
 === camel-univocity-parsers - the columns of a message do not stay for the following messages
 
-[.upgrade-impact-behavior]#Behavior change#
+[.upgrade-impact-breaking]#Breaking#
 
 When marshalling without configured headers, the columns were the keys of all maps marshalled so far: a key of one
 message added an empty column to all later messages, so the rows of a message depended on the messages before it and
