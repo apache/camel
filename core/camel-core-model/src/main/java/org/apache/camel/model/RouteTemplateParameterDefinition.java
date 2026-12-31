@@ -36,8 +36,8 @@ public class RouteTemplateParameterDefinition {
     @Metadata(description = "The name of the template parameter.")
     String name;
     @XmlAttribute
-    @Metadata(description = "Whether this template parameter is required. A required parameter must have a value provided when creating a route from the template.",
-              javaType = "java.lang.Boolean")
+    @Metadata(description = "Whether this template parameter is required. A required parameter must have a value provided when creating a route from the template, unless it has a default value.",
+              javaType = "java.lang.Boolean", defaultValue = "true")
     String required;
     @XmlAttribute
     @Metadata(description = "The default value of the template parameter. Used when no explicit value is provided when creating a route from the template.")

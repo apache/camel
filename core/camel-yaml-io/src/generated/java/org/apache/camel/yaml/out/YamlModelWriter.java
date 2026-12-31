@@ -1716,7 +1716,7 @@ public class YamlModelWriter extends YamlModelWriterSupport {
         JsonObject jo = new JsonObject();
         doWriteAttribute(jo, "description", def.getDescription(), null);
         doWriteAttribute(jo, "name", def.getName(), null);
-        doWriteAttribute(jo, "required", def.getRequired(), null);
+        doWriteAttribute(jo, "required", def.getRequired(), "true");
         doWriteAttribute(jo, "defaultValue", def.getDefaultValue(), null);
         return jo;
     }

@@ -14662,7 +14662,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "timeoutCancelRunningFuture", type = "boolean", defaultValue = "true", description = "Configures whether cancel is called on the running future. Defaults to true.", displayName = "Timeout Cancel Running Future"),
                     @YamlProperty(name = "timeoutDuration", type = "string", defaultValue = "1000", description = "Configures the thread execution timeout. Default value is 1 second.", displayName = "Timeout Duration"),
                     @YamlProperty(name = "timeoutEnabled", type = "boolean", defaultValue = "false", description = "Whether timeout is enabled or not on the circuit breaker.", displayName = "Timeout Enabled"),
-                    @YamlProperty(name = "timeoutExecutorService", type = "string", description = "References to a custom thread pool to use when timeout is enabled (uses ForkJoinPool.commonPool() by default).", displayName = "Timeout Executor Service"),
+                    @YamlProperty(name = "timeoutExecutorService", type = "string", description = "References to a custom thread pool to use when timeout is enabled. By default, a thread pool is created from the default thread pool profile. When asynchronous is enabled, this must be a ScheduledExecutorService.", displayName = "Timeout Executor Service"),
                     @YamlProperty(name = "waitDurationInOpenState", type = "string", defaultValue = "60000", description = "Configures the wait duration which specifies how long the CircuitBreaker should stay open, before it switches to half open. The default is 60 seconds.", displayName = "Wait Duration In Open State"),
                     @YamlProperty(name = "writableStackTraceEnabled", type = "boolean", defaultValue = "true", description = "Enables writable stack traces. When set to false, Exception.getStackTrace returns a zero length array. This may be used to reduce log spam when the circuit breaker is open.", displayName = "Writable Stack Trace Enabled")
             }
@@ -16237,7 +16237,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "defaultValue", type = "string", description = "The default value of the template parameter. Used when no explicit value is provided when creating a route from the template.", displayName = "Default Value"),
                     @YamlProperty(name = "description", type = "string", description = "Description of the template parameter for documentation purposes.", displayName = "Description"),
                     @YamlProperty(name = "name", type = "string", required = true, description = "The name of the template parameter.", displayName = "Name"),
-                    @YamlProperty(name = "required", type = "boolean", defaultValue = "false", description = "Whether this template parameter is required. A required parameter must have a value provided when creating a route from the template.", displayName = "Required")
+                    @YamlProperty(name = "required", type = "boolean", defaultValue = "true", description = "Whether this template parameter is required. A required parameter must have a value provided when creating a route from the template, unless it has a default value.", displayName = "Required")
             }
     )
     public static class RouteTemplateParameterDefinitionDeserializer extends YamlDeserializerBase<RouteTemplateParameterDefinition> {

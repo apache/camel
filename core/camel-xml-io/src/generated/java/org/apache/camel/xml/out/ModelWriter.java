@@ -1720,7 +1720,7 @@ public class ModelWriter extends BaseWriter {
         startElement(name);
         doWriteAttribute("description", def.getDescription(), null);
         doWriteAttribute("name", def.getName(), null);
-        doWriteAttribute("required", def.getRequired(), null);
+        doWriteAttribute("required", def.getRequired(), "true");
         doWriteAttribute("defaultValue", def.getDefaultValue(), null);
         endElement(name);
     }

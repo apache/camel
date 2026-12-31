@@ -2550,7 +2550,7 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
     protected void doWriteRouteTemplateParameterDefinition(StringBuilder sb, RouteTemplateParameterDefinition def) {
         doWriteAttribute(sb, "description", def.getDescription(), null);
         doWriteAttribute(sb, "name", def.getName(), null);
-        doWriteAttribute(sb, "required", def.getRequired(), null);
+        doWriteAttribute(sb, "required", def.getRequired(), "true");
         doWriteAttribute(sb, "defaultValue", def.getDefaultValue(), null);
     }
     protected void doWriteRouteTemplatesDefinition(StringBuilder sb, RouteTemplatesDefinition def) {
