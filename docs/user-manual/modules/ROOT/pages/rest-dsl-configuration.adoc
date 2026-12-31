@@ -129,7 +129,7 @@ See xref:components:others:openapi-java.adoc[OpenAPI Java] for services in code,
 | `producerComponent` | The component that the REST component calls services with | 
 |===
 
-[summary="componentProperty, endpointProperty, consumerProperty, dataFormatProperty, apiProperty and corsHeaderProperty; an example with a request buffer for Jetty",summary-hash=0fda0681]
+[summary="componentProperty, endpointProperty, consumerProperty, dataFormatProperty, apiProperty and corsHeaderProperty; an example with a request buffer for Jetty",summary-hash=ba15ecb1]
 == Options of the Component and Data Format
 
 An option that is not in the tables can be an option of the component itself. This sets the size of the request buffer of Jetty:
@@ -172,7 +172,7 @@ YAML::
 | `componentProperty` | `camel.rest.component-properties[key]` | The component. You can also use `camel.component.jetty.request-buffer-size`.
 | `endpointProperty` | `camel.rest.endpoint-properties[key]` | The endpoint of each service
 | `consumerProperty` | `camel.rest.consumer-properties[key]` | The consumer of each service
-| `dataFormatProperty` | `camel.rest.data-format-properties[key]` | The data format of the xref:rest-dsl-binding.adoc#_configuring_the_data_format[binding]
+| `dataFormatProperty` | `camel.rest.data-format-properties[key]` | The data format of the xref:rest-dsl-binding.adoc#_data_format_options_of_the_binding[binding]
 | `apiProperty` | `camel.rest.api-properties[key]` | The OpenAPI document, such as its title
 | `corsHeaderProperty` | `camel.rest.cors-headers[key]` | The CORS headers
 |===

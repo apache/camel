@@ -89,7 +89,7 @@ After each operation the message body is the response of Solr as a Map (a `Simpl
 `responseHeader`, and for a search the documents under `response` as a `SolrDocumentList`. Convert it to a
 `QueryResponse` to read it with SolrJ.
 
-[summary="solr:application-json converts SolrDocument, SolrDocumentList, QueryResponse and SEARCH results to JSON; field value mapping; YAML example",summary-hash=3a87ec06]
+[summary="solr:application-json converts SolrDocument, SolrDocumentList, QueryResponse and SEARCH results to JSON; field value mapping; YAML example",summary-hash=625d5fbe]
 === JSON data type transformer
 
 The `solr:application-json` data type transformer converts Solr search results to JSON strings. It accepts:
@@ -115,9 +115,9 @@ Field values are converted recursively: strings, numbers and booleans as they ar
 `Map` values as JSON objects, and collections and arrays as JSON arrays. Any other value is written as its string
 representation.
 
-Anonymous child documents of a `SolrDocument` (from `fl=*,[child]` on a schema without `_nest_path_`) are written
-under `_childDocuments_`, the key that Solr's JSON response writer uses. `maxScore` is only present when the query
-asks for the score (for example `fl=*,score`).
+Anonymous child documents of a `SolrDocument` (from `+fl=*,[child]+` on a schema without `+_nest_path_+`) are written
+under `+_childDocuments_+`, the key that Solr's JSON response writer uses. `maxScore` is only present when the query
+asks for the score (for example `+fl=*,score+`).
 
 The transformer sets the `Content-Type` header to `application/json` when it converts a body.
 
@@ -140,7 +140,7 @@ The transformer sets the `Content-Type` header to `application/json` when it con
             message: "JSON result: ${body}"
 ----
 
-For example, the search `id:1234` with `fl=*,score` produces:
+For example, the search `id:1234` with `+fl=*,score+` produces:
 
 [source,json]
 ----

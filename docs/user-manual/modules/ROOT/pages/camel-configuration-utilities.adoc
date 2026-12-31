@@ -469,7 +469,7 @@ schemes. Some JVMs (such as JDK 25 and older) do not provide their default
 signature schemes, and then the filter cannot be applied (a WARN is logged)
 and the defaults of the JVM are used; configure signatureSchemes explicitly instead.
 
-[summary="sslContextParameters in XML and YAML (Camel 4.19), Spring Boot camel.ssl properties and bean reference, camel.ssl.config for the global one",summary-hash=ecd283c1]
+[summary="sslContextParameters in XML and YAML (Camel 4.19), Spring Boot camel.ssl properties and bean reference, camel.ssl.config for the global one",summary-hash=3d1ebe0e]
 === Configuring SSLContextParameters in XML and YAML DSL
 
 *Available as of Camel 4.19*
@@ -523,13 +523,13 @@ camel.ssl.trust-managers.key-store.resource=truststore.p12
 ----
 ====
 
-On Spring Boot, the `camel.ssl.*` options create an `SSLContextParameters` bean named `sslContextParameters`.
+On Spring Boot, the `+camel.ssl.*+` options create an `SSLContextParameters` bean named `sslContextParameters`.
 Components and endpoints do not pick it up on their own, so refer to it,
 such as `https://host/path?sslContextParameters=#sslContextParameters`
 or `camel.component.http.ssl-context-parameters=#sslContextParameters`.
 The starter of the HTTP component has the `camel.component.http` prefix only, for both `http` and `https` endpoints.
 The global SSL configuration, which a component uses when its `useGlobalSslContextParameters` option is enabled,
-is set with the `camel.ssl.config.*` options instead, such as `camel.ssl.config.trust-managers.key-store.resource`.
+is set with the `+camel.ssl.config.*+` options instead, such as `camel.ssl.config.trust-managers.key-store.resource`.
 
 [summary="PQC at the TLS layer since Camel 4.19 against harvest-now-decrypt-later attacks; JDK, auto-configuration, explicit config, migration",summary-hash=11c39893]
 == Post-Quantum Cryptography (PQC) TLS Configuration
@@ -698,7 +698,7 @@ Or use a named groups filter:
 camel.ssl.namedGroupsExclude = X25519MLKEM768,SecP256r1MLKEM768,SecP384r1MLKEM1024
 ----
 
-[summary="Table comparing TLS PQC (camel.ssl, hybrid KEM, JDK 25.0.5 or 27) with camel-pqc payload encryption and signing (ML-KEM, ML-DSA, Bouncy Castle)",summary-hash=f0a3d67e]
+[summary="Table comparing TLS PQC (camel.ssl, hybrid KEM, JDK 25.0.5 or 27) with camel-pqc payload encryption and signing (ML-KEM, ML-DSA, Bouncy Castle)",summary-hash=5535da6c]
 === TLS-Layer PQC vs. Application-Layer PQC
 
 Camel provides PQC protection at two distinct layers:
@@ -712,7 +712,7 @@ Camel provides PQC protection at two distinct layers:
 | Message payload encryption and signing
 
 | *Configuration*
-| `camel.ssl.*` properties or `SSLContextParameters`
+| `+camel.ssl.*+` properties or `SSLContextParameters`
 | `camel-pqc` component and `pqc` data format
 
 | *Protects*

@@ -1327,7 +1327,7 @@ of `camel-openapi-validator` (which a client gets with `Accept: application/json
 
 With `bindingMode` `auto` or `json_xml`, an `Accept` header that names only one of JSON and XML selected that format, even
 when `produces` named only the other one or, with `auto`, the service had no data format for it. A browser, which accepts XML and
-`*/*`, then got a 500, the `toString()` of the object, or XML with the `Content-Type` `application/json` from a service
+`+*/*+`, then got a 500, the `toString()` of the object, or XML with the `Content-Type` `application/json` from a service
 that answers JSON. The object is now written in the other format in these cases. A `Content-Type` of the selected format
 that the route sets, and a body that is already text, bytes or a stream, are kept.
 
@@ -2870,7 +2870,7 @@ most of these cases. Generate it again for the new results. The new script needs
 [.upgrade-impact-breaking]#Breaking#
 
 DataSonnet read every number of more than 15 digits in a JSON document, also a decimal such as `51.50735091234567`, as a
-string with an internal marker, and wrote it in JSON as `"__LARGE_INT__51.50735091234567"`. Such a number is now written as
+string with an internal marker, and wrote it in JSON as `+"__LARGE_INT__51.50735091234567"+`. Such a number is now written as
 the number. A script that removed the marker itself can stop doing that.
 
 A number below 2^53 is an ordinary number that a script can calculate with. A larger number, such as the id
@@ -5305,7 +5305,7 @@ appended, so a key such as `'A%2FB'` was sent as `'A/B'`.
 
 [.upgrade-impact-behavior]#Behavior change#
 
-A value of the `body`, `header.*`, `variable.*` or `exchangeProperty.*` options that is loaded from a resource
+A value of the `body`, `+header.*+`, `+variable.*+` or `+exchangeProperty.*+` options that is loaded from a resource
 (`file:`, `classpath:`, `http:` and so on) is now converted in the same way as a value written in the option: a whole
 number becomes an `Integer`, or a `Long` if it is too large for an `Integer`. Before, only `true` and `false` were
 converted (to a `Boolean`), and a number loaded from a resource stayed a `String`.
@@ -6835,9 +6835,9 @@ statement for the table name.
 [.upgrade-impact-breaking]#Breaking#
 
 `camel-sql` now provides a properties function named `sql`, which reads secrets from a database table configured with
-the `camel.vault.sql.*` options (see xref:security.adoc[Configuration Security using Vaults]). When `camel-sql` is on the
+the `+camel.vault.sql.*+` options (see xref:security.adoc[Configuration Security using Vaults]). When `camel-sql` is on the
 classpath, a placeholder that starts with `sql:`, such as `{{sql:timeout}}` for a property named `sql` with a default
-value, is now resolved by this function, which fails when the `camel.vault.sql.*` options are not set. Rename such a
+value, is now resolved by this function, which fails when the `+camel.vault.sql.*+` options are not set. Rename such a
 property.
 
 === camel-sql - with allowNamedParameters=false, :#name text in the query is not a named parameter
@@ -7124,9 +7124,9 @@ that dependency to `maven-resolver-transport-apache` (the artifact was renamed i
 `aether.transport.http.connectTimeout` and `aether.transport.http.requestTimeout` (in millis).
 The previous names `aether.connector.connectTimeout` and `aether.connector.requestTimeout` are
 no longer recognised. The default connect timeout increased from 10 seconds to 30 seconds; Camel
-keeps its own default of 60 seconds for the request timeout. The full family of `aether.connector.*`
+keeps its own default of 60 seconds for the request timeout. The full family of `+aether.connector.*+`
 properties (including `aether.connector.http.connectionMaxTtl`, `aether.connector.http.retryHandler.count`,
-`aether.connector.http.headers`, and others) has moved to `aether.transport.http.*` and
+`aether.connector.http.headers`, and others) has moved to `+aether.transport.http.*+` and
 `aether.transport.https.*`. Only `aether.connector.http.userAgent` still reads its old name as a
 fallback. Update any `JAVA_TOOL_OPTIONS` or JVM system property overrides to the new names.
 

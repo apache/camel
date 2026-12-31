@@ -317,7 +317,7 @@ caches of components such as Netty HTTP.
 
 A file of the File consumer is read from its resume offset, if any, as Camel's converters read it.
 
-[summary="parser option: apache-pdfbox, apache-poi, apache-tika and their Maven dependencies, or a bean with #; parsing loads the whole document",summary-hash=f9a47877]
+[summary="parser option: apache-pdfbox, apache-poi, apache-tika and their Maven dependencies, or a bean with #; parsing loads the whole document",summary-hash=b1beba34]
 == Documents
 
 To chunk a PDF, an Office file or another document, set `parser` to the LangChain4j document parser that reads it,
@@ -337,7 +337,7 @@ route with an error that names it. The parser is used only for bytes, a stream o
 never parsed.
 
 To configure a parser, for example to extract the metadata of a PDF, or to use another LangChain4j `DocumentParser`,
-refer to a bean with `#`, such as `#myParser`. In YAML, quote a value that starts with `#`, or it is read as a comment.
+refer to a bean with `+#+`, such as `#myParser`. In YAML, quote a value that starts with `+#+`, or it is read as a comment.
 
 Chunk each PDF that arrives in a folder:
 

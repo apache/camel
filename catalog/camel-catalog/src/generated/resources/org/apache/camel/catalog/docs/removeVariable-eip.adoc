@@ -8,7 +8,7 @@
 
 Removes one xref:manual::variables.adoc[variable], or all of them.
 
-[summary="Remove the variable myVar with removeVariable in Java, XML and YAML; use * as the name to remove all variables",summary-hash=f6a37029]
+[summary="Remove the variable myVar with removeVariable in Java, XML and YAML; use * as the name to remove all variables",summary-hash=b0ac98f0]
 == Example
 
 [tabs]
@@ -48,7 +48,7 @@ YAML::
 ----
 ====
 
-With `*` as the name, all variables of the message are removed. This is not a pattern: `my*` does not work.
+With `+*+` as the name, all variables of the message are removed. This is not a pattern: `+my*+` does not work.
 
 Related: xref:removeHeader-eip.adoc[Remove Header], xref:removeHeaders-eip.adoc[Remove Headers], xref:removeProperty-eip.adoc[Remove Property],
 xref:removeProperties-eip.adoc[Remove Properties] and xref:removeVariable-eip.adoc[Remove Variable].
