@@ -6,7 +6,7 @@
     "interfaceType": "org.apache.camel.spi.HeaderFilterStrategy",
     "title": "Default Header Filter Strategy",
     "description": "Filters the headers that a component copies between the Camel message and the external message: by default it drops the headers whose names start with Camel or camel, the headers with a null value, and the headers named in inFilter or outFilter.",
-    "deprecated": true,
+    "deprecated": false,
     "groupId": "org.apache.camel",
     "artifactId": "camel-support",
     "version": "4.25.0-SNAPSHOT",

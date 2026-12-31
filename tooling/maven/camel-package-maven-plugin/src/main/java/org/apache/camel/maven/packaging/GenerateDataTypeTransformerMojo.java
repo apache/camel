@@ -163,7 +163,8 @@ public class GenerateDataTypeTransformerMojo extends AbstractGeneratorMojo {
 
             String currentClass = a.target().asClass().name().toString();
             boolean deprecated
-                    = a.target().asClass().hasAnnotation(Deprecated.class) || project.getName().contains("(deprecated)");
+                    = isDeprecated(a.target().asClass())
+                            || project.getName().contains("(deprecated)");
             model.setClassName(currentClass);
             model.setDeprecated(deprecated);
             readAnnotation(a, model);

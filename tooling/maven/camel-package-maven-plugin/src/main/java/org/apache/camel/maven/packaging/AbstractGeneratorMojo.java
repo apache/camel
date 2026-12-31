@@ -60,6 +60,7 @@ import org.apache.velocity.Template;
 import org.apache.velocity.VelocityContext;
 import org.apache.velocity.runtime.RuntimeInstance;
 import org.codehaus.plexus.build.BuildContext;
+import org.jboss.jandex.ClassInfo;
 
 public abstract class AbstractGeneratorMojo extends AbstractMojo {
 
@@ -368,5 +369,12 @@ public abstract class AbstractGeneratorMojo extends AbstractMojo {
 
     public static String generateMetaInfConfigurer(String fqn) {
         return "# " + GENERATED_MSG + NL + "class=" + fqn + NL;
+    }
+
+    /**
+     * Whether the class itself is deprecated. A deprecated field or method in the class does not count.
+     */
+    static boolean isDeprecated(ClassInfo ci) {
+        return ci.hasDeclaredAnnotation(Deprecated.class);
     }
 }
