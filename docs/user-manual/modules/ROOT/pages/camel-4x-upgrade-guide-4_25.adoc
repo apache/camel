@@ -219,6 +219,19 @@ A tool that compares or reads the dumps may have to be updated.
 `org.apache.camel.model.Model` has the new methods `getRestConfigurationDefinitions` and
 `addRestConfigurationDefinition`, which a custom implementation of `Model` must have.
 
+=== camel-core - a routeConfigurationId that matches no route configuration is warned about
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When a route selects a route configuration with `routeConfigurationId`, and an id or pattern of it matches no route
+configuration, Camel now logs a WARN at startup for each such id or pattern, naming the route and the id. Before,
+nothing was logged: the route started without any route configuration, also without the default one, so a typo in
+the id was only seen when the first message failed without the expected error handling. The route still starts, as
+the configuration can be optional, or have a precondition that is not met. A route without a `routeConfigurationId`
+is not warned about, also when there is no default route configuration. In XML, each id of a comma separated
+`routeConfigurationId` is now trimmed, as it already was in Java, so `routeConfigurationId="first, second"` now
+selects both configurations; before, the second id did not match because of the leading space.
+
 === camel-core - adviceWith no longer merges the route configurations into the route a second time
 
 [.upgrade-impact-behavior]#Behavior change#
