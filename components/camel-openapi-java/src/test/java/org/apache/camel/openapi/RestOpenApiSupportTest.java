@@ -27,12 +27,15 @@ import java.util.stream.Stream;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.servers.Server;
+import io.swagger.v3.oas.models.servers.ServerVariable;
+import io.swagger.v3.oas.models.servers.ServerVariables;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.Mockito.spy;
@@ -98,6 +101,23 @@ public class RestOpenApiSupportTest {
         for (final String scheme : expected) {
             assertTrue(schemas.contains(scheme));
         }
+    }
+
+    @Test
+    public void shouldGetBasePathFromRelativeServerUrl() {
+        OpenAPI doc = new OpenAPI();
+        doc.addServersItem(new Server().url("/api/v3"));
+        assertEquals("/api/v3", RestOpenApiSupport.getBasePathFromOasDocument(doc));
+        assertNull(RestOpenApiSupport.getHostFromOasDocument(doc));
+
+        doc = new OpenAPI();
+        doc.addServersItem(new Server().url("/{version}").variables(
+                new ServerVariables().addServerVariable("version", new ServerVariable()._default("v3"))));
+        assertEquals("/v3", RestOpenApiSupport.getBasePathFromOasDocument(doc));
+
+        doc = new OpenAPI();
+        doc.addServersItem(new Server().url("/"));
+        assertEquals("", RestOpenApiSupport.getBasePathFromOasDocument(doc));
     }
 
     static Stream<Arguments> basePathAndPrefixVariations() {

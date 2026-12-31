@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import io.swagger.v3.core.util.Json;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem.HttpMethod;
@@ -381,6 +382,10 @@ public class DefaultRestOpenapiProcessorStrategy extends ServiceSupport
                                 // grab first example
                                 Example ex = mt.getExamples().values().iterator().next();
                                 body = ex.getValue();
+                            }
+                            if (body != null && !(body instanceof String)) {
+                                // an example that is written as JSON or YAML in the specification, and not as text
+                                body = Json.mapper().valueToTree(body).toString();
                             }
                         }
                     }
