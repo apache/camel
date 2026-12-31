@@ -17,25 +17,31 @@
 package org.apache.camel.impl;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.CatalogCamelContext;
 import org.apache.camel.Endpoint;
 import org.apache.camel.ErrorHandlerFactory;
 import org.apache.camel.ExchangePattern;
 import org.apache.camel.NamedNode;
 import org.apache.camel.Route;
+import org.apache.camel.builder.ExpressionClause;
 import org.apache.camel.model.EndpointRequiredDefinition;
+import org.apache.camel.model.EnrichDefinition;
+import org.apache.camel.model.ExpressionNode;
 import org.apache.camel.model.ExpressionSubElementDefinition;
 import org.apache.camel.model.Model;
 import org.apache.camel.model.OnExceptionDefinition;
+import org.apache.camel.model.PollDefinition;
+import org.apache.camel.model.PollEnrichDefinition;
 import org.apache.camel.model.ProcessorDefinition;
 import org.apache.camel.model.ProcessorDefinitionHelper;
 import org.apache.camel.model.RouteDefinition;
@@ -45,12 +51,15 @@ import org.apache.camel.model.WireTapDefinition;
 import org.apache.camel.model.errorhandler.DeadLetterChannelDefinition;
 import org.apache.camel.model.errorhandler.NoErrorHandlerDefinition;
 import org.apache.camel.model.language.ConstantExpression;
+import org.apache.camel.model.language.ExpressionDefinition;
 import org.apache.camel.spi.EndpointUriFactory;
 import org.apache.camel.spi.RouteTopologyDumper;
 import org.apache.camel.spi.RouteTopologyTargets;
 import org.apache.camel.spi.annotations.JdkService;
 import org.apache.camel.support.EndpointHelper;
 import org.apache.camel.util.URISupport;
+import org.apache.camel.util.json.JsonObject;
+import org.apache.camel.util.json.Jsoner;
 
 @JdkService(RouteTopologyDumper.FACTORY)
 public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
@@ -81,6 +90,19 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
                     .routeIds().add(rd.getRouteId());
         }
 
+        // the routes that read from an in-memory queue such as seda with a poll or a pollEnrich
+        Map<String, Set<String>> polls = new HashMap<>();
+        for (RouteDefinition rd : routeDefs) {
+            for (Use use : uses(rd.getOutputs())) {
+                if (use.poll() && !use.computed()) {
+                    String uri = resolveUri(context, use.uri());
+                    if (INTERNAL_SCHEMES.contains(extractScheme(uri))) {
+                        polls.computeIfAbsent(uri, k -> new LinkedHashSet<>()).add(rd.getRouteId());
+                    }
+                }
+            }
+        }
+
         List<TopologyEdge> edges = new ArrayList<>();
         for (RouteDefinition rd : routeDefs) {
             ErrorHandlerFactory eh = rd.isErrorHandlerFactorySet()
@@ -102,20 +124,17 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
                 String kind = onException ? EDGE_ERROR : EDGE_CALL;
                 String via = onException ? VIA_ON_EXCEPTION : null;
                 String handling = onException ? handling((OnExceptionDefinition) output) : null;
-                Collection<EndpointRequiredDefinition> sends
-                        = ProcessorDefinitionHelper.filterTypeInOutputs(List.of(output), EndpointRequiredDefinition.class);
-                for (EndpointRequiredDefinition erd : sends) {
+                for (Use use : uses(List.of(output))) {
+                    // only an endpoint the route names, not one it computes for each message
+                    if (use.poll() || use.computed()) {
+                        continue;
+                    }
                     // an error path ends there: what it sends to is no answer the route waits for
-                    boolean reply = !onException && waitsForAnswer(context, rd, (NamedNode) erd,
-                            erd.getEndpointUri());
-                    addEdges(context, edges, inputs, rd.getRouteId(), erd.getEndpointUri(), kind, via,
-                            handling, reply);
-                }
-                // a toD or a wire tap to an endpoint the route names, not one it computes
-                for (ToDynamicDefinition td : staticDynamicSends(output)) {
-                    boolean reply = !onException && waitsForAnswer(context, rd, td, td.getUri());
-                    addEdges(context, edges, inputs, rd.getRouteId(), td.getUri(), kind, via, handling,
-                            reply);
+                    boolean reply = !onException && waitsForAnswer(context, rd, use.node(), use.uri());
+                    addEdges(context, edges, inputs, rd.getRouteId(), use.uri(), kind, via, handling, reply);
+                    if (!onException) {
+                        addPollEdges(context, edges, polls, rd.getRouteId(), use.uri());
+                    }
                 }
             }
             if (handlesFailures && eh instanceof DeadLetterChannelDefinition dlc && dlc.getDeadLetterUri() != null) {
@@ -162,6 +181,77 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
     }
 
     /**
+     * The lines to the other routes that read what the route sends to an in-memory queue, with a poll or a pollEnrich.
+     * There are none for a remote system, which both routes have as an external endpoint: the route that reads from it
+     * is not started by the one that sends to it.
+     */
+    private static void addPollEdges(
+            CamelContext context, List<TopologyEdge> edges, Map<String, Set<String>> polls, String fromRouteId, String uri) {
+        String outputUri = resolveUri(context, uri);
+        for (String targetId : polls.getOrDefault(outputUri, Set.of())) {
+            TopologyEdge edge = new TopologyEdge(fromRouteId, targetId, outputUri, "internal");
+            // a route that reads what it wrote by itself is no line between routes
+            if (!targetId.equals(fromRouteId) && !edges.contains(edge)) {
+                edges.add(edge);
+            }
+        }
+    }
+
+    /**
+     * An endpoint that a step of a route uses.
+     *
+     * @param uri      the uri as it is written
+     * @param node     the step
+     * @param poll     whether the step reads from the endpoint (poll, pollEnrich), and does not send to it
+     * @param computed whether the uri has an expression in it, so a part of it is known only for each message
+     */
+    private record Use(String uri, NamedNode node, boolean poll, boolean computed) {
+    }
+
+    /** The endpoints that the steps use, at any depth and in the order of the steps. */
+    private static List<Use> uses(List<ProcessorDefinition<?>> outputs) {
+        List<Use> answer = new ArrayList<>();
+        for (NamedNode node : ProcessorDefinitionHelper.filterTypeInOutputs(outputs, NamedNode.class)) {
+            String uri = null;
+            boolean expression = true;
+            if (node instanceof EnrichDefinition || node instanceof PollEnrichDefinition) {
+                ExpressionDefinition exp = expression((ExpressionNode) node);
+                expression = exp != null && !"constant".equals(exp.getLanguage());
+                if (exp != null && (!expression || "simple".equals(exp.getLanguage()))) {
+                    uri = exp.getExpression();
+                }
+            } else if (node instanceof ToDynamicDefinition td) {
+                uri = td.getUri();
+            } else if (node instanceof EndpointRequiredDefinition erd) {
+                uri = erd.getEndpointUri();
+                expression = node instanceof PollDefinition;
+            }
+            if (uri != null) {
+                boolean poll = node instanceof PollDefinition || node instanceof PollEnrichDefinition;
+                answer.add(new Use(uri.trim(), node, poll, expression && indexOfExpression(uri) != -1));
+            }
+        }
+        return answer;
+    }
+
+    /** The expression of the step, also when it is one of the Java DSL that is not in the model yet. */
+    private static ExpressionDefinition expression(ExpressionNode node) {
+        ExpressionDefinition answer = node.getExpression();
+        if (answer != null && answer.getExpressionValue() instanceof ExpressionClause<?> clause
+                && clause.getExpressionType() instanceof ExpressionDefinition definition) {
+            return definition;
+        }
+        return answer;
+    }
+
+    /** The index of the first Simple expression in the uri, or -1 when it has none. */
+    private static int indexOfExpression(String uri) {
+        int pos = uri.indexOf("${");
+        int pos2 = uri.indexOf("$simple{");
+        return pos == -1 || pos2 == -1 ? Math.max(pos, pos2) : Math.min(pos, pos2);
+    }
+
+    /**
      * Whether the route waits for the answer of what it sends to, as the send processor decides the exchange pattern:
      * the exchangePattern of the endpoint uri, else the pattern of the send (to with pattern InOut, a wire tap is
      * InOnly), else the pattern of the message the route consumed (InOut from platform-http, InOnly from a timer).
@@ -181,6 +271,10 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
         } catch (Exception e) {
             // a uri that cannot be resolved says nothing
         }
+        if (pattern == null && send instanceof EnrichDefinition) {
+            // an enrich is always a request for data
+            return true;
+        }
         if (pattern == null) {
             String sendPattern = send instanceof SendDefinition<?> sd ? sd.getPattern()
                     : send instanceof ToDynamicDefinition td ? td.getPattern() : null;
@@ -198,22 +292,6 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
             pattern = running != null && running.getEndpoint() != null ? running.getEndpoint().getExchangePattern() : null;
         }
         return pattern == ExchangePattern.InOut;
-    }
-
-    /**
-     * The toD and wire tap sends below a processor whose uri has no expression: the route names the endpoint (a wire
-     * tap to seda:audit), as a to does.
-     */
-    private static List<ToDynamicDefinition> staticDynamicSends(ProcessorDefinition<?> output) {
-        List<ToDynamicDefinition> answer = new ArrayList<>();
-        for (ToDynamicDefinition td : ProcessorDefinitionHelper.filterTypeInOutputs(List.of(output),
-                ToDynamicDefinition.class)) {
-            String uri = td.getUri();
-            if (uri != null && !uri.contains("${") && !uri.contains("$simple{")) {
-                answer.add(td);
-            }
-        }
-        return answer;
     }
 
     /**
@@ -263,14 +341,10 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
         // Collect all output URIs to determine which "from" endpoints are truly external
         Set<String> allOutputUris = new HashSet<>();
         for (RouteDefinition rd : routeDefs) {
-            Collection<EndpointRequiredDefinition> outputs
-                    = ProcessorDefinitionHelper.filterTypeInOutputs(
-                            rd.getOutputs(), EndpointRequiredDefinition.class);
-            for (EndpointRequiredDefinition erd : outputs) {
-                allOutputUris.add(resolveBase(context, erd.getEndpointUri()));
-            }
-            for (ProcessorDefinition<?> output : rd.getOutputs()) {
-                staticDynamicSends(output).forEach(td -> allOutputUris.add(resolveBase(context, td.getUri())));
+            for (Use use : uses(rd.getOutputs())) {
+                if (!use.poll() && !use.computed()) {
+                    allOutputUris.add(resolveBase(context, use.uri()));
+                }
             }
         }
 
@@ -283,34 +357,35 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
             String inputUri = writtenBase(rd.getInput().getEndpointUri());
             String resolvedInputUri = resolveBase(context, rd.getInput().getEndpointUri());
             String inputScheme = extractScheme(resolvedInputUri);
-            if (isRemoteScheme(inputScheme, schemeRemoteMap) && !allOutputUris.contains(resolvedInputUri)) {
+            if (isRemoteScheme(context, inputScheme, schemeRemoteMap) && !allOutputUris.contains(resolvedInputUri)) {
                 externalEndpoints.add(
                         new TopologyExternalEndpoint(
                                 "in-" + routeId, inputUri, inputScheme, "in", routeId, inputDescription(rd, inputScheme)));
             }
 
-            // Producers (direction=out): only if no route consumes from this URI (truly leaving Camel)
-            Collection<EndpointRequiredDefinition> outputs
-                    = ProcessorDefinitionHelper.filterTypeInOutputs(
-                            rd.getOutputs(), EndpointRequiredDefinition.class);
-
-            // the sends by the address they send to, as a route has one external endpoint for the same address
-            Map<String, List<Send>> sends = new LinkedHashMap<>();
-            outputs.forEach(erd -> addSend(context, sends, erd.getEndpointUri(), (NamedNode) erd));
-            for (ProcessorDefinition<?> output : rd.getOutputs()) {
-                staticDynamicSends(output).forEach(td -> addSend(context, sends, td.getUri(), td));
+            // Producers (direction=out): only if no route consumes from this URI (truly leaving Camel). A system that
+            // the route reads from with a poll or a pollEnrich is here too, as the route is the one that asks for it.
+            // By the address, as a route has one external endpoint for the same address
+            Map<String, List<Use>> systems = new LinkedHashMap<>();
+            for (Use use : uses(rd.getOutputs())) {
+                systems.computeIfAbsent(resolveBase(context, use.uri()), k -> new ArrayList<>()).add(use);
             }
             int outIdx = 0;
-            for (Map.Entry<String, List<Send>> send : sends.entrySet()) {
-                String outputUri = send.getKey();
+            for (Map.Entry<String, List<Use>> system : systems.entrySet()) {
+                String outputUri = system.getKey();
+                List<Use> uses = system.getValue();
+                boolean poll = uses.stream().allMatch(Use::poll);
+                if (hasComputedScheme(outputUri) || !poll && inputs.containsKey(outputUri)) {
+                    continue;
+                }
                 String outputScheme = extractScheme(outputUri);
-                if (isRemoteScheme(outputScheme, schemeRemoteMap) && !inputs.containsKey(outputUri)) {
-                    String description = send.getValue().stream().map(s -> s.node().getDescriptionText())
+                if (isRemoteScheme(context, outputScheme, schemeRemoteMap)) {
+                    String description = uses.stream().map(u -> u.node().getDescriptionText())
                             .filter(d -> d != null && !d.isBlank()).findFirst().orElse(null);
                     externalEndpoints.add(
                             new TopologyExternalEndpoint(
-                                    "out-" + routeId + "-" + outIdx, send.getValue().get(0).uri(), outputScheme, "out",
-                                    routeId, description));
+                                    "out-" + routeId + "-" + outIdx, writtenBase(uses.get(0).uri()), outputScheme, "out",
+                                    routeId, description, poll));
                     outIdx++;
                 }
             }
@@ -319,13 +394,15 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
         return externalEndpoints;
     }
 
-    /** A send of a route, and the uri it sends to as it is written, without its query. */
-    private record Send(String uri, NamedNode node) {
-    }
-
-    private static void addSend(CamelContext context, Map<String, List<Send>> sends, String uri, NamedNode node) {
-        sends.computeIfAbsent(resolveBase(context, uri), k -> new ArrayList<>())
-                .add(new Send(writtenBase(uri), node));
+    /** Whether not even the scheme of the uri is known, as it starts with an expression: ${header.target}. */
+    private static boolean hasComputedScheme(String uri) {
+        if (uri.startsWith("{{")) {
+            // a property placeholder without a value names the system
+            return false;
+        }
+        int expression = indexOfExpression(uri);
+        int colon = uri.indexOf(':');
+        return expression != -1 && (colon == -1 || expression < colon);
     }
 
     /**
@@ -340,13 +417,33 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
         return description != null && !description.isBlank() ? description : null;
     }
 
-    private boolean isRemoteScheme(String scheme, Map<String, Boolean> schemeRemoteMap) {
-        Boolean remote = schemeRemoteMap.get(scheme);
-        if (remote != null) {
-            return remote;
+    private static boolean isRemoteScheme(CamelContext context, String scheme, Map<String, Boolean> schemeRemoteMap) {
+        // internal and trigger schemes are not remote, also when they have no endpoint yet
+        return schemeRemoteMap.computeIfAbsent(scheme, s -> {
+            if (INTERNAL_SCHEMES.contains(s) || TRIGGER_SCHEMES.contains(s)) {
+                return false;
+            }
+            return isRemoteComponent(context, s);
+        });
+    }
+
+    /**
+     * What the metadata of the component says, for an endpoint that is created with the first message; a component that
+     * is not known is remote.
+     */
+    private static boolean isRemoteComponent(CamelContext context, String scheme) {
+        // a stub takes the place of a system
+        if (context instanceof CatalogCamelContext catalog && !"stub".equals(scheme) && !scheme.contains("{{")) {
+            try {
+                String json = catalog.getComponentParameterJsonSchema(scheme);
+                JsonObject root = json != null ? Jsoner.deserialize(json, (JsonObject) null) : null;
+                Map<String, Object> component = root != null ? root.getMap("component") : null;
+                return component == null || !Boolean.FALSE.equals(component.get("remote"));
+            } catch (Exception e) {
+                // there is no metadata
+            }
         }
-        // Fallback: internal and trigger schemes are not remote
-        return !INTERNAL_SCHEMES.contains(scheme) && !TRIGGER_SCHEMES.contains(scheme);
+        return true;
     }
 
     private static boolean isStubEndpoint(Endpoint ep) {
@@ -368,13 +465,27 @@ public class DefaultRouteTopologyDumper implements RouteTopologyDumper {
 
     /** The uri without its query, with its property placeholders resolved. */
     private static String resolveBase(CamelContext context, String uri) {
-        return URISupport.stripQuery(resolvePlaceholders(context, writtenBase(uri)));
+        return writtenBase(resolvePlaceholders(context, writtenBase(uri)));
     }
 
-    /** The uri as it is written, without its query: a ? inside a placeholder, as in {{?name}}, does not start it. */
+    /**
+     * The uri as it is written, without its query: a ? inside a placeholder, as in {{?name}}, or inside an expression,
+     * as in ${body?.id}, does not start it.
+     */
     private static String writtenBase(String uri) {
+        int depth = 0;
+        for (int i = 0; i < uri.length(); i++) {
+            char ch = uri.charAt(i);
+            if (ch == '{') {
+                depth++;
+            } else if (ch == '}' && depth > 0) {
+                depth--;
+            } else if (ch == '?' && depth == 0) {
+                return uri.substring(0, i);
+            }
+        }
         int pos = URISupport.indexOfQuestionMark(uri);
-        return pos != -1 ? uri.substring(0, pos) : uri;
+        return depth > 0 && pos != -1 ? uri.substring(0, pos) : uri;
     }
 
     private static String resolvePlaceholders(CamelContext context, String text) {

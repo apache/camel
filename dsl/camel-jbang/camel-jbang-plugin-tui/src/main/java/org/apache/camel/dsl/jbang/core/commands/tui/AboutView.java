@@ -1169,7 +1169,8 @@ final class AboutView {
     }
 
     /**
-     * How many times the route sent to the endpoint, from the endpoint statistics of the integration; null when the
+     * How many times the route sent to the endpoint, from the endpoint statistics of the integration, else from the
+     * steps that have this address (an HTTP call with a path of its own is counted by the host); null when the
      * integration has no such endpoint (a URI with a placeholder, or no statistics).
      */
     static Long outHits(IntegrationInfo info, String uri, String route) {
@@ -1179,6 +1180,18 @@ final class AboutView {
             if ("out".equals(ep.direction) && (route == null || route.equals(ep.routeId))
                     && ObservedOuts.matches(base, baseUri(ep.uri))) {
                 answer = (answer != null ? answer : 0) + ep.hits;
+            }
+        }
+        if (answer != null) {
+            return answer;
+        }
+        for (RouteInfo r : info.routes) {
+            if (route == null || route.equals(r.routeId)) {
+                for (ProcessorInfo p : r.processors) {
+                    if (p.uri != null && base.equals(baseUri(p.uri))) {
+                        answer = (answer != null ? answer : 0) + p.total;
+                    }
+                }
             }
         }
         return answer;

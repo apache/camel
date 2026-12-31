@@ -39,8 +39,20 @@ final class FlowDots {
     /**
      * The cells of an arrow in the order a message goes along them, and its head (a char of 0 when the line goes on to
      * the mark of a step, with no head).
+     *
+     * @param up whether the messages go the other way, from the head to the start: what a route reads from a system
      */
-    record Path(String key, int fromRow, List<int[]> cells, int[] head, char headChar) {
+    record Path(String key, int fromRow, List<int[]> cells, int[] head, char headChar, boolean up) {
+
+        Path(String key, int fromRow, List<int[]> cells, int[] head, char headChar) {
+            this(key, fromRow, cells, head, headChar, false);
+        }
+
+        /** Whether a dot is on the cell, when the messages have moved that many cells. */
+        boolean hasDot(int cell, long moved, int spacing) {
+            // counted from the top of the diagram: below a box the dots go on at the same pace
+            return Math.floorMod(fromRow + cell + (up ? moved : -moved), spacing) == 0;
+        }
     }
 
     private FlowDots() {
@@ -93,16 +105,16 @@ final class FlowDots {
         // the head last: an arrow of a compact diagram is only its head, which then lights up as the dots come by
         int last = path.head() != null ? cells.size() : cells.size() - 1;
         for (int i = 0; i <= last; i++) {
-            // counted from the top of the diagram: below a box the dots go on at the same pace
-            if (Math.floorMod(path.fromRow() + i - moved, spacing) == 0) {
+            if (path.hasDot(i, moved, spacing)) {
                 if (i == cells.size()) {
                     dot(buffer, area, scrollX, scrollY, path.head(), path.headChar(), Style.EMPTY.fg(head).bold(),
                             path.headChar(), keep);
                 } else {
                     dot(buffer, area, scrollX, scrollY, cells.get(i), dots ? '●' : LIT, dotStyle, (char) 0, keep);
                 }
-                if (i > 0) {
-                    dot(buffer, area, scrollX, scrollY, cells.get(i - 1), dots ? '•' : LIT, Style.EMPTY.fg(tail),
+                int behind = path.up() ? i + 1 : i - 1;
+                if (behind >= 0 && behind < cells.size()) {
+                    dot(buffer, area, scrollX, scrollY, cells.get(behind), dots ? '•' : LIT, Style.EMPTY.fg(tail),
                             (char) 0, keep);
                 }
             }

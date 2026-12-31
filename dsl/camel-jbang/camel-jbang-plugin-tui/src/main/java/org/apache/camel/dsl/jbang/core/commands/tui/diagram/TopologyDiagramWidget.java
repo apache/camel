@@ -722,13 +722,14 @@ public class TopologyDiagramWidget implements Widget {
         // the heads last, so no line is drawn over them
         for (TopologyTextLines.Line line : sorted) {
             TopologyLayoutEdge edge = line.edge();
-            // ⇅ the route waits for the answer (a call, a request-reply over a broker), ▼ it hands the message off
-            char head = edge.reply ? REPLY_ARROW : ARROW;
+            // ⇅ the route waits for the answer (a call, a request-reply over a broker), ▲ it reads from the system,
+            // ▼ it hands the message off
+            char head = edge.poll ? POLL_ARROW : edge.reply ? REPLY_ARROW : ARROW;
             setChar(buffer, area, line.head()[0], line.head()[1], head, edgeStyle(edge));
             String key = flowKey(edge);
             if (key != null) {
                 int fromRow = toRow(edge.from.y) + boxHeight(edge.from);
-                flowArrows.add(new FlowDots.Path(key, fromRow, line.cells(), line.head(), head));
+                flowArrows.add(new FlowDots.Path(key, fromRow, line.cells(), line.head(), head, edge.poll));
             }
         }
     }
@@ -736,7 +737,7 @@ public class TopologyDiagramWidget implements Widget {
     // ---- the flow of the messages ----
 
     /** What a dot does not cover: the head of another edge. */
-    private static final String FLOW_KEEP = "" + ARROW + REPLY_ARROW;
+    private static final String FLOW_KEEP = "" + ARROW + REPLY_ARROW + POLL_ARROW;
 
     /** The key of the counts of a route (or an external system) of the topology. */
     private static String flowKey(TopologyLayoutNode node) {

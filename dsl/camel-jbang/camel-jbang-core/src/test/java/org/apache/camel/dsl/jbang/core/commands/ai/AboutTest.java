@@ -279,10 +279,29 @@ class AboutTest {
         assertThat(AboutReport.matches("http:{{carrier}}/book", "http:localhost:1234/book")).isTrue();
         assertThat(AboutReport.matches("http:{{carrier}}/book", "http:localhost:1234/refund")).isFalse();
         assertThat(AboutReport.matches("{{ship.url}}", "http:localhost:1234/book")).isFalse();
+        assertThat(AboutReport.matches("jms:audit-${header.country}", "jms:audit-EU")).isTrue();
+        assertThat(AboutReport.matches("jms:audit-${header.country}", "jms:orders")).isFalse();
         String insert = "sql:insert into orders values (:#id, :#item, :#${variable.delivery})";
         assertThat(AboutReport.matches("sql:insert into orders values (:#id, :#item, :#${variable.del...", insert)).isTrue();
         assertThat(AboutReport.matches("sql:insert into {{table}} values (:#id, :#item, :#${varia...", insert)).isTrue();
         assertThat(AboutReport.matches("sql:insert into stock values (:#id, :#item, :#${variable.deli...", insert)).isFalse();
+    }
+
+    @Test
+    void anHttpCallWithAPathOfItsOwnHasTheCountOfItsStep() throws Exception {
+        JsonObject status = (JsonObject) Jsoner.deserialize("""
+                {
+                  "endpoints": {"endpoints": [
+                    {"uri": "http://localhost:8080", "direction": "out", "routeId": "order", "hits": 9}]},
+                  "routes": [{"routeId": "order", "processors": [
+                    {"uri": "http://localhost:8080/stock/${header.id}?a=b", "statistics": {"exchangesTotal": 5}},
+                    {"uri": "http://localhost:8080/customers", "statistics": {"exchangesTotal": 4}}]}]
+                }
+                """);
+
+        assertThat(AboutReport.sends(status, "http:localhost:8080/stock/${header.id}", "order")).isEqualTo(5);
+        assertThat(AboutReport.sends(status, "http:localhost:8080/customers", "order")).isEqualTo(4);
+        assertThat(AboutReport.sends(status, "http:localhost:8080/customers", "other")).isNull();
     }
 
     @Test

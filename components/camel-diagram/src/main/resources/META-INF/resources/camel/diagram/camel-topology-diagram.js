@@ -44,7 +44,7 @@ function addExternalEndpoints(nodes, edges, data) {
             exchangesTotal: ep.exchangesTotal ?? 0,
             exchangesFailed: ep.exchangesFailed ?? 0,
         });
-        const edge = { endpoint: ep.uri, connectionType: 'external' };
+        const edge = { endpoint: ep.uri, connectionType: 'external', poll: ep.poll === true };
         if (ep.direction === 'in') {
             edge.fromRouteId = ep.id;
             edge.toRouteId = ep.routeId;
@@ -274,7 +274,7 @@ function layoutAside(nodes, edges, aside) {
         const from = byId.get(e.fromRouteId), to = byId.get(e.toRouteId);
         if (from && to && aside.has(e.fromRouteId) && !aside.has(e.toRouteId)) {
             layoutEdges.push({ from, to, endpoint: e.endpoint, connectionType: e.connectionType,
-                backEdge: from.layer >= to.layer, selfLoop: false });
+                backEdge: from.layer >= to.layer, selfLoop: false, poll: e.poll });
         }
     }
     const totalWidth = rightOf(layoutNodes) + PADDING;
@@ -385,7 +385,7 @@ function layoutLayers(nodes, edges) {
             const backEdge = (layers.get(e.fromRouteId) ?? 0) >= (layers.get(e.toRouteId) ?? 0)
                 && e.fromRouteId !== e.toRouteId;
             const selfLoop = e.fromRouteId === e.toRouteId;
-            layoutEdges.push({ from, to, endpoint: e.endpoint, connectionType: e.connectionType, backEdge, selfLoop });
+            layoutEdges.push({ from, to, endpoint: e.endpoint, connectionType: e.connectionType, backEdge, selfLoop, poll: e.poll });
         }
     }
 
@@ -1020,12 +1020,15 @@ class CamelTopologyDiagram extends HTMLElement {
             ? `M${fromCx},${fromBy} L${toCx},${endY}`
             : `M${fromCx},${fromBy} L${fromCx},${bendY} L${toCx},${bendY} L${toCx},${endY}`;
 
+        // the head of the arrow points up when the route reads from the system
+        const [base, tip] = edge.poll ? [toTy, toTy - ARROW_SIZE] : [toTy - ARROW_SIZE, toTy];
+
         return `
       <path d="${path}" fill="none"
             stroke="${color}" stroke-width="1.5"
             stroke-linecap="round" stroke-linejoin="round"${dashAttr}/>
       <polygon
-        points="${toCx - ARROW_SIZE},${toTy - ARROW_SIZE} ${toCx},${toTy} ${toCx + ARROW_SIZE},${toTy - ARROW_SIZE}"
+        points="${toCx - ARROW_SIZE},${base} ${toCx},${tip} ${toCx + ARROW_SIZE},${base}"
         fill="${color}"/>`;
     }
 

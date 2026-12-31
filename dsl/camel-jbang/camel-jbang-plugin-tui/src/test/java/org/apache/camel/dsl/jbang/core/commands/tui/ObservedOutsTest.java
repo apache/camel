@@ -96,6 +96,37 @@ class ObservedOutsTest {
     }
 
     @Test
+    void anHttpCallWithAPathOfItsOwnIsCountedByTheHost() {
+        // CAMEL-29093: the toD and the enrich send to the host, and have the path in a header
+        IntegrationInfo info = new IntegrationInfo();
+        info.endpoints.add(endpoint("order", "out", "http://localhost:8080", "remote", 9));
+        info.endpoints.add(endpoint("other", "out", "http://localhost:8080", "remote", 1));
+        info.endpoints.add(endpoint("order", "out", "jms://audit-EU", "remote", 4));
+        RouteInfo route = new RouteInfo();
+        route.routeId = "order";
+        route.processors.add(step("http://localhost:8080/stock/${header.id}?throwExceptionOnFailure=false", 5));
+        route.processors.add(step("http://localhost:8080/customers", 4));
+        info.routes.add(route);
+        List<About.Out> known = List.of(
+                new About.Out("http", "http:localhost:8080/stock/${header.id}", "out", "order"),
+                new About.Out("http", "http:localhost:8080/customers", "out", "order"),
+                new About.Out("messaging", "jms:audit-${header.country}", "out", "order"));
+
+        // the other route does not name it
+        assertThat(ObservedOuts.of(info, known)).extracting(About.Out::route).containsExactly("other");
+        assertThat(AboutView.outHits(info, "http:localhost:8080/stock/${header.id}", "order")).isEqualTo(5);
+        assertThat(AboutView.outHits(info, "http:localhost:8080/customers", "order")).isEqualTo(4);
+        assertThat(AboutView.outHits(info, "jms:audit-${header.country}", "order")).isEqualTo(4);
+    }
+
+    private static ProcessorInfo step(String uri, long total) {
+        ProcessorInfo p = new ProcessorInfo();
+        p.uri = uri;
+        p.total = total;
+        return p;
+    }
+
+    @Test
     void theServiceOfAUriIsAllButItsLastSegment() {
         assertThat(ObservedOuts.group("http://localhost:8080/stock/CAMEL-MUG")).isEqualTo("http://localhost:8080/stock/");
         assertThat(ObservedOuts.group("http://localhost:8080")).isEqualTo("http://localhost:8080");
