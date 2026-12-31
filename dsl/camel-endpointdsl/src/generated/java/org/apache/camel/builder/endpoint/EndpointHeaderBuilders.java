@@ -1990,7 +1990,7 @@ public class EndpointHeaderBuilders {
     }
     /**
      * GraphQL (camel-graphql)
-     * Send GraphQL queries and mutations to external systems.
+     * Send GraphQL queries and mutations and receive subscription events.
      * 
      * Category: api
      * Since: 3.0

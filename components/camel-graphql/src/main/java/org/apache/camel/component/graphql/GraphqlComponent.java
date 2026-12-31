@@ -29,7 +29,7 @@ import org.apache.hc.client5.http.classic.HttpClient;
 @Component("graphql")
 public class GraphqlComponent extends HeaderFilterStrategyComponent {
 
-    @Metadata(label = "advanced",
+    @Metadata(label = "producer,advanced",
               description = "A custom Apache HttpClient 5 (classic) to send the requests with, instead of one that the http"
                             + " component creates. The proxyHost, accessToken, username and password options, and the client"
                             + " settings of the http component, are not applied to it: configure them on the client itself.")
