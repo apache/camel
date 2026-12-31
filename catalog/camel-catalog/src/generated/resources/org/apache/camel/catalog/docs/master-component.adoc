@@ -93,7 +93,7 @@ and re-elect another node to be active, which will then become active and start 
 TIP: Apache ActiveMQ 5.x has such a feature out of the box called https://activemq.apache.org/exclusive-consumer.html[Exclusive Consumers].
 
 
-[summary="Files consumed on one active node via master:myGroup:file:...; ZooKeeperClusterService in Java and camel.cluster.zookeeper properties",summary-hash=afd4d234]
+[summary="Files consumed on one active node via master:myGroup:file:...; ZooKeeperClusterService in Java and camel.cluster.zookeeper properties",summary-hash=32fd3e9a]
 == Example
 
 You can protect a clustered Camel application to only consume files from one active node.
@@ -121,7 +121,6 @@ The master component leverages CamelClusterService you can configure using
 [source,java]
 ----
 ZooKeeperClusterService service = new ZooKeeperClusterService();
-service.setId("camel-node-1");
 service.setNodes("myzk:2181");
 service.setBasePath("/camel/cluster");
 
@@ -133,7 +132,6 @@ context.addService(service)
 [source,properties]
 ----
 camel.cluster.zookeeper.enabled  = true
-camel.cluster.zookeeper.id       = camel-node-1
 camel.cluster.zookeeper.basePath = /camel/cluster
 camel.cluster.zookeeper.nodes    = myzk:2181
 ----

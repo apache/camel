@@ -4037,6 +4037,16 @@ three now fails at startup with a clear error message, instead of silently conne
 Additionally, setting `secure=true` without both `username` and `password` now fails at startup with a clear error
 message, instead of silently connecting without authentication and failing later at the Infinispan server.
 
+=== camel-infinispan, camel-zookeeper - the id of the cluster service is optional
+
+[.upgrade-impact-info]#Good to know#
+
+The Infinispan and ZooKeeper cluster services now use a random id when you do not set one, and log it. Before, they did not
+start without an `id`. An `id` that you set is used as before.
+
+Check that your `id` is different for each member of the cluster. With Infinispan, two members with the same `id` can both be
+the leader at the same time. If you have only one configuration for all members, remove the `id`.
+
 === camel-influxdb - checkDatabaseExistence and the retentionPolicy default
 
 [.upgrade-impact-breaking]#Breaking#

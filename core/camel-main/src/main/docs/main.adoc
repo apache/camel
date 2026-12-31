@@ -1031,7 +1031,7 @@ The camel.cluster.zookeeper supports 12 options, which are listed below.
 | `camel.cluster.zookeeper.basePath` | The ZooKeeper path under which each cluster namespace has its leader election node, named basePath/namespace. |  | String
 | `camel.cluster.zookeeper.connectTimeout` | The time in milliseconds that Curator waits for the connection to ZooKeeper before an operation fails with a connection loss. | 15000 | long
 | `camel.cluster.zookeeper.enabled` | Whether to enable this cluster service. | true | boolean
-| `camel.cluster.zookeeper.id` | The id of this cluster member, used as its participant id in the leader election. Must be unique among the cluster members. |  | String
+| `camel.cluster.zookeeper.id` | The id of this cluster member, used as its participant id in the leader election. Must be unique among the cluster members. A random id is generated when not set. |  | String
 | `camel.cluster.zookeeper.maxCloseWait` | The time in milliseconds that closing the Curator client waits for its background threads to end. | 1000 | long
 | `camel.cluster.zookeeper.namespace` | The Curator namespace, a path (without a leading slash) that Curator puts in front of all the paths it uses, basePath included. |  | String
 | `camel.cluster.zookeeper.nodes` | The ZooKeeper servers to connect to, as host:port separated by commas, for example zk1:2181,zk2:2181,zk3:2181. |  | String
@@ -1096,7 +1096,7 @@ The camel.cluster.infinispan supports 16 options, which are listed below.
 | `camel.cluster.infinispan.configurationUri` | The location of a Hot Rod client properties file for the RemoteCacheManager that the cluster service creates, read from the classpath unless it has a prefix such as file:. Not used when cacheContainer or cacheContainerConfiguration is set. |  | String
 | `camel.cluster.infinispan.enabled` | Whether to enable this cluster service. | true | boolean
 | `camel.cluster.infinispan.hosts` | The Hot Rod servers to connect to, as host or host:port separated by semicolons, for example server1:11222;server2:11222. The port defaults to 11222. Not used when cacheContainer or cacheContainerConfiguration is set. |  | String
-| `camel.cluster.infinispan.id` | The id of this cluster member, stored as the value of the leader key of the cache while this member is the leader. Must be unique among the cluster members. |  | String
+| `camel.cluster.infinispan.id` | The id of this cluster member, stored as the value of the leader key of the cache while this member is the leader. Must be unique among the cluster members: two members with the same id can be the leader at the same time. A random id is generated when not set. |  | String
 | `camel.cluster.infinispan.lifespan` | The lifespan of the leader key and of the membership entry of this member in the cache; they are refreshed every half lifespan, so a leader that stops refreshing loses the leadership when its key expires. In the unit of lifespanTimeUnit, must be greater than 0. | 30 | long
 | `camel.cluster.infinispan.lifespanTimeUnit` | The time unit of lifespan. | SECONDS | TimeUnit
 | `camel.cluster.infinispan.password` | The password to authenticate with the Infinispan server. Only used when secure is true. |  | String
