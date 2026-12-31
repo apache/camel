@@ -2515,6 +2515,25 @@ A URI with path segments after the container, such as `azure-storage-blob://acco
 fails at startup; before, the extra segments were silently ignored. Set the blob with the `blobName` option instead. The
 same applies to `azure-storage-datalake` after the file system name (use the `directoryName` and `fileName` options).
 
+=== camel-azure-storage-datalake - createFile no longer sets the CamelAzureStorageDataLakeFileClient header
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `createFile` operation still returns the created `DataLakeFileClient` as the message body, but it no longer sets the
+`CamelAzureStorageDataLakeFileClient` header on the exchange. Previously, a later file operation in the same route
+silently used that header and acted on the newly created file regardless of its own `fileName`. Set the
+`CamelAzureStorageDataLakeFileClient` header explicitly when you want a file operation to use a custom client; it can
+now be used without setting `fileName` or `fileSystemName`.
+
+=== camel-azure-storage-datalake - downloadToFile preserves subdirectories under fileDir
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`downloadToFile` and the consumer with `fileDir` now write each file to its full path within the file system under
+`fileDir`, creating subdirectories as needed, instead of flattening it to the last path segment. Previously, files with
+the same name in different directories (for example `a/x.csv` and `b/x.csv`) overwrote each other during recursive
+consumption with `fileDir`.
+
 === camel-azure-storage-queue - an unsupported credentialType fails at startup
 
 [.upgrade-impact-breaking]#Breaking#

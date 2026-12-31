@@ -32,6 +32,7 @@ import java.time.OffsetDateTime;
 import com.azure.core.http.HttpHeaders;
 import com.azure.core.http.rest.ResponseBase;
 import com.azure.storage.file.datalake.DataLakeFileClient;
+import com.azure.storage.file.datalake.models.AccessTier;
 import com.azure.storage.file.datalake.models.DataLakeFileOpenInputStreamResult;
 import com.azure.storage.file.datalake.models.DataLakeRequestConditions;
 import com.azure.storage.file.datalake.models.FileRange;
@@ -40,9 +41,11 @@ import com.azure.storage.file.datalake.models.FileReadHeaders;
 import com.azure.storage.file.datalake.models.FileReadResponse;
 import com.azure.storage.file.datalake.models.PathInfo;
 import com.azure.storage.file.datalake.models.PathProperties;
+import com.azure.storage.file.datalake.options.DataLakeFileAppendOptions;
 import com.azure.storage.file.datalake.options.DataLakeFileInputStreamOptions;
 import org.apache.camel.Exchange;
 import org.apache.camel.component.azure.storage.datalake.DataLakeConfiguration;
+import org.apache.camel.component.azure.storage.datalake.DataLakeConfigurationOptionsProxy;
 import org.apache.camel.component.azure.storage.datalake.DataLakeConstants;
 import org.apache.camel.component.azure.storage.datalake.client.DataLakeFileClientWrapper;
 import org.apache.camel.component.file.FileConsumer;
@@ -357,6 +360,126 @@ public class DataLakeFileOperationTest extends CamelTestSupport {
                 = ArgumentCaptor.forClass(DataLakeFileInputStreamOptions.class);
         verify(alternateClient).openInputStream(options.capture());
         return options.getValue();
+    }
+
+    @Test
+    void testDownloadToFilePreservesSubdirectoryPath(@TempDir Path dir) {
+        configuration.setFileDir(dir.toString());
+        when(client.getFilePath()).thenReturn("sub/nested/report.csv");
+        lenient().when(client.getFileName()).thenReturn("report.csv");
+        when(client.downloadToFileWithResponse(any(), any(), any(), any(), any(), anyBoolean(), any(), any()))
+                .thenReturn(new ResponseBase<>(null, 200, new HttpHeaders(), mock(PathProperties.class), null));
+
+        final DataLakeOperationResponse response
+                = new DataLakeFileOperations(configuration, client).downloadToFile(new DefaultExchange(context));
+
+        final Path expected = dir.resolve("sub/nested/report.csv");
+        final ArgumentCaptor<String> pathCaptor = ArgumentCaptor.forClass(String.class);
+        verify(client).downloadToFileWithResponse(pathCaptor.capture(), any(), any(), any(), any(), anyBoolean(), any(), any());
+        assertEquals(expected.toString(), pathCaptor.getValue());
+        assertTrue(Files.isDirectory(expected.getParent()));
+        assertEquals(expected.toFile(), response.getBody());
+        assertEquals(expected.toString(), response.getHeaders().get(DataLakeConstants.FILE_NAME));
+    }
+
+    @Test
+    void testDownloadToFileRejectsPathTraversalInFilePath() {
+        configuration.setFileDir("/tmp/camel-azure-datalake-download");
+        when(client.getFilePath()).thenReturn("sub/../../escaped/pwned");
+
+        final DataLakeFileOperations operations = new DataLakeFileOperations(configuration, client);
+        final Exchange exchange = new DefaultExchange(context);
+
+        assertThrows(IllegalArgumentException.class, () -> operations.downloadToFile(exchange));
+    }
+
+    @Test
+    void testAppendToFileUsesLeaseIdHeader() throws Exception {
+        final byte[] data = "testing".getBytes(StandardCharsets.UTF_8);
+        when(client.getFileSize()).thenReturn(0L);
+        when(client.appendWithResponse(any(), anyLong(), anyLong(), any(), any()))
+                .thenReturn(new ResponseBase<>(null, 202, new HttpHeaders(), null, null));
+
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setHeader(DataLakeConstants.LEASE_ID, "lease-123");
+        exchange.getIn().setBody(new ByteArrayInputStream(data));
+
+        new DataLakeFileOperations(configuration, client).appendToFile(exchange);
+
+        final ArgumentCaptor<DataLakeFileAppendOptions> optionsCaptor
+                = ArgumentCaptor.forClass(DataLakeFileAppendOptions.class);
+        verify(client).appendWithResponse(any(), eq(0L), eq((long) data.length), any(), optionsCaptor.capture());
+        assertEquals("lease-123", optionsCaptor.getValue().getLeaseId());
+    }
+
+    @Test
+    void testGetFileStreamingUsesLeaseIdHeader() throws IOException {
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setHeader(DataLakeConstants.LEASE_ID, "lease-stream");
+
+        final DataLakeFileInputStreamOptions options = inputStreamOptions(exchange);
+
+        assertNotNull(options.getRequestConditions());
+        assertEquals("lease-stream", options.getRequestConditions().getLeaseId());
+    }
+
+    @Test
+    void testDeleteFileMergesLeaseIdWithoutMutatingRequestConditions() {
+        when(client.delete(any(), any())).thenReturn(new ResponseBase<>(null, 200, new HttpHeaders(), null, null));
+        final DataLakeRequestConditions original = new DataLakeRequestConditions().setIfMatch("etag-1");
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setHeader(DataLakeConstants.DATALAKE_REQUEST_CONDITION, original);
+        exchange.getIn().setHeader(DataLakeConstants.LEASE_ID, "lease-456");
+
+        new DataLakeFileOperations(configuration, client).deleteFile(exchange);
+
+        final ArgumentCaptor<DataLakeRequestConditions> captor = ArgumentCaptor.forClass(DataLakeRequestConditions.class);
+        verify(client).delete(captor.capture(), any());
+        assertEquals("etag-1", captor.getValue().getIfMatch());
+        assertEquals("lease-456", captor.getValue().getLeaseId());
+        assertNull(original.getLeaseId());
+    }
+
+    @Test
+    void testRequestConditionLeaseIdTakesPrecedenceOverLeaseIdHeader() {
+        when(client.delete(any(), any())).thenReturn(new ResponseBase<>(null, 200, new HttpHeaders(), null, null));
+        final DataLakeRequestConditions original = new DataLakeRequestConditions().setLeaseId("cond-lease");
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setHeader(DataLakeConstants.DATALAKE_REQUEST_CONDITION, original);
+        exchange.getIn().setHeader(DataLakeConstants.LEASE_ID, "header-lease");
+
+        new DataLakeFileOperations(configuration, client).deleteFile(exchange);
+
+        final ArgumentCaptor<DataLakeRequestConditions> captor = ArgumentCaptor.forClass(DataLakeRequestConditions.class);
+        verify(client).delete(captor.capture(), any());
+        assertSame(original, captor.getValue());
+        assertEquals("cond-lease", captor.getValue().getLeaseId());
+    }
+
+    @Test
+    void testUploadIgnoresAccessTierHeader() throws Exception {
+        final PathInfo pathInfo = new PathInfo("testTag", OffsetDateTime.now());
+        when(client.uploadWithResponse(any(), any()))
+                .thenReturn(new ResponseBase<>(null, 200, new HttpHeaders(), pathInfo, null));
+
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getIn().setHeader(DataLakeConstants.ACCESS_TIER, AccessTier.COOL);
+        exchange.getIn().setBody(new ByteArrayInputStream("testing".getBytes(StandardCharsets.UTF_8)));
+
+        final DataLakeOperationResponse response = new DataLakeFileOperations(configuration, client).upload(exchange);
+
+        assertTrue((boolean) response.getBody());
+    }
+
+    @Test
+    void testGetPositionReturnsHeaderOrConfigurationFallback() {
+        configuration.setPosition(42L);
+        final DataLakeConfigurationOptionsProxy proxy = new DataLakeConfigurationOptionsProxy(configuration);
+        assertEquals(42L, proxy.getPosition(new DefaultExchange(context)));
+
+        final Exchange withHeader = new DefaultExchange(context);
+        withHeader.getIn().setHeader(DataLakeConstants.POSITION, 99L);
+        assertEquals(99L, proxy.getPosition(withHeader));
     }
 
 }

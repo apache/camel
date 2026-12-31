@@ -39,11 +39,8 @@ import com.azure.storage.file.datalake.models.PublicAccessType;
 import com.azure.storage.file.datalake.options.FileQueryOptions;
 import org.apache.camel.Exchange;
 import org.apache.camel.util.ObjectHelper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class DataLakeConfigurationOptionsProxy {
-    private static final Logger LOG = LoggerFactory.getLogger(DataLakeConfigurationOptionsProxy.class);
 
     private final DataLakeConfiguration configuration;
 
@@ -132,8 +129,6 @@ public class DataLakeConfigurationOptionsProxy {
     }
 
     public Long getPosition(final Exchange exchange) {
-        LOG.info("Position: {}", configuration.getPosition());
-
         return getOption(DataLakeExchangeHeaders::getPositionFromHeaders, configuration::getPosition, exchange);
     }
 
@@ -222,9 +217,28 @@ public class DataLakeConfigurationOptionsProxy {
     }
 
     public DataLakeRequestConditions getDataLakeRequestConditions(final Exchange exchange) {
-        return DataLakeExchangeHeaders.getDataLakeRequestConditionsFromHeaders(exchange);
+        final DataLakeRequestConditions conditions
+                = DataLakeExchangeHeaders.getDataLakeRequestConditionsFromHeaders(exchange);
+        final String leaseId = getLeaseId(exchange);
+        if (ObjectHelper.isEmpty(leaseId)) {
+            return conditions;
+        }
+        if (conditions == null) {
+            return new DataLakeRequestConditions().setLeaseId(leaseId);
+        }
+        if (ObjectHelper.isNotEmpty(conditions.getLeaseId())) {
+            return conditions;
+        }
+        final DataLakeRequestConditions copy = new DataLakeRequestConditions();
+        copy.setIfMatch(conditions.getIfMatch());
+        copy.setIfNoneMatch(conditions.getIfNoneMatch());
+        copy.setIfModifiedSince(conditions.getIfModifiedSince());
+        copy.setIfUnmodifiedSince(conditions.getIfUnmodifiedSince());
+        copy.setLeaseId(leaseId);
+        return copy;
     }
 
+    @Deprecated(since = "4.25.0")
     public AccessTier getAccessTier(final Exchange exchange) {
         return DataLakeExchangeHeaders.getAccessTierFromHeaders(exchange);
     }

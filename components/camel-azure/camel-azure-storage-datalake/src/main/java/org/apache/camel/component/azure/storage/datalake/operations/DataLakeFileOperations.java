@@ -29,7 +29,6 @@ import java.util.Set;
 import com.azure.core.http.rest.Response;
 import com.azure.storage.common.ParallelTransferOptions;
 import com.azure.storage.file.datalake.DataLakeFileClient;
-import com.azure.storage.file.datalake.models.AccessTier;
 import com.azure.storage.file.datalake.models.DataLakeRequestConditions;
 import com.azure.storage.file.datalake.models.DownloadRetryOptions;
 import com.azure.storage.file.datalake.models.FileRange;
@@ -106,7 +105,9 @@ public class DataLakeFileOperations {
             throw new IllegalArgumentException("to download a file, you need to specify the fileDir in the URI");
         }
         final DataLakeFileClientWrapper fileClientWrapper = getFileClientWrapper(exchange);
-        final File recieverFile = AzureFileNameHelper.resolveWithinDirectory(fileDir, fileClientWrapper.getFileName());
+        final String remotePath = ObjectHelper.isNotEmpty(fileClientWrapper.getFilePath())
+                ? fileClientWrapper.getFilePath() : fileClientWrapper.getFileName();
+        final File recieverFile = AzureFileNameHelper.resolveWithinDirectory(fileDir, remotePath);
         File parentDir = recieverFile.getParentFile();
         if (parentDir != null) {
             parentDir.mkdirs();
@@ -242,12 +243,11 @@ public class DataLakeFileOperations {
     private FileCommonRequestOptions getCommonRequestOptions(final Exchange exchange) {
         final PathHttpHeaders httpHeaders = configurationProxy.getPathHttpHeaders(exchange);
         final Map<String, String> metadata = configurationProxy.getMetadata(exchange);
-        final AccessTier accessTier = configurationProxy.getAccessTier(exchange);
         final DataLakeRequestConditions dataLakeRequestConditions = configurationProxy.getDataLakeRequestConditions(exchange);
         final Duration timeout = configurationProxy.getTimeout(exchange);
         final byte[] contentMD5 = configurationProxy.getContentMd5(exchange);
 
-        return new FileCommonRequestOptions(httpHeaders, metadata, accessTier, dataLakeRequestConditions, contentMD5, timeout);
+        return new FileCommonRequestOptions(httpHeaders, metadata, dataLakeRequestConditions, contentMD5, timeout);
     }
 
     private DownloadRetryOptions getDownloadRetryOptions(final DataLakeConfigurationOptionsProxy proxy) {

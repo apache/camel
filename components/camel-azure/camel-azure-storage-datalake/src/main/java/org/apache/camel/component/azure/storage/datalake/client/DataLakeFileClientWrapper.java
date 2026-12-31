@@ -51,6 +51,10 @@ public class DataLakeFileClientWrapper {
         return client.getFileName();
     }
 
+    public String getFilePath() {
+        return client.getFilePath();
+    }
+
     public String getFileUrl() {
         return client.getFileUrl();
     }

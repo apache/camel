@@ -181,9 +181,12 @@ public final class DataLakeConstants {
               javaType = "String")
     public static final String FILE_DIR = HEADER_PREFIX + "FileDir";
     /**
-     * Access tier of file.
+     * The access tier of the file, set by the consumer with fileDir and downloadToFile. Output only: the producer does
+     * not read this header.
      */
-    @Metadata(label = "consumer", description = "Access tier of file.",
+    @Metadata(label = "consumer",
+              description = "The access tier of the file, set by the consumer with fileDir and downloadToFile. Output only:"
+                            + " the producer does not read this header.",
               javaType = "com.azure.storage.file.datalake.models.AccessTier")
     public static final String ACCESS_TIER = HEADER_PREFIX + "AccessTier";
     /**
@@ -407,12 +410,16 @@ public final class DataLakeConstants {
               javaType = "Long")
     public static final String FILE_OFFSET = HEADER_PREFIX + "FileOffset";
     /**
-     * Not used: the producer does not read this header. Give the lease ID in the
-     * CamelAzureStorageDataLakeRequestCondition header instead.
+     * The lease ID that the file, directory or file system must have for the request to succeed. Used for appendToFile
+     * and as the lease ID of the request conditions for getFile, downloadToFile, deleteFile, flushToFile, upload,
+     * uploadFromFile, createFile, deleteDirectory and deleteFileSystem, unless
+     * CamelAzureStorageDataLakeRequestCondition already sets a lease ID.
      */
     @Metadata(label = "producer",
-              description = "Not used: the producer does not read this header. Give the lease ID in the"
-                            + " CamelAzureStorageDataLakeRequestCondition header instead.",
+              description = "The lease ID that the file, directory or file system must have for the request to succeed. Used"
+                            + " for appendToFile and as the lease ID of the request conditions for getFile, downloadToFile,"
+                            + " deleteFile, flushToFile, upload, uploadFromFile, createFile, deleteDirectory and"
+                            + " deleteFileSystem, unless CamelAzureStorageDataLakeRequestCondition already sets a lease ID.",
               javaType = "String")
     public static final String LEASE_ID = HEADER_PREFIX + "LeaseId";
     /**
@@ -527,13 +534,12 @@ public final class DataLakeConstants {
               javaType = "String")
     public static final String UMASK = HEADER_PREFIX + "Umask";
     /**
-     * The com.azure.storage.file.datalake.DataLakeFileClient that the operations on a file use instead of the client of
-     * fileName, which must still be set. createFile sets it to the client of the file that it created.
+     * The com.azure.storage.file.datalake.DataLakeFileClient that the operations on a file use instead of the fileName
+     * and fileSystemName options and headers.
      */
     @Metadata(label = "producer",
               description = "The com.azure.storage.file.datalake.DataLakeFileClient that the operations on a file use instead of"
-                            + " the client of fileName, which must still be set. createFile sets it to the client of the file that"
-                            + " it created.",
+                            + " the fileName and fileSystemName options and headers.",
               javaType = "com.azure.storage.file.datalake.DataLakeFileClient")
     public static final String FILE_CLIENT = HEADER_PREFIX + "FileClient";
     /**
