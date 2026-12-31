@@ -99,10 +99,10 @@ inline namespace declaration:
 </camel:camelContext>
 ----
 
-[summary="Ways to add routes to a Spring XML CamelContext, with a link to Camel Spring XML Auto Configuration",summary-hash=88b62d54]
+[summary="Ways to add routes to a Spring XML CamelContext, with a link to Camel Spring XML Auto Configuration",summary-hash=6b98b168]
 == Additional configuration of Spring XML
 
-See more details at xref:manual::advanced-configuration-of-camelcontext-using-spring.adoc[Camel Spring XML Auto Configuration].
+See more details at xref:manual::spring-xml-extensions.adoc#_additional_configuration_of_spring_xml[Additional configuration of Spring XML].
 
 [summary="RouteBuilder implementations defined as Spring beans and referenced in the camel context",summary-hash=f1e467d8]
 === Using Java Code
