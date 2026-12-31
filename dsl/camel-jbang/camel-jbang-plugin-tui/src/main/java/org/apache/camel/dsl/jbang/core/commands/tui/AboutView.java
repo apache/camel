@@ -1100,13 +1100,13 @@ final class AboutView {
                     Span.styled(count, Theme.success())));
             outTargets.add(new Target(s.route(), s.uri()));
             List<Span> from = new ArrayList<>();
-            from.add(Span.styled("    from " + s.route(), Theme.muted()));
+            from.add(Span.styled("    " + s.usedBy(), Theme.muted()));
             // the exchanges of the route that sends to it, as In has them: the integration records the last
             // minutes, where a history of the sends would start with the TUI
             long[] perSecond = s.route() != null ? routePerSecond(info, s.route()) : null;
             if (perSecond != null) {
-                // the sparkline in what "    from <route>  " and the rate leave of the column
-                int room = outWidth - 9 - s.route().length() - 2 - 8;
+                // the sparkline in what "    from <route>  " (or read by) and the rate leave of the column
+                int room = outWidth - 4 - s.usedBy().length() - 2 - 8;
                 from.addAll(sparkLine("  ", perSecond, Math.max(4, Math.min(spark, room)), StatusAge.stale(info))
                         .spans());
             }

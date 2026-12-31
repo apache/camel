@@ -83,6 +83,33 @@ class AboutTest {
     }
 
     @Test
+    void aSystemThatARouteOnlyReadsFromIsThereToo() throws Exception {
+        // CAMEL-29093
+        Files.writeString(dir.resolve("report.camel.yaml"), """
+                - route:
+                    id: report
+                    from:
+                      uri: file:reports
+                      steps:
+                        - pollEnrich:
+                            constant: file:rates?noop=true
+                        - to:
+                            uri: ftp:partner/reports
+                """);
+        About.Model m = About.of(dir, ProjectOverview.analyze(dir, CATALOG));
+
+        assertThat(m.in()).extracting(About.In::label).containsExactly("file:reports");
+        assertThat(m.out()).extracting(About.Out::uri, About.Out::direction)
+                .containsExactly(tuple("file:rates", "poll"), tuple("ftp:partner/reports", "out"));
+        JsonObject status = (JsonObject) Jsoner.deserialize("""
+                {"routes": [{"routeId": "report", "processors": [
+                  {"uri": "file:rates?noop=true", "statistics": {"exchangesTotal": 3}}]}]}
+                """);
+        assertThat(AboutReport.text("shop", AboutReport.json(m, status, null)))
+                .containsPattern("file:rates  read by report +3\n").contains("ftp:partner/reports  from report");
+    }
+
+    @Test
     void thePurposeIsTheCommentAtTheTopOfTheFile() {
         assertThat(About.leadingComment("a.yaml", "# Licensed to the Apache Software Foundation (ASF)\n- route:")).isNull();
         assertThat(About.leadingComment("Shop.java", "/** Takes the orders. */\npublic class Shop {}"))

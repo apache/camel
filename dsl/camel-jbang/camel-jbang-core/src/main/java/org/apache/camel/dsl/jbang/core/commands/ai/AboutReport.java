@@ -163,7 +163,8 @@ public final class AboutReport {
             sb.append("  nothing outside the integration\n");
         }
         for (JsonObject o : out) {
-            sb.append(String.format("  %-44s %s%n", o.getString("uri") + "  from " + o.getString("routeId"),
+            sb.append(String.format("  %-44s %s%n",
+                    o.getString("uri") + "  " + About.Out.usedBy(o.getString("direction"), o.getString("routeId")),
                     o.get("sends") != null ? o.getLong("sends") + "" : ""));
         }
         JsonObject last = (JsonObject) about.get("lastMinutes");

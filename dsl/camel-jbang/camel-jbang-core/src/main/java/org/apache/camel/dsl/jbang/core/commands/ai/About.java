@@ -67,10 +67,22 @@ public final class About {
      *
      * @param category  the kind of system, as the catalog groups the component
      * @param uri       the endpoint as the sources have it
-     * @param direction out, or in/out for a request-reply
+     * @param direction out, in/out for a request-reply, or {@link #POLL}
      * @param route     the route that talks to it
      */
     public record Out(String category, String uri, String direction, String route) {
+
+        /** The route only reads from the system (pollEnrich, poll). */
+        public static final String POLL = "poll";
+
+        /** How the route uses it: from orders, or read by orders. */
+        public String usedBy() {
+            return usedBy(direction, route);
+        }
+
+        static String usedBy(String direction, String route) {
+            return (POLL.equals(direction) ? "read by " : "from ") + route;
+        }
     }
 
     /**
@@ -137,11 +149,18 @@ public final class About {
         List<Out> out = new ArrayList<>();
         Set<String> systems = new LinkedHashSet<>();
         for (ProjectOverview.SystemUse s : o.systems()) {
-            if (!"in".equals(s.direction()) && systems.add(s.uri() + "|" + s.direction())) {
-                out.add(new Out(s.category(), s.uri(), s.direction(), s.route()));
+            // what a route consumes comes in, unless it only reads from it on the way
+            String direction = !"in".equals(s.direction()) ? s.direction() : isPolled(o, s) ? Out.POLL : null;
+            if (direction != null && systems.add(s.uri() + "|" + direction)) {
+                out.add(new Out(s.category(), s.uri(), direction, s.route()));
             }
         }
         return new Model(p != null ? p[0] : null, p != null ? p[1] : null, in, routes, out);
+    }
+
+    private static boolean isPolled(ProjectOverview.Overview o, ProjectOverview.SystemUse s) {
+        ProjectRoutes.Route r = o.route(s.route());
+        return r != null && r.from() != null && !s.uri().equals(r.from().uri());
     }
 
     /**
