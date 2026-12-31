@@ -1,57 +1,23 @@
 = OnCompletion
+:description: Run steps when an exchange is done, after a success or a failure: what counts as a failure, when it runs, which message it gets, and changing the reply.
+:tabs-sync-option:
 
-Camel has this concept of a _Unit of Work_ that encompass the
-Exchange. The unit of work among others supports
-synchronization callbacks that are invoked when the
-Exchange is complete. The callback API is defined in
-`org.apache.camel.spi.Synchronization` and the extended synchronization
-`org.apache.camel.spi.SynchronizationRouteAware` that have callbacks for
-route events.
+An `onCompletion` has steps that run when Camel is done with a message. Use it for work at the end that does not
+depend on the way that the message took through the route: write a log or an audit record, send a notification when something failed, or
+clean up.
 
-[summary="Get the org.apache.camel.spi.UnitOfWork of an exchange with Exchange.getUnitOfWork()",summary-hash=f546b13d]
-== UnitOfWork API
+[TIP]
+====
+Often, something simpler is enough. For the errors of a route, use xref:exception-clause.adoc[onException]. For steps that must run
+after a part of the route, use xref:components:eips:doTry-eip.adoc[doFinally].
+====
 
-You can get hold of the `org.apache.camel.spi.UnitOfWork` from
-`org.apache.camel.Exchange` with the method `getUnitOfWork()`.
+[[_oncompletion_with_route_scope]]
+[[_oncompletion_dsl]]
+[summary="A route with an onCompletion that runs after a success and after a failure; Java, XML and YAML",summary-hash=ef3d9a1f]
+== Example
 
-[summary="Features of the OnCompletion EIP: global or route scope, trigger, onWhen, mode, parallelProcessing; sync or async, before or after consumer",summary-hash=f73f4c3a]
-== OnCompletion DSL
-
-The OnCompletion EIP supports the following features:
-
-* scope: global or route (a route scoped onCompletion takes precedence over global ones)
-* `trigger`: always or only either if success or failed
-* `onWhen`: predicate to only trigger if matching predicate
-* `mode`: to define whether to run either before or after
-route consumer writes response back to callee (if it is InOut) (default AfterConsumer)
-* `parallelProcessing`: whether to run async or sync (use a thread pool or not) (default false)
-
-The onCompletion supports running the completion task in either synchronous or asynchronous mode
-(using a thread pool) and also whether to run before or after the route
-consumer is done. The reason is to give more flexibility. For example to
-specify to run synchronous and before the route consumer is done, which
-allows to modify the exchange before the consumer writes back any
-response to the callee. You can use this to for example add customer
-headers, or send to a log to log the response message, etc.
-
-[summary="AfterConsumer mode runs on a copy of the exchange, synchronously after completion; BeforeConsumer; parallelProcessing or executorService",summary-hash=6261a2bd]
-=== onCompletion with route scope
-
-The OnCompletion EIP allows you to add custom routes/processors when
-the original Exchange is complete. In the default `AfterConsumer` mode, Camel spins off a
-copy of the Exchange, so the onCompletion route does not interfere with the original route.
-
-By default, the onCompletion route runs synchronously, in the thread that completes the original Exchange,
-after it is complete. In `BeforeConsumer` mode, it runs before the consumer writes the response.
-To run it in a separate thread, concurrently with the original thread, set `parallelProcessing`
-or `executorService` (see <<Using onCompletion with or without thread pool>>).
-
-[summary="Route scoped onCompletion disables context scoped ones; onCompleteOnly and onFailureOnly; Exchange.ON_COMPLETION; Java, XML, YAML",summary-hash=02c61e29]
-=== Multiple onCompletions
-
-You may define multiple onCompletions at both context and route level.
-
-When you define route scoped onCompletions then any context scoped are disabled for that given route.
+This `onCompletion` runs for every message of the route, also when the route fails:
 
 [tabs]
 ====
@@ -62,13 +28,9 @@ Java::
 ----
 from("direct:start")
     .onCompletion()
-        // this route is only invoked when the original route is complete as a kind
-        // of completion callback
         .to("log:sync")
         .to("mock:sync")
-    // must use end to denote the end of the onCompletion route
-    .end()
-    // here the original route contiunes
+    .end() // the end of the onCompletion
     .process(new MyProcessor())
     .to("mock:result");
 ----
@@ -79,10 +41,7 @@ XML::
 ----
 <route>
     <from uri="direct:start"/>
-    <!-- this onCompletion block will only be executed when the exchange is done being routed -->
-    <!-- this callback is always triggered even if the exchange failed -->
     <onCompletion>
-        <!-- so this is a kinda like an after completion callback -->
         <to uri="log:sync"/>
         <to uri="mock:sync"/>
     </onCompletion>
@@ -93,7 +52,7 @@ XML::
 
 YAML::
 +
-In YAML a route scoped `onCompletion` is declared in a `routeConfiguration` that the route refers to, so it only applies to that route.
+In YAML, the `onCompletion` of one route is in a route configuration, that the route refers to:
 +
 [source,yaml]
 ----
@@ -118,10 +77,12 @@ In YAML a route scoped `onCompletion` is declared in a `routeConfiguration` that
 ----
 ====
 
-By default, the OnCompletion EIP will always be triggered when the
-Exchange is complete. In case you only want to trigger if the exchange
-completed successfully or only for failures, then this can be specified via
-`onCompleteOnly` or `onFailureOnly` as shown below:
+[[_multiple_oncompletions]]
+[summary="onFailureOnly and onCompleteOnly; a table of what counts as a failure: a handled exception and a dead letter channel count as completed",summary-hash=e0a9dad0]
+== After a Success or a Failure
+
+Use `onCompleteOnly` for the messages that worked, and `onFailureOnly` for those that failed. A route can have both, and more than one
+of each. They run in the reverse order, the last one first:
 
 [tabs]
 ====
@@ -131,17 +92,14 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    // here we qualify onCompletion to only invoke when the exchange failed with an exception
     .onCompletion().onFailureOnly()
         .to("log:sync")
         .to("mock:syncFail")
-    // must use end to denote the end of the onCompletion route
-    .end()    
+    .end() // the end of the onCompletion    
     .onCompletion().onCompleteOnly()
         .to("log:sync")
         .to("mock:syncOK")
     .end()
-    // here the original route continues
     .process(new MyProcessor())
     .to("mock:result");
 ----
@@ -152,8 +110,6 @@ XML::
 ----
 <route>
     <from uri="direct:start"/>
-    <!-- this onCompletion block will only be executed when the exchange is done being routed -->
-    <!-- this callback is only triggered when the exchange failed, as we have onFailureOnly=true -->
     <onCompletion onFailureOnly="true">
         <to uri="log:sync"/>
         <to uri="mock:syncFail"/>
@@ -200,55 +156,96 @@ YAML::
 ----
 ====
 
-You can identify if the Exchange is an
-OnCompletion Exchange as Camel will add the
-property `Exchange.ON_COMPLETION` with a boolean value of `true`.
+In `onFailureOnly`, the error is in `+${exception.message}+`.
 
-[summary="Global onCompletion applies per RouteBuilder, YAML file or camelContext, not in XML DSL; route configuration for all routes; a route's own overrides it; do not chain in Java",summary-hash=f756c090]
-=== onCompletion with global level
+A message has failed when the _exchange_ still has an exception at the end:
 
-This works just like the route level except from the fact that they are
-defined globally.
+[cols="3,1",options="header"]
+|===
+| What happened to the message | Runs
 
-A global `onCompletion` is not global to the `CamelContext`. It applies to the routes of the same `RouteBuilder`
-(Java), the routes of the same file (YAML), or the routes inside the same `<camelContext>` (classic Spring XML).
-The XML DSL (`<routes>` or `<camel>` files) has no global `onCompletion`: use a route configuration instead.
-For an `onCompletion` on every route, use a xref:route-configuration.adoc[route configuration] without an id.
-It applies to all routes that do not select a route configuration of their own
-(see xref:route-configuration.adoc#_default_route_configurations[Default route configurations]).
+| An exception that nobody handled
+| `onFailureOnly`
 
-An example below:
+| `onException` with `handled(true)` or `continued(true)`
+| `onCompleteOnly`
+
+| The message went to the dead letter channel
+| `onCompleteOnly`
+
+| `doCatch` caught the exception
+| `onCompleteOnly`
+
+| xref:components:eips:stop-eip.adoc[Stop] ended the route
+| `onCompleteOnly`
+|===
+
+IMPORTANT: So with a dead letter channel, `onCompleteOnly` does not mean that the message was processed. In an `onCompletion` after a
+handled exception, `+${exception.message}+` still has the error: use it in an `onWhen` to tell them apart.
+
+[[_oncompletion_consumer_modes]]
+[summary="Timeline: BeforeConsumer runs before the reply is sent, AfterConsumer (default) after the consumer has moved the file or sent the reply",summary-hash=ede986bf]
+== When It Runs
+
+image::oncompletion-timeline.svg["When an onCompletion runs: the route runs, then an onCompletion with the mode BeforeConsumer, then the reply is sent, then the consumer finishes its work, and then an onCompletion with the default mode AfterConsumer"]
+
+[cols="1,2,2",options="header"]
+|===
+| | After the consumer (default) | Before the consumer
+
+| The message
+| A copy of the message as it was at the end of the route. Changes have no effect.
+| The message itself. Changes are in the reply.
+
+| The caller
+| Has its reply already
+| Waits until the steps are done
+
+| A file
+| Is already moved or deleted
+| Is still there
+
+| An error in these steps
+| Is logged, and changes nothing for the message
+| Fails the exchange, and the caller gets the error
+|===
+
+* The steps see the headers, variables and exchange properties of the message. The property `CamelOnCompletion` is `true`.
+* When a route is called by another one with `direct:`, its `onCompletion` waits until the *whole* exchange is done. It then gets the
+  message from the end of the _calling_ route.
+* In a xref:components:eips:split-eip.adoc[Split], each part is an exchange of its own. The `onCompletion` of a route that a part is
+  sent to runs for each part.
+
+[summary="modeBeforeConsumer adds a header to the reply of a route; Java, XML and YAML",summary-hash=fb61deb4]
+=== Changing the Reply
+
+With the mode `BeforeConsumer`, you can add a header to every reply:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-// define a global on completion that is invoked when the exchange is done being routed
-onCompletion().to("log:global").to("mock:sync");
- 
-from("direct:start")
-    .process(new MyProcessor())
-    .to("mock:result");
+from("platform-http:/orders")
+    .onCompletion().modeBeforeConsumer()
+        .setHeader("createdBy", constant("Someone"))
+    .end()
+    .to("bean:createOrder");
 ----
 
 XML::
 +
 [source,xml]
 ----
-<!-- this is a global onCompletion route that is invoked when any exchange is done being routed
-     as a kind of after callback -->
-<onCompletion>
-    <to uri="log:global"/>
-    <to uri="mock:sync"/>
-</onCompletion>
- 
 <route>
-    <from uri="direct:start"/>
-    <process ref="myProcessor"/>
-    <to uri="mock:result"/>
+    <from uri="platform-http:/orders"/>
+    <onCompletion mode="BeforeConsumer">
+        <setHeader name="createdBy">
+            <constant>Someone</constant>
+        </setHeader>
+    </onCompletion>
+    <to uri="bean:createOrder"/>
 </route>
 ----
 
@@ -256,48 +253,33 @@ YAML::
 +
 [source,yaml]
 ----
-- onCompletion:
-    steps:
-      - to:
-          uri: log:global
-      - to:
-          uri: mock:sync
+- routeConfiguration:
+    id: createdBy
+    onCompletion:
+      - onCompletion:
+          mode: BeforeConsumer
+          steps:
+            - setHeader:
+                name: createdBy
+                expression:
+                  constant:
+                    expression: Someone
+
 - route:
+    routeConfigurationId: createdBy
     from:
-      uri: direct:start
+      uri: platform-http:/orders
       steps:
-        - process:
-            ref: myProcessor
         - to:
-            uri: mock:result
+            uri: bean:createOrder
 ----
 ====
 
-IMPORTANT: If an `onCompletion` is defined in a route, it overrides *all* global
-scoped, and thus it is only the route scoped that is used. The globally
-scoped are not in use. This does not depend on `onCompleteOnly` or `onFailureOnly`: a global `onCompletion`
-with `onFailureOnly` does not run for a route that only has its own `onCompletion` with `onCompleteOnly`.
-Define both in the route instead.
+[[_using_oncompletion_with_onwhen_predicate]]
+[summary="Run only when a predicate matches the message at the end of the route; Java, XML and YAML",summary-hash=1cdccbda]
+== Only for Some Messages
 
-In the Java DSL, write each `onCompletion` that is outside a route, in a `RouteBuilder` or in a route configuration,
-as its own statement:
-
-[source,java]
-----
-onCompletion().onCompleteOnly().to("mock:syncOK");
-onCompletion().onFailureOnly().to("mock:syncFail");
-----
-
-Do not chain them, as you can do inside a route. Outside a route, `end()` returns the same `onCompletion`, so a second
-one that is chained becomes a part of the first and does not run on its own.
-
-[summary="onWhen predicate so onCompletion only triggers when the body contains Hello; examples in Java, XML and YAML",summary-hash=385abb07]
-=== Using onCompletion with onWhen predicate
-
-As other DSL in Camel you can attach a predicate to
-the `onCompletion`, so it only triggers in certain conditions, when the
-predicate matches. For example to only trigger if the message body contains the word
-_Hello_ we can do like:
+With `onWhen`, the steps only run when the predicate matches. It gets the message from the end of the route:
 
 [tabs]
 ====
@@ -308,13 +290,9 @@ Java::
 ----
 from("direct:start")
     .onCompletion().onWhen(body().contains("Hello"))
-        // this route is only invoked when the original route is done being routed
-        // and the onWhen predicate is true
         .to("log:sync")
         .to("mock:sync")
-    // must use end to denote the end of the onCompletion route
-    .end()
-    // here the original route continues
+    .end() // the end of the onCompletion
     .to("log:original")
     .to("mock:result");
 ----
@@ -366,122 +344,11 @@ YAML::
 ----
 ====
 
-[summary="parallelProcessing=true or executorService to run onCompletion in a thread pool; examples in Java, XML and YAML",summary-hash=e65c6dca]
-== Using onCompletion with or without thread pool
+[[_oncompletion_with_global_level]]
+[summary="A global onCompletion applies to the routes of the same RouteBuilder or YAML file; one in a route replaces all global ones; route configuration for all routes",summary-hash=72a2d97c]
+== For All Routes
 
-To use a thread pool then either set a `executorService` or set
-`parallelProcessing` to true.
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-onCompletion().parallelProcessing()
-    .to("mock:before")
-    .delay(1000)
-    .setBody(simple("OnComplete:${body}"));
-----
-+
-You can also refer to a specific thread pool
-to be used, using the `executorService` option
-+
-[source,java]
-----
-onCompletion().executorService("myThreadPool")
-    .to("mock:before")
-    .delay(1000)
-    .setBody(simple("OnComplete:${body}"));
-----
-
-XML::
-+
-[source,xml]
-----
-<onCompletion parallelProcessing="true">
-  <to uri="mock:before"/>
-  <delay><constant>1000</constant></delay>
-  <setBody><simple>OnComplete:${body}</simple></setBody>
-</onCompletion>
-----
-+
-You can also refer to a specific thread pool
-to be used, using the `executorService` option
-+
-[source,xml]
-----
-<onCompletion executorService="myThreadPool">
-  <to uri="mock:before"/>
-  <delay><constant>1000</constant></delay>
-  <setBody><simple>OnComplete:${body}</simple></setBody>
-</onCompletion>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- onCompletion:
-    parallelProcessing: true
-    steps:
-      - to:
-          uri: mock:before
-      - delay:
-          expression:
-            constant:
-              expression: "1000"
-      - setBody:
-          expression:
-            simple:
-              expression: "OnComplete:${body}"
-----
-+
-You can also refer to a specific thread pool
-to be used, using the `executorService` option
-+
-[source,yaml]
-----
-- onCompletion:
-    executorService: myThreadPool
-    steps:
-      - to:
-          uri: mock:before
-      - delay:
-          expression:
-            constant:
-              expression: "1000"
-      - setBody:
-          expression:
-            simple:
-              expression: "OnComplete:${body}"
-----
-====
-
-[summary="AfterConsumer (default, after the file is moved) and BeforeConsumer to change the reply; modeBeforeConsumer adds a header; Java, XML, YAML",summary-hash=791b57ee]
-=== OnCompletion consumer modes
-
-OnCompletion supports two modes that affect the route consumer:
-
-* `AfterConsumer` - Default mode which runs after the consumer is done
-* `BeforeConsumer` - Runs before the consumer is done, and before the
-consumer writes back response to the callee
-
-The AfterConsumer mode is the default mode.
-
-In `AfterConsumer` mode, the `onCompletion` runs after the work that the consumer does when the exchange is done, such
-as the file consumer moving or deleting the file. So the file is already moved when the `onCompletion` runs. A failure
-of that work, such as a file that cannot be moved, is handled by the consumer (the file consumer logs it) and does not
-fail the exchange, so an `onCompleteOnly` onCompletion still runs.
-
-The BeforeConsumer mode is used to run `onCompletion` before the
-consumer writes its response back to the callee (if in InOut mode). This
-allows the `onCompletion` to modify the Exchange, such as adding special
-headers, or to log the Exchange as a response logger etc.
-
-For example to always add a "created by" header you
-use `modeBeforeConsumer()` as shown below:
+Outside a route, an `onCompletion` applies to all routes of the same `RouteBuilder` in Java, or of the same file in YAML:
 
 [tabs]
 ====
@@ -490,20 +357,33 @@ Java::
 +
 [source,java]
 ----
-.onCompletion().modeBeforeConsumer()
-    .setHeader("createdBy", constant("Someone"))
-.end()
+onCompletion().to("log:global").to("mock:sync");
+
+from("direct:start")
+    .process(new MyProcessor())
+    .to("mock:result");
 ----
 
 XML::
 +
+In XML, use a xref:route-configuration.adoc[route configuration], which can be in the same file:
++
 [source,xml]
 ----
-<onCompletion mode="BeforeConsumer">
-  <setHeader name="createdBy">
-    <constant>Someone</constant>
-  </setHeader>
-</onCompletion>
+<camel>
+    <routeConfiguration>
+        <onCompletion>
+            <to uri="log:global"/>
+            <to uri="mock:sync"/>
+        </onCompletion>
+    </routeConfiguration>
+
+    <route>
+        <from uri="direct:start"/>
+        <process ref="myProcessor"/>
+        <to uri="mock:result"/>
+    </route>
+</camel>
 ----
 
 YAML::
@@ -511,12 +391,120 @@ YAML::
 [source,yaml]
 ----
 - onCompletion:
-    mode: BeforeConsumer
     steps:
-      - setHeader:
-          name: createdBy
-          expression:
-            constant:
-              expression: Someone
+      - to:
+          uri: log:global
+      - to:
+          uri: mock:sync
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - process:
+            ref: myProcessor
+        - to:
+            uri: mock:result
 ----
 ====
+
+To have it in every route of the application, use a xref:route-configuration.adoc[route configuration] without an id. It applies to all routes that
+do not select a configuration of their own, see xref:route-configuration.adoc#_default_route_configurations[Default route configurations].
+
+It runs once for each message, also when the message goes through several of these routes with `direct:`.
+
+IMPORTANT: A route with an `onCompletion` of its own does not use _any_ of the global ones. This is also the case when the one in the route has
+`onCompleteOnly`, and the global one `onFailureOnly`. Define both in the route instead.
+
+In the Java DSL, write each `onCompletion` that is outside a route, in a `RouteBuilder` or in a route configuration,
+as its own statement:
+
+[source,java]
+----
+onCompletion().onCompleteOnly().to("mock:syncOK");
+onCompletion().onFailureOnly().to("mock:syncFail");
+----
+
+Do not chain them, as you can do inside a route. Outside a route, `end()` returns the same `onCompletion`, so a second
+one that is chained becomes a part of the first and does not run on its own.
+
+[[_using_oncompletion_with_or_without_thread_pool]]
+[summary="parallelProcessing or executorService run the steps on another thread, so the consumer can go on; Java, XML and YAML",summary-hash=22d6705c]
+== On Another Thread
+
+The steps run on the thread of the consumer. So a consumer with one thread, such as the file consumer, takes the next message only when
+they are done. To let it go on, use `parallelProcessing`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+    .onCompletion().parallelProcessing()
+        .to("bean:auditLog")
+    .end()
+    .to("bean:importOrders");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="file:inbox"/>
+    <onCompletion parallelProcessing="true">
+        <to uri="bean:auditLog"/>
+    </onCompletion>
+    <to uri="bean:importOrders"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- routeConfiguration:
+    id: audit
+    onCompletion:
+      - onCompletion:
+          parallelProcessing: true
+          steps:
+            - to:
+                uri: bean:auditLog
+
+- route:
+    routeConfigurationId: audit
+    from:
+      uri: file:inbox
+      steps:
+        - to:
+            uri: bean:importOrders
+----
+====
+
+For your own thread pool, use `executorService` with the name of its bean instead of `parallelProcessing`.
+
+[[_unitofwork_api]]
+[summary="The Synchronization callback in Java: UnitOfWork.addSynchronization with onComplete and onFailure",summary-hash=698ede10]
+== In Java Code
+
+A `Processor`, a bean or a component can also register something for the end of the exchange. Below the `onCompletion` is the _Unit of
+Work_ of the exchange, which calls each `Synchronization` when it is done:
+
+[source,java]
+----
+exchange.getUnitOfWork().addSynchronization(new SynchronizationAdapter() {
+    @Override
+    public void onComplete(Exchange exchange) {
+        // it worked
+    }
+
+    @Override
+    public void onFailure(Exchange exchange) {
+        // exchange.getException() has the error
+    }
+});
+----
+
+This is how the components do their own work at the end, such as moving a file. `SynchronizationRouteAware` has callbacks for each route, too.
