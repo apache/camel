@@ -6,22 +6,16 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The SetProperty EIP is used for setting an xref:manual:ROOT:exchange.adoc[Exchange] property.
+An exchange property keeps a value next to the message, for as long as the exchange lives. Camel uses them for the state of the EIPs, such
+as `CamelSplitIndex`. For your own data, a xref:setVariable-eip.adoc[variable] is the better choice. See
+xref:manual::exchange.adoc#_headers_exchange_properties_or_variables[Headers, exchange properties or variables].
 
-NOTE: An `Exchange` property is a key/value set as a `Map` on the `org.apache.camel.Exchange` instance.
-This is *not* for setting xref:manual:ROOT:using-propertyplaceholder.adoc[property placeholders].
+NOTE: These are not the xref:manual:ROOT:using-propertyplaceholder.adoc[property placeholders] from `application.properties`.
 
-[summary="The table of options of the Set Property EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="setProperty myProperty to constant test; Java, XML, YAML",summary-hash=7cdcb48e]
+[summary="setProperty myProperty to constant test; Java, XML, YAML",summary-hash=5aab9ab5]
 == Example
 
-The following example shows how to set a property on the exchange in a Camel route:
+This sets the property to a xref:languages:constant-language.adoc[constant] value:
 
 [tabs]
 ====
@@ -163,3 +157,10 @@ YAML::
             uri: direct:b
 ----
 ====
+
+[summary="The table of options of the Set Property EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

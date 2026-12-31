@@ -6,48 +6,18 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-http://www.enterpriseintegrationpatterns.com/WireTap.html[Wire Tap]
-from the xref:enterprise-integration-patterns.adoc[EIP patterns]
-allows you to route messages to a separate location while they are being
-forwarded to the ultimate destination.
+A Wire Tap sends a copy of the message to another place, and the route goes on without waiting for it. Use it for work that must not
+slow down the route, such as an audit log, statistics or a test system. It is the
+https://www.enterpriseintegrationpatterns.com/patterns/messaging/WireTap.html[Wire Tap] from the
+xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 image::eip/WireTap.gif["A message goes from the source to the destination, and the wire tap between them sends a copy to another channel"]
 
-[summary="The table of options of the Wire Tap EIP",summary-hash=a2c40cd3]
-== Options
+[[_using_wire_tap]]
+[summary="A route that taps to direct:tap and goes on; the tapped route is slower and logs later; Java, XML and YAML",summary-hash=5fe8d435]
+== Example
 
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="The table of exchange properties of the Wire Tap EIP",summary-hash=e0b1924e]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
-[summary="Wire Tap copies the Exchange as InOnly and sends it in a separate thread; shallow copy only, deep clone via a custom onPrepare processor",summary-hash=697a71be]
-== Wire Tap
-
-Camel's Wire Tap will copy the original
-xref:manual::exchange.adoc[Exchange] and set its
-xref:manual::exchange-pattern.adoc[Exchange Pattern] to *`InOnly`*, as we want
-the tapped xref:manual::exchange.adoc[Exchange] to be sent in a fire and forget
-style. The tapped xref:manual::exchange.adoc[Exchange] is then sent in a
-separate thread, so it can run in parallel with the original. Beware that
-only the `Exchange` is copied - Wire Tap won't do a deep clone (unless you
-specify a custom processor via *`onPrepare`* which does that). So all
-copies could share objects from the original `Exchange`.
-
-[summary="wireTap to a direct:tap route that delays, showing the tap runs independently of the original route; Java, XML and YAML",summary-hash=76b767cd]
-=== Using Wire Tap
-
-In the example below, the exchange is wire tapped to the direct:tap route.
-This route delays message 1 second before continuing.
-This is because
-it allows you to see that the tapped message is routed independently of the original
-route, so that you would see log:result happens before log:tap
+The tapped route waits for a second. So `log:result` is before `log:tap` in the log:
 
 [tabs]
 ====
@@ -61,7 +31,8 @@ from("direct:start")
     .to("log:result");
 
 from("direct:tap")
-    .delay(1000).setBody().constant("Tapped")
+    .delay(1000)
+    .setBody(constant("Tapped"))
     .to("log:tap");
 ----
 
@@ -69,7 +40,7 @@ XML::
 +
 [source,xml]
 ----
-<routes>
+<camel>
 
   <route>
     <from uri="direct:start"/>
@@ -89,7 +60,7 @@ XML::
     <to uri="log:tap"/>
   </route>
 
-</routes>
+</camel>
 ----
 
 YAML::
@@ -123,14 +94,41 @@ YAML::
 ----
 ====
 
-[summary="Dynamic wireTap URI with Simple, e.g. jms:queue:backup- plus header.id, in Java, XML and YAML",summary-hash=28ca1a6d]
-=== Wire tapping with dynamic URIs
+[[_wire_tap]]
+[summary="The tap runs on another thread, one-way; the route does not see its result, changes or errors; the shutdown waits for it",summary-hash=150535cc]
+== What the Tap Does
 
-For example, to wire tap to a dynamic URI, then the URI
-uses the  xref:components:languages:simple-language.adoc[Simple] language that
-allows to construct dynamic URIs.
+[cols="1,3",options="header"]
+|===
+| | How it works
 
-For example, to wire tap to a JMS queue where the header ID is part of the queue name:
+| The message
+| The tap gets a copy of the exchange, with the same body, headers, exchange properties and variables. When it changes a header or sets a
+new body, the route does not see it.
+
+| The reply
+| None. The exchange pattern is `InOnly`, and the result of the tap is dropped.
+
+| Errors
+| An error in the tap does not stop the route. When the tap is a `direct:` route, the error handler of that route handles it.
+
+| Transactions
+| The tap runs on another thread, so it is not part of the transaction of the route.
+
+| Shutdown
+| Camel waits for the taps that still run or wait, up to the
+xref:manual::graceful-shutdown.adoc[shutdown timeout].
+|===
+
+NOTE: The messages of the tap are only in memory. When they must not get lost, send them to a queue in the route itself, with a
+xref:multicast-eip.adoc[Multicast] or a second xref:to-eip.adoc[To].
+
+[[_wire_tapping_with_dynamic_uris]]
+[summary="A dynamic URI with a Simple expression, such as jms:queue:backup-${header.id}; Java, XML and YAML",summary-hash=13c1da84]
+== A Destination That Depends on the Message
+
+The URI can have xref:languages:simple-language.adoc[Simple] expressions, as in xref:toD-eip.adoc[To D]. Here, the header `id` is
+part of the name of the queue:
 
 [tabs]
 ====
@@ -169,23 +167,143 @@ YAML::
 ----
 ====
 
-[summary="Tapped messages use a thread pool from the threading model; when exhausted the caller runs it; custom pool, rejection policy, queue size",summary-hash=9d0da08d]
-== WireTap Thread Pools
+[summary="The body object is shared; onPrepare with a Processor makes a deep copy before the tap runs; Java, XML and YAML",summary-hash=6968ca2c]
+== When the Body Can Change
 
-The WireTap uses a thread pool to process the
-tapped messages. This thread pool will by default use the settings
-detailed in the xref:manual::threading-model.adoc[Threading Model].
+The exchange is copied, but not the object in the body. When the body is a `Map`, a list or an object of your own, the route and the
+tap have the same one. When the tap changes it, the route sees the change, and the other way round.
 
-In particular, when the pool is exhausted (with all threads used), further wiretaps
-will be executed synchronously by the calling thread. To remedy this,
-you can configure an explicit thread pool on the Wire Tap having either
-a different rejection policy, a larger worker queue, or more worker threads.
+To prevent this, make a copy of the body in `onPrepare`:
 
-[summary="Enable stream caching when wire tapping a stream body so each endpoint can read it",summary-hash=dd69807d]
-== Wire tapping Streaming based messages
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .wireTap("direct:tap").onPrepare(new CopyMap()).end()
+    .to("bean:doSomething");
+----
 
-If you Wire Tap a stream message body, then you
-should consider enabling xref:manual::stream-caching.adoc[Stream caching] to
-ensure the message body can be read at each endpoint.
+XML::
++
+[source,xml]
+----
+<camel>
+    <bean name="copyMap" type="com.acme.CopyMap"/>
 
-See more details at xref:manual::stream-caching.adoc[Stream caching].
+    <route>
+        <from uri="direct:start"/>
+        <wireTap uri="direct:tap" onPrepare="#copyMap"/>
+        <to uri="bean:doSomething"/>
+    </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: copyMap
+      type: com.acme.CopyMap
+
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - wireTap:
+            uri: direct:tap
+            onPrepare: "#copyMap"
+        - to:
+            uri: bean:doSomething
+----
+====
+
+._Java-only: a Processor that copies the body_
+[source,java]
+----
+public class CopyMap implements Processor {
+    @Override
+    public void process(Exchange exchange) {
+        Map<?, ?> body = exchange.getMessage().getBody(Map.class);
+        exchange.getMessage().setBody(new HashMap<>(body));
+    }
+}
+----
+
+Text, numbers and other objects that cannot change need no copy.
+
+[[_wiretap_thread_pools]]
+[summary="Default pool: 10 to 20 threads and a queue of 1000, then the tap runs on the thread of the route; use executorService with your own pool",summary-hash=e07a3a3a]
+== The Thread Pool
+
+The taps run on a thread pool, by default with the settings of the xref:manual::threading-model.adoc[default profile]: 10 threads, up
+to 20, and 1000 messages that wait. When all of this is full, the tap runs on the thread of the route, which then waits for it.
+
+So when the destination is slow and there are many messages, give the Wire Tap a pool of its own, with a larger queue or with another policy
+for the messages that do not fit in:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .wireTap("direct:tap").executorService("tapPool").end()
+    .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <wireTap uri="direct:tap" executorService="#tapPool"/>
+    <to uri="mock:result"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - wireTap:
+            uri: direct:tap
+            executorService: "#tapPool"
+        - to:
+            uri: mock:result
+----
+====
+
+WARNING: When the pool is full, a route that was called with a `ProducerTemplate` from inside another route can hang
+(https://issues.apache.org/jira/browse/CAMEL-29072[CAMEL-29072]). Set the rejected policy of the pool to `Abort` to prevent this: the tap then
+fails with a `RejectedExecutionException`, that the error handler of the route handles.
+
+[[_wire_tapping_streaming_based_messages]]
+[summary="Stream bodies need stream caching, on by default, so both the tap and the route can read them",summary-hash=569b274c]
+== Streams
+
+A body that is a stream can be read only once. With xref:manual::stream-caching.adoc[Stream caching], which is on by default,
+both the tap and the route can read it.
+
+[summary="The table of options of the Wire Tap EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
+
+[summary="The table of exchange properties of the Wire Tap EIP",summary-hash=e0b1924e]
+== Exchange properties
+
+// eip exchangeProperties: START
+include::partial$eip-exchangeProperties.adoc[]
+// eip exchangeProperties: END
