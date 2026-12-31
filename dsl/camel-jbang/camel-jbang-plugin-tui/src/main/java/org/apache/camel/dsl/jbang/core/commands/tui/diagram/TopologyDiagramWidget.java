@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 
 import dev.tamboui.buffer.Buffer;
 import dev.tamboui.layout.Rect;
@@ -47,6 +48,8 @@ public class TopologyDiagramWidget implements Widget {
     private static final int MIN_BOX_WIDTH = 16;
     private static final int X_DIVISOR = 15;
     private static final int MAX_WRAP_LINES = 3;
+    // a route that is only reached on an error, when the error handling is not shown in its frame
+    private static final String ERROR_MARK = "! ";
     private static final String AI_MARK = "\u2726 ";
     /**
      * The node type of the box of the error handling in the architecture view (CAMEL-25466): drawn dashed, as are the
@@ -151,6 +154,13 @@ public class TopologyDiagramWidget implements Widget {
         return ai != null && !ai.isBlank() ? AI_MARK + ai : null;
     }
 
+    /** Whether an external system shows its description instead of its uri. */
+    private boolean describedSystem(TopologyLayoutNode node) {
+        // a system between two routes (external) has the path of its uri as description
+        return showDescription && !"external".equals(node.nodeType)
+                && node.description != null && !node.description.isBlank();
+    }
+
     /** A description as a box shows it: at most two lines, cut with an ellipsis. */
     private List<String> labelLines(String label) {
         List<String> wrapped = wrapText(label, boxWidth - 4);
@@ -174,8 +184,9 @@ public class TopologyDiagramWidget implements Widget {
     private TextLines textLines(TopologyLayoutNode node, boolean ext) {
         String line1;
         String ai = aiDescription(node);
+        boolean describedSystem = ext && describedSystem(node);
         if (ext) {
-            line1 = node.from;
+            line1 = describedSystem ? node.description : node.from;
         } else if (ai != null) {
             line1 = ai;
         } else if (showDescription && node.description != null && !node.description.isBlank()) {
@@ -186,7 +197,7 @@ public class TopologyDiagramWidget implements Widget {
         // a route in the error frame needs no group tag: the frame says what it is
         NodeLine tag = ext || node.routeId == null || inFrame(node) ? null : groupTags.get(node.routeId);
 
-        List<String> lines = new ArrayList<>(wrapText(line1, boxWidth - 4));
+        List<String> lines = new ArrayList<>(describedSystem ? labelLines(line1) : wrapText(line1, boxWidth - 4));
         int aiLines = ai != null ? lines.size() : 0;
         int idLine = -1;
         boolean labelled = !ext && !line1.equals(node.routeId);
@@ -201,10 +212,11 @@ public class TopologyDiagramWidget implements Widget {
             lines = new ArrayList<>(label);
             aiLines = ai != null ? lines.size() : 0;
             idLine = lines.size();
-            lines.add(node.routeId);
+            // that it is only reached on an error says more than its id
+            lines.add(node.onError != null ? onErrorLine(node) : node.routeId);
         }
         if (!ext && !showDescription) {
-            String line2 = "(" + node.from + ")";
+            String line2 = node.onError != null ? onErrorLine(node) : "(" + node.from + ")";
             List<String> fromLines = wrapText(line2, boxWidth - 4);
             if (tag != null) {
                 // room for the group: the endpoint on one line, no spacer
@@ -245,6 +257,11 @@ public class TopologyDiagramWidget implements Widget {
             lines.remove(lines.size() - 1);
         }
         return new TextLines(lines, aiLines, idLine, tagLine < lines.size() ? tagLine : -1, tag);
+    }
+
+    /** Where the failures of the route come from, short enough for the number of routes to be in the box. */
+    private static String onErrorLine(TopologyLayoutNode node) {
+        return ERROR_MARK + node.onError.replace("on error, from ", "errors: ");
     }
 
     private List<NodeLine> ownLines(TopologyLayoutNode node) {
@@ -384,6 +401,7 @@ public class TopologyDiagramWidget implements Widget {
         }
         Map<TopologyLayoutNode, List<String>> answer = new java.util.LinkedHashMap<>();
         errorLabels = answer;
+        UnaryOperator<String> names = TopologyErrorFrame.namesOf(layout.nodes, showDescription);
         if (errorLayer == null) {
             return answer;
         }
@@ -391,7 +409,7 @@ public class TopologyDiagramWidget implements Widget {
             if (!inFrame(node)) {
                 continue;
             }
-            answer.put(node, errorLayer.lines(node.routeId, TopologyErrorFrame.LineStyle.UNICODE));
+            answer.put(node, errorLayer.lines(node.routeId, TopologyErrorFrame.LineStyle.UNICODE, names));
         }
         return answer;
     }
@@ -452,7 +470,7 @@ public class TopologyDiagramWidget implements Widget {
             tagLine = -1;
         } else if (density == RouteDensity.COMPACT) {
             // one line: the label (or the route id), the count goes in the border; the colour of the border is the group
-            lines = List.of(lines.get(0));
+            lines = List.of(node.onError != null ? ERROR_MARK + lines.get(0) : lines.get(0));
             aiLines = Math.min(aiLines, 1);
             idLine = idLine == 0 ? 0 : -1;
             tagLine = -1;
@@ -472,6 +490,8 @@ public class TopologyDiagramWidget implements Widget {
         if (highlighted) {
             Color hlColor = highlightFailed ? highlightFailColor() : highlightOkColor();
             borderStyle = Style.EMPTY.fg(hlColor).bold();
+        } else if (node.onError != null || node.calledOnError) {
+            borderStyle = errorStyle();
         } else if (!ext && groupColors.containsKey(node.routeId)) {
             // the colour of the route's group, when groups are shown
             borderStyle = Style.EMPTY.fg(groupColors.get(node.routeId));
@@ -576,6 +596,8 @@ public class TopologyDiagramWidget implements Widget {
         Style markStyle;
         if (highlighted) {
             markStyle = Style.EMPTY.fg(highlightFailed ? highlightFailColor() : highlightOkColor()).bold();
+        } else if (node.onError != null || node.calledOnError) {
+            markStyle = errorStyle().bold();
         } else if (!ext && groupColors.containsKey(node.routeId)) {
             markStyle = Style.EMPTY.fg(groupColors.get(node.routeId)).bold();
         } else {
@@ -585,7 +607,8 @@ public class TopologyDiagramWidget implements Widget {
         String label = bareLabel(own != null ? own.get(0).text() : text.lines().get(0), count);
         Style labelStyle = own != null ? own.get(0).style()
                 : ext ? dashedBorderStyle() : text.aiLines() > 0 ? aiStyle : highlighted ? markStyle : routeIdStyle();
-        writeText(buffer, area, row, col + 1, ext ? "\u25cc" : "\u25cf", style(markStyle, selected));
+        writeText(buffer, area, row, col + 1, ext ? "\u25cc" : node.onError != null ? "!" : "\u25cf",
+                style(markStyle, selected));
         if (selected) {
             setChar(buffer, area, row, col + 2, ' ', selectionStyle());
         }
@@ -679,13 +702,17 @@ public class TopologyDiagramWidget implements Widget {
         if (isHighlighted(edge)) {
             return Style.EMPTY.fg(highlightFailed ? highlightFailColor() : highlightOkColor());
         }
+        if (TopologyErrorFrame.isBetweenErrorRoutes(edge)) {
+            return errorStyle();
+        }
         return isDashed(edge) ? dashedBorderStyle() : Style.EMPTY.fg(Theme.diagramBorder());
     }
 
     private void drawEdges(Buffer buffer, Rect area) {
-        // the highlighted ones over the others, where they share their way
+        // the ones between routes for errors, and then the highlighted ones, over the others where they share their way
         List<TopologyTextLines.Line> sorted = new ArrayList<>(lines().lines());
-        sorted.sort(Comparator.comparing(l -> isHighlighted(l.edge())));
+        sorted.sort(Comparator.comparing((TopologyTextLines.Line l) -> isHighlighted(l.edge()))
+                .thenComparing(l -> TopologyErrorFrame.isBetweenErrorRoutes(l.edge())));
         for (TopologyTextLines.Line line : sorted) {
             Style edgeStyle = edgeStyle(line.edge());
             for (int[] cell : line.cells()) {
@@ -695,13 +722,14 @@ public class TopologyDiagramWidget implements Widget {
         // the heads last, so no line is drawn over them
         for (TopologyTextLines.Line line : sorted) {
             TopologyLayoutEdge edge = line.edge();
-            // ⇅ the route waits for the answer (a call, a request-reply over a broker), ▼ it hands the message off
-            char head = edge.reply ? REPLY_ARROW : ARROW;
+            // ⇅ the route waits for the answer (a call, a request-reply over a broker), ▲ it reads from the system,
+            // ▼ it hands the message off
+            char head = edge.poll ? POLL_ARROW : edge.reply ? REPLY_ARROW : ARROW;
             setChar(buffer, area, line.head()[0], line.head()[1], head, edgeStyle(edge));
             String key = flowKey(edge);
             if (key != null) {
                 int fromRow = toRow(edge.from.y) + boxHeight(edge.from);
-                flowArrows.add(new FlowDots.Path(key, fromRow, line.cells(), line.head(), head));
+                flowArrows.add(new FlowDots.Path(key, fromRow, line.cells(), line.head(), head, edge.poll));
             }
         }
     }
@@ -709,7 +737,7 @@ public class TopologyDiagramWidget implements Widget {
     // ---- the flow of the messages ----
 
     /** What a dot does not cover: the head of another edge. */
-    private static final String FLOW_KEEP = "" + ARROW + REPLY_ARROW;
+    private static final String FLOW_KEEP = "" + ARROW + REPLY_ARROW + POLL_ARROW;
 
     /** The key of the counts of a route (or an external system) of the topology. */
     private static String flowKey(TopologyLayoutNode node) {
@@ -798,14 +826,7 @@ public class TopologyDiagramWidget implements Widget {
         if (own != null) {
             return 2 + own.size();
         }
-        if (isExternal(node)) {
-            int lines = 1;
-            if (showMetrics && node.exchangesTotal > 0) {
-                lines++;
-            }
-            return 2 + lines;
-        }
-        return 2 + textLines(node, false).lines().size();
+        return 2 + textLines(node, isExternal(node)).lines().size();
     }
 
     private void setChar(Buffer buffer, Rect area, int gridRow, int gridCol, char ch, Style style) {

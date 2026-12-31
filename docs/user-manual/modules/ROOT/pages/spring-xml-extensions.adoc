@@ -1,4 +1,5 @@
 = Spring XML
+:page-aliases: advanced-configuration-of-camelcontext-using-spring.adoc
 
 Using Camel with Spring XML files, is a classic way, of using XML DSL with Camel.
 
@@ -108,10 +109,10 @@ eg (`activemq`). Then you can refer to the component using `activemq:destination
 
 This works by the Camel lazily fetching components from the Spring context for the scheme name you use for Endpoint xref:uris.adoc[URI]s.
 
-[summary="Define a RouteBuilder as a Spring bean and reference it with routeBuilder ref in the camelContext",summary-hash=19002784]
+[summary="Define a RouteBuilder as a Spring bean and reference it with routeBuilder ref in the camelContext",summary-hash=d0ceeb6c]
 == Using Java DSL with Spring XML files
 
-You can use Java Code to define your xref:route-builder.adoc[RouteBuilder] implementations. These can be defined as beans in spring and then referenced in your camel context e.g.
+You can use Java Code to define your xref:java-dsl.adoc[RouteBuilder] implementations. These can be defined as beans in spring and then referenced in your camel context e.g.
 
 [source,xml]
 ----
@@ -197,7 +198,7 @@ The other pages of this manual configure Camel with Java, the `camel.main.*` opt
 the XML and YAML DSL. In a Spring XML file, the `<camelContext>` element has its own attributes and child elements
 for the same configuration. This section shows them.
 
-[summary="Table of camelContext attributes: id, autoStartup, trace, backlogTrace, streamCache, delayer, useMDCLogging, threadNamePattern, errorHandlerRef",summary-hash=1129558f]
+[summary="Table of camelContext attributes: id, autoStartup, trace, backlogTrace, streamCache, delayer, useMDCLogging, threadNamePattern, errorHandlerRef",summary-hash=5ad6276f]
 === CamelContext attributes
 
 [source,xml]
@@ -217,7 +218,7 @@ See xref:configuring-route-startup-ordering-and-autostartup.adoc[Route Startup O
 |`traceLoggingFormat` |The format of the lines that the xref:tracer.adoc[Tracer] logs.
 |`backlogTrace` |Set to `true` to enable the xref:backlog-tracer.adoc[Backlog Tracer].
 |`streamCache` |Set to `false` to turn off xref:stream-caching.adoc[Stream Caching].
-|`delayer` |The delay in milliseconds of the xref:delay-interceptor.adoc[Delayer].
+|`delayer` |The delay in milliseconds of the xref:tracer.adoc#_using_delayer[delayer].
 |`typeConverterStatisticsEnabled` |Set to `true` to collect the statistics of the xref:type-converter.adoc[Type Converter].
 |`useMDCLogging` |Set to `true` to use the xref:mdc.adoc[MDC] logging.
 |`loadHealthChecks` |Set to `true` to load the custom xref:health-check.adoc[Health Checks] from the classpath.
@@ -412,15 +413,15 @@ The `<camelContext>` refers to these snippets by their ids, and a route assigns 
 </camelContext>
 ----
 
-[summary="A bean of a service type such as ShutdownStrategy, UuidGenerator or CamelClusterService replaces Camel's own; shutdown timeout example",summary-hash=72f3199c]
+[summary="A bean of a service type such as ShutdownStrategy, UuidGenerator or CamelClusterService replaces Camel's own; shutdown timeout example",summary-hash=19d79899]
 === Services as beans
 
 Camel uses a `<bean>` of a Camel service type, such as a `ShutdownStrategy`, `UuidGenerator` or
 `CamelClusterService`, instead of its own. The list of these types is in
-xref:advanced-configuration-of-camelcontext-using-spring.adoc[Camel Spring XML Auto Configuration].
+<<_additional_configuration_of_spring_xml>>.
 
 For example, to set the timeout of the xref:graceful-shutdown.adoc[graceful shutdown] to 30 seconds, and to use the
-`SimpleUuidGenerator` as xref:uuidgenerator.adoc[UuidGenerator]:
+`SimpleUuidGenerator` as xref:extending-camel.adoc#_uuid_generator[UuidGenerator]:
 
 [source,xml]
 ----
@@ -497,12 +498,72 @@ Spring resolves `$\{key}` placeholders only in the Spring beans. Camel reads the
 `$\{key}` in a route, such as in the `uri` of `<from>`, is not resolved: it stays as it is, and the endpoint gets the
 text `$\{key}`. Use `{\{key}}` in the routes. With the bridge bean, Camel resolves it from the Spring properties.
 
-[summary="Links to Camel Spring XML Auto Configuration and the Spring Boot classic XML import example",summary-hash=3bff9513]
+[summary="Spring bean types Camel looks up: one at most (ExecutorServiceManager, Registry, Tracer...) and any number (EventNotifier, InterceptStrategy)",summary-hash=e3140af6]
 == Additional configuration of Spring XML
 
-See more details at xref:advanced-configuration-of-camelcontext-using-spring.adoc[Camel Spring XML Auto Configuration]
-and https://github.com/apache/camel-spring-boot-examples/tree/main/xml-import[Spring Boot classic XML] example.
+Camel looks for beans of these types in the Spring application context, and uses them instead of its own services.
 
+Define one bean at most of these types. When there are more, Camel uses none of them.
+
+[cols="1,2",options="header"]
+|===
+|Type |Description
+|`AsyncProcessorAwaitManager` |A custom async process await manager.
+|`BacklogTracer` |A custom xref:backlog-tracer.adoc[BacklogTracer].
+|`ClassResolver` |A custom class resolver. More details at xref:extending-camel.adoc#_class_and_resource_resolvers[Class and resource resolvers].
+|`Debugger` |To use a xref:debugger.adoc[Debugger] usually for tooling.
+|`DevConsoleRegistry` |A custom xref:camel-console.adoc[Developer Console] registry.
+|`EndpointServiceRegistry` |A custom endpoint service registry.
+|`EventFactory` |A custom event factory.
+|`ExecutorServiceManager` |A custom executor service manager. More details at xref:threading-model.adoc[Threading Model].
+|`FactoryFinderResolver` |A custom factory finder.
+|`HeadersMapFactory` |A custom HeadersMapFactory implementation.
+|`HealthCheckRegistry` |A custom xref:health-check.adoc[HealthCheckRegistry] implementation.
+|`InflightRepository` |A custom in flight repository.
+|`Logger` |To use provided org.slf4j.Logger for xref:components::log-component.adoc[Log] component and xref:components:eips:log-eip.adoc[log() EIP].
+|`ManagementObjectNameStrategy` |A custom strategy for naming `MBeans` for xref:jmx.adoc[management].
+|`ManagementStrategy` |A custom strategy for xref:jmx.adoc[management], for example, JMX management.
+|`MessageHistoryFactory` |A custom MessageHistoryFactory implementation.
+|`ModelJAXBContextFactory` |A custom model JAXB ContextFactory
+|`NodeIdFactory` |A custom node id factory.
+|`PackageScanClassResolver` |A custom package scan resolver. More details at xref:extending-camel.adoc#_class_and_resource_resolvers[Class and resource resolvers].
+|`ProcessorFactory` |A custom processor factory.
+|`PropertiesComponent` |A custom xref:using-propertyplaceholder.adoc[properties component].
+|`ReactiveExecutor` |A custom reactive executor.
+|`Registry` |A custom bean registry. By default, Camel will use Spring ApplicationContext (when using Spring) as registry.
+|`RouteController` |A custom xref:route-controller.adoc[Route Controller].
+|`RuntimeEndpointRegistry` |A custom `RuntimeEndpointRegistry` implementation.
+|`ShutdownStrategy` |A custom shutdown strategy.
+|`StreamCachingStrategy` |A custom xref:stream-caching.adoc[Stream caching] strategy.
+|`ThreadPoolFactory` |A custom thread pool factory. More details at xref:threading-model.adoc[Threading Model].
+|`Tracer` |A custom xref:tracer.adoc[Tracer].
+|`TypeConverterRegistry` |A custom xref:type-converter.adoc[type converter] registry.
+|`UnitOfWorkFactory` |Custom `UnitOfWork` implementations created by the factory.
+|`UuidGenerator` |A custom xref:extending-camel.adoc#_uuid_generator[UuidGenerator].
+|===
+
+You can define any number of beans of these types:
+
+[cols="1,2",options="header"]
+|===
+|Type |Description
+|`CamelClusterService` |To detect xref:clustering.adoc[Clustering] services.
+|`DevConsole` |To add custom xref:camel-console.adoc[Developer Consoles].
+|`EndpointStrategy` |Custom endpoint strategies.
+|`EventNotifier` |Custom event notifiers.
+|`HealthCheckRepository` |To use Camel xref:health-check.adoc[Health Check] repositories.
+|`InterceptStrategy` |To use your own xref:components:eips:intercept.adoc[Intercept] that intercepts every processing step in all routes in the xref:camelcontext.adoc[CamelContext]. For instance, you can use this to do an AOP like performance timer interceptor.
+|`LifecycleStrategy` |Custom lifecycle strategies.
+|`LogListener` |Custom `LogListener` implementations.
+|`ModelLifecycleStrategy` |Custom model lifecycle strategies.
+|`RoutePolicyFactory` |A custom route policy factory to create a route policy for every route.
+|`ThreadPoolProfile` |To add xref:threading-model.adoc[thread pool profiles].
+|`TypeConverters` |To add xref:type-converter.adoc[type converters].
+|===
+
+For Camel on Spring Boot, see xref:camelcontext-autoconfigure.adoc[CamelContext Auto Configuration]. The
+https://github.com/apache/camel-spring-boot-examples/tree/main/xml-import[Spring Boot classic XML] example loads a Spring
+XML file in Spring Boot.
 
 [summary="Common Spring XML problems: missing NamespaceHandler, uber JAR, IDE and the XSD, mixed Camel versions",summary-hash=e3b0c442]
 == Troubleshooting

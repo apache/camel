@@ -16,6 +16,7 @@
  */
 package org.apache.camel.processor;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -59,6 +60,20 @@ public class SortExpressionTest extends ContextTestSupport {
         assertEquals("Claus", list.get(2));
     }
 
+    @Test
+    public void testSortImmutableList() {
+        List<?> list = template.requestBody("direct:list", List.of(10, 9, 100), List.class);
+        assertEquals(List.of(9, 10, 100), list);
+    }
+
+    @Test
+    public void testSortKeepsTheOriginalList() {
+        List<Integer> original = new ArrayList<>(List.of(3, 1, 2));
+        List<?> list = template.requestBodyAndHeader("direct:header", "Hello", "numbers", original, List.class);
+        assertEquals(List.of(1, 2, 3), list);
+        assertEquals(List.of(3, 1, 2), original);
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -70,6 +85,9 @@ public class SortExpressionTest extends ContextTestSupport {
                 // START SNIPPET: e2
                 from("direct:reverse").sort(body().tokenize(","), new MyReverseComparator()).to("mock:result");
                 // END SNIPPET: e2
+
+                from("direct:list").sort(body());
+                from("direct:header").sort(header("numbers"));
             }
         };
     }

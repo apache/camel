@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: json,binary
 
-*Since Camel {since}*
-
 CBOR is a Data Format that uses the
 https://github.com/FasterXML/jackson/[Jackson library] with the
 https://github.com/FasterXML/jackson-dataformats-binary/tree/master/cbor[CBOR extension]
@@ -53,6 +51,8 @@ YAML::
 ----
 ====
 
+include::partial$dataformat-facts.adoc[]
+
 [summary="The data format options table, and Jackson 3 mapper requirements and CBOR encoding defaults",summary-hash=e3b0c442]
 == Usage
 
@@ -74,14 +74,13 @@ The mapper that the data format creates keeps the CBOR encoding of Jackson 2, so
 negative `BigInteger` values use the encoding of Jackson 2, which is not the one of RFC 8949, and simple values are read as
 numbers. To use the encoding of Jackson 3, use a custom `CBORMapper`.
 
-[summary="Declare a cbor data format with id and unmarshalType in dataFormats, then refer to it by id in Java, XML and YAML",summary-hash=970f131a]
-== Using CBOR in Spring DSL
+[[_using_cbor_in_spring_dsl]]
+[summary="Declare a cbor data format with id and unmarshalType in dataFormats, then refer to it by id in Java, XML and YAML",summary-hash=cbf60c94]
+== Using CBOR in the XML DSL
 
-When using Data Format in Spring DSL, you need to
-declare the data formats first. This is done in the *DataFormats* XML
-tag.
+To use a data format in several routes, declare it once. This is done in the `dataFormats` XML tag:
 
-._XML-only: Spring XML data format configuration_
+._XML-only: declaring a named data format_
 [source,xml]
 ----
 <dataFormats>
@@ -130,15 +129,3 @@ YAML::
             uri: mock:reverse
 ----
 ====
-
-[summary="Maven dependency camel-cbor",summary-hash=0ecd6917]
-== Dependencies
-
-[source,xml]
--------------------------------------
-<dependency>
-   <groupId>org.apache.camel</groupId>
-   <artifactId>camel-cbor</artifactId>
-   <version>x.x.x</version>
-</dependency>
--------------------------------------

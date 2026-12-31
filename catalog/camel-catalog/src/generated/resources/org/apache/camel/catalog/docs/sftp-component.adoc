@@ -13,6 +13,8 @@
 
 This component provides access to remote file systems over the SFTP protocol.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_files_on_another_machine[Which one should I use] for files on another machine.
+
 include::partial$component-facts.adoc[]
 
 [summary="SFTP details: paths, host key checking, private keys, certificates, algorithms, errors, symlinks, read locks, timeouts",summary-hash=e3b0c442]
@@ -352,10 +354,10 @@ it.
 The same applies to the `ssh` component through its `kex` option. The `scp` component (`camel-jsch`) has no endpoint
 option for the proposal: the `jsch.kex` system property sets it for the whole JVM.
 
-[summary="Re-enable SHA1 ssh-rsa, ssh-dss with serverHostKeys, publicKeyAcceptedAlgorithms, keyExchangeProtocols, ciphers, or JSch.setConfig",summary-hash=c0f37c9c]
+[summary="Re-enable SHA1 ssh-rsa, ssh-dss with serverHostKeys, publicKeyAcceptedAlgorithms, keyExchangeProtocols, ciphers, or JSch.setConfig",summary-hash=f285ae03]
 === Restoring Deprecated Key Types and Algorithms
 
-As of Camel 3.17.0, key types and algorithms that use SHA1 are disabled by default: JSch no longer proposes the `ssh-rsa`
+Key types and algorithms that use SHA1 are disabled by default: JSch no longer proposes the `ssh-rsa`
 and `ssh-dss` host keys, `ssh-rsa` signatures for public key authentication, or SHA1 key exchanges such as
 `diffie-hellman-group14-sha1`. If your server needs them, set them on the endpoint with these options:
 

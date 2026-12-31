@@ -196,7 +196,7 @@ YAML::
 ----
 ====
 
-[summary="Examples of listDatabases, createDatabase, createContainer, replaceDatabaseThroughput, queryContainers, createItem, replaceItem, queryItems and more",summary-hash=63bbe792]
+[summary="Examples of listDatabases, createDatabase, createContainer, replaceDatabaseThroughput, queryContainers, createItem, replaceItem, queryItems and more",summary-hash=30b30fbb]
 === Operations
 
 - `listDatabases`:
@@ -278,7 +278,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: myDb
+            expression:
+              constant:
+                expression: myDb
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -326,7 +328,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: myDb
+            expression:
+              constant:
+                expression: myDb
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -386,16 +390,24 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: databaseName
+            expression:
+              constant:
+                expression: databaseName
         - setHeader:
             name: CamelAzureCosmosDbContainerName
-            constant: containerName
+            expression:
+              constant:
+                expression: containerName
         - setHeader:
             name: CamelAzureCosmosDbContainerPartitionKeyPath
-            constant: path
+            expression:
+              constant:
+                expression: path
         - setHeader:
             name: CamelAzureCosmosDbCreateDatabaseIfNotExist
-            constant: "true"
+            expression:
+              constant:
+                expression: "true"
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -447,10 +459,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: databaseName
+            expression:
+              constant:
+                expression: databaseName
         - setHeader:
             name: CamelAzureCosmosDbContainerName
-            constant: containerName
+            expression:
+              constant:
+                expression: containerName
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -518,10 +534,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: databaseName
+            expression:
+              constant:
+                expression: databaseName
         - setHeader:
             name: CamelAzureCosmosDbQuery
-            constant: "SELECT * from c where c.id = 'myAwesomeContainer'"
+            expression:
+              constant:
+                expression: "SELECT * from c where c.id = 'myAwesomeContainer'"
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -585,18 +605,28 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: databaseName
+            expression:
+              constant:
+                expression: databaseName
         - setHeader:
             name: CamelAzureCosmosDbContainerName
-            constant: containerName
+            expression:
+              constant:
+                expression: containerName
         - setHeader:
             name: CamelAzureCosmosDbContainerPartitionKeyPath
-            constant: partition
+            expression:
+              constant:
+                expression: partition
         - setHeader:
             name: CamelAzureCosmosDbItemPartitionKey
-            constant: "test-1"
+            expression:
+              constant:
+                expression: "test-1"
         - setBody:
-            constant: '{"id":"test-id-1","partition":"test-1","field1":"awesome!"}'
+            expression:
+              constant:
+                expression: '{"id":"test-id-1","partition":"test-1","field1":"awesome!"}'
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -660,18 +690,28 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: databaseName
+            expression:
+              constant:
+                expression: databaseName
         - setHeader:
             name: CamelAzureCosmosDbContainerName
-            constant: containerName
+            expression:
+              constant:
+                expression: containerName
         - setHeader:
             name: CamelAzureCosmosDbItemPartitionKey
-            constant: "test-1"
+            expression:
+              constant:
+                expression: "test-1"
         - setHeader:
             name: CamelAzureCosmosDbItemId
-            constant: "test-id-1"
+            expression:
+              constant:
+                expression: "test-id-1"
         - setBody:
-            constant: '{"id":"test-id-1","partition":"test-1","field1":"awesome!"}'
+            expression:
+              constant:
+                expression: '{"id":"test-id-1","partition":"test-1","field1":"awesome!"}'
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -731,16 +771,24 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: databaseName
+            expression:
+              constant:
+                expression: databaseName
         - setHeader:
             name: CamelAzureCosmosDbContainerName
-            constant: containerName
+            expression:
+              constant:
+                expression: containerName
         - setHeader:
             name: CamelAzureCosmosDbItemPartitionKey
-            constant: "test-1"
+            expression:
+              constant:
+                expression: "test-1"
         - setHeader:
             name: CamelAzureCosmosDbItemId
-            constant: "test-id-1"
+            expression:
+              constant:
+                expression: "test-id-1"
         - to:
             uri: azure-cosmosdb://
             parameters:
@@ -796,13 +844,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelAzureCosmosDbDatabaseName
-            constant: databaseName
+            expression:
+              constant:
+                expression: databaseName
         - setHeader:
             name: CamelAzureCosmosDbContainerName
-            constant: containerName
+            expression:
+              constant:
+                expression: containerName
         - setHeader:
             name: CamelAzureCosmosDbQuery
-            constant: "SELECT c.id,c.field2,c.field1 from c where c.id = 'test-id-1'"
+            expression:
+              constant:
+                expression: "SELECT c.id,c.field2,c.field1 from c where c.id = 'test-id-1'"
         - to:
             uri: azure-cosmosdb://
             parameters:

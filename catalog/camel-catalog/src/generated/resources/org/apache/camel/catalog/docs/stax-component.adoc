@@ -84,7 +84,7 @@ For example, with a counting handler that has a `getNumber()` method:
             message: "The file has ${body.number} elements"
 ----
 
-[summary="JAXB Records and Record classes; split(stax(Record.class)).streaming(), namespace aware toggle; StAXBuilder bean in Spring XML and YAML",summary-hash=81aa52b1]
+[summary="JAXB Records and Record classes; split(stax(Record.class)).streaming(), namespace aware toggle; StAXBuilder bean in XML and YAML",summary-hash=1e5c8737]
 === Iterate over a collection using JAXB and StAX
 
 First, we suppose you have JAXB objects.
@@ -193,34 +193,36 @@ from("file:target/in")
         .to("mock:records");
 ----
 
-Alternatively, the example above can use a bean for the `StAXBuilder`, as follows in Spring XML or YAML:
+Alternatively, the example above can use a bean for the `StAXBuilder`, as follows in XML or YAML:
 
 [tabs]
 ====
-Spring XML::
+XML::
 +
 [source,xml]
 ----
+<camel>
   <!-- use STaXBuilder to create the expression we want to use in the route below for splitting the XML file -->
-  <!-- notice we use the factory-method to define the stax method, and to pass in the parameter as a constructor-arg -->
-  <bean id="staxRecord" class="org.apache.camel.component.stax.StAXBuilder" factory-method="stax">
-    <!-- FQN class name of the POJO with the JAXB annotations -->
-    <constructor-arg index="0" value="org.apache.camel.component.stax.model.Record"/>
+  <!-- notice we use the factoryMethod to define the stax method, and to pass in the parameter as a constructor -->
+  <bean name="staxRecord" type="org.apache.camel.component.stax.StAXBuilder" factoryMethod="stax">
+    <constructors>
+      <!-- FQN class name of the POJO with the JAXB annotations -->
+      <constructor index="0" value="org.apache.camel.component.stax.model.Record"/>
+    </constructors>
   </bean>
 
-  <camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-      <!-- pickup XML files -->
-      <from uri="file:target/in"/>
-      <split streaming="true">
-        <!-- split the file using StAX (ref to bean above) -->
-        <!-- and use streaming mode in the splitter -->
-        <ref>staxRecord</ref>
-        <!-- and send each split to a mock endpoint, which will be a Record POJO instance -->
-        <to uri="mock:records"/>
-      </split>
-    </route>
-  </camelContext>
+  <route>
+    <!-- pickup XML files -->
+    <from uri="file:target/in"/>
+    <split streaming="true">
+      <!-- split the file using StAX (ref to bean above) -->
+      <!-- and use streaming mode in the splitter -->
+      <ref>staxRecord</ref>
+      <!-- and send each split to a mock endpoint, which will be a Record POJO instance -->
+      <to uri="mock:records"/>
+    </split>
+  </route>
+</camel>
 ----
 
 YAML::

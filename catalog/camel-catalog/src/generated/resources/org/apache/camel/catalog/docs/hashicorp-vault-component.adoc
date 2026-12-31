@@ -229,7 +229,7 @@ engine), and connects with the `host`, `port`, `scheme` and `token` endpoint opt
 selects what to do, and `secretPath` names the secret to work on; the `CamelHashicorpVaultProducerOperation`
 and `CamelHashicorpVaultSecretPath` headers override them per message.
 
-[summary="createSecret with a Map, POJO or JSON body of key/value pairs; an empty body fails; examples in Java, XML and YAML",summary-hash=9cf5b813]
+[summary="createSecret with a Map, POJO or JSON body of key/value pairs; an empty body fails; examples in Java, XML and YAML",summary-hash=823ef0b9]
 ==== Creating a secret
 
 The message body is the map of key/value pairs to store as the secret. A POJO is written as JSON, and text, bytes,
@@ -250,12 +250,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:createSecret"/>
-        <to uri="hashicorp-vault:secret?operation=createSecret&amp;secretPath=database&amp;host=localhost&amp;port=8200&amp;scheme=http&amp;token={{vault.token}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:createSecret"/>
+    <to uri="hashicorp-vault:secret?operation=createSecret&amp;secretPath=database&amp;host=localhost&amp;port=8200&amp;scheme=http&amp;token={{vault.token}}"/>
+</route>
 ----
 
 YAML::
@@ -267,11 +265,18 @@ YAML::
       uri: direct:createSecret
       steps:
         - to:
-            uri: hashicorp-vault:secret?operation=createSecret&secretPath=database&host=localhost&port=8200&scheme=http&token={{vault.token}}
+            uri: hashicorp-vault:secret
+            parameters:
+              operation: createSecret
+              secretPath: database
+              host: localhost
+              port: 8200
+              scheme: http
+              token: "{{vault.token}}"
 ----
 ====
 
-[summary="getSecret body is a Map with data and metadata; CamelHashicorpVaultSecretVersion and CamelHashicorpVaultSecretPath headers; Java, XML, YAML",summary-hash=7e43e524]
+[summary="getSecret body is a Map with data and metadata; CamelHashicorpVaultSecretVersion and CamelHashicorpVaultSecretPath headers; Java, XML, YAML",summary-hash=1fa0c117]
 ==== Getting a secret
 
 The message body becomes a Map with the fields of the secret under `data` and its version details under
@@ -293,13 +298,11 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:getSecret"/>
-        <to uri="hashicorp-vault:secret?operation=getSecret&amp;secretPath=database&amp;host=localhost&amp;port=8200&amp;scheme=http&amp;token={{vault.token}}"/>
-        <log message="The database secret is ${body}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:getSecret"/>
+    <to uri="hashicorp-vault:secret?operation=getSecret&amp;secretPath=database&amp;host=localhost&amp;port=8200&amp;scheme=http&amp;token={{vault.token}}"/>
+    <log message="The database secret is ${body}"/>
+</route>
 ----
 
 YAML::
@@ -311,7 +314,14 @@ YAML::
       uri: direct:getSecret
       steps:
         - to:
-            uri: hashicorp-vault:secret?operation=getSecret&secretPath=database&host=localhost&port=8200&scheme=http&token={{vault.token}}
+            uri: hashicorp-vault:secret
+            parameters:
+              operation: getSecret
+              secretPath: database
+              host: localhost
+              port: 8200
+              scheme: http
+              token: "{{vault.token}}"
         - log:
             message: "The database secret is ${body}"
 ----
@@ -334,15 +344,13 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:getSecret"/>
-        <setHeader name="CamelHashicorpVaultSecretPath">
-            <constant>database</constant>
-        </setHeader>
-        <to uri="hashicorp-vault:secret?operation=getSecret&amp;host=localhost&amp;port=8200&amp;scheme=http&amp;token={{vault.token}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:getSecret"/>
+    <setHeader name="CamelHashicorpVaultSecretPath">
+        <constant>database</constant>
+    </setHeader>
+    <to uri="hashicorp-vault:secret?operation=getSecret&amp;host=localhost&amp;port=8200&amp;scheme=http&amp;token={{vault.token}}"/>
+</route>
 ----
 
 YAML::
@@ -359,11 +367,17 @@ YAML::
               constant:
                 expression: database
         - to:
-            uri: hashicorp-vault:secret?operation=getSecret&host=localhost&port=8200&scheme=http&token={{vault.token}}
+            uri: hashicorp-vault:secret
+            parameters:
+              operation: getSecret
+              host: localhost
+              port: 8200
+              scheme: http
+              token: "{{vault.token}}"
 ----
 ====
 
-[summary="deleteSecret examples with secretPath in Java, XML and YAML",summary-hash=8967910a]
+[summary="deleteSecret examples with secretPath in Java, XML and YAML",summary-hash=d27e42c2]
 ==== Deleting a secret
 
 [tabs]
@@ -380,12 +394,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:deleteSecret"/>
-        <to uri="hashicorp-vault:secret?operation=deleteSecret&amp;secretPath=database&amp;host=localhost&amp;port=8200&amp;scheme=http&amp;token={{vault.token}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:deleteSecret"/>
+    <to uri="hashicorp-vault:secret?operation=deleteSecret&amp;secretPath=database&amp;host=localhost&amp;port=8200&amp;scheme=http&amp;token={{vault.token}}"/>
+</route>
 ----
 
 YAML::
@@ -397,11 +409,18 @@ YAML::
       uri: direct:deleteSecret
       steps:
         - to:
-            uri: hashicorp-vault:secret?operation=deleteSecret&secretPath=database&host=localhost&port=8200&scheme=http&token={{vault.token}}
+            uri: hashicorp-vault:secret
+            parameters:
+              operation: deleteSecret
+              secretPath: database
+              host: localhost
+              port: 8200
+              scheme: http
+              token: "{{vault.token}}"
 ----
 ====
 
-[summary="listSecrets returns the list of secret names in the engine; examples in Java, XML and YAML",summary-hash=20fdf50d]
+[summary="listSecrets returns the list of secret names in the engine; examples in Java, XML and YAML",summary-hash=964ecee2]
 ==== Listing the secrets
 
 The message body becomes the list of the names of the secrets in the engine:
@@ -421,13 +440,11 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:listSecrets"/>
-        <to uri="hashicorp-vault:secret?operation=listSecrets&amp;host=localhost&amp;port=8200&amp;scheme=http&amp;token={{vault.token}}"/>
-        <log message="The secrets are ${body}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:listSecrets"/>
+    <to uri="hashicorp-vault:secret?operation=listSecrets&amp;host=localhost&amp;port=8200&amp;scheme=http&amp;token={{vault.token}}"/>
+    <log message="The secrets are ${body}"/>
+</route>
 ----
 
 YAML::
@@ -439,13 +456,19 @@ YAML::
       uri: direct:listSecrets
       steps:
         - to:
-            uri: hashicorp-vault:secret?operation=listSecrets&host=localhost&port=8200&scheme=http&token={{vault.token}}
+            uri: hashicorp-vault:secret
+            parameters:
+              operation: listSecrets
+              host: localhost
+              port: 8200
+              scheme: http
+              token: "{{vault.token}}"
         - log:
             message: "The secrets are ${body}"
 ----
 ====
 
-[summary="hashicorp:engine:name placeholders with #field, :default and @version; camel.vault.hashicorp options and env variables, logins, cloud",summary-hash=47992b1a]
+[summary="hashicorp:engine:name placeholders with #field, :default and @version; camel.vault.hashicorp options and env variables, logins, cloud",summary-hash=1f0e1de3]
 === Using HashiCorp Vault Property Function
 
 To use this function, you'll need to provide credentials for HashiCorp Vault as environment variables:
@@ -538,12 +561,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{hashicorp:secret:route}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{hashicorp:secret:route}}"/>
+</route>
 ----
 
 YAML::
@@ -583,12 +604,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{hashicorp:secret:route:default}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{hashicorp:secret:route:default}}"/>
+</route>
 ----
 
 YAML::
@@ -636,12 +655,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{hashicorp:secret:database#username}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{hashicorp:secret:database#username}}"/>
+</route>
 ----
 
 YAML::
@@ -675,12 +692,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{hashicorp:secret:database#username:admin}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{hashicorp:secret:database#username:admin}}"/>
+</route>
 ----
 
 YAML::
@@ -714,12 +729,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{hashicorp:secret:route@2}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{hashicorp:secret:route@2}}"/>
+</route>
 ----
 
 YAML::
@@ -751,12 +764,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{hashicorp:secret:route:default@2}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{hashicorp:secret:route:default@2}}"/>
+</route>
 ----
 
 YAML::
@@ -788,12 +799,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Username is {{hashicorp:secret:database#username:admin@2}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Username is {{hashicorp:secret:database#username:admin@2}}"/>
+</route>
 ----
 
 YAML::

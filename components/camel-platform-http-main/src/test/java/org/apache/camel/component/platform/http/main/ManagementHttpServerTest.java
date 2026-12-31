@@ -22,10 +22,16 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.health.HealthCheckResultBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.impl.health.AbstractHealthCheck;
 import org.apache.camel.test.AvailablePortFinder;
+import org.apache.camel.util.json.JsonArray;
+import org.apache.camel.util.json.JsonObject;
+import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -65,6 +71,44 @@ class ManagementHttpServerTest {
 
         assertEquals(503, response.statusCode());
 
+    }
+
+    @Test
+    public void messagesAreEscapedOnce() throws Exception {
+        String message = "Cannot read file://inbox: \"not found\"";
+        ManagementHttpServer server = new ManagementHttpServer();
+
+        camelContext = new DefaultCamelContext();
+        server.setCamelContext(camelContext);
+        camelContext.getRegistry().bind("broken", new AbstractHealthCheck("camel", "broken") {
+            @Override
+            protected void doCall(HealthCheckResultBuilder builder, Map<String, Object> options) {
+                builder.message(message).error(new IllegalStateException(message)).down();
+            }
+        });
+
+        server.setHost("0.0.0.0");
+        server.setPort(port.getPort());
+        server.setPath("/");
+        server.setHealthCheckEnabled(true);
+        server.setHealthPath("/q/health");
+        server.start();
+        try {
+            HttpResponse<String> response = get("/q/health/ready?stackTrace=true");
+            assertEquals(503, response.statusCode());
+
+            JsonObject root = (JsonObject) Jsoner.deserialize(response.body());
+            JsonArray checks = root.getCollection("checks");
+            assertEquals(1, checks.size());
+            JsonObject check = (JsonObject) checks.get(0);
+            assertEquals(message, check.getString("message"));
+            assertEquals(message, check.getString("error-message"));
+            // the stack trace is on one line, with single quotes
+            assertTrue(check.getString("error-stacktrace")
+                    .startsWith("java.lang.IllegalStateException: Cannot read file://inbox: 'not found'  at "));
+        } finally {
+            server.stop();
+        }
     }
 
     @Test

@@ -73,13 +73,11 @@ Some Camel specific metrics are available out of the box.
 |camel.route.policy.long.task |gauge + summary |Route long task metric
 |=====================================================
 
-[summary="camelCase names of Camel 3.20 and older with the LEGACY naming strategy on the route policy factory, event notifiers and message history factory",summary-hash=e4138c12]
+[summary="camelCase names with the LEGACY naming strategy on the route policy factory, event notifiers and message history factory",summary-hash=34e0a7c6]
 ==== Using legacy metrics naming
 
-In Camel 3.20 or older, then the naming of metrics is using _camelCase_ style.
-However, since Camel 3.21 onwards, the naming is using the Micrometer convention style (see table above).
-
-To use the legacy naming, then you can use the `LEGACY` naming from the `xxxNamingStrategy` interfaces.
+The names follow the convention of Micrometer (see the table above). Old dashboards may need the _camelCase_ names of
+earlier Camel versions: use the `LEGACY` naming from the `xxxNamingStrategy` interfaces.
 
 For example:
 
@@ -294,7 +292,7 @@ YAML::
 ----
 ====
 
-[summary="CamelMetricsCounterIncrement and CamelMetricsCounterDecrement override the URI values, also from simple ${body.length}; Java, XML, YAML",summary-hash=6b067cf5]
+[summary="CamelMetricsCounterIncrement and CamelMetricsCounterDecrement override the URI values, also from simple ${body.length}; Java, XML, YAML",summary-hash=6517d2f5]
 ==== Headers
 
 Like in `camel-metrics`, specific Message headers can be used to override
@@ -344,7 +342,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            constant: "417.0"
+            expression:
+              constant:
+                expression: "417.0"
         - to:
             uri: micrometer:counter:simple.counter
             parameters:
@@ -391,7 +391,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            simple: "${body.length}"
+            expression:
+              simple:
+                expression: "${body.length}"
         - to:
             uri: micrometer:counter:body.length
         - to:
@@ -540,7 +542,7 @@ YAML::
 ----
 ====
 
-[summary="CamelMetricsHistogramValue overrides the value in the URI; Java, XML and YAML examples",summary-hash=9359aefd]
+[summary="CamelMetricsHistogramValue overrides the value in the URI; Java, XML and YAML examples",summary-hash=011a7656]
 ==== Headers
 
 Like in `camel-metrics`, a specific Message header can be used to override the value specified in
@@ -589,7 +591,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsHistogramValue
-            constant: "992.0"
+            expression:
+              constant:
+                expression: "992.0"
         - to:
             uri: micrometer:summary:simple.histogram
             parameters:
@@ -672,7 +676,7 @@ different Metrics component calls.
 
 `action` is evaluated as a `Simple` expression returning a result of type `MicrometerTimerAction`.
 
-[summary="CamelMetricsTimerAction overrides the timer action in the URI; Java, XML and YAML examples",summary-hash=ace31d27]
+[summary="CamelMetricsTimerAction overrides the timer action in the URI; Java, XML and YAML examples",summary-hash=0fe9ce13]
 ==== Headers
 
 Like in `camel-metrics`, a specific Message header can be used to override action value specified in
@@ -722,7 +726,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelMetricsTimerAction
-            constant: start
+            expression:
+              constant:
+                expression: start
         - to:
             uri: micrometer:timer:simple.timer
         - to:
@@ -731,7 +737,7 @@ YAML::
 ====
 
 
-[summary="MicrometerRoutePolicyFactory or per-route MicrometerRoutePolicy: prettyPrint, meterRegistry, excludePattern, longTask; not with OpenTelemetry",summary-hash=36a31f66]
+[summary="MicrometerRoutePolicyFactory or per-route MicrometerRoutePolicy: prettyPrint, meterRegistry, excludePattern, longTask; not with OpenTelemetry",summary-hash=fe2ac111]
 === Using Micrometer route policy factory
 
 `MicrometerRoutePolicyFactory` allows to add a RoutePolicy for each
@@ -759,12 +765,12 @@ From Java, you add the factory to the `CamelContext` as shown below:
 context.addRoutePolicyFactory(new MicrometerRoutePolicyFactory());
 ----
 
-And from XML DSL you define a <bean> as follows:
+In XML, define a `<bean>`:
 
 [source,xml]
 ----
-  <!-- use camel-micrometer route policy to gather metrics for all routes -->
-  <bean id="metricsRoutePolicyFactory" class="org.apache.camel.component.micrometer.routepolicy.MicrometerRoutePolicyFactory"/>
+<!-- use camel-micrometer route policy to gather metrics for all routes -->
+<bean name="metricsRoutePolicyFactory" type="org.apache.camel.component.micrometer.routepolicy.MicrometerRoutePolicyFactory"/>
 ----
 
 The `MicrometerRoutePolicyFactory` and `MicrometerRoutePolicy` supports the
@@ -803,7 +809,7 @@ If JMX is enabled in the CamelContext, the MBean is registered in the `type=serv
 with `name=MicrometerRoutePolicy`.
 
 
-[summary="MicrometerMessageHistoryFactory times each node; prettyPrint, meterRegistry, durationUnit; MicrometerMessageHistoryService dumpStatisticsAsJson, JMX",summary-hash=9d0408eb]
+[summary="MicrometerMessageHistoryFactory times each node; prettyPrint, meterRegistry, durationUnit; MicrometerMessageHistoryService dumpStatisticsAsJson, JMX",summary-hash=792e0bc9]
 === Using Micrometer message history factory
 
 `MicrometerMessageHistoryFactory` allows to use metrics to capture Message History performance
@@ -820,12 +826,12 @@ From Java, you set the factory to the `CamelContext` as shown below:
 context.setMessageHistoryFactory(new MicrometerMessageHistoryFactory());
 ----
 
-And from XML DSL you define a <bean> as follows:
+In XML, define a `<bean>`:
 
 [source,xml]
 ----
-  <!-- use camel-micrometer message history to gather metrics for all messages being routed -->
-  <bean id="metricsMessageHistoryFactory" class="org.apache.camel.component.micrometer.messagehistory.MicrometerMessageHistoryFactory"/>
+<!-- use camel-micrometer message history to gather metrics for all messages being routed -->
+<bean name="metricsMessageHistoryFactory" type="org.apache.camel.component.micrometer.messagehistory.MicrometerMessageHistoryFactory"/>
 ----
 
 The following options are supported on the factory:
@@ -937,7 +943,7 @@ which collects information from the inside of Camel.
 See more details at xref:manual::threading-model.adoc[Threading Model].
 
 
-[summary="micrometer-registry-jmx dependency and a JmxMeterRegistry in a CompositeMeterRegistry bean, Spring or CDI; HierarchicalNameMapper",summary-hash=5cb74ac6]
+[summary="micrometer-registry-jmx dependency and a JmxMeterRegistry in a CompositeMeterRegistry bean, Spring or CDI; HierarchicalNameMapper",summary-hash=83decfe5]
 === Exposing Micrometer statistics in JMX
 
 Micrometer uses `MeterRegistry` implementations to publish statistics. While in production scenarios it is advisable to select a dedicated backend like Prometheus or Graphite, it may be sufficient for test or local deployments to publish statistics to JMX.
@@ -978,7 +984,7 @@ CDI::
 [source,java]
 ----
     @Produces
-    @Named("metricsRegistry"))
+    @Named("metricsRegistry")
     public MeterRegistry getMeterRegistry() {
         CompositeMeterRegistry meterRegistry = new CompositeMeterRegistry();
         meterRegistry.add(...);

@@ -75,7 +75,7 @@ Camel-AWS MQ component provides the following operation on the producer side:
 [summary="Producer examples per operation, and an AWS SDK request POJO as the body with pojoRequest",summary-hash=e3b0c442]
 == Examples
 
-[summary="listBrokers, deleteBroker, rebootBroker in Java, XML, YAML with CamelAwsMQBrokerID; createBroker in Java with CamelAwsMQBroker* headers",summary-hash=595c6bb6]
+[summary="listBrokers, deleteBroker, rebootBroker in Java, XML, YAML with CamelAwsMQBrokerID; createBroker in Java with CamelAwsMQBroker* headers",summary-hash=3498afa7]
 === Producer Examples
 
 - listBrokers: this operation will list the available MQ Brokers in AWS
@@ -175,7 +175,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsMQBrokerID
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - to:
             uri: aws2-mq://test
             parameters:
@@ -220,7 +222,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsMQBrokerID
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - to:
             uri: aws2-mq://test
             parameters:

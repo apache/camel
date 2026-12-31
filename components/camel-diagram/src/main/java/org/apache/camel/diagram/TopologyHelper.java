@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -100,7 +101,8 @@ public final class TopologyHelper {
     /**
      * Parses external endpoints from the JSON and adds them as nodes and edges to the existing lists. External
      * endpoints with direction "in" (consumers) become nodes connected TO their route. External endpoints with
-     * direction "out" (producers) become nodes connected FROM their route.
+     * direction "out" (producers, and what a route reads from with a poll or a pollEnrich) become nodes connected FROM
+     * their route.
      */
     public static void addExternalEndpoints(List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> edges, JsonObject jo) {
         JsonArray arr = jo.getJsonArray("externalEndpoints");
@@ -122,10 +124,7 @@ public final class TopologyHelper {
             node.fromScheme = scheme;
             node.nodeType = "in".equals(direction) ? "external-in" : "external-out";
 
-            // Extract context-path from URI for use as description
-            int colonIdx = uri.indexOf(':');
-            node.description = colonIdx > 0 ? uri.substring(colonIdx + 1) : uri;
-
+            node.description = eo.getString("description");
             node.exchangesTotal = eo.getLongOrDefault("exchangesTotal", 0);
             node.exchangesFailed = eo.getLongOrDefault("exchangesFailed", 0);
 
@@ -135,6 +134,7 @@ public final class TopologyHelper {
             TopologyEdgeInfo edge = new TopologyEdgeInfo();
             edge.endpoint = uri;
             edge.connectionType = "external";
+            edge.poll = Boolean.TRUE.equals(eo.get("poll"));
             if ("in".equals(direction)) {
                 edge.fromRouteId = id;
                 edge.toRouteId = routeId;
@@ -183,10 +183,10 @@ public final class TopologyHelper {
             int colonIdx = uri.indexOf(':');
             extNode.description = colonIdx > 0 ? uri.substring(colonIdx + 1) : uri;
 
-            // Determine scheme from URI
-            if (colonIdx > 0) {
-                extNode.fromScheme = uri.substring(0, colonIdx);
-            }
+            // the scheme of the route that consumes from it, as the uri can be a property placeholder
+            extNode.fromScheme = nodes.stream().filter(n -> group.get(0).toRouteId.equals(n.routeId))
+                    .map(n -> n.fromScheme).filter(Objects::nonNull).findFirst()
+                    .orElse(colonIdx > 0 ? uri.substring(0, colonIdx) : null);
 
             nodes.add(extNode);
 

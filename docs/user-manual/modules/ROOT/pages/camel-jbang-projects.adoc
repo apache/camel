@@ -420,7 +420,7 @@ together, as one dependency graph, so the folder has one version of each library
 camel dependency copy
 ----
 
-[summary="camel dependency update pom.xml adds missing dependencies; --scan-routes with route files syncs them; camel dependency runtime",summary-hash=eafb9336]
+[summary="camel dependency update pom.xml adds missing dependencies; --scan-routes with route files syncs them; camel dependency runtime",summary-hash=61d809f6]
 == Keeping the dependencies of a project up to date
 
 When you add a component to the routes of an exported project, `camel dependency update` adds its dependency to the
@@ -657,7 +657,7 @@ default) a status to act on or any newer release, `patch` a status to act on or 
 `status` only a status to act on, and `none` never. The Maven Dependencies screen of the
 xref:camel-jbang-tui.adoc[Camel TUI] shows the same, with the CVEs of each dependency.
 
-[summary="camel plugin list, add, get, update, delete; Apache plugins and which are in the launcher, installed on first use; unknown names exit 3",summary-hash=5f38cc8a]
+[summary="camel plugin list, add, get, update, delete; Apache plugins and which are in the launcher, installed on first use; unknown names exit 3",summary-hash=97f64cbf]
 == Managing plugins
 
 Plugins add commands to the CLI. `camel plugin list` lists the plugins that can be added: those of the Apache Camel
@@ -1093,7 +1093,7 @@ cached; `--fresh` reads it again from the internet.
 
 TIP: Run `camel version list --help` for all options.
 
-[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=010b4086]
+[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=d8a55d1b]
 == Checking an update
 
 Before you upgrade, see what the newer Camel version brings for your project. The command only reads the project, and
@@ -1115,7 +1115,8 @@ It lists:
   the project uses, the breaking changes first, and those about Camel itself. The other notes are only counted.
 
 Without a version, the project is checked against the Camel version of the Camel CLI, as `camel update run` updates to it.
-Give a line, such as `4.22`, for its newest release.
+A version always has the form `x.y.z`, such as `4.22.3`: a release line, such as `4.22`, is refused, with the releases it
+has.
 
 What the project uses comes from the Camel dependencies of its `pom.xml` and from its route files. The project is not
 built, so a component that only another library brings in is not seen. The Camel version in use comes from the `pom.xml`,
@@ -1146,7 +1147,7 @@ camel update check 4.24.0 --from=4.18.2
 Passing tests do not show that a note does not apply: many changes are in behavior that the tests of a project do not
 cover. Check each note against the routes, the code and the configuration.
 
-The xref:camel-jbang-tui-observe.adoc#_upgrade[Upgrade] tab of the Camel TUI has the same report, for a running
+The xref:camel-jbang-tui-dependencies.adoc#_upgrade[Upgrade] tab of the Camel TUI has the same report, for a running
 integration and for a project you open. An AI coding assistant gets it with the `camel_migration_check` tool of the
 xref:camel-jbang-mcp.adoc[Camel MCP server].
 
@@ -1154,7 +1155,7 @@ What the upgrade brings comes from the catalog of the Camel CLI, so the check wo
 Camel version. Only for a Camel version that was released after the Camel CLI, the catalog of that version is downloaded.
 Use `camel dependency audit` to also check the other libraries of the project for known vulnerabilities.
 
-[summary="camel update check --cves, --cve-id: which Camel release fixes a CVE, numbers per release; --libraries for major steps of the libraries; Camel Main only, OSV.dev",summary-hash=d4c43046]
+[summary="camel update check --cves, --cve-id: which Camel release fixes a CVE, numbers per release; --libraries for major steps of the libraries; Spring Boot and Quarkus versions, OSV.dev",summary-hash=edc77654]
 === Libraries and known vulnerabilities (CVEs)
 
 To see whether an upgrade fixes some CVEs, and from which release on, name them:
@@ -1163,6 +1164,12 @@ To see whether an upgrade fixes some CVEs, and from which release on, name them:
 ----
 camel update check 4.18.6 --cve-id=CVE-2026-54512,CVE-2026-55831
 ----
+
+The numbers of the releases are then those of the named CVEs only: the releases can have others. All the later releases
+that are known are then checked, also those after the target (when they are many, the 12 that tell the most), to find
+each one that has the fix. A patch release can be newer than the next minor, which then does not have the fix: 4.22.3
+has the fix of CVE-2026-111108, and so does 4.24.0, but 4.23.0 was released before it. The recommended release is the
+newest one of the line that has the fix, such as 4.22.3 for a fix that is in 4.22.1.
 
 Use `--cves` for all the known CVEs, of Camel itself and of the third-party libraries that its components bring, such as
 Kafka, Netty or Jackson. It has the numbers of the version in use, the newer releases of its line, the newest release of
@@ -1188,7 +1195,8 @@ Known vulnerabilities from Camel 4.18.2 (property camel.version in pom.xml) to 4
 ----
 
 Below the numbers it lists the CVEs that the upgrade fixes, each with the first of these releases that does not have it,
-and those that are left in the target. The numbers change over time, as new CVEs become known.
+and those that are left in the target. The releases that were not checked are named. The numbers change over
+time, as new CVEs become known.
 
 To see which libraries take a major step, such as from Kafka 3 to 4, add `--libraries` to the report of the upgrade. It
 also counts the CVEs of the libraries that the upgrade fixes, and lists those that are left:
@@ -1215,8 +1223,11 @@ The libraries are those that Camel brings, which are not always those of the pro
 
 * A library that the `pom.xml` gives a version itself is left out, as an upgrade of Camel does not change it. The BOMs and
   parents of others that the project uses are named, as they can give the libraries another version.
-* Spring Boot and Quarkus give many libraries a version of their own. For these projects only the CVEs of Camel itself are
-  compared.
+* Spring Boot and Quarkus give many libraries a version of their own, so the output has their version for each release.
+  For the version in use it is the one of the project, when the `pom.xml` has it. For the others, it is the Spring Boot
+  version that the Camel release is built with, or the newest Quarkus platform that has the Camel release. Quarkus does
+  not have a platform for every Camel release. The properties of a project that override the version of a single library
+  of Spring Boot, such as `netty.version`, are not taken into account.
 
 Use `camel dependency audit` for the libraries that the project uses now, with the versions it has.
 

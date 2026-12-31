@@ -108,7 +108,7 @@ from("direct:encrypt")
 [summary="Examples of the KMS producer operations, and sending an AWS SDK request POJO as the body",summary-hash=e3b0c442]
 == Examples
 
-[summary="listKeys, createKey, disableKey and enableKey routes with kmsClient and the CamelAwsKMSKeyId header, in Java, XML and YAML",summary-hash=5432989f]
+[summary="listKeys, createKey, disableKey and enableKey routes with kmsClient and the CamelAwsKMSKeyId header, in Java, XML and YAML",summary-hash=8a127f62]
 === Producer Examples
 
 - listKeys: this operation will list the available keys in KMS
@@ -223,7 +223,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsKMSKeyId
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - to:
             uri: aws2-kms://test
             parameters:
@@ -268,7 +270,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsKMSKeyId
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - to:
             uri: aws2-kms://test
             parameters:

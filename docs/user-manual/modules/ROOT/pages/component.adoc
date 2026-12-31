@@ -1,180 +1,279 @@
 = Components
+:description: How Camel connects to other systems: add a component, set its options, options that Camel sets itself, options that most components have, and two connections with the same component.
+:tabs-sync-option:
 
-Components are a fundamental building block of Apache Camel and are used to connect routes to a wide variety of external systems and services. Camel comes with a large number of built-in components that provide connectivity to a wide range of technologies and protocols, such as HTTP, JMS, file, and many others. You can also create a custom components if the built-in components do not meet your needs.
+A _component_ connects routes to one kind of system, such as Kafka, HTTP, a database or files. Camel has more than 350. The text before the first `:` of a
+URI is the name of the component: `kafka:orders` uses the component `kafka`.
 
-[summary="A component is a factory of endpoints; CamelContext.getComponent(name) and getEndpoint(uri); the URI scheme such as pop3 names the component",summary-hash=c2886a30]
-== Components: the basics
+A component makes _endpoints_, one for each topic, queue, folder or address:
 
-A Component is essentially a factory of Endpoint instances. Typically, applications shouldn't need to interact directly with a component. However, there are some circumstances where manipulating the component may be beneficial for the performance, operation, or scalability of the application. In such cases, these applications may use `CamelContext.getComponent(name)` to get the component, or `CamelContext.getEndpoint(uri)` to get an endpoint. For instance, consider the following code:
+image::component-endpoints.svg["One Kafka component, which knows the address of the brokers, makes two endpoints: kafka:orders, which is used in a from and gets messages, and kafka:invoices, which is used in a to and sends messages",900]
 
+[[_components_the_basics]]
+[summary="Find the component, add its dependency, set shared options in application.properties, use it in a route; Java, XML and YAML",summary-hash=9d598c2d]
+== Using a component
+
+. Find it in the xref:components::index.adoc[list of components], which you can filter. When there are more for the same job, see
+xref:choosing.adoc[Which One Should I Use].
+. Add the dependency. The page of the component has it for Maven, Spring Boot and Quarkus. The xref:camel-jbang.adoc[Camel CLI] downloads it by itself.
+. Set the options that all endpoints share, such as the address of the server, in `application.properties`:
++
+[source,properties]
+----
+camel.component.kafka.brokers = localhost:9092
+----
+. Use it in a route:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-myCamelContext.getEndpoint("pop3://john.smith@mailserv.example.com?password=myPassword");
+from("kafka:orders?groupId=billing")
+    .to("bean:invoiceService")
+    .to("kafka:invoices");
 ----
 
-For the URI given in the above example, the `CamelContext` object would map the `pop3` prefix to an instance of the `MailComponent` class.
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="kafka:orders?groupId=billing"/>
+    <to uri="bean:invoiceService"/>
+    <to uri="kafka:invoices"/>
+</route>
+----
 
-The parameter to `getEndpoint()` is a URI. The URI _scheme_ (that is,
-the part before `:`) specifies the name of a component. Internally, the `CamelContext` object maintains a mapping from the names of components to `Component` objects.
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: kafka:orders
+      parameters:
+        groupId: billing
+      steps:
+        - to:
+            uri: bean:invoiceService
+        - to:
+            uri: kafka:invoices
+----
+====
 
-[summary="Component vs endpoint level options, e.g. camel.component.kafka.brokers vs a URI option; Component DSL, application.properties, Java; endpoint wins",summary-hash=83d42f5a]
-== Configuring Component Options
+[[_component_dsl]]
+[summary="Component options for all endpoints in application.properties, endpoint options in the URI; the endpoint wins",summary-hash=f7a752cf]
+== [[_configuring_component_options]][[_configuring_endpoint_options]]Setting options
 
-Camel components are configured on two separate levels:
+The page of each component has two tables of options:
 
-[cols="1,2,2,2",options="header"]
+[cols="1,2,3",options="header"]
 |===
-| Level | Applies to | Where you configure it | Example
+| Table | For | Where you set them
 
-| Component
-| All the endpoints of the component
-| xref:component-dsl.adoc[Component DSL], `application.properties` or Java code
-| `camel.component.kafka.brokers=localhost:9092`
-
-| Endpoint
+| Endpoint options
 | One endpoint
-| The endpoint URI, or the xref:Endpoint-dsl.adoc[Endpoint DSL]
-| `kafka:orders?brokers=localhost:9092`
+| In the URI, in `parameters` in YAML, or in Java with the xref:Endpoint-dsl.adoc[Endpoint DSL]
+
+| Component options
+| All endpoints of the component
+| In `application.properties`, as `+camel.component.<name>.<option>+`, or in Java with the xref:java-dsl-builders.adoc#_component_dsl[Component DSL]
 |===
 
-An option set on the endpoint overrides the same option on the component.
+When both have the same option, the one of the endpoint is used. Some endpoint options are only for a _consumer_, which is an endpoint in `from`, and some only for a
+_producer_, which is an endpoint in `to`. The table says which.
 
-The component level is the highest level which holds general and common configurations that are inherited by the endpoints.
-For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
+Put addresses, user names and passwords in xref:using-propertyplaceholder.adoc[property placeholders] and not in the URI. xref:endpoint.adoc[Endpoints] shows how to
+refer to a bean, and how to write a password with special characters.
 
-Some components only have a few options, and others may have many. Because components typically have pre-configured defaults
-that are commonly used, then you may often only need to configure a few options on a component; or none at all.
+[summary="Autowired options such as dataSource, connectionFactory and AWS clients: one bean of the type in the registry is used; none or two are not; autowiredEnabled=false turns it off",summary-hash=ff809511]
+== Options that Camel sets by itself
 
-Configuring components can be done with the xref:component-dsl.adoc[Component DSL], in a configuration file (application.properties|yaml), or directly with Java code.
+More than 140 components have an option that needs a Java object, such as a `DataSource`, a JMS `ConnectionFactory` or an AWS client. When there is *exactly one* bean
+of this type in the xref:registry.adoc[Registry], Camel uses it, and you do not need to set the option. The log says so when the application starts:
 
-[summary="Consumer and producer endpoint options as URI path and query parameters or the Endpoint DSL; property placeholders to externalize settings",summary-hash=240dfb0e]
-== Configuring Endpoint Options
+[source,text]
+----
+Autowired property: dataSource on component: sql as exactly one instance of type:
+javax.sql.DataSource (org.apache.commons.dbcp2.BasicDataSource) found in the registry
+----
 
-Typically, you want to configure endpoints, as endpoints often have many options, which allows you to configure what you need the endpoint to do. These endpoint options are also categorized according to the type of endpoint:
+When there are two of them, Camel does not choose. If the option is required, the application does not start:
 
-* consumer (_from_)
-* producer (_to_)
-* or both.
+[source,text]
+----
+Failed to resolve endpoint: sql://... due to: Property 'dataSource' is required
+----
 
-Configuring endpoints is most often done directly in the endpoint URI as path and query parameters. You can also use
-the xref:Endpoint-dsl.adoc[Endpoint DSL] as a _type safe_ way of configuring endpoints.
+Then say which one to use, for all endpoints or for one:
 
-A good practice when configuring options is to use xref:using-propertyplaceholder.adoc[Property Placeholders],
-which allow us to avoid using hardcoded urls, port numbers, sensitive information, and other settings.
-In other words, with placeholders you can externalize the configuration from your code, thus obtaining more flexibility and reuse.
+[source,properties]
+----
+camel.component.sql.dataSource = #bean:orders
+----
 
-[summary="Camel keeps a map of names to components, filled programmatically through the context or by lazy initialization; matters for custom components",summary-hash=9a4900fc]
-=== How Camel maps names to components
+[source,text]
+----
+sql:select * from product?dataSource=#bean:stock
+----
 
-Camel maintains a map of names to components. This section explains how Camel populates this map with named `Component` objects.
+These options have the label _autowired_ in the table. To turn this off, set `autowiredEnabled` to `false` on the component, or `camel.main.autowiredEnabled` for all.
 
-[NOTE]
+[summary="Table: lazyStartProducer when the server is down at the start, bridgeErrorHandler, exchangePattern, health checks; with the tested behaviour",summary-hash=91c1380e]
+== Options that most components have
+
+[cols="1,3",options="header"]
+|===
+| Option | What it does
+
+| `lazyStartProducer`
+| Some components connect to the server when the application starts. When the server is down, the application does not start. With `lazyStartProducer=true`, the
+application starts, and the producer connects with the first message. When this fails, the message fails, and the xref:error-handler.adoc[error handler] takes it. The first message takes longer.
+
+| `bridgeErrorHandler`
+| When a consumer cannot get messages, for example as a file is locked or a login fails, it writes this to the log. With `bridgeErrorHandler=true`, the error handler of the route gets
+the exception, so `onException` can react. See xref:scheduled-polling.adoc[Scheduled Polling].
+
+| `healthCheckConsumerEnabled`, `healthCheckProducerEnabled`
+| About 100 components have a xref:health-check.adoc[health check]. These two options turn it off for the component.
+
+| `delay`, `greedy`, `backoffMultiplier` and others
+| Components that ask a server again and again share the options of xref:scheduled-polling.adoc[Scheduled Polling].
+|===
+
+For example, for all endpoints of MQTT 5:
+
+[source,properties]
+----
+camel.component.paho-mqtt5.lazyStartProducer = true
+----
+
+[summary="Define a second component instance with its own name and options, such as two databases or two Kafka clusters; properties and Spring Boot bean",summary-hash=4790d1c6]
+== Two connections with the same component
+
+An application can use two databases or two Kafka clusters. For one or two endpoints, set the option on the endpoint, such as
+`kafka:orders?brokers=other:9092`. When there are more, define the component a second time, with a name of its own.
+
+Here, `sql` uses the database `orders`, and `stockdb` is another `SqlComponent` that uses the database `stock`:
+
+[source,properties]
+----
+camel.beans.orders = #class:org.apache.commons.dbcp2.BasicDataSource
+camel.beans.orders.url = jdbc:postgresql://localhost:5432/orders
+camel.beans.stock = #class:org.apache.commons.dbcp2.BasicDataSource
+camel.beans.stock.url = jdbc:postgresql://localhost:5432/stock
+
+camel.component.sql.dataSource = #bean:orders
+
+camel.beans.stockdb = #class:org.apache.camel.component.sql.SqlComponent
+camel.beans.stockdb.dataSource = #bean:stock
+----
+
+In a route, use the new name instead of `sql`:
+
+[tabs]
 ====
-Normally, application developers don't need to worry about this. However, this information is fundamental if you are writing a custom component.
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .to("sql:insert into orders (id) values (:#id)")
+    .to("stockdb:update stock set amount = amount - 1 where id = :#id");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:order"/>
+    <to uri="sql:insert into orders (id) values (:#id)"/>
+    <to uri="stockdb:update stock set amount = amount - 1 where id = :#id"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - to:
+            uri: "sql:insert into orders (id) values (:#id)"
+        - to:
+            uri: "stockdb:update stock set amount = amount - 1 where id = :#id"
+----
 ====
 
-There are two ways of populating the map.
+Any bean that is a component works like this, and its name is the name in the URI. With Spring Boot, write a `@Bean` method with the name `stockdb` that returns a `SqlComponent`.
+Use letters and digits for the name, and no dash.
 
-* Programmatically, using the context
-* Via lazy-initialization
+NOTE: The Camel CLI looks at the names in the URIs to find out what to download, and does not know `stockdb`. If the route does not use `sql` too, add
+`camel.jbang.dependencies = camel:sql`.
 
-[summary="CamelContext.addComponent registers a component under a name, e.g. one MailComponent as pop3, imap and smtp",summary-hash=67c06866]
-=== Programmatically
+[[_programmatically]]
+[summary="customize(Class, function) in a RouteBuilder, or a ComponentCustomizer bean that works in every runtime and also for Spring Boot",summary-hash=c4194edc]
+== [[_customizing_a_component]]Changing a component in Java
 
-The programmatic way is for application-level code to invoke `CamelContext.addComponent(String componentName, Component component)`.
-
-The example below shows a single `MailComponent` object being registered in the map under 3 different names.
+For an option that needs Java code, use `customize` in the `configure` method of a `RouteBuilder`. It gives you the component before the routes use it:
 
 [source,java]
 ----
-Component mailComponent = new org.apache.camel.component.mail.MailComponent();
-myCamelContext.addComponent("pop3", mailComponent);
-myCamelContext.addComponent("imap", mailComponent);
-myCamelContext.addComponent("smtp", mailComponent);
+customize(LogComponent.class, log -> log.setExchangeFormatter(new MyFormatter()));
+
+from("direct:start")
+    .to("log:orders");
 ----
 
-[summary="A ComponentCustomizer bean (ComponentCustomizer.forType) changes a component when added, in any runtime; DataFormatCustomizer, LanguageCustomizer",summary-hash=b5bb81ae]
-=== Customizing a component
-
-A `ComponentCustomizer` bean in the xref:registry.adoc[Registry] changes a component when Camel adds it to the
-context, whether Camel creates the component or you add it. This works in every runtime: Camel Main, Spring Boot,
-Quarkus and plain Java. It is useful for a component that a runtime configures for you, such as an auto-configured
-component on Spring Boot. `ComponentCustomizer.forType` customizes only the components of the given type:
+When the change is not part of one route builder, make a `ComponentCustomizer` bean. Camel calls it for each component of this type, before it is used, in every runtime.
+This also works for a component that Spring Boot configures:
 
 [source,java]
 ----
-@Bean
+@BindToRegistry("logCustomizer")
 public ComponentCustomizer logCustomizer() {
     return ComponentCustomizer.forType(LogComponent.class,
-            component -> component.setExchangeFormatter(new MyExchangeFormatter()));
+            log -> log.setExchangeFormatter(new MyFormatter()));
 }
 ----
 
-Without Spring, bind the customizer in the registry before Camel creates the component:
+With Spring Boot, use `@Bean` instead of `@BindToRegistry`. For data formats and languages, there are `DataFormatCustomizer` and `LanguageCustomizer`.
 
-[source,java]
+[[_using_headerfilterstrategy_with_components]]
+[summary="HeaderFilterStrategy bean decides which headers go to and come from the other system; DefaultHeaderFilterStrategy with outFilterPattern; about 50 components",summary-hash=0f9aa9c2]
+== Which headers are sent
+
+Components such as HTTP, JMS and Kafka send the headers of the message with it. A `HeaderFilterStrategy` decides which ones. About 50 components have the option `headerFilterStrategy`. By default, the headers that
+Camel uses itself, which start with `Camel`, are not sent.
+
+To keep more headers back, use the class `DefaultHeaderFilterStrategy` with a regular expression for their names. This one does not send the header `internalId`,
+nor those that start with `x-`, and still none that start with `Camel`:
+
+[source,properties]
 ----
-context.getRegistry().bind("logCustomizer", ComponentCustomizer.forType(LogComponent.class,
-        component -> component.setExchangeFormatter(new MyExchangeFormatter())));
-----
+camel.beans.myHeaders = #class:org.apache.camel.support.DefaultHeaderFilterStrategy
+camel.beans.myHeaders.outFilterPattern = internalId|x-.*
 
-The `DataFormatCustomizer` and `LanguageCustomizer` interfaces do the same for data formats and languages.
-
-[summary="A META-INF/services/org/apache/camel/component/foo file with class=FooComponent lets Camel create the component on first use of its URI scheme",summary-hash=23bdd921]
-=== Lazy-initialization
-
-The second (and preferred) way to populate the map of named `Component` objects in the `CamelContext` object is to let the `CamelContext` object perform lazy initialization.
-
-This approach relies on developers following a convention when they write a class that implements the `Component` interface. For instance, let's assume you write a class called `com.example.myproject.FooComponent` and you want Camel to automatically recognize this by the name `foo`. To do this, you write a properties file called `META-INF/services/org/apache/camel/component/foo` (without a `.properties` file extension) that has a single entry in it called `class`, the value of which is the fully-scoped name of your class. For instance:
-
-.META-INF/services/org/apache/camel/component/foo
-[source]
-----
-class=com.example.myproject.FooComponent
+camel.component.kafka.headerFilterStrategy = #bean:myHeaders
 ----
 
-If you want Camel to also recognize the class by the name `bar` then you write another properties file in the same directory called `bar` that has the same contents. Once you have written the properties file(s), you create a JAR file that contains the `com.example.myproject.FooComponent` class and the properties file(s), and you add this jar file to your CLASSPATH. Then, when application-level code invokes `getEndpoint("foo:...")` on a `CamelContext` object, Camel will find the "foo" properties file on the CLASSPATH, get the value of the `class` property from that properties file, and use reflection APIs to create an instance of the specified class.
+`outFilterPattern` is for the headers that are sent, and `inFilterPattern` for those that come in. The headers that are not sent stay in the message in the route.
 
-Camel provides out-of-the-box support for various communication technologies. This support consists of classes that implement the `Component` interface plus properties files that enable a `CamelContext` object to populate its map of named `Component`
-objects.
+[[_writing_components]]
+[summary="Lookup order: a component added in Java or a bean with the name, then META-INF/services in the JAR; addComponent and getEndpoint",summary-hash=1347dfe7]
+== [[_how_camel_maps_names_to_components]][[_lazy_initialization]]How Camel finds a component
 
-The component name is the text before the first `:` of the endpoint URI, for example `pop3` in
-`pop3://john.smith@mailserv.example.com?password=myPassword`.
+When a route uses the name `kafka` for the first time, Camel looks for the component in this order:
 
-[NOTE]
-====
-Make sure to read xref:endpoint.adoc[Endpoint]
-to learn more about configuring endpoints. For example, how to refer to beans in the xref:registry.adoc[Registry] or how
-to use raw values for password options, and using xref:using-propertyplaceholder.adoc[property placeholders] etc.
-====
+. A component that was added in Java with `context.addComponent("kafka", component)`.
+. A bean with the name `kafka` in the registry, that is a component.
+. The file `META-INF/services/org/apache/camel/component/kafka` in the JAR files. It has the name of the class. Each Camel component has such a file.
 
-[summary="Component DSL: a type-safe builder API that creates components and injects them into the CamelContext; link to its page",summary-hash=d18f5807]
-== Component DSL
+When it finds nothing, the application does not start, with the error `No endpoint could be found for: kafka://orders`. Most often, the dependency is missing.
 
-Component-DSL is a builder API that allows using type-safe construction of Camel Components and injecting them directly to the xref:camelcontext.adoc[Camel Context] instead of initializing through a constructor. See xref:manual::component-dsl.adoc[Component DSL].
-
-[summary="Advanced topic; points to the Writing Components Guide",summary-hash=9246f24c]
-== Writing Components
-
-This is an advanced topic and described in more detail in the xref:writing-components.adoc[Writing Components Guide].
-
-[summary="A custom HeaderFilterStrategy filters unwanted headers from the communication; DefaultHeaderFilterStrategy with a regex pattern or header names",summary-hash=7673f95d]
-=== Using HeaderFilterStrategy with components
-
-Some components supports configuring a custom header filter strategy.
-
-This allows you to implement the
-`org.apache.camel.spi.HeaderFilterStrategy` interface, where one can
-filter unwanted headers from the communication while not removing them from the
-`Exchange`.
-
-Camel core offers a default filter strategy implementation, the
-`DefaultHeaderFilterStrategy`, to which one can provide a regular expression
-pattern or a set of header names to be filtered out.
-
-
-
-[summary="Link to the list of all Camel components",summary-hash=0573407d]
-== See Also
-
-- List of all Camel xref:components::index.adoc[Components]
+To write your own, see xref:writing-components.adoc[Writing Components].

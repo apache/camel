@@ -8,30 +8,29 @@
 :tabs-sync-option:
 :category: encoding
 
-*Since Camel {since}*
-
 The Base64 data format is used for base64 encoding and decoding.
 
-[summary="Data format options table; Spring XML base64 tags with lineSeparator and lineLength, used by id via marshal custom ref in Java, XML, YAML",summary-hash=89b1f0c0]
+include::partial$dataformat-facts.adoc[]
+
+[summary="Data format options table; XML base64 tags with lineSeparator and lineLength, used by id via marshal custom ref in Java, XML, YAML",summary-hash=48919944]
 == Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
-In Spring DSL, you configure the data format using this tag:
+In XML, define a data format with its options once in `dataFormats`:
 
-._XML-only: Spring XML data format configuration_
+._XML-only: a data format to use in several routes_
 [source,xml]
 ----
-<camelContext>
-    <dataFormats>
-        <!-- for a newline character (\n), use the HTML entity notation coupled with the ASCII code. -->
-        <base64 lineSeparator="&#10;" id="base64withNewLine" />
-        <base64 lineLength="64" id="base64withLineLength64" />
-    </dataFormats>
-    ...
-</camelContext>
+<camel>
+  <dataFormats>
+    <!-- for a newline character (\n), use the HTML entity notation coupled with the ASCII code. -->
+    <base64 id="base64withNewLine" lineSeparator="&#10;"/>
+    <base64 id="base64withLineLength64" lineLength="64"/>
+  </dataFormats>
+</camel>
 ----
 
 Then you can use it later by its reference:
@@ -169,7 +168,7 @@ YAML::
 ----
 ====
 
-[summary="The base64 property placeholder function: base64:my.key, base64:decode:value, optional base64:?key; decoded password in an ftp URI",summary-hash=c54530dd]
+[summary="The base64 property placeholder function: base64:my.key, base64:decode:value, optional base64:?key; decoded password in an ftp URI",summary-hash=2c8394d4]
 == Decoding a property value
 
 camel-base64 also adds the `base64` xref:manual::property-placeholder-functions.adoc[property placeholder function],
@@ -220,27 +219,12 @@ YAML::
       uri: direct:start
       steps:
         - to:
-            uri: "ftp://scott@myserver?password={{base64:my.password}}"
+            uri: "ftp://scott@myserver"
+            parameters:
+              password: "{{base64:my.password}}"
 ----
 ====
 
 The property can come from any source of the properties component, such as a
 xref:manual::using-propertyplaceholder.adoc#_using_third_party_property_sources[third party property source]
 that reads the properties from a database table.
-
-[summary="Maven dependency on camel-base64, same version as Camel core",summary-hash=ca3216dd]
-== Dependencies
-
-To use Base64 in your Camel routes, you need to add a dependency on
-*camel-base64* which implements this data format.
-
-If you use Maven, you can add the following to your pom.xml:
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-base64</artifactId>
-  <version>x.x.x</version>  <!-- use the same version as your Camel core version -->
-</dependency>
-----

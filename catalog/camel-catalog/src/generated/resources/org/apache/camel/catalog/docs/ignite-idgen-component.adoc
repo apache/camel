@@ -22,12 +22,12 @@ include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
-[summary="An Ignite node via ignite-configuration in application.properties, --add-opens on Java 17; YAML INCREMENT_AND_GET on a sequence with initialValue",summary-hash=641cea13]
+[summary="An Ignite node via ignite-configuration in application.properties, --add-opens; YAML INCREMENT_AND_GET on a sequence with initialValue",summary-hash=8dd39d7d]
 == Usage
 
 The component needs an Ignite node: xref:ignite-summary.adoc[Ignite] describes the ways to give it one.
 A node of its own with the default configuration takes one line in `application.properties`.
-On Java 17 and later, Ignite also needs the `--add-opens` JVM options that its documentation lists.
+Ignite also needs the `--add-opens` JVM options that its documentation lists.
 
 [source,properties]
 ----

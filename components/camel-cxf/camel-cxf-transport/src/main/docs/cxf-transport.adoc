@@ -68,10 +68,10 @@ jar and load a CamelTransportFactory for you.
 ----
 
 [[CamelTransportforCXF-IntegratingtheCamelTransportinaprogrammaticway]]
-[summary="Java setup: CamelTransportFactory setCamelContext and setBus; older CXF registers with ConduitInitiatorManager and DestinationFactoryManager",summary-hash=6e1208b1]
+[summary="Java setup: create a CXF bus, and a CamelTransportFactory with setCamelContext and setBus",summary-hash=535706d0]
 === Integrating the Camel Transport in a programmatic way
 
-Camel transport provides a setContext method that you could use to set
+Camel transport provides a `setCamelContext` method that you could use to set
 the Camel context into the transport factory. If you want this factory
 take effect, you need to register the factory into the CXF bus. Here is
 a full example for you.
@@ -81,26 +81,15 @@ a full example for you.
 ----
 import org.apache.cxf.Bus;
 import org.apache.cxf.BusFactory;
-import org.apache.cxf.transport.ConduitInitiatorManager;
-import org.apache.cxf.transport.DestinationFactoryManager;
 ...
 
-BusFactory bf = BusFactory.newInstance();
-Bus bus = bf.createBus();
+Bus bus = BusFactory.newInstance().createBus();
 CamelTransportFactory camelTransportFactory = new CamelTransportFactory();
-// set up the CamelContext which will be use by the CamelTransportFactory
-camelTransportFactory.setCamelContext(context)
-// if you are using CXF higher then 2.4.x the 
+// set up the CamelContext which will be used by the CamelTransportFactory
+camelTransportFactory.setCamelContext(context);
+// registers the factory in the bus
 camelTransportFactory.setBus(bus);
-
-// if you are lower CXF, you need to register the ConduitInitiatorManager and DestinationFactoryManager like below
-// register the conduit initiator
-ConduitInitiatorManager cim = bus.getExtension(ConduitInitiatorManager.class);
-cim.registerConduitInitiator(CamelTransportFactory.TRANSPORT_ID, camelTransportFactory);
-// register the destination factory
-DestinationFactoryManager dfm = bus.getExtension(DestinationFactoryManager.class);
-dfm.registerDestinationFactory(CamelTransportFactory.TRANSPORT_ID, camelTransportFactory);
-// set or bus as the default bus for cxf
+// set our bus as the default bus for cxf
 BusFactory.setDefaultBus(bus);
 ----
 
@@ -125,7 +114,7 @@ example with `<jaxws:properties>`, or in a CXF interceptor.
 == Configure the destination and conduit with Spring
 
 [[CamelTransportforCXF-Namespace]]
-[summary="Add the http://cxf.apache.org/transports/camel namespace (prefix camel) and camel.xsd to xsi:schemaLocation in the beans element",summary-hash=aa32496d]
+[summary="Add the http://cxf.apache.org/transports/camel namespace (prefix camel) and camel.xsd to xsi:schemaLocation in the beans element",summary-hash=a3fb6bfb]
 === Namespace
 
 The elements used to configure a Camel transport endpoint are defined
@@ -141,16 +130,16 @@ the `xsi:schemaLocation` attribute.
 [source,xml]
 ----
 <beans ...
-       xmlns:camel="http://cxf.apache.org/transports/camel
+       xmlns:camel="http://cxf.apache.org/transports/camel"
        ...
        xsi:schemaLocation="...
                            http://cxf.apache.org/transports/camel
                            http://cxf.apache.org/transports/camel.xsd
-                          ...>
+                          ...">
 ----
 
 [[CamelTransportforCXF-Thedestinationelement]]
-[summary="camel:destination named portQName.camel-destination configures a server endpoint; children camelContext and camelContextRef",summary-hash=ea860748]
+[summary="camel:destination named portQName.camel-destination configures a server endpoint; children camelContext and camelContextRef",summary-hash=dc0767df]
 === The `destination` element
 
 You configure a Camel transport server endpoint using the
@@ -169,7 +158,7 @@ endpoint's target namespace was `\http://widgets.widgetvendor.net`.
 [source,xml]
 ----
 ...
-  <camel:destination name="{http://widgets/widgetvendor.net}widgetSOAPPort.http-destination>
+  <camel:destination name="{http://widgets/widgetvendor.net}widgetSOAPPort.http-destination">
     <camelContext id="context" xmlns="http://camel.apache.org/schema/spring">
          <route>
            <from uri="direct:EndpointC" />

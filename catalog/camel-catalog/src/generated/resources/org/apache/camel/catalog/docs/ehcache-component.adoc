@@ -15,6 +15,8 @@ Ehcache 3 as the Cache Implementation.
 The Cache consumer is an event based consumer and can be used to listen
 and respond to specific cache activities. 
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_remembering_something[Which one should I use] for caches.
+
 include::partial$component-facts.adoc[]
 
 [summary="The ehcache://cacheName form; the tables of component options, endpoint options and headers",summary-hash=4fb64c0d]

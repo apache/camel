@@ -140,7 +140,7 @@ When the subscription ends, for example because the Dapr sidecar restarts, the c
 [summary="Producer and consumer route examples for each Dapr operation in Java, XML and YAML",summary-hash=e3b0c442]
 == Examples
 
-[summary="Producer routes in Java, XML and YAML for invokeService, state, pubSub, invokeBinding, secret, configuration, lock and workflow operations",summary-hash=41f756ac]
+[summary="Producer routes in Java, XML and YAML for invokeService, state, pubSub, invokeBinding, secret, configuration, lock and workflow operations",summary-hash=1e85b78b]
 === Producer Operations Examples
 - `invokeService` -
 
@@ -180,7 +180,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelDaprVerb
-            constant: "GET"
+            expression:
+              constant:
+                expression: "GET"
         - to:
             uri: dapr:invokeService
             parameters:
@@ -228,7 +230,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: "myValue"
+            expression:
+              constant:
+                expression: "myValue"
         - to:
             uri: dapr:state
             parameters:
@@ -298,10 +302,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelDaprConcurrency
-            constant: "FIRST_WRITE"
+            expression:
+              constant:
+                expression: "FIRST_WRITE"
         - setHeader:
             name: CamelDaprConsistency
-            constant: "EVENTUAL"
+            expression:
+              constant:
+                expression: "EVENTUAL"
         - to:
             uri: dapr:state
             parameters:
@@ -392,7 +400,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelDaprContentType
-            constant: "application/json"
+            expression:
+              constant:
+                expression: "application/json"
         - to:
             uri: dapr:pubSub
             parameters:
@@ -440,7 +450,9 @@ YAML::
       uri: direct:start
       steps:
         - setBody:
-            constant: "myBody"
+            expression:
+              constant:
+                expression: "myBody"
         - to:
             uri: dapr:invokeBinding
             parameters:
@@ -490,7 +502,8 @@ YAML::
             parameters:
               secretStore: myStore
               key: mySecret
-        - log: "Received secret mySecret from Dapr"
+        - log:
+            message: "Received secret mySecret from Dapr"
         - to:
             uri: mock:result
 ----
@@ -535,7 +548,8 @@ YAML::
             uri: dapr:secret
             parameters:
               secretStore: myStore
-        - log: "Received ${body.size()} secrets from Dapr"
+        - log:
+            message: "Received ${body.size()} secrets from Dapr"
         - to:
             uri: mock:result
 ----
@@ -584,12 +598,15 @@ YAML::
       steps:
         - setHeader:
             name: CamelDaprConfigKeys
-            constant: "k1,k2"
+            expression:
+              constant:
+                expression: "k1,k2"
         - to:
             uri: dapr:configuration
             parameters:
               configStore: myStore
-        - log: "Received config updates from Dapr: ${body}"
+        - log:
+            message: "Received config updates from Dapr: ${body}"
         - to:
             uri: mock:result
 ----
@@ -633,7 +650,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelDaprResourceId
-            constant: "myResource"
+            expression:
+              constant:
+                expression: "myResource"
         - to:
             uri: dapr:lock
             parameters:
@@ -683,7 +702,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelDaprResourceId
-            constant: "myResource"
+            expression:
+              constant:
+                expression: "myResource"
         - to:
             uri: dapr:lock
             parameters:
@@ -732,7 +753,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelDaprWorkflowClass
-            constant: "my.package.MyWorkflow"
+            expression:
+              constant:
+                expression: "my.package.MyWorkflow"
         - to:
             uri: dapr:workflow
             parameters:
@@ -780,7 +803,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelDaprWorkflowInstanceId
-            constant: "myWorkflowInstanceId"
+            expression:
+              constant:
+                expression: "myWorkflowInstanceId"
         - to:
             uri: dapr:workflow
             parameters:
@@ -828,7 +853,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelDaprWorkflowInstanceId
-            constant: "myWorkflowInstanceId"
+            expression:
+              constant:
+                expression: "myWorkflowInstanceId"
         - to:
             uri: dapr:workflow
             parameters:
@@ -880,10 +907,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelDaprWorkflowInstanceId
-            constant: "myWorkflowInstanceId"
+            expression:
+              constant:
+                expression: "myWorkflowInstanceId"
         - setHeader:
             name: CamelDaprSuspendReason
-            constant: "Suspended for maintenance."
+            expression:
+              constant:
+                expression: "Suspended for maintenance."
         - to:
             uri: dapr:workflow
             parameters:
@@ -935,10 +966,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelDaprWorkflowInstanceId
-            constant: "myWorkflowInstanceId"
+            expression:
+              constant:
+                expression: "myWorkflowInstanceId"
         - setHeader:
             name: CamelDaprSuspendReason
-            constant: "Maintenance complete."
+            expression:
+              constant:
+                expression: "Maintenance complete."
         - to:
             uri: dapr:workflow
             parameters:
@@ -988,7 +1023,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelDaprWorkflowInstanceId
-            constant: "myWorkflowInstanceId"
+            expression:
+              constant:
+                expression: "myWorkflowInstanceId"
         - to:
             uri: dapr:workflow
             parameters:
@@ -1066,7 +1103,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelDaprWorkflowInstanceId
-            constant: "myWorkflowInstanceId"
+            expression:
+              constant:
+                expression: "myWorkflowInstanceId"
         - to:
             uri: dapr:workflow
             parameters:
@@ -1077,7 +1116,7 @@ YAML::
 ----
 ====
 
-[summary="Consumer routes in Java, XML and YAML for pubSub (pubSubName, topic) and configuration (configStore, configKeys)",summary-hash=a26da2f8]
+[summary="Consumer routes in Java, XML and YAML for pubSub (pubSubName, topic) and configuration (configStore, configKeys)",summary-hash=3f080657]
 === Consumer Operations Examples
 
 - `pubSub` -
@@ -1115,7 +1154,8 @@ YAML::
         pubSubName: myPubSub
         topic: myTopic
       steps:
-        - log: "Received message from Dapr pubsub: ${body}"
+        - log:
+            message: "Received message from Dapr pubsub: ${body}"
         - to:
             uri: mock:result
 ----
@@ -1156,7 +1196,8 @@ YAML::
         configStore: myStore
         configKeys: "k1,k2"
       steps:
-        - log: "Received config updates from Dapr: ${body}"
+        - log:
+            message: "Received config updates from Dapr: ${body}"
         - to:
             uri: mock:result
 ----

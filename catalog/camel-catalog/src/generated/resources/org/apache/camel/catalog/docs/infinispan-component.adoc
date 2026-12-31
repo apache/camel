@@ -14,6 +14,8 @@
 This component allows you to interact with http://infinispan.org/[Infinispan] distributed data grid / cache using the Hot Rod protocol.
 Infinispan is an extremely scalable, highly available key/value data store and data grid platform written in Java.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_remembering_something[Which one should I use] for caches.
+
 include::partial$component-facts.adoc[]
 
 [summary="infinispan://cacheName URI; producer and consumer use the HotRod protocol on a remote cache; the tables of options and headers",summary-hash=bd2694df]
@@ -208,7 +210,7 @@ from("infinispan:source")
     .to("infinispan:target?operation=PUT&key=myKey&value=myValue");
 ----
 
-[summary="PUT with key and value headers and cacheContainer, lifespan headers (Java, XML, YAML); QUERY with InfinispanQueryBuilder; customListener consumer",summary-hash=9cc52315]
+[summary="PUT with key and value headers and cacheContainer, lifespan headers (Java, XML, YAML); QUERY with InfinispanQueryBuilder; customListener consumer",summary-hash=4c7a4602]
 == Examples
 
 * Put a key/value into a named cache:
@@ -259,13 +261,19 @@ YAML::
       steps:
         - setHeader:
             name: CamelInfinispanOperation
-            constant: PUT
+            expression:
+              constant:
+                expression: PUT
         - setHeader:
             name: CamelInfinispanKey
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - setHeader:
             name: CamelInfinispanValue
-            constant: Hello
+            expression:
+              constant:
+                expression: Hello
         - to:
             uri: infinispan:myCacheName
             parameters:
@@ -323,16 +331,24 @@ YAML::
       steps:
         - setHeader:
             name: CamelInfinispanOperation
-            constant: GET
+            expression:
+              constant:
+                expression: GET
         - setHeader:
             name: CamelInfinispanKey
-            constant: "123"
+            expression:
+              constant:
+                expression: "123"
         - setHeader:
             name: CamelInfinispanLifespanTime
-            constant: "100"
+            expression:
+              constant:
+                expression: "100"
         - setHeader:
             name: CamelInfinispanTimeUnit
-            constant: MILLISECONDS
+            expression:
+              constant:
+                expression: MILLISECONDS
         - to:
             uri: infinispan:myCacheName
 ----
@@ -399,7 +415,7 @@ The instance of `myCustomListener` must exist and Camel should be able to look i
 Users are encouraged to extend the `org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener` class and annotate the resulting class with `@ClientListener` which can be found in the package `org.infinispan.client.hotrod.annotation`.
 
 
-[summary="InfinispanRemoteIdempotentRepository with configuration.hosts, secure, username, password, client_intelligence BASIC; cache must exist",summary-hash=51cde371]
+[summary="InfinispanRemoteIdempotentRepository with configuration.hosts, secure, username, password, client_intelligence BASIC; cache must exist",summary-hash=b7972ef5]
 === Using the Infinispan based idempotent repository
 
 In this section, we will use the Infinispan based idempotent repository.
@@ -435,24 +451,24 @@ XML::
 +
 [source,xml]
 ----
-<bean id="infinispanRepo" class="org.apache.camel.component.infinispan.remote.InfinispanRemoteIdempotentRepository" destroy-method="stop">
-  <constructor-arg value="idempotent"/> <!--1-->
-  <property name="configuration"> <!--2-->
-    <bean class="org.apache.camel.component.infinispan.remote.InfinispanRemoteConfiguration">
-      <property name="hosts" value="localhost:11222"/>
-    </bean>
-  </property>
-</bean>
+<camel>
+  <bean name="infinispanRepo" type="org.apache.camel.component.infinispan.remote.InfinispanRemoteIdempotentRepository" destroyMethod="stop">
+    <constructors>
+      <constructor index="0" value="idempotent"/> <!--1-->
+    </constructors>
+    <properties>
+      <property key="configuration.hosts" value="localhost:11222"/> <!--2-->
+    </properties>
+  </bean>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:start" />
-        <idempotentConsumer idempotentRepository="infinispanRepo"> <!--3-->
-            <header>MessageID</header>
-            <to uri="mock:result" />
-        </idempotentConsumer>
-    </route>
-</camelContext>
+  <route>
+    <from uri="direct:start"/>
+    <idempotentConsumer idempotentRepository="infinispanRepo"> <!--3-->
+      <header>MessageID</header>
+      <to uri="mock:result"/>
+    </idempotentConsumer>
+  </route>
+</camel>
 ----
 +
 1. Set the name of the cache that will be used by the repository
@@ -516,7 +532,7 @@ the server, or let the client create it when it first uses it, with the Hot Rod 
 `cache.<name>.configuration`. A property name that contains dots goes in brackets, so that Camel does not read it as
 nested properties: `"configuration.configurationProperties[cache.idempotent.configuration]": "<distributed-cache/>"`.
 
-[summary="InfinispanRemoteAggregationRepository with a cache name and InfinispanRemoteConfiguration hosts in an aggregate route; Java, XML and YAML",summary-hash=736c7089]
+[summary="InfinispanRemoteAggregationRepository with a cache name and InfinispanRemoteConfiguration hosts in an aggregate route; Java, XML and YAML",summary-hash=5d9cfa95]
 === Using the Infinispan based aggregation repository
 
 In this section, we will use the Infinispan based aggregation repository.
@@ -556,28 +572,26 @@ XML::
 +
 [source,xml]
 ----
-<bean id="infinispanRepo" class="org.apache.camel.component.infinispan.remote.InfinispanRemoteAggregationRepository" destroy-method="stop">
-  <constructor-arg value="aggregation"/> <!--1-->
-  <property name="configuration"> <!--2-->
-    <bean class="org.apache.camel.component.infinispan.remote.InfinispanRemoteConfiguration">
-      <property name="hosts" value="localhost:11222"/>
-    </bean>
-  </property>
-</bean>
+<camel>
+  <bean name="infinispanRepo" type="org.apache.camel.component.infinispan.remote.InfinispanRemoteAggregationRepository" destroyMethod="stop">
+    <constructors>
+      <constructor index="0" value="aggregation"/> <!--1-->
+    </constructors>
+    <properties>
+      <property key="configuration.hosts" value="localhost:11222"/> <!--2-->
+    </properties>
+  </bean>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:start" />
-        <aggregate aggregationStrategy="myStrategy"   
-                   completionSize="3"
-                   aggregationRepository="infinispanRepo"> <!--3-->
-            <correlationExpression>
-                <header>MessageID</header>
-            </correlationExpression>
-            <to uri="mock:result"/>
-        </aggregate>
-    </route>
-</camelContext>
+  <route>
+    <from uri="direct:start"/>
+    <aggregate aggregationStrategy="myStrategy" completionSize="3" aggregationRepository="infinispanRepo"> <!--3-->
+      <correlationExpression>
+        <header>MessageID</header>
+      </correlationExpression>
+      <to uri="mock:result"/>
+    </aggregate>
+  </route>
+</camel>
 ----
 +
 1. Set the name of the cache that will be used by the repository

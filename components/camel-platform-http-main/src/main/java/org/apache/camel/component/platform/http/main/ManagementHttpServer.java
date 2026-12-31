@@ -1180,13 +1180,13 @@ public class ManagementHttpServer extends ServiceSupport implements CamelContext
         if (("full".equals(level) || "true".equals(includeStackTrace)) && d.getError().isPresent()) {
             // include error message in full exposure
             String msg = allCausedByErrorMessages(d.getError().get());
-            jo.put("error-message", Jsoner.escape(msg));
+            jo.put("error-message", msg);
             if ("true".equals(includeStackTrace)) {
-                jo.put("error-stacktrace", Jsoner.escape(errorStackTrace(d.getError().get())));
+                jo.put("error-stacktrace", errorStackTrace(d.getError().get()));
             }
         }
         if (d.getMessage().isPresent()) {
-            jo.put("message", Jsoner.escape(d.getMessage().get()));
+            jo.put("message", d.getMessage().get());
         }
         // only include data if was enabled
         if (("true".equals(includeData)) && d.getDetails() != null && !d.getDetails().isEmpty()) {

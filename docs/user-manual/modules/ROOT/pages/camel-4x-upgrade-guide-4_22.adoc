@@ -118,6 +118,19 @@ If a route relied on such a header on the message to authenticate to the remote 
 credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header); other headers that it sets are
 not added to the request.
 
+=== camel-as2 - server/listen: Disposition-Notification-Options without an importance
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A `Disposition-Notification-Options` parameter that leaves out the importance of RFC 4130 section 7.3
+(`signed-receipt-micalg=sha-512` instead of `signed-receipt-micalg=optional, sha-512`) is now read as the values it
+carries. Before, the first value was read as the importance and dropped, so the `Received-Content-MIC` of the MDN used
+the next algorithm, or `sha1` when there was none; and a parameter without an importance swallowed the parameter after
+it, which could leave `signed-receipt-micalg` unread and close the connection with a `NullPointerException` and no MDN.
+A header without `signed-receipt-micalg` now gets an MDN with a `sha1` MIC instead of no answer.
+The same applies to `signed-receipt-protocol=pkcs7-signature` without an importance: its value is now kept, instead
+of being dropped or swallowing the `signed-receipt-micalg` after it.
+
 === camel-as2 - the sslContextParameters of the component are used
 
 [.upgrade-impact-behavior]#Behavior change#
@@ -410,6 +423,35 @@ is now sent with the first request; before, the request failed with `IllegalStat
 `authMethod=NTLM`, on the endpoint or in the `httpConfiguration` of the component, now authenticates with NTLM also
 when `authDomain` is not set. Before, the endpoint answered only Basic and Digest challenges with these credentials,
 and the component did not use them. If the server asks for Basic credentials, remove `authMethod=NTLM`.
+
+=== camel-http-starter - the SSL bundle of the HTTP component and its options are applied
+// upgrade-guide-change: own
+
+[.upgrade-impact-breaking]#Breaking#
+
+`camel.component.http.ssl-bundle` had no effect with SSL bundles that are defined with the `spring.ssl.bundle.*`
+properties. The bundle is now set on the `http` and `https` components. If your application has this option, check the
+following:
+
+* When the bundle has a trust store, only the certificates of this trust store are accepted, no longer the ones of the JDK.
+* An endpoint of these components uses HTTPS, also when its URI starts with `http`. This is the same as with
+  `camel.component.http.ssl-context-parameters`. If the application also calls services with plain HTTP, do not set the
+  bundle on the component: use the `sslContextParameters` option of the endpoints that need it.
+* The bundle is used instead of `camel.component.http.ssl-context-parameters` and of the global SSL parameters. An endpoint
+  that has its own `sslContextParameters` keeps them. A `clientConnectionManager` that is set on the component does not use
+  the bundle, and a warning is logged. Do not combine such a `clientConnectionManager` with
+  `camel.component.http.ssl-bundle-hot-reload=true`: an update of the bundle closes it.
+* An endpoint that is created before the bundle is applied, for example one that a bean gets with `@EndpointInject`, does
+  not use the bundle. Use the `sslContextParameters` option of this endpoint.
+* The options of the bundle, `+spring.ssl.bundle.*.options.ciphers+` and `+spring.ssl.bundle.*.options.enabled-protocols+`,
+  are applied to the connections. The TLS handshake fails when the server supports none of them. A cipher that is disabled
+  in the JDK is left out, with a warning in the log.
+* The application does not start when there is no bundle with this name, or when its options cannot be applied: the JDK does
+  not know one of the names or does not support one of the protocols, none of the ciphers can be used with the enabled
+  protocols, or all the enabled protocols are older than TLSv1.2.
+
+To keep the previous behavior, remove the option. If the application has its own `SslBundles` bean, the bundle was already
+used, but not its options: keep the option, and use a bundle without options.
 
 === camel-ibm-watsonx-data - the OAuth token of oauthProfile is sent as a Bearer token
 

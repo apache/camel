@@ -30,6 +30,7 @@ import org.apache.camel.dsl.jbang.core.commands.tui.diagram.TopologyDiagramWidge
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -56,6 +57,30 @@ class TopologyLabelTest {
         assertTrue(screen.contains("order-intake"), "the route id beneath the label: " + screen);
         assertTrue(screen.contains("Receives HTTP"), screen);
         assertTrue(screen.contains("..."), "cut at two lines: " + screen);
+    }
+
+    @Test
+    void theDescriptionOfAnExternalSystem() {
+        String screen = externalSystem("external-out", true);
+        assertTrue(screen.contains("Payment provider"), screen);
+        assertFalse(screen.contains("{{payment.url}}"), screen);
+        assertTrue(externalSystem("external-out", false).contains("{{payment.url}}"));
+        // a system between two routes has the path of its uri there, not a description
+        assertTrue(externalSystem("external", true).contains("{{payment.url}}"));
+    }
+
+    private static String externalSystem(String type, boolean descriptions) {
+        TopologyNodeInfo node = new TopologyNodeInfo();
+        node.routeId = "out-pay-0";
+        node.description = "Payment provider";
+        node.from = "{{payment.url}}";
+        node.nodeType = type;
+        TopologyLayoutEngine engine = new TopologyLayoutEngine();
+        TopologyLayoutResult layout = engine.layout(List.of(node), List.of());
+        Rect area = new Rect(0, 0, 60, 30);
+        Buffer buffer = Buffer.empty(area);
+        new TopologyDiagramWidget(layout, engine.getNodeWidth(), 0, 0, 0, false, descriptions).render(area, buffer);
+        return TuiTestHelper.bufferToString(buffer);
     }
 
     @Test

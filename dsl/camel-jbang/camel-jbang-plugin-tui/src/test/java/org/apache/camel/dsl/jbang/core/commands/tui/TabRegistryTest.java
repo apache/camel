@@ -41,14 +41,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class TabRegistryTest {
 
+    private final TabsState tabsState = new TabsState(TabRegistry.TAB_OVERVIEW);
     private TabRegistry registry;
+    private DataRefreshService dataService;
 
     @BeforeEach
     void setUp() {
         AtomicReference<List<IntegrationInfo>> data = new AtomicReference<>(List.of());
         AtomicReference<List<InfraInfo>> infraData = new AtomicReference<>(List.of());
         MonitorContext ctx = new MonitorContext(data, infraData);
-        DataRefreshService dataService = new DataRefreshService(
+        dataService = new DataRefreshService(
                 "test",
                 new DataRefreshService.RefreshContext() {
                     @Override
@@ -80,7 +82,7 @@ class TabRegistryTest {
                     }
                 },
                 Path::of, Path::of);
-        registry = new TabRegistry(new TabsState(TabRegistry.TAB_OVERVIEW));
+        registry = new TabRegistry(tabsState);
         registry.initTabs(ctx, dataService, () -> {
         });
     }
@@ -98,6 +100,30 @@ class TabRegistryTest {
         assertFalse(TabRegistry.isMoreTabActive(hidden, info));
         assertTrue(TabRegistry.isMoreTabActive(shown, null));
         assertTrue(TabRegistry.isMoreTabActive(shown, info));
+    }
+
+    @Test
+    void theTabOnScreenIsShownAgainWhenAnotherIntegrationIsSelected() {
+        // the application was started after the terminal UI: the key selects it, and then the tabs are told
+        registry.diagramTab().onTabSelected();
+        tabsState.select(TabRegistry.TAB_DIAGRAM);
+        assertTrue(registry.diagramTab().isShowDiagram());
+
+        registry.resetIntegrationTabState(dataService, new FilesBrowser());
+        assertTrue(registry.diagramTab().isShowDiagram());
+
+        // not on screen: it is loaded when it is opened
+        tabsState.select(TabRegistry.TAB_OVERVIEW);
+        registry.resetIntegrationTabState(dataService, new FilesBrowser());
+        assertFalse(registry.diagramTab().isShowDiagram());
+    }
+
+    @Test
+    void aLoadOfTheIntegrationBeforeDoesNotBlockTheNext() {
+        DiagramSupport diagram = new DiagramSupport();
+        assertTrue(diagram.beginLoad());
+        diagram.reset();
+        assertTrue(diagram.beginLoad());
     }
 
     @Test

@@ -1,0 +1,302 @@
+= TLS
+:tabs-sync-option:
+:description: How to use TLS in Camel: serve HTTPS, trust a private certificate authority, mutual TLS, PEM certificates from Kubernetes, different certificates per endpoint, and what the TLS errors mean.
+
+TLS has two kinds of files. A *key store* says who you are: your certificate and its private key. A *trust store* says whom you believe:
+the certificates of the authorities (CA) that sign the certificates of others.
+
+image::tls-stores.svg["Who holds which store. The server has a key store with its certificate and private key, and the client has a trust store with the CA of the server. With mutual TLS, the client also has a key store, and the server a trust store with the CA of the clients."]
+
+[cols="3,4",options="header"]
+|===
+| You want to | You need
+
+| Call a server with a public certificate, such as most websites
+| Nothing. Java knows the public CAs.
+
+| <<_trust_a_private_certificate_authority,Call a server with a certificate of your company>>
+| A trust store
+
+| <<_serve_https,Serve HTTPS>>
+| A key store
+
+| <<_mutual_tls,Let only known clients in>>
+| Both, on both sides
+|===
+
+The settings on this page are for Camel Main and the Camel CLI. On Spring Boot, the names are longer, such as
+`camel.ssl.key-managers.key-store.resource` and `camel.ssl.trust-managers.key-store.resource`. HTTPS for the web server itself
+belongs to Spring Boot and Quarkus there, with their own settings.
+
+[summary="camel.server.useGlobalSslContextParameters with camel.ssl.keyStore; camel.ssl.selfSigned for development; openssl pkcs12 to make a key store",summary-hash=c504e2e2]
+== Serve HTTPS
+
+For the embedded HTTP server, which serves `platform-http` and the REST DSL:
+
+[source,properties]
+----
+camel.server.port = 8443
+camel.server.useGlobalSslContextParameters = true
+
+camel.ssl.enabled = true
+camel.ssl.keyStore = file:/etc/tls/server.p12
+camel.ssl.keystorePassword = {{env:KEYSTORE_PASSWORD}}
+----
+
+You often get a certificate as two text files, `server.crt` and `server.key`. Make a key store of them:
+
+[source,bash]
+----
+openssl pkcs12 -export -in server.crt -inkey server.key -out server.p12
+----
+
+On your own machine, you need no certificate. Camel makes one at each start, which no client trusts:
+
+[source,properties]
+----
+camel.ssl.selfSigned = true
+----
+
+[source,bash]
+----
+curl --insecure https://localhost:8443/hello
+----
+
+[summary="PKIX path building failed; camel.ssl.trustStore, camel.component.https.useGlobalSslContextParameters; keytool -importcert; own trust store replaces the public CAs",summary-hash=d3d4f5cc]
+== Trust a private certificate authority
+
+Without this, a call to a server with a certificate of your company fails with `PKIX path building failed`. Put the certificate of the
+CA in a trust store:
+
+[source,bash]
+----
+keytool -importcert -alias company-ca -file ca.crt -keystore trust.p12
+----
+
+[source,properties]
+----
+camel.ssl.enabled = true
+camel.ssl.trustStore = file:/etc/tls/trust.p12
+camel.ssl.trustStorePassword = {{env:TRUSTSTORE_PASSWORD}}
+
+camel.component.https.useGlobalSslContextParameters = true
+----
+
+The last line is easy to forget. A component uses the `camel.ssl` settings only when you turn that on, for each component. More than
+50 components have this option, such as `kafka`, `netty-http`, `mongodb`, `ftps`, `smtps` and `cxf`.
+
+WARNING: Your trust store _replaces_ the public CAs. An application that also calls public servers can no longer reach them with that
+component. Give only the private server its own settings, see <<_different_settings_for_one_endpoint>>.
+
+[summary="Server with keyStore, trustStore and clientAuthentication=REQUIRE; client with trustStore and keyStore",summary-hash=d43d20db]
+== Mutual TLS
+
+The server asks each client for a certificate, and rejects a client that has none from a CA it trusts. On the server:
+
+[source,properties]
+----
+camel.server.port = 8443
+camel.server.useGlobalSslContextParameters = true
+
+camel.ssl.enabled = true
+camel.ssl.keyStore = file:/etc/tls/server.p12
+camel.ssl.keystorePassword = {{env:KEYSTORE_PASSWORD}}
+camel.ssl.trustStore = file:/etc/tls/clients-ca.p12
+camel.ssl.trustStorePassword = {{env:TRUSTSTORE_PASSWORD}}
+camel.ssl.clientAuthentication = REQUIRE
+----
+
+On the client:
+
+[source,properties]
+----
+camel.ssl.enabled = true
+camel.ssl.trustStore = file:/etc/tls/server-ca.p12
+camel.ssl.trustStorePassword = {{env:TRUSTSTORE_PASSWORD}}
+camel.ssl.keyStore = file:/etc/tls/client.p12
+camel.ssl.keystorePassword = {{env:KEYSTORE_PASSWORD}}
+
+camel.component.https.useGlobalSslContextParameters = true
+----
+
+[summary="pem: with certificate and key from environment variables of a kubernetes.io/tls Secret, no key store and no password",summary-hash=f349d117]
+== Certificates from Kubernetes
+
+A TLS Secret in Kubernetes has the certificate and the key as text (PEM). Camel reads that directly, without a key store and a
+password. Give the text to the container:
+
+[source,yaml]
+----
+env:
+  - name: TLS_CRT
+    valueFrom:
+      secretKeyRef:
+        name: orders-tls
+        key: tls.crt
+  - name: TLS_KEY
+    valueFrom:
+      secretKeyRef:
+        name: orders-tls
+        key: tls.key
+----
+
+And use it, with `pem:` in front:
+
+[source,properties]
+----
+camel.ssl.keyStore = pem:{{env:TLS_CRT}}{{env:TLS_KEY}}
+----
+
+`camel.ssl.trustStore = pem:{{env:CA_CRT}}` works in the same way. The text can also come from a
+xref:vaults.adoc[vault].
+
+The xref:security-policy.adoc[production profile] refuses secrets in plain text. It accepts these values, as they are only made of placeholders, and
+refuses a key that is written in the file.
+
+NOTE: Camel reads the certificates at startup. After a renewal, restart the application, before the old certificate ends.
+
+[summary="A named SSLContextParameters bean and the sslContextParameters option of the endpoint; Java, XML and YAML",summary-hash=cff1462e]
+== Different settings for one endpoint
+
+Make a bean with the settings, and name it on the endpoint. All other endpoints keep their settings, or the public CAs:
+
+[tabs]
+====
+Java DSL::
++
+[source,java]
+----
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.PropertyInject;
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.support.jsse.KeyStoreParameters;
+import org.apache.camel.support.jsse.SSLContextParameters;
+import org.apache.camel.support.jsse.TrustManagersParameters;
+
+public class Partner extends RouteBuilder {
+
+    @BindToRegistry
+    public SSLContextParameters partnerTls(
+            @PropertyInject("trust.password") String password) {
+        KeyStoreParameters trustStore = new KeyStoreParameters();
+        trustStore.setResource("file:/etc/tls/partner-ca.p12");
+        trustStore.setPassword(password);
+
+        TrustManagersParameters trustManagers = new TrustManagersParameters();
+        trustManagers.setKeyStore(trustStore);
+
+        SSLContextParameters tls = new SSLContextParameters();
+        tls.setTrustManagers(trustManagers);
+        return tls;
+    }
+
+    @Override
+    public void configure() {
+        from("timer:orders?repeatCount=1")
+            .to("https://partner.example.com/orders?sslContextParameters=#partnerTls")
+            .log("${body}");
+    }
+}
+----
+
+XML DSL::
++
+[source,xml]
+----
+<camel>
+    <bean name="partnerTls" type="org.apache.camel.support.jsse.SSLContextParameters">
+        <properties>
+            <property key="trustManagers.keyStore.resource" value="file:/etc/tls/partner-ca.p12"/>
+            <property key="trustManagers.keyStore.password" value="{{trust.password}}"/>
+        </properties>
+    </bean>
+    <route>
+        <from uri="timer:orders?repeatCount=1"/>
+        <to uri="https://partner.example.com/orders?sslContextParameters=#partnerTls"/>
+        <log message="${body}"/>
+    </route>
+</camel>
+----
+
+YAML DSL::
++
+[source,yaml]
+----
+- beans:
+    - name: partnerTls
+      type: org.apache.camel.support.jsse.SSLContextParameters
+      properties:
+        trustManagers:
+          keyStore:
+            resource: file:/etc/tls/partner-ca.p12
+            password: "{{trust.password}}"
+- route:
+    from:
+      uri: timer:orders
+      parameters:
+        repeatCount: 1
+      steps:
+        - to:
+            uri: https://partner.example.com/orders
+            parameters:
+              sslContextParameters: "#partnerTls"
+        - log:
+            message: "${body}"
+----
+====
+
+For mutual TLS, add `keyManagers` in the same way.
+
+[summary="Table: PKIX path building failed, certificate_required, doesn't match subject alternative names, keystore password was incorrect, toDerInputStream rejects tag, failed to respond; openssl s_client",summary-hash=e02231bd]
+== What the errors mean
+
+[cols="3,2,3",options="header"]
+|===
+| The text has | It means | What to do
+
+| `PKIX path building failed`, `unable to find valid certification path`
+| The client does not know the CA of the server.
+| Set the trust store. If you did: is `useGlobalSslContextParameters` on for this component?
+
+| `certificate_required`
+| The server wants a certificate of the client.
+| Set the key store on the client.
+
+| `doesn't match any of the subject alternative names`
+| The certificate is for another host name.
+| Call the server by a name in its certificate. Do not turn off the check.
+
+| `keystore password was incorrect`
+| The password, or the file, is the wrong one.
+| Try it: `keytool -list -keystore trust.p12`
+
+| `toDerInputStream rejects tag type`
+| The file is not a key store. Often it is a text file (PEM).
+| Make a key store of it, or give its text with `pem:`.
+
+| `Could not open file:`
+| The path is wrong, or the file is not in the container.
+| Without `file:`, Camel looks in the classpath first.
+
+| `failed to respond`
+| The URL says `http`, and the server speaks HTTPS.
+| Use `https`.
+|===
+
+To see the certificate that a server sends, and who signed it:
+
+[source,bash]
+----
+openssl s_client -connect partner.example.com:443 -showcerts
+----
+
+CAUTION: `trustAllCertificates=true` makes every error go away, and also the protection: anyone in between can read and change the
+messages. With the xref:security-policy.adoc[production profile], Camel does not start with it.
+
+[summary="Links: JSSE Utility for all options, protocols, cipher suites and post-quantum; Camel Main options; security policy",summary-hash=fdb1bf60]
+== More
+
+* The xref:camel-configuration-utilities.adoc[JSSE Utility] has all options, such as protocols and cipher suites. The defaults are safe: TLS 1.2
+and 1.3, without weak cipher suites.
+* xref:camel-configuration-utilities.adoc#_post_quantum_cryptography_pqc_tls_configuration[Post-quantum key exchange]
+* All `camel.ssl` options are listed in xref:components:others:main.adoc[Camel Main].

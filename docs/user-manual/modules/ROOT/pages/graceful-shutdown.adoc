@@ -115,7 +115,7 @@ camel.main.shutdownSuppressLoggingOnTimeout = true
 Notice that suppression is _a best effort_ attempt and there may still be some
 logging from 3rd party libraries, which Camel cannot control.
 
-[summary="InflightExchange listing on timeout, inflightRepositoryBrowseEnabled, dev profile behavior; shutdownLogInflightExchangesOnTimeout=false",summary-hash=3da54170]
+[summary="InflightExchange listing on timeout, inflightRepositoryBrowseEnabled, dev profile behavior; shutdownLogInflightExchangesOnTimeout=false",summary-hash=23d284b9]
 === Logging inflight exchange information on timeout
 
 If a graceful shutdown could not shutdown cleanly within the given
@@ -208,6 +208,18 @@ On Spring Boot, the embedded web server shuts down before Camel. With the gracef
 to complete (at most `spring.lifecycle.timeout-per-shutdown-phase`, 30 seconds by default).
 Then Camel shuts down its routes, with its own timeout (`camel.main.shutdown-timeout`, 45 seconds by default).
 
+[summary="Kubernetes kills a pod after 30 seconds, before the 45 seconds of Camel; terminationGracePeriodSeconds",summary-hash=5b7e03ee]
+=== Graceful shutdown on Kubernetes
+
+Kubernetes sends a `SIGTERM` to the application, and kills it when it still runs after `terminationGracePeriodSeconds`,
+30 seconds by default. That is less than the 45 seconds of Camel, so set a longer grace period, or a shorter
+`camel.main.shutdownTimeout`:
+
+image::shutdown-grace-period.svg["Timeline of a pod that stops. With the defaults, Kubernetes kills the pod after 30 seconds while Camel would wait up to 45: the connections of the callers break. With a grace period of 60 seconds, Camel completes the messages that need up to 45 seconds, and answers the callers of the rest with an error."]
+
+As soon as the shutdown begins, the xref:health-check.adoc[health checks] are DOWN, and HTTP routes answer new requests with `503`. See also
+xref:production.adoc[Going to Production].
+
 [summary="ShutdownStrategy can be managed and adjusted at runtime over JMX; timeouts also on the CamelContextMBean",summary-hash=e58bf235]
 === JMX managed
 
@@ -267,7 +279,7 @@ consumer to complete all the tasks (messages) before shutting down. For
 example a xref:components::file-component.adoc[File] consumer will process all the pending
 files it has picked up before shutting down.
 
-[summary="getRouteController().stopRoute(routeId) graceful stop; stopping its own route from the message thread waits; Control Bus action=stop",summary-hash=a8c64fbf]
+[summary="getRouteController().stopRoute(routeId) graceful stop; stopping its own route from the message thread waits; Control Bus action=stop",summary-hash=f849844b]
 == Stop individual routes
 
 It is possible to stop (will do a gracefully shut down) an individual route using
@@ -286,7 +298,7 @@ from another thread instead, or use the xref:components::controlbus-component.ad
 TIP: Routes can also be stopped via JMX or external tools such as https://hawt.io/[Hawtio].
 
 To stop the application when its work is done, such as after a number of messages or when it is idle, see "Running
-until the work is done" in xref:components:others:main.adoc[Camel Main].
+until the work is done" in xref:camel-main.adoc[Camel Main].
 
 [summary="stopRoute(routeId, cause) marks the route failed, Health Check reports DOWN; manual stop reports UNKNOWN",summary-hash=e04683a3]
 === Stopping and marking routes as failed due to an exception

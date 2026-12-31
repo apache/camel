@@ -51,7 +51,7 @@ Only one of static, default and profile credentials could be used at the same ti
 
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
 
-[summary="aws-parameterstore: property placeholder; CAMEL_VAULT_AWS env vars or camel.vault.aws properties, default or profile credentials, default values",summary-hash=f3f9a836]
+[summary="aws-parameterstore: property placeholder; CAMEL_VAULT_AWS env vars or camel.vault.aws properties, default or profile credentials, default values",summary-hash=7061ba56]
 === Using AWS Parameter Store Property Function
 
 To use this function, you'll need to provide credentials to AWS Systems Manager Parameter Store as environment variables:
@@ -127,12 +127,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{aws-parameterstore:/myapp/config/endpoint}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{aws-parameterstore:/myapp/config/endpoint}}"/>
+</route>
 ----
 
 YAML::
@@ -166,12 +164,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <to uri="{{aws-parameterstore:/myapp/config/endpoint:http://localhost:8080}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <to uri="{{aws-parameterstore:/myapp/config/endpoint:http://localhost:8080}}"/>
+</route>
 ----
 
 YAML::
@@ -189,7 +185,7 @@ YAML::
 
 In this case, if the parameter doesn't exist, the property will fall back to "http://localhost:8080" as value.
 
-[summary="Hierarchical parameter names with slashes, read through the aws-parameterstore: placeholder in log messages; Java, XML and YAML",summary-hash=7d29a0ee]
+[summary="Hierarchical parameter names with slashes, read through the aws-parameterstore: placeholder in log messages; Java, XML and YAML",summary-hash=549f1433]
 === Parameter Store Hierarchies
 
 AWS Parameter Store supports hierarchical parameter names. You can organize parameters into hierarchies using forward slashes:
@@ -210,14 +206,12 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="Database host is {{aws-parameterstore:/myapp/database/host}}"/>
-        <log message="Database port is {{aws-parameterstore:/myapp/database/port}}"/>
-        <log message="Database user is {{aws-parameterstore:/myapp/database/username}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="Database host is {{aws-parameterstore:/myapp/database/host}}"/>
+    <log message="Database port is {{aws-parameterstore:/myapp/database/port}}"/>
+    <log message="Database user is {{aws-parameterstore:/myapp/database/username}}"/>
+</route>
 ----
 
 YAML::
@@ -237,7 +231,7 @@ YAML::
 ----
 ====
 
-[summary="The property function decrypts KMS-encrypted SecureString parameters automatically; Java, XML and YAML examples",summary-hash=136ca861]
+[summary="The property function decrypts KMS-encrypted SecureString parameters automatically; Java, XML and YAML examples",summary-hash=e0ed59b0]
 === SecureString Parameters
 
 AWS Parameter Store supports SecureString parameters which are encrypted using AWS KMS. The Parameter Store properties function automatically decrypts SecureString parameters:
@@ -256,12 +250,10 @@ XML::
 +
 [source,xml]
 ----
-<camelContext>
-    <route>
-        <from uri="direct:start"/>
-        <log message="API Key is {{aws-parameterstore:/myapp/secrets/api-key}}"/>
-    </route>
-</camelContext>
+<route>
+    <from uri="direct:start"/>
+    <log message="API Key is {{aws-parameterstore:/myapp/secrets/api-key}}"/>
+</route>
 ----
 
 YAML::
@@ -306,7 +298,7 @@ Camel-AWS-Parameter-Store component provides the following operation on the prod
 - describeParameters
 - getParameterHistory
 
-[summary="Get one parameter by the CamelAwsParameterStoreName header (PARAMETER_NAME); Java, XML and YAML",summary-hash=c0a983e6]
+[summary="Get one parameter by the CamelAwsParameterStoreName header (PARAMETER_NAME); Java, XML and YAML",summary-hash=5cb9cdf7]
 ==== getParameter
 
 This operation retrieves a single parameter value by name.
@@ -345,7 +337,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsParameterStoreName
-            constant: /myapp/config/endpoint
+            expression:
+              constant:
+                expression: /myapp/config/endpoint
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -353,7 +347,7 @@ YAML::
 ----
 ====
 
-[summary="Get several parameters from a comma-separated CamelAwsParameterStoreNames header (PARAMETER_NAMES); Java, XML and YAML",summary-hash=cd5d9598]
+[summary="Get several parameters from a comma-separated CamelAwsParameterStoreNames header (PARAMETER_NAMES); Java, XML and YAML",summary-hash=71da08ec]
 ==== getParameters
 
 This operation retrieves multiple parameters by their names.
@@ -392,7 +386,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsParameterStoreNames
-            constant: "/myapp/config/host,/myapp/config/port"
+            expression:
+              constant:
+                expression: "/myapp/config/host,/myapp/config/port"
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -400,7 +396,7 @@ YAML::
 ----
 ====
 
-[summary="Get all parameters of a hierarchy with CamelAwsParameterStorePath and CamelAwsParameterStoreRecursive headers; Java, XML and YAML",summary-hash=2b785617]
+[summary="Get all parameters of a hierarchy with CamelAwsParameterStorePath and CamelAwsParameterStoreRecursive headers; Java, XML and YAML",summary-hash=f38225a2]
 ==== getParametersByPath
 
 This operation retrieves all parameters within a hierarchy.
@@ -443,10 +439,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsParameterStorePath
-            constant: /myapp/config
+            expression:
+              constant:
+                expression: /myapp/config
         - setHeader:
             name: CamelAwsParameterStoreRecursive
-            constant: "true"
+            expression:
+              constant:
+                expression: "true"
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -454,7 +454,7 @@ YAML::
 ----
 ====
 
-[summary="Create or update a parameter from the body with CamelAwsParameterStoreName and CamelAwsParameterStoreType String or SecureString; Java, XML, YAML",summary-hash=3679a899]
+[summary="Create or update a parameter from the body with CamelAwsParameterStoreName and CamelAwsParameterStoreType String or SecureString; Java, XML, YAML",summary-hash=770a8360]
 ==== putParameter
 
 This operation creates or updates a parameter.
@@ -501,12 +501,18 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsParameterStoreName
-            constant: /myapp/config/endpoint
+            expression:
+              constant:
+                expression: /myapp/config/endpoint
         - setHeader:
             name: CamelAwsParameterStoreType
-            constant: String
+            expression:
+              constant:
+                expression: String
         - setBody:
-            constant: "http://localhost:8080"
+            expression:
+              constant:
+                expression: "http://localhost:8080"
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -558,12 +564,18 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsParameterStoreName
-            constant: /myapp/secrets/api-key
+            expression:
+              constant:
+                expression: /myapp/secrets/api-key
         - setHeader:
             name: CamelAwsParameterStoreType
-            constant: SecureString
+            expression:
+              constant:
+                expression: SecureString
         - setBody:
-            constant: my-secret-api-key
+            expression:
+              constant:
+                expression: my-secret-api-key
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -571,7 +583,7 @@ YAML::
 ----
 ====
 
-[summary="Delete one parameter named by the CamelAwsParameterStoreName header; Java, XML and YAML",summary-hash=21a71d83]
+[summary="Delete one parameter named by the CamelAwsParameterStoreName header; Java, XML and YAML",summary-hash=36f4b511]
 ==== deleteParameter
 
 This operation deletes a single parameter.
@@ -610,7 +622,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsParameterStoreName
-            constant: /myapp/config/old-endpoint
+            expression:
+              constant:
+                expression: /myapp/config/old-endpoint
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -618,7 +632,7 @@ YAML::
 ----
 ====
 
-[summary="Delete several parameters from a comma-separated CamelAwsParameterStoreNames header; Java, XML and YAML",summary-hash=3d6ce35e]
+[summary="Delete several parameters from a comma-separated CamelAwsParameterStoreNames header; Java, XML and YAML",summary-hash=1239aa1a]
 ==== deleteParameters
 
 This operation deletes multiple parameters.
@@ -657,7 +671,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsParameterStoreNames
-            constant: "/myapp/config/old1,/myapp/config/old2"
+            expression:
+              constant:
+                expression: "/myapp/config/old1,/myapp/config/old2"
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -665,7 +681,7 @@ YAML::
 ----
 ====
 
-[summary="List parameter metadata, limited by the CamelAwsParameterStoreMaxResults header; Java, XML and YAML",summary-hash=9842a9ff]
+[summary="List parameter metadata, limited by the CamelAwsParameterStoreMaxResults header; Java, XML and YAML",summary-hash=d0051ffa]
 ==== describeParameters
 
 This operation lists parameter metadata.
@@ -704,7 +720,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsParameterStoreMaxResults
-            constant: "10"
+            expression:
+              constant:
+                expression: "10"
         - to:
             uri: aws-parameter-store://test
             parameters:
@@ -712,7 +730,7 @@ YAML::
 ----
 ====
 
-[summary="History of a parameter named by the CamelAwsParameterStoreName header; Java, XML and YAML",summary-hash=0cc758b8]
+[summary="History of a parameter named by the CamelAwsParameterStoreName header; Java, XML and YAML",summary-hash=f6dc5acb]
 ==== getParameterHistory
 
 This operation retrieves the history of a parameter.
@@ -751,7 +769,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsParameterStoreName
-            constant: /myapp/config/endpoint
+            expression:
+              constant:
+                expression: /myapp/config/endpoint
         - to:
             uri: aws-parameter-store://test
             parameters:

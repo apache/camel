@@ -16,6 +16,8 @@ persistent storage using EJB 3's Java Persistence Architecture (JPA).
 JPA is a standard interface layer that wraps Object/Relational Mapping
 (ORM) products such as OpenJPA, Hibernate, TopLink, and so on.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_relational_databases[Which one should I use] for relational databases.
+
 include::partial$component-facts.adoc[]
 
 [summary="jpa:entityClassName, optional for the producer and mandatory for the consumer; the tables of options and headers",summary-hash=49d3883e]
@@ -296,7 +298,7 @@ the query timeout of JDBC, where `0` sets no timeout, so on PostgreSQL its lock 
 without `skipLockedEntity`. With OpenJPA, an entity that another consumer has deleted since the poll listed it fails
 the lock with an `OptimisticLockException`, which rolls back the poll.
 
-[summary="Set entityManagerFactory on JpaComponent; auto lookup from the registry unless ambiguous; each endpoint creates its own otherwise",summary-hash=4a542302]
+[summary="Set entityManagerFactory on JpaComponent; auto lookup from the registry unless ambiguous; each endpoint creates its own otherwise",summary-hash=69ed559a]
 === Configuring EntityManagerFactory
 
 It's strongly advised to configure the JPA component to use a specific
@@ -309,8 +311,10 @@ For example, you can instantiate a JPA component that references the
 
 [source,xml]
 ----
-<bean id="jpa" class="org.apache.camel.component.jpa.JpaComponent">
-   <property name="entityManagerFactory" ref="myEMFactory"/>
+<bean name="jpa" type="org.apache.camel.component.jpa.JpaComponent">
+  <properties>
+    <property key="entityManagerFactory" value="#bean:myEMFactory"/>
+  </properties>
 </bean>
 ----
 
@@ -322,7 +326,7 @@ one `EntityManagerFactory`, none of them is used automatically.
 When the `JpaComponent` has no `EntityManagerFactory`, Camel logs a WARN
 and each endpoint creates its own.
 
-[summary="TransactionStrategy lookup from the registry, DefaultTransactionStrategy with PlatformTransactionManager or JpaTransactionManager; WARN if several",summary-hash=d59b8fc3]
+[summary="TransactionStrategy lookup from the registry, DefaultTransactionStrategy with PlatformTransactionManager or JpaTransactionManager; WARN if several",summary-hash=3066ac30]
 === Configuring TransactionStrategy
 
 The `TransactionStrategy` is a vendor neutral abstraction that allows `camel-jpa`
@@ -345,9 +349,11 @@ explicitly configure a JPA component that references the
 
 [source,xml]
 ----
-<bean id="jpa" class="org.apache.camel.component.jpa.JpaComponent">
-   <property name="entityManagerFactory" ref="myEMFactory"/>
-   <property name="transactionStrategy" ref="myTransactionStrategy"/>
+<bean name="jpa" type="org.apache.camel.component.jpa.JpaComponent">
+  <properties>
+    <property key="entityManagerFactory" value="#bean:myEMFactory"/>
+    <property key="transactionStrategy" value="#bean:myTransactionStrategy"/>
+  </properties>
 </bean>
 ----
 
@@ -781,7 +787,7 @@ same rules apply to its values: the producer evaluates the String values as Simp
 To compute the parameters in the route, set them in the `CamelJpaParameters` header, as a `Map` of the parameter names to
 their values. The header is ignored when the `parameters` option is set on the endpoint: the two are not merged.
 
-[summary="persistence-unit with MessageProcessed, JpaMessageIdRepository bean or jpaMessageIdRepository factory; idempotentConsumer in Java, XML, YAML",summary-hash=bc1a9fc5]
+[summary="persistence-unit with MessageProcessed, JpaMessageIdRepository bean or jpaMessageIdRepository factory; idempotentConsumer in Java, XML, YAML",summary-hash=ac5b4da4]
 === Using the JPA-Based Idempotent Repository
 
 Camel supports the Idempotent Consumer EIP, which is used to filter out duplicate messages. A JPA-based idempotent repository is provided.
@@ -810,12 +816,14 @@ referencing the `EntityManagerFactory` built from that persistence unit:
 +
 [source,xml]
 ----
-<bean id="jpaStore" class="org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository">
+<bean name="jpaStore" type="org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository">
+  <constructors>
     <!-- Here we refer to the entityManagerFactory -->
-    <constructor-arg index="0" ref="entityManagerFactory"/>
+    <constructor index="0" value="#bean:entityManagerFactory"/>
     <!-- This 2nd parameter is the name (a category name).
          You can have different repositories with different names -->
-    <constructor-arg index="1" value="myProcessorName"/>
+    <constructor index="1" value="myProcessorName"/>
+  </constructors>
 </bean>
 ----
 +

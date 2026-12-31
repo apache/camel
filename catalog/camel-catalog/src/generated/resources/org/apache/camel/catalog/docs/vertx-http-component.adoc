@@ -11,6 +11,8 @@
 
 The https://vertx.io/[Vert.x] HTTP component provides the capability to produce messages to HTTP endpoints via the https://vertx.io/docs/vertx-web-client/java/[Vert.x Web Client].
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_http[Which one should I use] for HTTP.
+
 include::partial$component-facts.adoc[]
 
 [summary="The vertx-http:hostname[:port][/resourceUri] URI; the tables of component and endpoint options and headers",summary-hash=b954897c]

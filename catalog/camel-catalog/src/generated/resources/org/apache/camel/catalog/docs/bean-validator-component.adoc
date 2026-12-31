@@ -28,7 +28,7 @@ bean-validator:label[?options]
 include::partial$component-options-links.adoc[]
 
 Where *label* is an arbitrary text value describing the endpoint.
-[summary="validationProviderResolver option referring to a HibernateValidationProviderResolver bean, in Java and XML",summary-hash=3f9aa2ee]
+[summary="validationProviderResolver option referring to a HibernateValidationProviderResolver bean, in Java and XML",summary-hash=28ed6137]
 === Using HibernateValidationProviderResolver
 
 [tabs]
@@ -45,11 +45,11 @@ XML::
 +
 [source,xml]
 ----
-<bean id="myValidationProviderResolver" class="org.apache.camel.component.bean.validator.HibernateValidationProviderResolver"/>
+<bean name="myValidationProviderResolver" type="org.apache.camel.component.bean.validator.HibernateValidationProviderResolver"/>
 ----
 ====
 
-[summary="Validation groups with the group option, @GroupSequence, messageInterpolator, traversableResolver, META-INF/validation.xml; Java, XML, YAML",summary-hash=5d98882f]
+[summary="Validation groups with the group option, @GroupSequence, messageInterpolator, traversableResolver, META-INF/validation.xml; Java, XML, YAML",summary-hash=f95221ec]
 == Example
 
 Assumed we have a java bean with the following annotations
@@ -241,9 +241,11 @@ XML::
 +
 [source,xml]
 ----
-<bean id="myMessageInterpolator" class="my.MessageInterpolator" />
-<bean id="myTraversableResolver" class="my.TraversableResolver" />
-<bean id="myConstraintValidatorFactory" class="my.ConstraintValidatorFactory" />
+<camel>
+  <bean name="myMessageInterpolator" type="my.MessageInterpolator"/>
+  <bean name="myTraversableResolver" type="my.TraversableResolver"/>
+  <bean name="myConstraintValidatorFactory" type="my.ConstraintValidatorFactory"/>
+</camel>
 ----
 ====
 

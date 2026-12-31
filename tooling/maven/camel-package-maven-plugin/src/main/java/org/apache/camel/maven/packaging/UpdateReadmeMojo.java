@@ -182,7 +182,7 @@ public class UpdateReadmeMojo extends AbstractGeneratorMojo {
 
                     boolean updated = updateHeader(componentName, file, model, " Component");
 
-                    checkComponentFacts(file);
+                    checkFacts(file, "component");
 
                     String options = evaluateTemplate("component-options.mvel", model);
                     updated |= updateOptionsIn(file, kind, options);
@@ -288,7 +288,7 @@ public class UpdateReadmeMojo extends AbstractGeneratorMojo {
 
                     boolean exists = file.exists();
                     boolean updated = updateHeader(dataFormatName, file, model, " DataFormat");
-                    checkSince(file);
+                    checkFacts(file, kind);
 
                     String options = evaluateTemplate("dataformat-options.mvel", model);
                     updated |= updateOptionsIn(file, kind, options);
@@ -353,7 +353,7 @@ public class UpdateReadmeMojo extends AbstractGeneratorMojo {
                     LanguageModel model = JsonMapper.generateLanguageModel(json);
 
                     boolean updated = updateHeader(languageName, file, model, " Language");
-                    checkSince(file);
+                    checkFacts(file, kind);
 
                     String options = evaluateTemplate("language-options.mvel", model);
                     updated |= updateOptionsIn(file, kind, options);
@@ -633,13 +633,14 @@ public class UpdateReadmeMojo extends AbstractGeneratorMojo {
                 .collect(Collectors.joining(","));
     }
 
-    private void checkComponentFacts(final File file) throws MojoExecutionException {
+    private void checkFacts(final File file, String kind) throws MojoExecutionException {
         if (!file.exists()) {
             return;
         }
 
-        // the quick facts have what a component supports and since when, and how to add it to a project
-        final String facts = "include::partial$component-facts.adoc[]";
+        // the quick facts have what a component, data format or language supports and since when, and how to add it to a
+        // project
+        final String facts = "include::partial$" + kind + "-facts.adoc[]";
         String loadedText;
 
         try {

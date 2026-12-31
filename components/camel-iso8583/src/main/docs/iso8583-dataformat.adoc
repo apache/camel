@@ -8,12 +8,12 @@
 :tabs-sync-option:
 :category: finance
 
-*Since Camel {since}*
-
 This iso8583 data format supports reading and writing ISO-8583 messages (using the j8583 parser library).
 
 ISO-8583 is a message format used for credit card transactions, banking and other commercial interaction between different systems.
 It has an ASCII variant and a binary one, and it is somewhat convoluted and difficult to implement.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options of the ISO-8583 data format",summary-hash=6a8a9705]
 == ISO-8583 Options
@@ -57,7 +57,7 @@ The `configFile` option sets another configuration file. It is loaded from the c
 and the prefixes `classpath:`, `file:` and `http:` select where to load it from, such as `file:/etc/myapp/j8583-config.xml`.
 The data format fails at startup when a `configFile` that is set cannot be found.
 
-[summary="Default ISO-Type on the data format, overridden by the CamelIso8583IsoType header; unmarshal example in Java, XML, YAML",summary-hash=b42b5b4c]
+[summary="Default ISO-Type on the data format, overridden by the CamelIso8583IsoType header; unmarshal example in Java, XML, YAML",summary-hash=437a3d8d]
 == Specifying ISO-Type per message
 
 The data format requires to know the ISO-Type of the message to understand how to parse the data.
@@ -98,7 +98,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelIso8583IsoType
-            constant: "0200"
+            expression:
+              constant:
+                expression: "0200"
         - unmarshal:
             iso8583: {}
         - to:
@@ -106,7 +108,7 @@ YAML::
 ----
 ====
 
-[summary="Unmarshal a 0210 response with isoType and transform fields to JSON with simple (body.getAt) in Java, XML, YAML; Groovy alternative in Java",summary-hash=84f65db2]
+[summary="Unmarshal a 0210 response with isoType and transform fields to JSON with simple (body.getAt) in Java, XML, YAML; Groovy alternative in Java",summary-hash=ad9a7d65]
 == Example
 
 You can use this data format to unmarshal a ISO-8853 message such as a 0210 payment response, and then select the information
@@ -167,15 +169,17 @@ YAML::
             iso8583:
               isoType: "0210"
         - transform:
-            simple: |
-              {
-                "op": "${body.getAt(3).value}",
-                "amount": ${body.getAt(4).value.toPlainString},
-                "ref": "${body.getAt(37).value}",
-                "response": "${body.getAt(39).value}",
-                "terminal": "${body.getAt(41).value}",
-                "currency": "${body.getAt(49).value}"
-              }
+            expression:
+              simple:
+                expression: |
+                  {
+                    "op": "${body.getAt(3).value}",
+                    "amount": ${body.getAt(4).value.toPlainString},
+                    "ref": "${body.getAt(37).value}",
+                    "response": "${body.getAt(39).value}",
+                    "terminal": "${body.getAt(41).value}",
+                    "currency": "${body.getAt(49).value}"
+                  }
         - to:
             uri: direct:payementResponse
 ----
@@ -207,22 +211,3 @@ from("jms:queue:payment:response")
 
 Find more information see the http://j8583.sourceforge.net/[J8583 project]
 and the https://bitbucket.org/chochos/j8583/src/master/[J8583 source code].
-
-[summary="Maven dependency camel-iso8583 for pom.xml",summary-hash=38c648c6]
-== Dependencies
-
-To use ISO-8583 in your camel routes, you need to add the dependency
-on *camel-iso8583* which implements this data format.
-
-If you use maven, you could add the following to your `pom.xml`,
-substituting the version number for the latest and greatest release.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-iso8583</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-----

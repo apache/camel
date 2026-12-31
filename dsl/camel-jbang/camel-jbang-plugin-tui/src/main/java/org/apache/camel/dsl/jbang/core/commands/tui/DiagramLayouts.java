@@ -83,6 +83,22 @@ final class DiagramLayouts {
     }
 
     /**
+     * The routes reached only on error: shown, they are taken out for the frame (whether utility routes are shown or
+     * not); else they are marked, to be at the right of the others.
+     *
+     * @param inFrame the routes to take out, or null to mark them
+     */
+    static TopologyErrorFrame.Taken errorRoutes(
+            List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> edges, List<TopologyEdgeInfo> errors,
+            Set<String> inFrame, boolean description) {
+        if (inFrame != null) {
+            return TopologyErrorFrame.take(nodes, edges, inFrame);
+        }
+        TopologyErrorFrame.mark(nodes, edges, errors, description);
+        return new TopologyErrorFrame.Taken(List.of(), TopologyErrorFrame.Externals.NONE);
+    }
+
+    /**
      * Lays out the topology with boxes the given number of columns wide, and the routes reached only on error (when
      * any) in a frame below: no layout when there are neither.
      */
@@ -179,5 +195,37 @@ final class DiagramLayouts {
         }
         lr.labelY -= shift;
         lr.maxY -= shift;
+    }
+
+    /**
+     * The index of the box to select in a topology that is laid out again: the one of the route, the first when it is
+     * gone; without a route the one selected, else the one at the top left; -1 when there are no boxes.
+     */
+    static int selectedBox(List<TopologyAsciiRenderer.NodeBox> boxes, String routeId, int selected) {
+        if (boxes.isEmpty()) {
+            return -1;
+        }
+        if (routeId == null) {
+            return selected < 0 ? findTopLeftNode(boxes) : selected;
+        }
+        for (int i = 0; i < boxes.size(); i++) {
+            if (routeId.equals(boxes.get(i).routeId())) {
+                return i;
+            }
+        }
+        return 0;
+    }
+
+    private static int findTopLeftNode(List<TopologyAsciiRenderer.NodeBox> boxes) {
+        int bestIdx = 0;
+        for (int i = 1; i < boxes.size(); i++) {
+            TopologyAsciiRenderer.NodeBox nb = boxes.get(i);
+            TopologyAsciiRenderer.NodeBox best = boxes.get(bestIdx);
+            if (nb.startRow() < best.startRow()
+                    || (nb.startRow() == best.startRow() && nb.startCol() < best.startCol())) {
+                bestIdx = i;
+            }
+        }
+        return bestIdx;
     }
 }

@@ -1,45 +1,49 @@
 = Processor
+:description: How to run your own Java code in a route with the Processor interface: read and change the message, use it by name or class, processor or bean, and thread safety.
+:tabs-sync-option:
 
-The
-https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Processor.html[Processor]
-interface is used to implement consumers of message exchanges, or to
-implement a xref:components:eips:message-translator.adoc[Message Translator],
-and other use-cases.
+A `Processor` is your own Java code as a step of a route. It gets the xref:exchange.adoc[exchange], with the message and all there is to know about it, and can
+change it.
 
-The `Processor` is a central API both internally and externally with Camel. The `Processor` has
-a single method `process` (see below) that for example every
-xref:components:eips:enterprise-integration-patterns.adoc[EIPs] implements.
+[[_using_a_processor_in_a_route]]
+[summary="A Processor that reads the body and a header, and sets a new body; called by name in Java, XML and YAML",summary-hash=dc64ee36]
+== Example
 
-[summary="Implement the Processor interface and call it with process(new MyProcessor()) in Java, or process ref to a registry bean in XML and YAML",summary-hash=92e69e43]
-== Using a processor in a route
-
-Once you have written a class which implements processor like this:
+This processor adds the tax to a price:
 
 ._Java-only: implementing the Processor interface_
 [source,java]
 ----
-public class MyProcessor implements Processor {
+package com.acme;
 
-    public void process(Exchange exchange) throws Exception {
-        // do something...
+@BindToRegistry("addTax")
+public class AddTax implements Processor {
+
+    @Override
+    public void process(Exchange exchange) {
+        Message message = exchange.getMessage();
+        BigDecimal price = message.getBody(BigDecimal.class);
+        if ("DK".equals(message.getHeader("country"))) {
+            price = price.multiply(new BigDecimal("1.25"));
+        }
+        message.setBody(price);
+        message.setHeader("currency", "EUR");
     }
-
 }
 ----
 
-Then you can easily call this processor from Camel routes:
+The route calls it by the name of the bean. With `@BindToRegistry`, the Camel CLI and Camel Main find the class. With Spring Boot, use `@Component("addTax")`,
+and with Quarkus `@Named("addTax")`:
 
 [tabs]
 ====
-
 Java::
-+
-The route creates the processor with `new`. The XML and YAML routes refer to a bean named `myProcessor` in the
-xref:registry.adoc[Registry].
 +
 [source,java]
 ----
-from("activemq:myQueue").process(new MyProcessor());
+from("direct:price")
+    .process("addTax")
+    .to("direct:invoice");
 ----
 
 XML::
@@ -47,8 +51,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="activemq:myQueue"/>
-  <process ref="myProcessor"/>
+    <from uri="direct:price"/>
+    <process ref="addTax"/>
+    <to uri="direct:invoice"/>
 </route>
 ----
 
@@ -58,35 +63,32 @@ YAML::
 ----
 - route:
     from:
-      uri: activemq:myQueue
+      uri: direct:price
       steps:
         - process:
-            ref: myProcessor
+            ref: addTax
+        - to:
+            uri: direct:invoice
 ----
 ====
 
+In Java, `process(new AddTax())` works, too, and the class then needs no name.
 
-[summary="Refer to a processor by class name with the #class: prefix in Java, XML and YAML; see Property Binding for this and other prefixes",summary-hash=55d04f62]
-=== Referring to beans using #class syntax
+[[_referring_to_beans_using_class_syntax]]
+[summary="Use the class name with the prefix #class instead of a bean name; Java, XML and YAML",summary-hash=0122082f]
+== By class name
 
-In all the Camel DSL you can also refer to the processor by its class name using `#class:` as prefix as shown:
+Without a bean, give the class name with the prefix `#class:`. Camel creates one object for this step:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-from("activemq:myQueue")
-  .process("#class:com.acme.MyProcessor");
-----
-+
-However, in Java DSL you would often use the type safe way and create the Processor directly:
-+
-[source,java]
-----
-from("activemq:myQueue").process(new MyProcessor());
+from("direct:price")
+    .process("#class:com.acme.AddTax")
+    .to("direct:invoice");
 ----
 
 XML::
@@ -94,8 +96,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="activemq:myQueue"/>
-  <process ref="#class:com.acme.MyProcessor"/>
+    <from uri="direct:price"/>
+    <process ref="#class:com.acme.AddTax"/>
+    <to uri="direct:invoice"/>
 </route>
 ----
 
@@ -105,42 +108,69 @@ YAML::
 ----
 - route:
     from:
-      uri: activemq:myQueue
+      uri: direct:price
       steps:
         - process:
-            ref: "#class:com.acme.MyProcessor"
+            ref: "#class:com.acme.AddTax"
+        - to:
+            uri: direct:invoice
 ----
 ====
 
-NOTE: For more details about the `#class:` prefix (and others) then see xref:property-binding.adoc[Property Binding].
+xref:property-binding.adoc[Property Binding] explains this and other prefixes.
 
+[[_why_use_process_when_you_can_use_to_instead]]
+[summary="A lambda in the route for some lines of code; a class when it grows",summary-hash=8f64c822]
+== A lambda in Java
 
-[summary="An anonymous inner class Processor in Java for quick code; refactor it into a separate class when it grows or for reuse",summary-hash=de810329]
-== Why use process when you can use to instead?
+For some lines of code, use a lambda. When it grows, move it to a class, which you can test and use again:
 
-The process can be used in routes as an anonymous inner class such:
-
-._Java-only: using an anonymous inner class as a Processor_
 [source,java]
 ----
-    from("activemq:myQueue").process(new Processor() {
-        public void process(Exchange exchange) throws Exception {
-            String payload = exchange.getIn().getBody(String.class);
-            // do something with the payload and/or exchange here
-           exchange.getIn().setBody("Changed body");
-       }
-    }).to("activemq:myOtherQueue");
+from("direct:start")
+    .process(exchange -> {
+        String name = exchange.getMessage().getBody(String.class);
+        exchange.getMessage().setBody("Hello " + name);
+    })
+    .to("direct:next");
 ----
 
-This is usable for quickly whirling up some code. If the code in the
-inner class gets a bit more complicated it is of course advised to
-refactor it into a separate class. This approach is better if you do not want to use this processor again.
-From reusability perspective, it is not recommended to use this approach with anonymous inner classes.
+[summary="Table: read the body with a type, headers, properties, variables; stop the route; let the message fail",summary-hash=09e803c2]
+== What a processor can do
 
-[summary="Processor vs bean: whole Exchange vs bean binding, return value as body, testing; one shared instance, keep stateless, no ThreadLocal; bean scope",summary-hash=305ea9eb]
+[cols="2,3",options="header"]
+|===
+| Task | Code
+
+| Read the body, converted to a type
+| `exchange.getMessage().getBody(Order.class)`
+
+| Fail when the body is missing or has the wrong type
+| `exchange.getMessage().getMandatoryBody(Order.class)`
+
+| Set the body or a header
+| `exchange.getMessage().setBody(...)`, `setHeader(name, ...)`
+
+| Keep a value for a later step
+| `exchange.setVariable(name, ...)`, see xref:variables.adoc[Variables]
+
+| Let the message fail
+| Throw an exception. The xref:error-handler.adoc[error handler] takes it.
+
+| End the route here, without an error
+| `exchange.setRouteStop(true)`, like the xref:components:eips:stop-eip.adoc[Stop] EIP
+
+| Find a bean
+| `exchange.getContext().getRegistry().lookupByNameAndType(name, type)`
+|===
+
+NOTE: In older code you find `getIn()` and `getOut()`. Use `getMessage()`. `getOut()` is deprecated, and makes a new message without the headers.
+
+[summary="Table: a processor works with the exchange, a bean is a plain class whose parameters Camel fills in",summary-hash=254b44b2]
 == Processor or bean?
 
-Both a processor and a xref:components:eips:bean-eip.adoc[bean] run your own Java code in a route.
+Both run your own Java code in a route. Use a xref:components:eips:bean-eip.adoc[bean] for the logic of your application, and a processor when the
+code works with the exchange itself.
 
 [cols="1,2,2",options="header"]
 |===
@@ -163,18 +193,14 @@ Both a processor and a xref:components:eips:bean-eip.adoc[bean] run your own Jav
 | Plain Java code, without Camel
 |===
 
-A processor implements the Camel `Processor` API. It gets the whole `Exchange`: the message body and headers, the
-exchange properties, the variables, and any exception. Use a processor when the code works with the exchange itself.
+[summary="One processor object serves all messages at the same time: no fields and no ThreadLocal for the state of a message",summary-hash=4b09eded]
+== More than one message at the same time
 
-A bean is a plain Java object that does not need to know Camel. Camel chooses the method, binds its parameters from
-the message (see xref:bean-binding.adoc[Bean Binding]), and sets the return value as the new message body.
-You can test a bean as plain Java code, without Camel.
+There is one object of a processor or bean, and all messages use it, also at the same time. So:
 
-In both cases, by default all exchanges share one instance, also when they run at the same time.
-Keep processors and beans stateless, or make them thread-safe.
+* Do not keep the state of a message in a field. Put it in the message, in an exchange property, or in a xref:variables.adoc[variable].
+* Do not use a `ThreadLocal` either. The thread can change in the route, for example after a xref:components:eips:threads-eip.adoc[Threads] EIP, a `delay`, or an
+asynchronous component.
+* A field with something that all messages share, such as a client or a formatter, must be thread-safe.
 
-Keep the state of one message on the exchange, not in fields of the processor or bean: in the message body and
-headers, in exchange properties, or in xref:variables.adoc[variables]. Do not use a `ThreadLocal` either. The thread
-that routes an exchange can change at an asynchronous step, such as the xref:components:eips:threads-eip.adoc[Threads]
-EIP, a `delay`, or an asynchronous producer. To get one bean instance per exchange, see
-xref:components:eips:bean-eip.adoc#_bean_scope[Bean scope].
+To get a new bean object for each message, see xref:components:eips:bean-eip.adoc#_bean_scope[Bean scope].

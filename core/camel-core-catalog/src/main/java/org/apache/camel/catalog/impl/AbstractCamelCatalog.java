@@ -1922,9 +1922,25 @@ public abstract class AbstractCamelCatalog {
             }
             valid = true;
         } catch (Exception e) {
-            // ignore
+            // the runtime also takes a time pattern such as 30s for an int or long option (in milliseconds)
+            valid = javaType != null && validateTimePattern(value, javaType);
         }
         return valid;
+    }
+
+    private static boolean validateTimePattern(String value, String javaType) {
+        boolean isLong = "long".equals(javaType) || "java.lang.Long".equals(javaType);
+        boolean isInt = "int".equals(javaType) || "java.lang.Integer".equals(javaType);
+        if ((!isLong && !isInt) || value == null || value.isBlank()) {
+            return false;
+        }
+        try {
+            // same conversion as the runtime (PropertyConfigurerSupport)
+            long num = TimeUtils.toMilliSeconds(value);
+            return isLong || (num >= Integer.MIN_VALUE && num <= Integer.MAX_VALUE);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private static boolean validateDuration(String value) {

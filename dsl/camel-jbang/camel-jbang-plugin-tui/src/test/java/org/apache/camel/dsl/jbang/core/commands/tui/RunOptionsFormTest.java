@@ -51,6 +51,61 @@ class RunOptionsFormTest {
         return form;
     }
 
+    private static void toggleStub(RunOptionsForm form) {
+        // from the Name row
+        for (int i = 0; i < 11; i++) {
+            form.handleKeyEvent(key(KeyCode.DOWN));
+        }
+        form.handleKeyEvent(KeyEvent.ofChar(' '));
+    }
+
+    @Test
+    void stubsRunWithJBangAsTheOtherRuntimesHaveNone() {
+        // CAMEL-29094: with Camel Main, the default, the real systems were called
+        RunOptionsForm form = openForm();
+        assertThat(form.buildArgs()).contains("--runtime=camel-main").doesNotContain("--stub=remote");
+
+        toggleStub(form);
+        assertThat(form.buildArgs()).contains("--runtime=jbang", "--stub=remote");
+
+        // another runtime turns them off
+        for (int i = 0; i < 10; i++) {
+            form.handleKeyEvent(key(KeyCode.UP));
+        }
+        form.handleKeyEvent(key(KeyCode.RIGHT));
+        assertThat(form.buildArgs()).contains("--runtime=camel-main").doesNotContain("--stub=remote");
+
+        // a Maven project keeps its runtime
+        form = new RunOptionsForm();
+        form.open(null, null, false, false, 1);
+        toggleStub(form);
+        assertThat(form.buildArgs()).contains("--runtime=spring-boot").doesNotContain("--stub=remote");
+    }
+
+    @Test
+    void theStubsGiveTheAnswersOfARecording(@TempDir Path dir) throws Exception {
+        assertThat(RunOptionsForm.recordings(dir)).isEmpty();
+        for (String name : List.of("orders", "returns")) {
+            Files.createDirectories(dir.resolve("recordings/" + name));
+            Files.writeString(dir.resolve("recordings/" + name + "/001.calls.json"), "[]");
+        }
+        Files.createDirectories(dir.resolve("recordings/no-calls"));
+        String all = dir.resolve("recordings").toAbsolutePath().normalize().toString();
+        assertThat(RunOptionsForm.recordings(dir))
+                .containsExactly(all, all + dir.getFileSystem().getSeparator() + "orders",
+                        all + dir.getFileSystem().getSeparator() + "returns");
+
+        RunOptionsForm form = openForm();
+        form.setRecordings(RunOptionsForm.recordings(dir));
+        toggleStub(form);
+        assertThat(form.buildArgs()).contains("--stub=remote").noneMatch(a -> a.startsWith("--stub-answers"));
+        form.handleKeyEvent(key(KeyCode.RIGHT));
+        assertThat(form.buildArgs()).contains("--stub=remote", "--stub-answers=" + all);
+        form.handleKeyEvent(key(KeyCode.LEFT));
+        form.handleKeyEvent(key(KeyCode.LEFT));
+        assertThat(form.buildArgs()).contains("--stub-answers=" + RunOptionsForm.recordings(dir).get(2));
+    }
+
     @Test
     void jfrOffByDefaultOmitsFlag() {
         RunOptionsForm form = openForm();

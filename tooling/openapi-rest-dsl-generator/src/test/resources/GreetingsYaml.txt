@@ -7,7 +7,8 @@
       param:
       - name: "name"
         type: "path"
-      to: "direct:greeting-api"
+      to:
+        uri: "direct:greeting-api"
     post:
     - id: "post-greeting-api"
       path: "/greetings/{name}"
@@ -15,11 +16,13 @@
       param:
       - name: "name"
         type: "path"
-      to: "direct:post-greeting-api"
+      to:
+        uri: "direct:post-greeting-api"
     - id: "bye-api"
       path: "/bye/{name}"
       produces: "*/*"
       param:
       - name: "name"
         type: "path"
-      to: "direct:bye-api"
+      to:
+        uri: "direct:bye-api"

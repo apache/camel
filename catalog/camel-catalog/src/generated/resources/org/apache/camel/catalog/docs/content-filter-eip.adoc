@@ -1,27 +1,37 @@
 = Content Filter
 :tabs-sync-option:
 
-Camel supports the
-http://www.enterpriseintegrationpatterns.com/ContentFilter.html[Content
-Filter] from the
-xref:enterprise-integration-patterns.adoc[EIP patterns]
-using one of the following mechanisms in the routing logic to transform
-content from the inbound message.
+A message often has more data than the next system needs or may see. A content filter removes the rest. It is the https://www.enterpriseintegrationpatterns.com/patterns/messaging/ContentFilter.html[Content Filter] from the
+xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 image::eip/ContentFilter.gif["A content filter receives a message with three parts and sends on a message with only one of them"]
 
-* Using a xref:message-translator.adoc[Message Translator]
-* Invoking a xref:bean-eip.adoc[Bean] with the filtering programmed in Java
-* Using a xref:manual::processor.adoc[Processor] with the filtering programmed in Java
-* Using an xref:manual::expression.adoc[Expression]
+To drop whole messages, use xref:filter-eip.adoc[Filter] instead.
 
-[summary="setBody with an XPath expression selecting the foo/bar elements of an XML message, in Java, XML and YAML; XQuery also possible",summary-hash=326a3c90]
-== Message Content filtering using expression
+[summary="Table: jq for JSON, XPath or XSLT for XML, removeHeaders for headers, bean for objects",summary-hash=b7b6e666]
+== What to Use
 
-Some languages like xref:languages:xpath-language.adoc[XPath], and xref:languages:xquery-language.adoc[XQuery]
-can be used to transform and filter content from messages.
+[cols="2,3",options="header"]
+|===
+| To keep a part of | Use
 
-In the example we use xpath to filter a XML message to select all the `<foo><bar>` elements:
+| JSON
+| xref:languages:jq-language.adoc[jq], or xref:languages:jsonpath-language.adoc[JSONPath] for a single value
+
+| XML
+| xref:languages:xpath-language.adoc[XPath] for some elements, or xref:ROOT:xslt-component.adoc[XSLT] for a new document
+
+| Headers
+| xref:removeHeaders-eip.adoc[Remove Headers]
+
+| A Java object
+| A method of a xref:bean-eip.adoc[bean]
+|===
+
+[summary="transform with jq keeps id and city of a JSON customer; Java, XML and YAML",summary-hash=8bb62f0b]
+== Example with JSON
+
+The other system only needs the number and the city of a customer:
 
 [tabs]
 ====
@@ -29,9 +39,9 @@ Java::
 +
 [source,java]
 ----
-from("activemq:Input")
-  .setBody().xpath("//foo/bar")
-  .to("activemq:Output");
+from("direct:customer")
+    .transform().jq("{id: .id, city: .address.city}")
+    .to("direct:statistics");
 ----
 
 XML::
@@ -39,11 +49,11 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="activemq:Input"/>
-  <setBody>
-    <xpath>//foo/bar</xpath>
-  </setBody>
-  <to uri="activemq:Output"/>
+  <from uri="direct:customer"/>
+  <transform>
+    <jq>{id: .id, city: .address.city}</jq>
+  </transform>
+  <to uri="direct:statistics"/>
 </route>
 ----
 
@@ -53,68 +63,112 @@ YAML::
 ----
 - route:
     from:
-      uri: activemq:Input
+      uri: direct:customer
       steps:
-        - setBody:
+        - transform:
             expression:
-              xpath:
-                expression: //foo/bar
+              jq:
+                expression: "{id: .id, city: .address.city}"
         - to:
-            uri: activemq:Output
+            uri: direct:statistics
 ----
 ====
 
-[summary="Filter the body in an inline Java Processor, or in a @BindToRegistry Processor class referenced by id with process ref in Java, XML and YAML",summary-hash=207b1117]
-== Message Content filtering using a Processor
+[source,json]
+----
+{
+  "id": 7,
+  "name": "Ann",
+  "email": "ann@acme.com",
+  "address": {"street": "Main St", "city": "Oslo"}
+}
+----
 
-In this example, we add our own xref:manual::processor.adoc[Processor] using
-explicit Java to filter the message:
+is then:
 
-._Java-only: using an inline Processor to filter the message_
+[source,json]
+----
+{"id": 7, "city": "Oslo"}
+----
+
+The `transform` changes the message for all steps after it. To keep the complete one for later, put it into a xref:manual::variables.adoc[variable] first, or send a copy to another route with xref:wireTap-eip.adoc[Wire Tap].
+
+[summary="setBody with XPath selects the item elements of an order; the result is a node list; Java, XML and YAML",summary-hash=ef43b922]
+== [[_message_content_filtering_using_expression]]Example with XML
+
+This keeps only the address of an order:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("direct:start")
-    .process(new Processor() {
-        public void process(Exchange exchange) {
-            String body = exchange.getMessage().getBody(String.class);
-            // do something with the body
-            // and replace it back
-            exchange.getMessage().setBody(body);
-        }
-    })
-    .to("mock:result");
+from("direct:order")
+    .transform().xpath("/order/address")
+    .convertBodyTo(String.class)
+    .to("direct:shipping");
 ----
 
-In the Java code above we used an inlined `Processor` which is harder to do with XML or YAML DSL.
-A good practice is to use a class for your custom `Processor` which can then be referenced in the DSL:
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:order"/>
+  <transform>
+    <xpath>/order/address</xpath>
+  </transform>
+  <convertBodyTo type="String"/>
+  <to uri="direct:shipping"/>
+</route>
+----
 
-._Java-only: custom Processor class registered in the Registry_
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - transform:
+            expression:
+              xpath:
+                expression: /order/address
+        - convertBodyTo:
+            type: String
+        - to:
+            uri: direct:shipping
+----
+====
+
+[summary="A bean method gets the object and returns a smaller one; Java, XML and YAML",summary-hash=19604a0b]
+== [[_message_content_filtering_using_a_processor]][[_message_content_filtering_using_a_bean_eip]]Example with Java
+
+A method gets the complete object, and returns the smaller one:
+
+._Java-only: a bean that makes a smaller object_
 [source,java]
 ----
-@BindToRegistry("myProcessor")
-public class MyProcessor implements Processor {
+@BindToRegistry("customerFilter")
+public class CustomerFilter {
 
-    @Override
-    public void process(Exchange exchange) {
-        String body = exchange.getMessage().getBody(String.class);
-        // do something with the body
-        // and replace it back
-        exchange.getMessage().setBody(body);
+    public CustomerCity onlyCity(Customer customer) {
+        return new CustomerCity(customer.id(), customer.address().city());
     }
 }
 ----
 
-Then you can refer to this processor by its id.
-
 [tabs]
 ====
 Java::
 +
 [source,java]
 ----
-from("direct:start")
-    .process("myProcessor")
-    .to("mock:result");
+from("direct:customer")
+    .bean("customerFilter", "onlyCity")
+    .to("direct:statistics");
 ----
 
 XML::
@@ -122,9 +176,9 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:start"/>
-    <process ref="myProcessor"/>
-    <to uri="mock:result"/>
+  <from uri="direct:customer"/>
+  <bean ref="customerFilter" method="onlyCity"/>
+  <to uri="direct:statistics"/>
 </route>
 ----
 
@@ -134,56 +188,12 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:start
-      steps:
-        - process:
-            ref: myProcessor
-        - to:
-            uri: mock:result
-----
-====
-
-
-[summary="Bean EIP calling the doFilter method of a bean as content filter, in Java, XML and YAML",summary-hash=9d8d94ca]
-== Message Content filtering using a Bean EIP
-
-We can use xref:bean-eip.adoc[Bean EIP] to use any Java
-method on any bean to act as a content filter:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("activemq:Input")
-    .bean("myBeanName", "doFilter")
-    .to("activemq:Output");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="activemq:Input"/>
-    <bean ref="myBeanName" method="doFilter"/>
-    <to uri="activemq:Output"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: activemq:Input
+      uri: direct:customer
       steps:
         - bean:
-            ref: myBeanName
-            method: doFilter
+            ref: customerFilter
+            method: onlyCity
         - to:
-            uri: activemq:Output
+            uri: direct:statistics
 ----
 ====

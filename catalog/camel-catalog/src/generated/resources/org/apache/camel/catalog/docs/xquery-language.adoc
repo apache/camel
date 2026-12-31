@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: xml,transformation
 
-*Since Camel {since}*
-
 Camel supports http://www.w3.org/TR/xquery/[XQuery] to allow an
 xref:manual::expression.adoc[Expression] or xref:manual::predicate.adoc[Predicate] to be
 used in the xref:manual::dsl.adoc[DSL].
@@ -17,6 +15,8 @@ used in the xref:manual::dsl.adoc[DSL].
 For example, you could use XQuery to create a
 predicate in a xref:eips:filter-eip.adoc[Message Filter]
 or as an expression for a xref:eips:recipientList-eip.adoc[Recipient List].
+
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the XQuery language",summary-hash=2817f056]
 == XQuery Language options
@@ -157,7 +157,7 @@ YAML::
 ----
 ====
 
-[summary="Namespaces builder in Java, xmlns prefix on routes or the Spring beans root tag in XML, namespace list in YAML; namespaceMappings in one string",summary-hash=693f1fa7]
+[summary="Namespaces builder in Java, xmlns prefix on the root tag or the route in XML, namespace list in YAML; namespaceMappings in one string",summary-hash=99c6936a]
 === Using namespaces
 
 An XQuery expression that uses a namespace prefix needs the namespace declared. In Java DSL use
@@ -232,31 +232,20 @@ Namespaces ns = new Namespaces("c", "http://acme.com/cheese")
 ----
 
 When using namespaces in XML DSL then it is different, as you set up the namespaces
-in the XML root tag (or one of the `camelContext`, `routes`, `route` tags).
+in the XML root tag (`camel` or `routes`), or in the `route` tag.
 
-In the XML example below we use Spring XML where the namespace is declared in the root tag `beans`,
-in the line with `xmlns:foo="http://example.com/person"`:
+In the XML example below, the namespace is declared with `xmlns:foo="http://example.com/person"`:
 
-._XML-only:_
+._XML-only: a namespace_
 [source,xml]
 ----
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xmlns:foo="http://example.com/person"
-       xsi:schemaLocation="
-       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
-
-  <camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-    <route>
-      <from uri="activemq:MyQueue"/>
-      <filter>
-        <xquery>/foo:person[@name='James']</xquery>
-        <to uri="mqseries:SomeOtherQueue"/>
-      </filter>
-    </route>
-  </camelContext>
-</beans>
+<route xmlns:foo="http://example.com/person">
+  <from uri="activemq:MyQueue"/>
+  <filter>
+    <xquery>/foo:person[@name='James']</xquery>
+    <to uri="mqseries:SomeOtherQueue"/>
+  </filter>
+</route>
 ----
 
 This namespace uses `foo` as prefix, so the `<xquery>` expression uses `foo:` to use this namespace.
@@ -265,7 +254,7 @@ Several namespaces can also be given inline in one string, with the `namespaceMa
 `namespaceMappings: "c=http://acme.com/cheese,w=http://acme.com/wine"`. See the
 xref:xpath-language.adoc#_several_namespaces_in_one_string[XPath] language for the syntax.
 
-[summary="Register a Namespaces bean with namespaces[prefix] properties and refer to it with namespacesRef in Java, XML and YAML; inline namespaces win",summary-hash=8b2f0ec9]
+[summary="Register a Namespaces bean with namespaces[prefix] properties and refer to it with namespacesRef in Java, XML and YAML; inline namespaces win",summary-hash=926dcd63]
 === Sharing namespaces via a registry bean
 
 Declaring the prefixes on the XML root tag only works when the route itself is written in XML.
@@ -332,7 +321,8 @@ YAML::
                 expression: "/c:person[@name='James']"
                 namespacesRef: "myNamespaces"
             steps:
-              - to: "mock:result"
+              - to:
+                  uri: "mock:result"
 ----
 ====
 
@@ -499,21 +489,3 @@ returning XML. For help learning XQuery, try these tutorials
 
 * Mike Kay's http://www.stylusstudio.com/xquery_primer.html[XQuery Primer]
 * The W3Schools http://www.w3schools.com/xml/xquery_intro.asp[XQuery Tutorial]
-
-[summary="Maven dependency on camel-saxon, which implements the XQuery language",summary-hash=f2befd89]
-== Dependencies
-
-To use XQuery in your Camel routes, you need to add the dependency on
-*camel-saxon*, which implements the XQuery language.
-
-If you use Maven you could add the following to your `pom.xml`,
-substituting the version number for the latest & greatest release.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-saxon</artifactId>
-  <version>x.x.x</version>
-</dependency>
-----

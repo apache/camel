@@ -13,7 +13,7 @@ The Dead Letter Channel is an xref:manual::error-handler.adoc[Error Handler]
 that implements the principles from the Dead Letter Channel EIP.
 From the illustration above, we can see the pattern is that if a message cannot be processed or fails during sending, it should be moved to a dead letter queue.
 The dead letter queue is based on a Camel
-xref:message-endpoint.adoc[Endpoint], allowing you to use any of the many Camel components, such as a file system, database, or a log.
+xref:messaging-concepts.adoc#_message_endpoint[Endpoint], allowing you to use any of the many Camel components, such as a file system, database, or a log.
 
 The Dead Letter Channel is similar to the default error handler, but with the following differences:
 
@@ -22,11 +22,10 @@ The Dead Letter Channel is similar to the default error handler, but with the fo
 - The dead letter channel is by default configured to not log any activity when it handles exceptions.
 - The dead letter channel supports using the original input message when a message is moved to the dead letter queue.
 
-[summary="deadLetterChannel with a dead letter uri such as log:dead?level=ERROR; Java, YAML, XML type=DeadLetterChannel with errorHandlerRef",summary-hash=0b8304b9]
+[summary="deadLetterChannel with a dead letter uri such as log:dead?level=ERROR; Java, XML with a routeConfiguration, YAML; which routes it applies to",summary-hash=63b2e745]
 == Using Dead Letter Error Handler
 
 When using the dead letter channel error handler, you must configure the dead letter queue as an endpoint, so the handler knows where to move the failed messages.
-This is done a bit differently in the Java DSL and Spring XML DSL.
 
 For example, here’s how to log the message at `ERROR` level:
 
@@ -39,12 +38,15 @@ Java::
 errorHandler(deadLetterChannel("log:dead?level=ERROR"));
 ----
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-<errorHandler id="myErrorHandler" type="DeadLetterChannel"
-              deadLetterUri="log:dead?level=ERROR"/>
+<routeConfiguration>
+  <errorHandler>
+    <deadLetterChannel deadLetterUri="log:dead?level=ERROR"/>
+  </errorHandler>
+</routeConfiguration>
 ----
 
 YAML::
@@ -58,9 +60,13 @@ YAML::
 
 ====
 
-Pay attention to Spring XML DSL. The type attribute is used to declare which error handler to use, here its `DeadLetterChannel`.
-And in XML the `<errorHandler>` must be configured with an id.
-The id must then be enabled on either the `<camelContext>` (global scope), or per route that should use this error handler.
+Which routes use the error handler depends on the DSL:
+
+* In Java and YAML, the routes in the same `RouteBuilder` class or YAML file.
+* In XML, the error handler is inside a `<routeConfiguration>`. Without an id, this is used by all routes of the
+application, also in other files, that do not choose a route configuration of their own.
+
+An error handler of a route itself is used by that route only.
 
 The following listing shows the error handler together with a route:
 
@@ -77,19 +83,23 @@ from("direct:newOrder")
     .bean("orderService", "store");
 ----
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-<camelContext errorHandlerRef="myErrorHandler">
-  <errorHandler id="myErrorHandler" type="DeadLetterChannel"
-                deadLetterUri="log:dead?level=ERROR"/>
+<camel>
+  <routeConfiguration>
+    <errorHandler>
+      <deadLetterChannel deadLetterUri="log:dead?level=ERROR"/>
+    </errorHandler>
+  </routeConfiguration>
+
   <route>
     <from uri="direct:newOrder"/>
     <bean ref="orderService" method="validate"/>
     <bean ref="orderService" method="store"/>
   </route>
-</camelContext>
+</camel>
 ----
 
 YAML::
@@ -112,13 +122,8 @@ YAML::
 ----
 ====
 
-Notice how in Spring XML we have enabled the error handler on the `<camelContext>` via `errorHandlerRef`
-which means this error handler is used globally. You can override this per route, and have
-individual routes used another error handler.
-In Java and YAML, the error handler applies to the routes in the same `RouteBuilder` class or YAML file.
-
-TIP: To use the same error handler for several routes in any DSL, put it in a
-xref:manual::route-configuration.adoc[Route Configuration].
+TIP: To use the same error handler in several files, give the xref:manual::route-configuration.adoc[Route Configuration]
+an id, and refer to it from the routes.
 
 [summary="The dead letter uri is created once; no Simple per message; use direct:dlq as dead letter queue and toD with a header",summary-hash=17483980]
 === Choosing the dead letter queue per message
@@ -214,7 +219,7 @@ This ensures that the Dead LetterChannel will always succeed.
 
 If you do not want this behaviour you can configure `deadLetterHandleNewException` to false, which then causes the dead letter channel to fail and propagate back the new Exception, which causes Camel to fail processing the message.
 
-[summary="After exhausted redeliveries the exception moves to Exchange.EXCEPTION_CAUGHT; maximumRedeliveries and redeliveryDelay example in Java, XML, YAML",summary-hash=96e2060a]
+[summary="After exhausted redeliveries the exception moves to Exchange.EXCEPTION_CAUGHT; maximumRedeliveries and redeliveryDelay example in Java, XML, YAML",summary-hash=8f8cf8dc]
 === What happens when an Exchange is moved to the dead letter queue?
 
 When all attempts of redelivery have failed, the
@@ -233,14 +238,17 @@ errorHandler(deadLetterChannel("jms:queue:dead")
     .maximumRedeliveries(3).redeliveryDelay(5000));
 ----
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-<errorHandler id="myErrorHandler" type="DeadLetterChannel"
-              deadLetterUri="jms:queue:dead">
-  <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="5000"/>
-</errorHandler>
+<routeConfiguration>
+  <errorHandler>
+    <deadLetterChannel deadLetterUri="jms:queue:dead">
+      <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="5000"/>
+    </deadLetterChannel>
+  </errorHandler>
+</routeConfiguration>
 ----
 
 YAML::
@@ -270,7 +278,7 @@ Use `handled(true)` on the `onException`, otherwise the exchange fails after its
 An `onException` without steps, for example one that only sets redelivery options, still sends the message to the
 dead letter endpoint.
 
-[summary="useOriginalMessage sends the original input, not the modified message, to the dead letter queue; useOriginalBody keeps the headers; Java, XML, YAML",summary-hash=f1ddec24]
+[summary="useOriginalMessage sends the original input, not the modified message, to the dead letter queue; useOriginalBody keeps the headers; Java, XML, YAML",summary-hash=cdba4006]
 === Moving the original message to the dead letter queue
 
 The option `useOriginalMessage` is used for routing the original input message instead of the current message that potentially is modified during routing.
@@ -346,16 +354,17 @@ errorHandler(deadLetterChannel("jms:queue:dead")
    .useOriginalMessage().maximumRedeliveries(5).redeliveryDelay(5000));
 ----
 
-Spring XML::
-+
-And in XML, you set `useOriginalMessage=true` on the `<errorHandler>` as shown:
+XML::
 +
 [source,xml]
 ----
-<errorHandler id="myErrorHandler" type="DeadLetterChannel" useOriginalMessage="true"
-              deadLetterUri="jms:queue:dead">
-  <redeliveryPolicy maximumRedeliveries="5" redeliveryDelay="5000"/>
-</errorHandler>
+<routeConfiguration>
+  <errorHandler>
+    <deadLetterChannel deadLetterUri="jms:queue:dead" useOriginalMessage="true">
+      <redeliveryPolicy maximumRedeliveries="5" redeliveryDelay="5000"/>
+    </deadLetterChannel>
+  </errorHandler>
+</routeConfiguration>
 ----
 
 YAML::
@@ -391,7 +400,7 @@ body object in place, for example by calling a setter on a POJO or adding to a `
 the change too. Set a new body instead of changing it in place, or keep a copy of it in an exchange property.
 
 
-[summary="onRedelivery processor runs before each redelivery attempt to alter the message; onRedeliveryRef in XML and YAML; onRedeliver on onException",summary-hash=3c49755b]
+[summary="onRedelivery processor runs before each redelivery attempt to alter the message; onRedeliveryRef in XML and YAML; onRedeliver on onException",summary-hash=f7542809]
 === Calling a processor before redelivery using OnRedelivery
 
 When the Dead Letter Channel is doing redelivery, it's possible to configure a xref:manual::processor.adoc[Processor]
@@ -412,18 +421,23 @@ errorHandler(deadLetterChannel("jms:queue:dead")
   .onRedelivery(new MyRedeliveryProcessor()));
 ----
 
-Spring XML::
+XML::
 +
-And in XML DSL, you specify a bean id via `onRedeliveryRef` on the `<errorHandler>` as shown:
+In XML, you specify a bean id via `onRedeliveryRef`:
 +
 [source,xml]
 ----
-<bean id="myRedeliveryProcessor" class="com.foo.MyRedeliveryProcessor"/>
+<camel>
+  <bean name="myRedeliveryProcessor" type="com.foo.MyRedeliveryProcessor"/>
 
-<errorHandler id="myErrorHandler" type="DeadLetterChannel" onRedeliveryRef="myRedeliveryProcessor"
-              deadLetterUri="jms:queue:dead">
-  <redeliveryPolicy maximumRedeliveries="3"/>
-</errorHandler>
+  <routeConfiguration>
+    <errorHandler>
+      <deadLetterChannel deadLetterUri="jms:queue:dead" onRedeliveryRef="myRedeliveryProcessor">
+        <redeliveryPolicy maximumRedeliveries="3"/>
+      </deadLetterChannel>
+    </errorHandler>
+  </routeConfiguration>
+</camel>
 ----
 
 YAML::
@@ -442,10 +456,10 @@ YAML::
 
 TIP: Camel also supports xref:manual::exception-clause.adoc[onException] to use `onRedeliver`.
 This means you can do special on redelivery for different exceptions, as opposed to `onRedelivery` set on
-Dead Letter Channel (or xref:manual::defaulterrorhandler.adoc[Default Error Handler]) can be viewed as global scoped.
+Dead Letter Channel (or xref:manual::error-handler.adoc#_defaulterrorhandler[Default Error Handler]) can be viewed as global scoped.
 
 
-[summary="onPrepareFailure processor prepares the exchange, e.g. a FailedBecause header; onPrepareFailureRef; if it throws, deadLetterHandleNewException",summary-hash=ddb9d692]
+[summary="onPrepareFailure processor prepares the exchange, e.g. a FailedBecause header; onPrepareFailureRef; if it throws, deadLetterHandleNewException",summary-hash=d07a09d0]
 === Calling a processor before sending a message to the dead letter queue using OnPrepareFailure
 
 Before the exchange is sent to the dead letter queue, you can use `onPrepareFailure` to allow a custom `Processor` to prepare the exchange, such as adding information why the Exchange failed.
@@ -476,15 +490,21 @@ Java::
 errorHandler(deadLetterChannel("jms:dead").onPrepareFailure(new MyPrepareProcessor()));
 ----
 
-Spring XML::
+XML::
 +
-Configuring this from Spring XML is done with the `onPrepareFailureRef` to refer to the processor as a `<bean>` as shown:
+In XML, `onPrepareFailureRef` refers to the processor, which is a `<bean>`:
 +
 [source,xml]
 ----
-<bean id="myPrepare" class="com.foo.MyPrepareProcessor"/>
+<camel>
+  <bean name="myPrepare" type="com.foo.MyPrepareProcessor"/>
 
-<errorHandler id="dlc" type="DeadLetterChannel" deadLetterUri="jms:dead" onPrepareFailureRef="myPrepare"/>
+  <routeConfiguration>
+    <errorHandler>
+      <deadLetterChannel deadLetterUri="jms:dead" onPrepareFailureRef="myPrepare"/>
+    </errorHandler>
+  </routeConfiguration>
+</camel>
 ----
 
 YAML::
@@ -508,7 +528,7 @@ Exchange completes without an exception.
 * `deadLetterHandleNewException=false`: the Exchange fails with the new exception, which has the original caught
 exception attached as a suppressed exception.
 
-[summary="onExceptionOccurred processor runs right after the exception, before redelivery or dead letter, e.g. logging; onExceptionOccurredRef",summary-hash=70baa473]
+[summary="onExceptionOccurred processor runs right after the exception, before redelivery or dead letter, e.g. logging; onExceptionOccurredRef",summary-hash=1b32a34e]
 === Calling a processor when an exception occurred
 
 With the `onExceptionOccurred` you can call a custom processor right after an exception was thrown,
@@ -542,15 +562,21 @@ Java::
 errorHandler(deadLetterChannel("jms:dead").onExceptionOccurred(new OnErrorLogger()));
 ----
 
-Spring XML::
+XML::
 +
-Configuring this from Spring XML is done with the `onExceptionOccurredRef` to refer to the processor as a `<bean>` as shown:
+In XML, `onExceptionOccurredRef` refers to the processor, which is a `<bean>`:
 +
 [source,xml]
 ----
-<bean id="myErrorLogger" class="com.foo.OnErrorLogger"/>
+<camel>
+  <bean name="myErrorLogger" type="com.foo.OnErrorLogger"/>
 
-<errorHandler id="dlc" type="DeadLetterChannel" deadLetterUri="jms:dead" onExceptionOccurredRef="myErrorLogger"/>
+  <routeConfiguration>
+    <errorHandler>
+      <deadLetterChannel deadLetterUri="jms:dead" onExceptionOccurredRef="myErrorLogger"/>
+    </errorHandler>
+  </routeConfiguration>
+</camel>
 ----
 
 YAML::

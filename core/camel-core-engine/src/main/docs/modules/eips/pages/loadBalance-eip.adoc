@@ -6,21 +6,109 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The Load Balancer Pattern allows you to delegate to one of a number of endpoints using a variety of different load balancing policies.
+The Load Balance EIP has a list of endpoints, and sends each message to one of them. A policy says which one.
 
-[summary="Table of load balancer policies: custom, failover, round robin, random, sticky (correlation expression), topic (send to all) and weighted",summary-hash=e719c660]
+[summary="loadBalance with roundRobin over two HTTP services, in Java, XML and YAML",summary-hash=65de9629]
+== Example
+
+The messages go to the two services in turn:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .loadBalance().roundRobin()
+        .to("http:service1")
+        .to("http:service2")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <loadBalance>
+        <roundRobinLoadBalancer/>
+        <to uri="http:service1"/>
+        <to uri="http:service2"/>
+    </loadBalance>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - loadBalance:
+            roundRobinLoadBalancer: {}
+            steps:
+              - to:
+                  uri: http:service1
+              - to:
+                  uri: http:service2
+----
+====
+
+[summary="Table of the policies: failover, round robin, random, sticky, weighted, topic and custom; which endpoint gets the message, and what happens when it fails",summary-hash=1467367b]
 == Built-in load balancing policies
 
-Camel provides the following policies out-of-the-box:
+[cols="2,3,3",options="header"]
+|===
+| Policy | Which endpoint gets the message | When that endpoint fails
 
-[width="100%",cols="3,6",options="header"]
-|=======================================================================
-| Policy | Description
-| xref:customLoadBalancer-eip.adoc[Custom Load Balancer] | To use a custom load balancer implementation.
-| xref:failoverLoadBalancer-eip.adoc[Fail-over Load Balancer] | In case of failures, the exchange will be tried on the next endpoint.
-| xref:roundRobinLoadBalancer-eip.adoc[Round Robin Load Balancer] | The destination endpoints are selected in a round-robin fashion. This is a well-known and classic policy, which spreads the load evenly.
-| xref:randomLoadBalancer-eip.adoc[Random Load Balancer] |  The destination endpoints are selected randomly.
-| xref:stickyLoadBalancer-eip.adoc[Sticky Load Balancer] | Sticky load balancing using an xref:manual::expression.adoc[Expression] to calculate a correlation key to perform the sticky load balancing.
-| xref:topicLoadBalancer-eip.adoc[Topic Load Balancer] | Topic which sends to all destinations.
-| xref:weightedLoadBalancer-eip.adoc[Weighted Loader Balancer] | Use a weighted load distribution ratio for each server with respect to others.
-|=======================================================================
+| xref:failoverLoadBalancer-eip.adoc[Failover]
+| The first one. With `roundRobin` or `sticky`, it starts at another one.
+| The message goes to the next endpoint
+
+| xref:roundRobinLoadBalancer-eip.adoc[Round Robin]
+| Each one in turn
+| The exchange fails
+
+| xref:randomLoadBalancer-eip.adoc[Random]
+| A random one
+| The exchange fails
+
+| xref:weightedLoadBalancer-eip.adoc[Weighted]
+| More messages for the endpoints with a higher number
+| The exchange fails
+
+| xref:stickyLoadBalancer-eip.adoc[Sticky]
+| The same one for all messages with the same key, such as a customer id
+| The exchange fails
+
+| xref:topicLoadBalancer-eip.adoc[Topic]
+| All of them, one after the other
+| The exchange fails, and the endpoints after it do not get the message
+
+| xref:customLoadBalancer-eip.adoc[Custom]
+| Your own code decides
+| Your own code decides
+|===
+
+[summary="Only failover tries another endpoint; round robin, random, weighted and sticky do not know that an endpoint is down; redelivery goes to the same endpoint",summary-hash=c83ff4a2]
+== When an Endpoint Is Down
+
+Only Failover tries another endpoint. The other policies do not know that an endpoint is down, and send it messages as
+before: with two endpoints and Round Robin, every second message fails.
+
+xref:manual::error-handler.adoc[Redelivery] does not change this. The error handler tries the same endpoint again, not the
+next one.
+
+To spread the messages, and also skip an endpoint that fails, use
+xref:failoverLoadBalancer-eip.adoc#_using_round_robin_mode[Failover with `roundRobin`].
+
+[summary="Links to Multicast, Recipient List, Circuit Breaker and Service Call alternatives",summary-hash=55acf4e0]
+== See Also
+
+* xref:multicast-eip.adoc[Multicast], to send a message to several endpoints and collect the replies
+* xref:recipientList-eip.adoc[Recipient List], when the message says which endpoints get it
+* xref:circuitBreaker-eip.adoc[Circuit Breaker], to stop calling a service that is down

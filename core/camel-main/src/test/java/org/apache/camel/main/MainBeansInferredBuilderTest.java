@@ -16,6 +16,7 @@
  */
 package org.apache.camel.main;
 
+import java.net.http.HttpClient;
 import java.time.Duration;
 
 import org.apache.camel.CamelContext;
@@ -50,6 +51,22 @@ public class MainBeansInferredBuilderTest {
         assertEquals("qwen2.5", model.modelName);
         assertEquals(Duration.ofMinutes(2), model.timeout);
         assertEquals("support", model.label);
+
+        main.stop();
+    }
+
+    @Test
+    public void testBuilderWithHiddenImplementation() {
+        // the class of this builder is internal in the JDK, so its methods are called via the public interface
+        Main main = new Main();
+        main.addProperty("camel.beans.http", "#class:java.net.http.HttpClient");
+        main.addProperty("camel.beans.http.connectTimeout", "5s");
+        main.addProperty("camel.beans.http.followRedirects", "NORMAL");
+        main.start();
+
+        HttpClient client = assertInstanceOf(HttpClient.class, main.getCamelContext().getRegistry().lookupByName("http"));
+        assertEquals(Duration.ofSeconds(5), client.connectTimeout().orElseThrow());
+        assertEquals(HttpClient.Redirect.NORMAL, client.followRedirects());
 
         main.stop();
     }

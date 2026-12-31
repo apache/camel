@@ -6,4 +6,5 @@
       param:
       - name: "body"
         type: "body"
-      to: "direct:rest1"
+      to:
+        uri: "direct:rest1"

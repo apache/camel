@@ -6,36 +6,15 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-How can you sort the content of the message?
+The Sort EIP sorts a list, such as the lines of a file, or the objects in the message body.
+It is a xref:message-translator.adoc[Message Translator]: the message goes in, and comes out with the sorted list
+as the body, a `java.util.List`.
 
-image::eip/MessageTranslator.gif["A translator receives an incoming message and sends on the same data in another format"]
+[[_using_sort_eip]]
+[summary="Sort the lines of a file with tokenize; the body is a List afterwards; Java, XML and YAML",summary-hash=db9b5e16]
+== Example
 
-Use a special filter, a xref:message-translator.adoc[Message Translator], between other filters to sort the content of the message.
-
-[summary="The table of options of the Sort EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="Default Comparator for numbers or the String form, a custom Comparator, or an expression whose result converts to a java.util.List",summary-hash=2bb7cf0e]
-== How sorting works
-
-Sort will by default sort the message body using a default `Comparator` that handles numeric values
-or uses the `String` representation.
-
-You can also configure a custom `Comparator` to control the sorting.
-
-An xref:manual::expression.adoc[Expression] can also be used, which performs the sorting, and returns the sorted message body.
-The value returned from the `Expression` must be convertible to `java.util.List` as this is required by the JDK sort operation.
-
-[summary="Sort file lines with tokenize, a comparator bean by name, the class: syntax, or a Comparator object in Java; Java, XML, YAML",summary-hash=755d5f47]
-=== Using Sort EIP
-
-Imagine you consume text files and before processing each file, you want to be sure the content is sorted.
-
-In the route below, it will read the file content and tokenize by line breaks so each line can be sorted.
+This route reads text files, and sorts the lines of each file:
 
 [tabs]
 ====
@@ -46,7 +25,7 @@ Java::
 ----
 from("file:inbox")
     .sort(body().tokenize("\n"))
-    .to("bean:MyServiceBean.processLine");
+    .to("bean:myService?method=processLines");
 ----
 
 XML::
@@ -58,7 +37,7 @@ XML::
   <sort>
     <tokenize token="\n"/>
   </sort>
-  <to uri="bean:myServiceBean.processLine"/>
+  <to uri="bean:myService?method=processLines"/>
 </route>
 ----
 
@@ -75,11 +54,105 @@ YAML::
               tokenize:
                 token: "\n"
         - to:
-            uri: bean:myServiceBean.processLine
+            uri: bean:myService
+            parameters:
+              method: processLines
 ----
 ====
 
-You can control how to sort using a custom `java.util.Comparator`:
+The xref:manual::expression.adoc[expression] says what to sort. Here, `tokenize` splits the text of the file at every line
+break. The bean gets one message for the file, with all the sorted lines in a list.
+
+* When the body is a list already, leave the expression out in XML and YAML, or use `sort(body())` in Java.
+* To go on with one message for each line, add a xref:split-eip.adoc[Split] after the Sort.
+* The whole list is in memory, so Sort is not for very big files.
+
+[[_how_sorting_works]]
+[summary="Natural order by default, text in the order of the characters; lines with numbers sort as text, 10 before 9; other objects need a Comparator",summary-hash=a8a771ef]
+== What Is the Order?
+
+[cols="2,3",options="header"]
+|===
+| The list has | Order
+
+| Numbers
+| `9`, `10`, `100`
+
+| Text, also the lines of a file
+| In the order of the characters: `10`, `100`, `9`, `A`, `B`, `a`. So numbers in text do not sort as numbers, and `B` comes
+before `a`.
+
+| Objects that implement `Comparable`, such as dates
+| Their natural order
+
+| Other objects
+| No useful order. Use a comparator.
+|===
+
+[summary="A java.util.Comparator as a bean, as #class, or in Java directly; an example that sorts the lines of a file as numbers",summary-hash=2fd89aa3]
+== Using a Comparator
+
+For any other order, use your own `java.util.Comparator`. This one sorts text as numbers:
+
+._Java-only: a comparator_
+[source,java]
+----
+public class NumberComparator implements Comparator<String> {
+
+    @Override
+    public int compare(String a, String b) {
+        return Integer.compare(Integer.parseInt(a), Integer.parseInt(b));
+    }
+}
+----
+
+Refer to the class with `#class:`, and Camel creates the comparator:
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+from("file:inbox")
+    .sort().tokenize("\n").comparator("#class:com.acme.NumberComparator")
+    .to("bean:myService?method=processLines");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox"/>
+  <sort comparator="#class:com.acme.NumberComparator">
+    <tokenize token="\n"/>
+  </sort>
+  <to uri="bean:myService?method=processLines"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - sort:
+            comparator: "#class:com.acme.NumberComparator"
+            expression:
+              tokenize:
+                token: "\n"
+        - bean:
+            ref: myService
+            method: processLines
+----
+====
+
+Or refer to a bean in the xref:manual::registry.adoc[Registry] by its name, here `myComparator`:
 
 [tabs]
 ====
@@ -90,7 +163,7 @@ Java::
 ----
 from("file:inbox")
     .sort().tokenize("\n").comparator("myComparator")
-    .to("bean:MyServiceBean.processLine");
+    .to("bean:myService?method=processLines");
 ----
 
 XML::
@@ -102,7 +175,7 @@ XML::
     <sort comparator="myComparator">
         <tokenize token="\n"/>
     </sort>
-    <to uri="bean:MyServiceBean.processLine"/>
+    <to uri="bean:myService?method=processLines"/>
 </route>
 ----
 
@@ -120,61 +193,17 @@ YAML::
               tokenize:
                 token: "\n"
         - to:
-            uri: bean:MyServiceBean.processLine
+            uri: bean:myService
+            parameters:
+              method: processLines
 ----
 ====
 
-TIP: You can also refer to the custom comparator using `#class:` syntax as shown below:
+In Java, you can also use the comparator itself: `.sort(body(), new NumberComparator())`.
 
-[tabs]
-====
+[summary="The table of options of the Sort EIP",summary-hash=a2c40cd3]
+== Options
 
-Java::
-+
-[source,java]
-----
-from("file:inbox")
-    .sort().tokenize("\n").comparator("#class:com.mycompany.MyReverseComparator")
-    .to("bean:MyServiceBean.processLine");
-----
-+
-In Java DSL you can also provide the custom `Comparator` directly as the object as follows:
-+
-[source,java]
-----
-from("file:inbox")
-    .sort().body().comparator(new MyReverseComparator())
-    .to("bean:MyServiceBean.processLine");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="file:inbox"/>
-  <sort comparator="#class:com.mycompany.MyReverseComparator">
-    <tokenize token="\n"/>
-  </sort>
-  <bean ref="MyServiceBean" method="processLine"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:inbox
-      steps:
-        - sort:
-            comparator: "#class:com.mycompany.MyReverseComparator"
-            expression:
-              tokenize:
-                token: "\n"
-        - bean:
-            ref: MyServiceBean
-            method: processLine
-----
-====
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

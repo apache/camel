@@ -103,7 +103,9 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
     @Option(name = "font-size", description = "Font size in logical pixels for node text", defaultValue = "12")
     int fontSize;
 
-    @Option(name = "description", hasValue = false, description = "Prefer route description over route id in node labels")
+    @Option(name = "description", hasValue = false,
+            description = "Prefer the description over the id of a route, and over the uri of an external system, in node"
+                          + " labels")
     boolean description;
 
     @Option(name = "metric", hasValue = false,
@@ -401,7 +403,7 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
                 .unicode(isUnicodeTheme())
                 .metrics(pid > 0 && metric)
                 .description(description)
-                .errors(errors, errors ? errorPaths(jo) : List.of())
+                .errors(errors, errorPaths(jo))
                 .zoom(zoom, fitRows())
                 .render(nodes, edges, output == null && EnvironmentHelper.isColorEnabled());
 
@@ -427,13 +429,14 @@ public class CamelRouteTopologyAction extends ActionBaseCommand {
         List<TopologyEdgeInfo> edges = TopologyHelper.parseEdges(jo);
         TopologyHelper.addExternalEndpoints(nodes, edges, jo);
 
+        TopologyErrorFrame.mark(nodes, edges, errorPaths(jo), description);
         TopologyLayoutEngine engine = new TopologyLayoutEngine(
                 boxWidth, TopologyImageRenderer.nodeHeight(nodes, fontSize, boxWidth, description));
         TopologyLayoutResult result;
         TopologyErrorFrame frame = null;
         if (errors) {
             TopologyErrorFrame.Placed placed = TopologyErrorFrame.layout(
-                    engine, nodes, edges, errorPaths(jo), TopologyImageRenderer.rowHeight(fontSize));
+                    engine, nodes, edges, errorPaths(jo), TopologyImageRenderer.rowHeight(fontSize), false);
             result = placed.layout();
             frame = placed.frame();
         } else {

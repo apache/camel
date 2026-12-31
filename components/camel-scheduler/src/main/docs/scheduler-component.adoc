@@ -18,6 +18,8 @@ JDK `ScheduledExecutorService`, whereas the timer uses a JDK `Timer`.
 
 You can only consume events from this endpoint.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_something_that_runs_again_and_again[Which one should I use] for timers.
+
 include::partial$component-facts.adoc[]
 
 [summary="scheduler:name URI; endpoints with the same name share one thread pool; the body is null; the tables of options and headers",summary-hash=bbf05b11]
@@ -38,14 +40,11 @@ you can configure the thread pool to allow more concurrent threads.
 `exchange.getIn().getBody()` returns `null`.
 
 
-[summary="The scheduler is a Polling Consumer; link to the Polling Consumer page for its options and examples",summary-hash=e4c5f145]
+[summary="The scheduler has the same schedule options as the consumers that poll; link to the Scheduled Polling guide",summary-hash=febe354a]
 == More information
 
-This component is a scheduler
-http://camel.apache.org/polling-consumer.html[Polling Consumer] where
-you can find more information about the options above, and examples at
-the http://camel.apache.org/polling-consumer.html[Polling
-Consumer] page.
+The scheduler has the same options for its schedule as the consumers that poll, such as `delay`, `greedy` and the
+backoff options. See xref:manual::scheduled-polling.adoc[Scheduled Polling] for how they work.
 
 [summary="Scheduler consumer details: exchange properties, overlapping fires, greedy mode, idle backoff, clustering",summary-hash=e3b0c442]
 == Usage

@@ -104,7 +104,7 @@ This is useful for prototypes where you want users to enter custom values quickl
 Values can also be pre-configured in `application.properties`. `--prompt` needs an interactive terminal: without one,
 `camel run --prompt` exits with code `2`.
 
-[summary="--stub=jms, jms:inbox, a list, remote or all replaces components with in-memory stubs; camel cmd send, camel cmd stub --browse",summary-hash=44f6ced4]
+[summary="--stub=jms, jms:inbox, a list, remote or all replaces components with in-memory stubs; camel cmd send, camel cmd stub --browse",summary-hash=cce866af]
 == Stub components
 
 When troubleshooting a route that uses components you cannot connect to (JMS brokers, databases, etc.),
@@ -134,6 +134,13 @@ camel run myroute.java --stub=all          # stub everything
 ----
 
 The `remote` flag uses the Camel catalog to determine which components connect to external systems.
+
+A stub gives nothing back: a route that looks up a customer goes on without the customer. With
+`--stub-answers=<folder>` the stubs give the answers of a recording, see
+xref:camel-jbang-managing.adoc#_developing_with_recorded_answers[Developing with recorded answers].
+
+Stubs need the default runtime, `--runtime=jbang`. With another runtime the real systems are called, and `camel run`
+warns about it.
 
 Use `camel cmd stub` to list stubbed endpoints, and `camel cmd stub --browse` to browse their messages.
 

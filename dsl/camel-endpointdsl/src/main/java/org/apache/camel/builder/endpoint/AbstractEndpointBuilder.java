@@ -107,6 +107,10 @@ public class AbstractEndpointBuilder {
         for (Map.Entry<String, Object> entry : properties.entrySet()) {
             String key = entry.getKey();
             Object val = entry.getValue();
+            if (val == null) {
+                // an option that is set to null counts as not set, and is left out of the uri
+                continue;
+            }
             if (val instanceof String text) {
                 String changed = text;
                 if (camelContext != null) {
@@ -162,6 +166,10 @@ public class AbstractEndpointBuilder {
     }
 
     public void doSetMultiValueProperties(String name, String prefix, Map<String, Object> values) {
+        if (values == null) {
+            // no multi-value options to set, as with a null option value
+            return;
+        }
         values.forEach((k, v) -> {
             doSetMultiValueProperty(name, prefix + k, v);
         });

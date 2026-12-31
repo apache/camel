@@ -51,7 +51,7 @@ extend `DataSetSupport`.
 [summary="The DataSet implementations and their properties: DataSetSupport, SimpleDataSet, ListDataSet, FileDataSet; registering a DataSet bean",summary-hash=e3b0c442]
 == Usage
 
-[summary="Register your own DataSet implementation as a bean in the Registry, with its size property; XML bean example",summary-hash=10a96744]
+[summary="Register your own DataSet implementation as a bean in the Registry, with its size property; XML bean example",summary-hash=61ddfc12]
 === Configuring DataSet
 
 Camel will look up in the Registry for a bean implementing the `DataSet` interface.
@@ -59,8 +59,10 @@ So you can register your own data set as:
 
 [source,xml]
 ----
-<bean id="myDataSet" class="com.mycompany.MyDataSet">
-  <property name="size" value="100"/>
+<bean name="myDataSet" type="com.mycompany.MyDataSet">
+  <properties>
+    <property key="size" value="100"/>
+  </properties>
 </bean>
 ----
 

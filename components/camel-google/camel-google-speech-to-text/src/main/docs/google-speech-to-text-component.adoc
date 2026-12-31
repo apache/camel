@@ -153,7 +153,7 @@ YAML::
 ----
 ====
 
-[summary="recognize with encoding LINEAR16 or FLAC, sampleRateHertz, languageCode; RecognizeRequest with pojoRequest; operation header; response object header",summary-hash=fad38a89]
+[summary="recognize with encoding LINEAR16 or FLAC, sampleRateHertz, languageCode; RecognizeRequest with pojoRequest; operation header; response object header",summary-hash=3c3d6046]
 === Google Cloud Speech To Text Producer Operation examples
 
 - `recognize`: this operation transcribes audio data to text. The message body should contain the audio data as a `byte[]`.
@@ -322,7 +322,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelGoogleCloudSpeechToTextOperation
-            constant: recognize
+            expression:
+              constant:
+                expression: recognize
         - to:
             uri: google-speech-to-text://recognize
             parameters:

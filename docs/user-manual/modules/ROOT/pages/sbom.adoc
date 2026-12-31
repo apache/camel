@@ -86,10 +86,10 @@ camel sbom --sbom-output-format=xml
 
 See the xref:jbang-commands/camel-jbang-sbom.adoc[camel sbom command reference] for all available options.
 
-[summary="Spring Boot 3.3+ builds a CycloneDX SBOM into META-INF/sbom/application.cdx.json and the sbom actuator; declare cyclonedx-maven-plugin",summary-hash=c4f721b0]
+[summary="Spring Boot builds a CycloneDX SBOM into META-INF/sbom/application.cdx.json and the sbom actuator; declare cyclonedx-maven-plugin",summary-hash=0ecef646]
 === Camel Spring Boot
 
-Spring Boot 3.3 and later has https://spring.io/blog/2024/05/24/sbom-support-in-spring-boot-3-3/[built-in SBOM support]:
+Spring Boot has https://spring.io/blog/2024/05/24/sbom-support-in-spring-boot-3-3/[built-in SBOM support]:
 it generates a CycloneDX SBOM during the build, packages it in the uber jar at `META-INF/sbom/application.cdx.json`,
 and can expose it through the `sbom` actuator endpoint. As Camel Spring Boot runs on Spring Boot, the SBOM covers Camel
 and all its transitive dependencies, with no Camel-specific configuration.

@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: core,xml
 
-*Since Camel {since}*
-
 The XML Tokenize language (xtokenize) is a tokenizer specifically designed for
 XML documents. Unlike the conventional xref:tokenize-language.adoc[Tokenize language], which is primarily a
 text-based tokenizer, XML Tokenize uses a StAX parser to interpret the XML
@@ -24,18 +22,7 @@ a tokenizer specifically designed for XML documents. Use the conventional
 Tokenize language when you primarily need text-based
 tokenization and XML awareness is sufficient for your use case.
 
-Maven users will need to add the following dependency to their `pom.xml`
-for this language:
-
-[source,xml]
-----
-<dependency>
-    <groupId>org.apache.camel</groupId>
-    <artifactId>camel-stax</artifactId>
-    <version>x.x.x</version>
-    <!-- use the same version as your Camel core version -->
-</dependency>
-----
+include::partial$language-facts.adoc[]
 
 [summary="The table of options of the XML Tokenize language",summary-hash=2817f056]
 == XML Tokenizer Options
@@ -44,7 +31,7 @@ for this language:
 include::partial$language-options.adoc[]
 // language options: END
 
-[summary="Prefixes declared inline, via a Namespaces bean and namespacesRef (Java, XML, YAML), or namespaceMappings string; inline wins over namespacesRef",summary-hash=8ccbcd73]
+[summary="Prefixes declared inline, via a Namespaces bean and namespacesRef (Java, XML, YAML), or namespaceMappings string; inline wins over namespacesRef",summary-hash=43c423f3]
 == Namespaces
 
 The XML Tokenize language is namespace aware, so a tokenized element can be selected by its
@@ -108,7 +95,8 @@ YAML::
                 expression: "//c:order"
                 namespacesRef: "myNamespaces"
             steps:
-              - to: "mock:result"
+              - to:
+                  uri: "mock:result"
 ----
 ====
 
@@ -222,7 +210,7 @@ The body of the second message is:
 The `shop` namespace is mapped to `urn:shop`, allowing the XPath expression
 `//shop:order` to identify the namespaced `order` elements.
 
-[summary="mode option: i (default, ancestor namespaces added), w (wrapped in ancestors), u (content only), t (text content)",summary-hash=2562558a]
+[summary="mode option: i (default, ancestor namespaces added), w (wrapped in ancestors), u (content only), t (text content)",summary-hash=20f08a24]
 == Extraction modes
 
 The `mode` option sets what each token holds:
@@ -233,7 +221,7 @@ The `mode` option sets what each token holds:
 - `t`: the text content of the element.
 
 The Split EIP page shows the token of each mode for one input, see
-xref:eips:split-eip.adoc#_streaming_big_xml_payloads_using_xml_tokenize_language[Streaming big XML payloads using XML Tokenize language].
+xref:eips:split-streaming.adoc#_streaming_big_xml_payloads_using_xml_tokenize_language[Streaming big XML payloads using XML Tokenize language].
 
 [summary="group=N puts N tokens in one message; mode w wraps once in ancestors per parent, i, u and t use a group element; Java, XML, YAML",summary-hash=48502841]
 == Grouping

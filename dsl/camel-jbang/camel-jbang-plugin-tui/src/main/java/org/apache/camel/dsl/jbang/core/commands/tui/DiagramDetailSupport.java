@@ -455,9 +455,9 @@ final class DiagramDetailSupport {
             lines.add(Line.from(
                     Span.styled(" URI: ", Theme.muted()),
                     Span.raw(topoNode.from != null ? topoNode.from : "")));
-            if (topoNode.description != null && !topoNode.description.isBlank()) {
+            if (!isBridge && topoNode.description != null && !topoNode.description.isBlank()) {
                 lines.add(Line.from(
-                        Span.styled(" Path: ", Theme.muted()),
+                        Span.styled(" Description: ", Theme.muted()),
                         Span.raw(topoNode.description)));
             }
             if (!isBridge) {

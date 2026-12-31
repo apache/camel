@@ -36,6 +36,8 @@ and the part of the body that the route did not read is discarded. When the repl
 back, as it is or in another stream); such a reply reads it on the I/O thread, so the body must be received already.
 ====
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_http[Which one should I use] for HTTP.
+
 include::partial$component-facts.adoc[]
 
 [summary="The netty-http:http://0.0.0.0:8080 URI; endpoint options are removed from the target URL, query params stay; inherits Netty options",summary-hash=26967363]
@@ -346,7 +348,7 @@ the user logged in with HTTP Basic. When the endpoint has no `securityConfigurat
 restricted, the header is not set, even if the request has an `Authorization` header. In that case the consumer also
 removes a `CamelHttpAuthentication` header that a custom `nettyHttpBinding` set.
 
-[summary="SecurityConstraintMapping inclusions and exclusions by path and roles; trailing slash and regex matching; roleClassNames; securityConstraint",summary-hash=d01a5a23]
+[summary="SecurityConstraintMapping inclusions and exclusions by path and roles; trailing slash and regex matching; roleClassNames; securityConstraint",summary-hash=f49edb51]
 ==== Specifying ACL on web resources
 
 The `org.apache.camel.component.netty.http.SecurityConstraint` allows
@@ -360,23 +362,33 @@ bean:
 
 [source,xml]
 ----
-  <bean id="constraint" class="org.apache.camel.component.netty.http.SecurityConstraintMapping">
-    <!-- inclusions defines url -> roles restrictions -->
-    <!-- a * should be used for any role accepted (or even no roles) -->
-    <property name="inclusions">
-      <map>
-        <entry key="/*" value="*"/>
-        <entry key="/admin/*" value="admin"/>
-        <entry key="/guest/*" value="admin,guest"/>
-      </map>
-    </property>
-    <!-- exclusions is used to define public urls, which requires no authentication -->
-    <property name="exclusions">
-      <set>
-        <value>/public/*</value>
-      </set>
-    </property>
+<camel>
+  <!-- url -> roles restrictions; a * should be used for any role accepted (or even no roles) -->
+  <bean name="restricted" type="java.util.Map" factoryMethod="of">
+    <constructors>
+      <constructor index="0" value="/*"/>
+      <constructor index="1" value="*"/>
+      <constructor index="2" value="/admin/*"/>
+      <constructor index="3" value="admin"/>
+      <constructor index="4" value="/guest/*"/>
+      <constructor index="5" value="admin,guest"/>
+    </constructors>
   </bean>
+
+  <!-- public urls, which require no authentication -->
+  <bean name="public" type="java.util.Set" factoryMethod="of">
+    <constructors>
+      <constructor index="0" value="/public/*"/>
+    </constructors>
+  </bean>
+
+  <bean name="constraint" type="org.apache.camel.component.netty.http.SecurityConstraintMapping">
+    <properties>
+      <property key="inclusions" value="#bean:restricted"/>
+      <property key="exclusions" value="#bean:public"/>
+    </properties>
+  </bean>
+</camel>
 ----
 
 The constraint above is defined so that
@@ -492,7 +504,7 @@ YAML::
 
 For OAuth bearer tokens instead of HTTP Basic, see <<OAuth Bearer token validation>>.
 
-[summary="A netty-http server returning a constant Bye World (Java, XML, YAML), called with ProducerTemplate requestBody",summary-hash=cf5e67c9]
+[summary="A netty-http server returning a constant Bye World (Java, XML, YAML), called with ProducerTemplate requestBody",summary-hash=2e568686]
 == Examples
 
 In the route below, we use Netty HTTP as an HTTP server, which returns a hardcoded _"Bye World"_ message.
@@ -528,7 +540,9 @@ YAML::
       uri: netty-http:http://0.0.0.0:8080/foo
       steps:
         - transform:
-            constant: "Bye World"
+            expression:
+              constant:
+                expression: "Bye World"
 ----
 ====
 
@@ -661,7 +675,7 @@ YAML::
 ----
 ====
 
-[summary="Routes on one port share a ServerBootstrap; bootstrap, SSL and HTTP pipeline options must be identical, else startup fails; Java, XML, YAML",summary-hash=0e8ccb9e]
+[summary="Routes on one port share a ServerBootstrap; bootstrap, SSL and HTTP pipeline options must be identical, else startup fails; Java, XML, YAML",summary-hash=172b46b9]
 === Using multiple routes with same port
 
 In the same CamelContext you can have multiple
@@ -744,7 +758,9 @@ YAML::
         - to:
             uri: mock:foo
         - transform:
-            constant: "Bye World"
+            expression:
+              constant:
+                expression: "Bye World"
 - route:
     from:
       uri: netty-http:http://0.0.0.0:{{port}}/bar
@@ -752,7 +768,9 @@ YAML::
         - to:
             uri: mock:bar
         - transform:
-            constant: "Bye Camel"
+            expression:
+              constant:
+                expression: "Bye Camel"
 ----
 ====
 
@@ -778,7 +796,7 @@ from("netty-http:http://0.0.0.0:{{port}}/bar?ssl=true")
   .transform().constant("Bye Camel");
 ----
 
-[summary="A NettyServerBootstrapConfiguration bean (backlog, connectionTimeout, workerCount) shared via bootstrapConfiguration=#bean; Java, XML, YAML",summary-hash=4ec59f56]
+[summary="A NettyServerBootstrapConfiguration bean (backlog, connectionTimeout, workerCount) shared via bootstrapConfiguration=#bean; Java, XML, YAML",summary-hash=eef60e10]
 === Reusing the same server bootstrap configuration with multiple routes
 
 By configuring the common server bootstrap option in a single instance
@@ -789,10 +807,12 @@ consumers to refer and reuse the same options across all consumers.
 
 [source,xml]
 ----
-<bean id="nettyHttpBootstrapOptions" class="org.apache.camel.component.netty.NettyServerBootstrapConfiguration">
-  <property name="backlog" value="200"/>
-  <property name="connectionTimeout" value="20000"/>
-  <property name="workerCount" value="16"/>
+<bean name="nettyHttpBootstrapOptions" type="org.apache.camel.component.netty.NettyServerBootstrapConfiguration">
+  <properties>
+    <property key="backlog" value="200"/>
+    <property key="connectionTimeout" value="20000"/>
+    <property key="workerCount" value="16"/>
+  </properties>
 </bean>
 ----
 

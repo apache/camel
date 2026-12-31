@@ -22,8 +22,11 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.Shape;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -42,6 +45,10 @@ public class TopologyImageRenderer {
     private static final int TEXT_PADDING = 10 * RouteDiagramLayoutEngine.SCALE;
     // the space above and below the text in a box, together
     private static final int TEXT_MARGIN = 8 * RouteDiagramLayoutEngine.SCALE;
+    // the icon at the left in the box of an external system or a route for errors, and the space between it and the text
+    private static final int ICON = 20 * RouteDiagramLayoutEngine.SCALE;
+    private static final int ICON_GAP = 6 * RouteDiagramLayoutEngine.SCALE;
+    private static final float ICON_STROKE_WIDTH = 1.4f * RouteDiagramLayoutEngine.SCALE;
     // a route has its id and where it consumes from, which are wrapped to two lines each
     private static final int MAX_LINES_OF_TWO = 2;
 
@@ -54,7 +61,7 @@ public class TopologyImageRenderer {
         return renderImage(result, colors, fontSize, nodeWidth, metrics, showDescription, null);
     }
 
-    /** The height of a line of text under a route of the error frame, in layout units, for the font size. */
+    /** The height of a line of text, in layout units, for the font size. */
     public static int rowHeight(int fontSize) {
         return fontSize * RouteDiagramLayoutEngine.SCALE * 3 / 2;
     }
@@ -71,10 +78,11 @@ public class TopologyImageRenderer {
             Font font = new Font(Font.SANS_SERIF, Font.PLAIN, fontSize * scale);
             FontMetrics fm = measure.getFontMetrics(font);
             FontMetrics small = measure.getFontMetrics(smallFont(font));
+            FontMetrics note = measure.getFontMetrics(noteFont(font));
             int lines = 1;
             for (TopologyNodeInfo node : nodes) {
-                NodeText text = nodeText(node.routeId, node.description, node.from, isExternal(node.nodeType),
-                        showDescription, fm, small, nodeWidth * scale);
+                NodeText text = nodeText(node.routeId, node.description, node.from, node.fromScheme,
+                        node.onError, isExternal(node.nodeType), showDescription, fm, small, note, nodeWidth * scale);
                 lines = Math.max(lines, text.label().size() + text.from().size());
             }
             int height = lines * fm.getHeight() + TEXT_MARGIN;
@@ -84,19 +92,30 @@ public class TopologyImageRenderer {
         }
     }
 
-    /** The lines of text in a box: its label, and where the route consumes from, in a smaller font. */
+    /**
+     * The lines of text in a box: its label, and in a smaller font where the route consumes from, the protocol of an
+     * external system, or the routes whose errors a route is for.
+     */
     private record NodeText(List<String> label, List<String> from) {
     }
 
     private static NodeText nodeText(
-            String routeId, String description, String from, boolean external, boolean showDescription, FontMetrics fm,
-            FontMetrics small, int nw) {
+            String routeId, String description, String from, String scheme, String onError, boolean external,
+            boolean showDescription, FontMetrics fm, FontMetrics small, FontMetrics note, int nw) {
+        boolean described = showDescription && description != null && !description.isBlank();
+        // the text starts at the icon, so it needs less space on the right than text in the middle
+        int width = nw - ICON - ICON_GAP + TEXT_PADDING / 2;
         if (external) {
-            // External nodes show scheme as primary, context-path as secondary
-            return new NodeText(wrap(from, fm, nw, RouteDiagramHelper.MAX_WRAP_LINES), List.of());
+            // the uri has the scheme, and a description does not
+            List<String> protocol = described && scheme != null ? wrap(scheme, note, width, 1) : List.of();
+            return new NodeText(wrap(described ? description : from, fm, width, RouteDiagramHelper.MAX_WRAP_LINES), protocol);
+        } else if (onError != null) {
+            return new NodeText(
+                    wrap(described ? description : routeId, fm, width, RouteDiagramHelper.MAX_WRAP_LINES),
+                    wrap(onError, note, width, 1));
         } else if (showDescription) {
-            String label = description != null && !description.isBlank() ? description : routeId;
-            return new NodeText(wrap(label, fm, nw, RouteDiagramHelper.MAX_WRAP_LINES), List.of());
+            return new NodeText(
+                    wrap(described ? description : routeId, fm, nw, RouteDiagramHelper.MAX_WRAP_LINES), List.of());
         } else {
             return new NodeText(
                     wrap(routeId, fm, nw, MAX_LINES_OF_TWO), wrap("(" + from + ")", small, nw, MAX_LINES_OF_TWO));
@@ -117,9 +136,15 @@ public class TopologyImageRenderer {
         return font.deriveFont((float) (font.getSize() * 0.85));
     }
 
+    /** The font of the line below the label in a box with an icon, where there is less room for it. */
+    private static Font noteFont(Font font) {
+        return font.deriveFont((float) (font.getSize() * 0.75));
+    }
+
     /**
      * Renders the diagram with its error handling in a frame below the routes, laid out by
-     * {@link TopologyErrorFrame#layout} with the {@link #rowHeight(int)} of the font size; null draws none.
+     * {@link TopologyErrorFrame#layout} with the {@link #rowHeight(int)} of the font size and without lines; null draws
+     * none.
      */
     public static BufferedImage renderImage(
             TopologyLayoutResult result, DiagramColors colors,
@@ -144,21 +169,6 @@ public class TopologyImageRenderer {
         if (frame != null && frame.routeIds().isEmpty()) {
             frame = null;
         }
-        if (frame != null) {
-            // the frame takes in the lines under its routes
-            Graphics2D measure = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB).createGraphics();
-            measure.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, fontSize * scale));
-            FontMetrics m = measure.getFontMetrics();
-            for (TopologyLayoutNode node : result.nodes) {
-                if (frame.routeIds().contains(node.routeId)) {
-                    for (String line : frame.lines(node.routeId, TopologyErrorFrame.LineStyle.TEXT)) {
-                        width = Math.max(width, node.x + m.stringWidth(line) + RouteDiagramLayoutEngine.PADDING);
-                    }
-                }
-            }
-            measure.dispose();
-        }
-
         height += above;
 
         Color bgColor = colors.getBg();
@@ -192,9 +202,6 @@ public class TopologyImageRenderer {
         }
         drawEdges(g, router, colors, strokeWidth, arrowSize);
         drawNodes(g, result, colors, font, fm, nw, arc, strokeWidth, metrics, showDescription);
-        if (frame != null) {
-            drawErrorLines(g, result, frame, colors, fm);
-        }
 
         g.dispose();
         return image;
@@ -222,31 +229,14 @@ public class TopologyImageRenderer {
         g.drawString(title, titleX, frame.topY() + fm.getAscent() / 2 - fm.getDescent() / 2);
     }
 
-    /** Under each route of the frame: where its failures come from and how they are handled. */
-    private static void drawErrorLines(
-            Graphics2D g, TopologyLayoutResult result, TopologyErrorFrame frame, DiagramColors colors, FontMetrics fm) {
-        for (TopologyLayoutNode node : result.nodes) {
-            if (frame.routeIds().contains(node.routeId)) {
-                int y = node.y + node.height + fm.getHeight();
-                for (String line : frame.lines(node.routeId, TopologyErrorFrame.LineStyle.TEXT)) {
-                    if (colors.getBg() != null) {
-                        // over the arrow to an external system below
-                        g.setColor(colors.getBg());
-                        g.fillRect(node.x, y - fm.getAscent(), fm.stringWidth(line), fm.getHeight());
-                    }
-                    g.setColor(colors.getRouteLabel());
-                    g.drawString(line, node.x, y);
-                    y += fm.getHeight();
-                }
-            }
-        }
-    }
-
     private static void drawEdges(
             Graphics2D g, TopologyEdgeRouter router, DiagramColors colors,
             float strokeWidth, int arrowSize) {
 
-        for (Map.Entry<TopologyLayoutEdge, List<int[]>> entry : router.lines().entrySet()) {
+        // the ones between routes for errors last, over the others where they share their way
+        List<Map.Entry<TopologyLayoutEdge, List<int[]>>> lines = new ArrayList<>(router.lines().entrySet());
+        lines.sort(Comparator.comparing(l -> TopologyErrorFrame.isBetweenErrorRoutes(l.getKey())));
+        for (Map.Entry<TopologyLayoutEdge, List<int[]>> entry : lines) {
             TopologyLayoutEdge edge = entry.getKey();
             List<int[]> line = entry.getValue();
             boolean isExternalEdge = isExternalNode(edge.from) || isExternalNode(edge.to);
@@ -256,7 +246,7 @@ public class TopologyImageRenderer {
             } else {
                 g.setStroke(new BasicStroke(strokeWidth));
             }
-            g.setColor(colors.getArrow());
+            g.setColor(TopologyErrorFrame.isBetweenErrorRoutes(edge) ? colors.getWarning() : colors.getArrow());
 
             for (int i = 1; i < line.size(); i++) {
                 int[] a = line.get(i - 1);
@@ -265,12 +255,13 @@ public class TopologyImageRenderer {
                 g.drawLine(a[0], a[1], b[0], i == line.size() - 1 ? b[1] - arrowSize / 2 : b[1]);
             }
 
-            // Arrow head
+            // Arrow head, up when the route reads from the system
             int toCx = line.get(line.size() - 1)[0];
             int toTy = line.get(line.size() - 1)[1];
             g.setStroke(new BasicStroke(strokeWidth));
             int[] xPoints = { toCx - arrowSize, toCx + arrowSize, toCx };
-            int[] yPoints = { toTy - arrowSize, toTy - arrowSize, toTy };
+            int base = edge.poll ? toTy : toTy - arrowSize;
+            int[] yPoints = { base, base, edge.poll ? toTy - arrowSize : toTy };
             g.fillPolygon(xPoints, yPoints, 3);
         }
     }
@@ -280,7 +271,15 @@ public class TopologyImageRenderer {
     }
 
     private static boolean isExternal(String nodeType) {
-        return "external-in".equals(nodeType) || "external-out".equals(nodeType);
+        return nodeType != null && nodeType.startsWith("external");
+    }
+
+    private static void drawIcon(Graphics2D g, Shape icon, int x, int y) {
+        double scale = (double) ICON / RouteDiagramIcons.GRID;
+        AffineTransform at = AffineTransform.getTranslateInstance(x, y);
+        at.scale(scale, scale);
+        g.setStroke(new BasicStroke(ICON_STROKE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(at.createTransformedShape(icon));
     }
 
     private static void drawNodes(
@@ -290,10 +289,14 @@ public class TopologyImageRenderer {
 
         Font smallFont = smallFont(font);
         FontMetrics smallFm = g.getFontMetrics(smallFont);
+        Font noteFont = noteFont(font);
+        FontMetrics noteFm = g.getFontMetrics(noteFont);
         for (TopologyLayoutNode node : result.nodes) {
             Color nodeColor;
             if (isExternalNode(node)) {
                 nodeColor = colors.getNodeExternal();
+            } else if (node.onError != null) {
+                nodeColor = colors.getWarningBg();
             } else if ("trigger".equals(node.nodeType)) {
                 nodeColor = colors.getNodeFrom();
             } else {
@@ -311,25 +314,34 @@ public class TopologyImageRenderer {
             }
             g.fillRoundRect(node.x, node.y, nw, node.height, arc, arc);
 
-            g.setColor(nodeColor.brighter());
+            g.setColor(node.onError != null || node.calledOnError ? colors.getWarning() : nodeColor.brighter());
             g.drawRoundRect(node.x, node.y, nw, node.height, arc, arc);
             g.setStroke(new BasicStroke(strokeWidth));
 
             // Text
-            g.setColor(colors.getText());
-            NodeText text = nodeText(node.routeId, node.description, node.from, isExternalNode(node), showDescription, fm,
-                    smallFm, nw);
+            g.setColor(node.onError != null ? colors.getWarningText() : colors.getText());
+            boolean external = isExternalNode(node);
+            boolean hasIcon = external || node.onError != null;
+            NodeText text = nodeText(node.routeId, node.description, node.from, node.fromScheme, node.onError, external,
+                    showDescription, fm, smallFm, noteFm, nw);
+            int textX = node.x + TEXT_PADDING + ICON + ICON_GAP;
+            if (hasIcon) {
+                Shape icon = external
+                        ? RouteDiagramIcons.systemIcon(node.fromScheme) : RouteDiagramIcons.icon("alert-triangle");
+                drawIcon(g, icon, node.x + TEXT_PADDING, node.y + (node.height - ICON) / 2);
+                g.setStroke(new BasicStroke(strokeWidth));
+            }
             int lineHeight = fm.getHeight();
             int lineCount = text.label().size() + text.from().size();
             int textY = node.y + (node.height - lineCount * lineHeight) / 2 + fm.getAscent();
             int lineY = textY;
             for (String line : text.label()) {
-                g.drawString(line, node.x + (nw - fm.stringWidth(line)) / 2, lineY);
+                g.drawString(line, hasIcon ? textX : node.x + (nw - fm.stringWidth(line)) / 2, lineY);
                 lineY += lineHeight;
             }
-            g.setFont(smallFont);
+            g.setFont(hasIcon ? noteFont : smallFont);
             for (String line : text.from()) {
-                g.drawString(line, node.x + (nw - smallFm.stringWidth(line)) / 2, lineY);
+                g.drawString(line, hasIcon ? textX : node.x + (nw - smallFm.stringWidth(line)) / 2, lineY);
                 lineY += lineHeight;
             }
             g.setFont(font);

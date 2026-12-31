@@ -181,7 +181,7 @@ See also the full xref:enterprise-integration-patterns.adoc[Enterprise Integrati
 |Temporarily store message data and retrieve it later to reduce payload size.
 |===
 
-[summary="Source/ingress, sink/egress, connector/adapter, webhook, gateway and wire tap mapped to From, To, To D, Channel Adapter, Wire Tap",summary-hash=f3a7a48d]
+[summary="Source/ingress, sink/egress, connector/adapter, webhook, gateway and wire tap mapped to From, To, To D, Channel Adapter, Wire Tap",summary-hash=d64e3da8]
 == Connectivity
 
 [width="100%",cols="20%,30%,50%"]
@@ -197,15 +197,15 @@ See also the full xref:enterprise-integration-patterns.adoc[Enterprise Integrati
 |Send messages to a fixed or dynamically computed endpoint.
 
 |Connector / Adapter
-|xref:channel-adapter.adoc[Channel Adapter]
+|xref:messaging-concepts.adoc#_channel_adapter[Channel Adapter]
 |Connect an application to a messaging system.
 
 |Webhook / Event-Driven
-|xref:eventDrivenConsumer-eip.adoc[Event Driven Consumer]
+|xref:messaging-concepts.adoc#_event_driven_consumer[Event Driven Consumer]
 |React to messages as they arrive without polling.
 
 |Gateway
-|xref:messaging-gateway.adoc[Messaging Gateway]
+|xref:messaging-concepts.adoc#_messaging_gateway[Messaging Gateway]
 |Encapsulate access to the messaging system behind a clean interface.
 
 |Wire Tap / Tap / Observe

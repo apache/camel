@@ -404,7 +404,7 @@ public final class ProjectOverview {
 
     private static void addSystem(
             List<SystemUse> answer, Set<String> seen, Endpoint e, String direction, Route r, CamelCatalog catalog) {
-        if (e.dynamic()) {
+        if (!e.isKnownSystem()) {
             return;
         }
         String category = category(e.scheme(), catalog);

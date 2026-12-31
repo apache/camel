@@ -3,7 +3,7 @@
 
 xref:ROOT:cxf-component.adoc[Back to CXF Component]
 
-[summary="wsSecurityUsername, wsSecurityPassword, wsSecurityPasswordType, wsSecurityCredentials, wsSecurityCallbackHandler; cxf-rt-ws-security, policies",summary-hash=65aebfd6]
+[summary="wsSecurityUsername, wsSecurityPassword, wsSecurityPasswordType, wsSecurityCredentials, wsSecurityCallbackHandler; cxf-rt-ws-security, policies",summary-hash=5fd5ee9a]
 == WS-Security UsernameToken
 
 The `wsSecurity` options set up a WS-Security UsernameToken without Java code. The producer sends a UsernameToken in
@@ -66,7 +66,8 @@ A consumer that accepts two users with a PasswordDigest:
         wsSecurityCredentials: "#bean:users"
         wsSecurityPasswordType: Digest
       steps:
-        - log: "Order request from ${header.CamelAuthentication}"
+        - log:
+            message: "Order request from ${header.CamelAuthentication}"
 ----
 
 The endpoint has no option for the certificate of this `https` address. In a standalone application, the TLS of port 8443

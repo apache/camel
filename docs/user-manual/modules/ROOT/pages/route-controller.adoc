@@ -1,63 +1,59 @@
 = Route Controller
+:description: What Camel does when a route cannot start: fail fast, or start the others and try this one again with the supervising route controller; its options, critical routes and health.
+:tabs-sync-option:
 
-Camel uses a `RouteController` for managing the lifecycle of all the routes.
-The controller is mainly in use during starting up the routes when Camel startup.
+The route controller starts and stops the routes. What matters most is what it does when a route _cannot_ start, for example because the
+broker that it reads from is down:
 
-The controller is handling which routes, and in which order they should be started.
+[cols="1,2,2",options="header"]
+|===
+| | Default | Supervising
 
-Camel offers two kinds of controllers. The classic default controller, and a supervising
-controller that can attempt to restart routes that failed during startup.
+| A route cannot start
+| Camel does not start either: _fail fast_
+| Camel starts with the other routes, and tries this one again in the background
 
-[summary="Default controller: fail fast, starts routes one by one on a single thread; a Consumer failing to start, such as Salesforce, stops Camel",summary-hash=6ce7d5fe]
-== DefaultRouteController
+| Use it when
+| The platform restarts the application, such as Kubernetes, or all the routes need each other
+| The routes do different jobs, and one system that is down must not stop the others
+|===
 
-This is the default controller and strategy that has always been in use by Camel.
-The controller works with the _fail fast_ principle, that if any routes fail to
-start, then it gives up and Camel itself fails to start up.
+Some components, such as xref:components::jms-component.adoc[JMS], connect again by themselves, and do not need this.
 
-The controller also starts the routes sequentially and uses a single thread.
-This means there is no concurrent startup, meaning the routes are started
-more reliably without concurrency issues.
+[[_defaultroutecontroller]]
+[summary="Turn on the supervising route controller with camel.routecontroller.enabled, and set the delay and the number of attempts; Java and properties",summary-hash=596e6526]
+== [[_supervisingroutecontroller]][[_configuring_supervising_route_controller]]Supervising Route Controller
 
-If a route fails on startup then it is often its `Consumer` that triggers an error
-in its startup. Some components offer a way to handle this internally and
-attempt to recover from this. However, most components do not offer such a feature
-and therefore in most situations, the route would fail to startup and therefore
-also Camel itself. The JMS component is an example of a component that can
-recover from startup issues in the `Consumer` such as failing to connect to the JMS broker.
-
-The `SupervisingRouteController` is capable of handling this, and manages routes
-that have failed to startup, by taking over and attempting to restart these routes.
-
-Given the routes below:
+The first of these routes starts, as it only needs a folder. The second one cannot start when there is no connection to Salesforce:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-from("file:foo/cake")
-  .to("log:cake");
+from("file:cake")
+    .to("bean:bake");
 
-from("salesforce:cheese")
-  .to("log:cheese");
+from("salesforce:subscribe:cheese").routeId("cheese")
+    .to("bean:orderCheese");
 ----
 
 XML::
 +
 [source,xml]
 ----
-<route>
-    <from uri="file:foo/cake"/>
-    <to uri="log:cake"/>
-</route>
+<camel>
+    <route>
+        <from uri="file:cake"/>
+        <to uri="bean:bake"/>
+    </route>
 
-<route>
-    <from uri="salesforce:cheese"/>
-    <to uri="log:cheese"/>
-</route>
+    <route id="cheese">
+        <from uri="salesforce:subscribe:cheese"/>
+        <to uri="bean:orderCheese"/>
+    </route>
+</camel>
 ----
 
 YAML::
@@ -66,97 +62,22 @@ YAML::
 ----
 - route:
     from:
-      uri: file:foo/cake
+      uri: file:cake
       steps:
         - to:
-            uri: log:cake
+            uri: bean:bake
+
 - route:
+    id: cheese
     from:
-      uri: salesforce:cheese
+      uri: salesforce:subscribe:cheese
       steps:
         - to:
-            uri: log:cheese
+            uri: bean:orderCheese
 ----
 ====
 
-Then the two routes may fail on startup. However, the first route with the file component
-would very likely always start up as it is just using the file system that is reliable.
-
-The second route, however, is using Salesforce, which can fail to start up if there is no network
-connecting to Salesforce.
-
-[summary="Starts routes after CamelContext and retries failed starts with back-off; state diagram; does not restart routes that fail later",summary-hash=711fa4ec]
-== SupervisingRouteController
-
-A supervising capable `RouteController` that delays the startup of the routes
-after the camel context startup and takes control of starting the routes in a safe manner.
-This controller is able to retry starting failing routes, and has various options to configure
-settings for backoff between restarting routes.
-
-The states of a supervised route, with the options of the controller that drive them:
-
-image::route-controller-supervising-states.svg["A supervised route starts after CamelContext has started; when it fails to start, the controller restarts it with back-off until it starts or the back-off is exhausted, and then the route stays stopped"]
-
-The controller only deals with a route that fails to start. When a started route fails later, for example when its
-consumer loses its connection, the controller does not restart it.
-
-If we take the same example again:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("file:foo/cake")
-  .to("log:cake");
-
-from("salesforce:cheese")
-  .to("log:cheese");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="file:foo/cake"/>
-    <to uri="log:cake"/>
-</route>
-
-<route>
-    <from uri="salesforce:cheese"/>
-    <to uri="log:cheese"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:foo/cake
-      steps:
-        - to:
-            uri: log:cake
-- route:
-    from:
-      uri: salesforce:cheese
-      steps:
-        - to:
-            uri: log:cheese
-----
-====
-
-Then we can tell Camel to use the supervising route controller to let Camel attempt to
-recover starting the salesforce route.
-
-[summary="Enable via getRouteController().supervising() in Java or camel.routecontroller.enabled; backoffDelay, backoffMaxAttempts, initialDelay",summary-hash=18833411]
-=== Configuring Supervising Route Controller
-
-Enabling and configuring supervising route controller from Java:
+Turn on the supervising route controller, so that the first route works in the meantime:
 
 [tabs]
 ====
@@ -175,7 +96,7 @@ src.setThreadPoolSize(2);
 
 Application Properties::
 +
-When using Spring Boot, Quarkus or Camel CLI
+With the Camel CLI, Camel Main, Spring Boot and Quarkus:
 +
 [source,properties]
 ----
@@ -190,105 +111,20 @@ camel.routecontroller.threadPoolSize = 2
 
 ====
 
-[summary="Options table: InitialDelay, BackOff delay, max attempts, multiplier, Include and ExcludeRoutes patterns, ThreadPoolSize, UnhealthyOnExhausted",summary-hash=7b367a2a]
-=== Supervising Route Controller Options
+This tries to start the second route again after 5 seconds, up to 3 times. Without `backoffMaxAttempts`, it never gives up.
 
-You can configure the `SupervisingRouteController` using the following options:
+image::route-controller-supervising-states.svg["A supervised route starts after CamelContext has started; when it fails to start, the controller restarts it with back-off until it starts or the back-off is exhausted, and then the route stays stopped"]
 
-[width="100%",cols="10%,20%,70%",options="header",]
-|===
-| Option | Default | Description
-| Enabled | `false` | To enable using supervising route controller which allows Camel to start up, and then, the controller takes care of starting the routes in a safe manner. This can be used when you want to startup Camel despite a route may otherwise fail fast during startup and cause Camel to fail to startup as well. By delegating the route startup to the supervising route controller then its manages the startup using a background thread. The controller allows to be configured with various settings to attempt to restart failing routes.
-| InitialDelay | | Initial delay in milliseconds before the route controller starts, after CamelContext has been started.
-| BackOffDelay | `2000` | Backoff delay in milliseconds when restarting a route that failed to startup.
-| BackOffMaxAttempts | | Backoff maximum number of attempts to restart a route that failed to startup. When this threshold has been exceeded then the controller will give up attempting to restart the route, and the route will remain as stopped. Will by default attempt forever.
-| BackOffMaxDelay | | Backoff maximum delay in milliseconds when restarting a route that failed to startup.
-| BackOffMaxElapsedTime | | Backoff maximum elapsed time in milliseconds, after which the backoff should be considered exhausted and no more attempts should be made.
-| BackOffMultiplier | 1.0 | Backoff multiplier to use for exponential backoff. This is used to extend the delay between restart attempts.
-| IncludeRoutes | | Pattern for filtering routes to be included as supervised. The pattern is matched on route id, and endpoint uri for the route. Multiple patterns can be separated by comma. For example, to include all kafka routes, you can say `kafka:`. And to include routes with specific route ids `_myRoute,myOtherRoute_`. The pattern supports wildcards and uses the matcher from `org.apache.camel.support.PatternHelper#matchPattern`.
-| ExcludeRoutes | | Pattern for filtering routes to be excluded as supervised. The pattern is matched on route id, and endpoint uri for the route. Multiple patterns can be separated by comma. For example, to exclude all JMS routes, you can say `jms:`. And to exclude routes with specific route ids `_mySpecialRoute,myOtherSpecialRoute_`. The pattern supports wildcards and uses the matcher from `org.apache.camel.support.PatternHelper#matchPattern`.
-| ThreadPoolSize | `1` | The number of threads used by the route controller scheduled thread pool that are used for restarting routes. The pool uses 1 thread by default, but you can increase this to allow the controller to concurrently attempt to restart multiple routes in case more than one route has problems starting.
-| UnhealthyOnExhausted | `true` | Whether to mark the route as unhealthy (down) when all restarting attempts (backoff) have failed and the route is not successfully started and the route manager is giving up. If setting this to `false` will make health checks ignore this problem and allow to report the Camel application as UP.
-| UnhealthyOnRestarting | `true` | Whether to mark the route as unhealthy (down) when the route failed to initially start, and is being controlled for restarting (backoff). If setting this to false will make health checks ignore this problem and allow reporting the Camel application as UP.
-|===
+IMPORTANT: The controller only deals with a route that cannot _start_. When a route that runs loses its connection later, that is
+up to the component.
 
-[summary="Keep a critical route fail fast by excluding it from supervision with excludeRoutes=aws*, matched on route id or uri; Java and properties",summary-hash=5378fa0d]
-=== Filtering routes to fail fast
+[[_filtering_routes_to_fail_fast]]
+[summary="excludeRoutes and includeRoutes: a critical route that must start is excluded, so Camel fails fast when it cannot start",summary-hash=b6c0e0ea]
+== Critical Routes
 
-When using supervising route controller, then all routes would by default be supervised
-and allow Camel to start up successfully; even if one or more routes failed to start up.
-This is because the supervising will handle those failed routes and attempt to restart
-them in the background (with backoff).
-
-You may have a critical route which must always start up, and if not, cause Camel itself to fail starting.
-This can be done by filtering the route from the supervising with the include/exclude options.
-
-Given the routes below:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("file:foo/cake")
-  .to("log:cake");
-
-from("salesforce:cheese")
-  .to("log:cheese");
-
-from("aws2-s3:foo")
-  .to("log:foo");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="file:foo/cake"/>
-    <to uri="log:cake"/>
-</route>
-
-<route>
-    <from uri="salesforce:cheese"/>
-    <to uri="log:cheese"/>
-</route>
-
-<route>
-    <from uri="aws2-s3:foo"/>
-    <to uri="log:foo"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:foo/cake
-      steps:
-        - to:
-            uri: log:cake
-- route:
-    from:
-      uri: salesforce:cheese
-      steps:
-        - to:
-            uri: log:cheese
-- route:
-    from:
-      uri: aws2-s3:foo
-      steps:
-        - to:
-            uri: log:foo
-----
-====
-
-Then suppose we should fail fast if any AWS route fails to startup. This can be done
-by excluding by pattern `aws*` (uri or route id)
+When the application is of no use without a certain route, exclude that one. Camel then does not start when this route cannot start, as
+without the supervising route controller. The pattern matches the id of the route or the URI of its endpoint. Here, these are all the
+routes that read from AWS:
 
 [tabs]
 ====
@@ -305,7 +141,7 @@ src.setExcludeRoutes("aws*");
 
 Application Properties::
 +
-When using Spring Boot, Quarkus or Camel CLI
+With the Camel CLI, Camel Main, Spring Boot and Quarkus:
 +
 [source,properties]
 -----
@@ -314,18 +150,96 @@ camel.routecontroller.excludeRoutes = aws*
 
 ====
 
-[summary="Route controllers have an MBean under the services node; needs camel-management on the classpath",summary-hash=94d995ba]
-== JMX management
+[summary="A supervised route that is down makes the readiness check DOWN; unhealthyOnExhausted and unhealthyOnRestarting",summary-hash=bd04a728]
+== Health
 
-The route controllers are manageable in JMX, where you can find their MBean under the `services` node.
+While a route is not started, the xref:health-check.adoc[readiness check] says `DOWN`. On Kubernetes, the pod then gets no
+requests, also not for the routes that work. This is often not what you want with the supervising route controller.
 
-NOTE: To use JMX with Camel then `camel-management` JAR must be included in the classpath.
+Three checks report the problem: the one of the route controller, and those of the route and its consumer. To stay `UP` while the route
+with the id `cheese` is tried again, turn off all three:
 
-[summary="Links to Graceful Shutdown, Configuring Route Startup Ordering and Autostartup, and Startup Condition",summary-hash=5691c074]
-== More Information
+[source,properties]
+----
+# the check of the route controller
+camel.routecontroller.unhealthyOnRestarting = false
+camel.routecontroller.unhealthyOnExhausted = false
 
-When Apache Camel is shutting down, then its xref:graceful-shutdown.adoc[Graceful Shutdown]
-that handles this to ensure all the routes are shutdown graceful and safely.
+# the checks of the route and its consumer
+camel.health.exclude-pattern = cheese*
+----
 
-See also xref:configuring-route-startup-ordering-and-autostartup.adoc[Configuring Route Startup Ordering and Autostartup]
-and xref:startup-condition.adoc[Startup Condition].
+[[_supervising_route_controller_options]]
+[summary="All options of the supervising route controller with their defaults",summary-hash=0dcfb72d]
+== Options
+
+In `application.properties`, the options start with `camel.routecontroller.`:
+
+[cols="2,1,3",options="header"]
+|===
+| Option | Default | Description
+
+| `enabled`
+| `false`
+| Turns on the supervising route controller
+
+| `initialDelay`
+|
+| Milliseconds to wait after Camel has started, before it starts the routes
+
+| `backoffDelay`
+| `2000`
+| Milliseconds between two attempts
+
+| `backoffMultiplier`
+| `1.0`
+| Makes the delay longer after each attempt: `2.0` doubles it
+
+| `backoffMaxDelay`
+|
+| The longest delay in milliseconds, when it grows with `backoffMultiplier`
+
+| `backoffMaxAttempts`
+| no limit
+| The controller gives up after this number of attempts, and the route stays stopped
+
+| `backoffMaxElapsedTime`
+| no limit
+| The controller gives up after this time, in milliseconds
+
+| `includeRoutes`
+| all routes
+| Patterns of the routes that the controller supervises, separated by comma. A pattern is compared with the id of the route and with the URI
+  of its endpoint, and can end with a wildcard: `kafka*` for all routes that read from Kafka. Camel fails fast for the other routes.
+
+| `excludeRoutes`
+|
+| Patterns of the routes that the controller does not supervise, see <<_filtering_routes_to_fail_fast>>
+
+| `threadPoolSize`
+| `1`
+| The number of threads that start routes again. With more than one, a route that takes long to fail does not hold up the others.
+
+| `unhealthyOnRestarting`
+| `true`
+| The readiness check is `DOWN` while the controller tries a route again
+
+| `unhealthyOnExhausted`
+| `true`
+| The health check is `DOWN` when the controller gave up on a route
+|===
+
+[[_jmx_management]]
+[summary="camel get route-controller and JMX show the state and the number of attempts",summary-hash=9b72bad2]
+== See the State
+
+`camel get route-controller` lists the routes, the state of each one, and the number of attempts. In JMX, the route controller is in the
+`services` node. This needs `camel-management`.
+
+[[_more_information]]
+[summary="Links to graceful shutdown, startup order and startup conditions",summary-hash=71f53507]
+== See Also
+
+* xref:configuring-route-startup-ordering-and-autostartup.adoc[Configuring Route Startup Ordering and Autostartup]
+* xref:startup-condition.adoc[Startup Condition], to wait for something before Camel starts any route
+* xref:graceful-shutdown.adoc[Graceful Shutdown]

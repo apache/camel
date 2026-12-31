@@ -6,73 +6,11 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The Remove Properties EIP allows you to remove one or more `Exchange` properties,
-based on pattern syntax.
+Removes all exchange properties whose names match a pattern. For one property, use
+xref:removeProperty-eip.adoc[Remove Property].
 
-[summary="The generated table of options of the Remove Properties EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="Pattern matching rules applied in order: exact name, wildcard, then regular expression",summary-hash=dcc874f1]
-== Remove Exchange Properties by pattern
-
-The Remove Properties EIP supports pattern
-matching by the following rules in the given order:
-
-* match by exact name
-* match by wildcard
-* match by regular expression
-
-[summary="removeProperties with pattern * in Java, XML and YAML; warning that Camel keeps internal state in exchange properties",summary-hash=9b14d96e]
-== Remove all properties
-
-For example to remove all properties use * as follows:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("seda:b")
-  .removeProperties("*")
-  .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="seda:b"/>
-  <removeProperties pattern="*"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: seda:b
-      steps:
-        - removeProperties:
-            pattern: "*"
-        - to:
-            uri: mock:result
-----
-====
-
-IMPORTANT: Be careful to remove all exchange properties as Camel uses internally exchange properties
-to keep state on the `Exchange` during routing. So use this with care. You should generally only remove
-custom exchange properties that are under your own control.
-
-[summary="removeProperties with the wildcard pattern Foo* to remove properties starting with Foo; Java, XML, YAML",summary-hash=a6065b50]
+[[_remove_exchange_properties_by_pattern]]
+[summary="removeProperties with the wildcard pattern Foo* to remove properties starting with Foo; Java, XML, YAML",summary-hash=4ca514da]
 == Remove properties by pattern
 
 To remove all exchange properties that start with `Foo` then use `Foo*` as shown:
@@ -113,6 +51,8 @@ YAML::
             uri: mock:result
 ----
 ====
+
+The pattern is the exact name, a name that ends with `*`, or a regular expression. Upper and lower case do not matter.
 
 [summary="excludePattern keeps matching properties: one pattern, use a regex with a pipe (no comma); several Java exclude arguments",summary-hash=2fd81cfb]
 == Keeping some properties
@@ -161,6 +101,51 @@ YAML::
 ----
 ====
 
+[summary="removeProperties with pattern * in Java, XML and YAML; warning that Camel keeps internal state in exchange properties",summary-hash=df3bea2b]
+== Remove all properties
+
+`*` removes all of them:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("seda:b")
+  .removeProperties("*")
+  .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="seda:b"/>
+  <removeProperties pattern="*"/>
+  <to uri="mock:result"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: seda:b
+      steps:
+        - removeProperties:
+            pattern: "*"
+        - to:
+            uri: mock:result
+----
+====
+
+WARNING: EIPs keep their state in exchange properties. So after `*`, EIPs such as xref:split-eip.adoc[Split] around this step can miss
+theirs. Remove only your own properties, by giving them a common prefix.
+
 [summary="Links to Remove Header, Remove Headers, Remove Property and Remove Properties EIPs for removing headers and properties",summary-hash=aa82f232]
 == See Also
 
@@ -170,3 +155,10 @@ Camel provides the following EIPs for removing headers or exchange properties:
 - xref:removeHeaders-eip.adoc[Remove Headers]: To remove one or more message headers
 - xref:removeProperty-eip.adoc[Remove Property]: To remove a single exchange property
 - xref:removeProperties-eip.adoc[Remove Properties]: To remove one or more exchange properties
+
+[summary="The generated table of options of the Remove Properties EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

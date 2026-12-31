@@ -47,9 +47,10 @@ public class IdempotentConsumerDefinition extends OutputExpressionNode {
     @XmlTransient
     private IdempotentRepository idempotentRepositoryBean;
 
-    @XmlAttribute(required = true)
+    @XmlAttribute
     @Metadata(javaType = "org.apache.camel.spi.IdempotentRepository",
-              description = "Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates.")
+              description = "Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates."
+                            + " When not set, a single KeyValueRepository in the registry is used.")
     private String idempotentRepository;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean", defaultValue = "true",
@@ -113,7 +114,7 @@ public class IdempotentConsumerDefinition extends OutputExpressionNode {
 
     /**
      * Sets the reference name of the message id repository to use for storing processed message ids to detect
-     * duplicates.
+     * duplicates. When not set, a single KeyValueRepository in the registry is used.
      *
      * @param  ref the reference name of message id repository
      * @return     builder

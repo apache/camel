@@ -16,29 +16,24 @@
 ## ------------------------------------------------------------------------
 package ${package};
 
-import java.util.HashMap;
-import java.util.Map;
-
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.spi.DataFormat;
 import org.apache.camel.test.junit6.CamelTestSupport;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 public class ${name}DataFormatTest extends CamelTestSupport {
 
   @Test
-  @Disabled
   public void testMarshalAndUnmarshalMap() throws Exception {
       String in = "Test String";
       MockEndpoint mock = getMockEndpoint("mock:reverse");
-      mock.message(0).body().isEqualTo(in);
+      mock.expectedBodiesReceived(in);
 
       Object marshalled = template.requestBody("direct:in", in);
       template.sendBody("direct:back", marshalled);
-      mock.assertIsSatisfied();
+      MockEndpoint.assertIsSatisfied(context);
   }
 
   @Override

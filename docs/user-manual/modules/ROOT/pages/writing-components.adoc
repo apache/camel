@@ -1,4 +1,5 @@
 = Writing Components
+:page-aliases: endpoint-annotations.adoc
 
 A component connects Camel to a system or a protocol. It is a factory of
 xref:endpoint.adoc[Endpoints]: Camel gives it a URI such as `foo:bar?size=10`, and the component creates the endpoint
@@ -80,14 +81,14 @@ class=com.example.FooComponent
 You do not write this file by hand. Annotate the component class with `@Component("foo")`
 (`org.apache.camel.spi.annotations.Component`), and the Camel Component Maven Plugin generates it.
 
-[summary="An endpoint extends DefaultEndpoint and implements createProducer, createConsumer or both; consumer, producer and bean wiring below",summary-hash=ec77d670]
+[summary="An endpoint extends DefaultEndpoint and implements createProducer, createConsumer or both; consumer, producer and bean wiring below",summary-hash=3da0398b]
 == Writing endpoints
 
 An xref:endpoint.adoc[Endpoint] usually extends `DefaultEndpoint` and implements one or both of these methods:
 
 * `createProducer` creates a producer that sends exchanges to the endpoint.
 * `createConsumer` creates a consumer that receives messages from the endpoint, as an
-xref:components:eips:eventDrivenConsumer-eip.adoc[Event Driven Consumer].
+xref:next@components:eips:messaging-concepts.adoc#_event_driven_consumer[Event Driven Consumer].
 
 [summary="Consumers only from routes (unit of work); event-driven DefaultConsumer, createExchange, releaseExchange, async callback; reader thread; poll()",summary-hash=30166fad]
 === Writing a consumer
@@ -378,7 +379,7 @@ protected Endpoint createEndpoint(String uri, String remaining, Map<String, Obje
 }
 ----
 
-[summary="@UriEndpoint (scheme, syntax, headersClass), @UriPath, @UriParam, @UriParams, @Metadata; description is the only doc source, Javadoc generated",summary-hash=82c92d55]
+[summary="Table of @UriEndpoint, @UriPath, @UriParam, @UriParams, @Metadata and @BodyTypes; description is the only doc source, Javadoc generated",summary-hash=e44172b7]
 == Annotating the options
 
 Annotate the endpoint and its options, so that the Camel Component Maven Plugin can generate the metadata of the
@@ -386,11 +387,33 @@ component. Tooling such as IDE plugins, the Camel CLI and the xref:camel-catalog
 to validate URIs and to offer code completion. The plugin also generates configurers from it, so that Camel sets the
 options without reflection.
 
-* `@UriEndpoint` on the endpoint class: the scheme, the title, the syntax of the URI, the category and the class of
-  the header constants (`headersClass`).
-* `@UriPath` on the options in the path of the URI, and `@UriParam` on the options in its query. Use `@UriParams` on
-  a nested configuration class.
-* `@Metadata` on the options of the component, and on the header constants.
+[cols="1m,3",options="header"]
+|===
+| Annotation | Use it on
+
+| @UriEndpoint
+| The endpoint class: the scheme, the title, the syntax of the URI, the category and the class of the header constants
+(`headersClass`).
+
+| @UriPath
+| The options in the path of the URI, before the `?`, such as the name in `timer:foo`.
+
+| @UriParam
+| The options in the query of the URI, such as `?period=1000`. The name of the option is the name of the field, unless you
+set another.
+
+| @UriParams
+| A field with a nested configuration class, which has `@UriParam` options of its own.
+
+| @Metadata
+| The options of the component, the header constants, and extra information about an option.
+
+| @BodyTypes
+| The endpoint class: the message body that the consumer creates, the bodies that the producer can send, and the body
+after the producer. See xref:body-types.adoc[Message Body Types].
+|===
+
+The `TimerEndpoint` of `camel-timer` is a small example of a real endpoint.
 
 Each option needs a `description`:
 
@@ -404,8 +427,6 @@ private int batchSize = 10;
 IMPORTANT: The `description` of `@UriParam`, `@UriPath` and `@Metadata` is the only source of the documentation of an
 option or a header. The plugin writes the Javadoc of the setter from it, and the build fails on an option that has
 only Javadoc. Do not edit the Javadoc of an option by hand: change the annotation and build again.
-
-See the xref:endpoint-annotations.adoc[Endpoint Annotations guide] for all the annotations and their attributes.
 
 [summary="security attribute values secret, insecure:ssl, insecure:serialization, insecure:dev on options; secret = true deprecated; deny unless opted in",summary-hash=3235086c]
 === Security flags
@@ -570,4 +591,3 @@ attributes and the tables of options and headers.
 
 Build the component without `-Dquickly`, so that the build formats the code and regenerates the files. Then build
 the catalog, the DSLs and the docs, and commit every generated file: CI fails on uncommitted changes.
-

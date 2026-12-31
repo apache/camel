@@ -6,90 +6,102 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-How can I log the processing of a xref:message.adoc[Message]?
+Writes a line to the log of the application, to see what a route does.
 
-Camel provides many ways to log the fact that you are processing a message. Here are just a few examples:
-
-* You can use the xref:ROOT:log-component.adoc[Log] component which logs the Message content.
-* You can use the xref:manual::tracer.adoc[Tracer] that traces logs message flow.
-* You can also use a xref:manual::processor.adoc[Processor] or xref:manual::bean-binding.adoc[Bean] and log from Java code.
-* You can use this log EIP.
-
-[summary="The table of options of the Log EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="Log EIP logs human messages with Simple; the log component logs message content; logging a formatted exchange with logExchange",summary-hash=f4c67045]
-== Difference between Log EIP and Log component
-
-This log EIP is much lighter and meant for logging human logs such as `Starting to do ...` etc.
-It can only log a message based on the xref:languages:simple-language.adoc[Simple] language.
-
-The xref:ROOT:log-component.adoc[log] component is meant for logging the message content (body, headers, etc).
-There are many options on the log component to configure what content to log.
-
-The log component provides fine-grained control over which parts of the exchange are logged or not. 
-However, it's possible to quickly log a formatted exchange using the Log EIP:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("direct:foo")
-  .log("${logExchange}")
-  .to("mock:foo");
-----
-
-XML::
-+
-[source,xml]
-----
-<route id="foo">
-    <from uri="direct:foo"/>
-    <log message="${logExchange}"/>
-    <to uri="mock:foo"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    id: foo
-    from:
-      uri: direct:foo
-      steps:
-        - log:
-            message: "${logExchange}"
-        - to:
-            uri: mock:foo
-----
-====
-
-[summary="log with a Simple message such as Processing and the exchange id, in Java, XML and YAML",summary-hash=03a5b025]
+[[_example]]
+[summary="log with a Simple expression in the message; the line in the terminal has the file and line, or the route id; Java, XML and YAML",summary-hash=4a0507d0]
 == Example
 
-You can use the log EIP which allows you to use xref:languages:simple-language.adoc[Simple] language to construct a dynamic message which gets logged.
-
-For example, you can do
+The message is in the xref:languages:simple-language.adoc[Simple] language, so it can have values of the message in it:
 
 [tabs]
 ====
+Java::
++
+[source,java]
+----
+from("file:inbox").routeId("orders")
+    .log("Got the file ${header.CamelFileName}")
+    .to("direct:order");
+----
 
+XML::
++
+[source,xml]
+----
+<route id="orders">
+  <from uri="file:inbox"/>
+  <log message="Got the file ${header.CamelFileName}"/>
+  <to uri="direct:order"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    id: orders
+    from:
+      uri: file:inbox
+      steps:
+        - log:
+            message: "Got the file ${header.CamelFileName}"
+        - to:
+            uri: direct:order
+----
+====
+
+The line in the log has the name of the logger, and the message:
+
+[source,text]
+----
+INFO orders : Got the file pen.txt
+----
+
+When the message has a stream as its body, `+${body}+` in the log reads it. This is fine, because xref:manual::stream-caching.adoc[Stream Caching] is on by default, and the next steps
+can read it again.
+
+[[_difference_between_log_eip_and_log_component]]
+[summary="Log EIP, log component, Tracer and Message History: which one to use for a line, the whole message, or every step",summary-hash=790618a5]
+== Which One to Use
+
+[cols="1,2",options="header"]
+|===
+| Use | When
+
+| Log, this page
+| You want one line with your own text
+
+| The xref:ROOT:log-component.adoc[log] component, `to("log:orders")`
+| You want to see the whole message, with options for what to show, or a count of the messages per second
+
+| `+log("${logExchange}")+`
+| The same as the component, without options
+
+| xref:manual::tracer.adoc[Tracer]
+| You want to see each step that a message goes through, without a change of the route
+
+| xref:message-history.adoc[Message History]
+| You want to see these steps only when a message fails
+|===
+
+[[_configuring_logging_name_globally]]
+[summary="loggingLevel and logName; the default logger is the route id, or file and line with the Camel CLI; a root level of WARN hides it; camel.main.logName for all",summary-hash=e68e4c73]
+== [[_logging_message_body_with_streaming]][[_configuring_logging_name]]The Level and the Name
+
+The level is `INFO`. The name is the id of the route, or the file and the line when xref:message-history.adoc#_enabling_source_location_information[source location] is on, as it is with the
+Camel CLI. To set them:
+
+[tabs]
+====
 Java::
 +
 [source,java]
 ----
 from("direct:start")
-    .log("Processing ${id}")
-    .to("bean:foo");
+    .log(LoggingLevel.DEBUG, "com.acme.orders", "Order ${header.orderId}")
+    .to("direct:order");
 ----
 
 XML::
@@ -98,8 +110,8 @@ XML::
 ----
 <route>
   <from uri="direct:start"/>
-  <log message="Processing ${id}"/>
-  <to uri="bean:foo"/>
+  <log message="Order ${header.orderId}" loggingLevel="DEBUG" logName="com.acme.orders"/>
+  <to uri="direct:order"/>
 </route>
 ----
 
@@ -112,360 +124,43 @@ YAML::
       uri: direct:start
       steps:
         - log:
-            message: "Processing ${id}"
-        - to:
-            uri: bean:foo
-----
-
-====
-
-This will be evaluated using the xref:languages:simple-language.adoc[Simple]
-to construct the `String` containing the message to be logged.
-
-[summary="Stream caching to log a streamed body; loggingLevel, logName, an slf4j Logger instance, and logging the file name with file:name",summary-hash=574dca6f]
-=== Logging message body with streaming
-
-If the message body is stream based, then logging the message body may cause the message body to be empty afterward. For streamed messages, you can use xref:manual::stream-caching.adoc[Stream caching] to allow logging the message body and be able to read the message body afterward again.
-
-[tabs]
-====
-
-Java::
-+
-In Java DSL the Log EIP has overloaded methods to set the logging level and/or name as well.
-+
-[source,java]
-----
-from("direct:start")
-    .log(LoggingLevel.DEBUG, "Processing ${id}")
-    .to("bean:foo");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <log message="Processing ${id}" loggingLevel="DEBUG"/>
-    <to uri="bean:foo"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - log:
-            message: "Processing ${id}"
+            message: "Order ${header.orderId}"
             loggingLevel: DEBUG
+            logName: com.acme.orders
         - to:
-            uri: bean:foo
+            uri: direct:order
 ----
 ====
 
-And to set a logger name:
+To use one name for all routes:
 
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .log(LoggingLevel.DEBUG, "com.mycompany.MyCoolRoute", "Processing ${id}")
-    .to("bean:foo");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <log logName="com.mycompany.MyCoolRoute" message="Processing ${id}" loggingLevel="DEBUG"/>
-    <to uri="bean:foo"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - log:
-            logName: com.mycompany.MyCoolRoute
-            message: "Processing ${id}"
-            loggingLevel: DEBUG
-        - to:
-            uri: bean:foo
-----
-====
-
-In Java DSL the logger instance may be used as well:
-
-._Java-only: using a logger instance directly in Java DSL_
-[source,java]
-----
-from("direct:start")
-    .log(LoggingLevel.DEBUG, org.slf4j.LoggerFactory.getLogger("com.mycompany.mylogger"), "Processing ${id}")
-    .to("bean:foo");
-----
-
-The Log EIP can also be used to log the file name being processed if you consume files.
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("file://target/files")
-    .log("Processing file ${file:name}")
-    .to("bean:foo");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="file://target/files"/>
-    <log message="Processing file ${file:name}"/>
-    <to uri="bean:foo"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file://target/files
-      steps:
-        - log:
-            message: "Processing file ${file:name}"
-        - to:
-            uri: bean:foo
-----
-====
-
-[summary="Referencing an existing slf4j Logger with the logger option; Java instance, XML and YAML bean from LoggerFactory.getLogger",summary-hash=840589aa]
-== Using custom logger
-
-It is possible to reference an existing logger instance. For example:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-Logger myLogger = org.slf4j.LoggerFactory.getLogger("com.mycompany.mylogger");
-
-from("direct:moo")
-    .log(LoggingLevel.INFO, myLogger, "Me Got ${body}")
-    .to("bean:foo");
-----
-
-XML::
-+
-[source,xml]
-----
-<bean name="myLogger" type="org.slf4j.LoggerFactory" factoryMethod="getLogger">
-    <constructors>
-        <constructor index="0" value="com.mycompany.mylogger"/>
-    </constructors>
-</bean>
-
-<route>
-    <from uri="direct:moo"/>
-    <log message="Me Got ${body}" logger="myLogger"/>
-    <to uri="bean:foo"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:moo
-      steps:
-        - log:
-            logger: myLogger
-            message: "Me Got ${body}"
-        - to:
-            uri: bean:foo
-- beans:
-    - name: myLogger
-      type: org.slf4j.LoggerFactory
-      factoryMethod: getLogger
-      constructors:
-        0: com.mycompany.mylogger
-----
-====
-
-[summary="INFO level with the route id as logger name, not under org.apache.camel; set logName; sourceLocationEnabled uses file:line names",summary-hash=2ab3e18e]
-=== Configuring logging name
-
-The log message will be logged at `INFO` level using the route id as the logger name (or source name:line if source location is enabled, see TIP below).
-So for example, if you have not assigned an id to the route, then Camel will use `route1`, `route2` as the logger name.
-
-As the logger name is the route id, it is not under `org.apache.camel`: a log level that you set for `org.apache.camel`
-does not apply to it. Without a level for the route id, the level of the root logger decides, so a root level of
-`WARN` or `ERROR` hides the messages of the Log EIP. Set a `logName` (or the global log name, see below) under a name
-that your logging configuration enables.
-
-To use `fooRoute` as the route id, you can do:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("direct:start").routeId("fooRoute")
-    .log("Processing ${id}")
-    .to("bean:foo");
-----
-
-XML::
-+
-[source,xml]
-----
-<route id="fooRoute">
-  <from uri="direct:start"/>
-  <log message="Processing ${id}"/>
-  <to uri="bean:foo"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    id: fooRoute
-    from:
-      uri: direct:start
-      steps:
-        - log:
-            message: "Processing ${id}"
-        - to:
-            uri: bean:foo
-----
-
-====
-
-TIP: If you enable `sourceLocationEnabled=true` on `CamelContext` then Camel will use source _sourceFileName:lineNumber_ as logger name,
-instead of the route id. This is for example what `camel-jbang` do, to make it easy to see where in the source code the log is located.
-
-
-[summary="Without a configured logger, a single org.slf4j.Logger instance in the Registry is used, else a new logger is created",summary-hash=4e5af1b5]
-==== Using custom logger from the Registry
-
-If the Log EIP has not been configured with a specific logger to use,
-then Camel will look up in the xref:manual::registry.adoc[Registry]
-if there is a single instance of `org.slf4j.Logger`.
-
-If such an instance exists, then this logger is used
-if not the behavior defaults to creating a new instance of logger.
-
-
-[summary="Global log name instead of the route id: Exchange.LOG_EIP_NAME, globalOption CamelLogEipName, camel.main.globalOptions",summary-hash=f32ee553]
-=== Configuring logging name globally
-
-You can configure a global log name that is used instead of the route id,
-by setting the global option on the `CamelContext`.
-
-In Java, you can do:
-
-[tabs]
-====
-
-Java::
-+
-
-[source,java]
-----
-camelContext.getGlobalOptions().put(Exchange.LOG_EIP_NAME, "com.foo.myapp");
-----
-
-Spring XML::
-+
-[source,xml]
-----
-<camelContext>
-  <globalOptions>
-    <globalOption key="CamelLogEipName" value="com.foo.myapp"/>
-  </globalOptions>
-</camelContext>
-----
-
-Application Properties::
-+
-It is often easier to configure this in the `application.properties` file:
-+
 [source,properties]
 ----
-camel.main.globalOptions[CamelLogEipName] = com.foo.myapp
-----
-====
-
-[summary="logMask=true on CamelContext, camel.main.logMask or per route with logMask(); also affects the Log component",summary-hash=ccefcbb5]
-== Masking sensitive information like password
-
-You can enable security masking for logging by setting `logMask` flag to `true`.
-Note that this option also affects the xref:ROOT:log-component.adoc[Log] component.
-
-[tabs]
-====
-
-Java::
-+
-To enable mask in Java DSL at CamelContext level:
-+
-[source,java]
-----
-camelContext.setLogMask(true);
+camel.main.logName = com.acme.orders
 ----
 
-Spring XML::
-+
-And in XML you set the option on `<camelContext>`:
-+
-[source,xml]
-----
-<camelContext logMask="true">
+TIP: You do not see the line? The name does not start with `org.apache.camel`, so a level for `org.apache.camel` does not count for it. When the level of the root logger is `WARN`, set `INFO` for the id of your
+route, or for the name that you gave.
 
-</camelContext>
-----
+[summary="camel.main.logLanguage=groovy makes all log messages a Groovy script",summary-hash=40a6b2ed]
+== Another Language Than Simple
 
-Application Properties::
-+
-It is often easier to configure this in the `application.properties` file:
-+
+Set `camel.main.logLanguage=groovy`, for example. Then all messages of the Log EIP are Groovy scripts, such as `+"Order: ${body.id}"+` with the quotes.
+
+[[_using_custom_masking_formatter]]
+[summary="camel.main.logMask=true or logMask on a route; additionalSensitiveKeywords; custom MaskingFormatter",summary-hash=279050f8]
+== [[_masking_sensitive_information_like_password]]Passwords in the Log
+
+Do not log what is secret, such as the whole body of a login. As a safety net, Camel can replace the values of known names, such as `password`, `accessToken` or `apiKey`, with `xxxxx`. This is off by default.
+Turn it on for all routes, and add names of your own:
+
 [source,properties]
 ----
 camel.main.logMask = true
+camel.main.additionalSensitiveKeywords = pin,customerNumber
 ----
-====
 
-You can also turn it on|off at route level. To enable mask in at route level:
+Or for one route:
 
 [tabs]
 ====
@@ -476,7 +171,7 @@ Java::
 ----
 from("direct:start").logMask()
     .log("Processing ${id}")
-    .to("bean:foo");
+    .to("direct:order");
 ----
 
 XML::
@@ -486,7 +181,7 @@ XML::
 <route logMask="true">
     <from uri="direct:start"/>
     <log message="Processing ${id}"/>
-    <to uri="bean:foo"/>
+    <to uri="direct:order"/>
 </route>
 ----
 
@@ -502,34 +197,23 @@ YAML::
         - log:
             message: "Processing ${id}"
         - to:
-            uri: bean:foo
+            uri: direct:order
 ----
 ====
 
+It is also for the xref:ROOT:log-component.adoc[log] component. Passwords in URIs, such as `+https://user:password@host+`, and private keys are masked too.
 
-[summary="DefaultMaskingFormatter, a custom MaskingFormatter bound as CamelCustomLogMask, SensitiveUtils keywords, userinfo and PEM masking, addKeyword",summary-hash=e4399a18]
-=== Using custom masking formatter
+For your own rules, put a `MaskingFormatter` with the name `CamelCustomLogMask` into the xref:manual::registry.adoc[Registry].
 
-`org.apache.camel.support.processor.DefaultMaskingFormatter` is used for the masking by default.
-If you want to use a custom masking formatter, put it into registry with the name `CamelCustomLogMask`.
-Note that the masking formatter must implement `org.apache.camel.spi.MaskingFormatter`.
+[[_using_custom_logger]]
+[summary="The logger option with a bean of the type org.slf4j.Logger; a single Logger in the registry is used by default",summary-hash=bf5a2723]
+== [[_using_custom_logger_from_the_registry]]Use Your Own Logger
 
-The know set of keywords to mask is gathered from all the different component options that are marked as secret.
-The list is generated into the source code in `org.apache.camel.util.SensitiveUtils`.
-At this time of writing, there are more than 65 different keywords.
+`logger` is the name of a bean of the type `org.slf4j.Logger`. When the xref:manual::registry.adoc[Registry] has exactly one such bean, Camel uses it for all Log EIPs without a `logger`.
 
-In addition to name-based masking, `DefaultMaskingFormatter` also masks two value shapes that have no
-sensitive key name: URI userinfo passwords (`scheme://user:password@host`) and PEM private-key blocks
-(`-----BEGIN … PRIVATE KEY-----`). Certificates and public keys are left unchanged.
+[summary="The table of options of the Log EIP",summary-hash=a2c40cd3]
+== Options
 
-Custom keywords can be added as shown:
-
-._Java-only: registering a custom masking formatter with additional keywords_
-[source,java]
-----
-DefaultMaskingFormatter formatter = new DefaultMaskingFormatter();
-formatter.addKeyword("mySpecialKeyword");
-formatter.addKeyword("verySecret");
-
-camelContext.getRegistry().bind(MaskingFormatter.CUSTOM_LOG_MASK_REF, formatter);
-----
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

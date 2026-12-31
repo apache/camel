@@ -2,12 +2,15 @@
 
 The xref:rest-dsl.adoc[Rest DSL] supports a _contract-first_ approach using a vanilla OpenAPI specification.
 
-[summary="Rest DSL OpenAPI is a facade over the rest-openapi consumer, on platform-http, for Spring Boot, Quarkus or Camel Main",summary-hash=39dc9ceb]
+[summary="Rest DSL OpenAPI is a facade over the rest-openapi consumer, on platform-http, for Spring Boot, Quarkus or Camel Main",summary-hash=7c42fd95]
 == How it works
 
 The Rest DSL OpenAPI is a facade that builds xref:components::rest-openapi-component.adoc[Rest OpenAPI] endpoint as
 consumer for Camel routes. The actual HTTP transport is leveraged by using the xref:components::platform-http-component.adoc[Platform HTTP],
 so it plugs into Camel Spring Boot, Camel Quarkus, or runs standalone with Camel Main.
+
+To generate the Rest DSL as source code from the specification instead, use the
+xref:camel-restdsl-openapi-plugin.adoc[Camel REST DSL OpenApi Maven Plugin].
 
 [summary="No OpenAPI 3.1 websockets; securitySchemes and operation security requirements are not read, configure endpoint security yourself",summary-hash=a3eecdb9]
 === Limitations
@@ -72,7 +75,7 @@ enforcing it. The route fails at startup when the resolved `RestOpenApiConsumerF
 declare that its consumers enforce `oauthProfile`, so a misconfigured delegate cannot start
 without the expected protection.
 
-[summary="rest().openApi with an OpenAPI 3.0/3.1 file in Java, XML, YAML; each operation is routed to direct:operationId; petstore user APIs",summary-hash=81bfe07f]
+[summary="rest().openApi with an OpenAPI 3.0/3.1 file in Java, XML, YAML; each operation is routed to direct:operationId; petstore user APIs",summary-hash=0a48cd59]
 == Contract first
 
 The _contract-first_ approach requires you to have an existing OpenAPI v3 specification file.
@@ -155,7 +158,7 @@ public void configure() throws Exception {
     rest().openApi("petstore-v3.json");
 
     from("direct:getUserByName")
-       ... // do something here
+        .to("bean:userService"); // do something here
 }
 ----
 XML::

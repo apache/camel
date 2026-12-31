@@ -1,24 +1,19 @@
 = Bean Integration
+:page-aliases: bean-injection.adoc
 
 Camel supports the integration of beans and POJOs in a number of ways.
 
-[summary="CamelBeanPostProcessor annotations: @EndpointInject, @BeanInject, @BeanConfigInject, @PropertyInject, @Produce, @Consume, @BindToRegistry",summary-hash=0a1a1b4f]
+[summary="CamelBeanPostProcessor annotations: @EndpointInject, @BeanInject, @BeanConfigInject, @PropertyInject, @Produce, @Consume, @BindToRegistry",summary-hash=8fae1873]
 == Annotations
 
-If a bean is defined in Spring XML or scanned using
-the Spring component scanning mechanism, and a *<camelContext>* is used
-or a `CamelBeanPostProcessor` then we process a number of Camel
-annotations to do various things such as injecting resources or
-producing, consuming or routing messages.
-
-The following annotations is supported and inject by Camel's
-`CamelBeanPostProcessor`
+Camel processes these annotations in the classes that it post-processes with its `CamelBeanPostProcessor`: the beans of
+Spring, the classes with `@BindToRegistry` in Camel Main and the Camel CLI, and the `RouteBuilder` classes that they find:
 
 [width="100%",cols="10%,90%",options="header",]
 |=======================================================================
 |Annotation |Description
 |`@EndpointInject` |To inject an endpoint, see more details at xref:pojo-producing.adoc[POJO Producing].
-|`@BeanInject` |To inject a bean obtained from the xref:registry.adoc[Registry]. See xref:bean-injection.adoc[Bean Injection].
+|`@BeanInject` |To inject a bean obtained from the xref:registry.adoc[Registry]. See <<_using_beaninject>>.
 |`@BeanConfigInject` |To inject a configuration bean obtained from the xref:registry.adoc[Registry]. The bean is a POJO that represents
 a set of configuration options, which is automatically configured with values loaded via Camel xref:using-propertyplaceholder.adoc[Property Placeholders].
 |`@PropertyInject` |To inject a value using property placeholder.
@@ -37,15 +32,63 @@ See more details at:
 * `@DynamicRouter` Annotation for creating a xref:components:eips:dynamicRouter-eip.adoc[Dynamic Router] from a POJO method
 * `@RecipientList` Annotation for creating a xref:components:eips:recipientList-eip.adoc[Recipient List] from a POJO method
 * `@RoutingSlip` Annotation for creating a xref:components:eips:routingSlip-eip.adoc[Routing Slip] for a POJO method
-* xref:bean-injection.adoc[Bean Injection] to inject Camel related resources into your POJOs
-* xref:using-exchange-pattern-annotations.adoc[Using Exchange Pattern Annotations]
-  describes how the pattern annotations can be used to change
-  the behaviour of method invocations with POJO Producing
+* xref:pojo-producing.adoc#_exchange_pattern_annotations[Exchange pattern annotations], such as `@InOnly`, for one-way calls
+with POJO Producing
 
 *Example*
 
 See the https://github.com/apache/camel-spring-boot-examples/tree/main/pojo[POJO Routing Example] (Spring Boot)
 for how to use the `@Consume` and `@Produce` annotations for routing and messaging.
+
+[summary="Inject a registry bean with @BeanInject(foo); without a name, lookup by type; Quarkus @Inject and Spring @Autowired also inject Camel resources",summary-hash=f4501b33]
+== Using @BeanInject
+
+You can inject beans (obtained from the
+xref:registry.adoc[Registry]) into your beans such as `RouteBuilder`
+classes.
+
+For example to inject a bean named foo, you can enlist the bean in the
+xref:registry.adoc[Registry] such as in YAML DSL:
+
+[source,yaml]
+----
+- beans:
+    - name: foo
+      type: com.foo.MyFooBean
+----
+
+And then in a Java `RouteBuilder` class, you can inject the bean using
+`@BeanInject` as shown below:
+
+[source,java]
+----
+public class MyRouteBuilder extends RouteBuilder {
+
+   @BeanInject("foo")
+   MyFooBean foo;
+
+   @Override
+   public void configure() {
+     from("direct:start")
+       .bean(foo);
+   }
+}
+----
+
+If you omit the name, then Camel does a lookup by type, and injects the
+bean if there is exactly only one bean of that type enlisted in the
+xref:registry.adoc[Registry].
+
+[source,java]
+----
+   @BeanInject
+   MyFooBean foo;
+----
+
+The bean is looked up when Camel post-processes the class, as for <<_using_propertyinject,`@PropertyInject`>>.
+
+With Quarkus, you can also use the CDI annotations `@Inject` and `@Named`, and with Spring Boot `@Autowired`, to inject
+Camel resources, such as a `ProducerTemplate` or the `CamelContext`.
 
 [summary="Inject placeholder values into fields and setters, several placeholders in the key, defaultValue; not for a RouteBuilder created with new",summary-hash=ea1b01a5]
 == Using @PropertyInject
@@ -157,8 +200,7 @@ private Map<String, Integer> ports;
 
 NOTE: The generic type can only be a single class type, and cannot be a nested complex type such as `Map<String,Map<Kind,Priority>>`.
 
-[summary="Links to the Bean Injection and Bean Binding pages",summary-hash=78d2a3c9]
+[summary="Link to the Bean Binding page",summary-hash=20517c77]
 == See Also
 
-** xref:bean-injection.adoc[Bean Injection]
 ** xref:bean-binding.adoc[Bean Binding]

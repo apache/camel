@@ -22,7 +22,7 @@ A range of Camel components support batching such as:
 * xref:components::slack-component.adoc[Slack]
 * xref:components::sql-component.adoc[SQL]
 
-[summary="maxMessagesPerPoll caps messages per poll (0 or negative is unlimited); ScheduledBatchPollingConsumer options; healthCheckMaxPollDuration",summary-hash=40615d2a]
+[summary="maxMessagesPerPoll caps messages per poll (0 or negative is unlimited); ScheduledBatchPollingConsumer options; healthCheckMaxPollDuration",summary-hash=44c5382b]
 == Options
 
 The `BatchConsumer` supports the following options:
@@ -39,6 +39,7 @@ starting up the server that there are thousands of files. Set a value of
 Very often a `BatchConsumer` is scheduled and is based of the `ScheduledBatchPollingConsumer`
 that has many options for configuring the scheduling. These options are listed with _(scheduler)_
 as label in the endpoint options' in the xref:components::index.adoc[Components] documentation.
+See xref:scheduled-polling.adoc[Scheduled Polling] for how to use them.
 
 A poll routes the whole batch it polled before it is done, and the health check of the consumer reports on the polls
 that are done. To have the health check report DOWN while a poll hangs (for example on a connection that went silent),

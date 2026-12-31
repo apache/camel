@@ -164,7 +164,7 @@ Global system property: you can add a system property of
 That sets the global default, but setting the endpoint property above
 will override this value for that endpoint.
 
-[summary="Dispatch mode for arbitrary payloads by omitting wsdlURL and serviceClass, in Java (Quarkus) and Spring XML; set the SOAPAction header",summary-hash=c2008421]
+[summary="Dispatch mode for arbitrary payloads by omitting wsdlURL and serviceClass, in Java (Quarkus) and XML; set the SOAPAction header",summary-hash=75686fe6]
 === Using the generic CXF Dispatch mode
 
 The Camel CXF component supports the generic
@@ -196,15 +196,16 @@ CxfEndpoint dispatchEndpoint() {
 }
 ----
 
-XML (Spring)::
+XML::
 +
 [source,xml]
 ----
-<cxf:cxfEndpoint id="dispatchEndpoint" address="http://localhost:9000/SoapContext/SoapAnyPort">
-    <cxf:properties>
-        <entry key="dataFormat" value="PAYLOAD"/>
-    </cxf:properties>
-</cxf:cxfEndpoint>
+<bean name="dispatchEndpoint" type="org.apache.camel.component.cxf.jaxws.CxfEndpoint">
+  <properties>
+    <property key="address" value="http://localhost:9000/SoapContext/SoapAnyPort"/>
+    <property key="dataFormat" value="PAYLOAD"/>
+  </properties>
+</bean>
 ----
 ====
 
@@ -214,7 +215,7 @@ a specific `SOAPAction` value, it is supplied in the Camel header using
 the key `SOAPAction` (case-insensitive).
 
 [#cxf-loggingout-interceptor-in-message-mode]
-[summary="Add org.apache.cxf.ext.logging.LoggingOutInterceptor to the out interceptors in RAW mode; SLF4J INFO logger names; Java and Spring XML",summary-hash=8a2da198]
+[summary="Add org.apache.cxf.ext.logging.LoggingOutInterceptor to the out interceptors in RAW mode; SLF4J INFO logger names; Java and XML",summary-hash=625589e8]
 ==== How to enable CXF's LoggingOutInterceptor in RAW mode
 
 CXF's `org.apache.cxf.ext.logging.LoggingOutInterceptor` (from `cxf-rt-features-logging`) writes the outbound
@@ -254,24 +255,31 @@ CxfEndpoint soapMtomEnabledServerPayloadModeEndpoint() {
 }
 ----
 
-The same configuration in Spring XML:
+The same configuration in XML:
 
+._XML-only: an endpoint with an interceptor_
 [source,xml]
 ----
-<bean id="loggingOutInterceptor" class="org.apache.cxf.ext.logging.LoggingOutInterceptor"/>
+<camel>
+  <bean name="loggingOutInterceptor" type="org.apache.cxf.ext.logging.LoggingOutInterceptor"/>
 
-<cxf:cxfEndpoint id="serviceEndpoint" address="http://localhost:${LoggingInterceptorInMessageModeTest.port2}/LoggingInterceptorInMessageModeTest/helloworld"
-    serviceClass="org.apache.camel.component.cxf.HelloService">
-    <cxf:outInterceptors>
-        <ref bean="loggingOutInterceptor"/>
-    </cxf:outInterceptors>
-    <cxf:properties>
-        <entry key="dataFormat" value="RAW"/>
-    </cxf:properties>
-</cxf:cxfEndpoint>
+  <bean name="serviceEndpoint" type="org.apache.camel.component.cxf.jaxws.CxfEndpoint">
+    <properties>
+      <property key="address" value="/helloworld"/>
+      <property key="serviceClass" value="com.foo.HelloService"/>
+      <property key="dataFormat" value="RAW"/>
+      <property key="outInterceptors[0]" value="#bean:loggingOutInterceptor"/>
+    </properties>
+  </bean>
+
+  <route>
+    <from uri="cxf:bean:serviceEndpoint"/>
+    <to uri="direct:hello"/>
+  </route>
+</camel>
 ----
 
-[summary="The consumer returns reply headers except filtered Camel and common request headers (Authorization, Cookie); removeHeaders; isHttpRequestHeader",summary-hash=0dac54c7]
+[summary="The consumer returns reply headers except filtered Camel and common request headers (Authorization, Cookie); removeHeaders; isHttpRequestHeader",summary-hash=b1d86ef9]
 === HTTP headers of the reply
 
 The `cxf` consumer returns the headers of the reply message as HTTP response headers, except the ones the
@@ -324,8 +332,9 @@ YAML::
             pattern: "X-*"
         - setHeader:
             name: X-Reply
-            constant:
-              expression: done
+            expression:
+              constant:
+                expression: done
 ----
 ====
 
@@ -368,7 +377,7 @@ from("jms:queue:orders")
 To filter exact header names, add them with `filter.getOutFilter().add("Authorization")`. Setting `outFilter`
 replaces the default names, and setting `outFilterStartsWith` replaces the default `Camel` and `camel` prefixes.
 
-[summary="Relaying SOAP headers: relayHeaders, relayAllMessageHeaders, allowFilterNamespaceClash, MessageHeaderFilter, SoapMessageHeaderFilter",summary-hash=8659dac1]
+[summary="Relaying SOAP headers: relayHeaders, relayAllMessageHeaders, allowFilterNamespaceClash, MessageHeaderFilter, SoapMessageHeaderFilter",summary-hash=aa99b8ad]
 === Description of CxfHeaderFilterStrategy options
 
 There are _in-band_ and _out-of-band_ on-the-wire headers from the
@@ -415,14 +424,14 @@ headers is required, please use `PAYLOAD` mode or plug in a (pretty
 straightforward) CXF interceptor/JAXWS Handler to the CXF endpoint.
 Here is an example of configuring the `CxfHeaderFilterStrategy`.
 
-._XML-only: Spring bean definition for CxfHeaderFilterStrategy_
+._XML-only: bean definition for CxfHeaderFilterStrategy_
 [source,xml]
 ----
-<bean id="dropAllMessageHeadersStrategy" class="org.apache.camel.component.cxf.transport.header.CxfHeaderFilterStrategy">
-
-    <!--  Set relayHeaders to false to drop all SOAP headers -->
-    <property name="relayHeaders" value="false"/>
-
+<bean name="dropAllMessageHeadersStrategy" type="org.apache.camel.component.cxf.transport.header.CxfHeaderFilterStrategy">
+  <properties>
+    <!-- Set relayHeaders to false to drop all SOAP headers -->
+    <property key="relayHeaders" value="false"/>
+  </properties>
 </bean>
 ----
 
@@ -718,7 +727,7 @@ from(simpleEndpointURI + "&dataFormat=PAYLOAD").to("log:info").process(exchange 
 ----
 
 [#propagate-request-response-context]
-[summary="Set Client.REQUEST_CONTEXT (such as ENDPOINT_ADDRESS_PROPERTY) on the producer and read Client.RESPONSE_CONTEXT from the reply; Java example",summary-hash=6448fc16]
+[summary="Set Client.REQUEST_CONTEXT (such as ENDPOINT_ADDRESS_PROPERTY) on the producer and read Client.RESPONSE_CONTEXT from the reply; Java example",summary-hash=d1b795f6]
 === How to propagate a Camel CXF endpoint's request and response context
 
 https://github.com/apache/cxf/blob/master/core/src/main/java/org/apache/cxf/endpoint/Client.java[CXF client API] provides a way to invoke the operation with request and
@@ -741,13 +750,13 @@ CxfExchange exchange = (CxfExchange)template.send(getJaxwsEndpointUri(), ex -> {
 });
 org.apache.camel.Message out = exchange.getMessage();
 // The output is an object array, the first element of the array is the return value
-Object\[\] output = out.getBody(Object\[\].class);
-LOG.info("Received output text: " + output\[0\]);
+Object[] output = out.getBody(Object[].class);
+LOG.info("Received output text: " + output[0]);
 // Get the response context form outMessage
 Map<String, Object> responseContext = CastUtils.cast((Map)out.getHeader(Client.RESPONSE_CONTEXT));
 assertNotNull(responseContext);
 assertEquals("Get the wrong wsdl operation name", "{http://apache.org/hello_world_soap_http}greetMe",
-    responseContext.get("javax.xml.ws.wsdl.operation").toString());
+    responseContext.get("jakarta.xml.ws.wsdl.operation").toString());
 ----
 
 [summary="Get the CXF message from the CamelCxfMessage header, then its HTTP.REQUEST ServletRequest and getRemoteAddr",summary-hash=61caa11d]

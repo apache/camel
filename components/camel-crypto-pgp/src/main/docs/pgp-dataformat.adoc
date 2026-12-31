@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: security
 
-*Since Camel {since}*
-
 The PGP Data Format integrates the Java
 Cryptographic Extension into Camel, allowing simple and flexible
 encryption and decryption of messages using Camel's familiar marshal
@@ -29,6 +27,8 @@ When decrypting, the message must be integrity protected by default
 protected data packet and an AEAD encrypted packet, such as the OCB
 encrypted data packet that GnuPG 2.4 and later writes, are integrity
 protected.
+
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of options of the PGP data format",summary-hash=6a8a9705]
 == PGPDataFormat Options
@@ -351,13 +351,12 @@ successful as soon as one signature can be verified.
 then do not specify the signature key User IDs. In this case, all public
 keys in the public keyring are taken into account.
 
-[summary="Sign with several private keys by giving setSignatureKeyUserids on marshal; setSignaturePassword or setPassphraseAccessor; Java example",summary-hash=fbb7d7d9]
+[summary="Sign with several private keys by giving setSignatureKeyUserids on marshal; setSignaturePassword or setPassphraseAccessor; Java example",summary-hash=2fedf382]
 == Several Signatures in One PGP Data Format
 
 The PGP specification allows that one PGP data format can contain
-several signatures from different keys. Since Camel 2.13.3, it's been
-possible to create such kind of PGP content via specifying signature
-User IDs which relate to several private keys in the secret keyring.
+several signatures from different keys. To create such PGP content, give
+signature User IDs that relate to several private keys in the secret keyring.
 
 *Several Signatures*
 
@@ -419,19 +418,3 @@ the processor is called.
 PGPKeyAccessDataFormat has the same options as PGPDataFormat except
 password, keyFileName, encryptionKeyRing, signaturePassword,
 signatureKeyFileName, and signatureKeyRing.
-
-[summary="The camel-crypto-pgp Maven dependency to add to the pom",summary-hash=9f23209e]
-== Dependencies
-
-To use the PGP dataformat in your camel routes you
-need to add the following dependency to your pom.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-crypto-pgp</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-----

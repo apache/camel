@@ -109,7 +109,7 @@ Camel-AWS2 IAM component provides the following operation on the producer side:
 [summary="Producer route examples per operation in Java, XML and YAML, and sending an AWS SDK request POJO as the body",summary-hash=e3b0c442]
 == Examples
 
-[summary="createUser, deleteUser, listUsers, createGroup, deleteGroup, listGroups in Java, XML and YAML; CamelAwsIAMUsername, CamelAwsIAMGroupName headers",summary-hash=24277d96]
+[summary="createUser, deleteUser, listUsers, createGroup, deleteGroup, listGroups in Java, XML and YAML; CamelAwsIAMUsername, CamelAwsIAMGroupName headers",summary-hash=45f850ca]
 === Producer Examples
 
 - createUser: this operation will create a user in IAM
@@ -148,7 +148,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMUsername
-            constant: camel
+            expression:
+              constant:
+                expression: camel
         - to:
             uri: aws2-iam://test
             parameters:
@@ -193,7 +195,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMUsername
-            constant: camel
+            expression:
+              constant:
+                expression: camel
         - to:
             uri: aws2-iam://test
             parameters:
@@ -276,7 +280,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMGroupName
-            constant: camel
+            expression:
+              constant:
+                expression: camel
         - to:
             uri: aws2-iam://test
             parameters:
@@ -321,7 +327,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMGroupName
-            constant: camel
+            expression:
+              constant:
+                expression: camel
         - to:
             uri: aws2-iam://test
             parameters:
@@ -368,7 +376,7 @@ YAML::
 ----
 ====
 
-[summary="createRole, deleteRole, getRole, listRoles in Java, XML and YAML; CamelAwsIAMRoleName, CamelAwsIAMAssumeRolePolicyDocument headers",summary-hash=c5c601ba]
+[summary="createRole, deleteRole, getRole, listRoles in Java, XML and YAML; CamelAwsIAMRoleName, CamelAwsIAMAssumeRolePolicyDocument headers",summary-hash=7301c763]
 ==== Role Operations
 
 - createRole: this operation will create a role in IAM
@@ -411,10 +419,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMRoleName
-            constant: myRole
+            expression:
+              constant:
+                expression: myRole
         - setHeader:
             name: CamelAwsIAMAssumeRolePolicyDocument
-            constant: "{...}"
+            expression:
+              constant:
+                expression: "{...}"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -459,7 +471,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMRoleName
-            constant: myRole
+            expression:
+              constant:
+                expression: myRole
         - to:
             uri: aws2-iam://test
             parameters:
@@ -504,7 +518,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMRoleName
-            constant: myRole
+            expression:
+              constant:
+                expression: myRole
         - to:
             uri: aws2-iam://test
             parameters:
@@ -551,7 +567,7 @@ YAML::
 ----
 ====
 
-[summary="createPolicy, deletePolicy, getPolicy, listPolicies in Java, XML and YAML; CamelAwsIAMPolicyName, CamelAwsIAMPolicyDocument, CamelAwsIAMPolicyArn",summary-hash=444257f8]
+[summary="createPolicy, deletePolicy, getPolicy, listPolicies in Java, XML and YAML; CamelAwsIAMPolicyName, CamelAwsIAMPolicyDocument, CamelAwsIAMPolicyArn",summary-hash=ea19e790]
 ==== Policy Operations
 
 - createPolicy: this operation will create a policy in IAM
@@ -594,10 +610,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMPolicyName
-            constant: myPolicy
+            expression:
+              constant:
+                expression: myPolicy
         - setHeader:
             name: CamelAwsIAMPolicyDocument
-            constant: "{...}"
+            expression:
+              constant:
+                expression: "{...}"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -642,7 +662,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -687,7 +709,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -734,7 +758,7 @@ YAML::
 ----
 ====
 
-[summary="attachUserPolicy, detachUserPolicy, attachGroupPolicy, detachGroupPolicy, attachRolePolicy, detachRolePolicy with CamelAwsIAMPolicyArn",summary-hash=6145eeb5]
+[summary="attachUserPolicy, detachUserPolicy, attachGroupPolicy, detachGroupPolicy, attachRolePolicy, detachRolePolicy with CamelAwsIAMPolicyArn",summary-hash=43a3c195]
 ==== Policy Attachment Operations
 
 - attachUserPolicy: this operation will attach a policy to a user
@@ -777,10 +801,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMUsername
-            constant: camel
+            expression:
+              constant:
+                expression: camel
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -829,10 +857,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMUsername
-            constant: camel
+            expression:
+              constant:
+                expression: camel
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -881,10 +913,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMGroupName
-            constant: myGroup
+            expression:
+              constant:
+                expression: myGroup
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -933,10 +969,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMGroupName
-            constant: myGroup
+            expression:
+              constant:
+                expression: myGroup
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -985,10 +1025,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMRoleName
-            constant: myRole
+            expression:
+              constant:
+                expression: myRole
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -1037,10 +1081,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMRoleName
-            constant: myRole
+            expression:
+              constant:
+                expression: myRole
         - setHeader:
             name: CamelAwsIAMPolicyArn
-            constant: "arn:aws:iam::123456789012:policy/myPolicy"
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:policy/myPolicy"
         - to:
             uri: aws2-iam://test
             parameters:
@@ -1049,7 +1097,7 @@ YAML::
 ----
 ====
 
-[summary="create, delete, get and list instance profiles, addRoleToInstanceProfile, removeRoleFromInstanceProfile; CamelAwsIAMInstanceProfileName",summary-hash=45da8769]
+[summary="create, delete, get and list instance profiles, addRoleToInstanceProfile, removeRoleFromInstanceProfile; CamelAwsIAMInstanceProfileName",summary-hash=5dcdebee]
 ==== Instance Profile Operations
 
 - createInstanceProfile: this operation will create an instance profile in IAM
@@ -1088,7 +1136,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMInstanceProfileName
-            constant: myInstanceProfile
+            expression:
+              constant:
+                expression: myInstanceProfile
         - to:
             uri: aws2-iam://test
             parameters:
@@ -1133,7 +1183,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMInstanceProfileName
-            constant: myInstanceProfile
+            expression:
+              constant:
+                expression: myInstanceProfile
         - to:
             uri: aws2-iam://test
             parameters:
@@ -1178,7 +1230,9 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMInstanceProfileName
-            constant: myInstanceProfile
+            expression:
+              constant:
+                expression: myInstanceProfile
         - to:
             uri: aws2-iam://test
             parameters:
@@ -1265,10 +1319,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMInstanceProfileName
-            constant: myInstanceProfile
+            expression:
+              constant:
+                expression: myInstanceProfile
         - setHeader:
             name: CamelAwsIAMRoleName
-            constant: myRole
+            expression:
+              constant:
+                expression: myRole
         - to:
             uri: aws2-iam://test
             parameters:
@@ -1317,10 +1375,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelAwsIAMInstanceProfileName
-            constant: myInstanceProfile
+            expression:
+              constant:
+                expression: myInstanceProfile
         - setHeader:
             name: CamelAwsIAMRoleName
-            constant: myRole
+            expression:
+              constant:
+                expression: myRole
         - to:
             uri: aws2-iam://test
             parameters:

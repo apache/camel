@@ -8,28 +8,27 @@
 :tabs-sync-option:
 :category: finance
 
-*Since Camel {since}*
-
 The SWIFT MT data format is used to encode and decode SWIFT MT messages. The data format leverages the library https://github.com/prowide/prowide-core[Prowide Core] to encode and decode SWIFT MT messages.
 
-[summary="The table of options; Spring XML swiftMt with writeInJson=true used by reference, and inline marshal swiftMt in Java, XML, YAML",summary-hash=20158934]
+include::partial$dataformat-facts.adoc[]
+
+[summary="The table of options; XML swiftMt with writeInJson=true used by reference, and inline marshal swiftMt in Java, XML, YAML",summary-hash=367140a0]
 == Options
 
 // dataformat options: START
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
-In Spring DSL, you configure the data format using this tag:
+In XML, define a data format with its options once in `dataFormats`:
 
-._XML-only: Spring XML data format configuration_
+._XML-only: a data format to use in several routes_
 [source,xml]
 ----
-<camelContext>
-    <dataFormats>
-        <swiftMt id="swiftInJson" writeInJson="true"/>
-    </dataFormats>
-    ...
-</camelContext>
+<camel>
+  <dataFormats>
+    <swiftMt id="swiftInJson" writeInJson="true"/>
+  </dataFormats>
+</camel>
 ----
 
 Then you can use it later by its reference:
@@ -221,20 +220,3 @@ such as `MxPacs00800108` in your own bean or processor, and marshal the result w
 The other direction works the same way, starting with SWIFT MX.
 
 Translation that follows the official SWIFT mapping rules is outside the scope of Camel. Use a dedicated translation product or service for that.
-
-[summary="Maven dependency for camel-swift in pom.xml",summary-hash=d102fcf3]
-== Dependencies
-
-To use SWIFT MT in your Camel routes, you need to add a dependency on
-*camel-swift* which implements this data format.
-
-If you use Maven, you can add the following to your `pom.xml`:
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-swift</artifactId>
-  <version>x.x.x</version>  <!-- use the same version as your Camel core version -->
-</dependency>
-----

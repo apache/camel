@@ -3208,9 +3208,8 @@
       }, {
         "name" : "idempotentRepository",
         "type" : "string",
-        "description" : "Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates.",
+        "description" : "Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates. When not set, a single KeyValueRepository in the registry is used.",
         "title" : "Idempotent Repository",
-        "required" : true,
         "displayName" : "Idempotent Repository",
         "kind" : "attribute",
         "index" : 5,
@@ -6570,7 +6569,7 @@
       }, {
         "name" : "timeoutExecutorService",
         "type" : "string",
-        "description" : "References to a custom thread pool to use when timeout is enabled (uses ForkJoinPool.commonPool() by default).",
+        "description" : "References to a custom thread pool to use when timeout is enabled. By default, a thread pool is created from the default thread pool profile. When asynchronous is enabled, this must be a ScheduledExecutorService.",
         "title" : "Timeout Executor Service",
         "displayName" : "Timeout Executor Service",
         "kind" : "attribute",
@@ -7213,9 +7212,9 @@
       }, {
         "name" : "required",
         "type" : "boolean",
-        "description" : "Whether this template parameter is required. A required parameter must have a value provided when creating a route from the template.",
+        "description" : "Whether this template parameter is required. A required parameter must have a value provided when creating a route from the template, unless it has a default value.",
         "title" : "Required",
-        "default" : "false"
+        "default" : "true"
       } ]
     },
     "routingSlip" : {

@@ -1,0 +1,175 @@
+= Camel TUI Errors and Health
+
+What to look at when an integration fails, or is not ready: the errors with their context, the health checks, its HTTP
+endpoints, and its process.
+
+See xref:camel-jbang-tui-observe.adoc[Observing Integrations] for a table of all tabs.
+
+[summary="Errors tab (key 9): rows per kind with COUNT, [ and ] older exchanges, d diagram replay, ! chaos rule from an error, t Transform, Shift+F8 fix with AI",summary-hash=8544edf7]
+== Troubleshooting Errors
+
+The Errors tab (key `9`) collects failures with full stack traces and exchange context.
+When errors occur, a red badge appears on the tab with the number of errors that happened. The tab has a row per kind
+of error (the same route, step and exception), and its _COUNT_ column says how many times that kind happened. Camel
+keeps the newest few exchanges of each kind: the detail shows the newest, and `[` and `]` step to the older ones, to
+compare their bodies and headers.
+
+For deeper troubleshooting, press `d` on an error to see its Diagram view: the path the failed
+exchange took through the routes, replayed from its message history (the same replay as in the
+Inspect tab):
+
+* Failed steps are highlighted in red on the diagram
+* Step through the failing exchange to see the message state at each processor
+  leading up to the failure
+* The Info panel shows the exception message and which node threw it
+* Compare the message body and headers before and after the failing step
+  to understand what triggered the error
+
+With chaos on in the integration (`camel run --chaos`), press `!` on a real error to make a chaos rule of it: the Chaos
+screen opens with a rule that makes the same error again ten times, at the same step with the same exception and
+message, or at the same endpoint with the same HTTP status, such as
+`step=callStock error exception=java.net.ConnectException message="Connection refused" until=10`. Change it if needed,
+and Enter adds it after you confirm. Fix the bug, then prove the fix against the same failure without waiting for it
+to happen again.
+
+Press `t` on an error to try its message in the xref:camel-jbang-tui-testing.adoc#_transform[Transform] tab: the body
+that failed is the sample there, with its headers and variables, to work out the mapping that fits it.
+
+Press `Shift+F8` on an error to ask the AI to fix it: the AI panel opens with the source line of the processor the
+error happened at, and its exception, the same question as `Shift+F8` on a failing line in the
+xref:camel-jbang-tui-source-editor.adoc#_fix_with_ai[Source editor].
+
+image::jbang/camel-tui-errors-fix-with-ai.png[Shift+F8 on an error writes the question for the AI]
+
+The Log tab has the same key. `Shift+F8` asks the AI about the ERROR on the screen: for a failed exchange, the step that
+failed comes from its Message History, so the AI is asked to fix that line of the route; for a `log` with
+`loggingLevel: ERROR`, the logger names the source line. Any other ERROR is explained, and fixed when the cause is in the
+project. When different ERRORs are on the screen, a list comes up to pick one, newest first; the same error repeated is
+listed once.
+
+image::jbang/camel-tui-log-fix-with-ai-pick.png[Shift+F8 in the Log tab with two different ERRORs on the screen]
+
+The Routes, SQL Trace, Health, Circuit Breaker, Kafka, CVE Audit and Upgrade tabs have the key too:
+
+* *Routes*: `Shift+F8` on a route whose exchanges fail asks the AI to fix it, with the steps they fail at, their source
+lines and the last error of the route. On a route without failures, it asks the AI to explain where the time goes, with
+its slowest steps.
+* *SQL Trace*: `Shift+F8` on a statement that failed asks the AI to fix it, with the SQL, the route and source line, and
+the error of its exchange. On a slow statement (100 ms or more), it asks the AI why it is slow and what could make it
+faster.
+
+* *Health*: `Shift+F8` asks the AI to fix the checks that are not UP (in the table, the selected one). The question has
+the message of the check and what being DOWN means for the integration (taken out of service, or restarted). It also
+has the details of the check, such as the route and endpoint, the source line of its route, and the stack trace of the
+error. The AI tells whether the cause is in the project, and fixes it there, or outside the integration, such as a
+broker that is not running.
+* *Circuit Breaker*: `Shift+F8` asks the AI to explain the selected circuit breaker when it is open or half open, or its
+calls failed, timed out or were rejected. The question has its state and counters, its configuration, its line in the
+source and the last error of its route. An open circuit breaker is often the breaker doing its job, so the AI explains
+and suggests, and changes no file unless you agree.
+* *Kafka*: `Shift+F8` asks the AI to fix the selected consumer when it has an error, or is not running or paused. The
+question has its state and last error, its endpoint and consumer group, where it last read (topic, partition, offset),
+the line of its route in the source and the last error of the route. The AI fixes the cause in the routes or
+configuration (brokers, topic, group, deserializers, security), or says how to fix it when it is outside the
+integration, such as a broker that is not running.
+* *CVE Audit*: `Shift+F8` asks the AI to explain the selected vulnerability, or all the vulnerabilities of the selected
+artifact when the tab is grouped by artifact: the severity, the artifacts with the version that fixes each and the
+dependency chain that brings each in, whether the routes use them, the Apache Camel advisory and the description, with
+the change that fixes each (the fixed version to declare with `camel.jbang.dependencies`, or the Camel
+release to upgrade to). The AI tells whether the integration uses the vulnerable part of the library, offers the
+change, and changes no file unless you agree.
+* *Upgrade*: `Shift+F8` asks the AI to plan the upgrade to the target version, with what the integration uses and the
+notes that can stop it from working. The AI tells which of them apply and what to change, and changes no file unless you
+agree.
+
+image::jbang/camel-tui-observe-error-diagram.png["A failed order: the path from checkout to payment-provider, and the onException handler that parked it"]
+
+[summary="Health tab: All good with ready and live, NOT READY or NOT LIVE checks first with history strip, t table with R/L kind, d only DOWN; camel get health",summary-hash=195a0cb2]
+== Health
+
+The Health tab (under More > Observability) opens on a page that says how the integration is at a glance. When every
+check is UP it shows `All good`, with `ready ✔` and `live ✔`, how many checks there are, since when they are up, how
+often they were checked and whether one ever failed. The checks Camel runs on its own (the context, the route
+controller, the routes, the consumers...) are summed up in one line, and your own checks are named one by one.
+
+When a check is not UP, the title says what it means (`NOT READY`, `NOT LIVE`) and the page shows those checks first:
+since when, the message, how often it failed and when it was last UP, and what it means for the integration: not ready
+means taken out of service, not live means restarted. Under it, `ready` and `live` are drawn second by second over the
+last minutes, so a check that went DOWN and came back between two looks at the tab shows there, with how long it was
+down. While a check is DOWN, the More menu has a `DOWN` badge on Health.
+
+`t` switches to a table of the checks one by one, with their group, name, status, kind (`R` readiness, `L` liveness,
+`R/L` both) and message; `d` there shows only the checks that are DOWN. `Shift+F8` asks the AI to fix the checks that
+are not UP (see <<_troubleshooting_errors,Troubleshooting Errors>>).
+
+`camel get health` shows the checks from the command line.
+
+[summary="HTTP tab (More > Routing) lists HTTP and REST endpoints; Enter opens the probe, f filter, m management endpoints, c OpenAPI spec",summary-hash=5474d844]
+== HTTP Probe
+
+The HTTP tab (under More > Routing > HTTP) lists all HTTP/REST endpoints in your integration.
+Press `Enter` on an endpoint to open the HTTP probe, which sends requests to your REST services from the terminal.
+In the list, `f` filters the endpoints (all, REST, HTTP), `m` shows or hides the management endpoints, and `c` shows
+the OpenAPI specification when the integration has one.
+
+[summary="Request panel: method, path and path parameters, query parameters, Content-Type, Accept, headers, body or file:, history; response panel, p pretty",summary-hash=de1c17c0]
+=== Probe Layout
+
+The probe screen is split into a request panel (left) and response panel (right):
+
+*Request panel* -- top to bottom:
+
+* *Method* -- HTTP verb cycler (`GET`, `POST`, `PUT`, `DELETE`, `PATCH`, `HEAD`, `OPTIONS`).
+  Use `Left` / `Right` arrows to cycle.
+* *Path* -- editable path field, pre-filled from the endpoint. Supports `\{xxx\}` placeholders.
+* *Path Parameters* -- if the path contains `\{id\}`, `\{name\}`, etc., a fill-in field appears
+  for each placeholder. Values are substituted into the URL when sending.
+* *Query Parameters* -- key-value pairs appended to the URL as `?key=value&key2=value2`.
+  Press `+` to add a parameter.
+* *Content-Type* -- cycler with common MIME types (`application/json`, `application/xml`,
+  `text/plain`, etc.). Pre-filled from endpoint metadata when available.
+* *Accept* -- cycler for the Accept header. Pre-filled from endpoint metadata.
+* *Headers* -- custom request headers as key-value pairs. Press `+` to add a header.
+* *Body* -- multi-line text area (6 rows) for request body. Supports JSON, XML, plain text,
+  or `file:payload.json` to load from a file. Press `Enter` to insert newlines.
+* *History* -- previously sent requests with status codes and elapsed times. Press `Enter`
+  to replay a request, restoring all fields.
+
+*Response panel* -- shows the response body with status code, elapsed time, and response headers.
+Press `p` to toggle pretty-printing for JSON and XML responses.
+
+The resolved URL is shown at the top of the request panel as a clickable hyperlink that you
+can copy for use with `curl` or other tools.
+
+[summary="F5 sends the request, response shown in the right panel with a spinner while sending",summary-hash=678f4c96]
+=== Sending Requests
+
+Press `F5` to send the request (same pattern as the SQL tab). The response appears in the
+right panel. While sending, the status shows a spinner.
+
+[summary="Probe keys: F5 send, Enter, Tab, Left/Right cycle values, + add parameter or header, Backspace remove, p pretty-print, PgUp/PgDn, Esc",summary-hash=39e4e17c]
+=== Keyboard Shortcuts (Probe)
+
+[cols="2,5",options="header"]
+|===
+| Key | Action
+
+| F5 | Send request
+| Enter | Insert newline (body) or advance to next field
+| Tab / Shift+Tab | Next / previous field
+| Left / Right | Cycle method, Content-Type, or Accept values
+| + | Add query parameter or header
+| Backspace | Remove empty query parameter or header
+| p | Toggle pretty-print response
+| PgUp / PgDn | Scroll the response
+| Esc | Exit probe mode
+|===
+
+[summary="Process tab: PID, user, Camel version, runtime, profile, Java version and vendor, working directory, uptime and the full command line",summary-hash=ae2e733e]
+== Process Information
+
+The Process tab (under More > JVM) shows the operating system process of the selected integration: its PID, the user
+that runs it, its name, the Camel version, the runtime and its version, the profile, the Java version and vendor, the
+working directory and the uptime. Below the fields is the full command line that started the process; `w` wraps it, or
+shows one argument per line. Use it to check which JVM, Camel version or profile an app really runs with, or to copy
+its command line.

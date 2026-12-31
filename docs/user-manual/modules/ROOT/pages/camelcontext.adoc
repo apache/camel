@@ -232,7 +232,7 @@ problems.
 
 image::consumer-event-driven-polling.svg["An event-driven consumer, such as jms, kafka or platform-http, waits until the system sends a message. A scheduled polling consumer, such as file, ftp, mail or sql, wakes up on a schedule and fetches the messages from the system."]
 
-[summary="Event-driven (asynchronous) consumers listen on a TCP port, JMS queue, Kafka topic, SQS queue or WebSocket and wake when a message arrives",summary-hash=e5190cf2]
+[summary="Event-driven (asynchronous) consumers listen on a TCP port, JMS queue, Kafka topic or WebSocket and wake when a message arrives",summary-hash=c35dc6b9]
 ==== Event Driven Consumer
 
 The most familiar consumer is the event-driven consumer.
@@ -240,11 +240,11 @@ The most familiar consumer is the event-driven consumer.
 This kind of consumer is mostly associated with client-server architectures and web
 services. It’s also referred to as an asynchronous receiver in the EIP world. An event-driven
 consumer listens on a particular messaging channel, such as a TCP/IP port, JMS
-queue, Kafka topic, Amazon SQS queue, WebSocket, and so on. It then waits for a
+queue, Kafka topic, WebSocket, and so on. It then waits for a
 client to send messages to it. When a message arrives, the consumer wakes up and takes
 the message for processing.
 
-[summary="Polling consumers fetch messages, as File, FTP and mail do on a schedule; on-demand PollingConsumer for pollEnrich or createPollingConsumer()",summary-hash=96fd00d3]
+[summary="Polling consumers fetch messages, as File, FTP and mail do on a schedule; on-demand PollingConsumer for pollEnrich or createPollingConsumer()",summary-hash=5d4fd147]
 ==== Polling Consumer / Scheduled Polling Consumer
 
 In contrast to the event-driven consumer, the polling consumer actively goes and
@@ -253,6 +253,7 @@ is also known as a synchronous receiver in EIP lingo, because it won’t poll fo
 messages until it’s finished processing the current message. A common flavor of the
 polling consumer is the scheduled polling consumer, which polls at scheduled intervals.
 File, FTP, and email components all use scheduled polling consumers.
+See xref:scheduled-polling.adoc[Scheduled Polling] for their options.
 
 NOTE: In the Camel components, its only either the event driven or scheduled polling consumers that
 are in use. The polling consumer (non-scheduled) is only used to poll on-demand, such as

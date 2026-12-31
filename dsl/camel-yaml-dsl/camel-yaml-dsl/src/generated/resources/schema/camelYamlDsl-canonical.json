@@ -1759,7 +1759,7 @@
           "idempotentRepository" : {
             "type" : "string",
             "title" : "Idempotent Repository",
-            "description" : "Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates."
+            "description" : "Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates. When not set, a single KeyValueRepository in the registry is used."
           },
           "note" : {
             "type" : "string",
@@ -1784,8 +1784,7 @@
               "$ref" : "#/items/definitions/org.apache.camel.model.ProcessorDefinition"
             }
           }
-        },
-        "required" : [ "idempotentRepository" ]
+        }
       },
       "org.apache.camel.model.InputTypeDefinition" : {
         "title" : "Input Type",
@@ -3876,7 +3875,7 @@
           "timeoutExecutorService" : {
             "type" : "string",
             "title" : "Timeout Executor Service",
-            "description" : "References to a custom thread pool to use when timeout is enabled (uses ForkJoinPool.commonPool() by default)."
+            "description" : "References to a custom thread pool to use when timeout is enabled. By default, a thread pool is created from the default thread pool profile. When asynchronous is enabled, this must be a ScheduledExecutorService."
           },
           "waitDurationInOpenState" : {
             "type" : "string",
@@ -4276,8 +4275,8 @@
           "required" : {
             "type" : "boolean",
             "title" : "Required",
-            "description" : "Whether this template parameter is required. A required parameter must have a value provided when creating a route from the template.",
-            "default" : false
+            "description" : "Whether this template parameter is required. A required parameter must have a value provided when creating a route from the template, unless it has a default value.",
+            "default" : true
           }
         },
         "required" : [ "name" ]

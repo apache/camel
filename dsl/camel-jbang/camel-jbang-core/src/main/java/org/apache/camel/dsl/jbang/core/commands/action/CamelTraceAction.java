@@ -1061,7 +1061,8 @@ public class CamelTraceAction extends ActionBaseCommand {
                 return s;
             }
         } else if (r.last) {
-            String done = r.exception != null ? "Completed (exception)" : "Completed (success)";
+            String done = r.exception != null
+                    ? "Completed (exception)" : r.failed ? "Completed (failed)" : "Completed (success)";
             // below 0 when --tail cut the start of the exchange
             String s = r.parent.depth <= 0 ? done : "Returning from " + r.routeId;
             if (loggingColor) {

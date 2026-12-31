@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="330" viewBox="0 0 880 330" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>How a rollout replaces a pod. The new pod starts, and gets requests when its ready address answers 200. Then the old pod is told to stop. It goes on for 5 seconds, because requests still arrive. Then it takes no new work, the web server finishes its requests for up to 20 seconds, and Camel finishes its messages for up to 30 seconds. After 60 seconds, Kubernetes kills what is left.</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- canvas -->
+  <rect x="0" y="0" width="880" height="330" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="880" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="880" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="880" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">A rollout replaces a pod</text>
+
+  <text x="24" y="66" font-size="13" font-weight="600" fill="#151515">New pod</text>
+  <rect x="100" y="76" width="196" height="58" rx="6" fill="#f0ab00" filter="url(#shadow)"/>
+  <text x="198" y="101" font-size="12.5" font-weight="600" fill="#151515" text-anchor="middle">Starts</text>
+  <text x="198" y="119" font-size="11.5" fill="#151515" text-anchor="middle">startup probe</text>
+  <rect x="300" y="76" width="556" height="58" rx="6" fill="#3e8635" filter="url(#shadow)"/>
+  <text x="578" y="101" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle">Gets requests</text>
+  <text x="578" y="119" font-size="11.5" fill="#ffffff" text-anchor="middle">the ready address answers 200</text>
+  <text x="24" y="172" font-size="13" font-weight="600" fill="#151515">Old pod</text>
+  <rect x="100" y="182" width="196" height="58" rx="6" fill="#3e8635" filter="url(#shadow)"/>
+  <text x="198" y="207" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle">Gets requests</text>
+  <rect x="300" y="182" width="42" height="58" rx="6" fill="#6a6e73" filter="url(#shadow)"/>
+  <text x="321" y="207" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle"></text>
+  <text x="321" y="216" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle">5 s</text>
+  <rect x="346" y="182" width="164" height="58" rx="6" fill="#0066cc" filter="url(#shadow)"/>
+  <text x="428" y="207" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle">Web server finishes</text>
+  <text x="428" y="225" font-size="11.5" fill="#ffffff" text-anchor="middle">up to 20 s</text>
+  <rect x="514" y="182" width="248" height="58" rx="6" fill="#0066cc" filter="url(#shadow)"/>
+  <text x="638" y="207" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle">Camel finishes its messages</text>
+  <text x="638" y="225" font-size="11.5" fill="#ffffff" text-anchor="middle">up to 30 s</text>
+  <line x1="298" y1="50" x2="298" y2="262" stroke="#8a8d90" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="804" y1="150" x2="804" y2="262" stroke="#c9190b" stroke-width="2"/>
+  <text x="804" y="280" font-size="12" font-weight="600" fill="#c9190b" text-anchor="middle">60 s: killed</text>
+  <text x="302" y="280" font-size="12" fill="#151515">Requests still arrive for a moment</text>
+  <path d="M 321 266 L 321 244" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="24" y="312" font-size="12" fill="#6a6e73">The three waits together must be shorter than terminationGracePeriodSeconds. A pod with nothing to finish stops right after the 5 seconds.</text>
+</svg>

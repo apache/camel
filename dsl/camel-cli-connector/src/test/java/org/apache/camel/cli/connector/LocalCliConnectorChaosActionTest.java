@@ -139,6 +139,13 @@ class LocalCliConnectorChaosActionTest {
         CliActionOutcome removed = chaos("remove", "r2", null);
         assertThat(removed.error()).isNull();
         assertThat(removed.result().getString("id")).isEqualTo("r2");
+        assertThat(removed.result().getInteger("removed")).isEqualTo(1);
+        // sent again, such as after a lost answer: the rule is gone, as asked, and it is not an error
+        CliActionOutcome again = chaos("remove", "r2", null);
+        assertThat(again.error()).isNull();
+        assertThat(again.result().getString("id")).isEqualTo("r2");
+        assertThat(again.result().getInteger("removed")).isZero();
+        assertThat(again.result().getBoolean("alreadyRemoved")).isTrue();
 
         CliActionOutcome cleared = chaos("clear", null, null);
         assertThat(cleared.error()).isNull();

@@ -75,6 +75,17 @@ public class RunRequest extends ExportRequest {
     public String stub;
 
     /**
+     * The folder of a recording: the stubs give the answers that external systems gave (camel run --stub-answers), or
+     * null.
+     */
+    public String stubAnswers;
+
+    /**
+     * How long these stubs wait before they answer: recorded, none or a factor.
+     */
+    public String stubDelay;
+
+    /**
      * Whether to add camel-chaos (camel run --chaos), which only a run gets, not an export.
      */
     public boolean chaos;

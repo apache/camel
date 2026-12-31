@@ -379,7 +379,7 @@
         <mapstruct-version>1.6.3</mapstruct-version>
         <!-- needed from tooling/archetypes -->
         <maven-version>3.10.3</maven-version>
-        <mima-version>3.0.4</mima-version>
+        <mima-version>3.0.5</mima-version>
         <maven-antrun-plugin-version>3.2.0</maven-antrun-plugin-version>
         <maven-archetype-plugin-version>3.4.1</maven-archetype-plugin-version>
         <maven-archetype-packaging-version>3.4.1</maven-archetype-packaging-version>
@@ -419,7 +419,7 @@
         <neo4j-version>6.3.0</neo4j-version>
         <netty-version>4.2.22.Final</netty-version>
         <networknt-json-schema-validator-version>3.0.9</networknt-json-schema-validator-version>
-        <nimbus-jose-jwt>10.10</nimbus-jose-jwt>
+        <nimbus-jose-jwt>10.11.1</nimbus-jose-jwt>
         <olingo2-version>2.0.13</olingo2-version>
         <olingo4-version>5.0.0</olingo4-version>
         <onnxruntime-version>1.32.0</onnxruntime-version>

@@ -5,6 +5,9 @@ https://docs.oracle.com/en/java/javase/21/security/java-secure-socket-extension-
 Secure Socket Extension] (JSSE) API in order to greatly simplify the use
 of custom transport layer security (TLS) settings on Camel components.
 
+TIP: To serve HTTPS, trust a private certificate authority or use mutual TLS, start with xref:tls.adoc[TLS]. This page is the reference
+of all options.
+
 [summary="Components that take the JSSE configuration, among them Cometd, HTTP, Jetty, Netty and Mail",summary-hash=5f364a41]
 == Supported JSSE Components
 
@@ -34,7 +37,7 @@ central builder in the JSSE configuration utility is the
 SSLContextParameters. This class serves as the entry point for most
 configuration in the JSSE utility.
 
-[summary="provider, secureSocketProtocol (TLSv1.3), certAlias, sessionTimeout, cipher suite and protocol filter defaults (TLSv1.2 minimum), namedGroups",summary-hash=d4cad47f]
+[summary="provider, secureSocketProtocol (TLSv1.3), certAlias, sessionTimeout, cipher suite and protocol filter defaults (TLSv1.2 minimum), namedGroups",summary-hash=df954f45]
 === SSLContextParameters
 
 `SSLContextParameters` (`<sslContextParameters>` XML tag)
@@ -50,6 +53,8 @@ contain the following elements:
 * secureSocketProtocolsFilter (element)
 * namedGroups (element)
 * namedGroupsFilter (element)
+* signatureSchemes (element)
+* signatureSchemesFilter (element)
 * keyManagers (element)
 * trustManagers (element)
 * secureRandom (element)
@@ -310,7 +315,7 @@ The same provider-neutral placeholder syntax works with `gcp:`, `azure:`, `hashi
 The PEM content is parsed in memory; Camel does not create temporary files. Use a Vault placeholder for inline
 private-key material rather than placing a literal PEM document in configuration.
 
-[summary="include and exclude regular expression patterns; excludes take precedence over includes",summary-hash=55602d03]
+[summary="include and exclude regular expression patterns; excludes take precedence over includes",summary-hash=0cfbda24]
 === FilterParameters
 
 FilterParameters contain the following elements:
@@ -323,7 +328,7 @@ patterns for which matching values should be included. The list of
 excludes takes precedence over the includes patterns.
 exclude::
 This optional property represents zero or more regular expression
-patterns for which matching values should be included. The list of
+patterns for which matching values should be excluded. The list of
 excludes takes precedence over the includes patterns.
 
 
@@ -872,7 +877,7 @@ SSLContext context = scp.createSSLContext(camelContext);
 SSLEngine engine = context.createSSLEngine();
 -------------------------------------------------------------------
 
-[summary="Shared key store; SSLContextClientParameters with a cipherSuitesFilter that includes all cipher suites, in Java",summary-hash=5360166c]
+[summary="Shared key store; SSLContextClientParameters with a cipherSuitesFilter that includes all cipher suites, in Java",summary-hash=bd5e72da]
 == Configuring Different Options on the Client and Server Side
 
 In this example, both the client and server sides share the same custom
@@ -884,6 +889,11 @@ exclude any cipher suites that match the patterns:
 ----
 .*_NULL_.*
 .*_anon_.*
+.*_EXPORT_.*
+.*_DES_.*
+.*_3DES_.*
+.*MD5
+.*RC4.*
 ----
 
 [source,java]

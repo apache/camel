@@ -177,7 +177,7 @@ forwarded, you have to remove them in the Camel header
 SOAP headers are not available in RAW mode as SOAP processing is
 skipped.
 
-[summary="Set a SoapFault as the body; a Fault element in PAYLOAD mode; the fault and RESPONSE_CODE in RAW mode; muteException faults on route failure",summary-hash=ed69a519]
+[summary="Set a SoapFault as the body; a Fault element in PAYLOAD mode; the fault and RESPONSE_CODE in RAW mode; muteException faults on route failure",summary-hash=31c507d1]
 == How to throw a SOAP Fault from Camel
 
 If you are using a Camel CXF endpoint to consume the SOAP request, you
@@ -218,8 +218,9 @@ to the client as a SOAP fault (HTTP status 500), with its fault code, fault stri
         dataFormat: PAYLOAD
       steps:
         - setBody:
-            constant:
-              expression: '<soap:Fault xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><faultcode>soap:Client</faultcode><faultstring>No such order</faultstring></soap:Fault>'
+            expression:
+              constant:
+                expression: '<soap:Fault xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><faultcode>soap:Client</faultcode><faultstring>No such order</faultstring></soap:Fault>'
 ----
 
 

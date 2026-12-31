@@ -31,7 +31,8 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
  * <p>
  * Hosts that defer tool schemas (Claude Code, Codex, OpenCode, Pi) give the model this text at session start, before
  * any tool description. Pi shows only the first line and Codex weighs the first 512 characters most, so the first line
- * is a one-sentence summary with the Camel version. The whole text stays under 4096 characters (what Claude Code
+ * is a one-sentence summary. It does not have the Camel version of the server: a model took it for the version of the
+ * project, and gave it to other tools (CAMEL-29061). The whole text stays under 4096 characters (what Claude Code
  * loads).
  * <p>
  * A value set in {@code quarkus.mcp.server.server-info.instructions} replaces this text: Quarkus asks the
@@ -48,14 +49,16 @@ public class McpServerInstructions implements InitialResponseInfo {
             "camel_catalog_doc", "camel_catalog_find", "camel_catalog_sample", "camel_catalog_examples",
             "camel_dependency_for_class", "camel_validate_source", "camel_run", "camel_test_run", "camel_get_log",
             "camel_get_errors",
-            "camel_project_overview");
+            "camel_project_overview", "camel_cve_check", "camel_migration_check");
 
     /** The text, with the Camel version as its only parameter. Kept here so the whole text reviews in one place. */
     private static final String TEMPLATE = """
-            Apache Camel %s catalog, validation and run tools: look components up by URI scheme (smtp, \
+            Apache Camel catalog, validation and run tools: look components up by URI scheme (smtp, \
             platform-http) and validate with camel_validate_source before finishing.
 
             Rules:
+            - The catalog of this server is of Camel %s. A project can use another version: read it from the project, \
+            or ask the user. Never guess a Camel version.
             - Components are named by URI scheme: smtp/smtps/imap/pop3 (not mail), platform-http for an HTTP server, \
             http/https for an HTTP client. camel_catalog_find maps a protocol or product to the scheme.
             - YAML DSL: onException, errorHandler, routeConfiguration, intercept and onCompletion are top-level \
@@ -88,6 +91,8 @@ public class McpServerInstructions implements InitialResponseInfo {
             - validate YAML/Java/XML/properties before writing: camel_validate_source
             - run an integration: camel_run; its log: camel_get_log; its errors: camel_get_errors
             - routes, endpoints and mistakes of an existing project: camel_project_overview
+            - which Camel release fixes a CVE, and the CVEs of each release: camel_cve_check with directory for a \
+            project; what else an upgrade brings: camel_migration_check
             - run a Citrus test (test/<name>.citrus.it.yaml): camel_test_run, not camel_run (it stops and \
             restarts the app for the test)
             """;
@@ -107,7 +112,8 @@ public class McpServerInstructions implements InitialResponseInfo {
 
     /** The instructions text for the given Camel version. */
     static String build(String camelVersion) {
-        String version = camelVersion == null || camelVersion.isBlank() ? "(unknown version)" : camelVersion.trim();
+        String version = camelVersion == null || camelVersion.isBlank()
+                ? "(unknown version)" : camelVersion.trim().replace("-SNAPSHOT", "");
         return TEMPLATE.formatted(version).strip();
     }
 

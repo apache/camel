@@ -22,13 +22,6 @@ fails to start.
 NOTE: The chunker replaces the deprecated xref:tokenizer-eip.adoc[Tokenizer EIP]. See
 <<_migrating_from_the_tokenizer_eip,Migrating from the Tokenizer EIP>>.
 
-[summary="The table of options of the Chunk EIP",summary-hash=a2c40cd3]
-== EIP options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
 [summary="Splitters recursive, paragraph, line, sentence, word, character; options maxSegmentSize, maxOverlap, tokenCountEstimator, parser, textSegments",summary-hash=12e260c8]
 == Splitters
 
@@ -65,7 +58,7 @@ Each splitter has the same options:
 The options are checked when the route starts, after its property placeholders are resolved: a wrong value fails the
 start of the route, not each message.
 
-[summary="recursive chunker with maxSegmentSize 32 and maxOverlap 14 then split per segment, in YAML, Java and XML, with the resulting segments",summary-hash=39a2257a]
+[summary="recursive chunker with maxSegmentSize 32 and maxOverlap 14 then split per segment, in YAML, Java and XML, with the resulting segments",summary-hash=59239ee1]
 == Example
 
 Chunk a text into segments of at most 32 characters, which repeat at most 14 characters of the previous segment, and
@@ -86,7 +79,9 @@ YAML::
               maxSegmentSize: 32
               maxOverlap: 14
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - to:
                   uri: mock:segment
@@ -144,7 +139,7 @@ An empty text, a text of whitespace only, a `null` body and a document in which 
 scanned PDF without a text layer) give an empty `List`. A document that the parser cannot read, such as a damaged PDF,
 fails the exchange.
 
-[summary="Split the List and embed each segment with openai:embeddings, keeping the text in a variable; YAML, Java and XML",summary-hash=add407a3]
+[summary="Split the List and embed each segment with openai:embeddings, keeping the text in a variable; YAML, Java and XML",summary-hash=876afafb]
 === One segment at a time
 
 Split the `List` with the xref:split-eip.adoc[Split EIP], for example to embed each segment and store it with its
@@ -165,11 +160,15 @@ YAML::
               maxSegmentSize: 1000
               maxOverlap: 200
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - setVariable:
                   name: text
-                  simple: "${body}"
+                  expression:
+                    simple:
+                      expression: "${body}"
               - to:
                   uri: openai:embeddings
                   parameters:
@@ -215,7 +214,7 @@ The route above, drawn by Camel:
 
 image::eip/route-chunker.png["Diagram: from direct:index to the chunker, and then a split with a variable, the call for the embeddings and direct:store in it",268]
 
-[summary="Batch endpoints openai:embeddings, langchain4j-embeddings, langchain4j-ingest with documentIdHeader; filter out an empty List first",summary-hash=2b8b3c63]
+[summary="Batch endpoints openai:embeddings, langchain4j-embeddings, langchain4j-ingest with documentIdHeader; filter out an empty List first",summary-hash=7cea6ffe]
 === All the segments at once
 
 An endpoint that takes a batch takes the `List` as it is:
@@ -243,7 +242,9 @@ YAML::
               maxSegmentSize: 1000
               maxOverlap: 200
         - filter:
-            simple: "${body.size()} > 0"
+            expression:
+              simple:
+                expression: "${body.size()} > 0"
             steps:
               - to:
                   uri: openai:embeddings
@@ -316,7 +317,7 @@ caches of components such as Netty HTTP.
 
 A file of the File consumer is read from its resume offset, if any, as Camel's converters read it.
 
-[summary="parser option: apache-pdfbox, apache-poi, apache-tika and their Maven dependencies, or a bean with #; parsing loads the whole document",summary-hash=bf07b80e]
+[summary="parser option: apache-pdfbox, apache-poi, apache-tika and their Maven dependencies, or a bean with #; parsing loads the whole document",summary-hash=f9a47877]
 == Documents
 
 To chunk a PDF, an Office file or another document, set `parser` to the LangChain4j document parser that reads it,
@@ -356,7 +357,9 @@ YAML::
               maxOverlap: 200
               parser: apache-pdfbox
         - split:
-            simple: "${body}"
+            expression:
+              simple:
+                expression: "${body}"
             steps:
               - to:
                   uri: direct:embed
@@ -522,6 +525,13 @@ they use, if any:
 ----
 
 See xref:others:langchain4j-chunker.adoc[LangChain4j Chunker] for the versions of the LangChain4j dependencies.
+
+[summary="The table of options of the Chunk EIP",summary-hash=a2c40cd3]
+== [[_eip_options]]Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
 
 [summary="Links to the Split EIP and the LangChain4j Chunker page",summary-hash=d12d6149]
 == See Also

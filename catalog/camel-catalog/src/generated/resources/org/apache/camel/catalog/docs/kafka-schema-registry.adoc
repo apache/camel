@@ -3,7 +3,7 @@
 
 xref:ROOT:kafka-component.adoc[Back to Kafka Component]
 
-[summary="schemaRegistryVendor confluent, apicurio, aws-glue or azure with schemaFormat avro, json, protobuf; serde jars, --repos=confluent; registry login",summary-hash=920e1c62]
+[summary="schemaRegistryVendor confluent, apicurio, aws-glue or azure with schemaFormat avro, json, protobuf; serde jars, --repos=confluent; registry login",summary-hash=d12c8346]
 == Schema registry
 
 A schema registry stores the schemas (Avro, JSON Schema or Protobuf) of the records in a topic, and the serializer and deserializer of the registry vendor write and read the records with them.
@@ -100,7 +100,8 @@ YAML::
         schemaRegistryVendor: confluent
         schemaRegistryURL: "http://localhost:8081"
       steps:
-        - log: "Received ${body}"
+        - log:
+            message: "Received ${body}"
 ----
 ====
 
@@ -140,7 +141,8 @@ YAML::
         schemaFormat: protobuf
         schemaRegistryURL: "http://localhost:8080/apis/registry/v3"
       steps:
-        - log: "Received ${body}"
+        - log:
+            message: "Received ${body}"
 ----
 ====
 
@@ -178,7 +180,8 @@ YAML::
         additionalProperties.region: eu-west-1
         additionalProperties.registry.name: my-registry
       steps:
-        - log: "Received ${body}"
+        - log:
+            message: "Received ${body}"
 ----
 ====
 
@@ -272,7 +275,8 @@ YAML::
         schemaRegistryUsername: "{{registry.key}}"
         schemaRegistryPassword: "RAW({{registry.secret}})"
       steps:
-        - log: "Received ${body}"
+        - log:
+            message: "Received ${body}"
 ----
 ====
 
@@ -290,5 +294,6 @@ And Apicurio Registry with a Keycloak client:
         schemaRegistryOauthClientId: orders-consumer
         schemaRegistryOauthClientSecret: "RAW({{registry.client.secret}})"
       steps:
-        - log: "Received ${body}"
+        - log:
+            message: "Received ${body}"
 ----

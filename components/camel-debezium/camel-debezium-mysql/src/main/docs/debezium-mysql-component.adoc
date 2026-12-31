@@ -123,7 +123,7 @@ xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not ap
 [summary="Consuming MySQL change events and reading their headers, Struct and Schema",summary-hash=e3b0c442]
 == Examples
 
-[summary="Route logging CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before, DdlSQL (Java, XML, YAML); Struct to Map converter, Struct schema",summary-hash=55588371]
+[summary="Route logging CamelDebeziumIdentifier, SourceMetadata, Operation, Key, Before, DdlSQL (Java, XML, YAML); Struct to Map converter, Struct schema",summary-hash=64a64cfb]
 === Consuming events
 
 Here is a basic route that you can use to listen to Debezium events from MySQL connector.
@@ -208,7 +208,7 @@ If you choose not to convert your body to `Map`, you can obtain the schema infor
 ._Java-only: accessing the Struct schema from a processor_
 [source,java]
 ----
-from("debezium-mysql:[name]?[options]])
+from("debezium-mysql:dbz-test")
     .process(exchange -> {
         final Struct bodyValue = exchange.getIn().getBody(Struct.class);
         final Schema schemaValue = bodyValue.schema();

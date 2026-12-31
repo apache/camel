@@ -72,7 +72,7 @@ or token. `fetchX509Svid` only puts the private key on the body when `x509Respon
 default (`chain`) and `id` keep the key off the message entirely.
 ====
 
-[summary="Fetch a JWT-SVID as a Bearer header in Java; validate a platform-http bearer token in YAML; IllegalArgumentException and JwtSvidException for 401",summary-hash=79515891]
+[summary="Fetch a JWT-SVID as a Bearer header in Java; validate a platform-http bearer token in YAML; IllegalArgumentException and JwtSvidException for 401",summary-hash=d24816be]
 == Example
 
 Fetch a JWT-SVID for an outbound call:
@@ -96,7 +96,10 @@ Validate an incoming bearer token on a `platform-http` route, without a bean to 
         # the Authorization: Bearer <token> header is picked up automatically; validation replaces the body with the
         # JwtSvid, so this fits a request whose payload is not needed afterwards
         - to:
-            uri: "spiffe:auth?operation=validateJwtSvid&audience=spiffe://example.org/api"
+            uri: "spiffe:auth"
+            parameters:
+              operation: validateJwtSvid
+              audience: spiffe://example.org/api
         # the token is a credential; drop it before the exchange goes further
         - removeHeaders:
             pattern: "Authorization"
@@ -108,7 +111,7 @@ A missing token fails with `IllegalArgumentException`; a rejected one (invalid, 
 with `io.spiffe.exception.JwtSvidException`. Catch both — `onException(io.spiffe.exception.JwtSvidException.class,
 IllegalArgumentException.class)` — to answer `401`.
 
-[summary="preserveBody=true keeps the body, token only from headers; CamelSpiffeJwtIdentity property with spiffeId, expiry, audience, claims; Java, XML, YAML",summary-hash=2bef990c]
+[summary="preserveBody=true keeps the body, token only from headers; CamelSpiffeJwtIdentity property with spiffeId, expiry, audience, claims; Java, XML, YAML",summary-hash=c369d926]
 == Preserve an application body during JWT validation
 
 Set `preserveBody=true` on `validateJwtSvid` to validate a request without replacing or reading its body. In this mode
@@ -154,18 +157,24 @@ YAML::
       uri: platform-http:/orders
       steps:
         - to:
-            uri: "spiffe:auth?operation=validateJwtSvid&audience=spiffe://example.org/orders&preserveBody=true"
+            uri: "spiffe:auth"
+            parameters:
+              operation: validateJwtSvid
+              audience: spiffe://example.org/orders
+              preserveBody: true
         - removeHeaders:
             pattern: Authorization
         - setProperty:
             name: subject
-            simple: "${exchangeProperty.CamelSpiffeJwtIdentity.spiffeId}"
+            expression:
+              simple:
+                expression: "${exchangeProperty.CamelSpiffeJwtIdentity.spiffeId}"
         - to:
             uri: direct:handleOrder
 ----
 ====
 
-[summary="SpiffeJwtSecurityPolicy: audience plus acceptedSpiffeIds or acceptAnySpiffeId, CamelAuthorizationException, client lifecycle, OPA or OpenFGA",summary-hash=265eee04]
+[summary="SpiffeJwtSecurityPolicy: audience plus acceptedSpiffeIds or acceptAnySpiffeId, CamelAuthorizationException, client lifecycle, OPA or OpenFGA",summary-hash=8c0c91be]
 == Protect a route segment with a JWT-SVID policy
 
 `SpiffeJwtSecurityPolicy` combines audience validation with an explicit identity rule, preserves the application body,
@@ -200,17 +209,22 @@ XML::
 +
 [source,xml]
 ----
-<bean id="jwtPolicy" class="org.apache.camel.component.spiffe.SpiffeJwtSecurityPolicy">
-  <property name="audience" value="spiffe://example.org/orders"/>
-  <property name="acceptedSpiffeIds" value="spiffe://example.org/frontend"/>
-</bean>
-<route>
-  <from uri="platform-http:/orders"/>
-  <policy ref="jwtPolicy">
-    <removeHeaders pattern="Authorization"/>
-    <to uri="direct:handleOrder"/>
-  </policy>
-</route>
+<camel>
+  <bean name="jwtPolicy" type="org.apache.camel.component.spiffe.SpiffeJwtSecurityPolicy">
+    <properties>
+      <property key="audience" value="spiffe://example.org/orders"/>
+      <property key="acceptedSpiffeIds" value="spiffe://example.org/frontend"/>
+    </properties>
+  </bean>
+
+  <route>
+    <from uri="platform-http:/orders"/>
+    <policy ref="jwtPolicy">
+      <removeHeaders pattern="Authorization"/>
+      <to uri="direct:handleOrder"/>
+    </policy>
+  </route>
+</camel>
 ----
 YAML::
 +
@@ -307,7 +321,7 @@ YAML::
 ----
 ====
 
-[summary="localSpiffeId picks one of several X.509-SVIDs for fetchX509Svid, fetchJwtSvid and SpiffeSSLContextParameters; fails closed, no fallback",summary-hash=67575a87]
+[summary="localSpiffeId picks one of several X.509-SVIDs for fetchX509Svid, fetchJwtSvid and SpiffeSSLContextParameters; fails closed, no fallback",summary-hash=1eaa1e6a]
 == Select a local X.509 identity
 
 A workload can receive several X.509-SVIDs from the Workload API. Set `localSpiffeId` to choose an exact local
@@ -348,7 +362,11 @@ YAML::
       uri: direct:identity
       steps:
         - to:
-            uri: "spiffe:identity?operation=fetchX509Svid&localSpiffeId=spiffe://example.org/billing&x509Response=id"
+            uri: "spiffe:identity"
+            parameters:
+              operation: fetchX509Svid
+              localSpiffeId: spiffe://example.org/billing
+              x509Response: id
 ----
 ====
 
@@ -376,14 +394,19 @@ XML::
 +
 [source,xml]
 ----
-<bean id="billingSsl" class="org.apache.camel.component.spiffe.SpiffeSSLContextParameters">
-  <property name="localSpiffeId" value="spiffe://example.org/billing"/>
-  <property name="acceptedSpiffeIds" value="spiffe://example.org/backend"/>
-</bean>
-<route>
-  <from uri="direct:callBackend"/>
-  <to uri="https://backend.example.org/api?sslContextParameters=#billingSsl"/>
-</route>
+<camel>
+  <bean name="billingSsl" type="org.apache.camel.component.spiffe.SpiffeSSLContextParameters">
+    <properties>
+      <property key="localSpiffeId" value="spiffe://example.org/billing"/>
+      <property key="acceptedSpiffeIds" value="spiffe://example.org/backend"/>
+    </properties>
+  </bean>
+
+  <route>
+    <from uri="direct:callBackend"/>
+    <to uri="https://backend.example.org/api?sslContextParameters=#billingSsl"/>
+  </route>
+</camel>
 ----
 YAML::
 +
@@ -400,7 +423,9 @@ YAML::
       uri: direct:callBackend
       steps:
         - to:
-            uri: "https://backend.example.org/api?sslContextParameters=#billingSsl"
+            uri: "https://backend.example.org/api"
+            parameters:
+              sslContextParameters: "#billingSsl"
 ----
 ====
 

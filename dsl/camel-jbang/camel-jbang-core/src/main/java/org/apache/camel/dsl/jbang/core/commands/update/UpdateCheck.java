@@ -91,7 +91,7 @@ public class UpdateCheck extends CamelCommand {
     private static final List<String> FAIL_ON = List.of("security", "eol", "any", "none");
 
     @Argument(paramLabel = "version",
-              description = "The Camel version to update to, such as 4.22.3, or 4.22 for its newest known release."
+              description = "The Camel version to update to, such as 4.22.3."
                             + " The default is the Camel version of the Camel CLI.")
     String version;
 
@@ -168,7 +168,7 @@ public class UpdateCheck extends CamelCommand {
         String warning = result.warning();
         if (onlyCves) {
             boolean failed = failed(report);
-            UpgradeCves found = check.cves(result, ids, downloader(), vulnerabilities());
+            UpgradeCves found = check.cves(result, ids, sources());
             if (json) {
                 JsonObject doc = new JsonObject();
                 doc.put("from", report.from());
@@ -183,7 +183,7 @@ public class UpdateCheck extends CamelCommand {
             }
             return failed ? CliExitCode.FAILURE : CliExitCode.OK;
         }
-        UpgradeLibraries compared = libraries ? libraries(check, report) : null;
+        UpgradeLibraries compared = libraries ? check.libraries(report, sources()) : null;
         boolean failed = failed(report);
         if (json) {
             JsonObject doc = report.toJson(details);
@@ -248,7 +248,7 @@ public class UpdateCheck extends CamelCommand {
     /** The Camel version in use: the given one, else the one of the project. */
     private InUse versionInUse(ProjectUpgradeCheck check) {
         if (from != null && !from.isBlank()) {
-            return new InUse(checked("--from", from), "--from");
+            return new InUse(checked(check, "--from", from), "--from");
         }
         return check.versionInUse().orElseThrow(() -> CliException.usage(check.hasPom()
                 ? "Cannot find a Camel version in the pom.xml, its parents and the BOMs it imports: give it with --from,"
@@ -270,12 +270,12 @@ public class UpdateCheck extends CamelCommand {
             }
             return cli.trim();
         }
-        return check.release(checked("The version to update to", version));
+        return checked(check, "The version to update to", version);
     }
 
-    private static String checked(String what, String value) {
+    private static String checked(ProjectUpgradeCheck check, String what, String value) {
         if (!ProjectUpgradeCheck.isVersion(value)) {
-            throw CliException.usage(what + " must be a Camel version, such as 4.22.3, was: " + value);
+            throw CliException.usage(ProjectUpgradeCheck.notVersion(what, value, check.data().releases()));
         }
         return value.trim();
     }
@@ -299,15 +299,9 @@ public class UpdateCheck extends CamelCommand {
         }
     }
 
-    private UpgradeLibraries libraries(ProjectUpgradeCheck check, UpgradeReport report) {
-        try {
-            return check.libraries(report, downloader(), vulnerabilities());
-        } catch (Exception e) {
-            // the rest of the report does not need the libraries. Not the message of the exception, which lists the
-            // repository URLs: they can have credentials
-            return UpgradeLibraries.skipped("The libraries of Camel " + report.from() + " and " + report.to()
-                                            + " could not be read from the Maven repositories");
-        }
+    /** Where the libraries and their known vulnerabilities come from. */
+    protected ProjectUpgradeCheck.Sources sources() {
+        return new ProjectUpgradeCheck.Sources(downloader(), vulnerabilities());
     }
 
     /** The Maven repositories that the libraries are read from. */
@@ -385,6 +379,10 @@ public class UpdateCheck extends CamelCommand {
         printer().println();
         List<ColumnData<UpgradeCves.Release>> data = new ArrayList<>();
         data.add(new Column().header("RELEASE").dataAlign(HorizontalAlign.LEFT).with(UpgradeCves.Release::version));
+        if (found.runtime() != null && found.withoutLibs() == null) {
+            data.add(new Column().header(found.runtime().toUpperCase(Locale.ROOT)).dataAlign(HorizontalAlign.LEFT)
+                    .with(r -> r.runtime() != null ? r.runtime() : ""));
+        }
         data.add(number("CVES", UpgradeCves.Release::total));
         data.add(number("CAMEL", UpgradeCves.Release::camel));
         if (found.withoutLibs() == null) {
@@ -411,11 +409,16 @@ public class UpdateCheck extends CamelCommand {
             found.notFound().forEach((id, why) -> printer().println("  " + id + ": " + why));
         }
         if (cveId != null && !found.cves().isEmpty()) {
-            String first = found.firstWithout();
             printer().println();
-            printer().println(first != null
-                    ? "The first release that fixes all of those found: " + first
-                    : "None of these releases fixes all of them");
+            printer().println(found.allFixed());
+        }
+        if (!found.notChecked().isEmpty()) {
+            printer().println();
+            printer().println(found.notCheckedNote());
+        }
+        if (found.onlyIds()) {
+            printer().println();
+            printer().println(UpgradeCves.ONLY_IDS);
         }
         printVersions(found.pinned(), found.managedBy());
     }
@@ -462,6 +465,9 @@ public class UpdateCheck extends CamelCommand {
         if (compared.skipped() != null) {
             printer().println("  " + compared.skipped());
             return;
+        }
+        if (compared.runtime() != null) {
+            printer().println("  With " + compared.runtime());
         }
         printer().println("  " + compared.libraries() + " in " + report.to() + ", " + compared.changed()
                           + " with another version than in " + report.from() + ", "

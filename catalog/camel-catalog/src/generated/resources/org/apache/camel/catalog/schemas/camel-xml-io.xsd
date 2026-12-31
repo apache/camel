@@ -4154,7 +4154,8 @@ Whether timeout is enabled or not on the circuit breaker. Default value: false
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-References to a custom thread pool to use when timeout is enabled (uses ForkJoinPool.commonPool() by default).
+References to a custom thread pool to use when timeout is enabled. By default, a thread pool is created from the default
+thread pool profile. When asynchronous is enabled, this must be a ScheduledExecutorService.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -5771,11 +5772,12 @@ Global option value.
             <xs:element ref="tns:wireTap"/>
           </xs:choice>
         </xs:sequence>
-        <xs:attribute name="idempotentRepository" type="xs:string" use="required">
+        <xs:attribute name="idempotentRepository" type="xs:string">
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates.
+Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates. When
+not set, a single KeyValueRepository in the registry is used.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -12601,7 +12603,7 @@ The name of the template parameter.
         <xs:documentation xml:lang="en">
 <![CDATA[
 Whether this template parameter is required. A required parameter must have a value provided when creating a route from
-the template. Default value: false
+the template, unless it has a default value. Default value: true
 ]]>
         </xs:documentation>
       </xs:annotation>

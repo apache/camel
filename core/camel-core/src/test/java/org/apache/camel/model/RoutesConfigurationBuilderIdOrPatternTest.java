@@ -247,4 +247,28 @@ public class RoutesConfigurationBuilderIdOrPatternTest extends ContextTestSuppor
         assertEquals("Route configuration already exists with id: foo", e.getMessage());
     }
 
+    @Test
+    public void testRoutesConfigurationIdsWithSpaces() throws Exception {
+        context.addRoutesConfigurations(new RouteConfigurationBuilder() {
+            @Override
+            public void configuration() {
+                routeConfiguration("first").onCompletion().to("mock:first");
+                routeConfiguration("second").onCompletion().to("mock:second");
+            }
+        });
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start").routeConfigurationId("first, second").to("mock:result");
+            }
+        });
+        context.start();
+
+        getMockEndpoint("mock:first").expectedMessageCount(1);
+        getMockEndpoint("mock:second").expectedMessageCount(1);
+
+        template.sendBody("direct:start", "Hello World");
+
+        assertMockEndpointsSatisfied();
+    }
 }

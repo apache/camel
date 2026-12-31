@@ -14,6 +14,9 @@ It provides a simple `get / put / delete / clear` contract — plus an optional 
 `putIfAbsent` — that Camel maps onto many storage technologies through pluggable backend
 implementations.
 
+For the interface itself, the types of the values, and how to write a backend of your own, see
+xref:manual::key-value-repository.adoc[KeyValueRepository] in the user manual.
+
 Choosing the right backend is typically a matter of:
 
 * *Scope* — in-process memory, distributed in-memory, durable on-disk, or remote service.
@@ -625,7 +628,7 @@ ahead treats the entry as expired, and deletes it, before its TTL has passed.
 `replace` and `delete(key, expected)` match only an entry that has not expired, with the same condition
 as `keys()`: on an entry whose TTL has passed they return `false` and leave the row as it is.
 
-[summary="camel-jpa bean: entityManagerFactory, joinTransaction, sharedEntityManager; putIfAbsent retries on constraint violation, then PersistenceException",summary-hash=fafb2435]
+[summary="camel-jpa bean: entityManagerFactory, joinTransaction, sharedEntityManager; putIfAbsent retries on constraint violation, then PersistenceException",summary-hash=46955b26]
 === JpaKeyValueRepository
 
 [source,xml,role=dependency]
@@ -684,6 +687,10 @@ YAML DSL::
         sharedEntityManager: true
 ----
 ====
+
+The entity is `org.apache.camel.processor.keyvalue.jpa.KeyValueEntry`, with the table `CAMEL_KEYVALUE` and the same columns as
+<<_jdbckeyvaluerepository,JDBC>>. Add it to the persistence unit in `persistence.xml`. With Spring Boot, add its package to
+`@EntityScan`, together with the package of your own entities, as `@EntityScan` replaces the default package.
 
 NOTE: `JpaKeyValueRepository.putIfAbsent` relies on the primary key of the table: when concurrent
 inserts of the same key fail with a constraint violation, the transaction is rolled back and the key
@@ -841,7 +848,7 @@ minute or two. The size of a document, and so of a value, is limited to 16 MB.
 computed and checked with the clock of each node, so keep their clocks synchronized. To keep the entries when the
 primary of a replica set changes, use the write concern `majority`, which is the default of MongoDB 5.0 and later.
 
-[summary="camel-kafka bean: topic, bootstrapServers, maxCacheSize, pollDurationMs, startupOnly, groupId; replays a compacted topic at startup, not atomic",summary-hash=188eb419]
+[summary="camel-kafka bean: topic, bootstrapServers, maxCacheSize, pollDurationMs, startupOnly, groupId; replays a compacted topic at startup, not atomic",summary-hash=516330b7]
 === KafkaKeyValueRepository
 
 [source,xml,role=dependency]
@@ -905,6 +912,9 @@ https://kafka.apache.org/documentation/#topicconfigs_cleanup.policy[log-compacte
 (`cleanup.policy=compact`) to keep the log bounded.
 
 The expiry time is written to the topic with each value, and an expired entry counts as absent.
+Values that Camel 4.23 or 4.24 wrote are skipped with a WARN in the log, as they are in another format. Clear the topic, or use
+a new one, when you upgrade.
+
 `putIfAbsent` is *not* atomic: reads and writes go through the local in-memory replica with
 no distributed locking.
 
@@ -1131,7 +1141,7 @@ backend determines whether state is shared and whether CAS operations are safe a
 A `KeyValueRepository` can be adapted to the specialized repository interfaces required by
 the Idempotent Consumer and Aggregator EIPs via two adapter classes.
 
-[summary="Wrap a KeyValueRepository (Redis example) as an IdempotentRepository and use it in idempotentConsumer; Java, XML and YAML",summary-hash=b406b151]
+[summary="Wrap a KeyValueRepository (Redis example) as an IdempotentRepository and use it in idempotentConsumer; Java, XML and YAML",summary-hash=da229003]
 === KeyValueIdempotentRepository
 
 `KeyValueIdempotentRepository` wraps any `KeyValueRepository` as a
@@ -1188,18 +1198,22 @@ YAML DSL::
 +
 [source,yaml]
 ----
-- from:
-    uri: jms:queue:orders
-    steps:
-      - idempotentConsumer:
-          header: JMSMessageID
-          idempotentRepository: idempotentRepo
-          steps:
-            - to: direct:processOrder
+- route:
+    from:
+      uri: jms:queue:orders
+      steps:
+        - idempotentConsumer:
+            expression:
+              header:
+                expression: JMSMessageID
+            idempotentRepository: idempotentRepo
+            steps:
+              - to:
+                  uri: direct:processOrder
 ----
 ====
 
-[summary="Wrap a KeyValueRepository as an AggregationRepository; exchange stored as JSON, allowed body types, recoveryName, explicit route and aggregator ids",summary-hash=99805295]
+[summary="Wrap a KeyValueRepository as an AggregationRepository; exchange stored as JSON, allowed body types, recoveryName, explicit route and aggregator ids",summary-hash=5c7fc91c]
 === KeyValueAggregationRepository
 
 `KeyValueAggregationRepository` wraps any `KeyValueRepository` as a
@@ -1260,17 +1274,20 @@ YAML DSL::
 +
 [source,yaml]
 ----
-- from:
-    uri: direct:start
-    steps:
-      - aggregate:
-          correlationExpression:
-            header: orderId
-          aggregationStrategy: groupedBodyStrategy
-          aggregationRepository: aggregationRepo
-          completionSize: 10
-          steps:
-            - to: direct:process
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - aggregate:
+            correlationExpression:
+              header:
+                expression: orderId
+            aggregationStrategy: groupedBodyStrategy
+            aggregationRepository: aggregationRepo
+            completionSize: 10
+            steps:
+              - to:
+                  uri: direct:process
 ----
 ====
 

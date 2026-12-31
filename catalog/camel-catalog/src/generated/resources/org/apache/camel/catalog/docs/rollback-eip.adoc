@@ -6,21 +6,34 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The Rollback EIP is used for marking an xref:manual::exchange.adoc[Exchange]
-to rollback and stop continue routing the message.
+Rollback stops the message, and tells the transaction to roll back. Use it in a route with
+xref:transactional-client.adoc[transactions], when the route finds out by itself that the message must not be
+processed. When a step fails with an exception, the transaction rolls back anyway, and you do not need this EIP.
 
-[summary="The table of options of the Rollback EIP",summary-hash=a2c40cd3]
-== Options
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
+[[_using_rollback_with_transactions]]
+[cols="2,3",options="header"]
+|===
+| Use | What happens
 
-[summary="Force a rollback with a message inside a choice in Java, XML and YAML; Camel throws RollbackExchangeException with that message",summary-hash=83ea8431]
-== Using Rollback
+| `rollback("message")`
+| The exchange fails with a `RollbackExchangeException` with your message. The transaction rolls back.
 
-We want to test a message for some conditions and force a rollback if a message may be faulty.
+| `markRollbackOnly()`
+| The exchange stops without an exception. The transaction rolls back.
 
-In Java DSL we can do:
+| `markRollbackOnlyLast()`
+| The same, but with a transaction in a transaction, only the inner one rolls back. See
+xref:transactional-client.adoc[Transactional Client].
+|===
+
+In all three cases, the next steps do not run, also not those of a route that calls this one with
+xref:ROOT:direct-component.adoc[Direct].
+
+[[_using_rollback]]
+[summary="rollback with a message in a choice; the exchange fails with RollbackExchangeException; Java, XML and YAML",summary-hash=836dc14e]
+== Example
+
+A message with the word error rolls back:
 
 [tabs]
 ====
@@ -30,7 +43,7 @@ Java::
 ----
 from("direct:start")
     .choice().when(body().contains("error"))
-        .rollback("That do not work")
+        .rollback("That does not work")
     .otherwise()
         .to("direct:continue");
 ----
@@ -44,7 +57,7 @@ XML::
     <choice>
         <when>
             <simple>${body} contains 'error'</simple>
-            <rollback message="That do not work"/>
+            <rollback message="That does not work"/>
         </when>
         <otherwise>
             <to uri="direct:continue"/>
@@ -68,7 +81,7 @@ YAML::
                     expression: "${body} contains 'error'"
                 steps:
                   - rollback:
-                      message: That do not work
+                      message: That does not work
             otherwise:
               steps:
                 - to:
@@ -76,15 +89,14 @@ YAML::
 ----
 ====
 
-When Camel is rolling back, then a `RollbackExchangeException` is thrown with the cause message `_"That do not work"_`.
+The exchange fails with the exception `RollbackExchangeException: That does not work`.
 
-[summary="markRollbackOnly (markRollbackOnly=true) marks the exchange for rollback and stops routing without throwing RollbackExchangeException; Java, XML, YAML",summary-hash=5bf47df6]
-=== Marking for Rollback only
+[[_marking_for_rollback_only]]
+[summary="markRollbackOnly rolls back and stops without an exception; markRollbackOnly: true in YAML; Java, XML and YAML",summary-hash=8bd5e632]
+== Rolling Back Without an Exception
 
-When a message is rolled back, then Camel will by default throw a `RollbackExchangeException`
-to cause the message to fail and rollback.
-
-This behavior can be modified to only mark for rollback, and not throw the exception.
+With `markRollbackOnly`, there is no exception, so nothing is logged as an error, and the caller of the route does not get
+one:
 
 [tabs]
 ====
@@ -140,10 +152,21 @@ YAML::
 ----
 ====
 
-Then no exception is thrown, but the message is marked to rollback and stopped routing.
+[summary="doCatch runs for a RollbackExchangeException, but the exchange still fails and rolls back afterwards",summary-hash=5030fd4e]
+== Rollback in Do Try
 
-[summary="Rollback works together with transactions; points to the Transactional Client EIP for details",summary-hash=f331f67d]
-=== Using Rollback with Transactions
+In a xref:doTry-eip.adoc[Do Try], a `doCatch` for `RollbackExchangeException` runs its steps, but it does not undo the
+rollback: after the block, the exchange fails with the same exception.
 
-Rollback can be used together with xref:transactional-client.adoc[transactions].
-For more details, see xref:transactional-client.adoc[Transaction Client] EIP.
+[summary="The table of options of the Rollback EIP",summary-hash=a2c40cd3]
+== Options
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
+
+[summary="Transactional Client, Throw Exception and Stop",summary-hash=b81756ba]
+== See Also
+
+* xref:transactional-client.adoc[Transactional Client], the guide for transactions
+* xref:throwException-eip.adoc[Throw Exception], to fail with an exception of your own
+* xref:stop-eip.adoc[Stop], to end the route without an error

@@ -14,6 +14,8 @@
 The Simple JMS Component is a JMS component that only uses JMS APIs
 and no third-party framework such as Spring JMS.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_message_brokers[Which one should I use] for message brokers.
+
 include::partial$component-facts.adoc[]
 
 [summary="sjms:[queue:|topic:]destinationName URI; queue by default, topic: prefix required for topics; the tables of options and headers",summary-hash=a1758485]
@@ -47,11 +49,10 @@ sjms:topic:Stocks.Prices
 ----
 
 
-[summary="SJMS rework since 3.8, lightweight without Spring; omitted Spring JMS features, no Spring or JTA transactions, local transactions only",summary-hash=b6b44292]
+[summary="Similar to the JMS component, lightweight without Spring; omitted Spring JMS features, no Spring or JTA transactions, local transactions only",summary-hash=24760d7b]
 == Usage
 
-The component was reworked from Camel 3.8 onwards
-to be similar to the existing Camel JMS component that is based on Spring JMS.
+The component is similar to the Camel JMS component, which is based on Spring JMS.
 
 The reason is to offer many of the same features and functionality from the JMS component,
 but for users that require lightweight without having to include the Spring Framework.
@@ -73,7 +74,7 @@ creates, the component uses it, and no configuration is needed. With several, se
 `camel.component.sjms.connection-factory = #myFactory`, or `connectionFactory=#myFactory` on the endpoint.
 The producer opens a connection for each message it sends, so use a pooling `ConnectionFactory`.
 
-[summary="CamelJmsDestinationName header overrides the endpoint destination, set from a bean in Java, XML, YAML; header removed to avoid loops",summary-hash=48bea150]
+[summary="CamelJmsDestinationName header overrides the endpoint destination, set from a bean in Java, XML, YAML; header removed to avoid loops",summary-hash=18ca2a8e]
 === Reuse endpoint and send to different destinations computed at runtime
 
 If you need to send messages to a lot of different JMS destinations, it
@@ -144,7 +145,7 @@ setting the `CamelJmsDestinationName` header as follows:
 ----
 public void setJmsHeader(Exchange exchange) {
    String id = ....
-   exchange.getIn().setHeader("CamelJmsDestinationName", "order:" + id");
+   exchange.getIn().setHeader("CamelJmsDestinationName", "order:" + id);
 }
 ----
 

@@ -67,7 +67,7 @@ including optional snippets from, for example, `extensions/activemq/src/main/doc
 TIP: The IntelliJ AsciiDoc plugin (it also works in the free IntelliJ IDEA Community Edition) has a preview that
 understands some of the Antora structure. The only reliable preview, though, is a build of the website.
 
-[summary="Rules: xref links, next@components, no explicit anchors, page-aliases, catalog copy, DSL tabs, section summary attributes, SVG diagrams",summary-hash=c829da4c]
+[summary="Rules: xref links, next@components, no explicit anchors, page-aliases, catalog copy, DSL tabs, section summary attributes, SVG diagrams",summary-hash=c160e884]
 == Documentation conventions
 
 Follow these rules so that the links work on the website and the build stays green:
@@ -116,10 +116,12 @@ YAML::
 +
 [source,yaml]
 -----
-- from:
-    uri: timer:tick
-    steps:
-      - to: log:tick
+- route:
+    from:
+      uri: timer:tick
+      steps:
+        - to:
+            uri: log:tick
 -----
 ====
 ----

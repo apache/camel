@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: csv
 
-*Since Camel {since}*
-
 The CSV Data Format uses
 http://commons.apache.org/proper/commons-csv/[Apache Commons CSV] to
 handle CSV payloads (Comma Separated Values) such as those
@@ -19,6 +17,7 @@ It reads and writes CSV text only. It does not read or write Excel workbooks
 (`.xls` or `.xlsx` files): the `EXCEL` value of the `format` option is the CSV
 dialect that Excel uses when it saves a sheet as CSV.
 
+include::partial$dataformat-facts.adoc[]
 
 [summary="The table of the CSV data format options, included from the catalog",summary-hash=6a8a9705]
 == Options
@@ -184,13 +183,11 @@ for (List<String> line : data) {
 }
 ----
 
-[summary="Marshal a List of Map rows: columns from header or from the keys of the Maps, mixed record types, marshallerFactory, N squared growth",summary-hash=c50644f5]
+[summary="Marshal a List of Map rows: columns from header or from the keys of the Maps, mixed record types, marshallerFactory, N squared growth",summary-hash=be60ba4f]
 === Marshalling a List<Map> to CSV
 
-*Since Camel 2.1*
-
 If you have multiple rows of data you want to be marshalled into CSV
-format, you can now store the message payload as a
+format, you can store the message payload as a
 `List<Map<String, Object>>` object where the list contains a Map for
 each row.
 
@@ -759,22 +756,3 @@ YAML::
 
 Each split message has one row as its body: a `Map` here, or a `List` of the
 values without `useMaps`.
-
-[summary="Maven dependency camel-csv for the CSV data format",summary-hash=20584e1c]
-== Dependencies
-
-To use CSV in your Camel routes, you need to add a dependency on
-*camel-csv*, which implements this data format.
-
-If you use Maven, you can add the following to your pom.xml,
-substituting the version number for the latest and greatest release (see
-the download page for the latest versions).
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-csv</artifactId>
-  <version>x.x.x</version>
-</dependency>
-----

@@ -6,59 +6,25 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The Circuit Breaker pattern is inspired by the real-world electrical circuit breaker,
-which is used to detect excessive current draw and fail fast to protect electrical equipment.
-The software-based circuit breaker works on the same notion, by encapsulating
-the operation and monitoring it for failures. The Circuit Breaker pattern operates in
-three states, as illustrated in the following figure:
+When a service is down, calling it again and again makes everything worse: your messages wait for an answer that does
+not come, and the service gets no time to recover. A circuit breaker counts the calls that fail. When there are too many, it
+opens, like the one in the fuse box of a house, and for a while Camel does not call the service at all.
 
-image::eip/CircuitBreaker.png["The states of a circuit breaker: closed goes to open when the breaker trips, open goes to half open to attempt a reset, and half open goes back to closed on a reset or to open when it trips again"]
+image::eip/circuit-breaker-states.svg["The states of a circuit breaker: closed goes to open when too many calls fail, open goes to half open after a wait, and half open goes to closed when the trial calls work or back to open when they fail"]
 
-The states are as follows:
+* *Closed*: all is well, and every message calls the service.
+* *Open*: too many calls failed. No message calls the service.
+* *Half open*: after some time, a few trial calls go to the service. When they work, the circuit breaker closes. When they fail,
+  it opens again.
 
-* *Closed*: When operating successfully.
-* *Open*: When failure is detected, and the breaker opens to short-circuit and fails
-  fast. In this state, the circuit breaker avoids invoking the protected operation and
-  avoids putting the additional load on the struggling service.
-* *Half-Open*: After a short period in the open state, an operation is attempted to
-  see whether it can complete successfully, and depending on the outcome, it will
-  transfer to either open or closed state.
+IMPORTANT: With the default settings of Resilience4j, the circuit breaker opens at the earliest after 100 calls, and has no
+timeout. See xref:manual::circuit-breaker-tuning.adoc[Tuning a Circuit Breaker] for how to choose the settings.
 
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="Fallback properties: CamelCircuitBreakerResponseRejected, ResponseTimedOut, ResponseShortCircuited, CamelCircuitBreakerState; failed vs rejected calls",summary-hash=a72981bb]
-== Exchange properties
-
-// eip exchangeProperties: START
-include::partial$eip-exchangeProperties.adoc[]
-// eip exchangeProperties: END
-
-Inside the `onFallback` these properties tell why the fallback runs. `CamelCircuitBreakerResponseFromFallback`
-and `CamelCircuitBreakerResponseShortCircuited` are `true` whenever the fallback runs, whatever the cause. To know
-what happened to the call itself:
-
-[width="100%",cols="3,1,1",options="header"]
-|===
-| What happened | `CamelCircuitBreakerResponseRejected` | `CamelCircuitBreakerResponseTimedOut`
-| The call was made and failed | `false` | not set
-| The call was made and timed out | `false` | `true`
-| The call was not attempted: the breaker is open, or the bulkhead is full | `true` | not set
-|===
-
-`CamelCircuitBreakerState` is the state of the breaker after the call was recorded, so the call that opens the
-breaker reports `OPEN` although it was attempted; use the rejected property to know whether a call was made.
-The caught exception is available in the fallback, for example as `${exception.message}` in the Simple language.
-The example under _Using the exchange properties in the fallback_ below uses these properties.
-
-[summary="circuitBreaker protecting a slow HTTP call with an inlined onFallback that returns a constant, in Java, XML and YAML",summary-hash=77a54007]
+[summary="circuitBreaker protecting a slow HTTP call with an inlined onFallback that returns a constant, in Java, XML and YAML",summary-hash=3b32c55f]
 == Example
 
-Below is an example route showing a circuit breaker endpoint that protects against
-slow operation by falling back to the in-lined fallback route.
-
-In this example, the circuit breaker protects against slow operation by falling back to the in-lined fallback route.
+The steps in the circuit breaker call a service that can be slow or down. When it does not work, the steps of the
+xref:onFallback-eip.adoc[On Fallback] run instead:
 
 [tabs]
 ====
@@ -120,7 +86,143 @@ The route above, drawn by Camel:
 
 image::eip/route-circuitBreaker.png["Diagram: from direct:start to a circuit breaker with the call of the slow service on the left and the onFallback branch with a transform on the right, and then to mock:result",538]
 
-[summary="onFallback with a choice on CamelCircuitBreakerResponseRejected to answer differently when the service is down; Java, XML, YAML",summary-hash=32a4e60d]
+[summary="Table: what happens to a message when the call works, fails, times out, or is rejected by an open breaker, with and without onFallback",summary-hash=29699038]
+== What Happens to a Message
+
+[cols="2,3,3",options="header"]
+|===
+| The call | With `onFallback` | Without `onFallback`
+
+| Works
+| The route goes on with the answer
+| The same
+
+| Fails, or takes longer than the timeout
+| The fallback runs, and the route goes on with its message
+| The route stops, and the caller gets the exception
+
+| Is not made: the circuit breaker is open, or the bulkhead is full
+| The fallback runs, and the route goes on with its message
+| *The route goes on with the message as it was, as if the call had worked*
+|===
+
+WARNING: Without a fallback, a message can go through the route although the service never got it, and there is no error. So
+always add an `onFallback`. Or let the open circuit breaker throw an exception: with Resilience4j, set
+`throwExceptionWhenHalfOpenOrOpenState` to `true`.
+
+[[_camels_error_handler_and_circuit_breaker_eip]]
+[summary="onException and the dead letter channel do not see errors inside a circuit breaker unless inheritErrorHandler=true; combine it with throwExceptionWhenHalfOpenOrOpenState",summary-hash=5a63cc4a]
+== Error Handling and Redelivery
+
+The steps in a circuit breaker do not use the xref:manual::error-handler.adoc[error handler] of the route. When a call
+fails, Camel does not try it again, `onException` does not run, and the message does not go to the dead letter channel. The
+exception goes to the caller of the route. Only a xref:doTry-eip.adoc[Do Try] around the circuit breaker catches it.
+
+To use the error handler, set `inheritErrorHandler` to `true`, without a fallback. Here, a failed message goes to the dead letter channel after 4 attempts:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+// up to 3 more attempts, and then the dead letter channel
+errorHandler(deadLetterChannel("jms:queue:dead")
+    .maximumRedeliveries(3).redeliveryDelay(1000));
+
+from("direct:start")
+    .circuitBreaker().inheritErrorHandler(true)
+        .resilience4jConfiguration()
+            .slidingWindowSize(20)
+            .throwExceptionWhenHalfOpenOrOpenState(true)
+        .end()
+        .to("http://fooservice.com/slow")
+    .end()
+    .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+    <!-- up to 3 more attempts, and then the dead letter channel -->
+    <routeConfiguration>
+        <errorHandler>
+            <deadLetterChannel deadLetterUri="jms:queue:dead">
+                <redeliveryPolicy maximumRedeliveries="3" redeliveryDelay="1000"/>
+            </deadLetterChannel>
+        </errorHandler>
+    </routeConfiguration>
+
+    <route>
+        <from uri="direct:start"/>
+        <circuitBreaker inheritErrorHandler="true">
+            <resilience4jConfiguration slidingWindowSize="20" throwExceptionWhenHalfOpenOrOpenState="true"/>
+            <to uri="http://fooservice.com/slow"/>
+        </circuitBreaker>
+        <to uri="mock:result"/>
+    </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- errorHandler:
+    deadLetterChannel:
+      deadLetterUri: jms:queue:dead
+      redeliveryPolicy:
+        maximumRedeliveries: 3
+        redeliveryDelay: 1000
+
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - circuitBreaker:
+            inheritErrorHandler: true
+            resilience4jConfiguration:
+              slidingWindowSize: 20
+              throwExceptionWhenHalfOpenOrOpenState: true
+            steps:
+              - to:
+                  uri: http://fooservice.com/slow
+        - to:
+            uri: mock:result
+----
+====
+
+* Camel runs all the steps in the circuit breaker again, not only the one that failed.
+* Every attempt counts as a call. So the circuit breaker can open between two attempts of the same message.
+* This is why `throwExceptionWhenHalfOpenOrOpenState` is `true` here. Without it, the next attempt of the message does nothing,
+  and counts as a success: the message goes on to `mock:result`, and not to the dead letter channel.
+* With a fallback, there are no more attempts: the fallback runs after the first one that fails.
+
+To have both, more attempts and a fallback, call a route of its own in the circuit breaker, such as `direct:callService`, with
+an error handler that tries again. All its attempts are then one call for the circuit breaker.
+
+[summary="Fallback properties: CamelCircuitBreakerResponseRejected, ResponseTimedOut, CamelCircuitBreakerState; failed vs rejected calls",summary-hash=c0fd6d47]
+== Why Did the Fallback Run?
+
+Inside the `onFallback` these properties tell why the fallback runs. `CamelCircuitBreakerResponseFromFallback`
+and `CamelCircuitBreakerResponseShortCircuited` are `true` whenever the fallback runs, whatever the cause. To know
+what happened to the call itself:
+
+[width="100%",cols="3,1,1",options="header"]
+|===
+| What happened | `CamelCircuitBreakerResponseRejected` | `CamelCircuitBreakerResponseTimedOut`
+| The call was made and failed | `false` | not set
+| The call was made and timed out | `false` | `true`
+| The call was not attempted: the breaker is open, or the bulkhead is full | `true` | not set
+|===
+
+`CamelCircuitBreakerState` is the state of the breaker after the call was recorded, so the call that opens the
+breaker reports `OPEN` although it was attempted; use the rejected property to know whether a call was made.
+The caught exception is available in the fallback, for example as `${exception.message}` in the Simple language.
+
+[summary="onFallback with a choice on CamelCircuitBreakerResponseRejected to answer differently when the service is down; Java, XML, YAML",summary-hash=8974c6b6]
 === Using the exchange properties in the fallback
 
 A fallback that answers differently when the service is down rather than failing once:
@@ -177,7 +279,9 @@ YAML::
 ----
 - route:
     from:
-      uri: timer:stock?period=1000
+      uri: timer:stock
+      parameters:
+        period: 1000
       steps:
         - circuitBreaker:
             steps:
@@ -322,10 +426,62 @@ When a route is stopped and started, the circuit breaker state is reset (an OPEN
 and any collected metrics are cleared. This is by design — a route stop/start is a full lifecycle reset,
 equivalent to a fresh boot.
 
-[summary="The two implementations: Resilience4j and MicroProfile Fault Tolerance",summary-hash=ce086f6a]
-== Circuit Breaker components
+[[_circuit_breaker_components]]
+[summary="Table: Resilience4j and MicroProfile Fault Tolerance, their dependency, runtimes and features",summary-hash=245ab2d6]
+== Which Implementation?
 
-Camel provides two implementations of this pattern:
+The circuit breaker needs one of two libraries. The route does not start without it.
 
-* xref:resilience4j-eip.adoc[Resilience4j]: Using the Resilience4j implementation
-* xref:fault-tolerance-eip.adoc[Fault Tolerance]: Using the MicroProfile Fault Tolerance implementation
+[cols="2,2,2",options="header"]
+|===
+| | xref:resilience4j-eip.adoc[Resilience4j] | xref:fault-tolerance-eip.adoc[Fault Tolerance]
+
+| Dependency
+| `camel-resilience4j`
+| `camel-microprofile-fault-tolerance`
+
+| Runtimes
+| Camel Main, Spring Boot
+| Camel Main, Quarkus
+
+| Timeout and bulkhead
+| Yes
+| Yes
+
+| An open circuit breaker can throw an exception
+| Yes
+| No
+
+| Choose which exceptions count
+| Yes
+| No
+
+| Slow calls count as failed
+| Yes
+| No
+
+| Calls without blocking the thread
+| Yes
+| No
+
+| Metrics
+| xref:others:resilience4j-micrometer.adoc[Micrometer]
+| No
+|===
+
+So use Resilience4j with Spring Boot and Camel Main, and Fault Tolerance with Quarkus. The
+xref:manual::circuit-breaker-tuning.adoc#_resilience4j_or_fault_tolerance[tuning guide] compares their settings and defaults.
+
+[summary="The table of options of the Circuit Breaker EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
+
+[summary="The table of exchange properties set by the Circuit Breaker",summary-hash=e0b1924e]
+== Exchange properties
+
+// eip exchangeProperties: START
+include::partial$eip-exchangeProperties.adoc[]
+// eip exchangeProperties: END

@@ -367,6 +367,27 @@ public final class CamelJBangConstants {
     public static final String STUB = "camel.jbang.stub";
 
     /**
+     * Folder of a recording (camel trace --save --with-reply), or a folder with several of them: the stubs then give
+     * the answers that the external systems gave when the messages were recorded. Without camel.jbang.stub it stubs all
+     * remote components.
+     */
+    @Metadata(description = "Folder of a recording (camel trace --save --with-reply), or a folder with several of them: the"
+                            + " stubs then give the answers that the external systems gave when the messages were"
+                            + " recorded. Without camel.jbang.stub it stubs all remote components.",
+              javaType = "String")
+    public static final String STUB_ANSWERS = "camel.jbang.stubAnswers";
+
+    /**
+     * How long the stubs with recorded answers wait before they answer: recorded is as long as the real system took,
+     * none is not at all, and a number such as 0.5 or 3 is a factor of the recorded time.
+     */
+    @Metadata(description = "How long the stubs with recorded answers wait before they answer: recorded is as long as the"
+                            + " real system took, none is not at all, and a number such as 0.5 or 3 is a factor of the"
+                            + " recorded time.",
+              defaultValue = "recorded", javaType = "String")
+    public static final String STUB_DELAY = "camel.jbang.stubDelay";
+
+    /**
      * Directory that camel run loads and runs all the Camel files of, subdirectories included, instead of files given
      * one by one (the two cannot be combined). Its application.properties is used, and files of other kinds in it are
      * ignored. Set by the --source-dir option of camel run.

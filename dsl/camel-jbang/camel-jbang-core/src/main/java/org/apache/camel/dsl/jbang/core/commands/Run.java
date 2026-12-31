@@ -40,6 +40,7 @@ import org.aesh.command.option.Option;
 import org.aesh.command.option.OptionList;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.cli.connector.StubAnswers;
 import org.apache.camel.dsl.jbang.core.commands.ai.YamlLoadFailureReport;
 import org.apache.camel.dsl.jbang.core.commands.exceptionhandler.CliExecutionExceptionHandler;
 import org.apache.camel.dsl.jbang.core.common.BackgroundLog;
@@ -308,6 +309,18 @@ public class Run extends CamelCommand implements CommandLifecycle {
                                          + " Multiple names can be separated by comma."
                                          + " (all = stub all endpoints, remote = stub only remote components).")
     String stub;
+
+    @Option(name = "stub-answers", argument = "folder",
+            description = "The stubs give the answers that external systems gave when the messages were recorded in this"
+                          + " folder (camel trace --save --with-reply), to develop without these systems. Without --stub"
+                          + " it stubs all remote components")
+    String stubAnswers;
+
+    @Option(name = "stub-delay", argument = "recorded|none|factor",
+            description = "How long the stubs of --stub-answers wait before they answer: recorded is as long as the real"
+                          + " system took (the default), none is not at all, and a number such as 0.5 or 3 is a factor of"
+                          + " the recorded time")
+    String stubDelay;
 
     @Option(name = "chaos", optionalValue = true, fallbackValue = "true", defaultValue = "false",
             parser = ChaosParser.class, argument = "file",
@@ -890,6 +903,7 @@ public class Run extends CamelCommand implements CommandLifecycle {
         }
 
         prepareChaos();
+        prepareStubAnswers();
         RunRequest request = toRunRequest(exportBaseDir != null ? exportBaseDir : Path.of("."));
         // special if user type: camel run . or camel run dirName
         Path dir;
@@ -914,6 +928,7 @@ public class Run extends CamelCommand implements CommandLifecycle {
             return 1;
         }
 
+        checkStubRuntime();
         if (RuntimeType.quarkus == runtime) {
             return runQuarkus();
         } else if (RuntimeType.springBoot == runtime) {
@@ -1155,6 +1170,51 @@ public class Run extends CamelCommand implements CommandLifecycle {
     }
 
     /**
+     * The folder of --stub-answers must have recorded calls.
+     */
+    void prepareStubAnswers() throws IOException {
+        if (stubDelay != null) {
+            if (stubAnswers == null) {
+                throw CliException.usage("--stub-delay needs --stub-answers");
+            }
+            try {
+                StubAnswers.delay(stubDelay);
+            } catch (IllegalArgumentException e) {
+                throw CliException.usage("--stub-delay " + e.getMessage());
+            }
+        }
+        if (stubAnswers != null) {
+            Path folder = Path.of(stubAnswers);
+            if (!Files.isDirectory(folder)) {
+                throw CliException.fileNotFound("The folder with the recorded answers does not exist: " + stubAnswers);
+            }
+            if (StubAnswers.files(folder).isEmpty()) {
+                throw CliException.usage("The folder " + stubAnswers + " has no recorded answers of external systems"
+                                         + " (such as 001.calls.json): record them with"
+                                         + " camel trace --save=<folder> --route=<id> --with-reply");
+            }
+            if (camelVersion != null && !VersionHelper.isGE(camelVersion.replaceFirst("-.*", ""), "4.25.0")) {
+                throw CliException.usage("--stub-answers needs Camel 4.25 or newer, was: " + camelVersion);
+            }
+            stubAnswers = folder.toAbsolutePath().normalize().toString();
+        }
+    }
+
+    /** Only a run in this JVM has stubs: the others run the application as it is, with the real systems. */
+    void checkStubRuntime() {
+        if (runtime == RuntimeType.jbang) {
+            return;
+        }
+        if (stubAnswers != null) {
+            throw CliException.usage("--stub-answers is only supported with --runtime=jbang");
+        }
+        if (stub != null) {
+            printer().printWarn("--stub has no effect with --runtime=" + runtime.runtime()
+                                + ": the real systems are called (use --runtime=jbang)");
+        }
+    }
+
+    /**
      * The exit code of a run in the foreground with the chaos verdict: 1 when the run ended well and the verdict is
      * FAIL.
      */
@@ -1238,6 +1298,8 @@ public class Run extends CamelCommand implements CommandLifecycle {
         request.localKameletDir = localKameletDir;
         request.dev = dev;
         request.stub = stub;
+        request.stubAnswers = stubAnswers;
+        request.stubDelay = stubDelay;
         request.chaos = chaosEnabled;
         request.chaosScenario = chaosScenario;
         request.chaosReport = chaosReport;

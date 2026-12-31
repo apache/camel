@@ -3,6 +3,146 @@
 
 xref:simple-language.adoc[Back to Simple Language]
 
+[summary="What you want to do and the function for it: message, text, lists, numbers and dates, JSON and XML, with results",summary-hash=329a5336]
+== Find a Function
+
+Without an argument for the value, a function works on the message body: `+${trim()}+` is the same as `+${trim(${body})}+`.
+
+.The message
+[caption="",cols="2,3,2",options="header"]
+|===
+| You want | Write | You get
+
+| The body, a header, a variable, an exchange property | `+${body}+`, `+${header.id}+`, `+${variable.total}+`, `+${exchangeProperty.source}+` | 
+| A field of the body, when it is a `Map` or an object | `+${body.name}+` | `+Camel+`
+| An element of the body, when it is a `List` | `+${body[0]}+`, `+${body[last]}+` | 
+| A default when there is no value | `+${header.nick ?: 'none'}+` | `+none+`
+| One value or another | `+${header.id > 40 ? 'big' : 'small'}+` | `+big+`, when the header is 42
+| The body as another type | `+${bodyAs(int)}+` | `+42+`, as a number
+| Whether there is a value | `+${isEmpty(${header.x})}+` | `+true+`
+|===
+
+.Text
+[caption="",cols="2,3,2",options="header"]
+|===
+| You want | Write | You get
+
+| Remove the spaces around it | `+${trim()}+` | `+hello+`
+| Upper case, lower case, or a capital first letter | `+${uppercase()}+`, `+${lowercase()}+`, `+${capitalize()}+` | 
+| Replace text | `+${replace(-,/)}+` | `+2026-12-30+` gives `+2026/12/30+`
+| The part before, after or between | `+${substringBefore(:)}+`, `+${substringAfter(:)}+`, `+${substringBetween([,])}+` | `+key:value+` gives `+key+` and `+value+`
+| Leave out the first or last characters | `+${substring(3)}+`, `+${substring(0,3)}+` | `+Hello World+` gives `+lo World+` and `+Hello Wo+`
+| Put values together | `+${concat(${header.id},${body},-)}+` | `+42-x+`
+| Fill up to a width | `+${pad(${body},-5,0)}+` | `+42+` gives `+00042+`
+| Look for text, in upper or lower case | `+${contains(world)}+` | `+true+`, for `+Hello World+`
+| Make text safe in XML, HTML, JSON or SQL | `+${escape(xml,'a<b')}+` | `+a&lt;b+`
+|===
+
+.Lists and maps
+[caption="",cols="2,3,2",options="header"]
+|===
+| You want | Write | You get
+
+| Text to a list, and back | `+${split(;)}+`, `+${join(;)}+` | 
+| How many | `+${size()}+` | `+3+`
+| Sort, or take out duplicates | `+${sort()}+`, `+${distinct(a,b,a)}+` | `+[a, b]+`
+| Only some of the elements | `+${filter(${body},${contains(a)})}+` | `+[ab, cd, ac]+` gives `+[ab, ac]+`
+| Change each element | `+${forEach(${body},${uppercase()})}+` | `+[ab, cd]+` gives `+[AB, CD]+`
+| A new list or map | `+${list(a,b)}+`, `+${map(id,42,name,Camel)}+` | `+[a, b]+` and `+{id=42, name=Camel}+`
+|===
+
+.Numbers and dates
+[caption="",cols="2,3,2",options="header"]
+|===
+| You want | Write | You get
+
+| Calculate | `+${sum(${header.id},8)}+`, `+${max(4,9,2)}+`, `+${average(1,2,6)}+` | `+50+`, `+9+`, `+3+`
+| Round | `+${round(3.14159,2)}+` | `+3.14+`
+| A random number | `+${random(1,10)}+` | From 1 to 9
+| The date or time now | `+${date:now:yyyy-MM-dd}+` | `+2026-12-30+`
+| A date in a week, or yesterday | `+${date:now+7d:yyyy-MM-dd}+`, `+${date:now-1d:yyyy-MM-dd}+` | 
+| The time in a time zone | `+${date-with-timezone:now:UTC:HH:mm}+` | `+21:05+`
+|===
+
+.JSON and XML
+[caption="",cols="2,3,2",options="header"]
+|===
+| You want | Write | You get
+
+| A value of a JSON document | `+${jsonpath($.name)}+`, `+${jq(.name)}+`, `+${simpleJsonpath(name)}+` | The last one needs no extra dependency
+| A value of an XML document | `+${string:xpath(/order/item/text())}+` | `+Pen+`
+| An object to JSON | `+${toJson(${body})}+` | `+{"name":"Camel"}+`
+| Easy to read, or on one line | `+${pretty(${body})}+`, `+${compact()}+` | 
+|===
+
+.Other
+[caption="",cols="2,3,2",options="header"]
+|===
+| You want | Write | You get
+
+| A unique id | `+${uuid(random)}+` | `+e548137a-93c8-4057-8493-22c7ef2b9159+`
+| A checksum | `+${hash(${body})}+` | SHA-256 as hex text
+| An environment variable, or a property with a default | `+${env.HOME}+`, `+${properties:timeout:30}+` | 
+| The error, in an error handler | `+${exception.message}+` | 
+| The result of one function to the next | `+${trim()} ~> ${uppercase()}+` | `+abc+` with spaces around it gives `+ABC+`
+|===
+
+The Camel CLI evaluates an expression without a route:
+
+[source,bash]
+----
+camel eval expression --isolated --language=simple --template='${uppercase()}' --body='hello'
+----
+
+See xref:manual::camel-jbang-transforming.adoc[Transforming Messages with Camel CLI] for more.
+
+[summary="Every built-in Simple function in alphabetical order, with a link to its description",summary-hash=f4a93558]
+== All Functions From A to Z
+
+*A* {nbsp} <<fn-a2a,`a2a`>>, <<fn-abs,`abs`>>, <<fn-assert,`assert`>>, <<fn-attachment,`attachment`>>, <<fn-attachmentcontent,`attachmentContent`>>, <<fn-attachmentcontentas,`attachmentContentAs`>>, <<fn-attachmentcontentastext,`attachmentContentAsText`>>, <<fn-attachmentheader,`attachmentHeader`>>, <<fn-attachmentheaderas,`attachmentHeaderAs`>>, <<fn-attachments,`attachments`>>, <<fn-attachmentskeys,`attachmentsKeys`>>, <<fn-average,`average`>>
+
+*B* {nbsp} <<fn-base64decode,`base64Decode`>>, <<fn-base64encode,`base64Encode`>>, <<fn-bean,`bean`>>, <<fn-body,`body`>>, <<fn-bodyas,`bodyAs`>>, <<fn-bodyoneline,`bodyOneLine`>>, <<fn-bodytype,`bodyType`>>
+
+*C* {nbsp} <<fn-camelcontext,`camelContext`>>, <<fn-camelid,`camelId`>>, <<fn-canonicalxml,`canonicalXml`>>, <<fn-capitalize,`capitalize`>>, <<fn-ceil,`ceil`>>, <<fn-clearattachments,`clearAttachments`>>, <<fn-collate,`collate`>>, <<fn-compact,`compact`>>, <<fn-concat,`concat`>>, <<fn-contains,`contains`>>, <<fn-convertto,`convertTo`>>
+
+*D* {nbsp} <<fn-date,`date`>>, <<fn-date-with-timezone,`date-with-timezone`>>, <<fn-distinct,`distinct`>>
+
+*E* {nbsp} <<fn-empty,`empty`>>, <<fn-env,`env`>>, <<fn-escape,`escape`>>, <<fn-exception,`exception`>>, <<fn-exchange,`exchange`>>, <<fn-exchangeid,`exchangeId`>>, <<fn-exchangeproperty,`exchangeProperty`>>
+
+*F* {nbsp} <<fn-filter,`filter`>>, <<fn-floor,`floor`>>, <<fn-foreach,`forEach`>>, <<fn-fromrouteid,`fromRouteId`>>, <<fn-function,`function`>>
+
+*H* {nbsp} <<fn-hash,`hash`>>, <<fn-header,`header`>>, <<fn-headeras,`headerAs`>>, <<fn-headers,`headers`>>, <<fn-hostname,`hostname`>>, <<fn-htmlclean,`htmlClean`>>, <<fn-htmldecode,`htmlDecode`>>, <<fn-htmlparse,`htmlParse`>>
+
+*I* {nbsp} <<fn-id,`id`>>, <<fn-iif,`iif`>>, <<fn-isalpha,`isAlpha`>>, <<fn-isalphanumeric,`isAlphaNumeric`>>, <<fn-isempty,`isEmpty`>>, <<fn-isnumeric,`isNumeric`>>, <<fn-isvalidjson,`isValidJson`>>, <<fn-isvalidxml,`isValidXml`>>
+
+*J* {nbsp} <<fn-join,`join`>>, <<fn-jq,`jq`>>, <<fn-jsonpath,`jsonpath`>>
+
+*K* {nbsp} <<fn-kindoftype,`kindOfType`>>
+
+*L* {nbsp} <<fn-length,`length`>>, <<fn-list,`list`>>, <<fn-listadd,`listAdd`>>, <<fn-listremove,`listRemove`>>, <<fn-load,`load`>>, <<fn-logexchange,`logExchange`>>, <<fn-lowercase,`lowercase`>>
+
+*M* {nbsp} <<fn-mandatorybodyas,`mandatoryBodyAs`>>, <<fn-map,`map`>>, <<fn-mapadd,`mapAdd`>>, <<fn-mapremove,`mapRemove`>>, <<fn-max,`max`>>, <<fn-messageas,`messageAs`>>, <<fn-messagehistory,`messageHistory`>>, <<fn-messagetimestamp,`messageTimestamp`>>, <<fn-min,`min`>>
+
+*N* {nbsp} <<fn-newempty,`newEmpty`>>, <<fn-normalizewhitespace,`normalizeWhitespace`>>, <<fn-not,`not`>>, <<fn-null,`null`>>
+
+*O* {nbsp} <<fn-originalbody,`originalBody`>>
+
+*P* {nbsp} <<fn-pad,`pad`>>, <<fn-pretty,`pretty`>>, <<fn-prettybody,`prettyBody`>>, <<fn-properties,`properties`>>, <<fn-propertiesexist,`propertiesExist`>>
+
+*Q* {nbsp} <<fn-quote,`quote`>>
+
+*R* {nbsp} <<fn-random,`random`>>, <<fn-range,`range`>>, <<fn-ref,`ref`>>, <<fn-replace,`replace`>>, <<fn-reverse,`reverse`>>, <<fn-round,`round`>>, <<fn-routegroup,`routeGroup`>>, <<fn-routeid,`routeId`>>
+
+*S* {nbsp} <<fn-safequote,`safeQuote`>>, <<fn-semantic,`semantic`>>, <<fn-setattachment,`setAttachment`>>, <<fn-setheader,`setHeader`>>, <<fn-setvariable,`setVariable`>>, <<fn-shuffle,`shuffle`>>, <<fn-simplejsonpath,`simpleJsonpath`>>, <<fn-size,`size`>>, <<fn-skip,`skip`>>, <<fn-sort,`sort`>>, <<fn-split,`split`>>, <<fn-stepid,`stepId`>>, <<fn-stripxmlcomments,`stripXmlComments`>>, <<fn-stripxmldeclaration,`stripXmlDeclaration`>>, <<fn-stripxmlnamespaces,`stripXmlNamespaces`>>, <<fn-substring,`substring`>>, <<fn-substringafter,`substringAfter`>>, <<fn-substringbefore,`substringBefore`>>, <<fn-substringbetween,`substringBetween`>>, <<fn-sum,`sum`>>, <<fn-sys,`sys`>>, <<fn-sysenv,`sysenv`>>
+
+*T* {nbsp} <<fn-threadid,`threadId`>>, <<fn-threadname,`threadName`>>, <<fn-throwexception,`throwException`>>, <<fn-tojson,`toJson`>>, <<fn-tojsonbody,`toJsonBody`>>, <<fn-toprettyjson,`toPrettyJson`>>, <<fn-toprettyjsonbody,`toPrettyJsonBody`>>, <<fn-trim,`trim`>>, <<fn-type,`type`>>
+
+*U* {nbsp} <<fn-unescape,`unescape`>>, <<fn-unquote,`unquote`>>, <<fn-uppercase,`uppercase`>>, <<fn-uuid,`uuid`>>
+
+*V* {nbsp} <<fn-val,`val`>>, <<fn-variable,`variable`>>, <<fn-variableas,`variableAs`>>, <<fn-variables,`variables`>>
+
+*X* {nbsp} <<fn-xpath,`xpath`>>
+
 [summary="Function arguments in parentheses separated by commas; commas in quotes or nested functions; left-out arguments mean defaults (body, comma, SHA-256)",summary-hash=4daace7d]
 == Built-in Simple Functions
 
@@ -44,7 +184,7 @@ If you need to use a type that is not in the table above, then you can combine t
 
 `${xpath(//food[name='food1']/price/text())} ~> ${convertTo(java.math.BigDecimal)}`
 
-[summary="body, bodyAs, headerAs, variableAs, convertTo, exchangeProperty, setHeader, setVariable, val, exception.message, properties, routeId",summary-hash=b6a4c4d6]
+[summary="body, bodyAs, headerAs, variableAs, convertTo, exchangeProperty, setHeader, setVariable, val, exception.message, properties, routeId",summary-hash=9cf5c352]
 === Core Camel Functions
 
 The Camel functions are as the name implies specific to Apache Camel and these functions are primary used
@@ -53,68 +193,68 @@ to access Camel functionality and content of the message being routed.
 [width="100%",cols="10%,10%,80%",options="header",]
 |====
 |Function |Response Type |Description
-|`bean(name.method)` | `Object` | Invoking a bean expression using the xref:components::bean-component.adoc[Bean] language. Specifying a method name, you must use dot as the separator. We also support the ?method=methodname syntax that is used by the xref:components::bean-component.adoc[Bean] component. Camel will by default lookup a bean by the given name. However, if you need to refer to a bean class (such as calling a static method), then you can prefix with the type, such as `bean:type:fqnClassName`.
-|`body._OGNL_` | `Object` | The body invoked using a Camel _OGNL syntax_. For example to invoke the `getCountryCode` on the message body, you can use `${body.getCountryCode()}`. In the message body is a POJO then you can use a short-hand syntax `${body.countryCode}`.
-|`bodyAs(type)` | `<T>` | Converts the body to the given type determined by its classname.
+|[[fn-bean]]`bean(name.method)` | `Object` | Invoking a bean expression using the xref:components::bean-component.adoc[Bean] language. Specifying a method name, you must use dot as the separator. We also support the ?method=methodname syntax that is used by the xref:components::bean-component.adoc[Bean] component. Camel will by default lookup a bean by the given name. However, if you need to refer to a bean class (such as calling a static method), then you can prefix with the type, such as `bean:type:fqnClassName`.
+|[[fn-body]]`body._OGNL_` | `Object` | The body invoked using a Camel _OGNL syntax_. For example to invoke the `getCountryCode` on the message body, you can use `${body.getCountryCode()}`. In the message body is a POJO then you can use a short-hand syntax `${body.countryCode}`.
+|[[fn-bodyas]]`bodyAs(type)` | `<T>` | Converts the body to the given type determined by its classname.
 |`bodyAs(type)._OGNL_` | `Object` | Converts the body to the given type determined by its classname and then invoke methods using a Camel _OGNL syntax_.
-|`bodyOneLine` | `String` | Converts the body to a String and removes all line-breaks, so the string is in one line.
-|`bodyType` | `Class` | The message body class.
+|[[fn-bodyoneline]]`bodyOneLine` | `String` | Converts the body to a String and removes all line-breaks, so the string is in one line.
+|[[fn-bodytype]]`bodyType` | `Class` | The message body class.
 |`body` | `Object` | The message body
-|`camelContext._OGNL_` | `Object` | The CamelContext invoked using Camel _OGNL syntax_.
-|`camelId` | `String` | The name of the Camel application (ie `CamelContext`).
-|`convertTo(type)` | `<T>` | Converts the message body to the specified type.
+|[[fn-camelcontext]]`camelContext._OGNL_` | `Object` | The CamelContext invoked using Camel _OGNL syntax_.
+|[[fn-camelid]]`camelId` | `String` | The name of the Camel application (ie `CamelContext`).
+|[[fn-convertto]]`convertTo(type)` | `<T>` | Converts the message body to the specified type.
 |`convertTo(exp,type)` | `<T>` | Converts the expression to the specified type.
 |`convertTo(exp,type)._OGNL_` | `Object` | Converts the expression to the specified type and then invoke methods using a Camel _OGNL syntax_.
-|`exception` | `Throwable` | The `Exception` object on the exchange, is `null` if no exception is set on the `Exchange`. Will fallback and grab any caught exceptions stored as exchange property (`Exchange.EXCEPTION_CAUGHT`)
+|[[fn-exception]]`exception` | `Throwable` | The `Exception` object on the exchange, is `null` if no exception is set on the `Exchange`. Will fallback and grab any caught exceptions stored as exchange property (`Exchange.EXCEPTION_CAUGHT`)
 |`exception._OGNL_` | `Object` | Same as `exception` and then invoke Camel _OGNL syntax_.
 |`exception.message` | `String` | The message from the `Exchange` object. See `exception` for more details.
 |`exception.stacktrace` | `String` | The stacktrace from the `Exchange` object. See `exception` for more details.
-|`exchange._OGNL_` | `Object` | The current `Exchange` invoked using Camel _OGNL syntax_.
-|`exchangeId` | `String` | The id of the current `Exchange`.
-|`exchangeProperty.key` | `Object` | Returns the value of the exchange property with the given key. Returns `null` if the property does not exists.
+|[[fn-exchange]]`exchange._OGNL_` | `Object` | The current `Exchange` invoked using Camel _OGNL syntax_.
+|[[fn-exchangeid]]`exchangeId` | `String` | The id of the current `Exchange`.
+|[[fn-exchangeproperty]]`exchangeProperty.key` | `Object` | Returns the value of the exchange property with the given key. Returns `null` if the property does not exists.
 |`exchangeProperty.key._OGNL_` | `Object` | Same as `exchangeProperty.key` and then invoke Camel _OGNL syntax_.
 |`exchange` | `Exchange` | The current `Exchange` object.
-|`fromRouteId` | `String` | Returns the original route id where this `Exchange` was created.
-|`function(name,exp)` | `Object` | Invokes a custom function with the given name using the message body (or expression) as input parameter.
-|`header.key` | `Object` | The message header with the given key.
+|[[fn-fromrouteid]]`fromRouteId` | `String` | Returns the original route id where this `Exchange` was created.
+|[[fn-function]]`function(name,exp)` | `Object` | Invokes a custom function with the given name using the message body (or expression) as input parameter.
+|[[fn-header]]`header.key` | `Object` | The message header with the given key.
 |`header.key._OGNL_` | `Object` | Same as `header.key` and then invoke Camel _OGNL syntax_.
 |`header[key]` | `Object` | *Deprecated* The message header with the given key.
 |`header[key]._OGNL_` | `Object` | *Deprecated* Same as `header[key]` and then invoke Camel _OGNL syntax_.
-|`headerAs(key,type)` | `<T>` | The message header with the given key, converted to the given type.
-|`headers.key` | `Object` | *Deprecated* The message header with the given key.
+|[[fn-headeras]]`headerAs(key,type)` | `<T>` | The message header with the given key, converted to the given type.
+|[[fn-headers]]`headers.key` | `Object` | *Deprecated* The message header with the given key.
 |`headers.size` | `int` | The number of headers
 |`headers:key` | `Object` | *Deprecated* The message header with the given key.
 |`headers[key]` | `Object` | *Deprecated* The message header with the given key.
 |`headers` | `Map` | All the message headers as a `java.util.Map`.
-|`id` | `String` | The message id
-|`kindOfType(exp)` | `String` | What kind of type is the value (null,number,string,boolean,array,object).
-|`length()` | `int` | The payload length (number of bytes) of the message body
+|[[fn-id]]`id` | `String` | The message id
+|[[fn-kindoftype]]`kindOfType(exp)` | `String` | What kind of type is the value (null,number,string,boolean,array,object).
+|[[fn-length]]`length()` | `int` | The payload length (number of bytes) of the message body
 |`length(exp)` | `int` | The payload length (number of bytes) of the expression.
-|`logExchange` | `String` | Dumps the exchange for logging purpose (uses `ExchangeFormatter` to format the output).
-|`mandatoryBodyAs(type)` | `<T>` | Converts the message body to the given type determined by its classname. If the body is `null` then an exception is thrown.
+|[[fn-logexchange]]`logExchange` | `String` | Dumps the exchange for logging purpose (uses `ExchangeFormatter` to format the output).
+|[[fn-mandatorybodyas]]`mandatoryBodyAs(type)` | `<T>` | Converts the message body to the given type determined by its classname. If the body is `null` then an exception is thrown.
 |`mandatoryBodyAs(type)._OGNL_` | `Object` | Same as `mandatoryBodyAs(type)` and then invoke Camel _OGNL syntax_.
-|`messageAs(type)` | `<T>` | Converts the message to the given type determined by its classname.
+|[[fn-messageas]]`messageAs(type)` | `<T>` | Converts the message to the given type determined by its classname.
 |`messageAs(type)._OGNL_` | `Object` | Same as `messageAs(type)` and then invoke Camel _OGNL syntax_.
-|`messageHistory` | `String` | The message history of the current exchange (how it has been routed). This is similar to the route stack-trace message history the error handler logs in case of an unhandled exception.
+|[[fn-messagehistory]]`messageHistory` | `String` | The message history of the current exchange (how it has been routed). This is similar to the route stack-trace message history the error handler logs in case of an unhandled exception.
 |`messageHistory(false)` | `String` | Same as `messageHistory` but without the exchange details (only includes the route stack-trace). This can be used if you do not want to log sensitive data from the message itself.
-|`messageTimestamp` | `long` | The message timestamp (millis since epoc) that this message originates from. Some systems like JMS, Kafka, AWS have a timestamp on the event/message that Camel received. This method returns the timestamp if a timestamp exists. The message timestamp and exchange created are different. An exchange always has a created timestamp which is the local timestamp when Camel created the exchange. The message timestamp is only available in some Camel components when the consumer is able to extract the timestamp from the source event. If the message has no timestamp, then 0 is returned.
-|`originalBody` | `Object` | The original incoming message body (only available if Camel has been configured with `allowUseOriginalMessage=true`).
-|`properties:key:default` | `String` | Lookup a property placeholder with the given key. If the key does not exist nor has a value, then an optional default value can be specified.
-|`propertiesExist:key` | `boolean` | Checks whether a property placeholder with the given key exists or not. The result can be negated by prefixing the key with `!`.
-|`ref:key` | `Object` | To look up a bean from the Camel xref:manual::registry.adoc[Registry] with the given key.
-|`routeGroup` | `String` | Returns the route group of the current route the `Exchange` is being routed. Not all routes have a group assigned, so this may be `null`.
-|`routeId` | `String` | Returns the route id of the current route the `Exchange` is being routed.
-|`setHeader(name,type,exp)` | `null` | Sets a message header with the given expression (optional converting to the given type).
-|`setVariable(name,type,exp)` | `null` | Sets a variable with the given expression (optional converting to the given type).
-|`stepId` | `String` | Returns the id of the current step the `Exchange` is being routed. Returns `null` if there are no steps.
-|`throwException(msg,type)` | `Exception` | Deliberately throws an error. Uses `IllegalArgumentException` by default if no type is specified (use fully qualified classname).
-|`type:name.field` | `Object` | To refer to a type or field by its fully qualified classname. For example: `type:org.apache.camel.Exchange.FILE_NAME`.
-|`val(exp)` | `Object` | Returns the expression as a constant value.
-|`variable.key` | `Object` | To look up the variable with the given key.
+|[[fn-messagetimestamp]]`messageTimestamp` | `long` | The message timestamp (millis since epoc) that this message originates from. Some systems like JMS, Kafka, AWS have a timestamp on the event/message that Camel received. This method returns the timestamp if a timestamp exists. The message timestamp and exchange created are different. An exchange always has a created timestamp which is the local timestamp when Camel created the exchange. The message timestamp is only available in some Camel components when the consumer is able to extract the timestamp from the source event. If the message has no timestamp, then 0 is returned.
+|[[fn-originalbody]]`originalBody` | `Object` | The original incoming message body (only available if Camel has been configured with `allowUseOriginalMessage=true`).
+|[[fn-properties]]`properties:key:default` | `String` | Lookup a property placeholder with the given key. If the key does not exist nor has a value, then an optional default value can be specified.
+|[[fn-propertiesexist]]`propertiesExist:key` | `boolean` | Checks whether a property placeholder with the given key exists or not. The result can be negated by prefixing the key with `!`.
+|[[fn-ref]]`ref:key` | `Object` | To look up a bean from the Camel xref:manual::registry.adoc[Registry] with the given key.
+|[[fn-routegroup]]`routeGroup` | `String` | Returns the route group of the current route the `Exchange` is being routed. Not all routes have a group assigned, so this may be `null`.
+|[[fn-routeid]]`routeId` | `String` | Returns the route id of the current route the `Exchange` is being routed.
+|[[fn-setheader]]`setHeader(name,type,exp)` | `null` | Sets a message header with the given expression (optional converting to the given type).
+|[[fn-setvariable]]`setVariable(name,type,exp)` | `null` | Sets a variable with the given expression (optional converting to the given type).
+|[[fn-stepid]]`stepId` | `String` | Returns the id of the current step the `Exchange` is being routed. Returns `null` if there are no steps.
+|[[fn-throwexception]]`throwException(msg,type)` | `Exception` | Deliberately throws an error. Uses `IllegalArgumentException` by default if no type is specified (use fully qualified classname).
+|[[fn-type]]`type:name.field` | `Object` | To refer to a type or field by its fully qualified classname. For example: `type:org.apache.camel.Exchange.FILE_NAME`.
+|[[fn-val]]`val(exp)` | `Object` | Returns the expression as a constant value.
+|[[fn-variable]]`variable.key` | `Object` | To look up the variable with the given key.
 |`variable.key._OGNL_` | `Object` | To look up the variable with the given key and then invoke Camel _OGNL syntax_.
 |`variable[key]` | `Object` | *Deprecated* To look up the variable with the given key.
-|`variableAs(key,type)` | `<T>` | To look up the variable with the given key, and convert the value to the given type determined by its classname
-|`variables` | `Map` | All the variables from the current `Exchange` as a `java.util.Map`.
+|[[fn-variableas]]`variableAs(key,type)` | `<T>` | To look up the variable with the given key, and convert the value to the given type determined by its classname
+|[[fn-variables]]`variables` | `Map` | All the variables from the current `Exchange` as a `java.util.Map`.
 |`variables.size` | `int` | The number of `Exchange` variables
 |====
 
@@ -190,11 +330,12 @@ YAML::
 +
 [source,yaml]
 ----
-- from:
-    uri: direct:email
-    steps:
-      - log:
-          message: "Sending welcome email to customer ${header.id} with status ${variable.level}"
+- route:
+    from:
+      uri: direct:email
+      steps:
+        - log:
+            message: "Sending welcome email to customer ${header.id} with status ${variable.level}"
 ----
 ====
 
@@ -241,7 +382,7 @@ This is different from the exchange created timestamp, as it reflects when the o
 Returns `0` if no timestamp is available.
 
 
-[summary="collate, distinct, forEach, list, listAdd, listRemove, map, mapAdd, mapRemove, newEmpty, filter, reverse, shuffle, size, skip, sort, split",summary-hash=de7af1fc]
+[summary="collate, distinct, forEach, list, listAdd, listRemove, map, mapAdd, mapRemove, newEmpty, filter, reverse, shuffle, size, skip, sort, split",summary-hash=467c2502]
 === Array & List Functions
 
 The array and list functions are less commonly used as they are more advanced and require to work with data that are structured
@@ -250,29 +391,29 @@ in arrays or lists.
 [width="100%",cols="10%,10%,80%",options="header",]
 |====
 |Function |Response Type |Description
-|`collate(size)` | `Iterator<List>` | The collate function iterates the message body and groups the data into sub lists of specified size. This can be used with the Splitter EIP to split a message body and group/batch the split sub message into a group of N sub lists. This method works similar to the collate method in Groovy.
-|`distinct(val1,val2,...)` | `Set` | Returns a set of all the values with duplicates removed
-|`empty(kind)` | `<T>` | *Deprecated* Use `newEmpty` instead.
-|`forEach(exp,fun)` | `<List>` | Returns a List containing the values returned by the function when applied to each value from the input expression.
-|`list(val1,val2,...)` | `List` | The list function creates an `java.util.ArrayList` with the given set of values.
-|`listAdd(fun)` | `List` | Adds the result of the function to the message body as a list object.
+|[[fn-collate]]`collate(size)` | `Iterator<List>` | The collate function iterates the message body and groups the data into sub lists of specified size. This can be used with the Splitter EIP to split a message body and group/batch the split sub message into a group of N sub lists. This method works similar to the collate method in Groovy.
+|[[fn-distinct]]`distinct(val1,val2,...)` | `Set` | Returns a set of all the values with duplicates removed
+|[[fn-empty]]`empty(kind)` | `<T>` | *Deprecated* Use `newEmpty` instead.
+|[[fn-foreach]]`forEach(exp,fun)` | `<List>` | Returns a List containing the values returned by the function when applied to each value from the input expression.
+|[[fn-list]]`list(val1,val2,...)` | `List` | The list function creates an `java.util.ArrayList` with the given set of values.
+|[[fn-listadd]]`listAdd(fun)` | `List` | Adds the result of the function to the message body as a list object.
 |`listAdd(source,fun)` | `List` | Adds the result of the function to the source expression as a list object.
-|`listRemove(fun)` | `List` | Removes the result of the function (use int to remove by position index) from the message body as a list object.
+|[[fn-listremove]]`listRemove(fun)` | `List` | Removes the result of the function (use int to remove by position index) from the message body as a list object.
 |`listRemove(source,fun)` | `List` | Removes the result of the function (use int to remove by position index) from the source expression as a list object.
-|`map(key1,value1,...)` | `Map` | The map function creates a `java.util.LinkedHashMap` with the given set of pairs.
-|`mapAdd(key,fun)` | `List` | Adds the result of the function to the message body as a map object.
+|[[fn-map]]`map(key1,value1,...)` | `Map` | The map function creates a `java.util.LinkedHashMap` with the given set of pairs.
+|[[fn-mapadd]]`mapAdd(key,fun)` | `List` | Adds the result of the function to the message body as a map object.
 |`mapAdd(source,key,fun)` | `List` | Adds the result of the function to the source expression as a map object.
-|`mapRemove(key)` | `List` | Removes the key from the message body as a map object.
+|[[fn-mapremove]]`mapRemove(key)` | `List` | Removes the key from the message body as a map object.
 |`mapRemove(source,key)` | `List` | Removes the key from the source expression as a map object.
-|`newEmpty(kind)` | `<T>` | Creates a new empty object of the given kind. The `string` kind creates an empty `String` object. The `list` creates an empty `ArrayList`, and `map` creates an empty `LinkedHashMap` object. Use `set` to create an empty `java.util.LinkedHashSet`.
-|`filter(exp,fun)` | `List` | Returns a List containing only the values from the input expression for which the function evaluates to true.
-|`reverse(val1,val2,...)` | `List` | Returns a list of all the values, but in reverse order.
-|`shuffle(val1,val2,...)` | `List` | Returns a list of all the values shuffled in random order.
-|`size()` | `int` | Returns the number of elements in collection or array based message body. If the value is null then 0 is returned, otherwise 1.
+|[[fn-newempty]]`newEmpty(kind)` | `<T>` | Creates a new empty object of the given kind. The `string` kind creates an empty `String` object. The `list` creates an empty `ArrayList`, and `map` creates an empty `LinkedHashMap` object. Use `set` to create an empty `java.util.LinkedHashSet`.
+|[[fn-filter]]`filter(exp,fun)` | `List` | Returns a List containing only the values from the input expression for which the function evaluates to true.
+|[[fn-reverse]]`reverse(val1,val2,...)` | `List` | Returns a list of all the values, but in reverse order.
+|[[fn-shuffle]]`shuffle(val1,val2,...)` | `List` | Returns a list of all the values shuffled in random order.
+|[[fn-size]]`size()` | `int` | Returns the number of elements in collection or array based message body. If the value is null then 0 is returned, otherwise 1.
 |`size(exp)` | `int` | Returns the number of elements in collection or array based value. If the value is null then 0 is returned, otherwise 1.
-|`skip(number)` | `Iterator` | The skip function iterates the message body and skips the first number of items. This can be used with the Splitter EIP to split a message body and skip the first N number of items.
-|`sort(exp,reverse)` | `List` | Sorts the message body or expression in natural order
-|`split(separator)` | `String[]` | Splits the message body as a `String` value using the separator into a `String` array. The separator is comma by default.
+|[[fn-skip]]`skip(number)` | `Iterator` | The skip function iterates the message body and skips the first number of items. This can be used with the Splitter EIP to split a message body and skip the first N number of items.
+|[[fn-sort]]`sort(exp,reverse)` | `List` | Sorts the message body or expression in natural order
+|[[fn-split]]`split(separator)` | `String[]` | Splits the message body as a `String` value using the separator into a `String` array. The separator is comma by default.
 |`split(exp,separator)` | `String[]` | Splits the expression as a `String` value using the separator into a `String` array. The separator is comma by default.
 |====
 
@@ -342,7 +483,7 @@ For example if the body is `Camel,Dog,Cheese` then `${filter($\{body},$\{length(
 (only elements with more than 4 characters). You can also filter by content: `${filter($\{body},$\{contains(dog)})}` returns `[Dog]`.
 
 
-[summary="assert (SimpleAssertionException), contains (ignore case), iif inlined if, isEmpty, isAlpha, isAlphaNumeric, isNumeric and not, with examples",summary-hash=fdac06d1]
+[summary="assert (SimpleAssertionException), contains (ignore case), iif inlined if, isEmpty, isAlpha, isAlphaNumeric, isNumeric and not, with examples",summary-hash=67833a26]
 === Boolean & Condition Functions
 
 The condition functions is small functions that mostly evaluates to a `boolean` value.
@@ -350,19 +491,19 @@ The condition functions is small functions that mostly evaluates to a `boolean` 
 [width="100%",cols="10%,10%,80%",options="header",]
 |====
 |Function |Response Type |Description
-|`assert(exp,msg)` | `null` | Evaluates the expression and throws an exception with the message if the condition is false.
-|`contains(text)` | `boolean` | Returns true if the message body contains part of the text (ignore case)
+|[[fn-assert]]`assert(exp,msg)` | `null` | Evaluates the expression and throws an exception with the message if the condition is false.
+|[[fn-contains]]`contains(text)` | `boolean` | Returns true if the message body contains part of the text (ignore case)
 |`contains(exp,text)` | `boolean` | Returns true if the expression contains part of the text (ignore case)
-|`iif(predicate,trueExp,falseExp)` | `Object` | The inlined if function evaluates the predicate expression and returns the value of _trueExp_ if the predicate is `true`, otherwise the value of `falseExp` is returned. This function is similar to the ternary operator in Java.
-|`isEmpty` | `boolean` | Whether the message body is `null` or empty (list/map types are tested if they have 0 elements).
+|[[fn-iif]]`iif(predicate,trueExp,falseExp)` | `Object` | The inlined if function evaluates the predicate expression and returns the value of _trueExp_ if the predicate is `true`, otherwise the value of `falseExp` is returned. This function is similar to the ternary operator in Java.
+|[[fn-isempty]]`isEmpty` | `boolean` | Whether the message body is `null` or empty (list/map types are tested if they have 0 elements).
 |`isEmpty(exp)` | `boolean` | Whether the expression is `null` or empty (list/map types are tested if they have 0 elements).
-|`isAlpha()` | `boolean` | Whether the message body is alphabetic value (A..Z). For more advanced checks use the `regex` operator.
+|[[fn-isalpha]]`isAlpha()` | `boolean` | Whether the message body is alphabetic value (A..Z). For more advanced checks use the `regex` operator.
 |`isAlpha(exp)` | `boolean` | Whether the expression is alphabetic value (A..Z). For more advanced checks use the `regex` operator.
-|`isAlphaNumeric()` | `boolean` | Whether the message body is alphanumeric value (A..Z0-9). For more advanced checks use the `regex` operator.
+|[[fn-isalphanumeric]]`isAlphaNumeric()` | `boolean` | Whether the message body is alphanumeric value (A..Z0-9). For more advanced checks use the `regex` operator.
 |`isAlphaNumeric(exp)` | `boolean` | Whether the expression is alphanumeric value (A..Z0-9). For more advanced checks use the `regex` operator.
-|`isNumeric()` | `boolean` | Whether the message body is numeric value (0..9). For more advanced checks use the `regex` operator.
+|[[fn-isnumeric]]`isNumeric()` | `boolean` | Whether the message body is numeric value (0..9). For more advanced checks use the `regex` operator.
 |`isNumeric(exp)` | `boolean` | Whether the expression is numeric value (0..9). For more advanced checks use the `regex` operator.
-|`not(predicate)` | `boolean` | Evaluates the predicate and returns the opposite.
+|[[fn-not]]`not(predicate)` | `boolean` | Evaluates the predicate and returns the opposite.
 |====
 
 The `assert` function evaluates the expression and if its false or null, then an `SimpleAssertionException` is thrown with the given message.
@@ -394,7 +535,7 @@ For example `${assert($\{body} == 'Hello', 'Must be Hello')}` will pass when the
 but throws a `SimpleAssertionException` with the message `Must be Hello` when the body is anything else.
 
 
-[summary="date:millis, date:now, date:exchangeCreated, date:header.xxx with offsets like now+8h, SimpleDateFormat patterns, date-with-timezone",summary-hash=739aa50a]
+[summary="date:millis, date:now, date:exchangeCreated, date:header.xxx with offsets like now+8h, SimpleDateFormat patterns, date-with-timezone",summary-hash=0c84f94f]
 === Date & Time Functions
 
 The date functions format dates and times. They do not parse text.
@@ -405,10 +546,10 @@ Convert such a value to a `Date` first, for example in a processor or a bean.
 [width="100%",cols="10%,10%,80%",options="header",]
 |====
 |Function |Response Type |Description
-|`date:millis` | `long` | Returns the current timestamp as millis in unix epoch.
+|[[fn-date]]`date:millis` | `long` | Returns the current timestamp as millis in unix epoch.
 |`date:command` | `Date` | Evaluates to a `java.util.Date` object. Supported commands are: `now` for current timestamp, `exchangeCreated` for the timestamp when the current exchange was created, `header.xxx` to use the `Long/Date` object in the header with the key xxx. `variable.xxx` to use the `Long/Date` in the variable with the key xxx. `exchangeProperty.xxx` to use the `Long/Date` object in the exchange property with the key xxx. `file` for the last modified timestamp of the file (only available with a File consumer). Command accepts offsets such as: `now-24h` or `header.xxx+1h` or `now+1h30m-100`.
 |`date:command:pattern` | `String` | Date formatting using `java.text.SimpleDateFormat` patterns. See `date:command` function for additional documentation on the commands.
-|`date-with-timezone:command:timezone:pattern` | `String` | Date formatting using `java.text.SimpleDateFormat` timezones and patterns. See `date:command` function for additional documentation on the commands.
+|[[fn-date-with-timezone]]`date-with-timezone:command:timezone:pattern` | `String` | Date formatting using `java.text.SimpleDateFormat` timezones and patterns. See `date:command` function for additional documentation on the commands.
 |====
 
 For example to get the current time use `${date:now}` which is returned as a `java.util.Date` object.
@@ -429,7 +570,7 @@ The `date:exchangeCreated` command returns the timestamp when the current exchan
 `${date:exchangeCreated:hh:mm:ss a}` formats it as a 12-hour time with AM/PM marker.
 
 
-[summary="abs, average, ceil, floor, max, min, random, range, round with digits, sum; Long or BigDecimal results; no arithmetic operators in Simple",summary-hash=6c9b4d30]
+[summary="abs, average, ceil, floor, max, min, random, range, round with digits, sum; Long or BigDecimal results; no arithmetic operators in Simple",summary-hash=39d03826]
 === Math & Numeric Functions
 
 Various functions to work with numbers.
@@ -437,23 +578,23 @@ Various functions to work with numbers.
 [width="100%",cols="10%,10%,80%",options="header",]
 |====
 |Function |Response Type |Description
-|`abs()` | `Number` | Converts the message body to a number and return the absolute value.
+|[[fn-abs]]`abs()` | `Number` | Converts the message body to a number and return the absolute value.
 |`abs(exp)` | `Number` | Converts the expression to a number and return the absolute value.
-|`average(val1,val2,...)` | `Number` | Returns the average (mean) of all the values.
-|`ceil()` | `long` | Converts the message body to a number and return the ceil value (rounded up to nearest integer).
+|[[fn-average]]`average(val1,val2,...)` | `Number` | Returns the average (mean) of all the values.
+|[[fn-ceil]]`ceil()` | `long` | Converts the message body to a number and return the ceil value (rounded up to nearest integer).
 |`ceil(exp)` | `long` | Converts the expression to a number and return the ceil value (rounded up to nearest integer).
-|`floor()` | `long` | Converts the message body to a number and return the floor value (rounded down to nearest integer).
+|[[fn-floor]]`floor()` | `long` | Converts the message body to a number and return the floor value (rounded down to nearest integer).
 |`floor(exp)` | `long` | Converts the expression to a number and return the floor value (rounded down to nearest integer).
-|`max(val1,val2,...)` | `Number` | Returns the maximum number from all the values.
-|`min(val1,val2,...)` | `Number` | Returns the minimum number from all the values.
-|`random(max)` | `int` | Returns a random `Integer` between 0 (included) and max (excluded).
+|[[fn-max]]`max(val1,val2,...)` | `Number` | Returns the maximum number from all the values.
+|[[fn-min]]`min(val1,val2,...)` | `Number` | Returns the minimum number from all the values.
+|[[fn-random]]`random(max)` | `int` | Returns a random `Integer` between 0 (included) and max (excluded).
 |`random(min,max)` | `int` | Returns a random `Integer` between min (included) and max (excluded).
-|`range(max)` | `List` | Returns a list of increasing integers between 0 (included) and max (excluded).
+|[[fn-range]]`range(max)` | `List` | Returns a list of increasing integers between 0 (included) and max (excluded).
 |`range(min,max)` | `List` | Returns a list of increasing integers between min (included) and max (excluded).
-|`round()` | `long` | Converts the message body to a number and rounds it half up (away from zero) to a whole number.
+|[[fn-round]]`round()` | `long` | Converts the message body to a number and rounds it half up (away from zero) to a whole number.
 |`round(exp)` | `long` | Converts the expression to a number and rounds it half up (away from zero) to a whole number.
 |`round(exp,digits)` | `String` | Converts the expression to a number and rounds it half up (away from zero) to the given number of decimals. The result is plain text without an exponent.
-|`sum(val1,val2,...)` | `Number` | Sums together all the values. This function can also be used to subtract by using negative numbers.
+|[[fn-sum]]`sum(val1,val2,...)` | `Number` | Sums together all the values. This function can also be used to subtract by using negative numbers.
 |====
 
 The math functions read whole and decimal numbers. A result that is a whole number is a `Long`, and a result with
@@ -498,7 +639,7 @@ Assume message body is `[10, 20, 30]` (as `List<Integer>` or similar) then `${su
 You can also use the `sum` function to add or subtract numbers. For example if you want to add 2 to a number, you can do
 `${sum($\{body},2)}`, and likewise to subtract you use negative number, such as `${sum($\{body},-2)}`.
 
-[summary="env.key, sysenv.key, hash (SHA-256, SHA3-256), hostname, null, threadId, threadName, uuid kinds or custom UuidGenerator, load from classpath",summary-hash=deebfc80]
+[summary="env.key, sysenv.key, hash (SHA-256, SHA3-256), hostname, null, threadId, threadName, uuid kinds or custom UuidGenerator, load from classpath",summary-hash=9b457564]
 === Other Functions
 
 Other kind of functions.
@@ -506,16 +647,16 @@ Other kind of functions.
 [width="100%",cols="10%,10%,80%",options="header",]
 |====
 |Function |Response Type |Description
-|`env.key` | `String` | Refers to the OS system environment variable with the given key. For example `env.HOME` to refer to the home directory.
-|`hash(exp,algorithm)` | `String` | Returns a hashed value (string in hex decimal) of the given expression. The algorithm can be `SHA-256` (default) or `SHA3-256`.
-|`hostname` | `String` | Returns the local hostname (may be `null` if not possible to resolve).
-|`load(file)` | `String` | Loads the content of the resource from classpath (cannot load from file-system to avoid dangerous situations).
-|`null` | `null` | Returns a `null` value.
-|`sys.key` | `String` | *Deprecated* To lookup the JVM system property with the given key.
-|`sysenv.key` | `String` | To lookup the OS environment variable with the given key.
-|`threadId` | `String` | Returns the id of the current thread.
-|`threadName` | `String` | Returns the name of the current thread.
-|`uuid(kind)` | `String` | Returns a UUID using the Camel `UuidGenerator`. You can choose kind between `default`, `classic`, `short`, `simple` and `random` as the kind. If no kind is given, then `default` is used. It is also possible to use a custom `UuidGenerator` and bind the bean to the xref:manual::registry.adoc[Registry] with an id. For example `${uuid(myGenerator)}` where the id is `myGenerator`.
+|[[fn-env]]`env.key` | `String` | Refers to the OS system environment variable with the given key. For example `env.HOME` to refer to the home directory.
+|[[fn-hash]]`hash(exp,algorithm)` | `String` | Returns a hashed value (string in hex decimal) of the given expression. The algorithm can be `SHA-256` (default) or `SHA3-256`.
+|[[fn-hostname]]`hostname` | `String` | Returns the local hostname (may be `null` if not possible to resolve).
+|[[fn-load]]`load(file)` | `String` | Loads the content of the resource from classpath (cannot load from file-system to avoid dangerous situations).
+|[[fn-null]]`null` | `null` | Returns a `null` value.
+|[[fn-sys]]`sys.key` | `String` | *Deprecated* To lookup the JVM system property with the given key.
+|[[fn-sysenv]]`sysenv.key` | `String` | To lookup the OS environment variable with the given key.
+|[[fn-threadid]]`threadId` | `String` | Returns the id of the current thread.
+|[[fn-threadname]]`threadName` | `String` | Returns the name of the current thread.
+|[[fn-uuid]]`uuid(kind)` | `String` | Returns a UUID using the Camel `UuidGenerator`. You can choose kind between `default`, `classic`, `short`, `simple` and `random` as the kind. If no kind is given, then `default` is used. It is also possible to use a custom `UuidGenerator` and bind the bean to the xref:manual::registry.adoc[Registry] with an id. For example `${uuid(myGenerator)}` where the id is `myGenerator`.
 |====
 
 To use OS environment variables you use the `${env.key}` function, such as `${env.PATH}` or `${env.HOME}`, or `${env.JAVA_HOME}`.
@@ -539,9 +680,10 @@ To use OS environment variables you can also use the `${sysenv.key}` function (a
 You can get the current thread id by the `$\{threadId}` function (returns a numeric id),
 and the name via `$\{threadName}` (returns the thread name such as `Camel (camel-1) thread #1 - direct://start`).
 
-And you can generate unique IDs with the xref:manual::uuidgenerator.adoc[Camel UUID Generator] by the `uuid` function.
+And you can generate unique IDs with the xref:manual::extending-camel.adoc#_uuid_generator[Camel UUID Generator] by the `uuid` function.
 The generator supports different kinds `default`, `classic`, `short`, `simple` and `random`, such as `${uuid(random)}`.
-For example `$\{uuid}` returns a UUID like `ID-myhost-1234-1234567890-0-1`, and `${uuid(short)}` returns a shorter form.
+For example `$\{uuid}` returns an id like `6E23F27996D9DC6-0000000000000000`, `${uuid(classic)}` one with the host name such as
+`ID-myhost-1798664778500-0-1`, `${uuid(short)}` one such as `20358-0000000000`, and `${uuid(random)}` a standard random UUID.
 You can also bind a custom `UuidGenerator` to the registry and use it by name: `${uuid(myGenerator)}`.
 
 To load data from classpath, you can use the load function such as `$\{load(myrules.json)}`.
@@ -559,7 +701,7 @@ xref:constant-language.adoc[Constant] language with `resource:file:`, such as `r
 in a `setVariable` that keeps the content for the steps after it.
 
 
-[summary="capitalize, concat, escape and unescape (html, xml, json, js, sql, url), join, pad, replace, substring, trim, quote, unquote, safeQuote",summary-hash=29c8279a]
+[summary="capitalize, concat, escape and unescape (html, xml, json, js, sql, url), join, pad, replace, substring, trim, quote, unquote, safeQuote",summary-hash=fac31df0]
 === String Functions
 
 The string functions is various functions to work with values that are String and text based.
@@ -567,39 +709,39 @@ The string functions is various functions to work with values that are String an
 [width="100%",cols="10%,10%,80%",options="header",]
 |====
 |Function |Response Type |Description
-|`capitalize()` | `String` | Capitalizes the message body as a String value (upper case every words)
+|[[fn-capitalize]]`capitalize()` | `String` | Capitalizes the message body as a String value (upper case every words)
 |`capitalize(exp)` | `String` | Capitalizes the expression as a String value (upper case every words)
-|`concat(exp,exp,separator)` | `String` | Performs a string concat using two expressions (message body as default) with optional separator.
-|`escape(kind)` | `String` | Escapes special characters in the message body so it can be safely embedded in HTML, XML, JSON, JavaScript, SQL, or a URL. The kind is one of `html`, `xml`, `json`, `js`, `sql`, or `url`.
+|[[fn-concat]]`concat(exp,exp,separator)` | `String` | Performs a string concat using two expressions (message body as default) with optional separator.
+|[[fn-escape]]`escape(kind)` | `String` | Escapes special characters in the message body so it can be safely embedded in HTML, XML, JSON, JavaScript, SQL, or a URL. The kind is one of `html`, `xml`, `json`, `js`, `sql`, or `url`.
 |`escape(kind,exp)` | `String` | Escapes special characters in the expression so it can be safely embedded in HTML, XML, JSON, JavaScript, SQL, or a URL. The kind is one of `html`, `xml`, `json`, `js`, `sql`, or `url`.
-|`join(separator,prefix,exp)` | `String` | The join function iterates the message body (by default) and joins the data into a `String`. The separator is by default a comma. The prefix is optional. The join uses the message body as source by default. It is possible to refer to another source (simple language) such as a header via the exp parameter. For example `join('&','id=','$\{header.ids}')`
-|`lowercase()` | `String` | Lowercases the message body
+|[[fn-join]]`join(separator,prefix,exp)` | `String` | The join function iterates the message body (by default) and joins the data into a `String`. The separator is by default a comma. The prefix is optional. The join uses the message body as source by default. It is possible to refer to another source (simple language) such as a header via the exp parameter. For example `join('&','id=','$\{header.ids}')`
+|[[fn-lowercase]]`lowercase()` | `String` | Lowercases the message body
 |`lowercase(exp)` | `String` | Lowercases the expression
-|`normalizeWhitespace()` | `String` | Normalizes the whitespace in the message body by cleaning up excess whitespaces.
+|[[fn-normalizewhitespace]]`normalizeWhitespace()` | `String` | Normalizes the whitespace in the message body by cleaning up excess whitespaces.
 |`normalizeWhitespace(exp)` | `String` | Normalizes the whitespace in the expression by cleaning up excess whitespaces.
-|`pad(exp,width,separator)` | `String` | Pads the expression with extra padding if necessary, according to the total width. The separator is by default a space. A positive width pads to the right (after the value), and a negative width pads to the left (before the value).
-|`replace(from,to)` | `String` | Replace all the string values in the message body. To make it easier to replace single and double quotes, then you can use XML escaped values `\&quot;` as double quote, `\&apos;` as single quote, and `\&empty;` as empty value.
+|[[fn-pad]]`pad(exp,width,separator)` | `String` | Pads the expression with extra padding if necessary, according to the total width. The separator is by default a space. A positive width pads to the right (after the value), and a negative width pads to the left (before the value).
+|[[fn-replace]]`replace(from,to)` | `String` | Replace all the string values in the message body. To make it easier to replace single and double quotes, then you can use XML escaped values `\&quot;` as double quote, `\&apos;` as single quote, and `\&empty;` as empty value.
 |`replace(from,to,exp)` | `String` | Replace all the string values in the given expression. To make it easier to replace single and double quotes, then you can use XML escaped values `\&quot;` as double quote, `\&apos;` as single quote, and `\&empty;` as empty value.
-|`safeQuote()` | `String` | Returns the message body safely quoted if needed
+|[[fn-safequote]]`safeQuote()` | `String` | Returns the message body safely quoted if needed
 |`safeQuote(exp)` | `String` | Returns the expression safely quoted if needed
-|`substring(num1)` | `String` | Returns a substring of the message body. If the number is positive, then the returned string is clipped from the beginning. If the number is negative, then the returned string is clipped from the ending.
+|[[fn-substring]]`substring(num1)` | `String` | Returns a substring of the message body. If the number is positive, then the returned string is clipped from the beginning. If the number is negative, then the returned string is clipped from the ending.
 |`substring(num1,num2)` | `String` | Returns a substring of the message body. `num1` is how many characters to clip from the beginning, and `num2` how many characters to clip from the ending. The sign of `num2` does not matter, so `-1` and `1` both clip one character.
 |`substring(num1,num2,exp)` | `String` | Returns a substring of the given expression. `num1` is how many characters to clip from the beginning, and `num2` how many characters to clip from the ending. The sign of `num2` does not matter, so `-1` and `1` both clip one character.
-|`substringAfter(after)` | `String` | Returns a substring of the message body that comes after. Returns `null` if nothing comes after.
+|[[fn-substringafter]]`substringAfter(after)` | `String` | Returns a substring of the message body that comes after. Returns `null` if nothing comes after.
 |`substringAfter(exp,after)` | `String` | Returns a substring of the expression that comes after. Returns `null` if nothing comes after.
-|`substringBefore(before)` | `String` | Returns a substring of the message body that comes before. Returns `null` if nothing comes before.
+|[[fn-substringbefore]]`substringBefore(before)` | `String` | Returns a substring of the message body that comes before. Returns `null` if nothing comes before.
 |`substringBefore(exp,before)` | `String` | Returns a substring of the expression that comes before. Returns `null` if nothing comes before.
-|`substringBetween(after,before)` | `String` | Returns a substring of the message body that are between before and after. Returns `null` if nothing comes between.
+|[[fn-substringbetween]]`substringBetween(after,before)` | `String` | Returns a substring of the message body that are between before and after. Returns `null` if nothing comes between.
 |`substringBetween(exp,after,before)` | `String` | Returns a substring of the expression that are between before and after. Returns `null` if nothing comes between.
-|`trim()` | `String` | The trim function trims the message body by removing all leading and trailing white spaces.
+|[[fn-trim]]`trim()` | `String` | The trim function trims the message body by removing all leading and trailing white spaces.
 |`trim(exp)` | `String` | The trim function trims the expression by removing all leading and trailing white spaces.
-|`unescape(kind)` | `String` | Unescapes the message body: the inverse of `escape`. The kind is one of `html`, `xml`, `json`, `js`, `sql`, or `url`.
+|[[fn-unescape]]`unescape(kind)` | `String` | Unescapes the message body: the inverse of `escape`. The kind is one of `html`, `xml`, `json`, `js`, `sql`, or `url`.
 |`unescape(kind,exp)` | `String` | Unescapes the expression: the inverse of `escape`. The kind is one of `html`, `xml`, `json`, `js`, `sql`, or `url`.
-|`unquote()` | `String` | Returns the message body with any leading/ending quotes removed
+|[[fn-unquote]]`unquote()` | `String` | Returns the message body with any leading/ending quotes removed
 |`unquote(exp)` | `String` | Returns the expression with any leading/ending quotes removed
-|`quote()` | `String` | Returns the message body as a double-quoted string
+|[[fn-quote]]`quote()` | `String` | Returns the message body as a double-quoted string
 |`quote(exp)` | `String` | Returns the expression as a double-quoted string
-|`uppercase()` | `String` | Uppercases the message body
+|[[fn-uppercase]]`uppercase()` | `String` | Uppercases the message body
 |`uppercase(exp)` | `String` | Uppercases the expression
 |====
 
@@ -737,16 +879,16 @@ to call the `safeQuote` function as shown below:
 ----
 
 
-[summary="semantic(name) invokes a named Semantic evaluation, keeps the body and publishes CamelSemanticResult; needs camel-semantic",summary-hash=4cee4b83]
+[summary="semantic(name) invokes a named Semantic evaluation, keeps the body and publishes CamelSemanticResult; needs camel-semantic",summary-hash=a05f6a14]
 === Semantic Functions
 
 [width="100%",cols="2,1,7",options="header"]
 |===
 |Function |Type |Description
-|`semantic(name)` | `Object` | Invokes a named xref:semantic-language.adoc[Semantic evaluation], for example `${semantic('injection')}`. Returns its typed result, preserves the body, and publishes `CamelSemanticResult`. Each occurrence invokes the expert. Requires camel-semantic.
+|[[fn-semantic]]`semantic(name)` | `Object` | Invokes a named xref:semantic-language.adoc[Semantic evaluation], for example `${semantic('injection')}`. Returns its typed result, preserves the body, and publishes `CamelSemanticResult`. Each occurrence invokes the expert. Requires camel-semantic.
 |===
 
-[summary="jq, jsonpath, simpleJsonpath, xpath for data mapping; toJson, pretty, compact, stripXml functions, canonicalXml, isValidXml, isValidJson",summary-hash=85f4f07b]
+[summary="jq, jsonpath, simpleJsonpath, xpath for data mapping; toJson, pretty, compact, stripXml functions, canonicalXml, isValidXml, isValidJson",summary-hash=07abf2f3]
 === XML & JSON Functions
 
 Functions to work with XML and JSON payloads.
@@ -754,27 +896,27 @@ Functions to work with XML and JSON payloads.
 [width="100%",cols="10%,10%,80%",options="header",]
 |====
 |Function |Response Type |Description
-|`canonicalXml(exp)` | `String` | Canonicalizes the expression as XML (Exclusive XML Canonicalization), so two XML documents that differ only in formatting give the same value.
+|[[fn-canonicalxml]]`canonicalXml(exp)` | `String` | Canonicalizes the expression as XML (Exclusive XML Canonicalization), so two XML documents that differ only in formatting give the same value.
 |`canonicalXml(exp,mode)` | `String` | Canonicalizes the expression as XML, where the mode is `exclusive` (default) or `inclusive` (Canonical XML 1.0).
-|`compact(exp)` | `String` | Converts the expression to a `String`, and removes the whitespace between the elements (if XML) or the tokens (if JSON), so the value is on a single line: the inverse of `pretty`. Otherwise the value is returned as-is.
-|`isValidJson(exp)` | `boolean` | Whether the expression is valid JSON.
-|`isValidXml(exp)` | `boolean` | Whether the expression is well-formed XML (without a DOCTYPE declaration).
-|`jq(exp)` | `Object` | When working with JSON data, then this allows using the JQ language, for example, to extract data from the message body (in JSON format). This requires having camel-jq JAR on the classpath.
+|[[fn-compact]]`compact(exp)` | `String` | Converts the expression to a `String`, and removes the whitespace between the elements (if XML) or the tokens (if JSON), so the value is on a single line: the inverse of `pretty`. Otherwise the value is returned as-is.
+|[[fn-isvalidjson]]`isValidJson(exp)` | `boolean` | Whether the expression is valid JSON.
+|[[fn-isvalidxml]]`isValidXml(exp)` | `boolean` | Whether the expression is well-formed XML (without a DOCTYPE declaration).
+|[[fn-jq]]`jq(exp)` | `Object` | When working with JSON data, then this allows using the JQ language, for example, to extract data from the message body (in JSON format). This requires having camel-jq JAR on the classpath.
 |`jq(input,exp)` | `Object` | Same as `jq(exp)` but to use the _input_ as the source of the JSON document, for example `${jq(header:order, '.id')}`. The _input_ is `header:name`, `exchangeProperty:name` (or `property:name`) or `variable:name`, and not `body`: see <<_input_source,Input source>>.
-|`jsonpath(exp)` | `Object` | When working with JSON data, then this allows using the JsonPath language, for example, to extract data from the message body (in JSON format). This requires having camel-jsonpath JAR on the classpath.
+|[[fn-jsonpath]]`jsonpath(exp)` | `Object` | When working with JSON data, then this allows using the JsonPath language, for example, to extract data from the message body (in JSON format). This requires having camel-jsonpath JAR on the classpath.
 |`jsonpath(input,exp)` | `Object` | Same as `jsonpath(exp)` but to use the _input_ as the source of the JSON document, for example `${jsonpath(header:order, '$.id')}`. The _input_ is `header:name`, `exchangeProperty:name` (or `property:name`) or `variable:name`, and not `body`: see <<_input_source,Input source>>.
-|`pretty(exp)` | `String` | Converts the expression to a `String`, and attempts to pretty print (if JSON or XML) otherwise return the value as-is.
-|`prettyBody` | `String` | Converts the message body to a `String`, and attempts to pretty print (if JSON or XML) otherwise return the value as-is.
-|`stripXmlComments(exp)` | `String` | Removes the comments from the expression as XML.
-|`stripXmlDeclaration(exp)` | `String` | Removes the XML declaration (`<?xml version="1.0"?>`) from the expression.
-|`stripXmlNamespaces(exp)` | `String` | Removes the namespace declarations and the namespace prefixes of elements and attributes from the expression as XML.
-|`simpleJsonpath(exp)` | `Object` | When working with JSON data, then this allows using built-in Simple JsonPath, for example, to extract data from the message body (in JSON format).
+|[[fn-pretty]]`pretty(exp)` | `String` | Converts the expression to a `String`, and attempts to pretty print (if JSON or XML) otherwise return the value as-is.
+|[[fn-prettybody]]`prettyBody` | `String` | Converts the message body to a `String`, and attempts to pretty print (if JSON or XML) otherwise return the value as-is.
+|[[fn-stripxmlcomments]]`stripXmlComments(exp)` | `String` | Removes the comments from the expression as XML.
+|[[fn-stripxmldeclaration]]`stripXmlDeclaration(exp)` | `String` | Removes the XML declaration (`<?xml version="1.0"?>`) from the expression.
+|[[fn-stripxmlnamespaces]]`stripXmlNamespaces(exp)` | `String` | Removes the namespace declarations and the namespace prefixes of elements and attributes from the expression as XML.
+|[[fn-simplejsonpath]]`simpleJsonpath(exp)` | `Object` | When working with JSON data, then this allows using built-in Simple JsonPath, for example, to extract data from the message body (in JSON format).
 |`simpleJsonpath(input,exp)` | `Object` | Same as `simpleJsonpath(exp)` but to use the _input_ as the source of the JSON document, for example `${simpleJsonpath(variable:order, 'id')}`. The _input_ is `header:name`, `exchangeProperty:name` (or `property:name`) or `variable:name`, and not `body`: see <<_input_source,Input source>>.
-|`toJson(exp)` | `String` | Converts the expression to a JSON `String` representation. String values are returned as-is, null values return null, all other types are serialized to JSON.
-|`toJsonBody` | `String` | Converts the message body to a JSON `String` representation. String values are returned as-is, null values return null, all other types are serialized to JSON.
-|`toPrettyJson(exp)` | `String` | Converts the expression to a JSON `String` representation. String values are returned as-is, null values return null, all other types are serialized to JSON in pretty mode.
-|`toPrettyJsonBody` | `String` | Converts the message body to a JSON `String` representation. String values are returned as-is, null values return null, all other types are serialized to JSON in pretty mode.
-|`xpath(exp)` | `Object` | When working with XML data, then this allows using the XPath language, for example, to extract data from the message body (in XML format). This requires having camel-xpath JAR on the classpath.
+|[[fn-tojson]]`toJson(exp)` | `String` | Converts the expression to a JSON `String` representation. String values are returned as-is, null values return null, all other types are serialized to JSON.
+|[[fn-tojsonbody]]`toJsonBody` | `String` | Converts the message body to a JSON `String` representation. String values are returned as-is, null values return null, all other types are serialized to JSON.
+|[[fn-toprettyjson]]`toPrettyJson(exp)` | `String` | Converts the expression to a JSON `String` representation. String values are returned as-is, null values return null, all other types are serialized to JSON in pretty mode.
+|[[fn-toprettyjsonbody]]`toPrettyJsonBody` | `String` | Converts the message body to a JSON `String` representation. String values are returned as-is, null values return null, all other types are serialized to JSON in pretty mode.
+|[[fn-xpath]]`xpath(exp)` | `Object` | When working with XML data, then this allows using the XPath language, for example, to extract data from the message body (in XML format). This requires having camel-xpath JAR on the classpath.
 |`xpath(input,exp)` | `Object` | Same as `xpath(exp)` but to use the _input_ as the source of the XML document, for example `${xpath(header:order, '/order/@id')}`. The _input_ is `header:name`, `exchangeProperty:name` (or `property:name`) or `variable:name`, and not `body`: see <<_input_source,Input source>>.
 |====
 
@@ -836,12 +978,14 @@ YAML::
       uri: direct:map
       steps:
         - transform:
-            simple: |-
-              {
-                "roll": ${jq(.id)},
-                "country": "${jq(.country // constant("sweden"))}",
-                "fullname": "${jq(.name)}"
-              }
+            expression:
+              simple:
+                expression: |-
+                  {
+                    "roll": ${jq(.id)},
+                    "country": "${jq(.country // constant("sweden"))}",
+                    "fullname": "${jq(.name)}"
+                  }
         - to:
             uri: log:data
 ----
@@ -894,12 +1038,14 @@ YAML::
       uri: direct:map
       steps:
         - transform:
-            simple: |-
-              {
-                "roll": ${jsonpath($.id)},
-                "years": ${jsonpath($.age)},
-                "fullname": "${jsonpath($.name)}"
-              }
+            expression:
+              simple:
+                expression: |-
+                  {
+                    "roll": ${jsonpath($.id)},
+                    "years": ${jsonpath($.age)},
+                    "fullname": "${jsonpath($.name)}"
+                  }
         - to:
             uri: log:data
 ----
@@ -967,12 +1113,14 @@ YAML::
       uri: direct:map
       steps:
         - transform:
-            simple: |-
-              {
-                "roll": ${simpleJsonpath(id)},
-                "years": ${simpleJsonpath(age)},
-                "fullname": "${simpleJsonpath(name)}"
-              }
+            expression:
+              simple:
+                expression: |-
+                  {
+                    "roll": ${simpleJsonpath(id)},
+                    "years": ${simpleJsonpath(age)},
+                    "fullname": "${simpleJsonpath(name)}"
+                  }
         - to:
             uri: log:data
 ----
@@ -1124,12 +1272,14 @@ YAML::
       uri: direct:map
       steps:
         - transform:
-            simple: |-
-              {
-                "id": ${xpath(/order/@id)},
-                "item": "${xpath(/order/item)}",
-                "fullname": "${xpath(/order/first)} ${xpath(/order/last)}"
-              }
+            expression:
+              simple:
+                expression: |-
+                  {
+                    "id": ${xpath(/order/@id)},
+                    "item": "${xpath(/order/item)}",
+                    "fullname": "${xpath(/order/first)} ${xpath(/order/last)}"
+                  }
         - to:
             uri: log:data
 ----
@@ -1237,7 +1387,7 @@ There is no `body` input: to use the message body, leave out the input, as in `$
 A function such as `${jsonpath(body, '$.id')}` does not read the body: the text `body, '$.id'` is
 then used as the expression, and it fails.
 
-[summary="attachmentContent, attachmentContentAsText, attachmentHeader, attachmentsKeys, attachments.size, setAttachment, clearAttachments",summary-hash=57960e92]
+[summary="attachmentContent, attachmentContentAsText, attachmentHeader, attachmentsKeys, attachments.size, setAttachment, clearAttachments",summary-hash=e8a44c52]
 === Attachment Functions
 
 From *Camel 4.10* onwards then Camel has built-in attachment functions making it easy to obtain
@@ -1248,21 +1398,21 @@ This requires having `camel-attachments` JAR on the classpath.
 [width="100%",cols="10%,10%,80%",options="header",]
 |====
 |Function |Response Type |Description
-|`attachment.key._OGNL_` | `Object` | Refer to the attachment with the given key on the `Exchange` and invoke its value using a Camel _OGNL syntax_.
-|`attachmentContent(key)` | `Object` | The content of the attachment.
-|`attachmentContentAs(key,type)` | `Object` | The content of the attachment, converted to the given type.
-|`attachmentContentAsText(key)` | `String` | The content of the attachment as text (ie `String`).
-|`attachmentHeader(key,name)` | `Object` | The attachment header with the given name.
-|`attachmentHeaderAs(key,name,type)` | `<T>` | The attachment header with the given name, converted to the given type.
-|`attachmentsKeys` | `Set` | All the attachment keys (filenames).
+|[[fn-attachment]]`attachment.key._OGNL_` | `Object` | Refer to the attachment with the given key on the `Exchange` and invoke its value using a Camel _OGNL syntax_.
+|[[fn-attachmentcontent]]`attachmentContent(key)` | `Object` | The content of the attachment.
+|[[fn-attachmentcontentas]]`attachmentContentAs(key,type)` | `Object` | The content of the attachment, converted to the given type.
+|[[fn-attachmentcontentastext]]`attachmentContentAsText(key)` | `String` | The content of the attachment as text (ie `String`).
+|[[fn-attachmentheader]]`attachmentHeader(key,name)` | `Object` | The attachment header with the given name.
+|[[fn-attachmentheaderas]]`attachmentHeaderAs(key,name,type)` | `<T>` | The attachment header with the given name, converted to the given type.
+|[[fn-attachmentskeys]]`attachmentsKeys` | `Set` | All the attachment keys (filenames).
 |`attachment[key]` | `DataHandler` | The `jakarta.activation.DataHandler` for the given attachment.
-|`attachments.size` | `int` | The number of attachments. Is 0 if there are no attachments.
+|[[fn-attachments]]`attachments.size` | `int` | The number of attachments. Is 0 if there are no attachments.
 |`attachments` | `Map` | All the attachments as a `Map<String,jakarta.activation.DataHandler>`.
-|`setAttachment(key,exp)` | `null` | Sets an attachment with payload from the message body/expression.
-|`clearAttachments` | `null` | Removes all existing attachments on the message.
+|[[fn-setattachment]]`setAttachment(key,exp)` | `null` | Sets an attachment with payload from the message body/expression.
+|[[fn-clearattachments]]`clearAttachments` | `null` | Removes all existing attachments on the message.
 |====
 
-The attachment functions are only used with components that supports `javax.attachments` APIs
+The attachment functions are only used with components that support attachments (`camel-attachments`),
 such as `camel-cxf`, `camel-http`, `camel-mail`, `camel-platform-http`, `camel-spring-ws`, etc.
 
 NOTE: The _key_ is the attachment filename such as `mydata.xml` or an `int` to lookup by index (0 = first).
@@ -1305,7 +1455,7 @@ evaluated as a Simple expression. For binary content, or content to keep as it i
 or a stream as the value, for example `${setAttachment(mydata.pdf,${variable.myFile})}`.
 
 
-[summary="base64Encode and base64Decode of the body or an expression; needs camel-base64 (since Camel 4.18)",summary-hash=7b9e177e]
+[summary="base64Encode and base64Decode of the body or an expression; needs camel-base64 (since Camel 4.18)",summary-hash=6a77acad]
 === Base64 Functions
 
 From *Camel 4.18* onwards then Camel has built-in base64 functions to make it easy to encode/decode.
@@ -1315,9 +1465,9 @@ This requires having `camel-base64` JAR on the classpath.
 [width="100%",cols="10%,10%,80%",options="header",]
 |====
 |Function |Response Type |Description
-|`base64Decode()` | `byte[]` |Base64 decodes the message body
+|[[fn-base64decode]]`base64Decode()` | `byte[]` |Base64 decodes the message body
 |`base64Decode(exp)` | `byte[]` |Base64 decodes the expression
-|`base64Encode()` | `String` |Base64 encodes the message body
+|[[fn-base64encode]]`base64Encode()` | `String` |Base64 encodes the message body
 |`base64Encode(exp)` | `String` |Base64 encodes the expression
 |====
 
@@ -1329,7 +1479,7 @@ this by `${base64Decode(Q2FtZWw=)}` which then returns `Camel`.
 If you want to encode the message body then use `${base64Encode()}`, but you can also
 provide a nested function such as `${base64Encode(${header.myKey})}` to encode a header.
 
-[summary="htmlClean to sanitize untrusted HTML, htmlDecode to plain text for LLMs, htmlParse to a JSoup Document; needs camel-jsoup (since 4.21)",summary-hash=428c0365]
+[summary="htmlClean to sanitize untrusted HTML, htmlDecode to plain text for LLMs, htmlParse to a JSoup Document; needs camel-jsoup (since 4.21)",summary-hash=d7f63913]
 === HTML Functions
 
 From *Camel 4.21* onwards then Camel has built-in HTML functions to make it easy to clean/parse and decode.
@@ -1339,11 +1489,11 @@ This requires having `camel-jsoup` JAR on the classpath.
 [width="100%",cols="10%,10%,80%",options="header",]
 |====
 |Function |Response Type |Description
-|`htmlClean()` | `String` |Cleans the HTML to remove unsafe links and JavaScripts from the message body
+|[[fn-htmlclean]]`htmlClean()` | `String` |Cleans the HTML to remove unsafe links and JavaScripts from the message body
 |`htmlClean(exp)` | `String` |Cleans the HTML to remove unsafe links and JavaScripts from the expression
-|`htmlDecode()` | `String` |Decodes the HTML as plain text (removing all HTML tags) that is also suitable as input for AI and LLMs
+|[[fn-htmldecode]]`htmlDecode()` | `String` |Decodes the HTML as plain text (removing all HTML tags) that is also suitable as input for AI and LLMs
 |`htmlDecode(exp)` | `String` |Decodes the HTML as plain text (removing all HTML tags) that is also suitable as input for AI and LLMs
-|`htmlParse()` | `org.jsoup.nodes.Document` |Parses the HTML as a JSoup object from the message body
+|[[fn-htmlparse]]`htmlParse()` | `org.jsoup.nodes.Document` |Parses the HTML as a JSoup object from the message body
 |`htmlParse(exp)` | `org.jsoup.nodes.Document` |Parses the HTML as a JSoup object from the expression
 |====
 
@@ -1358,7 +1508,7 @@ https://jsoup.org/cookbook/cleaning-html/safelist-sanitizer[sanitize untrusted H
 The `${htmlParse()`} is used to parse the HTML into a Java `org.jsoup.nodes.Document` structure which is similar to `org.w3c.Document`
 but uses the JSoup API instead.
 
-[summary="a2a:emit task progress with a state such as WORKING or INPUT_REQUIRED, a2a:text, a2a:data, a2a:file and a2a:card fields; needs camel-a2a",summary-hash=2f07cb21]
+[summary="a2a:emit task progress with a state such as WORKING or INPUT_REQUIRED, a2a:text, a2a:data, a2a:file and a2a:card fields; needs camel-a2a",summary-hash=f40702c4]
 === A2A Functions
 
 From *Camel 4.21* onwards, Camel has built-in Agent-to-Agent (A2A) functions to emit task progress and extract data
@@ -1369,7 +1519,7 @@ This requires having `camel-a2a` JAR on the classpath.
 [width="100%",cols="10%,10%,80%",options="header",]
 |====
 |Function |Response Type |Description
-|`a2a:emit(message)` | `String` |Emits an A2A task progress update with `WORKING` state. Requires an active A2A task context.
+|[[fn-a2a]]`a2a:emit(message)` | `String` |Emits an A2A task progress update with `WORKING` state. Requires an active A2A task context.
 |`a2a:emit(state,message)` | `String` |Emits an A2A task progress update with the given task state, such as `WORKING`, `INPUT_REQUIRED`, `COMPLETED`, `FAILED`, `CANCELED`, `REJECTED`, or `AUTH_REQUIRED`.
 |`a2a:text` | `String` |Extracts `TextPart` content from an A2A Task or Message in the message body.
 |`a2a:text(expression)` | `String` |Extracts `TextPart` content from an A2A Task or Message returned by the expression.

@@ -3,7 +3,7 @@
 The intercept feature in Camel supports intercepting
 xref:manual::exchange.adoc[Exchange]'s' while they are being routed.
 
-[summary="intercept for every step, interceptFrom for the from step, interceptSendToEndpoint before a send; only the latter is dynamic",summary-hash=f62e75bc]
+[summary="intercept for every step, interceptFrom for the from step, interceptSendToEndpoint before a send; only the latter is dynamic",summary-hash=1c8cc214]
 == Kinds of interceptors
 
 Camel supports three kinds of interceptors:
@@ -11,7 +11,7 @@ Camel supports three kinds of interceptors:
 * <<Intercept-Intercept, `intercept`>> that intercepts each processing step of the main route path as they happen during routing
 * <<Intercept-InterceptFrom, `interceptFrom`>> that intercepts only the incoming step (i.e., xref:from-eip.adoc[from])
 * <<Intercept-InterceptSendToEndpoint, `interceptSendToEndpoint`>> that intercepts only when an
-xref:manual::exchange.adoc[Exchange] is about to be sent to the given xref:message-endpoint.adoc[endpoint].
+xref:manual::exchange.adoc[Exchange] is about to be sent to the given xref:messaging-concepts.adoc#_message_endpoint[endpoint].
 
 The `interceptSendToEndpoint` is dynamic hence it will also trigger if a
 dynamic URI is constructed that Camel was not aware of at startup
@@ -86,7 +86,7 @@ YAML::
 ----
 ====
 
-[summary="onWhen predicate, stop, skip and afterUri with interceptSendToEndpoint, URI pattern matching, Exchange.INTERCEPTED_ENDPOINT property",summary-hash=bc904725]
+[summary="onWhen predicate, stop, skip and afterUri with interceptSendToEndpoint, URI pattern matching, Exchange.INTERCEPTED_ENDPOINT property",summary-hash=172e8fdf]
 === Common features of the interceptors
 
 All these interceptors support the following features:
@@ -95,7 +95,7 @@ All these interceptors support the following features:
 * `stop` forces stopping continue routing the Exchange and mark it as completed successful (it's actually the xref:stop-eip.adoc[Stop] EIP).
 * `skip` when used with `interceptSendToEndpoint` will *skip* sending the message to the original intended endpoint.
 * `afterUri` when used with `interceptSendToEndpoint` allows to send
-the message to an xref:message-endpoint.adoc[endpoint] afterward.
+the message to an xref:messaging-concepts.adoc#_message_endpoint[endpoint] afterward.
 When `onWhen` is used, the `afterUri` only runs if the predicate matched.
 * `interceptFrom` and `interceptSendToEndpoint` support endpoint
 URI pattern matching by exact uri, wildcard and regular expression. See further below for more details.
@@ -571,10 +571,10 @@ In a transacted route, `interceptFrom` runs before the transaction starts, so ou
 See xref:transactional-client.adoc#_transaction_boundaries[Transaction boundaries].
 
 [[Intercept-InterceptSendToEndpoint]]
-[summary="interceptSendToEndpoint kafka* before sending; also intercepts onException sends, not its own; afterUri for the response, skipped when onWhen fails",summary-hash=1d96646b]
+[summary="interceptSendToEndpoint kafka* before sending; also intercepts onException sends, not its own; afterUri for the response, skipped when onWhen fails",summary-hash=5b64604a]
 == Using `interceptSendToEndpoint`
 
-You can also intercept when Apache Camel is sending a message to an xref:message-endpoint.adoc[endpoint].
+You can also intercept when Apache Camel is sending a message to an xref:messaging-concepts.adoc#_message_endpoint[endpoint].
 
 This can be used to do some custom processing before the
 message is sent to the intended destination.
@@ -594,7 +594,7 @@ to control when to intercept, which has been previously covered.
 
 The `afterUri` option, is used when you need to process
 the response message from the intended destination. This functionality
-was added later to the interceptor, in a way of sending to yet another xref:message-endpoint.adoc[endpoint].
+was added later to the interceptor, in a way of sending to yet another xref:messaging-concepts.adoc#_message_endpoint[endpoint].
 When the interceptor has an `onWhen` predicate that did not match, the message is sent to the intended
 destination, but not to the `afterUri`.
 

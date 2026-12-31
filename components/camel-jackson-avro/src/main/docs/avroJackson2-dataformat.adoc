@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: binary
 
-*Since Camel {since}*
-
 Jackson Avro is a Data Format which uses the
 https://github.com/FasterXML/jackson/[Jackson library] with the https://github.com/FasterXML/jackson-dataformats-binary[Avro extension]
 to unmarshal an Avro payload into Java objects or to marshal Java objects
@@ -61,6 +59,8 @@ YAML::
 ----
 ====
 
+include::partial$dataformat-facts.adoc[]
+
 [summary="The table of options of the Avro Jackson data format",summary-hash=6a8a9705]
 == Avro Jackson Options
 
@@ -91,22 +91,3 @@ By default, Camel does not look up an `AvroMapper` in the registry. To look one 
 (and leave `useDefaultObjectMapper` at its default, `true`). Camel then uses the `AvroMapper` only when there is exactly
 one in the registry, and otherwise creates its own. The options of the data format that configure the mapper, such as
 `include`, `enableFeatures`, `disableFeatures` and `timezone`, are not applied to an `AvroMapper` from the registry.
-
-[summary="The camel-jackson-avro Maven dependency for pom.xml",summary-hash=1b1fa17a]
-== Dependencies
-
-To use Avro Jackson in your Camel routes, you need to add the dependency
-on *camel-jackson-avro*, which implements this data format.
-
-If you use Maven, you could add the following to your pom.xml,
-substituting the version number for the latest & greatest release.
-
-[source,xml]
-----
-<dependency>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-jackson-avro</artifactId>
-  <version>x.x.x</version>
-  <!-- use the same version as your Camel core version -->
-</dependency>
-----

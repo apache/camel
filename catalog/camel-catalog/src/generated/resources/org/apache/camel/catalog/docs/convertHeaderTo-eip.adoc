@@ -6,20 +6,12 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The ConvertHeaderTo EIP allows you to transform message header to a different type.
+Converts a header to another Java type, with the xref:manual::type-converter.adoc[type converters] of Camel. For the body, use xref:convertBodyTo-eip.adoc[Convert Body To].
 
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-NOTE: The type is a FQN class name (fully qualified), so for example `java.lang.String`, `com.foo.MyBean` etc.
-However, Camel has shorthand for common Java types, most noticeable `String` can be used instead of `java.lang.String`.
-You can also use `byte[]` for a byte array.
-
-[summary="convertHeaderTo converting the foo header to String in Java, XML and YAML",summary-hash=33d784ee]
+[summary="The header amount becomes an Integer; Java, XML and YAML",summary-hash=d975e2b9]
 == Example
 
-For example, to convert the foo header to `String`:
+The header `amount` is text. After this step, it is a number:
 
 [tabs]
 ====
@@ -28,8 +20,8 @@ Java::
 [source,java]
 ----
 from("seda:foo")
-  .convertHeaderTo("foo", String.class)
-  .log("The header content: ${header.foo}");
+    .convertHeaderTo("amount", Integer.class)
+    .log("The amount is ${header.amount}");
 ----
 
 XML::
@@ -38,8 +30,8 @@ XML::
 ----
 <route>
   <from uri="seda:foo"/>
-  <convertHeaderTo name="foo" type="String"/>
-  <log message="The header content: ${header.foo}"/>
+  <convertHeaderTo name="amount" type="Integer"/>
+  <log message="The amount is ${header.amount}"/>
 </route>
 ----
 
@@ -52,18 +44,31 @@ YAML::
       uri: seda:foo
       steps:
         - convertHeaderTo:
-            name: foo
-            type: String
+            name: amount
+            type: Integer
         - log:
-            message: "The header content: ${header.foo}"
+            message: "The amount is ${header.amount}"
 ----
 ====
 
-[summary="toName stores the converted value in another header, such as bar, instead of replacing the existing header",summary-hash=c5b2b823]
-=== Convert to another header
+[cols="1,2",options="header"]
+|===
+| `type` | What it means
 
-By default, the converted value is replaced in the existing header. However, you can tell Camel to store the result into another header,
-such as shown below where the value is stored in the `bar` header:
+| `String`, `byte[]`, `int`, `Integer`, `long`, `boolean` and other basic types
+| The short name is enough
+
+| `java.io.InputStream`, `org.w3c.dom.Document`, `com.acme.Order`
+| All other classes need the full name
+|===
+
+When the conversion is not possible, the message fails. When there is no such header, nothing happens.
+
+[[_convert_to_another_header]]
+[summary="toName puts the result into another header and keeps the first one; Java, XML and YAML",summary-hash=eedf40e3]
+== Keep the Old Header
+
+With `toName`, the result goes to another header, and the old one stays:
 
 [tabs]
 ====
@@ -72,8 +77,8 @@ Java::
 [source,java]
 ----
 from("seda:foo")
-  .convertHeaderTo("foo", "bar", String.class)
-  .log("The header content: ${header.bar}");
+    .convertHeaderTo("amount", "number", Integer.class)
+    .log("The amount is ${header.number}");
 ----
 
 XML::
@@ -82,8 +87,8 @@ XML::
 ----
 <route>
   <from uri="seda:foo"/>
-  <convertHeaderTo name="foo" toName="bar" type="String"/>
-  <log message="The header content: ${header.bar}"/>
+  <convertHeaderTo name="amount" toName="number" type="Integer"/>
+  <log message="The amount is ${header.number}"/>
 </route>
 ----
 
@@ -96,29 +101,19 @@ YAML::
       uri: seda:foo
       steps:
         - convertHeaderTo:
-            name: foo
-            toName: bar
-            type: String
+            name: amount
+            toName: number
+            type: Integer
         - log:
-            message: "The header content: ${header.bar}"
+            message: "The amount is ${header.number}"
 ----
 ====
 
+[[_dynamic_header_name]]
+[summary="The name can be a Simple expression, such as the header region that says which header to convert; Java, XML and YAML",summary-hash=9638d693]
+== A Name That Depends on the Message
 
-[summary="Simple expression as the header name, e.g. ${header.region} selecting the emea, na or pacific header to convert",summary-hash=a5e3f1d1]
-=== Dynamic header name
-
-The ConvertHeaderTo supports using xref:components:languages:simple-language.adoc[Simple] language for dynamic header name.
-
-Suppose you have multiple headers:
-
-- `region`
-- `emea`
-- `na`
-- `pacific`
-
-And that region points to either `emea`, `na` or `pacific`, which has some order details.
-Then you can use dynamic header to convert the header of choice. Now suppose that the region header has value `emea`:
+The name can be a xref:languages:simple-language.adoc[Simple] expression. Here, the header `region` has the value `emea`, so the header `emea` is converted:
 
 [tabs]
 ====
@@ -127,8 +122,8 @@ Java::
 [source,java]
 ----
 from("seda:foo")
-  .convertHeaderTo("${header.region}", String.class)
-  .log("Order from EMEA: ${header.emea}");
+    .convertHeaderTo("${header.region}", String.class)
+    .log("Order from EMEA: ${header.emea}");
 ----
 
 XML::
@@ -151,9 +146,16 @@ YAML::
       uri: seda:foo
       steps:
         - convertHeaderTo:
-            name: ${header.region}
+            name: "${header.region}"
             type: String
         - log:
             message: "Order from EMEA: ${header.emea}"
 ----
 ====
+
+[summary="The table of options of the Convert Header To EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

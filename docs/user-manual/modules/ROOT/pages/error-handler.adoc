@@ -1,8 +1,9 @@
 = Error Handler
+:page-aliases: defaulterrorhandler.adoc
 
 Camel supports pluggable
 https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/spi/ErrorHandler.html[ErrorHandler]
-strategies to deal with errors processing an xref:components:eips:eventDrivenConsumer-eip.adoc[Event Driven Consumer].
+strategies to deal with errors processing an xref:next@components:eips:messaging-concepts.adoc#_event_driven_consumer[Event Driven Consumer].
 
 Use the error handler together with the xref:exception-clause.adoc[Exception Clause], which handles specific
 exceptions in the xref:dsl.adoc[DSL]. This combination is the recommended way to handle errors.
@@ -26,7 +27,7 @@ A redelivery runs the step that failed again, not the whole route (see
 The xref:exception-clause.adoc[Exception Clause] explains how Camel selects the `onException`, and what `handled`
 and `continued` do.
 
-[summary="Table comparing DefaultErrorHandler, Dead Letter Channel, NoErrorHandler and TransactionErrorHandler: what each does and when to choose it",summary-hash=68ca5a9d]
+[summary="Table comparing DefaultErrorHandler, Dead Letter Channel, NoErrorHandler and TransactionErrorHandler: what each does and when to choose it",summary-hash=b79a3dbc]
 == The provided Error Handlers
 
 Camel provides these error handlers out of the box:
@@ -35,7 +36,7 @@ Camel provides these error handlers out of the box:
 |===
 | Error handler | What it does with a failure | Choose it when
 
-| xref:defaulterrorhandler.adoc[DefaultErrorHandler] (the default)
+| <<_defaulterrorhandler,DefaultErrorHandler>> (the default)
 | No redelivery by default. Logs the failure at ERROR, and the exception goes back to the caller.
 | The caller or the consumer should see the failure: an HTTP client gets an error response, and a consumer can roll
 back, so that a message broker can redeliver the message.
@@ -57,12 +58,129 @@ goes on with the next messages.
 xref:components:eips:transactional-client.adoc[Transactional Client] EIP).
 |===
 
-[summary="The default: redelivery and onException like the Dead Letter Channel, but no dead letter endpoint; unhandled exceptions go back to the caller",summary-hash=9e539e4f]
+[summary="The default: no redelivery, logs at ERROR, unhandled exceptions go back to the caller; onException(ValidationException) with handled(true) for a fixed reply",summary-hash=d9c9e729]
 === DefaultErrorHandler
 
 The DefaultErrorHandler is the default error handler in Camel. It supports redelivery and the
 xref:exception-clause.adoc[Exception Clause] like the xref:components:eips:dead-letter-channel.adoc[Dead Letter
-Channel], but it has no dead letter endpoint: an exception that is not handled is propagated back to the caller.
+Channel], but it has no dead letter endpoint. By default it does not redeliver, logs the failure at ERROR level, and gives
+the exception back to the caller. The rest of the route does not run.
+
+In this route, an exception in the `validateOrder` bean goes back to the consumer, which answers the HTTP client with
+an error:
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+from("platform-http:/myservice/order")
+  .to("bean:validateOrder")
+  .to("jms:queue:order");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="platform-http:/myservice/order"/>
+    <to uri="bean:validateOrder"/>
+    <to uri="jms:queue:order"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: platform-http:/myservice/order
+      steps:
+        - to:
+            uri: bean:validateOrder
+        - to:
+            uri: jms:queue:order
+----
+====
+
+Add an `onException` to answer in another way. This one catches `org.apache.camel.ValidationException` and gives a fixed
+answer:
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+onException(ValidationException.class)
+  .handled(true)
+  .transform(constant("INVALID ORDER"));
+
+from("platform-http:/myservice/order")
+  .to("bean:validateOrder")
+  .to("jms:queue:order");
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+    <routeConfiguration>
+        <onException>
+            <exception>org.apache.camel.ValidationException</exception>
+            <handled>
+                <constant>true</constant>
+            </handled>
+            <transform>
+                <constant>INVALID ORDER</constant>
+            </transform>
+        </onException>
+    </routeConfiguration>
+
+    <route>
+        <from uri="platform-http:/myservice/order"/>
+        <to uri="bean:validateOrder"/>
+        <to uri="jms:queue:order"/>
+    </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- onException:
+    exception:
+      - org.apache.camel.ValidationException
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - transform:
+          expression:
+            constant:
+              expression: INVALID ORDER
+- route:
+    from:
+      uri: platform-http:/myservice/order
+      steps:
+        - to:
+            uri: bean:validateOrder
+        - to:
+            uri: jms:queue:order
+----
+====
+
+As the exception is marked as `handled`, the client gets the text `INVALID ORDER` as a normal answer. The message does
+not go to the JMS queue. See the
+xref:exception-clause.adoc#_what_is_the_difference_between_handled_and_continued[difference between `handled`
+and `continued`].
 
 [summary="Redelivers then moves the message to the dead letter endpoint; default maximumRedeliveries=0, handles and does not log; deadLetterChannel(log:dead)",summary-hash=12020fde]
 === Dead Letter Channel
@@ -388,10 +506,10 @@ Some components need another option first: the FTP components only report a fail
 * Kafka has its own `pollOnError` option, see
   xref:components::kafka-component.adoc#_consumer_error_handling[Consumer error handling].
 
-[summary="pollStrategy with PollingConsumerPollStrategy rollback; backoffErrorThreshold, backoffMultiplier and backoffIdleThreshold to skip polls",summary-hash=3819503f]
+[summary="pollStrategy with PollingConsumerPollStrategy rollback; backoffErrorThreshold, backoffMultiplier and backoffIdleThreshold to skip polls",summary-hash=73f09c12]
 === Retry and back off in a polling consumer
 
-A scheduled polling consumer (such as `file`, `ftp` or `sql`) has more options for errors of the poll:
+A xref:scheduled-polling.adoc[scheduled polling] consumer (such as `file`, `ftp` or `sql`) has more options for errors of the poll:
 
 * `pollStrategy` is a custom `org.apache.camel.spi.PollingConsumerPollStrategy`. Its `rollback` method gets the error of
   a failed poll. It returns `true` to poll again at once, or `false` (the default) to give the error to the exception
@@ -666,7 +784,7 @@ See xref:components:eips:transactional-client.adoc[Transactional Client] that ha
 samples for how to use and transactional behavior and configuration with
 this error handler.
 
-[summary="maximumRedeliveries=-1 retries forever; broker redelivery as in ActiveMQ vs Camel retry; CamelRedeliveryCounter and CamelRedelivered headers",summary-hash=f3db40fd]
+[summary="maximumRedeliveries=-1 retries forever; broker redelivery as in ActiveMQ vs Camel retry; CamelRedeliveryCounter and CamelRedelivered headers",summary-hash=d5625cf5]
 == How do I retry failed messages forever?
 
 If you want to keep the bad message in the original system (such as a message broker),
@@ -676,7 +794,7 @@ message.
 For example with  xref:components::activemq-component.adoc[ActiveMQ], Camel will retry consuming a message up til 6 times before
 its moved to the default dead letter queue on the broker (this is ActiveMQ broker specific).
 
-If you configure the xref:defaulterrorhandler.adoc[Default Error Handler] or xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel]
+If you configure the <<_defaulterrorhandler,Default Error Handler>> or xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel]
 to use `maximumRedeliveries = -1` then Camel will retry forever.
 
 IMPORTANT: Beware that there is a difference between letting Camel retry processing a message, such as Camel fails to route a message to an external system (producer) vs

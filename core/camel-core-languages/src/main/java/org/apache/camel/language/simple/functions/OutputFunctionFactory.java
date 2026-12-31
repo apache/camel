@@ -43,8 +43,7 @@ public final class OutputFunctionFactory implements SimpleLanguageFunctionFactor
             if (exp == null) {
                 throw new SimpleParserException("Valid syntax: ${pretty(exp)} was: " + function, index);
             }
-            exp = StringHelper.removeLeadingAndEndingQuotes(exp);
-            Expression inlined = camelContext.resolveLanguage("simple").createExpression(exp);
+            Expression inlined = inlinedExpression(camelContext, exp);
             return ExpressionBuilder.prettyExpression(inlined);
         }
 
@@ -54,8 +53,7 @@ public final class OutputFunctionFactory implements SimpleLanguageFunctionFactor
             if (exp == null) {
                 throw new SimpleParserException("Valid syntax: ${toPrettyJson(exp)} was: " + function, index);
             }
-            exp = StringHelper.removeLeadingAndEndingQuotes(exp);
-            Expression inlined = camelContext.resolveLanguage("simple").createExpression(exp);
+            Expression inlined = inlinedExpression(camelContext, exp);
             return ExpressionBuilder.toJsonExpression(inlined, true);
         }
 
@@ -65,8 +63,7 @@ public final class OutputFunctionFactory implements SimpleLanguageFunctionFactor
             if (exp == null) {
                 throw new SimpleParserException("Valid syntax: ${toJson(exp)} was: " + function, index);
             }
-            exp = StringHelper.removeLeadingAndEndingQuotes(exp);
-            Expression inlined = camelContext.resolveLanguage("simple").createExpression(exp);
+            Expression inlined = inlinedExpression(camelContext, exp);
             return ExpressionBuilder.toJsonExpression(inlined, false);
         }
 
@@ -122,6 +119,16 @@ public final class OutputFunctionFactory implements SimpleLanguageFunctionFactor
         }
 
         return null;
+    }
+
+    /**
+     * The expression argument as an expression, which is the message body when the argument is omitted.
+     */
+    private static Expression inlinedExpression(CamelContext camelContext, String exp) {
+        if (exp.isEmpty()) {
+            return ExpressionBuilder.bodyExpression();
+        }
+        return camelContext.resolveLanguage("simple").createExpression(StringHelper.removeLeadingAndEndingQuotes(exp));
     }
 
     /**

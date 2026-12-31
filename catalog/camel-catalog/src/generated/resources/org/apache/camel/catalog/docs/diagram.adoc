@@ -119,7 +119,7 @@ The diagram rendering is used by the `camel cmd route-diagram` command in Camel 
 camel cmd route-diagram MyRoute.java
 ----
 
-[summary="route-diagram console route mode and topology mode (?mode=topology), ?format=png, ascii or unicode themes, ?errors=true",summary-hash=a6de25d1]
+[summary="route-diagram console route mode and topology mode (?mode=topology), ?format=png, ascii or unicode themes, ?errors=true",summary-hash=798d4762]
 === Developer console
 
 When the developer console is enabled (for example with `camel run --console`), the `route-diagram`
@@ -134,11 +134,12 @@ Access topology mode with `?mode=topology`. For both modes, request `?format=png
 inline PNG image instead, or use the `ascii` / `unicode` themes for plain-text output.
 
 Add `?errors=true` to draw the error handling as well: in route mode the `onException` clauses of each route in a
-frame below its steps, and in topology mode the routes reached only on error in a frame below the others. See
+frame below its steps, and in topology mode the routes reached only on error in a frame below the others, instead
+of at the right of them. See
 <<_error_handling_in_a_route_diagram,Error Handling in a Route Diagram>> and
 <<_error_handling_in_the_topology,Error Handling in the Topology>>.
 
-[summary="Built-in dark, light, colorful and transparent themes; what the colors and icons of colorful mean; custom color spec with bg, from, to, eip, choice, card, cardBorder, cardText, tint; --theme",summary-hash=06507c91]
+[summary="Built-in dark, light, colorful and transparent themes; what the colors and icons of colorful mean; custom color spec with bg, from, to, eip, choice, card, cardBorder, cardText, tint; --theme",summary-hash=6607c88e]
 == Color Themes
 
 The following built-in themes are available:
@@ -149,8 +150,8 @@ The following built-in themes are available:
 * `transparent` - transparent background, white cards
 
 In the `colorful` theme the frame of an EIP with steps in it, such as a split, has the color of the EIP. A small icon in
-the top corner of an endpoint shows what it talks to: messaging, files, HTTP, a database, a cloud service, a timer, or
-another route.
+the top corner of an endpoint shows what it talks to: messaging, mail, chat, files, HTTP, a database, an AI model,
+a cloud service, a timer, or another route.
 
 image::ROOT:route-diagram-colorful.png[Diagram in the colorful theme of a route from Kafka that splits an order: green for from, purple for split, orange for choice, and blue for to, with an icon for Kafka, the database and JMS,560]
 
@@ -394,7 +395,7 @@ too large for a detailed image is drawn smaller instead of failing.
 The `camel_render_route_diagram` MCP tool takes the same `zoom`, `rows` and `height`, and the developer console takes
 `?format=unicode&zoom=bare` (or `zoom=fit&rows=30`), and for an image `zoom=compact` (or `zoom=fit&height=2000`).
 
-[summary="camel cmd route-topology at detailed, compact, bare or fit with --rows; console and camel_render_route_topology; images always detailed",summary-hash=2925b5f5]
+[summary="camel cmd route-topology at detailed, compact, bare or fit with --rows; console and camel_render_route_topology; images always detailed, with icons and the protocol of external systems",summary-hash=b4edfdea]
 === Zoom Levels of the Topology
 
 A topology with many routes, such as with `--external`, Kamelets or utility routes, has the same zoom levels as text
@@ -435,14 +436,27 @@ The error handling (`--errors`) zooms with the topology. The developer console t
 (`?mode=topology&format=unicode&zoom=bare`, or `zoom=fit&rows=30`), and the `camel_render_route_topology` MCP tool
 draws the topology of source files with the same `zoom` and `rows`. A topology image is always drawn detailed.
 
-[summary="--errors draws routes reached only on error, such as dead letter targets, in a frame; handled, continued, own failures; TopologyErrorFrame",summary-hash=ffd437b2]
+In an image, an external system has an icon for what it is, the same as the endpoints in the `colorful` theme. When its
+box has a description (`--description`), the protocol is below it, such as `http` or `kafka`.
+
+The arrow of an external system that a route reads from with a `pollEnrich` or a `poll` points up, to the route (`▲`, in
+`ascii` `^`).
+
+[summary="routes reached only on error, such as dead letter targets, at the side in warning colours, or with --errors in a frame; TopologyErrorFrame",summary-hash=b32753a9]
 == Error Handling in the Topology
 
-A topology diagram draws the happy path: how routes call each other. The error handling, the routes reached only
-while a failure is handled (such as the target of a dead letter channel or an `onException`), can be drawn in a
-frame of its own below the routes, with where the failures of each come from and how they are handled. There are no
-arrows into the frame: with a global error handler every route would have one. The camel-jbang monitor draws the
-same frame with `x`.
+A topology diagram draws the happy path: how routes call each other. A route that is reached only while a failure is
+handled (such as the target of a dead letter channel or an `onException`) is at the right of the other routes, in the
+first row, and does not move them. It has the colours of a warning in an image and a `!` in text, and says where the
+failures come from, such as _on error, from 8 routes_. What only this route calls or sends to is below it: a route
+there has the border and the line to it in the colour of a warning as well. There are no arrows into the first route:
+with a global error handler every route would have one. A route that is also called in the normal flow is drawn as any
+other route.
+
+The routes for errors, and what only they reach, can also be drawn in a frame of their own below the other routes. In
+text, the frame has where the failures of each come from and how they are handled. More than three routes that are
+handled the same are one line, such as _8 routes: onException, handled_. An image has only the boxes in the frame. The
+camel-jbang monitor draws the frame with `x`.
 
 [source,bash]
 ----
@@ -467,8 +481,8 @@ _handled_ means the message ends there, _continued_ that the route goes on, and 
 goes on to the caller. _own failures_ says the route uses the error handling that sends to it, so a failure in it
 comes back to it. The error paths come from Camel 4.23 or newer.
 
-With `--external`, an external system that only the routes in the frame use, such as the folder or the queue where
-the failed messages end up, is drawn in the frame too, below its route, with the arrow from it.
+A route that only the routes in the frame call is in the frame too, below the route that calls it. With `--external`,
+so is an external system that only these routes use, such as the folder or the queue where the failed messages end up.
 
 ._Java-only: a topology with its error handling in a frame_
 [source,java]
@@ -484,6 +498,9 @@ TopologyErrorFrame.Placed placed
 String text = new TopologyAsciiRenderer(engine.getNodeWidth(), true)
         .renderDiagram(placed.layout(), placed.frame());
 ----
+
+Without the frame, `TopologyErrorFrame.mark(nodes, calls, errors, false)` marks the routes for errors, and
+`engine.layout(nodes, calls)` then places them at the right of the others.
 
 For a PNG image, lay out with `TopologyImageRenderer.rowHeight(fontSize)` and pass the frame to
 `TopologyImageRenderer.renderImage`.
@@ -691,7 +708,7 @@ This provides a high-level view showing how routes connect through shared endpoi
 | `topology` | URL to fetch the route-topology JSON from: with `errors`, the frame says where the failures of the route go and where it is reached on error from | —
 |===
 
-[summary="Attributes of camel-topology-diagram: src, refresh, external, interlink, metric and errors, with their defaults",summary-hash=a02f8b68]
+[summary="Attributes of camel-topology-diagram: src, refresh, external, interlink, metric and errors, with their defaults",summary-hash=5ef4abde]
 === Topology Diagram Attributes
 
 [width="100%",cols="2,5,2",options="header"]
@@ -702,7 +719,7 @@ This provides a high-level view showing how routes connect through shared endpoi
 | `external` | Include external endpoints as boundary nodes | `false`
 | `interlink` | Collapse shared endpoints into intermediate nodes | `false`
 | `metric` | Include exchange counters from route metrics | `false`
-| `errors` | `true` draws the routes reached only on error in a frame below the others, with where their failures come from and the external systems only they use | `false`
+| `errors` | `true` draws the routes reached only on error in a frame below the others, with the external systems only they use; otherwise they are at the right of the others. The tooltip of such a route has where its failures come from | `false`
 |===
 
 [summary="The components follow prefers-color-scheme for dark and light mode and expose CSS custom properties to override",summary-hash=fc9806de]
@@ -741,7 +758,7 @@ camel-route-diagram {
 }
 ----
 
-[summary="CSS custom properties of camel-topology-diagram: --ctd-bg, --ctd-fg, --ctd-edge, fonts, route, trigger and external colors",summary-hash=7e94ce40]
+[summary="CSS custom properties of camel-topology-diagram: --ctd-bg, --ctd-fg, --ctd-edge, fonts, route, trigger and external colors",summary-hash=2e785ef7]
 ==== Topology Diagram Theming
 
 [source,css]
@@ -759,5 +776,6 @@ camel-topology-diagram {
   --ctd-color-external-in:    #6b7280;   /* external input endpoints */
   --ctd-color-external-out:   #6b7280;   /* external output endpoints */
   --ctd-color-external-shared: #8b5cf6;  /* shared external endpoints */
+  --ctd-color-warning:        #d4a72c;   /* routes reached only on error */
 }
 ----

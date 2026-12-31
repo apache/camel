@@ -7,7 +7,7 @@ The Endpoint DSL is exclusively available as part of the Java DSL.
 The DSL can be accessed in several ways, but the main one is to switch to using an `EndpointRouteBuilder` instead of the usual
 `RouteBuilder`. This builder provides access to all of Camel endpoint builders which are defined through inheritance on the `org.apache.camel.builder.endpoint.EndpointRouteBuilder`.
 
-[summary="FTP route as a string URI vs EndpointRouteBuilder with ftp() builder methods; no RAW() needed, + and % wrapped in RAW() since 4.18.4/4.22.0",summary-hash=b925152b]
+[summary="FTP route as a string URI vs EndpointRouteBuilder with ftp() builder methods; no RAW() needed, + and % wrapped in RAW() since 4.18.4/4.22.0; a null option counts as not set",summary-hash=6a59aec9]
 == Using Endpoint DSL
 
 The following is an example of an FTP route using the standard `RouteBuilder` Java DSL:
@@ -48,11 +48,12 @@ The builder methods take the value as it is, so you do not need `RAW(...)` in an
 For example a password with a `+` or a `%` is written as is: `.password("sec+ret%42")`.
 From Camel 4.18.4 and 4.22.0, the builder wraps a value that has a `+` or a `%` in `RAW()` for you.
 On older versions, wrap such a value yourself: `.password("RAW(sec+ret%42)")`.
+An option set to `null` counts as not set and is left out of the endpoint URI.
 
-[summary="Like the Component DSL, a fluent DSL per component generated from the JSON meta-model, giving type-safe parameters",summary-hash=086c2aee]
+[summary="Like the Component DSL, a fluent DSL per component generated from the JSON meta-model, giving type-safe parameters",summary-hash=9ea55f13]
 === Type Safety
 
-Similar to the xref:component-dsl.adoc[Component DSL], uses the meta-model, which is extracted from the source and
+Similar to the xref:java-dsl-builders.adoc#_component_dsl[Component DSL], uses the meta-model, which is extracted from the source and
 written in various JSON files, to generate a fluent DSL for each component. This fluent DSL provides type safety for parameters.
 
 [summary="Pass a custom component name as first builder argument, e.g. jms(myWMQ, cheese) and jms(myAMQ, smelly) for two JMS brokers",summary-hash=1182e3f3]

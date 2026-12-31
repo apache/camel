@@ -299,7 +299,7 @@ YAML::
 ----
 ====
 
-[summary="Java, XML and YAML: createSchema with the CamelIBMWatsonxDataSchemaName and CamelIBMWatsonxDataCustomPath (s3a path) headers",summary-hash=1f9c7d62]
+[summary="Java, XML and YAML: createSchema with the CamelIBMWatsonxDataSchemaName and CamelIBMWatsonxDataCustomPath (s3a path) headers",summary-hash=0f9153da]
 === Create a Schema
 
 [tabs]
@@ -342,10 +342,14 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMWatsonxDataSchemaName
-            constant: new_schema
+            expression:
+              constant:
+                expression: new_schema
         - setHeader:
             name: CamelIBMWatsonxDataCustomPath
-            constant: "s3a://my-bucket/new_schema"
+            expression:
+              constant:
+                expression: "s3a://my-bucket/new_schema"
         - to:
             uri: ibm-watsonx-data:lakehouse
             parameters:
@@ -359,7 +363,7 @@ YAML::
 ----
 ====
 
-[summary="Java, XML and YAML: updateTable with CamelIBMWatsonxDataTableName and a JSON text body patch that sets a new name",summary-hash=7e968577]
+[summary="Java, XML and YAML: updateTable with CamelIBMWatsonxDataTableName and a JSON text body patch that sets a new name",summary-hash=6c4d5b0f]
 === Rename a Table
 
 The patch of the table can be a JSON object as text, for example from a file or an HTTP request:
@@ -404,9 +408,13 @@ YAML::
       steps:
         - setHeader:
             name: CamelIBMWatsonxDataTableName
-            constant: orders
+            expression:
+              constant:
+                expression: orders
         - setBody:
-            constant: '{"name": "orders_v2"}'
+            expression:
+              constant:
+                expression: '{"name": "orders_v2"}'
         - to:
             uri: ibm-watsonx-data:lakehouse
             parameters:

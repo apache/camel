@@ -8,8 +8,6 @@
 :tabs-sync-option:
 :category: xml
 
-*Since Camel {since}*
-
 The RSS component ships with an RSS dataformat that can be used to
 convert between String (as XML) and ROME RSS model objects.
 
@@ -32,6 +30,8 @@ you can for example do
 `from("rss:http://someserver.com/feeds/posts/default?alt=rss&splitEntries=false&delay=1000").to("bean:rss");`
 ====
 
+include::partial$dataformat-facts.adoc[]
+
 [summary="The table of options of the RSS data format",summary-hash=6a8a9705]
 == Options
 
@@ -39,7 +39,7 @@ you can for example do
 include::partial$dataformat-options.adoc[]
 // dataformat options: END
 
-[summary="marshal().rss() from SyndFeed to XML, unmarshal from XML to SyndFeed; filter feed entries by title with XPath; Java, XML and YAML",summary-hash=f58fba02]
+[summary="marshal().rss() from SyndFeed to XML, unmarshal from XML to SyndFeed; filter feed entries by title with XPath; Java, XML and YAML",summary-hash=54024463]
 == Example
 
 The RSS component ships with an RSS dataformat that can be used to
@@ -133,7 +133,9 @@ YAML::
         - marshal:
             rss: {}
         - filter:
-            xpath: "//item/title[contains(.,'Camel')]"
+            expression:
+              xpath:
+                expression: "//item/title[contains(.,'Camel')]"
             steps:
               - to:
                   uri: mock:result

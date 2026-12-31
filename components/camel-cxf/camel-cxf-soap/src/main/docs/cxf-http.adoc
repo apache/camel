@@ -18,7 +18,7 @@ Using CXF with Spring Boot or Quarkus comes automatic integrated with the embedd
 
 See more details in the https://cxf.apache.org/docs/http-transport.html[CXF Transport] documentation.
 
-[summary="Camel JBang, and Camel Main with camel-cxf-platform-http, serve cxf consumers on platform-http; path address under /services (camel.cxf.path)",summary-hash=6e5ef683]
+[summary="Camel JBang, and Camel Main with camel-cxf-platform-http, serve cxf consumers on platform-http; path address under /services (camel.cxf.path)",summary-hash=327f29fc]
 === Camel JBang and Camel Main: the platform-http server
 
 In Camel JBang (the Camel CLI), a cxf consumer is served on the platform-http server, the same Vert.x HTTP server
@@ -37,7 +37,8 @@ The address of the consumer is then a path, served under `/services` (the `camel
       parameters:
         wsdlURL: classpath:orders.wsdl
       steps:
-        - to: direct:order
+        - to:
+            uri: direct:order
 ----
 
 The service is at `\http://localhost:8080/services/orders`. An address with a scheme and a host, such as

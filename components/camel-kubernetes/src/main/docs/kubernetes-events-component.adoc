@@ -14,6 +14,8 @@
 The Kubernetes Event component is one of xref:kubernetes-summary.adoc[Kubernetes Components] which
 provides a producer to execute Kubernetes Event operations and a consumer to consume events related to Event objects.
 
+See xref:kubernetes-summary.adoc#_connecting_to_the_cluster[Connecting to the cluster] for the login, and for the role that a pod needs.
+
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
@@ -34,7 +36,7 @@ include::partial$component-options-links.adoc[]
 [summary="Producer examples for each event operation and a consumer example that watches cluster events",summary-hash=e3b0c442]
 == Examples
 
-[summary="listEvents, listEventsByLabels, getEvent, createEvent, updateEvent, deleteEvent; CamelKubernetesNamespaceName, EventName, EventsLabels; EventBuilder",summary-hash=766039d1]
+[summary="listEvents, listEventsByLabels, getEvent, createEvent, updateEvent, deleteEvent; CamelKubernetesNamespaceName, EventName, EventsLabels; EventBuilder",summary-hash=62c1fab9]
 === Kubernetes Events Producer Examples
 
 - `listEvents`: this operation lists the events
@@ -46,7 +48,7 @@ Java::
 [source,java]
 ----
 from("direct:list")
-    .to("kubernetes-events:///?kubernetesClient=#kubernetesClient&operation=listEvents")
+    .to("kubernetes-events:local?operation=listEvents")
     .to("mock:result");
 ----
 
@@ -56,7 +58,7 @@ XML::
 ----
 <route>
   <from uri="direct:list"/>
-  <to uri="kubernetes-events:///?kubernetesClient=#kubernetesClient&amp;operation=listEvents"/>
+  <to uri="kubernetes-events:local?operation=listEvents"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -70,9 +72,8 @@ YAML::
       uri: direct:list
       steps:
         - to:
-            uri: kubernetes-events:///
+            uri: kubernetes-events:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: listEvents
         - to:
             uri: mock:result
@@ -95,7 +96,7 @@ from("direct:listByLabels")
         labels.put("key2", "value2");
         exchange.getIn().setHeader("CamelKubernetesEventsLabels", labels);
     })
-    .to("kubernetes-events:///?kubernetesClient=#kubernetesClient&operation=listEventsByLabels")
+    .to("kubernetes-events:local?operation=listEventsByLabels")
     .to("mock:result");
 ----
 
@@ -114,7 +115,7 @@ Java::
 from("direct:get")
     .setHeader("CamelKubernetesNamespaceName", constant("test"))
     .setHeader("CamelKubernetesEventName", constant("event1"))
-    .to("kubernetes-events:///?kubernetesClient=#kubernetesClient&operation=getEvent")
+    .to("kubernetes-events:local?operation=getEvent")
     .to("mock:result");
 ----
 
@@ -130,7 +131,7 @@ XML::
   <setHeader name="CamelKubernetesEventName">
     <constant>event1</constant>
   </setHeader>
-  <to uri="kubernetes-events:///?kubernetesClient=#kubernetesClient&amp;operation=getEvent"/>
+  <to uri="kubernetes-events:local?operation=getEvent"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -145,14 +146,17 @@ YAML::
       steps:
         - setHeader:
             name: CamelKubernetesNamespaceName
-            constant: test
+            expression:
+              constant:
+                expression: test
         - setHeader:
             name: CamelKubernetesEventName
-            constant: event1
+            expression:
+              constant:
+                expression: event1
         - to:
-            uri: kubernetes-events:///
+            uri: kubernetes-events:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: getEvent
         - to:
             uri: mock:result
@@ -183,7 +187,7 @@ from("direct:create")
         exchange.getIn().setHeader("CamelKubernetesEventReportingController", "Some-Reporting-Controller");
         exchange.getIn().setHeader("CamelKubernetesEventReportingInstance", "Some-Reporting-Instance");
     })
-    .to("kubernetes-events:///?kubernetesClient=#kubernetesClient&operation=createEvent")
+    .to("kubernetes-events:local?operation=createEvent")
     .to("mock:result");
 ----
 
@@ -213,7 +217,7 @@ Java::
 from("direct:delete")
     .setHeader("CamelKubernetesNamespaceName", constant("default"))
     .setHeader("CamelKubernetesEventName", constant("test1"))
-    .to("kubernetes-events:///?kubernetesClient=#kubernetesClient&operation=deleteEvent")
+    .to("kubernetes-events:local?operation=deleteEvent")
     .to("mock:result");
 ----
 
@@ -229,7 +233,7 @@ XML::
   <setHeader name="CamelKubernetesEventName">
     <constant>test1</constant>
   </setHeader>
-  <to uri="kubernetes-events:///?kubernetesClient=#kubernetesClient&amp;operation=deleteEvent"/>
+  <to uri="kubernetes-events:local?operation=deleteEvent"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -244,14 +248,17 @@ YAML::
       steps:
         - setHeader:
             name: CamelKubernetesNamespaceName
-            constant: default
+            expression:
+              constant:
+                expression: default
         - setHeader:
             name: CamelKubernetesEventName
-            constant: test1
+            expression:
+              constant:
+                expression: test1
         - to:
-            uri: kubernetes-events:///
+            uri: kubernetes-events:local
             parameters:
-              kubernetesClient: "#kubernetesClient"
               operation: deleteEvent
         - to:
             uri: mock:result
@@ -262,7 +269,7 @@ This operation removes an existing event from your cluster. It returns a `boolea
 
 This operation expects two message headers which are `CamelKubernetesNamespaceName` and `CamelKubernetesEventName`, the first one needs to be set to the name of the target namespace and second one needs to be set to the target name of event.
 
-[summary="Watching events with oauthToken (Java, XML, YAML); CamelKubernetesEventAction, EventTimestamp headers; labelKey, labelValue, namespace, resourceName",summary-hash=13646d05]
+[summary="Watching events (Java, XML, YAML); CamelKubernetesEventAction, EventTimestamp headers; labelKey, labelValue, namespace, resourceName",summary-hash=fe649823]
 === Kubernetes Events Consumer Example
 
 [tabs]
@@ -272,7 +279,7 @@ Java::
 [source,java]
 ----
 // The body is an io.fabric8.kubernetes.api.model.events.v1.Event object
-from("kubernetes-events://{{host}}?oauthToken={{authToken}}")
+from("kubernetes-events:local")
     .to("log:result");
 ----
 
@@ -282,7 +289,7 @@ XML::
 ----
 <!-- The body is an io.fabric8.kubernetes.api.model.events.v1.Event object -->
 <route>
-  <from uri="kubernetes-events://{{host}}?oauthToken={{authToken}}"/>
+  <from uri="kubernetes-events:local"/>
   <to uri="log:result"/>
 </route>
 ----
@@ -294,9 +301,7 @@ YAML::
 # The body is an io.fabric8.kubernetes.api.model.events.v1.Event object
 - route:
     from:
-      uri: kubernetes-events://{{host}}
-      parameters:
-        oauthToken: "{{authToken}}"
+      uri: kubernetes-events:local
       steps:
         - to:
             uri: log:result

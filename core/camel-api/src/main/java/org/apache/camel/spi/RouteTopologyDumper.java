@@ -142,15 +142,38 @@ public interface RouteTopologyDumper {
     /**
      * An external endpoint representing a remote system that a route communicates with.
      *
-     * @param id        a synthetic unique identifier
-     * @param uri       the endpoint URI (scheme:context-path, query parameters stripped)
-     * @param scheme    the component scheme
-     * @param direction "in" for consumers (remote systems sending messages into Camel) or "out" for producers (Camel
-     *                  sending messages to remote systems)
-     * @param routeId   the route id that uses this external endpoint
-     * @since           4.21
+     * @param id          a synthetic unique identifier
+     * @param uri         the endpoint URI as it is written (scheme:context-path, query parameters stripped), which can
+     *                    have expressions
+     * @param scheme      the component scheme
+     * @param direction   "in" for consumers (remote systems sending messages into Camel) or "out" for producers (Camel
+     *                    sending messages to remote systems)
+     * @param routeId     the route id that uses this external endpoint
+     * @param description the description of the EIP that sends to the endpoint, or of the from of the route; null when
+     *                    it has none (since 4.25)
+     * @param poll        whether the route only reads from the system, when it asks for it with a poll or a pollEnrich;
+     *                    the direction is "out", as the route calls the system (since 4.25)
+     * @since             4.21
      */
-    record TopologyExternalEndpoint(String id, String uri, String scheme, String direction, String routeId) {
+    record TopologyExternalEndpoint(String id, String uri, String scheme, String direction, String routeId,
+            String description, boolean poll) {
+
+        /**
+         * An external endpoint without a description.
+         */
+        public TopologyExternalEndpoint(String id, String uri, String scheme, String direction, String routeId) {
+            this(id, uri, scheme, direction, routeId, null, false);
+        }
+
+        /**
+         * An external endpoint that the route consumes from or sends to.
+         *
+         * @since 4.25
+         */
+        public TopologyExternalEndpoint(String id, String uri, String scheme, String direction, String routeId,
+                                        String description) {
+            this(id, uri, scheme, direction, routeId, description, false);
+        }
     }
 
     /**

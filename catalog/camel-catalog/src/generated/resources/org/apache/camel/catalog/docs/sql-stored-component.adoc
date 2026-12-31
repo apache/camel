@@ -19,6 +19,8 @@ stored procedures.
 This component uses `spring-jdbc` behind the scenes for the actual SQL
 handling.
 
+TIP: Is this the right one? See xref:manual::choosing.adoc#_relational_databases[Which one should I use] for relational databases.
+
 include::partial$component-facts.adoc[]
 
 [summary="sql-stored:template with the procedure name and IN, INOUT, OUT arguments, or a template file via classpath:; tables of options and headers",summary-hash=a30e6756]
