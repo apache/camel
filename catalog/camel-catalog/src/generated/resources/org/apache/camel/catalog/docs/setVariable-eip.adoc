@@ -6,19 +6,14 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The SetVariable EIP is used for setting an xref:manual:ROOT:exchange.adoc[Exchange] variable.
+A variable keeps a value for later in the route. It is not part of the message: it is not sent to other systems, and stays when the
+next step replaces the message. See xref:manual::exchange.adoc#_headers_exchange_properties_or_variables[Headers, exchange properties or variables] for which one to use, and
+xref:manual::variables.adoc[Variables] for the variables that a route or all routes share.
 
-[summary="The table of options of the Set Variable EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="setVariable myVar to a constant value, shown in Java, XML and YAML",summary-hash=200420d6]
+[summary="setVariable myVar to a constant value, shown in Java, XML and YAML",summary-hash=568acf33]
 == Example
 
-The following example shows how to set a variable on the exchange in a Camel route:
+This sets the variable to a xref:languages:constant-language.adoc[constant] value:
 
 [tabs]
 ====
@@ -158,3 +153,10 @@ YAML::
             uri: direct:b
 ----
 ====
+
+[summary="The table of options of the Set Variable EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

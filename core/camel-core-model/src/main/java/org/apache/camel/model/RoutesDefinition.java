@@ -317,7 +317,7 @@ public class RoutesDefinition extends OptionalIdentifiedDefinition<RoutesDefinit
                 for (String id : ids) {
                     // sort according to ordered
                     globalConfigurations.stream().sorted(OrderedComparator.get())
-                            .filter(routesByIdOrPattern(route, id))
+                            .filter(routesByIdOrPattern(route, id.trim()))
                             .forEach(getRouteConfigurationDefinitionConsumer(route, gcErrorHandler, oe, icp, ifrom, ito, oc,
                                     gcTransacted));
                 }

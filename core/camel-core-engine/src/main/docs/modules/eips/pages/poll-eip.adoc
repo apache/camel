@@ -6,63 +6,13 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-Camel supports the
-http://www.enterpriseintegrationpatterns.com/DataEnricher.html[Content
-Enricher] from the xref:enterprise-integration-patterns.adoc[EIP
-patterns].
+The Poll EIP fetches one message when the route needs it, such as a file from an FTP server or the next message of a queue. This message becomes the body.
 
-image::eip/DataEnricher.gif["An enricher receives a basic message, gets the missing data from a resource, and sends on the enriched message"]
+[[_polling_a_message_using_poll_eip]]
+[summary="Download one file from an FTP server with poll; Java, XML and YAML",summary-hash=e7a23c80]
+== [[_using_poll]]Example
 
-In Camel the Content Enricher can be done in several ways:
-
-* Using xref:enrich-eip.adoc[Enrich] EIP, xref:pollEnrich-eip.adoc[Poll Enrich], or xref:poll-eip.adoc[Poll] EIP
-* Using a xref:message-translator.adoc[Message Translator]
-* Using a xref:manual::processor.adoc[Processor] with the enrichment programmed in Java
-* Using a xref:bean-eip.adoc[Bean] EIP with the enrichment programmed in Java
-
-The Poll EIP is a simplified xref:pollEnrich-eip.adoc[Poll Enrich] which only supports:
-
-* Static Endpoints
-* No custom aggregation or other advanced features
-* Uses a 20 seconds timeout (default)
-
-[summary="The table of options of the Poll EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="poll uses a Polling Consumer, for example to read or download a file; the receive, receiveNoWait and receive(timeout) methods",summary-hash=36bab760]
-== Polling a message using Poll EIP
-
-`poll` uses a xref:polling-consumer.adoc[Polling Consumer] to obtain the data.
-It is usually used for xref:requestReply-eip.adoc#_event_message[Event Message] messaging,
-for instance, to read a file or download a file using FTP.
-
-We have three methods when polling:
-
-* `receive`: Waits until a message is available and then returns it. *Warning* that this method could block indefinitely if no messages are available.
-* `receiveNoWait`: Attempts to receive a message exchange immediately without waiting and returning `null` if a message exchange is not available yet.
-* `receive(timeout)`: Attempts to receive a message exchange, waiting up to the given timeout to expire if a message is not yet available. Returns the message or `null` if the timeout expired.
-
-[summary="Default receive(timeout) of 20 seconds; timeout -1 selects receive (may block), 0 selects receiveNoWait; values in milliseconds",summary-hash=30b83544]
-=== Timeout
-
-By default, Camel will use the `receive(timeout)` which has a 20 seconds timeout.
-
-You can pass in a timeout value that determines which method to use:
-
-* if timeout is `-1` or other negative number then `receive` is selected (*Important:* the `receive` method may block if there is no message)
-* if timeout is `0` then `receiveNoWait` is selected
-* otherwise, `receive(timeout)` is selected
-
-The timeout values are in milliseconds.
-
-[summary="Downloading an FTP file with poll and a fileName, also with a dynamic simple value from a header, in Java, XML and YAML",summary-hash=9bce21cc]
-=== Using Poll
-
-For example to download an FTP file:
+When a message comes to `direct:payload`, the route downloads the report:
 
 [tabs]
 ====
@@ -71,7 +21,7 @@ Java::
 [source,java]
 ----
 from("direct:payload")
-  .poll("ftp:myserver.com/myfolder?fileName=report-file.pdf");
+    .poll("ftp:myserver.com/myfolder?fileName=report-file.pdf");
 ----
 
 XML::
@@ -99,7 +49,116 @@ YAML::
 ----
 ====
 
-NOTE: You can use dynamic values using the simple language in the uri, as shown below:
+The body is the file now, and there are headers such as `CamelFileName`. After the route, the file on the server is moved to the folder `.camel`, as with
+every file that Camel reads. To leave it there, add `noop=true&idempotent=false`.
+
+[cols="1,3",options="header"]
+|===
+| Use | When
+
+| xref:enrich-eip.adoc[Enrich]
+| You ask another system and it answers, such as a web service, a database or another route
+
+| Poll
+| You fetch one message from a place, such as a file or a queue, and it replaces the body
+
+| xref:pollEnrich-eip.adoc[Poll Enrich]
+| The same, but you want to merge the message with the one that you have
+
+| xref:to-eip.adoc[To]
+| You ask another system, and the answer replaces the body, or goes into a variable
+|===
+
+To add a value that is in the message already, use xref:setBody-eip.adoc[Set Body] or xref:setHeader-eip.adoc[Set Header]. See also
+xref:message-translator.adoc[Message Translator].
+
+[[_timeout]]
+[summary="The body is null after the timeout; 20 seconds by default, 0 does not wait, -1 waits for ever; Java, XML and YAML",summary-hash=8022c8ed]
+== When There Is No Message
+
+[cols="1,3",options="header"]
+|===
+| `timeout` | What happens when there is no message
+
+| 5000
+| Camel waits up to 5 seconds, and then the body is `null`
+
+| 0
+| Camel does not wait. The body is `null`.
+
+| -1
+| Camel waits until there is a message. This can be for ever.
+|===
+
+The default is 20 seconds.
+
+A route should look at the body before it goes on:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:next")
+    .poll("jms:queue:orders", 1000)
+    .choice()
+        .when(body().isNull())
+            .log("There is no order")
+        .otherwise()
+            .to("direct:order");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:next"/>
+  <poll uri="jms:queue:orders" timeout="1000"/>
+  <choice>
+    <when>
+      <simple>${body} == null</simple>
+      <log message="There is no order"/>
+    </when>
+    <otherwise>
+      <to uri="direct:order"/>
+    </otherwise>
+  </choice>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:next
+      steps:
+        - poll:
+            uri: jms:queue:orders
+            timeout: 1000
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} == null"
+                steps:
+                  - log:
+                      message: There is no order
+            otherwise:
+              steps:
+                - to:
+                    uri: direct:order
+----
+====
+
+[[_using_poll_with_file_based_components]]
+[summary="Simple expressions in the URI, such as the header id in the file name; file functions and the current message; Java, XML and YAML",summary-hash=a61afdfe]
+== [[_the_file_name_of_a_dynamic_uri]]A File Name from the Message
+
+The URI can have xref:languages:simple-language.adoc[Simple] expressions in it. Here, the header `id` says which report to download:
 
 [tabs]
 ====
@@ -108,7 +167,7 @@ Java::
 [source,java]
 ----
 from("direct:payload")
-  .poll("ftp:myserver.com/myfolder?fileName=report-${header.id}.pdf");
+    .poll("ftp:myserver.com/myfolder?fileName=report-${header.id}.pdf");
 ----
 
 XML::
@@ -136,11 +195,18 @@ YAML::
 ----
 ====
 
-[summary="A Rest DSL GET that returns a file polled from AWS S3 with aws2-s3, amazonS3Client and deleteAfterRead, in Java, XML and YAML",summary-hash=b3fb7d42]
-=== Using Poll with Rest DSL
+WARNING: When the value comes from a client, check it first. Otherwise, somebody can ask for other files than the reports, such as with `../` in the name.
 
-You can also use `poll` with xref:manual::rest-dsl.adoc[Rest DSL] to,
-for example, download a file from xref:ROOT:aws2-s3-component.adoc[AWS S3] as the response of an API call.
+More about files is on the page of Poll Enrich, and is the same here: xref:pollEnrich-eip.adoc#_the_file_name_of_a_dynamic_uri[file functions in the name],
+xref:pollEnrich-eip.adoc#_when_the_polled_file_is_moved_or_deleted[when the file is moved],
+xref:pollEnrich-eip.adoc#_using_poll_enrich_with_file_based_components[which file comes first] and
+xref:pollEnrich-eip.adoc#_read_all_the_files_of_a_folder[reading all files of a folder].
+
+[[_using_poll_with_rest_dsl]]
+[summary="A Rest DSL GET that returns a file of AWS S3; Java, XML and YAML",summary-hash=b96ac17b]
+== Example: Download a File with a Web Service
+
+This web service, written with the xref:manual::rest-dsl.adoc[Rest DSL], answers with a file from xref:ROOT:aws2-s3-component.adoc[AWS S3]:
 
 [tabs]
 ====
@@ -149,11 +215,12 @@ Java::
 [source,java]
 ----
 rest("/report")
-  .get("/{id}/payload")
-    .to("direct:payload");
+    .get("/{id}/payload")
+        .to("direct:payload");
 
 from("direct:payload")
-  .poll("aws2-s3:xavier-dev?amazonS3Client=#s3client&deleteAfterRead=false&fileName=report-file.pdf");
+    .poll("aws2-s3:reports"
+          + "?deleteAfterRead=false&fileName=report-file.pdf");
 ----
 
 XML::
@@ -168,7 +235,7 @@ XML::
 
 <route>
     <from uri="direct:payload"/>
-    <poll uri="aws2-s3:xavier-dev?amazonS3Client=#s3client&amp;deleteAfterRead=false&amp;fileName=report-file.pdf"/>
+    <poll uri="aws2-s3:reports?deleteAfterRead=false&amp;fileName=report-file.pdf"/>
 </route>
 ----
 
@@ -187,83 +254,18 @@ YAML::
       uri: direct:payload
       steps:
         - poll:
-            uri: aws2-s3:xavier-dev
+            uri: aws2-s3:reports
             parameters:
-              amazonS3Client: "#s3client"
               deleteAfterRead: false
               fileName: report-file.pdf
 ----
 ====
 
-[summary="eagerMaxMessagesPerPoll defaults to true since Camel 4.13; set false to sort files first; each poll returns one file",summary-hash=bd330bf4]
-=== Using Poll with file based components
+`deleteAfterRead=false` is important here. Without it, the file is deleted from the bucket after the first download.
 
-When using `poll` or `pollEnrich` with the file based components, then the `eagerMaxMessagesPerPoll` option
-has changed default from `false` to `true` from **Camel 4.13** onwards. Only use-cases where you need to sort the files first,
-requires to explicit set the option `eagerMaxMessagesPerPoll=false` to make Camel scan for all files first before sorting,
-and then `poll` or `pollEnrich` will then pick the top file after the sorting.
+[summary="The table of options of the Poll EIP",summary-hash=a2c40cd3]
+== Options
 
-This improves performance for use-cases without need for sorting first.
-
-Each call of `poll` or `pollEnrich` returns one file. To read all the files of a directory, see
-xref:pollEnrich-eip.adoc#_reading_all_the_files_of_a_directory[Reading all the files of a directory].
-
-[summary="fileName evaluated per file found with file functions, else on the current message (the body, since 4.24); allowOptimisedComponents=false",summary-hash=049d403b]
-==== The file name of a dynamic uri
-
-With the file based components (file, ftp, ftps, sftp, smb and azure-files), Camel reuses one endpoint for every
-message, and the consumer evaluates the `fileName` option when it looks for the file:
-
-* A `fileName` that uses the file functions, such as `${file:onlyname.noext}` or `${date:file:yyyyMMdd}`, is evaluated
-  for each file found, as these functions read that file.
-* Any other `fileName` is evaluated on the current message: its body, headers, variables and exchange properties.
-
-For example, the body is the name of the report to download:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:report")
-  .poll("ftp:myserver.com/myfolder?fileName=${body}");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:report"/>
-    <poll uri="ftp:myserver.com/myfolder?fileName=${body}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:report
-      steps:
-        - poll:
-            uri: ftp:myserver.com/myfolder
-            parameters:
-              fileName: "${body}"
-----
-====
-
-NOTE: Before Camel 4.24, `+${body}+` in the `fileName` was the file found, not the current message, and only the
-headers, variables and exchange properties of the message could be used. With an older version, put the value in a
-header or a variable first.
-
-To evaluate the whole uri on the message instead, with an endpoint for each file name, set `allowOptimisedComponents` to
-`false`.
-
-[summary="Links to the Poll EIP and Enrich EIP pages",summary-hash=409ac1f4]
-== See More
-
-- xref:poll-eip.adoc[Poll EIP]
-- xref:enrich-eip.adoc[Enrich EIP]
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

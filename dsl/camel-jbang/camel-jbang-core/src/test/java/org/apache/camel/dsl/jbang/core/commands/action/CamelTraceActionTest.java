@@ -29,6 +29,7 @@ import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
+import org.apache.camel.dsl.jbang.run.common.StringPrinter;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -123,6 +124,28 @@ class CamelTraceActionTest extends ActionCommandTestSupport {
                 .isInstanceOfSatisfying(CliException.class,
                         e -> assertThat(e.getExitCode()).isEqualTo(CliExitCode.USAGE))
                 .hasMessageContaining("--sort must be one of pid, name, age");
+    }
+
+    @Test
+    void aFailedMessageIsNotASuccessWhenItsExceptionIsNotShown() throws Exception {
+        writeStatusFile(TEST_PID, status(true, false));
+        JsonObject exception = new JsonObject();
+        exception.put("type", "java.lang.IllegalArgumentException");
+        exception.put("message", "Forced error");
+        exception.put("stackTrace", "java.lang.IllegalArgumentException: Forced error");
+        JsonObject[] traces = exchange();
+        for (int i = 1; i < traces.length; i++) {
+            traces[i].put("failed", true);
+            traces[i].put("exception", exception);
+        }
+        writeTraces(traces);
+
+        assertThat(callWithSingleProcess(dump())).isZero();
+        assertThat(printer.getOutput()).contains("Completed (exception)", "Forced error").doesNotContain("(success)");
+
+        printer = new StringPrinter();
+        assertThat(callWithSingleProcess(dump("--show-exception=false"))).isZero();
+        assertThat(printer.getOutput()).contains("Completed (failed)").doesNotContain("(success)", "Forced error");
     }
 
     @Test

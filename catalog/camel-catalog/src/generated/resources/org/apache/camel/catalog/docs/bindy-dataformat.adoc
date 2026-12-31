@@ -2014,7 +2014,7 @@ BindyCsvDataFormat bindy = new BindyCsvDataFormat(com.acme.model.MyModel.class);
 bindy.setLocale("default");
 ----
 
-[summary="Unmarshal from a file route; body is a List or one object (unwrapSingleInstance); split per record; CHARSET_NAME double conversion",summary-hash=5cc7c724]
+[summary="Unmarshal from a file route; body is a List or one object (unwrapSingleInstance); split per record; CHARSET_NAME double conversion",summary-hash=188d113d]
 === Unmarshaling
 
 ._Java-only: Java annotation model class_
@@ -2026,8 +2026,7 @@ from("file://inbox")
 ----
 
 Alternatively, you can use a named reference to a data format which can
-then be defined in your registry, e.g., your
-Spring XML file:
+then be defined in your registry, or in the `dataFormats` of a YAML or XML file:
 
 ._Java-only: Java annotation model class_
 [source,java]
@@ -2177,11 +2176,10 @@ The body to marshal is an object of the model class (`classType`), a `List` of t
 or a `Map` of the model class names to the objects (one record). Any other body,
 such as a `Map` of field values or a `String`, fails with an `InvalidPayloadException`.
 
-[summary="Spring XML example with a bindy data format in dataFormats, an unmarshal route to a queue and a marshal route to a file",summary-hash=d433630b]
-=== Using Spring XML
+[summary="XML example with a bindy data format in dataFormats, an unmarshal route to a queue and a marshal route to a file",summary-hash=256368e0]
+=== Using the XML DSL
 
-This is really easy to use Spring as your favorite DSL language to
-declare the routes to be used for camel-bindy. The following example
+The following example
 shows two routes where the first will pick up records from files,
 unmarshal the content and bind it to their model. The result is then
 send to a pojo (doing nothing special) and place them into a queue.
@@ -2189,44 +2187,26 @@ send to a pojo (doing nothing special) and place them into a queue.
 The second route will extract the pojos from the queue and marshal the
 content to generate a file containing the CSV record.
 
-*Spring DSL*
-
 [source,xml]
 ----
-<?xml version="1.0" encoding="UTF-8"?>
+<camel>
+  <dataFormats>
+    <bindy id="bindyDataformat" type="Csv" classType="org.apache.camel.bindy.model.Order"/>
+  </dataFormats>
 
-<beans xmlns="http://www.springframework.org/schema/beans"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="
-       http://www.springframework.org/schema/beans
-       http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://camel.apache.org/schema/spring
-       http://camel.apache.org/schema/spring/camel-spring.xsd">
+  <route>
+    <from uri="file://src/data/csv/?noop=true" />
+    <unmarshal><custom ref="bindyDataformat"/></unmarshal>
+    <to uri="bean:csv" />
+    <to uri="activemq:queue:in" />
+  </route>
 
-    <!-- Queuing engine - ActiveMq - works locally in mode virtual memory -->
-    <bean id="activemq" class="org.apache.activemq.camel.component.ActiveMQComponent">
-        <property name="brokerURL" value="vm://localhost:61616"/>
-    </bean>
-
-    <camelContext xmlns="http://camel.apache.org/schema/spring">
-        <dataFormats>
-          <bindy id="bindyDataformat" type="Csv" classType="org.apache.camel.bindy.model.Order"/>
-        </dataFormats>
-
-        <route>
-            <from uri="file://src/data/csv/?noop=true" />
-            <unmarshal><custom ref="bindyDataformat"/></unmarshal>
-            <to uri="bean:csv" />
-            <to uri="activemq:queue:in" />
-        </route>
-
-        <route>
-            <from uri="activemq:queue:in" />
-            <marshal><custom ref="bindyDataformat"/></marshal>
-            <to uri="file://src/data/csv/out/" />
-        </route>
-    </camelContext>
-</beans>
+  <route>
+    <from uri="activemq:queue:in" />
+    <marshal><custom ref="bindyDataformat"/></marshal>
+    <to uri="file://src/data/csv/out/" />
+  </route>
+</camel>
 ----
 
 [NOTE]
@@ -2235,7 +2215,7 @@ Please verify that your model classes implement serializable otherwise
 the queue manager will raise an error.
 ====
 
-[summary="YAML bindy with type Csv, Fixed or KeyValue and classType; split the list, set locale when marshaling, dataFormats with an id",summary-hash=731d2755]
+[summary="YAML bindy with type Csv, Fixed or KeyValue and classType; split the list, set locale when marshaling, dataFormats with an id",summary-hash=3b3305cc]
 === Using the YAML DSL
 
 In the YAML DSL, the data format is `bindy`, and its `type` is `Csv`, `Fixed` or `KeyValue`.
@@ -2304,7 +2284,7 @@ Fixed-length records work the same way, with the type `Fixed`:
 ----
 
 For key-value pairs, such as FIX messages, the type is `KeyValue`.
-As in the Spring XML example, you can define the data format once in `dataFormats` and use it by its id:
+As in the XML example, you can define the data format once in `dataFormats` and use it by its id:
 
 [source,yaml]
 ----

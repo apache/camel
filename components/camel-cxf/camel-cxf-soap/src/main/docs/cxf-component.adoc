@@ -377,7 +377,7 @@ from("jms:queue:orders")
 To filter exact header names, add them with `filter.getOutFilter().add("Authorization")`. Setting `outFilter`
 replaces the default names, and setting `outFilterStartsWith` replaces the default `Camel` and `camel` prefixes.
 
-[summary="Relaying SOAP headers: relayHeaders, relayAllMessageHeaders, allowFilterNamespaceClash, MessageHeaderFilter, SoapMessageHeaderFilter",summary-hash=8659dac1]
+[summary="Relaying SOAP headers: relayHeaders, relayAllMessageHeaders, allowFilterNamespaceClash, MessageHeaderFilter, SoapMessageHeaderFilter",summary-hash=aa99b8ad]
 === Description of CxfHeaderFilterStrategy options
 
 There are _in-band_ and _out-of-band_ on-the-wire headers from the
@@ -424,14 +424,14 @@ headers is required, please use `PAYLOAD` mode or plug in a (pretty
 straightforward) CXF interceptor/JAXWS Handler to the CXF endpoint.
 Here is an example of configuring the `CxfHeaderFilterStrategy`.
 
-._XML-only: Spring bean definition for CxfHeaderFilterStrategy_
+._XML-only: bean definition for CxfHeaderFilterStrategy_
 [source,xml]
 ----
-<bean id="dropAllMessageHeadersStrategy" class="org.apache.camel.component.cxf.transport.header.CxfHeaderFilterStrategy">
-
-    <!--  Set relayHeaders to false to drop all SOAP headers -->
-    <property name="relayHeaders" value="false"/>
-
+<bean name="dropAllMessageHeadersStrategy" type="org.apache.camel.component.cxf.transport.header.CxfHeaderFilterStrategy">
+  <properties>
+    <!-- Set relayHeaders to false to drop all SOAP headers -->
+    <property key="relayHeaders" value="false"/>
+  </properties>
 </bean>
 ----
 

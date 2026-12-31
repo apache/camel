@@ -348,7 +348,7 @@ public class AskTools {
                     args.get("name") != null ? args.get("name") : processName());
             case "camel_run" -> ToolConfirms.run(args.get("files") != null
                     ? args.get("files") : args.getOrDefault("directory", ctx.defaultDirectory().toString()));
-            case "record_messages" -> ToolConfirms.record(args.get("routeId"), folder(args));
+            case "record_messages" -> ToolConfirms.record(args.get("routeId"), folder(args), args.get("mask"));
             // it stays inside the integration, unless the messages are from elsewhere
             case "replay_messages" -> ToolConfirms.sendMessage(args.getOrDefault("routeId", ""), endpointUris(),
                     ToolConfirms.fileOutsideProject("file:" + folder(args), runtimeDirectory(), ctx.defaultDirectory()));

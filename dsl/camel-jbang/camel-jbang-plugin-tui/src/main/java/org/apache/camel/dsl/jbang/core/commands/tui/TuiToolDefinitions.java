@@ -52,6 +52,7 @@ final class TuiToolDefinitions {
         addInteractionTools(tools, r);
         addStructuredDataTools(tools, r);
         addChaosTools(tools, r);
+        tools.addAll(TuiReplayTools.definitions(r));
         addDiagramTools(tools, r);
         addSharedTools(tools, r);
         addCatalogTools(tools, r);
@@ -663,11 +664,11 @@ final class TuiToolDefinitions {
 
     // --- Schema helpers ---
 
-    private static JsonObject toolDef(String name, String description, Map<String, JsonObject> properties) {
+    static JsonObject toolDef(String name, String description, Map<String, JsonObject> properties) {
         return toolDef(name, description, properties, List.of());
     }
 
-    private static JsonObject toolDef(
+    static JsonObject toolDef(
             String name, String description, Map<String, JsonObject> properties, List<String> required) {
         JsonObject schema = new JsonObject();
         schema.put("type", "object");
@@ -688,7 +689,7 @@ final class TuiToolDefinitions {
         return tool;
     }
 
-    private static JsonObject propDef(String type, String description) {
+    static JsonObject propDef(String type, String description) {
         JsonObject prop = new JsonObject();
         prop.put("type", type);
         prop.put("description", description);
@@ -696,7 +697,7 @@ final class TuiToolDefinitions {
     }
 
     /** A tui_ tool: its definition, the handler that runs it, and its flags. */
-    private static TuiTool tool(JsonObject json, TuiTool.Handler handler, TuiTool.Flag... flags) {
+    static TuiTool tool(JsonObject json, TuiTool.Handler handler, TuiTool.Flag... flags) {
         return new TuiTool(toToolDef(json), Set.of(flags), handler);
     }
 

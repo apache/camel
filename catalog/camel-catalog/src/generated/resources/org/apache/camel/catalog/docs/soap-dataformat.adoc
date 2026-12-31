@@ -92,7 +92,7 @@ most settings apply here as well
 ====
 
 
-[summary="setVersion(1.2) or the version attribute; a ServiceInterfaceStrategy bean set as elementNameStrategy; Java, XML and YAML",summary-hash=f2bb3008]
+[summary="setVersion(1.2) or the version attribute; a ServiceInterfaceStrategy bean set as elementNameStrategy; Java, XML and YAML",summary-hash=b88a9684]
 === Using SOAP 1.2
 
 ._Java-only: Java programmatic data format configuration_
@@ -108,14 +108,16 @@ from("direct:start")
 When using XML DSL, there is a version attribute you can set on the
 <soap> element.
 
-._XML-only: Spring bean definition for ServiceInterfaceStrategy_
+._XML-only: bean definition for ServiceInterfaceStrategy_
 [source,xml]
 ----
-    <!-- Defining a ServiceInterfaceStrategy for retrieving the element name when marshalling -->
-    <bean id="myNameStrategy" class="org.apache.camel.dataformat.soap.name.ServiceInterfaceStrategy">
-        <constructor-arg value="com.example.customerservice.CustomerService"/>
-    <constructor-arg value="true"/>
-    </bean>
+<!-- Defining a ServiceInterfaceStrategy for retrieving the element name when marshalling -->
+<bean name="myNameStrategy" type="org.apache.camel.dataformat.soap.name.ServiceInterfaceStrategy">
+  <constructors>
+    <constructor index="0" value="com.example.customerservice.CustomerService"/>
+    <constructor index="1" value="true"/>
+  </constructors>
+</bean>
 ----
 
 And in the Camel route

@@ -78,7 +78,7 @@ an object or an array as JSON. The body is null when the field is null.
 * Otherwise, the body is the whole result as it is, such as a JSON object without a `body` field, a JSON array or
 plain text.
 
-[summary="ServiceKeys bean with accessKey and secretKey referenced by serviceKeys; invokeFunction route with projectId, region; Java, XML, YAML",summary-hash=c25fec99]
+[summary="ServiceKeys bean with accessKey and secretKey referenced by serviceKeys; invokeFunction route with projectId, region; Java, XML, YAML",summary-hash=520f0711]
 === Using ServiceKey Configuration Bean
 
 Access key and secret keys are required to authenticate against cloud FunctionGraph service. You can avoid having them being exposed
@@ -89,9 +89,11 @@ Check the following code snippets:
 
 [source,xml]
 ----
-<bean id="myServiceKeyConfig" class="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
-   <property name="accessKey" value="your_access_key" />
-   <property name="secretKey" value="your_secret_key" />
+<bean name="myServiceKeyConfig" type="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
+  <properties>
+    <property key="accessKey" value="your_access_key"/>
+    <property key="secretKey" value="your_secret_key"/>
+  </properties>
 </bean>
 ----
 [tabs]

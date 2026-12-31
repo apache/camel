@@ -161,7 +161,7 @@ public class DefaultTracer extends ServiceSupport implements CamelContextAware, 
 
     @Override
     public void traceBeforeRoute(NamedRoute route, Exchange exchange) {
-        if (!traceBeforeAndAfterRoute) {
+        if (!traceBeforeAndAfterRoute || !shouldTraceRoute(route)) {
             return;
         }
 
@@ -213,7 +213,7 @@ public class DefaultTracer extends ServiceSupport implements CamelContextAware, 
 
     @Override
     public void traceAfterRoute(NamedRoute route, Exchange exchange) {
-        if (!traceBeforeAndAfterRoute) {
+        if (!traceBeforeAndAfterRoute || !shouldTraceRoute(route)) {
             return;
         }
 
@@ -353,6 +353,23 @@ public class DefaultTracer extends ServiceSupport implements CamelContextAware, 
         }
     }
 
+    /**
+     * Whether to trace the start and the end of the route: when there is a trace pattern, it must match the id of the
+     * route or of its input
+     */
+    private boolean shouldTraceRoute(NamedRoute route) {
+        TracePatternHolder ph = tracePatternHolder;
+        if (ph == null) {
+            return true;
+        }
+        for (String pattern : ph.patterns()) {
+            if (PatternHelper.matchPattern(route.getRouteId(), pattern)) {
+                return true;
+            }
+        }
+        return route.getInput() != null && shouldTracePattern(route.getInput(), ph.patterns());
+    }
+
     protected boolean shouldTracePattern(NamedNode definition, String[] patterns) {
         for (String pattern : patterns) {
             // match either route id, or node id
@@ -376,6 +393,10 @@ public class DefaultTracer extends ServiceSupport implements CamelContextAware, 
     protected void doStart() throws Exception {
         if (getCamelContext().getTracingLoggingFormat() != null) {
             tracingFormat = getCamelContext().getTracingLoggingFormat();
+        }
+        // a pattern that was set on the tracer itself is kept
+        if (tracePatternHolder == null && getCamelContext().getTracingPattern() != null) {
+            setTracePattern(getCamelContext().getTracingPattern());
         }
     }
 

@@ -1,55 +1,14 @@
-= Configuring Routes Startup Ordering and Auto-startup
+= Configuring Route Startup Order and Auto-startup
+:description: Do not start a route when Camel starts, start it later, and set the order in which the routes start and stop.
+:tabs-sync-option:
 
-Camel supports configuring two aspects:
+When Camel starts, it starts all routes, in the order in which they are defined. You can change both: which routes start, and in which order.
 
-* auto-startup
-* order of starting routes
+[[_auto_startup]]
+[summary="autoStartup=false for one route, a pattern of routes, or all routes; with a property placeholder to decide it in the configuration",summary-hash=d60e8b94]
+== Do Not Start a Route
 
-[summary="camel.main.autoStartup=false globally, autoStartupExcludePattern; start later with getRouteController().startAllRoutes() or startRoute, or JMX",summary-hash=ebb57968]
-== Auto-startup
-
-The `autoStartup` option allows is to configure
-Camel to *not* auto start routes when Camel starts.
-
-The auto startup can be configured on two levels:
-
-- Camel context: _Globally_
-- Route: _Individually per route_
-
-For example, below we have configured `autoStartup=false` on the xref:camelcontext.adoc[CamelContext] to
-prevent Camel starting all the routes on startup.
-
-[source,properties]
-----
-camel.main.autoStartup = false
-----
-
-To start all the routes except some, set `camel.main.autoStartupExcludePattern` to the patterns of the route ids that
-should not start.
-
-So how do you start the routes?
-
-With `autoStartup=false` Camel itself starts, but no route is started. Start the routes later with
-`camelContext.getRouteController().startAllRoutes()` or `startRoute(routeId)`, as shown below.
-
-[source,java]
-----
-CamelContext camel = ...
-
-// now start all the routes
-camel.getRouteController().startAllRoutes();
-----
-
-TIP: The routes can also be started via JMX (requires `camel-management` JAR to be on the classpath) by invoking the `startAllRoutes` operation on the CamelContext MBean.
-
-[summary="autoStartup(false) or true on a route in Java, XML and YAML; setAutoStartup on CamelContext; boolean, String or property placeholder values",summary-hash=16809e76]
-=== Auto-startup per route level
-
-You can also use the `autoStartup` option to configure if a given route
-should be started when Camel starts. By default, a route is auto started.
-
-You disable auto startup on a route as follows:
-
+A route with `autoStartup` set to `false` does not start with Camel. You start it later, when you need it:
 
 [tabs]
 ====
@@ -86,119 +45,50 @@ YAML::
 ----
 ====
 
-And to explicit state it should be started:
+[cols="2,3",options="header"]
+|===
+| To not start | Use
 
-[tabs]
-====
+| One route
+| `autoStartup` on the route. It can be a property placeholder, such as `+{{startBackup}}+`, to decide it in the configuration.
 
-Java::
-+
-[source,java]
-----
-from("activemq:queue:special").autoStartup(true)
-  .to("file://backup");
-----
+| The routes whose id matches a pattern
+| `camel.main.autoStartupExcludePattern = backup*` in `application.properties`
 
-XML::
-+
-[source,xml]
-----
-<route autoStartup="true">
-   <from uri="activemq:queue:special"/>
-   <to uri="file://backup"/>
-</route>
-----
+| All routes
+| `camel.main.autoStartup = false` in `application.properties`, or `camelContext.setAutoStartup(false)`. No route starts then, also not
+  one that has `autoStartup` set to `true`.
+|===
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    autoStartup: true
-    from:
-      uri: activemq:queue:special
-      steps:
-        - to:
-            uri: file://backup
-----
-====
+[[_auto_startup_per_route_level]]
+[summary="Start a route later: camel cmd start-route, RouteController in Java, the controlbus component, JMX",summary-hash=9165c205]
+=== Start It Later
 
+[cols="1,3",options="header"]
+|===
+| From | How
 
-And in Java DSL you can configure auto startup on `CamelContext` as follows:
+| The command line
+| `camel cmd start-route --id=backup`
 
-[source,java]
-----
-camelContext.setAutoStartup(false);
-----
+| A route
+| The xref:components::controlbus-component.adoc[Control Bus]: `controlbus:route?routeId=backup&action=start`
 
-Or in `application.properties`:
+| Java
+| `camelContext.getRouteController().startRoute("backup")`, or `startAllRoutes()`
 
-[source,properties]
-----
-camel.main.auto-startup = false
-----
+| JMX
+| `start` of the route, or `startAllRoutes` of the CamelContext. This needs `camel-management`.
+|===
 
-To startup based on a boolean, String or
-xref:components::properties-component.adoc[Property], do one of the following:
+To start and stop a route at certain times, use a xref:route-policy.adoc[route policy].
 
-._Java-only: autoStartup with boolean, string, and property placeholder variants_
-[source,java]
-----
-// using a boolean
-from("activemq:queue:special").autoStartup(false)
-    .to("file://backup");
+[[_shutting_down_routes]]
+[summary="startupOrder: the lowest number starts first and stops last; numbers must be unique; routes without one get 1000 and up",summary-hash=a92b8217]
+== [[_configuring_starting_order_for_routes]][[_why_do_you_want_to_control_the_starting_order]][[_startup_ordering_example]][[_using_startorder_together_with_non_startorder]]The Order of the Routes
 
-// using a string
-from("activemq:queue:special").autoStartup("false")
-    .to("file://backup");
-
-// using property placeholders
-from("activemq:queue:special").autoStartup("{{startupRouteProperty}}")
-    .to("file://backup");
-----
-
-[summary="startupOrder sorts routes lowest first; values must be unique or FailedToStartRouteException; 1000 and up auto-assigned, 10000 and up for last",summary-hash=ac66c713]
-== Configuring starting order for routes
-
-You can also configure the order in which routes are started.
-The `startupOrder` option (an `Integer`) sets the order in which routes start.
-Camel then sorts the routes before starting time.
-The routes with the lowest `startupOrder` are started first, and the ones with the highest are
-started last.
-
-IMPORTANT: All `startupOrder` defined must be unique among all routes in your
-xref:camelcontext.adoc[CamelContext]. Otherwise, if there are clashes in
-`startupOrder` numbers among routes, the routes will fail to start up throwing
-`org.apache.camel.FailedToStartRouteException`.
-
-Normally you should also use numbers that are lower than 1000, as routes without
-an explicit `startupOrder` definition will have a number starting from 1000
-auto assigned. So view numbers from 1000 upwards as reserved internally
-for Camel itself.
-
-However, you can also use higher numbers than 1000
-(to avoid collisions with those auto assigned numbers) to specify the last routes
-to start up. Normally, the usage of numbers starting from 10000 should be safe
-for the purpose.
-
-In terms of the `startupOrder` there are no strict rules that it must
-start from 1 and increment by 1.
-You can, for example, use: 100, 200, 205, 89 if you like.
-The only rule of thumb is that the numbers must be unique.
-
-[summary="Startup order helps inter-dependent routes and graceful shutdown; routes stop in reverse order of starting",summary-hash=2f6de160]
-=== Why do you want to control the starting order?
-
-It can help in cases where routes are inter-dependent on each other and
-also help with graceful shutting down Camel as Camel can stop the routes
-in the correct order as well.
-
-Apache Camel will stop the routes in the *reverse* order that they were started.
-
-Let's try a couple of examples.
-
-[summary="Java, XML and YAML example: seda:foo route with startupOrder 1 starts before the direct:start route with startupOrder 2",summary-hash=b9e8d18f]
-=== Startup ordering example
+Set `startupOrder` when a route needs another one that must run first. The lowest number starts first. Here, `seda:foo` can take
+messages before the route that sends them starts:
 
 [tabs]
 ====
@@ -250,93 +140,17 @@ YAML::
 ----
 ====
 
-In this example, we have two routes in which we have started that the
-direct:start route should be started *after* the seda:foo route.
-Because direct:start is considered the input, and we want seda:foo
-route to be up and running beforehand.
+Camel stops the routes in the reverse order, see xref:graceful-shutdown.adoc[Graceful Shutdown].
 
-[summary="Mix routes with and without startupOrder: the route without one gets auto-assigned 1000 and starts last; Java, XML, YAML",summary-hash=455f29f1]
-=== Using startOrder together with non startOrder
+* The numbers must be unique in the application. Otherwise, Camel does not start: `Route startup order clash`.
+* They do not have to follow each other: 100, 200 and 205 are fine, and leave space for more.
+* You only need a number for the routes where the order matters. The others get 1000, 1001 and so on, so they start after yours.
 
-You can also mix and match routes with and without `startupOrder` defined.
-The first two routes below have start order defined, and the last route has not.
+[[_configuring_routes_to_start_up_last]]
+[summary="A number above 10000 starts a route after those without startupOrder",summary-hash=0912194d]
+=== Start a Route Last
 
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("seda:foo").startupOrder(1)
-    .to("mock:result");
-
-from("direct:start").startupOrder(2)
-    .to("seda:foo");
-
-from("direct:bar")
-    .to("seda:bar");
-----
-
-XML::
-+
-[source,xml]
-----
-<route startupOrder="1">
-    <from uri="seda:foo"/>
-    <to uri="mock:result"/>
-</route>
-
-<route startupOrder="2">
-    <from uri="direct:start"/>
-    <to uri="seda:foo"/>
-</route>
-
-<route>
-    <from uri="direct:bar"/>
-    <to uri="seda:bar"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    startupOrder: 1
-    from:
-      uri: seda:foo
-      steps:
-        - to:
-            uri: mock:result
-- route:
-    startupOrder: 2
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: seda:foo
-- route:
-    from:
-      uri: direct:bar
-      steps:
-        - to:
-            uri: seda:bar
-----
-====
-
-In the route above we have *not* defined a `startupOrder` on the last
-route direct:bar in which Camel will auto assign a number for it, in
-which this case will be 1000.
-Therefore, the route will be started last.
-
-So you can use this to your advantage to only assign a `startupOrder` on
-the routes which really needs it.
-
-[summary="startupOrder 12345 makes a route start after the auto-assigned ones; Java, XML and YAML example with the resulting start order",summary-hash=19664d82]
-=== Configuring routes to start up last
-
-You can use a high number in `startupOrder` to have a specific route startup last as shown below:
+To start a route after all those without a number, use a high one, from 10000:
 
 [tabs]
 ====
@@ -345,16 +159,12 @@ Java::
 +
 [source,java]
 ----
-// use auto assigned startup ordering
 from("direct:start").to("seda:foo");
 
-// should start first
 from("seda:foo").startupOrder(1).to("mock:result");
 
-// should start last after the default routes
 from("direct:bar").startupOrder(12345).to("seda:bar");
 
-// use auto assigned startup ordering
 from("seda:bar").to("mock:other");
 ----
 
@@ -416,17 +226,11 @@ YAML::
 ----
 ====
 
-In the example above, the order of route startups should be:
+These routes start in the order `seda:foo`, `direct:start`, `seda:bar`, `direct:bar`.
 
-1. `_seda:foo_`
-2. `_direct:start_`
-3. `_seda:bar_`
-4. `_direct:bar_`
+[summary="Links to the supervising route controller, startup conditions and graceful shutdown",summary-hash=83d65a15]
+== See Also
 
-[summary="Routes shut down in reverse order of starting; link to Graceful Shutdown",summary-hash=9c84dd80]
-=== Shutting down routes
-
-Apache Camel will shut down the routes in the *reverse* order that they were started.
-
-See more at xref:graceful-shutdown.adoc[Graceful Shutdown].
-
+* xref:route-controller.adoc[Route Controller], for a route that cannot start
+* xref:startup-condition.adoc[Startup Condition], to wait for something before Camel starts any route
+* xref:clustering.adoc[Clustering], to run a route on only one of several instances

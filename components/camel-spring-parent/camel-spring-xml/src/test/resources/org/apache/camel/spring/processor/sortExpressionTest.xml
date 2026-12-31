@@ -44,6 +44,20 @@
             </sort>
             <to uri="mock:result"/>
         </route>
+
+        <route>
+            <from uri="direct:list"/>
+            <sort>
+                <simple>${body}</simple>
+            </sort>
+        </route>
+
+        <route>
+            <from uri="direct:header"/>
+            <sort>
+                <header>numbers</header>
+            </sort>
+        </route>
     </camelContext>
 
     <bean id="myReverseComparator" class="org.apache.camel.processor.SortExpressionTest$MyReverseComparator"/>

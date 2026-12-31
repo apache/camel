@@ -73,29 +73,28 @@ discarded too. The MINA consumer closes the connection, and a MINA producer fail
 handler before it closes the connection. The Netty decoder counts a first end byte that arrives without the second, so a
 message of exactly the limit can fail: set the limit with some margin over the largest message you expect.
 
-[summary="Spring XML mina:tcp endpoint with sync=true and codec=#hl7codec, HL7MLLPCodec bean with charset and maxFrameLength, POJO service route",summary-hash=0c535edf]
+[summary="XML mina:tcp endpoint with sync=true and codec=#hl7codec, HL7MLLPCodec bean with charset and maxFrameLength, POJO service route",summary-hash=b21d8b69]
 === Exposing an HL7 listener using Mina
 
-In the Spring XML file, we configure a mina endpoint to listen for HL7
-requests using TCP on port `8888`:
+The Mina endpoint listens for HL7 requests using TCP on port `8888`:
 
-._XML-only: Spring XML endpoint declaration for HL7 Mina listener_
-[source,xml]
+[source,text]
 ----
-<endpoint id="hl7MinaListener" uri="mina:tcp://localhost:8888?sync=true&amp;codec=#hl7codec"/>
+mina:tcp://localhost:8888?sync=true&codec=#hl7codec
 ----
 
 *sync=true* indicates that this listener is synchronous and therefore
 will return a HL7 response to the caller. The HL7 codec is set up with
-*codec=#hl7codec*. Note that `hl7codec` is just a Spring bean ID, so it
-could be named `mygreatcodecforhl7` or whatever. The codec is also set
-up in the Spring XML file:
+*codec=#hl7codec*. Note that `hl7codec` is just a bean ID, so it
+could be named `mygreatcodecforhl7` or whatever. The codec is a bean:
 
-._XML-only: Spring bean declaration for HL7 MLLP codec_
+._XML-only: bean declaration for HL7 MLLP codec_
 [source,xml]
 ----
-<bean id="hl7codec" class="org.apache.camel.component.hl7.HL7MLLPCodec">
-    <property name="charset" value="iso-8859-1"/>
+<bean name="hl7codec" type="org.apache.camel.component.hl7.HL7MLLPCodec">
+  <properties>
+    <property key="charset" value="iso-8859-1"/>
+  </properties>
 </bean>
 ----
 
@@ -103,33 +102,33 @@ By default the codec accepts messages of any size. To limit the size of a messag
 on the codec; a longer message fails with a `ProtocolDecoderException` and the connection is closed (see
 `maxFrameLength` in the options above):
 
-._XML-only: Spring bean declaration for HL7 MLLP codec with a message size limit_
+._XML-only: bean declaration for HL7 MLLP codec with a message size limit_
 [source,xml]
 ----
-<bean id="hl7codec" class="org.apache.camel.component.hl7.HL7MLLPCodec">
-    <property name="charset" value="iso-8859-1"/>
-    <property name="maxFrameLength" value="1048576"/>
+<bean name="hl7codec" type="org.apache.camel.component.hl7.HL7MLLPCodec">
+  <properties>
+    <property key="charset" value="iso-8859-1"/>
+    <property key="maxFrameLength" value="1048576"/>
+  </properties>
 </bean>
 ----
 
-The endpoint *hl7MinaLlistener* can then be used in a route as a
-consumer, as this Java DSL example illustrates:
+A route can then consume from the endpoint:
 
-._Java-only: Java DSL with Spring bean endpoint reference_
+._Java-only: an HL7 listener_
 [source,java]
 ----
-from("hl7MinaListener")
+from("mina:tcp://localhost:8888?sync=true&codec=#hl7codec")
   .bean("patientLookupService");
 ----
 
 This is a basic route that will listen for HL7 and route it to a
-service named *patientLookupService*. This is also Spring bean ID,
-configured in the Spring XML as:
+service named *patientLookupService*. This is also a bean ID:
 
-._XML-only: Spring bean declaration for the patient lookup service_
+._XML-only: bean declaration for the patient lookup service_
 [source,xml]
 ----
-<bean id="patientLookupService" class="com.mycompany.healthcare.service.PatientLookupService"/>
+<bean name="patientLookupService" type="com.mycompany.healthcare.service.PatientLookupService"/>
 ----
 
 The business logic can be implemented in POJO classes that do not depend
@@ -154,50 +153,52 @@ public class PatientLookupService {
 }
 ----
 
-[summary="netty:tcp endpoint with encoders and decoders, HL7MLLPNettyEncoderFactory and HL7MLLPNettyDecoderFactory beans, maxFrameLength",summary-hash=22799e40]
-=== Exposing an HL7 listener using Netty (available from Camel 2.15 onwards)
+[[_exposing_an_hl7_listener_using_netty_available_from_camel_2_15_onwards]]
+[summary="netty:tcp endpoint with encoders and decoders, HL7MLLPNettyEncoderFactory and HL7MLLPNettyDecoderFactory beans, maxFrameLength",summary-hash=f7b619d6]
+=== Exposing an HL7 listener using Netty
 
-In the Spring XML file, we configure a netty endpoint to listen for HL7
-requests using TCP on port `8888`:
+The Netty endpoint listens for HL7 requests using TCP on port `8888`:
 
-._XML-only: Spring XML endpoint declaration for HL7 Netty listener_
-[source,xml]
+[source,text]
 ----
-<endpoint id="hl7NettyListener" uri="netty:tcp://localhost:8888?sync=true&amp;encoders=#hl7encoder&amp;decoders=#hl7decoder"/>
+netty:tcp://localhost:8888?sync=true&encoders=#hl7encoder&decoders=#hl7decoder
 ----
 
 *sync=true* indicates that this listener is synchronous and therefore
 will return a HL7 response to the caller. The HL7 codec is set up with
-*encoders=#hl7encoder*and*decoders=#hl7decoder*. Note that `hl7encoder`
+*encoders=#hl7encoder* and *decoders=#hl7decoder*. Note that `hl7encoder`
 and `hl7decoder` are just bean IDs, so they could be named differently.
-The beans can be set in the Spring XML file:
+The beans are:
 
-._XML-only: Spring bean declarations for HL7 Netty encoder and decoder_
+._XML-only: bean declarations for HL7 Netty encoder and decoder_
 [source,xml]
 ----
-<bean id="hl7decoder" class="org.apache.camel.component.hl7.HL7MLLPNettyDecoderFactory"/>
-<bean id="hl7encoder" class="org.apache.camel.component.hl7.HL7MLLPNettyEncoderFactory"/>
+<camel>
+  <bean name="hl7decoder" type="org.apache.camel.component.hl7.HL7MLLPNettyDecoderFactory"/>
+  <bean name="hl7encoder" type="org.apache.camel.component.hl7.HL7MLLPNettyEncoderFactory"/>
+</camel>
 ----
 
 By default the decoder accepts messages of any size. To limit the size of a message, set `maxFrameLength` (in bytes)
 on the decoder factory; a longer message fails with a `TooLongFrameException` and the connection is closed (see
 `maxFrameLength` in the options above):
 
-._XML-only: Spring bean declaration for an HL7 Netty decoder with a message size limit_
+._XML-only: bean declaration for an HL7 Netty decoder with a message size limit_
 [source,xml]
 ----
-<bean id="hl7decoder" class="org.apache.camel.component.hl7.HL7MLLPNettyDecoderFactory">
-  <property name="maxFrameLength" value="1048576"/>
+<bean name="hl7decoder" type="org.apache.camel.component.hl7.HL7MLLPNettyDecoderFactory">
+  <properties>
+    <property key="maxFrameLength" value="1048576"/>
+  </properties>
 </bean>
 ----
 
-The endpoint *hl7NettyListener* can then be used in a route as a
-consumer, as this Java DSL example illustrates:
+A route can then consume from the endpoint:
 
-._Java-only: Java DSL with Spring bean endpoint reference_
+._Java-only: an HL7 listener_
 [source,java]
 ----
-from("hl7NettyListener")
+from("netty:tcp://localhost:8888?sync=true&encoders=#hl7encoder&decoders=#hl7decoder")
   .bean("patientLookupService");
 ----
 

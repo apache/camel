@@ -137,7 +137,7 @@ public class Resilience4jConfigurationCommon extends IdentifiedType {
     private String timeoutEnabled;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.util.concurrent.ExecutorService",
-              description = "References to a custom thread pool to use when timeout is enabled (uses ForkJoinPool.commonPool() by default).")
+              description = "References to a custom thread pool to use when timeout is enabled. By default, a thread pool is created from the default thread pool profile. When asynchronous is enabled, this must be a ScheduledExecutorService.")
     private String timeoutExecutorService;
     @XmlAttribute
     @Metadata(defaultValue = "1000", javaType = "java.time.Duration",
