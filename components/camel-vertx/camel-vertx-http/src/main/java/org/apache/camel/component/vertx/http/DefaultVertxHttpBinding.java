@@ -83,7 +83,8 @@ public class DefaultVertxHttpBinding implements VertxHttpBinding {
         WebClient webClient = endpoint.getWebClient();
         HttpRequest<Buffer> request;
         if (uri.getPort() != -1) {
-            request = webClient.request(method, uri.getPort(), uri.getHost(), uri.getPath());
+            // use the raw path so a percent-encoded character of the path, such as %2F, reaches the server unchanged
+            request = webClient.request(method, uri.getPort(), uri.getHost(), uri.getRawPath());
         } else {
             request = webClient.requestAbs(method, uri.toString());
         }
