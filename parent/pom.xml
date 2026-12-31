@@ -117,7 +117,7 @@
         <camunda-client-java-version>8.10.7</camunda-client-java-version>
         <cassandra-driver-version>4.19.4</cassandra-driver-version>
         <cedar-java-version>4.11.0</cedar-java-version>
-        <clickhouse-client-version>0.11.0</clickhouse-client-version>
+        <clickhouse-client-version>0.11.3</clickhouse-client-version>
         <jta-api-1.2-version>1.2</jta-api-1.2-version>
         <chunk-templates-version>3.6.2</chunk-templates-version>
         <citrus-version>5.2.1</citrus-version>
