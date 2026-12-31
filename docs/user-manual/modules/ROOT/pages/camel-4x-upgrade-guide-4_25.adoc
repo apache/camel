@@ -791,6 +791,15 @@ The option `camel.main.tracingPattern`, and `setTracingPattern` of the `CamelCon
 were logged. Now only those that match the pattern are logged, as the documentation says. The lines for the start and the end of a
 route are only logged when the pattern matches the id of the route, also when the pattern is set on the `Tracer` or in JMX.
 
+=== camel-core - Throttle EIP: a correlation expression that gives no value fails with a message
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With a `correlationExpression` on the Throttle EIP, a message for which the expression gives no value (such as a message
+without the header that the expression reads) failed with a `NullPointerException` without a message, in both throttling
+modes. It now fails with a `RuntimeExchangeException` that says `The correlationExpression was evaluated as null`, as a
+limit expression that gives no value already did. A correlation value of an empty string is still a group of its own.
+
 === camel-main - a class in routesBuilderClasses that cannot be found fails the start
 
 [.upgrade-impact-breaking]#Breaking#

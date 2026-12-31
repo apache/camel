@@ -29,6 +29,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
 import org.apache.camel.RouteStoppingException;
+import org.apache.camel.RuntimeExchangeException;
 import org.apache.camel.Traceable;
 import org.apache.camel.spi.IdAware;
 import org.apache.camel.spi.RouteIdAware;
@@ -73,6 +74,24 @@ public abstract class AbstractThrottler extends BaseProcessorSupport
         this.rejectExecution = rejectExecution;
         this.correlationExpression = correlation;
         this.maxRequestsExpression = ObjectHelper.notNull(maxRequestsExpression, "maxRequestsExpression");
+    }
+
+    /**
+     * The key of the throttling state for this exchange: the value of the correlation expression, or the default key
+     * when there is no correlation expression. A correlation expression that gives no value (such as a header that the
+     * message does not have) fails the exchange, as a limit expression that gives no value does, instead of failing
+     * with a NullPointerException without a message from the map of throttling states.
+     */
+    protected String correlationKey(Exchange exchange) {
+        if (correlationExpression == null) {
+            return DEFAULT_KEY;
+        }
+        String key = correlationExpression.evaluate(exchange, String.class);
+        if (key == null) {
+            throw new RuntimeExchangeException(
+                    "The correlationExpression was evaluated as null: " + correlationExpression, exchange);
+        }
+        return key;
     }
 
     /**
