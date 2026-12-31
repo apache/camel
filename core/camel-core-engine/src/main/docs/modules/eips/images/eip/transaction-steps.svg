@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="256" viewBox="0 0 900 256" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>A transfer of 500 from Ann to Bob in a transaction. When both updates work, the transaction commits and both changes stay. When the second update fails, the transaction rolls back, and the first change is gone too</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="900" height="256" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">A transfer in a transaction, that works and that fails</text>
+  <text x="16" y="96" font-size="13" font-weight="600" fill="#151515">It works</text>
+  <rect x="130" y="66" width="150" height="50" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="205.0" y="87" font-size="12" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">transacted</text>
+  <text x="205.0" y="104" font-size="11" fill="#6a6e73" text-anchor="middle">the transaction starts</text>
+  <line x1="280" y1="91" x2="306" y2="91" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="310" y="66" width="170" height="50" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="395.0" y="87" font-size="12" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">sql:update</text>
+  <text x="395.0" y="104" font-size="11" fill="#6a6e73" text-anchor="middle">Bob gets 500</text>
+  <line x1="480" y1="91" x2="506" y2="91" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="510" y="66" width="170" height="50" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="595.0" y="87" font-size="12" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">sql:update</text>
+  <text x="595.0" y="104" font-size="11" fill="#6a6e73" text-anchor="middle">Ann pays 500</text>
+  <line x1="680" y1="91" x2="706" y2="91" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="710" y="66" width="174" height="50" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="797.0" y="87" font-size="12" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">commit</text>
+  <text x="797.0" y="104" font-size="11" fill="#6a6e73" text-anchor="middle">both changes stay</text>
+  <text x="16" y="204" font-size="13" font-weight="600" fill="#151515">A step fails</text>
+  <rect x="130" y="174" width="150" height="50" rx="8" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="205.0" y="195" font-size="12" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">transacted</text>
+  <text x="205.0" y="212" font-size="11" fill="#6a6e73" text-anchor="middle">the transaction starts</text>
+  <line x1="280" y1="199" x2="306" y2="199" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="310" y="174" width="170" height="50" rx="8" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="395.0" y="195" font-size="12" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">sql:update</text>
+  <text x="395.0" y="212" font-size="11" fill="#6a6e73" text-anchor="middle">Bob gets 500</text>
+  <line x1="480" y1="199" x2="506" y2="199" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="510" y="174" width="170" height="50" rx="8" fill="#fdf0ed" stroke="#c9190b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="595.0" y="195" font-size="12" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">sql:update</text>
+  <text x="595.0" y="212" font-size="11" fill="#6a6e73" text-anchor="middle">fails: Ann has only 100</text>
+  <line x1="680" y1="199" x2="706" y2="199" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="710" y="174" width="174" height="50" rx="8" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="797.0" y="195" font-size="12" font-weight="600" fill="#151515" text-anchor="middle" font-family="'Red Hat Mono', Menlo, monospace">rollback</text>
+  <text x="797.0" y="212" font-size="11" fill="#6a6e73" text-anchor="middle">Bob does not get 500</text>
+  <line x1="16" y1="145" x2="884" y2="145" stroke="#d2d2d2"/>
+</svg>

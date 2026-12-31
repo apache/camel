@@ -1710,19 +1710,19 @@
   "transactionalClient": [
     {
       "source": "transactional-client.adoc",
-      "yaml": "- route:\n    from:\n      uri: jms:cheese\n      steps:\n        - transacted: {}\n        - to:\n            uri: bean:foo\n"
+      "yaml": "- route:\n    from:\n      uri: direct:transfer\n      steps:\n        - transacted: {}\n        - to:\n            uri: \"sql:update account set balance = balance + :#amount where name = :#to\"\n        - to:\n            uri: \"sql:update account set balance = balance - :#amount where name = :#from\"\n"
     },
     {
       "source": "transactional-client.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq:queue:inbox\n      steps:\n        - transacted:\n            ref: txRequired\n        - to:\n            uri: direct:audit\n        - to:\n            uri: direct:order\n        - to:\n            uri: activemq:queue:order\n- route:\n    from:\n      uri: direct:audit\n      steps:\n        - transacted:\n            ref: txRequiresNew\n        - bean:\n            ref: auditLogService\n            method: insertAuditLog\n- route:\n    from:\n      uri: direct:order\n      steps:\n        - transacted:\n            ref: txMandatory\n        - bean:\n            ref: orderService\n            method: insertOrder\n"
+      "yaml": "- onException:\n    exception:\n      - java.lang.Exception\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - setBody:\n          expression:\n            constant:\n              expression: The transfer is not possible\n      - rollback:\n          markRollbackOnly: true\n- route:\n    from:\n      uri: direct:transfer\n      steps:\n        - transacted: {}\n        - to:\n            uri: \"sql:update account set balance = balance + :#amount where name = :#to\"\n        - to:\n            uri: \"sql:update account set balance = balance - :#amount where name = :#from\"\n"
     },
     {
       "source": "transactional-client.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:okay\n      steps:\n        - transacted: {}\n        - setBody:\n            expression:\n              constant:\n                expression: Tiger in Action\n        - bean:\n            ref: bookService\n        - setBody:\n            expression:\n              constant:\n                expression: Elephant in Action\n        - bean:\n            ref: bookService\n- route:\n    from:\n      uri: direct:fail\n      steps:\n        - transacted: {}\n        - setBody:\n            expression:\n              constant:\n                expression: Tiger in Action\n        - bean:\n            ref: bookService\n        - setBody:\n            expression:\n              constant:\n                expression: Donkey in Action\n        - bean:\n            ref: bookService\n"
+      "yaml": "- route:\n    from:\n      uri: jms:queue:orders?transacted=true\n      steps:\n        - transacted: {}\n        - to:\n            uri: \"sql:insert into orders (id, item) values (:#id, :#item)\"\n        - to:\n            uri: bean:check\n"
     },
     {
       "source": "transactional-client.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq:queue:okay\n      steps:\n        - transacted: {}\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:transfer\n      steps:\n        - transacted:\n            ref: tx\n        - to:\n            uri: direct:audit\n        - to:\n            uri: \"sql:update account set balance = balance + :#amount where name = :#to\"\n        - to:\n            uri: \"sql:update account set balance = balance - :#amount where name = :#from\"\n- route:\n    from:\n      uri: direct:audit\n      steps:\n        - transacted:\n            ref: txNew\n        - to:\n            uri: \"sql:insert into audit (name, amount) values (:#from, :#amount)\"\n"
     }
   ],
   "transform": [
