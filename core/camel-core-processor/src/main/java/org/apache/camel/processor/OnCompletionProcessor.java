@@ -422,7 +422,7 @@ public class OnCompletionProcessor extends BaseProcessorSupport
             Message original = ExchangeHelper.getOriginalInMessage(exchange);
             // the exchange remembers the current breadcrumb, which the original message may not have
             ExchangeHelper.rememberBreadcrumbId(answer);
-            answer.setIn(original);
+            answer.setIn(original != null ? original.copy() : null);
         }
 
         // add a header flag to indicate its a on completion exchange

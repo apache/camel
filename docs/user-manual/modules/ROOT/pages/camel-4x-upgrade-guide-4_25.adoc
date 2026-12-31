@@ -811,6 +811,17 @@ without the header that the expression reads) failed with a `NullPointerExceptio
 modes. It now fails with a `RuntimeExchangeException` that says `The correlationExpression was evaluated as null`, as a
 limit expression that gives no value already did. A correlation value of an empty string is still a group of its own.
 
+=== camel-core - useOriginalMessage gives the error handler a copy of the original message
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `useOriginalMessage()`, the error handler (`onException` or a dead letter channel) now receives a copy of the unit
+of work's original IN message instead of the original instance itself. The same applies to
+`onCompletion().useOriginalBody()`. Previously, modifying the body or headers inside those steps mutated the original
+message, so subsequent failing parts of a `split` or `multicast` with `shareUnitOfWork()`, a second `onCompletion()`
+with `useOriginalBody()`, or a later `${originalBody}` saw the modified message. They now see the message as it was
+received.
+
 === camel-health - unhealthyOnRestarting=false and unhealthyOnExhausted=false keep the route and consumer checks UP
 
 [.upgrade-impact-behavior]#Behavior change#
