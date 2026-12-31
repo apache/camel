@@ -252,29 +252,29 @@
   "convertHeaderTo": [
     {
       "source": "convertHeaderTo-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:foo\n      steps:\n        - convertHeaderTo:\n            name: foo\n            type: String\n        - log:\n            message: \"The header content: ${header.foo}\"\n"
+      "yaml": "- route:\n    from:\n      uri: seda:foo\n      steps:\n        - convertHeaderTo:\n            name: amount\n            type: Integer\n        - log:\n            message: \"The amount is ${header.amount}\"\n"
     },
     {
       "source": "convertHeaderTo-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:foo\n      steps:\n        - convertHeaderTo:\n            name: foo\n            toName: bar\n            type: String\n        - log:\n            message: \"The header content: ${header.bar}\"\n"
+      "yaml": "- route:\n    from:\n      uri: seda:foo\n      steps:\n        - convertHeaderTo:\n            name: amount\n            toName: number\n            type: Integer\n        - log:\n            message: \"The amount is ${header.number}\"\n"
     },
     {
       "source": "convertHeaderTo-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:foo\n      steps:\n        - convertHeaderTo:\n            name: ${header.region}\n            type: String\n        - log:\n            message: \"Order from EMEA: ${header.emea}\"\n"
+      "yaml": "- route:\n    from:\n      uri: seda:foo\n      steps:\n        - convertHeaderTo:\n            name: \"${header.region}\"\n            type: String\n        - log:\n            message: \"Order from EMEA: ${header.emea}\"\n"
     }
   ],
   "convertVariableTo": [
     {
       "source": "convertVariableTo-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:foo\n      steps:\n        - convertVariableTo:\n            name: foo\n            type: String\n        - log:\n            message: \"The variable content: ${variable.foo}\"\n"
+      "yaml": "- route:\n    from:\n      uri: seda:foo\n      steps:\n        - convertVariableTo:\n            name: amount\n            type: Integer\n        - log:\n            message: \"The amount is ${variable.amount}\"\n"
     },
     {
       "source": "convertVariableTo-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:foo\n      steps:\n        - convertVariableTo:\n            name: foo\n            toName: bar\n            type: String\n        - log:\n            message: \"The variable content: ${variable.bar}\"\n"
+      "yaml": "- route:\n    from:\n      uri: seda:foo\n      steps:\n        - convertVariableTo:\n            name: amount\n            toName: number\n            type: Integer\n        - log:\n            message: \"The amount is ${variable.number}\"\n"
     },
     {
       "source": "convertVariableTo-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:foo\n      steps:\n        - convertVariableTo:\n            name: ${variable.region}\n            type: String\n        - log:\n            message: \"Order from EMEA: ${variable.emea}\"\n"
+      "yaml": "- route:\n    from:\n      uri: seda:foo\n      steps:\n        - convertVariableTo:\n            name: \"${variable.region}\"\n            type: String\n        - log:\n            message: \"Order from EMEA: ${variable.emea}\"\n"
     }
   ],
   "correlationIdentifier": [
@@ -1008,11 +1008,11 @@
   "removeHeaders": [
     {
       "source": "removeHeaders-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:b\n      steps:\n        - removeHeaders:\n            pattern: \"*\"\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: platform-http:\/orders\n      steps:\n        - removeHeaders:\n            pattern: \"CamelHttp*\"\n        - to:\n            uri: http:stock.acme.com\/count\n"
     },
     {
       "source": "removeHeaders-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:b\n      steps:\n        - removeHeaders:\n            pattern: \"Camel*\"\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: seda:b\n      steps:\n        - removeHeaders:\n            pattern: \"*\"\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "removeHeaders-eip.adoc",
@@ -1422,7 +1422,7 @@
   "script": [
     {
       "source": "script-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - script:\n            expression:\n              groovy:\n                expression: >\n                 some groovy code goes here\n                 that can be in multiple\n                 lines and have a lot of code\n        - to:\n            uri: bean:myServiceBean?method=processLine\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - script:\n            expression:\n              groovy:\n                expression: |\n                  def total = body.lines.sum { it.price * it.quantity }\n                  headers.total = total\n        - to:\n            uri: direct:next\n"
     },
     {
       "source": "script-eip.adoc",
@@ -1430,7 +1430,7 @@
     },
     {
       "source": "script-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - script:\n            expression:\n              groovy:\n                expression: resource:classpath:com\/foo\/myscript.groovy\n        - to:\n            uri: bean:myServiceBean?method=processLine\n"
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - script:\n            expression:\n              groovy:\n                expression: resource:classpath:scripts\/total.groovy\n        - to:\n            uri: direct:next\n"
     }
   ],
   "selectiveConsumer": [
@@ -1458,11 +1458,11 @@
   "setHeader": [
     {
       "source": "setHeader-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - setHeader:\n            name: myHeader\n            expression:\n              constant:\n                expression: test\n        - to:\n            uri: direct:b\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - setHeader:\n            name: randomNumber\n            expression:\n              simple:\n                expression: \"${random(1,100)}\"\n        - to:\n            uri: direct:b\n"
     },
     {
       "source": "setHeader-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - setHeader:\n            name: randomNumber\n            expression:\n              simple:\n                expression: \"${random(1,100)}\"\n        - to:\n            uri: direct:b\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - setHeader:\n            name: myHeader\n            expression:\n              constant:\n                expression: test\n        - to:\n            uri: direct:b\n"
     },
     {
       "source": "setHeader-eip.adoc",
@@ -1472,11 +1472,7 @@
   "setHeaders": [
     {
       "source": "setHeaders-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - setHeaders:\n            headers:\n              - name: myHeader\n                expression:\n                  constant:\n                    expression: test\n              - name: otherHeader\n                expression:\n                  constant:\n                    expression: other\n        - to:\n            uri: direct:b\n"
-    },
-    {
-      "source": "setHeaders-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - setHeaders:\n            headers:\n              - name: randomNumber\n                expression:\n                  simple:\n                    expression: \"${random(1,100)}\"\n              - name: body\n                expression:\n                  simple:\n                    expression: \"${body}\"\n        - to:\n            uri: direct:b\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - setHeaders:\n            headers:\n              - name: randomNumber\n                expression:\n                  simple:\n                    expression: \"${random(1,100)}\"\n              - name: source\n                expression:\n                  constant:\n                    expression: web\n        - to:\n            uri: direct:b\n"
     },
     {
       "source": "setHeaders-eip.adoc",
@@ -1888,11 +1884,15 @@
   "validate": [
     {
       "source": "validate-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - validate:\n            expression:\n              simple:\n                expression: \"${body} regex '^\\\\w{10}\\\\,\\\\d{2}\\\\,\\\\w{24}$'\"\n        - to:\n            uri: bean:myServiceBean\n            parameters:\n              method: processLine\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - validate:\n            expression:\n              simple:\n                expression: \"${header.amount} > 0\"\n        - to:\n            uri: direct:next\n"
     },
     {
       "source": "validate-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - validate:\n            expression:\n              simple:\n                expression: \"${header.bar} > 100\"\n        - to:\n            uri: bean:myServiceBean?method=processLine\n"
+      "yaml": "- route:\n    from:\n      uri: direct:line\n      steps:\n        - validate:\n            expression:\n              simple:\n                expression: \"${body} regex '[A-Z]{3}-[0-9]{4}'\"\n        - to:\n            uri: direct:next\n"
+    },
+    {
+      "source": "validate-eip.adoc",
+      "yaml": "- onException:\n    exception:\n      - org.apache.camel.support.processor.PredicateValidationException\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - setHeader:\n          name: CamelHttpResponseCode\n          expression:\n            constant:\n              expression: \"400\"\n      - setBody:\n          expression:\n            constant:\n              expression: The amount must be greater than 0\n- route:\n    from:\n      uri: platform-http:\/order\n      steps:\n        - validate:\n            expression:\n              simple:\n                expression: \"${header.amount} > 0\"\n        - to:\n            uri: direct:next\n"
     }
   ],
   "validators": [

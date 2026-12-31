@@ -6,30 +6,85 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The Remove Headers EIP allows you to remove one or more headers from the xref:messaging-concepts.adoc#_message[Message],
-based on pattern syntax.
+Removes all headers whose names match a pattern. For one header, use xref:removeHeader-eip.adoc[Remove Header].
 
-[summary="The table of EIP options",summary-hash=a2c40cd3]
-== Options
+[[_remove_all_camel_headers]]
+[[_leaking_camel_headers_when_sending_to_an_endpoint]]
+[summary="A web service that calls another one must remove CamelHttp* first, or the call goes to the path of its own request; error Invalid url, bridgeEndpoint; Java, XML and YAML",summary-hash=c105160e]
+== Example
 
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
+This is the most common use. A web service calls another web service. The message still has the headers of the first request, such as
+`CamelHttpPath` and `CamelHttpQuery`, and the HTTP component would use them for the second one. So remove them:
 
-[summary="Pattern matching order: exact name, then wildcard, then regular expression",summary-hash=aec75c6f]
-== Remove Headers by pattern
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("platform-http:/orders")
+    .removeHeaders("CamelHttp*")
+    .to("http:stock.acme.com/count");
+----
 
-The Remove Headers EIP supports pattern
-matching by the following rules in the given order:
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="platform-http:/orders"/>
+  <removeHeaders pattern="CamelHttp*"/>
+  <to uri="http:stock.acme.com/count"/>
+</route>
+----
 
-* match by exact name
-* match by wildcard
-* match by regular expression
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: platform-http:/orders
+      steps:
+        - removeHeaders:
+            pattern: "CamelHttp*"
+        - to:
+            uri: http:stock.acme.com/count
+----
+====
 
-[summary="removeHeaders with the * pattern removes every header, in Java, XML and YAML",summary-hash=8a713dec]
-== Remove all headers
+Without this step, Camel would call the other service with the path and the method of the first request. When the URL is not valid then, the call fails with
+_Invalid url ... If you are forwarding/bridging http endpoints, then enable the bridgeEndpoint option_.
 
-To remove all headers you can use `*` as the pattern:
+The headers of the client, such as `Accept` or `Authorization`, are still in the message, and are sent to the other service. Remove them too when it must not
+get them.
+
+[[_remove_headers_by_pattern]]
+[summary="A name, a name that ends with *, or a regular expression; upper and lower case do not matter",summary-hash=19317290]
+== The Pattern
+
+[cols="1,3",options="header"]
+|===
+| Pattern | What it removes
+
+| `myHeader`
+| This header
+
+| `Camel*`
+| All headers that start with `Camel`
+
+| `foo\|bar.*`
+| What the regular expression matches, here `foo` and all headers that start with `bar`
+
+| `*`
+| All headers
+|===
+
+Upper and lower case do not matter.
+
+[[_remove_all_headers]]
+[summary="removeHeaders with * removes every header; Java, XML and YAML",summary-hash=34edd034]
+== Remove All Headers
 
 [tabs]
 ====
@@ -38,8 +93,8 @@ Java::
 [source,java]
 ----
 from("seda:b")
-  .removeHeaders("*")
-  .to("mock:result");
+    .removeHeaders("*")
+    .to("mock:result");
 ----
 
 XML::
@@ -68,56 +123,11 @@ YAML::
 ----
 ====
 
-[summary="removeHeaders with Camel* removes the headers whose names start with Camel, in Java, XML and YAML",summary-hash=f760eee1]
-== Remove all Camel headers
+[[_keeping_some_headers]]
+[summary="excludePattern keeps headers; use a regular expression with a pipe for several, not a comma; Camel.* in a regular expression; Java, XML and YAML",summary-hash=6fe83a67]
+== Keep Some Headers
 
-To remove all headers that start with `Camel` then use `Camel*` as shown:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("seda:b")
-  .removeHeaders("Camel*")
-  .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="seda:b"/>
-  <removeHeaders pattern="Camel*"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: seda:b
-      steps:
-        - removeHeaders:
-            pattern: "Camel*"
-        - to:
-            uri: mock:result
-----
-====
-
-[summary="excludePattern keeps matching headers; one pattern, use regex with a pipe, not a comma; Camel.* vs Camel* in regex",summary-hash=f036aab4]
-== Keeping some headers
-
-The `excludePattern` option keeps the headers it matches, with the same rules as `pattern`.
-It is a single pattern: to keep several headers, use a regular expression with `|` (a comma does not separate patterns).
-In Java, you can also give several exclude patterns as arguments.
-
-The following removes all headers, except `header1`, `header3` and the headers that start with `Camel`:
+`excludePattern` says which headers stay. This removes all headers, except `header1`, `header3` and the ones that start with `Camel`:
 
 [tabs]
 ====
@@ -126,8 +136,8 @@ Java::
 [source,java]
 ----
 from("seda:b")
-  .removeHeaders("*", "header1", "header3", "Camel*")
-  .to("mock:result");
+    .removeHeaders("*", "header1", "header3", "Camel*")
+    .to("mock:result");
 ----
 
 XML::
@@ -157,30 +167,21 @@ YAML::
 ----
 ====
 
-NOTE: Inside a regular expression, `Camel*` means `Came` followed by any number of `l`: use `Camel.*` to match the headers
-that start with `Camel`.
+NOTE: `excludePattern` is one pattern. A comma does not work: for several names, write a regular expression with `|`. In a regular expression, write `+Camel.*+`, and not
+`+Camel*+`. In Java, you can give several patterns instead.
 
-[summary="Unwanted headers sent by e.g. Mail; DefaultHeaderFilterStrategy drops Camel headers in most components, else removeHeaders Camel*",summary-hash=581074aa]
-== Leaking Camel headers when sending to an endpoint
+[summary="Most components do not send headers that start with Camel; all others are sent, such as to a mail",summary-hash=d48e8eab]
+== Which Headers Are Sent
 
-When I send a message to a Camel endpoint such as the
-xref:components::mail-component.adoc[Mail] component, then the mail include some message
-headers I do not want. How can I avoid this?
+Most components do not send the headers that start with `Camel` to other systems. All others are sent when the system has headers too, such as HTTP, JMS, Kafka or a
+xref:ROOT:mail-component.adoc[mail]. When a mail or a request has headers that you do not want, remove them before the `to`.
 
-This is a gotcha more people encounter. However, it's very easy to solve.
-To remove all headers (see above) use a `*` expression:
+Related: xref:removeHeader-eip.adoc[Remove Header], xref:removeHeaders-eip.adoc[Remove Headers], xref:removeProperty-eip.adoc[Remove Property],
+xref:removeProperties-eip.adoc[Remove Properties] and xref:removeVariable-eip.adoc[Remove Variable].
 
-Most components will automatically remove all Camel specific headers (the header key starts with `Camel`) using
-the `DefaultHeaderFilterStrategy` which automatic removes these headers. However if you use a component that does
-not do this, such as a custom component, or a Camel component which has not been improved to do that, then you can
-remove all these Camel specific headers using `Camel*` with the `removeHeaders` EIP as shown previously on this page.
+[summary="The table of EIP options",summary-hash=a2c40cd3]
+== Options
 
-[summary="Remove Header, Remove Headers, Remove Property and Remove Properties EIPs for single or multiple headers and exchange properties",summary-hash=aa82f232]
-== See Also
-
-Camel provides the following EIPs for removing headers or exchange properties:
-
-- xref:removeHeader-eip.adoc[Remove Header]: To remove a single header
-- xref:removeHeaders-eip.adoc[Remove Headers]: To remove one or more message headers
-- xref:removeProperty-eip.adoc[Remove Property]: To remove a single exchange property
-- xref:removeProperties-eip.adoc[Remove Properties]: To remove one or more exchange properties
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
