@@ -542,11 +542,19 @@
   "idempotentConsumer": [
     {
       "source": "idempotentConsumer-eip.adoc",
-      "yaml": "- beans:\n    - name: myRepo\n      type: org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - idempotentConsumer:\n            expression:\n              header:\n                expression: messageId\n            idempotentRepository: myRepo\n            steps:\n              - to:\n                  uri: mock:result\n"
+      "yaml": "- beans:\n    - name: myRepo\n      type: org.apache.camel.support.KeyValueIdempotentRepository\n\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - idempotentConsumer:\n            expression:\n              header:\n                expression: messageId\n            idempotentRepository: myRepo\n            steps:\n              - to:\n                  uri: mock:result\n        - log:\n            message: \"Done: ${header.messageId}\"\n"
     },
     {
       "source": "idempotentConsumer-eip.adoc",
-      "yaml": "- beans:\n    - name: myRepo\n      type: org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - idempotentConsumer:\n            expression:\n              header:\n                expression: messageId\n            idempotentRepository: myRepo\n            skipDuplicate: false\n            steps:\n              - choice:\n                  when:\n                    - expression:\n                        simple:\n                          expression: \"${exchangeProperty.CamelDuplicateMessage} == true\"\n                      steps:\n                        - log:\n                            message: \"Message ${header.messageId} is a duplicate\"\n                  otherwise:\n                    steps:\n                      - to:\n                          uri: mock:result\n"
+      "yaml": "- beans:\n    - name: idCache\n      type: org.apache.camel.component.caffeine.processor.CaffeineKeyValueRepository\n      properties:\n        maximumSize: 100000\n    - name: myRepo\n      type: org.apache.camel.support.KeyValueIdempotentRepository\n      properties:\n        repository: \"#bean:idCache\"\n\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - idempotentConsumer:\n            expression:\n              header:\n                expression: messageId\n            idempotentRepository: myRepo\n            steps:\n              - to:\n                  uri: mock:result\n"
+    },
+    {
+      "source": "idempotentConsumer-eip.adoc",
+      "yaml": "- beans:\n    - name: myRepo\n      type: org.apache.camel.support.processor.idempotent.FileIdempotentRepository\n      properties:\n        fileName: data\/ids.dat\n\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - idempotentConsumer:\n            expression:\n              header:\n                expression: messageId\n            idempotentRepository: myRepo\n            steps:\n              - to:\n                  uri: mock:result\n"
+    },
+    {
+      "source": "idempotentConsumer-eip.adoc",
+      "yaml": "- beans:\n    - name: myRepo\n      type: org.apache.camel.support.KeyValueIdempotentRepository\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - idempotentConsumer:\n            expression:\n              header:\n                expression: messageId\n            idempotentRepository: myRepo\n            skipDuplicate: false\n            steps:\n              - choice:\n                  when:\n                    - expression:\n                        simple:\n                          expression: \"${exchangeProperty.CamelDuplicateMessage} == true\"\n                      steps:\n                        - log:\n                            message: \"Message ${header.messageId} is a duplicate\"\n                  otherwise:\n                    steps:\n                      - to:\n                          uri: mock:result\n"
     }
   ],
   "intercept": [
@@ -832,23 +840,31 @@
   "multicast": [
     {
       "source": "multicast-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - multicast:\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - multicast:\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "multicast-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - multicast:\n            parallelProcessing: true\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - multicast:\n            steps:\n              - pipeline:\n                  steps:\n                    - setHeader:\n                        name: priority\n                        expression:\n                          constant:\n                            expression: high\n                    - to:\n                        uri: direct:b\n              - to:\n                  uri: direct:c\n"
     },
     {
       "source": "multicast-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - multicast:\n            parallelProcessing: true\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - multicast:\n            parallelProcessing: true\n            timeout: 2000\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "multicast-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - multicast:\n            aggregationStrategy: \"#class:com.foo.MyAggregationStrategy\"\n            timeout: \"5000\"\n            parallelProcessing: true\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - multicast:\n            aggregationStrategy: \"#class:com.acme.CollectReplies\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
+    },
+    {
+      "source": "multicast-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - multicast:\n            aggregationStrategy: \"#class:org.apache.camel.processor.aggregate.UseOriginalAggregationStrategy\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "multicast-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - multicast:\n            stopOnException: true\n            steps:\n              - to:\n                  uri: direct:foo\n              - to:\n                  uri: direct:bar\n              - to:\n                  uri: direct:baz\n        - to:\n            uri: mock:result\n- route:\n    from:\n      uri: direct:foo\n      steps:\n        - to:\n            uri: mock:foo\n- route:\n    from:\n      uri: direct:bar\n      steps:\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:bar\n- route:\n    from:\n      uri: direct:baz\n      steps:\n        - to:\n            uri: mock:baz\n"
+    },
+    {
+      "source": "multicast-eip.adoc",
+      "yaml": "- beans:\n    - name: copyMap\n      type: com.acme.CopyMap\n\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - multicast:\n            onPrepare: \"#copyMap\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n"
     }
   ],
   "normalizer": [
