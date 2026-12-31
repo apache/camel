@@ -36,7 +36,7 @@ public class StartImport implements Processor {
 | Quarkus | `@Inject CamelContext context`
 |===
 
-[summary="Set camel.main properties, or write a class that implements CamelConfiguration or CamelContextCustomizer",summary-hash=a23205ea]
+[summary="Set camel.main properties, or write a class that implements CamelConfiguration or CamelContextCustomizer",summary-hash=1928ffc7]
 == How to Configure It
 
 Most settings are properties, such as `camel.main.name = orders` in `application.properties`. They work with Camel Main, the Camel CLI and Spring Boot, see xref:components:others:main.adoc[the options]. For the rest, write a class:
@@ -59,7 +59,7 @@ public class MyConfiguration implements CamelConfiguration {
 | Camel CLI | It is one of the files of `camel run`
 | Camel Main | It is in the package of your main class, or you give it to `main.configure().addConfiguration(...)`
 | Spring Boot | Use a bean of the type `CamelContextConfiguration` instead
-| Quarkus | See the https://camel.apache.org/camel-quarkus/latest/user-guide/index.html[user guide of Camel Quarkus]
+| Quarkus | See the documentation of link:/camel-quarkus/latest/[Camel Quarkus]
 |===
 
 [summary="Table: methods to send messages, start routes, look up beans, convert types, resolve properties and get endpoints",summary-hash=0d258920]

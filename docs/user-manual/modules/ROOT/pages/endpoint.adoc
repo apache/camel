@@ -48,14 +48,14 @@ YAML::
 ----
 ====
 
-[summary="#bean:id notation (short form #id) to look up a registry bean in a URI option, e.g. sorter=#bean:mySpecialFileSorter, in Java, XML, YAML",summary-hash=37f5b231]
+[summary="#bean:id notation (short form #id) to look up a registry bean in a URI option, e.g. sorter=#bean:mySpecialFileSorter, in Java, XML, YAML",summary-hash=1a99b40e]
 === Referring beans from endpoints
 
 When configuring endpoints using the URI syntax you can refer to beans
-in the xref:registry.adoc[Registry] using the `#bean:id` notation.
+in the xref:registry.adoc[Registry] using the `+#bean:id+` notation.
 
-NOTE: The short form `#id` also works, but `#bean:id` is preferred, as Camel has other functions that start
-with `#`.
+NOTE: The short form `+#id+` also works, but `+#bean:id+` is preferred, as Camel has other functions that start
+with `+#+`.
 
 If the URI parameter value starts with `#bean:` then Camel will lookup in
 the xref:registry.adoc[Registry] for a bean of the given type by id. For instance:

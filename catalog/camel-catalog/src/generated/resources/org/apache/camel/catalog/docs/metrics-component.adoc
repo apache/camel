@@ -937,7 +937,7 @@ YAML::
 ----
 ====
 
-[summary="Route policy per route with Dropwizard stats, Java and XML setup; options useJmx, jmxDomain, metricsRegistry, namePattern; MetricsRegistryService",summary-hash=f1e16e92]
+[summary="Route policy per route with Dropwizard stats, Java and XML setup; options useJmx, jmxDomain, metricsRegistry, namePattern; MetricsRegistryService",summary-hash=2be4c543]
 === MetricsRoutePolicyFactory
 
 This factory allows adding a `RoutePolicy` for each
@@ -998,11 +998,11 @@ reporter or when dumping the statistics as json.
 |durationUnit |TimeUnit.MILLISECONDS |The unit to use for duration in
 the metrics reporter or when dumping the statistics as json.
 
-|namePattern |`##name##.##routeId##.##type##` |The name
+|namePattern |`+##name##.##routeId##.##type##+` |The name
 pattern to use. Use dot as separators, but you can change that. The
-values `##name##`, `##routeId##`, and `##type##` will be replaced with actual
-value. Where `###name###` is the name of the CamelContext. `###routeId###`
-is the name of the route. And `###type###` is the value of responses.
+values `+##name##+`, `+##routeId##+`, and `+##type##+` will be replaced with actual
+value. Where `+###name###+` is the name of the CamelContext. `+###routeId###+`
+is the name of the route. And `+###type###+` is the value of responses.
 |=======================================================================
 
 
@@ -1021,7 +1021,7 @@ if (registryService != null) {
 }
 ----
 
-[summary="Message history timers per node, Java and XML setup; options useJmx, metricsRegistry, namePattern; dumpStatisticsAsJson and JMX MBean",summary-hash=da4d4e68]
+[summary="Message history timers per node, Java and XML setup; options useJmx, metricsRegistry, namePattern; dumpStatisticsAsJson and JMX MBean",summary-hash=f99bf018]
 === MetricsMessageHistoryFactory
 
 This factory allows using metrics to
@@ -1076,12 +1076,12 @@ reporter or when dumping the statistics as json.
 |durationUnit |TimeUnit.MILLISECONDS |The unit to use for duration in
 the metrics reporter or when dumping the statistics as json.
 
-|namePattern |`##name##.##routeId##.###id###.##type##` |The name pattern
+|namePattern |`+##name##.##routeId##.###id###.##type##+` |The name pattern
 to use. Use dot as separators, but you can change that. The values
-`##name##`, `##routeId##`, `##type##`, and `###id###` will be replaced with
-actual value. Where `###name###` is the name of the CamelContext.
-`###routeId###` is the name of the route. The `###id###` pattern represents
-the node id. And `###type###` is the value of history.
+`+##name##+`, `+##routeId##+`, `+##type##+`, and `+###id###+` will be replaced with
+actual value. Where `+###name###+` is the name of the CamelContext.
+`+###routeId###+` is the name of the route. The `+###id###+` pattern represents
+the node id. And `+###type###+` is the value of history.
 |=======================================================================
 
 At runtime the metrics can be accessed from Java API or JMX, which allows

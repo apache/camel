@@ -146,7 +146,7 @@ bean tag, then that class will be skipped. You can include those beans
 using `<routeBuilder ref="theBeanId"/>` or the `<contextScan>` feature.
 ====
 
-[summary="packageScan with package, includes and excludes Ant-style patterns on class names; excludes first; ?, * and ** matching examples",summary-hash=beafddf9]
+[summary="packageScan with package, includes and excludes Ant-style patterns on class names; excludes first; ?, * and ** matching examples",summary-hash=f089102b]
 === Using <packageScan>
 
 The component allows selective inclusion and
@@ -195,10 +195,10 @@ Under the covers, this is using _ant path_ styles, which matches as follows
 
 For example:
 
-`**.*Excluded*` would match `org.simple.Excluded`,
+`+**.*Excluded*+` would match `org.simple.Excluded`,
 `org.apache.camel.SomeExcludedRoute` or `org.example.RouteWhichIsExcluded`
 
-`**.??cluded*` would match `org.simple.IncludedRoute`, `org.simple.Excluded`
+`+**.??cluded*+` would match `org.simple.IncludedRoute`, `org.simple.Excluded`
 but not match `org.simple.PrecludedRoute`
 
 [summary="contextScan picks up RouteBuilder beans from the Spring ApplicationContext, such as @Component classes found by component-scan",summary-hash=32a8bda6]

@@ -234,7 +234,7 @@ A failover URI connects to one broker at a time. To use several active brokers a
 component for each broker, and spread the messages over them with the xref:eips:loadBalance-eip.adoc[Load Balancer]
 EIP.
 
-[summary="Body type to JMS message to AMQP section (amqp-value, data); jmsMessageType=Bytes; headers as application properties, _DOT_ and _HYPHEN_",summary-hash=47e536cc]
+[summary="Body type to JMS message to AMQP section (amqp-value, data); jmsMessageType=Bytes; headers as application properties, _DOT_ and _HYPHEN_",summary-hash=0ca3b7c3]
 == Exchanging messages with AMQP 1.0 clients that are not JMS
 
 The AMQP component sends and receives JMS messages with the Qpid JMS client, which maps each JMS message type to
@@ -261,7 +261,7 @@ sending a `BytesMessage` (an AMQP `data` section, such as a `byte[]` body or wit
 ignored for other JMS message types because AMQP 1.0 recommends setting `content-type` only on `data` sections.
 
 The message headers become JMS properties, which Qpid JMS sends as AMQP application properties. The default
-`jmsKeyFormatStrategy` writes `.` and `-` in a header name as `_DOT_` and `_HYPHEN_`, so a client that is not JMS
+`jmsKeyFormatStrategy` writes `.` and `-` in a header name as `+_DOT_+` and `+_HYPHEN_+`, so a client that is not JMS
 sees those names.
 
 [summary="topic:// prefix added by the created connection factory; useTopicPrefix=false; set topicPrefix on your own JmsConnectionFactory (XML bean)",summary-hash=a570b7b0]

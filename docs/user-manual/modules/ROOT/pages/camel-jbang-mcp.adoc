@@ -481,7 +481,7 @@ again. The other tools that change something do not set it: `camel_runtime_send`
 
 |===
 
-[summary="Tools shared with camel tui --mcp: directory and MCP roots, paths kept inside it; table of catalog, validate, file, run, test, log and eval tools",summary-hash=903fb8fd]
+[summary="Tools shared with camel tui --mcp: directory and MCP roots, paths kept inside it; table of catalog, validate, file, run, test, log and eval tools",summary-hash=74942ab3]
 === Authoring (shared with the Camel TUI)
 
 The tools an agent needs to build and edit an integration are defined once, in the Camel CLI, and exposed
@@ -760,8 +760,8 @@ passed as the file name, is answered with the argument the source goes in.
   A path that finds nothing in a JSON body (an error, null or an empty list) gets a note in terms of that body: the
   fields of the object where the path stopped, where else in the body a field of that name is
   (`a field customer is at $.order.customer`), a field written another way (`did you mean $.orderId?`), and for a
-  field read of an array, the path that reads it of each element (`$.items[*].sku`, `.items[].sku`,
-  `body.items*.sku`, or a split for simple). That is for `jsonpath` and `jq`, a simple expression that is one path of
+  field read of an array, the path that reads it of each element (`+$.items[*].sku+`, `.items[].sku`,
+  `+body.items*.sku+`, or a split for simple). That is for `jsonpath` and `jq`, a simple expression that is one path of
   the body (`${body.order.id}`, `${body[order][id]}`) and a Groovy path of the body (`body.order.id`), which read the
   body parsed from its JSON text.
   An `xpath` that finds nothing in an XML body (empty text, no nodes, or an unbound prefix) gets the same kind of note:
@@ -769,7 +769,7 @@ passed as the file name, is answered with the argument the source goes in.
   elements are in a namespace, which a name without a prefix does not match, the note gives the XPath with prefixes
   and the `options` that bind them (`/o:order/o:id` with `{"namespace": {"o": "urn:acme:order"}}`), which is the
   `namespace` option of the xpath in a route (`namespace: [{key: o, value: urn:acme:order}]`), or the form that needs
-  no namespaces (`/*[local-name()='order']/*[local-name()='id']`). A prefix bound to another namespace is named.
+  no namespaces (`+/*[local-name()='order']/*[local-name()='id']+`). A prefix bound to another namespace is named.
   Two general checks add a short note to an error, and to a result that gives nothing (null, empty, or the text of
   a calculation that was not done). The body: whether it is JSON, XML, CSV, YAML, or a List or Map as Groovy or
   Java prints it (`[[id:1, amount:100]]`), and what the language reads, with one hint for each: CSV and XML text

@@ -224,11 +224,11 @@ The endpoint does not close a client it did not create, so the application close
 This example needs only `camel-mongodb` and the MongoDB driver. The `mongo:mongo-client` XML element of older
 examples comes from Spring Data MongoDB, and needs `spring-data-mongodb` on the classpath.
 
-[summary="spring-boot-starter-mongodb creates the mongo MongoClient from spring.mongodb.uri, autowired on the component; Spring Boot 4 property rename",summary-hash=53b2a8be]
+[summary="spring-boot-starter-mongodb creates the mongo MongoClient from spring.mongodb.uri, autowired on the component; Spring Boot 4 property rename",summary-hash=2c0b84b2]
 === Spring Boot
 
 With Spring Boot, add `spring-boot-starter-mongodb` next to `camel-mongodb-starter`. Spring Boot then creates one
-`MongoClient` bean, named `mongo`, from the `spring.mongodb.*` properties, unless the application defines its own
+`MongoClient` bean, named `mongo`, from the `+spring.mongodb.*+` properties, unless the application defines its own
 `MongoClient` bean. As it is the only `MongoClient` in the registry, Camel autowires it on the component, and every
 endpoint that does not set its own client (`mongoConnection`, `hosts` or `connectionUriString`) uses it:
 
@@ -243,7 +243,7 @@ from("direct:findById")
     .to("mongodb:mongo?database=flights&collection=tickets&operation=findById");
 ----
 
-Spring Boot 4 renamed the `spring.data.mongodb.*` properties of earlier versions to `spring.mongodb.*`. With more than
+Spring Boot 4 renamed the `+spring.data.mongodb.*+` properties of earlier versions to `+spring.mongodb.*+`. With more than
 one `MongoClient` bean nothing is autowired: name the bean in the endpoint path instead.
 
 [summary="Producer operations by group: query, create/update, delete, bulk write, other operations and dynamic operations",summary-hash=e3b0c442]

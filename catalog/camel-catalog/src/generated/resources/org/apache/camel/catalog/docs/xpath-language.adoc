@@ -827,7 +827,7 @@ In the XML example below, the namespace is declared with `xmlns:foo="http://exam
 
 This namespace uses `foo` as prefix, so the `<xpath>` expression uses `foo:` to use this namespace.
 
-[summary="Unprefixed names match no default namespace; bind a prefix to its URI, or use local-name() or the Saxon *: wildcard",summary-hash=ca89d3cf]
+[summary="Unprefixed names match no default namespace; bind a prefix to its URI, or use local-name() or the Saxon *: wildcard",summary-hash=c2aab810]
 === Default namespaces
 
 A default namespace is declared without a prefix, as in `<order xmlns="http://acme.com/order">`.
@@ -894,8 +894,8 @@ YAML::
 
 Other ways to match elements in a default namespace:
 
-* Match on the local name only, ignoring the namespace: `/*[local-name()='order']/*[local-name()='item']`.
-* With `saxon=true` (XPath 2.0 and later), use the namespace wildcard: `/*:order/*:item`.
+* Match on the local name only, ignoring the namespace: `+/*[local-name()='order']/*[local-name()='item']+`.
+* With `saxon=true` (XPath 2.0 and later), use the namespace wildcard: `+/*:order/*:item+`.
 See <<_using_saxon,Using Saxon>>.
 
 [summary="@XPath on a bean method parameter to bind a value extracted from the message; SOAP and XML namespaces available",summary-hash=2a93bfff]

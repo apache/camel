@@ -1211,7 +1211,7 @@ and edit the files before you commit them.
 
 A chaos experiment sends such a folder with `--body=file:<folder>` (see xref:next@components:others:chaos.adoc[Chaos]).
 
-[summary="camel trace --save --with-reply records answers; camel cmd replay sends the messages again and compares: --ignore JSON paths, stubs or --allow-remote, exit codes",summary-hash=e53417e6]
+[summary="camel trace --save --with-reply records answers; camel cmd replay sends the messages again and compares: --ignore JSON paths, stubs or --allow-remote, exit codes",summary-hash=4b4ae667]
 === Replaying recorded messages and comparing the answers
 
 Record what a route answers today, change the route, and check that it still answers the same, and still sends the same
@@ -1253,8 +1253,8 @@ xref:camel-jbang-tui-observe.adoc#_recording_messages[Inspect tab] records the m
 
 * JSON is compared by its structure, so the order of the keys and the whitespace do not matter. Any other body is
 compared as text.
-* `--ignore` leaves out what is different each time, such as a time or a generated id. `/lines/*/id` is a value in JSON,
-where a `*` stands for any key or index. `header:orderTime` is a header.
+* `--ignore` leaves out what is different each time, such as a time or a generated id. `+/lines/*/id+` is a value in JSON,
+where a `+*+` stands for any key or index. `header:orderTime` is a header.
 * What the route sends to external systems is compared as well (see <<Comparing what a route sends>>).
 * Of the headers of an answer, only `Content-Type` and the HTTP status code (`CamelHttpResponseCode`) are compared, when they were
 recorded.
