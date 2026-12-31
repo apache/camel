@@ -140,7 +140,7 @@ integration it started.
 * `c` clears the runs that have ended
 * `Tab` moves between the table and the detail, which `PgUp`/`PgDn` scroll
 
-[summary="Replay tab: F2 Replay Messages form (folder, route, delay, ignore), report per message, calls as steps, recorded and now; r again, i ignore, e change",summary-hash=dd7b33af]
+[summary="Replay tab: F2 Replay Messages form (folder, route, delay, ignore), report per message, calls as steps, recorded and now; r, i, e keys; AI panel tools",summary-hash=b7d54d3d]
 == Replay
 
 The Replay tab (under More > Project) sends recorded messages to a route again, and shows what the route does
@@ -169,6 +169,16 @@ image::jbang/camel-tui-replay.png["The Replay tab after a change of the route: o
 * `e` opens the form again with the values of the replay, to change them
 * `s` stops a replay that runs, after the message it is at
 * `Tab` moves between the messages and the detail, where `Up`/`Down` select a value
+
+The AI panel (`F8`) can do this too. For example, ask it to _record 5 messages of the orders route_, or to _replay
+recordings/orders after each change until all messages are the same_. It uses the tools `tui_record_messages`,
+`tui_replay_messages` and `tui_trace_control`, which an MCP client of the TUI has as well:
+
+* A recording asks you first, as the files have real data.
+* A recording that waits for messages shows at the bottom of the Inspect tab, where `r` ends it.
+* A replay fills in the report on the Replay tab, as if you had started it: `s` stops it, and `r` replays again.
+* One recording and one replay run at a time, whether you or the AI started them.
+* The AI cannot replay to a system that is not stubbed.
 
 [summary="Transform tab: Before, Script, After panes; steps in simple, jsonpath, jq, xpath, groovy or a data format; F7 diff, Shift+F8, Ctrl+S writes the steps",summary-hash=390c58c2]
 == Transform

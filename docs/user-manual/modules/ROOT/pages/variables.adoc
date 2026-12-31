@@ -292,10 +292,9 @@ A value of only digits becomes an `int` or a `long`, `true` and `false` become a
 | The value converted to this type
 |===
 
-[[_using_variables_with_eips]]
 [[_important_concept_when_using_variables_and_eips]]
 [summary="variableReceive puts the reply of a call in a variable and leaves the message as it is; variableSend sends a variable as the body",summary-hash=54d16465]
-== Keep the Message When You Call Something
+== [[_using_variables_with_eips]]Keep the Message When You Call Something
 
 When a route calls something, the reply normally replaces the body. With `variableReceive`, the reply goes to a variable, and the message
 stays as it is. In Java, use `toV`:

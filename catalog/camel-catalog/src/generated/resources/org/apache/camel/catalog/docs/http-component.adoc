@@ -486,34 +486,26 @@ The option, `throwExceptionOnFailure`, can be set to `false` to prevent
 the `HttpOperationFailedException` from being thrown for failed response
 codes. This allows you to get any response from the remote server.
 
-[summary="Retry-After makes HttpClient wait and retry, appearing to hang; automaticRetriesDisabled=true to fail at once",summary-hash=ab282a2a]
-=== Handling HTTP 429 Too Many Requests
+[[_handling_http_429_too_many_requests]]
+[summary="HttpClient sends a request again once after 429 or 503, also a POST, after one second or the time of Retry-After; automaticRetriesDisabled=true",summary-hash=72206276]
+=== Requests that are sent again on 429 and 503
 
-When a server responds with HTTP 429 (Too Many Requests) and includes a
-`Retry-After` header, the underlying Apache HttpClient 5 will automatically
-wait for the specified duration before retrying the request. If the server
-returns a long retry delay (for example, `Retry-After: 3600` for one hour),
-the HTTP component will appear to hang for that duration.
+When a server answers with 429 (Too Many Requests) or 503 (Service Unavailable), the Apache HttpClient that Camel uses sends the request
+again, once. The route only sees the second answer.
 
-To avoid this, you can disable automatic retries on the component:
+* This is done for every method, also for a `POST`. If the server had already done the work before it answered with 503, the work is done twice.
+* The second request is sent after one second. If the answer has the header `Retry-After`, it is sent after that time. With `Retry-After: 3600`,
+the route seems to hang for one hour.
 
-._Java-only: programmatic `HttpComponent` configuration_
-[source,java]
+To get the first answer, and leave the retry to the xref:manual::error-handler.adoc[error handler] of the route, set `automaticRetriesDisabled`
+to `true`. This is an option of the component, not of the endpoint:
+
+[source,properties]
 ----
-HttpComponent httpComponent = context.getComponent("https", HttpComponent.class);
-httpComponent.setAutomaticRetriesDisabled(true);
-----
-
-Or as a URI option on the endpoint:
-
-[source,text]
-----
-https://myhost/mypath?automaticRetriesDisabled=true
+camel.component.https.automatic-retries-disabled = true
 ----
 
-With automatic retries disabled, a 429 response is treated as an error and
-a `HttpOperationFailedException` is thrown immediately (unless
-`throwExceptionOnFailure=false`).
+The answers 429 and 503 then fail at once with an `HttpOperationFailedException`, unless `throwExceptionOnFailure=false` is set.
 
 [summary="What HttpOperationFailedException holds: status code, status line, redirect location and response body",summary-hash=a3ee90f4]
 === Exceptions

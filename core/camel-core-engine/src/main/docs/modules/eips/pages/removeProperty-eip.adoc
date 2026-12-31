@@ -6,19 +6,10 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The Remove Property EIP allows you to remove a single property from the `Exchange`.
+Removes one exchange property. To remove all that match a pattern, use xref:removeProperties-eip.adoc[Remove Properties].
 
-[summary="The table of options of the Remove Property EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="removeProperty removing the exchange property myProperty, in Java, XML and YAML",summary-hash=35988455]
+[summary="removeProperty removing the exchange property myProperty, in Java, XML and YAML",summary-hash=0b9d2771]
 == Example
-
-We want to remove an exchange property with key "myProperty" from the exchange:
 
 [tabs]
 ====
@@ -27,8 +18,8 @@ Java::
 [source,java]
 ----
 from("seda:b")
-  .removeProperty("myProperty")
-  .to("mock:result");
+    .removeProperty("myProperty")
+    .to("mock:result");
 ----
 
 XML::
@@ -57,12 +48,14 @@ YAML::
 ----
 ====
 
-[summary="Related EIPs: Remove Header, Remove Headers, Remove Property and Remove Properties, for single or several headers and properties",summary-hash=aa82f232]
-== See Also
+When there is no such property, nothing happens.
 
-Camel provides the following EIPs for removing headers or exchange properties:
+Related: xref:removeHeader-eip.adoc[Remove Header], xref:removeHeaders-eip.adoc[Remove Headers], xref:removeProperty-eip.adoc[Remove Property],
+xref:removeProperties-eip.adoc[Remove Properties] and xref:removeVariable-eip.adoc[Remove Variable].
 
-- xref:removeHeader-eip.adoc[Remove Header]: To remove a single header
-- xref:removeHeaders-eip.adoc[Remove Headers]: To remove one or more message headers
-- xref:removeProperty-eip.adoc[Remove Property]: To remove a single exchange property
-- xref:removeProperties-eip.adoc[Remove Properties]: To remove one or more exchange properties
+[summary="The table of options of the Remove Property EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

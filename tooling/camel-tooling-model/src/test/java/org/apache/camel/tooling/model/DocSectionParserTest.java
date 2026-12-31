@@ -79,6 +79,15 @@ class DocSectionParserTest {
     }
 
     @Test
+    void theTitleHasNoAnchors() {
+        List<Section> sections = DocSectionParser.parse(String.join("\n",
+                "= Page", "", "[[_new_id]]", "== [[_old_id]][[_older_id]]Example", "", "Text.", "",
+                "=== Authenticating [[Auth]]", "", "More."));
+        assertThat(sections).extracting(Section::title).containsExactly("Example", "Authenticating");
+        assertThat(sections.get(1).parent()).isEqualTo("Example");
+    }
+
+    @Test
     void aSummaryIsStaleWhenTheOwnTextChanged() {
         Section ssl = DocSectionParser.parse(PAGE).get(1);
         // written with another hash

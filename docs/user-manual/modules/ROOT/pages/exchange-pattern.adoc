@@ -1,53 +1,94 @@
 = Exchange Pattern
+:description: InOnly sends a message without waiting for an answer, and InOut waits for one: who sets the pattern of a message, which components look at it, and how to change it for one step.
+:tabs-sync-option:
 
-There are two _Message Exchange Patterns_ (MEP) you can use in
-messaging.
+The _exchange pattern_ says if someone waits for an answer:
 
-From the xref:components:eips:enterprise-integration-patterns.adoc[Enterprise
-Integration Patterns] they are:
+[cols="1,2,2",options="header"]
+|===
+| Pattern | What it means | Such as
 
-* xref:next@components:eips:requestReply-eip.adoc#_event_message[Event Message] (or one-way)
-* xref:components:eips:requestReply-eip.adoc[Request Reply]
+| `InOnly`
+| Send the message and go on. Nobody waits.
+| An event, a file, a message on a queue
 
-In Camel, we have an
-`org.apache.camel.ExchangePattern`
-enumeration which can be configured on the *exchangePattern* property on
-the Message Exchange indicating if a message
-exchange is a one way xref:next@components:eips:requestReply-eip.adoc#_event_message[Event Message] (*InOnly*) or
-a xref:components:eips:requestReply-eip.adoc[Request Reply] message exchange (*InOut*).
+| `InOut`
+| Send the message and wait for the answer.
+| An HTTP call, a question to a service over a queue
+|===
 
-[summary="InOnly vs InOut is a contract with the producer endpoint, not EIPs; fixed for HTTP and Kafka; JMS, SEDA, AMQP use it; requestTimeout",summary-hash=38d3fea7]
-== How Exchange Pattern Works
+This matters when a route gets its message from a caller that waits, and only wants to put it on a queue. This web service accepts an order and answers at once:
 
-The exchange pattern is a contract between the route and the *component endpoint*.
-It tells the component whether the caller expects a reply (`InOut`) or not (`InOnly`).
-
-The exchange pattern does *not* affect how EIPs and processors work within the route.
-Processors such as `setBody`, `transform`, `process`, and `bean` always operate on the
-current message body regardless of the exchange pattern.
-The pattern only matters when the exchange reaches a *producer endpoint* (i.e., a `to` step)
-that acts on it.
-
-Most components have a fixed exchange pattern — for example,
-xref:components::http-component.adoc[HTTP] is always `InOut` (request/reply) and
-xref:components::kafka-component.adoc[Kafka] is always `InOnly` (fire-and-forget).
-For these components the exchange pattern setting has no effect.
-
-The exchange pattern is historically used by a limited set of components that support *both*
-`InOnly` and `InOut`, such as xref:components::jms-component.adoc[JMS],
-xref:components::seda-component.adoc[SEDA], and xref:components::amqp-component.adoc[AMQP].
-These components use the pattern to decide between fire-and-forget and request/reply messaging.
-For example, with JMS `InOnly` sends a message to a queue without waiting for a reply,
-while `InOut` sets up a temporary reply queue (via `JMSReplyTo`) and waits for a response.
-An exchange created by a consumer that answers its caller, such as HTTP, REST or platform-http, or by a
-`request` method of a `ProducerTemplate`, is `InOut`. So a `to("jms:queue:foo")` in its route waits for a reply, up to
-the `requestTimeout` of the endpoint. Use `jms:queue:foo?exchangePattern=InOnly` when no reply is expected.
-
-For example to override the default pattern on a xref:components::jms-component.adoc[JMS]
-endpoint you could use the `exchangePattern` parameter in the Endpoint xref:uris.adoc[URI]
-as shown:
-
-[source,text]
+[tabs]
+====
+Java::
++
+[source,java]
 ----
-jms:myQueue?exchangePattern=InOut
+from("platform-http:/orders")
+    .to(ExchangePattern.InOnly, "jms:queue:orders")
+    .setBody(constant("Thank you"));
 ----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="platform-http:/orders"/>
+    <to uri="jms:queue:orders" pattern="InOnly"/>
+    <setBody>
+        <constant>Thank you</constant>
+    </setBody>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: platform-http:/orders
+      steps:
+        - to:
+            uri: jms:queue:orders
+            pattern: InOnly
+        - setBody:
+            expression:
+              constant:
+                expression: Thank you
+----
+====
+IMPORTANT: Without `InOnly`, the JMS endpoint waits for an answer on a reply queue, as the HTTP client does wait for one. When nobody answers, the call fails after 20 seconds
+with an `ExchangeTimedOutException`.
+
+[[_how_exchange_pattern_works]]
+[summary="The start of the route sets the pattern; only the endpoints of a to look at it, such as jms and seda; http always waits, kafka never",summary-hash=ce95c4d6]
+== Where the pattern comes from, and who looks at it
+
+The start of the route sets the pattern: `InOut` for `platform-http` and others that answer their caller, and `InOnly` for a file, a timer or Kafka. It goes with the message through
+the whole route, also into other routes. `+${exchange.pattern}+` shows it in a xref:components:eips:log-eip.adoc[log].
+
+Only the endpoints that a route sends to look at it, and only the ones that can do both, such as JMS and SEDA. HTTP always waits for the answer, and Kafka never does. Steps such as
+`setBody`, `bean` or a xref:processor.adoc[processor] change the message in the same way with both patterns.
+
+The page xref:components:eips:requestReply-eip.adoc[Request Reply and Event Message] has the tables: which pattern each kind of consumer sets, what each component does with it, and
+how long it waits.
+
+[summary="pattern on to, exchangePattern on the endpoint, setExchangePattern for the rest of the route",summary-hash=8f34b249]
+== Change the pattern
+
+[cols="2,3",options="header"]
+|===
+| For | Use
+
+| One step
+| `.to(ExchangePattern.InOnly, "jms:queue:orders")`, or `pattern` in XML and YAML. The steps after it have the pattern from before.
+
+| One endpoint
+| The option `exchangePattern`: `jms:queue:orders?exchangePattern=InOnly`
+
+| The rest of the route
+| xref:next@components:eips:requestReply-eip.adoc#_using_setexchangepattern_eip[`setExchangePattern`]
+|===

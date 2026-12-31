@@ -59,6 +59,13 @@ its answer, as steps:
 Then each value that is not the same, with the recorded value and the
 one of now.
 
+## With the AI
+
+The AI panel (F8) can record messages and replay them too, such as "replay
+recordings/orders after each change until all messages are the same". A
+recording asks first. The report of its replay is on this screen, and one
+replay runs at a time.
+
 ## Keys
 
 - **↑↓** — select a message, or in the detail a value

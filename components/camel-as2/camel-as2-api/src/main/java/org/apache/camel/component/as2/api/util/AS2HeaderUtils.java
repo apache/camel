@@ -67,8 +67,11 @@ public final class AS2HeaderUtils {
                 sb.append('=').append(importance);
             }
             if (values != null) {
+                boolean first = true;
                 for (String value : values) {
-                    sb.append(',').append(value);
+                    // without an importance the first value follows the '=': attribute=value, ...
+                    sb.append(first && importance == null ? '=' : ',').append(value);
+                    first = false;
                 }
             }
             return sb.toString();
@@ -124,24 +127,28 @@ public final class AS2HeaderUtils {
             return new Parameter(name, null, null);
         }
 
-        final String importance = TOKEN_PARSER.parseValue(buffer, cursor, VALUE_DELIMS);
-        if (!cursor.atEnd()) {
-            cursor.updatePos(cursor.getPos() + 1);
+        // RFC 4130 section 7.3: attribute=importance, value, ... where the importance is required or
+        // optional. A sender that leaves the importance out sends attribute=value, ... instead: the
+        // first token is then a value, not an importance to drop (CAMEL-28970).
+        final String first = TOKEN_PARSER.parseValue(buffer, cursor, VALUE_DELIMS);
+        String importance = null;
+        List<String> values = new ArrayList<>();
+        if (Importance.get(first) != null) {
+            importance = first;
+        } else if (!first.isEmpty()) {
+            values.add(first);
         }
 
-        List<String> values = new ArrayList<>();
         while (!cursor.atEnd()) {
-            String value = TOKEN_PARSER.parseValue(buffer, cursor, VALUE_DELIMS);
-            values.add(value);
-            if (cursor.atEnd()) {
-                break;
-            }
             final int delimiter = buffer.charAt(cursor.getPos());
-            if (!cursor.atEnd()) {
-                cursor.updatePos(cursor.getPos() + 1);
-            }
+            cursor.updatePos(cursor.getPos() + 1);
             if (delimiter == ELEM_DELIMITER) {
+                // the next parameter starts here; it is not values of this one
                 break;
+            }
+            String value = TOKEN_PARSER.parseValue(buffer, cursor, VALUE_DELIMS);
+            if (!value.isEmpty()) {
+                values.add(value);
             }
         }
 

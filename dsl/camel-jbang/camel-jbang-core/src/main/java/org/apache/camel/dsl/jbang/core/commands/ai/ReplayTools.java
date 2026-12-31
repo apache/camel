@@ -126,7 +126,6 @@ final class ReplayTools {
         String route = required(args, "routeId");
         int count = atMost("count", args, DEFAULT_COUNT, MessageRecording.MAX_COUNT);
         int seconds = atMost("seconds", args, 0, MAX_SECONDS);
-        String mask = args.get("mask");
         CamelProcess process = process(ctx);
         List<String> routes = routes(process);
         if (!routes.isEmpty() && !routes.contains(route)) {
@@ -139,13 +138,19 @@ final class ReplayTools {
             folder = MessageRecording.newFolder(directory, route);
         }
         Path path = folder(directory, folder);
+        MessageRecording.Options options
+                = new MessageRecording.Options(route, path, count, true, isMasked(args.get("mask")));
         MessageRecording recording;
+        boolean stopped;
         try {
-            recording = new MessageRecording(
-                    process.pid(),
-                    new MessageRecording.Options(
-                            route, path, count, true, mask == null || !"false".equalsIgnoreCase(mask.strip())));
-            record(recording, process, seconds);
+            recording = new MessageRecording(process.pid(), options);
+            MessageToolsListener.Recording listener
+                    = ctx.messageToolsListener().recording(process.pid(), options, folder);
+            try {
+                stopped = !record(recording, process, seconds, listener);
+            } finally {
+                listener.ended(recording.withReply());
+            }
         } catch (IOException e) {
             throw new ToolExecutionException("Cannot record to " + path + ": " + e.getMessage());
         } catch (InterruptedException e) {
@@ -157,7 +162,10 @@ final class ReplayTools {
         // tracing may have been turned on right before
         boolean tracing = ProcessFinder.find(String.valueOf(process.pid())).stream().anyMatch(MessageRecording::isTracing);
         if (recording.saved() == 0) {
-            throw new ToolExecutionException(nothingRecorded(route, seconds, tracing, recording.refusedText()));
+            throw new ToolExecutionException(
+                    stopped
+                            ? "The user stopped the recording, before a message came to route " + route
+                            : nothingRecorded(route, seconds, tracing, recording.refusedText()));
         }
         JsonObject answer = new JsonObject();
         answer.put("routeId", route);
@@ -168,6 +176,9 @@ final class ReplayTools {
         putReasons(answer, "withoutAnswer", recording.noReply());
         putReasons(answer, "notSaved", recording.refused());
         putReasons(answer, "notReplayed", recording.notInFull());
+        if (stopped) {
+            answer.put("stopped", "The user stopped the recording");
+        }
         if (seconds == 0 && tracing) {
             answer.put("tracing", "on: turn it off with trace_control (action disable) when you are done");
         }
@@ -179,8 +190,16 @@ final class ReplayTools {
         return answer.toJson();
     }
 
-    private static void record(MessageRecording recording, CamelProcess process, int seconds)
+    /** Whether the values of sensitive headers are hidden: unless the mask argument is false. */
+    static boolean isMasked(String mask) {
+        return mask == null || !"false".equalsIgnoreCase(mask.strip());
+    }
+
+    /** Records the messages, and answers whether it was not stopped. */
+    private static boolean record(
+            MessageRecording recording, CamelProcess process, int seconds, MessageToolsListener.Recording listener)
             throws IOException, InterruptedException {
+        boolean goOn = true;
         BooleanSupplier running = () -> ProcessHandle.of(process.pid()).map(ProcessHandle::isAlive).orElse(false);
         boolean turnOn = seconds > 0 && !MessageRecording.isTracing(process);
         if (turnOn) {
@@ -190,18 +209,23 @@ final class ReplayTools {
         }
         try {
             long start = System.nanoTime();
-            while (seconds > 0 && !recording.read() && running.getAsBoolean()
-                    && System.nanoTime() - start < seconds * 1_000_000_000L) {
+            while (seconds > 0 && !recording.read()) {
+                goOn = listener.saved(recording.saved());
+                if (!goOn || !running.getAsBoolean() || System.nanoTime() - start >= seconds * 1_000_000_000L) {
+                    break;
+                }
                 Thread.sleep(250);
             }
             // the last messages, or their answers, may not be in the trace file yet
             recording.readLast(running);
             recording.finish();
+            listener.saved(recording.saved());
         } finally {
             if (turnOn && running.getAsBoolean()) {
                 MessageRecording.setTracing(process, false);
             }
         }
+        return goOn;
     }
 
     private static String nothingRecorded(String route, int seconds, boolean tracing, String refused) {
@@ -234,14 +258,23 @@ final class ReplayTools {
         CamelProcess process = process(ctx);
         Path path = folder(directory(ctx, args, process), folder);
         try {
-            MessageReplay replay = new MessageReplay(
-                    new MessageReplay.Options(
-                            route, path, MessageReplay.ignore(args.get("ignore")), false, timeout, args.get("delay")));
-            List<String> names = select(MessageReplay.names(path), args.get("messages"));
-            long start = System.nanoTime();
-            List<Result> results = replay.replay(process, names::contains,
-                    r -> System.nanoTime() - start < MAX_REPLAY * 1_000_000);
-            return answer(replay.route(), folder, results, names.subList(results.size(), names.size())).toJson();
+            MessageReplay.Options options = new MessageReplay.Options(
+                    route, path, MessageReplay.ignore(args.get("ignore")), false, timeout, args.get("delay"));
+            MessageReplay replay = new MessageReplay(options);
+            List<String> all = MessageReplay.names(path);
+            List<String> names = select(all, args.get("messages"));
+            MessageToolsListener.Replaying listener
+                    = ctx.messageToolsListener().replaying(process.pid(), options, names, names.size() == all.size());
+            boolean[] stopped = new boolean[1];
+            List<Result> results = replay(replay, process, names, listener, stopped);
+            List<String> left = names.subList(results.size(), names.size());
+            if (stopped[0] && !left.isEmpty()) {
+                JsonObject answer = answer(replay.route(), folder, results, List.of());
+                answer.put("stopped", "The user stopped the replay before " + ranges(left)
+                                      + ": do not go on unless the user asks for it");
+                return answer.toJson();
+            }
+            return answer(replay.route(), folder, results, left).toJson();
         } catch (IOException e) {
             throw new ToolExecutionException("Cannot replay " + path + ": " + e.getMessage());
         } catch (InterruptedException e) {
@@ -255,6 +288,28 @@ final class ReplayTools {
                                                                           + " call the real systems is for the user to"
                                                                           + " decide, with camel cmd replay"
                                                                           + " --allow-remote"));
+        }
+    }
+
+    /** Replays the messages until the user stops it, or it takes too long. */
+    private static List<Result> replay(
+            MessageReplay replay, CamelProcess process, List<String> names, MessageToolsListener.Replaying listener,
+            boolean[] stopped)
+            throws IOException, InterruptedException {
+        long start = System.nanoTime();
+        String error = "The replay was interrupted";
+        try {
+            List<Result> results = replay.replay(process, names::contains, r -> {
+                stopped[0] = !listener.test(r);
+                return !stopped[0] && System.nanoTime() - start < MAX_REPLAY * 1_000_000;
+            });
+            error = null;
+            return results;
+        } catch (IOException | RuntimeException e) {
+            error = e.getMessage() != null ? e.getMessage() : e.toString();
+            throw e;
+        } finally {
+            listener.ended(error);
         }
     }
 
