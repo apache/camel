@@ -1,51 +1,126 @@
-= Startup Condition
+= Startup Conditions
+:description: Let Camel wait at startup until something is there, such as a file, an environment variable or a database, before it starts the routes.
+:tabs-sync-option:
 
-You can use `StartupCondition` to let Camel perform some checks on startup,
-before continuing. For example to check if a specific ENV exists, or wait
-for a specific file to be created etc.
+A _startup condition_ holds back the start of the routes until something is there: a file that another container writes, an environment variable, or a database that must
+be up first.
 
-Camel provides a few out of the box
+[source,properties]
+----
+camel.startupcondition.enabled = true
+camel.startupcondition.fileExists = /etc/shop/ready
+camel.startupcondition.timeout = 60000
+----
 
-- `EnvStartupCondition` - To check for a specific OS environment exists
-- `FileStartupCondition` - To check for a specific file exists
+Camel looks twice a second if the file is there, and starts when it is:
 
-You can implement custom conditions by implementing `org.apache.camel.spi.StartupCondition`,
-and add these to the `StartupConditionStrategy` or `Registry` such as:
+[source,text]
+----
+Waiting for file: /etc/shop/ready
+Waited 2s for startup conditions to continue...
+----
+
+When it is not there after 60 seconds, the application ends with an error.
+
+TIP: Many routes do not need this. When a broker or a server is down for a while, the xref:route-controller.adoc[supervising route controller] starts the other routes and
+tries again later with the ones that failed.
+
+[summary="camel.startupcondition: enabled, interval, timeout, onTimeout stop, fail or ignore, fileExists, environmentVariableExists, customClassNames",summary-hash=90bf46eb]
+== Options
+
+[cols="4,1,4",options="header"]
+|===
+| Option | Default | Description
+
+| `camel.startupcondition.enabled`
+| `false`
+| Check the conditions. Without this, the other options do nothing.
+
+| `camel.startupcondition.fileExists`
+|
+| Wait for this file.
+
+| `camel.startupcondition.environmentVariableExists`
+|
+| This environment variable must be there, and not be empty.
+
+| `camel.startupcondition.customClassNames`
+|
+| Your own conditions, as class names with a comma between them.
+
+| `camel.startupcondition.interval`
+| `500`
+| How many milliseconds to wait between two checks.
+
+| `camel.startupcondition.timeout`
+| `20000`
+| How many milliseconds to wait for all conditions together.
+
+| `camel.startupcondition.onTimeout`
+| `stop`
+| What to do after that time:
+
+`stop` does not start the routes. With Camel Main, the application ends.
+
+`fail` is the same, and the start of the `CamelContext` throws an exception too.
+
+`ignore` logs a warning, and starts the routes.
+|===
+
+An environment variable does not change while the application runs. So this condition is there to stop with a clear message when it was forgotten.
+
+[summary="Implement StartupCondition with canContinue, getWaitMessage and getFailureMessage, and set customClassNames",summary-hash=784ae26e]
+== Your own condition
+
+This condition waits for a database:
 
 [source,java]
 ----
-StartupConditionStrategy scs = context.getCamelContextExtension().getContextPlugin(StartupConditionStrategy.class);
-scs.addStartupCondition(new MyCondition());
+package com.foo;
+
+public class DatabaseReady implements StartupCondition {
+
+    @Override
+    public String getWaitMessage() {
+        return "Waiting for the database";
+    }
+
+    @Override
+    public String getFailureMessage() {
+        return "The database does not answer";
+    }
+
+    @Override
+    public boolean canContinue(CamelContext context) {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress("db", 5432), 1000);
+            return true;
+        } catch (IOException e) {
+            return false; // try again later
+        }
+    }
+}
 ----
 
-If you use Camel Main, Spring Boot, or Quarkus, you can configure startup conditions with configuration in `application.properties`.
-
-For example to check for a specific OS environment variable exists:
+Set its class name in the configuration:
 
 [source,properties]
 ----
 camel.startupcondition.enabled = true
-camel.startupcondition.environmentVariableExists = FOO_BAR
+camel.startupcondition.customClassNames = com.foo.DatabaseReady
 ----
 
-Or to use a custom condition by its class name:
+When `canContinue` throws an exception, Camel does not try again, and does not start.
 
-[source,properties]
+When you start the `CamelContext` yourself, add the condition in Java:
+
+[source,java]
 ----
-camel.startupcondition.enabled = true
-camel.startupcondition.customClassNames = com.foo.MyStartupCondition
+StartupConditionStrategy strategy = context.getCamelContextExtension()
+    .getContextPlugin(StartupConditionStrategy.class);
+strategy.setEnabled(true);
+strategy.addStartupCondition(new DatabaseReady());
 ----
 
-Camel checks the conditions every `interval` millis (500 by default) for at most `timeout` millis (20000 by default).
-Conditions bound after configuration (for example with `camel.beans` or `@BindToRegistry`) are checked in a second round
-when the `CamelContext` starts, with their own `timeout`, so the total wait can be up to twice the `timeout`.
-What happens when the conditions do not pass in time is set by `onTimeout`: `stop` (the default), `fail` or `ignore`.
-You can also wait for a file to exist:
-
-[source,properties]
-----
-camel.startupcondition.enabled = true
-camel.startupcondition.fileExists = /etc/myapp/ready
-camel.startupcondition.timeout = 60000
-camel.startupcondition.onTimeout = fail
-----
+A condition can also be a bean, such as in `camel.beans`, or a class with `@BindToRegistry`. Camel Main creates these beans later, so Camel checks them in a second
+round, when the `CamelContext` starts. That round has its own `timeout`, so the total wait can be up to twice as long.

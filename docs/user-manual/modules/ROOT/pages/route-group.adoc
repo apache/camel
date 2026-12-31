@@ -1,12 +1,8 @@
-= Route Group
+= Route Groups
+:description: Give routes that belong together a group name, to see their numbers together and to start or stop all of them at once.
+:tabs-sync-option:
 
-A group is an identifier for multiple routes that belong together. For example, an order integration that consists of 2 different routes can be identified by the group name "order". A route group can either be used purely as a label, or to perform tasks or monitor a whole group at once.
-
-[summary="The group option puts two routes in the order group, a third has none; Java, XML and YAML examples",summary-hash=ee0c8b63]
-== Examples
-
-In the route below, we use the `group` option to give the 2 first routes the same group name `order` to identify that these two routes
-are grouped together. The last route has no group assigned.
+When several routes do one job, give them the same _group_. Then you can see them as one, and stop or start them together. Here, two routes handle orders:
 
 [tabs]
 ====
@@ -14,20 +10,13 @@ Java::
 +
 [source,java]
 ----
-from("activemq:queue:order.in")
-    .routeId("validate")
-    .group("order")
+from("jms:queue:orders").routeId("validate").group("order")
     .to("bean:orderService?method=validate")
-    .to("direct:processOrder");
+    .to("direct:process");
 
-from("direct:processOrder")
-    .routeId("process")
-    .group("order")
+from("direct:process").routeId("process").group("order")
     .to("bean:orderService?method=process")
-    .to("activemq:queue:order.out");
-
-from("timer:tick")
-    .to("bean:wakeUp");
+    .to("jms:queue:invoices");
 ----
 
 XML::
@@ -35,20 +24,14 @@ XML::
 [source,xml]
 ----
 <route id="validate" group="order">
-  <from uri="activemq:queue:order.in"/>
-  <to uri="bean:orderService?method=validate"/>
-  <to uri="direct:processOrder"/>
+    <from uri="jms:queue:orders"/>
+    <to uri="bean:orderService?method=validate"/>
+    <to uri="direct:process"/>
 </route>
-
 <route id="process" group="order">
-  <from uri="direct:processOrder"/>
-  <to uri="bean:orderService?method=process"/>
-  <to uri="activemq:queue:order.out"/>
-</route>
-
-<route>
-  <from uri="timer:tick"/>
-  <to uri="bean:wakeUp"/>
+    <from uri="direct:process"/>
+    <to uri="bean:orderService?method=process"/>
+    <to uri="jms:queue:invoices"/>
 </route>
 ----
 
@@ -60,42 +43,57 @@ YAML::
     id: validate
     group: order
     from:
-      uri: activemq:queue:order.in
+      uri: jms:queue:orders
       steps:
         - to:
             uri: bean:orderService
             parameters:
               method: validate
         - to:
-            uri: direct:processOrder
+            uri: direct:process
 - route:
     id: process
     group: order
     from:
-      uri: direct:processOrder
+      uri: direct:process
       steps:
         - to:
             uri: bean:orderService
             parameters:
               method: process
         - to:
-            uri: activemq:queue:order.out
-- route:
-    from:
-      uri: timer:tick
-      steps:
-        - to:
-            uri: bean:wakeUp
+            uri: jms:queue:invoices
 ----
 ====
+A group is only a name. It does not change how the routes work.
 
-[summary="Set group on templatedRoute to group the routes created from myTemplate; Java, XML and YAML examples",summary-hash=bf222b2f]
-== Creating a route from a route template
+[summary="camel get group shows the numbers; camel cmd stop-group and start-group; camel get route --group",summary-hash=8f507151]
+== [[_examples]]With the Camel CLI
 
-When creating new routes from xref:route-template.adoc[] then you can also assign a group name to the created route.
+`camel get group` shows the numbers of the groups, and `camel top group` which ones are busy:
 
-In the example below we are creating 2 new routes from the template `myTemplate` with the given set of parameters,
-and assign `greetings` as the group name to the created routes.
+[source,text]
+----
+ NAME  GROUP  ROUTES  STATUS   AGE  COVER  TOTAL  FAIL  INFLIGHT  MEAN  MAX
+ shop  order       2  Started   6s    2/2     12     0         0     0    6
+----
+
+To stop and start all routes of the group, and to list them:
+
+[source,bash]
+----
+camel cmd stop-group shop --id=order
+camel cmd start-group shop --id=order
+camel get route shop --group=order
+----
+
+*How messages are counted*: a message counts once when it comes into the group. Above, each order goes through both routes, and `TOTAL` is the number of orders and not
+twice of it. When a route outside of the group calls two of its routes, one after the other, these are two.
+
+[summary="group on templatedRoute, in Java, XML and YAML",summary-hash=efb30a86]
+== [[_creating_a_route_from_a_route_template]]Routes from a template
+
+The routes of a xref:route-template.adoc[route template] can have a group too:
 
 [tabs]
 ====
@@ -103,32 +101,20 @@ Java::
 +
 [source,java]
 ----
-templatedRoute("myTemplate")
-        .group("greetings")
-        .parameter("name", "one")
-        .parameter("greeting", "Hello");
-templatedRoute("myTemplate")
-        .group("greetings")
-        .parameter("name", "two")
-        .parameter("greeting", "Bonjour")
-        .parameter("myPeriod", "5s");
+templatedRoute("greeting")
+    .group("greetings")
+    .parameter("name", "one")
+    .parameter("text", "Hello");
 ----
 
 XML::
 +
 [source,xml]
 ----
-<templatedRoutes>
-  <templatedRoute routeTemplateRef="myTemplate" group="greetings">
+<templatedRoute routeTemplateRef="greeting" group="greetings">
     <parameter name="name" value="one"/>
-    <parameter name="greeting" value="Hello"/>
-  </templatedRoute>
-  <templatedRoute routeTemplateRef="myTemplate" group="greetings">
-    <parameter name="name" value="two"/>
-    <parameter name="greeting" value="Bonjour"/>
-    <parameter name="myPeriod" value="5s"/>
-  </templatedRoute>
-</templatedRoutes>
+    <parameter name="text" value="Hello"/>
+</templatedRoute>
 ----
 
 YAML::
@@ -136,68 +122,47 @@ YAML::
 [source,yaml]
 ----
 - templatedRoute:
-    routeTemplateRef: "myTemplate"
-    group: "greetings"
+    routeTemplateRef: greeting
+    group: greetings
     parameters:
-      - name: "name"
-        value: "one"
-      - name: "greeting"
-        value: "Hello"
-- templatedRoute:
-    routeTemplateRef: "myTemplate"
-    group: "greetings"
-    parameters:
-      - name: "name"
-        value: "two"
-      - name: "greeting"
-        value: "Bonjour"
-      - name: "myPeriod"
-        value: "5s"
+      - name: name
+        value: one
+      - name: text
+        value: Hello
 ----
 ====
 
-[summary="context.getRoutesByGroup to suspend each route; RouteController startRouteGroup and stopRouteGroup",summary-hash=08d58a6f]
-== Managing route group in Java
+[summary="RouteController.startRouteGroup and stopRouteGroup, and context.getRoutesByGroup",summary-hash=af86b643]
+== [[_managing_route_group_in_java]]In Java
 
-The Java API allows to retrieve all routes for a group and perform various tasks.
-
-Here is an example to suspend all routes:
+The xref:route-controller.adoc[route controller] starts and stops a group:
 
 [source,java]
 ----
-List<Route> routes = context.getRoutesByGroup("order");
+context.getRouteController().stopRouteGroup("order");
+context.getRouteController().startRouteGroup("order");
+----
 
-for (Route route : routes) {
-    System.out.println("Suspending routeId=" + route.getId() + " for group=" + route.getGroup());
+For anything else, get the routes of the group:
+
+[source,java]
+----
+for (Route route : context.getRoutesByGroup("order")) {
     context.getRouteController().suspendRoute(route.getId());
 }
 ----
 
-The `RouteController` can also start and stop all the routes of a group with `startRouteGroup("order")` and
-`stopRouteGroup("order")`.
+[summary="ManagedRouteGroupMBean with ManagedCamelContext.getManagedRouteGroup, needs camel-management",summary-hash=d09fc5d7]
+== [[_monitoring_route_groups]]Numbers in Java and JMX
 
-[summary="ManagedRouteGroupMBean via ManagedCamelContext.getManagedRouteGroup: metrics, start and stop; exchanges counted once per entry into the group",summary-hash=e927bfb6]
-== Monitoring Route Groups
-
-Camel has optional support for xref:jmx.adoc[JMX management]. This includes management of groups.
-
-The following code will get the JMX MBean `ManagedRouteGroupMBean` for the route group with name `order`.
-Using this MBean you can get metrics, and also operations to start and stop all routes in this group.
-
-Each exchange is counted once per entry into the group: calls nested inside another route of the
-same group are not counted again. For example, if route A (group G) calls route B (group G) via
-`direct:`, the group counts it once. However, if an outside route calls A and then B sequentially,
-each call is a separate entry, so the group counts two.
-The per-route statistics are available on each route's `ManagedRouteMBean`.
-
-For example to get the total number of `Exchange`(s) that has failed within this group:
+With xref:jmx.adoc[JMX], each group has an MBean with the numbers, and with operations to start and stop it. In Java:
 
 [source,java]
 ----
-ManagedCamelContext managedContext = context.getCamelContextExtension().getContextPlugin(ManagedCamelContext.class);
-ManagedRouteGroupMBean managedRouteGroup = managedContext.getManagedRouteGroup("order");
+ManagedCamelContext managed = context.getCamelContextExtension()
+    .getContextPlugin(ManagedCamelContext.class);
+ManagedRouteGroupMBean group = managed.getManagedRouteGroup("order");
 
-if (managedRouteGroup != null) {
-    System.out.println("Group order has " + managedRouteGroup.getExchangesFailed() + " failed exchanges");
-}
+LOG.info("{} of {} orders failed",
+    group.getExchangesFailed(), group.getExchangesTotal());
 ----
