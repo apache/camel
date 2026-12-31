@@ -22,6 +22,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Route;
 import org.apache.camel.ServiceStatus;
 import org.apache.camel.health.HealthCheckResultBuilder;
+import org.apache.camel.spi.SupervisingRouteController;
 
 /**
  * {@link org.apache.camel.health.HealthCheck} for a given route.
@@ -54,7 +55,19 @@ public class RouteHealthCheck extends AbstractHealthCheck {
             }
             builder.detail("route.status", status.name());
 
-            if (route.getRouteController() != null || route.isAutoStartup()) {
+            if (isRestartingButNotUnhealthy()) {
+                // the supervising route controller is restarting the route, and unhealthyOnRestarting=false says
+                // that this does not make the application unhealthy (CAMEL-29067)
+                builder.detail("route.restarting", true);
+                builder.up();
+                builder.message(String.format("Route %s is restarting", route.getId()));
+            } else if (isExhaustedButNotUnhealthy()) {
+                // the supervising route controller gave up on the route, and unhealthyOnExhausted=false says that
+                // this does not make the application unhealthy (CAMEL-29067)
+                builder.detail("route.exhausted", true);
+                builder.up();
+                builder.message(String.format("Route %s is exhausted", route.getId()));
+            } else if (route.getRouteController() != null || route.isAutoStartup()) {
                 if (status.isStarted()) {
                     builder.up();
                 } else {
@@ -93,6 +106,41 @@ public class RouteHealthCheck extends AbstractHealthCheck {
      */
     protected void doCallCheck(HealthCheckResultBuilder builder, Map<String, Object> options) {
         // noop
+    }
+
+    /**
+     * Whether this route is not started, the supervising route controller is restarting it and unhealthyOnRestarting is
+     * false, so the restarting route does not make the application unhealthy. The route and the consumer check use the
+     * same condition for a restarting route.
+     */
+    protected boolean isRestartingButNotUnhealthy() {
+        return route.getId() != null
+                && route.getCamelContext().getRouteController() instanceof SupervisingRouteController src
+                && !src.isUnhealthyOnRestarting()
+                && isNotStarted()
+                // not getRestartingRouteState: that also returns the task of an exhausted route, which
+                // unhealthyOnExhausted governs
+                && src.getRestartingRoutes().stream()
+                        .anyMatch(r -> r != null && route.getId().equals(r.getId()));
+    }
+
+    /**
+     * Whether this route is not started, the supervising route controller gave up on it and unhealthyOnExhausted is
+     * false, so the exhausted route does not make the application unhealthy. The route and the consumer check use the
+     * same condition for an exhausted route.
+     */
+    protected boolean isExhaustedButNotUnhealthy() {
+        return route.getId() != null
+                && route.getCamelContext().getRouteController() instanceof SupervisingRouteController src
+                && !src.isUnhealthyOnExhausted()
+                && isNotStarted()
+                && src.getExhaustedRoutes().stream()
+                        .anyMatch(r -> r != null && route.getId().equals(r.getId()));
+    }
+
+    private boolean isNotStarted() {
+        ServiceStatus status = route.getCamelContext().getRouteController().getRouteStatus(route.getId());
+        return status != null && !status.isStarted();
     }
 
 }

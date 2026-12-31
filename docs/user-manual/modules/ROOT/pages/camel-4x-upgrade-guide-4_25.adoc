@@ -765,6 +765,17 @@ The option `camel.main.tracingPattern`, and `setTracingPattern` of the `CamelCon
 were logged. Now only those that match the pattern are logged, as the documentation says. The lines for the start and the end of a
 route are only logged when the pattern matches the id of the route, also when the pattern is set on the `Tracer` or in JMX.
 
+=== camel-health - unhealthyOnRestarting=false and unhealthyOnExhausted=false keep the route and consumer checks UP
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `camel.routecontroller.unhealthyOnRestarting=false`, only the check of the route controller stayed `UP` while
+the supervising route controller was restarting a route. The checks of the route and its consumer still said `DOWN`,
+so readiness was `503`, although the option says that the application is reported as `UP`. Now all three checks stay
+`UP` while the route is restarting. With `camel.routecontroller.unhealthyOnExhausted=false`, the checks of an
+exhausted route and its consumer said `UNKNOWN`, so readiness was still `503`; now all three checks stay `UP` when
+the controller has given up on the route. With the defaults, both `true`, nothing changes.
+
 === camel-main - a class in routesBuilderClasses that cannot be found fails the start
 
 [.upgrade-impact-breaking]#Breaking#

@@ -51,7 +51,11 @@ public class ConsumerHealthCheck extends RouteHealthCheck {
         boolean up = builder.state().compareTo(State.UP) == 0;
         // if a route is configured to not to automatically start, then skip consumer checks
         boolean external = route.getRouteController() == null && !route.isAutoStartup();
-        if (up && !external && consumer instanceof DefaultConsumer defaultConsumer
+        // a route that is restarting with unhealthyOnRestarting=false, or exhausted with
+        // unhealthyOnExhausted=false, is UP, and so is its consumer, which is stopped until the route starts
+        // again (CAMEL-29067)
+        boolean notUnhealthy = isRestartingButNotUnhealthy() || isExhaustedButNotUnhealthy();
+        if (up && !external && !notUnhealthy && consumer instanceof DefaultConsumer defaultConsumer
                 && defaultConsumer.getFatalError() != null) {
             // the consumer stopped after a VirtualMachineError, until the route is restarted (CAMEL-27515)
             builder.detail(ENDPOINT_URI, sanitizedUri);
@@ -60,7 +64,7 @@ public class ConsumerHealthCheck extends RouteHealthCheck {
             builder.down();
             return;
         }
-        if (up && !external && consumer instanceof HealthCheckAware healthCheckAware) {
+        if (up && !external && !notUnhealthy && consumer instanceof HealthCheckAware healthCheckAware) {
             // health check is optional
             HealthCheck hc = healthCheckAware.getHealthCheck();
             if (hc != null) {
