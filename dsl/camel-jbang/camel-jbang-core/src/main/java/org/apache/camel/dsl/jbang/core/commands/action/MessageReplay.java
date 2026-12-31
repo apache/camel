@@ -252,7 +252,7 @@ public final class MessageReplay {
     }
 
     /** The files with the recorded messages, of which at least one has a recorded answer. */
-    private static List<Path> messages(Path folder) throws IOException {
+    static List<Path> messages(Path folder) throws IOException {
         if (!Files.isDirectory(folder)) {
             throw CliException.usage("The folder with the recorded messages does not exist: " + folder);
         }
@@ -271,7 +271,7 @@ public final class MessageReplay {
     }
 
     /** The name of a message: 001 for 001.json. */
-    private static String name(Path message) {
+    static String name(Path message) {
         return FileUtil.stripExt(message.getFileName().toString());
     }
 

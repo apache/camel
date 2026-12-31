@@ -27,6 +27,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -228,8 +229,8 @@ final class HttpRoute {
     TraceRecorder.Reply send(
             HttpClient client, TraceRecorder.Request request, Map<String, String> headers, byte[] body, long timeout)
             throws IOException, InterruptedException {
-        String uri = server + request.path() + (request.query() != null ? "?" + request.query() : "");
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(encode(uri))).timeout(Duration.ofMillis(timeout));
+        HttpRequest.Builder builder
+                = HttpRequest.newBuilder(URI.create(server + address(request))).timeout(Duration.ofMillis(timeout));
         builder.method(request.method(), body.length == 0
                 ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofByteArray(body));
         requestHeaders(request, headers, body).forEach((name, value) -> {
@@ -251,17 +252,29 @@ final class HttpRoute {
 
     /** The headers the client sent: without those the server made of the query, the path and the form. */
     Map<String, String> requestHeaders(TraceRecorder.Request request, Map<String, String> headers, byte[] body) {
-        Set<String> skip = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        skip.addAll(CONNECTION_HEADERS);
-        skip.addAll(parameters(request.query()).keySet());
+        Set<String> inPath = new TreeSet<>();
         for (Service service : services) {
             for (String segment : segments(service.path())) {
                 Matcher m = PARAMETER.matcher(segment);
                 while (m.find()) {
-                    skip.add(m.group(1) != null ? m.group(1) : m.group(2));
+                    inPath.add(m.group(1) != null ? m.group(1) : m.group(2));
                 }
             }
         }
+        return requestHeaders(request, headers, body, inPath);
+    }
+
+    /**
+     * The headers the client sent.
+     *
+     * @param inPath the names of the headers that the server made of the path
+     */
+    static Map<String, String> requestHeaders(
+            TraceRecorder.Request request, Map<String, String> headers, byte[] body, Collection<String> inPath) {
+        Set<String> skip = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        skip.addAll(CONNECTION_HEADERS);
+        skip.addAll(parameters(request.query()).keySet());
+        skip.addAll(inPath);
         Map<String, String> answer = new LinkedHashMap<>();
         if (TraceRecorder.isForm(headers)) {
             skip.addAll(parameters(new String(body, StandardCharsets.UTF_8)).keySet());
@@ -285,7 +298,7 @@ final class HttpRoute {
         return answer;
     }
 
-    private static String decode(String text) {
+    static String decode(String text) {
         try {
             // a + is a space in a query only
             return URLDecoder.decode(text.replace("+", "%2B"), StandardCharsets.UTF_8);
@@ -294,11 +307,14 @@ final class HttpRoute {
         }
     }
 
-    /** Encodes what a client may send, but java.net.URI does not take, such as a | in a query. */
-    private static String encode(String uri) {
-        int path = uri.indexOf('/', uri.indexOf("://") + 3);
-        StringBuilder sb = new StringBuilder(uri.substring(0, path));
-        Matcher m = NOT_URI.matcher(uri.substring(path));
+    /**
+     * The path and the query of a request as the client sent them, with what java.net.URI does not take, such as a |,
+     * encoded.
+     */
+    static String address(TraceRecorder.Request request) {
+        String path = request.path() + (request.query() != null ? "?" + request.query() : "");
+        StringBuilder sb = new StringBuilder();
+        Matcher m = NOT_URI.matcher(path);
         while (m.find()) {
             StringBuilder encoded = new StringBuilder();
             for (byte b : m.group().getBytes(StandardCharsets.UTF_8)) {
