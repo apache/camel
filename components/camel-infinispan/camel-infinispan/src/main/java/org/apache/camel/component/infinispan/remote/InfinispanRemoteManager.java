@@ -250,6 +250,9 @@ public class InfinispanRemoteManager extends ServiceSupport implements Infinispa
     @Override
     public <K, V> BasicCache<K, V> getCache() {
         RemoteCache<K, V> cache = cacheContainer.getCache();
+        if (cache == null) {
+            throw new IllegalStateException("The default cache does not exist on the Infinispan server");
+        }
 
         return configuration.hasFlags()
                 ? cache.withFlags(configuration.getFlags())
@@ -258,11 +261,16 @@ public class InfinispanRemoteManager extends ServiceSupport implements Infinispa
 
     @Override
     public <K, V> BasicCache<K, V> getCache(String cacheName) {
-        RemoteCache<K, V> cache;
         if (ObjectHelper.isEmpty(cacheName) || CACHE_MANAGER_CURRENT.equals(cacheName)) {
-            cache = cacheContainer.getCache();
-        } else {
-            cache = cacheContainer.getCache(cacheName);
+            return getCache();
+        }
+
+        // RemoteCacheManager.getCache gives null for a cache that the server does not have: name it, instead of
+        // failing with a NullPointerException on withFlags, or handing the null to the caller
+        RemoteCache<K, V> cache = cacheContainer.getCache(cacheName);
+        if (cache == null) {
+            throw new IllegalStateException(
+                    "The cache " + cacheName + " does not exist on the Infinispan server");
         }
 
         return configuration.hasFlags()

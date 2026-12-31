@@ -4010,6 +4010,15 @@ with `tlsCertificatePath` or the default trust store of the JVM. An endpoint wit
 use `tlsEnabled` and `tlsCertificatePath`. Without `tlsCertificatePath`, the server certificate is checked with the
 default trust store of the JVM, which the `+javax.net.ssl.*+` system properties configure.
 
+=== camel-infinispan - a cache that the server does not have is named in the error
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When the cache of a remote Infinispan endpoint or repository does not exist on the server, it failed with a
+`NullPointerException` that did not name the cache: a consumer at start, when it resolves the cache to add its listener,
+and a producer or a repository on first use. It still fails at the same point, now with an
+`IllegalStateException` that names the cache, such as `The cache products does not exist on the Infinispan server`.
+
 === camel-infinispan - no longer depends on infinispan-query
 
 [.upgrade-impact-breaking]#Breaking#

@@ -415,7 +415,7 @@ The instance of `myCustomListener` must exist and Camel should be able to look i
 Users are encouraged to extend the `org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener` class and annotate the resulting class with `@ClientListener` which can be found in the package `org.infinispan.client.hotrod.annotation`.
 
 
-[summary="InfinispanRemoteIdempotentRepository with configuration.hosts, secure, username, password, client_intelligence BASIC; cache must exist",summary-hash=b7972ef5]
+[summary="InfinispanRemoteIdempotentRepository with configuration.hosts, secure, username, password, client_intelligence BASIC; cache must exist",summary-hash=e92b896f]
 === Using the Infinispan based idempotent repository
 
 In this section, we will use the Infinispan based idempotent repository.
@@ -527,8 +527,9 @@ The repository takes the connection options of the component, such as `hosts`, `
 servers listed in `hosts`. Set it when the client cannot reach the addresses that the servers announce, such as a
 server in a container or in Kubernetes that the client reaches through a mapped port or a service.
 
-The cache must exist on the server: when it does not, the route starts, but every message fails. Create the cache on
-the server, or let the client create it when it first uses it, with the Hot Rod client property
+The cache must exist on the server: when it does not, a consumer route fails to start, and a producer or a repository
+fails on first use, with an error that names the cache, such as `The cache products does not exist on the Infinispan
+server`. Create the cache on the server, or let the client create it when it first uses it, with the Hot Rod client property
 `cache.<name>.configuration`. A property name that contains dots goes in brackets, so that Camel does not read it as
 nested properties: `"configuration.configurationProperties[cache.idempotent.configuration]": "<distributed-cache/>"`.
 

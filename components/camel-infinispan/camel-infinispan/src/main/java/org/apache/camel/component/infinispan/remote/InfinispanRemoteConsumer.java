@@ -118,11 +118,14 @@ public class InfinispanRemoteConsumer
 
     private class ConsumerHandler extends ServiceSupport {
         private InfinispanEventListener<ClientEvent.Type> listener;
+        // the cache the listener was added to, kept so that doStop removes the listener from it instead of
+        // resolving the cache again: that second lookup fails when the cache no longer exists on the server
+        private RemoteCache<?, ?> cache;
 
         @SuppressWarnings("unchecked")
         @Override
         public void doStart() {
-            final RemoteCache<?, ?> cache = getCache(RemoteCache.class);
+            RemoteCache<?, ?> remoteCache = getCache(RemoteCache.class);
             final InfinispanRemoteConfiguration configuration = getConfiguration();
 
             listener = configuration.getCustomListener();
@@ -138,24 +141,26 @@ public class InfinispanRemoteConsumer
                 listener = new InfinispanRemoteEventListener(events);
             }
 
-            listener.setCacheName(cache.getName());
+            listener.setCacheName(remoteCache.getName());
             listener.setEventProcessor(InfinispanRemoteConsumer.this);
 
-            cache.addClientListener(listener);
+            remoteCache.addClientListener(listener);
+            // only after the listener is on the cache, so that doStop removes it only when it was added
+            cache = remoteCache;
         }
 
-        @SuppressWarnings("unchecked")
         @Override
         public void doStop() {
-            final RemoteCache<Object, Object> cache = getCache(RemoteCache.class);
+            // null when doStart did not add the listener to the cache
             if (cache != null) {
                 try {
                     cache.removeClientListener(listener);
                 } catch (RemoteCacheManagerNotStartedException e) {
                     LOG.debug("Cannot remove the listener because the cache manager is not started: {}", e.getMessage(), e);
+                } finally {
+                    cache = null;
                 }
             }
-
         }
 
     }
