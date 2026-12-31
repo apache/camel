@@ -16,6 +16,7 @@
  */
 package org.apache.camel.main;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -719,6 +720,41 @@ public final class DefaultConfigurationConfigurer {
             customizers.stream()
                     .sorted(Comparator.comparing(CamelContextCustomizer::getOrder))
                     .forEach(c -> c.configure(camelContext));
+        }
+    }
+
+    /**
+     * Adds the route policy factories, event notifiers and strategies that are bound to the registry after
+     * {@link #afterConfigure(CamelContext)}, such as the classes with {@link org.apache.camel.BindToRegistry} and the
+     * <tt>camel.beans</tt> properties. Those that are already in use are not added again.
+     * <p>
+     * Only the beans that are bound to the registry itself are added. The beans of a
+     * {@link org.apache.camel.spi.BeanRepository} (such as from Spring or CDI) are there from the beginning, and may be
+     * a new instance for each lookup.
+     */
+    static void configureBoundStrategies(CamelContext camelContext) {
+        if (camelContext.getRegistry() instanceof MainRegistry registry) {
+            ManagementStrategy ms = camelContext.getManagementStrategy();
+            ExtendedCamelContext ecc = camelContext.getCamelContextExtension();
+            ModelCamelContext mcc = (ModelCamelContext) camelContext;
+            addBoundStrategies(registry, RoutePolicyFactory.class, camelContext.getRoutePolicyFactories(),
+                    camelContext::addRoutePolicyFactory);
+            addBoundStrategies(registry, EventNotifier.class, ms.getEventNotifiers(), ms::addEventNotifier);
+            addBoundStrategies(registry, InterceptStrategy.class, ecc.getInterceptStrategies(), ecc::addInterceptStrategy);
+            addBoundStrategies(registry, LifecycleStrategy.class, camelContext.getLifecycleStrategies(),
+                    camelContext::addLifecycleStrategy);
+            addBoundStrategies(registry, ModelLifecycleStrategy.class, mcc.getModelLifecycleStrategies(),
+                    mcc::addModelLifecycleStrategy);
+        }
+    }
+
+    private static <T> void addBoundStrategies(
+            MainRegistry registry, Class<T> type, Collection<T> existing, Consumer<T> adder) {
+        for (T bean : registry.findBindingsByType(type)) {
+            if (!existing.contains(bean)) {
+                LOG.info("Adding custom {} with implementation: {}", type.getSimpleName(), bean);
+                adder.accept(bean);
+            }
         }
     }
 

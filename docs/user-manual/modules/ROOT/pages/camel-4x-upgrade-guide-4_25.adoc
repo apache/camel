@@ -822,6 +822,19 @@ of the previous one can now keep running, where it could stop before: for exampl
 message every 5 seconds that takes 3.5 seconds. `durationMaxMessages` or `durationMaxSeconds` can stop Camel after a
 number of messages or after a time.
 
+=== camel-main - policies and strategies with @BindToRegistry are in use
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A `RoutePolicyFactory`, `InterceptStrategy`, `LifecycleStrategy`, `ModelLifecycleStrategy` or `EventNotifier` that was
+bound with `@BindToRegistry` or `camel.beans` was in the registry, but Camel Main and `camel run` did not use it, and
+nothing was logged about it (only an `EventNotifier` in a Java file of `camel run` was in use). Now they are all in use, as
+when they are bound with `main.bind` or in the `beans` of a YAML file. If you have such a bean that should not apply to all
+the routes, remove it from the registry. If you also add it in code, such as with `addRoutePolicyFactory`, make sure that it
+is the same instance, or remove one of the two.
+
+A bean with `@BindToRegistry(lazy = true)` is still not used this way.
+
 === camel-main - port options can be set with environment variables
 
 [.upgrade-impact-behavior]#Behavior change#
