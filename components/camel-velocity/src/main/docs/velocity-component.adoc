@@ -90,7 +90,7 @@ VelocityContext velocityContext = new VelocityContext(variableMap);
 exchange.getIn().setHeader("CamelVelocityContext", velocityContext);
 ----
 
-[summary="Pass an EscapeTool in an exchange variable, velocity-tools-generic dependency; esc.xml, html, json, sql, url in the template; Java, XML, YAML",summary-hash=2085bb34]
+[summary="Pass an EscapeTool in an exchange variable, velocity-tools-generic dependency; esc.xml, html, json, sql, url in the template; Java, XML, YAML",summary-hash=dbe94aee]
 === Using Velocity Tools such as EscapeTool
 
 Anything you store in an exchange variable is available to the template via `$variables`.
@@ -127,15 +127,17 @@ XML::
 +
 [source,xml]
 ----
-<bean id="esc" class="org.apache.velocity.tools.generic.EscapeTool"/>
+<camel>
+  <bean name="esc" type="org.apache.velocity.tools.generic.EscapeTool"/>
 
-<route>
-  <from uri="direct:order"/>
-  <setVariable name="esc">
-    <simple>${ref:esc}</simple>
-  </setVariable>
-  <to uri="velocity:com/acme/order.vm"/>
-</route>
+  <route>
+    <from uri="direct:order"/>
+    <setVariable name="esc">
+      <simple>${ref:esc}</simple>
+    </setVariable>
+    <to uri="velocity:com/acme/order.vm"/>
+  </route>
+</camel>
 ----
 
 YAML::

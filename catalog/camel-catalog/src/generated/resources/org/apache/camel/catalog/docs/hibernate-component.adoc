@@ -696,7 +696,7 @@ YAML::
 ----
 ====
 
-[summary="HibernateComponent with an existing sessionFactory in Java, as an XML bean, and a YAML route",summary-hash=6259e763]
+[summary="HibernateComponent with an existing sessionFactory in Java, as an XML bean, and a YAML route",summary-hash=74cb08be]
 === Native Hibernate SessionFactory configuration
 
 [tabs]
@@ -717,8 +717,10 @@ XML::
 +
 [source,xml]
 ----
-<bean id="hibernate" class="org.apache.camel.component.hibernate.HibernateComponent">
-    <property name="sessionFactory" ref="sessionFactory"/>
+<bean name="hibernate" type="org.apache.camel.component.hibernate.HibernateComponent">
+  <properties>
+    <property key="sessionFactory" value="#bean:sessionFactory"/>
+  </properties>
 </bean>
 ----
 
@@ -737,7 +739,7 @@ YAML::
 ----
 ====
 
-[summary="HibernateComponent with dataSource, entityClasses and schemaAction in Java and as an XML bean; YAML route",summary-hash=0ea31f80]
+[summary="HibernateComponent with dataSource, entityClasses and schemaAction in Java; YAML route",summary-hash=771e3198]
 === Bootstrapping a SessionFactory
 
 [tabs]
@@ -753,21 +755,6 @@ component.setEntityClasses(new Class[] {
 });
 component.setSchemaAction("update");
 context.addComponent("hibernate", component);
-----
-
-XML::
-+
-[source,xml]
-----
-<bean id="hibernate" class="org.apache.camel.component.hibernate.HibernateComponent">
-    <property name="dataSource" ref="dataSource"/>
-    <property name="entityClasses">
-        <array>
-            <value>com.example.MyEntity</value>
-        </array>
-    </property>
-    <property name="schemaAction" value="update"/>
-</bean>
 ----
 
 YAML::

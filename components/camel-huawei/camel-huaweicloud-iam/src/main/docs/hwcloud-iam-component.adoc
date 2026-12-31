@@ -184,7 +184,7 @@ The operations set the exchange body to the JSON of their result, as text: the a
 {"domain_id":"1234","name":"user","email":"user@email.com","pwd_status":true}
 ----
 
-[summary="Keep accessKey and secretKey out of the URI in a ServiceKeys bean referenced with serviceKeys=#bean; Java, XML and YAML",summary-hash=3ba5d288]
+[summary="Keep accessKey and secretKey out of the URI in a ServiceKeys bean referenced with serviceKeys=#bean; Java, XML and YAML",summary-hash=b7a0df26]
 === Using ServiceKey Configuration Bean
 
 Access key and secret keys are required to authenticate against cloud IAM service. You can avoid having them being exposed
@@ -195,9 +195,11 @@ Check the following code snippets:
 
 [source,xml]
 ----
-<bean id="myServiceKeyConfig" class="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
-   <property name="accessKey" value="your_access_key" />
-   <property name="secretKey" value="your_secret_key" />
+<bean name="myServiceKeyConfig" type="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
+  <properties>
+    <property key="accessKey" value="your_access_key"/>
+    <property key="secretKey" value="your_secret_key"/>
+  </properties>
 </bean>
 ----
 

@@ -175,7 +175,7 @@ from("direct:triggerRoute")
 .to("hwcloud-smn:publishMessageService?operation=publishAsTemplatedMessage&accessKey=*********&secretKey=********&projectId=9071a38e7f6a4ba7b7bcbeb7d4ea6efc&region=cn-north-4")
 ----
 
-[summary="Keep accessKey and secretKey out of the URI with a ServiceKeys bean in the registry, referenced by the serviceKeys option",summary-hash=cd2ca0a4]
+[summary="Keep accessKey and secretKey out of the URI with a ServiceKeys bean in the registry, referenced by the serviceKeys option",summary-hash=0763bf2f]
 === Using ServiceKey configuration Bean
 
 Access key and secret keys are required to authenticate against cloud smn service. You can avoid having them being exposed
@@ -185,9 +185,11 @@ Check the following code snippets
 
 [source,xml]
 ----
-<bean id="myServiceKeyConfig" class="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
-   <property name="accessKey" value="your_access_key" />
-   <property name="secretKey" value="your_secret_key" />
+<bean name="myServiceKeyConfig" type="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
+  <properties>
+    <property key="accessKey" value="your_access_key"/>
+    <property key="secretKey" value="your_secret_key"/>
+  </properties>
 </bean>
 ----
 ._Java-only: requires Java constants and test configuration properties_

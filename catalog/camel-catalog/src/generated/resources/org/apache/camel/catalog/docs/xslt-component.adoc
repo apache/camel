@@ -336,10 +336,10 @@ stylesheet is compiled (they are part of the route definition) and are not affec
 check.
 ====
 
-[summary="The examples of the page in Spring XML",summary-hash=f963d64e]
-== Spring XML versions
+[summary="A route that transforms the messages between two queues; Java, XML and YAML",summary-hash=81255426]
+== Between two queues
 
-To use the above examples in Spring XML, you would use something like the following code:
+This route transforms the messages of a queue, and sends the result to another queue:
 
 [tabs]
 ====
@@ -356,13 +356,11 @@ XML::
 +
 [source,xml]
 ----
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-  <route>
-    <from uri="activemq:My.Queue"/>
-    <to uri="xslt:org/apache/camel/spring/processor/example.xsl"/>
-    <to uri="activemq:Another.Queue"/>
-  </route>
-</camelContext>
+<route>
+  <from uri="activemq:My.Queue"/>
+  <to uri="xslt:org/apache/camel/spring/processor/example.xsl"/>
+  <to uri="activemq:Another.Queue"/>
+</route>
 ----
 
 YAML::

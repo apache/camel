@@ -334,11 +334,10 @@ when the return type is a `NodeSet`, such as when using with a xref:eips:split-e
 
 Here's an example showing some of these functions in use.
 
-[summary="Filter with a namespace prefix foo declared via Namespaces in Java or on camelContext in Spring XML; Java, XML, YAML",summary-hash=c0bc3c6c]
+[summary="Filter with a namespace prefix foo declared via Namespaces in Java or on the route in XML; Java, XML, YAML",summary-hash=56874895]
 === Functions example
 
-If you prefer to configure your routes in your Spring
-XML file, then you can use XPath expressions as follows
+A route that filters with a namespace:
 
 [tabs]
 ====
@@ -357,23 +356,13 @@ XML::
 +
 [source,xml]
 ----
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xsi:schemaLocation="
-       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
-
-  <camelContext id="camel" xmlns="http://camel.apache.org/schema/spring"
-                xmlns:foo="http://example.com/person">
-    <route>
-      <from uri="activemq:MyQueue"/>
-      <filter>
-        <xpath>/foo:person[@name='James']</xpath>
-        <to uri="mqseries:SomeOtherQueue"/>
-      </filter>
-    </route>
-  </camelContext>
-</beans>
+<route xmlns:foo="http://example.com/person">
+  <from uri="activemq:MyQueue"/>
+  <filter>
+    <xpath>/foo:person[@name='James']</xpath>
+    <to uri="mqseries:SomeOtherQueue"/>
+  </filter>
+</route>
 ----
 
 YAML::
@@ -744,7 +733,7 @@ YAML::
 ----
 ====
 
-[summary="Declare namespace prefixes: Namespaces builder in Java, xmlns on routes or beans in XML, namespace list on the YAML expression",summary-hash=396ae19a]
+[summary="Declare namespace prefixes: Namespaces builder in Java, xmlns on routes or beans in XML, namespace list on the YAML expression",summary-hash=7aaf97cf]
 == Using namespaces
 
 An XPath expression that uses a namespace prefix needs the namespace declared. In Java DSL use
@@ -820,33 +809,20 @@ Namespaces ns = new Namespaces("c", "http://acme.com/cheese")
 ----
 
 When using namespaces in XML DSL, then it is different, as you set up the namespaces
-in the XML root tag (or one of the `camelContext`, `routes`, `route` tags).
+in the XML root tag (`camel` or `routes`), or in the `route` tag.
 
-In the XML example below we use Spring XML where the namespace is declared in the root tag `beans`,
-in the line with `xmlns:foo="http://example.com/person"`:
+In the XML example below, the namespace is declared with `xmlns:foo="http://example.com/person"`:
 
-._XML-only:_
+._XML-only: a namespace_
 [source,xml]
 ----
-<beans xmlns="http://www.springframework.org/schema/beans"
-       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-       xmlns:foo="http://example.com/person"
-       xsi:schemaLocation="
-       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-       http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd
-    ">
-
-  <camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route>
-      <from uri="direct:start"/>
-      <filter>
-        <xpath logNamespaces="true">/foo:person[@name='James']</xpath>
-        <to uri="mock:result"/>
-      </filter>
-    </route>
-  </camelContext>
-
-</beans>
+<route xmlns:foo="http://example.com/person">
+  <from uri="direct:start"/>
+  <filter>
+    <xpath logNamespaces="true">/foo:person[@name='James']</xpath>
+    <to uri="mock:result"/>
+  </filter>
+</route>
 ----
 
 This namespace uses `foo` as prefix, so the `<xpath>` expression uses `foo:` to use this namespace.
@@ -1005,7 +981,7 @@ public void handle(CamelContext context, String xml) {
 }
 ----
 
-[summary="saxon=true with camel-saxon for XPath 2.0+, camel.language.xpath.saxon property, factoryRef to an XPathFactory bean, objectModel",summary-hash=766d2a07]
+[summary="saxon=true with camel-saxon for XPath 2.0+, camel.language.xpath.saxon property, factoryRef to an XPathFactory bean, objectModel",summary-hash=42e66247]
 == Using Saxon
 
 To use https://www.saxonica.com/[Saxon] as the XPath engine, for example for XPath 2.0 and later functions such as
@@ -1075,7 +1051,7 @@ where the bean is declared as:
 
 [source,xml]
 ----
-<bean id="saxonFactory" class="net.sf.saxon.xpath.XPathFactoryImpl"/>
+<bean name="saxonFactory" type="net.sf.saxon.xpath.XPathFactoryImpl"/>
 ----
 
 Or set the Saxon object model with `objectModel`:

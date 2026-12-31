@@ -250,10 +250,10 @@ allows them: a comma-separated protocol list (such as `file` or `http,https`), o
 affected by this restriction.
 ====
 
-[summary="The xslt-saxon route from a JMS queue to another queue, inside a Spring camelContext, also in Java and YAML",summary-hash=ef26e7c0]
-=== Spring XML versions
+[summary="The xslt-saxon route from a JMS queue to another queue, inside a Spring camelContext, also in Java and YAML",summary-hash=1fbfb285]
+=== Between two queues
 
-To use the above examples in Spring XML, you would use something like the following code:
+This route transforms the messages of a queue, and sends the result to another queue:
 
 [tabs]
 ====
@@ -270,13 +270,11 @@ XML::
 +
 [source,xml]
 ----
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-  <route>
-    <from uri="activemq:My.Queue"/>
-    <to uri="xslt-saxon:org/apache/camel/spring/processor/example.xsl"/>
-    <to uri="activemq:Another.Queue"/>
-  </route>
-</camelContext>
+<route>
+  <from uri="activemq:My.Queue"/>
+  <to uri="xslt-saxon:org/apache/camel/spring/processor/example.xsl"/>
+  <to uri="activemq:Another.Queue"/>
+</route>
 ----
 
 YAML::
@@ -330,7 +328,7 @@ Camel will use the prefix from the endpoint configuration as the default prefix.
 
 You can explicitly specify `file:` or `classpath:` loading. The two loading types can be mixed in an XSLT script, if necessary.
 
-[summary="saxonExtensionFunctions=#function1,#function2 referring to registry beans, in Java and Spring XML",summary-hash=2ef69d11]
+[summary="saxonExtensionFunctions=#function1,#function2 referring to registry beans, in Java and XML",summary-hash=d3d1b358]
 === Using Saxon extension functions
 
 Since Saxon 9.2, writing extension functions has been supplemented by a
@@ -349,20 +347,20 @@ from("direct:start")
 ----
 
 
-With Spring XML:
+In XML:
 
-._XML-only: registering Saxon extension functions as Spring beans_
+._XML-only: registering Saxon extension functions as beans_
 [source,xml]
 ----
-<bean id="function1" class="org.apache.camel.component.xslt.extensions.MyExtensionFunction1"/>
-<bean id="function2" class="org.apache.camel.component.xslt.extensions.MyExtensionFunction2"/>
+<camel>
+  <bean name="function1" type="org.apache.camel.component.xslt.extensions.MyExtensionFunction1"/>
+  <bean name="function2" type="org.apache.camel.component.xslt.extensions.MyExtensionFunction2"/>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
   <route>
     <from uri="direct:extensions"/>
     <to uri="xslt-saxon:org/apache/camel/component/xslt/extensions/extensions.xslt?saxonExtensionFunctions=#function1,#function2"/>
   </route>
-</camelContext>
+</camel>
 ----
 
 [summary="secureProcessing=true disables xsl:result-document, Java calls, system-property and environment-variable; saxonConfigurationProperties to allow them",summary-hash=643dd8fc]

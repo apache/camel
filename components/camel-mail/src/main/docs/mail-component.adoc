@@ -115,7 +115,7 @@ necessary Java Mail API configuration options, or you may provide a
 configured SSLContextParameters through the component or endpoint
 configuration.
 
-[summary="The sslContextParameters option, set in Java or Spring XML on the endpoint or the component",summary-hash=f7506c0f]
+[summary="The sslContextParameters option, set in Java or XML on the endpoint or the component",summary-hash=ef93b86d]
 ==== Using the JSSE Configuration Utility
 
 The mail component supports SSL/TLS configuration
@@ -146,18 +146,19 @@ from(...)
 ----
 
 [[Mail-SpringDSLbasedconfigurationofendpoint]]
-Spring DSL based configuration of endpoint
+XML DSL based configuration of endpoint
 
 [source,xml]
 ----
-...
-<camel:sslContextParameters id="sslContextParameters">
-  <camel:trustManagers>
-    <camel:keyStore resource="/users/home/server/truststore.jks" password="keystorePassword"/>
-  </camel:trustManagers>
-</camel:sslContextParameters>...
-...
-<to uri="smtps://smtp.google.com?username=user@gmail.com&amp;password=password&amp;sslContextParameters=#sslContextParameters"/>...
+<camel>
+  <sslContextParameters id="sslContextParameters"
+                        trustStore="/users/home/server/truststore.jks" trustStorePassword="keystorePassword"/>
+
+  <route>
+    <from uri="direct:mail"/>
+    <to uri="smtps://smtp.google.com?username=user@gmail.com&amp;password=password&amp;sslContextParameters=#sslContextParameters"/>
+  </route>
+</camel>
 ----
 
 [summary="A server certificate not issued by a well-known CA: import it into the trust store of the JVM",summary-hash=4f9466b9]
@@ -844,7 +845,7 @@ the Splitter as shown below
 Each split message has the content of one attachment as its body: a byte array, or a String for a text
 attachment, with the name of the attachment in the `CamelSplitAttachmentId` header.
 
-[summary="The searchTerm options and SimpleSearchTerm filter the mails to consume: subject, body, unseen, sent date",summary-hash=b4458d3f]
+[summary="The searchTerm options and SimpleSearchTerm filter the mails to consume: subject, body, unseen, sent date",summary-hash=538897f0]
 === Using custom SearchTerm
 
 You can configure a `searchTerm` on the `MailEndpoint` which allows you
@@ -983,16 +984,18 @@ YAML::
 ====
 
 The `SimpleSearchTerm` is designed to be easily configurable from a
-POJO, so you can also configure it using a <bean> style in XML
+POJO, so you can also configure it as a bean:
 
-._XML-only: Spring `<bean>` configuration for `SimpleSearchTerm`_
+._XML-only: `<bean>` configuration for `SimpleSearchTerm`_
 [source,xml]
 ----
-<bean id="mySearchTerm" class="org.apache.camel.component.mail.SimpleSearchTerm">
-  <property name="subject" value="Order"/>
-  <property name="to" value="acme-order@acme.com"/>
-  <property name="fromSentDate" value="now"/>
- </bean>
+<bean name="mySearchTerm" type="org.apache.camel.component.mail.SimpleSearchTerm">
+  <properties>
+    <property key="subject" value="Order"/>
+    <property key="to" value="acme-order@acme.com"/>
+    <property key="fromSentDate" value="now"/>
+  </properties>
+</bean>
 ----
 
 You can then refer to this bean, using #beanId in your Camel route as

@@ -84,7 +84,7 @@ Use the `hostnameVerification` option to control the check. Setting `ftpClient.e
 also turns it on or off, and takes precedence over `hostnameVerification`, but the security policy (for example
 `camel.main.profile=prod`) only checks the `hostnameVerification` option.
 
-[summary="JVM cacerts by default; ftpClient.trustStore.file options or sslContextParameters; ftpClient. and ftpClientConfig. prefixes, #myConfig",summary-hash=0c9f07a2]
+[summary="JVM cacerts by default; ftpClient.trustStore.file options or sslContextParameters; ftpClient. and ftpClientConfig. prefixes, #myConfig",summary-hash=8702d367]
 === FTPS component default trust store
 
 Without trust settings, an `ftps` endpoint checks the certificate of the server against the default trust store of the
@@ -204,10 +204,12 @@ For example:
 
 [source,xml]
 ----
-   <bean id="myConfig" class="org.apache.commons.net.ftp.FTPClientConfig">
-       <property name="lenientFutureDates" value="true"/>
-       <property name="serverLanguageCode" value="fr"/>
-   </bean>
+<bean name="myConfig" type="org.apache.commons.net.ftp.FTPClientConfig">
+  <properties>
+    <property key="lenientFutureDates" value="true"/>
+    <property key="serverLanguageCode" value="fr"/>
+  </properties>
+</bean>
 ----
 
 And then let Camel look up this bean when you use the # notation in the
@@ -836,7 +838,7 @@ Camel supports pluggable filtering strategies. They are described below.
 See also the documentation for filtering strategies on the xref:file-component.adoc[File component].
 ====
 
-[summary="Custom GenericFileFilter bean referenced with filter=#myFilter, in Java, XML and YAML",summary-hash=734b2b23]
+[summary="Custom GenericFileFilter bean referenced with filter=#myFilter, in Java, XML and YAML",summary-hash=fea2414f]
 ==== Custom filtering
 
 Camel supports pluggable filtering strategies. This strategy it to use
@@ -865,13 +867,15 @@ XML::
 +
 [source,xml]
 ----
-   <!-- define our sorter as a plain spring bean -->
-   <bean id="myFilter" class="com.mycompany.MyFileFilter"/>
+<camel>
+  <!-- define our filter as a bean -->
+  <bean name="myFilter" type="com.mycompany.MyFileFilter"/>
 
   <route>
     <from uri="ftp://someuser@someftpserver.com?password=secret&amp;filter=#myFilter"/>
     <to uri="bean:processInbox"/>
   </route>
+</camel>
 ----
 
 YAML::
@@ -939,7 +943,7 @@ YAML::
 ----
 ====
 
-[summary="proxy=#proxy referencing a com.jcraft.jsch.ProxyHTTP bean for SFTP through an HTTP proxy",summary-hash=93df70e1]
+[summary="proxy=#proxy referencing a com.jcraft.jsch.ProxyHTTP bean for SFTP through an HTTP proxy",summary-hash=73b6f16f]
 === Using a proxy with SFTP
 
 To use an HTTP proxy to connect to your remote host, you can configure
@@ -959,16 +963,20 @@ XML::
 +
 [source,xml]
 ----
-<!-- define our sorter as a plain spring bean -->
-<bean id="proxy" class="com.jcraft.jsch.ProxyHTTP">
-  <constructor-arg value="localhost"/>
-  <constructor-arg value="7777"/>
-</bean>
+<camel>
+  <!-- define the proxy as a bean -->
+  <bean name="proxy" type="com.jcraft.jsch.ProxyHTTP">
+    <constructors>
+      <constructor index="0" value="localhost"/>
+      <constructor index="1" value="7777"/>
+    </constructors>
+  </bean>
 
-<route>
-  <from uri="sftp://localhost:9999/root?username=admin&amp;password=admin&amp;proxy=#proxy"/>
-  <to uri="bean:processFile"/>
-</route>
+  <route>
+    <from uri="sftp://localhost:9999/root?username=admin&amp;password=admin&amp;proxy=#proxy"/>
+    <to uri="bean:processFile"/>
+  </route>
+</camel>
 ----
 
 YAML::

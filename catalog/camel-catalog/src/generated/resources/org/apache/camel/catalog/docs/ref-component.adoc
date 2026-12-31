@@ -15,7 +15,7 @@ the Registry.
 
 include::partial$component-facts.adoc[]
 
-[summary="ref:someName looks up an endpoint by name in the registry; bridgeErrorHandler, exceptionHandler, exchangePattern have no effect; tables of options",summary-hash=2f7e9685]
+[summary="ref:someName looks up an endpoint by name in the registry; bridgeErrorHandler, exceptionHandler, exchangePattern have no effect; tables of options",summary-hash=667953f5]
 == URI format
 
 ----
@@ -27,7 +27,7 @@ include::partial$component-options-links.adoc[]
 Where *someName* is the name of an endpoint in the
 Registry (usually, but not always, the Spring
 registry). If you are using the Spring registry, `someName` would be the
-bean ID of an endpoint in the Spring registry.
+bean ID of an endpoint in the registry.
 
 NOTE: The producer and the consumer are created by the endpoint in the registry. The consumer options of a `ref`
 endpoint (`bridgeErrorHandler`, `exceptionHandler` and `exchangePattern`) have no effect: set them on the endpoint
@@ -36,7 +36,7 @@ in the registry instead.
 [summary="Looking up endpoints in the registry by a name computed at runtime",summary-hash=e3b0c442]
 == Usage
 
-[summary="context.getEndpoint with a ref URI computed at runtime, then createProducer and process in Java; endpoints defined in Spring XML",summary-hash=91182a3a]
+[summary="context.getEndpoint with a ref URI computed at runtime, then createProducer and process in Java",summary-hash=d35a9253]
 === Runtime lookup
 
 This component can be used when you need dynamic discovery of endpoints
@@ -55,18 +55,6 @@ Exchange exchange = producer.createExchange();
 exchange.getIn().setBody(payloadToSend);
 // send the exchange
 producer.process(exchange);
-----
-
-With Spring XML, you could have a list of endpoints defined in the
-Registry such as:
-
-._XML-only: Spring XML endpoint registry definitions_
-[source,xml]
-----
-<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-    <endpoint id="normalOrder" uri="activemq:order.slow"/>
-    <endpoint id="bigspenderOrder" uri="activemq:order.high"/>
-</camelContext>
 ----
 
 [summary="Bind endpoints to the registry in Java, then from ref:endpoint1 to ref:endpoint2 in Java, XML and YAML",summary-hash=2eb37a82]

@@ -36,7 +36,7 @@ or for https://activemq.apache.org/virtual-destinations.html[ActiveMQ Classic] f
 You can find more details about durable messaging for ActiveMQ Classic http://activemq.apache.org/how-do-durable-queues-and-topics-work.html[here].
 ====
 
-[summary="InvalidClientIDException; share one SingleConnectionFactory with clientId across routes with own durableSubscriptionName; useSingleConnection",summary-hash=e1a48371]
+[summary="InvalidClientIDException; share one SingleConnectionFactory with clientId across routes with own durableSubscriptionName; useSingleConnection",summary-hash=b64e30fc]
 === One client id for several durable subscriptions
 
 A client id belongs to one JMS connection. The broker refuses a second connection with a client id that is in use
@@ -60,13 +60,15 @@ camel.beans.durableCF.targetConnectionFactory = #bean:myConnectionFactory
 camel.beans.durableCF.clientId = orders-app
 ----
 
-Spring XML::
+XML::
 +
 [source,xml]
 ----
-<bean id="durableCF" class="org.springframework.jms.connection.SingleConnectionFactory">
-  <property name="targetConnectionFactory" ref="myConnectionFactory"/>
-  <property name="clientId" value="orders-app"/>
+<bean name="durableCF" type="org.springframework.jms.connection.SingleConnectionFactory">
+  <properties>
+    <property key="targetConnectionFactory" value="#bean:myConnectionFactory"/>
+    <property key="clientId" value="orders-app"/>
+  </properties>
 </bean>
 ----
 ====

@@ -937,7 +937,7 @@ YAML::
 ----
 ====
 
-[summary="Route policy per route with Dropwizard stats, Java and XML setup; options useJmx, jmxDomain, metricsRegistry, namePattern; MetricsRegistryService",summary-hash=8e566c3e]
+[summary="Route policy per route with Dropwizard stats, Java and XML setup; options useJmx, jmxDomain, metricsRegistry, namePattern; MetricsRegistryService",summary-hash=f1e16e92]
 === MetricsRoutePolicyFactory
 
 This factory allows adding a `RoutePolicy` for each
@@ -960,12 +960,12 @@ From Java, you add the factory to the `CamelContext` as shown below:
 context.addRoutePolicyFactory(new MetricsRoutePolicyFactory());
 ----
 
-And from XML DSL you define a <bean> as follows:
+In XML, define a `<bean>`:
 
 [source,xml]
 ----
-  <!-- use camel-metrics route policy to gather metrics for all routes -->
-  <bean id="metricsRoutePolicyFactory" class="org.apache.camel.component.metrics.routepolicy.MetricsRoutePolicyFactory"/>
+<!-- use camel-metrics route policy to gather metrics for all routes -->
+<bean name="metricsRoutePolicyFactory" type="org.apache.camel.component.metrics.routepolicy.MetricsRoutePolicyFactory"/>
 ----
 
 The `MetricsRoutePolicyFactory` and `MetricsRoutePolicy` supports the
@@ -1021,7 +1021,7 @@ if (registryService != null) {
 }
 ----
 
-[summary="Message history timers per node, Java and XML setup; options useJmx, metricsRegistry, namePattern; dumpStatisticsAsJson and JMX MBean",summary-hash=0dd7c71c]
+[summary="Message history timers per node, Java and XML setup; options useJmx, metricsRegistry, namePattern; dumpStatisticsAsJson and JMX MBean",summary-hash=da4d4e68]
 === MetricsMessageHistoryFactory
 
 This factory allows using metrics to
@@ -1038,12 +1038,12 @@ From Java, you set the factory to the `CamelContext` as shown below:
 context.setMessageHistoryFactory(new MetricsMessageHistoryFactory());
 ----
 
-And from XML DSL you define a <bean> as follows:
+In XML, define a `<bean>`:
 
 [source,xml]
 ----
-  <!-- use camel-metrics message history to gather metrics for all messages being routed -->
-  <bean id="metricsMessageHistoryFactory" class="org.apache.camel.component.metrics.messagehistory.MetricsMessageHistoryFactory"/>
+<!-- use camel-metrics message history to gather metrics for all messages being routed -->
+<bean name="metricsMessageHistoryFactory" type="org.apache.camel.component.metrics.messagehistory.MetricsMessageHistoryFactory"/>
 ----
 
 The following options are supported on the factory:
@@ -1100,12 +1100,11 @@ String json = service.dumpStatisticsAsJson();
 And the JMX API the MBean is registered in the `type=services` tree
 with `name=MetricsMessageHistoryService`.
 
-[summary="InstrumentedThreadPoolFactory gathers performance information about Camel thread pools",summary-hash=a65b7dfd]
+[summary="InstrumentedThreadPoolFactory gathers performance information about Camel thread pools",summary-hash=67550d76]
 === InstrumentedThreadPoolFactory
 
 This factory allows you to gather performance information about Camel Thread Pools by injecting a `InstrumentedThreadPoolFactory`
 which collects information from the inside of Camel.
-See more details at Advanced configuration of CamelContext using Spring
 
 // component options: START
 include::partial$component-configure-options.adoc[]
