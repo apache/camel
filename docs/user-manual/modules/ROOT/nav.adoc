@@ -153,7 +153,8 @@
 ** xref:security-policy.adoc[Security Policy Enforcement]
 ** xref:vaults.adoc[Secrets and Vaults]
 ** xref:tls.adoc[TLS]
-*** xref:camel-configuration-utilities.adoc[JSSE Utility]
+*** xref:camel-configuration-utilities.adoc[TLS Options (JSSE Utility)]
+*** xref:tls-post-quantum.adoc[Post-Quantum TLS]
 ** xref:authorization-observability.adoc[Authorization Observations]
 
 .Tools

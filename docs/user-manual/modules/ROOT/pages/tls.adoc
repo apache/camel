@@ -293,10 +293,10 @@ openssl s_client -connect partner.example.com:443 -showcerts
 CAUTION: `trustAllCertificates=true` makes every error go away, and also the protection: anyone in between can read and change the
 messages. With the xref:security-policy.adoc[production profile], Camel does not start with it.
 
-[summary="Links: JSSE Utility for all options, protocols, cipher suites and post-quantum; Camel Main options; security policy",summary-hash=fdb1bf60]
+[summary="Links: JSSE Utility for all options, protocols, cipher suites and post-quantum; Camel Main options; security policy",summary-hash=c72b0f00]
 == More
 
 * The xref:camel-configuration-utilities.adoc[JSSE Utility] has all options, such as protocols and cipher suites. The defaults are safe: TLS 1.2
 and 1.3, without weak cipher suites.
-* xref:camel-configuration-utilities.adoc#_post_quantum_cryptography_pqc_tls_configuration[Post-quantum key exchange]
+* xref:tls-post-quantum.adoc[Post-quantum key exchange]
 * All `camel.ssl` options are listed in xref:components:others:main.adoc[Camel Main].

@@ -132,7 +132,7 @@ TIP: The policies compose. For example, `SpiffeSecurityPolicy` answers "is the p
 OPA or OpenFGA policy inside it answers "may they do this". OPA, OpenFGA and SPIFFE also report each decision as an
 event, see xref:authorization-observability.adoc[Authorization observations].
 
-[summary="allowedSchemes allow-list of schemes on toD, enrich, pollEnrich, wireTap, recipientList, routingSlip, dynamicRouter; removeHeaders Camel*",summary-hash=7e7ed435]
+[summary="allowedSchemes allow-list of schemes on toD, enrich, pollEnrich, wireTap, recipientList, routingSlip, dynamicRouter; removeHeaders Camel*",summary-hash=9cbac00d]
 === Restricting dynamic endpoints
 
 `toD` computes its endpoint URI at runtime. A route that puts message content in that URI, such as
@@ -150,7 +150,7 @@ The other EIPs with a dynamic endpoint (`enrich`, `pollEnrich`, `wireTap`, `reci
 xref:components:eips:toD-eip.adoc#_restricting_the_allowed_component_schemes[Restricting the allowed component schemes].
 
 WARNING: Do not build an endpoint URI from untrusted message content without such an allow-list. Also remove the
-`Camel*` headers of messages from untrusted senders with `removeHeaders("Camel*")`, see
+`+Camel*+` headers of messages from untrusted senders with `+removeHeaders("Camel*")+`, see
 xref:security-model.adoc#_deployment_hardening[Deployment hardening].
 
 [summary="mTLS client certificate chain in the CamelTlsPeerCertificates exchange property (TlsPeerCertificateProvider) on HTTP consumers; none behind a proxy",summary-hash=91650b1c]
@@ -179,11 +179,11 @@ that terminates TLS there is no verified client certificate: the connection then
 client. A custom consumer that publishes this property must follow the same rule. The
 xref:next@components::spiffe-component.adoc[SPIFFE] security policy uses this property to authorize the peer.
 
-[summary="camel.oauth profiles and the oauthProfile option: validate Bearer tokens on HTTP consumers (401 if invalid), obtain tokens on producers",summary-hash=f7ade1b1]
+[summary="camel.oauth profiles and the oauthProfile option: validate Bearer tokens on HTTP consumers (401 if invalid), obtain tokens on producers",summary-hash=e3a00a03]
 === OAuth bearer tokens
 
 The xref:components:others:oauth.adoc[OAuth] component configures identity providers as named profiles, with the
-`camel.oauth.<profile>.*` properties. Components refer to a profile with their `oauthProfile` option:
+`+camel.oauth.<profile>.*+` properties. Components refer to a profile with their `oauthProfile` option:
 
 * On an HTTP consumer, such as `platform-http`, `netty-http`, `servlet`, `jetty` or `undertow`, the profile validates
   the `Authorization: Bearer` token of each request before the route runs. A request without a valid token gets an
@@ -204,16 +204,16 @@ xref:components:eips:marshal-eip.adoc[marshal] and xref:components:eips:unmarsha
 * xref:components:dataformats:pqc-dataformat.adoc[Post Quantum Cryptography]
 * xref:components:dataformats:xmlSecurity-dataformat.adoc[XML Security]
 
-[summary="TLS and protocol auth per component; SSLContextParameters of the JSSE Utility; camel.ssl global context with useGlobalSslContextParameters",summary-hash=2b593c35]
+[summary="TLS and protocol auth per component; SSLContextParameters of the JSSE Utility; camel.ssl global context with useGlobalSslContextParameters",summary-hash=b2dd0978]
 == Endpoint Security
 
 Many components secure their endpoints themselves: with TLS on the connection, and with the authentication and
 authorization features of the protocol. See xref:tls.adoc[TLS] for how to serve HTTPS, trust a private certificate
 authority and use mutual TLS. The xref:camel-configuration-utilities.adoc[JSSE Utility] configures TLS for
-most of them in the same way, with `SSLContextParameters`. With Camel Main, the `camel.ssl.*` options configure one
+most of them in the same way, with `SSLContextParameters`. With Camel Main, the `+camel.ssl.*+` options configure one
 global `SSLContextParameters`, which a component uses when its `useGlobalSslContextParameters` option is enabled.
 
-[summary="PQC at two layers: hybrid X25519MLKEM768 key exchange in TLS from SSLContextParameters; PQC component and data format with ML-KEM, ML-DSA",summary-hash=587e3803]
+[summary="PQC at two layers: hybrid X25519MLKEM768 key exchange in TLS from SSLContextParameters; PQC component and data format with ML-KEM, ML-DSA",summary-hash=306dc3bb]
 === Post-Quantum Cryptography
 
 Camel provides Post-Quantum Cryptography (PQC) protection at two layers that complement each other:
@@ -223,15 +223,15 @@ Camel provides Post-Quantum Cryptography (PQC) protection at two layers that com
   connections against harvest-now-decrypt-later attacks. It applies to the components that use that `SSLContext`;
   a few components hand the key and trust material to a TLS stack of their own, which applies only part of the
   settings. See
-  xref:camel-configuration-utilities.adoc#_post_quantum_cryptography_pqc_tls_configuration[PQC TLS Configuration]
+  xref:tls-post-quantum.adoc[PQC TLS Configuration]
   for the full configuration guide, and
-  xref:camel-configuration-utilities.adoc#_components_with_their_own_tls_stack[Components with their own TLS stack]
+  xref:tls-post-quantum.adoc#_components_with_their_own_tls_stack[Components with their own TLS stack]
   for what each of those components honors.
 * *Message layer.* The xref:components::pqc-component.adoc[PQC component] and the
   xref:components:dataformats:pqc-dataformat.adoc[PQC data format] encrypt and sign message payloads with
   post-quantum algorithms (ML-KEM, ML-DSA, SLH-DSA, and more). This protects the data independently of the transport.
 
-[summary="Keep secrets in properties safe: Jasypt ENC values with camel.security.jasypt, vaults, or the env placeholder for environment variables",summary-hash=88205108]
+[summary="Keep secrets in properties safe: Jasypt ENC values with camel.security.jasypt, vaults, or the env placeholder for environment variables",summary-hash=ab30ad0d]
 == Configuration Security
 
 The xref:components::properties-component.adoc[Properties] component externalizes configuration values to property
@@ -239,7 +239,7 @@ files. Those values often contain sensitive information, such as user names and 
 to keep them safe:
 
 * Encrypt the values in the property files with xref:next@components:others:jasypt.adoc[Jasypt]. Camel decrypts each
-  `ENC(...)` value when it reads it. With Camel Main and the Camel CLI, configure it with the `camel.security.jasypt.*`
+  `ENC(...)` value when it reads it. With Camel Main and the Camel CLI, configure it with the `+camel.security.jasypt.*+`
   options.
 * Keep the secrets out of the files, and read them from a vault. See <<Configuration Security using Vaults>>.
 * Read them from environment variables, with the `{{env:NAME}}` placeholder.
@@ -260,10 +260,10 @@ camel.main.additionalSensitiveKeywords = pin,licenseCode
 TIP: The security policy uses the same keywords to find plain-text secrets, so an additional keyword is also checked
 by the `secret` category of xref:security-policy.adoc[Security Policy Enforcement].
 
-[summary="Where the vaults are described: Secrets and Vaults",summary-hash=d0600d89]
+[summary="Where the vaults are described: Secrets and Vaults",summary-hash=09c9b8a4]
 === Configuration Security using Vaults
 
 [[_vault_usage_syntax]][[_version_syntax]][[_using_aws_vault]][[_using_aws_systems_manager_parameter_store]][[_using_gcp_vault]][[_using_azure_key_vault]][[_using_hashicorp_vault]][[_using_ibm_secrets_manager_vault]][[_using_cyberark_conjur_vault]][[_using_kubernetes_secrets_and_configmaps]][[_using_spring_cloud_config]][[_using_a_sql_database_as_vault]][[_reloading_the_camelcontext_on_secret_refresh]][[_automatic_camel_context_reloading_on_secret_refresh_while_using_aws_secrets_manager]][[_automatic_camel_context_reloading_on_secret_refresh_while_using_aws_secrets_manager_with_eventbridge_and_aws_sqs_services]][[_automatic_camel_context_reloading_on_secret_refresh_while_using_google_secret_manager]][[_automatic_camel_context_reloading_on_secret_refresh_while_using_azure_key_vault]][[_automatic_camel_context_reloading_on_secret_refresh_while_using_ibm_secrets_manager]][[_automatic_camel_context_reloading_on_secret_refresh_while_using_hashicorp_vault]][[_how_the_refresh_mechanism_works]][[_automatic_camel_context_reloading_on_secret_refresh_while_using_cyberark_conjur]][[_secret_refresh_delivery_and_bounded_retry_semantics]]
 A vault keeps the secrets outside the application. Camel reads a secret when a property placeholder refers to it, such as
-`{{hashicorp:secret:orders#password}}`. See xref:vaults.adoc[Secrets and Vaults] for the vaults that Camel supports, how to log in to each, and what happens when a
+`+{{hashicorp:secret:orders#password}}+`. See xref:vaults.adoc[Secrets and Vaults] for the vaults that Camel supports, how to log in to each, and what happens when a
 secret changes.
