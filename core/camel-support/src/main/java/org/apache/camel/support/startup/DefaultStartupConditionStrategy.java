@@ -17,7 +17,10 @@
 package org.apache.camel.support.startup;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
@@ -51,7 +54,8 @@ public class DefaultStartupConditionStrategy extends ServiceSupport implements S
     private int interval = 500;
     private int timeout = 20000;
     private String onTimeout = "stop";
-    private volatile boolean checkDone;
+    private final Set<StartupCondition> checkedConditions = Collections.newSetFromMap(new IdentityHashMap<>());
+    private volatile boolean classNamesChecked;
 
     @Override
     public CamelContext getCamelContext() {
@@ -108,6 +112,7 @@ public class DefaultStartupConditionStrategy extends ServiceSupport implements S
     @Override
     public void addStartupConditions(String classNames) {
         this.classNames = classNames;
+        this.classNamesChecked = false;
     }
 
     @Override
@@ -117,33 +122,44 @@ public class DefaultStartupConditionStrategy extends ServiceSupport implements S
 
     @Override
     public void checkStartupConditions() throws VetoCamelContextStartException {
-        if (!checkDone && enabled) {
-            try {
-                var list = new ArrayList<>(conditions);
-                list.addAll(camelContext.getRegistry().findByType(StartupCondition.class));
-                if (classNames != null) {
-                    for (String fqn : classNames.split(",")) {
-                        fqn = fqn.trim();
-                        Class<? extends StartupCondition> clazz
-                                = camelContext.getClassResolver().resolveMandatoryClass(fqn, StartupCondition.class);
-                        list.add(camelContext.getInjector().newInstance(clazz));
-                    }
+        if (!enabled) {
+            return;
+        }
+        var list = new ArrayList<StartupCondition>();
+        try {
+            for (StartupCondition sc : conditions) {
+                if (!checkedConditions.contains(sc)) {
+                    list.add(sc);
                 }
-                list.sort(OrderedComparator.get());
-
-                if (!list.isEmpty()) {
-                    StartupStepRecorder recorder = camelContext.getCamelContextExtension().getStartupStepRecorder();
-                    StartupStep step = recorder.beginStep(CamelContext.class, camelContext.getCamelContextExtension().getName(),
-                            "Check Startup Conditions");
-                    doCheckConditions(list);
-                    recorder.endStep(step);
-                }
-
-            } catch (ClassNotFoundException e) {
-                throw RuntimeCamelException.wrapRuntimeCamelException(e);
-            } finally {
-                checkDone = true;
             }
+            for (StartupCondition sc : camelContext.getRegistry().findByType(StartupCondition.class)) {
+                if (!checkedConditions.contains(sc)) {
+                    list.add(sc);
+                }
+            }
+            if (!classNamesChecked && classNames != null) {
+                for (String fqn : classNames.split(",")) {
+                    fqn = fqn.trim();
+                    Class<? extends StartupCondition> clazz
+                            = camelContext.getClassResolver().resolveMandatoryClass(fqn, StartupCondition.class);
+                    list.add(camelContext.getInjector().newInstance(clazz));
+                }
+            }
+            list.sort(OrderedComparator.get());
+
+            if (!list.isEmpty()) {
+                StartupStepRecorder recorder = camelContext.getCamelContextExtension().getStartupStepRecorder();
+                StartupStep step = recorder.beginStep(CamelContext.class, camelContext.getCamelContextExtension().getName(),
+                        "Check Startup Conditions");
+                doCheckConditions(list);
+                recorder.endStep(step);
+            }
+
+        } catch (ClassNotFoundException e) {
+            throw RuntimeCamelException.wrapRuntimeCamelException(e);
+        } finally {
+            checkedConditions.addAll(list);
+            classNamesChecked = true;
         }
     }
 
