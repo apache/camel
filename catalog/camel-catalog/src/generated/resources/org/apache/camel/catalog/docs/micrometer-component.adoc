@@ -73,13 +73,11 @@ Some Camel specific metrics are available out of the box.
 |camel.route.policy.long.task |gauge + summary |Route long task metric
 |=====================================================
 
-[summary="camelCase names of Camel 3.20 and older with the LEGACY naming strategy on the route policy factory, event notifiers and message history factory",summary-hash=e4138c12]
+[summary="camelCase names with the LEGACY naming strategy on the route policy factory, event notifiers and message history factory",summary-hash=34e0a7c6]
 ==== Using legacy metrics naming
 
-In Camel 3.20 or older, then the naming of metrics is using _camelCase_ style.
-However, since Camel 3.21 onwards, the naming is using the Micrometer convention style (see table above).
-
-To use the legacy naming, then you can use the `LEGACY` naming from the `xxxNamingStrategy` interfaces.
+The names follow the convention of Micrometer (see the table above). Old dashboards may need the _camelCase_ names of
+earlier Camel versions: use the `LEGACY` naming from the `xxxNamingStrategy` interfaces.
 
 For example:
 

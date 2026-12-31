@@ -183,13 +183,11 @@ for (List<String> line : data) {
 }
 ----
 
-[summary="Marshal a List of Map rows: columns from header or from the keys of the Maps, mixed record types, marshallerFactory, N squared growth",summary-hash=c50644f5]
+[summary="Marshal a List of Map rows: columns from header or from the keys of the Maps, mixed record types, marshallerFactory, N squared growth",summary-hash=be60ba4f]
 === Marshalling a List<Map> to CSV
 
-*Since Camel 2.1*
-
 If you have multiple rows of data you want to be marshalled into CSV
-format, you can now store the message payload as a
+format, you can store the message payload as a
 `List<Map<String, Object>>` object where the list contains a Map for
 each row.
 

@@ -12,8 +12,6 @@
 The Milo Server component provides an OPC UA server using the
 http://eclipse.org/milo[Eclipse Milo™] implementation.
 
-*Java 11+*: This component requires Java 11+ at runtime.
-
 NOTE: This component uses Eclipse Milo 1.x. When migrating from earlier versions,
 be aware that the Milo API has undergone significant changes in the 1.0.x series.
 
