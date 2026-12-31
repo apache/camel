@@ -308,4 +308,27 @@ public class YamlCanonicalValidatorTest {
                 """);
         assertThat(report).as("the input of the semantic audit has no from").isEmpty();
     }
+
+    @Test
+    public void testIdempotentConsumerWithoutRepository() throws Exception {
+        // the repository is optional: Camel uses a single KeyValueRepository from the registry
+        String route = """
+                - beans:
+                    - name: store
+                      type: org.apache.camel.support.MemoryKeyValueRepository
+                - route:
+                    from:
+                      uri: direct:start
+                      steps:
+                        - idempotentConsumer:
+                            expression:
+                              header:
+                                expression: messageId
+                            steps:
+                              - to:
+                                  uri: mock:result
+                """;
+        assertThat(canonicalValidator.validate(route)).isEmpty();
+        assertThat(classicValidator.validate(route)).isEmpty();
+    }
 }
