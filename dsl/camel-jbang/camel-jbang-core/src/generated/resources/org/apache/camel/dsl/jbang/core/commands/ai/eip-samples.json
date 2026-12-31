@@ -174,7 +174,7 @@
     },
     {
       "source": "circuitBreaker-eip.adoc",
-      "yaml": "- errorHandler:\n    deadLetterChannel:\n      deadLetterUri: jms:queue:dead\n      redeliveryPolicy:\n        maximumRedeliveries: 3\n        redeliveryDelay: 1000\n\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            inheritErrorHandler: true\n            resilience4jConfiguration:\n              slidingWindowSize: 20\n              throwExceptionWhenHalfOpenOrOpenState: true\n            steps:\n              - to:\n                  uri: http:\/\/fooservice.com\/slow\n        - to:\n            uri: mock:result\n"
+      "yaml": "- errorHandler:\n    deadLetterChannel:\n      deadLetterUri: jms:queue:dead\n      redeliveryPolicy:\n        maximumRedeliveries: 3\n        redeliveryDelay: 1000\n\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            inheritErrorHandler: true\n            resilience4jConfiguration:\n              slidingWindowSize: 20\n            steps:\n              - to:\n                  uri: http:\/\/fooservice.com\/slow\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "circuitBreaker-eip.adoc",

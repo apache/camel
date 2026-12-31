@@ -6066,6 +6066,18 @@ The `CamelReactiveStreamsServiceFactory` SPI now provides an additional
 Existing custom implementations remain compatible and inherit the default
 implementation, which delegates to the original `newInstance` method.
 
+=== camel-resilience4j, camel-microprofile-fault-tolerance - inheritErrorHandler: a call that the open circuit breaker rejects fails
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `inheritErrorHandler=true` and no `onFallback`, a call that is rejected because the circuit breaker is open now
+fails, and the error handler of the route handles the exception (`CallNotPermittedException` with Resilience4j,
+`CircuitBreakerOpenException` with Fault Tolerance). Before, the route went on as if the call had worked, also when the
+circuit breaker opened between two redeliveries of the same message, so the message was lost.
+
+With Resilience4j, set `throwExceptionWhenHalfOpenOrOpenState` to `false` to keep the old behavior. Without
+`inheritErrorHandler`, nothing changes.
+
 === camel-resilience4j - rejections and timeouts always count as failures for fallback
 
 [.upgrade-impact-behavior]#Behavior change#

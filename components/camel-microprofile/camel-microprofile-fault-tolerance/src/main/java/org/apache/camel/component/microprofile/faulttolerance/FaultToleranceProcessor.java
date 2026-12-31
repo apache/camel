@@ -76,6 +76,7 @@ public class FaultToleranceProcessor extends BaseProcessorSupport
     private final FaultToleranceConfiguration config;
     private final Processor processor;
     private final Processor fallbackProcessor;
+    private boolean failWhenOpen;
     private ExecutorService executorService;
     private boolean shutdownExecutorService;
     private ProcessorExchangeFactory processorExchangeFactory;
@@ -98,6 +99,18 @@ public class FaultToleranceProcessor extends BaseProcessorSupport
         this.config = config;
         this.processor = processor;
         this.fallbackProcessor = fallbackProcessor;
+    }
+
+    public boolean isFailWhenOpen() {
+        return failWhenOpen;
+    }
+
+    /**
+     * Whether the exchange fails when the call is rejected because the circuit breaker is open, and there is no
+     * fallback. Otherwise, the route continues with the message as it was.
+     */
+    public void setFailWhenOpen(boolean failWhenOpen) {
+        this.failWhenOpen = failWhenOpen;
     }
 
     @Override
@@ -315,6 +328,9 @@ public class FaultToleranceProcessor extends BaseProcessorSupport
             exchange.setProperty(ExchangePropertyKey.CIRCUIT_BREAKER_RESPONSE_FROM_FALLBACK, false);
             exchange.setProperty(ExchangePropertyKey.CIRCUIT_BREAKER_RESPONSE_SHORT_CIRCUITED, true);
             exchange.setProperty(ExchangePropertyKey.CIRCUIT_BREAKER_RESPONSE_REJECTED, true);
+            if (failWhenOpen) {
+                exchange.setException(e);
+            }
         } catch (TimeoutException e) {
             // the circuit breaker triggered a timeout (no fallback)
             timedOutCalls.incrementAndGet();

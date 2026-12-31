@@ -76,7 +76,8 @@ public class ResilienceReifier extends ProcessorReifier<CircuitBreakerDefinition
         CircuitBreakerConfig cbConfig = configureCircuitBreaker(config);
         BulkheadConfig bhConfig = configureBulkHead(config);
         TimeLimiterConfig tlConfig = configureTimeLimiter(config);
-        boolean throwExceptionWhenHalfOpenOrOpenState = false;
+        // with the error handler, a rejected call must fail as any other failed call, or the message would be lost
+        boolean throwExceptionWhenHalfOpenOrOpenState = parseBoolean(definition.getInheritErrorHandler(), false);
         Boolean b = CamelContextHelper.parseBoolean(camelContext, config.getThrowExceptionWhenHalfOpenOrOpenState());
         if (b != null) {
             throwExceptionWhenHalfOpenOrOpenState = b;

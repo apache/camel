@@ -86,7 +86,7 @@ The route above, drawn by Camel:
 
 image::eip/route-circuitBreaker.png["Diagram: from direct:start to a circuit breaker with the call of the slow service on the left and the onFallback branch with a transform on the right, and then to mock:result",538]
 
-[summary="Table: what happens to a message when the call works, fails, times out, or is rejected by an open breaker, with and without onFallback",summary-hash=29699038]
+[summary="Table: what happens to a message when the call works, fails, times out, or is rejected by an open breaker, with and without onFallback",summary-hash=c81f6b54]
 == What Happens to a Message
 
 [cols="2,3,3",options="header"]
@@ -101,17 +101,21 @@ image::eip/route-circuitBreaker.png["Diagram: from direct:start to a circuit bre
 | The fallback runs, and the route goes on with its message
 | The route stops, and the caller gets the exception
 
-| Is not made: the circuit breaker is open, or the bulkhead is full
+| Is not made: the bulkhead is full
 | The fallback runs, and the route goes on with its message
-| *The route goes on with the message as it was, as if the call had worked*
+| The route stops, and the caller gets the exception
+
+| Is not made: the circuit breaker is open
+| The fallback runs, and the route goes on with its message
+| *The route goes on with the message as it was, as if the call had worked.* With `inheritErrorHandler`, the call fails, and the error handler gets the exception.
 |===
 
 WARNING: Without a fallback, a message can go through the route although the service never got it, and there is no error. So
-always add an `onFallback`. Or let the open circuit breaker throw an exception: with Resilience4j, set
-`throwExceptionWhenHalfOpenOrOpenState` to `true`.
+always add an `onFallback`. Or let the open circuit breaker throw an exception: set `inheritErrorHandler` to `true`, or with
+Resilience4j, `throwExceptionWhenHalfOpenOrOpenState`.
 
 [[_camels_error_handler_and_circuit_breaker_eip]]
-[summary="onException and the dead letter channel do not see errors inside a circuit breaker unless inheritErrorHandler=true; combine it with throwExceptionWhenHalfOpenOrOpenState",summary-hash=5a63cc4a]
+[summary="onException and the dead letter channel do not see errors inside a circuit breaker unless inheritErrorHandler=true; then a call that the open breaker rejects fails too",summary-hash=06cfc471]
 == Error Handling and Redelivery
 
 The steps in a circuit breaker do not use the xref:manual::error-handler.adoc[error handler] of the route. When a call
@@ -134,7 +138,6 @@ from("direct:start")
     .circuitBreaker().inheritErrorHandler(true)
         .resilience4jConfiguration()
             .slidingWindowSize(20)
-            .throwExceptionWhenHalfOpenOrOpenState(true)
         .end()
         .to("http://fooservice.com/slow")
     .end()
@@ -158,7 +161,7 @@ XML::
     <route>
         <from uri="direct:start"/>
         <circuitBreaker inheritErrorHandler="true">
-            <resilience4jConfiguration slidingWindowSize="20" throwExceptionWhenHalfOpenOrOpenState="true"/>
+            <resilience4jConfiguration slidingWindowSize="20"/>
             <to uri="http://fooservice.com/slow"/>
         </circuitBreaker>
         <to uri="mock:result"/>
@@ -185,7 +188,6 @@ YAML::
             inheritErrorHandler: true
             resilience4jConfiguration:
               slidingWindowSize: 20
-              throwExceptionWhenHalfOpenOrOpenState: true
             steps:
               - to:
                   uri: http://fooservice.com/slow
@@ -196,8 +198,9 @@ YAML::
 
 * Camel runs all the steps in the circuit breaker again, not only the one that failed.
 * Every attempt counts as a call. So the circuit breaker can open between two attempts of the same message.
-* This is why `throwExceptionWhenHalfOpenOrOpenState` is `true` here. Without it, the next attempt of the message does nothing,
-  and counts as a success: the message goes on to `mock:result`, and not to the dead letter channel.
+* When it is open, the next attempt fails at once, without a call. So the message can go to the dead letter channel before
+  the service got all 4 calls. Before Camel 4.25, such an attempt counted as a success, and the message was lost, unless
+  `throwExceptionWhenHalfOpenOrOpenState` was `true`.
 * With a fallback, there are no more attempts: the fallback runs after the first one that fails.
 
 To have both, more attempts and a fallback, call a route of its own in the circuit breaker, such as `direct:callService`, with

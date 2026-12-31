@@ -3982,7 +3982,8 @@ Configures the number of permitted calls when the CircuitBreaker is half open. D
             <xs:documentation xml:lang="en">
 <![CDATA[
 Whether to throw io.github.resilience4j.circuitbreaker.CallNotPermittedException when the call is rejected because the
-circuit breaker is half open or open. Default value: false
+circuit breaker is half open or open, and there is no fallback. This is always the case when inheritErrorHandler is
+enabled, unless this option is set to false. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
