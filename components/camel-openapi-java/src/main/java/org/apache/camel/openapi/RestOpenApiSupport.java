@@ -150,7 +150,8 @@ public class RestOpenApiSupport {
                                 openapi.getServers().get(0)))
                         .toURL();
                 host = serverUrl.getHost();
-            } catch (MalformedURLException e) {
+            } catch (MalformedURLException | IllegalArgumentException e) {
+                // the server url can be relative, such as /api, and then there is no host
                 LOG.debug("Error when parsing OpenApi 3.0 doc server url. This exception is ignored.", e);
             }
         }
@@ -179,9 +180,12 @@ public class RestOpenApiSupport {
                     }
                 }
 
-            } catch (MalformedURLException e) {
-                //not a valid whole url, just the basePath
-                basePath = openapi.getServers().get(0).getUrl();
+            } catch (MalformedURLException | IllegalArgumentException e) {
+                // not a valid whole url, just the basePath, such as /api
+                basePath = parseVariables(openapi.getServers().get(0).getUrl(), openapi.getServers().get(0));
+                if ("/".equals(basePath)) {
+                    basePath = "";
+                }
             }
         }
 
