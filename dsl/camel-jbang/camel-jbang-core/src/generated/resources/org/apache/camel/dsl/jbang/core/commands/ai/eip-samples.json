@@ -582,11 +582,11 @@
   "kamelet": [
     {
       "source": "kamelet-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - kamelet:\n            name: my-aggregate?count=5\n            steps:\n              - to:\n                  uri: log:info\n              - to:\n                  uri: mock:result\n"
+      "yaml": "- beans:\n    - name: join\n      type: org.apache.camel.processor.aggregate.StringAggregationStrategy\n      properties:\n        delimiter: \",\"\n- routeTemplate:\n    id: collect\n    parameters:\n      - name: count\n    from:\n      uri: kamelet:source\n      steps:\n        - aggregate:\n            completionSize: \"{{count}}\"\n            aggregationStrategy: join\n            correlationExpression:\n              constant:\n                expression: \"true\"\n            steps:\n              - to:\n                  uri: kamelet:sink\n"
     },
     {
       "source": "kamelet-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - kamelet:\n            name: foo\n            steps:\n              - to:\n                  uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - kamelet:\n            name: collect?count=5\n            steps:\n              - to:\n                  uri: mock:result\n"
     }
   ],
   "keyValueRepository": [
@@ -656,35 +656,15 @@
   "log": [
     {
       "source": "log-eip.adoc",
-      "yaml": "- route:\n    id: foo\n    from:\n      uri: direct:foo\n      steps:\n        - log:\n            message: \"${logExchange}\"\n        - to:\n            uri: mock:foo\n"
+      "yaml": "- route:\n    id: orders\n    from:\n      uri: file:inbox\n      steps:\n        - log:\n            message: \"Got the file ${header.CamelFileName}\"\n        - to:\n            uri: direct:order\n"
     },
     {
       "source": "log-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - log:\n            message: \"Processing ${id}\"\n        - to:\n            uri: bean:foo\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - log:\n            message: \"Order ${header.orderId}\"\n            loggingLevel: DEBUG\n            logName: com.acme.orders\n        - to:\n            uri: direct:order\n"
     },
     {
       "source": "log-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - log:\n            message: \"Processing ${id}\"\n            loggingLevel: DEBUG\n        - to:\n            uri: bean:foo\n"
-    },
-    {
-      "source": "log-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - log:\n            logName: com.mycompany.MyCoolRoute\n            message: \"Processing ${id}\"\n            loggingLevel: DEBUG\n        - to:\n            uri: bean:foo\n"
-    },
-    {
-      "source": "log-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:\/\/target\/files\n      steps:\n        - log:\n            message: \"Processing file ${file:name}\"\n        - to:\n            uri: bean:foo\n"
-    },
-    {
-      "source": "log-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:moo\n      steps:\n        - log:\n            logger: myLogger\n            message: \"Me Got ${body}\"\n        - to:\n            uri: bean:foo\n- beans:\n    - name: myLogger\n      type: org.slf4j.LoggerFactory\n      factoryMethod: getLogger\n      constructors:\n        0: com.mycompany.mylogger\n"
-    },
-    {
-      "source": "log-eip.adoc",
-      "yaml": "- route:\n    id: fooRoute\n    from:\n      uri: direct:start\n      steps:\n        - log:\n            message: \"Processing ${id}\"\n        - to:\n            uri: bean:foo\n"
-    },
-    {
-      "source": "log-eip.adoc",
-      "yaml": "- route:\n    logMask: true\n    from:\n      uri: direct:start\n      steps:\n        - log:\n            message: \"Processing ${id}\"\n        - to:\n            uri: bean:foo\n"
+      "yaml": "- route:\n    logMask: true\n    from:\n      uri: direct:start\n      steps:\n        - log:\n            message: \"Processing ${id}\"\n        - to:\n            uri: direct:order\n"
     }
   ],
   "loop": [
@@ -740,15 +720,11 @@
   "messageHistory": [
     {
       "source": "message-history.adoc",
-      "yaml": "- route:\n    messageHistory: true\n    from:\n      uri: jms:cheese\n      steps:\n        - to:\n            uri: bean:validate\n        - to:\n            uri: bean:transform\n        - to:\n            uri: jms:wine\n"
+      "yaml": "- route:\n    messageHistory: true\n    from:\n      uri: jms:queue:orders\n      steps:\n        - to:\n            uri: bean:validate\n        - to:\n            uri: jms:queue:done\n"
     },
     {
       "source": "message-history.adoc",
-      "yaml": "- route:\n    messageHistory: false\n    from:\n      uri: jms:cheese\n      steps:\n        - to:\n            uri: bean:validate\n        - to:\n            uri: bean:transform\n        - to:\n            uri: jms:wine\n"
-    },
-    {
-      "source": "message-history.adoc",
-      "yaml": "- errorHandler:\n    defaultErrorHandler:\n      redeliveryPolicy:\n        logExhaustedMessageHistory: false\n        logExhaustedMessageBody: true\n- route:\n    from:\n      uri: jms:cheese\n      steps:\n        - to:\n            uri: bean:validate\n        - to:\n            uri: bean:transform\n        - to:\n            uri: jms:wine\n"
+      "yaml": "- errorHandler:\n    defaultErrorHandler:\n      redeliveryPolicy:\n        logExhaustedMessageHistory: false\n"
     }
   ],
   "messageTranslator": [
