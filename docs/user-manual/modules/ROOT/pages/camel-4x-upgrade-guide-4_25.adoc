@@ -6114,6 +6114,17 @@ starts, the same error that was already raised when the endpoint was still activ
 queue was silently replaced with a fresh one,
 which caused the buffered messages to be discarded.
 
+=== camel-seda - idle consumers no longer delay the shutdown
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When Camel stops, the idle threads of a `seda` consumer now end at once. Before, each consumer waited up to its
+`pollTimeout` (1 second by default), one consumer after the other, so an application with many `seda` routes stopped
+slowly or reached the shutdown timeout.
+
+Messages that are on the queue when Camel stops are still processed. A message that is sent to the queue while Camel
+already stops was often still processed during this wait. Now this is less likely, so stop sending before you stop Camel.
+
 === camel-seda - size and concurrentConsumers sentinel values are now respected
 
 [.upgrade-impact-breaking]#Breaking#

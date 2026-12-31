@@ -16,14 +16,18 @@
  */
 package org.apache.camel.component.seda;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Queue;
+import java.util.Set;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.AsyncProcessor;
@@ -43,8 +47,9 @@ import org.slf4j.LoggerFactory;
 /**
  * A Consumer for the SEDA component.
  * <p/>
- * In this implementation there is a little <i>slack period</i> when you suspend/stop the consumer, by which the
- * consumer may pickup a newly arrived messages and process it. That period is up till 1 second.
+ * In this implementation there is a little <i>slack period</i> when you suspend the consumer, by which the consumer may
+ * pickup a newly arrived messages and process it. That period is up till 1 second. A graceful shutdown does not wait
+ * for that period: the idle consumer threads end at once.
  */
 public class SedaConsumer extends DefaultConsumer implements Runnable, ShutdownAware, Suspendable {
 
@@ -57,6 +62,9 @@ public class SedaConsumer extends DefaultConsumer implements Runnable, ShutdownA
     protected volatile CountDownLatch latch;
     // the latches of the earlier starts whose polling threads have not all ended yet
     private final Queue<CountDownLatch> earlierLatches = new ConcurrentLinkedQueue<>();
+    // the polling threads that only wait (for a message, or while suspended), which a shutdown can wake up
+    private final Set<Thread> waitingThreads = new HashSet<>();
+    private final Lock waitingLock = new ReentrantLock();
     private volatile boolean shutdownPending;
     private volatile boolean forceShutdown;
     private ExecutorService executor;
@@ -139,6 +147,9 @@ public class SedaConsumer extends DefaultConsumer implements Runnable, ShutdownA
         // signal we want to shutdown
         shutdownPending = true;
         forceShutdown = forced;
+
+        // the shutdown strategy prepares one consumer at a time, so do not wait for the poll timeout of each of them
+        wakeUpWaitingThreads();
 
         CountDownLatch current = latch;
         if (current != null) {
@@ -253,8 +264,7 @@ public class SedaConsumer extends DefaultConsumer implements Runnable, ShutdownA
                 } else {
                     LOG.trace("Consumer is suspended so skip polling");
                     try {
-                        // sleep at most 1 sec
-                        Thread.sleep(Math.min(pollTimeout, 1000));
+                        sleepWhileSuspended();
                     } catch (InterruptedException e) {
                         LOG.debug("Sleep interrupted, are we stopping? {}", isStopping() || isStopped());
                         Thread.currentThread().interrupt();
@@ -271,7 +281,7 @@ public class SedaConsumer extends DefaultConsumer implements Runnable, ShutdownA
                 }
 
                 // use the end user configured poll timeout
-                exchange = queue.poll(pollTimeout, TimeUnit.MILLISECONDS);
+                exchange = pollQueue(queue);
                 if (LOG.isTraceEnabled()) {
                     LOG.trace("Polled queue {} with timeout {} ms. -> {}", ObjectHelper.getIdentityHashCode(queue), pollTimeout,
                             exchange);
@@ -313,6 +323,87 @@ public class SedaConsumer extends DefaultConsumer implements Runnable, ShutdownA
                     getExceptionHandler().handleException(e);
                 }
             }
+        }
+    }
+
+    private Exchange pollQueue(BlockingQueue<Exchange> queue) throws InterruptedException {
+        // only a thread that has to wait needs to be woken up (an interrupted thread must not take a message)
+        Exchange exchange = Thread.currentThread().isInterrupted() ? null : queue.poll();
+        if (exchange != null) {
+            return exchange;
+        }
+        beginWaiting();
+        try {
+            if (shutdownPending && queue.isEmpty()) {
+                return null;
+            }
+            return queue.poll(pollTimeout, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            if (!isWokenUp()) {
+                throw e;
+            }
+            return null;
+        } finally {
+            endWaiting();
+        }
+    }
+
+    private void sleepWhileSuspended() throws InterruptedException {
+        beginWaiting();
+        try {
+            if (!shutdownPending || isStarting()) {
+                // sleep at most 1 sec
+                Thread.sleep(Math.min(pollTimeout, 1000));
+            }
+        } catch (InterruptedException e) {
+            if (!isWokenUp()) {
+                throw e;
+            }
+        } finally {
+            endWaiting();
+        }
+    }
+
+    private void beginWaiting() {
+        waitingLock.lock();
+        try {
+            waitingThreads.add(Thread.currentThread());
+        } finally {
+            waitingLock.unlock();
+        }
+    }
+
+    private boolean isWokenUp() {
+        waitingLock.lock();
+        try {
+            return !waitingThreads.contains(Thread.currentThread());
+        } finally {
+            waitingLock.unlock();
+        }
+    }
+
+    private void endWaiting() {
+        waitingLock.lock();
+        try {
+            if (!waitingThreads.remove(Thread.currentThread())) {
+                // woken up by the shutdown: clear the interrupt, so it does not disturb the processing of an exchange
+                Thread.interrupted();
+            }
+        } finally {
+            waitingLock.unlock();
+        }
+    }
+
+    /**
+     * Interrupts the polling threads that only wait, and not those that process an exchange.
+     */
+    private void wakeUpWaitingThreads() {
+        waitingLock.lock();
+        try {
+            waitingThreads.forEach(Thread::interrupt);
+            waitingThreads.clear();
+        } finally {
+            waitingLock.unlock();
         }
     }
 
