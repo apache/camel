@@ -596,7 +596,7 @@ Do not set the `charset` option for such files either. With `charset` set, the p
 and encodes it with the charset, which corrupts a binary file, such as an image, a zip or a PDF file. This applies to
 FTP, FTPS and SFTP.
 
-[summary="localWorkDirectory streams downloads to a local .inprogress file instead of memory; file producer renames instead of copying",summary-hash=27bc4c3e]
+[summary="localWorkDirectory streams downloads to a local .inprogress file instead of memory; file producer renames instead of copying",summary-hash=89434ab4]
 === Using Local Work Directory
 
 Camel supports consuming from remote FTP servers and downloading the
@@ -654,6 +654,17 @@ The route above is ultra efficient as it avoids reading the entire file content 
 It will download the remote file directly to a local file stream.
 The `java.io.File` handle is then used as the Exchange body. The file producer leverages this fact and can work directly on the work file `java.io.File` handle and perform a `java.io.File.rename` to the target filename.
 As Camel knows it's a local work file, it can optimize and use a rename instead of a file copy, as the work file is meant to be deleted anyway.
+====
+
+[NOTE]
+====
+When the first `file` producer renames the local work file, it updates the body's `java.io.File` handle to the renamed
+target file and clears the `CamelFileLocalWorkPath` header, so a later `file` producer in the same route pipeline can
+copy from the written file. If the exchange is copied before that rename (for example by a `multicast`), a later branch
+still carries the old `CamelFileLocalWorkPath` header and fails with a `GenericFileOperationFailedException` saying that
+the local work file does not exist (with `parallelProcessing`, the branches race and the losing branch may instead fail
+after falling back to streaming). To share the content across branches, write the file once before the `multicast`, or
+use `convertBodyTo(byte[].class)` first.
 ====
 
 [summary="stepwise=true (CD per directory) vs stepwise=false (full paths), with FTP command traces of both modes",summary-hash=d10c1306]

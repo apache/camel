@@ -474,21 +474,27 @@ public class FileOperations implements GenericFileOperations<File> {
         String local = exchange.getIn().getHeader(FileConstants.FILE_LOCAL_WORK_PATH, String.class);
         if (local != null) {
             File f = new File(local);
-            if (f.exists()) {
-                boolean renamed = writeFileByLocalWorkPath(f, file);
-                if (renamed) {
-                    // try to keep last modified timestamp if configured to
-                    // do so
-                    keepLastModified(exchange, file);
-                    // set permissions if the chmod option was set
-                    setPermissions(file);
-                    // clear header as we have renamed the file
-                    exchange.getIn().setHeader(FileConstants.FILE_LOCAL_WORK_PATH, null);
-                    // return as the operation is complete, we just renamed
-                    // the local work file
-                    // to the target.
-                    return true;
-                }
+            if (!f.exists()) {
+                throw new GenericFileOperationFailedException(
+                        "Cannot store file: " + file + ". Local work file does not exist: " + local
+                                                              + " (it may already have been moved by another file producer"
+                                                              + " sharing the same exchange, such as in a multicast)");
+            }
+            boolean renamed = writeFileByLocalWorkPath(f, file);
+            if (renamed) {
+                // try to keep last modified timestamp if configured to
+                // do so
+                keepLastModified(exchange, file);
+                // set permissions if the chmod option was set
+                setPermissions(file);
+                // clear header as we have renamed the file
+                exchange.getIn().setHeader(FileConstants.FILE_LOCAL_WORK_PATH, null);
+                // point the body's file handle to the renamed target so later file producers can copy from it
+                updateBodyFile(exchange, f, file);
+                // return as the operation is complete, we just renamed
+                // the local work file
+                // to the target.
+                return true;
             }
         } else if (source != null && source.exists()) {
             // no there is no local work file so use file to file copy
@@ -518,6 +524,26 @@ public class FileOperations implements GenericFileOperations<File> {
             }
         }
         return body;
+    }
+
+    static void updateBodyFile(Exchange exchange, File oldFile, File newFile) {
+        Object body = exchange.getIn().getBody();
+        if (body instanceof GenericFile<?> genericFile) {
+            if (genericFile.getBody() instanceof File bodyFile && samePath(bodyFile, oldFile)) {
+                genericFile.setBody(newFile);
+            }
+            if (genericFile.getFile() instanceof File fileHandle && samePath(fileHandle, oldFile)) {
+                @SuppressWarnings("unchecked")
+                GenericFile<File> fileGenericFile = (GenericFile<File>) genericFile;
+                fileGenericFile.setFile(newFile);
+            }
+        } else if (body instanceof File bodyFile && samePath(bodyFile, oldFile)) {
+            exchange.getIn().setBody(newFile);
+        }
+    }
+
+    private static boolean samePath(File a, File b) {
+        return a.toPath().toAbsolutePath().normalize().equals(b.toPath().toAbsolutePath().normalize());
     }
 
     private boolean handleNullBody(File file) {

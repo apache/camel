@@ -3249,6 +3249,26 @@ When the endpoint has a directory, an absolute name is relative to it, as before
 put the directory in the endpoint uri and use a relative file name, or set `jailStartingDirectory=false` on the
 endpoint. The `smb` producer is not affected: without a path, it writes in the root directory of the share.
 
+=== camel-file - local work file handle is updated after rename
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When a `file` producer renames a local work file (from `CamelFileLocalWorkPath`) to its target and clears the header,
+it now updates the message body's `java.io.File` handle (a `File` body, `GenericFile.getBody()`, and/or
+`GenericFile.getFile()`) to the renamed target file. When `tempFileName` or `tempPrefix` is used, the handle is also
+updated after the temporary file is renamed to the final target.
+
+A plain route pipeline with a second `file` producer (or a later step that reads the body) no longer fails and no
+longer needs the `convertBodyTo(byte[].class)` workaround described in the Camel 4.24 entry
+"camel-mina-sftp - the local work file is deleted when the exchange is done".
+
+An exchange copy made before the rename (for example with `multicast`, `wireTap`, or `aggregate`) still has the
+`CamelFileLocalWorkPath` header, so a `file` producer in that copy fails. When the `CamelFileLocalWorkPath` header
+names a local work file that no longer exists, the `file` producer now throws a `GenericFileOperationFailedException`
+naming the missing file instead of falling back to streaming the body and failing to read the missing file. A route
+that replaces the body with another `File` while keeping the `CamelFileLocalWorkPath` header used to write that file,
+and now gets this exception; remove the header when setting the new body (`removeHeader(Exchange.FILE_LOCAL_WORK_PATH)`).
+
 === camel-file - readLock=fileLock deletes orphaned marker files on startup
 
 [.upgrade-impact-behavior]#Behavior change#
