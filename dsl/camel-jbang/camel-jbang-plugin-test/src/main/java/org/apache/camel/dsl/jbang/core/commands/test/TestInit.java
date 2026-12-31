@@ -27,13 +27,17 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.aesh.command.CommandException;
 import org.aesh.command.CommandResult;
 import org.aesh.command.invocation.CommandInvocation;
 import org.aesh.command.option.Option;
 import org.apache.camel.catalog.VersionHelper;
+import org.apache.camel.dsl.jbang.core.commands.action.CitrusTestOfRecording;
+import org.apache.camel.dsl.jbang.core.commands.action.MessageReplay;
 import org.apache.camel.dsl.jbang.core.commands.ai.CitrusTestExamples;
+import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.run.common.ExportHelper;
 import org.apache.camel.util.IOHelper;
 import org.citrusframework.CitrusSettings;
@@ -44,7 +48,7 @@ import org.citrusframework.jbang.cli.commands.Init;
 /**
  * Automatically uses test subfolder as a working directory for creating new tests. Automatically adds a
  * citrus-application.properties configuration if not present. With --example, writes a Citrus test that works with the
- * route it tests (CAMEL-27523).
+ * route it tests (CAMEL-27523), and with --recording one that sends recorded messages (CAMEL-29097).
  */
 public class TestInit extends Init {
 
@@ -54,6 +58,17 @@ public class TestInit extends Init {
                           + " --force is given")
     String example;
 
+    @Option(name = "recording", argument = "folder",
+            description = "Writes a Citrus test that sends the recorded HTTP requests of a folder (camel trace --save"
+                          + " --with-reply) and checks the answers, with the recorded answers in the place of the"
+                          + " external systems. A test that exists is kept unless --force is given")
+    String recording;
+
+    @Option(name = "ignore", argument = "values",
+            description = "What is different each time in the answers of --recording, comma-separated: the path of a value"
+                          + " in JSON such as /createdAt or /items/*/id, or header:Content-Type")
+    String ignore;
+
     public TestInit(CitrusJBangMain citrus) {
         super(citrus);
     }
@@ -61,10 +76,80 @@ public class TestInit extends Init {
     @Override
     public CommandResult execute(CommandInvocation invocation)
             throws CommandException, InterruptedException {
+        if (example != null && recording != null) {
+            printer().printErr("Use --example or --recording, not both");
+            return CommandResult.valueOf(2);
+        }
         if (example != null && !example.isBlank()) {
             return TestPlugin.withClassLoader(inv -> CommandResult.valueOf(writeExample()), invocation);
         }
+        if (recording != null && !recording.isBlank()) {
+            return TestPlugin.withClassLoader(inv -> CommandResult.valueOf(writeRecording()), invocation);
+        }
+        if (ignore != null) {
+            printer().printErr("--ignore needs --recording");
+            return CommandResult.valueOf(2);
+        }
         return TestPlugin.withClassLoader(super::execute, invocation);
+    }
+
+    /** Writes a test of recorded messages (CAMEL-29097). */
+    private int writeRecording() {
+        try {
+            String file = TestPlugin.readField(Init.class, "file", this);
+            boolean force = TestPlugin.<Boolean> readField(Init.class, "force", this);
+            Path folder = Path.of(recording);
+            Path testDir = Path.of(resolveTargetDirectory(TestPlugin.readField(Init.class, "directory", this)))
+                    .toAbsolutePath().normalize();
+            Path projectDir = testDir.getParent() != null ? testDir.getParent() : testDir;
+            Path cwd = Path.of("").toAbsolutePath();
+            String testName = testFileName(file != null && !file.isBlank()
+                    ? file : folder.toAbsolutePath().normalize().getFileName().toString());
+            Path test = testDir.resolve(testName);
+            if (Files.exists(test) && !force) {
+                printer().printErr("%s exists (--force replaces it)".formatted(cwd.relativize(test)));
+                return 1;
+            }
+            String name = testName.substring(0, testName.length() - ".citrus.it.yaml".length());
+            CitrusTestOfRecording.Created created = CitrusTestOfRecording.create(new CitrusTestOfRecording.Options(
+                    folder, MessageReplay.ignore(ignore), name, CitrusTestOfRecording.sources(projectDir),
+                    testDir.getFileName().toString()));
+            deleteDataFiles(testDir.resolve(name));
+            for (Map.Entry<String, String> f : created.files().entrySet()) {
+                Path target = testDir.resolve(f.getKey());
+                Files.createDirectories(target.getParent());
+                Files.writeString(target, f.getValue());
+            }
+            initAdditionalFiles(testDir);
+            printer().println("Created %s, which sends %d recorded %s".formatted(
+                    shown(cwd, test), created.tests(), created.tests() == 1 ? "request" : "requests"));
+            created.notes().forEach(n -> printer().println("  " + n));
+            printer().println("The test has the data of the recording: check it before you commit it");
+            printer().println("Run the test from %s with: camel test run %s".formatted(
+                    projectDir.equals(cwd) ? "this directory" : projectDir.toString(), shown(projectDir, test)));
+            return 0;
+        } catch (CliException e) {
+            printer().printErr(e.getMessage());
+            return e.getExitCode();
+        } catch (ReflectiveOperationException | IOException e) {
+            printer().printErr("Cannot make a test of %s: %s".formatted(recording, e.getMessage()));
+            return 1;
+        }
+    }
+
+    private static String shown(Path from, Path file) {
+        return from.relativize(file).toString().replace('\\', '/');
+    }
+
+    /** Deletes what an earlier test of a recording had, so the stubs do not give its answers. */
+    private static void deleteDataFiles(Path folder) throws IOException {
+        if (Files.isDirectory(folder)) {
+            try (Stream<Path> files = Files.list(folder)) {
+                for (Path file : files.filter(f -> CitrusTestOfRecording.isDataFile(f.getFileName().toString())).toList()) {
+                    Files.delete(file);
+                }
+            }
+        }
     }
 
     private int writeExample() {
@@ -115,6 +200,12 @@ public class TestInit extends Init {
         if (name == null) {
             return Path.of(e.test()).getFileName().toString();
         }
+        return testFileName(name);
+    }
+
+    /** The Citrus test with a name, such as orders.citrus.it.yaml for orders. */
+    static String testFileName(String file) {
+        String name = Path.of(file).getFileName().toString();
         return name.endsWith(".citrus.it.yaml")
                 ? name : name.replaceFirst("(\\.citrus)?(\\.it)?(\\.ya?ml)?$", "") + ".citrus.it.yaml";
     }

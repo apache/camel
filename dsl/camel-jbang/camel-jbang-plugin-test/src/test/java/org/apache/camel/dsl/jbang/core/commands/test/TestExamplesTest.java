@@ -98,6 +98,78 @@ class TestExamplesTest {
         assertFalse(Files.exists(dir.resolve("test/orders.citrus.it.yaml")));
     }
 
+    /** A recording of one request, as camel trace --save --with-reply writes it. */
+    private String recording() throws Exception {
+        Path folder = Files.createDirectories(dir.resolve("recordings/orders"));
+        Files.writeString(dir.resolve("shop.camel.yaml"), "- from:\n    uri: platform-http:/orders\n");
+        Files.writeString(folder.resolve("001.txt"), "");
+        Files.writeString(folder.resolve("001.request.properties"), "method=GET\npath=/orders\nquery=item\\=MUG\n");
+        Files.writeString(folder.resolve("001.reply.json"), "{\"id\": 1, \"createdAt\": \"11:09\"}");
+        Files.writeString(folder.resolve("001.calls.json"), "[ { \"endpoint\": \"http://stock/MUG\" } ]");
+        return folder.toString();
+    }
+
+    @Test
+    void initWritesATestOfARecording() throws Exception {
+        String[] init = {
+                "test", "init", "orders", "--recording=" + recording(), "--ignore=/createdAt",
+                "--directory=" + dir.resolve("test") };
+        run(init);
+
+        String out = printer.getOutput();
+        assertEquals(0, exitCode, out);
+        assertTrue(out.contains("test/orders.citrus.it.yaml, which sends 1 recorded request\n"), out);
+        assertTrue(out.contains("check it before you commit it"), out);
+        assertTrue(out.contains("camel test run test/orders.citrus.it.yaml"), out);
+        Path test = dir.resolve("test/orders.citrus.it.yaml");
+        String text = Files.readString(test);
+        assertTrue(text.contains("file: \"../shop.camel.yaml\""), text);
+        assertTrue(text.contains("- \"--stub-answers=test/orders\""), text);
+        assertTrue(text.contains("path: \"/orders?item=MUG\""), text);
+        assertTrue(text.contains("\"createdAt\":\"@ignore@\""), text);
+        assertTrue(Files.exists(dir.resolve("test/orders/001.calls.json")));
+        assertTrue(Files.exists(dir.resolve("test/citrus-application.properties")));
+
+        // the test of the user is kept
+        Files.writeString(test, "mine");
+        Files.writeString(dir.resolve("test/orders/002.calls.json"), "[]");
+        Files.writeString(dir.resolve("test/orders/notes.txt"), "mine");
+        run(init);
+        assertEquals(1, exitCode, printer.getOutput());
+        assertTrue(printer.getOutput().contains("orders.citrus.it.yaml exists (--force replaces it)"), printer.getOutput());
+        assertEquals("mine", Files.readString(test));
+
+        init[4] = "--force";
+        run(init);
+        assertEquals(0, exitCode, printer.getOutput());
+        assertEquals(text.replace("@ignore@", "11:09").replace("{\"id\":1,\"createdAt\":", "{\"id\": 1, \"createdAt\": "),
+                Files.readString(test));
+        // the answers of the test before are gone, and other files are kept
+        assertFalse(Files.exists(dir.resolve("test/orders/002.calls.json")));
+        assertTrue(Files.exists(dir.resolve("test/orders/notes.txt")));
+    }
+
+    @Test
+    void initOfARecordingThatCannotBeATest() throws Exception {
+        run("test", "init", "orders", "--recording=" + dir.resolve("none"), "--directory=" + dir.resolve("test"));
+        assertEquals(2, exitCode, printer.getOutput());
+        assertTrue(printer.getOutput().contains("does not exist"), printer.getOutput());
+
+        run("test", "init", "orders", "--recording=" + recording(), "--ignore=createdAt",
+                "--directory=" + dir.resolve("test"));
+        assertEquals(2, exitCode, printer.getOutput());
+        assertTrue(printer.getOutput().contains("--ignore takes the path of a value"), printer.getOutput());
+
+        run("test", "init", "orders", "--ignore=/createdAt", "--directory=" + dir.resolve("test"));
+        assertEquals(2, exitCode, printer.getOutput());
+        assertTrue(printer.getOutput().contains("--ignore needs --recording"), printer.getOutput());
+
+        run("test", "init", "orders", "--recording=" + recording(), "--example=sql", "--directory=" + dir.resolve("test"));
+        assertEquals(2, exitCode, printer.getOutput());
+        assertTrue(printer.getOutput().contains("--example or --recording, not both"), printer.getOutput());
+        assertFalse(Files.exists(dir.resolve("test/orders.citrus.it.yaml")));
+    }
+
     @Test
     void docListsTheExamplesAndGivesOne() {
         run("test", "doc", "examples");
