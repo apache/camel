@@ -399,7 +399,7 @@ In YAML DSL, declare the bean and refer to it from the endpoint URI:
       uri: direct:start
       steps:
         - to:
-            uri: "xslt:transform.xsl?transformFactoryConfigurationStrategy=#allowFileXsltAccess"
+            uri: "xslt:transform.xsl?transformerFactoryConfigurationStrategy=#allowFileXsltAccess"
 ----
 A stylesheet's `xsl:include` / `xsl:import` references are resolved when the stylesheet is compiled
 and are not affected by this runtime check.
