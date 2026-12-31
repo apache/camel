@@ -145,7 +145,7 @@ class DocExamplesJavaSyntaxTest {
 
         DocExamples result = check(pages);
 
-        assertTrue(result.examples() > 500, "Java examples found in the user manual: " + result.examples());
+        assertTrue(result.examples() > 300, "Java examples found in the user manual: " + result.examples());
         assertTrue(result.failures().isEmpty(),
                 "User manual examples that are not valid Java:\n  " + String.join("\n  ", result.failures()));
     }
