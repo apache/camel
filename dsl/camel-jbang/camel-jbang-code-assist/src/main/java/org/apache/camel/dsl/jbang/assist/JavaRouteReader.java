@@ -59,6 +59,7 @@ import org.apache.camel.model.errorhandler.DeadLetterChannelDefinition;
 import org.apache.camel.model.errorhandler.NoErrorHandlerDefinition;
 import org.apache.camel.model.language.ConstantExpression;
 import org.apache.camel.model.language.ExpressionDefinition;
+import org.apache.camel.model.language.SimpleExpression;
 import org.apache.camel.model.rest.RestDefinition;
 import org.apache.camel.model.rest.VerbDefinition;
 
@@ -276,10 +277,10 @@ public final class JavaRouteReader {
         }
     }
 
-    /** The endpoint of enrich/pollEnrich: its URI when a constant, else a dynamic one. */
+    /** The endpoint of enrich/pollEnrich: its URI when a constant or a simple, else a dynamic one. */
     private Endpoint expressionEndpoint(ExpressionDefinition e, String eip) {
-        if (e instanceof ConstantExpression c && c.getExpression() != null) {
-            return ProjectRoutes.endpoint(c.getExpression(), null, true, catalog);
+        if ((e instanceof ConstantExpression || e instanceof SimpleExpression) && e.getExpression() != null) {
+            return ProjectRoutes.endpoint(e.getExpression(), null, true, catalog);
         }
         return new Endpoint("(" + eip + ")", eip, "dynamic:" + eip, true, null);
     }

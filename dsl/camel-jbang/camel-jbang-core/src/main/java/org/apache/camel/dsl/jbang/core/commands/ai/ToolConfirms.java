@@ -387,11 +387,18 @@ public final class ToolConfirms {
         text.setLength(0);
     }
 
-    /** Recording the messages of a route to files (record_messages). */
-    public static Call record(String route, String folder) {
+    /**
+     * Recording the messages of a route to files (record_messages).
+     *
+     * @param mask the mask argument of the call: with false the files have the values of sensitive headers
+     */
+    public static Call record(String route, String folder, String mask) {
         return new Call(
                 "record messages of route " + route + " to files", folder != null && !folder.isBlank() ? folder : "recordings",
-                "The files have the real messages, which may hold personal data and secrets");
+                ReplayTools.isMasked(mask)
+                        ? "The files have the real messages, which may hold personal data and secrets"
+                        : "The files have the real messages, also the values of sensitive headers such as Authorization,"
+                          + " which are not hidden");
     }
 
     /** Running an integration on this machine. */

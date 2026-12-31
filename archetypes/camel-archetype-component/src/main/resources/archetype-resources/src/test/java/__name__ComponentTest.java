@@ -24,7 +24,6 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 public class ${name}ComponentTest extends CamelTestSupport {
@@ -32,7 +31,6 @@ public class ${name}ComponentTest extends CamelTestSupport {
     private final EventBusHelper eventBusHelper = EventBusHelper.getInstance();
 
     @Test
-    @Disabled
     public void test${name}() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMinimumMessageCount(5);
@@ -40,7 +38,7 @@ public class ${name}ComponentTest extends CamelTestSupport {
         // Trigger events to subscribers
         simulateEventTrigger();
 
-        mock.await();
+        MockEndpoint.assertIsSatisfied(context);
     }
 
     @Override
@@ -64,6 +62,7 @@ public class ${name}ComponentTest extends CamelTestSupport {
             }
         };
 
-        new Timer().scheduleAtFixedRate(task, 1000L, 1000L);
+        // a daemon thread, so it ends together with the test
+        new Timer(true).scheduleAtFixedRate(task, 100L, 100L);
     }
 }

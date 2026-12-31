@@ -395,7 +395,7 @@ too large for a detailed image is drawn smaller instead of failing.
 The `camel_render_route_diagram` MCP tool takes the same `zoom`, `rows` and `height`, and the developer console takes
 `?format=unicode&zoom=bare` (or `zoom=fit&rows=30`), and for an image `zoom=compact` (or `zoom=fit&height=2000`).
 
-[summary="camel cmd route-topology at detailed, compact, bare or fit with --rows; console and camel_render_route_topology; images always detailed, with icons and the protocol of external systems",summary-hash=5debd7b0]
+[summary="camel cmd route-topology at detailed, compact, bare or fit with --rows; console and camel_render_route_topology; images always detailed, with icons and the protocol of external systems",summary-hash=b4edfdea]
 === Zoom Levels of the Topology
 
 A topology with many routes, such as with `--external`, Kamelets or utility routes, has the same zoom levels as text
@@ -438,6 +438,9 @@ draws the topology of source files with the same `zoom` and `rows`. A topology i
 
 In an image, an external system has an icon for what it is, the same as the endpoints in the `colorful` theme. When its
 box has a description (`--description`), the protocol is below it, such as `http` or `kafka`.
+
+The arrow of an external system that a route reads from with a `pollEnrich` or a `poll` points up, to the route (`▲`, in
+`ascii` `^`).
 
 [summary="routes reached only on error, such as dead letter targets, at the side in warning colours, or with --errors in a frame; TopologyErrorFrame",summary-hash=b32753a9]
 == Error Handling in the Topology

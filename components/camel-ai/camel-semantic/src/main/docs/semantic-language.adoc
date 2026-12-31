@@ -773,10 +773,10 @@ its score. Use `.sort(body(), Comparator.comparingDouble(ScoredItem::score))` wi
 score. The comparator must not call the provider: sorting can compare an item multiple times
 and in an implementation-dependent order.
 
-[summary="retryWhile with a boolean evaluation and a redelivery budget; onExceptionOccurred prepares retryState; evaluation failures count as false",summary-hash=529ecce3]
+[summary="retryWhile with a boolean evaluation and a redelivery budget; onExceptionOccurred prepares retryState; evaluation failures count as false",summary-hash=d1932172]
 === Bounded semantic retry
 
-A boolean evaluation can supply the xref:manual::exception-advanced.adoc[retryWhile predicate]
+A boolean evaluation can supply the xref:manual::exception-redelivery.adoc[retryWhile predicate]
 for an exception clause. Ask whether another attempt is worthwhile using the current failure
 and selected request context. Restrict this to operations that are safe to retry.
 

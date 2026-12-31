@@ -175,7 +175,7 @@ class AuthoringToolsTest {
         Files.createDirectories(dir.resolve("test"));
         Files.writeString(dir.resolve("test/orders.citrus.it.yaml"), "name: orders-test\nactions: []\n");
 
-        assertThatThrownBy(() -> tools.camel_run(dir.toString(), "test/orders.citrus.it.yaml", "orders-test", null, null))
+        assertThatThrownBy(() -> tools.camel_run(dir.toString(), "test/orders.citrus.it.yaml", "orders-test", null, null, null))
                 .isInstanceOf(ToolCallException.class)
                 .satisfies(e -> {
                     JsonObject answer = Jsoner.deserialize(e.getMessage(), new JsonObject());

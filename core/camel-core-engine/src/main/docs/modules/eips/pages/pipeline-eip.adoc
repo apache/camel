@@ -15,9 +15,8 @@ image::eip/PipesAndFilters.gif["An incoming order goes through the filters decry
 Every route is a pipeline already. You only need the Pipeline EIP to put some steps together where another EIP takes
 each step as a branch of its own.
 
-[[_when_using_a_pipeline_is_necessary]]
 [summary="Two pipelines in a multicast, each with several steps; diagram; Java, XML and YAML",summary-hash=890cfadf]
-== Example
+== [[_when_using_a_pipeline_is_necessary]]Example
 
 A xref:multicast-eip.adoc[Multicast] sends a copy of the message to each of its steps. Here, each branch has several steps,
 so each one is a pipeline. The first one calls a bean, and logs the result. The second one calls two beans, and sends the
@@ -102,9 +101,8 @@ The route above, drawn by Camel:
 
 image::eip/route-pipeline.png["Diagram: from the queue SomeQueue to a multicast with two pipelines next to each other, each with its own steps below each other, and then to log:result",566]
 
-[[_using_pipeline]]
 [summary="The steps of a route are a pipeline: these two routes do the same; Java, XML and YAML",summary-hash=7f0d7d0a]
-== A Route Is a Pipeline
+== [[_using_pipeline]]A Route Is a Pipeline
 
 This route has a pipeline with three steps:
 
@@ -197,9 +195,8 @@ YAML::
 ----
 ====
 
-[[_pipeline_vs_multicast]]
-[summary="Table: pipeline runs the steps in sequence on one message; multicast sends a copy of the message to each step",summary-hash=5b751275]
-== Pipeline or Multicast?
+[summary="Table: pipeline runs the steps in sequence on one message; multicast sends a copy of the message to each step",summary-hash=06373d1c]
+== [[_pipeline_vs_multicast]]Pipeline or Multicast?
 
 [cols="1,2,2",options="header"]
 |===
@@ -215,7 +212,7 @@ YAML::
 
 | The route goes on with
 | The result of the last step
-| The result of the xref:aggregate-eip.adoc[aggregation strategy], or of the last step when there is none
+| The result of the xref:aggregation-strategy.adoc[aggregation strategy], or of the last step when there is none
 |===
 
 [summary="The table of options of the Pipeline EIP",summary-hash=a2c40cd3]

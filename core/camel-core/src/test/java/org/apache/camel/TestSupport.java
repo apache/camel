@@ -76,7 +76,9 @@ public abstract class TestSupport {
     }
 
     public String getName() {
-        return info.getTestMethod().map(Method::getName).orElse("");
+        // the info is not set yet when toString is called before the test starts, such as when Spring logs that it
+        // failed to prepare the test instance: a NullPointerException here would hide that failure
+        return info != null ? info.getTestMethod().map(Method::getName).orElse("") : "";
     }
 
     @BeforeEach

@@ -255,12 +255,13 @@ public class TopologyImageRenderer {
                 g.drawLine(a[0], a[1], b[0], i == line.size() - 1 ? b[1] - arrowSize / 2 : b[1]);
             }
 
-            // Arrow head
+            // Arrow head, up when the route reads from the system
             int toCx = line.get(line.size() - 1)[0];
             int toTy = line.get(line.size() - 1)[1];
             g.setStroke(new BasicStroke(strokeWidth));
             int[] xPoints = { toCx - arrowSize, toCx + arrowSize, toCx };
-            int[] yPoints = { toTy - arrowSize, toTy - arrowSize, toTy };
+            int base = edge.poll ? toTy : toTy - arrowSize;
+            int[] yPoints = { base, base, edge.poll ? toTy - arrowSize : toTy };
             g.fillPolygon(xPoints, yPoints, 3);
         }
     }

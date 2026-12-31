@@ -12,10 +12,9 @@ Often, something simpler is enough. For the errors of a route, use xref:exceptio
 after a part of the route, use xref:components:eips:doTry-eip.adoc[doFinally].
 ====
 
-[[_oncompletion_with_route_scope]]
 [[_oncompletion_dsl]]
 [summary="A route with an onCompletion that runs after a success and after a failure; Java, XML and YAML",summary-hash=ef3d9a1f]
-== Example
+== [[_oncompletion_with_route_scope]]Example
 
 This `onCompletion` runs for every message of the route, also when the route fails:
 

@@ -1330,7 +1330,8 @@ public class Debug extends Run {
                 return s;
             }
         } else if (r.last) {
-            String done = r.exception != null ? "Completed (exception)" : "Completed (success)";
+            String done = r.exception != null
+                    ? "Completed (exception)" : r.failed ? "Completed (failed)" : "Completed (success)";
             if (loggingOptions.loggingColor) {
                 return Ansi.ansi().fg(r.failed ? Ansi.Color.RED : Ansi.Color.GREEN).a(done).reset().toString();
             } else {

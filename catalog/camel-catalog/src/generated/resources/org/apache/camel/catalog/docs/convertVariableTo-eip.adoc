@@ -6,20 +6,12 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The ConvertVariableTo EIP allows you to convert a variable to a different type.
+Converts a variable to another Java type, with the xref:manual::type-converter.adoc[type converters] of Camel. For the body, use xref:convertBodyTo-eip.adoc[Convert Body To].
 
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-NOTE: The type is a FQN class name (fully qualified), so for example `java.lang.String`, `com.foo.MyBean` etc.
-However, Camel has shorthand for common Java types, most noticeable `String` can be used instead of `java.lang.String`.
-You can also use `byte[]` for a byte array.
-
-[summary="Converting the foo variable to String with convertVariableTo name and type, in Java, XML and YAML",summary-hash=87669194]
+[summary="The variable amount becomes an Integer; Java, XML and YAML",summary-hash=fd40f322]
 == Example
 
-For example, to convert the foo variable to `String`:
+The variable `amount` is text. After this step, it is a number:
 
 [tabs]
 ====
@@ -28,8 +20,8 @@ Java::
 [source,java]
 ----
 from("seda:foo")
-  .convertVariableTo("foo", String.class)
-  .log("The variable content: ${variable.foo}");
+    .convertVariableTo("amount", Integer.class)
+    .log("The amount is ${variable.amount}");
 ----
 
 XML::
@@ -38,8 +30,8 @@ XML::
 ----
 <route>
   <from uri="seda:foo"/>
-  <convertVariableTo name="foo" type="String"/>
-  <log message="The variable content: ${variable.foo}"/>
+  <convertVariableTo name="amount" type="Integer"/>
+  <log message="The amount is ${variable.amount}"/>
 </route>
 ----
 
@@ -52,18 +44,31 @@ YAML::
       uri: seda:foo
       steps:
         - convertVariableTo:
-            name: foo
-            type: String
+            name: amount
+            type: Integer
         - log:
-            message: "The variable content: ${variable.foo}"
+            message: "The amount is ${variable.amount}"
 ----
 ====
 
-[summary="toName stores the converted value in another variable (bar) instead of replacing the original, in Java, XML and YAML",summary-hash=76790355]
-=== Convert to another variable
+[cols="1,2",options="header"]
+|===
+| `type` | What it means
 
-By default, the converted value is replaced in the existing variable. However, you can tell Camel to store the result into another variable,
-such as shown below where the value is stored in the `bar` variable:
+| `String`, `byte[]`, `int`, `Integer`, `long`, `boolean` and other basic types
+| The short name is enough
+
+| `java.io.InputStream`, `org.w3c.dom.Document`, `com.acme.Order`
+| All other classes need the full name
+|===
+
+When the conversion is not possible, the message fails. When there is no such variable, nothing happens.
+
+[[_convert_to_another_variable]]
+[summary="toName puts the result into another variable and keeps the first one; Java, XML and YAML",summary-hash=e46d3a06]
+== Keep the Old Variable
+
+With `toName`, the result goes to another variable, and the old one stays:
 
 [tabs]
 ====
@@ -72,8 +77,8 @@ Java::
 [source,java]
 ----
 from("seda:foo")
-  .convertVariableTo("foo", "bar", String.class)
-  .log("The variable content: ${variable.bar}");
+    .convertVariableTo("amount", "number", Integer.class)
+    .log("The amount is ${variable.number}");
 ----
 
 XML::
@@ -82,8 +87,8 @@ XML::
 ----
 <route>
   <from uri="seda:foo"/>
-  <convertVariableTo name="foo" toName="bar" type="String"/>
-  <log message="The variable content: ${variable.bar}"/>
+  <convertVariableTo name="amount" toName="number" type="Integer"/>
+  <log message="The amount is ${variable.number}"/>
 </route>
 ----
 
@@ -96,29 +101,19 @@ YAML::
       uri: seda:foo
       steps:
         - convertVariableTo:
-            name: foo
-            toName: bar
-            type: String
+            name: amount
+            toName: number
+            type: Integer
         - log:
-            message: "The variable content: ${variable.bar}"
+            message: "The amount is ${variable.number}"
 ----
 ====
 
+[[_dynamic_variable_name]]
+[summary="The name can be a Simple expression, such as the variable region that says which variable to convert; Java, XML and YAML",summary-hash=48e2f144]
+== A Name That Depends on the Message
 
-[summary="Simple expression as variable name, such as the variable.region value choosing emea, na or pacific, in Java, XML and YAML",summary-hash=c70ec675]
-=== Dynamic variable name
-
-The ConvertVariableTo supports using xref:components:languages:simple-language.adoc[Simple] language for dynamic variable name.
-
-Suppose you have multiple variables:
-
-- `region`
-- `emea`
-- `na`
-- `pacific`
-
-And that region points to either `emea`, `na` or `pacific` which has some order details.
-Then you can use dynamic variable to convert the header of choice. Now suppose that the region variable has value `emea`:
+The name can be a xref:languages:simple-language.adoc[Simple] expression. Here, the variable `region` has the value `emea`, so the variable `emea` is converted:
 
 [tabs]
 ====
@@ -127,8 +122,8 @@ Java::
 [source,java]
 ----
 from("seda:foo")
-  .convertVariableTo("${variable.region}", String.class)
-  .log("Order from EMEA: ${variable.emea}");
+    .convertVariableTo("${variable.region}", String.class)
+    .log("Order from EMEA: ${variable.emea}");
 ----
 
 XML::
@@ -151,9 +146,16 @@ YAML::
       uri: seda:foo
       steps:
         - convertVariableTo:
-            name: ${variable.region}
+            name: "${variable.region}"
             type: String
         - log:
             message: "Order from EMEA: ${variable.emea}"
 ----
 ====
+
+[summary="The table of options of the Convert Variable To EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

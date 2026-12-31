@@ -8,7 +8,7 @@ For running from GitHub or the clipboard, stub components and inline code, see
 xref:camel-jbang-tips.adoc[Tips and Recipes]. Every option is listed in the
 xref:jbang-commands/camel-jbang-run.adoc[camel run reference].
 
-[summary="Table of the most used camel run options: --dev, --source-dir, --prop, --profile, --port, --open-api, --dep, --logging-level, --max-seconds, --runtime",summary-hash=8dc51626]
+[summary="Table of the most used camel run options: --dev, --source-dir, --prop, --profile, --port, --open-api, --dep, --logging-level, --max-seconds, --runtime",summary-hash=98506884]
 == Common run options
 
 [cols="2,3,2",options="header"]
@@ -75,8 +75,8 @@ xref:jbang-commands/camel-jbang-run.adoc[camel run reference].
 | Records with Java Flight Recorder.
 | xref:camel-jbang-diagnostics.adoc[Diagnostics]
 
-| `--stub=remote`, `--code=...`, `--prompt`
-| Stubs components, runs inline Java DSL, asks for missing property values.
+| `--stub=remote`, `--stub-answers=recordings/orders`, `--code=...`, `--prompt`
+| Stubs components, which can give recorded answers, runs inline Java DSL, asks for missing property values.
 | xref:camel-jbang-tips.adoc[Tips and Recipes]
 
 | `--example=timer-log`

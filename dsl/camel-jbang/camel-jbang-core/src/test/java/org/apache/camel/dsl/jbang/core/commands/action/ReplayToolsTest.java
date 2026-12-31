@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.camel.dsl.jbang.core.commands.ai.MessageToolsListener;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolContext;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolExecutionException;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolRegistry;
@@ -132,6 +133,69 @@ class ReplayToolsTest extends ActionCommandTestSupport {
         assertThat(call("replay_messages",
                 Map.of("routeId", "orders", "folder", "recordings/orders", "ignore", "/total")).getInteger("same"))
                 .isEqualTo(2);
+    }
+
+    @Test
+    void theUserFollowsTheToolsAndStopsThem() throws Exception {
+        List<String> told = new ArrayList<>();
+        ctx.setMessageToolsListener(new MessageToolsListener() {
+            @Override
+            public Recording recording(long pid, MessageRecording.Options options, String folder) {
+                told.add("record " + options.route() + " to " + folder);
+                return new Recording() {
+                    @Override
+                    public boolean saved(int saved) {
+                        told.add("saved " + saved);
+                        return false;
+                    }
+
+                    @Override
+                    public void ended(int withReply) {
+                        told.add("recorded " + withReply);
+                    }
+                };
+            }
+
+            @Override
+            public Replaying replaying(long pid, MessageReplay.Options options, List<String> messages, boolean all) {
+                told.add("replay " + messages + " " + all);
+                return new Replaying() {
+                    @Override
+                    public boolean test(MessageReplay.Result result) {
+                        told.add(result.message() + " " + result.status());
+                        return false;
+                    }
+
+                    @Override
+                    public void ended(String error) {
+                        told.add("replayed " + error);
+                    }
+                };
+            }
+        });
+        traced("E1", "E2", "E3");
+
+        // it would wait for more messages
+        JsonObject recorded = call("record_messages", Map.of("routeId", "orders", "seconds", "100"));
+        assertThat(recorded.getInteger("saved")).isEqualTo(3);
+        assertThat(recorded.getString("stopped")).isEqualTo("The user stopped the recording");
+        assertThat(told).containsExactly("record orders to recordings/orders", "saved 3", "saved 3", "recorded 3");
+
+        told.clear();
+        JsonObject replayed = call("replay_messages", Map.of("routeId", "orders", "folder", "recordings/orders"));
+        assertThat(replayed.getInteger("messages")).isEqualTo(1);
+        assertThat(replayed.getString("stopped")).startsWith("The user stopped the replay before 002-003:");
+        assertThat(replayed).doesNotContainKey("next");
+        assertThat(told).containsExactly("replay [001, 002, 003] true", "001 same", "replayed null");
+
+        told.clear();
+        structure = ExternalCallsTest.structure(
+                ExternalCallsTest.route("orders", "direct:orders", ExternalCallsTest.to("sql:insert into orders")));
+        assertThatThrownBy(() -> call("replay_messages",
+                Map.of("routeId", "orders", "folder", "recordings/orders", "messages", "2")))
+                .isInstanceOf(ToolExecutionException.class);
+        assertThat(told).hasSize(2).first().isEqualTo("replay [002] false");
+        assertThat(told.get(1)).startsWith("replayed ").contains("sql:insert into orders");
     }
 
     @Test

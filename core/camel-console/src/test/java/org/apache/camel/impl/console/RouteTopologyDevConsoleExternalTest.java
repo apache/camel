@@ -16,6 +16,8 @@
  */
 package org.apache.camel.impl.console;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.ContextTestSupport;
@@ -36,6 +38,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RouteTopologyDevConsoleExternalTest extends ContextTestSupport {
 
     @Override
+    protected boolean useJmx() {
+        // for the counts
+        return true;
+    }
+
+    @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             @Override
@@ -43,6 +51,11 @@ class RouteTopologyDevConsoleExternalTest extends ContextTestSupport {
                 from("direct:pay").routeId("pay")
                         .to("stub:payment").description("Payment provider")
                         .to("stub:plain");
+
+                from("direct:order").routeId("order")
+                        .enrich("stub:crm")
+                        .toD("stub:stock-${header.id}")
+                        .pollEnrich("stub:rates", 0);
             }
         };
     }
@@ -53,12 +66,32 @@ class RouteTopologyDevConsoleExternalTest extends ContextTestSupport {
         JsonObject json = (JsonObject) console.call(DevConsole.MediaType.JSON, Map.of("external", "true"));
 
         JsonArray external = (JsonArray) json.get("externalEndpoints");
-        assertEquals(2, external.size());
+        assertEquals(5, external.size());
         assertEquals("Payment provider", external.getJsonObject(0).getString("description"));
         assertFalse(external.getJsonObject(1).containsKey("description"), "only present when it has one");
 
         String text = (String) console.call(DevConsole.MediaType.TEXT, Map.of("external", "true"));
         assertTrue(text.contains("[out] stub:payment (stub) route=pay - Payment provider"), text);
         assertTrue(text.lines().anyMatch(l -> l.endsWith("[out] stub:plain (stub) route=pay")), text);
+        assertTrue(text.lines().anyMatch(l -> l.endsWith("[out, poll] stub:rates (stub) route=order")), text);
+    }
+
+    @Test
+    void testCountsOfEnrichAndDynamicAddress() {
+        template.sendBodyAndHeader("direct:order", "Hello World", "id", "1");
+        template.sendBodyAndHeader("direct:order", "Bye World", "id", "2");
+
+        DevConsole console = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("route-topology");
+        JsonObject json = (JsonObject) console.call(DevConsole.MediaType.JSON, Map.of("external", "true", "metric", "true"));
+
+        JsonArray external = (JsonArray) json.get("externalEndpoints");
+        List<String> order = new ArrayList<>();
+        for (int i = 0; i < external.size(); i++) {
+            JsonObject jo = external.getJsonObject(i);
+            if ("order".equals(jo.getString("routeId"))) {
+                order.add(jo.getString("uri") + " " + jo.getLong("exchangesTotal") + (jo.containsKey("poll") ? " poll" : ""));
+            }
+        }
+        assertEquals(List.of("stub:crm 2", "stub:stock-${header.id} 2", "stub:rates 2 poll"), order);
     }
 }

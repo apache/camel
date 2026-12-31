@@ -802,7 +802,7 @@ public class CamelHistoryAction extends ActionWatchCommand {
             }
         } else if (r.last) {
             String s = original ? "Completed" : remote ? "Sent" : "Processed";
-            String done = r.exception != null ? s + " (exception)" : s + " (success)";
+            String done = s + (r.exception != null ? " (exception)" : r.failed ? " (failed)" : " (success)");
             if (loggingColor) {
                 return Ansi.ansi().fg(r.failed ? Ansi.Color.RED : Ansi.Color.GREEN).a(done).reset().toString();
             } else {

@@ -20,11 +20,9 @@ broker that it reads from is down:
 
 Some components, such as xref:components::jms-component.adoc[JMS], connect again by themselves, and do not need this.
 
-[[_supervisingroutecontroller]]
-[[_configuring_supervising_route_controller]]
 [[_defaultroutecontroller]]
 [summary="Turn on the supervising route controller with camel.routecontroller.enabled, and set the delay and the number of attempts; Java and properties",summary-hash=596e6526]
-== Supervising Route Controller
+== [[_supervisingroutecontroller]][[_configuring_supervising_route_controller]]Supervising Route Controller
 
 The first of these routes starts, as it only needs a folder. The second one cannot start when there is no connection to Salesforce:
 

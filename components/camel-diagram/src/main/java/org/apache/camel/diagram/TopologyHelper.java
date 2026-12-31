@@ -101,7 +101,8 @@ public final class TopologyHelper {
     /**
      * Parses external endpoints from the JSON and adds them as nodes and edges to the existing lists. External
      * endpoints with direction "in" (consumers) become nodes connected TO their route. External endpoints with
-     * direction "out" (producers) become nodes connected FROM their route.
+     * direction "out" (producers, and what a route reads from with a poll or a pollEnrich) become nodes connected FROM
+     * their route.
      */
     public static void addExternalEndpoints(List<TopologyNodeInfo> nodes, List<TopologyEdgeInfo> edges, JsonObject jo) {
         JsonArray arr = jo.getJsonArray("externalEndpoints");
@@ -133,6 +134,7 @@ public final class TopologyHelper {
             TopologyEdgeInfo edge = new TopologyEdgeInfo();
             edge.endpoint = uri;
             edge.connectionType = "external";
+            edge.poll = Boolean.TRUE.equals(eo.get("poll"));
             if ("in".equals(direction)) {
                 edge.fromRouteId = id;
                 edge.toRouteId = routeId;

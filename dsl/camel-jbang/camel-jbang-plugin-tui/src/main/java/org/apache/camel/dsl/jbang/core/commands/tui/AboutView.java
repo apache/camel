@@ -1100,13 +1100,13 @@ final class AboutView {
                     Span.styled(count, Theme.success())));
             outTargets.add(new Target(s.route(), s.uri()));
             List<Span> from = new ArrayList<>();
-            from.add(Span.styled("    from " + s.route(), Theme.muted()));
+            from.add(Span.styled("    " + s.usedBy(), Theme.muted()));
             // the exchanges of the route that sends to it, as In has them: the integration records the last
             // minutes, where a history of the sends would start with the TUI
             long[] perSecond = s.route() != null ? routePerSecond(info, s.route()) : null;
             if (perSecond != null) {
-                // the sparkline in what "    from <route>  " and the rate leave of the column
-                int room = outWidth - 9 - s.route().length() - 2 - 8;
+                // the sparkline in what "    from <route>  " (or read by) and the rate leave of the column
+                int room = outWidth - 4 - s.usedBy().length() - 2 - 8;
                 from.addAll(sparkLine("  ", perSecond, Math.max(4, Math.min(spark, room)), StatusAge.stale(info))
                         .spans());
             }
@@ -1169,7 +1169,8 @@ final class AboutView {
     }
 
     /**
-     * How many times the route sent to the endpoint, from the endpoint statistics of the integration; null when the
+     * How many times the route sent to the endpoint, from the endpoint statistics of the integration, else from the
+     * steps that have this address (an HTTP call with a path of its own is counted by the host); null when the
      * integration has no such endpoint (a URI with a placeholder, or no statistics).
      */
     static Long outHits(IntegrationInfo info, String uri, String route) {
@@ -1179,6 +1180,18 @@ final class AboutView {
             if ("out".equals(ep.direction) && (route == null || route.equals(ep.routeId))
                     && ObservedOuts.matches(base, baseUri(ep.uri))) {
                 answer = (answer != null ? answer : 0) + ep.hits;
+            }
+        }
+        if (answer != null) {
+            return answer;
+        }
+        for (RouteInfo r : info.routes) {
+            if (route == null || route.equals(r.routeId)) {
+                for (ProcessorInfo p : r.processors) {
+                    if (p.uri != null && base.equals(baseUri(p.uri))) {
+                        answer = (answer != null ? answer : 0) + p.total;
+                    }
+                }
             }
         }
         return answer;

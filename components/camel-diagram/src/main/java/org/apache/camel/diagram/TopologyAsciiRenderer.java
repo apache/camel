@@ -47,6 +47,7 @@ public class TopologyAsciiRenderer {
     private static final char UNI_BL = '└';
     private static final char UNI_BR = '┘';
     private static final char UNI_ARROW = '▼';
+    private static final char UNI_ARROW_UP = '▲';
     private static final char UNI_DASH_V = '┆';
     private static final char UNI_DASH_H = '┄';
     private static final char UNI_MARK = '●';
@@ -523,7 +524,9 @@ public class TopologyAsciiRenderer {
         }
         // the heads last, so no line is drawn over them
         for (TopologyTextLines.Line line : lines.lines()) {
-            setChar(grid, line.head()[0], line.head()[1], unicode ? UNI_ARROW : 'v');
+            // up when the route reads from the system
+            char head = line.edge().poll ? unicode ? UNI_ARROW_UP : '^' : unicode ? UNI_ARROW : 'v';
+            setChar(grid, line.head()[0], line.head()[1], head);
         }
     }
 

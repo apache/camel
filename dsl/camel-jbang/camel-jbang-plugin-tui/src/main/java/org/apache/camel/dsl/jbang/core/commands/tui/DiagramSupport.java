@@ -320,6 +320,9 @@ class DiagramSupport {
             }
             e.put("selfLoop", edge.selfLoop);
             e.put("backEdge", edge.backEdge);
+            if (edge.poll) {
+                e.put("poll", true);
+            }
             edgesArr.add(e);
         }
         result.put("edges", edgesArr);

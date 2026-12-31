@@ -5,7 +5,7 @@ authors:
 reviewers: []
 approvers: []
 creation-date: 2026-12-29
-last-updated: 2026-12-29
+last-updated: 2026-12-31
 status: accepted
 see-also:
   - "CAMEL-28994"
@@ -26,7 +26,7 @@ gives nothing back: a route that looks up a customer then goes on without the cu
 This design records what each called system answered, and how long it took. On a replay the stub gives the same answer
 after the same time. A route can then be replayed on a laptop or in CI without its database, queue or HTTP services.
 
-Step 1 (see <<Steps>>) is built with CAMEL-29022, and step 2 with CAMEL-29029.
+Step 1 (see <<Steps>>) is built with CAMEL-29022, step 2 with CAMEL-29029, and step 3 with CAMEL-29094.
 
 == Purpose
 
@@ -166,13 +166,30 @@ application gives missing calls one second, and less for an endpoint that was mi
 * *A real system* (`--allow-remote`) gives its own answer, and what is sent to it is compared in the same way.
 * *Values that are new each time* need `--ignore`: a path in JSON, `header:name`, or `calls` for the answers only.
 
+== Answers without a replay
+
+`camel run --stub-answers=<folder>` gives the stubs the recorded calls when the application starts (`StubAnswers` in
+camel-cli-connector). A message can be any, so the stub has to guess which call belongs to it. Of the calls to the same
+endpoint it takes the closest: by the headers that the endpoint refers to (`:#id`), then by the body, then by the headers
+that the route had set. The body alone is not enough: a lookup in a database often has a whole order as its body, and
+only the id counts.
+
+* An answer can be given many times. Calls that are as close take turns, so a status that was first _pending_ and then
+_done_ is that again.
+* The log says when an answer is not for the message that was sent. It is a tool for development, so an answer that is
+nearly right is of more use than none.
+* An endpoint that was not recorded gets no answer, also when only its path is another one (`/items/HAT`): the answer of
+another item would be wrong without notice.
+* An exchange of `camel cmd replay` has its own calls, and does not get these.
+
 == Steps
 
 . Record the calls with answer and time. Play them back for `to`, `toD`, `enrich`, `multicast` and `recipientList`, with
 `--delay`.
 . Compare what the route sends.
-. `pollEnrich`, and an option of `camel run` that gives the recorded answers without a replay, to develop without the real
-systems.
+. An option of `camel run` that gives the recorded answers without a replay, to develop without the real systems:
+`--stub-answers` (see <<Answers without a replay>>).
+. `pollEnrich`.
 
 == Limits
 
@@ -190,5 +207,5 @@ gone by then.
 * *Give the answer in the stub component.* The hook does it for every stub without a dependency between the two.
 * *Record at the network level.* Tools such as WireMock do this for HTTP. They do not cover SQL, Kafka or the cloud
 SDKs, and the user has to point each endpoint at them.
-* *Load the answers when the application starts.* The stub then has to guess which message a call belongs to. Useful
-later for development (step 3).
+* *Load the answers when the application starts.* The stub then has to guess which message a call belongs to. That
+is too little to compare with, but it is of use for development (see <<Answers without a replay>>).

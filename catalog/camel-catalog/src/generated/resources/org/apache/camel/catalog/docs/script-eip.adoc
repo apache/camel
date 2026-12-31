@@ -6,37 +6,27 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The Script EIP is used for executing a coding script.
+Runs a script that changes the message, in xref:languages:groovy-language.adoc[Groovy] or another xref:languages:index.adoc[language]. Use it for a few lines of code that are
+not worth a Java class.
 
-image::eip/MessagingGatewayIcon.gif["Messaging gateway icon"]
+[[_scripting_context]]
+[summary="A Groovy script that sums the order lines and sets a header; CDATA in XML, a block in YAML; Java, XML and YAML",summary-hash=c6f36a99]
+== [[_using_script_eip]]Example
 
-This is useful when you need to invoke some logic not in Java code such as JavaScript,
-Groovy or any of the other Languages.
-
-NOTE: The returned value from the script is discarded and not used. If the returned value should be set as the new message body, then use the xref:message-translator.adoc[Message Translator] EIP instead.
-
-[summary="The generated table of options of the Script EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="Calling an inline groovy script from a file route in Java, XML (with CDATA) and YAML (multi-line)",summary-hash=87b9f0a7]
-== Using Script EIP
-
-The route below will read the file contents and call a groovy script
+The body is an order as a `Map`. The script adds the total as a header:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-from("file:inbox")
-  .script().groovy("some groovy code goes here")
-  .to("bean:myServiceBean?method=processLine");
+from("direct:order")
+    .script().groovy("""
+        def total = body.lines.sum { it.price * it.quantity }
+        headers.total = total
+        """)
+    .to("direct:next");
 ----
 
 XML::
@@ -44,24 +34,14 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="file:inbox"/>
+  <from uri="direct:order"/>
   <script>
-    <groovy>some groovy code goes here</groovy>
+    <groovy><![CDATA[
+        def total = body.lines.sum { it.price * it.quantity }
+        headers.total = total
+    ]]></groovy>
   </script>
-  <to uri="bean:myServiceBean?method=processLine"/>
-</route>
-----
-+
-Mind that you can use _CDATA_ if the script uses `< >` etc:
-+
-[source,xml]
-----
-<route>
-  <from uri="file://inbox"/>
-  <script>
-    <groovy><![CDATA[ some groovy script here that can be multiple lines and whatnot ]]></groovy>
-  </script>
-  <to uri="bean:myServiceBean?method=processLine"/>
+  <to uri="direct:next"/>
 </route>
 ----
 
@@ -71,31 +51,42 @@ YAML::
 ----
 - route:
     from:
-      uri: file:inbox
+      uri: direct:order
       steps:
         - script:
             expression:
               groovy:
-                expression: >
-                 some groovy code goes here
-                 that can be in multiple
-                 lines and have a lot of code
+                expression: |
+                  def total = body.lines.sum { it.price * it.quantity }
+                  headers.total = total
         - to:
-            uri: bean:myServiceBean?method=processLine
+            uri: direct:next
 ----
 ====
 
-[summary="The script has access to the current Exchange and can change the message or headers directly",summary-hash=ed6550c8]
-=== Scripting Context
+In Groovy, a script can use `body`, `headers`, `variables`, `exchange` and `camelContext`. In XML, `CDATA` lets you write `<` and `&` as they are.
 
-The scripting context has access to the current `Exchange` and can essentially change the message or headers directly.
+[summary="The result of the script is dropped; use setBody or transform to make it the body",summary-hash=ea0b124c]
+== Script, Set Body or Set Header
 
-[summary="A simple expression calling a void setter on the body; Script discards the null result where setBody would replace the body",summary-hash=137dd96f]
-=== Using Simple
+[cols="1,2",options="header"]
+|===
+| Use | When
 
-The script can also be a xref:languages:simple-language.adoc[Simple] expression, for example to call a setter on the message body.
-A `void` method returns `null`, so xref:setBody-eip.adoc[Set Body] would replace the body with `null`.
-The Script EIP discards the result and keeps the body:
+| Script
+| The script changes the message itself. Its result is dropped, and the body stays.
+
+| xref:setBody-eip.adoc[Set Body]
+| The result of the script is the new body
+
+| xref:setHeader-eip.adoc[Set Header], xref:setVariable-eip.adoc[Set Variable]
+| The result is a header or a variable
+
+| xref:bean-eip.adoc[Bean]
+| It is more than a few lines, or you want to test it
+|===
+
+Script is also right for a method that returns nothing, such as a setter. With Set Body, the body would be `null` after it:
 
 [tabs]
 ====
@@ -105,8 +96,8 @@ Java::
 [source,java]
 ----
 from("direct:start")
-  .script().simple("${body.setStatus('done')}")
-  .to("direct:next");
+    .script().simple("${body.setStatus('done')}")
+    .to("direct:next");
 ----
 
 XML::
@@ -139,11 +130,11 @@ YAML::
 ----
 ====
 
-[summary="Load a groovy script with resource:classpath: or resource:file: instead of inlining it; Java, XML, YAML",summary-hash=860633ed]
-=== Using external script files
+[[_using_external_script_files]]
+[summary="resource:classpath: or resource:file: loads the script from a file; Java, XML and YAML",summary-hash=fd19b739]
+== A Script in Its Own File
 
-You can refer to external script files instead of inlining the script.
-For example, to load a groovy script from the classpath, you need to prefix the value with `resource:` as shown:
+Start with `resource:` and `classpath:` or `file:`:
 
 [tabs]
 ====
@@ -153,8 +144,8 @@ Java::
 [source,java]
 ----
 from("file:inbox")
-  .script().groovy("resource:classpath:com/foo/myscript.groovy")
-  .to("bean:myServiceBean?method=processLine");
+    .script().groovy("resource:classpath:scripts/total.groovy")
+    .to("direct:next");
 ----
 
 XML::
@@ -164,9 +155,9 @@ XML::
 <route>
   <from uri="file:inbox"/>
   <script>
-    <groovy>resource:classpath:com/foo/myscript.groovy</groovy>
+    <groovy>resource:classpath:scripts/total.groovy</groovy>
   </script>
-  <to uri="bean:myServiceBean?method=processLine"/>
+  <to uri="direct:next"/>
 </route>
 ----
 
@@ -181,11 +172,16 @@ YAML::
         - script:
             expression:
               groovy:
-                expression: resource:classpath:com/foo/myscript.groovy
+                expression: resource:classpath:scripts/total.groovy
         - to:
-            uri: bean:myServiceBean?method=processLine
+            uri: direct:next
 ----
 ====
 
-You can also refer to the script from the file system with `file:` instead of `classpath:`
-such as `file:/var/myscript.groovy`
+[[_using_simple]]
+[summary="The generated table of options of the Script EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

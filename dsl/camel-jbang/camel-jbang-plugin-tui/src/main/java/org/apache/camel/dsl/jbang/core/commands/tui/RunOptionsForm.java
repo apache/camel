@@ -39,6 +39,8 @@ import dev.tamboui.widgets.block.BorderType;
 import dev.tamboui.widgets.block.Borders;
 import dev.tamboui.widgets.input.TextInputState;
 import dev.tamboui.widgets.paragraph.Paragraph;
+import org.apache.camel.cli.connector.StubAnswers;
+import org.apache.camel.dsl.jbang.core.commands.action.MessageRecording;
 import org.apache.camel.dsl.jbang.core.commands.ai.SourceValidator;
 
 import static org.apache.camel.dsl.jbang.core.commands.tui.TuiHelper.hint;
@@ -95,6 +97,8 @@ class RunOptionsForm {
             TuiIcons.labeled(TuiIcons.JBANG, "JBang")
     };
     private static final String[] RUNTIME_VALUES = { "camel-main", "spring-boot", "quarkus", "jbang" };
+    // the only runtime with stubs
+    private static final int RUNTIME_JBANG = 3;
 
     /** Where each runtime serves the developer console: each keeps its own default path. */
     static String consolePath(int runtime) {
@@ -127,6 +131,9 @@ class RunOptionsForm {
     private boolean observe;
     private boolean backlogTrace;
     private boolean stubMode;
+    // the recordings of the folder (recordings/*), and the one whose answers the stubs give: 0 is none
+    private List<String> recordings = List.of();
+    private int recording;
     private boolean otelAgent;
     private int otelExportTarget; // 0=TUI, 1=Jaeger
     private boolean jfrEnabled;
@@ -178,6 +185,8 @@ class RunOptionsForm {
         observe = false;
         backlogTrace = false;
         stubMode = false;
+        recordings = List.of();
+        recording = 0;
         otelAgent = false;
         otelExportTarget = 0;
         jfrEnabled = false;
@@ -244,6 +253,59 @@ class RunOptionsForm {
     void setChaosScenarios(List<String> scenarios) {
         chaosScenarios = scenarios != null ? List.copyOf(scenarios) : List.of();
         chaosScenario = 0;
+    }
+
+    /** The folders with recorded answers to offer next to Stub, as --stub-answers takes them. Call after open. */
+    void setRecordings(List<String> folders) {
+        recordings = folders != null ? List.copyOf(folders) : List.of();
+        recording = 0;
+    }
+
+    /** The recording picked for the stubs, or null for none. */
+    String recording() {
+        return recording > 0 && recording <= recordings.size() ? recordings.get(recording - 1) : null;
+    }
+
+    /**
+     * The recordings of a folder that have answers of external systems (recordings/orders), as absolute paths; with
+     * several, the folder of them all comes first.
+     */
+    static List<String> recordings(Path folder) {
+        Path dir = folder.resolve(MessageRecording.RECORDINGS);
+        if (!Files.isDirectory(dir)) {
+            return List.of();
+        }
+        try {
+            List<Path> folders = StubAnswers.files(dir).stream().map(Path::getParent).distinct().toList();
+            return Stream.concat(folders.size() > 1 ? Stream.of(dir) : Stream.empty(), folders.stream()).distinct()
+                    .map(f -> f.toAbsolutePath().normalize().toString()).toList();
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
+
+    private String recordingName() {
+        String picked = recording();
+        return picked == null ? "none" : Path.of(picked).getFileName().toString();
+    }
+
+    private boolean picksRecording() {
+        return stubMode && !recordings.isEmpty();
+    }
+
+    /** Only JBang has stubs: with another runtime the route would call the real systems. */
+    private void toggleStub() {
+        if (!runtimeLocked || runtimeMode == RUNTIME_JBANG) {
+            stubMode = !stubMode;
+            if (stubMode) {
+                runtimeMode = RUNTIME_JBANG;
+            }
+        }
+    }
+
+    private void nextRuntime(int step) {
+        runtimeMode = (runtimeMode + step + RUNTIME_LABELS.length) % RUNTIME_LABELS.length;
+        stubMode &= runtimeMode == RUNTIME_JBANG;
     }
 
     /** The chaos scenario picked, or null for none. */
@@ -440,6 +502,8 @@ class RunOptionsForm {
             }
             if (selectedRow == ROW_CHAOS && picksChaosScenario()) {
                 hint(spans, TuiIcons.KEY_LEFT + TuiIcons.KEY_RIGHT, "scenario");
+            } else if (selectedRow == ROW_STUB && picksRecording()) {
+                hint(spans, TuiIcons.KEY_LEFT + TuiIcons.KEY_RIGHT, "recording");
             } else if (hasProperties()) {
                 hint(spans, TuiIcons.KEY_RIGHT, "properties");
             }
@@ -495,6 +559,9 @@ class RunOptionsForm {
         }
         if (stubMode) {
             args.add("--stub=remote");
+            if (recording() != null) {
+                args.add("--stub-answers=" + recording());
+            }
         }
         if (otelAgent) {
             args.add("--open-telemetry-agent");
@@ -564,6 +631,11 @@ class RunOptionsForm {
             chaosScenario = (chaosScenario + (ke.isRight() ? 1 : count - 1)) % count;
             return true;
         }
+        if ((ke.isRight() || ke.isLeft()) && selectedRow == ROW_STUB && picksRecording()) {
+            int count = recordings.size() + 1;
+            recording = (recording + (ke.isRight() ? 1 : count - 1)) % count;
+            return true;
+        }
         if (ke.isRight() && selectedRow == ROW_OTEL_AGENT && otelAgent) {
             otelExportTarget = (otelExportTarget + 1) % 2;
             return true;
@@ -587,11 +659,11 @@ class RunOptionsForm {
         // Runtime row: Space or Left/Right cycles (unless locked)
         if (selectedRow == ROW_RUNTIME && !runtimeLocked) {
             if (ke.isChar(' ') || ke.isRight()) {
-                runtimeMode = (runtimeMode + 1) % RUNTIME_LABELS.length;
+                nextRuntime(1);
                 return true;
             }
             if (ke.isLeft()) {
-                runtimeMode = (runtimeMode - 1 + RUNTIME_LABELS.length) % RUNTIME_LABELS.length;
+                nextRuntime(-1);
                 return true;
             }
         }
@@ -619,7 +691,7 @@ class RunOptionsForm {
                 }
                 case ROW_OBSERVE -> observe = !observe;
                 case ROW_TRACE -> backlogTrace = !backlogTrace;
-                case ROW_STUB -> stubMode = !stubMode;
+                case ROW_STUB -> toggleStub();
                 case ROW_OTEL_AGENT -> otelAgent = !otelAgent;
                 case ROW_JFR -> jfrEnabled = !jfrEnabled;
                 case ROW_CHAOS -> {
@@ -835,7 +907,7 @@ class RunOptionsForm {
         renderCheckbox(frame, innerX, rowY, innerW, "Backlog trace", backlogTrace, selectedRow == ROW_TRACE);
         rowY++;
 
-        renderCheckbox(frame, innerX, rowY, innerW, "Stub (no Docker needed)", stubMode, selectedRow == ROW_STUB);
+        renderCheckbox(frame, innerX, rowY, innerW, stubLabel(), stubMode, selectedRow == ROW_STUB);
         rowY++;
 
         renderCheckbox(frame, innerX, rowY, innerW, "OTel Java Agent (auto-instrument)", otelAgent,
@@ -887,6 +959,17 @@ class RunOptionsForm {
             frame.renderWidget(Paragraph.from(Line.from(
                     Span.styled(TuiIcons.HEALTH_WARN + " " + errorMessage, Theme.error().bold()))), errorArea);
         }
+    }
+
+    private String stubLabel() {
+        if (picksRecording()) {
+            return "Stub, with the recorded answers of: ◂ " + recordingName() + " ▸";
+        }
+        if (runtimeLocked && runtimeMode != RUNTIME_JBANG) {
+            return "Stub (not available for Maven projects)";
+        }
+        return recordings.isEmpty()
+                ? "Stub (no Docker needed, runs with JBang)" : "Stub (no Docker needed, can give recorded answers)";
     }
 
     private void renderLaunchRow(Frame frame, int x, int y, int labelW, int fieldW) {

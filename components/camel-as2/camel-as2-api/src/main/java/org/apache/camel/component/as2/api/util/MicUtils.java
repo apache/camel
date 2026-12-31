@@ -99,8 +99,11 @@ public final class MicUtils {
         }
         DispositionNotificationOptions dispositionNotificationOptions = DispositionNotificationOptionsParser
                 .parseDispositionNotificationOptions(dispositionNotificationOptionsString, null);
-        String micJdkAlgorithmName
-                = getMicJdkAlgorithmName(dispositionNotificationOptions.getSignedReceiptMicalg().getValues());
+        // signed-receipt-micalg may not have been sent at all: getMicJdkAlgorithmName then answers
+        // the default algorithm, so the sender gets an MDN instead of no answer (CAMEL-28970)
+        String micJdkAlgorithmName = getMicJdkAlgorithmName(
+                dispositionNotificationOptions.getSignedReceiptMicalg() != null
+                        ? dispositionNotificationOptions.getSignedReceiptMicalg().getValues() : null);
         if (micJdkAlgorithmName == null) {
             LOG.debug("do not create MIC: no matching MIC algorithms found");
             return null;

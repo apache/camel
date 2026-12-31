@@ -1,27 +1,32 @@
 = Exception Clause
+:page-aliases: exception-handling-patterns.adoc, exception-advanced.adoc
+:description: What onException does when a step of a route throws an exception: handled and continued, the answer for the caller, which clause Camel uses, scopes, conditions, and the original message.
+:tabs-sync-option:
 
-An _exception clause_ (`onException`) says what to do when a certain type of exception is thrown: how many times to try
-again, which steps to run, and whether the caller sees the exception.
+An _exception clause_ (`onException`) says what to do when a step of a route throws a certain exception: which steps to run, what the caller gets, and how many
+times to try again.
 
-This example sends a message that fails the validation to a queue of its own, for both routes:
+[summary="An HTTP service answers with status 400 and a JSON body when an order is wrong; Java, XML and YAML",summary-hash=7cbf5ba4]
+== [[_handling_and_sending_a_fixed_response_back_to_the_client]][[_example_using_handled_in_java_dsl]][[_using_handled_with_yaml_dsl]]Example
+
+This service checks an order. When the bean throws an `IllegalArgumentException`, the client gets the status 400 and the message of the exception, and not an
+error 500:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-onException(ValidationException.class)
+onException(IllegalArgumentException.class)
     .handled(true)
-    .to("activemq:validationFailed");
+    .setHeader(Exchange.HTTP_RESPONSE_CODE, constant(400))
+    .setHeader(Exchange.CONTENT_TYPE, constant("application/json"))
+    .setBody(simple("{ \"error\": \"${exception.message}\" }"));
 
-from("seda:inputA")
-    .to("validator:foo/bar.xsd", "activemq:someQueue");
-
-from("seda:inputB")
-    .to("direct:foo")
-    .to("validator:mySchema.xsd", "activemq:anotherQueue");
+from("platform-http:/orders")
+    .to("bean:orderService?method=check")
+    .setBody(constant("Thank you"));
 ----
 
 XML::
@@ -31,25 +36,28 @@ XML::
 <camel>
     <routeConfiguration>
         <onException>
-            <exception>org.apache.camel.ValidationException</exception>
+            <exception>java.lang.IllegalArgumentException</exception>
             <handled>
                 <constant>true</constant>
             </handled>
-            <to uri="activemq:validationFailed"/>
+            <setHeader name="CamelHttpResponseCode">
+                <constant>400</constant>
+            </setHeader>
+            <setHeader name="Content-Type">
+                <constant>application/json</constant>
+            </setHeader>
+            <setBody>
+                <simple>{ "error": "${exception.message}" }</simple>
+            </setBody>
         </onException>
     </routeConfiguration>
 
     <route>
-        <from uri="seda:inputA"/>
-        <to uri="validator:foo/bar.xsd"/>
-        <to uri="activemq:someQueue"/>
-    </route>
-
-    <route>
-        <from uri="seda:inputB"/>
-        <to uri="direct:foo"/>
-        <to uri="validator:mySchema.xsd"/>
-        <to uri="activemq:anotherQueue"/>
+        <from uri="platform-http:/orders"/>
+        <to uri="bean:orderService?method=check"/>
+        <setBody>
+            <constant>Thank you</constant>
+        </setBody>
     </route>
 </camel>
 ----
@@ -60,77 +68,371 @@ YAML::
 ----
 - onException:
     exception:
-      - org.apache.camel.ValidationException
+      - java.lang.IllegalArgumentException
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - setHeader:
+          name: CamelHttpResponseCode
+          expression:
+            constant:
+              expression: "400"
+      - setHeader:
+          name: Content-Type
+          expression:
+            constant:
+              expression: application/json
+      - setBody:
+          expression:
+            simple:
+              expression: '{ "error": "${exception.message}" }'
+- route:
+    from:
+      uri: platform-http:/orders
+      steps:
+        - to:
+            uri: bean:orderService?method=check
+        - setBody:
+            expression:
+              constant:
+                expression: Thank you
+----
+====
+
+NOTE: In the XML DSL, `onException` is in a `<routeConfiguration>`, for all routes, or in a `<route>`. A file with an `<onException>` next to the routes does not start.
+
+[summary="Without an option the caller gets the exception; handled gives the message of the clause; continued goes on with the next step",summary-hash=67457a82]
+== [[_marking_exceptions_as_handled]][[_handle_and_continue_exceptions]][[_example_using_continued]][[_what_is_the_difference_between_handled_and_continued]]What the Caller Gets: handled and continued
+
+image::exception-clause-outcomes.svg["Step 2 of a route with three steps throws an exception. By default, the steps of the clause run and the caller gets the exception. With handled, the caller gets the message of the clause. With continued, step 3 runs after the clause, and the caller gets the message of the route."]
+
+[cols="1,2,2",options="header"]
+|===
+| Option | What happens | Good for
+
+| None
+| The steps of the clause run. The message still fails: the caller gets the exception, a file is not moved to the folder for done files, and a JMS message is
+  delivered again.
+| Save or report the problem, and let the consumer handle the failure
+
+| `handled`
+| The steps of the clause run, and the route ends without an error. The caller gets the message as the clause leaves it.
+| An answer for the client, or a queue for messages that failed
+
+| `continued`
+| The steps of the clause run, and the route goes on after the step that failed, with the message as the clause leaves it
+| A step that is not important, such as a cache or a statistic
+|===
+
+WARNING: With `handled`, the client of an HTTP service gets the status 200, as the route did not fail. Set `CamelHttpResponseCode`, as in the example.
+
+A clause can have no steps. With `continued` alone, a failure of a step is ignored:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+onException(CacheDownException.class)
+    .continued(true);
+----
+
+XML::
++
+[source,xml]
+----
+<onException>
+    <exception>com.acme.CacheDownException</exception>
+    <continued>
+        <constant>true</constant>
+    </continued>
+</onException>
+----
+
+YAML::
++
+[source,yaml]
+----
+- onException:
+    exception:
+      - com.acme.CacheDownException
+    continued:
+      constant:
+        expression: "true"
+----
+====
+
+`handled` and `continued` can also be a condition, such as `+${header.type} == 'test'+`. When it is false, the steps of the clause run, and the caller gets the exception.
+In the Java DSL of version 4.24 and older, write `+handled((Predicate) simple("..."))+`, as the call without the cast does not compile.
+
+[summary="exception.message in Simple; Exchange.EXCEPTION_CAUGHT in Java, as getException returns null; the endpoint and the route that failed",summary-hash=2a37a7e4]
+== [[_why_is_the_exception_null_when_i_use_onexception]][[_using_a_processor_as_a_failure_handler]]Get the Exception in the Clause
+
+[cols="2,3",options="header"]
+|===
+| In Simple | Value
+
+| `+${exception.message}+`
+| The message of the exception
+
+| `+${exception.stacktrace}+`
+| The stack trace
+
+| `+${exchangeProperty.CamelFailureEndpoint}+`
+| The last endpoint that was called before the failure
+
+| `+${exchangeProperty.CamelFailureRouteId}+`
+| The id of the route that failed
+|===
+
+In Java, get the exception from the property `Exchange.EXCEPTION_CAUGHT`. `exchange.getException()` returns `null` in a clause:
+
+[source,java]
+----
+public class FailureProcessor implements Processor {
+
+    @Override
+    public void process(Exchange exchange) {
+        Exception cause = exchange.getProperty(
+                Exchange.EXCEPTION_CAUGHT, Exception.class);
+        // ...
+    }
+}
+----
+
+When a step of the clause throws an exception itself, the caller gets this new exception. No other clause runs for it.
+
+[summary="Several exceptions in one clause; the closest class wins, also among the causes; route before RouteBuilder; order with onWhen",summary-hash=2667fc9a]
+== [[_how_does_camel_select_which_clause_should_handle_a_given_thrown_exception]]Which Clause Camel Uses
+
+A clause can be for many exceptions, and a route can have many clauses. Camel compares the exception _and all its causes_ with the classes of the clauses. The closest
+class wins, and the order of the clauses does not matter.
+
+With one clause for `IOException`, and one for `Exception`:
+
+[cols="3,2,3",options="header"]
+|===
+| Thrown | Clause | Why
+
+| `IOException`
+| `IOException`
+| The same class
+
+| `FileNotFoundException`
+| `IOException`
+| It is a subclass, and `Exception` is further away
+
+| `RuntimeException` with the cause `FileNotFoundException`
+| `IOException`
+| The causes count, too
+
+| `IllegalStateException`
+| `Exception`
+| Only this one matches
+
+| `OutOfMemoryError`
+| None
+| It is an `Error`, and not an `Exception`
+|===
+
+When two clauses are equally close:
+
+* A clause in the route wins over a clause outside the route.
+* In a xref:route-configuration.adoc[route configuration] and in the `RouteBuilder`, the one of the route configuration wins.
+* In the same place, the last one wins.
+
+Two exceptions in one clause:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+onException(IOException.class, SQLException.class)
+    .handled(true)
+    .to("jms:queue:failed");
+----
+
+XML::
++
+[source,xml]
+----
+<onException>
+    <exception>java.io.IOException</exception>
+    <exception>java.sql.SQLException</exception>
+    <handled>
+        <constant>true</constant>
+    </handled>
+    <to uri="jms:queue:failed"/>
+</onException>
+----
+
+YAML::
++
+[source,yaml]
+----
+- onException:
+    exception:
+      - java.io.IOException
+      - java.sql.SQLException
     handled:
       constant:
         expression: "true"
     steps:
       - to:
-          uri: activemq:validationFailed
-- route:
-    from:
-      uri: seda:inputA
-      steps:
-        - to:
-            uri: validator:foo/bar.xsd
-        - to:
-            uri: activemq:someQueue
-- route:
-    from:
-      uri: seda:inputB
-      steps:
-        - to:
-            uri: direct:foo
-        - to:
-            uri: validator:mySchema.xsd
-        - to:
-            uri: activemq:anotherQueue
+          uri: jms:queue:failed
 ----
 ====
 
-Here if the processing of *`seda:inputA`* or *`seda:inputB`* cause
-a *`ValidationException`* to be thrown (such as due to the XSD
-validation of the xref:components::validator-component.adoc[Validation] component),
-then the message will be sent to the
-*`activemq:validationFailed`* queue.
+[summary="onWhen uses a clause only when a condition is true; write the clause with onWhen before the general one",summary-hash=75d573f8]
+=== [[_using_fine_grained_selection_using_onwhen_predicate]]A Clause with a Condition
 
-NOTE: In the XML DSL, an `onException` is either inside a `<routeConfiguration>`, for all the routes, or inside a `<route>`,
-for that route. A file with an `<onException>` beside the routes does not start.
-
-The `handled` option marks the exception as handled: the exchange ends after the steps of the
-*`onException`*, without an error. Without `handled` (or `continued`), the steps of the *`onException`*
-run, and then the exchange still fails with the exception: the caller gets the exception, and a consumer
-such as the xref:components::file-component.adoc[File] component rolls back. With `continued`, the route
-goes on after the step that failed. See xref:exception-handling-patterns.adoc#_what_is_the_difference_between_handled_and_continued[the difference between handled and
-continued]. The diagram in
-xref:error-handler.adoc#_how_the_error_handler_deals_with_a_failure[How the error handler deals with a failure] shows
-where the redelivery, the steps of the *`onException`*, `handled` and `continued` come in.
-
-This also applies when the error handler is the xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel].
-A matching *`onException`* with steps runs instead of the dead letter endpoint, so the message is not sent to the
-dead letter endpoint. The dead letter channel no longer handles the exception: without `handled` (or `continued`), the
-exchange fails after the steps of the *`onException`*. An *`onException`* without steps, for example one that only sets
-redelivery options, still sends the message to the dead letter endpoint, which handles the exception.
-
-You can define multiple *`onException`* clauses for different behavior:
+With `onWhen`, Camel uses a clause only when a condition is true, for example for important customers:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-onException(ValidationException.class)
+onException(OrderException.class)
+    .onWhen(simple("${header.level} == 'gold'"))
     .handled(true)
-    .to("activemq:validationFailed");
+    .to("jms:queue:callCustomer");
 
-onException(com.foo.ShipOrderException.class)
+onException(OrderException.class)
     .handled(true)
-    .to("activemq:shipFailed");
+    .to("jms:queue:failed");
+----
 
-from("seda:order")
-    .to("bean:processOrder");
+XML::
++
+[source,xml]
+----
+<routeConfiguration>
+    <onException>
+        <exception>com.acme.OrderException</exception>
+        <onWhen>
+            <simple>${header.level} == 'gold'</simple>
+        </onWhen>
+        <handled>
+            <constant>true</constant>
+        </handled>
+        <to uri="jms:queue:callCustomer"/>
+    </onException>
+    <onException>
+        <exception>com.acme.OrderException</exception>
+        <handled>
+            <constant>true</constant>
+        </handled>
+        <to uri="jms:queue:failed"/>
+    </onException>
+</routeConfiguration>
+----
+
+YAML::
++
+[source,yaml]
+----
+- onException:
+    exception:
+      - com.acme.OrderException
+    onWhen:
+      expression:
+        simple:
+          expression: "${header.level} == 'gold'"
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - to:
+          uri: jms:queue:callCustomer
+- onException:
+    exception:
+      - com.acme.OrderException
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - to:
+          uri: jms:queue:failed
+----
+====
+
+IMPORTANT: Write the clauses with `onWhen` _before_ the general clause for the same exception. After it, they are never used. When the conditions of two clauses are true, the
+first one is used.
+
+[summary="Where a clause works: route, RouteBuilder, YAML file, route configuration, Spring camelContext; and routes that call other routes",summary-hash=c5767517]
+== [[_advanced_usage_of_exception_clause]][[_using_global_and_per_route_exception_clauses]][[_must_use_end_for_route_specific_exception_policies]][[_global_exception_policies_and_nested_error_handlers]]Scopes
+
+[cols="2,3",options="header"]
+|===
+| Where the clause is | For which routes
+
+| In a route
+| This route
+
+| In a `RouteBuilder`, outside the routes
+| The routes of this `RouteBuilder`
+
+| In a YAML file, outside the routes
+| The routes of this file
+
+| In a xref:route-configuration.adoc[route configuration] without an id
+| All routes that do not choose a route configuration
+
+| In a route configuration with an id
+| The routes that choose it
+
+| In the `<camelContext>` of classic Spring XML
+| The routes of this `<camelContext>`
+|===
+
+To have the same clauses for all routes, use a route configuration.
+
+In the Java DSL, end a clause in a route with `end()`. Everything before `end()` belongs to the clause:
+
+[source,java]
+----
+from("direct:start")
+    .onException(IOException.class)
+        .handled(true)
+        .to("jms:queue:failed")
+    .end()
+    .to("bean:orderService")
+    .to("jms:queue:orders");
+----
+
+A clause also works in a route with its own `errorHandler`.
+
+[summary="A failure in a route that is called with direct belongs to the called route",summary-hash=709b7ea7]
+=== Routes That Call Other Routes
+
+When a route calls another one, for example with `direct`, a failure in the called route belongs to the _called_ route. The clauses of the calling route do not run for it, unless the
+called route has no error handler. See xref:error-handler.adoc#_error_handling_across_routes[Error handling across routes].
+
+[summary="useOriginalMessage and useOriginalBody give the clause the message as the route received it",summary-hash=eb2cd899]
+== [[_using_the_original_message_with_onexception]][[_using_the_original_body_with_onexception]]Use the Original Message
+
+A clause gets the message as it was when the step failed. To put a message in a queue for failures, and to try it again later, you want the message that the route received:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+onException(OrderException.class)
+    .useOriginalMessage()
+    .handled(true)
+    .to("jms:queue:orders.failed");
+
+from("jms:queue:orders")
+    .to("bean:transformOrder")
+    .to("bean:saveOrder");
 ----
 
 XML::
@@ -139,25 +441,19 @@ XML::
 ----
 <camel>
     <routeConfiguration>
-        <onException>
-            <exception>org.apache.camel.ValidationException</exception>
+        <onException useOriginalMessage="true">
+            <exception>com.acme.OrderException</exception>
             <handled>
                 <constant>true</constant>
             </handled>
-            <to uri="activemq:validationFailed"/>
-        </onException>
-        <onException>
-            <exception>com.foo.ShipOrderException</exception>
-            <handled>
-                <constant>true</constant>
-            </handled>
-            <to uri="activemq:shipFailed"/>
+            <to uri="jms:queue:orders.failed"/>
         </onException>
     </routeConfiguration>
 
     <route>
-        <from uri="seda:order"/>
-        <to uri="bean:processOrder"/>
+        <from uri="jms:queue:orders"/>
+        <to uri="bean:transformOrder"/>
+        <to uri="bean:saveOrder"/>
     </route>
 </camel>
 ----
@@ -167,179 +463,111 @@ YAML::
 [source,yaml]
 ----
 - onException:
+    useOriginalMessage: true
     exception:
-      - org.apache.camel.ValidationException
+      - com.acme.OrderException
     handled:
       constant:
         expression: "true"
     steps:
       - to:
-          uri: activemq:validationFailed
-- onException:
-    exception:
-      - com.foo.ShipOrderException
-    handled:
-      constant:
-        expression: "true"
-    steps:
-      - to:
-          uri: activemq:shipFailed
+          uri: jms:queue:orders.failed
 - route:
     from:
-      uri: seda:order
+      uri: jms:queue:orders
       steps:
         - to:
-            uri: bean:processOrder
+            uri: bean:transformOrder
+        - to:
+            uri: bean:saveOrder
 ----
 ====
 
-[summary="Global scope is per RouteBuilder, YAML file or Spring camelContext, not CamelContext; share via route configuration; routes called via direct",summary-hash=aeabc88d]
-== Scopes
+[cols="2,2,3",options="header"]
+|===
+| Option | Body | Headers
 
-Exception clauses is scoped as either:
+| None
+| At the failure
+| At the failure
 
-* global (for Java DSL that is per *`RouteBuilder`* instances, to reuse,
-see note below)
-* or route specific
+| `useOriginalBody`
+| Received by the route
+| At the failure, with the headers that the route has added
 
-Where the *global* are the simplest and most easy to understand. The
-xref:exception-advanced.adoc[advanced section] digs into the route specific scope and combining them.
+| `useOriginalMessage`
+| Received by the route
+| Received by the route
+|===
 
-Global scope is not global to the `CamelContext`. A global `onException` applies to:
+[summary="Original message across direct, seda, JMS, Split and Multicast; objects that a route changes",summary-hash=1ed842fd]
+=== [[_boundary_of_original_message]]What Is the Original Message?
 
-* in Java, the routes of the same *`RouteBuilder`* instance
-* in YAML, the routes of the same file
-* in classic Spring XML, the routes inside the same `<camelContext>`
+[cols="2,3",options="header"]
+|===
+| The failure is in | The original message is
 
-The XML DSL (`<routes>` or `<camel>` files) has no global `onException`: use a route configuration instead.
+| A route that is called with `direct`
+| The message that the _first_ route received
 
-To share exception clauses among all routes, use a xref:route-configuration.adoc[route configuration] without an id.
-It applies to all routes that do not select a route configuration of their own
-(see xref:route-configuration.adoc#_default_route_configurations[Default route configurations]).
+| A route that is called with `seda`, JMS or HTTP
+| The message that this route received
 
-Another way in Java is a base abstract *`RouteBuilder`* class with the error handling logic in
-its *`configure`* method. Then extend this class, and make sure to
-call *`super.configure()`*. We are just using the Java inheritance
-technique.
+| A part of a Split or a Multicast
+| The part, before the steps in the Split or the Multicast. With `shareUnitOfWork`, the message that the route received.
+|===
 
-When a route calls another route, such as with `direct`, a failure in the called route is dealt with by the error
-handler of the called route, also when it is the default error handler, and the exception clauses of the calling
-route do not run for it. An exception that escapes a `doTry` block of the called route is different: the error
-handler of the called route does not deal with it, and the exception clauses of the calling route run for it. See
-xref:error-handler.adoc#_error_handling_across_routes[Error handling across routes] for what the calling route sees,
-and how to deal with the failure there instead.
+NOTE: Camel keeps the same object, and not a copy of it. When a step changes the object, for example with a setter, the original body has the change, too. Set a new body instead.
 
-[summary="DefaultExceptionPolicyStrategy: instanceof on the exception and its causes, closest match wins, route beats RouteBuilder, onWhen, last one wins",summary-hash=5171d74a]
-== How Does Camel Select Which Clause Should Handle a Given Thrown Exception?
+[summary="With a dead letter channel, a clause with steps runs instead of the dead letter endpoint",summary-hash=f719248a]
+== With a Dead Letter Channel
 
-Camel uses *`DefaultExceptionPolicyStrategy`* to determine a strategy
-how an exception being thrown should be handled by which *`onException`*
-clause. The strategy is:
+A clause wins over the xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel]:
 
-* Camel tests the thrown exception, and each of its causes (the nested
-caused by exceptions), against the exceptions of all the *`onException`*
-clauses.
-* *`instanceof`* test is used for testing the given exception with the
-*`onException`* clause defined exception list. An exact match is
-preferred, otherwise the *`onException`* clause that has an exception
-that is the closest super class of the thrown exception is selected
-(recurring up the exception hierarchy).
-* The *closest* match wins, across the thrown exception and all its causes.
-For example, an exact match on the thrown (wrapper) exception wins over a
-super class match on a nested cause. When two clauses are equally close,
-the match on the most nested cause (bottom) wins.
-* When an *`onException`* in a route and an *`onException`* in the
-`RouteBuilder` (context scoped) are equally close, then the one in the
-route wins.
-* An *`onException`* with an `onWhen` predicate only matches when the
-predicate is `true`.
-* If the same exception is configured in more than one *`onException`*
-(in the same scope, without `onWhen`), then the *last* one configured is
-used. The *`onException`* from route configurations are added after the
-ones in the `RouteBuilder`, and are therefore used instead.
+[cols="2,3",options="header"]
+|===
+| The clause | What happens
 
-This is best illustrated with an exception:
+| Has steps and `handled`
+| The steps run. The message does not go to the dead letter endpoint.
 
-._Java-only: exception policy selection order_
-[source,java]
-----
-onException(IOException.class)
-    .maximumRedeliveries(3);
+| Has steps, without `handled`
+| The same, and the caller gets the exception
 
-onException(OrderFailedException.class)
-    .maximumRedeliveries(2);
-----
+| Has no steps, for example only options for redelivery
+| The message goes to the dead letter endpoint
+|===
 
-In the sample above we have defined two exceptions, and Camel selects the
-*`onException`* that is the closest match of the thrown exception (or one of
-its causes).
+[summary="Table of the options of onException",summary-hash=b21f2abe]
+== All Options
 
-So if an exception is thrown with this hierarchy:
+[cols="2,3",options="header"]
+|===
+| Option | What it does
 
-....
-+ RuntimeCamelException (wrapper exception by Camel)
-    + OrderFailedException
-        + IOException
-            + FileNotFoundException
-....
+| `exception`
+| The classes of the exceptions, one or more
 
-Then Camel will try testing the exception in this order:
-*`FileNotFoundException`*, *`IOException`*, *`OrderFailedException`* and
-*`RuntimeCamelException`*.
-As we have defined a *`onException(IOException.class)`* Camel will
-select this as it's the *closest* match.
+| `onWhen`
+| Use the clause only when this is true
 
-If we add a third *`onException`* clause with the
-*`FileNotFoundException`*
+| `handled`
+| The route ends without an error
 
-._Java-only: adding a more specific exception clause_
-[source,java]
-----
-onException(IOException.class)
-    .maximumRedeliveries(3);
+| `continued`
+| The route goes on after the step that failed
 
-onException(OrderFailedException.class)
-    .maximumRedeliveries(2);
+| `useOriginalMessage`, `useOriginalBody`
+| The message, or its body, as the route received it
 
-onException(FileNotFoundException.class)
-    .handled(true)
-    .to("log:nofile");
-----
+| `redeliveryPolicy`, `redeliveryPolicyRef`, `retryWhile`, `onRedeliveryRef`, `onExceptionOccurredRef`
+| Try again first, see xref:exception-redelivery.adoc[Redelivery]
+|===
 
-Then with the previous example Camel will now use the last
-*`onException(FileNotFoundException.class)`* as its an *exact* match.
-Since this is an exact match it will override the
-general *`IOException`* that was used before to handle the same
-exception thrown.
+[summary="Links to redelivery, error handlers and doTry",summary-hash=24922da2]
+== [[_more_information]]See Also
 
-Now a new situation if this exception was thrown instead:
-
-....
-+ RuntimeCamelException (wrapper exception by Camel)
-    + OrderFailedException
-        + OrderNotFoundException
-....
-
-Then the *`onException(OrderFailedException.class)`* will be selected -
-no surprise here.
-
-And this last sample demonstrates the *`instanceof`* test aspect in
-which Camel will select an exception if it's an instance of the defined
-exception in the *`onException`* clause. Illustrated as:
-
-....
-+ RuntimeCamelException (wrapper exception by Camel)
-    + SocketException
-....
-
-Since *`SocketException`* is an *`instanceof IOException`*, Camel will
-select the *`onException(IOException.class)`* clause.
-
-[summary="Sub-pages: Redelivery (policy, async delayed redelivery), Handling Patterns (handled, continued, original message), Advanced Usage (onWhen)",summary-hash=1c102597]
-== More Information
-
-For detailed documentation on specific topics, see the following sub-pages:
-
-* xref:exception-redelivery.adoc[Redelivery] — Configuring redelivery policy, async delayed redelivery, catching multiple exceptions
-* xref:exception-handling-patterns.adoc[Handling Patterns] — Handled vs continued, using original message, custom failure handlers
-* xref:exception-advanced.adoc[Advanced Usage] — Global vs route-specific, onWhen predicate, onRedelivery processor, custom strategies
+* xref:exception-redelivery.adoc[Redelivery], to try a step again before the clause runs
+* xref:error-handler.adoc[Error Handler], with a picture of the complete way of a message that fails
+* xref:route-configuration.adoc[Route Configuration], to share clauses between routes
+* xref:try-catch-finally.adoc[Try, Catch and Finally], for a few steps of one route

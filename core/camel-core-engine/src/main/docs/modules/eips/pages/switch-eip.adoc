@@ -22,13 +22,6 @@ Keep each branch in its own route, linked through xref:ROOT:direct-component.ado
 or xref:ROOT:seda-component.adoc[SEDA], so it can be read and tested separately.
 For predicates, ranges, or inline processing steps, use xref:choice-eip.adoc[Choice].
 
-[summary="The table of EIP options",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
 [summary="Selector evaluated once; results matched as strings case-insensitively; empty string and asterisk are literals; Map or list results rejected",summary-hash=8219f76d]
 == Scalar selectors
 
@@ -291,3 +284,10 @@ Each case has an identity for tracing, debugging and management. The Switch MBea
 selection counts. URIs are masked when management masking is enabled (the default).
 These counts indicate case selection, not successful delivery.
 `UnmatchedCount` also records unmatched results when no fallback is configured.
+
+[summary="The table of EIP options",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

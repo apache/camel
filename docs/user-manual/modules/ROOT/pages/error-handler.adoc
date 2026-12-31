@@ -58,7 +58,7 @@ goes on with the next messages.
 xref:components:eips:transactional-client.adoc[Transactional Client] EIP).
 |===
 
-[summary="The default: no redelivery, logs at ERROR, unhandled exceptions go back to the caller; onException(ValidationException) with handled(true) for a fixed reply",summary-hash=fa132eea]
+[summary="The default: no redelivery, logs at ERROR, unhandled exceptions go back to the caller; onException(ValidationException) with handled(true) for a fixed reply",summary-hash=d9c9e729]
 === DefaultErrorHandler
 
 The DefaultErrorHandler is the default error handler in Camel. It supports redelivery and the
@@ -179,7 +179,7 @@ YAML::
 
 As the exception is marked as `handled`, the client gets the text `INVALID ORDER` as a normal answer. The message does
 not go to the JMS queue. See the
-xref:exception-handling-patterns.adoc#_what_is_the_difference_between_handled_and_continued[difference between `handled`
+xref:exception-clause.adoc#_what_is_the_difference_between_handled_and_continued[difference between `handled`
 and `continued`].
 
 [summary="Redelivers then moves the message to the dead letter endpoint; default maximumRedeliveries=0, handles and does not log; deadLetterChannel(log:dead)",summary-hash=12020fde]

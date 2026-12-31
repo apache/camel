@@ -83,13 +83,9 @@ YAML::
 
 To start and stop a route at certain times, use a xref:route-policy.adoc[route policy].
 
-[[_configuring_starting_order_for_routes]]
-[[_why_do_you_want_to_control_the_starting_order]]
-[[_startup_ordering_example]]
-[[_using_startorder_together_with_non_startorder]]
 [[_shutting_down_routes]]
 [summary="startupOrder: the lowest number starts first and stops last; numbers must be unique; routes without one get 1000 and up",summary-hash=a92b8217]
-== The Order of the Routes
+== [[_configuring_starting_order_for_routes]][[_why_do_you_want_to_control_the_starting_order]][[_startup_ordering_example]][[_using_startorder_together_with_non_startorder]]The Order of the Routes
 
 Set `startupOrder` when a route needs another one that must run first. The lowest number starts first. Here, `seda:foo` can take
 messages before the route that sends them starts:

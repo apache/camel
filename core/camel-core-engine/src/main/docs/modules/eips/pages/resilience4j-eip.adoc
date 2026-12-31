@@ -35,10 +35,8 @@ Spring Boot::
 
 The xref:manual::camel-jbang.adoc[Camel CLI] adds it for you.
 
-[[_configuration_options]]
-[[_using_resilience4j_eip]]
 [summary="resilience4jConfiguration with a window of 20 calls and a 2-second timeout, in Java, XML and YAML; where else to set the options",summary-hash=bb60320d]
-== Configuring Resilience4j
+== [[_configuration_options]][[_using_resilience4j_eip]]Configuring Resilience4j
 
 This circuit breaker looks at the last 20 calls, and a call that takes more than 2 seconds has failed:
 

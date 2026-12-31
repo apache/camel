@@ -431,6 +431,13 @@ public class RunPipeline {
         main.setDownloadListener(new RunDownloadListener(settings));
         main.setAppName("Apache Camel (JBang)");
 
+        if (request.stubAnswers != null) {
+            writeOption(main, profileProperties, "stub-answers", STUB_ANSWERS, request.stubAnswers);
+            writeOption(main, profileProperties, "stub-delay", STUB_DELAY, request.stubDelay);
+            if (request.stub == null) {
+                request.stub = "remote";
+            }
+        }
         if (request.stub != null) {
             String stub = request.stub;
             if ("all".equals(stub)) {

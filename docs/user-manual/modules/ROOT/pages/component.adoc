@@ -63,11 +63,9 @@ YAML::
 ----
 ====
 
-[[_configuring_component_options]]
-[[_configuring_endpoint_options]]
 [[_component_dsl]]
 [summary="Component options for all endpoints in application.properties, endpoint options in the URI; the endpoint wins",summary-hash=f7a752cf]
-== Setting options
+== [[_configuring_component_options]][[_configuring_endpoint_options]]Setting options
 
 The page of each component has two tables of options:
 
@@ -218,10 +216,9 @@ Use letters and digits for the name, and no dash.
 NOTE: The Camel CLI looks at the names in the URIs to find out what to download, and does not know `stockdb`. If the route does not use `sql` too, add
 `camel.jbang.dependencies = camel:sql`.
 
-[[_customizing_a_component]]
 [[_programmatically]]
 [summary="customize(Class, function) in a RouteBuilder, or a ComponentCustomizer bean that works in every runtime and also for Spring Boot",summary-hash=c4194edc]
-== Changing a component in Java
+== [[_customizing_a_component]]Changing a component in Java
 
 For an option that needs Java code, use `customize` in the `configure` method of a `RouteBuilder`. It gives you the component before the routes use it:
 
@@ -267,11 +264,9 @@ camel.component.kafka.headerFilterStrategy = #bean:myHeaders
 
 `outFilterPattern` is for the headers that are sent, and `inFilterPattern` for those that come in. The headers that are not sent stay in the message in the route.
 
-[[_how_camel_maps_names_to_components]]
-[[_lazy_initialization]]
 [[_writing_components]]
 [summary="Lookup order: a component added in Java or a bean with the name, then META-INF/services in the JAR; addComponent and getEndpoint",summary-hash=1347dfe7]
-== How Camel finds a component
+== [[_how_camel_maps_names_to_components]][[_lazy_initialization]]How Camel finds a component
 
 When a route uses the name `kafka` for the first time, Camel looks for the component in this order:
 

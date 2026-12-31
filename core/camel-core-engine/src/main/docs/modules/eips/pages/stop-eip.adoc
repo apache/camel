@@ -12,9 +12,8 @@ This is not an error. The message is done, as if it had reached the end of the r
 folder, a message is taken from the queue, a transaction is committed, and the caller of an HTTP service gets the
 message as it is at the Stop. To end the route with an error, use xref:throwException-eip.adoc[Throw Exception].
 
-[[_using_stop]]
 [summary="stop in one branch of a choice: messages with Bye do not go on after the choice; Java, XML and YAML; diagram",summary-hash=e48cb848]
-== Example
+== [[_using_stop]]Example
 
 A message with the word Bye goes to `mock:bye`, and stops there. All others go on after the xref:choice-eip.adoc[Choice],
 to `mock:result`:
@@ -96,7 +95,7 @@ The route above, drawn by Camel:
 
 image::eip/route-stop.png["Diagram: from direct:start to a choice with three branches: Hello goes to mock:hello, Bye goes to mock:bye and then stop, and otherwise to mock:other; after the choice to mock:result",760]
 
-[summary="Table: stop in choice, filter and loop, in a route called with direct, enrich or recipientList, in wireTap or seda, in a part of split or multicast, in doTry",summary-hash=fc69bcfd]
+[summary="Table: stop in choice, filter and loop, in a route called with direct, enrich or recipientList, in wireTap or seda, in a part of split or multicast, in doTry",summary-hash=a119752c]
 == What Exactly Stops?
 
 Stop is about the whole message, and not only about the block or the route that it is in:
@@ -126,7 +125,7 @@ reply
 |===
 
 After a Split, Multicast or Recipient List, the route goes on with the message that the
-xref:aggregate-eip.adoc[aggregation strategy] returns. When that is a message that stopped, the route stops too. For
+xref:aggregation-strategy.adoc[aggregation strategy] returns. When that is a message that stopped, the route stops too. For
 example, a Multicast and a Recipient List use the last message when you do not set a strategy, so with a single recipient that
 stops, the calling route stops as well. Without a strategy, a Split goes on with the original message, and so never stops
 the route.
@@ -134,9 +133,8 @@ the route.
 TIP: To leave only the route that is called, and go on in the calling route, do not use Stop. Put the steps that must not
 run into a xref:choice-eip.adoc[Choice] or xref:filter-eip.adoc[Filter] instead.
 
-[[_stopping_exchange_from_java_code]]
 [summary="Call setRouteStop(true) on the exchange in a Processor or bean",summary-hash=bbc3d3a4]
-== Stopping From Java
+== [[_stopping_exchange_from_java_code]]Stopping From Java
 
 A xref:manual::processor.adoc[Processor] stops the message with `setRouteStop`:
 

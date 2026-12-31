@@ -158,6 +158,66 @@ class ProjectOverviewTest {
     }
 
     @Test
+    void theSystemOfADynamicAddressInEveryDsl() {
+        // CAMEL-29093: the system is known although its path is made for each message
+        Overview o = ProjectOverview.analyze(Path.of("orders-app"), Map.of(
+                "a.camel.yaml", """
+                        - route:
+                            id: yaml
+                            from:
+                              uri: direct:yaml
+                              steps:
+                                - enrich:
+                                    simple: http:stock/${header.id}?throwExceptionOnFailure=false
+                                - toD: http:payment/${header.id}
+                                - pollEnrich:
+                                    expression:
+                                      simple:
+                                        expression: sftp:bank/${body?.country}?delete=true
+                                - enrich:
+                                    simple: direct:price
+                                - toD: ${header.target}
+                                - enrich:
+                                    header: target
+                        - route:
+                            id: price
+                            from:
+                              uri: direct:price
+                              steps:
+                                - log: price
+                        """,
+                "b.camel.xml", """
+                        <routes xmlns="http://camel.apache.org/schema/xml-io">
+                          <route id="xml">
+                            <from uri="direct:xml"/>
+                            <enrich><simple>http:stock/${header.id}</simple></enrich>
+                            <pollEnrich><simple>sftp:bank/${header.country}</simple></pollEnrich>
+                          </route>
+                        </routes>
+                        """,
+                "C.java", """
+                        import org.apache.camel.builder.RouteBuilder;
+
+                        public class C extends RouteBuilder {
+                            @Override
+                            public void configure() {
+                                from("direct:java").routeId("java")
+                                    .enrich().simple("http:stock/${header.id}")
+                                    .pollEnrich().simple("sftp:bank/${header.country}").timeout(1000);
+                            }
+                        }
+                        """), CATALOG);
+
+        assertThat(o.systems()).extracting(s -> s.route() + " " + s.direction() + " " + s.uri())
+                .containsExactlyInAnyOrder(
+                        "yaml out http:stock/${header.id}", "yaml out http:payment/${header.id}",
+                        "yaml in sftp:bank/${body?.country}",
+                        "xml out http:stock/${header.id}", "xml in sftp:bank/${header.country}",
+                        "java out http:stock/${header.id}", "java in sftp:bank/${header.country}");
+        assertThat(o.links()).extracting(l -> l.from() + "->" + l.to()).containsExactly("yaml->price");
+    }
+
+    @Test
     void switchDestinationsInEveryDsl() {
         // CAMEL-25193: the cases and the fallback of a switch are what the route sends to
         Map<String, String> sources = Map.of(
