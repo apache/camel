@@ -344,11 +344,11 @@
     },
     {
       "source": "delay-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq\n      parameters:\n        destinationName: foo\n      steps:\n        - delay:\n            expression:\n              method:\n                ref: someBean\n                method: computeDelay\n        - to:\n            uri: activemq\n            parameters:\n              destinationName: bar\n"
+      "yaml": "- route:\n    from:\n      uri: seda:b\n      steps:\n        - delay:\n            expression:\n              method:\n                ref: waiting\n                method: millis\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "delay-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq:queue:foo\n      steps:\n        - delay:\n            expression:\n              constant:\n                expression: \"1000\"\n            asyncDelayed: false\n        - to:\n            uri: activemq:aDelayedQueue\n"
+      "yaml": "- route:\n    from:\n      uri: seda:b\n      steps:\n        - delay:\n            asyncDelayed: false\n            expression:\n              constant:\n                expression: \"1000\"\n        - to:\n            uri: mock:result\n"
     }
   ],
   "doTry": [
@@ -1704,29 +1704,25 @@
   "threads": [
     {
       "source": "threads-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - threads:\n            poolSize: 5\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - threads:\n            poolSize: 5\n        - to:\n            uri: bean:slowService\n"
     },
     {
       "source": "threads-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - threads:\n            poolSize: 5\n            maxQueueSize: 20\n        - to:\n            uri: mock:result\n"
-    },
-    {
-      "source": "threads-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - threads:\n            poolSize: 5\n            maxQueueSize: 0\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - threads:\n            poolSize: 5\n            maxPoolSize: 5\n            maxQueueSize: 20\n        - to:\n            uri: bean:slowService\n"
     }
   ],
   "throttle": [
-    {
-      "source": "throttle-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            timePeriodMillis: \"10000\"\n            expression:\n              constant:\n                expression: \"3\"\n        - to:\n            uri: mock:result\n"
-    },
     {
       "source": "throttle-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            expression:\n              constant:\n                expression: \"50\"\n        - to:\n            uri: seda:b\n"
     },
     {
       "source": "throttle-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            timePeriodMillis: \"500\"\n            expression:\n              header:\n                expression: throttleValue\n        - to:\n            uri: seda:b\n"
+      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            timePeriodMillis: 10000\n            expression:\n              constant:\n                expression: \"3\"\n        - to:\n            uri: mock:result\n"
+    },
+    {
+      "source": "throttle-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: seda:a\n      parameters:\n        concurrentConsumers: 10\n      steps:\n        - throttle:\n            mode: ConcurrentRequests\n            expression:\n              constant:\n                expression: \"3\"\n        - to:\n            uri: mock:result\n"
     },
     {
       "source": "throttle-eip.adoc",
@@ -1734,7 +1730,11 @@
     },
     {
       "source": "throttle-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            rejectExecution: true\n            expression:\n              constant:\n                expression: \"100\"\n        - to:\n            uri: seda:b\n"
+      "yaml": "- onException:\n    exception:\n      - org.apache.camel.processor.ThrottlerRejectedExecutionException\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - setHeader:\n          name: CamelHttpResponseCode\n          expression:\n            constant:\n              expression: \"429\"\n      - setBody:\n          expression:\n            constant:\n              expression: \"Too many requests, try again later\"\n- route:\n    from:\n      uri: platform-http:\/report\n      steps:\n        - throttle:\n            rejectExecution: true\n            expression:\n              constant:\n                expression: \"100\"\n        - to:\n            uri: direct:report\n"
+    },
+    {
+      "source": "throttle-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            timePeriodMillis: 500\n            expression:\n              header:\n                expression: throttleValue\n        - to:\n            uri: seda:b\n"
     },
     {
       "source": "throttle-eip.adoc",
@@ -1743,10 +1743,6 @@
     {
       "source": "throttle-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: seda:orders\n      parameters:\n        concurrentConsumers: 10\n      steps:\n        - throttle:\n            mode: ConcurrentRequests\n            expression:\n              constant:\n                expression: \"1\"\n            correlationExpression:\n              header:\n                expression: customerId\n        - to:\n            uri: bean:orderService\n"
-    },
-    {
-      "source": "throttle-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            mode: ConcurrentRequests\n            expression:\n              constant:\n                expression: \"3\"\n        - to:\n            uri: mock:result\n"
     }
   ],
   "throwException": [
