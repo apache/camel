@@ -35,10 +35,29 @@ An xref:manual::expression.adoc[expression] says what to order by, such as a hea
 | Messages with a sequence number that never ends
 |===
 
-[summary="Waiting messages are only in memory: the caller gets no reply or error of the later steps, and a shutdown loses them",summary-hash=f032cdc9]
+[summary="Waiting messages are only in memory: the caller gets no reply or error of the later steps; an orderly shutdown sends them, a crash or forced shutdown loses them",summary-hash=64d57dbd]
 == Waiting Messages Are Only in Memory
 
-WARNING: The messages that wait in the Resequencer are lost when the application stops, also when it shuts down in an orderly way.
+WARNING: The messages that wait in the Resequencer are lost when the application crashes or is killed.
+
+What happens to the waiting messages when something stops:
+
+[cols="1,2",options="header"]
+|===
+| What stops | The waiting messages
+
+| Only the route
+| Stay in memory. The Resequencer goes on with them when the route starts again.
+
+| The application, in an orderly way
+| The Resequencer sends them in order, without waiting for more messages. Before Camel 4.25, they were lost.
+
+| The application, and the xref:manual::graceful-shutdown.adoc[shutdown timeout] passes
+| The ones that are not sent yet are lost. The log has a WARN with their number.
+
+| The application crashes or is killed
+| Are lost.
+|===
 
 As soon as the Resequencer has a message, the first part of the route is done with it. So:
 
