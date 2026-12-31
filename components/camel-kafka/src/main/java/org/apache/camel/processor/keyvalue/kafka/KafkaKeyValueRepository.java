@@ -21,9 +21,11 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
@@ -43,6 +45,7 @@ import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.clients.producer.RecordMetadata;
 import org.apache.kafka.common.serialization.ByteArrayDeserializer;
 import org.apache.kafka.common.serialization.ByteArraySerializer;
 import org.slf4j.Logger;
@@ -64,8 +67,17 @@ import org.slf4j.LoggerFactory;
  * re-populated in the cache with their original expiration timestamps (they will appear as expired immediately). To
  * prevent unbounded topic growth, configure the topic with Kafka's built-in log compaction
  * ({@code cleanup.policy=compact}) and optionally {@code min.compaction.lag.ms} / {@code delete.retention.ms} to
- * control retention. Deleted entries (tombstones) are represented as records with a {@code DELETE} action byte, which
- * log compaction will eventually remove.
+ * control retention. A deleted entry is represented as a record of its key with a {@code DELETE} action byte: it is not
+ * a tombstone (its value is not null), so log compaction keeps it as the latest record of that key, in place of the
+ * puts of the key before it, which compaction removes. A {@link #clear} is written as a record with the reserved key
+ * {@code camel-repository-clear} to every partition of the topic, as a compacted topic rejects a record without a key;
+ * that key cannot be used as a key of the repository. Kafka orders records only within a partition, so a clear record
+ * removes only the entries of its own partition that were written before it: on a restart the entries written before
+ * the clear do not come back, and the entries written after it are not removed by a clear record of another partition
+ * that is read back after them. A clear record written by an older version, to one partition only, clears only that
+ * partition, so entries of the other partitions that were written before it can come back on a restart until the next
+ * clear. An older version applies every clear record to the whole cache, so do not clear while older instances still
+ * use the topic.
  *
  * @since 4.23
  */
@@ -90,6 +102,13 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     private static final byte ACTION_PUT_TEXT = 3;
     private static final byte ACTION_PUT_BINARY = 4;
     private static final byte ACTION_PUT_NULL = 5;
+
+    // the key of the clear records: a topic with cleanup.policy=compact rejects a record without a key, and a clear
+    // record is the latest record of this key in its partition, so compaction keeps it and a restart still clears the
+    // entries of that partition that were put before it. The key is reserved: a put of it after a clear would replace
+    // the clear record of its partition in a compacted topic, and the entries before the clear would come back on a
+    // restart
+    private static final String CLEAR_KEY = "camel-repository-clear";
     // 1 byte action + 8 bytes expiresAt
     private static final int PUT_HEADER_LENGTH = 9;
 
@@ -99,6 +118,9 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     // internal state
     private Map<String, CacheEntry> cache;
     private KafkaChangelog<byte[]> changelog;
+    // the offset of the latest clear record applied of each partition: a put record of that partition written before
+    // it is of an entry the clear removed, however late it is read
+    private final Map<Integer, Long> clearOffsets = new ConcurrentHashMap<>();
 
     @Metadata(description = "Properties of the Kafka consumer, in place of the bootstrapServers and groupId options; they must"
                             + " include bootstrap.servers.")
@@ -166,18 +188,20 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     @Override
     @ManagedOperation(description = "Put a key-value pair with optional TTL")
     public Object put(String key, Object value, Duration ttl) {
+        checkKey(key);
         KeyValueRepositoryHelper.valueType(value);
         long expiresAt = toExpiresAt(ttl);
-        CacheEntry oldEntry = cache.put(key, new CacheEntry(value, expiresAt));
+        CacheEntry newEntry = new CacheEntry(value, expiresAt);
+        CacheEntry oldEntry = cache.put(key, newEntry);
         Object oldValue = (oldEntry != null && !oldEntry.isExpired()) ? oldEntry.value : null;
         try {
-            broadcastPut(key, value, expiresAt);
+            written(key, newEntry, broadcastPut(key, value, expiresAt));
         } catch (Exception e) {
-            // rollback the cache on broadcast failure
-            if (oldEntry != null) {
+            // rollback the cache on broadcast failure, unless a clear applied meanwhile removed the old entry
+            if (oldEntry != null && !isCleared(oldEntry)) {
                 cache.put(key, oldEntry);
             } else {
-                cache.remove(key);
+                cache.remove(key, newEntry);
             }
             throw e;
         }
@@ -187,13 +211,14 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     @Override
     @ManagedOperation(description = "Delete a key")
     public Object delete(String key) {
+        checkKey(key);
         CacheEntry oldEntry = cache.remove(key);
         Object oldValue = (oldEntry != null && !oldEntry.isExpired()) ? oldEntry.value : null;
         try {
             broadcastDelete(key);
         } catch (Exception e) {
-            // rollback the cache on broadcast failure
-            if (oldEntry != null) {
+            // rollback the cache on broadcast failure, unless a clear applied meanwhile removed the old entry
+            if (oldEntry != null && !isCleared(oldEntry)) {
                 cache.put(key, oldEntry);
             }
             throw e;
@@ -227,16 +252,24 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     @Override
     @ManagedOperation(description = "Clear all entries")
     public void clear() {
-        // Snapshot the cache before clearing so we can rollback on broadcast failure.
-        // This is a shallow copy — sufficient for rollback since CacheEntry is immutable.
+        // Snapshot the cache before clearing so we can rollback when no clear record could be written. This is a
+        // shallow copy, which is sufficient for rollback: the value and expiry of an entry do not change
         Map<String, CacheEntry> snapshot = Map.copyOf(cache);
         cache.clear();
         try {
             broadcastClear();
-        } catch (Exception e) {
-            // rollback: restore previous cache entries
-            cache.putAll(snapshot);
-            throw e;
+        } catch (KafkaChangelog.SendFailure e) {
+            // a clear record that was written has cleared its partition on the other instances and on a restart, so
+            // the entries are only restored when none was written; clear again to clear the other partitions
+            if (e.written() == 0) {
+                // an entry a clear of another instance removed meanwhile is not restored
+                snapshot.forEach((key, entry) -> {
+                    if (!isCleared(entry)) {
+                        cache.putIfAbsent(key, entry);
+                    }
+                });
+            }
+            throw e.getCause();
         }
     }
 
@@ -260,6 +293,7 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
      */
     @Override
     public Object putIfAbsent(String key, Object value, Duration ttl) {
+        checkKey(key);
         KeyValueRepositoryHelper.valueType(value);
         long expiresAt = toExpiresAt(ttl);
         CacheEntry newEntry = new CacheEntry(value, expiresAt);
@@ -276,7 +310,7 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
             existing = cache.putIfAbsent(key, newEntry);
         }
         try {
-            broadcastPut(key, value, expiresAt);
+            written(key, newEntry, broadcastPut(key, value, expiresAt));
         } catch (Exception e) {
             cache.remove(key, newEntry);
             throw e;
@@ -295,23 +329,85 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     // Broadcast methods
     // -------------------------------------------------------------------------
 
-    private void broadcastPut(String key, Object value, long expiresAt) {
+    private RecordMetadata broadcastPut(String key, Object value, long expiresAt) {
         byte[] payload = serializePutAction(value, expiresAt);
-        broadcastToTopic(key, payload);
+        return broadcastToTopic(key, payload);
     }
 
     private void broadcastDelete(String key) {
         broadcastToTopic(key, new byte[] { ACTION_DELETE });
     }
 
+    /**
+     * Writes a clear record to every partition of the topic: Kafka orders records only within a partition, so one clear
+     * record could be read back before the entries written before it in another partition, which would come back on a
+     * restart, and after the entries written after it in another partition, which it would remove. Every partition is
+     * tried, so a failure in one does not leave the others uncleared.
+     *
+     * @throws KafkaChangelog.SendFailure with the first failure, and how many clear records were written; a failure to
+     *                                    read the partitions of the topic is one with no record written, so that
+     *                                    {@link #clear} restores the entries
+     */
     private void broadcastClear() {
-        broadcastToTopic(null, new byte[] { ACTION_CLEAR });
+        List<Integer> partitions;
+        try {
+            ObjectHelper.notNull(changelog, "changelog");
+            partitions = changelog.partitions();
+        } catch (RuntimeException e) {
+            throw new KafkaChangelog.SendFailure(e, 0);
+        }
+        if (partitions.isEmpty()) {
+            // only a producer that reports no partition, as a MockProducer in tests, gets here: a real producer
+            // fetches the metadata of the topic, creating it when the broker auto-creates topics, or throws above.
+            // One clear record, to the partition the producer picks for the reserved key
+            try {
+                broadcastToTopic(CLEAR_KEY, new byte[] { ACTION_CLEAR });
+            } catch (RuntimeException e) {
+                throw new KafkaChangelog.SendFailure(e, 0);
+            }
+            return;
+        }
+        LOG.debug("Broadcasting clear to topic {} partitions {}", topic, partitions);
+        changelog.sendToEveryPartition(partitions, CLEAR_KEY, new byte[] { ACTION_CLEAR });
     }
 
-    private void broadcastToTopic(String key, byte[] payload) {
+    /**
+     * Records where the put record of an entry was written, so a clear record removes only the entries of its own
+     * partition that were written before it, and removes the entry when a clear of its partition was applied while the
+     * put was sent and the put was written before it.
+     */
+    private void written(String key, CacheEntry entry, RecordMetadata metadata) {
+        if (metadata.hasOffset()) {
+            entry.partition = metadata.partition();
+            entry.offset = metadata.offset();
+            if (isCleared(entry.partition, entry.offset)) {
+                cache.remove(key, entry);
+            }
+        }
+    }
+
+    /** Whether the entry was written before the latest clear applied of its partition. */
+    private boolean isCleared(CacheEntry entry) {
+        return entry.offset >= 0 && isCleared(entry.partition, entry.offset);
+    }
+
+    /** Whether a record of the partition at the offset was written before the latest clear applied of it. */
+    private boolean isCleared(int partition, long offset) {
+        Long clearOffset = clearOffsets.get(partition);
+        return clearOffset != null && offset < clearOffset;
+    }
+
+    private static void checkKey(String key) {
+        if (CLEAR_KEY.equals(key)) {
+            throw new IllegalArgumentException(
+                    "The key " + CLEAR_KEY + " is reserved for the clear record of the repository");
+        }
+    }
+
+    private RecordMetadata broadcastToTopic(String key, byte[] payload) {
         LOG.debug("Broadcasting to topic {} for key {}", topic, key);
         ObjectHelper.notNull(changelog, "changelog");
-        changelog.send(key, payload);
+        return changelog.send(key, payload);
     }
 
     // -------------------------------------------------------------------------
@@ -367,6 +463,12 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
             case ACTION_PUT_NULL -> ValueType.NULL;
             default -> null;
         };
+        if (CLEAR_KEY.equals(key) && action != ACTION_CLEAR) {
+            // the reserved key of the clear record is never an entry of the cache
+            LOG.warn("Put or delete record of the reserved key:{} on topic:{}, partition:{}, offset:{}. Ignoring.",
+                    key, record.topic(), record.partition(), record.offset());
+            return;
+        }
         if (key == null && (type != null || action == ACTION_PUT_SERIALIZED || action == ACTION_DELETE)) {
             // the repository never writes such a record (the cache refuses a null key first); applied, it would fail
             // the start, or the rest of the poll
@@ -386,18 +488,42 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
                         record.topic(), record.partition(), record.offset());
                 return;
             }
+            if (isCleared(record.partition(), record.offset())) {
+                // written before the clear of its partition, and read after it: the clear removed this entry
+                LOG.debug("Skipping put of key:{} written before the clear of partition:{}", key, record.partition());
+                return;
+            }
             long expiresAt = deserializeExpiresAt(data);
             LOG.debug("Adding to cache key:{}", key);
-            cache.put(key, new CacheEntry(deserializeValue(type, data), expiresAt));
+            CacheEntry entry = new CacheEntry(deserializeValue(type, data), expiresAt);
+            entry.partition = record.partition();
+            entry.offset = record.offset();
+            cache.put(key, entry);
         } else if (action == ACTION_DELETE) {
             LOG.debug("Removing from cache key:{}", key);
             cache.remove(key);
         } else if (action == ACTION_CLEAR) {
-            LOG.debug("Clearing cache");
-            cache.clear();
+            applyClear(record.partition(), record.offset());
         } else {
             LOG.warn("Unknown action byte:{} on topic:{}, partition:{}, offset:{}. Ignoring.",
                     action, record.topic(), record.partition(), record.offset());
+        }
+    }
+
+    /**
+     * Applies a clear record: it removes the entries of its own partition that were written before it, and no others,
+     * as Kafka orders records only within a partition. An entry written after the clear, or in another partition,
+     * stays, however the records of the partitions are read back.
+     */
+    private void applyClear(int partition, long offset) {
+        LOG.debug("Clearing the entries of partition:{} written before offset:{}", partition, offset);
+        clearOffsets.merge(partition, offset, Math::max);
+        // remove through the cache: the entry set of the default cache (SimpleLRUCache) is a copy that cannot remove
+        for (Map.Entry<String, CacheEntry> entry : cache.entrySet()) {
+            CacheEntry value = entry.getValue();
+            if (value.partition == partition && value.offset >= 0 && value.offset < offset) {
+                cache.remove(entry.getKey(), value);
+            }
         }
     }
 
@@ -434,6 +560,7 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
         // This matches the trade-off used by KafkaIdempotentRepository. Increase maxCacheSize
         // if you need a larger working set to be visible locally.
         this.cache = LRUCacheFactory.newLRUCache(maxCacheSize);
+        clearOffsets.clear();
 
         consumerConfig = KafkaChangelog.consumerConfig(consumerConfig, bootstrapServers, groupId);
         producerConfig = KafkaChangelog.producerConfig(producerConfig, bootstrapServers);
@@ -459,6 +586,11 @@ public class KafkaKeyValueRepository extends ServiceSupport implements KeyValueR
     private static final class CacheEntry {
         final Object value;
         final long expiresAt;
+        // the partition and offset of the put record that put this entry in the cache, so a clear record removes only
+        // the entries of its own partition that were written before it. Both are -1 while the put of this instance is
+        // sent, and when its offset is not known
+        volatile int partition = -1;
+        volatile long offset = -1;
 
         CacheEntry(Object value, long expiresAt) {
             this.value = value;
