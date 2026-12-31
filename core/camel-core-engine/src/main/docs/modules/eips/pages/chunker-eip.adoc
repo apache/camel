@@ -22,42 +22,6 @@ fails to start.
 NOTE: The chunker replaces the deprecated xref:tokenizer-eip.adoc[Tokenizer EIP]. See
 <<_migrating_from_the_tokenizer_eip,Migrating from the Tokenizer EIP>>.
 
-[summary="Splitters recursive, paragraph, line, sentence, word, character; options maxSegmentSize, maxOverlap, tokenCountEstimator, parser, textSegments",summary-hash=12e260c8]
-== Splitters
-
-The chunker has exactly one splitter. Each splitter cuts the text at a kind of boundary and packs the parts into
-segments of at most `maxSegmentSize`. A part that is too long on its own is split again at the next, smaller boundary:
-
-[cols="1,3,2"]
-|===
-| Splitter | Cuts at | A part that is too long is split by
-
-| `recursive` | paragraphs, then lines, sentences and words: the usual choice | the next boundary, down to characters
-| `paragraph` | paragraphs (two or more line breaks) | sentences
-| `line` | lines (a line break) | sentences
-| `sentence` | sentences (with Apache OpenNLP) | words
-| `word` | words (whitespace) | characters
-| `character` | characters | (none: it fails)
-|===
-
-Each splitter has the same options:
-
-* `maxSegmentSize` (required): the maximum size of a segment, in characters, or in tokens with a token count
-  estimator. It must be greater than 0.
-* `maxOverlap` (0 by default): the maximum size of the end of a segment that is repeated at the start of the next one,
-  so that a segment keeps some context of the previous one. It must be 0 or more and smaller than `maxSegmentSize`.
-  The overlap is made of the last whole sentences of the previous segment, as LangChain4j finds them in that segment:
-  when the last one is longer than `maxOverlap`, the next segment repeats nothing, and with the `word` and `character`
-  splitters, which cut inside sentences, the overlap can be the start of a sentence that the previous segment cut.
-* `tokenCountEstimator` and `modelName`: to count the sizes in tokens instead of characters, see
-  <<_sizes_in_tokens,Sizes in tokens>>.
-* `parser`: to parse a document, such as a PDF, before it is chunked, see <<_documents,Documents>>.
-* `textSegments`: to get LangChain4j `TextSegment` objects with their metadata instead of strings, see
-  <<_output,Output>>.
-
-The options are checked when the route starts, after its property placeholders are resolved: a wrong value fails the
-start of the route, not each message.
-
 [summary="recursive chunker with maxSegmentSize 32 and maxOverlap 14 then split per segment, in YAML, Java and XML, with the resulting segments",summary-hash=59239ee1]
 == Example
 
@@ -122,6 +86,42 @@ One red fox. Two red foxes.
 Two red foxes. Three red foxes.
 Four red foxes.
 ----
+
+[summary="Splitters recursive, paragraph, line, sentence, word, character; options maxSegmentSize, maxOverlap, tokenCountEstimator, parser, textSegments",summary-hash=12e260c8]
+== Splitters
+
+The chunker has exactly one splitter. Each splitter cuts the text at a kind of boundary and packs the parts into
+segments of at most `maxSegmentSize`. A part that is too long on its own is split again at the next, smaller boundary:
+
+[cols="1,3,2"]
+|===
+| Splitter | Cuts at | A part that is too long is split by
+
+| `recursive` | paragraphs, then lines, sentences and words: the usual choice | the next boundary, down to characters
+| `paragraph` | paragraphs (two or more line breaks) | sentences
+| `line` | lines (a line break) | sentences
+| `sentence` | sentences (with Apache OpenNLP) | words
+| `word` | words (whitespace) | characters
+| `character` | characters | (none: it fails)
+|===
+
+Each splitter has the same options:
+
+* `maxSegmentSize` (required): the maximum size of a segment, in characters, or in tokens with a token count
+  estimator. It must be greater than 0.
+* `maxOverlap` (0 by default): the maximum size of the end of a segment that is repeated at the start of the next one,
+  so that a segment keeps some context of the previous one. It must be 0 or more and smaller than `maxSegmentSize`.
+  The overlap is made of the last whole sentences of the previous segment, as LangChain4j finds them in that segment:
+  when the last one is longer than `maxOverlap`, the next segment repeats nothing, and with the `word` and `character`
+  splitters, which cut inside sentences, the overlap can be the start of a sentence that the previous segment cut.
+* `tokenCountEstimator` and `modelName`: to count the sizes in tokens instead of characters, see
+  <<_sizes_in_tokens,Sizes in tokens>>.
+* `parser`: to parse a document, such as a PDF, before it is chunked, see <<_documents,Documents>>.
+* `textSegments`: to get LangChain4j `TextSegment` objects with their metadata instead of strings, see
+  <<_output,Output>>.
+
+The options are checked when the route starts, after its property placeholders are resolved: a wrong value fails the
+start of the route, not each message.
 
 [summary="Body becomes List of String, or TextSegment objects with textSegments=true and file_name and index metadata; empty text gives empty List",summary-hash=2965a7de]
 == Output
@@ -317,7 +317,7 @@ caches of components such as Netty HTTP.
 
 A file of the File consumer is read from its resume offset, if any, as Camel's converters read it.
 
-[summary="parser option: apache-pdfbox, apache-poi, apache-tika and their Maven dependencies, or a bean with #; parsing loads the whole document",summary-hash=b1beba34]
+[summary="parser option: apache-pdfbox, apache-poi, apache-tika and their Maven dependencies, or a bean with #; parsing loads the whole document",summary-hash=0da6cc14]
 == Documents
 
 To chunk a PDF, an Office file or another document, set `parser` to the LangChain4j document parser that reads it,
@@ -337,7 +337,7 @@ route with an error that names it. The parser is used only for bytes, a stream o
 never parsed.
 
 To configure a parser, for example to extract the metadata of a PDF, or to use another LangChain4j `DocumentParser`,
-refer to a bean with `+#+`, such as `#myParser`. In YAML, quote a value that starts with `+#+`, or it is read as a comment.
+refer to a bean with `+#+`, such as `+#myParser+`. In YAML, quote a value that starts with `+#+`, or it is read as a comment.
 
 Chunk each PDF that arrives in a folder:
 
@@ -396,7 +396,7 @@ A parser reads the whole document into memory and extracts its whole text before
 not limit the memory that parsing needs. Configure the limits of the parser, such as the maximum number of characters of
 the PDFBox parser, on a parser bean. Documents from untrusted sources are best parsed in a separate process.
 
-[summary="tokenCountEstimator open-ai or azure-open-ai with modelName, or a bean; how tokens are counted; a Qwen estimator sends text to DashScope",summary-hash=04c8aa83]
+[summary="tokenCountEstimator open-ai or azure-open-ai with modelName, or a bean; how tokens are counted; a Qwen estimator sends text to DashScope",summary-hash=a6a4a16f]
 == Sizes in tokens
 
 By default, `maxSegmentSize` and `maxOverlap` count characters, and the chunker needs no other dependency. To count
@@ -405,7 +405,7 @@ tokens, as an embedding model does, set a token count estimator:
 * `open-ai` with `modelName`, such as `gpt-4o-mini` or `text-embedding-3-small`: counts the tokens of an OpenAI model on
   the machine, and needs `dev.langchain4j:langchain4j-open-ai`;
 * `azure-open-ai` with `modelName`: the same for Azure OpenAI, and needs `dev.langchain4j:langchain4j-azure-open-ai`;
-* `#name`: any LangChain4j `TokenCountEstimator` bean, configured on the bean. Setting `modelName` too fails the start
+* `+#name+`: any LangChain4j `TokenCountEstimator` bean, configured on the bean. Setting `modelName` too fails the start
   of the route: configure the model on the bean.
 
 The route fails to start when LangChain4j does not know the encoding of `modelName`, except for a name that starts with
@@ -479,7 +479,7 @@ These limitations come from the splitters of LangChain4j:
 * With a token count estimator, a segment can count a few tokens more than `maxSegmentSize`, see
   <<_sizes_in_tokens,Sizes in tokens>>.
 
-[summary="Map Tokenizer EIP options to the chunker: splitters, maxTokens to maxSegmentSize, tokenizerType to tokenCountEstimator, List body, dependency",summary-hash=40de9d04]
+[summary="Map Tokenizer EIP options to the chunker: splitters, maxTokens to maxSegmentSize, tokenizerType to tokenCountEstimator, List body, dependency",summary-hash=238d2049]
 == Migrating from the Tokenizer EIP
 
 The xref:tokenizer-eip.adoc[Tokenizer EIP] is deprecated. Its options map to the chunker as follows:
@@ -496,7 +496,7 @@ The xref:tokenizer-eip.adoc[Tokenizer EIP] is deprecated. Its options map to the
 | `maxOverlap` | `maxOverlap`
 | `tokenizerType` `OPEN_AI` or `AZURE` with `modelName` | `tokenCountEstimator` `open-ai` or `azure-open-ai` with
 `modelName`
-| `tokenizerType` `QWEN` with an API key | `tokenCountEstimator` `#name` of a `QwenTokenCountEstimator` bean
+| `tokenizerType` `QWEN` with an API key | `tokenCountEstimator` `+#name+` of a `QwenTokenCountEstimator` bean
 | a `String[]` body | a `List<String>` body (the Split EIP splits both)
 | the dependency `camel-langchain4j-tokenizer` | the dependency `camel-langchain4j-chunker`
 |===
