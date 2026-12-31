@@ -2211,6 +2211,8 @@ public class YamlModelWriter extends YamlModelWriterSupport {
             }
             return child.isEmpty() ? null : child;
         });
+        doWriteChildElement(jo, "transformers", def.getTransformers(), this::doWriteTransformersDefinition);
+        doWriteChildElement(jo, "validators", def.getValidators(), this::doWriteValidatorsDefinition);
         doWriteChildList(jo, null, "restConfiguration", def.getRestConfigurations(), this::doWriteRestConfigurationDefinition);
         doWriteChildList(jo, null, "rest", def.getRests(), this::doWriteRestDefinition);
         doWriteChildList(jo, null, "routeConfiguration", def.getRouteConfigurations(), this::doWriteRouteConfigurationDefinition);

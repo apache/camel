@@ -1157,6 +1157,34 @@ was only there for the Spring XML support. The Spring annotations for dependency
 `@Autowired`, ...) are still downloaded on demand. Routes or beans that use other Spring classes must add the
 dependency, such as `camel.jbang.dependencies=org.springframework:spring-context:<version>`.
 
+=== camel-xml-io-dsl, camel-yaml-dsl - transformers and validators in XML and YAML files are used
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `transformers` and `validators` of a YAML file, and of an XML file with `<transformers>` or `<validators>` as the root element, are now registered, and the routes use them. Before, they were read, or ignored, without a message, and a route with a matching `inputType` or `outputType` failed with `No Transformer found` or `No Validator found`.
+
+They can also be inside `<camel>`, after `<dataFormats>`:
+
+[source,xml]
+----
+<camel>
+  <transformers>
+    <endpointTransformer uri="direct:upper" fromType="raw" toType="shout"/>
+  </transformers>
+  <validators>
+    <predicateValidator type="shout">
+      <simple>${body} contains '!'</simple>
+    </predicateValidator>
+  </validators>
+  <!-- routes -->
+</camel>
+----
+
+If you have such definitions in your files, check them before you upgrade:
+
+* A validator can now reject messages, and a transformer changes them.
+* Camel does not start if a definition refers to a class, bean, or endpoint that does not exist.
+
 === camel-xml-jaxp - the SAX parser of XmlConverter refuses a DOCTYPE
 
 [.upgrade-impact-breaking]#Breaking#

@@ -299,18 +299,10 @@ public class YamlRoutesBuilderLoader extends YamlRoutesBuilderLoaderSupport {
                     }
                     return true;
                 } else if (item instanceof TransformersDefinition definition) {
-                    if (definition.getTransformers() != null) {
-                        getCamelContext().getCamelContextExtension()
-                                .getContextPlugin(Model.class)
-                                .getTransformers().addAll(definition.getTransformers());
-                    }
+                    registerTransformers(definition);
                     return true;
                 } else if (item instanceof ValidatorsDefinition definition) {
-                    if (definition.getValidators() != null) {
-                        getCamelContext().getCamelContextExtension()
-                                .getContextPlugin(Model.class)
-                                .getValidators().addAll(definition.getValidators());
-                    }
+                    registerValidators(definition);
                     return true;
                 }
 

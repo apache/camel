@@ -23,6 +23,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import org.apache.camel.CamelContextAware;
 import org.apache.camel.RoutesBuilder;
@@ -31,17 +33,28 @@ import org.apache.camel.api.management.ManagedAttribute;
 import org.apache.camel.api.management.ManagedOperation;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.builder.RouteBuilderLifecycleStrategy;
+import org.apache.camel.model.Model;
+import org.apache.camel.model.ModelCamelContext;
+import org.apache.camel.model.transformer.TransformerDefinition;
+import org.apache.camel.model.transformer.TransformersDefinition;
+import org.apache.camel.model.validator.ValidatorDefinition;
+import org.apache.camel.model.validator.ValidatorsDefinition;
 import org.apache.camel.spi.CompilePostProcessor;
 import org.apache.camel.spi.CompilePreProcessor;
 import org.apache.camel.spi.Resource;
 import org.apache.camel.spi.RoutesBuilderLoader;
 import org.apache.camel.spi.StartupStepRecorder;
+import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.RoutesBuilderLoaderSupport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Base class for {@link RoutesBuilderLoader} implementations.
  */
 public abstract class RouteBuilderLoaderSupport extends RoutesBuilderLoaderSupport {
+    private static final Logger LOG = LoggerFactory.getLogger(RouteBuilderLoaderSupport.class);
+
     private final String extension;
     private final List<CompilePreProcessor> compilePreProcessors = new ArrayList<>();
     private final List<CompilePostProcessor> compilePostProcessors = new ArrayList<>();
@@ -168,6 +181,68 @@ public abstract class RouteBuilderLoaderSupport extends RoutesBuilderLoaderSuppo
             throw new IOException("Resource is empty: " + resource.getLocation());
         }
         return new ByteArrayInputStream(data.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Registers the transformers, so the routes can use them, in the same way as the Java DSL.
+     *
+     * @param transformers the transformers
+     */
+    protected void registerTransformers(TransformersDefinition transformers) {
+        if (transformers.getTransformers() != null) {
+            Model model = getCamelContext().getCamelContextExtension().getContextPlugin(Model.class);
+            // force init of transformer registry
+            getCamelContext().getTransformerRegistry();
+            for (TransformerDefinition def : transformers.getTransformers()) {
+                register(def, model.getTransformers(), ((ModelCamelContext) getCamelContext())::registerTransformer);
+            }
+        }
+    }
+
+    /**
+     * Registers the validators, so the routes can use them, in the same way as the Java DSL.
+     *
+     * @param validators the validators
+     */
+    protected void registerValidators(ValidatorsDefinition validators) {
+        if (validators.getValidators() != null) {
+            Model model = getCamelContext().getCamelContextExtension().getContextPlugin(Model.class);
+            // force init of validator registry
+            getCamelContext().getValidatorRegistry();
+            for (ValidatorDefinition def : validators.getValidators()) {
+                register(def, model.getValidators(), ((ModelCamelContext) getCamelContext())::registerValidator);
+            }
+        }
+    }
+
+    private <T> void register(T def, List<T> model, Consumer<T> registration) {
+        if (isModelOnly()) {
+            // its class or bean may not be on the classpath
+            model.add(def);
+            return;
+        }
+        try {
+            registration.accept(def);
+        } catch (Exception e) {
+            // lazy beans are used when the application is not complete, such as when the CLI exports it
+            Predicate<?> lazy = PluginHelper.getBeanPostProcessor(getCamelContext()).getLazyBeanStrategy();
+            if (lazy == null || !lazy.test(null)) {
+                throw e;
+            }
+            LOG.warn("Ignoring a transformer or validator that cannot be created, as beans are lazy: {}", e.getMessage());
+            if (!model.contains(def)) {
+                model.add(def);
+            }
+        }
+    }
+
+    /**
+     * Whether the routes are only loaded to work on the model, such as to write them in another format: beans and
+     * processors are not called.
+     */
+    protected boolean isModelOnly() {
+        // the option of ProcessorReifier.DISABLE_BEAN_OR_PROCESS_PROCESSORS
+        return "true".equalsIgnoreCase(getCamelContext().getGlobalOption("DisableBeanOrProcessProcessors"));
     }
 
     /**
