@@ -61,6 +61,10 @@ public class FailoverLoadBalancerReifier extends LoadBalancerReifier<FailoverLoa
         if (num != null) {
             answer.setMaximumFailoverAttempts(num);
         }
+        Long delay = parseDuration(definition.getRoundRobinDelay());
+        if (delay != null) {
+            answer.setRoundRobinDelay(delay);
+        }
         if (definition.getRoundRobin() != null) {
             answer.setRoundRobin(parseBoolean(definition.getRoundRobin(), false));
         }

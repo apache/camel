@@ -94,7 +94,7 @@ xref:circuitBreaker-eip.adoc#_circuit_breaker_per_endpoint_in_a_failover_load_ba
 | A main service and a reserve, without a slow call of the one that is down for each message
 |===
 
-[summary="roundRobin with maximumFailoverAttempts, or it loops for ever when all are down; failover(5, false, true) in Java, attributes in XML and YAML",summary-hash=5fbf1faa]
+[summary="roundRobin with maximumFailoverAttempts, or it never gives up when all are down; roundRobinDelay between the rounds; failover(5, false, true) in Java, attributes in XML and YAML",summary-hash=41bfb418]
 === [[_using_round_robin_mode]]Round Robin
 
 With `roundRobin`, Camel starts again with the first endpoint after the last one, so set a limit:
@@ -154,7 +154,9 @@ YAML::
 
 In Java, the values are `maximumFailoverAttempts`, `inheritErrorHandler` and `roundRobin`. With 5, Camel tries 6 times: the first call, and 5 more.
 
-WARNING: Without a limit, and when all the endpoints are down, Camel calls them again and again without a pause, and the message never ends.
+Without a limit, Camel never gives up. When all the endpoints have failed for a message, it waits one second, and then starts again with the first one. To wait for another time, set `roundRobinDelay`, such as `5s`. With a limit, there is no wait, unless you set this option.
+
+WARNING: Without a limit, a message never ends while all the endpoints are down. New messages can come in at the same time, and all of them wait in memory.
 
 [summary="sticky=true starts at the last endpoint that worked; failover(-1, false, false, true) in Java, sticky attribute in XML and YAML",summary-hash=4b2fc23c]
 === [[_using_sticky_mode]]Sticky

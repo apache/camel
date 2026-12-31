@@ -13882,6 +13882,11 @@
             "description" : "Whether to use round robin mode. If enabled, the load balancer keeps state and continues with the next endpoint in a round robin fashion. If not, it always starts from the first endpoint for every message.",
             "default" : false
           },
+          "roundRobinDelay" : {
+            "type" : "string",
+            "title" : "Round Robin Delay",
+            "description" : "Delay before round robin starts again with the first endpoint, when all endpoints have failed for the message. The default is 1 second when the load balancer never gives up, and no delay when maximumFailoverAttempts is set. Use 0 for no delay."
+          },
           "sticky" : {
             "type" : "boolean",
             "title" : "Sticky",

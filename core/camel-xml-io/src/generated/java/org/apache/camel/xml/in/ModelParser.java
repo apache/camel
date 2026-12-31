@@ -2493,6 +2493,7 @@ public class ModelParser extends BaseParser {
                 case "inheritErrorHandler": def.setInheritErrorHandler(val); yield true;
                 case "maximumFailoverAttempts": def.setMaximumFailoverAttempts(val); yield true;
                 case "roundRobin": def.setRoundRobin(val); yield true;
+                case "roundRobinDelay": def.setRoundRobinDelay(val); yield true;
                 case "sticky": def.setSticky(val); yield true;
                 default: yield identifiedTypeAttributeHandler().accept(def, key, val);
             }, (def, key) -> switch (key) {
