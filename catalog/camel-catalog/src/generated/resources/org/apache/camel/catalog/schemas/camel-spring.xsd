@@ -6777,11 +6777,12 @@ Global option value.
             <xs:element ref="tns:wireTap"/>
           </xs:choice>
         </xs:sequence>
-        <xs:attribute name="idempotentRepository" type="xs:string" use="required">
+        <xs:attribute name="idempotentRepository" type="xs:string">
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates.
+Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates. When
+not set, a single KeyValueRepository in the registry is used.
 ]]>
             </xs:documentation>
           </xs:annotation>

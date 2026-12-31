@@ -3208,9 +3208,8 @@
       }, {
         "name" : "idempotentRepository",
         "type" : "string",
-        "description" : "Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates.",
+        "description" : "Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates. When not set, a single KeyValueRepository in the registry is used.",
         "title" : "Idempotent Repository",
-        "required" : true,
         "displayName" : "Idempotent Repository",
         "kind" : "attribute",
         "index" : 5,
