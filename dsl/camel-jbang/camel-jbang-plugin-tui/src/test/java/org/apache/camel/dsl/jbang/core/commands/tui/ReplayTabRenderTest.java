@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.tui;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -114,6 +115,41 @@ class ReplayTabRenderTest {
         // the message stays selected, now that it is the same
         assertThat(screen()).contains("Message 002").contains("[2/3 same]")
                 .contains("The answer, and what the route sends, are as recorded");
+    }
+
+    @Test
+    void asksTheAiAboutAMessageThatIsDifferent() {
+        List<String> questions = new ArrayList<>();
+        List<String> notifications = new ArrayList<>();
+        ctx.notificationCallback = (message, error) -> notifications.add(message);
+        ctx.askAiCallback = new MonitorContext.AskAi() {
+            @Override
+            public void fixProblem(Path file, int line, String problem, String lineText) {
+            }
+
+            @Override
+            public void ask(String question) {
+                questions.add(question);
+            }
+        };
+        KeyEvent ask = KeyEvent.ofKey(KeyCode.F8, KeyModifiers.SHIFT);
+        // nothing was replayed
+        tab.handleKeyEvent(ask);
+        assertThat(questions).isEmpty();
+
+        replay();
+        screen();
+        List<Span> hints = new ArrayList<>();
+        tab.renderFKeyHints(hints);
+        assertThat(hints).extracting(Span::content).anyMatch(c -> c.contains("explain with AI"));
+        tab.handleKeyEvent(ask);
+        assertThat(questions).singleElement().asString().contains("Message 002").contains("folder recordings/orders");
+
+        tab.navigateUp();
+        screen();
+        tab.handleKeyEvent(ask);
+        assertThat(questions).hasSize(1);
+        assertThat(notifications).anyMatch(n -> n.contains("Message 001 is not different"));
     }
 
     @Test

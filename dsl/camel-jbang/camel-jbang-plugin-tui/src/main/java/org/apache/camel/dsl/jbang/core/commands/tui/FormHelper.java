@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.tui;
 
+import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -169,10 +170,30 @@ final class FormHelper {
         return state;
     }
 
-    /** The folder of an integration: the one its routes are in, else the one the TUI runs in. */
+    /**
+     * The folder of an integration: the project it runs from (camel run --source-dir, as an opened project does), else
+     * the one it was started in, else the one the TUI runs in.
+     */
     static Path directory(IntegrationInfo info) {
+        String project = property(info, "camel.jbang.sourceDir");
+        if (project == null && "true".equals(property(info, "camel.main.routesReloadDirectoryRecursive"))) {
+            // it runs in a JVM of its own, and reloads the files of a folder
+            project = property(info, "camel.main.routesReloadDirectory");
+        }
+        if (project != null) {
+            Path dir = info.directory != null ? Path.of(info.directory).resolve(project) : Path.of(project);
+            if (Files.isDirectory(dir)) {
+                return dir.normalize();
+            }
+        }
         return Path.of(info.directory != null && !info.directory.isBlank()
                 ? info.directory : System.getProperty("user.dir"));
+    }
+
+    private static String property(IntegrationInfo info, String key) {
+        return info.configProperties.stream()
+                .filter(p -> key.equals(p.key) && p.value != null && !p.value.isBlank()).map(p -> p.value)
+                .findFirst().orElse(null);
     }
 
     /** The path of a text the user typed: a relative one is in the directory; null for none, or one that is no path. */

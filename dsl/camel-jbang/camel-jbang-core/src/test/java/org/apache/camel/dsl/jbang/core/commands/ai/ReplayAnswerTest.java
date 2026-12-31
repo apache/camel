@@ -54,6 +54,7 @@ class ReplayAnswerTest {
         names.add("large");
 
         assertThat(ReplayTools.select(names, null)).isEqualTo(names);
+        assertThat(ReplayTools.select(names, "all")).isEqualTo(names);
         assertThat(ReplayTools.select(names, "003")).containsExactly("003");
         assertThat(ReplayTools.select(names, "3")).containsExactly("003");
         assertThat(ReplayTools.select(names, "large, 011-099, 2")).containsExactly("002", "011", "012", "large");

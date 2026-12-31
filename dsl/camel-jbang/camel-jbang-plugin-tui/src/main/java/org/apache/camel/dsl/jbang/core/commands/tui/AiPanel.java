@@ -1187,7 +1187,7 @@ class AiPanel {
         if (!testingClientInjected) {
             toolSet.setMode(normalizeToolMode(TuiSettings.load().getAiTools()));
         }
-        toolSet.refreshToolGroups(mcpFacade);
+        toolSet.refreshFor(question, mcpFacade);
         tools = toolSet.definitions(client);
         String systemPrompt = toolSet.systemPrompt(client);
 
