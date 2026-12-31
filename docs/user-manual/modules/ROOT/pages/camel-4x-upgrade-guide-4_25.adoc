@@ -1303,6 +1303,20 @@ document:
   entities with it, set the body to a `SAXSource` with your own `XMLReader`.
 * `xquery` with your own Saxon `Configuration`, when that `Configuration` accepts a `DOCTYPE`.
 
+=== camel-yaml-dsl - a bean can use a bean that is created later
+
+[.upgrade-impact-info]#Good to know#
+
+A bean in a YAML file can now use a bean from `camel.beans` in `application.properties`, from a Java or Groovy class,
+or from another YAML file, as in XML. Its type can also be a Groovy class. Before, the application did not start, with
+`No bean could be found in the registry`.
+
+Camel tries to create the beans of the YAML files early, as before. A bean that cannot be created at that time is now
+created when the routes are loaded, and Camel logs the reason at INFO level. When it is still not possible, such as for
+a wrong class name, the application does not start, with the same error as before.
+
+In dev mode, the beans of a file that failed to load are now created again when you correct the file.
+
 === camel-yaml-dsl - a top-level errorHandler is for the routes of its own file
 
 [.upgrade-impact-breaking]#Breaking#
