@@ -42,7 +42,7 @@ camel tui
 
 image::jbang/camel-tui-example-browser.png["The Quick start group of the example browser, with the legend of the icons"]
 
-[summary="Run options form: runtime, profile, port, heap, max seconds or messages, dev mode, observe, backlog trace, stub, OTel, JFR, chaos, Citrus Launch",summary-hash=56b3f054]
+[summary="Run options form: runtime, profile, port, heap, max seconds or messages, dev mode, observe, backlog trace, stub, OTel, JFR, chaos, Citrus Launch",summary-hash=deba3673]
 === Run Options
 
 Before launching, a run options form lets you choose how the example runs. `Up`/`Down` move between the rows,
@@ -65,7 +65,9 @@ Before launching, a run options form lets you choose how the example runs. `Up`/
 | Observe (health + metrics) | Health checks and metrics (`--observe`).
 | Backlog trace | Traces the messages for the xref:camel-jbang-tui-observe.adoc#_live_tracing[Inspect] tab
 (`--backlog-trace`).
-| Stub (no Docker needed) | Replaces the remote endpoints with stubs (`--stub=remote`).
+| Stub (no Docker needed) | Replaces the remote endpoints with stubs (`--stub=remote`). Only JBang has stubs, so it picks
+that runtime; not for a Maven project. When the folder has recordings (`recordings/`), `Left`/`Right` picks the one whose
+xref:camel-jbang-managing.adoc#_developing_with_recorded_answers[answers the stubs give] (`--stub-answers`).
 | OTel Java Agent | Instruments the integration with the OpenTelemetry Java agent, exporting to the TUI or to Jaeger
 (`Left`/`Right`).
 | Java Flight Recorder (JFR) | Records with JFR for the xref:camel-jbang-tui-more-tabs.adoc#_jfr_runtime_profiling[JFR]

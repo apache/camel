@@ -1444,6 +1444,50 @@ nearest class that it extends. When the message is then different, the command l
 * Only passwords in an endpoint are hidden, and with `--mask` sensitive headers. The answers are real data of your
 systems: do not commit them.
 
+[summary="camel run --stub-answers=folder: the stubs answer any message with the closest recorded call; --stub-delay=recorded, none or a factor; which answer, log, limits",summary-hash=83824a2e]
+=== Developing with recorded answers
+
+You can also use the recorded answers without a replay, to develop a route on your own machine without its database,
+queue and HTTP services. Start the integration with the folder of a recording:
+
+[source,bash]
+----
+camel run shop.camel.yaml --dev --stub-answers=recordings/orders
+----
+
+Then send it any message, such as with `curl` or `camel cmd send`. Each stub answers with what was recorded.
+
+* Without `--stub` all remote components are stubs. With `--stub=sql,http` only those are, and the route calls the other
+systems for real.
+* The folder can also hold several recordings: `--stub-answers=recordings` uses `recordings/orders` and
+`recordings/returns`.
+* A stub waits as long as the real system took. `--stub-delay=none` turns that off, and with `--stub-delay=3` every system
+is three times as slow.
+
+A stub looks at the recorded calls to the same endpoint, and gives the answer of the closest one. These count, in this
+order:
+
+. The headers that the endpoint refers to, such as `id` in `where id = :#id`.
+. The body.
+. The headers that the route had set, and then any other header.
+
+When several are as close, they take turns. A recorded exception is thrown.
+
+The log says when an answer is not for the message that was sent, and when an endpoint has no recorded answer. The route
+then goes on with the message that it sent. It says so once for each endpoint:
+
+----
+sql://select * from customer where id = :#id was not recorded with this message: it gives the answer of the closest one, in 002.calls.json
+No recorded answer for http:stock/items/HAT: the route goes on with the message it sent
+----
+
+* You can edit the files, for example to add a customer, or to see what the route does when a system fails. Start the
+integration again to use the changes.
+* The limits of a recording count here too (see <<Replaying the answers of external systems>>): a `pollEnrich` or a `poll`
+gets no answer.
+* It needs the default runtime, `--runtime=jbang`, and Camel 4.25 or newer.
+* `camel cmd replay` works as before: a replayed message gets the answers that were recorded with it.
+
 [summary="camel cmd replay compares the calls of a route to external systems: body, headers the route set, calls that are new or gone; --ignore=header:name or calls",summary-hash=16d8d07e]
 === Comparing what a route sends
 

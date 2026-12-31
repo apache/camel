@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.ai;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -25,6 +26,7 @@ import org.apache.camel.dsl.jbang.core.commands.action.ReplyComparison.Differenc
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -92,6 +94,15 @@ class ReplayAnswerTest {
         assertThat(result).doesNotContainKey("moreDifferences");
         assertThat(result.toString()).contains("x".repeat(300));
         assertThat(answer).doesNotContainKeys("notShown", "next");
+    }
+
+    @Test
+    void theStubAnswersOfCamelRun(@TempDir Path dir) {
+        assertThat(AuthoringTools.stubArguments("http", " ", dir)).containsExactly("--stub=http");
+        assertThat(AuthoringTools.stubArguments(null, "recordings/orders", dir))
+                .containsExactly("--stub-answers=" + AuthoringTools.resolveFile(dir, "recordings/orders"));
+        assertThatThrownBy(() -> AuthoringTools.stubArguments(null, "../other", dir))
+                .isInstanceOf(ToolExecutionException.class).hasMessageContaining("must stay inside the directory");
     }
 
     @Test

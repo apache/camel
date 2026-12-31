@@ -32,6 +32,7 @@ import java.math.BigDecimal;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -139,6 +140,7 @@ public class LocalCliConnector extends ServiceSupport
     private ExecutorService sendExecutor;
     private ExecutorService singleSendExecutor;
     private ReplayedCalls.Start replayStart;
+    private StubAnswers stubAnswers;
     private final AtomicLong semanticConsoleLookup = new AtomicLong(System.nanoTime() - SEMANTIC_CONSOLE_RETRY_NANOS);
     private ProducerTemplate producer;
     private ConsumerTemplate consumer;
@@ -191,6 +193,7 @@ public class LocalCliConnector extends ServiceSupport
         platformVersion = cliConnectorFactory.getRuntimeVersion();
         producer = camelContext.createProducerTemplate();
         consumer = camelContext.createConsumerTemplate();
+        startStubAnswers();
 
         if (transport == null) {
             transport = createTransport(
@@ -198,6 +201,25 @@ public class LocalCliConnector extends ServiceSupport
             transport.configure(camelContext, this, this, this::sigterm);
         }
         ServiceHelper.startService(transport);
+    }
+
+    /** camel run --stub-answers: before the routes start to send. */
+    private void startStubAnswers() {
+        String folder = camelContext.getPropertiesComponent().resolveProperty(StubAnswers.FOLDER).orElse(null);
+        // a tool such as camel export resolves a property to a placeholder
+        if (folder == null || folder.isBlank() || PropertyConfigurerSupport.MAGIC_VALUE.equals(folder)) {
+            return;
+        }
+        try {
+            double delay = StubAnswers.delay(
+                    camelContext.getPropertiesComponent().resolveProperty(StubAnswers.DELAY).orElse(null));
+            stubAnswers = StubAnswers.read(Path.of(folder), delay);
+            camelContext.getCamelContextExtension().addSendHook(stubAnswers);
+            LOG.info("The stubs give the answers of {} recorded calls in {}", stubAnswers.size(), folder);
+        } catch (IOException | IllegalArgumentException e) {
+            // the integration runs, with stubs that give no answers
+            LOG.warn("Cannot use the recorded answers in {} due to: {}", folder, e.getMessage());
+        }
     }
 
     /**
@@ -2305,6 +2327,10 @@ public class LocalCliConnector extends ServiceSupport
     @Override
     protected void doStop() throws Exception {
         ServiceHelper.stopService(transport);
+        if (stubAnswers != null) {
+            camelContext.getCamelContextExtension().removeSendHook(stubAnswers);
+            stubAnswers = null;
+        }
         // Stop the transport before taking this monitor: file dispatch may hold it while the transport stops.
         synchronized (this) {
             if (auditExecutor != null) {

@@ -159,6 +159,8 @@ class RunExportGoldenTest {
                 run("code", List.of(), "--code=from(\"timer:code\").to(\"log:code\")"),
                 run("stub-all", files("yaml/hello.camel.yaml"), "--stub=all"),
                 run("stub-names", files("yaml/hello.camel.yaml"), "--stub=log,timer:hello"),
+                run("stub-answers", files("yaml/hello.camel.yaml"),
+                        "--stub-answers=" + GOLDEN.resolve("stubanswers"), "--stub-delay=none"),
                 run("chaos", files("yaml/hello.camel.yaml"), "--chaos"),
                 run("sanitizer", files("yaml/hello.camel.yaml"), "--sanitizer"));
     }

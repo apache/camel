@@ -1452,6 +1452,7 @@ class ActionsPopup {
         }
         if (phantom.sourceDir != null) {
             runOptionsForm.setChaosScenarios(RunOptionsForm.chaosScenarios(Path.of(phantom.sourceDir)));
+            runOptionsForm.setRecordings(RunOptionsForm.recordings(Path.of(phantom.sourceDir)));
             runOptionsForm.setCitrusTests(RunOptionsForm.citrusTests(Path.of(phantom.sourceDir)));
         }
     }
