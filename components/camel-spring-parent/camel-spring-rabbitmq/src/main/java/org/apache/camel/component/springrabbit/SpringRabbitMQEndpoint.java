@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.springrabbit;
 
+import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.AsyncEndpoint;
@@ -102,6 +103,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
     public static final String DLQ_EXCHANGE_ARG_PREFIX = "dlq.exchange.";
     public static final String DLQ_QUEUE_ARG_PREFIX = "dlq.queue.";
     public static final String DLQ_BINDING_PREFIX = "dlq.binding.";
+
+    private static final List<String> VALID_ARG_PREFIXES = List.of(
+            CONSUMER_ARG_PREFIX, EXCHANGE_ARG_PREFIX, QUEUE_ARG_PREFIX, BINDING_ARG_PREFIX,
+            DLQ_EXCHANGE_ARG_PREFIX, DLQ_QUEUE_ARG_PREFIX, DLQ_BINDING_PREFIX);
 
     private static final Logger LOG = LoggerFactory.getLogger(SpringRabbitMQEndpoint.class);
 
@@ -340,6 +345,42 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
             // need to wrap message converter in allow null
             messageConverter = new AllowNullBodyMessageConverter(messageConverter);
         }
+        warnOnUnknownArgs();
+    }
+
+    private void warnOnUnknownArgs() {
+        if (args == null || args.isEmpty()) {
+            return;
+        }
+        for (String key : args.keySet()) {
+            if (SpringRabbitMQConstants.DEAD_LETTER_EXCHANGE.equals(key)
+                    || SpringRabbitMQConstants.DEAD_LETTER_ROUTING_KEY.equals(key)) {
+                continue;
+            }
+            boolean known = false;
+            for (String prefix : VALID_ARG_PREFIXES) {
+                if (key.startsWith(prefix)) {
+                    known = true;
+                    break;
+                }
+            }
+            if (!known) {
+                LOG.warn(
+                        "Unknown key '{}' in the args option (arg.{} in the endpoint URI) on endpoint {} is ignored. The keys start with: {}",
+                        key, key, this, String.join(", ", VALID_ARG_PREFIXES));
+            }
+        }
+    }
+
+    private ConnectionFactory requireConnectionFactory() {
+        ConnectionFactory cf = getConnectionFactory();
+        if (cf == null) {
+            throw new IllegalArgumentException(
+                    "No ConnectionFactory on " + this + ": set the connectionFactory option on the spring-rabbitmq component"
+                                               + " or endpoint, or bind a single " + ConnectionFactory.class.getName()
+                                               + " in the registry for autowiring");
+        }
+        return cf;
     }
 
     @Override
@@ -892,6 +933,7 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
 
     @Override
     public Producer createProducer() throws Exception {
+        requireConnectionFactory();
         return new SpringRabbitMQProducer(this);
     }
 
@@ -956,7 +998,7 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
      * Factory method for creating a new template for InOnly message exchanges
      */
     public RabbitTemplate createInOnlyTemplate() {
-        RabbitTemplate template = new RabbitTemplate(getConnectionFactory());
+        RabbitTemplate template = new RabbitTemplate(requireConnectionFactory());
         template.setRoutingKey(getRoutingKey());
         template.setUsePublisherConnection(usePublisherConnection);
         return template;
@@ -966,7 +1008,7 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
      * Factory method for creating a new template for InOut message exchanges
      */
     public AsyncRabbitTemplate createInOutTemplate() {
-        RabbitTemplate template = new RabbitTemplate(getConnectionFactory());
+        RabbitTemplate template = new RabbitTemplate(requireConnectionFactory());
         template.setRoutingKey(routingKey);
         template.setUsePublisherConnection(usePublisherConnection);
         AsyncRabbitTemplate asyncTemplate = new AsyncRabbitTemplate(template);
@@ -976,6 +1018,7 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
     }
 
     public AbstractMessageListenerContainer createMessageListenerContainer() {
+        requireConnectionFactory();
         return getComponent().getListenerContainerFactory().createListenerContainer(this);
     }
 

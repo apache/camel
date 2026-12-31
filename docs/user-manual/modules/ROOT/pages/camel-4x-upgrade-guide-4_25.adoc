@@ -6521,6 +6521,21 @@ auto-delete (`arg.queue.exclusive=false`, `arg.queue.durable=true` and `arg.queu
 `arg.queue.durable=true`, `arg.queue.autoDelete=false` and `arg.queue.exclusive=false` for the old behaviour. The queues
 of the `queues` option are not changed: they are still durable by default.
 
+=== camel-spring-rabbitmq - missing connectionFactory fails at startup
+
+[.upgrade-impact-breaking]#Breaking#
+
+Creating a `spring-rabbitmq` producer (as well as `createConsumer`, `createPollingConsumer`, `createInOnlyTemplate`,
+`createInOutTemplate`, and `createMessageListenerContainer`) now fails with an `IllegalArgumentException` when no
+`connectionFactory` is configured on the component or endpoint, or bound in the registry for autowiring. Previously,
+with the default `autoDeclareProducer=false` and `testConnectionOnStartup=false`, a route with a `to("spring-rabbitmq:...")`
+producer and no `connectionFactory` started and only failed when sending a message; now the route fails to start.
+
+`SpringRabbitMQEndpoint` also logs a `WARN` during initialization when an entry in the `args` option (or an `arg.*`
+endpoint URI parameter) does not start with one of the recognized prefixes (`consumer.`, `exchange.`, `queue.`,
+`binding.`, `dlq.exchange.`, `dlq.queue.`, `dlq.binding.`) or match `x-dead-letter-exchange` or
+`x-dead-letter-routing-key`.
+
 === camel-spring-rabbitmq - retryDelay 0 retries without a delay, a negative retryDelay fails at startup
 
 [.upgrade-impact-breaking]#Breaking#
