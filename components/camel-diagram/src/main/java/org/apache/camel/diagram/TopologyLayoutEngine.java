@@ -162,7 +162,7 @@ public class TopologyLayoutEngine {
             // a route for errors that sends to a route of the normal flow
             if (from != null && to != null && aside.contains(e.fromRouteId) && !aside.contains(e.toRouteId)) {
                 layoutEdges.add(new TopologyLayoutEdge(
-                        from, to, e.endpoint, e.connectionType, from.layer >= to.layer, false, e.reply));
+                        from, to, e.endpoint, e.connectionType, from.layer >= to.layer, false, e.reply, e.poll));
             }
         }
         int totalWidth = layoutNodes.stream().mapToInt(n -> n.x + n.width).max().orElse(0) + PADDING;
@@ -264,7 +264,8 @@ public class TopologyLayoutEngine {
                 boolean backEdge = layers.getOrDefault(e.fromRouteId, 0) >= layers.getOrDefault(e.toRouteId, 0)
                         && !e.fromRouteId.equals(e.toRouteId);
                 boolean selfLoop = e.fromRouteId.equals(e.toRouteId);
-                layoutEdges.add(new TopologyLayoutEdge(from, to, e.endpoint, e.connectionType, backEdge, selfLoop, e.reply));
+                layoutEdges.add(new TopologyLayoutEdge(
+                        from, to, e.endpoint, e.connectionType, backEdge, selfLoop, e.reply, e.poll));
             }
         }
 
@@ -587,6 +588,8 @@ public class TopologyLayoutEngine {
         // whether the source route waits for the answer of the target route (a direct call, a request-reply over a
         // broker) rather than handing the message off
         public boolean reply;
+        // whether the route reads from the external system (poll, pollEnrich), and does not send to it
+        public boolean poll;
 
         public boolean isErrorPath() {
             return "error".equals(kind);
@@ -639,6 +642,8 @@ public class TopologyLayoutEngine {
         public final boolean selfLoop;
         // whether the source route waits for the answer of the target route
         public final boolean reply;
+        // whether the source route reads from the target, an external system: the arrow points up, to the route
+        public final boolean poll;
 
         public TopologyLayoutEdge(
                                   TopologyLayoutNode from, TopologyLayoutNode to,
@@ -651,6 +656,13 @@ public class TopologyLayoutEngine {
                                   TopologyLayoutNode from, TopologyLayoutNode to,
                                   String endpoint, String connectionType,
                                   boolean backEdge, boolean selfLoop, boolean reply) {
+            this(from, to, endpoint, connectionType, backEdge, selfLoop, reply, false);
+        }
+
+        public TopologyLayoutEdge(
+                                  TopologyLayoutNode from, TopologyLayoutNode to,
+                                  String endpoint, String connectionType,
+                                  boolean backEdge, boolean selfLoop, boolean reply, boolean poll) {
             this.from = from;
             this.to = to;
             this.endpoint = endpoint;
@@ -658,6 +670,7 @@ public class TopologyLayoutEngine {
             this.backEdge = backEdge;
             this.selfLoop = selfLoop;
             this.reply = reply;
+            this.poll = poll;
         }
     }
 

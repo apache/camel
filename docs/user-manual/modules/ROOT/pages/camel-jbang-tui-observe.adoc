@@ -63,7 +63,7 @@ through the routes, the errors with their context, the traces, and the JVM under
 | xref:camel-jbang-tui-keys.adoc[Keyboard Shortcuts]
 |===
 
-[summary="Overview About view: purpose, In/Routes/Out, Last 5m, What happened strips with zoom, Watch, No status; Integrations table, top mode, infra services",summary-hash=dfa0b7cf]
+[summary="Overview About view: purpose, In/Routes/Out, Last 5m, What happened strips with zoom, Watch, No status; Integrations table, top mode, infra services",summary-hash=cd88161c]
 == About
 
 The Overview tab (key `1`) has two views, switched with `v`: _About_ an integration, shown when one runs, and
@@ -81,7 +81,8 @@ profile applied; the operations of an OpenAPI contract the REST DSL serves, from
 one handed off with `seda` or a `wireTap` with `⇢`; for a running integration as its route topology has it, so a
 queue or topic of a broker between its own routes is `↳` for a request-reply, `⇢` for a hand-off and `on failure` for a
 dead letter queue, and no In or Out unless messages came from outside too) and what it talks to, with the exchanges since it started and a sparkline of the
-last 5 minutes. `Up` and `Down` select a line, and `Enter` opens a route drilled down on the Diagram, or an endpoint with
+last 5 minutes. A system that a route only reads from on its way (`pollEnrich`, `poll`) is in _Out_ too, with `read by`
+and the route. `Up` and `Down` select a line, and `Enter` opens a route drilled down on the Diagram, or an endpoint with
 its details on the Endpoint tab.
 * *Last 5m* has the exchanges and how they ended, with the cause that happened most, and _What happened_ a strip per route
 over the last 5 minutes, coloured as on the Timeline, with when the worst happened. The strips are as wide as the screen

@@ -484,7 +484,7 @@ Route: tick	Source: file:shop.camel.yaml:19 Total: 10 Mean: 0 Max: 0 Min: 0 Last
   21:             - to:
 ----
 
-[summary="camel cmd route-diagram in the terminal, --theme=ascii, --output=diagram.png, --errors, from source files; camel cmd route-topology --external",summary-hash=c6a413ce]
+[summary="camel cmd route-diagram in the terminal, --theme=ascii, --output=diagram.png, --errors, from source files; camel cmd route-topology --external",summary-hash=997060dc]
 == Visualizing routes
 
 Render a visual diagram of routes in a running integration:
@@ -516,11 +516,12 @@ camel cmd route-topology myApp --external
 ----
 
 The `--external` flag includes external systems (Kafka, databases, etc.) as nodes in the graph. They are in the order
-of the routes that use them, so that few lines cross.
+of the routes that use them, so that few lines cross. An arrow that points up, to the route, is a system that the route
+reads from with a `pollEnrich` or a `poll`.
 
 With a `--theme`, the `--description` flag shows the description of a route instead of its id. An external system then
-has the description of the `to` (or `toD`, `wireTap`, `poll`) that sends to it, or of the `from` of the route, instead
-of its address. This helps when the address is a property placeholder:
+has the description of the `to` (or `toD`, `wireTap`, `enrich`, `pollEnrich`, `poll`) that uses it, or of the `from` of
+the route, instead of its address. This helps when the address is a property placeholder:
 
 [source,yaml]
 ----

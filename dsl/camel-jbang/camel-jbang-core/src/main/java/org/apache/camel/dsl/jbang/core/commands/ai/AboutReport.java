@@ -163,7 +163,8 @@ public final class AboutReport {
             sb.append("  nothing outside the integration\n");
         }
         for (JsonObject o : out) {
-            sb.append(String.format("  %-44s %s%n", o.getString("uri") + "  from " + o.getString("routeId"),
+            sb.append(String.format("  %-44s %s%n",
+                    o.getString("uri") + "  " + About.Out.usedBy(o.getString("direction"), o.getString("routeId")),
                     o.get("sends") != null ? o.getLong("sends") + "" : ""));
         }
         JsonObject last = (JsonObject) about.get("lastMinutes");
@@ -333,21 +334,39 @@ public final class AboutReport {
     }
 
     /**
-     * How many times the route sent to the endpoint, from the endpoint statistics in the status; null when there is no
-     * such endpoint, or no statistics.
+     * How many times the route sent to the endpoint, from the endpoint statistics in the status, else from the steps
+     * that have this address: an HTTP call with a path of its own is counted by the host. Null when there are no
+     * statistics.
      */
     static Long sends(JsonObject status, String uri, String route) {
-        if (status == null || !(status.get("endpoints") instanceof JsonObject endpoints)
-                || !(endpoints.get("endpoints") instanceof List<?> list)) {
+        if (status == null) {
             return null;
         }
         String base = baseUri(uri);
         Long answer = null;
+        List<?> list = status.get("endpoints") instanceof JsonObject endpoints
+                && endpoints.get("endpoints") instanceof List<?> l ? l : List.of();
         for (Object o : list) {
             if (o instanceof JsonObject ep && "out".equals(ep.getString("direction"))
                     && (route == null || route.equals(ep.getString("routeId"))) && matches(base, baseUri(ep.getString("uri")))
                     && ep.get("hits") instanceof Number hits) {
                 answer = (answer != null ? answer : 0) + hits.longValue();
+            }
+        }
+        return answer != null ? answer : stepSends(status, base, route);
+    }
+
+    private static Long stepSends(JsonObject status, String base, String route) {
+        Long answer = null;
+        for (JsonObject r : list(status, "routes")) {
+            if (route == null || route.equals(r.getString("routeId"))) {
+                for (JsonObject step : list(r, "processors")) {
+                    if (step.getString("uri") != null && base.equals(baseUri(step.getString("uri")))
+                            && step.get("statistics") instanceof Map<?, ?> stats
+                            && stats.get("exchangesTotal") instanceof Number total) {
+                        answer = (answer != null ? answer : 0) + total.longValue();
+                    }
+                }
             }
         }
         return answer;
@@ -356,15 +375,16 @@ public final class AboutReport {
     /**
      * Whether the base URI of the sources is the one of an endpoint of the runtime. A property placeholder after the
      * scheme stands for its value, which the runtime has: http:localhost:{{camel.server.port}}/payment is
-     * http://localhost:8080/payment. Not one before it: {{ship.url}} can be any endpoint. A long URI is cut off in the
-     * sources (sql:insert into orders values (:#id, ...), and stands for the ones that start as it does.
+     * http://localhost:8080/payment, and so does an expression, as in http:localhost:8080/stock/${header.id}. Not one
+     * before it: {{ship.url}} can be any endpoint. A long URI is cut off in the sources (sql:insert into orders values
+     * (:#id, ...), and stands for the ones that start as it does.
      */
     public static boolean matches(String sourceUri, String endpointUri) {
         if (sourceUri.length() > CUT_OFF.length() && sourceUri.endsWith(CUT_OFF)) {
             String start = sourceUri.substring(0, sourceUri.length() - CUT_OFF.length());
             return placeholders(start).matcher(endpointUri).lookingAt();
         }
-        int placeholder = sourceUri.indexOf("{{");
+        int placeholder = nextPlaceholder(sourceUri, 0);
         if (placeholder > 0 && sourceUri.lastIndexOf(':', placeholder) > 0) {
             return placeholders(sourceUri).matcher(endpointUri).matches();
         }
@@ -374,18 +394,27 @@ public final class AboutReport {
     private static Pattern placeholders(String uri) {
         StringBuilder regex = new StringBuilder();
         int i = 0;
-        int start = uri.indexOf("{{");
+        int start = nextPlaceholder(uri, 0);
         while (start >= 0) {
-            int end = uri.indexOf("}}", start);
+            String close = uri.startsWith("{{", start) ? "}}" : "}";
+            int end = uri.indexOf(close, start);
             if (end < 0) {
                 break;
             }
             regex.append(Pattern.quote(uri.substring(i, start))).append(".+?");
-            i = end + 2;
-            start = uri.indexOf("{{", i);
+            i = end + close.length();
+            start = nextPlaceholder(uri, i);
         }
         regex.append(Pattern.quote(uri.substring(i)));
         return Pattern.compile(regex.toString());
+    }
+
+    /** Where the next property placeholder or Simple expression starts, or -1. */
+    private static int nextPlaceholder(String uri, int from) {
+        int placeholder = uri.indexOf("{{", from);
+        int expression = uri.indexOf("${", from);
+        return placeholder < 0 || expression < 0
+                ? Math.max(placeholder, expression) : Math.min(placeholder, expression);
     }
 
     /** The URI without its options, and the same however many slashes follow the scheme: file:/x is file:///x. */

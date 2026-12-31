@@ -117,6 +117,14 @@ public final class ProjectRoutes {
             this(uri, scheme, key, dynamic, label, false, false);
         }
 
+        /**
+         * Whether the system is known: also for an address with an expression in it (http:stock/${header.id}), but not
+         * when all of it is known only at runtime (${header.target}).
+         */
+        public boolean isKnownSystem() {
+            return !dynamic || !key.startsWith("dynamic:") && !scheme.contains("${");
+        }
+
         /** The same endpoint, sent to while handling a failure (doCatch, onException, a dead letter channel). */
         Endpoint asOnError() {
             return onError ? this : new Endpoint(uri, scheme, key, dynamic, label, true, tapped);
@@ -280,7 +288,7 @@ public final class ProjectRoutes {
                 // keep the scheme alone
             }
         }
-        int q = path.indexOf('?');
+        int q = queryStart(path);
         String query = q >= 0 ? path.substring(q + 1) : null;
         if (q >= 0) {
             path = path.substring(0, q);
@@ -288,7 +296,7 @@ public final class ProjectRoutes {
         if (path.startsWith("//")) {
             path = path.substring(2);
         }
-        boolean dyn = dynamic && path.contains("${");
+        boolean dyn = dynamic && (path.contains("${") || scheme.contains("${"));
         String family = family(scheme.toLowerCase(Locale.ROOT));
         String keyPath = path;
         if ("jms".equals(family) && keyPath.startsWith("queue:")) {
@@ -298,6 +306,22 @@ public final class ProjectRoutes {
         String shown = path.length() > MAX_PATH ? path.substring(0, MAX_PATH - 3) + "..." : path;
         String display = shown.isEmpty() ? scheme : scheme + ":" + shown;
         return new Endpoint(display, scheme, family + ":" + keyPath, dyn, triggerLabel(scheme, query, parameters));
+    }
+
+    /** The ? the query starts with, and not one inside an expression such as ${body?.id}; -1 when there is none. */
+    private static int queryStart(String path) {
+        int depth = 0;
+        for (int i = 0; i < path.length(); i++) {
+            char ch = path.charAt(i);
+            if (ch == '{') {
+                depth++;
+            } else if (ch == '}' && depth > 0) {
+                depth--;
+            } else if (ch == '?' && depth == 0) {
+                return i;
+            }
+        }
+        return depth > 0 ? path.indexOf('?') : -1;
     }
 
     private static Endpoint dynamicEndpoint(String eip) {
@@ -728,8 +752,9 @@ public final class ProjectRoutes {
                                 || "pollEnrich".equals(key));
                         if (e == null && ("enrich".equals(key) || "pollEnrich".equals(key))
                                 && value instanceof MappingNode m) {
-                            // enrich: {constant: direct:x}, as camel validate reads it
-                            e = constantEndpoint(m);
+                            // enrich: {constant: direct:x}, as camel validate reads it, or {simple: http:x/${header.id}}
+                            e = expressionEndpoint(m, "constant");
+                            e = e != null ? e : expressionEndpoint(m, "simple");
                         }
                         if (e == null && !(value instanceof ScalarNode)) {
                             // enrich with an expression: known only at runtime
@@ -772,17 +797,17 @@ public final class ProjectRoutes {
             }
         }
 
-        /** The endpoint an enrich or pollEnrich names with a constant expression, or null. */
-        private Endpoint constantEndpoint(MappingNode m) {
-            org.yaml.snakeyaml.nodes.Node constant = child(m, "constant");
-            if (constant == null && child(m, "expression") instanceof MappingNode expression) {
-                constant = child(expression, "constant");
+        /** The endpoint an enrich or pollEnrich names with an expression of the language, or null. */
+        private Endpoint expressionEndpoint(MappingNode m, String language) {
+            org.yaml.snakeyaml.nodes.Node text = child(m, language);
+            if (text == null && child(m, "expression") instanceof MappingNode expression) {
+                text = child(expression, language);
             }
-            if (constant instanceof MappingNode c) {
-                constant = child(c, "expression");
+            if (text instanceof MappingNode c) {
+                text = child(c, "expression");
             }
-            String uri = constant instanceof ScalarNode s ? s.getValue() : null;
-            return uri != null ? endpoint(uri, null, false, catalog) : null;
+            String uri = text instanceof ScalarNode s ? s.getValue() : null;
+            return uri != null ? endpoint(uri, null, !"constant".equals(language), catalog) : null;
         }
 
         private Endpoint stepEndpoint(org.yaml.snakeyaml.nodes.Node value, boolean dynamic) {
@@ -942,12 +967,12 @@ public final class ProjectRoutes {
                     steps++;
                 }
                 if (PRODUCER_KEYS.contains(name)) {
-                    String uri = uriOrConstant(s);
+                    String uri = uriOrExpression(s);
                     Endpoint ep = uri != null ? endpoint(uri, null, !"to".equals(name), catalog) : dynamicEndpoint(name);
                     ep = "wireTap".equals(name) ? tappedOf(ep) : ep;
                     add(produces, handlesFailure(s, e) ? onErrorOf(ep) : ep);
                 } else if (POLL_KEYS.contains(name)) {
-                    String uri = uriOrConstant(s);
+                    String uri = uriOrExpression(s);
                     add(consumes, uri != null ? endpoint(uri, null, true, catalog) : dynamicEndpoint(name));
                 } else if ("kamelet".equals(name) && attr(s, "name") != null) {
                     add(produces, endpoint("kamelet:" + attr(s, "name"), null, false, catalog));
@@ -1171,16 +1196,17 @@ public final class ProjectRoutes {
     }
 
     /**
-     * The uri of a step, or for an enrich and a pollEnrich the constant their expression is
+     * The uri of a step, or for an enrich and a pollEnrich the constant or simple their expression is
      * ({@code <pollEnrich><constant>seda:orders</constant></pollEnrich>}), as camel validate reads them.
      */
-    private static String uriOrConstant(Element e) {
+    private static String uriOrExpression(Element e) {
         String uri = attr(e, "uri");
         String name = localName(e);
         if (uri == null && ("enrich".equals(name) || "pollEnrich".equals(name))) {
-            Element constant = firstChild(e, "constant");
-            if (constant != null) {
-                uri = str(constant.getTextContent().strip());
+            Element expression = firstChild(e, "constant");
+            expression = expression != null ? expression : firstChild(e, "simple");
+            if (expression != null) {
+                uri = str(expression.getTextContent().strip());
             }
         }
         return uri;

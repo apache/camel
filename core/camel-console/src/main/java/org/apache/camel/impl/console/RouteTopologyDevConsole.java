@@ -26,8 +26,8 @@ import java.util.Set;
 
 import org.apache.camel.Route;
 import org.apache.camel.api.management.ManagedCamelContext;
+import org.apache.camel.api.management.mbean.ManagedDestinationAware;
 import org.apache.camel.api.management.mbean.ManagedRouteMBean;
-import org.apache.camel.api.management.mbean.ManagedSendProcessorMBean;
 import org.apache.camel.console.DevConsoleRegistry;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.RouteTopologyDumper;
@@ -74,11 +74,12 @@ public class RouteTopologyDevConsole extends AbstractDevConsole {
 
     public record ExternalEndpointEntry(
             @Metadata(description = "A generated unique ID of the external endpoint") String id,
-            @Metadata(description = "The endpoint URI, without query parameters") String uri,
+            @Metadata(description = "The endpoint URI as it is written, without query parameters; it can have expressions such as ${header.id}") String uri,
             @Metadata(description = "The endpoint scheme") String scheme,
-            @Metadata(description = "in when the route consumes from the external system, out when it sends to it") String direction,
+            @Metadata(description = "in when the route consumes from the external system, out when it calls it: sends to it, or reads from it (see poll)") String direction,
             @Metadata(description = "The ID of the route that uses the endpoint") String routeId,
-            @Metadata(description = "The description of the EIP that sends to the endpoint, or of the from of the route (only present when it has one)") String description,
+            @Metadata(description = "The description of the EIP that uses the endpoint, or of the from of the route (only present when it has one)") String description,
+            @Metadata(description = "Whether the route only reads from the external system, when it asks for it with a poll or a pollEnrich (only present when true)") Boolean poll,
             @Metadata(description = "Total number of exchanges (only present when metrics were requested and available)") Long exchangesTotal,
             @Metadata(description = "Number of failed exchanges (only present when metrics were requested and available)") Long exchangesFailed) {
     }
@@ -169,8 +170,8 @@ public class RouteTopologyDevConsole extends AbstractDevConsole {
         if (external && !result.externalEndpoints().isEmpty()) {
             sb.append(String.format("%nExternal Endpoints:%n"));
             for (TopologyExternalEndpoint ep : result.externalEndpoints()) {
-                sb.append(String.format("  [%s] %s (%s) route=%s%s%n",
-                        ep.direction(), ep.uri(), ep.scheme(), ep.routeId(),
+                sb.append(String.format("  [%s%s] %s (%s) route=%s%s%n",
+                        ep.direction(), ep.poll() ? ", poll" : "", ep.uri(), ep.scheme(), ep.routeId(),
                         ep.description() != null ? " - " + ep.description() : ""));
             }
         }
@@ -245,8 +246,8 @@ public class RouteTopologyDevConsole extends AbstractDevConsole {
                 }
 
                 externalEndpoints.add(new ExternalEndpointEntry(
-                        ep.id(), ep.uri(), ep.scheme(), ep.direction(), ep.routeId(), ep.description(), exchangesTotal,
-                        exchangesFailed));
+                        ep.id(), ep.uri(), ep.scheme(), ep.direction(), ep.routeId(), ep.description(),
+                        ep.poll() ? true : null, exchangesTotal, exchangesFailed));
             }
         }
 
@@ -308,8 +309,9 @@ public class RouteTopologyDevConsole extends AbstractDevConsole {
     }
 
     /**
-     * Collects per-endpoint metrics for producer endpoints by iterating managed send processors. Returns a map keyed by
-     * "routeId|normalizedUri" with value [exchangesTotal, exchangesFailed].
+     * Collects per-endpoint metrics for producer endpoints by iterating the managed processors that send to an endpoint
+     * or read from it (to, toD, wireTap, enrich, pollEnrich, poll). Returns a map keyed by "routeId|normalizedUri" with
+     * value [exchangesTotal, exchangesFailed].
      */
     private Map<String, long[]> collectEndpointMetrics(ManagedCamelContext mcc, TopologyResult result) {
         Map<String, long[]> metrics = new HashMap<>();
@@ -333,7 +335,7 @@ public class RouteTopologyDevConsole extends AbstractDevConsole {
             }
             for (String pid : ids) {
                 try {
-                    ManagedSendProcessorMBean sp = mcc.getManagedProcessor(pid, ManagedSendProcessorMBean.class);
+                    ManagedDestinationAware sp = mcc.getManagedProcessor(pid, ManagedDestinationAware.class);
                     if (sp == null) {
                         continue;
                     }
@@ -341,7 +343,7 @@ public class RouteTopologyDevConsole extends AbstractDevConsole {
                     if (dest == null) {
                         continue;
                     }
-                    dest = stripDoubleSlash(URISupport.stripQuery(dest));
+                    dest = stripDoubleSlash(URISupport.stripQuery(dest.trim()));
                     if (epUri.equals(dest)) {
                         String key = ep.routeId() + "|" + ep.uri();
                         long[] existing = metrics.get(key);

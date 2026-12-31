@@ -169,7 +169,7 @@
             },
             "uri": {
               "type": "string",
-              "description": "The endpoint URI, without query parameters"
+              "description": "The endpoint URI as it is written, without query parameters; it can have expressions such as ${header.id}"
             },
             "scheme": {
               "type": "string",
@@ -177,7 +177,7 @@
             },
             "direction": {
               "type": "string",
-              "description": "in when the route consumes from the external system, out when it sends to it"
+              "description": "in when the route consumes from the external system, out when it calls it: sends to it, or reads from it (see poll)"
             },
             "routeId": {
               "type": "string",
@@ -185,7 +185,11 @@
             },
             "description": {
               "type": "string",
-              "description": "The description of the EIP that sends to the endpoint, or of the from of the route (only present when it has one)"
+              "description": "The description of the EIP that uses the endpoint, or of the from of the route (only present when it has one)"
+            },
+            "poll": {
+              "type": "boolean",
+              "description": "Whether the route only reads from the external system, when it asks for it with a poll or a pollEnrich (only present when true)"
             },
             "exchangesTotal": {
               "type": "integer",

@@ -82,9 +82,8 @@ class DefaultRouteTopologyDumperPlaceholderTest {
 
         assertThat(result.externalEndpoints()).extracting("uri", "scheme", "direction", "routeId").containsExactly(
                 tuple("{{in}}", "kafka", "in", "order"),
-                // the same address twice is one system
-                tuple("{{payment}}", "http", "out", "order"),
-                tuple("{{log}}", "log", "out", "ship"));
+                // the same address twice is one system, and a log is none
+                tuple("{{payment}}", "http", "out", "order"));
         assertThat(result.edges()).extracting("fromRouteId", "toRouteId", "endpoint", "connectionType")
                 .containsExactly(tuple("order", "ship", "jms:orders", "external"));
     }
