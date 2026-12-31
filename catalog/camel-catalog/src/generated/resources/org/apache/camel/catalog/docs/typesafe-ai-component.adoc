@@ -42,7 +42,7 @@ Generic media type labels require media-specific payload fields, `bytes`, or an 
 File and document parts require file-specific payload fields (such as `file_data` or `file_url`)
 or a structured `source` with an explicit `type: base64` and `data`, or `type: url` and `url`.
 
-[summary="typesafe-ai:name URI, name not sent to the model; one HTTP client, pool and executor per endpoint; the tables of options and headers",summary-hash=1613a788]
+[summary="typesafe-ai:name URI, name not sent to the model; one HTTP client, pool and executor per endpoint; the tables of options and headers",summary-hash=d7de1003]
 == URI format
 
 [source,text]
@@ -56,8 +56,7 @@ include::partial$component-options-links.adoc[]
 Producers and predicates using the same URI share its client and configuration.
 Each endpoint owns one HTTP client, connection pool, and default executor. Reuse the same
 endpoint URI when its configuration is shared. Camel manages its lifecycle and cancels
-in-flight requests on stop. Java 21 and later also close the HTTP client explicitly;
-on Java 17, the JDK reclaims its remaining resources after it becomes unreachable.
+in-flight requests on stop, and closes the HTTP client.
 
 [summary="apiKey via placeholders or vault, baseUrl default api.typesafe.ai, apiPath, no redirects, HTTPS; model default jev-latest, pin a version",summary-hash=5bcdee11]
 == Configuration

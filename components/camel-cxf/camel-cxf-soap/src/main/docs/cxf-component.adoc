@@ -727,7 +727,7 @@ from(simpleEndpointURI + "&dataFormat=PAYLOAD").to("log:info").process(exchange 
 ----
 
 [#propagate-request-response-context]
-[summary="Set Client.REQUEST_CONTEXT (such as ENDPOINT_ADDRESS_PROPERTY) on the producer and read Client.RESPONSE_CONTEXT from the reply; Java example",summary-hash=3029d4cd]
+[summary="Set Client.REQUEST_CONTEXT (such as ENDPOINT_ADDRESS_PROPERTY) on the producer and read Client.RESPONSE_CONTEXT from the reply; Java example",summary-hash=d1b795f6]
 === How to propagate a Camel CXF endpoint's request and response context
 
 https://github.com/apache/cxf/blob/master/core/src/main/java/org/apache/cxf/endpoint/Client.java[CXF client API] provides a way to invoke the operation with request and
@@ -756,7 +756,7 @@ LOG.info("Received output text: " + output[0]);
 Map<String, Object> responseContext = CastUtils.cast((Map)out.getHeader(Client.RESPONSE_CONTEXT));
 assertNotNull(responseContext);
 assertEquals("Get the wrong wsdl operation name", "{http://apache.org/hello_world_soap_http}greetMe",
-    responseContext.get("javax.xml.ws.wsdl.operation").toString());
+    responseContext.get("jakarta.xml.ws.wsdl.operation").toString());
 ----
 
 [summary="Get the CXF message from the CamelCxfMessage header, then its HTTP.REQUEST ServletRequest and getRemoteAddr",summary-hash=61caa11d]

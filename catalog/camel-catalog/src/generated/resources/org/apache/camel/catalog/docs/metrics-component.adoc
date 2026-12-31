@@ -937,7 +937,7 @@ YAML::
 ----
 ====
 
-[summary="Route policy per route with Dropwizard stats, Java and XML setup; options useJmx, jmxDomain, metricsRegistry, namePattern; MetricsRegistryService",summary-hash=ec59018a]
+[summary="Route policy per route with Dropwizard stats, Java and XML setup; options useJmx, jmxDomain, metricsRegistry, namePattern; MetricsRegistryService",summary-hash=f1e16e92]
 === MetricsRoutePolicyFactory
 
 This factory allows adding a `RoutePolicy` for each
@@ -998,7 +998,7 @@ reporter or when dumping the statistics as json.
 |durationUnit |TimeUnit.MILLISECONDS |The unit to use for duration in
 the metrics reporter or when dumping the statistics as json.
 
-|namePattern |`##name##.##routeId##.##type##` |*Camel 2.17:* The name
+|namePattern |`##name##.##routeId##.##type##` |The name
 pattern to use. Use dot as separators, but you can change that. The
 values `##name##`, `##routeId##`, and `##type##` will be replaced with actual
 value. Where `###name###` is the name of the CamelContext. `###routeId###`

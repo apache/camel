@@ -204,11 +204,11 @@
     },
     {
       "source": "claimCheck-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:a\n        - claimCheck:\n            operation: Push\n        - transform:\n            expression:\n              constant:\n                expression: ByeWorld\n        - setHeader:\n            name: foo\n            expression:\n              constant:\n                expression: \"456\"\n        - removeHeader:\n            name: bar\n        - to:\n            uri: mock:b\n        - claimCheck:\n            operation: Pop\n            filter: \"header:(foo|bar)\"\n        - to:\n            uri: mock:c\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:a\n        - claimCheck:\n            operation: Set\n            key: \"${header.myKey}\"\n        - transform:\n            expression:\n              constant:\n                expression: Bye World\n        - to:\n            uri: mock:b\n        - claimCheck:\n            operation: Get\n            key: \"${header.myKey}\"\n        - to:\n            uri: mock:c\n        - transform:\n            expression:\n              constant:\n                expression: Hi World\n        - to:\n            uri: mock:d\n        - claimCheck:\n            operation: Get\n            key: \"${header.myKey}\"\n        - to:\n            uri: mock:e\n"
     },
     {
       "source": "claimCheck-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct\n      parameters:\n        name: start\n      steps:\n        - to:\n            uri: mock\n            parameters:\n              name: a\n        - claimCheck:\n            operation: Set\n            key: \"${header.myKey}\"\n        - transform:\n            expression:\n              constant:\n                expression: Bye World\n        - to:\n            uri: mock\n            parameters:\n              name: b\n        - claimCheck:\n            operation: Get\n            key: \"${header.myKey}\"\n        - to:\n            uri: mock\n            parameters:\n              name: c\n        - transform:\n            expression:\n              constant:\n                expression: Hi World\n        - to:\n            uri: mock\n            parameters:\n              name: d\n        - claimCheck:\n            operation: Get\n            key: \"${header.myKey}\"\n        - to:\n            uri: mock\n            parameters:\n              name: e\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: mock:a\n        - claimCheck:\n            operation: Push\n        - transform:\n            expression:\n              constant:\n                expression: Bye World\n        - setHeader:\n            name: foo\n            expression:\n              constant:\n                expression: \"456\"\n        - removeHeader:\n            name: bar\n        - to:\n            uri: mock:b\n        - claimCheck:\n            operation: Pop\n            filter: \"header:(foo|bar)\"\n        - to:\n            uri: mock:c\n"
     }
   ],
   "competingConsumers": [
@@ -406,7 +406,7 @@
   "dynamicRouter": [
     {
       "source": "dynamicRouter-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - dynamicRouter:\n            expression:\n              method:\n                beanType: com.foo.MySlipBean\n                method: slip\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - dynamicRouter:\n            expression:\n              method:\n                beanType: com.acme.OrderRouter\n                method: next\n"
     }
   ],
   "enrich": [
@@ -1108,15 +1108,11 @@
   "resequence": [
     {
       "source": "resequence-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - resequence:\n            expression:\n              simple:\n                expression: \"${body}\"\n            batchConfig: {}\n            steps:\n              - to:\n                  uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - resequence:\n            expression:\n              header:\n                expression: mySeqNo\n            batchConfig: {}\n            steps:\n              - to:\n                  uri: mock:result\n"
     },
     {
       "source": "resequence-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - resequence:\n            expression:\n              simple:\n                expression: \"${body}\"\n            batchConfig:\n              batchSize: 300\n              batchTimeout: 4000\n            steps:\n              - to:\n                  uri: mock:result\n"
-    },
-    {
-      "source": "resequence-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - resequence:\n            expression:\n              header:\n                expression: mySeqNo\n            batchConfig: {}\n            steps:\n              - to:\n                  uri: mock:result\n"
     },
     {
       "source": "resequence-eip.adoc",
@@ -1128,10 +1124,6 @@
     },
     {
       "source": "resequence-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - resequence:\n            expression:\n              header:\n                expression: seqno\n            batchConfig:\n              ignoreInvalidExchanges: \"true\"\n            steps:\n              - to:\n                  uri: mock:result\n"
-    },
-    {
-      "source": "resequence-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: jms:queue:foo\n      steps:\n        - resequence:\n            expression:\n              header:\n                expression: JMSPriority\n            batchConfig:\n              reverse: \"true\"\n              allowDuplicates: \"true\"\n              batchTimeout: 3000\n            steps:\n              - to:\n                  uri: mock:result\n"
     },
     {
@@ -1140,15 +1132,19 @@
     },
     {
       "source": "resequence-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - resequence:\n            expression:\n              header:\n                expression: seqno\n            streamConfig:\n              timeout: 4000\n              capacity: 5000\n            steps:\n              - to:\n                  uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - resequence:\n            expression:\n              header:\n                expression: seqnum\n            streamConfig:\n              timeout: 4000\n              capacity: 5000\n            steps:\n              - to:\n                  uri: mock:result\n"
     },
     {
       "source": "resequence-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - resequence:\n            expression:\n              method:\n                beanType: com.foo.MyFileNameExpression\n            streamConfig:\n              timeout: 2000\n            steps:\n              - to:\n                  uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - resequence:\n            expression:\n              method:\n                beanType: com.acme.FileNumber\n                method: number\n            streamConfig:\n              timeout: 2000\n            steps:\n              - to:\n                  uri: mock:result\n"
     },
     {
       "source": "resequence-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - resequence:\n            expression:\n              header:\n                expression: seqno\n            streamConfig:\n              rejectOld: \"true\"\n            steps:\n              - to:\n                  uri: mock:result\n"
+    },
+    {
+      "source": "resequence-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - resequence:\n            expression:\n              header:\n                expression: seqno\n            batchConfig:\n              ignoreInvalidExchanges: \"true\"\n            steps:\n              - to:\n                  uri: mock:result\n"
     }
   ],
   "resilience4j": [
@@ -1404,7 +1400,7 @@
   "routingSlip": [
     {
       "source": "routingSlip-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq:cheese\n      steps:\n        - routingSlip:\n            expression:\n              header:\n                expression: whereTo\n"
+      "yaml": "- route:\n    from:\n      uri: jms:queue:orders\n      steps:\n        - setVariable:\n            name: slip\n            expression:\n              simple:\n                expression: \"${header.country == 'US' ? 'direct:tax,direct:ship' : 'direct:customs,direct:tax,direct:ship'}\"\n        - routingSlip:\n            expression:\n              variable:\n                expression: slip\n"
     },
     {
       "source": "routingSlip-eip.adoc",

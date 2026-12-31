@@ -6,23 +6,28 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The xref:marshal-eip.adoc[Marshal] and xref:unmarshal-eip.adoc[Unmarshal] EIPs are used
-for xref:message-translator.adoc[Message Transformation].
+Marshal turns a Java object into text or bytes. It is a way to write a
+xref:message-translator.adoc[Message Translator].
 
 image::eip/MessageTranslator.gif["A translator receives an incoming message and sends on the same data in another format"]
 
-Camel has support for message transformation using several techniques.
-One such technique is xref:components:dataformats:index.adoc[Data Formats],
-where marshal and unmarshal come from.
+[cols="1,2,2",options="header"]
+|===
+| EIP | Goes from | To
 
-So in other words, the xref:marshal-eip.adoc[Marshal] and xref:unmarshal-eip.adoc[Unmarshal] EIPs
-are used with xref:dataformats:index.adoc[Data Formats].
+| xref:marshal-eip.adoc[Marshal]
+| A Java object, such as a `Map`, a list or an object of your own
+| Text or bytes, to send or store: JSON, XML, CSV, Avro and so on
 
-- `marshal`: transforms the message body (such as Java object) into a binary or textual format, ready to be wired over the network.
-- `unmarshal`: transforms data in some binary or textual format (such as received over the network)
-into a Java object; or some other representation according to the data format being used.
+| xref:unmarshal-eip.adoc[Unmarshal]
+| Text or bytes that you received
+| A Java object
+|===
 
-[summary="marshal().json(JsonLibrary.Jackson) to a JMS queue; unmarshal and marshal with jaxb contextPath around a bean; Java, XML, YAML",summary-hash=849a2da9]
+How this is done depends on the xref:dataformats:index.adoc[data format]. Its page has the options, the dependency, and what
+kind of object it needs or gives.
+
+[summary="marshal().json(JsonLibrary.Jackson) to a JMS queue; unmarshal and marshal with jaxb contextPath around a bean; Java, XML, YAML",summary-hash=3ec9fbf2]
 == Example
 
 The following example sends an order as JSON to a JMS queue. The message body is an object, such as a Map or a POJO,
@@ -66,13 +71,8 @@ YAML::
 ----
 ====
 
-The next example reads XML files from the inbox/xml directory.
-Each file is then transformed into Java Objects using xref:dataformats:jaxb-dataformat.adoc[JAXB].
-Then a xref:ROOT:bean-component.adoc[Bean] is invoked that takes in the Java object.
-
-Then the reverse operation happens to transform the Java objects back into XML also via JAXB,
-but using the `marshal` operation.
-And finally, the message is routed to a xref:ROOT:jms-component.adoc[JMS] queue.
+Many routes use both. This one reads XML files as Java objects with xref:dataformats:jaxb-dataformat.adoc[JAXB], calls a
+xref:ROOT:bean-component.adoc[bean] with the object, and sends it as XML to a xref:ROOT:jms-component.adoc[JMS] queue:
 
 [tabs]
 ====
@@ -172,3 +172,10 @@ YAML::
             uri: mock:result
 ----
 ====
+
+[summary="The table of options of the Marshal EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

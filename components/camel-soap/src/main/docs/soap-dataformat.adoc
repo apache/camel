@@ -92,10 +92,8 @@ most settings apply here as well
 ====
 
 
-[summary="setVersion(1.2) or the version attribute; a ServiceInterfaceStrategy bean set as elementNameStrategy; Java, XML and YAML",summary-hash=93bd21ab]
+[summary="setVersion(1.2) or the version attribute; a ServiceInterfaceStrategy bean set as elementNameStrategy; Java, XML and YAML",summary-hash=b88a9684]
 === Using SOAP 1.2
-
-*Since Camel 2.11*
 
 ._Java-only: Java programmatic data format configuration_
 [source,java]
@@ -197,10 +195,8 @@ Set `ignoreUnmarshalledHeaders` to `true` to turn this off in both directions: u
 headers, and marshal does not write them.
 A SOAP fault, which is marshalled from an exception, is written without SOAP headers.
 
-[summary="Multipart SOAP with ServiceInterfaceStrategy: JAX-WS 2.2 Document Bare method rules, and the boolean for request or response parameters",summary-hash=d20a1deb]
+[summary="Multipart SOAP with ServiceInterfaceStrategy: JAX-WS 2.2 Document Bare method rules, and the boolean for request or response parameters",summary-hash=872284b2]
 == Multi-part Messages
-
-*Since Camel 2.8.1*
 
 Multipart SOAP messages are supported by the `ServiceInterfaceStrategy`.
 The `ServiceInterfaceStrategy` must be initialized with a service
@@ -223,10 +219,10 @@ ServiceInterfaceStrategy strat =  new ServiceInterfaceStrategy(com.example.custo
 SoapDataFormat soapDataFormat = new SoapDataFormat("com.example.customerservice.multipart", strat);
 ----
 
-[summary="javax.xml.ws.Holder values for In/Out and Out parameters are marshalled by the JAXB mapping of their value; no mapping on unmarshal",summary-hash=7bf42140]
+[summary="jakarta.xml.ws.Holder values for In/Out and Out parameters are marshalled by the JAXB mapping of their value; no mapping on unmarshal",summary-hash=ac644ae2]
 === Holder Object mapping
 
-JAX-WS specifies the use of a type-parameterized `javax.xml.ws.Holder`
+JAX-WS specifies the use of a type-parameterized `jakarta.xml.ws.Holder`
 object for `In/Out` and `Out` parameters. You may use an instance of the
 parameterized-type directly. The camel-soap DataFormat marshals Holder
 values in accordance with the JAXB mapping for the class of the
@@ -236,7 +232,7 @@ unmarshalled response.
 [summary="Examples of a web service client and a web service server with the SOAP data format",summary-hash=e3b0c442]
 == Examples
 
-[summary="Marshal the request to a cxf RAW endpoint and unmarshal the response or fault in onException; call it through a ProxyHelper proxy; Java",summary-hash=5520db8d]
+[summary="Marshal the request to a cxf RAW endpoint and unmarshal the response or fault in onException; call it through a ProxyHelper proxy; Java",summary-hash=83dca142]
 === Webservice client
 
 The following route supports marshalling the request and unmarshalling a
@@ -269,7 +265,7 @@ import org.apache.camel.component.bean.ProxyHelper;
 
 Endpoint startEndpoint = context.getEndpoint("direct:customerServiceClient");
 ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-// CustomerService below is the service endpoint interface, *not* the javax.xml.ws.Service subclass
+// CustomerService below is the service endpoint interface, *not* the jakarta.xml.ws.Service subclass
 CustomerService proxy = ProxyHelper.createProxy(startEndpoint, classLoader, CustomerService.class);
 GetCustomersByNameResponse response = proxy.getCustomersByName(new GetCustomersByName());
 ----

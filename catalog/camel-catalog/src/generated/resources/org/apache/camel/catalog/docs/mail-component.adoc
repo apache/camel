@@ -514,13 +514,11 @@ package). Set them with `-D` on the JVM, such as `-Dmail.mime.ignoreunknownencod
 read a mail with an unknown `Content-Transfer-Encoding` as it is. A mail that the consumer cannot retrieve or map to an
 exchange fails the whole poll, unless `skipFailedMessage` or `handleFailedMessage` is set.
 
-[summary="maxMessagePerPoll and fetchSize limit how many mails one poll processes",summary-hash=9a96fa63]
+[summary="maxMessagePerPoll and fetchSize limit how many mails one poll processes",summary-hash=d6ec7ca5]
 === Polling Optimization
 
 The parameter maxMessagePerPoll and fetchSize allow you to restrict the number of messages that should be processed for each poll.
 These parameters should help to prevent bad performance when working with folders that contain a lot of messages.
-In previous versions, these parameters have been evaluated too late, so that big mailboxes could still cause performance problems.
-With Camel 3.1, these parameters are evaluated earlier during the poll to avoid these problems.
 
 [summary="A mail is copied (copyTo), deleted, marked SEEN or moved (moveTo) when its exchange completes; a failed one stays unseen",summary-hash=2e422fd5]
 === When a mail is marked as SEEN or deleted
@@ -810,7 +808,7 @@ folder after each poll (`closeFolder=true`). So read the attachments before the 
 as with `seda`, `threads` or the Aggregate EIP, or when the route polls the mails with `pollEnrich`. Otherwise set
 `closeFolder=false` and keep `disconnect=false` (the default), so the folder stays open between polls.
 
-[summary="SplitAttachmentsExpression splits a mail into one message per attachment",summary-hash=28650e77]
+[summary="SplitAttachmentsExpression splits a mail into one message per attachment",summary-hash=a7174ccd]
 === How to split a mail message with attachments
 
 In this example, we consume mail messages which may have a number of
@@ -823,7 +821,7 @@ a custom Expression to the
 Splitter where we provide a List<Message> that
 contains the five messages with the single attachment.
 
-The code is provided out of the box in Camel 2.10 onwards in the
+The code is provided out of the box in the
 `camel-mail` component. The code is in the class:
 `org.apache.camel.component.mail.SplitAttachmentsExpression`, which you
 can find the source code
