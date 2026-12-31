@@ -28,6 +28,7 @@ import org.apache.camel.model.validator.ValidatorDefinition;
 import org.apache.camel.spi.AsPredicate;
 import org.apache.camel.spi.DataType;
 import org.apache.camel.spi.Validator;
+import org.apache.camel.support.builder.ValueBuilder;
 
 /**
  * A <a href="http://camel.apache.org/dsl.html">Java DSL</a> which is used to build a
@@ -86,6 +87,16 @@ public class ValidatorBuilder {
         resetType();
         this.expression = new ExpressionDefinition(expression);
         return this;
+    }
+
+    /**
+     * Set the value, such as <tt>simple("...")</tt>, to be used as a predicate for the predicate {@link Validator}.
+     *
+     * @see         PredicateValidatorDefinition
+     * @param value validation expression
+     */
+    public ValidatorBuilder withExpression(@AsPredicate ValueBuilder value) {
+        return withExpression((Predicate) value);
     }
 
     /**
