@@ -152,7 +152,7 @@ All producer operations follow the same pattern: set the operation name in the U
 template.sendBodyAndHeaders("keycloak:admin?operation=<operationName>", null, headers);
 ----
 
-[summary="CamelKeycloakOperation is ignored unless allowOperationHeader=true; removeHeaders CamelKeycloak* for untrusted message sources",summary-hash=e6b5cd1e]
+[summary="CamelKeycloakOperation is ignored unless allowOperationHeader=true; removeHeaders CamelKeycloak* for untrusted message sources",summary-hash=e156f56e]
 === Choosing the operation with a header
 
 The endpoint runs its `operation`. The `CamelKeycloakOperation` header is ignored unless the endpoint sets
@@ -162,7 +162,8 @@ the endpoint for one message, so the message chooses what the endpoint does with
 messages come from a trusted source. The option can also be set on the component, for all its endpoints.
 
 When the messages come from an untrusted producer through a consumer that does not filter out `Camel*` headers,
-remove these headers with `removeHeaders("CamelKeycloak*")` before the `keycloak` endpoint.
+remove these headers with `removeHeaders("CamelKeycloak*")` right after the consumer, before the route sets its
+own `CamelKeycloak*` headers.
 
 [summary="pojoRequest=true takes a representation body such as UserRepresentation; Map or JSON text converted; InvalidPayloadException; bulk lists",summary-hash=ebd0a1ac]
 === Representation bodies
