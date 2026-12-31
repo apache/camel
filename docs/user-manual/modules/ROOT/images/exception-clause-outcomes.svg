@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="222" viewBox="0 0 900 222" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>What happens after step 2 of a route throws an exception: by default, the steps of the clause run and the caller gets the exception; with handled, the steps of the clause run and the caller gets their message; with continued, the steps of the clause run, then step 3, and the caller gets the message of the route</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8d90"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="900" height="222" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="13" font-weight="600" fill="#151515">Step 2 of a route with three steps throws an exception</text>
+  <text x="16" y="68" font-size="13" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">(default)</text>
+  <text x="16" y="84" font-size="11" fill="#6a6e73">no option set</text>
+  <rect x="170" y="50" width="86" height="40" rx="6" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="213.0" y="75" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Step 1</text>
+  <line x1="256" y1="70" x2="276" y2="70" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="278" y="50" width="110" height="40" rx="6" fill="#fdeceb" stroke="#c9190b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="333.0" y="67" font-size="12" font-weight="600" fill="#a30000" text-anchor="middle">Step 2</text>
+  <text x="333.0" y="82" font-size="10.5" fill="#6a6e73" text-anchor="middle">throws</text>
+  <line x1="388" y1="70" x2="408" y2="70" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="410" y="50" width="150" height="40" rx="6" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="485.0" y="75" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Steps of the clause</text>
+  <line x1="560" y1="70" x2="688" y2="70" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="690" y="50" width="194" height="40" rx="6" fill="#fdeceb" stroke="#c9190b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="787.0" y="67" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">The caller gets</text>
+  <text x="787.0" y="82" font-size="10.5" fill="#6a6e73" text-anchor="middle">the exception</text>
+  <text x="16" y="124" font-size="13" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">handled</text>
+  <text x="16" y="140" font-size="11" fill="#6a6e73">the route ends here</text>
+  <rect x="170" y="106" width="86" height="40" rx="6" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="213.0" y="131" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Step 1</text>
+  <line x1="256" y1="126" x2="276" y2="126" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="278" y="106" width="110" height="40" rx="6" fill="#fdeceb" stroke="#c9190b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="333.0" y="123" font-size="12" font-weight="600" fill="#a30000" text-anchor="middle">Step 2</text>
+  <text x="333.0" y="138" font-size="10.5" fill="#6a6e73" text-anchor="middle">throws</text>
+  <line x1="388" y1="126" x2="408" y2="126" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="410" y="106" width="150" height="40" rx="6" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="485.0" y="131" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Steps of the clause</text>
+  <line x1="560" y1="126" x2="688" y2="126" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="690" y="106" width="194" height="40" rx="6" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="787.0" y="123" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">The caller gets</text>
+  <text x="787.0" y="138" font-size="10.5" fill="#6a6e73" text-anchor="middle">the message of the clause</text>
+  <text x="16" y="180" font-size="13" font-weight="600" fill="#151515" font-family="'Red Hat Mono', Menlo, monospace">continued</text>
+  <text x="16" y="196" font-size="11" fill="#6a6e73">the route goes on</text>
+  <rect x="170" y="162" width="86" height="40" rx="6" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="213.0" y="187" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Step 1</text>
+  <line x1="256" y1="182" x2="276" y2="182" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="278" y="162" width="110" height="40" rx="6" fill="#fdeceb" stroke="#c9190b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="333.0" y="179" font-size="12" font-weight="600" fill="#a30000" text-anchor="middle">Step 2</text>
+  <text x="333.0" y="194" font-size="10.5" fill="#6a6e73" text-anchor="middle">throws</text>
+  <line x1="388" y1="182" x2="408" y2="182" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="410" y="162" width="150" height="40" rx="6" fill="#fff4e5" stroke="#f0ab00" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="485.0" y="187" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Steps of the clause</text>
+  <line x1="560" y1="182" x2="580" y2="182" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="582" y="162" width="86" height="40" rx="6" fill="#ffffff" stroke="#c7c7c7" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="625.0" y="187" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">Step 3</text>
+  <line x1="668" y1="182" x2="688" y2="182" stroke="#8a8d90" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="690" y="162" width="194" height="40" rx="6" fill="#f3faf2" stroke="#3e8635" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="787.0" y="179" font-size="12" font-weight="600" fill="#151515" text-anchor="middle">The caller gets</text>
+  <text x="787.0" y="194" font-size="10.5" fill="#6a6e73" text-anchor="middle">the message of the route</text>
+</svg>
