@@ -71,7 +71,6 @@
 * xref:bean-integration.adoc[Beans and Java]
 ** xref:bean-binding.adoc[Bean Binding]
 ** xref:parameter-binding-annotations.adoc[Parameter Binding Annotations]
-** xref:endpoint-annotations.adoc[Endpoint Annotations]
 ** xref:pojo-producing.adoc[POJO Producing]
 ** xref:pojo-consuming.adoc[POJO Consuming]
 ** xref:producertemplate.adoc[ProducerTemplate]
