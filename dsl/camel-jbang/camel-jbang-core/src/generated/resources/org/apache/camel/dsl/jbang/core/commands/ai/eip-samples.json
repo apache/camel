@@ -1466,7 +1466,7 @@
   "sslContextParameters": [
     {
       "source": "camel-configuration-utilities.adoc",
-      "yaml": "- sslContextParameters:\n    id: mySSL\n    keyStore: server.p12\n    keystorePassword: changeit\n    trustStore: truststore.p12\n    trustStorePassword: changeit\n- route:\n    from:\n      uri: direct:ssl\n      steps:\n        - to:\n            uri: mock:ssl\n"
+      "yaml": "- sslContextParameters:\n    id: myTls\n    keyStore: file:\/etc\/myapp\/server.p12\n    keystorePassword: \"{{keystore.password}}\"\n    trustStore: file:\/etc\/myapp\/truststore.p12\n    trustStorePassword: \"{{truststore.password}}\"\n- route:\n    from:\n      uri: direct:orders\n      steps:\n        - to:\n            uri: https:\/\/partner.example.com\/orders\n            parameters:\n              sslContextParameters: \"#myTls\"\n"
     }
   ],
   "step": [
