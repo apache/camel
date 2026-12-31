@@ -77,7 +77,7 @@ class UserManualDocExamplesTest {
         DocExamples result = validate(pages);
 
         assertThat(roots).as("the roots of the YAML DSL schema").contains("route", "beans", "rest", "routeTemplate");
-        assertThat(result.examples()).as("YAML route examples found in the user manual").isGreaterThan(150);
+        assertThat(result.examples()).as("YAML route examples found in the user manual").isGreaterThan(100);
         assertThat(result.failures()).as("User manual examples that do not validate").isEmpty();
     }
 

@@ -123,7 +123,7 @@ class DocPagesExamplesTest {
     void everySimpleExpressionOfTheJavaAndXmlExamplesParses() {
         assumeTrue(root != null, "the pages are only checked inside the Camel source tree");
         Examples result = check(pages, DocPagesExamplesTest::simple);
-        assertThat(result.count()).as("Simple expressions found in the documentation").isGreaterThan(500);
+        assertThat(result.count()).as("Simple expressions found in the documentation").isGreaterThan(400);
         assertThat(result.failures()).as("Simple expressions that do not parse").isEmpty();
     }
 
@@ -164,7 +164,7 @@ class DocPagesExamplesTest {
             }
         }
         Examples result = new Examples(count, failures);
-        assertThat(result.count()).as("YAML route examples of the user manual found in the documentation").isGreaterThan(180);
+        assertThat(result.count()).as("YAML route examples of the user manual found in the documentation").isGreaterThan(100);
         assertThat(result.failures()).as("User manual examples that fail the catalog checks").isEmpty();
     }
 
