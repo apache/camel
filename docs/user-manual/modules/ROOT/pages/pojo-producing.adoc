@@ -1,218 +1,138 @@
-= POJO Producing
+= Sending Messages from a Java Class
 :page-aliases: using-exchange-pattern-annotations.adoc
+:description: Send a message to a Camel endpoint from your own Java class: a ProducerTemplate with @Produce, or an interface of your own that hides Camel, with @InOnly for calls without an answer.
+:tabs-sync-option:
 
-There are two different ways to send messages to any Camel xref:endpoint.adoc[Endpoint] from a POJO:
-
-- Inject a `ProducerTemplate` with `@Produce` or `@EndpointInject`
-- Hide the Camel API behind an interface of your own
-
-[summary="@Produce injects a ProducerTemplate into a POJO to send to an endpoint such as activemq:foo; no errorHandler or onException applies",summary-hash=349c42cc]
-== Using @Produce
-
-To allow sending of messages from POJOs you can use the `@Produce` annotation.
-This will inject a `org.apache.camel.ProducerTemplate` so that the bean can send messages.
-
-IMPORTANT: The `@Produce` POJO annotations are not part of any Camel routes, and you cannot use xref:error-handler.adoc[errorHandler] or xref:exception-clause.adoc[onException] with this.
-
-For example to send a message to the foo queue on ActiveMQ:
+Your own class can send messages to any xref:endpoint.adoc[endpoint]. This is also called _POJO producing_.
 
 [source,java]
 ----
-public class Foo {
+@BindToRegistry("shop")
+public class Shop {
 
-  @Produce("activemq:foo")
-  ProducerTemplate producer;
+    @Produce("jms:queue:orders")
+    ProducerTemplate orders;
 
-  public void doSomething() {
-    if (whatever) {
-      producer.sendBody("<hello>world!</hello>");
-    }
-  }
-}
-----
-
-The downside of this is that your code is now dependent on a Camel API,
-the `ProducerTemplate`. The next section describes how to remove this
-dependency.
-
-TIP: See xref:pojo-consuming.adoc[POJO Consuming] for how to use a property
-on the bean as endpoint configuration, e.g., using the `property`
-attribute on `@Produce` or `@EndpointInject`.
-
-[summary="@Produce on a business interface injects a proxy that sends calls as InOut messages; @InOnly for one-way methods; ProxyBuilder",summary-hash=402f3793]
-== Hiding the Camel APIs From Your Code
-
-You can hide Camel APIs from your application code.
-You can add the `@Produce` annotation to an injection
-point (a field or property setter) using some interface
-you use in your business logic. Example:
-
-[source,java]
-----
-public interface MyListener {
-
-    // request/reply (InOut), which is the default
-    String sayHello(String name);
-}
-
-public class MyBean {
-    @Produce("activemq:foo")
-    protected MyListener producer;
-
-    public void doSomething() {
-        // lets send a message and get a response back
-        String response = producer.sayHello("James");
+    public void buy(String item) {
+        orders.sendBody(item);
     }
 }
 ----
 
-Here Camel will automatically inject a smart client side proxy at
-the `@Produce` annotation - an instance of the `MyListener`
-interface.
+`sendBody` does not wait for an answer, and `requestBody` does. See xref:producertemplate.adoc[ProducerTemplate] for all methods.
 
-When we invoke methods on this interface the method call is
-turned into an object and is sent to the
-endpoint; in this case the ActiveMQ endpoint to
-queue *`foo`*. The methods of the proxy use
-xref:components:eips:requestReply-eip.adoc[Request Reply] (InOut) messaging by default, and the return value of the
-method is the reply.
+The class must be a bean that Camel knows: with `@BindToRegistry` for Camel Main and the Camel CLI, or a bean of Spring Boot (`@Component`) or Quarkus (`@ApplicationScoped`).
 
-IMPORTANT: A `void` method is also InOut by default, so with JMS it waits for a reply. Annotate the method (or the
-interface) with `@InOnly` to use xref:next@components:eips:requestReply-eip.adoc#_event_message[Event Message] (InOnly) messaging instead.
+NOTE: This call is not part of a route, so xref:error-handler.adoc[error handlers] and xref:exception-clause.adoc[`onException`] do not apply. When sending fails, your code gets the
+exception. To let a route handle the errors, send to a `direct` endpoint of a route.
+
+[[_using_produce]]
+[summary="Table of what can be injected: ProducerTemplate, FluentProducerTemplate, Endpoint, or an interface of your own",summary-hash=25a7505e]
+== What you can inject
+
+[cols="2,3",options="header"]
+|===
+| Field | What for
+
+| `@Produce("jms:queue:orders") ProducerTemplate`
+| Send to this endpoint
+
+| `@Produce("jms:queue:orders") FluentProducerTemplate`
+| The same, for messages with headers: `orders.withBody(item).withHeader("customer", name).send()`
+
+| `@Produce ProducerTemplate`
+| Say the endpoint in each call
+
+| `@Produce("jms:queue:orders") OrderApi`
+| An interface of your own, as below
+
+| `@EndpointInject("jms:queue:orders") Endpoint`
+| The endpoint itself
+|===
+
+The URI can be a xref:using-propertyplaceholder.adoc[property placeholder], such as `+{{orders.queue}}+`.
+
+[[_hiding_the_camel_apis_from_your_code]]
+[summary="@Produce on your own interface: Camel implements it, the parameter is the body, the reply is the return value; @Body and @Header for several parameters; ProxyBuilder",summary-hash=f14312d3]
+== Hide Camel behind an interface
+
+Your code can call an interface of its own, and know nothing of Camel. This is also easy to replace in a unit test:
 
 [source,java]
 ----
-public interface MyListener {
+public interface OrderApi {
 
-    // one-way (InOnly) because of the annotation
+    // sends the item, and waits for the answer
+    String price(String item);
+
+    // sends the item, and does not wait
     @InOnly
-    void sayHello(String name);
-
+    void buy(@Body String item, @Header("customer") String customer);
 }
 ----
 
-See <<_exchange_pattern_annotations>> for more.
-
-To create such a proxy without the annotation, for example in a Spring `@Bean` method, use `ProxyBuilder`:
-
 [source,java]
 ----
-MyListener listener = new ProxyBuilder(camelContext).endpoint("activemq:foo").build(MyListener.class);
-----
+@BindToRegistry("shop")
+public class Shop {
 
-[summary="@InOnly and @InOut on the methods, the interface or your own annotation decide if a call waits for a reply",summary-hash=9e652c22]
-== Exchange pattern annotations
+    @Produce("jms:queue:orders")
+    OrderApi orders;
 
-When you send messages through an interface, each method uses an xref:exchange-pattern.adoc[exchange pattern]:
-
-* InOut, the default, is for xref:components:eips:requestReply-eip.adoc[request/reply]. The caller waits until the
-endpoint returns a result.
-* InOnly is for xref:next@components:eips:requestReply-eip.adoc#_event_message[event messages], also called "fire and forget", like sending a JMS
-message without waiting for a reply.
-
-[summary="InOut is the default, also for void methods; @InOnly on an interface method makes it a one-way call; Java example",summary-hash=424f1b72]
-=== Specifying InOnly and InOut methods
-
-InOut is the default, also for a `void` method. Use the `@InOnly` annotation to make a method one-way. For instance:
-
-[source,java]
-----
-public interface Foo {
-
-  Object someInOutMethod(String input);
-  String anotherInOutMethod(Cheese input);
-
-  @InOnly
-  void someInOnlyMethod(Document input);
+    public void buyPen() {
+        orders.buy("pen", "Ann");
+    }
 }
 ----
 
-The above code shows three methods on an interface:
+* The parameter is the body, and the answer is the return value.
+* Two or more parameters need `@Body`, `@Header`, `@Variable` or `@ExchangeProperty`. Without them, the body is an array with all values.
+* When the call fails, the method throws the exception.
 
-* the first two use the default InOut mechanism
-* the third one, `someInOnlyMethod` uses the `@InOnly` annotation to specify it as being a one-way method call.
+CAUTION: A method waits for an answer also when it is `void`. With JMS, it then fails after 20 seconds when nobody answers. Set `@InOnly` on each method that only sends.
 
-[summary="@InOnly on an interface sets the pattern of all its methods; Camel detects annotations on base classes and interfaces",summary-hash=b47afb86]
-=== Class level annotations
+To make such an object without the annotation, use `ProxyBuilder`:
 
-You can also use class level annotations to default all methods in an
-interface to a pattern:
+[source,java]
+----
+OrderApi orders = new ProxyBuilder(context)
+    .endpoint("jms:queue:orders")
+    .build(OrderApi.class);
+----
+
+[[_exchange_pattern_annotations]]
+[[_specifying_inonly_and_inout_methods]]
+[[_class_level_annotations]]
+[[_overriding_a_class_level_annotation]]
+[[_using_your_own_annotations_for_exchange_patterns]]
+[summary="@InOnly and @InOut on a method, an interface or an annotation of your own with @Pattern; the method wins over the interface",summary-hash=bbbc0e50]
+== With or without an answer
+
+`@InOnly` and `@InOut` set the xref:exchange-pattern.adoc[exchange pattern] of a method. Without one of them, it is `InOut`.
+
+On the interface, they are for all of its methods. A method can still have its own:
 
 [source,java]
 ----
 @InOnly
-public interface Foo {
-  void someInOnlyMethod(Document input);
-  void anotherInOnlyMethod(String input);
+public interface OrderApi {
+
+    void buy(String item);
+
+    void cancel(String item);
+
+    @InOut
+    String price(String item);
 }
 ----
 
-Camel detects the annotations on base classes and interfaces. For instance, suppose you have the following class:
-
-[source,java]
-----
-public class MyFoo implements Foo {
-  ...
-}
-----
-
-In this case, the methods inherited from Foo would all be `@InOnly`.
-
-[summary="@InOut on one method overrides a class level @InOnly for that method only; Java example",summary-hash=d9ef6f4c]
-==== Overriding a class level annotation
-
-You can override a class level annotation on specific methods. Suppose you have a class or interface with many `@InOnly` methods, but you want to annotate just one or two methods as `@InOut`.
-You can do it like this:
-
-[source,java]
-----
-@InOnly
-public interface Foo {
-  void someInOnlyMethod(Document input);
-  void anotherInOnlyMethod(String input);
-
-  @InOut
-  String someInOutMethod(String input);
-}
-----
-
-In the above `Foo` interface only the `someInOutMethod` will be `@InOut`, and all the others will be `@InOnly`.
-
-[summary="Meta-annotate your own annotation, such as @MyAsyncService, with @Pattern(ExchangePattern.InOnly) to set the exchange pattern",summary-hash=6dc41587]
-=== Using your own annotations for exchange patterns
-
-You might want to create your own annotations to represent a group of
-different bits of metadata; such as combining synchrony, concurrency and
-transaction behavior.
-
-In this case you can annotate your annotation with the `@Pattern` annotation to the default exchange pattern you wish to use.
-
-For example, let's say we want to create our own annotation called `@MyAsyncService`:
+An annotation of your own can set the pattern too, with `@Pattern`:
 
 [source,java]
 ----
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD})
-// specify the message pattern
 @Pattern(ExchangePattern.InOnly)
-public @interface MyAsyncService {
+public @interface FireAndForget {
 }
 ----
-
-Now we can use this annotation, and Camel will figure out the correct exchange pattern. In the following interface,
-`someAsyncMethod` is InOnly:
-
-[source,java]
-----
-public interface Foo {
-  String someInOutMethod(String input);
-
-  @MyAsyncService
-  void someAsyncMethod(String input);
-}
-----
-
-[summary="Link to the POJO Consuming page",summary-hash=f401b9e1]
-== See Also
-
-- xref:pojo-consuming.adoc[]
