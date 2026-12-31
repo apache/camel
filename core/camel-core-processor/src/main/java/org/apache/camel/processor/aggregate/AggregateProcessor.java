@@ -459,8 +459,8 @@ public class AggregateProcessor extends BaseProcessorSupport
         Exchange copy = ExchangeHelper.createCorrelatedCopy(exchange, false);
         // when using a synchronous executor the completion task runs on the caller thread,
         // so it can preserve the transacted flag; this ensures downstream Pipeline.process()
-        // uses scheduleQueue instead of scheduleMain, avoiding queue-swap deadlocks in the
-        // reactive executor's executeFromQueue loop
+        // uses scheduleQueue instead of scheduleMain, so the work stays in the current queue
+        // of the reactive executor
         if (executorService instanceof SynchronousExecutorService && exchange.isTransacted()) {
             copy.getExchangeExtension().setTransacted(true);
             if (copy.getProperty(Exchange.TRANSACTION_CONTEXT_DATA) == null) {

@@ -245,6 +245,10 @@ public class DefaultReactiveExecutor extends ServiceSupport implements ReactiveE
             }
         }
 
+        /**
+         * Runs the next task from the current queue. When that queue is empty, it continues with the queues that
+         * scheduleMain has put aside since the current task started, but never with work that was pending before that.
+         */
         boolean executeFromQueue() {
             // fewer queues means that the pending work was not put aside, but shares the queue with the current task
             outerQueues = Math.min(outerQueues, backSize());
