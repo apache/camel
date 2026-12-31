@@ -159,6 +159,8 @@ public final class CatalogDocs {
     private static final String PROPERTY_LIST = "java.util.List<org.apache.camel.model.PropertyDefinition>";
 
     private static final Pattern XREF = Pattern.compile("xref:[^\\[]*\\[([^]]*)]");
+    /** An id in the heading of a section: [[_old_id]]. */
+    private static final Pattern HEADING_ID = Pattern.compile("\\[\\[([^\\[\\]]+)]]");
     private static final Pattern INTERNAL_REF = Pattern.compile("<<[^,>]*,([^>]*)>>");
 
     /**
@@ -3233,7 +3235,7 @@ public final class CatalogDocs {
 
     /**
      * The section a docPage names: by its title ignoring case and punctuation (also the AsciiDoc id, such as
-     * _ssl_support), else the first whose title contains it; null when none does.
+     * _ssl_support), else by an earlier title, else the first whose title contains it; null when none does.
      */
     static Section findSection(List<Section> sections, String page) {
         String key = normalizeName(page);
@@ -3245,6 +3247,12 @@ public final class CatalogDocs {
                 return s;
             }
         }
+        // else an earlier title: a section that got another title keeps the ids of the old ones in its heading
+        for (Section s : sections) {
+            if (oldIds(s).contains(key)) {
+                return s;
+            }
+        }
         // else the words of the title from one of them on (usable parameters), not a run of letters across words
         String words = " " + titleWords(page);
         for (Section s : sections) {
@@ -3253,6 +3261,19 @@ public final class CatalogDocs {
             }
         }
         return null;
+    }
+
+    /**
+     * The ids in the heading of a section, normalized as a title: == [[_binding_to_pojo_classes]]Java Objects. A model
+     * asks for the title it knows, also when the section got another one since.
+     */
+    private static Set<String> oldIds(Section section) {
+        Set<String> answer = new HashSet<>();
+        Matcher m = HEADING_ID.matcher(section.text().lines().findFirst().orElse(""));
+        while (m.find()) {
+            answer.add(normalizeName(m.group(1)));
+        }
+        return answer;
     }
 
     /** How many of the entries a cut answer leaves out it names in its note. */

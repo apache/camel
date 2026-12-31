@@ -113,6 +113,22 @@ class RestOpenapiProcessorStrategyTest extends ManagedCamelTestSupport {
         assertEquals(204, exchange201.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, int.class));
     }
 
+    @Test
+    void testMockModeWithExampleAsObject() {
+        DefaultRestOpenapiProcessorStrategy strategy = new DefaultRestOpenapiProcessorStrategy();
+        strategy.setCamelContext(camelContext);
+
+        OpenAPI openAPI = RestOpenApiEndpoint.loadSpecificationFrom(camelContext, "mock-example.yaml");
+        for (String path : new String[] { "/example", "/examples", "/text" }) {
+            Exchange exchange = new DefaultExchange(camelContext);
+            exchange.getMessage().setHeader("Accept", "*/*");
+            strategy.loadMockData(openAPI.getPaths().get(path).getGet(), "GET", path, exchange);
+            assertEquals(200, exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE, int.class));
+            assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+            assertEquals("{\"id\":1,\"product\":\"pen\"}", exchange.getMessage().getBody());
+        }
+    }
+
     private OpenAPI getOpenApi() {
         return RestOpenApiEndpoint.loadSpecificationFrom(camelContext, "missing-opid.yaml");
     }
