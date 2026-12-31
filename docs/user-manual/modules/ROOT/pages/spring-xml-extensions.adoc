@@ -91,7 +91,7 @@ The routes are almost the same in the XML DSL. This is the example from above:
 | `<property name="..." value="..."/>` in a bean | `<property key="..." value="..."/>`, inside `<properties>`
 | Settings on `<camelContext>`, such as `streamCache` | xref:components:others:main.adoc[Properties] in `application.properties`, such as `camel.main.streamCachingEnabled`
 | `<onException>` and `<errorHandler>` in `<camelContext>` | xref:route-configuration.adoc[`<routeConfiguration>`]
-| `$+++{key}+++` of Spring | `{{key}}`, see xref:using-propertyplaceholder.adoc[Property Placeholders]
+| `$+++{key}+++` of Spring | `+{{key}}+`, see xref:using-propertyplaceholder.adoc[Property Placeholders]
 |===
 
 Camel CLI and the XML DSL do not load a file that starts with `<beans>`.
