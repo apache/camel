@@ -5409,8 +5409,8 @@ References a custom thread pool to use when offloading a guarded action to anoth
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Deprecated: Whether the fallback goes over the network. If so, the fallback is executed on a separate thread-pool to
-avoid exhausting the main thread-pool. Default value: false
+Deprecated: Not supported by any circuit breaker implementation: the route fails to start when this is enabled. Default
+value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -14961,8 +14961,7 @@ The correlation expression to use for throttle grouping. Exchanges with the same
             <xs:documentation xml:lang="en">
 <![CDATA[
 Sets the throttling mode. TotalRequests limits the total number of requests within a time period. ConcurrentRequests
-uses a leaky-bucket algorithm to limit the number of concurrent requests being processed at the same time. Default
-value: TotalRequests
+limits the number of requests being processed at the same time. Default value: TotalRequests
 ]]>
             </xs:documentation>
           </xs:annotation>
