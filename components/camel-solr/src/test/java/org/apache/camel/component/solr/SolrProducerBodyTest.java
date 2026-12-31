@@ -17,6 +17,7 @@
 package org.apache.camel.component.solr;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -39,10 +40,10 @@ import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.request.ContentStreamUpdateRequest;
 import org.apache.solr.client.solrj.request.HealthCheckRequest;
 import org.apache.solr.client.solrj.request.QueryRequest;
+import org.apache.solr.client.solrj.request.RequestWriter;
 import org.apache.solr.client.solrj.request.SolrPing;
 import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.common.SolrInputDocument;
-import org.apache.solr.common.util.ContentStream;
 import org.apache.solr.common.util.NamedList;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -171,8 +172,10 @@ public class SolrProducerBodyTest extends CamelTestSupport {
         Exchange exchange = send(URI, xml, Map.of(SolrConstants.PARAM_OPERATION, "INSERT"));
         assertNull(exchange.getException());
         ContentStreamUpdateRequest request = assertInstanceOf(ContentStreamUpdateRequest.class, client.requests.get(0));
-        ContentStream stream = request.getContentStreams().iterator().next();
-        try (InputStream is = stream.getStream()) {
+        RequestWriter.ContentWriter writer = request.getContentWriter("application/xml");
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        writer.write(out);
+        try (InputStream is = new ByteArrayInputStream(out.toByteArray())) {
             Document document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(is);
             assertEquals("add", document.getDocumentElement().getNodeName());
             assertEquals("doc", document.getDocumentElement().getFirstChild().getNodeName());
