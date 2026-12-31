@@ -47,6 +47,7 @@ import org.apache.camel.Traceable;
 import org.apache.camel.spi.ExceptionHandler;
 import org.apache.camel.spi.IdAware;
 import org.apache.camel.spi.RouteIdAware;
+import org.apache.camel.spi.ShutdownPrepared;
 import org.apache.camel.spi.StepIdAware;
 import org.apache.camel.support.AsyncProcessorConverterHelper;
 import org.apache.camel.support.ExchangeHelper;
@@ -62,7 +63,7 @@ import org.slf4j.LoggerFactory;
  * messages within a batch.
  */
 public class Resequencer extends BaseProcessorSupport
-        implements Navigate<Processor>, IdAware, RouteIdAware, StepIdAware, Traceable {
+        implements Navigate<Processor>, IdAware, RouteIdAware, StepIdAware, Traceable, ShutdownPrepared {
 
     public static final long DEFAULT_BATCH_TIMEOUT = 1000L;
     public static final int DEFAULT_BATCH_SIZE = 100;
@@ -98,6 +99,10 @@ public class Resequencer extends BaseProcessorSupport
     private final Condition exchangeEnqueuedCondition = queueLock.newCondition();
     private final AtomicBoolean exchangeEnqueued = new AtomicBoolean();
     private final Queue<String> completionPredicateMatched = new ConcurrentLinkedQueue<>();
+    // signalled when the sender has sent the waiting exchanges before a shutdown (all guarded by the queueLock)
+    private final Condition sentCondition = queueLock.newCondition();
+    private int inProgress;
+    private volatile boolean forcedShutdown;
 
     public Resequencer(CamelContext camelContext, Processor processor, Expression expression) {
         this(camelContext, processor, createSet(expression, false, false), expression);
@@ -338,7 +343,37 @@ public class Resequencer extends BaseProcessorSupport
      * processing before or after an individual exchange is processed
      */
     protected void processExchange(Exchange exchange) {
-        processor.process(exchange, sync -> postProcess(exchange));
+        queueLock.lock();
+        try {
+            inProgress++;
+        } finally {
+            queueLock.unlock();
+        }
+        boolean processed = false;
+        try {
+            processor.process(exchange, sync -> {
+                try {
+                    postProcess(exchange);
+                } finally {
+                    processDone();
+                }
+            });
+            processed = true;
+        } finally {
+            if (!processed) {
+                processDone();
+            }
+        }
+    }
+
+    private void processDone() {
+        queueLock.lock();
+        try {
+            inProgress--;
+            sentCondition.signalAll();
+        } finally {
+            queueLock.unlock();
+        }
     }
 
     protected void postProcess(Exchange exchange) {
@@ -361,6 +396,7 @@ public class Resequencer extends BaseProcessorSupport
     @Override
     protected void doStart() throws Exception {
         ServiceHelper.startService(processor);
+        forcedShutdown = false;
         sender = new BatchSender(stoppedSender);
         stoppedSender = null;
         sender.start();
@@ -378,6 +414,46 @@ public class Resequencer extends BaseProcessorSupport
             sender = null;
         }
         ServiceHelper.stopService(processor);
+    }
+
+    @Override
+    protected void doShutdown() throws Exception {
+        int size = waitingSize();
+        if (size > 0) {
+            LOG.warn("Route: {} is shutdown, and {} messages that were waiting in resequencer: {} are lost", routeId, size,
+                    id);
+        }
+        super.doShutdown();
+    }
+
+    @Override
+    public void prepareShutdown(boolean suspendOnly, boolean forced) {
+        if (suspendOnly) {
+            return;
+        }
+        if (forced) {
+            // the shutdown is in a hurry, so do not send more messages
+            forcedShutdown = true;
+            return;
+        }
+        BatchSender current = sender;
+        // when only the route is stopped, the messages are kept for the next start
+        if (current != null && camelContext.getStatus().isStopping() && isRunAllowed()) {
+            int size = waitingSize();
+            if (size > 0) {
+                LOG.info("Route: {} sending {} waiting messages from resequencer: {} before shutdown", routeId, size, id);
+            }
+            current.sendWaiting();
+        }
+    }
+
+    private int waitingSize() {
+        queueLock.lock();
+        try {
+            return queue.size() + collection.size();
+        } finally {
+            queueLock.unlock();
+        }
     }
 
     /**
@@ -481,6 +557,9 @@ public class Resequencer extends BaseProcessorSupport
 
         private volatile boolean cancelled;
         private BatchSender previous;
+        // guarded by the queueLock
+        private boolean sendWaiting;
+        private boolean ended;
 
         BatchSender(BatchSender previous) {
             super(camelContext.getExecutorServiceManager().resolveThreadName("Batch Sender"));
@@ -489,6 +568,20 @@ public class Resequencer extends BaseProcessorSupport
 
         @Override
         public void run() {
+            try {
+                doRun();
+            } finally {
+                queueLock.lock();
+                try {
+                    ended = true;
+                    sentCondition.signalAll();
+                } finally {
+                    queueLock.unlock();
+                }
+            }
+        }
+
+        private void doRun() {
             // the previous sender may still be sending from the shared collection, so wait for it to end
             if (previous != null) {
                 awaitPrevious();
@@ -523,18 +616,24 @@ public class Resequencer extends BaseProcessorSupport
             try {
                 do {
                     try {
-                        if (!exchangeEnqueued.get()) {
+                        if (!sendWaiting && !exchangeEnqueued.get()) {
                             LOG.trace("Waiting for new exchange to arrive or batchTimeout to occur after {} ms.", batchTimeout);
                             exchangeEnqueuedCondition.await(batchTimeout, TimeUnit.MILLISECONDS);
                         }
 
+                        boolean sendAll = sendWaiting;
                         // if the completion predicate was triggered then there is an exchange id which denotes when to complete
                         String id = null;
                         if (!completionPredicateMatched.isEmpty()) {
                             id = completionPredicateMatched.poll();
                         }
 
-                        if (id != null || !exchangeEnqueued.get()) {
+                        if (sendAll) {
+                            LOG.trace("Collecting all exchanges to be aggregated triggered by shutdown");
+                            completionPredicateMatched.clear();
+                            exchangeEnqueued.set(false);
+                            drainQueueTo(collection, Integer.MAX_VALUE, null);
+                        } else if (id != null || !exchangeEnqueued.get()) {
                             if (id != null) {
                                 LOG.trace("Collecting exchanges to be aggregated triggered by completion predicate");
                             } else {
@@ -560,13 +659,17 @@ public class Resequencer extends BaseProcessorSupport
                         queueLock.unlock();
                         try {
                             try {
-                                sendExchanges();
+                                sendExchanges(sendAll);
                             } catch (Exception t) {
                                 // a fail safe to handle all exceptions being thrown
                                 getExceptionHandler().handleException(t);
                             }
                         } finally {
                             queueLock.lock();
+                            if (sendAll) {
+                                sendWaiting = false;
+                                sentCondition.signalAll();
+                            }
                         }
 
                     } catch (InterruptedException e) {
@@ -627,17 +730,47 @@ public class Resequencer extends BaseProcessorSupport
             }
         }
 
+        /**
+         * Sends all the waiting exchanges in order, without waiting for the batch to be complete, and returns when they
+         * are processed.
+         */
+        void sendWaiting() {
+            queueLock.lock();
+            try {
+                sendWaiting = true;
+                exchangeEnqueuedCondition.signal();
+                while (!ended && !forcedShutdown && (sendWaiting || inProgress > 0)) {
+                    sentCondition.await();
+                }
+            } catch (InterruptedException e) {
+                // the shutdown timed out
+                Thread.currentThread().interrupt();
+            } finally {
+                queueLock.unlock();
+            }
+        }
+
         public void cancel() {
             // also end on a flag, as the processing may clear the interrupt status
             cancelled = true;
             interrupt();
         }
 
-        private void sendExchanges() {
+        private void sendExchanges(boolean beforeShutdown) {
+            // only this thread changes the collection, and it holds the lock then, as a shutdown reads the size
             Iterator<Exchange> iter = collection.iterator();
             while (iter.hasNext()) {
+                if (forcedShutdown || beforeShutdown && cancelled) {
+                    // the shutdown timed out, so the steps after the resequencer are stopped
+                    break;
+                }
                 Exchange exchange = iter.next();
-                iter.remove();
+                queueLock.lock();
+                try {
+                    iter.remove();
+                } finally {
+                    queueLock.unlock();
+                }
                 LOG.debug("Sending aggregated exchange: {}", exchange);
                 processExchange(exchange);
             }

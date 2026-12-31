@@ -455,6 +455,18 @@ its own completion callback. This now throws an `IllegalArgumentException`. Writ
 `onCompletion` as its own statement, and inside a route close the previous `onCompletion()` with `end()` before
 starting the next one.
 
+=== camel-core - Resequence EIP: a shutdown sends the waiting messages
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When the `CamelContext` stops, the Resequence EIP now sends the messages that wait in it, in order, in both batch and
+stream mode. Before, they were lost without a message in the log. In stream mode, it does not wait for the missing
+messages.
+
+So a shutdown can take longer, up to the shutdown timeout. When this timeout passes, the messages that are not sent yet
+are lost, and the log has a WARN with their number. When only the route is stopped or suspended, the messages are kept
+for the next start, as before.
+
 === camel-core - Resequence EIP and camel-mock: two numbers are compared with their decimals
 
 [.upgrade-impact-behavior]#Behavior change#

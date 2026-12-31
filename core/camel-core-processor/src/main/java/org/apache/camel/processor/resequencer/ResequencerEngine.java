@@ -374,6 +374,30 @@ public class ResequencerEngine<E> {
      *
      */
     public boolean deliverNext() throws Exception {
+        return deliverNext(false);
+    }
+
+    /**
+     * Delivers a single element from the head of the resequencer queue (sequence), also when it still waits for the
+     * elements before it, as if its timeout has passed. This is for a shutdown, where the elements would otherwise be
+     * lost.
+     *
+     * @return           <code>true</code> if the element has been delivered <code>false</code> if there is none, or
+     *                   this resequencer is stopped.
+     *
+     * @throws Exception thrown by {@link SequenceSender#sendElement(Object)}, or if the thread is interrupted while it
+     *                   waits for another delivery to end.
+     */
+    public boolean deliverNow() throws Exception {
+        lock.lockInterruptibly();
+        try {
+            return deliverNext(true);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private boolean deliverNext(boolean now) throws Exception {
         lock.lock();
         try {
             // once stopped, the elements are kept for a restart, so that stop() does not wait for all of them
@@ -385,7 +409,10 @@ public class ResequencerEngine<E> {
 
             // if element is scheduled do not deliver and return
             if (element.scheduled()) {
-                return false;
+                if (!now) {
+                    return false;
+                }
+                element.cancel();
             }
 
             // remove deliverable element from sequence
