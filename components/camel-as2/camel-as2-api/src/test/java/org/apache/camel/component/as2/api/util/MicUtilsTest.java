@@ -34,6 +34,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -196,6 +197,40 @@ public class MicUtilsTest {
         String expectedMic = getMicContent(EDI_MESSAGE, requestedMicalg);
         assertEquals(expectedMic, receivedContentMic.getEncodedMessageDigest(),
                 "Unexpected encoded message digest value");
+    }
+
+    // CAMEL-28970: headers without the importance (required/optional) must not lose the first
+    // algorithm, swallow the next parameter, or fail with a NullPointerException. The last three
+    // rows: no signed-receipt-micalg at all (the default algorithm, and an answer instead of no
+    // answer), a trailing comma (no empty algorithm), and an importance with only a trailing
+    // comma (no algorithm: the default, not no MIC).
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "sha256 | signed-receipt-protocol=optional, pkcs7-signature; signed-receipt-micalg=optional, sha-256",
+            "sha512 | signed-receipt-protocol=optional, pkcs7-signature; signed-receipt-micalg=sha-512",
+            "sha512 | signed-receipt-protocol=optional, pkcs7-signature; signed-receipt-micalg=sha-512, sha-256",
+            "sha512 | signed-receipt-micalg=sha-512; signed-receipt-protocol=optional, pkcs7-signature",
+            "sha512 | signed-receipt-protocol=pkcs7-signature; signed-receipt-micalg=optional, sha-512",
+            "sha1 | signed-receipt-protocol=optional, pkcs7-signature",
+            "sha256 | signed-receipt-protocol=optional, pkcs7-signature; signed-receipt-micalg=optional, sha-256,",
+            "sha1 | signed-receipt-protocol=optional, pkcs7-signature; signed-receipt-micalg=optional,"
+    })
+    public void createReceivedContentMicWithoutImportanceTest(String expected, String header) throws Exception {
+        assertEquals(expected, micAlgorithm(header));
+    }
+
+    private String micAlgorithm(String dispositionNotificationOptions) throws Exception {
+        BasicClassicHttpRequest request = new BasicClassicHttpRequest("POST", "/");
+        request.addHeader(AS2Header.DISPOSITION_NOTIFICATION_OPTIONS, dispositionNotificationOptions);
+        request.addHeader(AS2Header.CONTENT_TYPE, CONTENT_TYPE_VALUE);
+        ApplicationEDIFACTEntity edifactEntity
+                = new ApplicationEDIFACTEntity(
+                        EDI_MESSAGE.getBytes(StandardCharsets.US_ASCII), StandardCharsets.US_ASCII.name(),
+                        AS2TransferEncoding.NONE, true, "filename.txt");
+        request.setEntity(new BasicHttpEntity(edifactEntity.getContent(), ContentType.create(CONTENT_TYPE_VALUE)));
+        ReceivedContentMic receivedContentMic = MicUtils.createReceivedContentMic(request, null, null);
+        assertNotNull(receivedContentMic, "Failed to create Received Content MIC for " + dispositionNotificationOptions);
+        return receivedContentMic.getDigestAlgorithmId();
     }
 
     private String getMicContent(String content, String algorithm) {
