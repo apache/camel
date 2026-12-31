@@ -1987,6 +1987,18 @@ The default `delay` of the `aws-cloudtrail` consumer is now 5000 ms (5 seconds) 
 and CloudTrail makes events visible minutes after they happen anyway. Set `delay=500` on the endpoint to keep the old
 polling rate.
 
+=== camel-aws-cloudtrail, camel-couchdb, camel-jooq, camel-keycloak - the consumers set the batch properties
+
+[.upgrade-impact-behavior]#Behavior change#
+
+These consumers now set the `CamelBatchSize`, `CamelBatchIndex` and `CamelBatchComplete` exchange properties on each
+exchange of a poll, as the other batch consumers do. The batch of the `couchdb` consumer has only the changes that it
+routes, not the ones skipped by `updates=false` or `deletes=false`.
+
+An aggregator with `completionFromBatchConsumer` now completes its groups at the end of each poll of these consumers.
+Before, it only completed them by another completion, such as `completionTimeout` or `completionSize`. If the groups
+should still collect the exchanges of several polls, remove `completionFromBatchConsumer` from the aggregator.
+
 === camel-aws-parameter-store - the names in the CamelAwsParameterStoreNames header are trimmed
 
 [.upgrade-impact-behavior]#Behavior change#

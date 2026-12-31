@@ -8,14 +8,17 @@ To support batching the consumer must implement the `org.apache.camel.BatchConsu
 
 A range of Camel components support batching such as:
 
+* xref:components::aws-cloudtrail-component.adoc[AWS CloudTrail]
 * xref:components::aws2-ddbstream-component.adoc[AWS2 DDB Stream]
 * xref:components::aws2-kinesis-component.adoc[AWS2 Kinesis]
 * xref:components::aws2-s3-component.adoc[AWS2 S3]
 * xref:components::aws2-sqs-component.adoc[AWS2 SQS]
+* xref:components::couchdb-component.adoc[CouchDB]
 * xref:components::file-component.adoc[File]
 * xref:components::ftp-component.adoc[FTP]
 * xref:components::jooq-component.adoc[Jooq]
 * xref:components::jpa-component.adoc[JPA]
+* xref:components::keycloak-component.adoc[Keycloak]
 * xref:components::mail-component.adoc[Mail]
 * xref:components::minio-component.adoc[Minio]
 * xref:components::mybatis-component.adoc[MyBatis]

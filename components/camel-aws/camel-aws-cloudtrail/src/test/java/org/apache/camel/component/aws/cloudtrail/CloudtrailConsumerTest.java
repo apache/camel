@@ -17,10 +17,12 @@
 package org.apache.camel.component.aws.cloudtrail;
 
 import java.time.Instant;
+import java.util.List;
 
 import org.apache.camel.AsyncProcessor;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
+import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -88,6 +90,31 @@ public class CloudtrailConsumerTest {
 
         Assertions.assertEquals(3, processed, "poll() must deliver events from every page of the window");
         verify(cloudTrailClient, times(2)).lookupEvents(any(LookupEventsRequest.class));
+    }
+
+    @Test
+    public void batchPropertiesCountTheEventsOfEveryPage() throws Exception {
+        Instant t = Instant.parse("2099-01-01T00:00:00Z");
+        var page1 = LookupEventsResponse.builder()
+                .events(event("e1", t.plusSeconds(3)), event("e2", t.plusSeconds(2)))
+                .nextToken("token")
+                .build();
+        var page2 = LookupEventsResponse.builder()
+                .events(event("e3", t.plusSeconds(1)))
+                .build();
+        when(cloudTrailClient.lookupEvents(any(LookupEventsRequest.class))).thenReturn(page1, page2);
+
+        underTest.poll();
+
+        ArgumentCaptor<Exchange> captor = ArgumentCaptor.forClass(Exchange.class);
+        verify(processor, times(3)).process(captor.capture(), any());
+        List<Exchange> exchanges = captor.getAllValues();
+        for (int i = 0; i < 3; i++) {
+            Exchange exchange = exchanges.get(i);
+            Assertions.assertEquals(i, exchange.getProperty(ExchangePropertyKey.BATCH_INDEX));
+            Assertions.assertEquals(3, exchange.getProperty(ExchangePropertyKey.BATCH_SIZE));
+            Assertions.assertEquals(i == 2, exchange.getProperty(ExchangePropertyKey.BATCH_COMPLETE));
+        }
     }
 
     @Test
