@@ -831,6 +831,15 @@ Main skipped every variable with a name that ends in `_PORT`. They now set `came
 `camel.vault.hashicorp.port`, and win over `application.properties`, like all others. The variables that Kubernetes adds for its services, such as
 `CAMEL_SERVER_PORT=tcp://10.0.0.11:8080`, are still skipped.
 
+=== camel-main - startup conditions bound with @BindToRegistry or camel.beans are now checked
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`StartupCondition` beans registered after Camel Main configures the `CamelContext` (for example with `@BindToRegistry` or
+`camel.beans.*`) were previously ignored because the early check marked startup conditions as done. They are now checked
+when the `CamelContext` starts, so an application with such a bean that does not pass waits up to `timeout` and then
+stops (or fails, depending on `onTimeout`).
+
 === camel-main - startupRecorder jfr fails the start without camel-jfr, and the dev profile honors tracingStandby=false
 
 [.upgrade-impact-breaking]#Breaking#

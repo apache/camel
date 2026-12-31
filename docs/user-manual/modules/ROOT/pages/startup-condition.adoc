@@ -37,6 +37,8 @@ camel.startupcondition.customClassNames = com.foo.MyStartupCondition
 ----
 
 Camel checks the conditions every `interval` millis (500 by default) for at most `timeout` millis (20000 by default).
+Conditions bound after configuration (for example with `camel.beans` or `@BindToRegistry`) are checked in a second round
+when the `CamelContext` starts, with their own `timeout`, so the total wait can be up to twice the `timeout`.
 What happens when the conditions do not pass in time is set by `onTimeout`: `stop` (the default), `fail` or `ignore`.
 You can also wait for a file to exist:
 

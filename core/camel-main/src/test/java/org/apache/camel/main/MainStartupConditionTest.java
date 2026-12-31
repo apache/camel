@@ -76,13 +76,14 @@ public class MainStartupConditionTest {
     @Test
     public void testBindToRegistryConditionAndEarlyConditionCheckedOnce() {
         CountingCondition.COUNTER.set(0);
+        MyBindRoute.CALLS.set(0);
         AtomicInteger registryBeanCalls = new AtomicInteger();
         Main main = new Main();
         try {
             main.configure().withRoutesBuilderClasses("org.apache.camel.main.MainStartupConditionTest$MyBindRoute");
             main.configure().startupCondition().withEnabled(true).withTimeout(250).withInterval(100)
                     .withCustomClassNames("org.apache.camel.main.MainStartupConditionTest$CountingCondition");
-            main.bind("lateCondition", new StartupCondition() {
+            main.bind("boundCondition", new StartupCondition() {
                 @Override
                 public boolean canContinue(CamelContext camelContext) {
                     registryBeanCalls.incrementAndGet();
@@ -123,7 +124,6 @@ public class MainStartupConditionTest {
 
         @Override
         public void configure() throws Exception {
-            CALLS.set(0);
             from("direct:start")
                     .to("mock:result");
         }
