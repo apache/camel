@@ -1,30 +1,346 @@
-= REST DSL with contract-first OpenAPI
+= Rest DSL - Contract First with OpenAPI
+:description: Serve an API from its OpenAPI contract: each operation calls the route direct:operationId. Mock answers while you build it, JSON to Java classes, checking requests against the contract, the base path, and serving the contract
+:tabs-sync-option:
 
-The xref:rest-dsl.adoc[Rest DSL] supports a _contract-first_ approach using a vanilla OpenAPI specification.
+xref:rest-dsl.adoc[Back to Rest DSL]
 
-[summary="Rest DSL OpenAPI is a facade over the rest-openapi consumer, on platform-http, for Spring Boot, Quarkus or Camel Main",summary-hash=7c42fd95]
-== How it works
+When you have the OpenAPI contract of an API, you do not write its services in the xref:rest-dsl.adoc[Rest DSL]. Camel reads the contract when the application starts, and calls a route of yours for each operation:
 
-The Rest DSL OpenAPI is a facade that builds xref:components::rest-openapi-component.adoc[Rest OpenAPI] endpoint as
-consumer for Camel routes. The actual HTTP transport is leveraged by using the xref:components::platform-http-component.adoc[Platform HTTP],
-so it plugs into Camel Spring Boot, Camel Quarkus, or runs standalone with Camel Main.
+image::rest-dsl-contract-first.svg["The contract orders-api.yaml has three operations. newOrder calls the route from direct:newOrder, getOrder calls the route from direct:getOrder, and deleteOrder has no route yet, so it gets a mock answer",900]
 
-To generate the Rest DSL as source code from the specification instead, use the
-xref:camel-restdsl-openapi-plugin.adoc[Camel REST DSL OpenApi Maven Plugin].
+[summary="A contract orders-api.yaml with two operations, the Rest DSL with openApi, a route direct:newOrder, and curl; Java, XML and YAML",summary-hash=60dd458d]
+== [[_contract_first]][[_how_it_works]]Example
 
-[summary="No OpenAPI 3.1 websockets; securitySchemes and operation security requirements are not read, configure endpoint security yourself",summary-hash=a3eecdb9]
-=== Limitations
+Put the contract in `src/main/resources`, or next to the routes with Camel CLI. It can be JSON or YAML, of OpenAPI 3.0 or 3.1. This one has two operations:
 
-Camel does not support websockets from the OpenAPI 3.1 specification.
-OpenAPI security schemes and operation security requirements are not interpreted from the
-specification; configure any Camel endpoint security explicitly.
+.orders-api.yaml
+[source,yaml]
+----
+openapi: 3.0.3
+info:
+  title: Orders
+  version: "1.0"
+servers:
+  - url: /api
+paths:
+  /orders:
+    post:
+      operationId: newOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Order"
+      responses:
+        "200":
+          description: The order is saved
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+              example:
+                id: 1
+                product: an example
+components:
+  schemas:
+    Order:
+      type: object
+      required: [product]
+      properties:
+        id:
+          type: integer
+        product:
+          type: string
+----
 
-[summary="oauthProfile endpointProperty on restConfiguration for Bearer tokens, Java, XML, YAML; platform-http enforces it; startup fails if not enforced",summary-hash=f7e3a174]
-=== OAuth Bearer token validation
+Tell Camel where it is, and write a route for the first operation:
 
-OpenAPI `securitySchemes` are not mapped automatically to Camel endpoint security options.
-To validate incoming `Authorization: Bearer` tokens, pass the `oauthProfile` endpoint option to the
-HTTP consumer component selected by Rest DSL.
+[tabs]
+====
+Java::
++
+[source,java]
+----
+rest().openApi("orders-api.yaml");
+
+from("direct:newOrder")
+    .log("New order: ${body}")
+    .setBody(constant("""
+        {"status": "ok"}
+        """));
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+
+    <rest>
+        <openApi specification="orders-api.yaml"/>
+    </rest>
+
+    <route>
+        <from uri="direct:newOrder"/>
+        <log message="New order: ${body}"/>
+        <setBody>
+            <constant>{"status": "ok"}</constant>
+        </setBody>
+    </route>
+
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- rest:
+    openApi:
+      specification: orders-api.yaml
+- route:
+    from:
+      uri: direct:newOrder
+      steps:
+        - log:
+            message: "New order: ${body}"
+        - setBody:
+            expression:
+              constant:
+                expression: '{"status": "ok"}'
+----
+====
+Start it with `camel run *`, and call it:
+
+[source,bash]
+----
+$ curl -H 'Content-Type: application/json' \
+    -d '{"product": "pen"}' http://localhost:8080/api/orders
+{"status": "ok"}
+----
+
+* An operation calls the route `direct:` with its `operationId`. An operation without an `operationId` gets one from Camel, such as `+GENOPID_GET.orders._id_+`. It is better to add one to the contract.
+* The parameters of the path and of the query are headers, such as `${header.id}`.
+* In a project with Maven, add `camel-rest-openapi` and `camel-platform-http-main`. With Spring Boot, these are `camel-rest-openapi-starter` and `camel-platform-http-starter`. Camel CLI adds them for you.
+* The services run on xref:components::platform-http-component.adoc[Platform HTTP].
+
+TIP: Do you want the services as code, to see or change them? Then generate them with the xref:camel-restdsl-openapi-plugin.adoc[Camel REST DSL OpenApi Maven Plugin].
+
+[summary="missingOperation is fail, ignore or mock; fail is the default, and mock with the dev profile",summary-hash=ebda9929]
+== [[_ignoring_missing_api_operations]]Operations without a Route
+
+The option `missingOperation` says what happens with an operation that has no route:
+
+[cols="1,3",options="header"]
+|===
+| `missingOperation` | What it does
+| `fail` | The application does not start, and the error names the operations. This is the default.
+| `mock` | The client gets a <<_mocking_api_operations,mock answer>>. This is the default with the `dev` profile, and so with `camel run`.
+| `ignore` | The client gets the status `204`, and no body.
+|===
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+rest().openApi()
+    .specification("orders-api.yaml")
+    .missingOperation("ignore");
+----
+
+XML::
++
+[source,xml]
+----
+<rest>
+    <openApi specification="orders-api.yaml"
+             missingOperation="ignore"/>
+</rest>
+----
+
+YAML::
++
+[source,yaml]
+----
+- rest:
+    openApi:
+      specification: orders-api.yaml
+      missingOperation: ignore
+----
+====
+[summary="Where the answer of a mocked operation comes from: a file in camel-mock, the example in the contract, the body of the request, or 204",summary-hash=521b15f7]
+== [[_mocking_api_operations]]Mock Answers
+
+With `mock`, others can use the API before all routes are ready. The answer is the first of these:
+
+. A file in `camel-mock` with the path of the request, such as `camel-mock/orders/5.json` for `GET /orders/5`.
+. For a `GET`, the `example` in the contract, for the status `200`. When there are more `examples`, it is the first one. Here, `GET /orders/6` answers `{"id":1,"product":"an example"}`.
+. For the other methods, the body of the request.
+. The status `204`, and no body.
+
+In a project, the folder is `src/main/resources/camel-mock`. For the folder next to the routes with Camel CLI, set this in `application.properties`:
+
+[source,properties]
+----
+camel.component.rest-openapi.mock-include-pattern = file:camel-mock/**,classpath:camel-mock/**
+----
+
+[summary="camel.rest.binding-mode and binding-package-scan map a schema of the contract to the Java class with the same name, or with the title of the schema",summary-hash=679b2468]
+== [[_binding_to_pojo_classes]]Java Objects instead of JSON
+
+The route gets the JSON as it is. With xref:rest-dsl-binding.adoc[binding], it gets a Java object. Say in which packages your classes are:
+
+[source,properties]
+----
+camel.rest.binding-mode = json
+camel.rest.binding-package-scan = com.acme.model
+----
+
+* Camel looks for the class with the name of the schema. Here, the schema `Order` is the class `com.acme.model.Order`.
+* When the class has another name, write it as the `title` of the schema:
++
+[source,yaml]
+----
+components:
+  schemas:
+    Order:
+      title: OrderDto
+      type: object
+----
+* When there is no such class, the route gets a `Map` or a `List`.
+* The classes must be on the classpath. Camel does not find a `.java` file that you run with Camel CLI, and the route gets a `Map`.
+* When you write the service in code, without a contract, you say the class with the `type` of the verb. See xref:rest-dsl-binding.adoc#_the_pojo_type_of_a_rest_verb[The POJO type of a REST verb].
+* You can make the classes from the contract, such as with the `openapi-generator-maven-plugin`. See the https://github.com/apache/camel-spring-boot-examples/tree/main/openapi-contract-first[example for Spring Boot].
+
+[summary="What clientRequestValidation checks with and without camel-openapi-validator, the answer of the client, and validationLevels",summary-hash=f7e45530]
+== Checking the Requests
+
+Turn on the validation, and add `camel-openapi-validator` to the project to check the request against the whole contract:
+
+[source,properties]
+----
+camel.rest.client-request-validation = true
+----
+
+[cols="3,1,1",options="header"]
+|===
+| Checked | Without | With `camel-openapi-validator`
+| A body or a parameter that is required is there | Yes | Yes
+| The body is JSON | Yes | Yes
+| The fields of the body: required, their type, no unknown fields | No | Yes
+| The type and format of a parameter | No | Yes
+|===
+
+The client then gets the status `400`, and a text that says what is wrong:
+
+[source,text]
+----
+Validation failed.
+[ERROR][REQUEST][POST /orders @body] Object has missing required properties (["product"])
+----
+
+* To send this as JSON, see xref:rest-dsl-validation.adoc#_customizing_the_answer_to_a_refused_request[One error format for the API].
+* You can turn off a single check, or only log it. This one ignores fields that the contract does not have:
++
+[source,properties]
+----
+camel.rest.validation-levels[validation.request.body.schema.additionalProperties] = IGNORE
+----
+* For the names of the checks and more, see xref:components:others:openapi-validator.adoc[OpenAPI Validator].
+
+[summary="The base path is the path of the first server in the contract; contextPath of the rest configuration sets another one",summary-hash=851ad3b6]
+== [[_configuring_base_path]]The Base Path
+
+The first of the `servers` in the contract gives the base path. In the example it is `/api`, so the orders are on `/api/orders`. To use another one:
+
+[source,properties]
+----
+camel.rest.context-path = /shop
+----
+
+[summary="api-context-path serves the contract at /api-doc; host-name-resolver and api-host control the server URL in it",summary-hash=f7479309]
+== [[_expose_api_specification]]Serve the Contract
+
+The clients can get the contract from your application too. This is off by default:
+
+[source,properties]
+----
+camel.rest.api-context-path = /api-doc
+----
+
+It is then on `+http://localhost:8080/api-doc+`, in the format of the file.
+
+Camel writes the address of the running server in it, instead of the `servers` of the file. This is how you control the address:
+
+[cols="2,3",options="header"]
+|===
+| Property | The address in the contract
+| Nothing | `+http://0.0.0.0:8080+`
+| `camel.rest.host-name-resolver = localIp` | The IP address of the server
+| `camel.rest.host-name-resolver = localHostName` | The host name of the server
+| `camel.rest.api-host = \https://api.acme.com` | This one, such as when there is a gateway in front
+| `camel.rest.host-name-resolver = none` | What the file says
+|===
+
+[summary="unmatchedRequestHandling=camel lets Camel answer 404 and 405 instead of the HTTP server",summary-hash=4d4078e1]
+== [[_handling_unmatched_requests]]Requests that Are Not in the Contract
+
+A path that is not in the contract gives a `404`, and another method a `405`. The HTTP server answers them. To give them the same format as your other errors, let Camel do it:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+rest().openApi()
+    .specification("orders-api.yaml")
+    .unmatchedRequestHandling("camel");
+----
+
+XML::
++
+[source,xml]
+----
+<rest>
+    <openApi specification="orders-api.yaml"
+             unmatchedRequestHandling="camel"/>
+</rest>
+----
+
+YAML::
++
+[source,yaml]
+----
+- rest:
+    openApi:
+      specification: orders-api.yaml
+      unmatchedRequestHandling: camel
+----
+====
+Then set the text with `clientError`, see xref:rest-dsl-validation.adoc#_customizing_the_answer_to_a_refused_request[One error format for the API]. For the details, such as with Spring Boot, see xref:next@components::rest-openapi-component.adoc#_unmatched_requests[Unmatched requests].
+
+[summary="The security schemes of the contract are not used; oauthProfile checks bearer tokens; externalReferences restricts $ref to other documents",summary-hash=cd920b2a]
+== [[_oauth_bearer_token_validation]][[_limitations]]Security
+
+WARNING: Camel does not use the `securitySchemes` and `security` of the contract. An operation that asks for a login in the contract is open, until you protect it.
+
+To check the bearer token of each request, set the `oauthProfile` of Platform HTTP:
 
 [tabs]
 ====
@@ -35,20 +351,26 @@ Java::
 restConfiguration()
     .endpointProperty("oauthProfile", "myprofile");
 
-rest().openApi("petstore-v3.json");
+rest().openApi("orders-api.yaml");
 ----
+
 XML::
 +
 [source,xml]
 ----
-<restConfiguration>
-  <endpointProperty key="oauthProfile" value="myprofile"/>
-</restConfiguration>
+<camel>
 
-<rest>
-  <openApi specification="petstore-v3.json"/>
-</rest>
+    <restConfiguration>
+        <endpointProperty key="oauthProfile" value="myprofile"/>
+    </restConfiguration>
+
+    <rest>
+        <openApi specification="orders-api.yaml"/>
+    </rest>
+
+</camel>
 ----
+
 YAML::
 +
 [source,yaml]
@@ -59,36 +381,23 @@ YAML::
         value: myprofile
 - rest:
     openApi:
-      specification: petstore-v3.json
+      specification: orders-api.yaml
 ----
 ====
+See xref:rest-dsl-configuration.adoc#_oauth_bearer_token_validation[OAuth bearer token validation] for the profile. When you use another consumer than Platform HTTP, and it cannot check the token, the route does not start.
 
-The built-in Rest OpenAPI consumer uses
-xref:components::platform-http-component.adoc[platform-http], which supports the `oauthProfile`
-option. Custom `RestOpenApiConsumerFactory` delegates can also receive the endpoint property if they
-support it. Direct `rest-openapi` consumer endpoint URIs can also pass the option to the delegate,
-for example `rest-openapi:petstore-v3.json?consumerComponentName=platform-http&oauthProfile=myprofile`.
-Consumer endpoint URIs identify the OpenAPI specification and do not include an `#operationId`
-fragment.
-The `oauthProfile` option is forwarded to the selected delegate, which is responsible for
-enforcing it. The route fails at startup when the resolved `RestOpenApiConsumerFactory` does not
-declare that its consumers enforce `oauthProfile`, so a misconfigured delegate cannot start
-without the expected protection.
+[summary="externalReferences is all, local or none, for a $ref in the contract to files or to other servers",summary-hash=7c65710c]
+=== [[_restricting_external_references]]References to Other Documents
 
-[summary="rest().openApi with an OpenAPI 3.0/3.1 file in Java, XML, YAML; each operation is routed to direct:operationId; petstore user APIs",summary-hash=0a48cd59]
-== Contract first
+A contract can refer to other documents with `$ref`. Camel loads all of them when the route starts, also from other servers. When the contract is not your own, restrict this:
 
-The _contract-first_ approach requires you to have an existing OpenAPI v3 specification file.
-This contract is a standard OpenAPI contract, and you can use any existing API design tool to build such contracts.
-
-TIP: Camel supports OpenAPI v3.0 and v3.1.
-
-In Camel, you then use the Rest DSL in _contract-first_ mode.
-For example, having a contract in a file named `my-contract.json`,
-you can then copy this file to `src/main/resources` so it's loaded from classpath.
-
-In Camel Rest DSL you can then very easily define _contract-first_ as shown below:
-
+[cols="1,3",options="header"]
+|===
+| `externalReferences` | What the contract can refer to
+| `all` | Everything. This is the default.
+| `local` | The classpath and the files of the machine
+| `none` | Only what is in the contract itself
+|===
 
 [tabs]
 ====
@@ -96,177 +405,9 @@ Java::
 +
 [source,java]
 ----
-@Override
-public void configure() throws Exception {
-    rest().openApi("petstore-v3.json");
-}
-----
-XML::
-+
-[source,xml]
-----
-<rest>
-  <openApi specification="petstore-v3.json"/>
-</rest>
-----
-YAML::
-+
-[source,yaml]
-----
-- rest:
-    openApi:
-      specification: petstore-v3.json
-----
-====
-
-When Camel starts, the OpenAPI specification file is loaded and parsed. For every API
-Camel builds HTTP REST endpoint, which are routed 1:1 to Camel routes using the `direct:operationId` naming convention.
-
-The _petstore_ has 18 APIs; here we look at the 5 user APIs:
-
-[source,text]
-----
- http://0.0.0.0:8080/api/v3/user                       (POST)   (accept:application/json,application/x-www-form-urlencoded,application/xml produce:application/json,application/xml)
- http://0.0.0.0:8080/api/v3/user/createWithList        (POST)   (accept:application/json produce:application/json,application/xml)
- http://0.0.0.0:8080/api/v3/user/login                 (GET)    (produce:application/json,application/xml)
- http://0.0.0.0:8080/api/v3/user/logout                (GET)
- http://0.0.0.0:8080/api/v3/user/{username}            (DELETE,GET,PUT)
-----
-
-Camel logs these APIs at startup, with the URI that clients can use to call the service.
-Each of these APIs has a unique _operation id_ which is what Camel uses for calling the route. This gives:
-
-[source,text]
-----
- http://0.0.0.0:8080/api/v3/user                       direct:createUser
- http://0.0.0.0:8080/api/v3/user/createWithList        direct:createUsersWithListInput
- http://0.0.0.0:8080/api/v3/user/login                 direct:loginUser
- http://0.0.0.0:8080/api/v3/user/logout                direct:logoutUser
- http://0.0.0.0:8080/api/v3/user/{username}            direct:getUserByName
-----
-
-You should then implement a route for each API that starts from those direct endpoints listed above, such as:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-@Override
-public void configure() throws Exception {
-    rest().openApi("petstore-v3.json");
-
-    from("direct:getUserByName")
-        .to("bean:userService"); // do something here
-}
-----
-XML::
-+
-[source,xml]
-----
-<rest>
-  <openApi specification="petstore-v3.json"/>
-</rest>
-<route>
-  <from uri="direct:getUserByName"/>
-  <!-- do something here -->
-</route>
-----
-YAML::
-+
-[source,yaml]
-----
-- rest:
-    openApi:
-      specification: petstore-v3.json
-- route:
-    from:
-      uri: direct:getUserByName
-      steps:
-        - log:
-            message: "do something here"
-----
-====
-
-[summary="Server url of the contract as default base path; override with camel.component.rest-openapi.base-path or restConfiguration contextPath",summary-hash=a56bf8ee]
-=== Configuring Base Path
-
-By default, Camel uses the base path of the server URL in the OpenAPI contract, such as:
-
-[source,json]
-----
-  "servers": [
-    {
-      "url": "/api/v3"
-    }
-  ]
-----
-
-You can configure Camel to use a different base path (such as `cheese`) by either setting the base-path
-on the Rest OpenAPI component as follows, such as in `application.properties`:
-
-[source,properties]
-----
-camel.component.rest-openapi.base-path = /cheese
-----
-
-Or configure this in the _rest configuration_ such as:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-restConfiguration().contextPath("/cheese");
-
-rest().openApi().specification("petstore-v3.json");
-----
-
-XML::
-+
-[source,xml]
-----
-<restConfiguration contextPath="/cheese"/>
-
-<rest>
-  <openApi specification="petstore-v3.json"/>
-</rest>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- restConfiguration:
-    contextPath: /cheese
-- rest:
-    openApi:
-      specification: petstore-v3.json
-----
-====
-
-
-[summary="Startup fails without a direct:operationId route per operation; missingOperation=ignore; dev profile mocks them; Java, XML, YAML",summary-hash=ce352141]
-=== Ignoring missing API operations
-
-When using OpenAPI with _contract-first_, then Camel will on startup check if there is a corresponding `direct:operationId` route
-for every API service. If some operations are missing, then Camel will fail on startup with an error.
-With the `dev` profile, which is the default of `camel run`, Camel mocks the missing operations instead, unless
-`missingOperation` is set.
-
-During development, you can use `missingOperation` to ignore this as shown:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-    rest().openApi().specification("petstore-v3.json").missingOperation("ignore");
+rest().openApi()
+    .specification("orders-api.yaml")
+    .externalReferences("none");
 ----
 
 XML::
@@ -274,7 +415,8 @@ XML::
 [source,xml]
 ----
 <rest>
-  <openApi specification="petstore-v3.json" missingOperation="ignore"/>
+    <openApi specification="orders-api.yaml"
+             externalReferences="none"/>
 </rest>
 ----
 
@@ -284,446 +426,19 @@ YAML::
 ----
 - rest:
     openApi:
-      specification: petstore-v3.json
-      missingOperation: ignore
-----
-====
-
-This allows you to implement the APIs one by one over time.
-
-[summary="Unmatched requests get 404 or 405 from the HTTP layer; unmatchedRequestHandling=camel routes them to a RestUnmatchedRequestHandler",summary-hash=f9bb0c24]
-=== Handling unmatched requests
-
-By default, requests that do not match any operation in the OpenAPI specification are answered by the HTTP
-layer of the runtime with HTTP `404` (unknown path) or `405` with an `Allow` header.
-
-Set `unmatchedRequestHandling` to `camel` to instead route such requests to Camel, where they are answered by
-an unmatched request handler (see the xref:components::rest-openapi-component.adoc[rest-openapi] component
-documentation for how to plug in a `RestUnmatchedRequestHandler` that controls the response body):
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-    rest().openApi()
-        .specification("petstore-v3.json")
-        .missingOperation("ignore")
-        .unmatchedRequestHandling("camel");
-----
-
-XML::
-+
-[source,xml]
-----
-<rest>
-  <openApi specification="petstore-v3.json" missingOperation="ignore" unmatchedRequestHandling="camel"/>
-</rest>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- rest:
-    openApi:
-      specification: petstore-v3.json
-      missingOperation: ignore
-      unmatchedRequestHandling: camel
-----
-====
-
-[summary="missingOperation=mock: canned files from mockIncludePattern (camel-mock folder), inline OpenAPI response examples, echo body, or 204",summary-hash=39254fcf]
-=== Mocking API operations
-
-This is similar to ignoring missing API operations, as you can tell Camel to mock instead, as shown:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-    rest().openApi().specification("petstore-v3.json").missingOperation("mock");
-----
-
-XML::
-+
-[source,xml]
-----
-<rest>
-  <openApi specification="petstore-v3.json" missingOperation="mock"/>
-</rest>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- rest:
-    openApi:
-      specification: petstore-v3.json
-      missingOperation: mock
-----
-====
-
-When using _mock_, then Camel will (for missing operations) simulate a successful response:
-
-1. attempting to load a canned response from the mock files that `mockIncludePattern` finds (default
-`classpath:camel-mock/**`): the file whose path, without extension, ends with the request path.
-2. for GET verbs then attempt to use example inlined in the OpenAPI `response` section.
-3. for other verbs (DELETE, PUT, POST, PATCH) then return the input body as response.
-4. if none of the above, then return HTTP 204 with an empty body.
-
-This allows you to have a set of files that you can use for development and testing purposes.
-
-The files should be stored in `camel-mock` when using Camel CLI, and `src/main/resources/camel-mock` for Maven/Gradle based projects.
-
-For example, a Camel CLI project with a mock file is structured as:
-
-[source,text]
-----
-camel-mock/pet/123.json
-petstore-v3.json
-petstore.camel.yaml
-----
-
-And the Camel route:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-rest().openApi().specification("petstore-v3.json").missingOperation("mock");
-----
-
-XML::
-+
-[source,xml]
-----
-<rest>
-  <openApi specification="petstore-v3.json" missingOperation="mock"/>
-</rest>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- rest:
-    openApi:
-      missingOperation: mock
-      specification: petstore-v3.json
-----
-====
-
-When running this example, you can call the APIs and have an empty successful response. However, for the url `pet/123` the
-file `camel-mock/pet/123.json` will be loaded as the response as shown below:
-
-[source,bash]
-----
-$ curl http://0.0.0.0:8080/api/v3/pet/123
-{
-  "name": "Donald the duck",
-  "photoUrls": ["image.png"]
-}
-----
-
-If no file is found, then Camel will attempt to find an example from the _response_ section in the OpenAPI specification.
-
-In the response section below, then for success GET response (200) then for the `application/json` content-type, we have
-an inlined example. Note if there are multiple examples for the same content-type, then Camel will pick the first example,
-so make sure it's the best example you want to let Camel use as mocked response body.
-
-[source,json]
-----
-"responses": {
-    "200": {
-        "description": "successful operation",
-        "content": {
-            "application/xml": {
-                "schema": {
-                    "$ref": "#/components/schemas/Pet"
-                }
-            },
-            "application/json": {
-                "schema": {
-                    "$ref": "#/components/schemas/Pet"
-                },
-                "examples": {
-                    "success": {
-                        "summary": "A cat",
-                        "value": "{\"pet\": \"Jack the cat\"}"
-                    }
-                }
-            }
-        }
-    },
-    "400": {
-        "description": "Invalid ID supplied"
-    },
-    "404": {
-        "description": "Pet not found"
-    }
-----
-
-[summary="bindingMode json with bindingPackageScan or camel.rest.bindingPackageScan; schema ref or title gives the POJO class name; swagger-codegen",summary-hash=62a8c69f]
-=== Binding to POJO classes
-
-_contract-first_ Rest DSL with OpenAPI also supports binding mode to JSON and XML.
-This works the same as _code first_ xref:rest-dsl-binding.adoc[Rest DSL binding].
-
-TIP: For _code first_ Rest DSL, where the `rest` verbs are in your routes and not in an OpenAPI file, the POJO class is
-the `type` of the verb. See xref:rest-dsl-binding.adoc#_the_pojo_type_of_a_rest_verb[The POJO type of a REST verb].
-
-The `bindingPackageScan` configuration makes it possible for Camel to discover the POJO classes from the classpath.
-When it is not set, Camel Main uses the base package scan of the `CamelContext`.
-When using Spring Boot or Quarkus, then you must configure the package names (base) such as follows:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-// turn on json binding and scan for POJO classes in the model package
-restConfiguration().bindingMode(RestBindingMode.json)
-        .bindingPackageScan("sample.petstore.model");
-----
-
-XML::
-+
-[source,xml]
-----
-<restConfiguration bindingMode="json" bindingPackageScan="sample.petstore.model"/>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- restConfiguration:
-    bindingMode: json
-    bindingPackageScan: sample.petstore.model
-----
-
-Application Properties::
-+
-You can also configure this in `application.properties`:
-+
-[source,properties]
-----
-camel.rest.bindingMode = json
-camel.rest.bindingPackageScan = sample.petstore.model
-----
-====
-
-Then Camel will automatically for every OpenAPI operation detect the specified schemas for incoming and outgoing responses,
-and map that to Java POJO classes by class name.
-
-For example, the `getPetById` operation in the OpenAPI contract:
-
-[source,json]
-----
-"responses": {
-    "200": {
-        "description": "successful operation",
-        "content": {
-            "application/xml": {
-                "schema": {
-                    "$ref": "#/components/schemas/Pet"
-                }
-            },
-            "application/json": {
-                "schema": {
-                    "$ref": "#/components/schemas/Pet"
-                }
-            }
-        }
-    },
-----
-
-Here Camel will detect the `schema` part:
-
-[source,json]
-----
-"schema": {
-    "$ref": "#/components/schemas/Pet"
-}
-----
-
-And compute the class name as `Pet` and attempt to discover this class from classpath scanning specified via the `bindingPackageScan` option.
-
-You can also use `title` attribute of the Schema to provide the name of the POJO class. This is helpful when you need to use one name for the Schema in the OpenAPI contract and use another name for the actual POJO class in the implementation.
-
-[source,json]
-----
-"components": {
-        "schemas": {
-            "Pet": {
-                "type": "object",
-                "title": "PetResponseDto",
-                "properties": {
-                    ...
-                }
-            }
-        }
-    },
-----
-
-Here Camel will detect the class name as `PetResponseDto` and try to discover it from the classpath. This can be used for both Responses and RequestBodies.
-
-You can source code generate Java POJO classes from an OpenAPI specification via tooling such as the `swagger-codegen-maven-plugin` Maven plugin.
-For more details, see this https://github.com/apache/camel-spring-boot-examples/tree/main/openapi-contract-first[Spring Boot example].
-
-[summary="apiContextPath=/api-doc serves the contract; hostNameResolver localIp or none controls the server section; Java, XML, YAML",summary-hash=bdb0ef0f]
-=== Expose API specification
-
-The OpenAPI specification is by default not exposed on the HTTP endpoint. You can make this happen by setting the rest-configuration as follows:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-restConfiguration().apiContextPath("/api-doc");
-----
-
-XML::
-+
-[source,xml]
-----
-<restConfiguration apiContextPath="/api-doc"/>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- restConfiguration:
-    apiContextPath: /api-doc
-----
-====
-
-Then the specification is accessible on `/api-doc` on the embedded HTTP server, so typically that would be `http://localhost:8080/api-doc`.
-
-In the returned API specification the `server` section has been modified to return the IP of the current server. This can be controlled via:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-restConfiguration().apiContextPath("/api-doc").hostNameResolver(RestHostNameResolver.localIp);
-----
-
-XML::
-+
-[source,xml]
-----
-<restConfiguration apiContextPath="/api-doc" hostNameResolver="localIp"/>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- restConfiguration:
-    apiContextPath: /api-doc
-    hostNameResolver: localIp
-----
-====
-
-And you can turn this off by setting the value to `none` so the server part is taken verbatim from the specification file.
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-restConfiguration().apiContextPath("/api-doc").hostNameResolver(RestHostNameResolver.none);
-----
-
-XML::
-+
-[source,xml]
-----
-<restConfiguration apiContextPath="/api-doc" hostNameResolver="none"/>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- restConfiguration:
-    apiContextPath: /api-doc
-    hostNameResolver: none
-----
-====
-
-[summary="externalReferences all (default), local or none limits the ref documents loaded at startup; camel.component.rest-openapi.external-references",summary-hash=c3e677c7]
-=== Restricting external references
-
-A contract can reference other documents with `$ref`: files on the classpath or the file system, and documents on an
-http(s) server. Camel loads every such document when the route starts. The `externalReferences` option restricts this:
-`all` (default) allows any reference, `local` allows references to the classpath and the file system only, and `none`
-allows only references inside the contract. The check follows the references into the local documents it allows, and
-a document it cannot read, or a fragment of it that it cannot find, fails the start too. A reference the option does
-not allow fails the start, with a message that names it.
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-    rest().openApi().specification("petstore-v3.json").externalReferences("none");
-----
-
-XML::
-+
-[source,xml]
-----
-<rest>
-  <openApi specification="petstore-v3.json" externalReferences="none"/>
-</rest>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- rest:
-    openApi:
-      specification: petstore-v3.json
+      specification: orders-api.yaml
       externalReferences: none
 ----
 ====
+* Any other reference stops the start, and the error names it. So does a document that Camel cannot read.
+* To set it for all contracts, use `camel.component.rest-openapi.external-references = none`. See the xref:components::rest-openapi-component.adoc[REST OpenAPI component].
 
-The option can also be set once on the `rest-openapi` component, for example with
-`camel.component.rest-openapi.external-references=none`, which covers every contract and the specification served as
-api-doc. See the xref:components::rest-openapi-component.adoc[REST OpenAPI component] for the details.
+[summary="Camel CLI examples openapi-server and openapi-client, the Spring Boot contract-first example, and a Camel CLI example with mock responses",summary-hash=a61b87c4]
+== [[_examples]]More Examples
 
-[summary="Camel CLI examples openapi-server and openapi-client, the Spring Boot contract-first example, and a Camel CLI example with mock responses",summary-hash=bb684896]
-== Examples
+* `camel run --example=openapi-server` serves a contract, and `camel run --example=openapi-client` calls it.
+* https://github.com/apache/camel-spring-boot-examples/tree/main/openapi-contract-first[Contract first with Spring Boot]
+* https://github.com/apache/camel-kamelets-examples/tree/main/jbang/open-api-contract-first[Contract first with mock answers], for Camel CLI
+* To call an API with its contract, see the xref:components::rest-openapi-component.adoc[REST OpenAPI component].
 
-You can find a few examples such as:
-
-- The built-in examples of the Camel CLI: `camel run --example=openapi-server` serves an OpenAPI contract, and
-`camel run --example=openapi-client` calls it.
-- https://github.com/apache/camel-spring-boot-examples/tree/main/openapi-contract-first[Spring Boot OpenAPI Contract First]
-- https://github.com/apache/camel-kamelets-examples/tree/main/jbang/open-api-contract-first[OpenAPI contract first with mock responses (Camel CLI)]
+NOTE: The websockets of OpenAPI 3.1 are not supported.
