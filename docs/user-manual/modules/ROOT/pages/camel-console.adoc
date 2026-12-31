@@ -95,7 +95,7 @@ $ curl -X POST -H "Accept: application/json" -H "Content-Type: application/json"
 The output is plain text, unless the `Accept` header asks for `application/json`. The options and the JSON output of
 every console are in the `api` console (an OpenAPI 3.0 document), and in the xref:camel-catalog.adoc[Camel Catalog].
 
-[summary="camel run --console starts it with the HTTP management server on port 8080; camel get, camel cmd and the TUI read consoles without HTTP",summary-hash=a65f059d]
+[summary="camel run --console starts it with the HTTP management server on port 8080; camel get, camel cmd and the TUI read consoles without HTTP",summary-hash=7801728c]
 === With the Camel CLI
 
 `camel run --console` turns the console on, with the HTTP management server, on port 8080:
@@ -105,7 +105,8 @@ every console are in the `api` console (an OpenAPI 3.0 document), and in the xre
 $ camel run foo.yaml myapp.properties --console
 ----
 
-The console is then at `http://localhost:8080/q/dev`. Most `camel get` and `camel cmd` commands of the Camel CLI, and
+The console is then at `http://localhost:8080/q/dev`. The option `--port` does not change this port, as it is for the
+HTTP endpoints of your routes. Use `--management-port` for the console. Most `camel get` and `camel cmd` commands of the Camel CLI, and
 the Camel TUI, read the same consoles from the running integrations, without HTTP. See
 xref:camel-jbang-managing.adoc[Managing integrations].
 
@@ -138,6 +139,36 @@ management.endpoints.web.exposure.include = info,health,camel
 `http://localhost:8080/actuator/camel` lists the consoles, and `http://localhost:8080/actuator/camel/route` calls one.
 The actuator endpoint returns JSON only, and takes no options. Camel Spring Boot adds a console of its own,
 `spring-boot-configuration`.
+
+[summary="Table: question, and the console that has the answer",summary-hash=2658ff8e]
+== Which Console Do You Need
+
+[cols="2,2",options="header"]
+|===
+| Your question | Console
+| Which routes run, and how many messages did they process? | `route`
+| Which route or step is slow? | `top`, `processor`
+| Why did a message fail? | `errors`, `message-history`
+| Which messages are in process now, and does one hang? | `inflight`, `blocked`
+| Which messages wait in a queue such as `seda`? | `browse`
+| What happened to the last messages, step by step? | `trace`, `message-history`
+| Is the application healthy? | `health`
+| Which value does a property have, and where does it come from? | `properties`, `main-configuration`
+| Is my bean there? | `bean`
+| Which routes send messages to which other routes? | `route-topology`, `route-diagram`
+| Which other systems does the application use? | `service`, `endpoint`
+| Is it short of memory or threads? | `memory`, `heap-histogram`, `thread`
+| Why does it start slowly? | `startup-recorder`
+|===
+
+For example, this shows the last errors with the route and the step:
+
+[source,bash]
+----
+curl http://localhost:8080/q/dev/errors
+----
+
+All consoles are in <<_the_consoles,the list below>>.
 
 [summary="Set options once with camel.devConsole.id.option, e.g. camel.devConsole.jvm.showClasspath=false; per-call options in the catalog and api console",summary-hash=bedf674f]
 == Configuring a console
