@@ -17,10 +17,9 @@ image::eip/saga-steps.svg["When all steps work, the saga is complete. When a ste
 Use a saga when the systems have no common transaction, such as web services, or when the work takes minutes or days. For one database, or a database and a queue, a
 xref:transactional-client.adoc[transaction] is easier.
 
-[[_examples]]
 [[_using_custom_identifiers_and_options]]
 [summary="An order saga: direct:buy with two steps that join with propagation MANDATORY, each with a compensation route and the option orderId; Java, XML and YAML",summary-hash=a4272e9f]
-== Example
+== [[_examples]]Example
 
 `direct:buy` starts the saga. The two routes that it calls take part in it, and each says how to undo its work:
 
@@ -222,10 +221,8 @@ YAML::
 When the compensation still fails after all attempts, somebody must look at it. Camel logs a warning, and the exception of the message has the failure as a
 suppressed exception.
 
-[[_saga_service_configuration]]
-[[_using_the_in_memory_saga_service]]
 [summary="InMemorySagaService for tests or LRASagaService with a coordinator for production",summary-hash=fa014ee9]
-== The Saga Service
+== [[_saga_service_configuration]][[_using_the_in_memory_saga_service]]The Saga Service
 
 [cols="1,2,2",options="header"]
 |===
@@ -562,10 +559,9 @@ When the payment does not come in 2 hours, the order is cancelled.
 
 The steps of the route after this block are still in the saga. This is also the case when the block is in another saga: a `saga:complete` there ends the inner one.
 
-[[_using_the_lra_saga_service]]
 [[_using_the_lra_saga_service_in_spring_boot]]
 [summary="camel-lra with a coordinator such as Narayana; camel.lra.coordinatorUrl and localParticipantUrl for Camel Main, coordinator-url for Spring Boot; dependencies; container",summary-hash=e057dd71]
-== Sagas in Production with LRA
+== [[_using_the_lra_saga_service]]Sagas in Production with LRA
 
 LRA (_Long Running Actions_) is a specification of MicroProfile. A _coordinator_ is a service of its own that remembers the sagas, and calls your applications over HTTP to complete or
 compensate a step. Camel works with each coordinator that follows the specification, such as the one of

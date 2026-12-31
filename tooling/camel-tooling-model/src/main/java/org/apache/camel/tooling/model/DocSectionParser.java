@@ -56,6 +56,8 @@ public final class DocSectionParser {
     private static final Pattern HEADING = Pattern.compile("^(={2,4}) +(\\S.*)$");
     /** The closing equal signs of the symmetric form of a heading: === Legacy ===. */
     private static final Pattern CLOSING = Pattern.compile("\\s+=+\\s*$");
+    /** An anchor in a heading, such as an old id of the section that links still use: == [[_old_id]]Title. */
+    private static final Pattern INLINE_ANCHOR = Pattern.compile("\\[\\[[^\\[\\]]+]]");
     /** The delimiter line of an AsciiDoc listing (----), literal (....), comment (////) or passthrough (++++) block. */
     private static final Pattern BLOCK_DELIMITER = Pattern.compile("-{4,}|\\.{4,}|/{4,}|\\+{4,}");
     /** The delimiter line of an example (====), sidebar (****), quote (____) or open (--) block. */
@@ -77,8 +79,8 @@ public final class DocSectionParser {
     /**
      * A section of a page.
      *
-     * @param title       the title, without the closing equal signs of the symmetric form, with the page attributes it
-     *                    names resolved ({doctitle})
+     * @param title       the title, without the closing equal signs of the symmetric form and without anchors ([[id]]),
+     *                    with the page attributes it names resolved ({doctitle})
      * @param level       2 for ==, 3 for === and 4 for ====
      * @param parent      the title of the section it is part of, null for a top section
      * @param line        the line of the heading in the page, from 1
@@ -330,6 +332,7 @@ public final class DocSectionParser {
 
     private static String cleanTitle(String raw, Map<String, String> docAttributes) {
         String title = CLOSING.matcher(raw.strip()).replaceFirst("");
+        title = INLINE_ANCHOR.matcher(title).replaceAll("");
         Matcher m = ATTRIBUTE_REFERENCE.matcher(title);
         StringBuilder sb = new StringBuilder();
         while (m.find()) {

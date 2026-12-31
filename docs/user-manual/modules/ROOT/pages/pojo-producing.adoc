@@ -100,13 +100,9 @@ OrderApi orders = new ProxyBuilder(context)
     .build(OrderApi.class);
 ----
 
-[[_exchange_pattern_annotations]]
-[[_specifying_inonly_and_inout_methods]]
-[[_class_level_annotations]]
-[[_overriding_a_class_level_annotation]]
 [[_using_your_own_annotations_for_exchange_patterns]]
 [summary="@InOnly and @InOut on a method, an interface or an annotation of your own with @Pattern; the method wins over the interface",summary-hash=bbbc0e50]
-== With or without an answer
+== [[_exchange_pattern_annotations]][[_specifying_inonly_and_inout_methods]][[_class_level_annotations]][[_overriding_a_class_level_annotation]]With or without an answer
 
 `@InOnly` and `@InOut` set the xref:exchange-pattern.adoc[exchange pattern] of a method. Without one of them, it is `InOut`.
 

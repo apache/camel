@@ -80,10 +80,9 @@ an HTTP consumer waits for the reply to send it back to the client.
 To process messages at the same time, use `parallelProcessing` on the EIP, the concurrency options of the consumer
 (such as `concurrentConsumers` of xref:ROOT:jms-component.adoc[JMS] and SEDA), or `asyncConsumer=true` on JMS.
 
-[[_about_rejected_tasks]]
 [[_default_values]]
 [summary="poolSize threads, then a queue of maxQueueSize messages, then more threads up to maxPoolSize, then the caller runs the message; defaults 10, 1000, 20; Java, XML and YAML",summary-hash=fac456c8]
-== When All Threads Are Busy
+== [[_about_rejected_tasks]]When All Threads Are Busy
 
 Messages wait in a queue in memory when all threads are busy. This is what happens when more and more messages come:
 

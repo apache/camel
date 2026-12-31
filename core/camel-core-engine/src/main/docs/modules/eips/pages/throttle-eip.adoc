@@ -104,11 +104,9 @@ The first three messages do not wait. The fourth one goes when 10 seconds have p
 
 NOTE: Each application counts for itself. When the route runs in four pods, 200 messages per second can go through in the example with 50.
 
-[[_throttling_modes]]
-[[_default_mode]]
 [[_choosing_throttling_mode]]
 [summary="TotalRequests limits the messages per period; ConcurrentRequests limits the messages that are being processed at the same time; mode, concurrentRequestsMode; Java, XML and YAML",summary-hash=c13afda0]
-== Per Second, or at the Same Time
+== [[_throttling_modes]][[_default_mode]]Per Second, or at the Same Time
 
 There are two modes:
 

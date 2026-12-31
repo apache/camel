@@ -143,10 +143,9 @@ required, but nothing tells you when it has a default value.
 In the route, parameters work as xref:using-propertyplaceholder.adoc[property placeholders]. A parameter wins over a property with the same name, and a
 property is not used for a parameter that is missing.
 
-[[_special_property_placeholders]]
 [[_optional_endpoint_uris]]
 [summary="Placeholders with ? leave out an endpoint option or a whole step, and with ! negate a boolean",summary-hash=fc34c8f0]
-=== Optional Parameters and Steps
+=== [[_special_property_placeholders]]Optional Parameters and Steps
 
 [cols="1,3",options="header"]
 |===
@@ -266,9 +265,8 @@ A `templatedRoute` has these options:
 IMPORTANT: Give each route its own `routeId`. When a route of the same template has this id already, Camel removes it and adds the new one, without an error.
 When any other route has it, the application does not start.
 
-[[_creating_routes_from_a_properties_file]]
 [summary="camel.route-template with the route id in brackets for Camel CLI and Camel Main; camel.route-template.config for Spring Boot",summary-hash=97d0e8b7]
-=== Routes from Properties
+=== [[_creating_routes_from_a_properties_file]]Routes from Properties
 
 With the template in a route file, you can create routes in `application.properties`:
 
@@ -326,9 +324,8 @@ camelContext.removeRoute(id);
 When you add a route before Camel has started, it starts together with Camel. Give it a `routeId` then: without one, `add` returns `null`, as the route gets
 its id later.
 
-[[_creating_routes_from_custom_sources_of_template_parameters]]
 [summary="RouteTemplateParameterSource returns route ids and the parameters of each, for example from a database",summary-hash=38806103]
-=== Routes from a Database
+=== [[_creating_routes_from_custom_sources_of_template_parameters]]Routes from a Database
 
 Add a `RouteTemplateParameterSource` to the xref:registry.adoc[registry] to read the routes from anywhere when Camel starts. The parameter `templateId` has
 the id of the template:

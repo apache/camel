@@ -9,10 +9,9 @@
 Runs a script that changes the message, in xref:languages:groovy-language.adoc[Groovy] or another xref:languages:index.adoc[language]. Use it for a few lines of code that are
 not worth a Java class.
 
-[[_using_script_eip]]
 [[_scripting_context]]
 [summary="A Groovy script that sums the order lines and sets a header; CDATA in XML, a block in YAML; Java, XML and YAML",summary-hash=c6f36a99]
-== Example
+== [[_using_script_eip]]Example
 
 The body is an order as a `Map`. The script adds the total as a header:
 

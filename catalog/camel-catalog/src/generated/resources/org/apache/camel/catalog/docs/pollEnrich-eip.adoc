@@ -12,10 +12,9 @@ xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 image::eip/DataEnricher.gif["An enricher receives a basic message, gets the missing data from a resource, and sends on the enriched message"]
 
-[[_poll_enrich_with_dynamic_endpoints]]
 [[_content_enrichment_using_poll_enrich_eip]]
 [summary="Read the file of the customer of an order into a variable with variableReceive, noop=true and idempotent=false, and a timeout; Java, XML and YAML",summary-hash=12939bfe]
-== Example
+== [[_poll_enrich_with_dynamic_endpoints]]Example
 
 The body is an order as a `Map`. The route reads the file of its customer into the xref:manual::variables.adoc[variable] `customer`, and the order stays the
 body:

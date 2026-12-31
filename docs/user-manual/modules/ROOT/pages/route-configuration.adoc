@@ -14,16 +14,9 @@ It can have:
 * xref:components:eips:intercept.adoc[intercept, interceptFrom and interceptSendToEndpoint]
 * xref:components:eips:transactional-client.adoc[transacted]
 
-[[_default_route_configurations]]
-[[_assigning_route_configurations_to_routes]]
-[[_route_configuration_builder_in_java_dsl]]
-[[_route_configuration_in_xml]]
-[[_route_configuration_in_yaml]]
-[[_route_configuration_with_error_handler]]
-[[_adding_route_configurations_to_camelcontext]]
 [[_route_configuration_with_endpoint_dsl]]
 [summary="A route configuration without an id for all routes and one with the id retryError for the routes that select it; Java, XML and YAML",summary-hash=011596fc]
-== Example
+== [[_default_route_configurations]][[_assigning_route_configurations_to_routes]][[_route_configuration_builder_in_java_dsl]][[_route_configuration_in_xml]][[_route_configuration_in_yaml]][[_route_configuration_with_error_handler]][[_adding_route_configurations_to_camelcontext]]Example
 
 The first configuration has no id: it is the _default_, for all routes that do not select one. The second one has the id `retryError`:
 
@@ -273,11 +266,9 @@ IMPORTANT: A route configuration without an id applies to every route that does 
 its own. With a `transacted`, that includes the routes that the Rest DSL calls (or inlines), and the routes that use a
 Kamelet. Give such a route configuration an id, and select it with `routeConfigurationId` on the routes that need it.
 
-[[_packaging_route_configurations_in_reusable_jars]]
-[[_mixing_dsls]]
 [[_route_configuration_in_classic_spring_xml]]
 [summary="Put the configuration in a JAR, and mix Java, XML and YAML",summary-hash=ba1571a6]
-== Share Between Applications
+== [[_packaging_route_configurations_in_reusable_jars]][[_mixing_dsls]]Share Between Applications
 
 Put the route configurations that all your applications should use in a JAR, and add it as a dependency. The routes and the
 configurations do not have to use the same language: YAML routes can use a configuration that is written in Java.

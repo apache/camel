@@ -8,10 +8,9 @@
 
 The Poll EIP fetches one message when the route needs it, such as a file from an FTP server or the next message of a queue. This message becomes the body.
 
-[[_using_poll]]
 [[_polling_a_message_using_poll_eip]]
 [summary="Download one file from an FTP server with poll; Java, XML and YAML",summary-hash=e7a23c80]
-== Example
+== [[_using_poll]]Example
 
 When a message comes to `direct:payload`, the route downloads the report:
 
@@ -155,10 +154,9 @@ YAML::
 ----
 ====
 
-[[_the_file_name_of_a_dynamic_uri]]
 [[_using_poll_with_file_based_components]]
 [summary="Simple expressions in the URI, such as the header id in the file name; file functions and the current message; Java, XML and YAML",summary-hash=a61afdfe]
-== A File Name from the Message
+== [[_the_file_name_of_a_dynamic_uri]]A File Name from the Message
 
 The URI can have xref:languages:simple-language.adoc[Simple] expressions in it. Here, the header `id` says which report to download:
 
@@ -202,7 +200,7 @@ WARNING: When the value comes from a client, check it first. Otherwise, somebody
 More about files is on the page of Poll Enrich, and is the same here: xref:pollEnrich-eip.adoc#_the_file_name_of_a_dynamic_uri[file functions in the name],
 xref:pollEnrich-eip.adoc#_when_the_polled_file_is_moved_or_deleted[when the file is moved],
 xref:pollEnrich-eip.adoc#_using_poll_enrich_with_file_based_components[which file comes first] and
-xref:pollEnrich-eip.adoc#_reading_all_the_files_of_a_directory[reading all files of a folder].
+xref:pollEnrich-eip.adoc#_read_all_the_files_of_a_folder[reading all files of a folder].
 
 [[_using_poll_with_rest_dsl]]
 [summary="A Rest DSL GET that returns a file of AWS S3; Java, XML and YAML",summary-hash=b96ac17b]

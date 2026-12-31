@@ -188,10 +188,9 @@ camel.main.globalOptions[CamelLogDebugStreams] = true
 
 Or in Java: `+context.getGlobalOptions().put(Exchange.LOG_DEBUG_BODY_STREAMS, "true")+`.
 
-[[_configuring_stream_caching]]
 [[_configuring_streamcachingstrategy_in_spring_xml]]
 [summary="All options of stream caching with their defaults",summary-hash=880d7e00]
-== Options
+== [[_configuring_stream_caching]]Options
 
 In `application.properties`, each option starts with `camel.main.streamCaching`, for example `camel.main.streamCachingBufferSize`. In Java, they are on
 `camelContext.getStreamCachingStrategy()`. For classic Spring XML, see xref:spring-xml-extensions.adoc#_stream_caching[Spring XML].
@@ -215,10 +214,9 @@ In `application.properties`, each option starts with `camel.main.streamCaching`,
 | `statisticsEnabled` | `false` | Counts the streams in memory and on disk, to see them in JMX
 |===
 
-[[_using_custom_spoolrule_implementations_advanced]]
 [[_using_streamcachingprocessor]]
 [summary="Implement SpoolRule, override resolveSpoolDirectory, or call StreamCachingProcessor at one point in a route",summary-hash=5df44825]
-== In Java Code
+== [[_using_custom_spoolrule_implementations_advanced]]In Java Code
 
 *Your own rule for what goes to disk*: implement `StreamCachingStrategy.SpoolRule`, with the method `boolean shouldSpoolCache(long length)`. Add it with
 `getStreamCachingStrategy().addSpoolRule(rule)`, or with the name of a bean or a class:

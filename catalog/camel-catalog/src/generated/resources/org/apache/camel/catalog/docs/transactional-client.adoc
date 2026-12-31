@@ -7,11 +7,9 @@ xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 image::eip/transaction-steps.svg["When both updates work, the transaction commits. When the second update fails, the transaction rolls back, and the first change is gone too",900]
 
-[[_marking_a_route_as_transacted]]
-[[_transaction_example_with_a_database]]
 [[_using_transactions_in_camel]]
 [summary="transacted after from makes two sql updates one transaction; the second one fails and the first is rolled back; Java, XML and YAML",summary-hash=37f3bc8f]
-== Example
+== [[_marking_a_route_as_transacted]][[_transaction_example_with_a_database]]Example
 
 Ann sends money to Bob. Put `transacted` right after `from`, and both updates are in one transaction:
 
@@ -60,14 +58,9 @@ fails with the exception.
 
 `transacted` is for the whole route, wherever it is written. For many routes, put it in a xref:manual::route-configuration.adoc[route configuration].
 
-[[_understanding_transactions]]
-[[_local_vs_global_transactions]]
-[[_local_transactions]]
-[[_global_transactions]]
-[[_about_spring_transactions]]
 [[_about_jta_transactions]]
 [summary="With one DataSource Camel makes the transaction manager itself; Camel CLI, Camel Main, Spring Boot and Quarkus set up; JTA with Narayana for two systems",summary-hash=7e8de233]
-== Set Up the Transaction Manager
+== [[_understanding_transactions]][[_local_vs_global_transactions]][[_local_transactions]][[_global_transactions]][[_about_spring_transactions]]Set Up the Transaction Manager
 
 Camel does not manage the transactions itself. It uses the _transaction manager_ of Spring, or one for the standard JTA. With one database, there is little to do:
 
@@ -281,10 +274,9 @@ YAML::
 instead.
 * When the transaction itself cannot start or commit, such as when the database is down, `onException` of this route is not called. The message fails with this exception.
 
-[[_jms_endpoints_and_transacted_routes]]
 [[_transaction_example_with_jms]]
 [summary="Table of transacted on the JMS endpoint and in the route, and what happens to the row and the message when the route fails; connection factory as a bean for sends; duplicates after a crash",summary-hash=684309c9]
-== A Message Queue and a Database
+== [[_jms_endpoints_and_transacted_routes]]A Message Queue and a Database
 
 There are two settings with the same name. `transacted=true` on the JMS endpoint is for the message, and `transacted` in the route is for the database. This route has both:
 
