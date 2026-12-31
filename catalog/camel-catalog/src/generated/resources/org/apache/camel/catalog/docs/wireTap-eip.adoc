@@ -236,7 +236,7 @@ public class CopyMap implements Processor {
 Text, numbers and other objects that cannot change need no copy.
 
 [[_wiretap_thread_pools]]
-[summary="Default pool: 10 to 20 threads and a queue of 1000, then the tap runs on the thread of the route; use executorService with your own pool",summary-hash=e07a3a3a]
+[summary="Default pool: 10 to 20 threads and a queue of 1000, then the tap runs on the thread of the route; use executorService with your own pool",summary-hash=2eb0a668]
 == The Thread Pool
 
 The taps run on a thread pool, by default with the settings of the xref:manual::threading-model.adoc[default profile]: 10 threads, up
@@ -282,10 +282,6 @@ YAML::
             uri: mock:result
 ----
 ====
-
-WARNING: When the pool is full, a route that was called with a `ProducerTemplate` from inside another route can hang
-(https://issues.apache.org/jira/browse/CAMEL-29072[CAMEL-29072]). Set the rejected policy of the pool to `Abort` to prevent this: the tap then
-fails with a `RejectedExecutionException`, that the error handler of the route handles.
 
 [[_wire_tapping_streaming_based_messages]]
 [summary="Stream bodies need stream caching, on by default, so both the tap and the route can read them",summary-hash=569b274c]

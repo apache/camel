@@ -42,8 +42,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
  * deadlock when the destination is a simple endpoint (e.g. mock:). However, when the aggregated exchange is sent to a
  * direct: endpoint that starts a new route, the inline processing re-enters Pipeline.process() which goes through
  * CamelInternalProcessor.processTransacted() and DefaultAsyncProcessorAwaitManager.await(). The nested await() loops on
- * executeFromQueue(), which does NOT restore from the reactive executor's back stack, so the callback latch never fires
- * and the thread blocks forever.
+ * executeFromQueue(), which at that time did NOT restore from the reactive executor's back stack (CAMEL-29072), so the
+ * callback latch never fired and the thread blocked forever.
  */
 public class SplitAggregateDirectRouteTransactedDeadlockTest extends ContextTestSupport {
 
