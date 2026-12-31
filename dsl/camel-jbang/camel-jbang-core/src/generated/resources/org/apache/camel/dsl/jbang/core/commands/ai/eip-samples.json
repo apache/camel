@@ -890,39 +890,23 @@
   "recipientList": [
     {
       "source": "recipientList-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: jms:queue:a\n      steps:\n        - recipientList:\n            expression:\n              constant:\n                expression: \"seda:x,seda:y,seda:z\"\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - recipientList:\n            expression:\n              method:\n                ref: whoGetsIt\n                method: endpoints\n        - log:\n            message: \"The order is sent\"\n"
     },
     {
       "source": "recipientList-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: jms:queue:a\n      steps:\n        - recipientList:\n            expression:\n              header:\n                expression: foo\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - recipientList:\n            delimiter: \";\"\n            expression:\n              constant:\n                expression: \"{{order.receivers}}\"\n"
     },
     {
       "source": "recipientList-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: jms:queue:a\n      steps:\n        - recipientList:\n            expression:\n              method:\n                ref: myRouter\n                method: route\n"
+      "yaml": "- beans:\n    - name: toList\n      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy\n- route:\n    from:\n      uri: direct:order\n      steps:\n        - recipientList:\n            aggregationStrategy: toList\n            expression:\n              method:\n                ref: whoGetsIt\n                method: endpoints\n        - log:\n            message: \"Replies: ${body}\"\n"
     },
     {
       "source": "recipientList-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - recipientList:\n            delimiter: \";\"\n            expression:\n              header:\n                expression: myHeader\n"
+      "yaml": "- beans:\n    - name: toList\n      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy\n- route:\n    from:\n      uri: direct:quote\n      steps:\n        - recipientList:\n            parallelProcessing: true\n            timeout: 2s\n            aggregationStrategy: toList\n            expression:\n              method:\n                ref: whoGetsIt\n                method: endpoints\n        - to:\n            uri: direct:bestQuote\n"
     },
     {
       "source": "recipientList-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - recipientList:\n            parallelProcessing: true\n            expression:\n              header:\n                expression: myHeader\n"
-    },
-    {
-      "source": "recipientList-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - recipientList:\n            stopOnException: true\n            expression:\n              header:\n                expression: whereTo\n        - to:\n            uri: mock:result\n- route:\n    from:\n      uri: direct:foo\n      steps:\n        - to:\n            uri: mock:foo\n- route:\n    from:\n      uri: direct:bar\n      steps:\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:bar\n- route:\n    from:\n      uri: direct:baz\n      steps:\n        - to:\n            uri: mock:baz\n"
-    },
-    {
-      "source": "recipientList-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - recipientList:\n            ignoreInvalidEndpoints: true\n            expression:\n              header:\n                expression: myHeader\n"
-    },
-    {
-      "source": "recipientList-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - multicast:\n            aggregationStrategy: myStrategy\n            parallelProcessing: true\n            timeout: \"250\"\n            steps:\n              - to:\n                  uri: direct:a\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n        - to:\n            uri: mock:result\n- route:\n    from:\n      uri: direct:a\n      steps:\n        - delay:\n            expression:\n              constant:\n                expression: \"1000\"\n        - to:\n            uri: mock:A\n        - setBody:\n            expression:\n              constant:\n                expression: A\n- route:\n    from:\n      uri: direct:b\n      steps:\n        - to:\n            uri: mock:B\n        - setBody:\n            expression:\n              constant:\n                expression: B\n- route:\n    from:\n      uri: direct:c\n      steps:\n        - to:\n            uri: mock:C\n        - setBody:\n            expression:\n              constant:\n                expression: C\n- beans:\n    - name: myStrategy\n      type: com.foo.MyAggregationStrategy\n"
-    },
-    {
-      "source": "recipientList-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - recipientList:\n            expression:\n              constant:\n                expression: activemq:queue:inbox?exchangePattern=InOut\n        - to:\n            uri: file:outbox\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - bean:\n            ref: sendOrder\n            method: endpoints\n"
     }
   ],
   "removeHeader": [
@@ -1364,51 +1348,35 @@
   "split": [
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - split:\n            expression:\n              tokenize:\n                token: \"\\n\"\n            steps:\n              - to:\n                  uri: direct:b\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - split:\n            expression:\n              jq:\n                expression: \".items[]\"\n            steps:\n              - to:\n                  uri: direct:item\n        - to:\n            uri: direct:done\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:splitUsingBody\n      steps:\n        - split:\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:names\n      steps:\n        - split:\n            delimiter: \";\"\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:name\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - split:\n            delimiter: \"\\n\"\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:b\n"
+      "yaml": "- route:\n    from:\n      uri: direct:stock\n      steps:\n        - split:\n            expression:\n              xpath:\n                expression: \/\/s:item\n                namespace:\n                  - key: s\n                    value: urn:acme:stock\n            steps:\n              # not @sku or s:available: they start above the item element\n              - setVariable:\n                  name: sku\n                  expression:\n                    xpath:\n                      expression: \/*\/@sku\n                      resultType: String\n              - setVariable:\n                  name: available\n                  expression:\n                    xpath:\n                      expression: \/s:item\/s:available\n                      resultType: String\n                      namespace:\n                        - key: s\n                          value: urn:acme:stock\n              - to:\n                  uri: direct:item\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq:my.queue\n      steps:\n        - split:\n            expression:\n              xpath:\n                expression: \/\/foo\/bar\n            steps:\n              - to:\n                  uri: file:some\/directory\n"
+      "yaml": "- route:\n    from:\n      uri: direct:rows\n      steps:\n        - split:\n            group: 100\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:insertRows\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:stock\n      steps:\n        - split:\n            expression:\n              xpath:\n                expression: \/\/s:item\n                namespace:\n                  - key: s\n                    value: urn:acme:stock\n            steps:\n              # not @sku or s:available: they start above the item element\n              - setVariable:\n                  name: sku\n                  expression:\n                    xpath:\n                      expression: \/*\/@sku\n                      resultType: String\n              - setVariable:\n                  name: available\n                  expression:\n                    xpath:\n                      expression: \/s:item\/s:available\n                      resultType: String\n                      namespace:\n                        - key: s\n                          value: urn:acme:stock\n              - to:\n                  uri: mock:item\n"
+      "yaml": "- beans:\n    - name: toList\n      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy\n- route:\n    from:\n      uri: direct:prices\n      steps:\n        - split:\n            aggregationStrategy: toList\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: http:shop.acme.com\/price\n              - convertBodyTo:\n                  type: String\n        - log:\n            message: \"All prices: ${body}\"\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - split:\n            parallelProcessing: true\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - split:\n            parallelProcessing: true\n            expression:\n              jq:\n                expression: \".items[]\"\n            steps:\n              - to:\n                  uri: direct:item\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - split:\n            parallelProcessing: true\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            expression:\n              tokenize:\n                token: \"\\n\"\n            streaming: true\n            steps:\n              - to:\n                  uri: direct:line\n              - filter:\n                  expression:\n                    simple:\n                      expression: \"${exchangeProperty.CamelSplitComplete}\"\n                  steps:\n                    - log:\n                        message: \"${file:name}: ${exchangeProperty.CamelSplitSize} lines\"\n"
     },
     {
       "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            expression:\n              tokenize:\n                token: \"\\n\"\n            streaming: true\n            steps:\n              - to:\n                  uri: direct:line\n              - filter:\n                  expression:\n                    simple:\n                      expression: \"${exchangeProperty.CamelSplitComplete}\"\n                  steps:\n                    - log:\n                        message: \"File ${file:name} done: ${exchangeProperty.CamelSplitSize} lines\"\n"
-    },
-    {
-      "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - split:\n            expression:\n              simple:\n                expression: \"${body}\"\n            onPrepare: deepCopyOrder\n            steps:\n              - to:\n                  uri: direct:order\n- beans:\n    - name: deepCopyOrder\n      type: com.example.DeepCopyOrder\n"
-    },
-    {
-      "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:a\n      steps:\n        - split:\n            aggregationStrategy: \"#class:com.foo.MyAggregationStrategy\"\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:b\n              - to:\n                  uri: direct:c\n              - to:\n                  uri: direct:d\n        - to:\n            uri: mock:result\n"
-    },
-    {
-      "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - split:\n            aggregationStrategy: \"#class:com.foo.MyOrderStrategy\"\n            expression:\n              tokenize:\n                token: \"@\"\n            steps:\n              - to:\n                  uri: bean:MyOrderService\n                  parameters:\n                    method: handleOrder\n        - to:\n            uri: bean:MyOrderService\n            parameters:\n              method: buildCombinedResponse\n"
-    },
-    {
-      "source": "split-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - split:\n            group: 3\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: mock:batch\n"
+      "yaml": "- route:\n    from:\n      uri: direct:orders\n      steps:\n        - split:\n            onPrepare: copyOrder\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - to:\n                  uri: direct:changeOrder\n"
     }
   ],
   "splitErrors": [
