@@ -1642,27 +1642,23 @@
   "transformers": [
     {
       "source": "transformer.adoc",
-      "yaml": "- transformers:\n    dataFormatTransformer:\n      fromType: java:com.example.Order\n      toType: \"csv:CSVOrder\"\n      bindy:\n        type: \"Csv\"\n        classType: \"com.example.Order\"\n"
+      "yaml": "- transformers:\n    endpointTransformer:\n      uri: xslt:partner-to-order.xsl\n      fromType: xml:PartnerOrder\n      toType: xml:Order\n- validators:\n    endpointValidator:\n      uri: validator:order.xsd\n      type: xml:Order\n- route:\n    inputType:\n      urn: xml:Order\n    from:\n      uri: file:shop\n      steps:\n        - to:\n            uri: direct:orders\n- route:\n    inputType:\n      urn: xml:PartnerOrder\n    from:\n      uri: file:partner\n      steps:\n        - to:\n            uri: direct:orders\n- route:\n    inputType:\n      urn: xml:Order\n      validate: true\n    from:\n      uri: direct:orders\n      steps:\n        - log:\n            message: \"Order: ${body}\"\n"
     },
     {
       "source": "transformer.adoc",
-      "yaml": "- transformers:\n    endpointTransformer:\n      uri: component:componentPathOptions?mappingFile=myMapping.xml\n      fromType: xml\n      toType: json\n"
+      "yaml": "- transformers:\n    endpointTransformer:\n      uri: direct:partner-to-order\n      fromType: xml:PartnerOrder\n      toType: xml:Order\n"
     },
     {
       "source": "transformer.adoc",
-      "yaml": "- transformers:\n    customTransformer:\n      className: com.example.MyCustomTransformer\n      fromType: xml\n      toType: json\n"
+      "yaml": "- transformers:\n    dataFormatTransformer:\n      fromType: json:Order\n      toType: java:com.example.Order\n      json:\n        unmarshalType: com.example.Order\n"
     },
     {
       "source": "transformer.adoc",
-      "yaml": "- transformers:\n    loadTransformer:\n      defaults: true\n"
+      "yaml": "- transformers:\n    customTransformer:\n      className: com.example.UpperCaseTransformer\n      fromType: text:plain\n      toType: text:upper\n"
     },
     {
       "source": "transformer.adoc",
-      "yaml": "- transformers:\n    loadTransformer:\n      packageScan: \"com.example.transformers\"\n"
-    },
-    {
-      "source": "transformer.adoc",
-      "yaml": "- transformers:\n    endpointTransformer:\n      uri: xslt:transform.xsl\n      fromType: xml:ABCOrder\n      toType: xml:XYZOrder\n"
+      "yaml": "- transformers:\n    loadTransformer:\n      packageScan: com.example.transformers\n"
     }
   ],
   "unmarshal": [
@@ -1696,19 +1692,19 @@
   "validators": [
     {
       "source": "validator.adoc",
-      "yaml": "- validators:\n    predicateValidator:\n      type: csv:CSVOrder\n      expression:\n        simple:\n          expression: \"${body} contains '{name:XOrder}'\"\n"
+      "yaml": "- validators:\n    endpointValidator:\n      uri: validator:order.xsd\n      type: xml:Order\n- route:\n    inputType:\n      urn: xml:Order\n      validate: true\n    from:\n      uri: file:shop\n      steps:\n        - log:\n            message: \"Order: ${body}\"\n"
     },
     {
       "source": "validator.adoc",
-      "yaml": "- validators:\n    endpointValidator:\n      type: xml\n      uri: validator:xsd\/schema.xsd\n"
+      "yaml": "- validators:\n    predicateValidator:\n      type: csv:Order\n      expression:\n        simple:\n          expression: \"${body} starts with 'id,amount'\"\n"
     },
     {
       "source": "validator.adoc",
-      "yaml": "- validators:\n    customValidator:\n      type: json\n      className: com.example.MyCustomValidator\n"
+      "yaml": "- validators:\n    endpointValidator:\n      uri: json-validator:order.schema.json\n      type: json:Order\n"
     },
     {
       "source": "validator.adoc",
-      "yaml": "- validators:\n    endpointValidator:\n      type: xml:ABCOrder\n      uri: \"validator:xsd\/schema.xsd\"\n"
+      "yaml": "- validators:\n    customValidator:\n      className: com.example.OrderValidator\n      type: json:Order\n"
     }
   ],
   "weightedLoadBalancer": [
