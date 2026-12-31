@@ -5900,7 +5900,7 @@
         "type" : "boolean",
         "description" : "Whether exhausted exceptions should be logged including message history. Can be used to include or reduce verbose logging.",
         "title" : "Log Exhausted Message History",
-        "default" : "false",
+        "default" : "true",
         "displayName" : "Log Exhausted Message History",
         "kind" : "attribute",
         "index" : 19,

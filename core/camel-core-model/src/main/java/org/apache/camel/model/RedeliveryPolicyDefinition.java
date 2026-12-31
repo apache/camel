@@ -107,7 +107,7 @@ public class RedeliveryPolicyDefinition extends IdentifiedType implements Clonea
               description = "Whether exhausted exceptions should be logged or not. Can be used to include or reduce verbose logging.")
     private String logExhausted;
     @XmlAttribute
-    @Metadata(label = "advanced", javaType = "java.lang.Boolean",
+    @Metadata(label = "advanced", javaType = "java.lang.Boolean", defaultValue = "true",
               description = "Whether exhausted exceptions should be logged including message history. Can be used to include or reduce verbose logging.")
     private String logExhaustedMessageHistory;
     @XmlAttribute

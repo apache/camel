@@ -5287,7 +5287,7 @@ true
             <xs:documentation xml:lang="en">
 <![CDATA[
 Whether exhausted exceptions should be logged including message history. Can be used to include or reduce verbose
-logging. Default value: false
+logging. Default value: true
 ]]>
             </xs:documentation>
           </xs:annotation>
