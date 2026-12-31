@@ -403,6 +403,17 @@ The other changes are to routes that failed before and still fail, with a messag
 
 A test or a log alert that checks the old messages or the exception type can need an update.
 
+=== camel-core - logMask masks JSON and XML anywhere in the text
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `logMask` turned on, the values of JSON fields such as `password` and of XML elements such as `<password>` were masked only when the text started with the JSON or XML. A log line such as `+Order {"password": "secret"}+` showed the value.
+They are masked anywhere in the text now, and so are `key=value` pairs inside of JSON.
+
+So some log lines can have more masked values than before. There is nothing to change, unless a tool of yours reads these values from the log.
+
+A `MaskingFormatter` of your own that extends `DefaultMaskingFormatter` with other patterns: a pattern is used only when the text has the characters of its format, which are `</` for XML, a double quote for JSON and `=` for `key=value`.
+
 === camel-core - java() of the bean factory DSL uses the java language
 
 [.upgrade-impact-deprecation]#Deprecation#

@@ -16,11 +16,13 @@
  */
 package org.apache.camel.support.processor;
 
+import java.time.Duration;
 import java.util.Collections;
 
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 class DefaultMaskingFormatterTest {
 
@@ -255,6 +257,54 @@ class DefaultMaskingFormatterTest {
         assertThat(formatter.format("mongodb://user:pass@host/db"))
                 .isEqualTo("mongodb://user:xxxxx@host/db");
         assertThat(formatter.format("password=visible")).isEqualTo("password=visible");
+    }
+
+    @Test
+    void formatMasksJsonAndXmlAfterOtherText() {
+        DefaultMaskingFormatter formatter = new DefaultMaskingFormatter();
+        assertThat(formatter.format("Order {\"id\": \"7\", \"password\": \"tiger\"}"))
+                .isEqualTo("Order {\"id\": \"7\", \"password\": \"xxxxx\"}");
+        assertThat(formatter.format("Order <login><id>7</id><password>tiger</password></login>"))
+                .isEqualTo("Order <login><id>7</id><password>xxxxx</password></login>");
+        assertThat(formatter.format("\n  {\"password\": \"tiger\"}")).isEqualTo("\n  {\"password\": \"xxxxx\"}");
+        assertThat(formatter.format("Exchange[ExchangePattern: InOnly, BodyType: String, Body: {\"password\":\"tiger\"}]"))
+                .isEqualTo("Exchange[ExchangePattern: InOnly, BodyType: String, Body: {\"password\":\"xxxxx\"}]");
+    }
+
+    @Test
+    void formatMasksAMixOfFormats() {
+        DefaultMaskingFormatter formatter = new DefaultMaskingFormatter();
+        assertThat(formatter.format("password=lion, body={\"password\":\"tiger\"}, xml=<password>puma</password>"))
+                .isEqualTo("password=xxxxx, body={\"password\":\"xxxxx\"}, xml=<password>xxxxx</password>");
+        // a key=value pair in the value of a JSON field
+        assertThat(formatter.format("{\"url\":\"http://host?password=tiger\",\"id\":\"7\"}"))
+                .isEqualTo("{\"url\":\"http://host?password=xxxxx\",\"id\":\"7\"}");
+    }
+
+    @Test
+    void formatMasksXmlElementWithAttributes() {
+        DefaultMaskingFormatter formatter = new DefaultMaskingFormatter();
+        assertThat(formatter.format("Order <password type=\"text\" lang='en'>tiger</password> done"))
+                .isEqualTo("Order <password type=\"text\" lang='en'>xxxxx</password> done");
+        assertThat(formatter.format("<password\n  type=\"text\">\n  tiger lion\n</password>"))
+                .isEqualTo("<password\n  type=\"text\">\n  xxxxx\n</password>");
+    }
+
+    @Test
+    void formatDoesNotMaskOtherFormatsWhenDisabled() {
+        DefaultMaskingFormatter formatter = new DefaultMaskingFormatter();
+        formatter.setMaskJson(false);
+        formatter.setMaskXmlElement(false);
+        String source = "Order {\"password\": \"tiger\"} <password>tiger</password>";
+        assertThat(formatter.format(source)).isEqualTo(source);
+    }
+
+    @Test
+    void formatIsFastWhenAnXmlElementIsNotClosed() {
+        DefaultMaskingFormatter formatter = new DefaultMaskingFormatter();
+        String source = "<password " + "a ".repeat(1000) + "</other>";
+        String answer = assertTimeoutPreemptively(Duration.ofSeconds(20), () -> formatter.format(source));
+        assertThat(answer).isEqualTo(source);
     }
 
 }
