@@ -146,8 +146,7 @@ class SmbOperationsRenameAndWriteTest extends CamelTestSupport {
         readLock.setTimeout(20000);
         readLock.setCheckInterval(10);
 
-        // without download, as GenericFile.copyFrom would fetch the content of the file
-        SmbFile file = new SmbFile(operations, false, false);
+        SmbFile file = new SmbFile(operations, true, false);
         file.setEndpointPath("inbox");
         file.setAbsoluteFilePath(FILE);
         file.setRelativeFilePath("a.txt");
