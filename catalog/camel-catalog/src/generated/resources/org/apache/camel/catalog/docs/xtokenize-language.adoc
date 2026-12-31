@@ -210,7 +210,7 @@ The body of the second message is:
 The `shop` namespace is mapped to `urn:shop`, allowing the XPath expression
 `//shop:order` to identify the namespaced `order` elements.
 
-[summary="mode option: i (default, ancestor namespaces added), w (wrapped in ancestors), u (content only), t (text content)",summary-hash=2562558a]
+[summary="mode option: i (default, ancestor namespaces added), w (wrapped in ancestors), u (content only), t (text content)",summary-hash=20f08a24]
 == Extraction modes
 
 The `mode` option sets what each token holds:
@@ -221,7 +221,7 @@ The `mode` option sets what each token holds:
 - `t`: the text content of the element.
 
 The Split EIP page shows the token of each mode for one input, see
-xref:eips:split-eip.adoc#_streaming_big_xml_payloads_using_xml_tokenize_language[Streaming big XML payloads using XML Tokenize language].
+xref:eips:split-streaming.adoc#_streaming_big_xml_payloads_using_xml_tokenize_language[Streaming big XML payloads using XML Tokenize language].
 
 [summary="group=N puts N tokens in one message; mode w wraps once in ancestors per parent, i, u and t use a group element; Java, XML, YAML",summary-hash=48502841]
 == Grouping
