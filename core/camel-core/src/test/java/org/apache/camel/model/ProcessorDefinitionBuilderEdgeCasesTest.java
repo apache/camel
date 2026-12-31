@@ -23,6 +23,7 @@ import java.util.List;
 import org.apache.camel.BeanScope;
 import org.apache.camel.CamelContext;
 import org.apache.camel.ContextTestSupport;
+import org.apache.camel.FailedToCreateRouteException;
 import org.apache.camel.builder.EndpointProducerBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.builder.RouteConfigurationBuilder;
@@ -30,6 +31,7 @@ import org.apache.camel.model.language.SimpleExpression;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class ProcessorDefinitionBuilderEdgeCasesTest extends ContextTestSupport {
 
@@ -145,6 +147,37 @@ public class ProcessorDefinitionBuilderEdgeCasesTest extends ContextTestSupport 
         enrich.setExpression(new SimpleExpression("direct:b"));
         assertThat(enrich.getEndpointProducerBuilder()).isNull();
         assertThat(enrich.getExpression().getExpression()).isEqualTo("direct:b");
+    }
+
+    @Test
+    public void testEnrichNullEndpointBuilderLeavesNoBuilderAndNoExpression() {
+        EnrichDefinition enrich = new EnrichDefinition();
+        enrich.setEndpointProducerBuilder(producerBuilder("direct:a"));
+        assertThat(enrich.getEndpointProducerBuilder()).isNotNull();
+        assertThat(enrich.getExpression().getExpression()).isEqualTo("direct:a");
+
+        enrich.setEndpointProducerBuilder(null);
+        assertThat(enrich.getEndpointProducerBuilder()).isNull();
+        assertThat(enrich.getExpression()).isNull();
+
+        // a null builder also removes an expression that does not come from a builder
+        enrich.setExpression(new SimpleExpression("direct:b"));
+        enrich.setEndpointProducerBuilder(null);
+        assertThat(enrich.getExpression()).isNull();
+    }
+
+    @Test
+    public void testEnrichNullEndpointBuilderFailsWhenRouteIsCreated() {
+        RouteBuilder builder = new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start").enrich((EndpointProducerBuilder) null).to("mock:result");
+            }
+        };
+        assertThatThrownBy(() -> route(builder))
+                .isInstanceOf(FailedToCreateRouteException.class)
+                .rootCause().isInstanceOf(IllegalArgumentException.class)
+                .hasMessageStartingWith("No expression");
     }
 
     @Test
