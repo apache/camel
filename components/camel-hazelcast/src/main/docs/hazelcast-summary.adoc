@@ -270,6 +270,7 @@ compare-and-set, so the repository fails to start with `optimistic=true`. A lock
 for several aggregators either, as a member reads the group from its own copy, which can miss a write that another
 member has just made.
 
+[summary="HazelcastRoutePolicy leader election with an IMap lock; disable the Hazelcast shutdown hook or shut the instance down after the CamelContext",summary-hash=9d974a2e]
 == Route policy
 
 `HazelcastRoutePolicy` uses a Hazelcast `IMap` lock to coordinate leader election across clustered routes. When you

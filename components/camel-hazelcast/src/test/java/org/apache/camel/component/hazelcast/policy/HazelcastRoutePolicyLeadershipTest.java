@@ -394,6 +394,7 @@ class HazelcastRoutePolicyLeadershipTest {
         // shut down the Hazelcast instance before the CamelContext/policy stops
         member.shutdown();
 
+        await().atMost(10, TimeUnit.SECONDS).until(policy::isLeadershipTaskDone);
         await().during(500, TimeUnit.MILLISECONDS).atMost(10, TimeUnit.SECONDS)
                 .untilAsserted(() -> {
                     assertFalse(policy.isLeader());

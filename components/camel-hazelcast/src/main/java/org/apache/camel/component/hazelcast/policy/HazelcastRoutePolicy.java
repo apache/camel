@@ -578,6 +578,11 @@ public class HazelcastRoutePolicy extends RoutePolicySupport implements CamelCon
                         lockMapName, lockKey);
                 break;
             } catch (Exception e) {
+                if (instance != null && !instance.getLifecycleService().isRunning()) {
+                    LOGGER.warn("Hazelcast instance is no longer active; stopping leadership loop for lock (map={}, key={})",
+                            lockMapName, lockKey);
+                    break;
+                }
                 getExceptionHandler().handleException(e);
                 awaitRetryDelay(release);
             } finally {
@@ -613,12 +618,22 @@ public class HazelcastRoutePolicy extends RoutePolicySupport implements CamelCon
         } catch (HazelcastInstanceNotActiveException e) {
             LOGGER.debug("Hazelcast instance is no longer active while releasing lock (map={}, key={})", lockMapName, lockKey);
         } catch (Exception e) {
-            getExceptionHandler().handleException(e);
+            if (instance != null && !instance.getLifecycleService().isRunning()) {
+                LOGGER.debug("Hazelcast instance is no longer active while releasing lock (map={}, key={})", lockMapName,
+                        lockKey);
+            } else {
+                getExceptionHandler().handleException(e);
+            }
         } finally {
             if (interrupted) {
                 Thread.currentThread().interrupt();
             }
         }
+    }
+
+    boolean isLeadershipTaskDone() {
+        Future<Void> f = future;
+        return f == null || f.isDone();
     }
 
     private void awaitRetryDelay(CountDownLatch release) {
