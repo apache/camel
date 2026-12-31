@@ -7703,6 +7703,19 @@ of the directory that was run.
 The `--openapi-version` option of `camel generate rest` is deprecated. It never had an effect: the OpenAPI version (3.0
 or 3.1) is read from the specification. The option is still accepted, and will be removed in a future release.
 
+=== Camel CLI - camel kubernetes adds the health probes with Camel Main
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `--runtime=main`, `camel kubernetes export` and `camel kubernetes run` now add a startup, a liveness and a readiness
+probe to the Deployment, as they do with Spring Boot and Quarkus. Before, there were none. A pod now gets requests only
+when its routes have started, and Kubernetes restarts it when Camel does not start within two minutes, or when the
+liveness check fails later.
+
+To have no probes, turn the health checks off with `camel.management.healthCheckEnabled=false`. This option,
+`camel.management.enabled=false` and your own `camel.management.port` are now kept in the exported project. Before, the
+export replaced them.
+
 === Camel CLI - camel kubernetes no longer reads the --property application properties as traits
 
 [.upgrade-impact-behavior]#Behavior change#
