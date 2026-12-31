@@ -231,7 +231,7 @@ The messages of a SEDA queue are only in memory. See xref:components::seda-compo
 == [[_monitoring_and_debugging]][[_avoid_pinning]][[_detecting_pinning]][[_jfr_events]][[_thread_names]]Find Problems
 
 * *Is it on?* At startup, the log has `The type of thread enabled is: VIRTUAL`.
-* *Which thread is it?* In a xref:components:eips:log-eip.adoc[Log] step, `${threadName}` is the name of the thread, such as `Camel (shop) thread #5 - seda://orders`.
+* *Which thread is it?* In a xref:components:eips:log-eip.adoc[Log] step, `+${threadName}+` is the name of the thread, such as `Camel (shop) thread #5 - seda://orders`.
 * *Threads that cannot give away their thread of the operating system* are _pinned_. On Java 21 to 23, this happens when code waits inside `synchronized`. Use Java 24 or later, where https://openjdk.org/jeps/491[this is solved], or a `ReentrantLock`. Native code pins a thread on all versions.
 
 To find pinned threads, record the application with the JDK Flight Recorder, and look for the event `jdk.VirtualThreadPinned`:
