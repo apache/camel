@@ -5,7 +5,7 @@
 :since: 
 :supportlevel: Stable
 
-Configuring for xref:resequence-eip.adoc[Resequence EIP] in batching mode.
+The options of the xref:resequence-eip.adoc[Resequence] EIP in batch mode. That page has the examples.
 
 // eip options: START
 include::partial$eip-options.adoc[]
