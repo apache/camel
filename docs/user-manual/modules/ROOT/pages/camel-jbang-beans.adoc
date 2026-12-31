@@ -133,9 +133,8 @@ In dev mode a saved `.groovy` file is recompiled and its beans are bound again, 
 without a restart. See xref:components:languages:simple-advanced.adoc[Simple Advanced Features] for using this as a
 custom simple function.
 
-NOTE: A `.groovy` file is compiled after the beans of the YAML and XML files have been created, so a
-`- beans:` entry cannot refer to a Groovy class by its `type`; use `@BindToRegistry` on the class instead, or
-create the bean with an inline Groovy `script` in the `- beans:` entry.
+A bean in a YAML or an XML file can also have a Groovy class as its `type`, or use a bean of a Groovy class with
+`"#bean:name"`.
 
 NOTE: The Camel annotations (`@BindToRegistry`, `@Configuration`, `@Converter`) on a `.groovy` file keep working in
 a project created with `camel export`, as the Groovy compiler in camel-groovy handles them itself in every runtime;

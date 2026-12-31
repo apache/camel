@@ -30,8 +30,11 @@ import org.apache.camel.dsl.yaml.support.model.MyDestroyBean;
 import org.apache.camel.dsl.yaml.support.model.MyFacBean;
 import org.apache.camel.dsl.yaml.support.model.MyFacHelper;
 import org.apache.camel.dsl.yaml.support.model.MyFacInstanceHelper;
+import org.apache.camel.spi.Resource;
 import org.apache.camel.support.KeyValueIdempotentRepository;
 import org.apache.camel.support.MemoryKeyValueRepository;
+import org.apache.camel.support.PluginHelper;
+import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.support.processor.idempotent.FileIdempotentRepository;
 import org.junit.jupiter.api.Test;
 
@@ -440,6 +443,37 @@ class BeansTest extends YamlTestSupport {
                                 + ", which accepts: baseUrl, "))
                 .isTrue();
         assertThat(msg.contains("modelName, timeout; the created bean accepts: label")).isTrue();
+    }
+
+    @Test
+    void beansAreCreatedAgainWhenTheFileIsCorrected() throws Exception {
+        MemoryKeyValueRepository store = new MemoryKeyValueRepository();
+        context.getRegistry().bind("store", store);
+        String yaml = """
+                    - beans:
+                      - name: myBean
+                        type: %s
+                        properties:
+                          field1: %s
+                      - name: myRepo
+                        type: org.apache.camel.support.KeyValueIdempotentRepository
+                        constructors:
+                          0: '#bean:%s'
+                """;
+
+        Resource wrong = ResourceHelper.fromString("reload.yaml", yaml.formatted(MyBean.class.getName(), "one", "typo"));
+        Exception e = assertThrows(Exception.class,
+                () -> PluginHelper.getRoutesLoader(context).updateRoutes(List.of(wrong)));
+        assertThat(messages(e)).contains("Error pre-parsing resource: reload.yaml", "Error creating bean: myRepo",
+                "No bean could be found in the registry for: typo");
+
+        Resource corrected
+                = ResourceHelper.fromString("reload.yaml", yaml.formatted(MyBean.class.getName(), "two", "store"));
+        PluginHelper.getRoutesLoader(context).updateRoutes(List.of(corrected));
+
+        assertThat(context.getRegistry().lookupByNameAndType("myRepo", KeyValueIdempotentRepository.class).getRepository())
+                .isSameAs(store);
+        assertThat(context.getRegistry().lookupByNameAndType("myBean", MyBean.class).getField1()).isEqualTo("two");
     }
 
     @Test
