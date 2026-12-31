@@ -1,170 +1,31 @@
 = Route Configuration
+:description: Error handling, onException, onCompletion, interceptors and transactions in one place, for all routes or for those that select them; who wins when a route has its own.
+:tabs-sync-option:
 
-Route configuration separates configurations from the routes. This can be used in situations such as configuring
-different error handling across a set of routes, instead of copying the same configuration to each route or relying
-on global error handling configuration.
+A route configuration has what routes have in common, such as their error handling. You write it once, and it applies to all routes of the
+application, or to the routes that select it. It can be in another file than the routes, in another DSL, or in a JAR that several
+applications use.
 
-Now you can configure a number of route configurations, and then specify on each route
-which configuration to use (you can use match by ids, wildcards, and regular expression).
+It can have:
 
-The route configuration is supported by all DSLs: Java, XML and YAML.
+* an xref:error-handler.adoc[Error Handler]
+* xref:exception-clause.adoc[onException]
+* xref:oncompletion.adoc[onCompletion]
+* xref:components:eips:intercept.adoc[intercept, interceptFrom and interceptSendToEndpoint]
+* xref:components:eips:transactional-client.adoc[transacted]
 
-In the route configuration, you can set up common strategies for:
+[[_default_route_configurations]]
+[[_assigning_route_configurations_to_routes]]
+[[_route_configuration_builder_in_java_dsl]]
+[[_route_configuration_in_xml]]
+[[_route_configuration_in_yaml]]
+[[_route_configuration_with_error_handler]]
+[[_adding_route_configurations_to_camelcontext]]
+[[_route_configuration_with_endpoint_dsl]]
+[summary="A route configuration without an id for all routes and one with the id retryError for the routes that select it; Java, XML and YAML",summary-hash=011596fc]
+== Example
 
-- xref:error-handler.adoc[Error Handler]
-- xref:exception-clause.adoc[OnException EIP]
-- xref:oncompletion.adoc[OnCompletion EIP]
-- xref:components:eips:intercept.adoc[Intercept EIP]
-- xref:components:eips:transactional-client.adoc[Transactional Client] (transacted)
-
-
-[summary="RouteConfigurationBuilder with its configuration method and routeConfiguration(id), an onException that handles and logs all exceptions",summary-hash=e7a19faa]
-== Route Configuration Builder in Java DSL
-
-With Java DSL you can use `RouteConfigurationBuilder` to specify the configuration as shown below.
-The builder is similar to xref:java-dsl.adoc[RouteBuilder] so its usage is similar.
-
-[source,java]
-----
-public class MyJavaErrorHandler extends RouteConfigurationBuilder {
-
-    @Override
-    public void configuration() throws Exception {
-        routeConfiguration("javaError")
-            .onException(Exception.class).handled(true)
-            .log("Java WARN: ${exception.message}");
-    }
-}
-----
-
-NOTE: The `RouteConfigurationBuilder` uses `configuration` as the method where the configuration is coded.
-This is on purpose, so as not to use the `configure` method which the regular Java DSL `RouteBuilder`
-uses for coding Camel routes in Java DSL.
-
-In the example above, then there is only one route configuration that has been assigned the ID `_javaError_`.
-This ID allows us to refer to this configuration later when you want to assign which routes are using the configuration.
-
-This configuration is a basic configuration that just catches and handles all exceptions and logs a WARN message.
-
-[summary="routeConfigurationId on a route; several ids comma separated; matching by exact id, wildcard ending in * or regular expression",summary-hash=8b5666a9]
-=== Assigning route configurations to routes
-
-To use this configuration in your routes, then you can assign it with `routeConfigurationId` as shown:
-
-._Java-only: RouteBuilder using routeConfigurationId_
-[source,java]
-----
-public class MyJavaRouteBuilder extends RouteBuilder {
-
-    @Override
-    public void configure() throws Exception {
-        from("timer:java?period=2s")
-            // refer to the route configuration by the id to use for this route
-            .routeConfigurationId("javaError")
-            .setBody(method(MyJavaRouteBuilder.class, "randomNumber"))
-            .log("Random number ${body}")
-            .filter(simple("${body} < 30"))
-                .throwException(new IllegalArgumentException("The number is too low"));
-    }
-
-    public static int randomNumber() {
-        return new Random().nextInt(100);
-    }
-}
-----
-
-In the `routeConfigurationId` the configuration to use is specified by the ID, eg `_javaError_`.
-
-Multiple configurations can be assigned (separated by comma), such as:
-
-[source,java]
-----
-.routeConfigurationId("javaError,myAudit")
-----
-
-The route configuration supports matching by:
-
-- exact ID name. This is the sample we have seen above.
-- wildcard
-- regular expression.
-
-Wildcards are text ending with a `*`.
-They are matched when the configuration ID starts with the specified text followed by any characters.
-For instance, you can do:
-
-[source,java]
-----
-.routeConfigurationId("java*,myAudit")
-----
-
-Here we use wildcard in `_java*_` which means any configuration whose ID starts with java is a match.
-
-Match by regular expression is just like match by wildcard but using regex instead.
-
-[source,java]
-----
-.routeConfigurationId(".*error.*")
-----
-
-Here we want to match any configuration whose ID contains `_error_`.
-
-[summary="Add a RouteConfigurationBuilder with context.addRoutes like a RouteBuilder; Spring Boot discovers it with @Component; example link",summary-hash=0b7b5150]
-=== Adding route configurations to CamelContext
-
-Because a `RouteConfigurationBuilder` is also a `RouteBuilder` then you add route configurations
-the same way for `RouteBuilder` such as using the API on `CamelContext`
-
-[source,java]
-----
-CamelContext context = ...
-// add the route configuration
-context.addRoutes(new MyJavaErrorHandler());
-// add the regular route
-context.addRoutes(new MyJavaRouteBuilder());
-----
-
-If you use Spring Boot, then your Camel routes and route configurations can be auto-discovered
-by the Spring Boot package scanning. This requires adding the `@Component` annotation to the class.
-
-See more in this Spring Boot example https://github.com/apache/camel-spring-boot-examples/tree/main/routes-configuration[Routes Configuration Example].
-
-
-[summary="EndpointRouteConfigurationBuilder from camel-endpointdsl for type safe endpoints in route configurations",summary-hash=b70c8d62]
-=== Route configuration with Endpoint DSL
-
-The xref:Endpoint-dsl.adoc[Endpoint DSL] can also be used for route configurations.
-This requires adding `camel-endpointdsl` JAR to the classpath, and then using
-`org.apache.camel.builder.endpoint.EndpointRouteConfigurationBuilder`,
-which offers the _type safe_ DSL for Camel endpoints.
-
-
-[summary="A nameless route configuration is the fallback for routes without routeConfigurationId; cheese and beer routes in Java, XML, YAML",summary-hash=6d04e694]
-== Default route configurations
-
-Route configurations are either given an explicit unique ID, or the configuration is _nameless_.
-A _nameless_ configuration is used as default/fallback configuration, for routes which have *NOT*
-been explicitly assigned route configurations.
-
-Suppose you have one _nameless_ configuration and another named `_retryError_`:
-
-._Java-only: RouteConfigurationBuilder class definition_
-[source,java]
-----
-public class MyJavaErrorHandler extends RouteConfigurationBuilder {
-
-    @Override
-    public void configuration() throws Exception {
-        routeConfiguration()
-            .onException(Exception.class).handled(true)
-            .log("WARN: ${exception.message}");
-
-        routeConfiguration("retryError")
-            .onException(Exception.class).maximumRedeliveries(5);
-    }
-}
-----
-
-And the following two routes:
+The first configuration has no id: it is the _default_, for all routes that do not select one. The second one has the id `retryError`:
 
 [tabs]
 ====
@@ -172,27 +33,101 @@ Java::
 +
 [source,java]
 ----
-   from("file:cheese").routeId("cheese")
-        .to("kafka:cheese");
+public class ErrorHandling extends RouteConfigurationBuilder {
 
-   from("file:beer").routeId("beer")
-        .routeConfigurationId("retryError")
-        .to("jms:beer");
+    @Override
+    public void configuration() {
+        routeConfiguration()
+            .onException(Exception.class).handled(true)
+                .log("WARN: ${exception.message}");
+
+        routeConfiguration("retryError")
+            .onException(Exception.class).maximumRedeliveries(5);
+    }
+}
 ----
 
 XML::
 +
 [source,xml]
 ----
-<route id="cheese">
-    <from uri="file:cheese"/>
-    <to uri="kafka:cheese"/>
-</route>
+<camel>
+    <routeConfiguration>
+        <onException>
+            <exception>java.lang.Exception</exception>
+            <handled><constant>true</constant></handled>
+            <log message="WARN: ${exception.message}"/>
+        </onException>
+    </routeConfiguration>
 
-<route id="beer" routeConfigurationId="retryError">
-    <from uri="file:beer"/>
-    <to uri="jms:beer"/>
-</route>
+    <routeConfiguration id="retryError">
+        <onException>
+            <exception>java.lang.Exception</exception>
+            <redeliveryPolicy maximumRedeliveries="5"/>
+        </onException>
+    </routeConfiguration>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- routeConfiguration:
+    onException:
+      - onException:
+          exception:
+            - java.lang.Exception
+          handled:
+            constant:
+              expression: "true"
+          steps:
+            - log:
+                message: "WARN: ${exception.message}"
+
+- routeConfiguration:
+    id: retryError
+    onException:
+      - onException:
+          exception:
+            - java.lang.Exception
+          redeliveryPolicy:
+            maximumRedeliveries: 5
+----
+====
+
+The first of these routes gets the default configuration, and logs an error. The second one selects `retryError`: it tries to send the
+message five more times, and then fails.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:cheese").routeId("cheese")
+    .to("kafka:cheese");
+
+from("file:beer").routeId("beer")
+    .routeConfigurationId("retryError")
+    .to("jms:beer");
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+    <route id="cheese">
+        <from uri="file:cheese"/>
+        <to uri="kafka:cheese"/>
+    </route>
+
+    <route id="beer" routeConfigurationId="retryError">
+        <from uri="file:beer"/>
+        <to uri="jms:beer"/>
+    </route>
+</camel>
 ----
 
 YAML::
@@ -218,67 +153,108 @@ YAML::
 ----
 ====
 
-In the example above, the `_cheese_` route has no route configurations assigned, so the route
-will use the default configuration, which in case of an exception will log a warning.
+The Camel CLI finds the configuration in any of the files that you run, and Spring Boot and Quarkus find a `RouteConfigurationBuilder`
+as they find a `RouteBuilder`. In plain Java, add it with `camelContext.addRoutes(new ErrorHandling())`, before the routes.
 
-The `_beer_` route on the other hand has the route configuration `_retryError_` assigned, and this
-configuration will in case of an exception retry up to five times and then if still an error
-then fail and rollback.
+NOTE: In Java, the method is `configuration()` and not `configure()`. For the xref:Endpoint-dsl.adoc[Endpoint DSL], extend
+`EndpointRouteConfigurationBuilder` from `camel-endpointdsl`.
 
-If you add more routes, then those routes can also be assigned the `_retryError_` configuration
-if they should also retry in case of error.
+[summary="routeConfigurationId takes an id, several ids separated by comma, a wildcard or a regular expression; an id that matches nothing is not reported",summary-hash=2a28be6c]
+== Select Configurations
 
-[summary="errorHandler such as deadLetterChannel in a route configuration; a route with its own error handler always keeps it",summary-hash=b68a720c]
-=== Route Configuration with Error Handler
+[cols="2,3",options="header"]
+|===
+| `routeConfigurationId` | The route gets
 
-Each route configuration can also have a specific error handler configured, as shown below:
+| not set
+| All configurations without an id
 
+| `retryError`
+| The one with this id
+
+| `retryError,audit`
+| Both of them
+
+| `+java*+`
+| All whose id starts with `java`
+
+| `+.*error.*+`
+| All whose id matches the regular expression
+|===
+
+IMPORTANT: A route that selects a configuration does not get the default one, also not when the id matches _nothing_. Camel does not
+report a wrong id: a route with a typo in it has no error handling from any configuration. See <<_logging_summary>> for how to check it.
+
+[summary="Who wins: onException by the most specific class then the route; onCompletion of the route replaces; errorHandler of the RouteBuilder wins",summary-hash=31232e41]
+== When the Route Has Its Own
+
+A route can also have an error handler or an `onException` of its own, or get them from its `RouteBuilder`. This is what is used:
+
+[cols="1,3",options="header"]
+|===
+| | What the route uses
+
+| `onException`
+| The one with the class that is closest to the exception, wherever it is. When two have the same class: the one of the route, then
+  the one of the route configuration, then the one of the `RouteBuilder`. With several configurations, the last one wins.
+
+| Error handler
+| The one of the route, then the one of the `RouteBuilder` or of the top of the YAML file, then the one of the route configuration
+
+| `onCompletion`
+| The ones of the route. Without any, all the ones of the route configurations _and_ of the `RouteBuilder`
+
+| `transacted`
+| The one of the route, then the one of the last route configuration that has it
+|===
+
+So a route with `onException(Exception.class)` does not turn off an `onException(IOException.class)` in the route configuration: for
+an `IOException`, the one in the configuration is still used.
+
+[[_route_configuration_with_transacted]]
+[summary="transacted in a route configuration wraps the routes in a transaction, since 4.25; rules for Rest DSL and Kamelets",summary-hash=c159516d]
+== Transactions
+
+Since Camel 4.25, a route configuration can also make its routes transacted:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-public class MyJavaErrorHandler extends RouteConfigurationBuilder {
+public class Transactions extends RouteConfigurationBuilder {
 
     @Override
-    public void configuration() throws Exception {
-        routeConfiguration()
-            .errorHandler(deadLetterChannel("mock:dead"));
-
-        routeConfiguration("retryError")
-            .onException(Exception.class).maximumRedeliveries(5);
-    }
-}
-----
-
-In the example above, the `_nameless_` configuration has an error handler with a dead letter queue.
-And the route configuration with id `_retryError_` does not, and instead it will attempt
-to retry the failing message up till five times before giving up (exhausted).
-Because this route configuration does not have any error handler assigned, then Camel will use the default error handler.
-
-IMPORTANT: Routes that have a local error handler defined, will always use this error handler,
-instead of the error handler from route configurations. A route can only have one error handler.
-The same goes for the routes of a `RouteBuilder` with an `errorHandler`, and for the routes of a YAML file with a
-top-level `errorHandler`.
-
-[summary="Since 4.25 transacted in a route configuration wraps its routes; precedence rules, Rest DSL and Kamelet routes; Java, XML, YAML",summary-hash=338eadc4]
-=== Route Configuration with Transacted
-
-Since Camel 4.25, a route configuration can also make the routes it applies to transacted, so each route does not need
-its own `transacted`:
-
-[source,java]
-----
-public class MyTransactedConfiguration extends RouteConfigurationBuilder {
-
-    @Override
-    public void configuration() throws Exception {
+    public void configuration() {
         routeConfiguration("tx")
             .transacted("PROPAGATION_REQUIRED");
     }
 }
 ----
 
-The routes that use the `_tx_` configuration (`routeConfigurationId("tx")`) are then wrapped in a transaction, as if
-they started with `.transacted("PROPAGATION_REQUIRED")`. The settings are the same as those of the
-xref:components:eips:transactional-client.adoc[Transactional Client].
+XML::
++
+[source,xml]
+----
+<routeConfiguration id="tx">
+    <transacted ref="PROPAGATION_REQUIRED"/>
+</routeConfiguration>
+----
+
+YAML::
++
+[source,yaml]
+----
+- routeConfiguration:
+    id: tx
+    transacted:
+      ref: PROPAGATION_REQUIRED
+----
+====
+
+The routes with `routeConfigurationId("tx")` then run in a transaction, as if they started with `.transacted("PROPAGATION_REQUIRED")`. The
+settings are those of the xref:components:eips:transactional-client.adoc[Transactional Client].
 
 The `transacted` of a route configuration only holds settings: it cannot have steps of its own, as it wraps the steps
 of the routes it applies to. The rules are:
@@ -297,158 +273,24 @@ IMPORTANT: A route configuration without an id applies to every route that does 
 its own. With a `transacted`, that includes the routes that the Rest DSL calls (or inlines), and the routes that use a
 Kamelet. Give such a route configuration an id, and select it with `routeConfigurationId` on the routes that need it.
 
-In XML:
+[[_packaging_route_configurations_in_reusable_jars]]
+[[_mixing_dsls]]
+[[_route_configuration_in_classic_spring_xml]]
+[summary="Put the configuration in a JAR, and mix Java, XML and YAML",summary-hash=ba1571a6]
+== Share Between Applications
 
-[source,xml]
-----
-<routeConfiguration id="tx">
-    <transacted ref="PROPAGATION_REQUIRED"/>
-</routeConfiguration>
-----
+Put the route configurations that all your applications should use in a JAR, and add it as a dependency. The routes and the
+configurations do not have to use the same language: YAML routes can use a configuration that is written in Java.
 
-And in YAML:
+With classic Spring XML, they can also be in a `<routeConfigurationContext>`, see
+xref:spring-xml-extensions.adoc#_route_configurations[Spring XML].
 
-[source,yaml]
-----
-- routeConfiguration:
-    id: tx
-    transacted:
-      ref: PROPAGATION_REQUIRED
-----
+[[_route_precondition]]
+[summary="precondition turns a route configuration on or off with a property, evaluated once at startup; Java, XML and YAML",summary-hash=a8ff2c93]
+== Turn On with a Property
 
-[summary="XML routeConfiguration with an onException, and a route that selects it with routeConfigurationId",summary-hash=6e54141a]
-== Route Configuration in XML
-
-When using XML DSL, then you can code your route configurations in XML files as shown below:
-
-[source,xml]
-----
-<routeConfiguration id="xmlError">
-    <onException>
-        <exception>java.lang.Exception</exception>
-        <handled><constant>true</constant></handled>
-        <log message="XML WARN: ${exception.message}"/>
-    </onException>
-</routeConfiguration>
-----
-
-And in the XML routes you can assign which configurations to use:
-
-[source,xml]
-----
-<route routeConfigurationId="xmlError">
-    <from uri="timer:xml?period=5s"/>
-    <log message="I am XML"/>
-    <throwException exceptionType="java.lang.Exception" message="Some kind of XML error"/>
-</route>
-----
-
-In this example, the route is assigned the `_xmlError_` route configuration by the exact ID.
-
-
-[summary="YAML routeConfiguration with an onException, and a timer route that selects it with routeConfigurationId",summary-hash=3f6fc7d4]
-== Route Configuration in YAML
-
-When using YAML DSL, then you can code your route configurations in YAML files as shown below:
-
-[source,yaml]
-----
-- routeConfiguration:
-    id: "yamlError"
-    onException:
-    - onException:
-        handled:
-          constant:
-            expression: "true"
-        exception:
-          - "java.lang.Exception"
-        steps:
-          - log:
-              message: "YAML WARN ${exception.message}"
-----
-
-And in the YAML routes you can assign which configurations to use:
-
-[source,yaml]
-----
-- route:
-    # refer to the route configuration by the id to use for this route
-    routeConfigurationId: "yamlError"
-    from:
-      uri: timer:yaml
-      parameters:
-        period: 3s
-        includeMetadata: true
-      steps:
-        - setBody:
-            expression:
-              simple:
-                expression: "Timer fired ${exchangeProperty.CamelTimerCounter} times"
-        - to:
-            uri: "log:yaml"
-            parameters:
-              showBodyType: false
-              showExchangePattern: false
-        - throwException:
-            exceptionType: "java.lang.IllegalArgumentException"
-            message: "Error from yaml"
-----
-
-In this example, the route is assigned the `_yamlError_` route configuration by the exact ID.
-
-[summary="Routes and route configurations can use different DSLs, such as configurations in Java and routes in YAML",summary-hash=7dca7df4]
-== Mixing DSLs
-
-Routes and route configuration are not required to use the same language. For example, you can code
-route configurations in Java, and then use YAML DSL for the routes, and they would work together.
-
-[summary="With camel-spring-xml, route configurations go in routeConfigurationContext snippets in separate XML files",summary-hash=88e95834]
-== Route Configuration in classic Spring XML
-
-With `camel-spring-xml`, route configurations can be in `<routeConfigurationContext>` snippets in separate XML files,
-see xref:spring-xml-extensions.adoc#_route_configurations[Spring XML].
-
-[summary="Package common route configurations in JARs added as dependencies to share a common practice across applications",summary-hash=0f748b4b]
-== Packaging route configurations in reusable JARs
-
-You can package common route configurations into JARs which you can then use together with
-your Camel applications, by adding the JARs as dependencies to the classpath (such as in Maven pom.xml file).
-
-This allows, for example, to use a _common practice_ among your Camel applications.
-
-[summary="startup-summary-level=verbose logs the route configurations of each route; setStartupSummaryLevel in Java or camel.main property",summary-hash=ec5bbf4d]
-== Logging Summary
-
-If you set `startup-summary-level=verbose` then Camel will log for each route which route configurations they have been assigned.
-
-This option can be configured via Java API and also in `application.properties` for Camel on Spring Boot, Quarkus, and Camel standalone via `camel-main`
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-camelContext.setStartupSummaryLevel(StartupSummaryLevel.Verbose);
-----
-
-Application Properties::
-+
-For example with Spring Boot, Quarkus or Camel Standalone
-+
-[source,properties]
-----
-camel.main.startup-summary-level = verbose
-----
-====
-
-[summary="precondition with a property placeholder includes a route configuration only when it is true at startup; Java, XML, YAML",summary-hash=ed35aecc]
-== Route Precondition
-
-The route configurations can be included or not according to the result of a test expressed in simple language that is evaluated only once during the initialization phase.
-
-In the next example, the route configuration is only included if the parameter `activate` has been set to `true`.
+With a precondition, a configuration is only used when a property is `true`, for example only in production. Camel evaluates it
+once, when it starts:
 
 [tabs]
 ====
@@ -497,11 +339,29 @@ YAML::
 ----
 ====
 
-[summary="Links to the standalone and Spring Boot Routes Configuration examples",summary-hash=95f7aca2]
-== More Information
+[[_logging_summary]]
+[summary="camel.main.startup-summary-level = verbose logs which route configurations each route got",summary-hash=263c9a81]
+== Check Which Ones Are Used
 
-See these examples:
+Camel logs which configurations each route got, when you set in `application.properties`:
 
-- https://github.com/apache/camel-examples/tree/main/routes-configuration[Standalone Routes Configuration Example]
-- https://github.com/apache/camel-spring-boot-examples/tree/main/routes-configuration[Spring Boot Routes Configuration Example]
+[source,properties]
+----
+camel.main.startup-summary-level = verbose
+----
 
+The log then has a list like this one. A route that is not in the list gets no route configuration at all:
+
+[source,text]
+----
+Routes configuration:
+    cheese (<default>)
+    beer (retryError)
+----
+
+[[_more_information]]
+[summary="Links to the complete examples for Camel Main and Spring Boot",summary-hash=ab3509a5]
+== See Also
+
+* https://github.com/apache/camel-examples/tree/main/routes-configuration[Complete example with Camel Main]
+* https://github.com/apache/camel-spring-boot-examples/tree/main/routes-configuration[Complete example with Spring Boot]
