@@ -601,13 +601,14 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
             }
         }
 
-        private static boolean isFailedOrBridged(Exchange exchange) {
+        private boolean isFailedOrBridged(Exchange exchange) {
             // only new failure if the exchange has exception
             // and it has not been handled by the failure processor before
             // or not exhausted
+            // (the error handler of a route, for a failure before the first step, has no output: it is always new then)
             final boolean failure = exchange.getException() != null
-                    && !exchange.getExchangeExtension().isRedeliveryExhausted()
-                    && !ExchangeHelper.isFailureHandled(exchange);
+                    && (output == null || !exchange.getExchangeExtension().isRedeliveryExhausted()
+                            && !ExchangeHelper.isFailureHandled(exchange));
             // error handled bridged
             final boolean bridge = ExchangeHelper.isErrorHandlerBridge(exchange);
 
@@ -1420,7 +1421,9 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
             boolean exhausted = false;
             if (redeliverAllowed) {
                 // we can redeliver but check if we are exhausted first (optimized to only check when needed)
-                exhausted = exchange.getExchangeExtension().isRedeliveryExhausted() || exchange.isRollbackOnly();
+                // (the error handler of a route, for a failure before the first step, has no output to redeliver to)
+                exhausted = output == null || exchange.getExchangeExtension().isRedeliveryExhausted()
+                        || exchange.isRollbackOnly();
                 if (!exhausted && redeliveryCounter > 0) {
                     // its a potential redelivery so determine if we should redeliver or not
                     try {
@@ -2600,7 +2603,8 @@ public abstract class RedeliveryErrorHandler extends ErrorHandlerSupport
 
         boolean pooled = camelContext.getCamelContextExtension().getExchangeFactory().isPooled();
         if (pooled) {
-            String id = output instanceof IdAware ? ((IdAware) output).getId() : output.toString();
+            // the error handler of a route, for an exchange that failed before the first step, has no output
+            String id = output instanceof IdAware idAware ? idAware.getId() : String.valueOf(output);
             taskFactory = new PooledTaskFactory(id) {
                 @Override
                 public PooledExchangeTask create(Exchange exchange, AsyncCallback callback) {

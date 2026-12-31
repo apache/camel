@@ -251,6 +251,8 @@ public class RouteReifier extends ProcessorReifier<RouteDefinition> {
         Processor errorHandler = ((ModelCamelContext) camelContext).getModelReifierFactory().createErrorHandler(route,
                 builder, null);
         prepareErrorHandlerAware(route, errorHandler);
+        // and for an exchange that failed before the first step
+        target.setErrorHandler(errorHandler);
 
         if (definition.getRouteTemplateContext() != null) {
             // make route stop beans from the local repository (route templates / kamelets)

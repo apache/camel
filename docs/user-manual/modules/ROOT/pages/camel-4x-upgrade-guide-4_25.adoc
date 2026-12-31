@@ -204,6 +204,25 @@ route input: the `Failed delivery ... at` log, and the `CamelFailureNodeId` and 
 properties, name the route id and the line of its `from`. Before, they named the first step of the route, which did
 not run.
 
+=== camel-core - a failure before the first step does not run any step
+
+[.upgrade-impact-behavior]#Behavior change#
+
+An exchange can fail before the first step of a route, such as when the validator of the `inputType` rejects the
+message, when the rest-dsl binding cannot read the request, or when a consumer with `bridgeErrorHandler` reports an
+error. The error handler of the route, with its `onException`, now handles this error, and no step runs. Before, this
+depended on the first step:
+
+* With redeliveries (`maximumRedeliveries`), the first step was redelivered, and the route went on with the message that
+  was rejected. Such an error is no longer redelivered.
+* When the first step was `doTry`, its steps ran, and its `doCatch` could catch the error. A dead letter channel did not
+  get it. Use `onException` for these errors.
+* With `noErrorHandler`, the first step ran, and then the route stopped.
+
+With `onException` and `continued(true)`, the route now runs all its steps. Before, it left out the first one.
+
+The `onCompletion` of the route now runs for such an error too. Before, it only ran with `noErrorHandler`.
+
 === camel-core - a route dump has the rest configuration, and the error handler of all the routes
 
 [.upgrade-impact-behavior]#Behavior change#
