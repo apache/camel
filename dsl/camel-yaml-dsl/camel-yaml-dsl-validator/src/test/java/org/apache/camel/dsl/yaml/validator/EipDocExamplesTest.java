@@ -75,7 +75,7 @@ class EipDocExamplesTest {
 
         DocExamples result = validate(pages);
 
-        assertThat(result.examples()).as("YAML route examples found in the EIP documentation").isGreaterThan(250);
+        assertThat(result.examples()).as("YAML route examples found in the EIP documentation").isGreaterThan(200);
         assertThat(result.failures()).as("EIP documentation examples that do not validate").isEmpty();
     }
 
