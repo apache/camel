@@ -272,10 +272,10 @@ The rest of the runtime, such as the HTTP server, the health endpoints and the c
 Spring Boot and Quarkus, and follows their own profiles. The rows of the table about the Camel Main HTTP servers and
 the Camel CLI connector do not apply there.
 
-[summary="Links to Camel Main options, Security Policy Enforcement, Startup Diagnostics, Backlog Tracer and Error Registry",summary-hash=bb40c975]
+[summary="Links to Camel Main options, Security Policy Enforcement, Startup Diagnostics, Backlog Tracer and Error Registry",summary-hash=dc8b17e1]
 == See also
 
 * xref:components:others:main.adoc[Camel Main] lists all the `camel.main.*` options and their defaults.
 * xref:security-policy.adoc[Security Policy Enforcement]
 * xref:startup-diagnostics.adoc[Startup Diagnostics] for the startup recorder that the `dev` profile turns on.
-* xref:backlog-tracer.adoc[Backlog Tracer] and xref:error-registry.adoc[Error Registry]
+* xref:tracer.adoc#_keep_messages_for_a_tool[Backlog Tracer] and xref:error-registry.adoc[Error Registry]
