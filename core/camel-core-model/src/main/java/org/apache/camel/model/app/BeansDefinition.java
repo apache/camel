@@ -87,6 +87,8 @@ import org.apache.camel.model.dataformat.ZipDeflaterDataFormat;
 import org.apache.camel.model.dataformat.ZipFileDataFormat;
 import org.apache.camel.model.rest.RestConfigurationDefinition;
 import org.apache.camel.model.rest.RestDefinition;
+import org.apache.camel.model.transformer.TransformersDefinition;
+import org.apache.camel.model.validator.ValidatorsDefinition;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.DslProperty;
 
@@ -104,6 +106,8 @@ import org.apache.camel.spi.annotations.DslProperty;
         "beans",
         "sslContextParameters",
         "dataFormats",
+        "transformers",
+        "validators",
         "restConfigurations",
         "rests",
         "routeConfigurations",
@@ -194,6 +198,12 @@ public class BeansDefinition {
     @Description("Camel data formats")
     @Metadata(description = "Camel data formats.")
     private List<DataFormatDefinition> dataFormats;
+    @XmlElement(name = "transformers")
+    @Metadata(description = "Camel data type transformers.")
+    private TransformersDefinition transformers;
+    @XmlElement(name = "validators")
+    @Metadata(description = "Camel data type validators.")
+    private ValidatorsDefinition validators;
     @XmlElement(name = "restConfiguration")
     @Metadata(description = "Camel Rest DSL configuration.")
     private List<RestConfigurationDefinition> restConfigurations = new ArrayList<>();
@@ -291,6 +301,22 @@ public class BeansDefinition {
 
     public void setDataFormats(List<DataFormatDefinition> dataFormats) {
         this.dataFormats = dataFormats;
+    }
+
+    public TransformersDefinition getTransformers() {
+        return transformers;
+    }
+
+    public void setTransformers(TransformersDefinition transformers) {
+        this.transformers = transformers;
+    }
+
+    public ValidatorsDefinition getValidators() {
+        return validators;
+    }
+
+    public void setValidators(ValidatorsDefinition validators) {
+        this.validators = validators;
     }
 
 }

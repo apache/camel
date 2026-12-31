@@ -435,6 +435,14 @@ ${indent}        }##
         }
         return Optional.empty();
     }
+    #elseif( $name == "TransformersDefinition" || $name == "ValidatorsDefinition" )
+        #set( $element = $clazz.xmlRootElement.name() )
+    public Optional<${name}> parse${name}() throws IOException, XmlPullParserException {
+        if (hasTag("${element}")) {
+            return Optional.of(doParse${name}());
+        }
+        return Optional.empty();
+    }
     #elseif( $name == "RoutesDefinition" || $name == "RouteTemplatesDefinition" || $name == "TemplatedRoutesDefinition"
             || $name == "RestsDefinition" || $name == "RouteConfigurationsDefinition" || $name == "DataFormatsDefinition" )
         #set( $element = $clazz.xmlRootElement.name() )

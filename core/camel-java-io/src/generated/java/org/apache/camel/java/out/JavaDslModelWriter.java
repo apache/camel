@@ -2947,6 +2947,8 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
                 }
             }
         }
+        doWriteChildElement(sb, "transformers", def.getTransformers(), this::doWriteTransformersDefinition);
+        doWriteChildElement(sb, "validators", def.getValidators(), this::doWriteValidatorsDefinition);
         doWriteChildList(sb, "restConfiguration", def.getRestConfigurations(), this::doWriteRestConfigurationDefinition);
         doWriteChildList(sb, "rest", def.getRests(), this::doWriteRestDefinition);
         doWriteChildList(sb, "routeConfiguration", def.getRouteConfigurations(), this::doWriteRouteConfigurationDefinition);

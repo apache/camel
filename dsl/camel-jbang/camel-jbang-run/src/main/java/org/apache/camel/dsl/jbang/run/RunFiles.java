@@ -66,6 +66,7 @@ public final class RunFiles {
             "rest", "rests",
             "routeConfiguration", "routeConfigurations",
             "dataFormat", "dataFormats",
+            "transformers", "validators",
             // blueprint is not supported, but loaded so the XML DSL reports how to migrate
             "beans", "blueprint", "camel"
     };

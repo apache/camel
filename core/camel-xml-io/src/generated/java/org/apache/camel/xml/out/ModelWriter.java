@@ -2208,6 +2208,8 @@ public class ModelWriter extends BaseWriter {
                 case "ZipFileDataFormat" -> doWriteZipFileDataFormat("zipFile", (ZipFileDataFormat) v);
             }
         });
+        doWriteElement("transformers", def.getTransformers(), this::doWriteTransformersDefinition);
+        doWriteElement("validators", def.getValidators(), this::doWriteValidatorsDefinition);
         doWriteList(null, "restConfiguration", def.getRestConfigurations(), this::doWriteRestConfigurationDefinition);
         doWriteList(null, "rest", def.getRests(), this::doWriteRestDefinition);
         doWriteList(null, "routeConfiguration", def.getRouteConfigurations(), this::doWriteRouteConfigurationDefinition);

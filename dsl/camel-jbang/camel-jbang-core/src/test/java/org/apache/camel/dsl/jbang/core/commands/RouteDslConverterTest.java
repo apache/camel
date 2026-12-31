@@ -320,6 +320,51 @@ class RouteDslConverterTest {
     }
 
     @Test
+    void transformersAndValidatorsAreNotCreated() {
+        // the classes do not exist: the converter has only the file, not the project
+        String yaml = """
+                - transformers:
+                    customTransformer:
+                      className: com.foo.OrderTransformer
+                      fromType: json
+                      toType: order
+                - validators:
+                    customValidator:
+                      className: com.foo.OrderValidator
+                      type: order
+                - route:
+                    inputType:
+                      urn: order
+                    from:
+                      uri: direct:a
+                      steps:
+                        - to:
+                            uri: direct:b
+                """;
+        for (String format : List.of("java", "xml")) {
+            RouteDslConverter.Result r = convert("a.camel.yaml", yaml, format);
+            assertThat(r.converted()).isTrue();
+            assertThat(r.notes()).anyMatch(
+                    n -> n.contains("Not carried over") && n.endsWith(": transformers, validators"));
+        }
+
+        RouteDslConverter.Result r = convert("a.camel.xml", """
+                <camel>
+                  <transformers>
+                    <customTransformer className="com.foo.OrderTransformer" fromType="json" toType="order"/>
+                  </transformers>
+                  <route>
+                    <inputType urn="order"/>
+                    <from uri="direct:a"/>
+                    <to uri="direct:b"/>
+                  </route>
+                </camel>
+                """, "yaml");
+        assertThat(r.converted()).isTrue();
+        assertThat(r.notes()).anyMatch(n -> n.contains("Not carried over") && n.endsWith(": transformers"));
+    }
+
+    @Test
     void whatIsNotKeptIsSaid() {
         String route = """
                 - route:
