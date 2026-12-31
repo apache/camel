@@ -1332,19 +1332,15 @@
   "routeConfiguration": [
     {
       "source": "route-configuration.adoc",
+      "yaml": "- routeConfiguration:\n    onException:\n      - onException:\n          exception:\n            - java.lang.Exception\n          handled:\n            constant:\n              expression: \"true\"\n          steps:\n            - log:\n                message: \"WARN: ${exception.message}\"\n\n- routeConfiguration:\n    id: retryError\n    onException:\n      - onException:\n          exception:\n            - java.lang.Exception\n          redeliveryPolicy:\n            maximumRedeliveries: 5\n"
+    },
+    {
+      "source": "route-configuration.adoc",
       "yaml": "- route:\n    id: cheese\n    from:\n      uri: file:cheese\n      steps:\n        - to:\n            uri: kafka:cheese\n\n- route:\n    id: beer\n    routeConfigurationId: retryError\n    from:\n      uri: file:beer\n      steps:\n        - to:\n            uri: jms:beer\n"
     },
     {
       "source": "route-configuration.adoc",
       "yaml": "- routeConfiguration:\n    id: tx\n    transacted:\n      ref: PROPAGATION_REQUIRED\n"
-    },
-    {
-      "source": "route-configuration.adoc",
-      "yaml": "- routeConfiguration:\n    id: \"yamlError\"\n    onException:\n    - onException:\n        handled:\n          constant:\n            expression: \"true\"\n        exception:\n          - \"java.lang.Exception\"\n        steps:\n          - log:\n              message: \"YAML WARN ${exception.message}\"\n"
-    },
-    {
-      "source": "route-configuration.adoc",
-      "yaml": "- route:\n    # refer to the route configuration by the id to use for this route\n    routeConfigurationId: \"yamlError\"\n    from:\n      uri: timer:yaml\n      parameters:\n        period: 3s\n        includeMetadata: true\n      steps:\n        - setBody:\n            expression:\n              simple:\n                expression: \"Timer fired ${exchangeProperty.CamelTimerCounter} times\"\n        - to:\n            uri: \"log:yaml\"\n            parameters:\n              showBodyType: false\n              showExchangePattern: false\n        - throwException:\n            exceptionType: \"java.lang.IllegalArgumentException\"\n            message: \"Error from yaml\"\n"
     },
     {
       "source": "route-configuration.adoc",
