@@ -347,11 +347,13 @@ public class PollEnrichDefinition extends ExpressionNode
      * <p>
      * Also keeps a {@link SimpleExpression} with the raw URI so the model stays complete for route dumps and tooling,
      * while the builder is resolved at reification time once the {@link org.apache.camel.CamelContext} is available.
+     * <p>
+     * A null builder leaves the definition without a builder and without an expression.
      *
      * @since 4.25
      */
     public void setEndpointConsumerBuilder(EndpointConsumerBuilder endpointConsumerBuilder) {
-        setExpression(new SimpleExpression(endpointConsumerBuilder.getRawUri()));
+        setExpression(endpointConsumerBuilder != null ? new SimpleExpression(endpointConsumerBuilder.getRawUri()) : null);
         this.endpointConsumerBuilder = endpointConsumerBuilder;
     }
 

@@ -24,6 +24,7 @@ import org.apache.camel.AggregationStrategy;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Expression;
+import org.apache.camel.FailedToCreateRouteException;
 import org.apache.camel.NoSuchEndpointException;
 import org.apache.camel.builder.AdviceWith;
 import org.apache.camel.builder.EndpointConsumerBuilder;
@@ -42,6 +43,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Timeout(value = 15, unit = TimeUnit.SECONDS)
@@ -281,5 +283,39 @@ public class PollEnrichEndpointConsumerBuilderTest {
         assertSame(builder, def.getEndpointConsumerBuilder());
         assertNotNull(def.getExpression());
         assertEquals("seda:foo", def.getExpression().getExpression());
+    }
+
+    @Test
+    void testNullBuilderLeavesNoBuilderAndNoExpression() {
+        EndpointConsumerBuilder builder = stubBuilder("seda:foo");
+        PollEnrichDefinition def = new PollEnrichDefinition();
+        def.setEndpointConsumerBuilder(builder);
+        assertSame(builder, def.getEndpointConsumerBuilder());
+        assertEquals("seda:foo", def.getExpression().getExpression());
+
+        def.setEndpointConsumerBuilder(null);
+        assertNull(def.getEndpointConsumerBuilder());
+        assertNull(def.getExpression());
+
+        // a null builder also removes an expression that does not come from a builder
+        def.setExpression(new ConstantExpression("seda:bar"));
+        def.setEndpointConsumerBuilder(null);
+        assertNull(def.getExpression());
+    }
+
+    @Test
+    void testNullBuilderFailsWhenRouteIsCreated() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:start").pollEnrich((EndpointConsumerBuilder) null).to("mock:result");
+                }
+            });
+
+            FailedToCreateRouteException e = assertThrows(FailedToCreateRouteException.class, context::start);
+            assertTrue(e.getCause().getMessage().startsWith("No expression"),
+                    "the route should fail because it has no expression: " + e.getCause());
+        }
     }
 }
