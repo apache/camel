@@ -323,14 +323,14 @@ class CatalogDocsTest {
     @Test
     void docPageReturnsASectionOfAnEipPage() throws Exception {
         // the EIP answer left docPage out without a word, so a model asked for one section after another (qwen4 night)
-        JsonObject section = catalogDoc(Map.of("name", "split", "kind", "eip", "docPage", "Splitting with a delimiter"));
-        assertEquals("Splitting with a delimiter", section.getString("section"));
+        JsonObject section = catalogDoc(Map.of("name", "split", "kind", "eip", "docPage", "Splitting With a Delimiter"));
+        assertEquals("Splitting With a Delimiter", section.getString("section"));
         assertTrue(section.getString("doc").contains("delimiter"), section.toJson());
         assertNull(section.get("options"), "the section is the answer");
 
         JsonObject missing = catalogDoc(Map.of("name", "split", "kind", "eip", "docPage", "Split producer binding"));
         assertTrue(missing.getString("error").contains("No section 'split producer binding'"), missing.toJson());
-        assertTrue(missing.getCollection("sections").contains("Splitting with a delimiter"), missing.toJson());
+        assertTrue(missing.getCollection("sections").contains("Splitting With a Delimiter"), missing.toJson());
         assertNotNull(missing.get("sampleHint"));
     }
 
@@ -727,10 +727,11 @@ class CatalogDocsTest {
     /** CAMEL-26877: the page of an EIP lists its exchange properties, not the include line that renders them. */
     @Test
     void theEipPageHasItsExchangeProperties() throws Exception {
-        String split = catalogDoc(Map.of("name", "split", "kind", "eip", "includeDoc", true)).getString("doc");
-        assertFalse(split.contains("eip-exchangeProperties"), "the include line is replaced");
-        assertTrue(split.contains("== Exchange properties"), "the section is kept");
-        assertTrue(split.contains("\n* CamelSplitSize (int): The total number of Exchanges that was split."),
+        String loop = catalogDoc(Map.of("name", "loop", "kind", "eip", "includeDoc", true)).getString("doc");
+        assertFalse(loop.contains("eip-exchangeProperties"), "the include line is replaced");
+        assertTrue(loop.contains("== Exchange properties"), "the section is kept");
+        assertTrue(loop.contains(
+                "\n* CamelLoopSize (int): Total number of loops. This is not available if running the loop in while loop mode."),
                 "listed in the section");
         String choice = catalogDoc(Map.of("name", "choice", "kind", "eip", "includeDoc", true)).getString("doc");
         assertFalse(choice.contains("xchange properties"), "no section for an EIP that has none");
