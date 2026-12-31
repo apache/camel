@@ -32,6 +32,7 @@ import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.tooling.model.BodyTypeModel;
+import org.apache.camel.tooling.model.DocSectionParser;
 import org.apache.camel.tooling.model.EipModel;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -395,6 +396,30 @@ class CatalogDocsTest {
     }
 
     @Test
+    void aSectionIsFoundByItsEarlierTitles() {
+        // the heading keeps the ids of the titles a section had, and a model asks for the title it knows
+        List<DocSectionParser.Section> sections = DocSectionParser.parse("""
+                == Example
+
+                Text with [[_not_a_heading]] an id.
+
+                == [[_binding_to_pojo_classes]][[_binding]]Java Objects
+
+                More text.
+
+                == Binding to POJO classes with a tool
+
+                The last text.
+                """);
+        assertEquals("Java Objects", CatalogDocs.findSection(sections, "Binding to POJO classes").title());
+        assertEquals("Java Objects", CatalogDocs.findSection(sections, "_binding_to_pojo_classes").title());
+        assertEquals("Java Objects", CatalogDocs.findSection(sections, "binding").title());
+        assertEquals("Java Objects", CatalogDocs.findSection(sections, "Java objects").title());
+        assertEquals("Binding to POJO classes with a tool", CatalogDocs.findSection(sections, "with a tool").title());
+        assertNull(CatalogDocs.findSection(sections, "Not a heading"));
+    }
+
+    @Test
     void docPageOfTheRestEipIsASectionOfTheRestDslPages() throws Exception {
         // the rest EIP has no EIP page: a model asked for its Rest DSL section 12 times in a row (q4f benchmark)
         JsonObject section = catalogDoc(Map.of("name", "rest", "kind", "eip", "docPage", "Rest DSL"));
@@ -411,9 +436,9 @@ class CatalogDocsTest {
         assertFalse(binding.getString("doc").contains("apiContextPath"),
                 "the restConfiguration options are on their own page");
         // the other sections of the binding page, to ask for next; not those of the other Rest DSL pages
-        assertTrue(binding.getCollection("pageSections").contains("The POJO type of a REST verb"), binding.toJson());
-        assertTrue(binding.getCollection("pageSections").contains("Enabling binding"), binding.toJson());
-        assertFalse(binding.getCollection("pageSections").contains("Binding to POJOs using data formats"));
+        assertTrue(binding.getCollection("pageSections").contains("The Body in the Route"), binding.toJson());
+        assertTrue(binding.getCollection("pageSections").contains("JSON or XML"), binding.toJson());
+        assertFalse(binding.getCollection("pageSections").contains("Example"), "not the section of the answer");
         assertFalse(binding.getCollection("pageSections").contains("Rest DSL configuration options"));
 
         JsonObject pojoType = catalogDoc(Map.of("name", "rest-dsl", "docPage", "The POJO type of a REST verb"));

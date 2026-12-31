@@ -127,7 +127,7 @@ $ curl -H 'Content-Type: application/json' \
 
 NOTE: With `auto`, a request with XML is also accepted by a verb that says `consumes("application/json")`. Use the mode `json`, or turn on xref:rest-dsl-validation.adoc#_client_request_and_response_validation[validation], when you only want JSON.
 
-[summary="type gives an object of the class, an array type gives a List, without type JSON becomes a Map or List",summary-hash=5638277e]
+[summary="type gives an object of the class, an array type gives a List, without type JSON becomes a Map or List",summary-hash=85e2516b]
 == [[_the_pojo_type_of_a_rest_verb]]The Body in the Route
 
 [cols="2,3",options="header"]
@@ -147,6 +147,7 @@ NOTE: With `auto`, a request with XML is also accepted by a verb that says `cons
 | A `List`
 |===
 
+* The class can be a Java record, such as `record Order(int id, String product)`, or a class with getters and setters. The route reads a field of both by its name, such as `${body.product}`.
 * A field that is missing in the JSON is `0`, `false` or `null` in the object, with no error.
 * A field that the class does not have is an error, and so is a wrong type: the client gets the status `400`. See <<_enabling_or_disabling_jackson_json_features,Options of Jackson>> to accept unknown fields.
 * `type` and `outType` are also in the xref:rest-dsl.adoc#_documenting_the_responses[OpenAPI document].
