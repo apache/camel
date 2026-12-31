@@ -1202,31 +1202,19 @@
   "route": [
     {
       "source": "routes.adoc",
-      "yaml": "- route:\n    from:\n      uri: ftp:myserver\/folder\n      steps:\n        - to:\n            uri: activemq:queue:cheese\n"
+      "yaml": "- route:\n    id: orders\n    from:\n      uri: file:inbox\n      steps:\n        - filter:\n            expression:\n              jq:\n                expression: .test != true\n            steps:\n              - to:\n                  uri: jms:queue:orders\n        - log:\n            message: \"Done with ${file:name}\"\n"
     },
     {
       "source": "routes.adoc",
-      "yaml": "- route:\n    id: myRoute\n    from:\n      uri: ftp:myserver\/folder\n      steps:\n        - to:\n            uri: activemq:queue:cheese\n"
+      "yaml": "- route:\n    id: orders\n    description: Sends the orders of the shop to the warehouse\n    note: The folder is a network drive. Ask IT when it is away.\n    from:\n      uri: file:inbox\n      steps:\n        - to:\n            uri: jms:queue:orders\n"
     },
     {
       "source": "routes.adoc",
-      "yaml": "- route:\n    description: \"Routes files from the FTP server to internal messaging system\"\n    from:\n      uri: ftp:myserver\/folder\n      steps:\n        - to:\n            uri: activemq:queue:cheese\n"
+      "yaml": "- route:\n    id: partner\n    precondition: \"{{partner.enabled}}\"\n    from:\n      uri: jms:queue:orders\n      steps:\n        - to:\n            uri: bean:audit\n            disabled: \"{{audit.off}}\"\n        - to:\n            uri: http:partner.example.com\/orders\n"
     },
     {
       "source": "routes.adoc",
-      "yaml": "- route:\n    description: \"Routes files from the FTP server to internal messaging system\"\n    note: \"The FTP server can be offline from time to time, and if so then just restart Camel\"\n    from:\n      uri: ftp:myserver\/folder\n      steps:\n        - to:\n            uri: activemq:queue:cheese\n"
-    },
-    {
-      "source": "routes.adoc",
-      "yaml": "- route:\n    precondition: \"'{{format}}' == 'xml'\"\n    from:\n      uri: \"direct:in\"\n      steps:\n        - unmarshal:\n            jaxb:\n              contextPath: com.foo.model\n        - to:\n            uri: direct:out\n"
-    },
-    {
-      "source": "routes.adoc",
-      "yaml": "- route:\n    from:\n      uri: jms:orders\n      steps:\n        - to:\n            uri: sql:insert into audit (body) values (:#${body})\n            note: The audit team needs this\n        - to:\n            uri: http:partner.example.com\/orders\n            disabled: \"{{partner.off}}\"\n        - to:\n            uri: jms:done\n"
-    },
-    {
-      "source": "routes.adoc",
-      "yaml": "- route:\n    id: import\n    autoStartup: false\n    from:\n      uri: file:inbox\n      steps:\n        - to:\n            uri: log:import\n"
+      "yaml": "- route:\n    id: import\n    autoStartup: false\n    from:\n      uri: file:archive\n      steps:\n        - to:\n            uri: bean:importOrder\n"
     }
   ],
   "routeConfiguration": [
