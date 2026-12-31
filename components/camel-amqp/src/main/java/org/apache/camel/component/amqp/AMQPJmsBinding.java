@@ -18,13 +18,17 @@ package org.apache.camel.component.amqp;
 
 import java.util.Map;
 
+import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.component.jms.JmsBinding;
 import org.apache.camel.component.jms.JmsEndpoint;
+import org.apache.camel.support.ExchangeHelper;
 import org.apache.qpid.jms.message.JmsMessage;
+import org.apache.qpid.jms.provider.amqp.message.AmqpJmsBytesMessageFacade;
 import org.apache.qpid.jms.provider.amqp.message.AmqpJmsMessageFacade;
+import org.apache.qpid.proton.amqp.Symbol;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,12 +52,17 @@ public class AMQPJmsBinding extends JmsBinding {
     @Override
     public Map<String, Object> extractHeadersFromJms(Message jmsMessage, Exchange exchange) {
         Map<String, Object> headers = super.extractHeadersFromJms(jmsMessage, exchange);
-        if (!includeAmqpAnnotations) {
+        AmqpJmsMessageFacade facade = getMessageFacade(jmsMessage);
+        if (facade == null) {
             return headers;
         }
 
-        AmqpJmsMessageFacade facade = getMessageFacade(jmsMessage);
-        if (facade == null) {
+        Symbol contentType = facade.getContentType();
+        if (contentType != null) {
+            headers.put(AMQPConstants.CONTENT_TYPE, contentType.toString());
+        }
+
+        if (!includeAmqpAnnotations) {
             return headers;
         }
 
@@ -68,6 +77,28 @@ public class AMQPJmsBinding extends JmsBinding {
         // https://issues.apache.org/jira/browse/QPIDJMS-153
 
         return headers;
+    }
+
+    @Override
+    public void appendJmsProperty(Message jmsMessage, Exchange exchange, String headerName, Object headerValue)
+            throws JMSException {
+        if (AMQPConstants.CONTENT_TYPE.equals(headerName)) {
+            AmqpJmsMessageFacade facade = getMessageFacade(jmsMessage);
+            if (facade != null && headerValue != null) {
+                String contentType = ExchangeHelper.convertToType(exchange, String.class, headerValue);
+                if (contentType != null && !contentType.isBlank()) {
+                    if (facade instanceof AmqpJmsBytesMessageFacade) {
+                        facade.setContentType(Symbol.valueOf(contentType));
+                    } else {
+                        LOG.debug("Ignoring {} header '{}' for message facade type {} "
+                                  + "(AMQP content-type is only set on data sections / BytesMessage)",
+                                AMQPConstants.CONTENT_TYPE, contentType, facade.getClass().getSimpleName());
+                    }
+                }
+            }
+            return;
+        }
+        super.appendJmsProperty(jmsMessage, exchange, headerName, headerValue);
     }
 
     private AmqpJmsMessageFacade getMessageFacade(Message message) {

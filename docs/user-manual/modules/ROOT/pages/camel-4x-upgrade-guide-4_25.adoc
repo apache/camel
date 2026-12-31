@@ -1844,6 +1844,18 @@ A route that tests the `code` key of the body for an error needs `onException`, 
 handler that redelivers now sends such a request again. A test that mocks the client must return a body with the `Code`
 `OK` for a send that succeeds.
 
+=== camel-amqp - CamelAmqpContentType header maps AMQP content-type
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `camel-amqp` consumer now sets the `CamelAmqpContentType` header from the AMQP `content-type` property of each
+received message (regardless of `includeAmqpAnnotations`), and the producer sets the AMQP `content-type` property of
+the sent message from `CamelAmqpContentType` when sending a `BytesMessage` (an AMQP `data` section, such as a `byte[]`
+body or with `jmsMessageType=Bytes`). Previously, `CamelAmqpContentType` was dropped by the default `Camel*`/`camel*`
+out filter of `JmsHeaderFilterStrategy` and was never sent. A bridging route (`from("amqp:...") ... .to("amqp:...")`)
+now forwards the received `content-type` when sending a `BytesMessage`, even if the route changed the body. To opt out,
+remove the header with `removeHeader("CamelAmqpContentType")` before the producer.
+
 === camel-amqp - includeAmqpAnnotations with a plain JmsConfiguration
 
 [.upgrade-impact-breaking]#Breaking#
