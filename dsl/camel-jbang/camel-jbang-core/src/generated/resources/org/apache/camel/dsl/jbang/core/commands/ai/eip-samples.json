@@ -1080,7 +1080,7 @@
     },
     {
       "source": "rest-dsl-openapi.adoc",
-      "yaml": "- rest:\n    openApi:\n      specification: petstore-v3.json\n"
+      "yaml": "- rest:\n    openApi:\n      specification: orders-api.yaml\n- route:\n    from:\n      uri: direct:newOrder\n      steps:\n        - log:\n            message: \"New order: ${body}\"\n        - setBody:\n            expression:\n              constant:\n                expression: '{\"status\": \"ok\"}'\n"
     },
     {
       "source": "rest-dsl.adoc",
@@ -1088,7 +1088,7 @@
     },
     {
       "source": "rest-dsl-openapi.adoc",
-      "yaml": "- rest:\n    openApi:\n      specification: petstore-v3.json\n- route:\n    from:\n      uri: direct:getUserByName\n      steps:\n        - log:\n            message: \"do something here\"\n"
+      "yaml": "- rest:\n    openApi:\n      specification: orders-api.yaml\n      missingOperation: ignore\n"
     },
     {
       "source": "rest-dsl.adoc",
@@ -1096,7 +1096,7 @@
     },
     {
       "source": "rest-dsl-openapi.adoc",
-      "yaml": "- rest:\n    openApi:\n      specification: petstore-v3.json\n      missingOperation: ignore\n"
+      "yaml": "- rest:\n    openApi:\n      specification: orders-api.yaml\n      unmatchedRequestHandling: camel\n"
     },
     {
       "source": "rest-dsl.adoc",
@@ -1104,31 +1104,19 @@
     },
     {
       "source": "rest-dsl-openapi.adoc",
-      "yaml": "- rest:\n    openApi:\n      specification: petstore-v3.json\n      missingOperation: ignore\n      unmatchedRequestHandling: camel\n"
+      "yaml": "- rest:\n    openApi:\n      specification: orders-api.yaml\n      externalReferences: none\n"
     },
     {
       "source": "rest-dsl.adoc",
       "yaml": "- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetail\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
     },
     {
-      "source": "rest-dsl-openapi.adoc",
-      "yaml": "- rest:\n    openApi:\n      specification: petstore-v3.json\n      missingOperation: mock\n"
-    },
-    {
       "source": "rest-dsl.adoc",
       "yaml": "- rest:\n    path: \"items\/\"\n    get:\n      - path: \"{id}\/{filename}\"\n        to:\n          uri: \"direct:item\"\n"
     },
     {
-      "source": "rest-dsl-openapi.adoc",
-      "yaml": "- rest:\n    openApi:\n      missingOperation: mock\n      specification: petstore-v3.json\n"
-    },
-    {
       "source": "rest-dsl.adoc",
       "yaml": "- restConfiguration:\n    inlineRoutes: true\n- rest:\n    get:\n      - path: \"\/customers\/{id}\"\n        to:\n          uri: \"direct:customerDetail\"\n      - path: \"\/customers\/{id}\/orders\"\n        to:\n          uri: \"direct:customerOrders\"\n    post:\n      - path: \"\/customers\/neworder\"\n        to:\n          uri: \"direct:customerNewOrder\"\n"
-    },
-    {
-      "source": "rest-dsl-openapi.adoc",
-      "yaml": "- rest:\n    openApi:\n      specification: petstore-v3.json\n      externalReferences: none\n"
     },
     {
       "source": "rest-dsl.adoc",
