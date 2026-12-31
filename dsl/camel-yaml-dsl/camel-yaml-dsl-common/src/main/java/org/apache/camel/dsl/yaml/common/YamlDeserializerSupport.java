@@ -189,11 +189,17 @@ public class YamlDeserializerSupport {
 
             switch (val.getNodeType()) {
                 case SCALAR:
-                    answer.put(StringHelper.dashToCamelCase(key), asText(val));
+                    answer.put(StringHelper.dashToCamelCase(key, true), asText(val));
                     break;
                 case MAPPING:
-                    answer.put(StringHelper.dashToCamelCase(key), asMap(val));
+                    answer.put(StringHelper.dashToCamelCase(key, true), asMap(val));
                     break;
+                case SEQUENCE:
+                    throw new UnsupportedNodeTypeException(
+                            val,
+                            "Unsupported type: SEQUENCE for property '" + key + "'. "
+                                 + "Use indexed keys such as '" + key + "[0]: value' or map keys such as '" + key
+                                 + "[key]: value'");
                 default:
                     throw new UnsupportedNodeTypeException(val);
             }
@@ -216,11 +222,17 @@ public class YamlDeserializerSupport {
 
             switch (val.getNodeType()) {
                 case SCALAR:
-                    answer.put(StringHelper.dashToCamelCase(key), asText(val));
+                    answer.put(StringHelper.dashToCamelCase(key, true), asText(val));
                     break;
                 case MAPPING:
-                    answer.put(StringHelper.dashToCamelCase(key), asMap(val));
+                    answer.put(StringHelper.dashToCamelCase(key, true), asMap(val));
                     break;
+                case SEQUENCE:
+                    throw new UnsupportedNodeTypeException(
+                            val,
+                            "Unsupported type: SEQUENCE for property '" + key + "'. "
+                                 + "Use indexed keys such as '" + key + "[0]: value' or map keys such as '" + key
+                                 + "[key]: value'");
                 default:
                     throw new UnsupportedNodeTypeException(val);
             }

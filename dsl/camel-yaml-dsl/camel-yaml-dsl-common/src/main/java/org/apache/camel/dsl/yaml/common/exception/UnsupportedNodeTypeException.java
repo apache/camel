@@ -24,7 +24,11 @@ import org.snakeyaml.engine.v2.nodes.Node;
 public class UnsupportedNodeTypeException extends MarkedYamlEngineException {
 
     public UnsupportedNodeTypeException(Node node) {
-        super(null, Optional.empty(), "Unsupported type: " + node.getNodeType(), node.getStartMark());
+        this(node, "Unsupported type: " + node.getNodeType());
+    }
+
+    public UnsupportedNodeTypeException(Node node, String message) {
+        super(null, Optional.empty(), message, node.getStartMark());
     }
 
 }
