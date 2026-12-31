@@ -71,12 +71,15 @@ public class ProcessorTransformer extends Transformer {
         LOG.debug("Sending to transform processor: {}", processor);
         // must create a copy in this way
         Exchange transformExchange = new DefaultExchange(exchange);
-        transformExchange.setIn(message);
+        transformExchange.setIn(message.copy());
         transformExchange.getExchangeExtension().setProperties(exchange.getProperties());
         if (exchange.hasVariables()) {
             transformExchange.getVariables().putAll(exchange.getVariables());
         }
         processor.process(transformExchange);
+        if (transformExchange.getException() != null) {
+            throw transformExchange.getException();
+        }
         Message answer = transformExchange.getMessage();
 
         if (to.isJavaType()) {
