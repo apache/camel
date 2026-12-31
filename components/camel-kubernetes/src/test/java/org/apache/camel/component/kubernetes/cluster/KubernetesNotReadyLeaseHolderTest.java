@@ -38,7 +38,6 @@ import org.junit.jupiter.params.provider.EnumSource;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A pod that holds the lease but is no longer ready gives up the leadership, and must not report itself as leader again
@@ -105,19 +104,18 @@ class KubernetesNotReadyLeaseHolderTest extends CamelTestSupport {
         recorders.get(other).waitForLeader(other::equals, 3L * LEASE_TIME_MILLIS, TimeUnit.MILLISECONDS);
         assertEquals(other, getHolder());
 
-        // wait for the old leader to have recorded its own step-down (a null event since notReadySince) before
-        // checking: on a loaded CI machine, the other pod can become the leader (allowing the waitForLeader above to
-        // return) while the old leader's controller has not yet polled and detected its own non-readiness
-        awaitLeadershipGivenUp(leader, notReadySince);
+        // wait for the old leader to see the new leader: on a loaded CI machine, the other pod can become the leader
+        // while the old leader has not yet polled and detected that it is not ready
+        recorders.get(leader).waitForLeader(other::equals, 3L * LEASE_TIME_MILLIS, TimeUnit.MILLISECONDS);
 
-        // once the old leader saw that it is not ready (no leader), it did not report itself as leader again
+        // once the old leader gave up the leadership, it did not report itself as leader again. It gives it up with a
+        // "no leader" event, but that event is skipped when the new leader is known before it was sent
         List<String> events = recorders.get(leader).getLeadershipInfo().stream()
                 .filter(info -> info.getChangeTimestamp() >= notReadySince)
                 .map(LeadershipInfo::getLeader)
+                .dropWhile(leader::equals)
                 .toList();
-        int stepDown = events.indexOf(null);
-        assertTrue(stepDown >= 0, "the pod did not give up the leadership: " + events);
-        assertFalse(events.subList(stepDown, events.size()).contains(leader),
+        assertFalse(events.contains(leader),
                 "the pod reported the leadership again while it was not ready: " + events);
         assertFalse(services.get(leader).isLeader(NS));
     }
