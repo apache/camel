@@ -120,6 +120,8 @@ public class DefaultReactiveExecutor extends ServiceSupport implements ReactiveE
         // The executor obtains each Worker from a ThreadLocal, so these fields are thread-confined.
         private Deque<Runnable> queue = new ArrayDeque<>();
         private Deque<Deque<Runnable>> back;
+        // how many queues in back hold work that was pending before the current task started
+        private int outerQueues;
         private boolean running;
 
         public Worker(int number, DefaultReactiveExecutor executor) {
@@ -197,7 +199,14 @@ public class DefaultReactiveExecutor extends ServiceSupport implements ReactiveE
             }
         }
 
+        private int backSize() {
+            return back != null ? back.size() : 0;
+        }
+
         private void doRun(Runnable polled) {
+            final int previous = outerQueues;
+            // the first scheduleMain of the task puts the rest of the queue aside
+            outerQueues = queue.isEmpty() ? backSize() : backSize() + 1;
             try {
                 decrementPendingTasks();
                 if (LOG.isTraceEnabled()) {
@@ -207,6 +216,8 @@ public class DefaultReactiveExecutor extends ServiceSupport implements ReactiveE
             } catch (Exception t) {
                 LOG.warn("Error executing reactive work due to {}. This exception is ignored.",
                         t.getMessage(), t);
+            } finally {
+                outerQueues = previous;
             }
         }
 
@@ -235,20 +246,17 @@ public class DefaultReactiveExecutor extends ServiceSupport implements ReactiveE
         }
 
         boolean executeFromQueue() {
-            final Runnable polled = queue != null ? queue.pollFirst() : null;
+            // fewer queues means that the pending work was not put aside, but shares the queue with the current task
+            outerQueues = Math.min(outerQueues, backSize());
+            if (queue.isEmpty() && backSize() > outerQueues) {
+                // continue with work of the current task that scheduleMain has put aside, as the caller waits for it
+                queue = back.pollFirst();
+            }
+            final Runnable polled = queue.pollFirst();
             if (polled == null) {
                 return false;
             }
-            try {
-                decrementPendingTasks();
-                if (LOG.isTraceEnabled()) {
-                    LOG.trace("Running: {}", polled);
-                }
-                polled.run();
-            } catch (Exception t) {
-                // should not happen
-                LOG.warn("Error executing reactive work due to {}. This exception is ignored.", t.getMessage(), t);
-            }
+            doRun(polled);
             return true;
         }
 
