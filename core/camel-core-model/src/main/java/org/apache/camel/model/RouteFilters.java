@@ -40,8 +40,8 @@ public final class RouteFilters implements Function<RouteDefinition, Boolean> {
     private RouteFilters(String include, String exclude) {
         this.includesText = include;
         this.excludesText = exclude;
-        this.includes = include != null ? include.split(",") : null;
-        this.excludes = exclude != null ? exclude.split(",") : null;
+        this.includes = include != null ? include.trim().split("\\s*,\\s*") : null;
+        this.excludes = exclude != null ? exclude.trim().split("\\s*,\\s*") : null;
     }
 
     /**
