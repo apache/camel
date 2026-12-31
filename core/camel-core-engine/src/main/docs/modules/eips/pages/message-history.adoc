@@ -1,230 +1,13 @@
 = Message History
 
-Camel supports the
-https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageHistory.html[Message History]
-from the xref:enterprise-integration-patterns.adoc[EIP patterns] book.
+Camel can remember each step that a message goes through. When a message fails, you see this list in the log, as a stack trace of the route. It is the
+https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageHistory.html[Message History] from the xref:enterprise-integration-patterns.adoc[EIP patterns].
 
-The Message History from the EIP patterns allows for analyzing and debugging the flow of messages in a loosely coupled system.
+[[_route_stack_trace_in_exceptions_logged_by_error_handler]]
+[summary="The log of a failed message with every step, how to read the columns, and the short form without Message History",summary-hash=f0b8e653]
+== What You See in the Log
 
-image::eip/MessageHistory.gif["A message goes through two components, and each of them adds itself to the history that the message carries"]
-
-Attaching a Message History to the message will provide a list of all applications
-that the message has passed through since its origination.
-
-[summary="Off by default, small overhead; enable with setMessageHistory, the messageHistory attribute, camel.main.messageHistory or Quarkus",summary-hash=9ed41db2]
-== Enabling Message History
-
-The message history is disabled by default (to optimize for lower footprint out of the box). You should only enable message history
-if needed, such as during development, where Camel can report route stack-traces when a message failed with an exception.
-But for production usage, then message history should only be enabled if you have monitoring systems that rely on gathering these
-fine-grained details. When message history is enabled then there is a slight performance overhead as the history data is stored
-in a `java.util.concurrent.CopyOnWriteArrayList` due to the need of being thread safe.
-
-The Message History can be enabled or disabled per CamelContext or per route (disabled by default).
-For example, you can turn it on with:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-camelContext.setMessageHistory(true);
-----
-
-Application Properties::
-+
-It is often easier to configure this in the `application.properties` file:
-+
-[source,properties]
-----
-camel.main.messageHistory = true
-----
-====
-
-
-Or when using Spring Boot or Quarkus, you can enable this in the configuration file:
-
-[tabs]
-====
-
-Quarkus::
-+
-[source,properties]
-----
-camel.quarkus.message-history = true
-----
-
-Spring Boot::
-+
-[source,properties]
-----
-camel.main.message-history = true
-----
-====
-
-[summary="Enable or disable per route with messageHistory() or messageHistory(false), overriding the global setting; Java, XML and YAML",summary-hash=5a1a40b6]
-=== Route level Message History
-
-You can also enable or disable message history per route.
-When doing this, then Camel can only gather message history in the routes where this is enabled,
-which means you may not have full coverage.
-You may still want to do this, for example, to capture
-the history in a critical route to help pinpoint where the route is slow.
-
-A route level configuration overrides the global configuration.
-
-To enable per route:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("jms:cheese")
-  .messageHistory()
-  .to("bean:validate")
-  .to("bean:transform")
-  .to("jms:wine");
-----
-
-XML::
-+
-[source,xml]
-----
-<route messageHistory="true">
-  <from uri="jms:cheese"/>
-  <to uri="bean:validate"/>
-  <to uri="bean:transform"/>
-  <to uri="jms:wine"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    messageHistory: true
-    from:
-      uri: jms:cheese
-      steps:
-        - to:
-            uri: bean:validate
-        - to:
-            uri: bean:transform
-        - to:
-            uri: jms:wine
-----
-====
-
-You can also turn off message history per route:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("jms:cheese")
-  .messageHistory(false)
-  .to("bean:validate")
-  .to("bean:transform")
-  .to("jms:wine");
-----
-
-XML::
-+
-[source,xml]
-----
-<route messageHistory="false">
-  <from uri="jms:cheese"/>
-  <to uri="bean:validate"/>
-  <to uri="bean:transform"/>
-  <to uri="jms:wine"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    messageHistory: false
-    from:
-      uri: jms:cheese
-      steps:
-        - to:
-            uri: bean:validate
-        - to:
-            uri: bean:transform
-        - to:
-            uri: jms:wine
-----
-
-====
-
-[summary="setSourceLocationEnabled, sourceLocationEnabled, camel.main.source-location-enabled or Quarkus property for file:line in the route stack-trace",summary-hash=fdffbbae]
-=== Enabling source location information
-
-Camel is capable of gathering precise source file:line-number for each EIPs in the routes.
-When enabled, then the message history will output this information in the route stack-trace.
-
-To enable source location:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-camelContext.setSourceLocationEnabled(true);
-----
-
-Application Properties::
-+
-It is often easier to configure this in the `application.properties` file:
-+
-[source,properties]
-----
-camel.main.source-location-enabled = true
-----
-====
-
-Or when using Spring Boot or Quarkus, you can enable this in the configuration file:
-
-[tabs]
-====
-
-Quarkus::
-+
-[source,properties]
-----
-camel.quarkus.source-location-enabled = true
-----
-
-Spring Boot::
-+
-[source,properties]
-----
-camel.main.source-location-enabled = true
-----
-====
-
-
-[summary="Sample error handler logs of a failed message, with the full message history and with only the first and last step; what each column means",summary-hash=def7f5f0]
-== Route stack-trace in exceptions logged by error handler
-
-If Message History is enabled, then Camel will include this information,
-when the xref:manual::error-handler.adoc[Error Handler] logs exhausted exceptions,
-where you can see the message history; you may think this as a "route stacktrace".
-
-For example, the route `orders` gets an amount from a timer, and throws an exception when it is below 30. With message
-history, the log has every step that the message passed:
+For example, the route `orders` gets an amount from a timer, and throws an exception when it is below 30. The log has each step that the message passed:
 
 [source,text]
 ----
@@ -248,16 +31,14 @@ java.lang.IllegalArgumentException: The number is too low
 
 Read it from the top down. The last row is the step that failed: `tooLow`, on line 24 of `orders.camel.yaml`. The columns are:
 
-* *Source*: the file and line of the step. Empty when <<_enabling_source_location_information,source location>> is not enabled
-(the Camel CLI enables it).
+* *Source*: the file and line of the step. Empty when <<_enabling_source_location_information,source location>> is off.
 * *ID*: the id of the route and of the step. Give your steps an id, so you recognize them here.
 * *Processor*: the kind of step, with its uri or expression.
 * *Elapsed (ms)*: how long the step took. The first row has the time of the whole exchange.
 * *Body type* and *Size*: the type of the message body when the message reached the step, and its size, if
 `camel.main.messageSizeEnabled` is on.
 
-When message history is disabled, as it is by default, Camel logs only the first and the last row, which is the step that
-failed:
+Without Message History, you only see the first and the last row, which is the step that failed:
 
 [source,text]
 ----
@@ -277,35 +58,102 @@ java.lang.IllegalArgumentException: The number is too low
 	...
 ----
 
-[summary="logExhaustedMessageHistory=false to stop logging it, logExhaustedMessageBody=true to log body and headers; redeliveryPolicy in XML and YAML",summary-hash=54d07e8a]
-=== Configuring route stack-trace from error handler
+[[_enabling_message_history]]
+[summary="Off by default, on with camel run --dev; camel.main.messageHistory for Camel Main, Spring Boot and Quarkus; per route with messageHistory; Java, XML and YAML",summary-hash=41c5990c]
+== Turn It On
 
-You can turn off logging Message History with `logExhaustedMessageHistory`
-from the xref:manual::error-handler.adoc[Error Handler] using:
+Message History is on in development, with `camel run` and in the xref:manual::profiles.adoc[profile] `dev`. Otherwise, it is off, because it costs some time and memory for each message. To turn it on, with
+Camel Main, Spring Boot or Quarkus:
 
-._Java-only: disabling message history logging on the error handler_
+[source,properties]
+----
+camel.main.messageHistory = true
+----
+
+In Java, it is `camelContext.setMessageHistory(true)`.
+
+[[_route_level_message_history]]
+[summary="messageHistory on a route is stronger than the global setting; Java, XML and YAML",summary-hash=88ee9a4f]
+=== For One Route
+
+A route can have its own setting, which is stronger than the global one. For example, turn it on only for an important route, or off for one that must be fast:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("jms:queue:orders").messageHistory()
+    .to("bean:validate")
+    .to("jms:queue:done");
+----
+
+XML::
++
+[source,xml]
+----
+<route messageHistory="true">
+  <from uri="jms:queue:orders"/>
+  <to uri="bean:validate"/>
+  <to uri="jms:queue:done"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    messageHistory: true
+    from:
+      uri: jms:queue:orders
+      steps:
+        - to:
+            uri: bean:validate
+        - to:
+            uri: jms:queue:done
+----
+====
+
+The history only has the steps of the routes where it is on. In Java, `messageHistory(false)` turns it off.
+
+[[_enabling_source_location_information]]
+[summary="camel.main.sourceLocationEnabled adds the file and the line of each step; on with the Camel CLI",summary-hash=0d3a8b45]
+=== File and Line of Each Step
+
+The column _Source_ needs a second setting, which is also on in development:
+
+[source,properties]
+----
+camel.main.sourceLocationEnabled = true
+----
+
+[[_configuring_route_stack_trace_from_error_handler]]
+[summary="camel.main.logExhaustedMessageBody=true to log the body and headers; logExhaustedMessageHistory=false of the error handler to log only the exception; Java, XML and YAML",summary-hash=e193cb1c]
+== More or Less in the Log
+
+To see the headers and the body of the failed message below the list, set:
+
+[source,properties]
+----
+camel.main.logExhaustedMessageBody = true
+----
+
+CAUTION: Use this only in development. The headers and the body can have passwords or personal data in them.
+
+To see only the exception, and no list, set `logExhaustedMessageHistory` of the xref:manual::error-handler.adoc[error handler] to `false`:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
 errorHandler(defaultErrorHandler().logExhaustedMessageHistory(false));
 ----
 
-The xref:manual::error-handler.adoc[Error Handler] does not log the
-message body/header details (to avoid logging sensitive message body details).
-You can enable this with `logExhaustedMessageBody` on the error handler as shown:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-errorHandler(defaultErrorHandler().logExhaustedMessageBody(true));
-----
-
 XML::
-+
-In XML and YAML, this is an option of the `redeliveryPolicy` of the error handler:
 +
 [source,xml]
 ----
@@ -313,17 +161,10 @@ In XML and YAML, this is an option of the `redeliveryPolicy` of the error handle
   <routeConfiguration>
     <errorHandler>
       <defaultErrorHandler>
-        <redeliveryPolicy logExhaustedMessageHistory="false" logExhaustedMessageBody="true"/>
+        <redeliveryPolicy logExhaustedMessageHistory="false"/>
       </defaultErrorHandler>
     </errorHandler>
   </routeConfiguration>
-
-  <route>
-    <from uri="jms:cheese"/>
-    <to uri="bean:validate"/>
-    <to uri="bean:transform"/>
-    <to uri="jms:wine"/>
-  </route>
 </camel>
 ----
 
@@ -335,31 +176,27 @@ YAML::
     defaultErrorHandler:
       redeliveryPolicy:
         logExhaustedMessageHistory: false
-        logExhaustedMessageBody: true
-- route:
-    from:
-      uri: jms:cheese
-      steps:
-        - to:
-            uri: bean:validate
-        - to:
-            uri: bean:transform
-        - to:
-            uri: jms:wine
 ----
-
 ====
 
-[summary="org.apache.camel.MessageHistory entries in the Exchange.MESSAGE_HISTORY property: route id, processor id, timestamp, elapsed time; Java access",summary-hash=1ca85586]
-== MessageHistory API
+[[_configuring_messagehistory_format]]
+[summary="global options CamelMessageHistoryHeaderFormat and CamelMessageHistoryOutputFormat with String.format patterns to change the width of the columns",summary-hash=e0afe4bd]
+=== Wider Columns
 
-When message history is enabled during routing Camel captures how the `Exchange` is routed,
-as an `org.apache.camel.MessageHistory` entity that is stored on the `Exchange`.
+Long URIs are cut. To see more of them, change the width of the columns with two patterns of `String.format`, one for the header and one for the rows:
 
-On the `org.apache.camel.MessageHistory` there is information about the
-route id, processor id, timestamp, and elapsed time it took to process the `Exchange` by the processor.
+[source,properties]
+----
+camel.main.global-options[CamelMessageHistoryHeaderFormat] = %-40s %-30s %-120s %-12s
+camel.main.global-options[CamelMessageHistoryOutputFormat] = %-40.40s %-30.30s %-120.120s %12.12s
+----
 
-You can access the message history from Java code:
+[[_messagehistory_api]]
+[summary="Exchange.MESSAGE_HISTORY has a list of MessageHistory with route id, step id, time and elapsed time",summary-hash=1f5442a0]
+== Read It in Java
+
+The history is in an exchange property, such as for a xref:manual::processor.adoc[Processor] at the end of the route. Each entry has the id of the route and the step, the time, and how long the
+step took:
 
 ._Java-only: accessing the message history from the Exchange_
 [source,java]
@@ -486,37 +323,3 @@ Run the messages of the expected workload, such as in a test, and then read what
   more than one type (`VariedBodyTypes`) and with bodies of more than one kind (`MixedBodyKinds`).
 * The route coverage dump (`dumpRoutesCoverageAsXml`, which the Camel test kits write when route coverage is enabled)
   has `bodyTypes` and `bodyKinds` attributes on each step a message has reached.
-
-[summary="String.format patterns in global options CamelMessageHistoryHeaderFormat and CamelMessageHistoryOutputFormat; MessageHelper defaults",summary-hash=64131d99]
-== Configuring MessageHistory format
-
-The  Message History format in Camel is controlled by `Java String.format` patterns stored as global options on the CamelContext.
-
-The defaults are defined in https://github.com/apache/camel/blob/main/core/camel-support/src/main/java/org/apache/camel/support/MessageHelper.java[`MessageHelper.java`]:
-
-._Java-only: default message history format patterns_
-[source,java]
-----
-private static final String MESSAGE_HISTORY_HEADER = "%-40s %-30s %-50s %-12s";
-private static final String MESSAGE_HISTORY_OUTPUT = "%-40.40s %-30.30s %-50.50s %12.12s";
-----
-
-You can customize it using `application.properties`:
-
-[source,properties]
-----
-camel.main.global-options[CamelMessageHistoryHeaderFormat] = %-40s %-30s %-120s %-12s
-camel.main.global-options[CamelMessageHistoryOutputFormat] = %-40.40s %-30.30s %-290.290s %12.12s
-----
-
-If you want to configure the message format for a specific exchange, you can do it programmatically:
-
-._Java-only: configuring custom message history format on the CamelContext_
-[source,java]
-----
-camelContext.getGlobalOptions().put(Exchange.MESSAGE_HISTORY_HEADER_FORMAT,
-  "%-40s %-30s %-120s %-12s");
-
-camelContext.getGlobalOptions().put(Exchange.MESSAGE_HISTORY_OUTPUT_FORMAT,
-  "%-40.40s %-30.30s %-120.120s %12.12s");
-----
