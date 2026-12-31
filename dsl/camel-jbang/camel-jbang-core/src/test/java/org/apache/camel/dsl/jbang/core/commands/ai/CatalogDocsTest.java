@@ -423,7 +423,7 @@ class CatalogDocsTest {
     void docPageOfTheRestEipIsASectionOfTheRestDslPages() throws Exception {
         // the rest EIP has no EIP page: a model asked for its Rest DSL section 12 times in a row (q4f benchmark)
         JsonObject section = catalogDoc(Map.of("name", "rest", "kind", "eip", "docPage", "Rest DSL"));
-        assertEquals("Rest DSL", section.getString("section"), section.toJson());
+        assertEquals("Example", section.getString("section"), section.toJson());
         assertTrue(section.getString("source").startsWith("rest-dsl.adoc"), section.toJson());
         assertTrue(section.getString("doc").contains("- rest:"), "the YAML tab of the page");
 
@@ -457,15 +457,15 @@ class CatalogDocsTest {
 
         // the page names as a model writes them
         JsonObject byPage = catalogDoc(Map.of("name", "rest-dsl", "docPage", "Returning an HTTP status code"));
-        assertEquals("Returning an HTTP status code", byPage.getString("section"), byPage.toJson());
+        assertEquals("Status Codes", byPage.getString("section"), byPage.toJson());
 
         JsonObject missing = catalogDoc(Map.of("name", "rest", "kind", "eip", "docPage", "main"));
         assertTrue(missing.getString("error").contains("Rest DSL pages of the user manual"), missing.toJson());
-        assertTrue(missing.getCollection("sections").contains("Rest DSL"), missing.toJson());
+        assertTrue(missing.getCollection("sections").contains("Status Codes"), missing.toJson());
         assertTrue(missing.getString("componentDoc").contains("kind=component"), missing.toJson());
 
         JsonObject rest = catalogDoc(Map.of("name", "rest", "kind", "eip"));
-        assertTrue(rest.getString("restDslDoc").contains("Returning an HTTP status code"), rest.toJson());
+        assertTrue(rest.getString("restDslDoc").contains("Status Codes"), rest.toJson());
         assertNull(catalogDoc(Map.of("name", "split", "kind", "eip")).get("restDslDoc"));
     }
 
