@@ -1,46 +1,205 @@
 = Expressions
+:description: How a route takes a value from a message: which language to use, the type of the result, missing values, Java functions, and expressions in files.
+:tabs-sync-option:
 
-Expressions and xref:predicate.adoc[Predicates] are used to
-create the various xref:components:eips:enterprise-integration-patterns.adoc[Enterprise
-Integration Patterns] in the xref:dsl.adoc[DSL] like with the
-xref:components:eips:choice-eip.adoc[Content Based Router] EIP, or
-xref:components:eips:recipientList-eip.adoc[Recipient List] EIP.
+An _expression_ takes a value out of a message, such as the order number in a header or the price in a JSON body. Many steps of a route need one: `setBody` and
+`setHeader` for the new value, xref:components:eips:split-eip.adoc[Split] for the list of parts, xref:components:eips:recipientList-eip.adoc[Recipient List] for the
+places to send to.
 
-To support dynamic rules Camel supports pluggable
-https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Expression.html[Expression]
-strategies using a variety of different xref:components:languages:index.adoc[Languages].
+When the answer is yes or no, it is a xref:predicate.adoc[predicate].
 
-NOTE: The xref:components:languages:simple-language.adoc[Simple] language is often used as predicates and expressions
-with the Camel EIPs.
+[summary="setHeader with Simple, jq for a value of a JSON body, and Split with tokenize; Java, XML and YAML",summary-hash=750fbbee]
+== Example
 
-If you are outside the DSL and want to create your own
-expressions you can either implement the
-https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Expression.html[Expression
-interface], reuse one of the other builders or try the
-https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/org/apache/camel/support/builder/ExpressionBuilder.html[ExpressionBuilder
-class].
+This route has three expressions, in two languages: xref:components:languages:simple-language.adoc[Simple] builds a text,
+xref:components:languages:jq-language.adoc[jq] reads the customer from the JSON body, and again the list of items:
 
-[summary="The org.apache.camel.Expression interface and its evaluate(exchange, type) method; one API for functions, data mapping and templating",summary-hash=6ff9e2c2]
-== Expression API
-
-The API for a Camel Expression is defined in the
-`org.apache.camel.Expression` interface as shown:
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-public interface Expression {
-
-    /**
-     * Returns the value of the expression on the given exchange
-     *
-     * @param exchange the message exchange on which to evaluate the expression
-     * @param type the expected type of the evaluation result
-     * @return the value of the expression
-     */
-    <T> T evaluate(Exchange exchange, Class<T> type);
-}
+from("direct:order")
+    .setHeader("trace", simple("Order ${header.id} of ${date:now:yyyy-MM-dd}"))
+    .setHeader("customer").jq(".customer.name")
+    .split().jq(".items[]")
+        .to("direct:item")
+    .end();
 ----
 
-An `Expression` is evaluated to an Object value, so the same API is used for functions, data mapping and templating.
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:order"/>
+    <setHeader name="trace">
+        <simple>Order ${header.id} of ${date:now:yyyy-MM-dd}</simple>
+    </setHeader>
+    <setHeader name="customer">
+        <jq>.customer.name</jq>
+    </setHeader>
+    <split>
+        <jq>.items[]</jq>
+        <to uri="direct:item"/>
+    </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - setHeader:
+            name: trace
+            expression:
+              simple:
+                expression: "Order ${header.id} of ${date:now:yyyy-MM-dd}"
+        - setHeader:
+            name: customer
+            expression:
+              jq:
+                expression: .customer.name
+        - split:
+            expression:
+              jq:
+                expression: ".items[]"
+            steps:
+              - to:
+                  uri: direct:item
+----
+====
+
+[summary="Table: constant, simple, header, variable, jq, xpath, groovy, method; link to the choice table of all languages",summary-hash=93242d88]
+== Which language
+
+[cols="1,3",options="header"]
+|===
+| Language | Use it for
+
+| xref:components:languages:constant-language.adoc[`constant`]
+| A value that never changes.
+
+| xref:components:languages:simple-language.adoc[`simple`]
+| Text with values in it, headers, variables, fields of Java objects, dates and conditions. Start with this one.
+
+| xref:components:languages:jq-language.adoc[`jq`], xref:components:languages:jsonpath-language.adoc[`jsonpath`]
+| A value from a JSON body.
+
+| xref:components:languages:xpath-language.adoc[`xpath`]
+| A value from an XML body.
+
+| xref:components:languages:groovy-language.adoc[`groovy`]
+| Some lines of code.
+
+| xref:components:languages:bean-language.adoc[`method`]
+| A Java method of your own, that you can test without Camel.
+|===
+
+xref:choosing.adoc#_reading_a_value_from_a_message[Which One Should I Use] compares them, and there are more than 25
+xref:components:languages:index.adoc[languages] in total. Except for the first two, a language can need a dependency of its own.
+
+[summary="resultType converts the result; simple gives the object or text; Java, XML and YAML",summary-hash=3903f0b3]
+== The type of the result
+
+The result is a Java object. A Simple expression with only one function, such as `+${header.count}+`, gives the object as it is. With other
+text around it, the result is a text.
+
+To get another type, set `resultType`. Here, the header `count` has the text `10`, and `next` becomes a number:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .setHeader("next", simple("${header.count}", Integer.class))
+    .to("direct:next");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <setHeader name="next">
+        <simple resultType="java.lang.Integer">${header.count}</simple>
+    </setHeader>
+    <to uri="direct:next"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: next
+            expression:
+              simple:
+                expression: "${header.count}"
+                resultType: java.lang.Integer
+        - to:
+            uri: direct:next
+----
+====
+
+When the value cannot be converted, such as the text `abc`, the message fails with a `TypeConversionException`.
+
+[summary="Table: a missing header gives null, an empty text inside other text; jsonpath fails and jq gives null when nothing is found; invalid JSON fails",summary-hash=c238d0e0]
+== When there is no value
+
+[cols="2,3",options="header"]
+|===
+| Expression | Result
+
+| `+${header.region}+`, and there is no such header
+| `null`. `setHeader` then sets the header to `null`, and `setBody` makes the body `null`.
+
+| `+Region: ${header.region}+`, and there is no such header
+| The text `Region:`, with nothing behind it.
+
+| `jq` with a path that is not in the body
+| `null`
+
+| `jsonpath` with a path that is not in the body
+| The message fails with a `PathNotFoundException`. Set `suppressExceptions=true` to get `null`.
+
+| `jq` or `jsonpath`, and the body is not JSON
+| The message fails.
+|===
+
+An expression that fails is handled like any other error in the route, see xref:error-handler.adoc[Error Handling]. This is also true for an
+expression in a `when` or a `filter`: the message fails, and does not go to `otherwise`.
+
+[summary="header, body, append, prepend, tokenize, method in a RouteBuilder; compare to make a predicate",summary-hash=45908cff]
+== Shortcuts in Java
+
+A `RouteBuilder` has methods for the most common expressions. You can add to them:
+
+[source,java]
+----
+from("direct:start")
+    .setHeader("greeting", body().prepend("Hello ").append("!"))
+    .setHeader("copyOfId", header("id"))
+    .setHeader("total", method("priceService", "total"))
+    .split(body().tokenize(","))
+        .to("direct:part")
+    .end();
+----
+
+With a comparison, such as `header("type").isEqualTo("gold")`, the expression becomes a xref:predicate.adoc[predicate].
 
 [summary="Java DSL lambdas in setBody, setHeader, transform, split: body(type, fn), message(fn), exchange(fn), suppliers; beans in XML and YAML",summary-hash=e3a8a4fc]
 == Java functions as expressions
@@ -154,3 +313,70 @@ name straight from the message.
 TIP: For Simple, `resolveResource` is rarely needed: the `resource:` prefix on the expression text can already hold
 Simple functions, such as `+resource:classpath:templates/${header.region}.json+`. Simple resolves that name for each
 message, and evaluates the loaded text as a Simple template.
+
+[[_expression_api]]
+[summary="Implement org.apache.camel.Expression, bind it in the registry and use it with ref; Java, XML and YAML",summary-hash=66bdd05f]
+== Your own expression
+
+Mostly, a bean method is the easiest way to use your own code. To write an expression that you can use by name, implement
+https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Expression.html[`org.apache.camel.Expression`]:
+
+._Java-only: an expression with the name `customerKey`_
+[source,java]
+----
+@BindToRegistry("customerKey")
+public class CustomerKey implements Expression {
+
+    @Override
+    public <T> T evaluate(Exchange exchange, Class<T> type) {
+        String region = exchange.getMessage().getHeader("region", String.class);
+        String id = exchange.getMessage().getHeader("customerId", String.class);
+        String key = region + "-" + id;
+        return exchange.getContext().getTypeConverter().convertTo(type, exchange, key);
+    }
+}
+----
+
+The xref:components:languages:ref-language.adoc[`ref`] language finds it in the xref:registry.adoc[Registry]:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .setHeader("key").ref("customerKey")
+    .to("direct:next");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <setHeader name="key">
+        <ref>customerKey</ref>
+    </setHeader>
+    <to uri="direct:next"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: key
+            expression:
+              ref:
+                expression: customerKey
+        - to:
+            uri: direct:next
+----
+====
