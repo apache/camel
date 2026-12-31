@@ -17,6 +17,9 @@
 package org.apache.camel.processor.loadbalancer;
 
 import java.util.List;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.AsyncCallback;
@@ -41,12 +44,14 @@ import org.slf4j.LoggerFactory;
 public class FailOverLoadBalancer extends LoadBalancerSupport implements Traceable, CamelContextAware {
 
     private static final Logger LOG = LoggerFactory.getLogger(FailOverLoadBalancer.class);
+    static final long DEFAULT_ROUND_ROBIN_DELAY = 1000L;
 
     private final List<Class<?>> exceptions;
     private CamelContext camelContext;
     private boolean roundRobin;
     private boolean sticky;
     private int maximumFailoverAttempts = -1;
+    private volatile ScheduledExecutorService executorService;
 
     // stateful statistics
     private final AtomicInteger counter = new AtomicInteger(-1);
@@ -243,6 +248,20 @@ public class FailOverLoadBalancer extends LoadBalancerSupport implements Traceab
             }
 
             if (copy != null) {
+                if (isRoundRobin() && maximumFailoverAttempts < 0 && tried >= processors.length) {
+                    tried = 0;
+                    LOG.debug("All {} failover endpoints failed in this round; waiting {} ms before next round",
+                            processors.length, DEFAULT_ROUND_ROBIN_DELAY);
+                    if (scheduleRoundRobinRetry(this)) {
+                        return;
+                    }
+                    if (exchange.getException() == null) {
+                        exchange.setException(new RouteStoppingException("Run is not allowed"));
+                    }
+                    callback.done(false);
+                    return;
+                }
+
                 attempts++;
                 // are we exhausted by attempts?
                 if (maximumFailoverAttempts > -1 && attempts > maximumFailoverAttempts) {
@@ -324,12 +343,56 @@ public class FailOverLoadBalancer extends LoadBalancerSupport implements Traceab
         statistics.reset();
     }
 
+    private boolean scheduleRoundRobinRetry(State state) {
+        try {
+            ScheduledExecutorService service = getOrCreateExecutorService(state.exchange.getContext());
+            service.schedule(
+                    () -> state.exchange.getContext().getCamelContextExtension().getReactiveExecutor().schedule(state::run),
+                    DEFAULT_ROUND_ROBIN_DELAY, TimeUnit.MILLISECONDS);
+            return true;
+        } catch (RejectedExecutionException e) {
+            LOG.trace("Executor service rejected scheduling next failover round; breaking out");
+            return false;
+        }
+    }
+
+    private ScheduledExecutorService getOrCreateExecutorService(CamelContext context) {
+        ScheduledExecutorService service = this.executorService;
+        if (service == null) {
+            synchronized (this) {
+                service = this.executorService;
+                if (service == null) {
+                    CamelContext cc = camelContext != null ? camelContext : context;
+                    service = cc.getExecutorServiceManager().newSingleThreadScheduledExecutor(this, "FailoverLoadBalancer");
+                    this.executorService = service;
+                }
+            }
+        }
+        return service;
+    }
+
     @Override
     protected void doStart() throws Exception {
         super.doStart();
 
         // reset state
         reset();
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        ScheduledExecutorService service = this.executorService;
+        if (service != null) {
+            CamelContext cc = camelContext;
+            List<Runnable> pending = cc != null
+                    ? cc.getExecutorServiceManager().shutdownNow(service)
+                    : service.shutdownNow();
+            this.executorService = null;
+            for (Runnable task : pending) {
+                task.run();
+            }
+        }
+        super.doStop();
     }
 
 }
