@@ -13,13 +13,6 @@ This is useful when consuming large data sources where you want to avoid reproce
 data that has already been consumed. The resume strategy points the consumer to the exact
 offset to resume operations.
 
-[summary="The table of EIP options",summary-hash=a2c40cd3]
-== EIP options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
 [summary="resumable with a resumeStrategy bean, on a file consumer; the CamelOffset header must be set by the route; Java, XML and YAML",summary-hash=b5c540cf]
 == Example
 
@@ -88,6 +81,14 @@ components that support resume.
 
 NOTE: Without the `CamelOffset` header, the exchange fails with a `NoOffsetException`. Set `intermittent` to `true` if the
 route sets the offset only now and then: see xref:resume-strategies.adoc#_intermittent_mode[Intermittent Mode].
+
+[[_eip_options]]
+[summary="The table of EIP options",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
 
 [summary="Links to Resume Strategies and the Pausable EIP",summary-hash=13365df1]
 == See Also

@@ -1,34 +1,17 @@
 = Guaranteed Delivery
 :tabs-sync-option:
 
-Camel supports the
-http://www.enterpriseintegrationpatterns.com/GuaranteedMessaging.html[Guaranteed
-Delivery] from the xref:enterprise-integration-patterns.adoc[EIP
-patterns] using among others the following components:
-
-* xref:ROOT:file-component.adoc[File] for using file systems as a persistent store of
-messages
-* xref:ROOT:jms-component.adoc[JMS] when using persistent delivery, the default, for
-working with JMS queues and topics for high performance, clustering and load balancing
-* xref:ROOT:kafka-component.adoc[Kafka] when using persistent delivery for
-working with streaming events for high performance, clustering and load balancing
-* xref:ROOT:jpa-component.adoc[JPA] for using a database as a persistence layer, or use
-any of the other database components such as xref:ROOT:sql-component.adoc[SQL],
-xref:ROOT:jdbc-component.adoc[JDBC], or xref:ROOT:mybatis-component.adoc[MyBatis]
+A message must not get lost, also when a system is down or restarts. So each side keeps the message on a disk until the next one has it. It is the
+https://www.enterpriseintegrationpatterns.com/patterns/messaging/GuaranteedMessaging.html[Guaranteed Delivery] pattern from the xref:enterprise-integration-patterns.adoc[EIP patterns].
 
 image::eip/GuaranteedMessagingSolution.gif["The message is stored on the disk of the computer of the sender, then on the disk of the computer of the receiver, and only then given to the receiver"]
 
-[summary="Sending to a JMS queue: a message is not delivered until the recipient has persisted it locally; Java, XML, YAML",summary-hash=799ed145]
+In Camel, the component does this. What you must do is to choose one that stores the messages, and to take a message only when your route is done with it.
+
+[summary="jms with transacted=true: the message goes back to the queue when the route fails; Java, XML and YAML",summary-hash=804943d7]
 == Example
 
-The following example demonstrates illustrates the use
-of http://www.enterpriseintegrationpatterns.com/GuaranteedMessaging.html[Guaranteed
-Delivery] within the xref:ROOT:jms-component.adoc[JMS] component.
-
-By default, a message
-is not considered successfully delivered until the recipient has
-persisted the message locally guaranteeing its receipt in the event the
-destination becomes unavailable.
+A JMS broker stores each message on its disk by default. With `transacted`, it deletes the message only after the route has processed it. When the route fails, or the application crashes, the message is delivered again:
 
 [tabs]
 ====
@@ -36,8 +19,8 @@ Java::
 +
 [source,java]
 ----
-from("direct:start")
-    .to("jms:queue:foo");
+from("jms:queue:orders?transacted=true")
+    .to("bean:orderService");
 ----
 
 XML::
@@ -45,8 +28,8 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:start"/>
-    <to uri="jms:queue:foo"/>
+  <from uri="jms:queue:orders?transacted=true"/>
+  <to uri="bean:orderService"/>
 </route>
 ----
 
@@ -56,9 +39,45 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:start
+      uri: jms:queue:orders
+      parameters:
+        transacted: true
       steps:
         - to:
-            uri: jms:queue:foo
+            uri: bean:orderService
 ----
 ====
+
+IMPORTANT: The same message can come twice, when the application crashes after its work and before it could tell the broker. Use an xref:idempotentConsumer-eip.adoc[Idempotent Consumer] when this is a problem.
+
+[summary="Table: JMS, Kafka, file, database; what to set so that no message is lost; SEDA and Direct are in memory only",summary-hash=2baf844d]
+== What to Look At
+
+[cols="2,3",options="header"]
+|===
+| Component | So that no message is lost
+
+| xref:ROOT:jms-component.adoc[JMS]
+| Send with `deliveryPersistent`, which is the default. Read with `transacted=true`.
+
+| xref:ROOT:kafka-component.adoc[Kafka]
+| Send with `requestRequiredAcks=all`, which is the default, to a topic with replicas. Read with `autoCommitEnable=false`, and commit in the route, or with `breakOnFirstError`. See xref:others:kafka-commits.adoc[Kafka commits].
+
+| xref:ROOT:file-component.adoc[File], xref:ROOT:ftp-component.adoc[FTP]
+| A file is moved or deleted only after the route is done. When the route fails, it stays, and Camel tries it again.
+
+| xref:ROOT:sql-component.adoc[SQL], xref:ROOT:jpa-component.adoc[JPA]
+| A row stays until your route has changed or deleted it. Do this in a xref:transactional-client.adoc[transaction].
+
+| xref:ROOT:seda-component.adoc[SEDA], xref:wireTap-eip.adoc[Wire Tap], xref:threads-eip.adoc[Threads]
+| *Only in memory.* The messages in the queue are lost when the application crashes.
+|===
+
+A route that reads from a queue and goes on with SEDA or Wire Tap tells the broker that the message is done, while it is only in memory. Use a real queue between such routes instead.
+
+[summary="Links to transactions, dead letter channel and idempotent consumer",summary-hash=4c9340bb]
+== See Also
+
+* xref:transactional-client.adoc[Transactional Client], for a queue and a database together
+* xref:dead-letter-channel.adoc[Dead Letter Channel], for messages that fail each time
+* xref:idempotentConsumer-eip.adoc[Idempotent Consumer], for messages that come twice

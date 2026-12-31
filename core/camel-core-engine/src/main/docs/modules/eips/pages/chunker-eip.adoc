@@ -22,13 +22,6 @@ fails to start.
 NOTE: The chunker replaces the deprecated xref:tokenizer-eip.adoc[Tokenizer EIP]. See
 <<_migrating_from_the_tokenizer_eip,Migrating from the Tokenizer EIP>>.
 
-[summary="The table of options of the Chunk EIP",summary-hash=a2c40cd3]
-== EIP options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
 [summary="Splitters recursive, paragraph, line, sentence, word, character; options maxSegmentSize, maxOverlap, tokenCountEstimator, parser, textSegments",summary-hash=12e260c8]
 == Splitters
 
@@ -532,6 +525,14 @@ they use, if any:
 ----
 
 See xref:others:langchain4j-chunker.adoc[LangChain4j Chunker] for the versions of the LangChain4j dependencies.
+
+[[_eip_options]]
+[summary="The table of options of the Chunk EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
 
 [summary="Links to the Split EIP and the LangChain4j Chunker page",summary-hash=d12d6149]
 == See Also

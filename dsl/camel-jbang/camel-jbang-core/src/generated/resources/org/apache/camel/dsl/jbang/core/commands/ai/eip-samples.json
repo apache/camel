@@ -208,35 +208,31 @@
   "competingConsumers": [
     {
       "source": "competing-consumers.adoc",
-      "yaml": "- route:\n    from:\n      uri: jms:MyQueue\n      parameters:\n        concurrentConsumers: 5\n      steps:\n        - to:\n            uri: bean:someBean\n"
+      "yaml": "- route:\n    from:\n      uri: jms:queue:orders\n      parameters:\n        concurrentConsumers: 5\n      steps:\n        - to:\n            uri: bean:orderService\n"
     },
     {
       "source": "competing-consumers.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:\/\/inbox\n      parameters:\n        move: \"..\/backup-${date:now:yyyyMMdd}\"\n      steps:\n        - to:\n            uri: bean:calculateBean\n"
-    },
-    {
-      "source": "competing-consumers.adoc",
-      "yaml": "- route:\n    from:\n      uri: file:\/\/inbox\n      parameters:\n        move: \"..\/backup-${date:now:yyyyMMdd}\"\n      steps:\n        - threads:\n            poolSize: 10\n        - to:\n            uri: bean:calculateBean\n"
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      parameters:\n        move: ..\/backup\n      steps:\n        - threads:\n            poolSize: 10\n        - to:\n            uri: bean:calculateBean\n"
     }
   ],
   "composedMessageProcessor": [
     {
       "source": "composed-message-processor.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct\n      parameters:\n        name: start\n      steps:\n        - split:\n            aggregationStrategy: myStrategy\n            expression:\n              simple:\n                expression: \"${split(@)}\"\n            steps:\n              - to:\n                  uri: bean\n                  parameters:\n                    beanName: MyOrderService\n                    method: handleOrder\n        - to:\n            uri: bean\n            parameters:\n              beanName: MyOrderService\n              method: buildCombinedResponse\n"
+      "yaml": "- beans:\n    - name: toList\n      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy\n- route:\n    from:\n      uri: direct:order\n      steps:\n        - split:\n            aggregationStrategy: toList\n            expression:\n              simple:\n                expression: \"${body}\"\n            steps:\n              - choice:\n                  when:\n                    - expression:\n                        simple:\n                          expression: \"${body} startsWith 'widget'\"\n                      steps:\n                        - to:\n                            uri: direct:widgetInventory\n                  otherwise:\n                    steps:\n                      - to:\n                          uri: direct:gadgetInventory\n        - to:\n            uri: direct:validatedOrder\n"
     }
   ],
   "contentFilter": [
     {
       "source": "content-filter-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq:Input\n      steps:\n        - setBody:\n            expression:\n              xpath:\n                expression: \/\/foo\/bar\n        - to:\n            uri: activemq:Output\n"
+      "yaml": "- route:\n    from:\n      uri: direct:customer\n      steps:\n        - transform:\n            expression:\n              jq:\n                expression: \"{id: .id, city: .address.city}\"\n        - to:\n            uri: direct:statistics\n"
     },
     {
       "source": "content-filter-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - process:\n            ref: myProcessor\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - transform:\n            expression:\n              xpath:\n                expression: \/order\/address\n        - convertBodyTo:\n            type: String\n        - to:\n            uri: direct:shipping\n"
     },
     {
       "source": "content-filter-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq:Input\n      steps:\n        - bean:\n            ref: myBeanName\n            method: doFilter\n        - to:\n            uri: activemq:Output\n"
+      "yaml": "- route:\n    from:\n      uri: direct:customer\n      steps:\n        - bean:\n            ref: customerFilter\n            method: onlyCity\n        - to:\n            uri: direct:statistics\n"
     }
   ],
   "convertBodyTo": [
@@ -444,15 +440,15 @@
     },
     {
       "source": "failoverLoadBalancer-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            failoverLoadBalancer:\n              inheritErrorHandler: false\n              maximumFailoverAttempts: \"10\"\n              roundRobin: true\n            steps:\n              - to:\n                  uri: http:service1\n              - to:\n                  uri: http:service2\n              - to:\n                  uri: http:service3\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            failoverLoadBalancer:\n              roundRobin: true\n              inheritErrorHandler: false\n              maximumFailoverAttempts: \"5\"\n            steps:\n              - to:\n                  uri: http:service1\n              - to:\n                  uri: http:service2\n              - to:\n                  uri: http:service3\n"
     },
     {
       "source": "failoverLoadBalancer-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            failoverLoadBalancer:\n              inheritErrorHandler: false\n              sticky: true\n              maximumFailoverAttempts: \"10\"\n              roundRobin: true\n            steps:\n              - to:\n                  uri: http:service1\n              - to:\n                  uri: http:service2\n              - to:\n                  uri: http:service3\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            failoverLoadBalancer:\n              sticky: true\n              inheritErrorHandler: false\n            steps:\n              - to:\n                  uri: http:service1\n              - to:\n                  uri: http:service2\n              - to:\n                  uri: http:service3\n"
     },
     {
       "source": "failoverLoadBalancer-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            failoverLoadBalancer:\n              exception:\n                - java.io.IOException\n                - org.apache.camel.http.base.HttpOperationFailedException\n            steps:\n              - to:\n                  uri: http:service1\n              - to:\n                  uri: http:service2\n              - to:\n                  uri: http:service3\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            failoverLoadBalancer:\n              exception:\n                - java.net.ConnectException\n                - java.net.SocketTimeoutException\n            steps:\n              - to:\n                  uri: http:service1\n              - to:\n                  uri: http:service2\n              - to:\n                  uri: http:service3\n"
     }
   ],
   "faultTolerance": [
@@ -500,7 +496,7 @@
   "guaranteedDelivery": [
     {
       "source": "guaranteed-delivery.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: jms:queue:foo\n"
+      "yaml": "- route:\n    from:\n      uri: jms:queue:orders\n      parameters:\n        transacted: true\n      steps:\n        - to:\n            uri: bean:orderService\n"
     }
   ],
   "idempotentConsumer": [
@@ -754,19 +750,15 @@
   "messageTranslator": [
     {
       "source": "message-translator.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq\n      parameters:\n        destinationName: cheese\n      steps:\n        - transform:\n            expression:\n              simple:\n                expression: Hello ${body}\n        - to:\n            uri: activemq\n            parameters:\n              destinationName: wine\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - transform:\n            expression:\n              jq:\n                expression: \"{ref: .orderId, total: ([.lines[].price] | add)}\"\n        - to:\n            uri: direct:warehouse\n"
     },
     {
       "source": "message-translator.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq\n      parameters:\n        destinationName: cheese\n      steps:\n        - bean:\n            ref: myTransformerBean\n            method: doTransform\n        - to:\n            uri: activemq\n            parameters:\n              destinationName: wine\n"
+      "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - bean:\n            ref: translator\n            method: toWarehouse\n        - to:\n            uri: direct:warehouse\n"
     },
     {
       "source": "message-translator.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq\n      parameters:\n        destinationName: cheese\n      steps:\n        - process:\n            ref: myTransformerProcessor\n        - to:\n            uri: activemq\n            parameters:\n              destinationName: wine\n"
-    },
-    {
-      "source": "message-translator.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq\n      parameters:\n        destinationName: cheese\n      steps:\n        - to:\n            uri: velocity\n            parameters:\n              resourceUri: com\/acme\/MyResponse.vm\n        - to:\n            uri: activemq\n            parameters:\n              destinationName: wine\n"
+      "yaml": "- route:\n    from:\n      uri: direct:sent\n      steps:\n        - to:\n            uri: velocity:mail.vm\n        - to:\n            uri: direct:mail\n"
     }
   ],
   "messagingConcepts": [
