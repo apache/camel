@@ -6,7 +6,7 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-The SetHeaders EIP is used for setting multiple xref:message.adoc[message] headers at the same time.
+The SetHeaders EIP is used for setting multiple xref:messaging-concepts.adoc#_message[message] headers at the same time.
 
 [summary="The generated table of options of the Set Headers EIP",summary-hash=a2c40cd3]
 == Options

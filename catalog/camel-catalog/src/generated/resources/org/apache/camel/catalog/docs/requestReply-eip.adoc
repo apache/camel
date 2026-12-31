@@ -1,52 +1,86 @@
-= Request Reply
+= Request Reply and Event Message
+:page-aliases: event-message.adoc
 :tabs-sync-option:
 
-Camel supports the
-http://www.enterpriseintegrationpatterns.com/RequestReply.html[Request Reply]
-from the xref:enterprise-integration-patterns.adoc[EIP patterns].
+Does the sender of a message wait for an answer? That is the difference between the two patterns
+https://www.enterpriseintegrationpatterns.com/patterns/messaging/RequestReply.html[Request Reply] and
+https://www.enterpriseintegrationpatterns.com/patterns/messaging/EventMessage.html[Event Message] of the
+xref:enterprise-integration-patterns.adoc[EIP patterns].
 
-When an application sends a message, how can it get a response from the receiver?
+In Camel, the xref:manual::exchange-pattern.adoc[exchange pattern] says which one it is: `InOut` for request-reply,
+`InOnly` for an event.
+
+image::eip/request-reply-event-sequence.svg["With InOnly, the route puts the message in a queue and goes on at once, and another route takes the message later. With InOut, the route puts the request in a queue and waits until the reply is there, then goes on with the reply as the message body",880]
+
+[summary="InOut: the route waits for the reply, which becomes the message body; it fails when there is no reply in time",summary-hash=ed3c5b96]
+== Request Reply
 
 image::eip/RequestReply.gif["A requestor sends a request message over a request channel to a replier, which sends a reply message back over a reply channel"]
 
-Send a pair of Request-Reply messages, each on its own channel.
+The route sends a request, and waits for the reply. The reply becomes the message, and the route goes on with it. When no
+reply comes in time, the exchange fails, and the xref:manual::error-handler.adoc[error handler] handles it.
 
-Camel supports Request Reply by the xref:manual::exchange-pattern.adoc[Exchange Pattern]
-on a xref:message.adoc[Message] which can be set to `InOut` to indicate a
-request/reply message. Camel xref:ROOT:index.adoc[Components] then
-implement this pattern using the underlying transport or protocols.
+[summary="InOnly: the route sends the event and goes on at once; it does not know what the receivers do with it",summary-hash=3d1c7d67]
+== Event Message
 
-For example, when using xref:ROOT:jms-component.adoc[JMS] with `InOut` the component will
-by default perform these actions:
+image::eip/EventMessageSolution.gif["A subject sends an event message, such as aPriceChangedEvent, to three observers"]
 
-* create by default a temporary inbound queue
-* set the `JMSReplyTo` destination on the request message
-* set the `JMSCorrelationID` on the request message
-* send the request message
-* consume the response and associate the inbound message to the belonging request
-using the `JMSCorrelationID` (as you may be performing many concurrent request/responses).
-* continue routing when the reply is received and populated on the xref:manual::exchange.adoc[Exchange]
+The route sends the message, and goes on at once. The message body stays as it is. The route only knows that the queue or
+topic has the message, not what the receivers do with it.
 
-TIP: See the related xref:eips:event-message.adoc[Event Message].
+[summary="Where the pattern comes from, per consumer: platform-http InOut, timer, file and Kafka InOnly, JMS by JMSReplyTo, direct from its caller, ProducerTemplate by the method",summary-hash=220c579a]
+== Which Pattern Does My Route Have?
 
-[summary="exchangePattern=InOut on the endpoint URI: on a consumer for all its exchanges, on to, toD or recipientList for that send only",summary-hash=7d7afa8f]
-== Using endpoint URI
+The consumer in `from` sets the pattern when it creates the exchange:
 
-If you are using a component which defaults to `InOnly` you can override
-the xref:manual::exchange-pattern.adoc[Exchange Pattern] for an endpoint using
-the `exchangePattern` option.
+[cols="2,3",options="header"]
+|===
+| The route starts with | Pattern
 
-[source,text]
-----
-foo:bar?exchangePattern=InOut
-----
+| HTTP: xref:ROOT:platform-http-component.adoc[Platform HTTP], the xref:manual::rest-dsl.adoc[Rest DSL]
+| `InOut`, as the client waits for a response
 
-On a consumer endpoint (in `from`), the option sets the pattern of the exchanges that the consumer creates.
-On a producer endpoint (in `to`, `toD` or `recipientList`), it sets the pattern for that send only:
-after the send, the exchange has its previous pattern again.
+| xref:ROOT:timer-component.adoc[Timer], xref:ROOT:file-component.adoc[File], xref:ROOT:kafka-component.adoc[Kafka]
+| `InOnly`
 
-In the example below the message will be forced as a request reply message as the consumer
-is in `InOut` mode.
+| xref:ROOT:jms-component.adoc[JMS]
+| `InOut` when the message has the header `JMSReplyTo`, otherwise `InOnly`
+
+| xref:ROOT:direct-component.adoc[Direct]
+| The pattern of the route that calls it
+
+| Java code with a xref:manual::producertemplate.adoc[ProducerTemplate]
+| `InOut` with the `request` methods, `InOnly` with the `send` methods
+|===
+
+IMPORTANT: The pattern goes with the exchange through the whole route. In a route that starts with HTTP, a `to` with a JMS
+queue is a request too: it waits for a reply. When nobody replies to that queue, it fails after 20 seconds. Set
+the pattern of that step to `InOnly`, as below.
+
+To see the pattern, log `+${exchange.pattern}+`.
+
+[[_using_endpoint_uri]]
+[summary="The pattern option of to, exchangePattern in the URI, and setExchangePattern; what each one changes; Java, XML and YAML",summary-hash=e3cd5b7f]
+== Setting the Pattern
+
+[cols="2,3",options="header"]
+|===
+| How | What it changes
+
+| `pattern` on `to` or `toD`
+| Only this step. After it, the exchange has its own pattern again.
+
+| `exchangePattern` in the URI of a `to`, `toD` or `recipientList`
+| The same.
+
+| `exchangePattern` in the URI of the `from`
+| All exchanges of the route, for a consumer that uses this option, such as JMS.
+
+| <<_using_setexchangepattern_eip,`setExchangePattern`>>
+| The exchange, from this step on.
+|===
+
+This route is called over HTTP. It sends an event to a queue, does not wait, and answers the client:
 
 [tabs]
 ====
@@ -54,8 +88,9 @@ Java::
 +
 [source,java]
 ----
-from("jms:someQueue?exchangePattern=InOut")
-  .to("bean:processMessage");
+from("platform-http:/orders")
+  .to(ExchangePattern.InOnly, "jms:queue:orders")
+  .setBody().constant("Accepted");
 ----
 
 XML::
@@ -63,8 +98,11 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="jms:someQueue?exchangePattern=InOut"/>
-    <to uri="bean:processMessage"/>
+    <from uri="platform-http:/orders"/>
+    <to uri="jms:queue:orders" pattern="InOnly"/>
+    <setBody>
+        <constant>Accepted</constant>
+    </setBody>
 </route>
 ----
 
@@ -74,82 +112,23 @@ YAML::
 ----
 - route:
     from:
-      uri: jms:someQueue
-      parameters:
-        exchangePattern: InOut
+      uri: platform-http:/orders
       steps:
         - to:
-            uri: bean:processMessage
+            uri: jms:queue:orders
+            pattern: InOnly
+        - setBody:
+            expression:
+              constant:
+                expression: Accepted
 ----
 ====
 
-[summary="InOut is a contract with the producer endpoint, not with EIPs; JMS, SEDA and AMQP switch to request reply; no effect on Direct",summary-hash=84a859b6]
-== How It Works
+[summary="setExchangePattern with InOut or InOnly changes the pattern from that point on, and back again later, in Java, XML and YAML",summary-hash=06646861]
+=== Using setExchangePattern EIP
 
-The `InOut` exchange pattern is a contract between the route and the component endpoint.
-It tells the producer component that the caller expects a reply message.
-
-The exchange pattern does *not* affect how EIPs and processors work within the route.
-Processors such as `setBody`, `transform`, `process`, and `bean` always operate on the
-current message regardless of the exchange pattern. The pattern only matters when the exchange
-reaches a producer endpoint that acts on it.
-
-Whether a component acts on the pattern depends on the component.
-Components that support both modes, such as xref:ROOT:jms-component.adoc[JMS],
-xref:ROOT:seda-component.adoc[SEDA], and xref:ROOT:amqp-component.adoc[AMQP],
-use `InOut` to switch to request/reply messaging.
-For example, with JMS the component sets up a temporary reply queue
-(via `JMSReplyTo`) and waits for a response.
-Synchronous components such as xref:ROOT:direct-component.adoc[Direct] always process
-in the same thread and call stack, so the pattern has no practical effect on the dispatch behavior.
-
-[summary="setExchangePattern with InOut or InOnly changes the pattern from that point on, and back again later, in Java, XML and YAML",summary-hash=4e32935e]
-== Using setExchangePattern EIP
-
-You can specify the
-xref:manual::exchange-pattern.adoc[Exchange Pattern] using `setExchangePattern` in the DSL.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:foo")
-  .setExchangePattern(ExchangePattern.InOut)
-  .to("jms:queue:cheese");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:foo"/>
-    <setExchangePattern pattern="InOut"/>
-    <to uri="jms:queue:cheese"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:foo
-      steps:
-        - setExchangePattern:
-            pattern: InOut
-        - to:
-            uri: jms:queue:cheese
-----
-====
-
-When using `setExchangePattern` then the xref:manual::exchange-pattern.adoc[Exchange Pattern]
-on the xref:manual::exchange.adoc[Exchange] is changed from this point onwards in the route.
-
-This means you can change the pattern back again at a later point:
+With `setExchangePattern`, the exchange has the new pattern from that step on, until you
+change it again:
 
 [tabs]
 ====
@@ -201,18 +180,70 @@ YAML::
 ----
 ====
 
-NOTE: Using `setExchangePattern` to change the xref:manual::exchange-pattern.adoc[Exchange Pattern]
-is often only used in special use-cases where you must
-force to be using either `InOnly` or `InOut` mode when using components that support both modes (such as messaging components like ActiveMQ, JMS, RabbitMQ etc.)
+[[_how_it_works]]
+[summary="What JMS, SEDA, RabbitMQ, NATS, HTTP, Kafka and Direct do with InOnly and InOut, and the reply timeout of each",summary-hash=9f1c48ab]
+== What the Components Do
 
-[summary="The JMS consumer detects InOut from the JMSReplyTo header; the JMS producer uses the exchange pattern for one-way or request reply",summary-hash=8cb9006f]
-== JMS component and InOnly vs. InOut
+Only the component of a `to` uses the pattern. The steps in the route, such as `setBody`, `process` and `bean`, do the same
+with both.
 
-When consuming messages from xref:ROOT:jms-component.adoc[JMS] a Request Reply is
-indicated by the presence of the `JMSReplyTo` header. This means the JMS component automatic
-detects whether to use `InOnly` or `InOut` in the consumer.
+[cols="2,3,3,3",options="header"]
+|===
+| Component | `InOnly` | `InOut` | How long it waits for the reply
 
-Likewise, the JMS producer will check the current xref:manual::exchange-pattern.adoc[Exchange Pattern]
-on the xref:manual::exchange.adoc[Exchange] to know whether to use `InOnly` or `InOut` mode (i.e., one-way vs. request/reply messaging)
+| xref:ROOT:jms-component.adoc[JMS], xref:ROOT:amqp-component.adoc[AMQP], xref:ROOT:sjms-component.adoc[Simple JMS]
+| Sends the message
+| Sends, and waits for the reply
+| `requestTimeout`, 20 seconds
 
+| xref:ROOT:spring-rabbitmq-component.adoc[Spring RabbitMQ]
+| Sends the message
+| Sends, and waits for the reply
+| `replyTimeout`, 30 seconds
 
+| xref:ROOT:nats-component.adoc[NATS]
+| Sends the message
+| Sends, and waits for the reply
+| `requestTimeout`, 20 seconds
+
+| xref:ROOT:seda-component.adoc[SEDA]
+| Puts the message in the queue
+| Waits until the other route is done
+| `timeout`, 30 seconds
+
+| xref:ROOT:http-component.adoc[HTTP]
+| Waits for the response
+| The same
+| `soTimeout`, 3 minutes without data
+
+| xref:ROOT:direct-component.adoc[Direct]
+| Runs the other route, and goes on when it is done
+| The same
+| No limit
+
+| xref:ROOT:kafka-component.adoc[Kafka]
+| Sends the message
+| The same: Kafka has no reply
+| -
+|===
+
+[summary="JMS steps for InOut: reply queue in JMSReplyTo, JMSCorrelationID, matching the reply; the JMS consumer detects InOut from JMSReplyTo",summary-hash=2d079470]
+=== JMS component and InOnly vs. InOut
+
+With `InOut`, the xref:ROOT:jms-component.adoc[JMS] producer does these steps:
+
+. It makes a temporary queue for the replies, unless you set `replyTo`.
+. It sends the request, with the name of that queue in the header `JMSReplyTo`, and an id in `JMSCorrelationID`.
+. It waits for the reply with the same id. Many requests can wait at the same time.
+. The reply becomes the message of the exchange, and the route goes on.
+
+On the other side, the JMS consumer sees the header `JMSReplyTo`, and sends the message at the end of its route back as the
+reply.
+
+[summary="Links to Exchange Pattern, Correlation Identifier, Return Address, Enrich and Wire Tap",summary-hash=be7db18c]
+== See Also
+
+* xref:manual::exchange-pattern.adoc[Exchange Pattern]
+* xref:correlation-identifier.adoc[Correlation Identifier] and xref:return-address.adoc[Return Address]
+* xref:enrich-eip.adoc[Enrich], to add the reply to the message instead of replacing it
+* xref:wireTap-eip.adoc[Wire Tap], to send a copy of the message as an event

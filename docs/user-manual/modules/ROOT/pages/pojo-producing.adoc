@@ -39,7 +39,7 @@ TIP: See xref:pojo-consuming.adoc[POJO Consuming] for how to use a property
 on the bean as endpoint configuration, e.g., using the `property`
 attribute on `@Produce` or `@EndpointInject`.
 
-[summary="@Produce on a business interface injects a proxy that sends calls as InOut messages; @InOnly for one-way methods; ProxyBuilder",summary-hash=809efe00]
+[summary="@Produce on a business interface injects a proxy that sends calls as InOut messages; @InOnly for one-way methods; ProxyBuilder",summary-hash=402f3793]
 == Hiding the Camel APIs From Your Code
 
 You can hide Camel APIs from your application code.
@@ -78,7 +78,7 @@ xref:components:eips:requestReply-eip.adoc[Request Reply] (InOut) messaging by d
 method is the reply.
 
 IMPORTANT: A `void` method is also InOut by default, so with JMS it waits for a reply. Annotate the method (or the
-interface) with `@InOnly` to use xref:components:eips:event-message.adoc[Event Message] (InOnly) messaging instead.
+interface) with `@InOnly` to use xref:next@components:eips:requestReply-eip.adoc#_event_message[Event Message] (InOnly) messaging instead.
 
 [source,java]
 ----
@@ -100,14 +100,14 @@ To create such a proxy without the annotation, for example in a Spring `@Bean` m
 MyListener listener = new ProxyBuilder(camelContext).endpoint("activemq:foo").build(MyListener.class);
 ----
 
-[summary="@InOnly and @InOut on the methods, the interface or your own annotation decide if a call waits for a reply",summary-hash=f651778f]
+[summary="@InOnly and @InOut on the methods, the interface or your own annotation decide if a call waits for a reply",summary-hash=9e652c22]
 == Exchange pattern annotations
 
 When you send messages through an interface, each method uses an xref:exchange-pattern.adoc[exchange pattern]:
 
 * InOut, the default, is for xref:components:eips:requestReply-eip.adoc[request/reply]. The caller waits until the
 endpoint returns a result.
-* InOnly is for xref:components:eips:event-message.adoc[event messages], also called "fire and forget", like sending a JMS
+* InOnly is for xref:next@components:eips:requestReply-eip.adoc#_event_message[event messages], also called "fire and forget", like sending a JMS
 message without waiting for a reply.
 
 [summary="InOut is the default, also for void methods; @InOnly on an interface method makes it a one-way call; Java example",summary-hash=424f1b72]
