@@ -34,10 +34,10 @@ AttachmentMessage attMsg = exchange.getIn(AttachmentMessage.class);
 attMsg.addAttachment("message1.xml", new DataHandler(new CamelFileDataSource(new File("myMessage1.xml"))));
 ----
 
-[summary="Backlog Tracer and Debugger show attachment name, content type, file name and headers, never the data; camel.trace.includeAttachments=false",summary-hash=e42615da]
+[summary="Backlog Tracer and Debugger show attachment name, content type, file name and headers, never the data; camel.trace.includeAttachments=false",summary-hash=0603e293]
 == Tracing and debugging
 
-The xref:manual::backlog-tracer.adoc[Backlog Tracer] and the xref:manual::backlog-debugger.adoc[Backlog Debugger]
+The xref:manual::tracer.adoc#_keep_messages_for_a_tool[Backlog Tracer] and the xref:manual::backlog-debugger.adoc[Backlog Debugger]
 include the metadata of the attachments in the traced messages: the name, the content type, the file name and the
 headers of each attachment. The data of an attachment is never read or included, and its data source is never
 opened: an attachment from a URL (`jakarta.activation.URLDataSource`) has no content type (as only opening the URL

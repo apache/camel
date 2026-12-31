@@ -44,7 +44,7 @@ A body that is a file (`java.io.File`, `java.nio.file.Path`, or the file of the 
 component) is not cached, as it can already be read many times. Keeping a large payload as a file is often the
 cheapest option.
 
-[summary="Steps that read the whole body: convertBodyTo String, the body in Simple or log, unmarshal, Tracer, Split without streaming, Rest binding",summary-hash=c0b059df]
+[summary="Steps that read the whole body: convertBodyTo String, the body in Simple or log, unmarshal, Tracer, Split without streaming, Rest binding",summary-hash=ecda63b0]
 == Route steps that load the whole body
 
 Even when the components stream, the following steps load the whole body into memory:
@@ -52,7 +52,7 @@ Even when the components stream, the following steps load the whole body into me
 * converting the body to a `String` or `byte[]`, for example with `convertBodyTo(String.class)`
 * using `+${body}+` in a xref:components:languages:simple-language.adoc[Simple] expression, including `+.log("${body}")+`
 * unmarshalling the whole body with a data format, such as JSON or XML
-* tracing the body with the xref:tracer.adoc[Tracer] or the xref:backlog-tracer.adoc[Backlog Tracer]; the body is
+* tracing the body with the xref:tracer.adoc[Tracer] or the xref:tracer.adoc#_keep_messages_for_a_tool[Backlog Tracer]; the body is
 converted before it is clipped to the maximum number of characters
 * the xref:components:eips:split-eip.adoc[Split] EIP without `streaming()`
 * the binding of the xref:rest-dsl.adoc[Rest DSL] when `bindingMode` is not `off`: it reads the whole request body as
