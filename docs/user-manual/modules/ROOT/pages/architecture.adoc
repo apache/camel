@@ -71,7 +71,7 @@ YAML::
 ----
 ====
 
-[summary="Table of CamelContext, Component, Endpoint, Exchange, Processor and Registry",summary-hash=ae635dbb]
+[summary="Table of CamelContext, Component, Endpoint, Exchange, Processor and Registry",summary-hash=efb67dfa]
 == The concepts
 
 [cols="1,3",options="header"]
@@ -85,7 +85,7 @@ YAML::
 | Connects Camel to one kind of system, such as Kafka or a file system, and creates the endpoints for it.
 
 | xref:endpoint.adoc[Endpoint]
-| One place to read messages from or send them to, such as a topic or a directory. A xref:uris.adoc[URI] describes it.
+| One place to read messages from or send them to, such as a topic or a directory. A xref:endpoint.adoc[URI] describes it.
 
 | xref:exchange.adoc[Exchange]
 | The message that travels through a route, with its body, headers, properties and variables, and the exception when a

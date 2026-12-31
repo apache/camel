@@ -141,11 +141,11 @@ xref:java-dsl.adoc[RouteBuilder], in its `configure` method.
 This route is written in the xref:java-dsl.adoc[Java DSL]. The same route can be written in YAML or XML, see
 xref:dsl.adoc[DSL].
 
-[summary="The endpoint URI component:resource?options, explained with file:src/data?noop=true",summary-hash=1f2e6afc]
+[summary="The endpoint URI component:resource?options, explained with file:src/data?noop=true",summary-hash=3c40ca73]
 === Endpoint and component
 
 `file:src/data?noop=true` and `file:target/messages/uk` are xref:endpoint.adoc[endpoints]: the places a route reads
-messages from and sends messages to. An endpoint is written as a xref:uris.adoc[URI] with three parts:
+messages from and sends messages to. An endpoint is written as a xref:endpoint.adoc[URI] with three parts:
 
 [source,text]
 ----

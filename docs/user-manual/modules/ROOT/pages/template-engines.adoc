@@ -1,34 +1,243 @@
-= Template engines
+= Template Engines
+:description: Write e-mails, HTML pages and other text from a template: the same template in FreeMarker, Mustache, Velocity, Thymeleaf, JTE, MVEL, StringTemplate and Chunk, and which one to choose.
+:tabs-sync-option:
 
-A template engine is a tool that generates text output, such as emails, XML, JSon or code, by combining templates with dynamic data.
-In Camel, templates are primarily used to create layouts while dynamically using data from the current xref:exchange.adoc[].
+A template is a text with gaps, such as an e-mail. A template engine fills in the gaps with the data of the message, and the text becomes the new message body.
 
-Below is a list of some of the template engines that are provided by Camel:
+This route makes an e-mail from an order in JSON:
 
-[cols="1,1,3", options="header"]
-|===
-|Template |Artifact               |Description
-|xref:components::chunk-component.adoc[]  |camel-chunk  |  Transform messages using Chunk templating engine.
-|xref:components::freemarker-component.adoc[]  |camel-freemarker  |  Transform messages using FreeMarker templates.
-|xref:components::jte-component.adoc[]  |camel-jte  |  Transform messages using a Java based template engine (JTE).
-|xref:components::mustache-component.adoc[] | camel-mustache | Transform messages using a Mustache template.
-|xref:components::mvel-component.adoc[] | camel-mvel | Transform messages using an MVEL template.
-|xref:components::string-template-component.adoc[] | camel-stringtemplate | Transform messages using StringTemplate engine.
-|xref:components::thymeleaf-component.adoc[] | camel-thymeleaf | Transform messages using a Thymeleaf template.
-|xref:components::velocity-component.adoc[] | camel-velocity | Transform messages using a Velocity template.
-|xref:components::xslt-component.adoc[] | camel-xslt | Transform XML payloads using an XSLT template.
-|xref:components::xslt-saxon-component.adoc[] | camel-xslt-saxon | Transform XML payloads using an XSLT template using Saxon.
-|===
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:orders")
+    .unmarshal().json()
+    .to("freemarker:mail.ftl")
+    .to("log:mail");
+----
 
-TIP: To see a wider list try Camel CLI to execute: `camel catalog component --filter=transform` from the CLI.
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="file:orders"/>
+    <unmarshal>
+        <json/>
+    </unmarshal>
+    <to uri="freemarker:mail.ftl"/>
+    <to uri="log:mail"/>
+</route>
+----
 
-[summary="Velocity and Mustache for text such as emails; Freemarker, MVEL, Thymeleaf for conditional logic and XML or HTML; JTE is fast; Route Templates",summary-hash=67c3dcce]
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:orders
+      steps:
+        - unmarshal:
+            json: {}
+        - to:
+            uri: freemarker:mail.ftl
+        - to:
+            uri: log:mail
+----
+====
+The order, the template `mail.ftl` on the classpath, and the e-mail:
+
+[source,json]
+----
+{
+  "customer": "Ann",
+  "items": [ { "name": "Pen", "quantity": 2 }, { "name": "Ink", "quantity": 1 } ]
+}
+----
+
+[source,text]
+----
+Hello ${body.customer},
+
+we send you:
+<#list body.items as item>
+- ${item.quantity} x ${item.name}
+</#list>
+----
+
+[source,text]
+----
+Hello Ann,
+
+we send you:
+- 2 x Pen
+- 1 x Ink
+----
+
+Templates are on the classpath, such as in `src/main/resources`. For a file elsewhere, write `freemarker:file:templates/mail.ftl`.
+
+[summary="The same e-mail template for each engine: Mustache, Velocity, Thymeleaf, JTE, MVEL, StringTemplate and Chunk",summary-hash=d479a82d]
+== The same template in each engine
+
+[tabs]
+====
+FreeMarker::
++
+[source,text]
+----
+Hello ${body.customer},
+
+we send you:
+<#list body.items as item>
+- ${item.quantity} x ${item.name}
+</#list>
+----
+
+Mustache::
++
+[source,text]
+----
+Hello {{{body.customer}}},
+
+we send you:
+{{#body.items}}
+- {{{quantity}}} x {{{name}}}
+{{/body.items}}
+----
+
+Velocity::
++
+[source,text]
+----
+Hello ${body.customer},
+
+we send you:
+#foreach($item in $body.items)
+- ${item.quantity} x ${item.name}
+#end
+----
+
+Thymeleaf::
++
+[source,text]
+----
+Hello [(${body.customer})],
+
+we send you:
+[# th:each="item : ${body.items}"]
+- [(${item.quantity})] x [(${item.name})]
+[/]
+----
+
+JTE::
++
+[source,text]
+----
+@import org.apache.camel.component.jte.Model
+@import java.util.Map
+@import java.util.List
+@param Model model
+!{var order = (Map<String, Object>) model.body;}
+Hello ${order.get("customer").toString()},
+
+we send you:
+@for(var item : (List<Map<String, Object>>) order.get("items"))
+- ${item.get("quantity").toString()} x ${item.get("name").toString()}
+@endfor
+----
+
+MVEL::
++
+[source,text]
+----
+Hello @{body.customer},
+
+we send you:
+@foreach{item : body.items}- @{item.quantity} x @{item.name}
+@end{}
+----
+
+StringTemplate::
++
+[source,text]
+----
+Hello <body.customer>,
+
+we send you:
+<body.items:{item | - <item.quantity> x <item.name>
+}>
+----
+
+Chunk::
++
+[source,text]
+----
+Hello {$body.customer},
+
+we send you:
+{% loop in $body.items as $item %}
+- {$item.quantity} x {$item.name}
+{% endloop %}
+----
+====
+
+* Mustache: `+{{name}}+` escapes characters such as `&` for HTML, and `+{{{name}}}+` does not. So plain text needs three brackets.
+* Thymeleaf: this is a template for plain text, with the option `templateMode=TEXT`. For HTML, the values are in attributes of the tags, such as `th:text`.
+
+[summary="Table of the template components with artifact and what each is good for, plus XSLT for XML",summary-hash=8999f436]
 == Which template engine to choose
 
-Velocity is a mature template engine. It can be used for text generation, such as emails.
-Mustache can be used for similar purposes and is cross-platform.
+[cols="1,1,3",options="header"]
+|===
+| Engine | Artifact | Choose it
 
-For templates that require more conditional logic and XML or HTML output, Freemarker, MVEL, and Thymeleaf are good choices. JTE is known to be fast due to its compile-time template processing.
+| xref:components::freemarker-component.adoc[FreeMarker]
+| `camel-freemarker`
+| when you do not know which one: it does all kinds of text, with conditions, loops and formats
 
-NOTE: These template engines perform directly on the Exchange, if you want to template routes, look at xref:manual::route-template.adoc[Route Templates].
+| xref:components::mustache-component.adoc[Mustache]
+| `camel-mustache`
+| for simple templates without logic, that other programming languages can use too
 
+| xref:components::velocity-component.adoc[Velocity]
+| `camel-velocity`
+| for text such as e-mails, or when you have Velocity templates
+
+| xref:components::thymeleaf-component.adoc[Thymeleaf]
+| `camel-thymeleaf`
+| for HTML that a browser can show without the engine too
+
+| xref:components::jte-component.adoc[JTE]
+| `camel-jte`
+| when speed matters, or for templates in Java and Kotlin: it compiles them
+
+| xref:components::mvel-component.adoc[MVEL]
+| `camel-mvel`
+| when you use the MVEL language already
+
+| xref:components::string-template-component.adoc[StringTemplate]
+| `camel-stringtemplate`
+| for source code and other text with a strict form
+
+| xref:components::chunk-component.adoc[Chunk]
+| `camel-chunk`
+| when you have Chunk templates
+
+| xref:components::xslt-component.adoc[XSLT], xref:components::xslt-saxon-component.adoc[XSLT Saxon]
+| `camel-xslt`, `camel-xslt-saxon`
+| when the message is XML
+|===
+
+For one or two lines, no engine is needed: xref:components:languages:simple-language.adoc[Simple] can do it, also from a file, with `+simple("resource:classpath:mail.txt")+`.
+
+To make many routes from one, see xref:route-template.adoc[Route Templates]. This is another kind of template.
+
+[summary="Untrusted input in HTML must be escaped; allowTemplateFromHeader stays off so a sender cannot choose the template",summary-hash=853564e3]
+== Security
+
+* When you write HTML or XML, escape the data, so a customer cannot put a script into your page. Mustache and Thymeleaf do this on their own, with `+{{name}}+` and `th:text`. With
+FreeMarker, give the file the extension `ftlh`: `mail.ftlh`. The others need a function of the engine for it.
+* Leave the option `allowTemplateFromHeader` off. With it, a message header can say which template to run, and a template can run code.

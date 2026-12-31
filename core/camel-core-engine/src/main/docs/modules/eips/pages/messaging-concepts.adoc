@@ -89,7 +89,7 @@ Inside one application, `seda:foo` is a channel in memory.
 See xref:point-to-point-channel.adoc[Point to Point Channel] for one receiver, and
 xref:publish-subscribe-channel.adoc[Publish Subscribe Channel] for many.
 
-[summary="A route from a File consumer endpoint to a JMS producer endpoint by their URIs, in Java, XML and YAML",summary-hash=0231d120]
+[summary="A route from a File consumer endpoint to a JMS producer endpoint by their URIs, in Java, XML and YAML",summary-hash=c0f03dd8]
 == Message Endpoint
 
 A https://www.enterpriseintegrationpatterns.com/patterns/messaging/MessageEndpoint.html[Message Endpoint] is how an
@@ -98,7 +98,7 @@ application uses a channel.
 image::eip/MessageEndpointSolution.gif["The message endpoint of the sender application turns data into a message and sends it to a channel; the message endpoint of the receiver application turns the message into data again"]
 
 In Camel this is the xref:manual::endpoint.adoc[Endpoint] interface. In a route, you write its
-xref:manual::uris.adoc[URI], and Camel creates the endpoint with the xref:ROOT:index.adoc[component] of that name. This
+xref:manual::endpoint.adoc[URI], and Camel creates the endpoint with the xref:ROOT:index.adoc[component] of that name. This
 route has two endpoints. It reads files, and sends each one to a queue:
 
 [tabs]

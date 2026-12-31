@@ -4,7 +4,7 @@
 Keep what differs between environments, such as host names, credentials and sizes, out of the routes. Camel reads it
 from the configuration of the application, in the same way on Camel Main, Spring Boot and Quarkus.
 
-[summary="Table: camel.main, camel.component, camel.dataformat, camel.language and camel.beans options, endpoint URIs, placeholders; an example",summary-hash=dbc29cfb]
+[summary="Table: camel.main, camel.component, camel.dataformat, camel.language and camel.beans options, endpoint URIs, placeholders; an example",summary-hash=4c75919c]
 == What you can configure
 
 [cols="2,3,3",options="header"]
@@ -26,7 +26,7 @@ xref:camelcontext-autoconfigure.adoc[CamelContext Auto Configuration] for how th
 
 | One endpoint
 | The options in its URI, or the parameters in YAML
-| xref:uris.adoc[URIs]
+| xref:endpoint.adoc[URIs]
 
 | A value used in the routes
 | A placeholder, such as `+{{orderTopic}}+`

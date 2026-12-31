@@ -1,65 +1,143 @@
 = Batch Consumer
+:description: Consumers that get several messages in one poll: how to know the first and the last message of a poll, how to limit the number, and how to handle all of them together.
+:tabs-sync-option:
 
-Batch Consumer is basically a xref:components:eips:polling-consumer.adoc[Polling
-Consumer] that is capable of polling multiple
-Exchanges in a single poll.
+Many consumers that xref:scheduled-polling.adoc[poll] find more than one message: three new files, ten objects in a bucket, 50 rows. This is a _batch_. Camel routes its messages
+one after the other, and each one knows its place in the batch.
 
-To support batching the consumer must implement the `org.apache.camel.BatchConsumer` interface.
+This route makes one list of all files of a poll:
 
-A range of Camel components support batching such as:
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox?maxMessagesPerPoll=100")
+    .convertBodyTo(String.class)
+    .log("File ${exchangeProperty.CamelBatchIndex}"
+        + " of ${exchangeProperty.CamelBatchSize}")
+    .aggregate(constant(true), new GroupedBodyAggregationStrategy())
+        .completionFromBatchConsumer()
+        .log("All files of this poll: ${body}");
+----
 
-* xref:components::aws-cloudtrail-component.adoc[AWS CloudTrail]
-* xref:components::aws2-ddbstream-component.adoc[AWS2 DDB Stream]
-* xref:components::aws2-kinesis-component.adoc[AWS2 Kinesis]
-* xref:components::aws2-s3-component.adoc[AWS2 S3]
-* xref:components::aws2-sqs-component.adoc[AWS2 SQS]
-* xref:components::couchdb-component.adoc[CouchDB]
-* xref:components::file-component.adoc[File]
-* xref:components::ftp-component.adoc[FTP]
-* xref:components::jooq-component.adoc[Jooq]
-* xref:components::jpa-component.adoc[JPA]
-* xref:components::keycloak-component.adoc[Keycloak]
-* xref:components::mail-component.adoc[Mail]
-* xref:components::minio-component.adoc[Minio]
-* xref:components::mybatis-component.adoc[MyBatis]
-* xref:components::slack-component.adoc[Slack]
-* xref:components::sql-component.adoc[SQL]
+XML::
++
+[source,xml]
+----
+<camel>
+    <bean name="list"
+          type="org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"/>
+    <route>
+        <from uri="file:inbox?maxMessagesPerPoll=100"/>
+        <convertBodyTo type="String"/>
+        <log message="File ${exchangeProperty.CamelBatchIndex} of ${exchangeProperty.CamelBatchSize}"/>
+        <aggregate aggregationStrategy="list" completionFromBatchConsumer="true">
+            <correlationExpression>
+                <constant>true</constant>
+            </correlationExpression>
+            <log message="All files of this poll: ${body}"/>
+        </aggregate>
+    </route>
+</camel>
+----
 
-[summary="maxMessagesPerPoll caps messages per poll (0 or negative is unlimited); ScheduledBatchPollingConsumer options; healthCheckMaxPollDuration",summary-hash=44c5382b]
-== Options
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        maxMessagesPerPoll: 100
+      steps:
+        - convertBodyTo:
+            type: String
+        - log:
+            message: "File ${exchangeProperty.CamelBatchIndex} of ${exchangeProperty.CamelBatchSize}"
+        - aggregate:
+            aggregationStrategy: "#class:org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"
+            completionFromBatchConsumer: true
+            correlationExpression:
+              constant:
+                expression: "true"
+            steps:
+              - log:
+                  message: "All files of this poll: ${body}"
+----
+====
+With `completionFromBatchConsumer`, the xref:components:eips:aggregate-eip.adoc[Aggregate] EIP waits for as many messages as the batch has. So do not remove messages with a filter
+before it.
 
-The `BatchConsumer` supports the following options:
+[summary="CamelBatchSize, CamelBatchIndex from 0 and CamelBatchComplete, true for the last message",summary-hash=dd5f076b]
+== [[_exchange_properties]]The place in the batch
 
-[width="100%",cols="20%,80%",options="header",]
-|=======================================================================
-|Option |Description
-|`maxMessagesPerPoll` |An integer to define a maximum messages to gather per poll. By default,
-no maximum is set. It can be used to set a limit of e.g., 1000 to avoid when
-starting up the server that there are thousands of files. Set a value of
-0 or negative to disable it as unlimited.
-|=======================================================================
+Each message has these exchange properties:
 
-Very often a `BatchConsumer` is scheduled and is based of the `ScheduledBatchPollingConsumer`
-that has many options for configuring the scheduling. These options are listed with _(scheduler)_
-as label in the endpoint options' in the xref:components::index.adoc[Components] documentation.
-See xref:scheduled-polling.adoc[Scheduled Polling] for how to use them.
+[cols="1,1,3",options="header"]
+|===
+| Property | Type | Description
 
-A poll routes the whole batch it polled before it is done, and the health check of the consumer reports on the polls
-that are done. To have the health check report DOWN while a poll hangs (for example on a connection that went silent),
-set the `healthCheckMaxPollDuration` option: see xref:health-check.adoc#_detecting_a_poll_that_hangs[Health Checks].
+| `CamelBatchSize`
+| `Integer`
+| How many messages this poll has
 
-[summary="Properties set on each exchange of a batch: CamelBatchSize, CamelBatchIndex (starts at 0) and CamelBatchComplete (true for the last)",summary-hash=467bc190]
-== Exchange Properties
+| `CamelBatchIndex`
+| `Integer`
+| The number of this message. The first one is `0`.
 
-The following properties are set on the Exchange for
-each Exchange polled in the same batch.
+| `CamelBatchComplete`
+| `Boolean`
+| `true` for the last message of the poll
+|===
 
-[width="100%",cols="20%,80%",options="header",]
-|=======================================================================
-|Property |Description
-|`CamelBatchSize` |The total number of Exchanges that was polled in this batch.
-|`CamelBatchIndex` |The current index of the batch. Starts from 0.
-|`CamelBatchComplete` |A boolean indicating the last Exchange in the batch.
-Is only `true` for the last entry.
-|=======================================================================
+To do something after the last message, use `+${exchangeProperty.CamelBatchComplete}+` as the condition of a xref:components:eips:filter-eip.adoc[Filter].
 
+[summary="maxMessagesPerPoll: unlimited for file, ftp, sql, jpa and mail; 10 for aws2-s3, aws2-sqs and minio; eagerMaxMessagesPerPoll with sortBy",summary-hash=4f3ab1f3]
+== [[_options]]Limit the number of messages
+
+The option `maxMessagesPerPoll` limits the size of a batch. The rest comes with the next poll. The default differs:
+
+[cols="1,3",options="header"]
+|===
+| Default | Components
+
+| No limit
+| xref:components::file-component.adoc[File], xref:components::ftp-component.adoc[FTP], xref:components::sftp-component.adoc[SFTP], xref:components::smb-component.adoc[SMB],
+xref:components::sql-component.adoc[SQL], xref:components::jpa-component.adoc[JPA], xref:components::mybatis-component.adoc[MyBatis], xref:components::mail-component.adoc[Mail],
+xref:components::azure-storage-blob-component.adoc[Azure Storage Blob]
+
+| `10`
+| xref:components::aws2-s3-component.adoc[AWS S3], xref:components::aws2-sqs-component.adoc[AWS SQS], xref:components::aws2-eventbridge-component.adoc[AWS EventBridge],
+xref:components::minio-component.adoc[Minio], xref:components::ibm-cos-component.adoc[IBM COS], xref:components::hwcloud-obs-component.adoc[Huawei OBS],
+xref:components::couchdb-component.adoc[CouchDB]
+
+| `50`
+| xref:next@components::microsoft-teams-component.adoc[Microsoft Teams]
+|===
+
+Other batch consumers are xref:components::aws-cloudtrail-component.adoc[AWS CloudTrail], xref:components::aws2-kinesis-component.adoc[AWS Kinesis],
+xref:components::aws2-ddbstream-component.adoc[AWS DynamoDB Streams], xref:components::jooq-component.adoc[JOOQ], xref:components::keycloak-component.adoc[Keycloak], and
+xref:components::slack-component.adoc[Slack]. See the page of the component for its limit.
+
+Where there is no limit, set one when thousands of messages can be waiting. With `0` or a negative number, there is no limit.
+
+IMPORTANT: The file components apply the limit before they sort. To get the first 100 files by name, set `eagerMaxMessagesPerPoll=false` together with `sortBy=file:name`.
+
+See xref:scheduled-polling.adoc[Scheduled Polling] for how to get the rest at once and not after the next delay.
+
+[summary="shutdownRunningTask CompleteAllTasks at shutdown, and healthCheckMaxPollDuration for a poll that hangs",summary-hash=ed560151]
+== Shutdown and health
+
+* When the application stops, a consumer finishes the message it works on, and leaves the rest of the batch for the next start. To finish the whole batch, set
+`shutdownRunningTask` to `CompleteAllTasks`. See xref:graceful-shutdown.adoc#_shutdownrunningtask[Graceful Shutdown].
+* A poll takes as long as the route needs for all of its messages. To see in the health check when one hangs, set `healthCheckMaxPollDuration`. See
+xref:health-check.adoc#_detecting_a_poll_that_hangs[Health Checks].
+
+[summary="kafka batching=true and sql useIterator=false put many records in one message",summary-hash=31c613f9]
+== Many records in one message
+
+Some components can put all records in *one* message, with a list as the body. This is another thing, and there are no batch properties then. Examples are `batching=true` of
+xref:components::kafka-component.adoc[Kafka], and `useIterator=false` of SQL.

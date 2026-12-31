@@ -90,10 +90,10 @@ Then we use the xref:components:eips:choice-eip.adoc[Content-Based Router] EIP
 | The ones that you add with `context.addRoutes(new MyRouteBuilder())`.
 |===
 
-[summary="Declare a long endpoint URI, such as a debezium-postgres URI with many options, in a Java text block instead of concatenated strings",summary-hash=6483d200]
+[summary="Declare a long endpoint URI, such as a debezium-postgres URI with many options, in a Java text block instead of concatenated strings",summary-hash=60b1d568]
 === Using Text Blocks for long URIs
 
-If you have very long endpoint xref:uris.adoc[uris], then you can declare those in Java text blocks, instead
+If you have very long endpoint xref:endpoint.adoc[uris], then you can declare those in Java text blocks, instead
 of breaking a String into multiple added elements:
 
 ._Java-only: using text blocks for long endpoint URIs_
