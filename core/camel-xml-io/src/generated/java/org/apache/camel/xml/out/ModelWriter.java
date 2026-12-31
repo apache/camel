@@ -3335,6 +3335,7 @@ public class ModelWriter extends BaseWriter {
         doWriteAttribute("roundRobin", def.getRoundRobin(), null);
         doWriteAttribute("sticky", def.getSticky(), null);
         doWriteAttribute("maximumFailoverAttempts", def.getMaximumFailoverAttempts(), "-1");
+        doWriteAttribute("roundRobinDelay", def.getRoundRobinDelay(), null);
         doWriteAttribute("inheritErrorHandler", def.getInheritErrorHandler(), "true");
         doWriteList(null, "exception", def.getExceptions(), this::doWriteString);
         endElement(name);

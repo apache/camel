@@ -5517,6 +5517,7 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                     @YamlProperty(name = "inheritErrorHandler", type = "boolean", defaultValue = "true", description = "Whether to inherit the error handler. If turned off, the load balancer will fail over immediately on an error instead of waiting for Camel error handler to exhaust retries.", displayName = "Inherit Error Handler"),
                     @YamlProperty(name = "maximumFailoverAttempts", type = "string", defaultValue = "-1", description = "A value to indicate after X failover attempts we should exhaust (give up). Use -1 to indicate never give up and continuously try to failover. Use 0 to never failover. Use e.g. 3 to failover at most 3 times before giving up.", displayName = "Maximum Failover Attempts"),
                     @YamlProperty(name = "roundRobin", type = "boolean", defaultValue = "false", description = "Whether to use round robin mode. If enabled, the load balancer keeps state and continues with the next endpoint in a round robin fashion. If not, it always starts from the first endpoint for every message.", displayName = "Round Robin"),
+                    @YamlProperty(name = "roundRobinDelay", type = "string", description = "Delay before round robin starts again with the first endpoint, when all endpoints have failed for the message. The default is 1 second when the load balancer never gives up, and no delay when maximumFailoverAttempts is set. Use 0 for no delay.", displayName = "Round Robin Delay"),
                     @YamlProperty(name = "sticky", type = "boolean", defaultValue = "false", description = "Whether to use sticky mode. If enabled, the load balancer keeps state and continues with the last known good endpoint.", displayName = "Sticky")
             }
     )
@@ -5558,6 +5559,11 @@ public final class ModelDeserializers extends YamlDeserializerSupport {
                 case "roundRobin": {
                     String val = asText(node);
                     target.setRoundRobin(val);
+                    break;
+                }
+                case "roundRobinDelay": {
+                    String val = asText(node);
+                    target.setRoundRobinDelay(val);
                     break;
                 }
                 case "sticky": {

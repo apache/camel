@@ -3340,6 +3340,7 @@ public class YamlModelWriter extends YamlModelWriterSupport {
         doWriteAttribute(jo, "roundRobin", def.getRoundRobin(), null);
         doWriteAttribute(jo, "sticky", def.getSticky(), null);
         doWriteAttribute(jo, "maximumFailoverAttempts", def.getMaximumFailoverAttempts(), "-1");
+        doWriteAttribute(jo, "roundRobinDelay", def.getRoundRobinDelay(), null);
         doWriteAttribute(jo, "inheritErrorHandler", def.getInheritErrorHandler(), "true");
         doWriteStringList(jo, null, "exception", def.getExceptions());
         return jo;

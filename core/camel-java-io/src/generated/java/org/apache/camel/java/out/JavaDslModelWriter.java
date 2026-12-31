@@ -3865,6 +3865,7 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         doWriteAttribute(sb, "roundRobin", def.getRoundRobin(), null);
         doWriteAttribute(sb, "sticky", def.getSticky(), null);
         doWriteAttribute(sb, "maximumFailoverAttempts", def.getMaximumFailoverAttempts(), "-1");
+        doWriteAttribute(sb, "roundRobinDelay", def.getRoundRobinDelay(), null);
         doWriteAttribute(sb, "inheritErrorHandler", def.getInheritErrorHandler(), "true");
         doWriteStringList(sb, null, "exception", def.getExceptions());
     }

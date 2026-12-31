@@ -35,6 +35,9 @@ public interface ManagedFailoverLoadBalancerMBean extends ManagedProcessorMBean,
     @ManagedAttribute(description = "A value to indicate after X failover attempts we should exhaust (give up).")
     Integer getMaximumFailoverAttempts();
 
+    @ManagedAttribute(description = "Delay in millis before round robin starts again when all endpoints have failed.")
+    Long getRoundRobinDelay();
+
     @ManagedAttribute(description = "The class names of the exceptions the load balancer uses (separated by comma)")
     String getExceptions();
 

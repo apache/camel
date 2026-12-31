@@ -336,6 +336,14 @@ without it for these EIPs. `enrich`, `pollEnrich` and `toD` can now fail for eac
 `enrich`, `enrichWith`, `pollEnrich` and `pollEnrichWith` now read the builder again when Camel creates their processor.
 Before, they read it only in the DSL method. So do not change a builder after you pass it to one of them.
 
+=== camel-core - Failover load balancer in round robin mode waits before it calls all endpoints again
+
+[.upgrade-impact-behavior]#Behavior change#
+
+With `roundRobin` and no `maximumFailoverAttempts` (or `-1`), the Failover load balancer never gives up. When all endpoints have failed for a message, it now waits one second before it starts again with the first one. Before, it started again at once, and called the endpoints as fast as it could. The message waits without a thread, except in a transaction.
+
+The new option `roundRobinDelay` changes the delay, and `0` turns it off. With `maximumFailoverAttempts`, there is no delay, unless you set the option.
+
 === camel-core - global route configurations are replaced and removed
 
 [.upgrade-impact-behavior]#Behavior change#

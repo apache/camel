@@ -7328,6 +7328,17 @@ value: -1
             </xs:documentation>
           </xs:annotation>
         </xs:attribute>
+        <xs:attribute name="roundRobinDelay" type="xs:string">
+          <xs:annotation>
+            <xs:documentation xml:lang="en">
+<![CDATA[
+Delay before round robin starts again with the first endpoint, when all endpoints have failed for the message. The
+default is 1 second when the load balancer never gives up, and no delay when maximumFailoverAttempts is set. Use 0 for
+no delay.
+]]>
+            </xs:documentation>
+          </xs:annotation>
+        </xs:attribute>
         <xs:attribute name="inheritErrorHandler" type="xs:string">
           <xs:annotation>
             <xs:documentation xml:lang="en">

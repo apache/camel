@@ -17,6 +17,11 @@
 package org.apache.camel.processor.loadbalancer;
 
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.AsyncCallback;
@@ -27,6 +32,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.RouteStoppingException;
 import org.apache.camel.Traceable;
 import org.apache.camel.support.ExchangeHelper;
+import org.apache.camel.support.PluginHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,11 +48,19 @@ public class FailOverLoadBalancer extends LoadBalancerSupport implements Traceab
 
     private static final Logger LOG = LoggerFactory.getLogger(FailOverLoadBalancer.class);
 
+    // the delay between the rounds when the load balancer never gives up, the same as the default redelivery delay
+    private static final long DEFAULT_ROUND_ROBIN_DELAY = 1000;
+
     private final List<Class<?>> exceptions;
     private CamelContext camelContext;
     private boolean roundRobin;
     private boolean sticky;
     private int maximumFailoverAttempts = -1;
+    private long roundRobinDelay = -1;
+
+    // the exchanges that wait for the next round: the scheduled task and doStop each claim one by removing it, so it is
+    // either continued or failed, but never both
+    private final Set<State> waiting = ConcurrentHashMap.newKeySet();
 
     // stateful statistics
     private final AtomicInteger counter = new AtomicInteger(-1);
@@ -110,6 +124,24 @@ public class FailOverLoadBalancer extends LoadBalancerSupport implements Traceab
 
     public void setMaximumFailoverAttempts(int maximumFailoverAttempts) {
         this.maximumFailoverAttempts = maximumFailoverAttempts;
+    }
+
+    /**
+     * Delay in millis before round robin starts again when all the endpoints have failed: 1 second when it never gives
+     * up, and no delay when there is a maximum number of failover attempts, unless it has been configured.
+     */
+    public long getRoundRobinDelay() {
+        if (roundRobinDelay >= 0) {
+            return roundRobinDelay;
+        }
+        return maximumFailoverAttempts < 0 ? DEFAULT_ROUND_ROBIN_DELAY : 0;
+    }
+
+    /**
+     * Delay in millis before round robin starts again when all the endpoints have failed. Use 0 for no delay.
+     */
+    public void setRoundRobinDelay(long roundRobinDelay) {
+        this.roundRobinDelay = roundRobinDelay;
     }
 
     /**
@@ -233,12 +265,7 @@ public class FailOverLoadBalancer extends LoadBalancerSupport implements Traceab
 
             // can we still run
             if (!isRunAllowed()) {
-                LOG.trace("Run not allowed, will reject executing exchange: {}", exchange);
-                if (exchange.getException() == null) {
-                    exchange.setException(new RouteStoppingException("Run is not allowed"));
-                }
-                // we cannot process so invoke callback
-                callback.done(false);
+                reject();
                 return;
             }
 
@@ -284,6 +311,76 @@ public class FailOverLoadBalancer extends LoadBalancerSupport implements Traceab
                 return;
             }
 
+            long delay = isRoundRobin() && tried > 0 && tried % processors.length == 0 ? getRoundRobinDelay() : 0;
+            if (delay > 0) {
+                // all endpoints have failed, so give them some time before the next round
+                waitForNextRound(delay);
+            } else {
+                tryNext();
+            }
+        }
+
+        private void reject() {
+            LOG.trace("Run not allowed, will reject executing exchange: {}", exchange);
+            if (exchange.getException() == null) {
+                exchange.setException(new RouteStoppingException("Run is not allowed"));
+            }
+            // we cannot process so invoke callback
+            callback.done(false);
+        }
+
+        private void waitForNextRound(long delay) {
+            LOG.debug("All {} endpoints failed, waiting {} millis before the next round for exchangeId: {}",
+                    processors.length, delay, exchange.getExchangeId());
+
+            if (exchange.isTransacted()) {
+                // a transaction must continue on the same thread
+                try {
+                    long end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(delay);
+                    long left = delay;
+                    while (left > 0 && isRunAllowed()) {
+                        // wake up now and then to see if we are stopping
+                        Thread.sleep(Math.min(left, 1000));
+                        left = TimeUnit.NANOSECONDS.toMillis(end - System.nanoTime());
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    exchange.setException(e);
+                    callback.done(false);
+                    return;
+                }
+                nextRound();
+                return;
+            }
+
+            waiting.add(this);
+            boolean scheduled;
+            try {
+                ScheduledExecutorService executor = PluginHelper.getErrorHandlerExecutorService(camelContext);
+                executor.schedule(() -> {
+                    if (waiting.remove(this)) {
+                        exchange.getContext().getCamelContextExtension().getReactiveExecutor().schedule(this::nextRound);
+                    }
+                }, delay, TimeUnit.MILLISECONDS);
+                // a thread pool that is shut down may drop the task without an exception
+                scheduled = !executor.isShutdown() && isRunAllowed();
+            } catch (RejectedExecutionException e) {
+                scheduled = false;
+            }
+            if (!scheduled && waiting.remove(this)) {
+                reject();
+            }
+        }
+
+        private void nextRound() {
+            if (isRunAllowed()) {
+                tryNext();
+            } else {
+                reject();
+            }
+        }
+
+        private void tryNext() {
             // try again but copy original exchange before we failover
             tried++;
             copy = prepareExchangeForFailover(exchange);
@@ -330,6 +427,18 @@ public class FailOverLoadBalancer extends LoadBalancerSupport implements Traceab
 
         // reset state
         reset();
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        super.doStop();
+
+        // the exchanges that wait for the next round are not run any more
+        for (State state : waiting) {
+            if (waiting.remove(state)) {
+                state.reject();
+            }
+        }
     }
 
 }
