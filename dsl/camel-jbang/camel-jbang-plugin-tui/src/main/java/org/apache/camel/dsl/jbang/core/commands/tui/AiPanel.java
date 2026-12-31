@@ -1293,7 +1293,7 @@ class AiPanel {
                     String arguments = toolCall.arguments() != null ? toolCall.arguments().toJson() : "{}";
                     log(LogLevel.TOOL, toolCall.name(), arguments);
                     String key = toolCall.name() + " " + arguments;
-                    int repeats = callCounts.merge(key, 1, Integer::sum);
+                    int repeats = TuiReplayTools.repeats(callCounts, toolCall.name(), key);
                     String result;
                     long toolStart = MonotonicClock.millis();
                     if (repeats > MAX_IDENTICAL_TOOL_CALLS) {

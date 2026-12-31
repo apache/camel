@@ -43,14 +43,29 @@ final class MessageReplays {
     /**
      * What to replay.
      *
-     * @param pid    the pid of the integration
-     * @param name   its name, to find it again after a restart
-     * @param route  the id of the route
-     * @param folder the folder with the recording
-     * @param delay  how long a stub waits: recorded, none, or a factor
-     * @param ignore what is different each time
+     * @param pid      the pid of the integration
+     * @param name     its name, to find it again after a restart
+     * @param route    the id of the route
+     * @param folder   the folder with the recording
+     * @param delay    how long a stub waits: recorded, none, or a factor
+     * @param ignore   what is different each time
+     * @param messages the names of the messages to replay, such as 001; empty for all
      */
-    record Request(String pid, String name, String route, Path folder, String delay, List<String> ignore) {
+    record Request(String pid, String name, String route, Path folder, String delay, List<String> ignore,
+            List<String> messages) {
+
+        Request(String pid, String name, String route, Path folder, String delay, List<String> ignore) {
+            this(pid, name, route, folder, delay, ignore, List.of());
+        }
+
+        /** Whether the same messages are sent to the same route, maybe with other options. */
+        boolean isAgain(Request other) {
+            return route.equals(other.route) && folder.equals(other.folder) && messages.equals(other.messages);
+        }
+
+        boolean replays(String message) {
+            return messages.isEmpty() || messages.contains(message);
+        }
 
         MessageReplay.Options options() {
             // never calls a real system: the replay says which ones to stub
@@ -85,7 +100,7 @@ final class MessageReplays {
             return request;
         }
 
-        /** How many messages the recording has. */
+        /** How many messages there are to replay. */
         int total() {
             return total;
         }
@@ -128,7 +143,8 @@ final class MessageReplays {
             return MessageReplay.count(results(), Result.SKIPPED);
         }
 
-        private synchronized boolean add(Result result) {
+        /** Adds the result of a message, and answers whether to go on. */
+        synchronized boolean add(Result result) {
             List<Result> list = new ArrayList<>(results);
             // what was chosen to be ignored after the replay started
             list.add(result.ignoring(request.ignore()));
@@ -136,7 +152,7 @@ final class MessageReplays {
             return !stopped;
         }
 
-        private synchronized void end(String error) {
+        synchronized void end(String error) {
             this.error = error;
             this.ended = true;
         }
@@ -147,7 +163,8 @@ final class MessageReplays {
                 ignore.add(what);
             }
             request = new Request(
-                    request.pid(), request.name(), request.route(), request.folder(), request.delay(), List.copyOf(ignore));
+                    request.pid(), request.name(), request.route(), request.folder(), request.delay(), List.copyOf(ignore),
+                    request.messages());
             results = results.stream().map(r -> r.ignoring(request.ignore())).toList();
         }
     }
@@ -192,18 +209,30 @@ final class MessageReplays {
 
     /** Replays the messages in the background, unless a replay runs. */
     Run run(Request request, int total) {
-        if (isBusy()) {
+        Run run = begin(request, total);
+        if (run == null) {
             notifier.accept("A replay is running", true);
             return current;
         }
+        executor.execute(() -> execute(run));
+        return run;
+    }
+
+    /**
+     * A replay that an AI tool makes, on the thread of the caller, which ends it with {@link Run#end}.
+     *
+     * @return the replay, or null when another one runs
+     */
+    synchronized Run begin(Request request, int total) {
+        if (isBusy()) {
+            return null;
+        }
         Run previous = current;
-        boolean again = previous != null && previous.request().route().equals(request.route())
-                && previous.request().folder().equals(request.folder());
+        boolean again = previous != null && previous.request().isAgain(request);
         // a replay without results, as the integration did not run, does not count
         long before = !again ? -1 : previous.results().isEmpty() ? previous.before() : previous.same();
         Run run = new Run(request, total, before);
         current = run;
-        executor.execute(() -> execute(run));
         return run;
     }
 
@@ -262,7 +291,7 @@ final class MessageReplays {
 
     private static void replay(Request request, Predicate<Result> each) throws Exception {
         try {
-            new MessageReplay(request.options()).replay(process(request), each);
+            new MessageReplay(request.options()).replay(process(request), request::replays, each);
         } catch (CliException e) {
             // the screen has no such option
             throw CliException.usage(e.getMessage().replace(MessageReplay.OR_ALLOW_REMOTE, ""));

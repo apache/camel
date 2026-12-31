@@ -229,8 +229,7 @@ class ReplayTab extends AbstractTableTab {
         // the report stays when the integration is stopped, or another one is selected
         MessageReplays.Run run = replays.current();
         if (run != shown) {
-            boolean again = shown != null && run != null && shown.request().folder().equals(run.request().folder())
-                    && shown.request().route().equals(run.request().route());
+            boolean again = shown != null && run != null && shown.request().isAgain(run.request());
             shown = run;
             if (!again) {
                 tableState.clearSelection();
@@ -597,6 +596,9 @@ class ReplayTab extends AbstractTableTab {
         answer.put("delay", request.delay());
         if (!request.ignore().isEmpty()) {
             answer.put("ignore", new JsonArray(request.ignore()));
+        }
+        if (!request.messages().isEmpty()) {
+            answer.put("messagesReplayed", new JsonArray(request.messages()));
         }
         answer.put("running", !run.isEnded());
         answer.put("recorded", run.total());
