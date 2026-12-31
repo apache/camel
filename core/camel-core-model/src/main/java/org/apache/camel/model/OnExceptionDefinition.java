@@ -35,6 +35,7 @@ import org.apache.camel.model.language.ConstantExpression;
 import org.apache.camel.spi.AsPredicate;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.DslArg;
+import org.apache.camel.support.builder.ValueBuilder;
 import org.apache.camel.util.ObjectHelper;
 
 /**
@@ -293,6 +294,18 @@ public class OnExceptionDefinition extends OutputDefinition<OnExceptionDefinitio
     }
 
     /**
+     * Sets whether the exception is handled using a value, such as <tt>simple("...")</tt>, as a predicate. When it
+     * evaluates to true, the exception is suppressed and not sent back to the caller. The original route stops at the
+     * point of failure and only the steps in this onException block execute.
+     *
+     * @param  handled value that determines true or false
+     * @return         the builder
+     */
+    public OnExceptionDefinition handled(@AsPredicate ValueBuilder handled) {
+        return handled((Predicate) handled);
+    }
+
+    /**
      * Sets whether the exchange should handle and continue routing from the point of failure.
      * <p>
      * If this option is enabled then it's considered handled as well.
@@ -331,6 +344,18 @@ public class OnExceptionDefinition extends OutputDefinition<OnExceptionDefinitio
     public OnExceptionDefinition continued(@AsPredicate Expression continued) {
         setContinued(new ExpressionSubElementDefinition(continued));
         return this;
+    }
+
+    /**
+     * Sets whether the exchange should continue routing from the point of failure using a value, such as
+     * <tt>simple("...")</tt>, as a predicate. When it evaluates to true, the exception is handled and routing resumes
+     * from the point of failure.
+     *
+     * @param  continued value that determines true or false
+     * @return           the builder
+     */
+    public OnExceptionDefinition continued(@AsPredicate ValueBuilder continued) {
+        return continued((Predicate) continued);
     }
 
     /**
