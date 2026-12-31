@@ -41,7 +41,7 @@ YAML::
             uri: http://{{env:ORDER_SERVER:localhost}}/orders
 ----
 ====
-It is often better to do this in `application.properties`, and to use `{{orderServer}}` in the routes:
+It is often better to do this in `application.properties`, and to use `+{{orderServer}}+` in the routes:
 
 [source,properties]
 ----
