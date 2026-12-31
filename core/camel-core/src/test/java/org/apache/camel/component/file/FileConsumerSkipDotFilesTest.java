@@ -30,7 +30,7 @@ public class FileConsumerSkipDotFilesTest extends ContextTestSupport {
 
     @BeforeEach
     void sendDotFile() {
-        template.sendBodyAndHeader(fileUri(), "This is a dot file", Exchange.FILE_NAME, ".skipme");
+        template.sendBodyAndHeader(atomicFileUri(), "This is a dot file", Exchange.FILE_NAME, ".skipme");
     }
 
     @Test
@@ -47,7 +47,7 @@ public class FileConsumerSkipDotFilesTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceived("Hello World");
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
 
         mock.assertIsSatisfied();
     }

@@ -35,7 +35,7 @@ public class DeadLetterChannelUseOriginalInBodyWithFileTest extends ContextTestS
         dead.message(0).body().isInstanceOf(GenericFile.class);
         dead.message(0).body(String.class).isEqualTo("Hello");
 
-        template.sendBodyAndHeader(fileUri(), "Hello", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello", Exchange.FILE_NAME, "hello.txt");
 
         assertMockEndpointsSatisfied();
     }

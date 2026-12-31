@@ -42,7 +42,7 @@ public class FileConsumerAbsolutePathDefaultMoveTest extends ContextTestSupport 
                 .atMost(5, TimeUnit.SECONDS)
                 .pollDelay(250, TimeUnit.MILLISECONDS)
                 .untilAsserted(() -> {
-                    template.sendBodyAndHeader(fileUri(), "Hello Paris", Exchange.FILE_NAME, TEST_FILE_NAME);
+                    template.sendBodyAndHeader(atomicFileUri(), "Hello Paris", Exchange.FILE_NAME, TEST_FILE_NAME);
                     assertMockEndpointsSatisfied();
                 });
         mock.assertIsSatisfied();

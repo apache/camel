@@ -37,7 +37,7 @@ public class FileConsumePollEnrichFileIdleEventTest extends ContextTestSupport {
         mock.expectedFileExists(testFile("enrich/.done/Event2.txt"));
         mock.expectedFileExists(testFile("enrichdata/.done/AAA.dat"));
 
-        template.sendBodyAndHeader(fileUri("enrich"), "Event1", Exchange.FILE_NAME,
+        template.sendBodyAndHeader(atomicFileUri("enrich"), "Event1", Exchange.FILE_NAME,
                 "Event1.txt");
 
         context.getRouteController().startAllRoutes();
@@ -45,10 +45,10 @@ public class FileConsumePollEnrichFileIdleEventTest extends ContextTestSupport {
         log.info("Sleeping for 1 sec before writing enrichdata file");
 
         Awaitility.await().pollDelay(1, TimeUnit.SECONDS).untilAsserted(() -> {
-            template.sendBodyAndHeader(fileUri("enrichdata"), "EnrichData",
+            template.sendBodyAndHeader(atomicFileUri("enrichdata"), "EnrichData",
                     Exchange.FILE_NAME, "AAA.dat");
             // Trigger second event which should find the EnrichData file
-            template.sendBodyAndHeader(fileUri("enrich"), "Event2", Exchange.FILE_NAME,
+            template.sendBodyAndHeader(atomicFileUri("enrich"), "Event2", Exchange.FILE_NAME,
                     "Event2.txt");
             log.info("... write done");
             assertMockEndpointsSatisfied();
@@ -63,7 +63,7 @@ public class FileConsumePollEnrichFileIdleEventTest extends ContextTestSupport {
         mock.expectedBodiesReceived("Event3");
         mock.expectedFileExists(testFile("enrich/.done/Event3.txt"));
 
-        template.sendBodyAndHeader(fileUri("enrich"), "Event3", Exchange.FILE_NAME,
+        template.sendBodyAndHeader(atomicFileUri("enrich"), "Event3", Exchange.FILE_NAME,
                 "Event3.txt");
 
         context.getRouteController().startAllRoutes();

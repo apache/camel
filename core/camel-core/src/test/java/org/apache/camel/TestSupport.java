@@ -172,6 +172,24 @@ public abstract class TestSupport {
         return "file:" + directory + (query.startsWith("?") ? "" : "/") + query;
     }
 
+    /**
+     * Same as {@link #atomicFileUri(String)} for the test directory itself.
+     */
+    protected String atomicFileUri() {
+        return atomicFileUri("");
+    }
+
+    /**
+     * Producer uri that writes a temp file and renames it into the given sub directory of the test directory when it is
+     * complete, so a route that polls the directory never picks up a file that is still empty or partly written.
+     * <p>
+     * The temp file is below {@code .camel}, which a file consumer always skips, also with {@code recursive=true} and
+     * {@code includeHiddenDirs=true}.
+     */
+    protected String atomicFileUri(String directory) {
+        return fileUri(directory + "?tempFileName=.camel/tmp/${file:name}");
+    }
+
     protected boolean canRunOnThisPlatform() {
         return true;
     }

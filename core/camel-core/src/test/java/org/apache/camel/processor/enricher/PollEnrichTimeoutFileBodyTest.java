@@ -38,7 +38,7 @@ class PollEnrichTimeoutFileBodyTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:body");
         mock.expectedMessageCount(1);
 
-        template.sendBodyAndHeader(fileUri("orders-body"), "ORD-1001", Exchange.FILE_NAME, "order-1001.json");
+        template.sendBodyAndHeader(atomicFileUri("orders-body"), "ORD-1001", Exchange.FILE_NAME, "order-1001.json");
 
         mock.assertIsSatisfied();
         assertNull(mock.getReceivedExchanges().get(0).getMessage().getBody(), "nothing was polled, so no body");
@@ -50,7 +50,7 @@ class PollEnrichTimeoutFileBodyTest extends ContextTestSupport {
         // the order is kept as the body; the mock reads it on arrival, as the file is moved once the route completes
         mock.expectedBodiesReceived("ORD-1001");
 
-        template.sendBodyAndHeader(fileUri("orders-variable"), "ORD-1001", Exchange.FILE_NAME, "order-1001.json");
+        template.sendBodyAndHeader(atomicFileUri("orders-variable"), "ORD-1001", Exchange.FILE_NAME, "order-1001.json");
 
         mock.assertIsSatisfied();
         Exchange exchange = mock.getReceivedExchanges().get(0);

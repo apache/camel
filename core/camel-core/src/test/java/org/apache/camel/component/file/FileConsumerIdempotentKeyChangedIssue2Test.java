@@ -17,19 +17,41 @@
 package org.apache.camel.component.file;
 
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
+import org.apache.camel.Consumer;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
-import org.awaitility.Awaitility;
+import org.apache.camel.spi.Registry;
+import org.apache.camel.support.DefaultPollingConsumerPollStrategy;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class FileConsumerIdempotentKeyChangedIssue2Test extends ContextTestSupport {
     private static final String TEST_FILE_NAME = "hello" + UUID.randomUUID() + ".txt";
 
+    private final CountDownLatch unchangedFilePolled = new CountDownLatch(1);
+
     private Endpoint endpoint;
+
+    @Override
+    protected Registry createCamelRegistry() throws Exception {
+        Registry registry = super.createCamelRegistry();
+        registry.bind("myPoll", new DefaultPollingConsumerPollStrategy() {
+            @Override
+            public void commit(Consumer consumer, Endpoint endpoint, int polledMessages) {
+                // the file is there before the route starts, so a poll without messages has skipped the unchanged file
+                if (polledMessages == 0) {
+                    unchangedFilePolled.countDown();
+                }
+            }
+        });
+        return registry;
+    }
 
     @Test
     public void testFile() throws Exception {
@@ -45,12 +67,12 @@ public class FileConsumerIdempotentKeyChangedIssue2Test extends ContextTestSuppo
         resetMocks();
         getMockEndpoint("mock:file").expectedBodiesReceived("Hello World Again");
 
-        // wait a bit to allow the consumer to poll once and see a non-changed
-        // file
-        Awaitility.await().pollDelay(250, TimeUnit.MILLISECONDS).untilAsserted(() -> {
-            template.sendBodyAndHeader(endpoint, "Hello World Again", Exchange.FILE_NAME, TEST_FILE_NAME);
-            assertMockEndpointsSatisfied();
-        });
+        // the consumer must have polled the unchanged file before it is changed
+        assertTrue(unchangedFilePolled.await(20, TimeUnit.SECONDS), "The unchanged file should be polled and skipped");
+
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World Again", Exchange.FILE_NAME, TEST_FILE_NAME);
+
+        assertMockEndpointsSatisfied();
     }
 
     @Override
@@ -58,7 +80,7 @@ public class FileConsumerIdempotentKeyChangedIssue2Test extends ContextTestSuppo
         return new RouteBuilder() {
             @Override
             public void configure() {
-                endpoint = endpoint(fileUri("?noop=true&initialDelay=0&delay=100"
+                endpoint = endpoint(fileUri("?noop=true&initialDelay=0&delay=100&pollStrategy=#myPoll"
                                             + "&idempotentKey=${file:name}-${file:size}-${file:modified}"));
 
                 from(endpoint).autoStartup(false).convertBodyTo(String.class).to("log:file").to("mock:file");

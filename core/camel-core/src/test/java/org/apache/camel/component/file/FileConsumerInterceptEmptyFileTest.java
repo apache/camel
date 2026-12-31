@@ -41,9 +41,9 @@ public class FileConsumerInterceptEmptyFileTest extends ContextTestSupport {
     }
 
     private void sendFiles() {
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "hello.xml");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "hello.xml");
         template.sendBodyAndHeader(fileUri(), "", Exchange.FILE_NAME, "empty1.txt");
-        template.sendBodyAndHeader(fileUri(), "Bye World", Exchange.FILE_NAME, "secret.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Bye World", Exchange.FILE_NAME, "secret.txt");
         template.sendBodyAndHeader(fileUri(), "", Exchange.FILE_NAME, "empty2.txt");
     }
 

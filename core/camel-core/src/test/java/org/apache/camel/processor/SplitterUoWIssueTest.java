@@ -28,7 +28,7 @@ public class SplitterUoWIssueTest extends ContextTestSupport {
         getMockEndpoint("mock:foo").expectedBodiesReceived("A", "B", "C", "D", "E");
         getMockEndpoint("mock:result").expectedBodiesReceived("A,B,C,D,E");
 
-        template.sendBodyAndHeader(fileUri(), "A,B,C,D,E", Exchange.FILE_NAME, "splitme.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "A,B,C,D,E", Exchange.FILE_NAME, "splitme.txt");
 
         assertMockEndpointsSatisfied();
     }
@@ -38,8 +38,8 @@ public class SplitterUoWIssueTest extends ContextTestSupport {
         getMockEndpoint("mock:foo").expectedBodiesReceived("A", "B", "C", "D", "E", "F", "G", "H", "I");
         getMockEndpoint("mock:result").expectedBodiesReceived("A,B,C,D,E", "F,G,H,I");
 
-        template.sendBodyAndHeader(fileUri(), "A,B,C,D,E", Exchange.FILE_NAME, "a.txt");
-        template.sendBodyAndHeader(fileUri(), "F,G,H,I", Exchange.FILE_NAME, "b.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "A,B,C,D,E", Exchange.FILE_NAME, "a.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "F,G,H,I", Exchange.FILE_NAME, "b.txt");
 
         assertMockEndpointsSatisfied();
     }

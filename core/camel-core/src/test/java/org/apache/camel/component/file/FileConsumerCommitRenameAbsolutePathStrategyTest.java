@@ -33,7 +33,7 @@ public class FileConsumerCommitRenameAbsolutePathStrategyTest extends ContextTes
         mock.expectedBodiesReceived("Hello Paris");
         mock.expectedFileExists(testFile("done/paris.txt"), "Hello Paris");
 
-        template.sendBodyAndHeader(fileUri("reports"), "Hello Paris", Exchange.FILE_NAME, "paris.txt");
+        template.sendBodyAndHeader(atomicFileUri("reports"), "Hello Paris", Exchange.FILE_NAME, "paris.txt");
 
         mock.assertIsSatisfied();
     }

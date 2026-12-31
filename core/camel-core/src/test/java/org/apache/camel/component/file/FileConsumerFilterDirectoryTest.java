@@ -32,7 +32,7 @@ public class FileConsumerFilterDirectoryTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(0);
 
-        template.sendBodyAndHeader(fileUri("foo"), "This is a file to be filtered", Exchange.FILE_NAME,
+        template.sendBodyAndHeader(atomicFileUri("foo"), "This is a file to be filtered", Exchange.FILE_NAME,
                 "skipme.txt");
 
         mock.setResultWaitTime(100);
@@ -45,10 +45,10 @@ public class FileConsumerFilterDirectoryTest extends ContextTestSupport {
         mock.expectedMessageCount(1);
         mock.expectedBodiesReceived("Hello World");
 
-        template.sendBodyAndHeader(fileUri("foo"), "This is a file to be filtered", Exchange.FILE_NAME,
+        template.sendBodyAndHeader(atomicFileUri("foo"), "This is a file to be filtered", Exchange.FILE_NAME,
                 "skipme.txt");
 
-        template.sendBodyAndHeader(fileUri("barbar"), "Hello World", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri("barbar"), "Hello World", Exchange.FILE_NAME, "hello.txt");
 
         mock.assertIsSatisfied();
     }

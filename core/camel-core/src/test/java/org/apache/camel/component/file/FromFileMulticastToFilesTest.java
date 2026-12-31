@@ -51,7 +51,7 @@ public class FromFileMulticastToFilesTest extends ContextTestSupport {
         end.expectedMessageCount(1);
         end.expectedFileExists(testFile(".camel/foo.txt"));
 
-        template.sendBodyAndHeader(fileUri(), "foo", Exchange.FILE_NAME, "foo.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "foo", Exchange.FILE_NAME, "foo.txt");
 
         assertMockEndpointsSatisfied();
     }
@@ -83,7 +83,7 @@ public class FromFileMulticastToFilesTest extends ContextTestSupport {
         end.expectedMessageCount(1);
         end.expectedFileExists(testFile(".camel/foo.txt"));
 
-        template.sendBodyAndHeader(fileUri(), "foo", Exchange.FILE_NAME, "foo.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "foo", Exchange.FILE_NAME, "foo.txt");
 
         assertMockEndpointsSatisfied();
     }

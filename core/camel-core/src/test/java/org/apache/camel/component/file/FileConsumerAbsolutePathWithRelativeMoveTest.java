@@ -33,7 +33,7 @@ public class FileConsumerAbsolutePathWithRelativeMoveTest extends ContextTestSup
         mock.expectedBodiesReceived("Hello Paris");
         mock.expectedFileExists(testDirectory("dir").resolve("../done/paris.txt"));
 
-        template.sendBodyAndHeader(fileUri("dir"), "Hello Paris", Exchange.FILE_NAME, "paris.txt");
+        template.sendBodyAndHeader(atomicFileUri("dir"), "Hello Paris", Exchange.FILE_NAME, "paris.txt");
         mock.assertIsSatisfied();
     }
 

@@ -39,7 +39,7 @@ public class BeanChoseMethodWithMatchingTypeAndSkipSettersTest extends ContextTe
         MockEndpoint mock = getMockEndpoint("mock:queue:order");
         mock.expectedBodiesReceived("66554,123,456");
 
-        template.sendBodyAndHeader(fileUri(), "123,456", Exchange.FILE_NAME, "66554.csv");
+        template.sendBodyAndHeader(atomicFileUri(), "123,456", Exchange.FILE_NAME, "66554.csv");
 
         assertMockEndpointsSatisfied();
     }

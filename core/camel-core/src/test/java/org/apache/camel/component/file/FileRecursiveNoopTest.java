@@ -29,11 +29,11 @@ public class FileRecursiveNoopTest extends ContextTestSupport {
 
     @BeforeEach
     void sendMessages() {
-        template.sendBodyAndHeader(fileUri(), "a", Exchange.FILE_NAME, "a.txt");
-        template.sendBodyAndHeader(fileUri(), "b", Exchange.FILE_NAME, "b.txt");
-        template.sendBodyAndHeader(fileUri("foo"), "a2", Exchange.FILE_NAME, "a.txt");
-        template.sendBodyAndHeader(fileUri("bar"), "c", Exchange.FILE_NAME, "c.txt");
-        template.sendBodyAndHeader(fileUri("bar"), "b2", Exchange.FILE_NAME, "b.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "a", Exchange.FILE_NAME, "a.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "b", Exchange.FILE_NAME, "b.txt");
+        template.sendBodyAndHeader(atomicFileUri("foo"), "a2", Exchange.FILE_NAME, "a.txt");
+        template.sendBodyAndHeader(atomicFileUri("bar"), "c", Exchange.FILE_NAME, "c.txt");
+        template.sendBodyAndHeader(atomicFileUri("bar"), "b2", Exchange.FILE_NAME, "b.txt");
     }
 
     @Test
@@ -49,7 +49,7 @@ public class FileRecursiveNoopTest extends ContextTestSupport {
         mock.reset();
         mock.expectedBodiesReceived("c2");
 
-        template.sendBodyAndHeader(fileUri(), "c2", Exchange.FILE_NAME, "c.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "c2", Exchange.FILE_NAME, "c.txt");
 
         mock.assertIsSatisfied();
     }

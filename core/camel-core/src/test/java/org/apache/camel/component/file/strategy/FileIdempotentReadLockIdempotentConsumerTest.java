@@ -64,7 +64,7 @@ class FileIdempotentReadLockIdempotentConsumerTest extends ContextTestSupport {
         // the file stays, and the next polls skip it
         mock.setAssertPeriod(500);
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
 
         mock.assertIsSatisfied();
         assertThat(myRepo.contains(testFile("hello.txt").toAbsolutePath().toString())).isTrue();
@@ -77,7 +77,7 @@ class FileIdempotentReadLockIdempotentConsumerTest extends ContextTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceived("Hello World");
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
 
         mock.assertIsSatisfied();
         // the file is moved to .camel when the exchange completes, which can be after the mock received it
@@ -88,7 +88,7 @@ class FileIdempotentReadLockIdempotentConsumerTest extends ContextTestSupport {
         mock.expectedMessageCount(0);
         mock.setAssertPeriod(500);
 
-        template.sendBodyAndHeader(fileUri(), "Hello Again", Exchange.FILE_NAME, "hello.txt");
+        template.sendBodyAndHeader(atomicFileUri(), "Hello Again", Exchange.FILE_NAME, "hello.txt");
 
         mock.assertIsSatisfied();
         assertThat(testFile("hello.txt")).exists();
