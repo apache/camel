@@ -1,68 +1,180 @@
 = Validator
+:description: Declare the data type that a route takes or returns, and let Camel check that the message is valid. The kinds of validators, and what happens with a message that is not valid.
 
-A validator checks the message against the data type that a route declares as its _Input Type_ or _Output Type_.
-The validation is declarative: you declare validators for data types, and a route that declares its input or output
-type with validation turned on is checked automatically.
+A route can declare the type of data that it takes, and ask Camel to check each message with a _validator_ before the
+first step. A message that is not valid fails, and the steps of the route can rely on the data.
 
-When the message is not valid, the validator throws an `org.apache.camel.ValidationException`, which the route handles
-like any other exception, for example with xref:exception-clause.adoc[onException]. When no validator is declared for
-the data type, a `ValidationException` is thrown as well.
+To check a message at one place in one route, use the xref:components:eips:validate-eip.adoc[Validate] EIP or a
+component such as xref:components::validator-component.adoc[Validator]. Declare a validator when several routes take the
+same type.
 
-[summary="Data types are written as scheme:name, the scheme being the data model such as java, xml or json, and name the data type",summary-hash=e17fa7b7]
-== Data type format
+[summary="A route with inputTypeWithValidate, or inputType with validate=true, and an endpoint validator with an XSD for xml:Order; Java, XML, YAML",summary-hash=7786ddf1]
+== [[_examples]]Example
 
-[source,text]
-----
-scheme:name
-----
-
-where *scheme* is the type of data model like `java`, `xml` or `json`, and *name* is the individual
-data type name.
-
-[summary="Predicate Validator with an expression, Endpoint Validator forwarding to the Validator or Bean Validator component, Custom Validator subclass",summary-hash=d5e74105]
-== Supported Validators
-
-[width="100%",cols="25%,75%",options="header",]
-|===
-| Validator | Description
-| Predicate Validator | Validate with an Expression or Predicate
-| Endpoint Validator | Validate by forwarding to an Endpoint of a validation component, such as the Validator or Bean Validator component.
-| Custom Validator | Validate with a custom validator class, which must be a subclass of `org.apache.camel.spi.Validator`.
-|===
-
-[summary="The required type option, the data type a validator supports; type(MyOrder.class) in Java declares a java: data type",summary-hash=16eb5d0e]
-== Common Options
-
-All validators have the following common option to specify which data type is supported by the validator.
-`type` must be specified. In Java, `type(MyOrder.class)` declares the data type `java:` with the class name.
-
-[width="100%",cols="25%,75%",options="header",]
-|===
-| Name | Description
-| type | Data type to validate
-|===
-
-[summary="The expression option; predicateValidator example with a Simple contains check on type csv:CSVOrder in Java, XML and YAML",summary-hash=f58ffba0]
-== Predicate Validator Options
-
-[width="100%",cols="25%,75%",options="header",]
-|===
-| Name | Description
-| expression | Expression or Predicate to be used for validation
-|===
-
-Here is an example to specify a validation predicate:
+The validator says how to check the type `xml:Order`. The route declares the type, and turns the validation on:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
 validator()
-    .type("csv:CSVOrder")
-    .withExpression(simple("${body} contains '{name:XOrder}'"));
+    .type("xml:Order")
+    .withUri("validator:order.xsd");
+
+from("file:shop")
+    .inputTypeWithValidate("xml:Order")
+    .log("Order: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+    <validators>
+        <endpointValidator uri="validator:order.xsd" type="xml:Order"/>
+    </validators>
+    <route>
+        <from uri="file:shop"/>
+        <inputType urn="xml:Order" validate="true"/>
+        <log message="Order: ${body}"/>
+    </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- validators:
+    endpointValidator:
+      uri: validator:order.xsd
+      type: xml:Order
+- route:
+    inputType:
+      urn: xml:Order
+      validate: true
+    from:
+      uri: file:shop
+      steps:
+        - log:
+            message: "Order: ${body}"
+----
+====
+
+IMPORTANT: Without `validate`, the validator does not run. In Java, use `inputTypeWithValidate`, and
+`outputTypeWithValidate` for the message that the route returns.
+
+xref:transformer.adoc#_example[Transformer] has a longer example, with a second format that Camel transforms first.
+
+[summary="ValidationException when the message is not valid or no validator is declared; handle it with onException; example that moves bad orders to a folder",summary-hash=b17b4e88]
+== When a message is not valid
+
+The message fails with an `org.apache.camel.ValidationException`, and the first step does not run. The
+xref:error-handler.adoc[error handler] of the route gets the error, so you can handle it with
+xref:exception-clause.adoc[onException]:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+onException(ValidationException.class)
+    .handled(true)
+    .to("file:invalid");
+----
+
+XML::
++
+[source,xml]
+----
+<onException>
+    <exception>org.apache.camel.ValidationException</exception>
+    <handled>
+        <constant>true</constant>
+    </handled>
+    <to uri="file:invalid"/>
+</onException>
+----
+
+YAML::
++
+[source,yaml]
+----
+- onException:
+    exception:
+      - org.apache.camel.ValidationException
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - to:
+          uri: file:invalid
+----
+====
+
+This is for the `inputType`. When the message that the route returns does not match the `outputType`, the route has ended
+already. Its error handler does not run, and the caller of the route gets the exception.
+
+When a route asks for validation, and there is no validator for the type, each message fails with
+`No Validator found for 'xml:Order'`.
+
+[summary="Input: after the transformer and before the first step; output: after the last step, when the route did not fail",summary-hash=25d8743a]
+== When Camel validates
+
+* *Input:* after a xref:transformer.adoc[transformer], when one was needed, and before the first step.
+* *Output:* after the last step and a transformer, when the route did not fail.
+
+[summary="Data types are written as scheme:name; a validator for a scheme alone, such as xml, checks all types of the scheme",summary-hash=abe524fe]
+== [[_data_type_format]]Data types
+
+A data type is a name with a scheme, such as `xml:Order` or `java:com.example.Order`, see
+xref:transformer.adoc#_data_type_format[Data types]. A validator for `xml:Order` checks only this type. A validator for
+`xml` checks all types that start with `xml:` and have no validator of their own.
+
+[summary="Table: predicate, endpoint, own class or bean; Java method, XML and YAML element and options; type is always required",summary-hash=db4d37e1]
+== [[_supported_validators]][[_common_options]]Kinds of validators
+
+[cols="2,2,2,2",options="header"]
+|===
+| Checks with | Java | XML and YAML | Options
+
+| <<_predicate_validator_options,A predicate>>
+| `withExpression`
+| `predicateValidator`
+| An expression in one of the xref:languages.adoc[languages]
+
+| <<_endpoint_validator_options,An endpoint>>
+| `withUri`
+| `endpointValidator`
+| `uri`, or `ref` for the id of an endpoint
+
+| <<_custom_validator_options,Your own class>>
+| `withJava`, `withBean`
+| `customValidator`
+| `className`, or `ref` for the id of a bean
+|===
+
+Each validator needs a `type`. In Java, `type(Order.class)` is the type `java:` with the name of the class. In YAML, each
+validator has its own `- validators:` item.
+
+[summary="predicateValidator with a Simple expression on the body, in Java, XML and YAML",summary-hash=e69c45b5]
+=== [[_predicate_validator_options]]Predicate
+
+The message is valid when the predicate is true:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+validator()
+    .type("csv:Order")
+    .withExpression(simple("${body} starts with 'id,amount'"));
 ----
 
 XML::
@@ -70,8 +182,8 @@ XML::
 [source,xml]
 ----
 <validators>
-    <predicateValidator type="csv:CSVOrder">
-        <simple>${body} contains '{name:XOrder}'</simple>
+    <predicateValidator type="csv:Order">
+        <simple>${body} starts with 'id,amount'</simple>
     </predicateValidator>
 </validators>
 ----
@@ -82,35 +194,31 @@ YAML::
 ----
 - validators:
     predicateValidator:
-      type: csv:CSVOrder
+      type: csv:Order
       expression:
         simple:
-          expression: "${body} contains '{name:XOrder}'"
+          expression: "${body} starts with 'id,amount'"
 ----
 ====
 
-[summary="The ref and uri options; endpointValidator forwarding to validator:xsd/schema.xsd in Java, XML and YAML; Bean Validator works too",summary-hash=26f12855]
-== Endpoint Validator Options
+[summary="endpointValidator with validator for XSD, json-validator for JSON Schema or bean-validator for annotations, in Java, XML and YAML",summary-hash=04a7578d]
+=== [[_endpoint_validator_options]]Endpoint
 
-[width="100%",cols="25%,75%",options="header",]
-|===
-| Name | Description
-| ref | Reference to the Endpoint ID
-| uri | Endpoint URI
-|===
+The message is valid when the endpoint does not fail. These components check a message:
 
-Here is an example to specify endpoint URI in Java DSL:
+* xref:components::validator-component.adoc[Validator]: XML with an XML schema
+* xref:components::json-validator-component.adoc[JSON Schema Validator]: JSON with a JSON schema
+* xref:components::bean-validator-component.adoc[Bean Validator]: Java objects with annotations
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
 validator()
-    .type("xml")
-    .withUri("validator:xsd/schema.xsd");
+    .type("json:Order")
+    .withUri("json-validator:order.schema.json");
 ----
 
 XML::
@@ -118,7 +226,7 @@ XML::
 [source,xml]
 ----
 <validators>
-    <endpointValidator uri="validator:xsd/schema.xsd" type="xml"/>
+    <endpointValidator uri="json-validator:order.schema.json" type="json:Order"/>
 </validators>
 ----
 
@@ -128,41 +236,37 @@ YAML::
 ----
 - validators:
     endpointValidator:
-      type: xml
-      uri: validator:xsd/schema.xsd
+      uri: json-validator:order.schema.json
+      type: json:Order
 ----
 ====
 
-Note that the Endpoint Validator just forwards the message to the specified endpoint. In above example,
-Camel forwards the message to the `validator:` endpoint, which actually is a
-xref:components::validator-component.adoc[Validator component]. You can also use any other validation component, such
-as the xref:components::bean-validator-component.adoc[Bean Validator component].
+[summary="Extend org.apache.camel.spi.Validator and throw a ValidationException; declare it with customValidator or withJava",summary-hash=5db2957f]
+=== [[_custom_validator_options]]Your own class
 
-[summary="The ref and className options of a custom org.apache.camel.spi.Validator; customValidator via withJava or withBean in Java, XML and YAML",summary-hash=01b05a4b]
-== Custom Validator Options
+Extend `org.apache.camel.spi.Validator`, and throw a `ValidationException` when the message is not valid:
 
-The validator must be an implementation of `org.apache.camel.spi.Validator`
-
-[width="100%",cols="25%,75%",options="header",]
-|===
-| Name | Description
-| ref | Reference to the custom Validator bean ID
-| className | Fully qualified class name of the custom Validator class
-|===
-
-Here is an example to specify custom Validator class (use `withBean("myValidator")` in Java to refer to a bean
-instead):
+[source,java]
+----
+public class OrderValidator extends Validator {
+    @Override
+    public void validate(Message message, DataType type) throws ValidationException {
+        if (message.getHeader("orderId") == null) {
+            throw new ValidationException(message.getExchange(), "The order has no orderId header");
+        }
+    }
+}
+----
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
 validator()
-    .type("json")
-    .withJava(com.example.MyCustomValidator.class);
+    .type("json:Order")
+    .withJava(OrderValidator.class);
 ----
 
 XML::
@@ -170,7 +274,7 @@ XML::
 [source,xml]
 ----
 <validators>
-    <customValidator className="com.example.MyCustomValidator" type="json"/>
+    <customValidator className="com.example.OrderValidator" type="json:Order"/>
 </validators>
 ----
 
@@ -180,94 +284,14 @@ YAML::
 ----
 - validators:
     customValidator:
-      type: json
-      className: com.example.MyCustomValidator
+      className: com.example.OrderValidator
+      type: json:Order
 ----
 ====
 
-[summary="Endpoint validator for xml:ABCOrder applied by a route with inputTypeWithValidate, or inputType with validate=true, in Java, XML and YAML",summary-hash=9ef4d92f]
-== Examples
+[summary="Links: Transformer, Validate EIP, contract-first Rest DSL validation",summary-hash=3a7e545e]
+== [[_see_also]]See also
 
-For example to declare the Endpoint Validator which uses
-validator component to validate `xml:ABCOrder`, we can do as follows:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-validator()
-    .type("xml:ABCOrder")
-    .withUri("validator:xsd/schema.xsd");
-----
-
-XML::
-+
-[source,xml]
-----
-<validators>
-    <endpointValidator uri="validator:xsd/schema.xsd" type="xml:ABCOrder"/>
-</validators>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- validators:
-    endpointValidator:
-      type: xml:ABCOrder
-      uri: "validator:xsd/schema.xsd"
-----
-====
-
-If you have the following route definition, above validator will be applied when `direct:abc` endpoint
-receives the message. Note that `inputTypeWithValidate` is used instead of `inputType` in Java DSL,
-and the `validate` attribute on the inputType declaration is set to `true` in XML DSL:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-from("direct:abc")
-    .inputTypeWithValidate("xml:ABCOrder")
-    .log("${body}");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:abc"/>
-    <inputType urn="xml:ABCOrder" validate="true"/>
-    <log message="${body}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    inputType:
-      urn: xml:ABCOrder
-      validate: true
-    from:
-      uri: direct:abc
-      steps:
-        - log:
-            message: "${body}"
-----
-
-====
-
-[summary="Points to the Transformer page, a related feature",summary-hash=9d2a61d4]
-== See Also
-
-The xref:transformer.adoc[Transformer] is a related functionality.
+* xref:transformer.adoc[Transformer]: transform the message to the declared type
+* xref:components:eips:validate-eip.adoc[Validate]: check a message as a step
+* xref:rest-dsl-validation.adoc[Error Handling and Validation in the Rest DSL]: check the requests of a REST API
