@@ -10,7 +10,7 @@ This page is for advanced users: library and platform authors, and authors of te
 application usually needs none of them: route configuration, xref:exception-clause.adoc[error handling] and the
 xref:components:eips:intercept.adoc[Intercept] EIP cover most needs inside the routes.
 
-[summary="Table of extension points and how each is registered: ContextServicePlugin, OnCamelContext callbacks, SendHook, StepHook, SimpleFunction",summary-hash=3513372a]
+[summary="Table of extension points and how each is registered: ContextServicePlugin, OnCamelContext callbacks, SendHook, StepHook, SimpleFunction",summary-hash=e345c49c]
 == Overview
 
 [cols="2,3,3",options="header"]
@@ -84,6 +84,9 @@ xref:components:eips:intercept.adoc[Intercept] EIP cover most needs inside the r
 | Load classes and resources in another way
 | See <<_class_and_resource_resolvers>>
 |===
+
+NOTE: With Camel Main and Camel CLI, `@BindToRegistry` on the class is not enough for an `InterceptStrategy`, a `LifecycleStrategy` or a
+`RoutePolicyFactory`. Camel does not use it, and there is no message. Add it in a `CamelConfiguration` class with the method of the table.
 
 [summary="Set up a library in every CamelContext via META-INF/services and ServiceLoader; load, onReload and unload; exceptions logged at WARN, undefined order",summary-hash=eb6de2eb]
 == ContextServicePlugin
@@ -371,9 +374,8 @@ context.getRegistry().bind("templateListener", listener);
 
 An exception it throws is logged at WARN level and ignored.
 
-[[_uuid_generator]]
 [summary="Table of ids: default, classic, short, simple, random, off with class and sample; camel.main.uuidGenerator; own UuidGenerator class",summary-hash=f44a2723]
-== UuidGenerator
+== [[_uuid_generator]]UuidGenerator
 
 A `UuidGenerator` makes the ids of the exchanges and messages, and the other unique ids that Camel needs. Choose one of
 these in `application.properties`:
@@ -405,8 +407,7 @@ camelContext.setUuidGenerator(new MyCustomUuidGenerator());
 
 With Camel Main and Spring Boot, a single bean of this type in the xref:registry.adoc[registry] is used too.
 
-[[_injector]]
-[summary="Creates beans, processors and type converters from a class: DefaultInjector with post processing, SpringInjector with autowiring; setInjector",summary-hash=fb05a23c]
+[summary="Creates beans, processors and type converters from a class: DefaultInjector with post processing, SpringInjector with autowiring; setInjector",summary-hash=0096a0a0]
 == Injector
 
 The `Injector` creates the objects that Camel needs from a class, such as beans, processors and type converters, and
@@ -421,13 +422,12 @@ constructor parameters.
 |`SpringInjector` (`camel-spring`) |With the Spring bean factory, so Spring autowires the dependencies.
 |===
 
-A custom injector is set with `CamelContext.setInjector(injector)`. Most applications never need one: the runtime
+A custom injector is set with `CamelContext.setInjector(injector)`. The runtime
 (Camel Main, Spring Boot, Quarkus) sets up the right injector.
 
 Most applications never need one of their own. See xref:bean-integration.adoc[Bean Integration] for the annotations that
 the bean post processing handles.
 
-[[_class_and_resource_resolvers]]
 [summary="The spi resolvers: ClassResolver, FactoryFinderResolver, PackageScanClassResolver, PackageScanResourceResolver, ResourceResolver; how to set one",summary-hash=fc5c1569]
 == Class and resource resolvers
 
