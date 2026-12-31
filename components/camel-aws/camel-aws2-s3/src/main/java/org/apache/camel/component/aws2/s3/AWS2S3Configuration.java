@@ -161,9 +161,9 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
                             + " it: the policy of an existing bucket is not changed.")
     private String policy;
     @UriParam(label = "producer",
-              description = "The storage class of the uploaded objects, a value of the S3 StorageClass such as"
+              description = "The storage class of the uploaded or copied objects, a value of the S3 StorageClass such as"
                             + " STANDARD_IA, INTELLIGENT_TIERING or GLACIER. The CamelAwsS3StorageClass header replaces"
-                            + " it. It applies to PutObject and multipart uploads, also in streaming upload mode, not to"
+                            + " it. It applies to PutObject, multipart uploads (including streaming upload mode), and"
                             + " copyObject.")
     private String storageClass;
 
@@ -664,9 +664,9 @@ public class AWS2S3Configuration implements Cloneable, AwsCommonConfiguration {
     }
 
     /**
-     * The storage class of the uploaded objects, a value of the S3 StorageClass such as STANDARD_IA,
-     * INTELLIGENT_TIERING or GLACIER. The CamelAwsS3StorageClass header replaces it. It applies to PutObject and
-     * multipart uploads, also in streaming upload mode, not to copyObject.
+     * The storage class of the uploaded or copied objects, a value of the S3 StorageClass such as STANDARD_IA,
+     * INTELLIGENT_TIERING or GLACIER. The CamelAwsS3StorageClass header replaces it. It applies to PutObject, multipart
+     * uploads (including streaming upload mode), and copyObject.
      */
     public void setStorageClass(String storageClass) {
         this.storageClass = storageClass;

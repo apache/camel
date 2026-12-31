@@ -2618,10 +2618,10 @@ public interface AWS2S3EndpointBuilderFactory {
             return this;
         }
         /**
-         * The storage class of the uploaded objects, a value of the S3
-         * StorageClass such as STANDARD_IA, INTELLIGENT_TIERING or GLACIER. The
-         * CamelAwsS3StorageClass header replaces it. It applies to PutObject
-         * and multipart uploads, also in streaming upload mode, not to
+         * The storage class of the uploaded or copied objects, a value of the
+         * S3 StorageClass such as STANDARD_IA, INTELLIGENT_TIERING or GLACIER.
+         * The CamelAwsS3StorageClass header replaces it. It applies to
+         * PutObject, multipart uploads (including streaming upload mode), and
          * copyObject.
          * 
          * The option is a: <code>java.lang.String</code> type.
@@ -4538,8 +4538,8 @@ public interface AWS2S3EndpointBuilderFactory {
         }
         /**
          * The storage class of the object, set by the consumer and the
-         * getObject operation. An upload uses it instead of the storageClass
-         * option.
+         * getObject operation. An upload or copyObject operation uses it
+         * instead of the storageClass option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -4566,11 +4566,12 @@ public interface AWS2S3EndpointBuilderFactory {
             return "CamelAwsS3VersionId";
         }
         /**
-         * The canned ACL to apply to the uploaded object, and the one that the
-         * putObjectAcl operation sets (required there). The value is the name
-         * of a constant of
-         * `software.amazon.awssdk.services.s3.model.ObjectCannedACL`, such as
-         * PRIVATE or BUCKET_OWNER_FULL_CONTROL.
+         * The canned ACL to apply to the uploaded or copied object, and the one
+         * that the putObjectAcl operation sets (required there). Accepts either
+         * an S3 canned ACL value (such as private, public-read or
+         * bucket-owner-full-control) or the name of a constant of
+         * `software.amazon.awssdk.services.s3.model.ObjectCannedACL` (such as
+         * PRIVATE or BUCKET_OWNER_FULL_CONTROL).
          * 
          * The option is a: {@code String} type.
          * 
@@ -4800,8 +4801,12 @@ public interface AWS2S3EndpointBuilderFactory {
         /**
          * The user-defined metadata of the object (the x-amz-meta-* headers),
          * as a map. An upload stores it with the object (not in streaming
-         * upload mode), and the consumer and the getObject operation set it.
-         * More details about metadata
+         * upload mode), copyObject applies it with MetadataDirective.REPLACE
+         * when non-empty (which replaces system metadata too, forwarding
+         * CamelAwsS3ContentType, CamelAwsS3ContentControl,
+         * CamelAwsS3ContentDisposition and CamelAwsS3ContentEncoding when set),
+         * and the consumer and the getObject operation set it. More details
+         * about metadata
          * https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingMetadata.html[here].
          * 
          * The option is a: {@code Map<String, String>} type.

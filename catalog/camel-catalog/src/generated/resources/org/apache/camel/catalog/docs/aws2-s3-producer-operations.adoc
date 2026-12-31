@@ -166,7 +166,7 @@ YAML::
 ----
 ====
 
-[summary="Table of all producer operations: buckets, objects, getObjectRange, copyObject, presigned links, tagging, ACL, versioning, policy, upload",summary-hash=582f3447]
+[summary="Table of all producer operations: buckets, objects, getObjectRange, copyObject, presigned links, tagging, ACL, versioning, policy, upload",summary-hash=43d61eb9]
 == Operations Reference
 
 [width="100%",cols="3,5,3",options="header"]
@@ -256,7 +256,7 @@ YAML::
 
 | `putObjectAcl`
 | Set the ACL on an object.
-| Use `CamelAwsS3CannedAcl` header with the name of an `ObjectCannedACL` constant (e.g., `PUBLIC_READ`)
+| Use `CamelAwsS3CannedAcl` header with an S3 canned ACL value (e.g., `public-read`) or `ObjectCannedACL` constant name (e.g., `PUBLIC_READ`)
 
 | `getBucketTagging`
 | Get the tags of a bucket.
@@ -412,7 +412,7 @@ from("direct:start")
 ----
 
 [[copyObject]]
-[summary="Copy between buckets with CamelAwsS3BucketDestinationName, CamelAwsS3Key and CamelAwsS3DestinationKey headers; Java, XML, YAML",summary-hash=bd618690]
+[summary="Copy between buckets with CamelAwsS3BucketDestinationName, CamelAwsS3Key and CamelAwsS3DestinationKey headers; Java, XML, YAML",summary-hash=8e2e632c]
 === copyObject
 
 Copy an object between buckets using destination headers:
@@ -479,6 +479,15 @@ YAML::
 ====
 
 This copies the object `camelKey` from `mycamelbucket` to `camelDestinationBucket` with the key `camelDestinationKey`.
+
+`copyObject` also applies the `CamelAwsS3CannedAcl`, `CamelAwsS3Metadata` (sending `MetadataDirective.REPLACE` when
+the map is non-empty), and `CamelAwsS3StorageClass` headers, as well as the `storageClass` endpoint option. With
+`MetadataDirective.REPLACE`, S3 replaces system metadata too (`Content-Type`, `Cache-Control`, `Content-Disposition`,
+and `Content-Encoding`), so `copyObject` forwards `CamelAwsS3ContentType`, `CamelAwsS3ContentControl`,
+`CamelAwsS3ContentDisposition`, and `CamelAwsS3ContentEncoding` when set; otherwise S3 defaults `Content-Type` to
+`binary/octet-stream` and drops the other system headers. Because the consumer and the `getObject` and `headObject`
+operations populate `CamelAwsS3Metadata` and `CamelAwsS3StorageClass`, a consume-then-copy or `getObject`-then-copy
+route will forward those headers onto the copied object unless removed beforehand.
 
 [[getObjectRange]]
 [summary="Download a byte range with the CamelAwsS3RangeStart and CamelAwsS3RangeEnd headers; Java example of the first 10 bytes",summary-hash=20fc038b]

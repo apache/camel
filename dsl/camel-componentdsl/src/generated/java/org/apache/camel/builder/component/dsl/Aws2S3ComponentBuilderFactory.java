@@ -827,10 +827,10 @@ public interface Aws2S3ComponentBuilderFactory {
         }
     
         /**
-         * The storage class of the uploaded objects, a value of the S3
-         * StorageClass such as STANDARD_IA, INTELLIGENT_TIERING or GLACIER. The
-         * CamelAwsS3StorageClass header replaces it. It applies to PutObject
-         * and multipart uploads, also in streaming upload mode, not to
+         * The storage class of the uploaded or copied objects, a value of the
+         * S3 StorageClass such as STANDARD_IA, INTELLIGENT_TIERING or GLACIER.
+         * The CamelAwsS3StorageClass header replaces it. It applies to
+         * PutObject, multipart uploads (including streaming upload mode), and
          * copyObject.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.

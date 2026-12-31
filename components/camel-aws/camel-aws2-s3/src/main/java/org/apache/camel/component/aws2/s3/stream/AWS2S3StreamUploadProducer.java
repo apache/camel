@@ -390,7 +390,7 @@ public class AWS2S3StreamUploadProducer extends DefaultProducer {
 
             String cannedAcl = exchange.getIn().getHeader(AWS2S3Constants.CANNED_ACL, String.class);
             if (cannedAcl != null) {
-                ObjectCannedACL objectAcl = ObjectCannedACL.valueOf(cannedAcl);
+                ObjectCannedACL objectAcl = AWS2S3Utils.parseObjectCannedAcl(cannedAcl);
                 createMultipartUploadRequest.acl(objectAcl);
             }
 
@@ -514,7 +514,7 @@ public class AWS2S3StreamUploadProducer extends DefaultProducer {
 
                     String cannedAcl = exchange.getIn().getHeader(AWS2S3Constants.CANNED_ACL, String.class);
                     if (cannedAcl != null) {
-                        ObjectCannedACL objectAcl = ObjectCannedACL.valueOf(cannedAcl);
+                        ObjectCannedACL objectAcl = AWS2S3Utils.parseObjectCannedAcl(cannedAcl);
                         createMultipartUploadRequest.acl(objectAcl);
                     }
 
