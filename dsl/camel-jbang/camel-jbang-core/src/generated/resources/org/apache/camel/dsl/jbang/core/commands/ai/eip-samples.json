@@ -180,6 +180,10 @@
     },
     {
       "source": "circuitBreaker-eip.adoc",
+      "yaml": "- errorHandler:\n    deadLetterChannel:\n      deadLetterUri: jms:queue:dead\n      redeliveryPolicy:\n        maximumRedeliveries: 3\n        redeliveryDelay: 1000\n\n- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            inheritErrorHandler: true\n            resilience4jConfiguration:\n              slidingWindowSize: 20\n              throwExceptionWhenHalfOpenOrOpenState: true\n            steps:\n              - to:\n                  uri: http:\/\/fooservice.com\/slow\n        - to:\n            uri: mock:result\n"
+    },
+    {
+      "source": "circuitBreaker-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: timer:stock\n      parameters:\n        period: 1000\n      steps:\n        - circuitBreaker:\n            steps:\n              - to:\n                  uri: direct:supplier\n            onFallback:\n              steps:\n                - choice:\n                    when:\n                      - expression:\n                          simple:\n                            expression: \"${exchangeProperty.CamelCircuitBreakerResponseRejected} == true\"\n                        steps:\n                          - setBody:\n                              expression:\n                                constant:\n                                  expression: \"supplier is down, using the last known stock\"\n                    otherwise:\n                      steps:\n                        - setBody:\n                            expression:\n                              constant:\n                                expression: \"stock check failed, will try again\"\n"
     },
     {
@@ -458,15 +462,7 @@
   "faultTolerance": [
     {
       "source": "fault-tolerance-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            steps:\n              - to:\n                  uri: http:\/\/fooservice.com\/faulty\n            onFallback:\n              steps:\n                - transform:\n                    expression:\n                      constant:\n                        expression: Fallback message\n        - to:\n            uri: mock:result\n"
-    },
-    {
-      "source": "fault-tolerance-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            faultToleranceConfiguration:\n              timeoutDuration: \"2000\"\n              timeoutEnabled: true\n            steps:\n              - log:\n                  message: \"Fault Tolerance processing start: ${threadName}\"\n              - to:\n                  uri: http:\/\/fooservice.com\/faulty\n              - log:\n                  message: \"Fault Tolerance processing end: ${threadName}\"\n        - log:\n            message: \"After Fault Tolerance: ${body}\"\n"
-    },
-    {
-      "source": "fault-tolerance-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: log:start\n        - circuitBreaker:\n            inheritErrorHandler: true\n            steps:\n              - to:\n                  uri: mock:a\n              - throwException:\n                  exceptionType: \"java.lang.IllegalArgumentException\"\n                  message: \"Forced\"\n        - to:\n            uri: log:result\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            faultToleranceConfiguration:\n              requestVolumeThreshold: 10\n              timeoutDuration: \"2000\"\n              timeoutEnabled: true\n            steps:\n              - log:\n                  message: \"Fault Tolerance processing start: ${threadName}\"\n              - to:\n                  uri: http:\/\/fooservice.com\/faulty\n              - log:\n                  message: \"Fault Tolerance processing end: ${threadName}\"\n        - log:\n            message: \"After Fault Tolerance: ${body}\"\n"
     }
   ],
   "filter": [
@@ -1100,19 +1096,11 @@
   "resilience4j": [
     {
       "source": "resilience4j-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            steps:\n              - to:\n                  uri: http:\/\/fooservice.com\/faulty\n            onFallback:\n              steps:\n                - transform:\n                    expression:\n                      constant:\n                        expression: Fallback message\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            resilience4jConfiguration:\n              slidingWindowSize: 20\n              timeoutDuration: \"2000\"\n              timeoutEnabled: true\n            steps:\n              - log:\n                  message: \"Resilience processing start: ${threadName}\"\n              - to:\n                  uri: http:\/\/fooservice.com\/faulty\n              - log:\n                  message: \"Resilience processing end: ${threadName}\"\n        - log:\n            message: \"After Resilience ${body}\"\n"
     },
     {
       "source": "resilience4j-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            resilience4jConfiguration:\n              timeoutDuration: \"2000\"\n              timeoutEnabled: true\n            steps:\n              - log:\n                  message: \"Resilience processing start: ${threadName}\"\n              - to:\n                  uri: http:\/\/fooservice.com\/faulty\n              - log:\n                  message: \"Resilience processing end: ${threadName}\"\n        - log:\n            message: \"After Resilience ${body}\"\n"
-    },
-    {
-      "source": "resilience4j-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            resilience4jConfiguration:\n              asynchronous: true\n              timeoutDuration: \"2000\"\n              timeoutEnabled: true\n            steps:\n              - to:\n                  uri: http:\/\/fooservice.com\/faulty\n            onFallback:\n              steps:\n                - transform:\n                    expression:\n                      constant:\n                        expression: Fallback message\n        - to:\n            uri: mock:result\n"
-    },
-    {
-      "source": "resilience4j-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: log:start\n        - circuitBreaker:\n            inheritErrorHandler: true\n            steps:\n              - to:\n                  uri: mock:a\n              - throwException:\n                  exceptionType: \"java.lang.IllegalArgumentException\"\n                  message: \"Forced\"\n        - to:\n            uri: log:result\n        - to:\n            uri: mock:result\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - circuitBreaker:\n            resilience4jConfiguration:\n              asynchronous: true\n              timeoutDuration: \"2000\"\n              timeoutEnabled: true\n            steps:\n              - to:\n                  uri: netty-http:http:\/\/fooservice.com\/faulty\n            onFallback:\n              steps:\n                - transform:\n                    expression:\n                      constant:\n                        expression: Fallback message\n        - to:\n            uri: mock:result\n"
     }
   ],
   "rest": [
