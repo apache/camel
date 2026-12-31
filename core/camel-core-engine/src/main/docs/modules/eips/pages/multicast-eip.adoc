@@ -27,10 +27,8 @@ image::eip/RecipientListIcon.gif["The icon of the Recipient List pattern: one me
 | Each place or thread gets another part of the message.
 |===
 
-[[_using_multicast]]
-[[_ending_a_multicast_block]]
 [summary="A message goes to direct:b, direct:c and direct:d, and then to mock:result; Java, XML and YAML",summary-hash=67ab939f]
-== Example
+== [[_using_multicast]][[_ending_a_multicast_block]]Example
 
 The message goes to `direct:b`, then to `direct:c`, then to `direct:d`. When the three are done, the route goes on with `mock:result`:
 
@@ -94,9 +92,8 @@ image::eip/route-multicast.png["Diagram: from direct:a to a multicast with direc
 After the Multicast, the message is the reply of the *last* place in the block. The replies of the others are lost. To combine them, see
 <<_aggregating,Combining the replies>>. To go on with the message as it was before, see <<_continue_with_the_original_message,Going on with the original message>>.
 
-[[_each_step_in_the_block_is_one_output]]
 [summary="Every step in the block gets its own copy; use a pipeline for several steps on one copy; Java, XML and YAML",summary-hash=34145919]
-== Several steps for one place
+== [[_each_step_in_the_block_is_one_output]]Several steps for one place
 
 Each step in the block gets its own copy of the message, also a `setHeader`, a `setBody` or a `process`. So a header that is set in the block is not there
 in the next step.
@@ -162,9 +159,8 @@ YAML::
 ----
 ====
 
-[[_multicasting_with_parallel_processing]]
 [summary="parallelProcessing uses a thread pool, timeout limits the wait; picture of the three modes; Java, XML and YAML",summary-hash=4636a223]
-== At the same time
+== [[_multicasting_with_parallel_processing]]At the same time
 
 By default, the places get the message one after the other. With `parallelProcessing`, they get it at the same time, and the route
 waits for the slowest. With a `timeout`, it goes on when the time is over:
@@ -236,9 +232,8 @@ Good to know:
 * The threads come from a pool of 10 to 20 threads. To use your own pool, set `executorService`, see
 xref:manual::threading-model.adoc[Threading Model].
 
-[[_aggregating]]
 [summary="An AggregationStrategy that makes one JSON answer from three replies; reference it by class in XML and YAML",summary-hash=503560fa]
-== Combining the replies
+== [[_aggregating]]Combining the replies
 
 An `AggregationStrategy` makes one message out of the replies. Camel calls it for each reply. This one puts the replies in a list:
 
@@ -338,9 +333,8 @@ In the strategy, `newExchange` has these exchange properties:
 
 There are more strategies that you do not need to write, such as `AggregationStrategies.groupedBody()`, see xref:aggregate-eip.adoc[Aggregate].
 
-[[_continue_with_the_original_message]]
 [summary="AggregationStrategies.useOriginal() or UseOriginalAggregationStrategy drops the replies; Java, XML and YAML",summary-hash=58b029a1]
-== Going on with the original message
+== [[_continue_with_the_original_message]]Going on with the original message
 
 To drop the replies, and go on with the message as it was before the Multicast, use the strategy `useOriginal`:
 
@@ -401,9 +395,8 @@ When a place fails, the message still fails. In Java, `useOriginal(false)` drops
 To combine the replies with the original message, implement the method with three parameters in your strategy,
 `aggregate(Exchange oldExchange, Exchange newExchange, Exchange inputExchange)`. The `inputExchange` is the message that came to the Multicast.
 
-[[_stop_processing_in_case_of_exception]]
 [summary="Table of what happens when an output fails: default, own strategy, stopOnException, handled by its own route; Java, XML and YAML",summary-hash=9358bc69]
-== When a place fails
+== [[_stop_processing_in_case_of_exception]]When a place fails
 
 [cols="2,3",options="header"]
 |===
@@ -522,9 +515,8 @@ YAML::
 ----
 ====
 
-[[_using_the_first_reply]]
 [summary="parallelProcessing, streaming and timeout with a strategy that keeps the first good reply",summary-hash=c1562bef]
-== The first reply only
+== [[_using_the_first_reply]]The first reply only
 
 To ask several services and use the fastest answer, combine `parallelProcessing`, `streaming` and `timeout` with this strategy:
 
@@ -550,9 +542,8 @@ public class FirstReplyAggregationStrategy implements AggregationStrategy {
 
 The route still waits until all have replied, or until the `timeout`. When all fail, the route fails with the first exception.
 
-[[_preparing_the_message_by_deep_copying_before_multicasting]]
 [summary="The body object is shared between the copies; onPrepare makes a deep copy for each output; Java, XML and YAML",summary-hash=a732e621]
-== When the body can change
+== [[_preparing_the_message_by_deep_copying_before_multicasting]]When the body can change
 
 The message is copied, but not the object in the body. When the body is a `Map`, a list or an object of your own, all places have the same one, and see
 the changes of the others.

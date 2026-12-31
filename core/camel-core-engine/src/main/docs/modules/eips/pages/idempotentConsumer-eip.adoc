@@ -99,10 +99,8 @@ xref:filter-eip.adoc[Filter] or xref:validate-eip.adoc[Validate].
 | This finds a message that the broker delivers again. It does not find a message that the sender sends twice, as the broker gives each of them a new id.
 |===
 
-[[_idempotent_consumer_implementations]]
-[[_several_consumers_and_clusters]]
 [summary="Table of the repositories: in memory, file, database, cache; which can be used by several applications and which can let ids expire",summary-hash=b3d7ef44]
-== Where the ids are kept
+== [[_idempotent_consumer_implementations]][[_several_consumers_and_clusters]]Where the ids are kept
 
 The ids are in a _repository_. Its class decides whether the ids survive a restart, and whether several instances of the application can share them:
 
