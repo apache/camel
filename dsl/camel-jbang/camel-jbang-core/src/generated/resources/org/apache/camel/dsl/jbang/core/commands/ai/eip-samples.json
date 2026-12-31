@@ -1304,43 +1304,15 @@
   "routeTemplate": [
     {
       "source": "route-template.adoc",
-      "yaml": "- routeTemplate:\n    id: \"myTemplate\"\n    parameters:\n      - name: \"name\"\n      - name: \"greeting\"\n      - name: \"myPeriod\"\n        defaultValue: \"3s\"\n    from:\n      uri: \"timer:{{name}}\"\n      parameters:\n        period: \"{{myPeriod}}\"\n      steps:\n        - setBody:\n            expression:\n              simple:\n                expression: \"{{greeting}} ${body}\"\n        - log:\n            message: \"${body}\"\n"
+      "yaml": "- routeTemplate:\n    id: myTemplate\n    parameters:\n      - name: name\n      - name: greeting\n      - name: myPeriod\n        defaultValue: 3s\n    from:\n      uri: timer:{{name}}\n      parameters:\n        period: \"{{myPeriod}}\"\n      steps:\n        - log:\n            message: \"{{greeting}} from ${routeId}\"\n\n- templatedRoute:\n    routeTemplateRef: myTemplate\n    routeId: first\n    parameters:\n      - name: name\n        value: one\n      - name: greeting\n        value: Hello\n\n- templatedRoute:\n    routeTemplateRef: myTemplate\n    routeId: second\n    parameters:\n      - name: name\n        value: two\n      - name: greeting\n        value: Bonjour\n      - name: myPeriod\n        value: 5s\n"
     },
     {
       "source": "route-template.adoc",
-      "yaml": "- route:\n    from:\n      uri: \"timer:{{name}}\"\n      parameters:\n        period: \"{{myPeriod}}\"\n      steps:\n        - setBody:\n            expression:\n              simple:\n                expression: \"{{greeting}} ${body}\"\n        - to:\n            uri: \"jms:myqueue\"\n            parameters:\n              replyTo: \"{{?replyToQueue}}\"\n"
+      "yaml": "- routeTemplate:\n    id: orders\n    parameters:\n      - name: queue\n      - name: replyQueue\n        required: false\n      - name: audit\n        required: false\n    from:\n      uri: direct:{{queue}}\n      steps:\n        - to:\n            uri: \"{{?audit}}\"\n        - to:\n            uri: jms:{{queue}}\n            parameters:\n              replyTo: \"{{?replyQueue}}\"\n"
     },
     {
       "source": "route-template.adoc",
-      "yaml": "- routeTemplate:\n    id: \"myTemplate\"\n    parameters:\n      - name: \"name\"\n      - name: \"optionalUri\"\n        required: false\n    from:\n      uri: \"direct:{{name}}\"\n      steps:\n        - to:\n            uri: \"{{?optionalUri}}\"\n        - to:\n            uri: \"mock:end\"\n"
-    },
-    {
-      "source": "route-template.adoc",
-      "yaml": "- route:\n    from:\n      uri: timer\n      parameters:\n        timerName: \"{{name}}\"\n        period: \"{{myPeriod}}\"\n      steps:\n        - setBody:\n            expression:\n              simple:\n                expression: \"{{greeting}} ${body}\"\n        - to:\n            uri: jms\n            parameters:\n              destinationName: myqueue\n              replyTo: \"{{?replyToQueue}}\"\n              testConnectionOnStartup: \"{{!disableTest}}\"\n"
-    },
-    {
-      "source": "route-template.adoc",
-      "yaml": "- templatedRoute:\n    routeTemplateRef: \"myTemplate\"\n    parameters:\n      - name: \"name\"\n        value: \"one\"\n      - name: \"greeting\"\n        value: \"Hello\"\n\n- templatedRoute:\n    routeTemplateRef: \"myTemplate\"\n    parameters:\n      - name: \"name\"\n        value: \"two\"\n      - name: \"greeting\"\n        value: \"Bonjour\"\n      - name: \"myPeriod\"\n        value: \"5s\"\n"
-    },
-    {
-      "source": "route-template.adoc",
-      "yaml": "- templatedRoute:\n    routeTemplateRef: \"myTemplate\"\n    routeId: \"myCoolRoute\"\n    parameters:\n      - name: \"name\"\n        value: \"one\"\n      - name: \"greeting\"\n        value: \"hello\"\n      - name: \"myPeriod\"\n        value: \"5s\"\n"
-    },
-    {
-      "source": "route-template.adoc",
-      "yaml": "- routeTemplate:\n    id: \"orderTemplate\"\n    parameters:\n      - name: \"queue\"\n    from:\n      uri: \"jms:{{queue}}\"\n      steps:\n        - to:\n            id: new-order\n            uri: http:orderserver.acme.com\/neworder\n        - log:\n            message: Processing order\n"
-    },
-    {
-      "source": "route-template.adoc",
-      "yaml": "- templatedRoute:\n    routeTemplateRef: \"orderTemplate\"\n    routeId: \"webOrder\"\n    prefixId: \"web\"\n    parameters:\n      - name: \"queue\"\n        value: \"order.web\"\n"
-    },
-    {
-      "source": "route-template.adoc",
-      "yaml": "- templatedRoute:\n    routeTemplateRef: \"orderTemplate\"\n    routeId: \"ftpOrder\"\n    prefixId: \"ftp\"\n    parameters:\n      - name: \"queue\"\n        value: \"order.ftp\"\n"
-    },
-    {
-      "source": "route-template.adoc",
-      "yaml": "- routeTemplate:\n    id: mytemplate\n    parameters:\n      - name: input\n      - name: result\n    from:\n      uri: \"direct:{{input}}\"\n      steps:\n        - to:\n            uri: \"mock:{{result}}\"\n"
+      "yaml": "- templatedRoute:\n    routeTemplateRef: orderTemplate\n    routeId: webOrder\n    prefixId: web\n    parameters:\n      - name: queue\n        value: order.web\n"
     }
   ],
   "routingSlip": [
@@ -1682,19 +1654,7 @@
   "templatedRoute": [
     {
       "source": "route-template.adoc",
-      "yaml": "- templatedRoute:\n    routeTemplateRef: \"myTemplate\"\n    parameters:\n      - name: \"name\"\n        value: \"one\"\n      - name: \"greeting\"\n        value: \"Hello\"\n\n- templatedRoute:\n    routeTemplateRef: \"myTemplate\"\n    parameters:\n      - name: \"name\"\n        value: \"two\"\n      - name: \"greeting\"\n        value: \"Bonjour\"\n      - name: \"myPeriod\"\n        value: \"5s\"\n"
-    },
-    {
-      "source": "route-template.adoc",
-      "yaml": "- templatedRoute:\n    routeTemplateRef: \"myTemplate\"\n    routeId: \"myCoolRoute\"\n    parameters:\n      - name: \"name\"\n        value: \"one\"\n      - name: \"greeting\"\n        value: \"hello\"\n      - name: \"myPeriod\"\n        value: \"5s\"\n"
-    },
-    {
-      "source": "route-template.adoc",
-      "yaml": "- templatedRoute:\n    routeTemplateRef: \"orderTemplate\"\n    routeId: \"webOrder\"\n    prefixId: \"web\"\n    parameters:\n      - name: \"queue\"\n        value: \"order.web\"\n"
-    },
-    {
-      "source": "route-template.adoc",
-      "yaml": "- templatedRoute:\n    routeTemplateRef: \"orderTemplate\"\n    routeId: \"ftpOrder\"\n    prefixId: \"ftp\"\n    parameters:\n      - name: \"queue\"\n        value: \"order.ftp\"\n"
+      "yaml": "- templatedRoute:\n    routeTemplateRef: orderTemplate\n    routeId: webOrder\n    prefixId: web\n    parameters:\n      - name: queue\n        value: order.web\n"
     }
   ],
   "threads": [
