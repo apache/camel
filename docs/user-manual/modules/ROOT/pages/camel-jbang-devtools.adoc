@@ -106,7 +106,7 @@ choose what is shown of the reply, such as `--show-headers=false` or `--pretty`,
 xref:camel-jbang-debugging.adoc#_what_is_shown_of_a_message[What is shown of a message]. With `--json` the command
 prints the outcome as JSON: the status, the exchange id and, with `--reply`, the reply message.
 
-[summary="--repeat with --interval or a random range; numbered CamelFileName; body file: of a folder, one message per file with .properties headers",summary-hash=027fec67]
+[summary="--repeat with --interval or a random range; numbered CamelFileName; body file: of a folder, one message per file with .properties headers",summary-hash=dd25fb02]
 === Sending many messages
 
 `--repeat` sends the message that many times, with `--interval` between two (in millis, or a duration such as
@@ -129,7 +129,7 @@ A body of `file:<folder>` sends the files of the folder in name order, one messa
 with the same name has the headers of a message: `001.properties` for `001.json`. With `--repeat` it goes round the
 files again, and the headers of `--header` go with every message. The answers that `camel trace --with-reply` saved
 (`001.reply.json`) are not sent (see
-xref:camel-jbang-managing.adoc#_replaying_recorded_messages_and_comparing_the_answers[Replaying recorded messages and comparing the answers]):
+xref:camel-jbang-replay.adoc#_replaying_recorded_messages_and_comparing_the_answers[Replaying recorded messages and comparing the answers]):
 
 [source,bash]
 ----
@@ -350,14 +350,14 @@ project and open the project in your IDE (see xref:camel-jbang-projects.adoc[Exp
 $ camel export --runtime=camel-main --gav=com.foo:acme:1.0-SNAPSHOT --directory=../myproject
 ----
 
-[summary="jbang edit -b with //DEPS comments for IDE project setup, Camel BOM @pom first; camel run modeline deprecated, use camel.jbang.dependencies or --dep",summary-hash=ddda52fe]
+[summary="jbang edit -b with //DEPS comments for IDE project setup, Camel BOM @pom first; camel run modeline deprecated, use camel.jbang.dependencies or --dep",summary-hash=6edaf492]
 === Using JBang
 
 If you use https://www.jbang.dev/[JBang], `jbang edit` sets up a project with the dependencies of a Java source file
 for your IDE. Declare the dependencies with
 https://www.jbang.dev/documentation/jbang/latest/dependencies.html[JBang `//DEPS` comments] in the Java source file:
 
-TIP: In YAML DSL, use `\#//DEPS` (YAML comment prefix).
+TIP: In YAML DSL, use `+\#//DEPS+` (YAML comment prefix).
 
 NOTE: `camel run` also reads these `//DEPS` lines (modeline), but that is deprecated and will be removed in a future
 release. For `camel run`, declare the dependencies in `application.properties` with
@@ -435,7 +435,7 @@ $ camel dependency update pom.xml
 By default the command only adds dependencies: one that the routes no longer need stays in `pom.xml`. Only production
 code in `src/main` is scanned.
 
-[summary="--scan-routes adds missing and removes unused org.apache.camel dependencies, also for //DEPS lines; not with --clean",summary-hash=cd692e93]
+[summary="--scan-routes adds missing and removes unused org.apache.camel dependencies, also for //DEPS lines; not with --clean",summary-hash=92a55890]
 === Keeping the dependencies in step with the routes
 
 With `--scan-routes` the command syncs the Camel dependencies with the routes: it adds the missing ones and removes the
@@ -467,13 +467,13 @@ $ camel dependency update foo.java
 
 TIP: Use `--clean` to regenerate the dependency list from scratch.
 
-[summary="Two ways to set up a JDBC pool: a DataSource bean in the DSL with the driver JAR, or Spring Boot style spring.datasource with Hikari",summary-hash=3918abd5]
+[summary="Two ways to set up a JDBC pool: a DataSource bean in the DSL with the driver JAR, or Spring Boot style spring.datasource with Hikari",summary-hash=b3e55246]
 == Configuring JDBC DataSources
 
 Two approaches for JDBC connection pools:
 
 - *YAML/XML/Java DSL bean* — add the driver JAR and declare the data source as a bean
-- *Spring Boot style* — configure via `spring.datasource.*` in `application.properties` (uses Hikari)
+- *Spring Boot style* — configure via `+spring.datasource.*+` in `application.properties` (uses Hikari)
 
 [summary="YAML beans example of a PGSimpleDataSource for PostgreSQL, with the driver added by --dep",summary-hash=a41861e6]
 === YAML DSL bean
@@ -495,10 +495,10 @@ Declare a `DataSource` bean (e.g., for PostgreSQL):
 
 Add the JDBC driver JAR: `--dep=org.postgresql:postgresql:42.7.3`
 
-[summary="spring.datasource.url, username, password, driverClassName; registered as springDataSource or spring.datasource.name; Hikari pool settings",summary-hash=c303eb3c]
+[summary="spring.datasource.url, username, password, driverClassName; registered as springDataSource or spring.datasource.name; Hikari pool settings",summary-hash=3dd9dfc1]
 === Spring Boot style data source
 
-NOTE: The `spring.datasource.*` configuration is for prototyping and Spring Boot exports only.
+NOTE: The `+spring.datasource.*+` configuration is for prototyping and Spring Boot exports only.
 It is not supported when exporting to Camel Main or Quarkus.
 
 Configure in `application.properties`:
