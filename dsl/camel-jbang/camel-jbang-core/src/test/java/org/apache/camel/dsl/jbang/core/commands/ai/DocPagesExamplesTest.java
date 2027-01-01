@@ -85,6 +85,8 @@ class DocPagesExamplesTest {
             "camel-configuration-utilities.adoc",
             List.of("camel.ssl.key-managers.key-store.", "camel.ssl.trust-managers.key-store."),
             "camel-jbang-launcher-install.adoc", List.of("camel self-update"),
+            // an option of the Spring Boot starter only
+            "google-secret-manager-component.adoc", List.of("early-resolve-properties"),
             // an argument file
             "camel-jbang-tips.adoc", List.of("camel @run.txt"));
 

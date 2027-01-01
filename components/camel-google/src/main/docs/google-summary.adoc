@@ -2,14 +2,165 @@
 //attributes written by hand, not generated
 :doctitle: Google
 
-The *google-* component allows you to work with the
-https://gsuite.google.co.in/[G Suite].
-Google offers a great palette of different components like use of calendar, mail, sheets and 
-drive . The main reason to use Google is the G Suite features.
+Camel has components for two families of Google services. *Google Cloud* has storage, messages, databases and AI for your applications. *Google Workspace* has the mails, files, sheets and calendars of people. The login is different for the two.
 
-[summary="Generated list of the components in the Google group, each with its description, linking to its own page",summary-hash=eb1d40f9]
+[summary="Table from task to component: storage, pubsub, firestore, bigquery, vertexai, vision, speech, functions, secrets, mail, drive, sheets, calendar",summary-hash=21de4bf6]
+== Which One
+
+[cols="3,2",options="header"]
+|===
+| You want to | Component
+
+2+| *Google Cloud*
+| Read and write files in a bucket
+| xref:google-storage-component.adoc[Google Storage]
+| Send and receive messages
+| xref:google-pubsub-component.adoc[Google Pubsub]
+| Read, write and watch documents
+| xref:google-firestore-component.adoc[Google Firestore]
+| Add rows to a BigQuery table
+| xref:google-bigquery-component.adoc[Google BigQuery]
+| Run a query in BigQuery
+| xref:google-bigquery-sql-component.adoc[Google BigQuery Standard SQL]
+| Ask Gemini or Claude, and make pictures or embeddings
+| xref:google-vertexai-component.adoc[Google Vertex AI]
+| Find text, faces or things in a picture
+| xref:google-vision-component.adoc[Google Cloud Vision]
+| Turn speech into text
+| xref:google-speech-to-text-component.adoc[Google Cloud Speech To Text]
+| Turn text into speech
+| xref:google-text-to-speech-component.adoc[Google Cloud Text To Speech]
+| Call a function
+| xref:google-functions-component.adoc[Google Cloud Functions]
+| Keep passwords out of your routes
+| xref:google-secret-manager-component.adoc[Google Secret Manager]
+
+2+| *Google Workspace*
+| Read new mails
+| xref:google-mail-stream-component.adoc[Google Mail Stream]
+| Send mails, and work with drafts and labels
+| xref:google-mail-component.adoc[Google Mail]
+| Read new or changed events
+| xref:google-calendar-stream-component.adoc[Google Calendar Stream]
+| Add and change events
+| xref:google-calendar-component.adoc[Google Calendar]
+| Read the rows of a sheet, one by one
+| xref:google-sheets-stream-component.adoc[Google Sheets Stream]
+| Write to a sheet
+| xref:google-sheets-component.adoc[Google Sheets]
+| Upload and download files
+| xref:google-drive-component.adoc[Google Drive]
+|===
+
+[summary="Order: serviceAccountKey option, then Application Default Credentials; gcloud login, GKE Workload Identity, key file, base64 key from an environment variable, other clouds with Workload Identity Federation",summary-hash=bd8f976a]
+== [[_login]]Login to Google Cloud
+
+When an endpoint has the option `serviceAccountKey`, Camel uses this key. Without it, Camel looks for a login in its environment. Google calls this the https://cloud.google.com/docs/authentication/application-default-credentials[Application Default Credentials].
+
+[cols="2,4",options="header"]
+|===
+| Where it runs | What to do
+
+| On your machine
+| Run `gcloud auth application-default login` once
+
+| On Cloud Run or Compute Engine
+| Nothing. Camel uses the service account of the machine. Give it the rights that your route needs
+
+| On GKE
+| Turn on https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity[Workload Identity], and give the Kubernetes service account of the pod the rights. Camel needs no setting
+
+| On AWS, Azure or another place
+| Use https://cloud.google.com/iam/docs/workload-identity-federation[Workload Identity Federation]. Let the environment variable `GOOGLE_APPLICATION_CREDENTIALS` point to the file from `gcloud iam workload-identity-pools create-cred-config`. So there is no secret in the file
+
+| None of these
+| Use the key file of a service account, as below
+|===
+
+A key file works everywhere, but it is a secret that does not expire. Everybody who has the file can log in. So prefer one of the other ways in production.
+
+There are two ways to use a key file. For all components together, set an environment variable:
+
+[source,bash]
+----
+export GOOGLE_APPLICATION_CREDENTIALS=/etc/camel/google-key.json
+----
+
+Or set it for one component in `application.properties`. BigQuery, Secret Manager, Text To Speech and Vision do not have this option there, so set `serviceAccountKey` on their endpoints:
+
+[source,properties]
+----
+camel.component.google-storage.service-account-key = file:/etc/camel/google-key.json
+----
+
+[cols="2,3",options="header"]
+|===
+| Value of the key option | Where Camel finds the key
+
+| `file:/etc/camel/google-key.json`
+| In this file
+
+| `classpath:google-key.json`
+| In your application
+
+| `+base64:{{env:GOOGLE_KEY_BASE64}}+`
+| In the value itself, encoded as Base64 on one line. This is good for an environment variable
+
+| Without a prefix
+| In your application, and then on the disk
+|===
+
+Use only one of the two. The environment variable `GOOGLE_APPLICATION_CREDENTIALS` is stronger than the service account of the machine, so remove it on GKE and Cloud Run.
+
+[summary="clientId, clientSecret and refreshToken of an OAuth client, set on the component; or a service account with delegate and scopes",summary-hash=b52fe8cf]
+== Login to Google Workspace
+
+Mails, files, sheets and calendars belong to a person. This person must allow your application to use them:
+
+. In the https://console.cloud.google.com/apis/credentials[Google Cloud console], turn on the API, such as the Gmail API, and create an *OAuth client ID*. You get a client ID and a client secret.
+. Get a refresh token with the https://developers.google.com/oauthplayground[OAuth playground]. In its settings, use your own client ID and secret. Log in as the person, and choose what your application may do.
+. Set the three values on the component:
+
+[source,properties]
+----
+camel.component.google-mail-stream.client-id = {{env:GOOGLE_CLIENT_ID}}
+camel.component.google-mail-stream.client-secret = {{env:GOOGLE_CLIENT_SECRET}}
+camel.component.google-mail-stream.refresh-token = {{env:GOOGLE_REFRESH_TOKEN}}
+camel.component.google-mail-stream.application-name = my-app
+----
+
+While your OAuth client is in the state _Testing_, Google ends the refresh token after 7 days. Publish it in the console to keep it.
+
+For a whole company, use a service account in place of the three values. The administrator of your Workspace must allow it with https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority[domain-wide delegation]. It can then work for each person:
+
+[source,properties]
+----
+camel.component.google-mail-stream.service-account-key = file:/etc/camel/google-key.json
+camel.component.google-mail-stream.delegate = ann@example.com
+camel.component.google-mail-stream.scopes = https://www.googleapis.com/auth/gmail.modify
+----
+
+A service account can also work without `delegate`, for a file or a calendar that somebody shared with its email address.
+
+[summary="camel infra run google storage, pub-sub, firestore, bigquery and secret-manager start one server on port 4588",summary-hash=314a670b]
+== Try It Without an Account
+
+For five of the services, the Camel CLI starts a server on your machine that behaves like the one of Google. It needs Docker:
+
+[source,bash]
+----
+camel infra run google storage
+camel infra run google pub-sub
+camel infra run google firestore
+camel infra run google bigquery
+camel infra run google secret-manager
+----
+
+They all use the port 4588, so start one at a time. The page of each component shows how to connect to it.
+
+[summary="Generated list of the components in the Google group, each with its description, linking to its own page",summary-hash=72117f62]
 == {doctitle} components
 
-See the following for usage of each component:
+All Google components of Camel:
 
 indexDescriptionList::[attributes='group={doctitle}',descriptionformat=description]

@@ -12,51 +12,16 @@
 :group: Google
 :infra: google firestore
 
-The Google Firestore component provides access to https://cloud.google.com/firestore[Google Cloud Firestore] via
-the https://github.com/googleapis/java-firestore[Google Cloud Firestore Java library].
-
-Firestore is a flexible, scalable NoSQL cloud database for mobile, web, and server development.
-It keeps your data in sync across client apps through realtime listeners and offers offline support.
+Read and write documents in Google Firestore, and get a message when one of them changes.
 
 include::partial$component-facts.adoc[]
 
-[[GoogleFirestore-AuthenticationConfiguration]]
-
-[summary="GCP service account credentials: the serviceAccountKey and projectId endpoint options, or the GOOGLE_APPLICATION_CREDENTIALS environment variable",summary-hash=18f6e9e6]
-== Authentication Configuration
-
-Google Firestore component authentication is targeted for use with GCP Service Accounts.
-For more information, please refer to https://cloud.google.com/firestore/docs/quickstart-servers[Google Firestore Quickstart].
-
-When you have the **service account key**, you can provide authentication credentials to your application code.
-Google security credentials can be set through the component endpoint:
-
-._Java-only: constructing the endpoint URI programmatically_
-
-[source,java]
-----
-String endpoint = "google-firestore://myCollection?serviceAccountKey=/home/user/Downloads/my-key.json&projectId=my-project";
-----
-
-Or by providing the path to the GCP credentials file location:
-
-Provide authentication credentials to your application code by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS`:
-
-----
-export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
-----
-
-
-[summary="The google-firestore URI names the collection; getDocumentById example with CamelGoogleFirestoreDocumentId in Java, XML and YAML; options tables",summary-hash=19bba703]
-== URI Format
-
-----
-google-firestore://collectionName?[options]
-----
-
 include::partial$component-options-links.adoc[]
 
-For example, to get a document from the `users` collection:
+[summary="Write a JSON body as the document user123, and watch a collection with realtimeUpdates; Java, XML and YAML",summary-hash=aae1d980]
+== [[_usage]][[_producer_operation_examples]][[_set_document_with_specific_id]][[_json_string_input]][[_uri_format]]Example
+
+This route saves a user as the document `ann` in the collection `users`:
 
 [tabs]
 ====
@@ -64,10 +29,10 @@ Java::
 +
 [source,java]
 ----
-from("direct:start")
-    .setHeader("CamelGoogleFirestoreDocumentId", constant("user123"))
-    .to("google-firestore://users?operation=getDocumentById&serviceAccountKey=/path/to/key.json&projectId=my-project")
-    .to("log:result");
+from("direct:saveUser")
+    .setBody(constant("{\"name\": \"Ann\", \"age\": 30}"))
+    .to("google-firestore:users?documentId=ann")
+    .log("Saved");
 ----
 
 XML::
@@ -75,95 +40,12 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelGoogleFirestoreDocumentId">
-    <constant>user123</constant>
-  </setHeader>
-  <to uri="google-firestore://users?operation=getDocumentById&amp;serviceAccountKey=/path/to/key.json&amp;projectId=my-project"/>
-  <to uri="log:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelGoogleFirestoreDocumentId
-            expression:
-              constant:
-                expression: user123
-        - to:
-            uri: google-firestore://users
-            parameters:
-              operation: getDocumentById
-              serviceAccountKey: /path/to/key.json
-              projectId: my-project
-        - to:
-            uri: log:result
-----
-====
-
-
-[summary="Usage: producer operations, accepted input formats, the polling and real-time consumer, a custom Firestore client",summary-hash=e3b0c442]
-== Usage
-
-[summary="The operations setDocument (default), createDocument, getDocumentById, updateDocument, deleteDocument, queryCollection, listDocuments, listCollections",summary-hash=8576409f]
-=== Google Firestore Producer Operations
-
-Google Firestore component provides the following operations on the producer side:
-
-- `setDocument` - Create or overwrite a document with a specific ID
-- `createDocument` - Create a new document with an auto-generated ID
-- `getDocumentById` - Retrieve a document by its ID
-- `updateDocument` - Update specific fields of a document
-- `deleteDocument` - Delete a document
-- `queryCollection` - Query documents with filters
-- `listDocuments` - List all documents in a collection
-- `listCollections` - List all collections
-
-If you don't specify an operation explicitly, the producer will perform a `setDocument` operation.
-
-[summary="Body for setDocument, createDocument and updateDocument: a Map, a JSON object string or a convertible object; JSON example in Java, XML, YAML",summary-hash=b26380b0]
-=== Supported Input Formats
-
-For operations that require document data (`setDocument`, `createDocument`, `updateDocument`), the component accepts the following input formats:
-
-* **Map<String, Object>** - Java Map with field names as keys
-* **JSON String** - A valid JSON object string (e.g., `{"name": "John", "age": 30}`)
-* **Any object** - Convertible to Map via Camel's type converter
-
-JSON String Example:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setBody(constant("{\"name\":\"John Doe\",\"email\":\"john@example.com\",\"age\":30,\"active\":true}"))
-    .setHeader("CamelGoogleFirestoreDocumentId", constant("user123"))
-    .to("google-firestore://users?operation=setDocument");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
+  <from uri="direct:saveUser"/>
   <setBody>
-    <constant>{"name":"John Doe","email":"john@example.com","age":30,"active":true}</constant>
+    <constant>{"name": "Ann", "age": 30}</constant>
   </setBody>
-  <setHeader name="CamelGoogleFirestoreDocumentId">
-    <constant>user123</constant>
-  </setHeader>
-  <to uri="google-firestore://users?operation=setDocument"/>
+  <to uri="google-firestore:users?documentId=ann"/>
+  <log message="Saved"/>
 </route>
 ----
 
@@ -173,33 +55,22 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:start
+      uri: direct:saveUser
       steps:
         - setBody:
             expression:
               constant:
-                expression: '{"name":"John Doe","email":"john@example.com","age":30,"active":true}'
-        - setHeader:
-            name: CamelGoogleFirestoreDocumentId
-            expression:
-              constant:
-                expression: user123
+                expression: '{"name": "Ann", "age": 30}'
         - to:
-            uri: google-firestore://users
+            uri: google-firestore:users
             parameters:
-              operation: setDocument
+              documentId: ann
+        - log:
+            message: "Saved"
 ----
 ====
 
-[summary="Polling or realtimeUpdates=true listeners; maxPendingChanges bounds the change buffer; 30 second first snapshot wait, listener errors and restart",summary-hash=ce356885]
-=== Google Firestore Consumer
-
-The consumer can poll documents from a collection or listen for real-time updates.
-
-- **Polling mode** (default): Periodically polls the collection for all documents
-- **Real-time mode**: Listens for document changes using Firestore's real-time listeners
-
-To enable real-time updates:
+[[_real_time_updates]][[_consumer_examples]]And this one gets a message for each change in the collection, right when it happens:
 
 [tabs]
 ====
@@ -207,8 +78,8 @@ Java::
 +
 [source,java]
 ----
-from("google-firestore://myCollection?realtimeUpdates=true")
-    .to("log:changes");
+from("google-firestore:users?realtimeUpdates=true")
+    .log("${header.CamelGoogleFirestoreChangeType}: ${body[name]}");
 ----
 
 XML::
@@ -216,8 +87,8 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="google-firestore://myCollection?realtimeUpdates=true"/>
-  <to uri="log:changes"/>
+  <from uri="google-firestore:users?realtimeUpdates=true"/>
+  <log message="${header.CamelGoogleFirestoreChangeType}: ${body[name]}"/>
 </route>
 ----
 
@@ -227,37 +98,37 @@ YAML::
 ----
 - route:
     from:
-      uri: google-firestore://myCollection
+      uri: google-firestore:users
       parameters:
         realtimeUpdates: true
       steps:
-        - to:
-            uri: log:changes
+        - log:
+            message: "${header.CamelGoogleFirestoreChangeType}: ${body[name]}"
 ----
 ====
 
-In real-time mode the document changes reported by the listener are buffered until the next poll picks them up. That
-buffer is unbounded by default, so a collection changing faster than the route consumes it makes the buffer grow, and
-it keeps growing while the route is suspended. Set `maxPendingChanges` to bound it: when the buffer is full the oldest
-buffered change is discarded and a warning is logged, which leaves the route with the most recent state of the
-collection.
+When the route starts, it first gets all documents that are there, as `ADDED`. After that, it gets only changes: `ADDED`, `MODIFIED` or `REMOVED`.
 
-[source,java]
+[summary="Application Default Credentials without a setting, or service-account-key in application.properties; link to all ways on the Google overview page",summary-hash=17ce58fd]
+== [[_authentication_configuration]][[GoogleFirestore-AuthenticationConfiguration]]Login
+
+On Google Cloud, such as on GKE or Cloud Run, you need no setting. Camel takes the service account of the place where it runs. On your own machine, it takes your user, after `gcloud auth application-default login`.
+
+Everywhere else, use the key file of a service account:
+
+[source,properties]
 ----
-from("google-firestore://myCollection?realtimeUpdates=true&maxPendingChanges=1000")
-    .to("log:changes");
+camel.component.google-firestore.service-account-key = file:/etc/camel/google-key.json
 ----
 
-When the consumer starts, it waits up to 30 seconds for the first snapshot of the listener. If the listener reports an
-error instead, for example missing permissions or a database that does not exist, the consumer fails to start with that
-error. Firestore does not call a listener again after an error, so an error that comes later goes to the exception
-handler of the consumer (or to the routing error handler with `bridgeErrorHandler=true`), and the route must be
-restarted to listen again.
+See xref:ROOT:google-summary.adoc#_login[Login] on the Google page for more ways, such as from another cloud without a key file.
 
-[summary="Use your own Firestore client instance with firestoreClient=#myFirestoreClient; example in Java, XML and YAML",summary-hash=c9ee92f0]
-=== Advanced Component Configuration
+When your login does not say which project to use, set it too: `camel.component.google-firestore.project-id = my-project`. For a database other than the default one, set `databaseId`.
 
-If you need more control over the `Firestore` client instance configuration, you can create your own instance and refer to it in your Camel google-firestore component configuration:
+[summary="Body: JSON text, Map or a Java object; table of operations with the body you get: setDocument, createDocument, updateDocument, getDocumentById, deleteDocument, listDocuments, queryCollection, listCollections",summary-hash=1cdb8abc]
+== [[_google_firestore_producer_operations]][[_supported_input_formats]][[_input_data_formats]][[_output_data_formats]][[_reading_json_from_files]][[_single_document_operations]][[_listquery_operations]][[_producer_headers_input]][[_rest_api_integration]][[_error_handling]]Write and Read Documents
+
+The body is the document: JSON as text, a `Map`, or a Java object. Convert a file or a stream to text first. Say which document with the option `documentId`, or with the header `CamelGoogleFirestoreDocumentId`. This route saves one document for each JSON file:
 
 [tabs]
 ====
@@ -265,8 +136,10 @@ Java::
 +
 [source,java]
 ----
-from("google-firestore://myCollection?firestoreClient=#myFirestoreClient")
-    .to("mock:result");
+from("file:users?include=.*.json")
+    .convertBodyTo(String.class)
+    .setHeader("CamelGoogleFirestoreDocumentId", simple("${file:name.noext}"))
+    .to("google-firestore:users");
 ----
 
 XML::
@@ -274,8 +147,12 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="google-firestore://myCollection?firestoreClient=#myFirestoreClient"/>
-  <to uri="mock:result"/>
+  <from uri="file:users?include=.*.json"/>
+  <convertBodyTo type="String"/>
+  <setHeader name="CamelGoogleFirestoreDocumentId">
+    <simple>${file:name.noext}</simple>
+  </setHeader>
+  <to uri="google-firestore:users"/>
 </route>
 ----
 
@@ -285,74 +162,63 @@ YAML::
 ----
 - route:
     from:
-      uri: google-firestore://myCollection
+      uri: file:users
       parameters:
-        firestoreClient: "#myFirestoreClient"
+        include: ".*.json"
       steps:
-        - to:
-            uri: mock:result
-----
-====
-
-[summary="Examples of each producer operation: create, set, merge, get, update, delete, list documents, query and list collections",summary-hash=e3b0c442]
-== Producer Operation Examples
-
-[summary="createDocument with a JSON body, logging the CamelGoogleFirestoreResponseDocumentId header; Java, XML and YAML",summary-hash=87be6586]
-=== Create Document with Auto-Generated ID
-
-This operation creates a new document with an auto-generated unique ID:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setBody(constant("{\"name\":\"John Doe\",\"email\":\"john@example.com\",\"age\":30}"))
-    .to("google-firestore://users?operation=createDocument")
-    .log("Created document with ID: ${header.CamelGoogleFirestoreResponseDocumentId}");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>{"name":"John Doe","email":"john@example.com","age":30}</constant>
-  </setBody>
-  <to uri="google-firestore://users?operation=createDocument"/>
-  <log message="Created document with ID: ${header.CamelGoogleFirestoreResponseDocumentId}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
+        - convertBodyTo:
+            type: String
+        - setHeader:
+            name: CamelGoogleFirestoreDocumentId
             expression:
-              constant:
-                expression: '{"name":"John Doe","email":"john@example.com","age":30}'
+              simple:
+                expression: "${file:name.noext}"
         - to:
-            uri: google-firestore://users
-            parameters:
-              operation: createDocument
-        - log:
-            message: "Created document with ID: ${header.CamelGoogleFirestoreResponseDocumentId}"
+            uri: google-firestore:users
 ----
 ====
 
-[summary="setDocument to create or overwrite a document with the CamelGoogleFirestoreDocumentId header; Java, XML and YAML",summary-hash=0714bd33]
-=== Set Document with Specific ID
+[cols="2,4,3",options="header"]
+|===
+| `operation` | What it does | The body after it
 
-This operation creates or overwrites a document with a specific ID:
+| [[_set_document_with_merge]]`setDocument`
+| Writes the whole document. This is the default. *Fields that are not in the body are gone*, unless you set the header `CamelGoogleFirestoreMerge` to `true`
+| The result of the write, with its time
+
+| [[_create_document_with_auto_generated_id]]`createDocument`
+| Writes a new document, and Firestore makes its ID
+| As above. The ID is in the header `CamelGoogleFirestoreResponseDocumentId`
+
+| [[_update_document]]`updateDocument`
+| Changes only the fields in the body. It fails when there is no such document
+| The result of the write, with its time
+
+| [[_get_document_by_id]]`getDocumentById`
+| Reads one document
+| A `Map`, or nothing (`null`) when there is no such document
+
+| [[_delete_document]][[_delete_operation]]`deleteDocument`
+| Deletes one document
+| `true`, also when there was no such document
+
+| [[_list_documents]]`listDocuments`
+| Reads *all* documents of the collection
+| A list of `Map`
+
+| [[_query_collection]]`queryCollection`
+| Reads the documents that match. See <<_find_documents,Find Documents>>
+| A list of `Map`
+
+| [[_list_collections]][[_list_collections_operation]]`listCollections`
+| Lists all collections, or the ones below a document
+| A list of names
+|===
+
+In the lists, each `Map` also has the ID (`_id`) and the path (`_path`) of its document.
+
+[summary="queryCollection with the headers CamelGoogleFirestoreQueryField, QueryOperator and QueryValue; the value must have the right type; limit, order and the operators",summary-hash=5401f02f]
+== Find Documents
 
 [tabs]
 ====
@@ -360,11 +226,13 @@ Java::
 +
 [source,java]
 ----
-from("direct:start")
-    .setBody(constant("{\"name\":\"Jane Doe\",\"email\":\"jane@example.com\"}"))
-    .setHeader("CamelGoogleFirestoreDocumentId", constant("user123"))
-    .to("google-firestore://users?operation=setDocument")
-    .log("Document saved");
+from("direct:adults")
+    .setHeader("CamelGoogleFirestoreQueryField").constant("age")
+    .setHeader("CamelGoogleFirestoreQueryOperator").constant(">=")
+    .setHeader("CamelGoogleFirestoreQueryValue").constant(18)
+    .to("google-firestore:users?operation=queryCollection")
+    .split(body())
+        .log("${body[name]}");
 ----
 
 XML::
@@ -372,80 +240,21 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>{"name":"Jane Doe","email":"jane@example.com"}</constant>
-  </setBody>
-  <setHeader name="CamelGoogleFirestoreDocumentId">
-    <constant>user123</constant>
+  <from uri="direct:adults"/>
+  <setHeader name="CamelGoogleFirestoreQueryField">
+    <constant>age</constant>
   </setHeader>
-  <to uri="google-firestore://users?operation=setDocument"/>
-  <log message="Document saved"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: '{"name":"Jane Doe","email":"jane@example.com"}'
-        - setHeader:
-            name: CamelGoogleFirestoreDocumentId
-            expression:
-              constant:
-                expression: user123
-        - to:
-            uri: google-firestore://users
-            parameters:
-              operation: setDocument
-        - log:
-            message: "Document saved"
-----
-====
-
-[summary="setDocument with the CamelGoogleFirestoreMerge header to merge fields into an existing document; Java, XML and YAML",summary-hash=bcb4dd49]
-=== Set Document with Merge
-
-To merge data with an existing document instead of overwriting:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setBody(constant("{\"lastLogin\":\"2025-01-15T10:30:00Z\"}"))
-    .setHeader("CamelGoogleFirestoreDocumentId", constant("user123"))
-    .setHeader("CamelGoogleFirestoreMerge", constant(true))
-    .to("google-firestore://users?operation=setDocument")
-    .log("Document merged");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>{"lastLogin":"2025-01-15T10:30:00Z"}</constant>
-  </setBody>
-  <setHeader name="CamelGoogleFirestoreDocumentId">
-    <constant>user123</constant>
+  <setHeader name="CamelGoogleFirestoreQueryOperator">
+    <constant>&gt;=</constant>
   </setHeader>
-  <setHeader name="CamelGoogleFirestoreMerge">
-    <constant>true</constant>
+  <setHeader name="CamelGoogleFirestoreQueryValue">
+    <constant resultType="java.lang.Integer">18</constant>
   </setHeader>
-  <to uri="google-firestore://users?operation=setDocument"/>
-  <log message="Document merged"/>
+  <to uri="google-firestore:users?operation=queryCollection"/>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body[name]}"/>
+  </split>
 </route>
 ----
 
@@ -455,301 +264,7 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: '{"lastLogin":"2025-01-15T10:30:00Z"}'
-        - setHeader:
-            name: CamelGoogleFirestoreDocumentId
-            expression:
-              constant:
-                expression: user123
-        - setHeader:
-            name: CamelGoogleFirestoreMerge
-            expression:
-              constant:
-                expression: "true"
-        - to:
-            uri: google-firestore://users
-            parameters:
-              operation: setDocument
-        - log:
-            message: "Document merged"
-----
-====
-
-[summary="getDocumentById with CamelGoogleFirestoreDocumentId; the body is a Map of the document, or null if missing; Java, XML and YAML",summary-hash=81379aea]
-=== Get Document by ID
-
-This operation retrieves a document by its ID:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setHeader("CamelGoogleFirestoreDocumentId", constant("user123"))
-    .to("google-firestore://users?operation=getDocumentById")
-    .log("Document data: ${body}");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <setHeader name="CamelGoogleFirestoreDocumentId">
-        <constant>user123</constant>
-    </setHeader>
-    <to uri="google-firestore://users?operation=getDocumentById"/>
-    <log message="Document data: ${body}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelGoogleFirestoreDocumentId
-            expression:
-              constant:
-                expression: user123
-        - to:
-            uri: google-firestore://users
-            parameters:
-              operation: getDocumentById
-        - log:
-            message: "Document data: ${body}"
-----
-====
-
-The response body will contain a `Map<String, Object>` with the document data, or `null` if the document doesn't exist.
-
-[summary="updateDocument changes specific fields without overwriting the document; Java, XML and YAML",summary-hash=7bc7bde7]
-=== Update Document
-
-This operation updates specific fields without overwriting the entire document:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setBody(constant("{\"status\":\"active\",\"updatedAt\":\"2025-01-15T10:30:00Z\"}"))
-    .setHeader("CamelGoogleFirestoreDocumentId", constant("user123"))
-    .to("google-firestore://users?operation=updateDocument")
-    .log("Document updated");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>{"status":"active","updatedAt":"2025-01-15T10:30:00Z"}</constant>
-  </setBody>
-  <setHeader name="CamelGoogleFirestoreDocumentId">
-    <constant>user123</constant>
-  </setHeader>
-  <to uri="google-firestore://users?operation=updateDocument"/>
-  <log message="Document updated"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: '{"status":"active","updatedAt":"2025-01-15T10:30:00Z"}'
-        - setHeader:
-            name: CamelGoogleFirestoreDocumentId
-            expression:
-              constant:
-                expression: user123
-        - to:
-            uri: google-firestore://users
-            parameters:
-              operation: updateDocument
-        - log:
-            message: "Document updated"
-----
-====
-
-[summary="deleteDocument with the CamelGoogleFirestoreDocumentId header; Java, XML and YAML",summary-hash=e1b4da04]
-=== Delete Document
-
-This operation deletes a document:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setHeader("CamelGoogleFirestoreDocumentId", constant("user123"))
-    .to("google-firestore://users?operation=deleteDocument")
-    .log("Document deleted: ${body}");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <setHeader name="CamelGoogleFirestoreDocumentId">
-        <constant>user123</constant>
-    </setHeader>
-    <to uri="google-firestore://users?operation=deleteDocument"/>
-    <log message="Document deleted: ${body}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelGoogleFirestoreDocumentId
-            expression:
-              constant:
-                expression: user123
-        - to:
-            uri: google-firestore://users
-            parameters:
-              operation: deleteDocument
-        - log:
-            message: "Document deleted: ${body}"
-----
-====
-
-[summary="listDocuments returns a List of Maps, each with _id and _path fields; Java, XML and YAML",summary-hash=0b0594ac]
-=== List Documents
-
-This operation lists all documents in a collection:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("google-firestore://users?operation=listDocuments")
-    .log("Found ${body.size()} documents");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="google-firestore://users?operation=listDocuments"/>
-  <log message="Found ${body.size()} documents"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-firestore://users
-            parameters:
-              operation: listDocuments
-        - log:
-            message: "Found ${body.size()} documents"
-----
-====
-
-The response body will contain a `List<Map<String, Object>>` with each document's data.
-Each document includes `_id` and `_path` fields with the document ID and path.
-
-[summary="queryCollection with the QueryField, QueryOperator, QueryValue, QueryLimit and QueryOrderBy headers; the operators ==, in, array-contains and more",summary-hash=41e71bb6]
-=== Query Collection
-
-This operation queries documents with filters:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setHeader("CamelGoogleFirestoreQueryField", constant("age"))
-    .setHeader("CamelGoogleFirestoreQueryOperator", constant(">="))
-    .setHeader("CamelGoogleFirestoreQueryValue", constant(21))
-    .setHeader("CamelGoogleFirestoreQueryLimit", constant(10))
-    .setHeader("CamelGoogleFirestoreQueryOrderBy", constant("age"))
-    .to("google-firestore://users?operation=queryCollection")
-    .log("Found ${body.size()} matching documents");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <setHeader name="CamelGoogleFirestoreQueryField">
-        <constant>age</constant>
-    </setHeader>
-    <setHeader name="CamelGoogleFirestoreQueryOperator">
-        <constant>&gt;=</constant>
-    </setHeader>
-    <setHeader name="CamelGoogleFirestoreQueryValue">
-        <constant>21</constant>
-    </setHeader>
-    <setHeader name="CamelGoogleFirestoreQueryLimit">
-        <constant>10</constant>
-    </setHeader>
-    <setHeader name="CamelGoogleFirestoreQueryOrderBy">
-        <constant>age</constant>
-    </setHeader>
-    <to uri="google-firestore://users?operation=queryCollection"/>
-    <log message="Found ${body.size()} matching documents"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
+      uri: direct:adults
       steps:
         - setHeader:
             name: CamelGoogleFirestoreQueryField
@@ -765,394 +280,38 @@ YAML::
             name: CamelGoogleFirestoreQueryValue
             expression:
               constant:
-                expression: "21"
-        - setHeader:
-            name: CamelGoogleFirestoreQueryLimit
-            expression:
-              constant:
-                expression: "10"
-        - setHeader:
-            name: CamelGoogleFirestoreQueryOrderBy
-            expression:
-              constant:
-                expression: age
+                expression: "18"
+                resultType: java.lang.Integer
         - to:
-            uri: google-firestore://users
+            uri: google-firestore:users
             parameters:
               operation: queryCollection
-        - log:
-            message: "Found ${body.size()} matching documents"
-----
-====
-
-Supported query operators:
-
-- `==` or `eq` - Equal to
-- `!=` or `ne` - Not equal to
-- `<` or `lt` - Less than
-- `<=` or `lte` - Less than or equal to
-- `>` or `gt` - Greater than
-- `>=` or `gte` - Greater than or equal to
-- `array-contains` - Array contains value
-- `in` - Value in list
-- `array-contains-any` - Array contains any value in list
-- `not-in` - Value not in list
-
-[summary="listCollections for the database, or the subcollections of a document with CamelGoogleFirestoreDocumentId; Java, XML and YAML",summary-hash=8dc54b77]
-=== List Collections
-
-This operation lists all collections in the database:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .to("google-firestore://anyCollection?operation=listCollections")
-    .log("Collections: ${body}");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <to uri="google-firestore://anyCollection?operation=listCollections"/>
-  <log message="Collections: ${body}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - to:
-            uri: google-firestore://anyCollection
-            parameters:
-              operation: listCollections
-        - log:
-            message: "Collections: ${body}"
-----
-====
-
-To list subcollections under a specific document:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setHeader("CamelGoogleFirestoreDocumentId", constant("user123"))
-    .to("google-firestore://users?operation=listCollections")
-    .log("Subcollections: ${body}");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <setHeader name="CamelGoogleFirestoreDocumentId">
-    <constant>user123</constant>
-  </setHeader>
-  <to uri="google-firestore://users?operation=listCollections"/>
-  <log message="Subcollections: ${body}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelGoogleFirestoreDocumentId
-            expression:
-              constant:
-                expression: user123
-        - to:
-            uri: google-firestore://users
-            parameters:
-              operation: listCollections
-        - log:
-            message: "Subcollections: ${body}"
-----
-====
-
-[summary="Consumer examples: polling documents with delay, and real-time updates with change types",summary-hash=e3b0c442]
-== Consumer Examples
-
-[summary="Poll all documents of a collection every 30 seconds with delay=30000, logging the document ID header and data; Java, XML and YAML",summary-hash=bb5a0c8d]
-=== Poll Documents
-
-Poll all documents from a collection every 30 seconds:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("google-firestore://users?delay=30000")
-    .log("Document ID: ${header.CamelGoogleFirestoreResponseDocumentId}")
-    .log("Document data: ${body}")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="google-firestore://users?delay=30000"/>
-  <log message="Document ID: ${header.CamelGoogleFirestoreResponseDocumentId}"/>
-  <log message="Document data: ${body}"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: google-firestore://users
-      parameters:
-        delay: 30000
-      steps:
-        - log:
-            message: "Document ID: ${header.CamelGoogleFirestoreResponseDocumentId}"
-        - log:
-            message: "Document data: ${body}"
-        - to:
-            uri: mock:result
-----
-====
-
-[summary="realtimeUpdates=true with the CamelGoogleFirestoreChangeType header: ADDED, MODIFIED or REMOVED; Java, XML and YAML",summary-hash=0eb4d9eb]
-=== Real-time Updates
-
-Listen for document changes in real-time:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("google-firestore://users?realtimeUpdates=true")
-    .log("Change type: ${header.CamelGoogleFirestoreChangeType}")
-    .log("Document ID: ${header.CamelGoogleFirestoreResponseDocumentId}")
-    .log("Document data: ${body}")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="google-firestore://users?realtimeUpdates=true"/>
-  <log message="Change type: ${header.CamelGoogleFirestoreChangeType}"/>
-  <log message="Document ID: ${header.CamelGoogleFirestoreResponseDocumentId}"/>
-  <log message="Document data: ${body}"/>
-  <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: google-firestore://users
-      parameters:
-        realtimeUpdates: true
-      steps:
-        - log:
-            message: "Change type: ${header.CamelGoogleFirestoreChangeType}"
-        - log:
-            message: "Document ID: ${header.CamelGoogleFirestoreResponseDocumentId}"
-        - log:
-            message: "Document data: ${body}"
-        - to:
-            uri: mock:result
-----
-====
-
-The `CamelGoogleFirestoreChangeType` header indicates the type of change: `ADDED`, `MODIFIED`, or `REMOVED`.
-
-[summary="Input body formats, Java to Firestore type mapping, output body per operation, invalid input errors",summary-hash=e3b0c442]
-== Data Types
-
-[summary="Table of body formats for write operations: Map, JSON string, POJO converted to Map",summary-hash=97266d3e]
-=== Input Data Formats
-
-For write operations (`setDocument`, `createDocument`, `updateDocument`), the component accepts the following input formats in the message body:
-
-[width="100%",cols="20%,40%,40%",options="header"]
-|===
-| Format | Description | Example
-| `Map<String, Object>` | Java Map with field names as keys | `Map.of("name", "John", "age", 30)`
-| JSON String | Valid JSON object string | `{"name": "John", "age": 30}`
-| POJO | Any object convertible to Map via Camel's type converter | Custom Java beans
-|===
-
-[summary="A JSON string body is parsed; Java examples with a simple string and a multi-line text block with nested objects and arrays",summary-hash=2356e0a8]
-==== JSON String Input
-
-You can send a JSON string directly as the message body. The component will automatically parse it:
-
-._Java-only: JSON string input with text blocks_
-
-[source,java]
-----
-// Simple JSON
-from("direct:start")
-    .setBody(constant("{\"name\": \"John\", \"age\": 30}"))
-    .setHeader("CamelGoogleFirestoreDocumentId", constant("user123"))
-    .to("google-firestore://users?operation=setDocument");
-
-// Multi-line JSON with text blocks (Java 15+)
-String json = """
-    {
-        "name": "John Doe",
-        "email": "john@example.com",
-        "age": 30,
-        "active": true,
-        "tags": ["admin", "user"],
-        "address": {
-            "street": "123 Main St",
-            "city": "New York",
-            "zip": "10001"
-        }
-    }
-    """;
-
-from("direct:start")
-    .setBody(constant(json))
-    .to("google-firestore://users?operation=createDocument");
-----
-
-[summary="Import JSON files from a file endpoint with setDocument, using ${file:name.noext} as the document ID; Java, XML and YAML",summary-hash=816a632d]
-==== Reading JSON from Files
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("file:data/users?noop=true&include=.*\\.json")
-    .setHeader("CamelGoogleFirestoreDocumentId", simple("${file:name.noext}"))
-    .to("google-firestore://users?operation=setDocument")
-    .log("Imported: ${file:name}");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="file:data/users?noop=true&amp;include=.*\.json"/>
-  <setHeader name="CamelGoogleFirestoreDocumentId">
-    <simple>${file:name.noext}</simple>
-  </setHeader>
-  <to uri="google-firestore://users?operation=setDocument"/>
-  <log message="Imported: ${file:name}"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: file:data/users
-      parameters:
-        noop: true
-        include: ".*\\.json"
-      steps:
-        - setHeader:
-            name: CamelGoogleFirestoreDocumentId
+        - split:
             expression:
               simple:
-                expression: "${file:name.noext}"
-        - to:
-            uri: google-firestore://users
-            parameters:
-              operation: setDocument
-        - log:
-            message: "Imported: ${file:name}"
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body[name]}"
 ----
 ====
 
-[summary="A rest:post endpoint calls createDocument and returns the new document ID from the response header; Java, XML and YAML",summary-hash=aec3c065]
-==== REST API Integration
+The value must have the same type as the field. So in XML and YAML, a number needs `resultType`. A text `18` finds nothing, and there is no error.
 
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("rest:post:/api/users")
-    .to("google-firestore://users?operation=createDocument")
-    .setBody(simple("{\"id\": \"${header.CamelGoogleFirestoreResponseDocumentId}\"}"));
-----
+* *Operators* are `==`, `!=`, `<`, `+<=+`, `>`, `>=`, `in`, `not-in`, `array-contains` and `array-contains-any`. For the ones with `in` and `any`, the value is a list.
+* *The order and the number* of documents come from the headers `CamelGoogleFirestoreQueryOrderBy`, `CamelGoogleFirestoreQueryOrderDirection` (`ASCENDING` or `DESCENDING`) and `CamelGoogleFirestoreQueryLimit`.
+* *There is one condition.* For more, use a Firestore client in a bean.
 
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="rest:post:/api/users"/>
-  <to uri="google-firestore://users?operation=createDocument"/>
-  <setBody>
-    <simple>{"id": "${header.CamelGoogleFirestoreResponseDocumentId}"}</simple>
-  </setBody>
-</route>
-----
+[summary="realtimeUpdates=true gets changes; without it every poll reads all documents again and Google charges each read; maxPendingChanges limits the buffer; the listener stops after an error",summary-hash=4ed15738]
+== [[_google_firestore_consumer]][[_poll_documents]][[_consumerresponse_headers_output]]Watch a Collection
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: rest:post:/api/users
-      steps:
-        - to:
-            uri: google-firestore://users
-            parameters:
-              operation: createDocument
-        - setBody:
-            expression:
-              simple:
-                expression: '{"id": "${header.CamelGoogleFirestoreResponseDocumentId}"}'
-----
-====
+* *Use `realtimeUpdates=true`.* Without it, Camel reads *all* documents again with each poll, and does this every half second. Google counts each one as a read that you pay. For a job that needs all documents, set a long `delay`.
+* *After a restart*, the route gets all documents again, as `ADDED`. So it must be able to see the same document twice.
+* *When your route is slower than the changes*, they wait in memory. Set `maxPendingChanges=1000` for a limit. When it is full, Camel drops the oldest ones, and logs a `WARN`.
+* *When Google ends the connection with an error*, such as when a right is missing, the route gets no more changes until you restart it. The error is in the log. With `bridgeErrorHandler=true`, it goes to the error handler of your route.
 
-[summary="Table of Java types mapped to Firestore types: String, Integer, Double, Boolean, Timestamp, Array, Map, Bytes, GeoPoint, Reference",summary-hash=0d809f79]
-=== Supported Firestore Data Types
-
-The following Java types are automatically converted to Firestore data types:
+[summary="Table from Java types to Firestore types",summary-hash=192aacca]
+== [[_supported_firestore_data_types]]Data Types
 
 [width="100%",cols="25%,25%,50%",options="header"]
 |===
@@ -1171,91 +330,42 @@ The following Java types are automatically converted to Firestore data types:
 | `com.google.cloud.firestore.DocumentReference` | Reference | Reference to another document
 |===
 
-[summary="The response body per operation: single document, list and query, delete, list collections",summary-hash=e3b0c442]
-=== Output Data Formats
+JSON has no dates, so a date from JSON is a text in Firestore.
 
-[summary="getDocumentById returns a Map of the document data, or null when the document does not exist",summary-hash=e3fe626a]
-==== Single Document Operations
+[summary="camel infra run google firestore; a Java class that makes a client for localhost:4588 without login; use it with the option firestoreClient",summary-hash=6c7a5fad]
+== Try It Without an Account
 
-For `getDocumentById`, the response body is:
+The Camel CLI starts a server on your machine that behaves like the one of Google. It needs Docker:
 
-* `Map<String, Object>` - Document data if found
-* `null` - If document does not exist
-
-[summary="listDocuments and queryCollection return a List of Maps, each with _id and _path metadata fields",summary-hash=1b320e89]
-==== List/Query Operations
-
-For `listDocuments` and `queryCollection`, the response body is:
-
-* `List<Map<String, Object>>` - List of documents
-
-Each document Map includes additional metadata fields:
-
-* `_id` - The document ID
-* `_path` - The full document path (e.g., `users/user123`)
-
-[summary="deleteDocument returns Boolean true always, as Firestore delete is idempotent",summary-hash=84501482]
-==== Delete Operation
-
-For `deleteDocument`, the response body is:
-
-* `Boolean` - Always `true` (Firestore delete is idempotent)
-
-[summary="listCollections returns a List of collection ID strings",summary-hash=21c3789b]
-==== List Collections Operation
-
-For `listCollections`, the response body is:
-
-* `List<String>` - List of collection IDs
-
-[summary="A body that cannot be converted to a Map, such as invalid JSON, throws InvalidPayloadException",summary-hash=278953b3]
-=== Error Handling
-
-If the input body cannot be converted to a Map (e.g., invalid JSON), an `InvalidPayloadException` is thrown:
-
-[source,text]
+[source,bash]
 ----
-org.apache.camel.InvalidPayloadException: No body available of type: java.util.Map
-  ...Caused by: Unexpected character ('x' (code 120)): was expecting...
+camel infra run google firestore --background
 ----
 
-[summary="Tables of the producer input headers and the consumer and response output headers",summary-hash=b37453a4]
-== Message Headers
+Make a client for it, in a file next to your route:
 
-The component uses the following headers:
+._Java-only: the client for the local server_
+[source,java]
+----
+import com.google.cloud.firestore.Firestore;
+import com.google.cloud.firestore.FirestoreOptions;
+import org.apache.camel.BindToRegistry;
 
-[summary="CamelGoogleFirestoreOperation, CollectionName, DocumentId, the Query headers, QueryOrderDirection, Merge and MergeFields with nested dotted names",summary-hash=989f4352]
-=== Producer Headers (Input)
+public class LocalGoogle {
 
-[width="100%",cols="25%,10%,65%",options="header"]
-|===
-| Header | Type | Description
-| `CamelGoogleFirestoreOperation` | `GoogleFirestoreOperations` | The operation to perform
-| `CamelGoogleFirestoreCollectionName` | `String` | Override the collection name
-| `CamelGoogleFirestoreDocumentId` | `String` | The document ID for document operations
-| `CamelGoogleFirestoreQueryField` | `String` | Field name for query filtering
-| `CamelGoogleFirestoreQueryOperator` | `String` | Operator for query filtering
-| `CamelGoogleFirestoreQueryValue` | `Object` | Value for query filtering
-| `CamelGoogleFirestoreQueryLimit` | `Integer` | Maximum documents to return
-| `CamelGoogleFirestoreQueryOrderBy` | `String` | Field to order results by
-| `CamelGoogleFirestoreQueryOrderDirection` | `Query.Direction` | Order direction (ASCENDING/DESCENDING)
-| `CamelGoogleFirestoreMerge` | `Boolean` | Merge data with existing document
-| `CamelGoogleFirestoreMergeFields` | `List<String>` | Specific fields to merge; a dotted name such as `address.city` is a nested field
-|===
+    @BindToRegistry
+    public Firestore firestore() {
+        return FirestoreOptions.newBuilder()
+                .setEmulatorHost("localhost:4588")
+                .setProjectId("test-project")
+                .build().getService();
+    }
+}
+----
 
-[summary="CamelGoogleFirestoreResponseDocumentId, DocumentPath, CreateTime, UpdateTime, ReadTime, and ChangeType for real-time updates",summary-hash=2cf16f97]
-=== Consumer/Response Headers (Output)
+Then add `firestoreClient=#firestore` to the endpoints, and run both files together: `camel run LocalGoogle.java orders.camel.yaml`.
 
-[width="100%",cols="25%,10%,65%",options="header"]
-|===
-| Header | Type | Description
-| `CamelGoogleFirestoreResponseDocumentId` | `String` | The document ID
-| `CamelGoogleFirestoreResponseDocumentPath` | `String` | The full document path
-| `CamelGoogleFirestoreResponseCreateTime` | `Timestamp` | Document creation time
-| `CamelGoogleFirestoreResponseUpdateTime` | `Timestamp` | Document last update time
-| `CamelGoogleFirestoreResponseReadTime` | `Timestamp` | Document read time
-| `CamelGoogleFirestoreChangeType` | `String` | Change type for real-time updates (ADDED, MODIFIED, REMOVED)
-|===
+[[_advanced_component_configuration]]In the same way, you can use a client of your own for other settings.
 
 // component options: START
 include::partial$component-configure-options.adoc[]
