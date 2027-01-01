@@ -129,7 +129,7 @@ YAML::
 ----
 ====
 
-[summary="Headers and variables become XSLT parameters, declared with xsl:param; external URIs in document() and unparsed-text() denied by default",summary-hash=36a1876d]
+[summary="Headers and variables become XSLT parameters, declared with xsl:param; external URIs in document() and unparsed-text() denied by default",summary-hash=f1e2e40a]
 === Getting Usable Parameters into the XSLT
 
 By default, all headers and variables are added as parameters which are then available in
@@ -236,12 +236,13 @@ available:
 ====
 The automatic binding adds *every* message header as a stylesheet parameter, including headers that arrived from outside the route (for example HTTP query parameters, or headers set by an upstream sender). A stylesheet that uses one of these parameters as the URI to `document()` / `doc()`, `unparsed-text()`, `json-doc()` or `collection()` lets an external sender influence which resource the transform reads.
 
-When the `xslt-saxon` endpoint is reachable from an untrusted source and the stylesheet is not meant to take parameters from the wire, strip the incoming headers before the `xslt-saxon` step, keeping only the parameters the stylesheet expects:
+When the `xslt-saxon` endpoint is reachable from an untrusted source and the stylesheet is not meant to take parameters from the wire, strip all incoming headers before the `xslt-saxon` step, then set any parameters the stylesheet expects in the route. A parameter set after removing the incoming headers is controlled by the route, not by the sender:
 
 [source,java]
 ----
 from("jetty:http://0.0.0.0:8080/transform")
-    .removeHeaders("*", "myParam")
+    .removeHeaders("*")
+    .setHeader("myParam", constant("42"))
     .to("xslt-saxon:MyTransform.xsl");
 ----
 ====

@@ -197,7 +197,7 @@ YAML::
 ----
 ====
 
-[summary="All headers and variables are stylesheet parameters: declare them with xsl:param; document() and untrusted headers",summary-hash=776891c7]
+[summary="All headers and variables are stylesheet parameters: declare them with xsl:param; document() and untrusted headers",summary-hash=fe493a93]
 == Getting Usable Parameters into the XSLT
 
 By default, all headers and variables are added as parameters which are then available in
@@ -308,14 +308,15 @@ upstream sender). A stylesheet that passes a parameter into the XPath `document(
 therefore lets an external sender influence which resource the transform reads.
 
 When the `xslt` endpoint is reachable from an untrusted source and the stylesheet is not meant to
-take parameters from the wire, strip the incoming headers before the `xslt` step, keeping only the
-parameters the stylesheet expects:
+take parameters from the wire, strip all incoming headers before the `xslt` step, then set any
+parameters the stylesheet expects in the route. A parameter set after removing the incoming headers
+is controlled by the route, not by the sender:
 
 [source,java]
 ----
 from("jetty:http://0.0.0.0:8080/transform")
-    // keep only the parameters the stylesheet declares; drop everything that arrived on the wire
-    .removeHeaders("*", "myParam")
+    .removeHeaders("*")
+    .setHeader("myParam", constant("42"))
     .to("xslt:MyTransform.xsl");
 ----
 
