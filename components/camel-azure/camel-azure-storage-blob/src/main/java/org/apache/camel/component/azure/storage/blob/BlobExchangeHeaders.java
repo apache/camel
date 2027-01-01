@@ -53,6 +53,9 @@ import org.apache.camel.util.ObjectHelper;
 
 public class BlobExchangeHeaders {
 
+    // the exchange property with the hash that this component has set in the CONTENT_MD5 header
+    private static final String CONTENT_MD5_SET_BY_COMPONENT = BlobConstants.CONTENT_MD5 + "SetByComponent";
+
     private final Map<String, Object> headers = new HashMap<>();
 
     public static BlobExchangeHeaders createBlobExchangeHeadersFromBlobProperties(final BlobProperties properties) {
@@ -190,8 +193,29 @@ public class BlobExchangeHeaders {
         return getObjectFromHeaders(exchange, BlobConstants.ACCESS_TIER, AccessTier.class);
     }
 
+    /**
+     * Gets the MD5 hash that the user has set, to check the content that is sent.
+     *
+     * @return the hash, or <tt>null</tt> if there is none, or if this component has set the header: then it is the hash
+     *         of the content that was read or written before
+     */
     public static byte[] getContentMd5FromHeaders(final Exchange exchange) {
+        final Object md5 = getObjectFromHeaders(exchange, BlobConstants.CONTENT_MD5, Object.class);
+        // the same instance, as the user can set an equal hash to check that the content has not changed
+        if (md5 == null || md5 == exchange.getProperty(CONTENT_MD5_SET_BY_COMPONENT)) {
+            return null;
+        }
         return getObjectFromHeaders(exchange, BlobConstants.CONTENT_MD5, byte[].class);
+    }
+
+    /**
+     * Remembers the MD5 hash in the headers of a response that are set on the exchange, so that it is not sent as the
+     * hash of other content.
+     */
+    public static void rememberContentMd5(final Exchange exchange, final Map<String, Object> responseHeaders) {
+        if (responseHeaders.containsKey(BlobConstants.CONTENT_MD5)) {
+            exchange.setProperty(CONTENT_MD5_SET_BY_COMPONENT, responseHeaders.get(BlobConstants.CONTENT_MD5));
+        }
     }
 
     public static PageRange getPageRangeFromHeaders(final Exchange exchange) {

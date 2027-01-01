@@ -159,6 +159,7 @@ public class DataLakeEndpoint extends ScheduledPollEndpoint implements EndpointS
         final Message message = exchange.getIn();
         message.setBody(response.getBody());
         message.setHeaders(response.getHeaders());
+        DataLakeExchangeHeaders.rememberContentMd5(exchange, response.getHeaders());
     }
 
     @Override

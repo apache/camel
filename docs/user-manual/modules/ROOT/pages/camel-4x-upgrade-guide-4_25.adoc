@@ -2728,6 +2728,19 @@ A URI with path segments after the container, such as `azure-storage-blob://acco
 fails at startup; before, the extra segments were silently ignored. Set the blob with the `blobName` option instead. The
 same applies to `azure-storage-datalake` after the file system name (use the `directoryName` and `fileName` options).
 
+=== camel-azure-storage-blob, camel-azure-storage-datalake - the MD5 hash of a blob that was read is not sent with an upload
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The components set the header `CamelAzureStorageBlobContentMD5` (`CamelAzureStorageDataLakeContentMD5` in
+camel-azure-storage-datalake) to the hash of the content that they have read or written. The upload operations sent the
+same header as the hash of the new content. So a route that read a blob, changed the body and uploaded it failed with
+`Md5Mismatch`.
+
+Now the upload operations ignore the header while it still has the value that the component has set. A hash that the
+route sets is sent and checked as before. To check that the content of a blob was not changed on its way from one blob
+to another, set the header to the hash in the route.
+
 === camel-azure-storage-datalake - createFile no longer sets the CamelAzureStorageDataLakeFileClient header
 
 [.upgrade-impact-behavior]#Behavior change#

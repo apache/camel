@@ -19,13 +19,17 @@ package org.apache.camel.component.azure.storage.blob.integration;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.LinkedList;
 import java.util.List;
 
 import com.azure.storage.blob.BlobContainerClient;
+import com.azure.storage.blob.models.BlobErrorCode;
+import com.azure.storage.blob.models.BlobStorageException;
 import com.azure.storage.blob.models.PageRange;
 import org.apache.camel.EndpointInject;
+import org.apache.camel.Exchange;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.azure.storage.blob.BlobBlock;
@@ -36,6 +40,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -192,6 +198,47 @@ class BlobProducerIT extends Base {
         result.assertIsSatisfied();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "uploadBlockBlob", "commitAppendBlob", "uploadPageBlob" })
+    void testTwoUploadsOfDifferentContent(String operation) {
+        // the header with the MD5 hash of the first content is not the hash of the second one (CAMEL-29137)
+        final String blobName = RandomStringUtils.secure().nextAlphabetic(10);
+        final byte[] changed = "a".repeat(512).getBytes(StandardCharsets.UTF_8);
+
+        Exchange exchange = uploadTwice(blobName, operation, changed, null);
+
+        assertNull(exchange.getException());
+        assertNotNull(exchange.getVariable("firstMd5"), "the first upload should set the hash");
+        assertArrayEquals(changed, containerClient.getBlobClient(blobName + "-changed").downloadContent().toBytes());
+    }
+
+    @Test
+    void testTheMd5OfTheUserIsCheckedAfterAnUpload() throws Exception {
+        final String blobName = RandomStringUtils.secure().nextAlphabetic(10);
+        final byte[] changed = "changed".getBytes(StandardCharsets.UTF_8);
+
+        byte[] md5 = MessageDigest.getInstance("MD5").digest(changed);
+        assertNull(uploadTwice(blobName, "uploadBlockBlob", changed, md5).getException());
+
+        // also when it is equal to the one of the first content
+        md5 = MessageDigest.getInstance("MD5").digest("first".getBytes(StandardCharsets.UTF_8));
+        Exchange exchange = uploadTwice(blobName, "uploadBlockBlob", changed, md5);
+        assertArrayEquals(md5, exchange.getVariable("firstMd5", byte[].class));
+        BlobStorageException e = assertInstanceOf(BlobStorageException.class, exchange.getException());
+        assertEquals(BlobErrorCode.MD5MISMATCH, e.getErrorCode());
+    }
+
+    private Exchange uploadTwice(String blobName, String operation, byte[] changed, byte[] md5) {
+        return template.send("direct:uploadTwice", e -> {
+            e.getIn().setHeader(BlobConstants.BLOB_NAME, blobName);
+            e.getIn().setHeader(BlobConstants.PAGE_BLOB_RANGE, new PageRange().setStart(0).setEnd(511));
+            e.getIn().setBody("first");
+            e.setVariable("operation", operation);
+            e.setVariable("changed", changed);
+            e.setVariable("md5", md5);
+        });
+    }
+
     @AfterAll
     public void deleteClient() {
         containerClient.delete();
@@ -221,6 +268,17 @@ class BlobProducerIT extends Base {
                 from("direct:uploadPageBlob")
                         .to(componentUri("uploadPageBlob"))
                         .to(resultName);
+
+                from("direct:uploadTwice")
+                        .to(componentUri("uploadBlockBlob"))
+                        .setVariable("firstMd5", header(BlobConstants.CONTENT_MD5))
+                        .setBody(variable("changed"))
+                        .filter(variable("md5").isNotNull())
+                        .setHeader(BlobConstants.CONTENT_MD5, variable("md5"))
+                        .end()
+                        .setHeader(BlobConstants.BLOB_NAME, simple("${header." + BlobConstants.BLOB_NAME + "}-changed"))
+                        .setHeader(BlobConstants.BLOB_OPERATION, variable("operation"))
+                        .to(componentUri("uploadBlockBlob"));
 
                 from("direct:uploadBlockBlobWithConfigUri")
                         .to(componentUri("uploadBlockBlob") + "&blobName=uploadBlockName")
