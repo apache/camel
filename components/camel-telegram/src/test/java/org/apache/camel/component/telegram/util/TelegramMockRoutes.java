@@ -27,6 +27,8 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.Processor;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.platform.http.PlatformHttpComponent;
+import org.apache.camel.util.StringHelper;
 import org.awaitility.Awaitility;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,13 +36,6 @@ import tools.jackson.databind.json.JsonMapper;
 
 public class TelegramMockRoutes extends RouteBuilder {
     private static final Logger LOG = LoggerFactory.getLogger(TelegramMockRoutes.class);
-
-    /**
-     * The netty-http options of the mock routes: they accept requests with media larger than the 1 MB that netty-http
-     * accepts by default. A route that a test adds on the same port must use the same options, as netty-http requires
-     * identical options for consumers that share a port.
-     */
-    public static final String CONSUMER_OPTIONS = "chunkedMaxContentLength=" + (16 * 1024 * 1024);
 
     private final int port;
     private final Map<String, MockProcessor<?>> mocks = new LinkedHashMap<>();
@@ -60,11 +55,18 @@ public class TelegramMockRoutes extends RouteBuilder {
     }
 
     @Override
-    public void configure() {
+    public void configure() throws Exception {
+        TelegramTestSupport.startHttpServer(getContext(), port);
+        // the mocks that record bytes get the multipart requests as they are sent: platform-http streams a multipart
+        // request without decoding it when consumes accepts no form content type, but refuses it then when it validates
+        // the content type
+        getContext().getComponent("platform-http", PlatformHttpComponent.class).setServerRequestValidation(false);
 
         mocks.forEach((key, value) -> {
-            from("netty-http:http://localhost:" + port + "/botmock-token/" + key + "?httpMethodRestrict=" + value.method
-                 + "&" + CONSUMER_OPTIONS)
+            // the query is only part of the name of the mock
+            String path = StringHelper.before(key, "?", key);
+            from("platform-http:/botmock-token/" + path + "?httpMethodRestrict=" + value.method
+                 + (value.returnType == byte[].class ? "&useStreaming=true&consumes=application/octet-stream" : ""))
                     .process(value);
         });
 

@@ -61,7 +61,7 @@ class ClickUpWebhookCallTest extends ClickUpTestSupport {
             headers.put(Exchange.HTTP_METHOD, "POST");
             headers.put(Exchange.CONTENT_TYPE, "application/json");
             headers.put("x-signature", TIME_TRACKING_CREATED_SIGNATURE);
-            template().sendBodyAndHeaders("netty-http:" + url, content, headers);
+            template().sendBodyAndHeaders(url, content, headers);
         }
 
         mock.assertIsSatisfied();
@@ -85,7 +85,7 @@ class ClickUpWebhookCallTest extends ClickUpTestSupport {
         headers.put(Exchange.HTTP_METHOD, "POST");
         headers.put(Exchange.CONTENT_TYPE, "application/json");
         headers.put("x-signature", Utils.computeMessageHMAC(body, WEBHOOK_SECRET));
-        Exchange reply = template().request("netty-http:" + url + "?throwExceptionOnFailure=false", exchange -> {
+        Exchange reply = template().request(url + "?throwExceptionOnFailure=false", exchange -> {
             exchange.getIn().setBody(body);
             exchange.getIn().setHeaders(headers);
         });
@@ -101,6 +101,11 @@ class ClickUpWebhookCallTest extends ClickUpTestSupport {
         assertThat(event.getWebhookId()).isEqualTo("7fa3ec74-69a8-4530-a251-8a13730bd204");
         assertThat(event.getProperties()).containsEntry("task_id", "1vj37mc").containsKey("history_items")
                 .doesNotContainKeys("event", "webhook_id");
+    }
+
+    @Override
+    protected int getWebhookPort() {
+        return port.getPort();
     }
 
     @Override

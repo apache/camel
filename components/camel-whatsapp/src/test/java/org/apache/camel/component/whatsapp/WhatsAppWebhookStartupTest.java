@@ -20,25 +20,21 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.ServiceStatus;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
-import org.apache.camel.test.AvailablePortFinder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class WhatsAppWebhookStartupTest {
 
-    @RegisterExtension
-    AvailablePortFinder.Port port = AvailablePortFinder.find();
-
     private CamelContext context;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
         context = new DefaultCamelContext();
+        WhatsAppTestSupport.startHttpServer(context, 0);
     }
 
     @AfterEach
@@ -89,7 +85,7 @@ class WhatsAppWebhookStartupTest {
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                restConfiguration().component("netty-http").host("localhost").port(port.getPort());
+                restConfiguration().component("platform-http");
 
                 from("webhook:whatsapp:123?authorizationToken=token&webhookAutoRegister=false" + options).id("webhook")
                         .to("mock:endpoint");
