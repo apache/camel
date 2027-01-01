@@ -644,7 +644,16 @@ public class MailConsumer extends ScheduledBatchPollingConsumer {
 
         Message[] messages;
         final SortTerm[] sortTerm = getEndpoint().getSortTerm();
-        final SearchTerm searchTerm = computeSearchTerm();
+        SearchTerm searchTerm = computeSearchTerm();
+        SearchTerm clientTerm = null;
+        if (folder instanceof IMAPFolder) {
+            clientTerm = NowSearchTermHelper.toClientTerm(searchTerm);
+            if (clientTerm != null) {
+                // the server cannot search for a date relative to now: search for the days that can match, and check
+                // the time of the mails found
+                searchTerm = NowSearchTermHelper.toServerTerm(searchTerm);
+            }
+        }
         if (sortTerm != null && serverCanSort) {
             final IMAPFolder imapFolder = (IMAPFolder) folder;
             if (searchTerm != null) {
@@ -654,11 +663,17 @@ public class MailConsumer extends ScheduledBatchPollingConsumer {
                 // Only sort using server capability
                 messages = imapFolder.getSortedMessages(sortTerm);
             }
+            if (clientTerm != null) {
+                messages = matchMessages(messages, clientTerm);
+            }
         } else {
             if (searchTerm != null) {
                 messages = folder.search(searchTerm, retrieveAllMessages(count));
             } else {
                 messages = retrieveAllMessages(count);
+            }
+            if (clientTerm != null) {
+                messages = matchMessages(messages, clientTerm);
             }
             // Now we can sort (emulate email sort but restrict sort terms)
             if (sortTerm != null) {
@@ -721,6 +736,28 @@ public class MailConsumer extends ScheduledBatchPollingConsumer {
         }
 
         return answer;
+    }
+
+    /**
+     * Matches the mails found by the IMAP server in the consumer, and keeps their order.
+     */
+    private Message[] matchMessages(Message[] messages, SearchTerm term) throws MessagingException {
+        // read the dates of all the mails at once, instead of one by one
+        FetchProfile profile = new FetchProfile();
+        profile.add(FetchProfile.Item.ENVELOPE);
+        folder.fetch(messages, profile);
+
+        List<Message> answer = new ArrayList<>();
+        for (Message message : messages) {
+            // a term combined with OR can read the body, which must not flag the mail as SEEN
+            if (getEndpoint().getConfiguration().isPeek()) {
+                peekMessage(message);
+            }
+            if (term.match(message)) {
+                answer.add(message);
+            }
+        }
+        return answer.toArray(new Message[0]);
     }
 
     private Message[] retrieveAllMessages(int total) throws MessagingException {
