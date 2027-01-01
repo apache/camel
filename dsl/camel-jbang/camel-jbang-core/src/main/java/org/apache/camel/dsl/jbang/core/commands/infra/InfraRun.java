@@ -452,8 +452,10 @@ public class InfraRun extends InfraBaseCommand {
     static Map<String, Object> serviceProperties(Class<?> serviceInterface, Object service) {
         Map<String, Method> methods = new TreeMap<>();
         for (Method method : serviceInterface.getDeclaredMethods()) {
-            // skip methods that take arguments, return complex objects or have side effects
-            if (method.getParameterCount() != 0 || method.isAnnotationPresent(Deprecated.class)
+            // skip methods that take arguments, return complex objects or have side effects: a method that returns nothing
+            // is an action on the service, such as shutdown, and not one of its properties
+            if (method.getParameterCount() != 0 || method.getReturnType() == void.class
+                    || method.isAnnotationPresent(Deprecated.class)
                     || method.getName().equals("registerProperties") || method.getName().equals("getContainer")) {
                 continue;
             }
