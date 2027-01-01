@@ -5,7 +5,7 @@ before, and with a sample for a mapping. They are under _More_.
 
 See xref:camel-jbang-tui-observe.adoc[Observing Integrations] for a table of all tabs.
 
-[summary="Chaos tab (camel run --chaos): verdict, rules and effects, title badge, chaos marks; keys a, w, e, !, x, c, R, t, s, d; explorations with l and L",summary-hash=1856e671]
+[summary="Chaos tab (camel run --chaos): verdict, rules and effects, title badge, chaos marks; keys a, w, e, !, x, c, R, t, s, d; explorations with l and L",summary-hash=b8e965cd]
 == Chaos
 
 With xref:next@components:others:chaos.adoc[camel-chaos] (`camel run --chaos`, or _Chaos testing_ in the run options
@@ -41,7 +41,7 @@ times out, did the work and then failed; Messages; Consumers and routes; Error h
 catalog. For the one chosen, a field per value of its rule: the endpoints, routes and steps of the integration are
 picked with Left and Right (for "Returns an error (HTTP status)", the HTTP endpoints the routes call), the other
 values start with a default, and the rule is shown as it is built. The last entry types the rule as one line
-(`endpoint=kafka:orders* error rate=0.1 until=5m`).
+(`+endpoint=kafka:orders* error rate=0.1 until=5m+`).
 +
 image::jbang/camel-tui-chaos-recipes.png[Adding a chaos rule from the known rules: the HTTP endpoint of the route is picked]
 * `w` shows what to try: the integration suggests rules per route from what its routes do, the most worth trying
@@ -84,7 +84,7 @@ image::jbang/camel-tui-chaos-add.png[Adding a chaos rule on the Chaos tab: the r
 
 Let there be chaos: an AI can try faults on the integration by itself, for a budget of time, one experiment at a time,
 with `camel cmd chaos-explore` or an agent with the Camel MCP tools (see
-xref:camel-jbang-managing.adoc#_chaos_explorations[Chaos explorations]). Press `l` on the Chaos tab to watch it: the
+xref:camel-jbang-chaos.adoc#_chaos_explorations[Chaos explorations]). Press `l` on the Chaos tab to watch it: the
 budget as a strip of time with the experiments on it in the colour of their verdict, the experiments with their
 hypothesis and the evidence in a few words, and the selected one in detail: its rules, its expectations, what the
 routes did, the messages lost at a dead letter channel, and why it could not decide when it could not (such as faults
@@ -140,11 +140,11 @@ integration it started.
 * `c` clears the runs that have ended
 * `Tab` moves between the table and the detail, which `PgUp`/`PgDn` scroll
 
-[summary="Replay tab: F2 Replay Messages form (folder, route, delay, ignore), report per message, calls as steps, recorded and now; r, i, e keys; Shift+F8 asks the AI; AI panel tools",summary-hash=5e989c01]
+[summary="Replay tab: F2 Replay Messages form (folder, route, delay, ignore), report per message, calls as steps, recorded and now; r, i, e keys; Shift+F8 asks the AI; AI panel tools",summary-hash=84090696]
 == Replay
 
 The Replay tab (under More > Project) sends recorded messages to a route again, and shows what the route does
-differently, as xref:camel-jbang-managing.adoc#_replaying_recorded_messages_and_comparing_the_answers[camel cmd replay]
+differently, as xref:camel-jbang-replay.adoc#_replaying_recorded_messages_and_comparing_the_answers[camel cmd replay]
 does. Use it while you change a route: record some messages once, and replay them after each change.
 
 Record the messages first: press `r` on the Inspect tab (see xref:camel-jbang-tui-observe.adoc#_recording_messages[Recording Messages]), or run

@@ -30,12 +30,14 @@ import org.apache.camel.Predicate;
 import org.apache.camel.Processor;
 import org.apache.camel.Route;
 import org.apache.camel.RuntimeCamelException;
+import org.apache.camel.model.ExpressionSubElementDefinition;
 import org.apache.camel.model.OnExceptionDefinition;
 import org.apache.camel.model.RedeliveryPolicyDefinition;
 import org.apache.camel.model.errorhandler.DeadLetterChannelDefinition;
 import org.apache.camel.model.errorhandler.DefaultErrorHandlerDefinition;
 import org.apache.camel.model.errorhandler.NoErrorHandlerDefinition;
 import org.apache.camel.model.errorhandler.RefErrorHandlerDefinition;
+import org.apache.camel.model.language.ExpressionDefinition;
 import org.apache.camel.processor.errorhandler.ErrorHandlerSupport;
 import org.apache.camel.processor.errorhandler.ExceptionPolicy;
 import org.apache.camel.processor.errorhandler.ExceptionPolicy.RedeliveryOption;
@@ -43,6 +45,7 @@ import org.apache.camel.processor.errorhandler.ExceptionPolicyKey;
 import org.apache.camel.processor.errorhandler.RedeliveryErrorHandler;
 import org.apache.camel.processor.errorhandler.RedeliveryPolicy;
 import org.apache.camel.reifier.AbstractReifier;
+import org.apache.camel.reifier.language.ExpressionReifier;
 import org.apache.camel.spi.ErrorHandler;
 import org.apache.camel.spi.Language;
 import org.apache.camel.support.CamelContextHelper;
@@ -103,6 +106,18 @@ public abstract class ErrorHandlerReifier<T extends ErrorHandlerFactory> extends
         }
 
         return null;
+    }
+
+    // an error handler is created for each step of the route, so OnExceptionReifier checks the constants, once
+
+    @Override
+    protected Predicate createPredicate(ExpressionDefinition expression) {
+        return ExpressionReifier.reifier(camelContext, expression).createPredicate();
+    }
+
+    @Override
+    protected Predicate createPredicate(ExpressionSubElementDefinition expression) {
+        return ExpressionReifier.reifier(camelContext, expression).createPredicate();
     }
 
     public ExceptionPolicy createExceptionPolicy(OnExceptionDefinition def) {

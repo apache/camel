@@ -4,7 +4,7 @@
 
 Execute SQL query on a DataSource
 
-Guide: xref:camel-jbang-managing.adoc[Camel CLI - Managing Integrations]
+Guide: xref:camel-jbang-diagnostics.adoc[Camel CLI - Diagnostics]
 
 == Usage
 

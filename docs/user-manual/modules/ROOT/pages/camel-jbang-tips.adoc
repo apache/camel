@@ -104,7 +104,7 @@ This is useful for prototypes where you want users to enter custom values quickl
 Values can also be pre-configured in `application.properties`. `--prompt` needs an interactive terminal: without one,
 `camel run --prompt` exits with code `2`.
 
-[summary="--stub=jms, jms:inbox, a list, remote or all replaces components with in-memory stubs; camel cmd send, camel cmd stub --browse",summary-hash=cce866af]
+[summary="--stub=jms, jms:inbox, a list, remote or all replaces components with in-memory stubs; camel cmd send, camel cmd stub --browse",summary-hash=c568bf03]
 == Stub components
 
 When troubleshooting a route that uses components you cannot connect to (JMS brokers, databases, etc.),
@@ -137,7 +137,7 @@ The `remote` flag uses the Camel catalog to determine which components connect t
 
 A stub gives nothing back: a route that looks up a customer goes on without the customer. With
 `--stub-answers=<folder>` the stubs give the answers of a recording, see
-xref:camel-jbang-managing.adoc#_developing_with_recorded_answers[Developing with recorded answers].
+xref:camel-jbang-replay.adoc#_developing_with_recorded_answers[Developing with recorded answers].
 
 Stubs need the default runtime, `--runtime=jbang`. With another runtime the real systems are called, and `camel run`
 warns about it.
@@ -246,7 +246,7 @@ curl -X DELETE http://localhost:8080/q/upload/*
 WARNING: The upload has no authentication: anyone who reaches the port can change the routes. It is for development
 on your own machine only.
 
-[summary="camel @run.txt expands arguments from a file: spaces or lines, quotes, # comments, nested @ files, @@ escape; missing file is exit code 2",summary-hash=487c0a85]
+[summary="camel @run.txt expands arguments from a file: spaces or lines, quotes, # comments, nested @ files, @@ escape; missing file is exit code 2",summary-hash=df920707]
 == Arguments from a file
 
 A long command line can be kept in a file, and given as `@file`: the CLI replaces it with the arguments in that file.
@@ -267,6 +267,6 @@ camel @run.txt
 camel run @routes.txt --dev
 ----
 
-The arguments are separated by spaces or line breaks, quotes group words, a line that starts with `#` is a comment,
+The arguments are separated by spaces or line breaks, quotes group words, a line that starts with `+#+` is a comment,
 and a file can name other files with `@`. Use `@@` for an argument that starts with `@` itself. A file that does not
 exist is a usage error (exit code `2`).

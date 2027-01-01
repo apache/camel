@@ -27,6 +27,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
@@ -62,6 +63,21 @@ public class ToolContext {
     private volatile boolean autoSelectSingleProcess = true;
     private volatile Predicate<ToolConfirms.Call> confirmer;
     private volatile MessageToolsListener messageToolsListener = MessageToolsListener.NONE;
+    private volatile UnaryOperator<String> secretMask = UnaryOperator.identity();
+
+    /**
+     * How the client masks the secrets in the answer of a tool, when it does (none by default). The client masks the
+     * answer itself; a tool needs it for a text it cuts, as a secret that is cut is no longer recognized, and for a
+     * text it searches, as the entries that are found would tell what the secret is.
+     */
+    public void setSecretMask(UnaryOperator<String> secretMask) {
+        this.secretMask = secretMask;
+    }
+
+    /** The text as the client shows it. */
+    String maskSecrets(String text) {
+        return secretMask.apply(text);
+    }
 
     public long pid() {
         return pid;

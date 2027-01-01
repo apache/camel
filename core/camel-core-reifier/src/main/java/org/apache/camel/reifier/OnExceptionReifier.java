@@ -17,12 +17,14 @@
 package org.apache.camel.reifier;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.apache.camel.ErrorHandlerFactory;
 import org.apache.camel.Predicate;
 import org.apache.camel.Processor;
 import org.apache.camel.Route;
+import org.apache.camel.model.ExpressionSubElementDefinition;
 import org.apache.camel.model.OnExceptionDefinition;
 import org.apache.camel.model.ProcessorDefinition;
 import org.apache.camel.processor.CatchProcessor;
@@ -48,6 +50,7 @@ public class OnExceptionReifier extends ProcessorReifier<OnExceptionDefinition> 
         if (validate) {
             definition.validateConfiguration();
         }
+        warnIfSimpleInConstants();
 
         if (parseBoolean(definition.getUseOriginalMessage(), false)
                 || parseBoolean(definition.getUseOriginalBody(), false)) {
@@ -73,6 +76,18 @@ public class OnExceptionReifier extends ProcessorReifier<OnExceptionDefinition> 
         ErrorHandlerFactory builder = route.getErrorHandlerFactory();
         // and add this as error handlers
         route.addErrorHandler(builder, definition);
+    }
+
+    private void warnIfSimpleInConstants() {
+        for (ExpressionSubElementDefinition sub : Arrays.asList(
+                definition.getHandled(), definition.getContinued(), definition.getRetryWhile())) {
+            if (sub != null) {
+                warnIfSimpleInConstant(sub.getExpressionType());
+            }
+        }
+        if (definition.getOnWhen() != null) {
+            warnIfSimpleInConstant(definition.getOnWhen().getExpression());
+        }
     }
 
     @Override

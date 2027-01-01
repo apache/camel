@@ -22,7 +22,7 @@ https://docs.microsoft.com/azure/[Azure Documentation Portal].
 
 include::partial$component-facts.adoc[]
 
-[summary="accountName/containerName URI, blobName option (no path after container); options tables; auth: serviceClient, credentialType AZURE_IDENTITY, SAS",summary-hash=19654480]
+[summary="accountName/containerName URI, blobName option (no path after container); options tables; auth: serviceClient, inferred credentialType (AZURE_IDENTITY, client secret, shared key, SAS)",summary-hash=15a19101]
 == URI Format
 
 [source,text]
@@ -46,10 +46,10 @@ To use this component, you have multiple options to provide the required Azure a
 
 - By providing your own https://azuresdkdocs.blob.core.windows.net/$web/java/azure-storage-blob/12.0.0/com/azure/storage/blob/BlobServiceClient.html[BlobServiceClient] instance which can be injected into `serviceClient`. Note: You don't need to create a specific client, e.g.: BlockBlobClient, the BlobServiceClient represents the upper level which
 can be used to retrieve lower level clients.
-- Via Azure Identity, when specifying `credentialType=AZURE_IDENTITY` and providing required https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/identity/azure-identity#environment-variables[environment variables]. This enables service principal (e.g. app registration) authentication with secret/certificate as well as username password. Note that this is the default authentication strategy.
-- Via shared storage account key, when specifying `credentialType=SHARED_ACCOUNT_KEY` and providing `accountName` and `accessKey` for your Azure account, this is the simplest way to get started. The accessKey can be generated through your Azure portal.
-- Via shared storage account key, when specifying `credentialType=SHARED_KEY_CREDENTIAL` and providing a https://azuresdkartifacts.blob.core.windows.net/azure-sdk-for-java/staging/apidocs/com/azure/storage/common/StorageSharedKeyCredential.html[StorageSharedKeyCredential] instance which can be injected into `credentials` option.
-- Via Azure SAS, when specifying `credentialType=AZURE_SAS` and providing a SAS Token parameter through the `sasToken` parameter.
+- Via Azure Identity, when specifying `credentialType=AZURE_IDENTITY` and providing required https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/identity/azure-identity#environment-variables[environment variables]. This enables service principal (e.g. app registration) authentication with secret/certificate as well as username password. This is the default authentication strategy when no other credential option is set.
+- Via shared storage account key, by providing `accountName` and `accessKey` for your Azure account. If `credentialType` is not set, `accessKey` selects `SHARED_ACCOUNT_KEY`. This is the simplest way to get started; the accessKey can be generated through your Azure portal.
+- Via shared storage account key, when specifying `credentialType=SHARED_KEY_CREDENTIAL` and providing a https://azuresdkartifacts.blob.core.windows.net/azure-sdk-for-java/staging/apidocs/com/azure/storage/common/StorageSharedKeyCredential.html[StorageSharedKeyCredential] instance which can be injected into `credentials` option. If `credentialType` is not set, `credentials` selects `SHARED_KEY_CREDENTIAL`.
+- Via Azure SAS, by providing a SAS Token parameter through the `sasToken` parameter. If `credentialType` is not set, `sasToken` selects `AZURE_SAS`.
 
 [summary="Consumer route downloading blob hello.txt with credentialType=SHARED_ACCOUNT_KEY and accessKey=RAW(...), in Java, XML and YAML",summary-hash=972f5bc8]
 == Usage

@@ -25,6 +25,7 @@ import org.apache.camel.component.azure.common.CredentialType;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.HealthCheckComponent;
+import org.apache.camel.util.ObjectHelper;
 
 import static org.apache.camel.component.azure.common.CredentialType.*;
 
@@ -101,16 +102,20 @@ public class BlobComponent extends HealthCheckComponent {
     private void initCredentialConfig(final BlobConfiguration configuration) {
         final BlobServiceClient client = configuration.getServiceClient();
 
-        if (client == null) {
-            // ensure we use default credential type if not configured
-            if (configuration.getCredentials() == null) {
-                if (configuration.getCredentialType() == null) {
-                    configuration.setCredentialType(AZURE_IDENTITY);
-                }
+        if (client == null && configuration.getCredentialType() == null) {
+            // Prefer a complete client-secret identity configuration, then infer from the other credential options.
+            if (ObjectHelper.isNotEmpty(configuration.getAzureClientId())
+                    && ObjectHelper.isNotEmpty(configuration.getAzureClientSecret())
+                    && ObjectHelper.isNotEmpty(configuration.getAzureTenantId())) {
+                configuration.setCredentialType(AZURE_IDENTITY);
+            } else if (configuration.getCredentials() != null) {
+                configuration.setCredentialType(CredentialType.SHARED_KEY_CREDENTIAL);
+            } else if (ObjectHelper.isNotEmpty(configuration.getAccessKey())) {
+                configuration.setCredentialType(SHARED_ACCOUNT_KEY);
+            } else if (ObjectHelper.isNotEmpty(configuration.getSasToken())) {
+                configuration.setCredentialType(AZURE_SAS);
             } else {
-                if (configuration.getCredentialType() == null) {
-                    configuration.setCredentialType(CredentialType.SHARED_KEY_CREDENTIAL);
-                }
+                configuration.setCredentialType(AZURE_IDENTITY);
             }
         }
     }

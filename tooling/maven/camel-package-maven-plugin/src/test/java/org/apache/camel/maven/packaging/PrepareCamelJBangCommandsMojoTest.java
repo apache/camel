@@ -171,6 +171,8 @@ class PrepareCamelJBangCommandsMojoTest {
     void testPagesOfCommands() throws Exception {
         Path pages = Files.createDirectories(tempDir.resolve("docs/pages"));
         Files.writeString(pages.resolve("camel-jbang-running.adoc"), "= Running\n");
+        Files.writeString(pages.resolve("camel-jbang-managing.adoc"), "= Managing\n");
+        Files.writeString(pages.resolve("camel-jbang-tracing.adoc"), "= Tracing\n");
         Path resources = tempDir.resolve("jbang/camel-jbang-core/src/generated/resources");
         Files.createDirectories(resources.resolve("META-INF"));
         JBangCommand run = new JBangCommand("run", "Run it");
@@ -181,9 +183,17 @@ class PrepareCamelJBangCommandsMojoTest {
         run.addArgument(argument("files", true, true));
         JBangCommand other = new JBangCommand("foo", "Foo | bar");
         other.setFullName("foo");
+        JBangCommand get = new JBangCommand("get", "Get it");
+        get.setFullName("get");
+        for (String name : List.of("bean", "history")) {
+            JBangCommand sub = new JBangCommand(name, "Get " + name);
+            sub.setFullName("get " + name);
+            get.addSubcommand(sub);
+        }
         JBangCommandModel model = new JBangCommandModel();
         model.addCommand(other);
         model.addCommand(run);
+        model.addCommand(get);
         Path metadata = resources.resolve(PrepareCamelJBangCommandsMojo.CORE_METADATA_FILE);
         Files.writeString(metadata, JsonMapper.createJsonSchema(model));
 
@@ -201,6 +211,11 @@ class PrepareCamelJBangCommandsMojoTest {
                 .doesNotContain("== Options");
         assertThat(pages.resolve("jbang-commands/camel-jbang-foo.adoc")).content()
                 .doesNotContain("Guide:", "== Arguments", "== Examples");
+        // a sub-command has the guide of its parent, or one of its own
+        assertThat(pages.resolve("jbang-commands/camel-jbang-get-bean.adoc")).content()
+                .contains("Guide: xref:camel-jbang-managing.adoc[Managing]");
+        assertThat(pages.resolve("jbang-commands/camel-jbang-get-history.adoc")).content()
+                .contains("Guide: xref:camel-jbang-tracing.adoc[Tracing]");
         // in the order of the help of the CLI, and not the alphabet
         assertThat(pages.resolve("jbang-commands/camel-jbang-commands.adoc")).content()
                 .containsSubsequence("=== Running", "[camel run]", "=== Other", "[camel foo] | Foo \\| bar")

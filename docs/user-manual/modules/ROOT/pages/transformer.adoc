@@ -10,7 +10,7 @@ step such as xref:components:eips:unmarshal-eip.adoc[Unmarshal] or xref:componen
 component is easier to read. xref:message-transformation.adoc[Messages and Data Transformation] compares all the ways.
 
 [summary="A complete example: orders of a shop and a partner, an xslt transformer, an XSD validator and a route that declares xml:Order; Java, XML, YAML",summary-hash=65af2062]
-== [[_example]]Example
+== Example
 
 A shop and a partner send orders as XML files. The partner uses its own format. The `direct:orders` route declares that
 it takes `xml:Order`, and that the order must be valid:
@@ -465,7 +465,7 @@ camel catalog transformer --filter=cloudevents
 ----
 
 [summary="Links: Validator, Transform Data Type EIP, Messages and Data Transformation, Data Format",summary-hash=981fa00e]
-== [[_see_also]]See also
+== See also
 
 * xref:validator.adoc[Validator]: check the message against the declared type
 * xref:components:eips:transformDataType-eip.adoc[Transform Data Type]: use a transformer as a step

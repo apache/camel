@@ -263,7 +263,7 @@ class RuntimeToolsTest {
     @Test
     void traceRequiresAction() {
         RuntimeTools tools = createTools();
-        assertThatThrownBy(() -> tools.camel_runtime_trace(null, null))
+        assertThatThrownBy(() -> tools.camel_runtime_trace(null, null, null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("action is required");
     }
