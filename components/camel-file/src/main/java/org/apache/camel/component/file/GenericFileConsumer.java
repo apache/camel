@@ -1102,9 +1102,7 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
             String result;
             if (dynamic != null && !endpoint.isFileNameUsingFileFunctions()) {
                 // poll and pollEnrich: the fileName of the message being enriched (CAMEL-25792)
-                DynamicFileName current = dynamicFileName;
-                result = current != null && current.exchange() == dynamic
-                        ? current.name() : evaluateDynamicFileName(dynamic);
+                result = currentDynamicFileName(dynamic);
             } else {
                 // create a dummy exchange as Exchange is needed for expression evaluation
                 Exchange dummy = GenericFileHelper.createDummy(endpoint, dynamic, file);
@@ -1215,6 +1213,22 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
         Exchange copy = GenericFileHelper.createDummy(endpoint, dynamic);
         copy.getMessage().setBody(dynamic.getMessage().getBody());
         return evaluateFileExpression(copy);
+    }
+
+    private String currentDynamicFileName(Exchange dynamic) {
+        DynamicFileName current = dynamicFileName;
+        return current != null && current.exchange() == dynamic
+                ? current.name() : evaluateDynamicFileName(dynamic);
+    }
+
+    /**
+     * The name of the single file to poll without a directory listing: the fileName option, evaluated with the message
+     * being enriched (its body, headers, properties and variables) when it is a poll or pollEnrich.
+     */
+    protected String evaluateNamedFile(Exchange dynamic) {
+        return dynamic != null
+                ? currentDynamicFileName(dynamic)
+                : evaluateFileExpression(GenericFileHelper.createDummy(endpoint, null));
     }
 
     /** The fileName of the message being enriched, for the poll of that message. */
