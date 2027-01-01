@@ -51,6 +51,8 @@ public class CassandraCamelCodec {
         // and a guard property if using the flexible toolbox aggregator
         DefaultExchangeHolder.addProperty(pe, Exchange.AGGREGATED_COLLECTION_GUARD,
                 exchange.getProperty(Exchange.AGGREGATED_COLLECTION_GUARD, String.class));
+        // the group of a strategy that keeps its result in an exchange property until the group is complete
+        DefaultExchangeHolder.addGroupedExchange(pe, exchange);
         // persist the from endpoint as well
         if (exchange.getFromEndpoint() != null) {
             DefaultExchangeHolder.addProperty(pe, "CamelAggregatedFromEndpoint", exchange.getFromEndpoint().getEndpointUri());

@@ -7059,6 +7059,21 @@ take their values, in order, from the `CamelSqlParameters` header.
 no longer has the named parameters, so a subclass whose `prepareQuery` keeps them in the query gets the values in
 order, unless it also overrides `createPopulateIterator`.
 
+=== camel-sql, camel-cassandraql - the aggregation repository keeps the group of the grouped and string strategies
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`JdbcAggregationRepository` and `CassandraAggregationRepository` now store the group of the strategies that keep it in
+an exchange property until the group is complete, such as `GroupedBodyAggregationStrategy` and
+`StringAggregationStrategy`. Before, only the last message of each group was left, and the others were lost without an
+error.
+
+The values of the group must be serializable. With `GroupedExchangeAggregationStrategy` and
+`GroupedMessageAggregationStrategy` they are not, so the exchange now fails with an error that says so. Before, messages
+were lost here too. Use `GroupedBodyAggregationStrategy`, or a strategy that keeps its result in the message body.
+
+A class of your own in the group must be allowed by the option `deserializationFilter`, as for the message body.
+
 === camel-sql - sql and sql-stored: usePlaceholder, maxRows, outputHeader and batch expressions
 
 [.upgrade-impact-breaking]#Breaking#
