@@ -1,225 +1,204 @@
-= MINA SFTP Authentication
+= MINA SFTP - Login
 :tabs-sync-option:
 
 xref:ROOT:mina-sftp-component.adoc[Back to MINA SFTP Component]
 
-The MINA SFTP component supports multiple authentication methods.
+How to log in with a password, a key, or a key with a certificate.
 
-[summary="Log in with the password option, as in mina-sftp://admin@host/path?password=secret (Java)",summary-hash=e42480c2]
-== Password Authentication
+[summary="password option in RAW from a property; Java, XML and YAML",summary-hash=2e6fdeed]
+== [[_password_authentication]]A Password
 
+Put the password into a property, and not into the route. `+RAW(...)+` keeps characters such as a plus sign and `&`:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("mina-sftp://admin@host/path?password=secret")
-    .to("file:local");
+from("mina-sftp:shop@sftp.example.com/orders?password=RAW({{sftp.password}})")
+    .to("file:inbox");
 ----
 
-[summary="Key-based login: a private key file, a classpath key, an encrypted key with passphrase, or a KeyPair object",summary-hash=e3b0c442]
-== Public Key Authentication
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="mina-sftp:shop@sftp.example.com/orders?password=RAW({{sftp.password}})"/>
+  <to uri="file:inbox"/>
+</route>
+----
 
-[summary="privateKeyFile pointing to a key on the file system, such as /home/user/.ssh/id_rsa (Java example)",summary-hash=d36adce4]
-=== Using Private Key File
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: mina-sftp:shop@sftp.example.com/orders
+      parameters:
+        password: "RAW({{sftp.password}})"
+      steps:
+        - to:
+            uri: file:inbox
+----
+====
 
+[summary="privateKeyFile, privateKeyUri with classpath, privateKey bytes, or a KeyPair bean; passphrase; formats RSA, ECDSA, Ed25519",summary-hash=7d3d0291]
+== [[_public_key_authentication]][[_using_private_key_file]][[_using_private_key_from_classpath]][[_using_encrypted_private_key]][[_using_direct_keypair_object]]A Key
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("mina-sftp://user@host/path?privateKeyFile=/home/user/.ssh/id_rsa")
-    .to("file:local");
+from("mina-sftp:shop@sftp.example.com/orders"
+        + "?privateKeyFile=/etc/camel/id_ed25519"
+        + "&privateKeyPassphrase=RAW({{key.password}})")
+    .to("file:inbox");
 ----
 
-[summary="privateKeyUri=classpath:keys/id_rsa to load the private key from the classpath (Java example)",summary-hash=d6606253]
-=== Using Private Key from Classpath
-
-[source,java]
+XML::
++
+[source,xml]
 ----
-from("mina-sftp://user@host/path?privateKeyUri=classpath:keys/id_rsa")
-    .to("file:local");
-----
-
-[summary="An encrypted key with privateKeyFile plus privateKeyPassphrase (Java example)",summary-hash=074dde30]
-=== Using Encrypted Private Key
-
-[source,java]
-----
-from("mina-sftp://user@host/path?privateKeyFile=/path/to/encrypted_key&privateKeyPassphrase=mypassphrase")
-    .to("file:local");
+<route>
+  <from uri="mina-sftp:shop@sftp.example.com/orders?privateKeyFile=/etc/camel/id_ed25519&amp;privateKeyPassphrase=RAW({{key.password}})"/>
+  <to uri="file:inbox"/>
+</route>
 ----
 
-[summary="Generate a java.security.KeyPair and set it with MinaSftpConfiguration.setKeyPair on the endpoint configuration",summary-hash=b01159b0]
-=== Using Direct KeyPair Object
-
-[source,java]
+YAML::
++
+[source,yaml]
 ----
-KeyPairGenerator keyGen = KeyPairGenerator.getInstance("RSA");
-keyGen.initialize(2048);
-KeyPair keyPair = keyGen.generateKeyPair();
-
-MinaSftpEndpoint endpoint = context.getEndpoint(
-    "mina-sftp://user@host/path", MinaSftpEndpoint.class);
-MinaSftpConfiguration config = (MinaSftpConfiguration) endpoint.getConfiguration();
-config.setKeyPair(keyPair);
+- route:
+    from:
+      uri: mina-sftp:shop@sftp.example.com/orders
+      parameters:
+        privateKeyFile: /etc/camel/id_ed25519
+        privateKeyPassphrase: "RAW({{key.password}})"
+      steps:
+        - to:
+            uri: file:inbox
 ----
+====
 
-[summary="With both password and public key set, public key is tried first and password is the fallback, as in the JSch sftp component",summary-hash=55b53317]
-== Authentication Priority
+Leave out `privateKeyPassphrase` when the key has no password.
 
-When both password and public key authentication are configured, the component tries public key first and falls back to password. This matches the JSch-based sftp component.
-
-[summary="preferredAuthentications to order publickey, password and keyboard-interactive; MINA SSHD default order when unset",summary-hash=3dea13ef]
-== Preferred Authentication Methods
-
-Customize the authentication order using `preferredAuthentications`:
-
-[source,java]
-----
-from("mina-sftp://user@host/path?password=secret&privateKeyFile=/path/to/key&preferredAuthentications=password,publickey")
-    .to("file:local");
-----
-
-[cols="2,4"]
+[cols="2,4",options="header"]
 |===
-| Method | Description
+| Option | Where the key is
 
-| `publickey`
-| Public key or certificate-based authentication
+| `privateKeyFile`
+| In a file
 
-| `password`
-| Password-based authentication
+| `privateKeyUri`
+| In a file, or in your application: `privateKeyUri=classpath:keys/id_ed25519`
 
-| `keyboard-interactive`
-| Keyboard-interactive authentication (multi-factor scenarios)
-|===
+| `privateKey`
+| In a bean with the bytes of the key, such as from a vault: `privateKey=#sftpKey`
 
-If not specified, the default order from Apache MINA SSHD is used: publickey, keyboard-interactive, password.
-
-[summary="publicKeyAcceptedAlgorithms to restrict algorithms: ssh-ed25519, rsa-sha2-256/512, ecdsa-sha2-nistp*, legacy ssh-rsa and ssh-dss",summary-hash=cddc80cc]
-== Public Key Accepted Algorithms
-
-Restrict which public key algorithms are accepted using `publicKeyAcceptedAlgorithms`:
-
-[source,java]
-----
-from("mina-sftp://user@host/path?privateKeyFile=/path/to/key&publicKeyAcceptedAlgorithms=ssh-ed25519,rsa-sha2-256,rsa-sha2-512")
-    .to("file:local");
-----
-
-[cols="2,4"]
-|===
-| Algorithm | Description
-
-| `ssh-ed25519`
-| Ed25519 algorithm (modern, recommended)
-
-| `rsa-sha2-256`
-| RSA with SHA-256 signature (recommended)
-
-| `rsa-sha2-512`
-| RSA with SHA-512 signature (recommended)
-
-| `ecdsa-sha2-nistp256`
-| ECDSA with NIST P-256 curve
-
-| `ecdsa-sha2-nistp384`
-| ECDSA with NIST P-384 curve
-
-| `ecdsa-sha2-nistp521`
-| ECDSA with NIST P-521 curve
-
-| `ssh-rsa`
-| Legacy RSA with SHA-1 (avoid if possible)
-
-| `ssh-dss`
-| DSA algorithm (deprecated)
+| `keyPair`
+| In a bean of the type `java.security.KeyPair`: `keyPair=#sftpKeyPair`
 |===
 
-[summary="PEM (PKCS#1, PKCS#8), OpenSSH native and encrypted keys (PKCS#8 encrypted needs BouncyCastle); RSA, ECDSA, Ed25519, DSA",summary-hash=23047c3c]
-== Supported Key Formats
+[[_supported_key_formats]]The key can be RSA, ECDSA or Ed25519, in the format of OpenSSH or as PEM.
 
-The component supports all key formats natively supported by Apache MINA SSHD:
+[summary="certFile, certUri or certBytes with the private key; made with ssh-keygen -s; must be valid now and a USER certificate",summary-hash=77160649]
+== [[_client_certificate_authentication]][[_certificate_options]][[_example_certificate_from_file]][[_example_certificate_from_classpath]][[_example_certificate_from_byte_array]]A Certificate
 
-* **PEM formats**: PKCS#1, PKCS#8, OpenSSH format
-* **OpenSSH native format**
-* **Encrypted keys**: Supported (PKCS#8 encrypted requires BouncyCastle)
+With a certificate of OpenSSH, the server does not need to know each key. It trusts all keys that your certificate authority (CA) has signed. You need the key *and* the certificate:
 
-Supported key algorithms: RSA (all key sizes), ECDSA (P-256, P-384, P-521), Ed25519, DSA.
-
-[summary="OpenSSH CA-signed user certificates, a MINA SSHD feature not in the JSch sftp component: revocation, time-limited access, principals",summary-hash=fb12e229]
-== Client Certificate Authentication
-
-The mina-sftp component supports OpenSSH certificate-based authentication, which provides centralized key management through a Certificate Authority (CA). This is a MINA SSHD-specific feature not available in the JSch-based sftp component.
-
-OpenSSH certificates bind a public key to identity information and are signed by a trusted CA. They provide centralized key revocation, time-limited access without key rotation, and principal-based authorization.
-
-[summary="certBytes, certUri and certFile, the first non-empty one wins, same priority as privateKey, privateKeyUri and privateKeyFile",summary-hash=eac27246]
-=== Certificate Options
-
-[cols="2,3,1"]
-|===
-| Option | Description | Priority
-
-| `certBytes`
-| Certificate content as byte array (for programmatic loading from secret managers)
-| 1 (highest)
-
-| `certUri`
-| URI to certificate file (classpath:, file:, etc.)
-| 2
-
-| `certFile`
-| Path to certificate file on filesystem
-| 3 (lowest)
-|===
-
-The first non-empty option wins. This matches the priority order used for private key options (`privateKey` > `privateKeyUri` > `privateKeyFile`).
-
-[summary="OpenSSH format from ssh-keygen -s, USER type only, must match the private key, usually a -cert.pub suffix",summary-hash=79baccc5]
-=== Certificate Format Requirements
-
-* Certificates must be in OpenSSH format (as generated by `ssh-keygen -s`)
-* Only USER type certificates are supported (for client authentication)
-* The certificate must correspond to the configured private key
-* Certificate file typically has a `-cert.pub` suffix (e.g., `id_rsa-cert.pub`)
-
-[summary="Producer with privateKeyFile and certFile pointing to id_rsa-cert.pub on the file system (Java)",summary-hash=94a612e3]
-=== Example: Certificate from File
-
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("direct:start")
-    .to("mina-sftp://user@host/path?privateKeyFile=/path/to/id_rsa&certFile=/path/to/id_rsa-cert.pub");
+from("mina-sftp:shop@sftp.example.com/orders"
+        + "?privateKeyFile=/etc/camel/user_key"
+        + "&certFile=/etc/camel/user_key-cert.pub")
+    .to("file:inbox");
 ----
 
-[summary="Producer with privateKeyUri and certUri using classpath:keys/ locations (Java)",summary-hash=1ec1b8f5]
-=== Example: Certificate from Classpath
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="mina-sftp:shop@sftp.example.com/orders?privateKeyFile=/etc/camel/user_key&amp;certFile=/etc/camel/user_key-cert.pub"/>
+  <to uri="file:inbox"/>
+</route>
+----
 
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: mina-sftp:shop@sftp.example.com/orders
+      parameters:
+        privateKeyFile: /etc/camel/user_key
+        certFile: /etc/camel/user_key-cert.pub
+      steps:
+        - to:
+            uri: file:inbox
+----
+====
+
+As for the key, the certificate can be in your application (`certUri=classpath:keys/user_key-cert.pub`), or in a bean with its bytes (`certBytes=#sftpCert`).
+
+[[_certificate_format_requirements]][[_certificate_validation]]Camel checks the certificate before it connects. It must be one for users and not for servers, it must be valid today, and it must belong to the key. You make one with `ssh-keygen -s`.
+
+[summary="The default order is publickey, keyboard-interactive, password; change it with preferredAuthentications; publicKeyAcceptedAlgorithms limits the signatures",summary-hash=4beec86d]
+== [[_authentication_priority]][[_preferred_authentication_methods]][[_public_key_accepted_algorithms]]Key or Password First
+
+When an endpoint has both, Camel tries the key first, and then the password. Change this with `preferredAuthentications`:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("direct:start")
-    .to("mina-sftp://user@host/path?privateKeyUri=classpath:keys/id_rsa&certUri=classpath:keys/id_rsa-cert.pub");
+from("mina-sftp:shop@sftp.example.com/orders"
+        + "?privateKeyFile=/etc/camel/id_ed25519"
+        + "&password=RAW({{sftp.password}})"
+        + "&preferredAuthentications=password,publickey")
+    .to("file:inbox");
 ----
 
-[summary="Load certificate and key from a secret manager and set them with setCertBytes and setPrivateKey on MinaSftpConfiguration",summary-hash=43c7b737]
-=== Example: Certificate from Byte Array
-
-[source,java]
+XML::
++
+[source,xml]
 ----
-// Load certificate from external secret manager
-byte[] certBytes = secretManager.getCertificate("sftp-cert");
-byte[] keyBytes = secretManager.getPrivateKey("sftp-key");
-
-MinaSftpEndpoint endpoint = context.getEndpoint(
-    "mina-sftp://user@host/path", MinaSftpEndpoint.class);
-MinaSftpConfiguration config = (MinaSftpConfiguration) endpoint.getConfiguration();
-config.setCertBytes(certBytes);
-config.setPrivateKey(keyBytes);
+<route>
+  <from uri="mina-sftp:shop@sftp.example.com/orders?privateKeyFile=/etc/camel/id_ed25519&amp;password=RAW({{sftp.password}})&amp;preferredAuthentications=password,publickey"/>
+  <to uri="file:inbox"/>
+</route>
 ----
 
-[summary="Checks before use: USER type not HOST, within its validity period, and a matching private key configured",summary-hash=deeee8d5]
-=== Certificate Validation
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: mina-sftp:shop@sftp.example.com/orders
+      parameters:
+        privateKeyFile: /etc/camel/id_ed25519
+        password: "RAW({{sftp.password}})"
+        preferredAuthentications: "password,publickey"
+      steps:
+        - to:
+            uri: file:inbox
+----
+====
 
-The component validates certificates before use:
+For a server that asks for the password as a question, use `keyboard-interactive`.
 
-* **Type check**: Only USER certificates are accepted (not HOST certificates)
-* **Validity period**: Certificate must be currently valid (not expired, not before valid-from date)
-* **Private key requirement**: A corresponding private key must be configured
-
-Invalid certificates result in clear error messages indicating the issue.
+With `publicKeyAcceptedAlgorithms`, you say which signatures may be used for the login, such as `ssh-ed25519,rsa-sha2-512`. Most applications do not need it.
