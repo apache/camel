@@ -39,6 +39,7 @@ public class AwsSqsSpanDecorator extends AbstractMessagingSpanDecorator {
     static final String OPERATION = "CamelAwsSqsOperation";
     static final String MESSAGE_GROUP_ID = "CamelAwsMessageGroupId";
     static final String SEQUENCE_NUMBER = "CamelAwsSqsSequenceNumber";
+    static final String OVERRIDE_QUEUE_NAME = "CamelAwsSqsOverrideQueueName";
 
     @Override
     public String getComponent() {
@@ -83,6 +84,16 @@ public class AwsSqsSpanDecorator extends AbstractMessagingSpanDecorator {
         if (sequenceNumber != null) {
             span.setTag(SQS_SEQUENCE_NUMBER, sequenceNumber);
         }
+    }
+
+    @Override
+    protected String getDestination(Exchange exchange, Endpoint endpoint) {
+        // the header replaces the queue of the endpoint
+        String destination = exchange.getIn().getHeader(OVERRIDE_QUEUE_NAME, String.class);
+        if (destination == null) {
+            destination = super.getDestination(exchange, endpoint);
+        }
+        return destination;
     }
 
     @Override

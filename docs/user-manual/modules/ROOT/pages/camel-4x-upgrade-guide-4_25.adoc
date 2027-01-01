@@ -2489,6 +2489,25 @@ The `sortAttributeName` option of the consumer now compares whole numbers, such 
 `SequenceNumber`, by their value, so `2` comes before `10`. Before, the values were compared as text. A message without
 the attribute still comes first.
 
+=== camel-aws2-sqs - toD uses one endpoint for all queues
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A `toD` with the queue name from the message, such as `+toD("aws2-sqs:${header.queue}")+`, now uses one endpoint and one
+SQS client for all the queues, instead of one for each queue. The queue name is in the new header
+`CamelAwsSqsOverrideQueueName` during the send. The messages go to the same queues as before.
+
+* The endpoint has the text of the expression as its name, as `+aws2-sqs://${header.queue}+`. Code that looks for the
+  endpoint of one queue no longer finds it, for example `mockEndpoints("aws2-sqs:orders")` in a test,
+  `interceptSendToEndpoint`, or a dashboard that goes by the endpoint uri or the name of a span. Use a pattern such as
+  `aws2-sqs:*`, and check the header.
+* The queue is looked up, and created or updated as the options of the endpoint say, when the first message for it is
+  sent. If it does not exist, the message fails with a `QueueDoesNotExistException` that has the name of the queue.
+* If producer health checks are enabled, there is one check for the `toD`, which calls `ListQueues`, instead of one for
+  each queue.
+
+Set `allowOptimisedComponents=false` on the `toD` for the old behavior.
+
 === camel-aws2-sqs, camel-aws2-kinesis - producer health checks
 
 [.upgrade-impact-behavior]#Behavior change#

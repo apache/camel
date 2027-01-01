@@ -114,6 +114,20 @@ public class Sqs2ProducerHealthCheckTest {
     }
 
     @Test
+    public void checksTheAccountWhenEachMessageNamesItsQueue() {
+        // the endpoint that an optimised toD uses for all its queues
+        when(sqsClient.listQueues(any(ListQueuesRequest.class))).thenReturn(ListQueuesResponse.builder().build());
+
+        HealthCheck.Result result = call("aws2-sqs://${header.queue}?amazonSQSClient=#sqsClient&region=eu-west-1");
+
+        assertEquals(HealthCheck.State.UP, result.getState());
+        ArgumentCaptor<ListQueuesRequest> captor = ArgumentCaptor.forClass(ListQueuesRequest.class);
+        verify(sqsClient).listQueues(captor.capture());
+        assertNull(captor.getValue().queueNamePrefix());
+        verify(sqsClient, never()).getQueueAttributes(any(GetQueueAttributesRequest.class));
+    }
+
+    @Test
     public void downWhenTheQueueIsNotFound() {
         // the endpoint looks the queue up by name, and it does not exist (autoCreateQueue is false)
         when(sqsClient.listQueues(any(ListQueuesRequest.class))).thenReturn(ListQueuesResponse.builder().build());

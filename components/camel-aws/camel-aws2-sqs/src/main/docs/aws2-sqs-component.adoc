@@ -395,6 +395,54 @@ YAML::
 ----
 ====
 
+[summary="toD with the queue name from the message uses one endpoint and client; CamelAwsSqsOverrideQueueName header with to; autoCreateQueue, FIFO; an ARN or queueUrl has its own endpoint; Java, XML, YAML",summary-hash=3033bd57]
+=== Send to Many Queues
+
+When the name of the queue comes from the message, use xref:eips:toD-eip.adoc[toD]. All the queues then share one endpoint and one SQS client:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .toD("aws2-sqs:orders-${header.region}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:order"/>
+  <toD uri="aws2-sqs:orders-${header.region}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - toD:
+            uri: "aws2-sqs:orders-${header.region}"
+----
+====
+
+`toD` puts the name in the header `CamelAwsSqsOverrideQueueName` for the send, and removes it afterwards. You can also set this header yourself, and use
+`to` with a fixed endpoint. Then remove it after the send, as the next `aws2-sqs` endpoint would use it too. If the header is already set, `toD` uses it
+instead of the name in the URI.
+
+* The endpoint looks up each queue the first time that a message names it, and remembers its URL. With `autoCreateQueue=true` it creates a queue that does
+not exist, with the options of the endpoint. Otherwise the message fails with a `QueueDoesNotExistException`.
+* A queue whose name ends with `.fifo` is a FIFO queue, and the others are not, so one `toD` can send to both kinds.
+* The header is the name of a queue, not an ARN or a URL. With an ARN in the URI, which also sets the region, `toD` uses an endpoint for each ARN. With the
+option `queueUrl`, the name in the URI is not used.
+
 [summary="sendBatchMessage with SendMessageBatchRequest, Iterable or String split by batchSeparator; requests of 10; success and failed count headers",summary-hash=6c9fa18b]
 === Send Batch Message
 
@@ -613,7 +661,7 @@ The other one will use a NullMessageDeduplicationIdStrategy, that will use the b
 
 With `useExchangeId`, each message of a send batch message operation gets the Exchange ID followed by `-` and its position in the batch, so that the messages of one batch are not duplicates of each other. With `useContentBasedDeduplication`, the queue must have the `content based deduplication` option enabled.
 
-[summary="producer:aws2-sqs health check with GetQueueAttributes or ListQueues; camel.health.producersEnabled; healthCheckProducerEnabled; AccessDenied",summary-hash=91374b8d]
+[summary="producer:aws2-sqs health check with GetQueueAttributes or ListQueues; camel.health.producersEnabled; healthCheckProducerEnabled; AccessDenied",summary-hash=f042dafe]
 === Producer health check
 
 When producer health checks are enabled with `camel.health.producersEnabled=true` (they are disabled by default, see
@@ -628,7 +676,8 @@ account, and the queue is gone once `deleteQueue` has run. When the `operation` 
 the check calls `ListQueues` with `MaxResults` 1 instead, which checks the credentials and the connection only, and needs
 the `sqs:ListQueues` permission. The check goes by the `operation` option of the endpoint, as it cannot know the
 operation that a message selects with the `CamelAwsSqsOperation` header: a route that only lists queues through the
-header should set `operation=listQueues` on the endpoint as well.
+header should set `operation=listQueues` on the endpoint as well. The check also calls `ListQueues` for a `toD` that sends to many queues with one
+endpoint, as only the messages name these queues.
 
 `GetQueueAttributes` needs the `sqs:GetQueueAttributes` permission on the queue, which `sqs:SendMessage` does not imply.
 With a policy that grants only the sending actions, the check is DOWN with an `AccessDenied` error although the route
