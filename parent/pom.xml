@@ -557,7 +557,7 @@
         <undertow-version>2.4.4.Final</undertow-version>
         <univocity-parsers-version>2.10.2</univocity-parsers-version>
         <velocity-tools-version>3.1</velocity-tools-version>
-        <velocity-version>2.4.1</velocity-version>
+        <velocity-version>2.5</velocity-version>
         <vertx-version>5.2.3</vertx-version>
         <weaviate-client-version>6.3.1</weaviate-client-version>
         <web3j-version>6.2.0</web3j-version>
