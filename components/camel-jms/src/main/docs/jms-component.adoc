@@ -159,7 +159,7 @@ XML::
 | Camel CLI | Nothing. `camel run` downloads the client library of these classes
 | Maven project | `org.apache.artemis:artemis-jakarta-client` and `org.messaginghub:pooled-jms`
 | Spring Boot | The starter of your broker, such as `spring-boot-starter-artemis`. It makes the `ConnectionFactory` from its own properties, such as `spring.artemis.broker-url`, and Camel uses it
-| Quarkus | The extension of your broker, see link:/camel-quarkus/latest/reference/extensions/jms.html[JMS for Camel Quarkus]
+| Quarkus | The extension of your broker, such as `quarkus-artemis-jms`. It makes the `ConnectionFactory`, and Camel uses it. See link:/camel-quarkus/latest/[Camel Quarkus]
 | IBM MQ | `com.ibm.mq:com.ibm.mq.jakarta.client`, with the class `com.ibm.mq.jakarta.jms.MQConnectionFactory`. Set `hostName`, `port`, `channel` and `queueManager`, and `transportType` to `1`
 |===
 
