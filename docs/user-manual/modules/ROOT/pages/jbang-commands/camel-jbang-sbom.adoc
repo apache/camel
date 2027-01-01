@@ -4,7 +4,7 @@
 
 Generate a CycloneDX or SPDX SBOM for a specific project
 
-Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
+Guide: xref:camel-jbang-dependencies.adoc[Camel CLI - Dependencies and Vulnerabilities]
 
 == Usage
 

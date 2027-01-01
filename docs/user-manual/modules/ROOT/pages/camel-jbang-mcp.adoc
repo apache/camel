@@ -972,7 +972,7 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
   world yet. A test of a consumer extends or copies the world of a component that is alike, following the guide
   "Writing a fake world" of the camel-test-dst page.
 
-[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=467db58f]
+[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=52278144]
 === Security Analysis
 
 [cols="1,3",options="header"]
@@ -1001,7 +1001,7 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
   Without a version, only the published advisories of Camel are used, and the `answer` tells the AI model to ask for the version. The names and
   versions of the libraries are sent to https://osv.dev[OSV.dev]. For a Spring Boot or Quarkus project, the libraries
   have the versions of the Spring Boot version or the Quarkus platform that goes with each release. See
-  xref:camel-jbang-projects.adoc#_libraries_and_known_vulnerabilities_cves[Libraries and known vulnerabilities].
+  xref:camel-jbang-upgrade.adoc#_libraries_and_known_vulnerabilities_cves[Libraries and known vulnerabilities].
 
 | `camel_security_scan`
 | Scans a route for security anti-patterns by static analysis: secrets exposed in URIs, insecure configuration
@@ -1165,7 +1165,7 @@ followed but listed as a warning, and the samples of the elements in a schema th
   where the route finds the WSDL at runtime (default `classpath:service.wsdl`).
 |===
 
-[summary="camel_migration_recipes (OpenRewrite, LTS recipe, Quarkus update, javaVersion check), camel_migration_check of a project, camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=4ea3775f]
+[summary="camel_migration_recipes (OpenRewrite, LTS recipe, Quarkus update, javaVersion check), camel_migration_check of a project, camel_migration_guide_search by version range, camel_migration_wildfly_karaf",summary-hash=429ad8f9]
 === Migration
 
 [cols="1,3",options="header"]
@@ -1198,7 +1198,7 @@ followed but listed as a warning, and the samples of the elements in a schema th
   the notes; call it again with `filter` for their text: a component such as `camel-kafka`, a word of a title, or a
   header, option or method the project uses, which is also searched in the text. With `libraries=true` it also compares
   the third-party libraries that Camel brings, as `--libraries` does. See
-  xref:camel-jbang-projects.adoc#_checking_an_update[Checking an update].
+  xref:camel-jbang-upgrade.adoc#_checking_an_update[Checking an update].
 
 | `camel_migration_guide_search`
 | Searches Camel migration and upgrade guides for a specific term or component name. Each result is one topic

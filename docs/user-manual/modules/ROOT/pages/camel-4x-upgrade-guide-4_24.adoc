@@ -11710,8 +11710,8 @@ on Redis Cluster, `mapName` and `persistenceMapName` must resolve to the same Re
 
 Use a common Redis hash tag to ensure both keys are assigned to the same slot. For example:
 
-* `mapName`: +orders:{aggregation}+
-* `persistenceMapName`: +orders:{aggregation}-completed+
+* `mapName`: `+orders:{aggregation}+`
+* `persistenceMapName`: `+orders:{aggregation}-completed+`
 
 Existing Redis Cluster configurations using different hash slots must update their map names
 before upgrading. Existing aggregation data may need to be migrated to the new Redis keys.
@@ -14432,7 +14432,7 @@ version, with a warning. When the CLI is newer than all the releases, or the rel
 `LATEST` as before.
 
 `--version` and `--gav` are used as given, with a warning when the release is built for another Camel version. Plugins
-registered before are not changed. See xref:camel-jbang-projects.adoc#_plugin_versions[Plugin versions].
+registered before are not changed. See xref:camel-jbang-plugins.adoc#_plugin_versions[Plugin versions].
 
 === Camel CLI - camel run and camel export add the JDBC driver of debezium-mysql and debezium-db2
 
@@ -14586,7 +14586,7 @@ A plugin may publish its release for a new Camel version some time after the Cam
 Plugins added with `--version` or `--gav`, the plugins of the Apache Camel project, and plugins added as `LATEST` are not
 changed. Use `camel self-update --skip-plugins` to leave the plugins as they are. `camel self-update` of Camel CLI 4.23
 and older does not update the plugins: run `camel plugin update` once after updating. See
-xref:camel-jbang-projects.adoc#_updating_plugins[Updating plugins].
+xref:camel-jbang-plugins.adoc#_updating_plugins[Updating plugins].
 
 === Camel CLI - camel stop and camel restart wait for the integration
 

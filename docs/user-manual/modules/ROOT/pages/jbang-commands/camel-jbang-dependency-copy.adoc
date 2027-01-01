@@ -4,7 +4,7 @@
 
 Copies all Camel dependencies required to run to a specific directory
 
-Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
+Guide: xref:camel-jbang-dependencies.adoc[Camel CLI - Dependencies and Vulnerabilities]
 
 == Usage
 

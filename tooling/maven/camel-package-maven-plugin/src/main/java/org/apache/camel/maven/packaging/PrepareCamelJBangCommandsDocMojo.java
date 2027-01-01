@@ -76,18 +76,21 @@ public class PrepareCamelJBangCommandsDocMojo extends AbstractGeneratorMojo {
                 "cmd chaos-suggest", "get chaos");
         guide("configuration", "config", "dirty");
         guide("debugging", "debug");
+        guide("dependencies", "dependency", "sbom");
         guide("dev-services", "infra");
         guide("devtools", "edit", "nano", "script");
         guide("diagnostics", "cmd gc", "cmd heap-dump", "cmd heap-histogram", "cmd memory-leak", "cmd route-dump",
                 "cmd route-structure", "cmd sql", "cmd thread-dump", "get about", "get blocked", "get datasource", "get error",
                 "get event", "get groovy", "get inflight", "get internal-task", "get kafka", "get route-controller",
                 "get sql-trace", "get startup-recorder", "get timeline", "get transformer", "get vault");
+        guide("generate", "generate");
         guide("getting-started", "catalog", "completion", "doc", "init", "shell");
         guide("kubernetes", "kubernetes");
         guide("launcher-install", "doctor");
         guide("managing", "cmd", "get", "hawtio", "jolokia", "ps", "restart", "status", "stop", "top");
         guide("mcp", "mcp");
-        guide("projects", "dependency", "export", "generate", "plugin", "sbom", "update", "version", "wrapper");
+        guide("plugins", "plugin");
+        guide("projects", "export", "wrapper");
         guide("replay", "cmd replay");
         guide("running", "dev", "run");
         guide("semantic", "semantic");
@@ -95,6 +98,7 @@ public class PrepareCamelJBangCommandsDocMojo extends AbstractGeneratorMojo {
         guide("tracing", "cmd logger", "cmd span", "get history", "log", "trace");
         guide("transforming", "eval", "transform");
         guide("tui-getting-started", "tui");
+        guide("upgrade", "update", "version");
         guide("validation", "validate");
         guide("verify", "verify");
     }

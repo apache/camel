@@ -258,7 +258,7 @@ This is also the layout the `camel self-update` and `camel doctor` commands belo
 Neither one touches an installation made through Homebrew, Chocolatey, WinGet, Scoop, SDKMAN, or
 JBang, each of which manages its own install location and has its own upgrade command.
 
-[summary="camel self-update --version, --check, --skip-plugins; runs camel plugin update; refused for Homebrew or exact pins; CAMEL_SELF_UPDATE_CHECK",summary-hash=38187159]
+[summary="camel self-update --version, --check, --skip-plugins; runs camel plugin update; refused for Homebrew or exact pins; CAMEL_SELF_UPDATE_CHECK",summary-hash=8c7d23dc]
 == Upgrading and switching versions
 
 Once installed through `install.sh`/`install.ps1`, run:
@@ -279,7 +279,7 @@ it runs. When the installer does not finish within 5 minutes, `camel self-update
 
 Once the new version is installed, `camel self-update` runs `camel plugin update` with it: a community plugin whose
 release `camel plugin add` selected moves to the release built for the new version, when the plugin has one (see
-xref:camel-jbang-projects.adoc#_updating_plugins[Updating plugins]). The new CLI selects the releases, as it is the one
+xref:camel-jbang-plugins.adoc#_updating_plugins[Updating plugins]). The new CLI selects the releases, as it is the one
 that knows the Camel version it is built for. When the plugins cannot be updated (for example, a release cannot be
 downloaded), `camel self-update` prints a hint to run `camel plugin update` later: the new CLI stays installed, and
 `camel self-update` does not fail. `--skip-plugins` leaves the plugins as they are. When `camel self-update --check`
@@ -314,7 +314,7 @@ The notice is printed on the error output, so it does not mix with the output of
 background thread and never fails the command; once a day, the CLI waits at most 2 seconds after the command for it to
 finish. Set `CAMEL_SELF_UPDATE_CHECK=false` to disable it entirely.
 
-[summary="The launcher runs integrations with its own Camel version, no camel run --camel-version; a JBang install can, with camel version set",summary-hash=f9d0aa27]
+[summary="The launcher runs integrations with its own Camel version, no camel run --camel-version; a JBang install can, with camel version set",summary-hash=9c0016ba]
 == Installed CLI version and the Camel version used to run
 
 The version you install is the version of the Camel CLI itself, as shown by `camel version`. The
@@ -324,7 +324,7 @@ version (for example `--version LTS`).
 
 A Camel CLI installed with JBang can run integrations with a different Camel version than the
 installed CLI, with `camel run --camel-version=X.Y.Z` or a persistent `camel version set X.Y.Z` (see
-xref:camel-jbang-projects.adoc#_version_management[Version management]). This does not change the installed CLI
+xref:camel-jbang-upgrade.adoc#_version_management[Version management]). This does not change the installed CLI
 version, and `camel self-update` and the installers described here do not affect it.
 
 IMPORTANT: Use the same Camel version as the Camel CLI. An older Camel version with `--camel-version` is supported on a

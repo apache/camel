@@ -4,7 +4,7 @@
 
 Lists the dependencies with newer versions, or a version other than the one Camel brings
 
-Guide: xref:camel-jbang-projects.adoc[Camel CLI - Export to Maven]
+Guide: xref:camel-jbang-dependencies.adoc[Camel CLI - Dependencies and Vulnerabilities]
 
 == Usage
 
