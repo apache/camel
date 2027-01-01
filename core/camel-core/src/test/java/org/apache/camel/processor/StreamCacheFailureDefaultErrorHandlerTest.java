@@ -137,6 +137,43 @@ public class StreamCacheFailureDefaultErrorHandlerTest extends ContextTestSuppor
     }
 
     @Test
+    public void testAllOnCompletionsAreUsedWhenRouteInputFails() throws Exception {
+        // the onCompletion to run is not the first step, as it is after the interceptFrom and another onCompletion
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                interceptFrom().process(e -> steps.add("intercept"));
+
+                from("direct:completions")
+                        .onCompletion().onCompleteOnly().process(e -> steps.add("onComplete")).end()
+                        .onCompletion().onFailureOnly().process(e -> steps.add("onFailure")).end()
+                        .process(e -> steps.add("one"));
+            }
+        });
+
+        Exchange out = template.request("direct:completions", e -> e.getIn().setBody(notWellFormed()));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertEquals(List.of("onFailure"), steps);
+    }
+
+    @Test
+    public void testMulticastBranchesDoNotRun() {
+        Exchange out = template.request("direct:multicast", e -> e.getIn().setBody("Hello"));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertEquals(List.of("before"), steps);
+    }
+
+    @Test
+    public void testOnExceptionOccurredIsCalled() {
+        Exchange out = template.request("direct:occurred", e -> e.getIn().setBody("Hello"));
+
+        assertInstanceOf(StreamCacheException.class, out.getException());
+        assertEquals(List.of("before", "occurred"), steps);
+    }
+
+    @Test
     public void testOnCompletionStillRunsWhenFirstStepFails() {
         // the route policy sets the body after the stream caching of the route input, so it fails at the first step,
         // which is the onCompletion
@@ -195,6 +232,21 @@ public class StreamCacheFailureDefaultErrorHandlerTest extends ContextTestSuppor
                         .process(e -> steps.add("two")).id("two");
 
                 from("direct:middle").routeId("middle")
+                        .process(e -> steps.add("before"))
+                        .process(e -> e.getMessage().setBody(notWellFormed()))
+                        .process(e -> steps.add("after"));
+
+                from("direct:multicast")
+                        .process(e -> steps.add("before"))
+                        .process(e -> e.getMessage().setBody(notWellFormed()))
+                        .multicast()
+                            .process(e -> steps.add("branch1"))
+                            .process(e -> steps.add("branch2"))
+                        .end()
+                        .process(e -> steps.add("after"));
+
+                from("direct:occurred")
+                        .errorHandler(defaultErrorHandler().onExceptionOccurred(e -> steps.add("occurred")))
                         .process(e -> steps.add("before"))
                         .process(e -> e.getMessage().setBody(notWellFormed()))
                         .process(e -> steps.add("after"));

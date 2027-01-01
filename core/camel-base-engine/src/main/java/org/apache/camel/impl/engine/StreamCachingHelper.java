@@ -23,11 +23,15 @@ import org.apache.camel.StreamCache;
 import org.apache.camel.StreamCacheException;
 import org.apache.camel.spi.StreamCachingStrategy;
 import org.apache.camel.util.ObjectHelper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Helper for {@link org.apache.camel.StreamCache} in Camel route engine.
  */
 final class StreamCachingHelper {
+
+    private static final Logger LOG = LoggerFactory.getLogger(StreamCachingHelper.class);
 
     private StreamCachingHelper() {
     }
@@ -47,6 +51,9 @@ final class StreamCachingHelper {
             // when stream caching already failed, do not fail again, as the steps that handle that failure must run
             if (!isStreamCacheFailed(exchange)) {
                 handleException(exchange, null, e);
+            } else {
+                LOG.debug("Cannot reset the cached body of exchangeId: {}. Ignored, as stream caching already failed.",
+                        exchange.getExchangeId(), e);
             }
         }
         return tryStreamCache(strategy, exchange, message);
