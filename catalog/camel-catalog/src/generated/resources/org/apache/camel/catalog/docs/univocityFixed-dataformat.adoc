@@ -166,7 +166,7 @@ The options change what you get:
 | Option | Result
 
 | none
-| `[[apple, 5], [kiwi, 1]]`
+| `+[[apple, 5], [kiwi, 1]]+`
 
 | `asMap=true`
 | `[{name=apple, qty=5}, {name=kiwi, qty=1}]`

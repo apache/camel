@@ -479,7 +479,7 @@ again. The other tools that change something do not set it: `camel_runtime_send`
 
 |===
 
-[summary="Tools shared with camel tui --mcp: directory and MCP roots, paths kept inside it; table of catalog, validate, file, run, test, log and eval tools",summary-hash=fde9b657]
+[summary="Tools shared with camel tui --mcp: directory and MCP roots, paths kept inside it; table of catalog, validate, file, run, test, log and eval tools",summary-hash=db809893]
 === Authoring (shared with the Camel TUI)
 
 The tools an agent needs to build and edit an integration are defined once, in the Camel CLI, and exposed
@@ -770,7 +770,7 @@ passed as the file name, is answered with the argument the source goes in.
   no namespaces (`+/*[local-name()='order']/*[local-name()='id']+`). A prefix bound to another namespace is named.
   Two general checks add a short note to an error, and to a result that gives nothing (null, empty, or the text of
   a calculation that was not done). The body: whether it is JSON, XML, CSV, YAML, or a List or Map as Groovy or
-  Java prints it (`[[id:1, amount:100]]`), and what the language reads, with one hint for each: CSV and XML text
+  Java prints it (`+[[id:1, amount:100]]+`), and what the language reads, with one hint for each: CSV and XML text
   read as fields, how a route unmarshals them; XML for `jsonpath`, or JSON for `xpath`, the language that reads it;
   a printed List, to pass it as JSON text, as no data format reads it; a JSON array read as one object
   (`body.orderId` gives the field of each element), to pick an element or split. The language: what it cannot do,
@@ -1309,7 +1309,7 @@ accept `nameOrPid`). A call that names the integration with another argument the
   Returns nodes and edges describing the route graph.
 |===
 
-[summary="camel_runtime_health, endpoints, inflight, blocked, top, timeline, memory, heap_histogram, heap (dump, or leak with JFR), history, thread_dump",summary-hash=f72853de]
+[summary="camel_runtime_health, endpoints, inflight, blocked, top, timeline, memory, heap_histogram, heap (dump, or leak with JFR), history, thread_dump",summary-hash=0473a440]
 ==== Observability
 
 [cols="1,3",options="header"]
