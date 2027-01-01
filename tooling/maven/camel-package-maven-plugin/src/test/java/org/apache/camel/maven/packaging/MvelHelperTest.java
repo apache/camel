@@ -95,4 +95,20 @@ public class MvelHelperTest {
                 arguments("foo*|bar*", "foo&#42;\\|bar&#42;"),
                 arguments("already \\* escaped", "already &#42; escaped"));
     }
+
+    // two hashes around a word are highlighted text in AsciiDoc, and are not shown
+    @ParameterizedTest
+    @MethodSource("hashTokenEscapeCases")
+    void shouldEscapeHashTokens(final String given, final String expected) {
+        assertThat(MvelHelper.escape(given)).isEqualTo(expected);
+        assertThat(MvelHelper.escape(expected)).isEqualTo(expected);
+    }
+
+    static Stream<Arguments> hashTokenEscapeCases() {
+        return Stream.of(
+                arguments("The default is #name#.", "The default is &#35;name&#35;."),
+                arguments("Camel (#camelId#) thread ##counter# - #name#",
+                        "Camel (&#35;camelId&#35;) thread #&#35;counter&#35; - &#35;name&#35;"),
+                arguments("refer to a bean with #myBean or #bean:foo", "refer to a bean with #myBean or #bean:foo"));
+    }
 }
