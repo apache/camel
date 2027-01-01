@@ -30,21 +30,24 @@ The ClickUp component supports only webhook mode.
 [summary="Receiving ClickUp events in webhook mode through camel-webhook",summary-hash=e3b0c442]
 == Examples
 
-[summary="webhook:clickup with authorizationToken and events=taskTimeTrackedUpdated; camel-netty-http; TaskTimeTrackedUpdatedEvent, GenericEvent; Java and YAML",summary-hash=5ed35b61]
+[summary="webhook:clickup with authorizationToken and events=taskTimeTrackedUpdated; camel-platform-http-main; TaskTimeTrackedUpdatedEvent, GenericEvent; Java and YAML",summary-hash=aaa57e5b]
 === Webhook Mode
 
 The ClickUp component supports usage in the *webhook mode* using the *camel-webhook* component.
 
-To enable webhook mode, users need first to add a REST implementation to their application.
-Maven users, for example, can add *netty-http* to their `pom.xml` file:
+To enable webhook mode, the application needs a REST component that receives the calls of the webhook, such as
+xref:platform-http-component.adoc[Platform HTTP], which uses the HTTP server of the runtime. With Camel Main, add
+`camel-platform-http-main` to the `pom.xml` file, and turn on the HTTP server with `camel.server.enabled=true`:
 
 [source,xml]
 ----
 <dependency>
     <groupId>org.apache.camel</groupId>
-    <artifactId>camel-netty-http</artifactId>
+    <artifactId>camel-platform-http-main</artifactId>
 </dependency>
 ----
+
+With Spring Boot, add `camel-platform-http-starter` instead. `camel run` has the HTTP server already.
 
 In Java DSL:
 

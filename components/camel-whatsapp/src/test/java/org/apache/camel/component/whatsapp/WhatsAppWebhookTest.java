@@ -24,6 +24,7 @@ import java.util.Map;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
@@ -54,7 +55,7 @@ public class WhatsAppWebhookTest extends WhatsAppTestSupport {
         mock.expectedBodiesReceived(challenge);
         mock.expectedMinimumMessageCount(1);
 
-        template().sendBodyAndHeader("netty-http:" + url, null, Exchange.HTTP_METHOD, "GET");
+        template().sendBodyAndHeader(url, null, Exchange.HTTP_METHOD, "GET");
         mock.assertIsSatisfied();
     }
 
@@ -68,7 +69,7 @@ public class WhatsAppWebhookTest extends WhatsAppTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:endpoint");
         mock.expectedBodiesReceived("a&b");
 
-        template().sendBodyAndHeaders("netty-http:" + config.computeFullExternalUrl(), null,
+        template().sendBodyAndHeaders(config.computeFullExternalUrl(), null,
                 Map.of(Exchange.HTTP_METHOD, "GET", Exchange.HTTP_QUERY, query));
         mock.assertIsSatisfied();
     }
@@ -85,7 +86,7 @@ public class WhatsAppWebhookTest extends WhatsAppTestSupport {
         mock.expectedMessageCount(0);
 
         Assertions
-                .assertThatThrownBy(() -> template().sendBodyAndHeader("netty-http:" + url, null, Exchange.HTTP_METHOD, "GET"))
+                .assertThatThrownBy(() -> template().sendBodyAndHeader(url, null, Exchange.HTTP_METHOD, "GET"))
                 .rootCause()
                 .hasMessageContaining("statusCode: 403");
         mock.assertIsSatisfied();
@@ -104,7 +105,7 @@ public class WhatsAppWebhookTest extends WhatsAppTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:endpoint");
         mock.expectedMinimumMessageCount(1);
 
-        String reply = template().requestBodyAndHeaders("netty-http:" + url, content,
+        String reply = template().requestBodyAndHeaders(url, content,
                 Map.of(Exchange.CONTENT_TYPE, "application/json", "X-Hub-Signature-256", sign(content)), String.class);
 
         mock.assertIsSatisfied();
@@ -122,7 +123,7 @@ public class WhatsAppWebhookTest extends WhatsAppTestSupport {
         mock.expectedMessageCount(0);
 
         Assertions
-                .assertThatThrownBy(() -> template().sendBodyAndHeader("netty-http:" + url,
+                .assertThatThrownBy(() -> template().sendBodyAndHeader(url,
                         "{\"object\":\"whatsapp_business_account\"}", Exchange.CONTENT_TYPE, "application/json"))
                 .rootCause()
                 .hasMessageContaining("statusCode: 403");
@@ -133,6 +134,13 @@ public class WhatsAppWebhookTest extends WhatsAppTestSupport {
         Mac mac = Mac.getInstance("HmacSHA256");
         mac.init(new SecretKeySpec(WEBHOOK_SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
         return "sha256=" + HexFormat.of().formatHex(mac.doFinal(payload));
+    }
+
+    @Override
+    protected CamelContext createCamelContext() throws Exception {
+        CamelContext context = super.createCamelContext();
+        startHttpServer(context, port.getPort());
+        return context;
     }
 
     @Override
