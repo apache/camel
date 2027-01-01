@@ -119,6 +119,20 @@ public class SimpleKeyInBracketsTest extends LanguageTestSupport {
 
     @ParameterizedTest
     @ValueSource(strings = { "header", "headers", "in.header", "in.headers", "variable", "variables", "exchangeProperty" })
+    public void testNameWithLeadingOperatorFollowedByKey(String function) {
+        // in brackets these characters are part of the name, so the value of order must not be used
+        set("order", Map.of("a", "another value"));
+        for (String name : new String[] { ".order", "?order", "?.order" }) {
+            assertExpression("${" + function + "['" + name + "'][a]}", null);
+            assertExpression("${" + function + "['" + name + "'].size}", null);
+            set(name, DATA);
+            assertExpression("${" + function + "['" + name + "'][a]}", 5);
+            assertExpression("${" + function + "['" + name + "'].size}", 3);
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "header", "headers", "in.header", "in.headers", "variable", "variables", "exchangeProperty" })
     public void testNameWithQuoteFollowedByKey(String function) {
         set("it's", DATA);
         set("a\"b", DATA);

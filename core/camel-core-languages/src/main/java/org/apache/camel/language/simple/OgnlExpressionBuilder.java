@@ -419,9 +419,8 @@ public final class OgnlExpressionBuilder {
             if (key.startsWith("[") && key.endsWith("]")) {
                 key = StringHelper.removeLeadingAndEndingQuotes(key.substring(1, key.length() - 1));
                 keySuffix = StringHelper.after(methods.get(0), key);
-                // the brackets around the key are removed, so a bracket left in it is part of the name, or of a nested
-                // function, and the key must not be cut there
-                key = OgnlHelper.removeLeadingOperators(key);
+                // the brackets around the key are removed, so a bracket or an operator left in it is part of the name,
+                // or of a nested function, and the key must be used as it is
             } else {
                 // remove any OGNL operators so we got the pure key name
                 key = OgnlHelper.removeOperators(key);

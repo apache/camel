@@ -783,7 +783,9 @@ A header, variable or exchange property whose name has a `]` followed by a `[`, 
 when the name is in quotes: `+${header['order][id']}+`. An attachment with such a name is no longer found.
 
 A name in brackets is also no longer cut at a bracket in the name: `+${header['lines[0]'].size}+` uses the header
-`lines[0]`. Before, it used the header `lines`. Without the quotes it gives `null`.
+`lines[0]`. Before, it used the header `lines`. Without the quotes it gives `null`. In the same way, a `.` or `?` at the
+start of a name in brackets is now part of the name: `+${header['.order'].size}+` uses the header `.order`. Before, it
+used the header `order`.
 
 === camel-core - simple language: arithmetic inside a function fails
 
