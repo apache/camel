@@ -106,7 +106,7 @@ public @interface CsvRecord {
 
     /**
      * Allows unmarshalling an empty CSV stream (or one with no data records, such as only a header or blank lines)
-     * without throwing an {@link IllegalArgumentException}, returning an empty list instead.
+     * without failing with an IllegalArgumentException; an empty list is returned instead.
      */
     boolean allowEmptyStream() default false;
 

@@ -75,6 +75,28 @@ public class BindyCsvAllowEmptyStreamAndBlankLineTest extends CamelTestSupport {
         assertEquals("No records have been defined in the CSV", ex.getCause().getMessage());
     }
 
+    @Test
+    public void testParseErrorAfterBlankLineCountsSkippedLine() {
+        String csv = "id,name\n1,Alice\n\nx,Bob\n";
+        CamelExecutionException ex = assertThrows(CamelExecutionException.class,
+                () -> template.requestBody("direct:headerOnly", csv));
+        assertInstanceOf(IllegalArgumentException.class, ex.getCause());
+        assertTrue(ex.getCause().getMessage().contains("line: 3"),
+                "Expected line 3 (after skipped header, including blank line) in error message, got: "
+                                                                   + ex.getCause().getMessage());
+    }
+
+    @Test
+    public void testTrimLineFalseSkipsEmptyButKeepsWhitespaceLine() {
+        String csv = "text\nfirst\n\n \nsecond\n";
+        @SuppressWarnings("unchecked")
+        List<UntrimmedItem> result = template.requestBody("direct:untrimmed", csv, List.class);
+        assertEquals(3, result.size());
+        assertEquals("first", result.get(0).text);
+        assertEquals(" ", result.get(1).text);
+        assertEquals("second", result.get(2).text);
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -85,6 +107,9 @@ public class BindyCsvAllowEmptyStreamAndBlankLineTest extends CamelTestSupport {
 
                 from("direct:strict")
                         .unmarshal(new BindyCsvDataFormat(StrictItem.class));
+
+                from("direct:untrimmed")
+                        .unmarshal(new BindyCsvDataFormat(UntrimmedItem.class));
             }
         };
     }
@@ -105,5 +130,11 @@ public class BindyCsvAllowEmptyStreamAndBlankLineTest extends CamelTestSupport {
 
         @DataField(pos = 2)
         public String name;
+    }
+
+    @CsvRecord(separator = ",", skipFirstLine = true, trimLine = false)
+    public static class UntrimmedItem {
+        @DataField(pos = 1)
+        public String text;
     }
 }

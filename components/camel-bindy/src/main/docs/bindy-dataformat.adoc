@@ -112,7 +112,7 @@ interpreted as a regular expression. If you want to use a sign which has a speci
 expressions, e.g., the '\|' sign, then you have to mask it, like '\|'
 
 | allowEmptyStream | boolean |  | false a| Allows unmarshalling an empty CSV stream (or one with no data records, such as only a header or blank lines)
-without throwing an {@link IllegalArgumentException}, returning an empty list instead.
+without failing with an IllegalArgumentException; an empty list is returned instead.
 
 | autospanLine | boolean |  | false a| Last record spans rest of line (optional) - if enabled then the last column is auto spanned to end of line, for
 example if it is a comment, etc this allows the line to contain all characters, also the delimiter char.
