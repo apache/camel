@@ -16,6 +16,7 @@
  */
 package org.apache.camel.reifier;
 
+import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Predicate;
 import org.apache.camel.Processor;
@@ -23,7 +24,6 @@ import org.apache.camel.Route;
 import org.apache.camel.model.InterceptFromDefinition;
 import org.apache.camel.model.ProcessorDefinition;
 import org.apache.camel.processor.FilterProcessor;
-import org.apache.camel.processor.Pipeline;
 
 public class InterceptFromReifier extends ProcessorReifier<InterceptFromDefinition> {
 
@@ -41,18 +41,18 @@ public class InterceptFromReifier extends ProcessorReifier<InterceptFromDefiniti
         } else {
             when = e -> true;
         }
-        // set property before processing the child
-
-        Processor p = exchange -> {
-            exchange.setProperty(ExchangePropertyKey.INTERCEPTED_ROUTE_ID, route.getId());
-            exchange.setProperty(ExchangePropertyKey.INTERCEPTED_ROUTE_ENDPOINT_URI, route.getEndpoint().getEndpointUri());
-
-            if (exchange.getFromEndpoint() != null) {
-                exchange.setProperty(ExchangePropertyKey.INTERCEPTED_ENDPOINT, exchange.getFromEndpoint().getEndpointUri());
+        FilterProcessor answer = new FilterProcessor(getCamelContext(), when, child) {
+            @Override
+            public boolean matches(Exchange exchange) {
+                // set the properties first, so both the predicate and the child can use them
+                exchange.setProperty(ExchangePropertyKey.INTERCEPTED_ROUTE_ID, route.getId());
+                exchange.setProperty(ExchangePropertyKey.INTERCEPTED_ROUTE_ENDPOINT_URI, route.getEndpoint().getEndpointUri());
+                if (exchange.getFromEndpoint() != null) {
+                    exchange.setProperty(ExchangePropertyKey.INTERCEPTED_ENDPOINT, exchange.getFromEndpoint().getEndpointUri());
+                }
+                return super.matches(exchange);
             }
         };
-        FilterProcessor answer
-                = new FilterProcessor(getCamelContext(), when, Pipeline.newInstance(getCamelContext(), p, child));
         answer.setDisabled(isDisabled(camelContext, definition));
         return answer;
     }
