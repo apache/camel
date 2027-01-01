@@ -235,8 +235,9 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * that java.io.File instead of a stream, with the properties of the
          * file in headers. downloadToFile requires it, and the
          * CamelAzureStorageDataLakeFileDir header replaces it. The local file
-         * is named after the last segment of the path of the file, and a local
-         * file that already exists is replaced.
+         * keeps the path of the file within the file system under this
+         * directory, creating subdirectories as needed, and a local file that
+         * already exists is replaced.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -254,8 +255,9 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * The path of the file in the file system, such as dir/file.txt. With
          * it, the consumer reads only this file, at each poll, and without it
          * the consumer reads the files that the path option lists. The producer
-         * requires it for the operations on a file, and for createFile it is
-         * the name of the file to create in directoryName. The
+         * requires it for the operations on a file unless the
+         * CamelAzureStorageDataLakeFileClient header is set, and for createFile
+         * it is the name of the file to create in directoryName. The
          * CamelAzureStorageDataLakeFileName header replaces this option for the
          * producer.
          * 
