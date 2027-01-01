@@ -1566,6 +1566,22 @@ For custom task stores and subscribers, `notifySubscribers`, `updateStatusAndNot
 
 Custom `A2ATaskStore` implementations with writers outside Camel's store lock must override `putIfNotTerminal` to check the current state and write atomically in the backing store. A losing writer returns `false` and preserves the terminal task.
 
+=== camel-a2a - the caller profile prefers an identifying token across security-requirement alternatives
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When an agent card lists several security-requirement alternatives (OR) and an incoming request satisfies more than one
+of them, the consumer now derives the `CamelA2AUserProfile` from the alternative whose token identifies the caller,
+rather than from the first alternative that validates. Before, a request that carried both a shared credential (an API
+key or a static bearer token) and a caller-identifying token was profiled by the shared credential when its alternative
+was listed first; it is now profiled by the token, matching the behaviour already applied to several schemes combined in
+one requirement (AND). A request that satisfies only a shared-credential alternative is unchanged.
+
+In the same rework, a security-requirement alternative whose scheme handler validates the request but produces no
+caller profile (such as a registered mutual-TLS handler that authenticates the transport without identifying the
+caller) is now rejected when no other satisfied alternative identifies the caller, and the error names that scheme.
+Before, such an alternative was accepted and the request was processed without a caller profile.
+
 === camel-a2a - the producer does not send bearerToken in place of the token of oauthProfile
 
 [.upgrade-impact-behavior]#Behavior change#
