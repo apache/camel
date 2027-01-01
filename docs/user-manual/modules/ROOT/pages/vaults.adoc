@@ -237,11 +237,11 @@ IMPORTANT: Let the old password work for some time after the change. Camel needs
 NOTE: The Camel CLI before version 4.25 starts the refresh of HashiCorp, IBM, CyberArk and Spring Cloud Config only when the JAR is there from the
 start, such as with `--dep=camel:hashicorp-vault`.
 
-[summary="A DataSource bean with a password from a vault fails after a rotation; HikariCredentialsProvider that resolves the placeholder for each connection",summary-hash=9886628b]
+[summary="A DataSource bean with a password from a vault fails after a rotation; HikariCredentialsProvider that resolves the placeholder for each connection",summary-hash=84eaf918]
 === A database password that changes
 
 A `DataSource` is a bean, so it keeps the password it was made with. This is worse than it sounds: at the reload, the
-xref:next@components::sql-component.adoc#_secret_rotation[SQL component] closes the connections of the pool, and the pool then opens new ones *with the old password*. From then on, every message fails.
+xref:next@components:others:sql-connections.adoc#_when_the_password_changes[SQL component] closes the connections of the pool, and the pool then opens new ones *with the old password*. From then on, every message fails.
 
 HikariCP (since version 7) can ask for the login each time it opens a connection. Write a small class that answers:
 

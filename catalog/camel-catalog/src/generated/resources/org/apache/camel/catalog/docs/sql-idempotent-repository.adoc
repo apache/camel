@@ -1,0 +1,238 @@
+= SQL - Idempotent Repository
+:tabs-sync-option:
+
+xref:ROOT:sql-component.adoc[Back to SQL Component]
+
+Remember in a table which messages were processed already, so that they are not processed again.
+
+[summary="JdbcMessageIdRepository with dataSource and processorName, used by the Idempotent Consumer EIP; the table is created by itself; Java, XML, YAML",summary-hash=e390de36]
+== [[_using_the_jdbc_based_idempotent_repository]][[_creating_the_jdbc_idempotency_repository]]Example
+
+The xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] skips messages that came before. With `JdbcMessageIdRepository`, it still knows them after a restart, and several instances of your application share them:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+import javax.sql.DataSource;
+
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository;
+
+public class OrderRoute extends RouteBuilder {
+
+    @BindToRegistry("ordersDone")
+    public JdbcMessageIdRepository ordersDone(DataSource dataSource) {
+        return new JdbcMessageIdRepository(dataSource, "orders");
+    }
+
+    @Override
+    public void configure() {
+        from("direct:order")
+            .idempotentConsumer(header("orderId")).idempotentRepository("ordersDone")
+                .log("New order ${header.orderId}")
+            .end();
+    }
+}
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+  <bean name="ordersDone" type="org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository">
+    <properties>
+      <property key="dataSource" value="#bean:shopDb"/>
+      <property key="processorName" value="orders"/>
+    </properties>
+  </bean>
+  <route>
+    <from uri="direct:order"/>
+    <idempotentConsumer idempotentRepository="ordersDone">
+      <header>orderId</header>
+      <log message="New order ${header.orderId}"/>
+    </idempotentConsumer>
+  </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: ordersDone
+      type: org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository
+      properties:
+        dataSource: "#bean:shopDb"
+        processorName: orders
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - idempotentConsumer:
+            idempotentRepository: ordersDone
+            expression:
+              header:
+                expression: orderId
+            steps:
+              - log:
+                  message: "New order ${header.orderId}"
+----
+====
+
+`processorName` is stored with each id, so several repositories can share a table. Give each one its own name.
+
+A file consumer can use the repository too, with `idempotentRepository=#ordersDone`.
+
+NOTE: In XML and YAML, the `DataSource` must come from Spring Boot or Quarkus, or from a bean in the same file, before the repository. A `DataSource` of `camel.beans` in `application.properties` is made too late.
+
+[summary="CAMEL_MESSAGEPROCESSED with processorName, messageId, createdAt and a primary key; createTableIfNotExists; SQL Server",summary-hash=3c504862]
+== The Table
+
+Camel makes this table when it is not there:
+
+[source,sql]
+----
+CREATE TABLE CAMEL_MESSAGEPROCESSED (
+  processorName VARCHAR(255),
+  messageId VARCHAR(100),
+  createdAt TIMESTAMP,
+  PRIMARY KEY (processorName, messageId)
+)
+----
+
+WARNING: If you make the table yourself, keep the primary key, or another unique constraint on these two columns. Without it, two instances can process the same message at the same time. And on SQL Server, use `DATETIME2` for `createdAt`, as `TIMESTAMP` is no time there.
+
+The table grows with each message. Delete old rows from time to time, such as with a route that runs once a day.
+
+[summary="Options of JdbcMessageIdRepository: createTableIfNotExists, tableName, and each SQL statement; transactionTemplate and jdbcTemplate",summary-hash=88b709a6]
+== [[_customize_the_jdbc_idempotency_repository]]Options of the Repository
+
+To only change the name of the table, set `tableName`. You can also change each statement. A statement that you set is used as it is, also with `tableName`.
+
+[cols="1,3",options="header"]
+|===
+| Option | Default and description
+
+| `createTableIfNotExists`
+| `true`. Camel makes the table when it is not there
+
+| `tableName`
+| `CAMEL_MESSAGEPROCESSED`
+
+| `tableExistsString`
+| `SELECT 1 FROM CAMEL_MESSAGEPROCESSED WHERE 1 = 0`. It must fail when the table is not there
+
+| `createString`
+| The `CREATE TABLE` statement above
+
+| `queryString`
+| `+SELECT COUNT(*) FROM CAMEL_MESSAGEPROCESSED WHERE processorName = ? AND messageId = ?+`. The id is there when the result is not `0`
+
+| `insertString`
+| `+INSERT INTO CAMEL_MESSAGEPROCESSED (processorName, messageId, createdAt) VALUES (?, ?, ?)+`. The last value is a `java.sql.Timestamp`
+
+| `deleteString`
+| `+DELETE FROM CAMEL_MESSAGEPROCESSED WHERE processorName = ? AND messageId = ?+`
+
+| `clearString`
+| `+DELETE FROM CAMEL_MESSAGEPROCESSED WHERE processorName = ?+`. It deletes all ids of this repository
+|===
+
+The repository makes its `JdbcTemplate` and its `TransactionTemplate` from the `dataSource`. For a transaction manager of your own, set `transactionTemplate` too. You can also set a `jdbcTemplate` instead of the `dataSource`. To write your own repository, extend `AbstractJdbcMessageIdRepository` in the same package.
+
+[summary="JdbcOrphanLockAwareIdempotentRepository keeps its locks alive in createdAt; another instance takes over a lock older than lockMaxAgeMillis; picture",summary-hash=42268a33]
+== [[_orphan_lock_aware_jdbc_idempotentrepository]]When an Application Crashes
+
+An id is in the table while its message is processed. So when the application crashes, the id stays there, and the message is never processed: for all instances, it looks like a duplicate. This is a problem above all for files.
+
+`JdbcOrphanLockAwareIdempotentRepository` solves this. While a message is processed, its row is a lock, and the application writes the time into it again and again. When the time is too old, the application must have crashed, and another instance can take the message:
+
+image::ROOT:sql-orphan-lock.svg["How a message is taken over after a crash. Instance 1 processes a message. Its row in the table is a lock, and instance 1 writes the time into it again and again. Then it crashes, and the time gets older. Instance 2 skips the message while the time is not old enough. When lockMaxAgeMillis is over, instance 2 takes the lock, processes the message, and marks it as done",900]
+
+._Java-only: the `CamelContext` is an argument of the constructor_
+[source,java]
+----
+import javax.sql.DataSource;
+
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.CamelContext;
+import org.apache.camel.Configuration;
+import org.apache.camel.processor.idempotent.jdbc.JdbcOrphanLockAwareIdempotentRepository;
+
+@Configuration
+public class Repositories {
+
+    @BindToRegistry("filesDone")
+    public JdbcOrphanLockAwareIdempotentRepository filesDone(DataSource dataSource, CamelContext context) {
+        JdbcOrphanLockAwareIdempotentRepository repository
+                = new JdbcOrphanLockAwareIdempotentRepository(dataSource, "files", context);
+        repository.setLockKeepAliveIntervalMillis(10_000);
+        repository.setLockMaxAgeMillis(300_000);
+        return repository;
+    }
+}
+----
+
+When a message comes, the row of its id says what happens:
+
+[cols="2,3",options="header"]
+|===
+| The row | The message
+| There is none | Is processed
+| `createdAt` is not older than `lockMaxAgeMillis` | Is skipped, as another instance works on it
+| `createdAt` is older | Is processed, as the other instance has crashed
+| `createdAt` is null | Is skipped, as it was processed already
+| This instance has made the row, and works on it | Is skipped, whatever the time is
+|===
+
+These are the options in addition to the ones above:
+
+[cols="1,3",options="header"]
+|===
+| Option | Description
+
+| `lockKeepAliveIntervalMillis`
+| How often the time is written. You must set it
+
+| `lockMaxAgeMillis`
+| How old the time must be before another instance takes the message. You must set it, to a higher value than `lockKeepAliveIntervalMillis`
+
+| `confirmQuery`
+| The SQL that marks an id as processed, by setting `createdAt` to null. It uses `tableName`. Set it yourself when you have changed the other statements. When it is empty, the ids stay locks
+|===
+
+[summary="Longer than the longest outage of the database, otherwise a message is processed twice; WARN and ERROR in the log; after a takeover",summary-hash=986cac85]
+=== How Long to Wait
+
+Set `lockMaxAgeMillis` to more than the longest time that the database can be away.
+
+WARNING: An instance that cannot reach the database looks like one that has crashed. After `lockMaxAgeMillis`, another instance takes its messages, and they are processed twice.
+
+* While the time cannot be written, there is an `ERROR` in the log each time. After `lockMaxAgeMillis`, there is also a `WARN`, as others can take the messages now, and an `INFO` when it works again.
+* When another instance has taken a message, the first one sees this, and writes a `WARN`. It does not delete the row of the other one, and does not write its time. But when it has processed the message, it marks the id as processed.
+* The repository knows its own rows by the time in them. So `lockMaxAgeMillis` must be at least some seconds more than `lockKeepAliveIntervalMillis`. The clocks of the instances can differ.
+* When writing the time has failed for longer than half of the difference between the two values, and the last try was saved although it has failed, the instance takes its own rows for taken, and no longer keeps them.
+
+[summary="createdAt must allow null, checked at start; MySQL TIMESTAMP; purge with a column of your own; readLockRemoveOnCommit for files",summary-hash=c313673f]
+=== Ids That Are Done
+
+After a message was processed, `createdAt` is set to null. So the column must allow this. The repository tests it when it starts. If it does not work, there is a `WARN`, and the ids stay locks, so they can be taken after `lockMaxAgeMillis`. On MySQL and MariaDB, this is the case for a `TIMESTAMP` column with `explicit_defaults_for_timestamp=OFF`.
+
+* *To delete old ids*, you need a time of your own, as `createdAt` is null. Add a column such as `insertedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP`, or write a time in the `confirmQuery`.
+* *For a read lock of files* (`readLock=idempotent`), the names of all files stay in the table. When you only need the lock while a file is read, set `readLockRemoveOnCommit=true`. See xref:ROOT:file-component.adoc[File].
+* *When an id cannot be marked later*, such as when the connection is lost, there is a `WARN`, and it stays a lock. In a transaction of your route with the same `DataSource`, the transaction is rolled back.
+
+[summary="JdbcCachedMessageIdRepository loads all ids into memory at start; what happens with transactions and several instances",summary-hash=9c41b1fc]
+== [[_caching_jdbc_idempotentrepository]]Faster with a Cache
+
+`JdbcMessageIdRepository` asks the database for each message, in a transaction. When this is too slow, use `JdbcCachedMessageIdRepository`. It loads all ids into memory when it starts, and asks the database only for ids that it does not know.
+
+An id that another instance has added is not in the cache. Then the database refuses the row, and the message is skipped too.
+
+In a transaction of your route, an id is in the cache only after the commit. When the same message comes again before that, its transaction is rolled back once. The next time, it is skipped. Without the cache it is the same.

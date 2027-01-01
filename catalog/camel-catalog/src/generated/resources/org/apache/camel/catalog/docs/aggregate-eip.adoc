@@ -376,7 +376,7 @@ The Aggregate puts a copy of each message into its group. For the message that c
 IMPORTANT: By default, the groups are only in memory. When the application crashes, their messages are lost, as the queue has already deleted them. Use a <<_aggregate_with_persistent_repository,repository>>. To process many messages of a JMS queue in one
 transaction, use the xref:ROOT:sjms-component.adoc#_batch_consuming[batch consumer of SJMS] instead.
 
-[summary="Table of aggregation repositories: JDBC, Cassandra, Redis, Infinispan, Hazelcast, Ehcache, JCache, Caffeine, KeyValue; which survive a restart, can be shared, recover failed groups",summary-hash=4cf7f72c]
+[summary="Table of aggregation repositories: JDBC, Cassandra, Redis, Infinispan, Hazelcast, Ehcache, JCache, Caffeine, KeyValue; which survive a restart, can be shared, recover failed groups",summary-hash=bcaacedb]
 == [[_aggregate_with_persistent_repository]]Keeping the Groups
 
 Set `aggregationRepository` to a bean that stores the groups outside of the memory of the application:
@@ -385,7 +385,7 @@ Set `aggregationRepository` to a bean that stores the groups outside of the memo
 |===
 | Repository | Groups are in | Sends a failed group again
 
-| `JdbcAggregationRepository` and three more, see xref:ROOT:sql-component.adoc[SQL]
+| `JdbcAggregationRepository` and three more, see xref:others:sql-aggregation-repository.adoc[SQL]
 | A database
 | Yes
 
