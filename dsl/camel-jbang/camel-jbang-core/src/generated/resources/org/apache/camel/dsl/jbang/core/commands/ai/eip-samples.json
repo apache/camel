@@ -470,67 +470,27 @@
   "intercept": [
     {
       "source": "intercept.adoc",
-      "yaml": "- routeConfiguration:\n    interceptFrom:\n      - interceptFrom:\n          uri: \"rest*\"\n          steps:\n            - to:\n                uri: log:incoming\n"
+      "yaml": "- interceptFrom:\n    steps:\n      - log:\n          message: \"Received: ${body}\"\n- route:\n    from:\n      uri: direct:orders\n      steps:\n        - setHeader:\n            name: status\n            expression:\n              constant:\n                expression: checked\n        - to:\n            uri: kafka:orders\n"
     },
     {
       "source": "intercept.adoc",
-      "yaml": "- intercept:\n    steps:\n      - to:\n          uri: log:hello\n- route:\n    from:\n      uri: jms:queue:order\n      steps:\n        - to:\n            uri: bean:validateOrder\n        - to:\n            uri: bean:processOrder\n"
+      "yaml": "- intercept:\n    steps:\n      - log:\n          message: \"Next step: ${exchangeProperty.CamelInterceptedNodeId}\"\n- route:\n    from:\n      uri: direct:orders\n      steps:\n        - setHeader:\n            name: status\n            expression:\n              constant:\n                expression: checked\n        - to:\n            uri: kafka:orders\n"
     },
     {
       "source": "intercept.adoc",
-      "yaml": "- intercept:\n    onWhen:\n      expression:\n        simple:\n          expression: \"${body} contains 'Hello'\"\n    steps:\n      - to:\n          uri: log:hello\n- route:\n    from:\n      uri: jms:queue:order\n      steps:\n        - to:\n            uri: bean:validateOrder\n        - to:\n            uri: bean:processOrder\n"
+      "yaml": "- intercept:\n    onWhen:\n      expression:\n        simple:\n          expression: \"${exchangeProperty.CamelInterceptedNodeId} startsWith 'to'\"\n    steps:\n      - log:\n          message: \"Before a to: ${body}\"\n- route:\n    from:\n      uri: direct:orders\n      steps:\n        - setHeader:\n            name: status\n            expression:\n              constant:\n                expression: checked\n        - to:\n            uri: kafka:orders\n"
     },
     {
       "source": "intercept.adoc",
-      "yaml": "- intercept:\n    steps:\n      - choice:\n          when:\n            - expression:\n                simple:\n                  expression: \"${exchangeProperty.CamelInterceptedRouteId} == 'criticalRoute'\"\n              steps:\n                - to:\n                    uri: direct:specialHandling\n          otherwise:\n            steps:\n              - to:\n                  uri: direct:standardHandling\n"
+      "yaml": "- interceptSendToEndpoint:\n    uri: \"kafka*\"\n    afterUri: log:after-kafka\n    steps:\n      - log:\n          message: \"Before Kafka: ${body}\"\n- route:\n    from:\n      uri: direct:orders\n      steps:\n        - setHeader:\n            name: status\n            expression:\n              constant:\n                expression: checked\n        - to:\n            uri: kafka:orders\n"
     },
     {
       "source": "intercept.adoc",
-      "yaml": "- intercept:\n    onWhen:\n      expression:\n        simple:\n          expression: \"${exchangeProperty.CamelInterceptedNodeId} startsWith 'bean'\"\n    steps:\n      - to:\n          uri: log:beforeBean\n"
+      "yaml": "- interceptSendToEndpoint:\n    uri: \"kafka*\"\n    skipSendToOriginalEndpoint: true\n    onWhen:\n      expression:\n        simple:\n          expression: \"${header.biztype} == 'TEST'\"\n    steps:\n      - log:\n          message: \"Not sent to Kafka: ${body}\"\n- route:\n    from:\n      uri: direct:orders\n      steps:\n        - setHeader:\n            name: status\n            expression:\n              constant:\n                expression: checked\n        - to:\n            uri: kafka:orders\n"
     },
     {
       "source": "intercept.adoc",
-      "yaml": "- intercept:\n    onWhen:\n      expression:\n        simple:\n          expression: \"${body} contains 'Hello'\"\n    steps:\n      - to:\n          uri: log:test\n      - stop: {}\n- route:\n    from:\n      uri: jms:queue:order\n      steps:\n        - to:\n            uri: bean:validateOrder\n        - to:\n            uri: bean:processOrder\n"
-    },
-    {
-      "source": "intercept.adoc",
-      "yaml": "- interceptFrom:\n    steps:\n      - to:\n          uri: log:incoming\n- route:\n    from:\n      uri: jms:queue:order\n      steps:\n        - to:\n            uri: bean:validateOrder\n        - to:\n            uri: bean:processOrder\n"
-    },
-    {
-      "source": "intercept.adoc",
-      "yaml": "- interceptFrom:\n    uri: \"jms*\"\n    steps:\n      - to:\n          uri: log:incoming\n- route:\n    from:\n      uri: jms:queue:order\n      steps:\n        - to:\n            uri: bean:validateOrder\n        - to:\n            uri: bean:processOrder\n- route:\n    from:\n      uri: file:inbox\n      steps:\n        - to:\n            uri: ftp:someserver\/backup\n"
-    },
-    {
-      "source": "intercept.adoc",
-      "yaml": "- interceptSendToEndpoint:\n    uri: \"kafka*\"\n    steps:\n      - to:\n          uri: bean:beforeKafka\n- route:\n    from:\n      uri: jms:queue:order\n      steps:\n        - to:\n            uri: bean:validateOrder\n        - to:\n            uri: bean:processOrder\n        - to:\n            uri: kafka:order\n"
-    },
-    {
-      "source": "intercept.adoc",
-      "yaml": "- interceptSendToEndpoint:\n    uri: \"kafka*\"\n    afterUri: \"bean:afterKafka\"\n    steps:\n      - to:\n          uri: bean:beforeKafka\n- route:\n    from:\n      uri: jms:queue:order\n      steps:\n        - to:\n            uri: bean:validateOrder\n        - to:\n            uri: bean:processOrder\n        - to:\n            uri: kafka:order\n"
-    },
-    {
-      "source": "intercept.adoc",
-      "yaml": "- interceptSendToEndpoint:\n    uri: \"kafka*\"\n    skipSendToOriginalEndpoint: true\n    steps:\n      - to:\n          uri: mock:kafka\n- route:\n    from:\n      uri: jms:queue:order\n      steps:\n        - to:\n            uri: bean:validateOrder\n        - to:\n            uri: bean:processOrder\n        - to:\n            uri: kafka:order\n"
-    },
-    {
-      "source": "intercept.adoc",
-      "yaml": "- interceptSendToEndpoint:\n    uri: \"kafka*\"\n    skipSendToOriginalEndpoint: true\n    onWhen:\n      expression:\n        simple:\n          expression: \"${header.biztype} == 'TEST'\"\n    steps:\n      - log:\n          message: \"TEST message detected - is NOT send to kafka\"\n- route:\n    from:\n      uri: jms:queue:order\n      steps:\n        - to:\n            uri: bean:validateOrder\n        - to:\n            uri: bean:processOrder\n        - to:\n            uri: kafka:order\n"
-    },
-    {
-      "source": "intercept.adoc",
-      "yaml": "- interceptSendToEndpoint:\n    uri: \"jms:queue:cheese\"\n    steps:\n      - to:\n          uri: log:smelly\n"
-    },
-    {
-      "source": "intercept.adoc",
-      "yaml": "- interceptFrom:\n    uri: \"file:*\"\n    steps:\n      - to:\n          uri: log:from-file\n"
-    },
-    {
-      "source": "intercept.adoc",
-      "yaml": "- interceptFrom:\n    uri: \"file:order\/inbox\/*\"\n    steps:\n      - to:\n          uri: log:new-file-orders\n"
-    },
-    {
-      "source": "intercept.adoc",
-      "yaml": "- interceptFrom:\n    uri: \"jms:queue:(gold|silver)\"\n    steps:\n      - to:\n          uri: seda:handleFast\n"
+      "yaml": "- interceptFrom:\n    onWhen:\n      expression:\n        simple:\n          expression: \"${body} == null\"\n    steps:\n      - log:\n          message: \"Empty message, ignored\"\n      - stop: {}\n- route:\n    from:\n      uri: direct:orders\n      steps:\n        - setHeader:\n            name: status\n            expression:\n              constant:\n                expression: checked\n        - to:\n            uri: kafka:orders\n"
     }
   ],
   "kamelet": [

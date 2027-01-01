@@ -1,480 +1,67 @@
 = Intercept
 
-The intercept feature in Camel supports intercepting
-xref:manual::exchange.adoc[Exchange]'s' while they are being routed.
+Run some steps for many routes, without changing these routes: write every incoming message to the log, count the steps, or
+send test messages to another place. An interceptor does this at the start of a route, before each step, or before each
+send.
 
-[summary="intercept for every step, interceptFrom for the from step, interceptSendToEndpoint before a send; only the latter is dynamic",summary-hash=1c8cc214]
-== Kinds of interceptors
+[summary="Table: interceptFrom when a route gets a message, intercept before each step, interceptSendToEndpoint before a message is sent to an endpoint",summary-hash=e41c8260]
+== [[_kinds_of_interceptors]]Which One to Use
 
-Camel supports three kinds of interceptors:
+[cols="2,2,3",options="header"]
+|===
+| Interceptor | Runs | Use it to
 
-* <<Intercept-Intercept, `intercept`>> that intercepts each processing step of the main route path as they happen during routing
-* <<Intercept-InterceptFrom, `interceptFrom`>> that intercepts only the incoming step (i.e., xref:from-eip.adoc[from])
-* <<Intercept-InterceptSendToEndpoint, `interceptSendToEndpoint`>> that intercepts only when an
-xref:manual::exchange.adoc[Exchange] is about to be sent to the given xref:messaging-concepts.adoc#_message_endpoint[endpoint].
+| <<Intercept-InterceptFrom,`interceptFrom`>>
+| Once, when a route gets a message
+| Log, check or reject what comes in
 
-The `interceptSendToEndpoint` is dynamic hence it will also trigger if a
-dynamic URI is constructed that Camel was not aware of at startup
-time.
+| <<Intercept-Intercept,`intercept`>>
+| Before each step of a route
+| Trace a message through the route
 
-The `interceptFrom` is not dynamic, and will only intercept
-all the known routes when Camel is starting.
-So if you construct a `Consumer` using the Camel Java API and consumes
-messages from this endpoint, then the `interceptFrom` is not triggered.
-The same applies to a `@Consume` method, which is not a route
-(see xref:manual::pojo-consuming.adoc[POJO Consuming]).
+| <<Intercept-InterceptSendToEndpoint,`interceptSendToEndpoint`>>
+| Before a message is sent to an endpoint
+| Change or skip what goes out, such as in a test
+|===
 
-[summary="Global interceptors apply per RouteBuilder, YAML file or camelContext only; none in XML DSL; route configuration without id to intercept every route",summary-hash=fd507f75]
-=== Interceptor scopes
+[summary="interceptFrom logs the body when a route gets a message, for all routes or only those with a URI such as jms*; Java, XML, YAML; not for @Consume; before the transaction",summary-hash=de3c551a]
+== [[Intercept-InterceptFrom]]When a Message Comes In
 
-All the interceptors can be configured on global, or with
-xref:manual::route-configuration.adoc[Route Configuration].
-
-A global interceptor is not global to the `CamelContext`. It applies to:
-
-* in Java, the routes of the same `RouteBuilder`
-* in YAML, the routes of the same file
-* in classic Spring XML, the routes inside the same `<camelContext>`
-
-The routes of other `RouteBuilder` classes or other files are not intercepted.
-The XML DSL (`<routes>` or `<camel>` files) has no global interceptors: use a route configuration instead.
-
-To intercept every route, use a route configuration without an id.
-It applies to all routes that do not select a route configuration of their own
-(see xref:manual::route-configuration.adoc#_default_route_configurations[Default route configurations]):
+`interceptFrom` runs once for each message that a route gets:
 
 [tabs]
 ====
-
-Java::
-+
-[source,java]
-----
-public class MyInterceptors extends RouteConfigurationBuilder {
-
-    @Override
-    public void configuration() throws Exception {
-        routeConfiguration()
-            .interceptFrom("rest*")
-            .to("log:incoming");
-    }
-}
-----
-
-XML::
-+
-[source,xml]
-----
-<routeConfiguration>
-    <interceptFrom uri="rest*">
-        <to uri="log:incoming"/>
-    </interceptFrom>
-</routeConfiguration>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- routeConfiguration:
-    interceptFrom:
-      - interceptFrom:
-          uri: "rest*"
-          steps:
-            - to:
-                uri: log:incoming
-----
-====
-
-[summary="onWhen predicate, stop, skip and afterUri with interceptSendToEndpoint, URI pattern matching, Exchange.INTERCEPTED_ENDPOINT property",summary-hash=172e8fdf]
-=== Common features of the interceptors
-
-All these interceptors support the following features:
-
-* xref:manual::predicate.adoc[Predicate] using `onWhen` to only trigger the interceptor in certain conditions
-* `stop` forces stopping continue routing the Exchange and mark it as completed successful (it's actually the xref:stop-eip.adoc[Stop] EIP).
-* `skip` when used with `interceptSendToEndpoint` will *skip* sending the message to the original intended endpoint.
-* `afterUri` when used with `interceptSendToEndpoint` allows to send
-the message to an xref:messaging-concepts.adoc#_message_endpoint[endpoint] afterward.
-When `onWhen` is used, the `afterUri` only runs if the predicate matched.
-* `interceptFrom` and `interceptSendToEndpoint` support endpoint
-URI pattern matching by exact uri, wildcard and regular expression. See further below for more details.
-* The intercepted endpoint uri is stored as exchange property with the key
-`Exchange.INTERCEPTED_ENDPOINT`.
-
-[summary="Exchange properties CamelInterceptedParentEndpointUri, CamelInterceptedRouteId and CamelInterceptedNodeId; read with exchangeProperty, not headers",summary-hash=61d8e6e6]
-=== Interceptors metadata
-
-When using Apache Camel interceptors, the framework automatically populates exchange properties with contextual information about where the interception occurred:
-
-* `Exchange.INTERCEPTED_ROUTE_ENDPOINT_URI` (`CamelInterceptedParentEndpointUri`): The route's endpoint URI that was intercepted.
-* `Exchange.INTERCEPTED_ROUTE_ID` (`CamelInterceptedRouteId`): The intercepted route's ID.
-* `Exchange.INTERCEPTED_NODE_ID` (`CamelInterceptedNodeId`): The intercepted route's node ID (not set by `interceptFrom`).
-
-These are exchange properties, not headers: read them with `exchangeProperty(...)` in Java, and with
-`${exchangeProperty.CamelInterceptedRouteId}` in xref:languages:simple-language.adoc[Simple].
-
-[[Intercept-Intercept]]
-[summary="Global intercept to log:hello runs before each step of the route, here twice; Java, XML and YAML",summary-hash=fffd2406]
-== Using `intercept`
-
-The `Intercept` is intercepting the xref:manual::exchange.adoc[Exchange]
-on each processing step of the main route path during routing.
-
-Given the following example:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-// global interceptor for all routes
-intercept().to("log:hello");
-
-from("jms:queue:order")
-  .to("bean:validateOrder")
-  .to("bean:processOrder");
-----
-
-XML::
-+
-[source,xml]
-----
-  <!-- global interceptor for all routes -->
-  <intercept>
-    <to uri="log:hello"/>
-  </intercept>
-
-  <route>
-    <from uri="jms:queue:order"/>
-    <to uri="bean:validateOrder"/>
-    <to uri="bean:processOrder"/>
-  </route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- intercept:
-    steps:
-      - to:
-          uri: log:hello
-- route:
-    from:
-      uri: jms:queue:order
-      steps:
-        - to:
-            uri: bean:validateOrder
-        - to:
-            uri: bean:processOrder
-----
-====
-
-What happens is that the `Exchange` is intercepted
-before each processing step, that means that it will be intercepted
-before
-
-* `.to("bean:validateOrder")`
-* `.to("bean:processOrder")`
-
-So in this example we intercept the `Exchange` twice.
-
-[summary="Main path steps including nested ones in choice or split; not onException, onCompletion, other interceptors, nor doTry, doCatch, doFinally themselves",summary-hash=5f0a64b2]
-=== Which steps are intercepted
-
-The `intercept` is for the main route path: the steps of the routes, including the steps nested inside other EIPs
-such as xref:choice-eip.adoc[Content-Based Router] or xref:split-eip.adoc[Split].
-
-These steps are not intercepted:
-
-* the steps of xref:manual::exception-clause.adoc[onException]
-* the steps of xref:manual::oncompletion.adoc[onCompletion], and the `onCompletion` itself
-* the steps of `interceptFrom` and `interceptSendToEndpoint`
-* the steps of an `intercept`, so when there are several `intercept`, each of them runs once before each step
-* the `doTry`, `doCatch` and `doFinally` themselves (the steps inside them are intercepted)
-
-[summary="Order before each step: route configuration intercepts in reverse declaration order, then global intercepts in declaration order",summary-hash=77915c90]
-=== Several intercepts
-
-When there are several `intercept`, they run before each step in this order:
-
-* first the `intercept` of the xref:manual::route-configuration.adoc[Route Configuration] of the route, in the reverse
-order they are declared in (the last one declared runs first);
-* then the global `intercept`, in the order they are declared in (in a `RouteBuilder`, or as top-level entries in XML
-and YAML).
-
-[summary="intercept with onWhen, only when the body contains Hello; Java, XML and YAML",summary-hash=d1045bf7]
-=== Controlling when to intercept using a predicate
-
-If you only want to intercept "sometimes", then you can use a xref:manual::predicate.adoc[predicate].
-
-For instance, in the sample below, we only intercept if the message body
-contains the string word Hello:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-intercept().onWhen(body().contains("Hello")).to("mock:intercepted");
-
-from("jms:queue:order")
-  .to("bean:validateOrder")
-  .to("bean:processOrder");
-----
-
-XML::
-+
-[source,xml]
-----
-<intercept>
-  <onWhen>
-      <simple>${body} contains 'Hello'</simple>
-  </onWhen>
-  <to uri="mock:intercepted"/>
-</intercept>
-
-<route>
-  <from uri="jms:queue:order"/>
-  <to uri="bean:validateOrder"/>
-  <to uri="bean:processOrder"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- intercept:
-    onWhen:
-      expression:
-        simple:
-          expression: "${body} contains 'Hello'"
-    steps:
-      - to:
-          uri: log:hello
-- route:
-    from:
-      uri: jms:queue:order
-      steps:
-        - to:
-            uri: bean:validateOrder
-        - to:
-            uri: bean:processOrder
-----
-====
-
-[summary="choice on CamelInterceptedRouteId inside intercept; onWhen on CamelInterceptedNodeId startsWith bean to intercept only some steps; Java, XML, YAML",summary-hash=a9d7419b]
-=== Controlling when to intercept using contextual information
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-intercept().choice()
-    .when(exchangeProperty(Exchange.INTERCEPTED_ROUTE_ID).isEqualTo("criticalRoute"))
-        .to("direct:specialHandling")
-    .otherwise()
-        .to("direct:standardHandling");
-----
-
-XML::
-+
-[source,xml]
-----
-<intercept>
-    <choice>
-      <when>
-        <simple>${exchangeProperty.CamelInterceptedRouteId} == 'criticalRoute'</simple>
-        <to uri="direct:specialHandling"/>
-      </when>
-      <otherwise>
-        <to uri="direct:standardHandling"/>
-      </otherwise>
-    </choice>
-</intercept>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- intercept:
-    steps:
-      - choice:
-          when:
-            - expression:
-                simple:
-                  expression: "${exchangeProperty.CamelInterceptedRouteId} == 'criticalRoute'"
-              steps:
-                - to:
-                    uri: direct:specialHandling
-          otherwise:
-            steps:
-              - to:
-                  uri: direct:standardHandling
-----
-====
-
-To intercept only some steps, use `onWhen` with the node id. A step has the id you give it with `id`, or else an id
-that Camel generates from the name of the EIP, such as `bean1` for a `bean` step (a `to("bean:...")` is a `to` step).
-The following only intercepts before the `bean` steps:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-intercept().onWhen(exchangeProperty(Exchange.INTERCEPTED_NODE_ID).startsWith("bean"))
-    .to("log:beforeBean");
-----
-
-XML::
-+
-[source,xml]
-----
-<intercept>
-  <onWhen>
-    <simple>${exchangeProperty.CamelInterceptedNodeId} startsWith 'bean'</simple>
-  </onWhen>
-  <to uri="log:beforeBean"/>
-</intercept>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- intercept:
-    onWhen:
-      expression:
-        simple:
-          expression: "${exchangeProperty.CamelInterceptedNodeId} startsWith 'bean'"
-    steps:
-      - to:
-          uri: log:beforeBean
-----
-====
-
-[summary="intercept with onWhen, log and stop to end routing when the body contains Hello; Java, XML and YAML",summary-hash=52692160]
-=== Stop routing after being intercepted
-
-It is also possible to stop routing after being intercepted.
-Now suppose that if the message body contains the word Hello we want to log and stop, then we can do:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-intercept().onWhen(body().contains("Hello"))
-  .to("log:test")
-  .stop(); // stop continue routing
-
-from("jms:queue:order")
-  .to("bean:validateOrder")
-  .to("bean:processOrder");
-----
-
-XML::
-+
-[source,xml]
-----
-  <intercept>
-      <onWhen>
-        <simple>${body} contains 'Hello'</simple>
-      </onWhen>
-      <to uri="log:test"/>
-      <stop/> <!-- stop continue routing -->
-  </intercept>
-
-  <route>
-    <from uri="jms:queue:order"/>
-    <to uri="bean:validateOrder"/>
-    <to uri="bean:processOrder"/>
-  </route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- intercept:
-    onWhen:
-      expression:
-        simple:
-          expression: "${body} contains 'Hello'"
-    steps:
-      - to:
-          uri: log:test
-      - stop: {}
-- route:
-    from:
-      uri: jms:queue:order
-      steps:
-        - to:
-            uri: bean:validateOrder
-        - to:
-            uri: bean:processOrder
-----
-
-====
-
-[[Intercept-InterceptFrom]]
-[summary="interceptFrom to log all incoming messages, or only jms* endpoints by wildcard; Java, XML, YAML; runs before the transaction in transacted routes",summary-hash=2e64dfb0]
-== Using `interceptFrom`
-
-The `interceptFrom` is for intercepting any incoming
-Exchange, in any route (it intercepts all the xref:from-eip.adoc[`from`] EIPs)
-
-This allows you to do some custom behavior for received Exchanges.
-You can provide a specific uri for a given Endpoint then it only
-applies for that particular route.
-
-So let's start with the logging example.
-We want to log all the incoming messages, so we use `interceptFrom` to route to the
-xref:ROOT:log-component.adoc[Log] component.
-
-[tabs]
-====
-
 Java::
 +
 [source,java]
 ----
 interceptFrom()
-  .to("log:incoming");
+    .log("Received: ${body}");
 
-from("jms:queue:order")
-  .to("bean:validateOrder")
-  .to("bean:processOrder");
+from("direct:orders")
+    .setHeader("status", constant("checked"))
+    .to("kafka:orders");
 ----
 
 XML::
 +
 [source,xml]
 ----
-  <interceptFrom>
-    <to uri="log:incoming"/>
-  </interceptFrom>
+<camel>
+  <routeConfiguration>
+    <interceptFrom>
+      <log message="Received: ${body}"/>
+    </interceptFrom>
+  </routeConfiguration>
 
   <route>
-    <from uri="jms:queue:order"/>
-    <to uri="bean:validateOrder"/>
-    <to uri="bean:processOrder"/>
+    <from uri="direct:orders"/>
+    <setHeader name="status">
+      <constant>checked</constant>
+    </setHeader>
+    <to uri="kafka:orders"/>
   </route>
+</camel>
 ----
 
 YAML::
@@ -483,154 +70,243 @@ YAML::
 ----
 - interceptFrom:
     steps:
-      - to:
-          uri: log:incoming
+      - log:
+          message: "Received: ${body}"
 - route:
     from:
-      uri: jms:queue:order
+      uri: direct:orders
       steps:
+        - setHeader:
+            name: status
+            expression:
+              constant:
+                expression: checked
         - to:
-            uri: bean:validateOrder
-        - to:
-            uri: bean:processOrder
+            uri: kafka:orders
 ----
 ====
 
-If you want to only apply a specific endpoint, such as all jms endpoints,
-you can do:
+To intercept only some routes, give a <<_intercepting_endpoints_using_pattern_matching,pattern>> for the URI in `from`:
+
+* `+interceptFrom("jms*")+` in Java
+* `+<interceptFrom uri="jms*">+` in XML
+* `+uri: "jms*"+` below `interceptFrom` in YAML
+
+It is for routes only. It does not run for a `@Consume` method or for a consumer that you create in Java (see
+xref:manual::pojo-consuming.adoc[POJO Consuming]).
+
+In a route with a transaction, it runs before the transaction starts. See
+xref:transactional-client.adoc#_transaction_boundaries[Transaction boundaries].
+
+[summary="intercept logs the node id before each step of a route, here twice; Java, XML and YAML with the log output",summary-hash=85af0834]
+== [[Intercept-Intercept]]Before Each Step
+
+`intercept` runs before each step of a route. The property `CamelInterceptedNodeId` has the id of the step:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-interceptFrom("jms*")
-  .to("log:incoming");
+intercept()
+    .log("Next step: ${exchangeProperty.CamelInterceptedNodeId}");
 
-from("jms:queue:order")
-  .to("bean:validateOrder")
-  .to("bean:processOrder");
-
-from("file:inbox")
-  .to("ftp:someserver/backup")
+from("direct:orders")
+    .setHeader("status", constant("checked"))
+    .to("kafka:orders");
 ----
 
 XML::
 +
 [source,xml]
 ----
-  <interceptFrom uri="jms*">
-    <to uri="log:incoming"/>
-  </interceptFrom>
+<camel>
+  <routeConfiguration>
+    <intercept>
+      <log message="Next step: ${exchangeProperty.CamelInterceptedNodeId}"/>
+    </intercept>
+  </routeConfiguration>
 
   <route>
-    <from uri="jms:queue:order"/>
-    <to uri="bean:validateOrder"/>
-    <to uri="bean:processOrder"/>
+    <from uri="direct:orders"/>
+    <setHeader name="status">
+      <constant>checked</constant>
+    </setHeader>
+    <to uri="kafka:orders"/>
   </route>
-  <route>
-    <from uri="file:inbox"/>
-    <to uri="ftp:someserver/backup"/>
-  </route>
+</camel>
 ----
 
 YAML::
 +
 [source,yaml]
 ----
-- interceptFrom:
-    uri: "jms*"
+- intercept:
     steps:
-      - to:
-          uri: log:incoming
+      - log:
+          message: "Next step: ${exchangeProperty.CamelInterceptedNodeId}"
 - route:
     from:
-      uri: jms:queue:order
+      uri: direct:orders
       steps:
+        - setHeader:
+            name: status
+            expression:
+              constant:
+                expression: checked
         - to:
-            uri: bean:validateOrder
-        - to:
-            uri: bean:processOrder
-- route:
-    from:
-      uri: file:inbox
-      steps:
-        - to:
-            uri: ftp:someserver/backup
+            uri: kafka:orders
 ----
 ====
 
-In this example then only messages from the JMS route are intercepted, because
-we specified a pattern in the `interceptFrom` as `jms*` (uses a wildcard).
+The route has two steps, so each message writes two lines:
 
-The pattern syntax is documented in more details later.
+[source,text]
+----
+Next step: setHeader1
+Next step: to1
+----
 
-In a transacted route, `interceptFrom` runs before the transaction starts, so outside of it.
-See xref:transactional-client.adoc#_transaction_boundaries[Transaction boundaries].
+[summary="Steps nested in choice or split are intercepted; not those of onException, onCompletion, other interceptors, nor doTry, doCatch, doFinally themselves",summary-hash=0fd24a63]
+=== [[_which_steps_are_intercepted]]Which Steps
 
-[[Intercept-InterceptSendToEndpoint]]
-[summary="interceptSendToEndpoint kafka* before sending; also intercepts onException sends, not its own; afterUri for the response, skipped when onWhen fails",summary-hash=5b64604a]
-== Using `interceptSendToEndpoint`
+[cols="1,1",options="header"]
+|===
+| Intercepted | Not intercepted
 
-You can also intercept when Apache Camel is sending a message to an xref:messaging-concepts.adoc#_message_endpoint[endpoint].
+| The steps of the route
+| The steps of xref:manual::exception-clause.adoc[onException]
 
-This can be used to do some custom processing before the
-message is sent to the intended destination.
+| The steps inside another EIP, such as xref:choice-eip.adoc[Choice] or xref:split-eip.adoc[Split]
+| xref:manual::oncompletion.adoc[onCompletion] and its steps
 
-The interceptor can also be configured to not send to the destination (`skip`)
-which means the message is detoured instead.
+| The steps inside `doTry`, `doCatch` and `doFinally`
+| `doTry`, `doCatch` and `doFinally` themselves
 
-Unlike `intercept`, the `interceptSendToEndpoint` also intercepts the sends from the steps of
-xref:manual::exception-clause.adoc[onException], such as an `onException` that sends to a dead letter queue.
+|
+| The steps of other interceptors
+|===
 
-The steps of an `interceptSendToEndpoint` do not intercept their own sends: with `interceptSendToEndpoint("*")`
-and a step that sends to `mock:intercepted`, the send to `mock:intercepted` goes to the endpoint without the
-interceptor. Another `interceptSendToEndpoint` that matches the endpoint still intercepts it.
+[summary="onWhen with startsWith on CamelInterceptedNodeId, to run only before some steps; node ids are set with id or generated, such as setHeader1",summary-hash=a2eae263]
+=== [[_controlling_when_to_intercept_using_contextual_information]]Only Some Steps
 
-A xref:manual::predicate.adoc[Predicate] can also be used
-to control when to intercept, which has been previously covered.
-
-The `afterUri` option, is used when you need to process
-the response message from the intended destination. This functionality
-was added later to the interceptor, in a way of sending to yet another xref:messaging-concepts.adoc#_message_endpoint[endpoint].
-When the interceptor has an `onWhen` predicate that did not match, the message is sent to the intended
-destination, but not to the `afterUri`.
-
-Let's start with a basic example, where we want to intercept when a
-message is being sent to xref:ROOT:kafka-component.adoc[kafka]:
+Use `onWhen` with the id of the step. A step has the id that you give it with `id`. Without one, Camel makes it from the
+name of the EIP, such as `setHeader1`. This runs only before the `to` steps:
 
 [tabs]
 ====
+Java::
++
+[source,java]
+----
+intercept()
+    .onWhen(simple("${exchangeProperty.CamelInterceptedNodeId} startsWith 'to'"))
+    .log("Before a to: ${body}");
 
+from("direct:orders")
+    .setHeader("status", constant("checked"))
+    .to("kafka:orders");
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+  <routeConfiguration>
+    <intercept>
+      <onWhen>
+        <simple>${exchangeProperty.CamelInterceptedNodeId} startsWith 'to'</simple>
+      </onWhen>
+      <log message="Before a to: ${body}"/>
+    </intercept>
+  </routeConfiguration>
+
+  <route>
+    <from uri="direct:orders"/>
+    <setHeader name="status">
+      <constant>checked</constant>
+    </setHeader>
+    <to uri="kafka:orders"/>
+  </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- intercept:
+    onWhen:
+      expression:
+        simple:
+          expression: "${exchangeProperty.CamelInterceptedNodeId} startsWith 'to'"
+    steps:
+      - log:
+          message: "Before a to: ${body}"
+- route:
+    from:
+      uri: direct:orders
+      steps:
+        - setHeader:
+            name: status
+            expression:
+              constant:
+                expression: checked
+        - to:
+            uri: kafka:orders
+----
+====
+
+[summary="Order before each step: route configuration intercepts, last declared first, then the intercepts of the builder or file in declaration order",summary-hash=fb9d6ed1]
+=== [[_several_intercepts]]The Order of Several Intercepts
+
+Before each step, they run in this order:
+
+. Those of the xref:manual::route-configuration.adoc[route configuration]. The last one that is declared runs first.
+. Those of the `RouteBuilder` or the YAML file, in the order in which they are declared.
+
+[summary="interceptSendToEndpoint kafka* runs steps before the message is sent, afterUri runs an endpoint after it; also for sends of onException; Java, XML, YAML",summary-hash=94fbebe4]
+== [[Intercept-InterceptSendToEndpoint]]Before a Message Is Sent
+
+`interceptSendToEndpoint` runs before a message is sent to an endpoint that matches the pattern. With `afterUri`, the message goes
+to one more endpoint when the send is done, such as a `direct` endpoint or a bean:
+
+[tabs]
+====
 Java::
 +
 [source,java]
 ----
 interceptSendToEndpoint("kafka*")
-  .to("bean:beforeKafka");
+    .log("Before Kafka: ${body}")
+    .afterUri("log:after-kafka");
 
-from("jms:queue:order")
-  .to("bean:validateOrder")
-  .to("bean:processOrder")
-  .to("kafka:order");
+from("direct:orders")
+    .setHeader("status", constant("checked"))
+    .to("kafka:orders");
 ----
 
 XML::
 +
 [source,xml]
 ----
-  <interceptSendToEndpoint uri="kafka*">
-    <to uri="bean:beforeKafka"/>
-  </interceptSendToEndpoint>
+<camel>
+  <routeConfiguration>
+    <interceptSendToEndpoint uri="kafka*" afterUri="log:after-kafka">
+      <log message="Before Kafka: ${body}"/>
+    </interceptSendToEndpoint>
+  </routeConfiguration>
 
   <route>
-    <from uri="jms:queue:order"/>
-    <to uri="bean:validateOrder"/>
-    <to uri="bean:processOrder"/>
-    <to uri="kafka:order"/>
+    <from uri="direct:orders"/>
+    <setHeader name="status">
+      <constant>checked</constant>
+    </setHeader>
+    <to uri="kafka:orders"/>
   </route>
+</camel>
 ----
 
 YAML::
@@ -639,183 +315,72 @@ YAML::
 ----
 - interceptSendToEndpoint:
     uri: "kafka*"
+    afterUri: log:after-kafka
     steps:
-      - to:
-          uri: bean:beforeKafka
+      - log:
+          message: "Before Kafka: ${body}"
 - route:
     from:
-      uri: jms:queue:order
+      uri: direct:orders
       steps:
+        - setHeader:
+            name: status
+            expression:
+              constant:
+                expression: checked
         - to:
-            uri: bean:validateOrder
-        - to:
-            uri: bean:processOrder
-        - to:
-            uri: kafka:order
+            uri: kafka:orders
 ----
 ====
 
-When you also want to process the message after it has been sent to the intended destination,
-then the example is slightly _odd_ because you have to use the `afterUri` as shown:
+* It also works for an endpoint that is known only at runtime, such as with xref:toD-eip.adoc[To D].
+* It also runs for a send in xref:manual::exception-clause.adoc[onException], such as to a dead letter queue.
+* It does not run for the sends of its own steps. Another `interceptSendToEndpoint` that matches does.
+* `CamelInterceptedNodeId` is the id of the interceptor here, and not that of the step.
+
+[summary="skipSendToOriginalEndpoint does not send the message to Kafka, here only for messages with the header biztype TEST, with onWhen; Java, XML and YAML",summary-hash=7589bbdd]
+=== [[_skip_sending_to_original_endpoint]][[_conditional_skipping_sending_to_endpoint]]Do Not Send It
+
+With `skipSendToOriginalEndpoint`, the message is not sent to the endpoint. Here, this is only for test messages. Without the
+`onWhen`, no message goes to Kafka:
 
 [tabs]
 ====
-
-Java::
-+
-[source,java]
-----
-interceptSendToEndpoint("kafka*")
-  .to("bean:beforeKafka")
-  .afterUri("bean:afterKafka");
-
-from("jms:queue:order")
-  .to("bean:validateOrder")
-  .to("bean:processOrder")
-  .to("kafka:order");
-----
-
-XML::
-+
-[source,xml]
-----
-  <interceptSendToEndpoint uri="kafka*" afterUri="bean:afterKafka">
-    <to uri="bean:beforeKafka"/>
-  </interceptSendToEndpoint>
-
-  <route>
-    <from uri="jms:queue:order"/>
-    <to uri="bean:validateOrder"/>
-    <to uri="bean:processOrder"/>
-    <to uri="kafka:order"/>
-  </route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- interceptSendToEndpoint:
-    uri: "kafka*"
-    afterUri: "bean:afterKafka"
-    steps:
-      - to:
-          uri: bean:beforeKafka
-- route:
-    from:
-      uri: jms:queue:order
-      steps:
-        - to:
-            uri: bean:validateOrder
-        - to:
-            uri: bean:processOrder
-        - to:
-            uri: kafka:order
-----
-====
-
-[summary="skipSendToOriginalEndpoint to detour kafka messages to mock:kafka instead; Java, XML and YAML",summary-hash=df1da4ff]
-=== Skip sending to original endpoint
-
-Sometimes you want to *intercept and skip* sending messages to a specific endpoint.
-
-For example, to avoid sending any message to kafka, but detour them to a
-xref:ROOT:mock-component.adoc[mock] endpoint, it can be done as follows:
-
-[tabs]
-====
-
 Java::
 +
 [source,java]
 ----
 interceptSendToEndpoint("kafka*").skipSendToOriginalEndpoint()
-  .to("mock:kafka");
+    .onWhen(simple("${header.biztype} == 'TEST'"))
+    .log("Not sent to Kafka: ${body}");
 
-from("jms:queue:order")
-  .to("bean:validateOrder")
-  .to("bean:processOrder")
-  .to("kafka:order");
+from("direct:orders")
+    .setHeader("status", constant("checked"))
+    .to("kafka:orders");
 ----
 
 XML::
 +
 [source,xml]
 ----
-  <interceptSendToEndpoint uri="kafka*" skipSendToOriginalEndpoint="true">
-    <to uri="mock:kafka"/>
-  </interceptSendToEndpoint>
+<camel>
+  <routeConfiguration>
+    <interceptSendToEndpoint uri="kafka*" skipSendToOriginalEndpoint="true">
+      <onWhen>
+        <simple>${header.biztype} == 'TEST'</simple>
+      </onWhen>
+      <log message="Not sent to Kafka: ${body}"/>
+    </interceptSendToEndpoint>
+  </routeConfiguration>
 
   <route>
-    <from uri="jms:queue:order"/>
-    <to uri="bean:validateOrder"/>
-    <to uri="bean:processOrder"/>
-    <to uri="kafka:order"/>
+    <from uri="direct:orders"/>
+    <setHeader name="status">
+      <constant>checked</constant>
+    </setHeader>
+    <to uri="kafka:orders"/>
   </route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- interceptSendToEndpoint:
-    uri: "kafka*"
-    skipSendToOriginalEndpoint: true
-    steps:
-      - to:
-          uri: mock:kafka
-- route:
-    from:
-      uri: jms:queue:order
-      steps:
-        - to:
-            uri: bean:validateOrder
-        - to:
-            uri: bean:processOrder
-        - to:
-            uri: kafka:order
-----
-====
-
-[summary="skipSendToOriginalEndpoint with onWhen on header biztype == TEST to log and not send test messages to kafka; Java, XML, YAML",summary-hash=48f0fdb9]
-=== Conditional skipping sending to endpoint
-
-You can combine both a xref:manual::predicate.adoc[predicate] and skip sending to the original endpoint.
-For example, suppose you have some "test" messages that sometimes occur, and that you
-want to avoid sending these messages to a downstream kafka system, then this can be done as shown:
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-interceptSendToEndpoint("kafka*").skipSendToOriginalEndpoint()
-  .onWhen(simple("${header.biztype} == 'TEST'"))
-  .log("TEST message detected - is NOT send to kafka");
-
-from("jms:queue:order")
-  .to("bean:validateOrder")
-  .to("bean:processOrder")
-  .to("kafka:order");
-----
-
-XML::
-+
-[source,xml]
-----
-  <interceptSendToEndpoint uri="kafka*" skipSendToOriginalEndpoint="true">
-    <onWhen><simple>${header.biztype} == 'TEST'</simple></onWhen>
-    <log message="TEST message detected - is NOT send to kafka"/>
-  </interceptSendToEndpoint>
-
-  <route>
-    <from uri="jms:queue:order"/>
-    <to uri="bean:validateOrder"/>
-    <to uri="bean:processOrder"/>
-    <to uri="kafka:order"/>
-  </route>
+</camel>
 ----
 
 YAML::
@@ -831,107 +396,70 @@ YAML::
           expression: "${header.biztype} == 'TEST'"
     steps:
       - log:
-          message: "TEST message detected - is NOT send to kafka"
+          message: "Not sent to Kafka: ${body}"
 - route:
     from:
-      uri: jms:queue:order
+      uri: direct:orders
       steps:
+        - setHeader:
+            name: status
+            expression:
+              constant:
+                expression: checked
         - to:
-            uri: bean:validateOrder
-        - to:
-            uri: bean:processOrder
-        - to:
-            uri: kafka:order
+            uri: kafka:orders
 ----
 ====
 
-[summary="Each route uses its own interceptSendToEndpoint; first registered used for ProducerTemplate sends; route interceptors run before mockEndpoints ones",summary-hash=e7baa572]
-=== Several routes and interceptors on the same endpoint
+When the `onWhen` does not match, the message goes to Kafka, and not to the `afterUri`, if there is one.
 
-An `interceptSendToEndpoint` in a `RouteBuilder` (or a route configuration) applies to each of its routes, and each route
-uses its own interceptor when it sends to the endpoint. The interceptor of a route is active while the route is running,
-so stopping or removing a route does not affect the other routes. When the endpoint is sent to from somewhere that has no
-interceptor of its own (such as another route or a `ProducerTemplate`), the interceptor of the first route that
-registered one is used.
+TIP: In a unit test, xref:manual::advice-with.adoc[Advice With] can replace an endpoint with a mock in one line.
 
-When several interceptors apply to the same endpoint, they run in a fixed order: first the interceptors of the route
-that is sending, and then the interceptor of the endpoint itself, such as when mocking endpoints with
-`mockEndpoints`.
+[summary="onWhen with stop ends the exchange for messages that match; works in interceptFrom and intercept; Java, XML and YAML",summary-hash=fd504f1d]
+== [[_common_features_of_the_interceptors]][[_controlling_when_to_intercept_using_a_predicate]][[_stop_routing_after_being_intercepted]]Only Some Messages, and Stop
 
-[summary="interceptFrom and interceptSendToEndpoint match endpoints by exact URI, then wildcard, then regular expression",summary-hash=c0c29f29]
-== Intercepting endpoints using pattern matching
-
-The `interceptFrom` and `interceptSendToEndpoint` support endpoint pattern
-matching by the following rules in the given order:
-
-* match by exact URI name
-* match by wildcard
-* match by regular expression
-
-[summary="interceptSendToEndpoint jms:queue:cheese matches only that exact URI; Java, XML and YAML",summary-hash=3ebab2f7]
-=== Intercepting when matching by exact URI
-
-This matches only a specific endpoint with exactly the same URI.
-
-For example, to intercept messages being sent to a specific JMS queue, you can do:
+All three can have a xref:manual::predicate.adoc[predicate] in `onWhen`, and then run only for the messages that match.
+xref:stop-eip.adoc[Stop] ends the message without an error, and no other step of the route runs:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
 ----
-interceptSendToEndpoint("jms:queue:cheese")
-  .to("log:smelly");
+interceptFrom()
+    .onWhen(simple("${body} == null"))
+    .log("Empty message, ignored")
+    .stop();
+
+from("direct:orders")
+    .setHeader("status", constant("checked"))
+    .to("kafka:orders");
 ----
 
 XML::
 +
 [source,xml]
 ----
-  <interceptSendToEndpoint uri="jms:queue:cheese">
-    <to uri="log:smelly"/>
-  </interceptSendToEndpoint>
-----
+<camel>
+  <routeConfiguration>
+    <interceptFrom>
+      <onWhen>
+        <simple>${body} == null</simple>
+      </onWhen>
+      <log message="Empty message, ignored"/>
+      <stop/>
+    </interceptFrom>
+  </routeConfiguration>
 
-YAML::
-+
-[source,yaml]
-----
-- interceptSendToEndpoint:
-    uri: "jms:queue:cheese"
-    steps:
-      - to:
-          uri: log:smelly
-----
-====
-
-[summary="Pattern ending with * matches URIs starting with it: file:* for all file endpoints, file:order/inbox/* for a folder; Java, XML, YAML",summary-hash=de60527f]
-=== Intercepting when matching endpoints by wildcard
-
-Match by wildcard allows you to match a range of endpoints or all of a
-given type.
-For instance use `file:*` will match all xref:ROOT:file-component.adoc[file-based] endpoints.
-
-[tabs]
-====
-
-Java::
-+
-[source,java]
-----
-interceptFrom("file:*")
-  .to("log:from-file");
-----
-
-XML::
-+
-[source,xml]
-----
-  <interceptFrom uri="file:*">
-    <to uri="log:from-file"/>
-  </interceptFrom>
+  <route>
+    <from uri="direct:orders"/>
+    <setHeader name="status">
+      <constant>checked</constant>
+    </setHeader>
+    <to uri="kafka:orders"/>
+  </route>
+</camel>
 ----
 
 YAML::
@@ -939,86 +467,128 @@ YAML::
 [source,yaml]
 ----
 - interceptFrom:
-    uri: "file:*"
+    onWhen:
+      expression:
+        simple:
+          expression: "${body} == null"
     steps:
-      - to:
-          uri: log:from-file
+      - log:
+          message: "Empty message, ignored"
+      - stop: {}
+- route:
+    from:
+      uri: direct:orders
+      steps:
+        - setHeader:
+            name: status
+            expression:
+              constant:
+                expression: checked
+        - to:
+            uri: kafka:orders
 ----
 ====
 
-Match by wildcard works so that the pattern ends with a `\*` and that
-the uri matches if it starts with the same pattern.
+[summary="Exact URI, wildcard with a star at the end, or regular expression in interceptFrom and interceptSendToEndpoint; table with examples",summary-hash=e2f01c46]
+== [[_intercepting_endpoints_using_pattern_matching]][[_intercepting_when_matching_by_exact_uri]][[_intercepting_when_matching_endpoints_by_wildcard]][[_intercepting_when_matching_endpoints_by_regular_expression]]Patterns for the URI
 
-For example, you can be more specific, to only match for files
-from specific folders like:
+`interceptFrom` and `interceptSendToEndpoint` take a pattern. Camel tries these in order:
 
-[tabs]
-====
+[cols="1,2,3",options="header"]
+|===
+| Pattern | Example | Matches
 
-Java::
-+
+| The URI
+| `jms:queue:orders`
+| This endpoint. The options must be the same too, in any order.
+
+| A `+*+` at the end
+| `+file:*+` +
+`+file:order/inbox/*+`
+| All URIs that start with the text before the `+*+`
+
+| A regular expression
+| `+jms:queue:(gold\|silver)+`
+| All URIs that match as a whole
+|===
+
+NOTE: The options are part of the URI. So `jms:queue:orders` does not match `jms:queue:orders?concurrentConsumers=5`. Use
+`+jms:queue:orders*+` instead.
+
+[summary="Table of scopes for RouteBuilder, YAML file, camelContext and route configuration; XML files need a routeConfiguration; interceptSendToEndpoint reaches other routes too",summary-hash=4193cd0a]
+== [[_interceptor_scopes]]Which Routes Are Intercepted
+
+[cols="2,3",options="header"]
+|===
+| Declared in | Applies to
+
+| A Java `RouteBuilder`
+| The routes of this class
+
+| A YAML file
+| The routes of this file
+
+| A `routeConfiguration` without an id
+| All routes of the application that do not choose a route configuration themselves
+
+| A `routeConfiguration` with an id
+| The routes that choose it
+
+| `<camelContext>` in classic Spring XML
+| The routes of this `<camelContext>`
+|===
+
+An XML file with `<camel>` or `<routes>` can have interceptors only in a `<routeConfiguration>`, as in the examples on this page.
+See xref:manual::route-configuration.adoc[Route Configuration].
+
+To intercept all routes in Java, use a `RouteConfigurationBuilder`:
+
+._Java-only: an interceptor for all routes_
 [source,java]
 ----
-interceptFrom("file:order/inbox/*")
-  .to("log:new-file-orders");
+public class MyInterceptors extends RouteConfigurationBuilder {
+
+    @Override
+    public void configuration() {
+        routeConfiguration()
+            .interceptFrom()
+                .log("Received: ${body}");
+    }
+}
 ----
 
-XML::
-+
-[source,xml]
-----
-  <interceptFrom uri="file:order/inbox/*">
-    <to uri="log:new-file-orders"/>
-  </interceptFrom>
-----
+[summary="interceptSendToEndpoint also runs for routes of other files and ProducerTemplate sends to the same endpoint when they have none of their own; order with mockEndpoints",summary-hash=8f09a347]
+=== [[_several_routes_and_interceptors_on_the_same_endpoint]]interceptSendToEndpoint Reaches Further
 
-YAML::
-+
-[source,yaml]
-----
-- interceptFrom:
-    uri: "file:order/inbox/*"
-    steps:
-      - to:
-          uri: log:new-file-orders
-----
-====
+WARNING: An `interceptSendToEndpoint` also runs for all others that send to a matching endpoint: routes of other classes and
+files, and a `ProducerTemplate`. Only a route that has its own one for this endpoint uses that instead.
 
-[summary="Regex pattern such as jms:queue:(gold|silver) in interceptFrom; Java, XML and YAML",summary-hash=fe299462]
-=== Intercepting when matching endpoints by regular expression
+So give a pattern that matches only what you mean, and check the route with `onWhen` if you need to:
+`+${routeId} == 'orders'+`.
 
-Match by regular expression is just like match by wildcard but using
-regex instead. So if we want to intercept incoming messages from gold
-and silver JMS queues, we can do:
+* It is active as long as the route that declares it runs. When several routes declare one, the first is used for the others.
+* When the endpoint has an interceptor of its own, such as with `mockEndpoints` in a test, that one runs last.
 
-[tabs]
-====
+[summary="Table of the exchange properties CamelInterceptedRouteId, CamelInterceptedNodeId, CamelInterceptedParentEndpointUri and CamelInterceptedEndpoint",summary-hash=01641b65]
+== [[_interceptors_metadata]]Exchange Properties
 
-Java::
-+
-[source,java]
-----
-interceptFrom("jms:queue:(gold|silver)")
-  .to("seda:handleFast");
-----
+[cols="2,3",options="header"]
+|===
+| Property | Value
 
-XML::
-+
-[source,xml]
-----
-  <interceptFrom uri="jms:queue:(gold|silver)">
-    <to uri="seda:handleFast"/>
-  </interceptFrom>
-----
+| `CamelInterceptedRouteId`
+| The id of the route
 
-YAML::
-+
-[source,yaml]
-----
-- interceptFrom:
-    uri: "jms:queue:(gold|silver)"
-    steps:
-      - to:
-          uri: seda:handleFast
-----
-====
+| `CamelInterceptedNodeId`
+| With `intercept`, the id of the next step. Not set by `interceptFrom`.
+
+| `CamelInterceptedParentEndpointUri`
+| The URI in the `from` of the route
+
+| `CamelInterceptedEndpoint`
+| With `interceptSendToEndpoint`, the URI that the message is sent to. With `interceptFrom`, the URI where the message came into
+Camel: when a `timer` route calls a `direct` route, it is the `timer` in both. Not set by `intercept`.
+|===
+
+Read them with xref:languages:simple-language.adoc[Simple], such as `+${exchangeProperty.CamelInterceptedRouteId}+`. In Java, the
+names are constants of `Exchange`, such as `Exchange.INTERCEPTED_ROUTE_ID`.
