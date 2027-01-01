@@ -151,15 +151,14 @@ class CatalogDocComponentAnswerTest {
 
         // a section without a summary has the first sentence of its text instead
         JsonObject usage = sections(catalogDoc(Map.of("name", "kafka", "includeOptions", "false"))).stream()
-                .filter(s -> "Consumer groups".equals(s.getString("title"))).findFirst().orElseThrow();
+                .filter(s -> "Groups, Partitions and Threads".equals(s.getString("title"))).findFirst().orElseThrow();
         assertThat(usage.getString("summary")).isNotBlank().doesNotContain("[", "----");
     }
 
     @Test
     void aLongPageListsTheFirstSectionsInFullAndTheOthersByTitle() throws Exception {
-        // kafka has more sections than are listed in full (19 after its split into sub-pages): the first in full, the
-        // others by title
-        JsonObject answer = catalogDoc(Map.of("name", "kafka", "includeOptions", "false"));
+        // mina-sftp has more sections than are listed in full: the first in full, the others by title
+        JsonObject answer = catalogDoc(Map.of("name", "mina-sftp", "includeOptions", "false"));
         assertThat(sections(answer)).hasSize(DocSectionList.MAX_DETAILED);
         assertThat(strings(answer, "moreSections")).isNotEmpty().doesNotHaveDuplicates()
                 .doesNotContainAnyElementsOf(sectionTitles(answer).subList(0, DocSectionList.MAX_DETAILED));
@@ -173,7 +172,7 @@ class CatalogDocComponentAnswerTest {
         assertThat(json.length()).isLessThanOrEqualTo(CatalogDocs.MAX_ANSWER_LENGTH);
         JsonObject withOptions = (JsonObject) Jsoner.deserialize(json);
         // as many options in full as before the sections said what they hold (17), less one for the docPages that
-        // name the four sub-pages of kafka (CAMEL-28900)
+        // name the sub-pages of kafka (CAMEL-28900)
         assertThat(withOptions.getInteger("listedOptions")).isGreaterThanOrEqualTo(16);
         if (sections(withOptions).stream().anyMatch(s -> s.getString("summary") == null)) {
             assertThat(withOptions.getString("sectionsHint")).contains("includeOptions=false");
@@ -213,7 +212,7 @@ class CatalogDocComponentAnswerTest {
                 .map(o -> ((JsonObject) o).getString("page")).toList();
         assertThat(pages).contains("security", "schema-registry", "transactions", "commits");
         // without a filter, the sections of the main page only
-        assertThat(sectionTitles(answer)).contains("Consumer groups")
+        assertThat(sectionTitles(answer)).contains("Groups, Partitions and Threads")
                 .doesNotContain("Manual commits with the Kafka consumer");
 
         // a section of a sub-page is found by its title, and says which sub-page it is on
@@ -222,7 +221,7 @@ class CatalogDocComponentAnswerTest {
         assertThat(section.getString("page")).isEqualTo("commits");
         assertThat(section.getString("doc")).contains("allowManualCommit");
         // a section of the main page has no page
-        assertThat(catalogDoc(Map.of("name", "kafka", "docPage", "Consumer groups")).get("page")).isNull();
+        assertThat(catalogDoc(Map.of("name", "kafka", "docPage", "Groups, Partitions and Threads")).get("page")).isNull();
 
         // a filter lists the sections of the sub-pages that match it
         assertThat(sectionTitles(catalogDoc(Map.of("name", "kafka", "optionsFilter", "kerberos"))))
@@ -233,7 +232,8 @@ class CatalogDocComponentAnswerTest {
         assertThat(security.getString("doc")).startsWith("= Kafka - Security").contains("saslAuthType");
         // and a section that is on no page is an error that lists the sections of the sub-pages too
         JsonObject unknown = catalogDoc(Map.of("name", "kafka", "docPage", "no such section"));
-        assertThat(strings(unknown, "sections")).contains("Consumer groups", "Kafka Transaction", "Schema registry");
+        assertThat(strings(unknown, "sections")).contains("Groups, Partitions and Threads", "Kafka Transaction",
+                "Schema registry");
     }
 
     @Test
