@@ -197,7 +197,7 @@ YAML::
 ----
 ====
 
-[summary="All headers and variables are stylesheet parameters: declare them with xsl:param; document() and untrusted headers",summary-hash=a978b2ce]
+[summary="All headers and variables are stylesheet parameters: declare them with xsl:param; document() and untrusted headers",summary-hash=776891c7]
 == Getting Usable Parameters into the XSLT
 
 By default, all headers and variables are added as parameters which are then available in
@@ -338,11 +338,13 @@ external protocol. To permit a specific external protocol, prefer a
 `transformerFactoryConfigurationStrategy` over supplying a `TransformerFactory`. Camel applies the
 strategy after its default security configuration, so the strategy can narrowly override
 `ACCESS_EXTERNAL_STYLESHEET` while retaining Camel's other factory settings. A factory supplied through
-the `transformerFactory` option bypasses Camel's factory configuration, so configure its security
-settings yourself.
+the `transformerFactory` option, or created from `transformerFactoryClass`, does not get Camel's security
+configuration, so configure its security settings yourself, for example in the strategy, which runs on it
+as well.
 
 For example, this strategy permits `file:` resources while leaving `ACCESS_EXTERNAL_DTD` denied and
-all other external stylesheet protocols denied:
+all other external stylesheet protocols denied. To permit several protocols, use a comma-separated list
+such as `http,https`; the value `all` removes the protocol restriction:
 
 [source,java]
 ----

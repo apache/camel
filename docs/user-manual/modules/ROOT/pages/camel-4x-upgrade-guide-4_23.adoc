@@ -5842,13 +5842,17 @@ which is outside the JAXP external-access model.
 Saxon reports it through `getAttribute`, and `XsltSaxonBuilder` extends `XsltBuilder`.
 
 If a route legitimately needs `document()` to read an external resource, prefer configuring the
-`transformerFactoryConfigurationStrategy` option on the endpoint to allow only the required protocols
-(for example, set `ACCESS_EXTERNAL_STYLESHEET` to `file`), rather than supplying a custom
-`TransformerFactory`, which bypasses Camel's default factory security configuration. See the
-xref:components::xslt-component.adoc[XSLT component] and
-xref:components::xslt-saxon-component.adoc[XSLT Saxon component] documentation for Java and DSL examples.
-Camel's internal `classpath:`, `ref:` and `bean:` schemes are outside the JAXP external-access model
-and remain resolvable. Stylesheet `xsl:include` / `xsl:import` references are resolved at compile
+`transformerFactoryConfigurationStrategy` option on the endpoint to allow only the required protocols,
+rather than supplying a custom `TransformerFactory`, which bypasses Camel's default factory security
+configuration. To permit one protocol, set `ACCESS_EXTERNAL_STYLESHEET` to `file`; to permit several,
+use a comma-separated list such as `http,https`, or set it to `all` to remove the protocol restriction.
+For `camel-xslt`, the strategy is applied when configured on its own from Camel 4.24 (CAMEL-26976);
+on Camel 4.23, it is invoked only when a factory is otherwise available, for example when
+`transformerFactory`, `transformerFactoryClass` or `xpathTotalOpLimit` is configured. See the
+xref:next@components::xslt-component.adoc[XSLT component] and
+xref:next@components::xslt-saxon-component.adoc[XSLT Saxon component] documentation for Java and DSL
+examples. Camel's internal `classpath:`, `ref:` and `bean:` schemes are outside the JAXP external-access
+model and remain resolvable. Stylesheet `xsl:include` / `xsl:import` references are resolved at compile
 time (they are part of the route definition, authored by the route author) and are unaffected by this
 change.
 

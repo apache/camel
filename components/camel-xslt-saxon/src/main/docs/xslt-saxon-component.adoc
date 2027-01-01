@@ -129,7 +129,7 @@ YAML::
 ----
 ====
 
-[summary="Headers and variables become XSLT parameters, declared with xsl:param; external URIs in document() and unparsed-text() denied by default",summary-hash=6287ce76]
+[summary="Headers and variables become XSLT parameters, declared with xsl:param; external URIs in document() and unparsed-text() denied by default",summary-hash=36a1876d]
 === Getting Usable Parameters into the XSLT
 
 By default, all headers and variables are added as parameters which are then available in
@@ -270,9 +270,10 @@ external-access settings. The strategy is not applied to a factory supplied thro
 either; set `ACCESS_EXTERNAL_STYLESHEET` on that factory yourself.
 
 For example, this strategy permits `file:` resources while leaving `ACCESS_EXTERNAL_DTD` denied and
-all other external stylesheet protocols denied. Saxon stores the allowed protocols on its
-`Configuration` (`Feature.ALLOWED_PROTOCOLS`), so endpoints that share the same `saxonConfiguration`
-must use the same strategy and allowed-protocol setting.
+all other external stylesheet protocols denied. To permit several protocols, use a comma-separated list
+such as `http,https`; the value `all` removes the protocol restriction. Saxon stores the allowed
+protocols on its `Configuration` (`Feature.ALLOWED_PROTOCOLS`), so endpoints that share the same
+`saxonConfiguration` must use the same strategy and allowed-protocol setting.
 
 [source,java]
 ----
