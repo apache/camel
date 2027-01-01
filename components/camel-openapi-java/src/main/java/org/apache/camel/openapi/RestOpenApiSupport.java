@@ -57,7 +57,8 @@ import static org.apache.camel.openapi.RestDefinitionsResolver.JMX_REST_DEFINITI
 
 /**
  * A support class for that allows SPI to plugin and offer OpenApi API service listings as part of the Camel component.
- * This allows rest-dsl components such as servlet/jetty/netty-http to offer OpenApi API listings with minimal effort.
+ * This allows rest-dsl components such as platform-http/servlet/jetty to offer OpenApi API listings with minimal
+ * effort.
  */
 public class RestOpenApiSupport {
 
