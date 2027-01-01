@@ -276,6 +276,15 @@ configuration ran more than once per step or call. They are now in the advised r
 route without `adviceWith`. A test that expects the higher counts on the mock endpoints of such an intercept must be
 updated.
 
+=== camel-core - adviceWith weaveById matches ids that use property placeholders or route template parameters
+
+[.upgrade-impact-behavior]#Behavior change#
+
+`AdviceWith` `weaveById` now also resolves property placeholders and route template parameters in node ids before
+matching. On a `CamelContext` that has not been started yet, a wildcard pattern (such as `step-*`) or `selectLast()`
+can now match additional steps whose ids use `{{...}}` placeholders, matching the behavior when the context is already
+started. Update any test whose `replace()`, `remove()`, or `selectLast()` matches more steps than before.
+
 === camel-core - Aggregate EIP: completeAllOnStop completes the groups that form while the route or CamelContext stops
 
 [.upgrade-impact-behavior]#Behavior change#

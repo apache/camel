@@ -18,9 +18,11 @@ package org.apache.camel.builder;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
 import org.apache.camel.LineNumberAware;
 import org.apache.camel.NamedNode;
@@ -40,7 +42,9 @@ import org.apache.camel.model.ProcessorDefinitionHelper;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.ToDynamicDefinition;
 import org.apache.camel.model.TransactedDefinition;
+import org.apache.camel.spi.PropertiesComponent;
 import org.apache.camel.support.PatternHelper;
+import org.apache.camel.util.OrderedLocationProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -70,9 +74,11 @@ public final class AdviceWithTasks {
      */
     private static final class MatchById implements MatchBy {
 
+        private final RouteDefinition route;
         private final String id;
 
-        private MatchById(String id) {
+        private MatchById(RouteDefinition route, String id) {
+            this.route = route;
             this.id = id;
         }
 
@@ -87,7 +93,41 @@ public final class AdviceWithTasks {
                 // make sure the processor which id isn't be set is matched.
                 return true;
             }
-            return PatternHelper.matchPattern(processor.getId(), id);
+            String nodeId = processor.getId();
+            if (PatternHelper.matchPattern(nodeId, id)) {
+                return true;
+            }
+            if (nodeId != null && nodeId.contains("{{") && route != null && route.getCamelContext() != null) {
+                String resolved = resolveId(nodeId);
+                if (resolved != null && PatternHelper.matchPattern(resolved, id)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private String resolveId(String nodeId) {
+            CamelContext context = route.getCamelContext();
+            if (route.getTemplateParameters() != null && !route.getTemplateParameters().isEmpty()) {
+                OrderedLocationProperties props = new OrderedLocationProperties();
+                props.putAll("TemplateProperties", new HashMap<>(route.getTemplateParameters()));
+                PropertiesComponent pc = context.getPropertiesComponent();
+                pc.setLocalProperties(props);
+                try {
+                    return context.getCamelContextExtension().resolvePropertyPlaceholders(nodeId, true);
+                } catch (Exception e) {
+                    LOG.debug("Cannot resolve property placeholders in node id: {}", nodeId, e);
+                    return null;
+                } finally {
+                    pc.setLocalProperties(null);
+                }
+            }
+            try {
+                return context.getCamelContextExtension().resolvePropertyPlaceholders(nodeId, true);
+            } catch (Exception e) {
+                LOG.debug("Cannot resolve property placeholders in node id: {}", nodeId, e);
+                return null;
+            }
         }
     }
 
@@ -195,7 +235,7 @@ public final class AdviceWithTasks {
             final RouteDefinition route, final String id, final ProcessorDefinition<?> replace, boolean selectFirst,
             boolean selectLast,
             int selectFrom, int selectTo, int maxDeep) {
-        MatchBy matchBy = new MatchById(id);
+        MatchBy matchBy = new MatchById(route, id);
         return doReplace(route, matchBy, replace, selectFirst, selectLast, selectFrom, selectTo, maxDeep);
     }
 
@@ -264,7 +304,7 @@ public final class AdviceWithTasks {
     public static AdviceWithTask removeById(
             final RouteDefinition route, final String id, boolean selectFirst, boolean selectLast, int selectFrom, int selectTo,
             int maxDeep) {
-        MatchBy matchBy = new MatchById(id);
+        MatchBy matchBy = new MatchById(route, id);
         return doRemove(route, matchBy, selectFirst, selectLast, selectFrom, selectTo, maxDeep);
     }
 
@@ -327,7 +367,7 @@ public final class AdviceWithTasks {
             final RouteDefinition route, final String id, final ProcessorDefinition<?> before, boolean selectFirst,
             boolean selectLast,
             int selectFrom, int selectTo, int maxDeep) {
-        MatchBy matchBy = new MatchById(id);
+        MatchBy matchBy = new MatchById(route, id);
         return doBefore(route, matchBy, before, selectFirst, selectLast, selectFrom, selectTo, maxDeep);
     }
 
@@ -397,7 +437,7 @@ public final class AdviceWithTasks {
             final RouteDefinition route, final String id, final ProcessorDefinition<?> after, boolean selectFirst,
             boolean selectLast,
             int selectFrom, int selectTo, int maxDeep) {
-        MatchBy matchBy = new MatchById(id);
+        MatchBy matchBy = new MatchById(route, id);
         return doAfter(route, matchBy, after, selectFirst, selectLast, selectFrom, selectTo, maxDeep);
     }
 
