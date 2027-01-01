@@ -206,8 +206,13 @@ public class RuntimeTools {
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
           description = "List all endpoints registered in the Camel context with their URIs and usage statistics.")
     public JsonObject camel_runtime_endpoints(
-            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid) {
-        return delegateToRegistry("get_endpoints", nameOrPid, Map.of());
+            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
+            @ToolArg(description = "Only the endpoints with this text anywhere in uri or routeId"
+                                   + " (any case); with a * it must match from the start, such as kafka*",
+                     required = false) String filter,
+            @ToolArg(description = "Maximum number of endpoints to return, the first ones (default, or 0 or less: all)",
+                     required = false) Integer limit) {
+        return delegateToRegistry("get_endpoints", nameOrPid, given("filter", filter, "limit", limit));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
@@ -246,16 +251,26 @@ public class RuntimeTools {
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
           description = "Show configuration properties of the running Camel application.")
     public JsonObject camel_runtime_properties(
-            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid) {
-        return delegateToRegistry("get_properties", nameOrPid, Map.of());
+            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
+            @ToolArg(description = "Only the properties with this text anywhere in key or value"
+                                   + " (any case); with a * it must match from the start, such as camel.component.*",
+                     required = false) String filter,
+            @ToolArg(description = "Maximum number of properties to return, the first ones (default, or 0 or less: all)",
+                     required = false) Integer limit) {
+        return delegateToRegistry("get_properties", nameOrPid, given("filter", filter, "limit", limit));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
           description = "Show services registered in the Camel service registry.")
     public JsonObject camel_runtime_services(
-            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid) {
-        return delegateToRegistry("get_services", nameOrPid, Map.of());
+            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
+            @ToolArg(description = "Only the services with this text anywhere in component or endpointUri or serviceUrl or routeId"
+                                   + " (any case); with a * it must match from the start, such as kafka*",
+                     required = false) String filter,
+            @ToolArg(description = "Maximum number of services to return, the first ones (default, or 0 or less: all)",
+                     required = false) Integer limit) {
+        return delegateToRegistry("get_services", nameOrPid, given("filter", filter, "limit", limit));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
@@ -710,11 +725,16 @@ public class RuntimeTools {
                   camel_runtime_trace_dump returns the traced messages too, and is offered to read-only clients.""")
     public JsonObject camel_runtime_trace(
             @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
-            @ToolArg(description = "Action: enable, disable, or dump") String action) {
+            @ToolArg(description = "Action: enable, disable, or dump") String action,
+            @ToolArg(description = "For dump: maximum number of traced steps to return, the latest ones (default, or 0 or less: all that are kept)",
+                     required = false) Integer limit,
+            @ToolArg(description = "For dump: maximum number of characters of each message body, to shorten what was traced (default, or 0 or less: as traced)",
+                     required = false) Integer bodyMaxChars) {
         if (action == null || action.isBlank()) {
             throw new ToolCallException("action is required (enable, disable, dump)", null);
         }
-        return delegateToRegistry("trace_control", nameOrPid, Map.of("action", action));
+        return delegateToRegistry("trace_control", nameOrPid,
+                given("action", action, "limit", limit, "bodyMaxChars", bodyMaxChars));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
@@ -723,8 +743,13 @@ public class RuntimeTools {
                   Dump the messages traced in the running Camel application (tracing must be enabled, \
                   see camel_runtime_trace). Same answer as camel_runtime_trace with action dump.""")
     public JsonObject camel_runtime_trace_dump(
-            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid) {
-        return delegateToRegistry("trace_control", nameOrPid, Map.of("action", "dump"));
+            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
+            @ToolArg(description = "Maximum number of traced steps to return, the latest ones (default, or 0 or less: all that are kept)",
+                     required = false) Integer limit,
+            @ToolArg(description = "Maximum number of characters of each message body, to shorten what was traced (default, or 0 or less: as traced)",
+                     required = false) Integer bodyMaxChars) {
+        return delegateToRegistry("trace_control", nameOrPid,
+                given("action", "dump", "limit", limit, "bodyMaxChars", bodyMaxChars));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
@@ -859,8 +884,15 @@ public class RuntimeTools {
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
           description = "Get a JVM thread dump showing thread names, states, and stack traces.")
     public JsonObject camel_runtime_thread_dump(
-            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid) {
-        return delegateToRegistry("get_thread_dump", nameOrPid, Map.of());
+            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
+            @ToolArg(description = "Only the threads with this text anywhere in the name (any case);"
+                                   + " with a * it must match from the start, such as Camel*",
+                     required = false) String filter,
+            @ToolArg(description = "Maximum number of threads to return, the first ones (default, or 0 or less: all)",
+                     required = false) Integer limit,
+            @ToolArg(description = "Include the stack traces (default: true)", required = false) Boolean stackTrace) {
+        return delegateToRegistry("get_thread_dump", nameOrPid,
+                given("filter", filter, "limit", limit, "stackTrace", stackTrace));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
