@@ -343,12 +343,15 @@ public class CxfProducer extends DefaultAsyncProducer {
                     .anyMatch(inputPart -> inputPart.getIndex() == parameterIndex);
             if (parameterIndex >= parameters.length
                     || (!inputParameter && !(parameters[parameterIndex] instanceof Holder<?>))) {
-                String requiredArgument = inputParameter
+                // A plain INOUT value is valid only when the request is unwrapped.
+                // With wrapped=true, its input value is already in the wrapper, so a Holder is needed.
+                boolean plainValueAllowed = inputParameter && !wrapped;
+                String requiredArgument = plainValueAllowed
                         ? "an argument at position " + (parameterIndex + 1)
                         : "a " + Holder.class.getName() + " at argument position " + (parameterIndex + 1);
-                String advice = inputParameter
+                String advice = plainValueAllowed
                         ? ". Supply the missing argument."
-                        : ". Add a new Holder<>() for this out parameter.";
+                        : ". Add a new Holder<>() for this output parameter.";
                 throw new IllegalArgumentException(
                         "The operation " + boi.getName() + " requires " + requiredArgument
                                                    + " for output type " + part.getTypeClass().getTypeName()

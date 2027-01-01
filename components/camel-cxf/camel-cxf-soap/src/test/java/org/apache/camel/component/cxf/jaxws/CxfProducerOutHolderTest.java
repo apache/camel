@@ -222,7 +222,7 @@ public class CxfProducerOutHolderTest extends CamelTestSupport {
         Exchange exchange = invokeWrapped("echoWithInOutHolders", request);
 
         assertInstanceOf(IllegalArgumentException.class, exchange.getException());
-        assertTrue(exchange.getException().getMessage().contains("requires an argument at position 3"),
+        assertTrue(exchange.getException().getMessage().contains("Holder at argument position 3"),
                 exchange.getException().getMessage());
         assertEquals(invocationCount, SERVICE.getInvocationCount());
     }
