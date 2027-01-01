@@ -1,0 +1,180 @@
+= SFTP - Connections and Errors
+:tabs-sync-option:
+
+xref:ROOT:sftp-component.adoc[Back to SFTP Component]
+
+What the errors mean, and what to do when the server is slow, far away, or a little different.
+
+[summary="Table of JSch messages: reject HostKey, Algorithm negotiation fail, Auth fail, Auth cancel, invalid privatekey, Incorrect passphrase, and what to do",summary-hash=faf17677]
+== No Connection
+
+A route that reads logs a `WARN` that starts with `Cannot connect/login to`, and has the cause at the end. A route that writes fails with a `GenericFileOperationFailedException`, and the cause is its cause:
+
+[cols="2,3",options="header"]
+|===
+| Cause | What to do
+| `Connection refused`, or a timeout | Check the host, the port and the firewall
+| `reject HostKey` | Camel does not know the key of the server. See xref:others:sftp-login.adoc#_the_key_of_the_server[The Key of the Server]
+| `Auth fail` | The password is wrong, or the user
+| `Auth cancel` | The server does not take your key. Check the user, and whether the server knows the key. With an RSA key and an old server, see xref:others:sftp-login.adoc#_old_servers[Old Servers]
+| `connection is closed by foreign host` | The server does not want to talk to you. OpenSSH does this for some seconds after a few failed logins, so look for the first error in the log
+| `Algorithm negotiation fail` | You and the server have no algorithm in common. See xref:others:sftp-login.adoc#_old_servers[Old Servers]
+| `invalid privatekey` | The key has lost its line breaks, or it is not a private key. See xref:others:sftp-login.adoc#_your_key[Your Key]
+| `Incorrect passphrase provided` | `privateKeyPassphrase` is wrong. Put it into `RAW(...)` when it has a plus sign or an `&`
+|===
+
+* *After a wrong password*, Camel does not try again at once, as some servers lock the user after a few tries. But the next poll and the next message do try again. So stop the route, or poll less often, until you have the right password.
+* *After other failures*, Camel tries `maximumReconnectAttempts` times, and waits `reconnectDelay` in between.
+* *A route that reads* hides the problem, and your health check stays green. Set `throwExceptionOnConnectFailed=true` to change this, as for xref:others:ftp-connections.adoc#_when_the_server_is_down[FTP].
+
+To see more, ask the server with `+ssh -vvv shop@sftp.example.com+`.
+
+[summary="GenericFileOperationFailedException ends with SSH_FX_NO_SUCH_FILE, SSH_FX_PERMISSION_DENIED or SSH_FX_FAILURE; getCode and getReason",summary-hash=859c9d7d]
+== The Server Says No
+
+When the login works, but not what comes after it, the message ends with the answer of the server:
+
+[cols="2,1,3",options="header"]
+|===
+| Answer | `getCode()` | What to check
+| `SSH_FX_NO_SUCH_FILE` | 2 | The folder. It starts at the folder of the login, and the message says which one this is
+| `SSH_FX_PERMISSION_DENIED` | 3 | What the user may do on the server. To move files, the user must be able to write too
+| `SSH_FX_FAILURE` | 4 | The log of the server. This one can mean anything, such as a full disk or a lost connection
+|===
+
+In Java, the `GenericFileOperationFailedException` has the number (`getCode()`) and the text (`getReason()`).
+
+[summary="connectTimeout 10 s, soTimeout 5 minutes counts twice, serverAliveInterval and serverAliveCountMax; example with soTimeout=15000",summary-hash=774b7155]
+== Timeouts
+
+When a firewall drops the connection without a word, Camel notices it after about *10 minutes* with the defaults. Your route waits until then. Make it shorter:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("sftp:shop@sftp.example.com/orders"
+        + "?privateKeyFile=/etc/camel/id_ed25519"
+        + "&connectTimeout=5000&soTimeout=15000")
+    .to("file:inbox");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="sftp:shop@sftp.example.com/orders?privateKeyFile=/etc/camel/id_ed25519&amp;connectTimeout=5000&amp;soTimeout=15000"/>
+  <to uri="file:inbox"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: sftp:shop@sftp.example.com/orders
+      parameters:
+        privateKeyFile: /etc/camel/id_ed25519
+        connectTimeout: 5000
+        soTimeout: 15000
+      steps:
+        - to:
+            uri: file:inbox
+----
+====
+
+[cols="1,1,3",options="header"]
+|===
+| Option | Default | What it does
+| `connectTimeout` | 10 seconds | How long Camel waits for the connection
+| `soTimeout` | 5 minutes | When nothing comes from the server for this time, Camel asks whether it is still there, and waits once more. So a lost connection is noticed after about *twice* this time, here 30 seconds
+| `serverAliveInterval` | Off | Used in place of `soTimeout`, when it is set
+| `serverAliveCountMax` | 1 | How often Camel asks before it gives up
+|===
+
+A server that is slow but alive answers the question. So a small `soTimeout` does not stop a large file.
+
+[summary="proxy=#bean:myProxy with com.jcraft.jsch.ProxyHTTP or ProxySOCKS5; bean in Java, XML and YAML",summary-hash=5d8c89b5]
+== Through a Proxy
+
+Make a bean of the proxy, and set it on the endpoint:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+ProxyHTTP proxy = new ProxyHTTP("proxy.example.com", 3128);
+proxy.setUserPasswd("shop", "secret");
+bindToRegistry("myProxy", proxy);
+
+from("sftp:shop@sftp.example.com/orders"
+        + "?privateKeyFile=/etc/camel/id_ed25519&proxy=#bean:myProxy")
+    .to("file:inbox");
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+  <bean name="myProxy" type="com.jcraft.jsch.ProxyHTTP">
+    <constructors>
+      <constructor index="0" value="proxy.example.com"/>
+      <constructor index="1" value="3128"/>
+    </constructors>
+  </bean>
+
+  <route>
+    <from uri="sftp:shop@sftp.example.com/orders?privateKeyFile=/etc/camel/id_ed25519&amp;proxy=#bean:myProxy"/>
+    <to uri="file:inbox"/>
+  </route>
+</camel>
+----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: myProxy
+      type: com.jcraft.jsch.ProxyHTTP
+      constructors:
+        "0": proxy.example.com
+        "1": 3128
+- route:
+    from:
+      uri: sftp:shop@sftp.example.com/orders
+      parameters:
+        privateKeyFile: /etc/camel/id_ed25519
+        proxy: "#bean:myProxy"
+      steps:
+        - to:
+            uri: file:inbox
+----
+====
+
+For a SOCKS proxy, use the class `ProxySOCKS5`. Only the Java example logs in to the proxy, as this needs a call of a method.
+
+[summary="chmodDirectory and a lost setgid bit; symbolic links that leave the folder are skipped; a link counts as a file that exists",summary-hash=88b8fe6c]
+== Permissions and Links
+
+* *A link to a place outside of your folder is skipped*, and Camel logs a `WARN` the first time. Set `jailStartingDirectory=false` to follow it. Links to files inside of your folder work, and the folder of the endpoint can be a link too.
+* *A link to another folder does not work.* Camel takes it for a file, and logs an error with each poll.
+* *Each link costs time*, as Camel asks the server where it goes. Other files do not.
+* *`chmodDirectory=2770` can end as `770`.* The server drops the first digit (`setgid`) without an error, when the user is not in the group of the folder. Add the user to this group.
+* *When Camel checks whether a file exists*, a link counts as a file, also when its target is gone. This is for `fileExist`, for example.
+* *On Windows and macOS servers*, `A.txt` and `a.txt` are the same file, so an upload can replace the other one.
+
+[summary="none, rename and changed; other values of the File component fail with ReadLock invalid",summary-hash=208b7ead]
+== Read Locks
+
+To leave files alone that are still being written, use `readLock=changed` or `readLock=rename`. The default is `none`. The other ones of the xref:ROOT:file-component.adoc[File] component, such as `markerFile` and `idempotent`, do not work here. The route does not start, with `ReadLock invalid`.
+
+See xref:others:ftp-reading.adoc#_read_locks[Read Locks] of FTP for which one to take.

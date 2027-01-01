@@ -88,7 +88,7 @@ When it cannot connect, Camel tries three times more in the same poll, with one 
 
 WARNING: With a wrong password, Camel tries again at each poll, twice a second by default. Some servers then lock your account. So set a longer `delay`.
 
-[summary="connectTimeout 10 s, soTimeout 5 min for answers, timeout 30 s for data; a silent server is noticed after soTimeout",summary-hash=f6e6648a]
+[summary="connectTimeout 10 s, soTimeout 5 min for answers, timeout 30 s for data; a silent server is noticed after soTimeout",summary-hash=7b049036]
 == Timeouts
 
 All values are in milliseconds:
@@ -148,7 +148,7 @@ YAML::
 * *When this happens with one file*, only this file fails. Camel closes the connection, and reads the other files at the next poll.
 * *When you write*, there is no timeout for the file itself. Use `tempPrefix`, so that half a file never gets its real name.
 
-SFTP counts in another way, see xref:ROOT:sftp-component.adoc#_timeouts_and_dead_connections[Timeouts and dead connections].
+SFTP counts in another way, see xref:others:sftp-connections.adoc#_timeouts[Timeouts] of SFTP.
 
 [summary="ftpClient.controlEncoding=UTF-8 or autodetectUTF8 for file names; charset is for the content; line breaks are refused",summary-hash=c3924347]
 == Names With Special Characters
