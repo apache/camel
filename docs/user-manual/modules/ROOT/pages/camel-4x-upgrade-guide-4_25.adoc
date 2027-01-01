@@ -2326,11 +2326,13 @@ up to the retention of the hub, and a matching event triggers a context reload r
 
 [.upgrade-impact-behavior]#Behavior change#
 
-When `credentialType` is not set, an endpoint with `accessKey` now uses `SHARED_ACCOUNT_KEY`, and one with `sasToken`
-uses `AZURE_SAS`. A configured `credentials` object still selects `SHARED_KEY_CREDENTIAL`, and when none of these
-options is set the component still uses `AZURE_IDENTITY`. If both `accessKey` and `sasToken` are set, the access key
-takes precedence. An explicitly configured `credentialType` is unchanged. If an endpoint sets `accessKey` or `sasToken`
-but intends to use `AZURE_IDENTITY`, set `credentialType=AZURE_IDENTITY` explicitly.
+When `credentialType` is not set, all three client identity options (`azureClientId`, `azureClientSecret` and
+`azureTenantId`) select `AZURE_IDENTITY` first, even when another credential option is also set. Otherwise, a configured
+`credentials` object selects `SHARED_KEY_CREDENTIAL`, a non-empty `accessKey` selects `SHARED_ACCOUNT_KEY`, and a
+non-empty `sasToken` selects `AZURE_SAS`; when none is set the component uses `AZURE_IDENTITY`. If both `accessKey` and
+`sasToken` are set, the access key takes precedence. Empty `accessKey` and `sasToken` values do not trigger inference.
+An explicitly configured `credentialType` is unchanged. If an endpoint sets only `accessKey` or `sasToken` but intends
+to use `AZURE_IDENTITY`, set `credentialType=AZURE_IDENTITY` explicitly.
 
 === camel-azure-storage-blob - an unsupported credentialType fails at startup
 

@@ -25,6 +25,7 @@ import org.apache.camel.component.azure.common.CredentialType;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.HealthCheckComponent;
+import org.apache.camel.util.ObjectHelper;
 
 import static org.apache.camel.component.azure.common.CredentialType.*;
 
@@ -102,12 +103,16 @@ public class BlobComponent extends HealthCheckComponent {
         final BlobServiceClient client = configuration.getServiceClient();
 
         if (client == null && configuration.getCredentialType() == null) {
-            // Prefer configured credentials in the same order as the other Azure storage components.
-            if (configuration.getCredentials() != null) {
+            // Prefer a complete client-secret identity configuration, then infer from the other credential options.
+            if (ObjectHelper.isNotEmpty(configuration.getAzureClientId())
+                    && ObjectHelper.isNotEmpty(configuration.getAzureClientSecret())
+                    && ObjectHelper.isNotEmpty(configuration.getAzureTenantId())) {
+                configuration.setCredentialType(AZURE_IDENTITY);
+            } else if (configuration.getCredentials() != null) {
                 configuration.setCredentialType(CredentialType.SHARED_KEY_CREDENTIAL);
-            } else if (configuration.getAccessKey() != null) {
+            } else if (ObjectHelper.isNotEmpty(configuration.getAccessKey())) {
                 configuration.setCredentialType(SHARED_ACCOUNT_KEY);
-            } else if (configuration.getSasToken() != null) {
+            } else if (ObjectHelper.isNotEmpty(configuration.getSasToken())) {
                 configuration.setCredentialType(AZURE_SAS);
             } else {
                 configuration.setCredentialType(AZURE_IDENTITY);
