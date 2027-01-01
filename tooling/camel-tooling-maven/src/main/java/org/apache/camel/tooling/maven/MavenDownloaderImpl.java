@@ -41,7 +41,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -99,6 +98,7 @@ import org.eclipse.aether.transfer.AbstractTransferListener;
 import org.eclipse.aether.transfer.MetadataNotFoundException;
 import org.eclipse.aether.transfer.RepositoryOfflineException;
 import org.eclipse.aether.transfer.TransferEvent;
+import org.eclipse.aether.util.StringDigestUtil;
 import org.eclipse.aether.util.artifact.ArtifactIdUtils;
 import org.eclipse.aether.util.graph.selector.AndDependencySelector;
 import org.eclipse.aether.util.listener.ChainedTransferListener;
@@ -172,7 +172,6 @@ public class MavenDownloaderImpl extends ServiceSupport implements MavenDownload
     private RemoteRepository apacheSnapshotsResolutionRepository;
     private RepositoryPolicy defaultPolicy;
     private boolean apacheSnapshotsIncluded;
-    private AtomicInteger customRepositoryCounter = new AtomicInteger(1);
     // the repositories that could not be connected to (by URL): they are not used for the rest of the run
     private Set<String> unreachableRepositories = ConcurrentHashMap.newKeySet();
 
@@ -508,7 +507,8 @@ public class MavenDownloaderImpl extends ServiceSupport implements MavenDownload
      * <p>
      * Repository format: either a plain URL (e.g., {@code https://repo.example.com/maven}) or an {@code id=url} pair
      * (e.g., {@code my-repo=https://repo.example.com/maven}). Using the {@code id=url} format preserves the repository
-     * ID, which is required for settings.xml server authentication matching.
+     * ID, which is required for settings.xml server authentication matching. A plain URL gets an ID that is made from
+     * the URL.
      */
     private void configureRepositories(List<RemoteRepository> repositories, Set<String> urls) {
         urls.forEach(repo -> {
@@ -523,7 +523,7 @@ public class MavenDownloaderImpl extends ServiceSupport implements MavenDownload
                         id = repo.substring(0, eqIdx);
                         repoUrl = repo.substring(eqIdx + 1);
                     } else {
-                        id = "custom" + customRepositoryCounter.getAndIncrement();
+                        id = customRepositoryId(repo);
                         repoUrl = repo;
                     }
                     URL url = URI.create(repoUrl).toURL();
@@ -550,6 +550,15 @@ public class MavenDownloaderImpl extends ServiceSupport implements MavenDownload
                 LOG.warn("Cannot use {} URL: {}. Skipping.", repo, e.getMessage());
             }
         });
+    }
+
+    /**
+     * The ID of a repository that is given as a plain URL. Maven Resolver keeps data of a repository in the local
+     * repository by its ID, such as the list of the paths that the repository has. So the ID must be the same in each
+     * run, and two repositories must not get the same one.
+     */
+    static String customRepositoryId(String url) {
+        return "custom-" + StringDigestUtil.sha1(url).substring(0, 12);
     }
 
     /**
@@ -1130,7 +1139,7 @@ public class MavenDownloaderImpl extends ServiceSupport implements MavenDownload
                 }
                 req.setRepository(centralResolutionRepository);
             } else {
-                String id = "custom" + customRepositoryCounter.getAndIncrement();
+                String id = customRepositoryId(repository);
                 RemoteRepository custom = new RemoteRepository.Builder(id, "default", repository)
                         .setReleasePolicy(defaultPolicy)
                         .setSnapshotPolicy(defaultPolicy)
@@ -1374,7 +1383,6 @@ public class MavenDownloaderImpl extends ServiceSupport implements MavenDownload
         copy.repos = repos;
         copy.fresh = fresh;
         copy.apacheSnapshotsIncluded = apacheSnapshotsIncluded;
-        copy.customRepositoryCounter = customRepositoryCounter;
         copy.unreachableRepositories = unreachableRepositories;
         copy.repositoryResolver = repositoryResolver;
         copy.offline = offline;
