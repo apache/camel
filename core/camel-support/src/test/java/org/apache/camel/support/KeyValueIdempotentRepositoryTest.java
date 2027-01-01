@@ -16,11 +16,15 @@
  */
 package org.apache.camel.support;
 
+import java.time.Duration;
+import java.util.concurrent.TimeUnit;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 class KeyValueIdempotentRepositoryTest {
 
@@ -174,5 +178,39 @@ class KeyValueIdempotentRepositoryTest {
         // And the underlying store has both entries under distinct prefixed keys
         assertThat(kvRepository.get("idempotent:order-1")).isEqualTo("1");
         assertThat(kvRepository.get("aggregate:order-1")).isEqualTo("exchange-data");
+    }
+
+    @Test
+    void testIdsAreKeptByDefault() {
+        assertThat(idempotentRepository.getTtl()).isNull();
+    }
+
+    @Test
+    void testTtl() {
+        idempotentRepository.setTtl(Duration.ofSeconds(2));
+
+        assertThat(idempotentRepository.add("order1")).isTrue();
+        assertThat(idempotentRepository.add("order1")).isFalse();
+
+        // a duplicate does not make the time longer
+        await().atMost(20, TimeUnit.SECONDS).until(() -> !idempotentRepository.contains("order1"));
+        assertThat(idempotentRepository.add("order1")).isTrue();
+    }
+
+    @Test
+    void testMaximumSizeOfTheStore() {
+        MemoryKeyValueRepository store = new MemoryKeyValueRepository();
+        store.setMaximumSize(2);
+        KeyValueIdempotentRepository repo = new KeyValueIdempotentRepository(store);
+        repo.start();
+
+        assertThat(repo.add("order1")).isTrue();
+        assertThat(repo.add("order2")).isTrue();
+        assertThat(repo.add("order3")).isTrue();
+
+        assertThat(repo.contains("order1")).isFalse();
+        assertThat(repo.add("order2")).isFalse();
+        assertThat(repo.add("order3")).isFalse();
+        repo.stop();
     }
 }

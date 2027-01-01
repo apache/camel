@@ -16,6 +16,8 @@
  */
 package org.apache.camel.support;
 
+import java.time.Duration;
+
 import org.apache.camel.spi.Configurer;
 import org.apache.camel.spi.IdempotentRepository;
 import org.apache.camel.spi.InMemoryStrategy;
@@ -35,6 +37,10 @@ import org.apache.camel.util.ObjectHelper;
  * as an idempotent repository without implementing the {@link IdempotentRepository} interface directly.
  * <p>
  * When created with the no-arg constructor, a {@link MemoryKeyValueRepository} is used by default.
+ * <p>
+ * By default, a message id is kept until it is removed, so the repository grows with every new id. Use
+ * {@link #setTtl(Duration)} to forget the ids after some time, or a {@link MemoryKeyValueRepository} with a maximum
+ * size.
  *
  * @since 4.23
  */
@@ -60,6 +66,11 @@ public class KeyValueIdempotentRepository extends ServiceSupport implements Idem
     @Metadata(description = "The underlying KeyValueRepository to store the message ids in."
                             + " When not set, a MemoryKeyValueRepository is created and used.")
     private KeyValueRepository repository;
+
+    @Metadata(description = "How long a message id is kept, such as 24h. After this time, the id is no longer detected as a"
+                            + " duplicate. Not set, 0, or a negative time keeps the ids until they are removed.",
+              javaType = "java.time.Duration")
+    private Duration ttl;
 
     /**
      * Creates an idempotent repository adapter that defaults to an in-memory {@link MemoryKeyValueRepository}. The
@@ -94,7 +105,7 @@ public class KeyValueIdempotentRepository extends ServiceSupport implements Idem
     @Override
     public boolean add(String key) {
         // putIfAbsent returns null if the key was successfully added (not already present)
-        return repository.putIfAbsent(IDEMPOTENT_PREFIX + key, MARKER) == null;
+        return repository.putIfAbsent(IDEMPOTENT_PREFIX + key, MARKER, ttl) == null;
     }
 
     @Override
@@ -146,6 +157,22 @@ public class KeyValueIdempotentRepository extends ServiceSupport implements Idem
      */
     public void setRepository(KeyValueRepository repository) {
         this.repository = repository;
+    }
+
+    /**
+     * Returns how long a message id is kept.
+     */
+    public Duration getTtl() {
+        return ttl;
+    }
+
+    /**
+     * Sets how long a message id is kept, counted from the time when it was added. After this time, the id is no longer
+     * detected as a duplicate. {@code null} (the default), zero, or a negative time keeps the ids until they are
+     * removed.
+     */
+    public void setTtl(Duration ttl) {
+        this.ttl = ttl;
     }
 
     @Override

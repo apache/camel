@@ -202,11 +202,14 @@ NOTE: Autowiring only applies when the registry holds exactly one `StateStoreBac
 more, none is autowired: the component logs a WARN and falls back to the default resolution. Set
 `backendFactory` explicitly to choose one.
 
-[summary="MemoryKeyValueRepository on a ConcurrentHashMap with lazy TTL expiry on access; no extra dependency",summary-hash=105c8431]
+[summary="MemoryKeyValueRepository: how expired entries are removed, maximumSize for a limit; no extra dependency",summary-hash=77aeb599]
 === In-Memory (default)
 
-The default backend (`MemoryKeyValueRepository`) stores entries in a `ConcurrentHashMap`. TTL
-expiry is lazy -- entries are checked and removed on access rather than by a background thread.
+The default backend (`MemoryKeyValueRepository`) stores entries in a map. An expired
+entry is removed when its key is read, and from time to time when new entries with a TTL are stored. There is no background thread.
+
+The number of entries has no limit, unless you make a bean of the backend and set its
+xref:eips:keyValueRepository.adoc#_memorykeyvaluerepository[`maximumSize`].
 
 No additional dependency is needed beyond `camel-state-store`.
 

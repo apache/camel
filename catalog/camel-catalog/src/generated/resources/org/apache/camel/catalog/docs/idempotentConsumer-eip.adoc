@@ -99,7 +99,7 @@ xref:filter-eip.adoc[Filter] or xref:validate-eip.adoc[Validate].
 | This finds a message that the broker delivers again. It does not find a message that the sender sends twice, as the broker gives each of them a new id.
 |===
 
-[summary="Table of the repositories: in memory, file, database, cache; which can be used by several applications and which can let ids expire",summary-hash=b3d7ef44]
+[summary="Table of the repositories: in memory, file, database, cache; which can be used by several applications and which can let ids expire",summary-hash=b9f592ae]
 == [[_idempotent_consumer_implementations]][[_several_consumers_and_clusters]]Where the ids are kept
 
 The ids are in a _repository_. Its class decides whether the ids survive a restart, and whether several instances of the application can share them:
@@ -110,11 +110,11 @@ The ids are in a _repository_. Its class decides whether the ids survive a resta
 
 | `KeyValueIdempotentRepository`, without a store
 | No, only in memory
-| *Never removed*, see below
+| *Never removed*, unless you set a <<_a_limit_for_the_ids,limit>>
 
 | `KeyValueIdempotentRepository`, with a xref:keyValueRepository.adoc[key-value store]
 | Yes, when the store is shared and atomic
-| Never removed, unless the store has a limit
+| Option `ttl`, or a limit of the store
 
 | `FileIdempotentRepository`
 | No
@@ -165,7 +165,7 @@ xref:ROOT:jcache-component.adoc[`JCacheIdempotentRepository`], xref:manual::spri
 
 You can write your own, too: implement `org.apache.camel.spi.IdempotentRepository`.
 
-NOTE: `MemoryIdempotentRepository`, which you find in many older examples, is deprecated since Camel 4.23. It kept only the last 1000 ids.
+NOTE: `MemoryIdempotentRepository`, which you find in many older examples, is deprecated since Camel 4.23. It kept only the last 1000 ids, and its successor keeps all ids unless you set a <<_a_limit_for_the_ids,limit>>.
 
 [WARNING]
 ====
@@ -173,11 +173,13 @@ Give each Idempotent Consumer a repository of its own. When two of them use the 
 duplicate and skips it. To share a repository or a key-value store, make the ids different, for example `+orders-${header.messageId}+`.
 ====
 
-[summary="CaffeineKeyValueRepository with maximumSize behind a KeyValueIdempotentRepository; Java, XML and YAML",summary-hash=8043edc2]
-=== A limit for the memory
+[summary="ttl on KeyValueIdempotentRepository, and maximumSize on MemoryKeyValueRepository, so the ids do not fill the memory; Java, XML and YAML",summary-hash=736e58a1]
+=== [[_a_limit_for_the_memory]]A limit for the ids
 
-In memory, a `KeyValueIdempotentRepository` keeps the id of every message until the application stops. For an application that runs for a long time,
-put a Caffeine cache with a maximum size behind it. It needs the dependency `camel-caffeine`:
+A `KeyValueIdempotentRepository` keeps the id of every message, in memory until the application stops. For an application that runs for a long time, set a limit. There are two, and you can use both:
+
+* `ttl` is how long an id is kept, such as `24h`, counted from the first message with this id. It works with every xref:keyValueRepository.adoc[key-value store], also with Redis or a database.
+* `maximumSize` is how many ids a `MemoryKeyValueRepository` keeps. When there are more, those that were added first are removed.
 
 [tabs]
 ====
@@ -185,11 +187,14 @@ Java::
 +
 [source,java]
 ----
-CaffeineKeyValueRepository cache = new CaffeineKeyValueRepository();
-cache.setMaximumSize(100_000);
+MemoryKeyValueRepository store = new MemoryKeyValueRepository();
+store.setMaximumSize(100_000);
+
+KeyValueIdempotentRepository myRepo = new KeyValueIdempotentRepository(store);
+myRepo.setTtl(Duration.ofHours(24));
 
 from("direct:start")
-    .idempotentConsumer(header("messageId"), new KeyValueIdempotentRepository(cache))
+    .idempotentConsumer(header("messageId"), myRepo)
         .to("mock:result")
     .end();
 ----
@@ -199,14 +204,15 @@ XML::
 [source,xml]
 ----
 <camel>
-    <bean name="idCache" type="org.apache.camel.component.caffeine.processor.CaffeineKeyValueRepository">
+    <bean name="idStore" type="org.apache.camel.support.MemoryKeyValueRepository">
         <properties>
             <property key="maximumSize" value="100000"/>
         </properties>
     </bean>
     <bean name="myRepo" type="org.apache.camel.support.KeyValueIdempotentRepository">
         <properties>
-            <property key="repository" value="#bean:idCache"/>
+            <property key="repository" value="#bean:idStore"/>
+            <property key="ttl" value="24h"/>
         </properties>
     </bean>
 
@@ -225,14 +231,15 @@ YAML::
 [source,yaml]
 ----
 - beans:
-    - name: idCache
-      type: org.apache.camel.component.caffeine.processor.CaffeineKeyValueRepository
+    - name: idStore
+      type: org.apache.camel.support.MemoryKeyValueRepository
       properties:
         maximumSize: 100000
     - name: myRepo
       type: org.apache.camel.support.KeyValueIdempotentRepository
       properties:
-        repository: "#bean:idCache"
+        repository: "#bean:idStore"
+        ttl: 24h
 
 - route:
     from:
@@ -248,6 +255,12 @@ YAML::
                   uri: mock:result
 ----
 ====
+
+An id that was removed is new again: a late duplicate is processed a second time. So choose a `ttl` that is longer than the time in which duplicates can arrive, and longer than it takes to process a message. Choose a `maximumSize` that is larger than the number of messages in this time.
+
+WARNING: Other EIPs can use the same store without being told to. When `idStore` is the only key-value store in the xref:manual::registry.adoc[Registry], each xref:aggregate-eip.adoc[Aggregate] and xref:cache-eip.adoc[Cache] without a repository of its own uses it, too. Then new ids push out the messages of a group that is not complete, and *these messages are lost*. So give such an Aggregate its own `aggregationRepository`.
+
+Both options are new in Camel 4.25. Before, use a xref:keyValueRepository.adoc#_caffeinekeyvaluerepository[Caffeine] store with its `maximumSize`.
 
 [summary="FileIdempotentRepository with fileName keeps the ids after a restart; Java, XML and YAML",summary-hash=b890f01b]
 === Ids that survive a restart

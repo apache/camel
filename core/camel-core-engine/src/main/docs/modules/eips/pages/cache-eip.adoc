@@ -104,10 +104,10 @@ Without a `ttl`, the entry stays until the application stops, or until you remov
 | The steps run, and a `WARN` is in the log. The message does not fail.
 |===
 
-[summary="keyValueRepository names the store; a single KeyValueRepository bean is used by all caches, so give keys a prefix; else a store in memory per cache EIP",summary-hash=d36ceb59]
+[summary="keyValueRepository names the store; a single KeyValueRepository bean is used by all caches, so give keys a prefix; else a store in memory per cache EIP",summary-hash=6085a127]
 == [[_using_with_keyvaluerepository]]Where the Entries Are
 
-By default, each Cache EIP has its own store in memory. It has no limit, and it is empty after a restart. To use another store, such as Redis for all nodes of an application, or Caffeine for memory with a limit, make a bean
+By default, each Cache EIP has its own store in memory. It has no limit, and it is empty after a restart. To use another store, such as Redis for all nodes of an application, or xref:keyValueRepository.adoc#_memorykeyvaluerepository[memory with a limit], make a bean
 of a xref:keyValueRepository.adoc[key-value store], and set its name:
 
 [tabs]
