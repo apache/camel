@@ -44,6 +44,29 @@
             <process ref="myProcessor"/>
             <to uri="mock:result"/>
         </route>
+
+        <route>
+            <from uri="direct:multiple"/>
+            <onCompletion useOriginalMessage="true">
+                <to uri="mock:oc1"/>
+                <setBody>
+                    <constant>mutated</constant>
+                </setBody>
+                <setHeader name="foo">
+                    <constant>changed</constant>
+                </setHeader>
+            </onCompletion>
+            <onCompletion useOriginalMessage="true">
+                <to uri="mock:oc2"/>
+                <setBody>
+                    <constant>mutated2</constant>
+                </setBody>
+                <setHeader name="foo">
+                    <constant>changed2</constant>
+                </setHeader>
+            </onCompletion>
+            <process ref="myProcessor"/>
+        </route>
     </camelContext>
 
 </beans>
