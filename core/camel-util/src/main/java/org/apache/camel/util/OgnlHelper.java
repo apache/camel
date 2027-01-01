@@ -206,6 +206,16 @@ public final class OgnlHelper {
                 continue;
             }
 
+            if (ch == '[' && squareBracketCnt == 0 && parenthesisBracketCnt == 0 && curlyBracketCnt == 0
+                    && endsWithNullSafeOperator(sb)) {
+                // null safe before a key, eg: foo?[key], so the key is a new method, and pass over ? to it
+                sb.setLength(sb.length() - 1);
+                methods.add(sb.toString());
+                sb.setLength(0);
+                sb.append('?');
+                j = 1;
+            }
+
             // special for starting a new method
             if (j == 0 || j == 1 && ognl.charAt(i - 1) == '?'
                     || ch != '.' && ch != '?' && ch != ']') {
@@ -290,6 +300,15 @@ public final class OgnlHelper {
         }
 
         return methods;
+    }
+
+    /**
+     * Whether the method ends with the null safe operator, and has a name before it (so not .?[ which is a filter in
+     * other languages)
+     */
+    private static boolean endsWithNullSafeOperator(StringBuilder method) {
+        int last = method.length() - 1;
+        return last > 0 && method.charAt(last) == '?' && method.charAt(last - 1) != '.';
     }
 
     public static String methodAsDoubleQuotes(String ognl) {

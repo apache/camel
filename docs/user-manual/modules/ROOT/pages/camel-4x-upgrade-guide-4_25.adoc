@@ -825,6 +825,21 @@ Reading a value without a method call, such as `+${body}+` or `+${header.foo}+`,
 values that are not a String. Property placeholders in the route itself, such as in the method name or the bean
 reference of a method call expression, are still resolved.
 
+=== camel-core - simple language: the null-safe operator covers a null on its left
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The null-safe operator now gives `null` when the value on its left is `null`, as documented:
+
+* `+${body[foo]?.name}+` gives `null` when the body has no key `foo`. Before, it failed with a
+  `RuntimeBeanExpressionException`. The same goes for a method that returns `null`, such as `+${body.get('foo')?.name}+`.
+* `+${header.order?[id]}+` reads the key `id` of the header `order`. Before, it gave `null` also when the key was there,
+  as it read a header named `order?`. The same goes for variables, exchange properties and attachments.
+* `+${body.address?[city]}+` reads the key `city` of the address. Before, it failed.
+
+A route that relies on the failure, for example to reject a message without the key, must check for `null` instead.
+This also applies to the bean language, and to `method(..)` of a value builder in the Java DSL.
+
 === camel-core - simple language: the math functions read decimal numbers
 
 [.upgrade-impact-behavior]#Behavior change#

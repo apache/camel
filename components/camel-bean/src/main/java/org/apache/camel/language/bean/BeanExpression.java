@@ -499,6 +499,10 @@ public class BeanExpression implements Expression, Predicate {
             BeanHolder holder = createBeanHolder(beanToCall, beanType, exchange);
             boolean nullSafe = OgnlHelper.isNullSafeOperator(methodName);
 
+            if (holder == null && nullSafe) {
+                // the last method returned null, and the null safe operator is used to continue from it
+                return null;
+            }
             validateHolder(holder, exchange, beanHolder, ognl, methodName);
 
             ognlPath += methodName;
