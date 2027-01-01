@@ -5,13 +5,13 @@ Which libraries your integration needs, and whether they are outdated or have kn
 [cols="2,3",options="header"]
 |===
 | Command | What it does
-| `camel dependency list` | <<Gathering the list of dependencies,Lists>> the dependencies that your routes need
-| `camel dependency update` | <<Keeping the dependencies of a project up to date,Adds>> missing ones to the `pom.xml`
-| `camel dependency audit` | <<Checking dependencies for known vulnerabilities,Finds>> known vulnerabilities
-| `camel dependency outdated` | <<Checking for outdated dependencies,Finds>> newer versions, and versions that do not fit
-| `camel dependency copy` | <<Copying dependency JARs,Copies>> the JAR files to a folder
+| `camel dependency list` | <<_gathering_the_list_of_dependencies,Lists>> the dependencies that your routes need
+| `camel dependency update` | <<_keeping_the_dependencies_of_a_project_up_to_date,Adds>> missing ones to the `pom.xml`
+| `camel dependency audit` | <<_checking_dependencies_for_known_vulnerabilities,Finds>> known vulnerabilities
+| `camel dependency outdated` | <<_checking_for_outdated_dependencies,Finds>> newer versions, and versions that do not fit
+| `camel dependency copy` | <<_copying_dependency_jars,Copies>> the JAR files to a folder
 | `camel dependency runtime` | Shows the runtime and the Camel version of a Maven project
-| `camel sbom` | <<Generating SBOM report,Writes>> a list of all libraries (SBOM) for your security tools
+| `camel sbom` | <<_generating_sbom_report,Writes>> a list of all libraries (SBOM) for your security tools
 |===
 
 [summary="camel dependency list prints groupId:artifactId:version per line; --output=maven or jbang; --runtime=spring-boot or quarkus",summary-hash=32fa0bfd]

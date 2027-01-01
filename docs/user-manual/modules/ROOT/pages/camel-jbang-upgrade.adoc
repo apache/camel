@@ -5,10 +5,10 @@ Which Camel version you use, what an upgrade brings, and how to do it.
 [cols="2,3",options="header"]
 |===
 | Command | What it does
-| `camel version list` | <<Listing available releases,Lists>> the Camel releases, and how long they are supported
-| `camel update check` | <<Checking an update,Tells>> what an upgrade brings for your project, and changes nothing
-| `camel update run` | <<Automated updates (OpenRewrite),Upgrades>> your project
-| `camel version` | <<Version management,Shows>> the version of the Camel CLI
+| `camel version list` | <<_listing_available_releases,Lists>> the Camel releases, and how long they are supported
+| `camel update check` | <<_checking_an_update,Tells>> what an upgrade brings for your project, and changes nothing
+| `camel update run` | <<_automated_updates_openrewrite,Upgrades>> your project
+| `camel version` | <<_version_management,Shows>> the version of the Camel CLI
 |===
 
 To upgrade a project, first use `camel update check` and read its notes. Then use `camel update run`, and run your tests.
@@ -34,7 +34,7 @@ The list starts at Camel 4.0. Use `--from-version` for older releases (such as `
 LTS releases only, and `--runtime=quarkus` or `--runtime=spring-boot` for the versions of that runtime. The list is
 cached; `--fresh` reads it again from the internet.
 
-[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=2563a275]
+[summary="camel update check before an upgrade: release and end of life, CVEs, removed components, upgrade notes; --from, --all, --details, --json, --fail-on",summary-hash=db6cade1]
 == [[_checking_an_update]]What an Upgrade Brings
 
 Before you upgrade, see what the newer Camel version brings for your project. The command only reads the project, and
@@ -73,7 +73,7 @@ camel update check 4.24.0 --from=4.18.2
 | --all | Lists all the notes about Camel itself. By default only the breaking changes are listed, and the others are counted.
 | --details | Prints the whole text of the notes, with a link to each of them.
 | --json | Prints a JSON document with all the notes, for a script or an AI coding assistant. Add `--details` for their text.
-| --libraries | Also compares the third-party libraries that the Camel components bring, see <<Libraries and known vulnerabilities (CVEs),below>>.
+| --libraries | Also compares the third-party libraries that the Camel components bring, see <<_libraries_and_known_vulnerabilities_cves,below>>.
 | --cves | Only the known vulnerabilities (CVEs) before and after the upgrade, with the numbers of each release on the way.
 | --cve-id | As `--cves`, for these CVEs only, separated by commas.
 | --fail-on | Exits 1 when the version in use has a security advisory for what the project uses (`security`), is past its

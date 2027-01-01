@@ -192,7 +192,7 @@ When `httpMethod` is not set, Camel uses the first of these:
 A `GET` and a `DELETE` are sent without the body. To change this, use `getWithBody=true` or `deleteWithBody=true`.
 
 [summary="Picture of request and answer; the answer replaces the body, headers are added and kept; table of CamelHttpResponseCode and options to skip headers",summary-hash=5f183245]
-== [[_request_headers]][[_message_body]][[_getting_the_response_code]]What Is Sent, and What Comes Back
+== [[_request_headers]][[_getting_the_response_code]]What Is Sent, and What Comes Back
 
 image::ROOT:http-message-flow.svg["What the HTTP component sends and what comes back. Before: the header CamelHttpMethod, other headers and the body. They become the method, the HTTP headers and the body of the request. After: the header CamelHttpResponseCode has the code of the answer, its HTTP headers are added to the headers of the message, and its body replaces the body",900]
 
