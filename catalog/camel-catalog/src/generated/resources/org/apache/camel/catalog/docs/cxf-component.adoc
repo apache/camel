@@ -628,7 +628,7 @@ method, converts one of its elements: the first non-null element that is of that
 convert to it. With several parameters, this can be another parameter than the one you want. Take the parameter from
 the list by its index instead, such as `${body[1]}` in Simple, or `list.get(1)` in Java.
 
-[summary="POJO producer: CamelCxfOperationName, a List or Object[] of parameters, wrapped=true for wrapper objects, defaultOperationName; reply list",summary-hash=441a1ebb]
+[summary="POJO producer: CamelCxfOperationName, a List or Object[] of parameters, wrapped=true for wrapper objects, defaultOperationName; reply list",summary-hash=d1671594]
 === How to prepare the message for the Camel CXF endpoint in POJO data format
 
 The Camel CXF endpoint producer is based on the
@@ -652,11 +652,11 @@ add the input value first and then the holder: `params.add(id); params.add(new H
 
 When using `wrapped=true`, the request wrapper object occupies the first Java method-argument position. If the first
 Java method parameter is `OUT`, do not add a `Holder` for it because the wrapper occupies that position; read its output
-value from the reply `MessageContentsList`. For an `OUT` parameter at a later position, add a `Holder` at the matching
-method-argument position. If the wrapper contains multiple input parameters before that `OUT` parameter, fill each
-intervening position with an empty `Holder`. For an `INOUT` parameter at a later position, the corresponding argument
-position must also be present. A plain value is valid when no `Holder` is supplied; use a `Holder` when you want the
-updated value copied into it. For example, an operation declared as
+value from the reply `MessageContentsList`. For an `OUT` or `INOUT` parameter at a later position, add a `Holder` at the matching
+method-argument position. For `INOUT`, the input value is already in the request wrapper,
+and the `Holder` receives the updated value. If the wrapper contains multiple input
+parameters before that output parameter, fill each intervening position with an empty
+`Holder`. For example, an operation declared as
 `op(String first, String second, @WebParam(mode = WebParam.Mode.OUT) Holder<String> output)` uses
 `params.add(requestWrapper); params.add(new Holder<String>()); params.add(new Holder<String>());`.
 
