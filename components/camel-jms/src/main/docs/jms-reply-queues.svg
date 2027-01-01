@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="336" viewBox="0 0 900 336" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>The three kinds of reply queues, with two instances of an application. Temporary, the default: the broker makes a queue for each instance, which is fast. Shared, with replyTo: one queue for all, where each instance selects its own replies, so a reply can wait for a second. Exclusive, with replyTo and replyToType=Exclusive: you give each instance and each endpoint a queue of its own, which is fast, but with the same name for two instances, replies get lost</title>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c9190b"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="336" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="14" font-weight="600" fill="#151515">Where the replies go</text>
+  <text x="14" y="62" font-size="13" font-weight="600" fill="#151515">Temporary, the default</text>
+  <text x="14" y="80" font-size="12" fill="#6a6e73">The broker makes a queue for each</text>
+  <text x="14" y="96" font-size="12" fill="#6a6e73">instance, and deletes it later</text>
+  <rect x="14" y="130" width="96" height="52" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="62.0" y="152.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Camel</text>
+  <text x="62.0" y="169.5" font-size="13" fill="#151515" text-anchor="middle">instance 1</text>
+  <rect x="14" y="226" width="96" height="52" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="62.0" y="248.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Camel</text>
+  <text x="62.0" y="265.5" font-size="13" fill="#151515" text-anchor="middle">instance 2</text>
+  <rect x="170" y="136" width="104" height="40" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="222.0" y="161.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Queue 1</text>
+  <line x1="168" y1="156" x2="114" y2="156" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="170" y="232" width="104" height="40" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="222.0" y="257.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Queue 2</text>
+  <line x1="168" y1="252" x2="114" y2="252" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="14" y="304" font-size="12" fill="#151515">Fast. Use this one</text>
+  <text x="314" y="62" font-size="13" font-weight="600" fill="#151515">Shared: replyTo=replies</text>
+  <text x="314" y="80" font-size="12" fill="#6a6e73">One queue for all. Each instance</text>
+  <text x="314" y="96" font-size="12" fill="#6a6e73">takes only its own replies</text>
+  <rect x="314" y="130" width="96" height="52" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="362.0" y="152.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Camel</text>
+  <text x="362.0" y="169.5" font-size="13" fill="#151515" text-anchor="middle">instance 1</text>
+  <rect x="314" y="226" width="96" height="52" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="362.0" y="248.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Camel</text>
+  <text x="362.0" y="265.5" font-size="13" fill="#151515" text-anchor="middle">instance 2</text>
+  <rect x="470" y="178" width="104" height="52" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="522.0" y="209.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">replies</text>
+  <line x1="468" y1="192" x2="414" y2="160" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="468" y1="216" x2="414" y2="248" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="314" y="304" font-size="12" fill="#151515">Slow: a reply can wait for a second,</text>
+  <text x="314" y="321" font-size="12" fill="#151515">because of the selector</text>
+  <text x="614" y="62" font-size="13" font-weight="600" fill="#151515">Exclusive: also replyToType=Exclusive</text>
+  <text x="614" y="80" font-size="12" fill="#6a6e73">You give each instance, and each</text>
+  <text x="614" y="96" font-size="12" fill="#6a6e73">endpoint, a queue of its own</text>
+  <rect x="614" y="130" width="96" height="52" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="662.0" y="152.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Camel</text>
+  <text x="662.0" y="169.5" font-size="13" fill="#151515" text-anchor="middle">instance 1</text>
+  <rect x="614" y="226" width="96" height="52" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="662.0" y="248.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Camel</text>
+  <text x="662.0" y="265.5" font-size="13" fill="#151515" text-anchor="middle">instance 2</text>
+  <rect x="770" y="136" width="104" height="40" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="822.0" y="161.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">replies.1</text>
+  <line x1="768" y1="156" x2="714" y2="156" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="770" y="232" width="104" height="40" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="822.0" y="257.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">replies.2</text>
+  <line x1="768" y1="252" x2="714" y2="252" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="614" y="304" font-size="12" fill="#151515">Fast, but with one name for two</text>
+  <text x="614" y="321" font-size="12" fill="#151515">instances, replies get lost</text>
+  <line x1="300" y1="36" x2="300" y2="336" stroke="#d2d2d2"/>
+  <line x1="600" y1="36" x2="600" y2="336" stroke="#d2d2d2"/>
+</svg>

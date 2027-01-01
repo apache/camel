@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="354" viewBox="0 0 900 354" font-family="'Red Hat Text', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>What happens to a message when your route fails. By default, Camel receives the message and removes it from the queue before your route begins, so the message is lost when the route fails. With transacted=true, the message goes back to the queue and is delivered again. After several attempts, 10 for ActiveMQ Artemis, the broker moves it to its dead letter queue</title>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3e8635"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c9190b"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0066cc"/></marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="354" rx="8" fill="#f5f6f7"/>
+  <rect x="0" y="0" width="900" height="36" rx="8" fill="#ffffff"/>
+  <rect x="0" y="28" width="900" height="8" fill="#ffffff"/>
+  <line x1="0" y1="36" x2="900" y2="36" stroke="#d2d2d2"/>
+  <text x="16" y="23" font-size="14" font-weight="600" fill="#151515">What happens to the message when your route fails</text>
+  <text x="16" y="66" font-size="13" font-weight="600" fill="#151515">The default</text>
+  <text x="16" y="84" font-size="12" fill="#6a6e73">The message leaves the queue before your route begins</text>
+  <rect x="16" y="98" width="186" height="56" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="109.0" y="131.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Receive</text>
+  <line x1="204" y1="126" x2="242" y2="126" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="244" y="98" width="186" height="56" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="337.0" y="122.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Remove</text>
+  <text x="337.0" y="139.5" font-size="13" fill="#151515" text-anchor="middle">from the queue</text>
+  <line x1="432" y1="126" x2="470" y2="126" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="472" y="98" width="186" height="56" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="565.0" y="122.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Your route</text>
+  <text x="565.0" y="139.5" font-size="13" fill="#151515" text-anchor="middle">fails</text>
+  <line x1="660" y1="126" x2="698" y2="126" stroke="#c9190b" stroke-width="2" marker-end="url(#r)"/>
+  <rect x="700" y="98" width="186" height="56" rx="6" fill="#fdf0ef" stroke="#c9190b" stroke-width="1.5"/>
+  <text x="793.0" y="131.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">The message is lost</text>
+  <line x1="0" y1="178" x2="900" y2="178" stroke="#d2d2d2"/>
+  <text x="16" y="208" font-size="13" font-weight="600" fill="#151515">transacted=true</text>
+  <text x="16" y="226" font-size="12" fill="#6a6e73">The message stays in the queue until your route is done</text>
+  <rect x="16" y="240" width="186" height="56" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="109.0" y="273.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Receive</text>
+  <line x1="204" y1="268" x2="242" y2="268" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="244" y="240" width="186" height="56" rx="6" fill="#eaf2fb" stroke="#0066cc" stroke-width="1.5"/>
+  <text x="337.0" y="264.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Your route</text>
+  <text x="337.0" y="281.5" font-size="13" fill="#151515" text-anchor="middle">fails</text>
+  <line x1="432" y1="268" x2="470" y2="268" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="472" y="240" width="186" height="56" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="565.0" y="273.0" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Back to the queue</text>
+  <line x1="660" y1="268" x2="698" y2="268" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="700" y="240" width="186" height="56" rx="6" fill="#ffffff" stroke="#8a8d90" stroke-width="1.5"/>
+  <text x="793.0" y="264.5" font-size="13" font-weight="600" fill="#151515" text-anchor="middle">Dead letter queue</text>
+  <text x="793.0" y="281.5" font-size="13" fill="#151515" text-anchor="middle">of the broker</text>
+  <path d="M 565 298 L 565 322 L 109 322 L 109 300" fill="none" stroke="#3e8635" stroke-width="2" marker-end="url(#g)"/>
+  <text x="337" y="340" font-size="12" fill="#151515" text-anchor="middle">Again, until the broker has enough of it: 10 times for Artemis</text>
+</svg>
