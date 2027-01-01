@@ -186,8 +186,8 @@ class AuthoringToolsVersionNoteTest {
     void docPagesOfAVersionWhoseCatalogHasNoneComeFromTheClisOwn() throws Exception {
         CatalogVersion.setRunningVersions(() -> List.of("4.10.0"));
         JsonObject section = toolWithoutDocPages("camel_catalog_doc",
-                Map.of("name", "file", "docPage", "Writing to files", "camelVersion", "4.10.0"));
-        assertEquals("Writing to files", section.getString("section"), section.toJson());
+                Map.of("name", "file", "docPage", "Write a File", "camelVersion", "4.10.0"));
+        assertEquals("Write a File", section.getString("section"), section.toJson());
         assertEquals("The catalog of Camel 4.10.0 has no doc pages (the catalog has them since Camel 4.22), so this"
                      + " answer is for Camel " + OWN + ", the version of the Camel CLI.",
                 section.getString("camelVersionNote"));
