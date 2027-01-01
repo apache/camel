@@ -307,6 +307,10 @@ public class Sqs2Configuration implements Cloneable, AwsCommonConfiguration {
      * Whether the queue is a FIFO queue
      */
     boolean isFifoQueue() {
+        return isFifoQueue(queueName);
+    }
+
+    static boolean isFifoQueue(String queueName) {
         // AWS docs suggest this is valid derivation.
         // FIFO queue names must end with .fifo, and standard queues cannot
         return queueName.endsWith(".fifo");

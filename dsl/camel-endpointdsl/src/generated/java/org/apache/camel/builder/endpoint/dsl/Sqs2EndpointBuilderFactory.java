@@ -3899,6 +3899,23 @@ public interface Sqs2EndpointBuilderFactory {
             return "CamelAwsSqsDelaySeconds";
         }
         /**
+         * The name of the queue that the producer operation uses, instead of
+         * the queue of the endpoint. It is a name, not an ARN or a URL, in the
+         * region and account of the endpoint. The options of the endpoint, such
+         * as autoCreateQueue, apply to this queue too. The header stays on the
+         * message, so remove it before the message is sent to another aws2-sqs
+         * endpoint. toD sets and removes it by itself.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AwsSqsOverrideQueueName}.
+         */
+        public String awsSqsOverrideQueueName() {
+            return "CamelAwsSqsOverrideQueueName";
+        }
+        /**
          * The prefix of the names of the queues that the listQueues operation
          * returns.
          * 

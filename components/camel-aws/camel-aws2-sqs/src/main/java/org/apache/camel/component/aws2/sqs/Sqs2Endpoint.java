@@ -18,6 +18,7 @@ package org.apache.camel.component.aws2.sqs;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.Charset;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -34,6 +35,8 @@ import org.apache.camel.clock.Clock;
 import org.apache.camel.component.aws2.sqs.client.Sqs2ClientFactory;
 import org.apache.camel.spi.*;
 import org.apache.camel.spi.BodyType.Carrier;
+import org.apache.camel.support.LRUCacheFactory;
+import org.apache.camel.support.LanguageSupport;
 import org.apache.camel.support.MonotonicClock;
 import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.support.ScheduledPollEndpoint;
@@ -93,6 +96,8 @@ public class Sqs2Endpoint extends ScheduledPollEndpoint implements HeaderFilterS
     private SqsClient client;
     private final Lock queueUrlLock = new ReentrantLock();
     private volatile String queueUrl;
+    // the URLs of the queues that messages name with the CamelAwsSqsOverrideQueueName header, by the queue name
+    private final Map<String, String> overrideQueueUrls = LRUCacheFactory.newLRUCache(1000);
     private Clock clock = new MonotonicClock();
 
     @UriPath(description = "The name of the queue, or its ARN in the form arn:aws:sqs:region:account:name, which also sets"
@@ -147,6 +152,10 @@ public class Sqs2Endpoint extends ScheduledPollEndpoint implements HeaderFilterS
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
+        if (isQueueNameExpression()) {
+            throw new IllegalArgumentException(
+                    "The consumer needs the name of a queue, not an expression: " + configuration.getQueueName());
+        }
         Sqs2Consumer consumer = new Sqs2Consumer(this, processor);
         configureConsumer(consumer);
         consumer.setMaxMessagesPerPoll(maxMessagesPerPoll);
@@ -202,94 +211,117 @@ public class Sqs2Endpoint extends ScheduledPollEndpoint implements HeaderFilterS
 
         if (ObjectHelper.isNotEmpty(configuration.getQueueUrl())) {
             queueUrl = configuration.getQueueUrl();
-        } else {
-            // If both region and Account ID is provided the queue URL can be
-            // built manually.
-            // This allows accessing queues where you don't have permission to
-            // list queues or query queues
-            if (ObjectHelper.isNotEmpty(configuration.getRegion())
-                    && ObjectHelper.isNotEmpty(configuration.getQueueOwnerAWSAccountId())) {
-                queueUrl = getAwsEndpointUri() + "/" + configuration.getQueueOwnerAWSAccountId() + "/"
-                           + configuration.getQueueName();
-            } else if (ObjectHelper.isNotEmpty(configuration.getQueueOwnerAWSAccountId())) {
-                GetQueueUrlRequest.Builder getQueueUrlRequest = GetQueueUrlRequest.builder();
-                getQueueUrlRequest.queueName(configuration.getQueueName());
-                getQueueUrlRequest.queueOwnerAWSAccountId(configuration.getQueueOwnerAWSAccountId());
-                GetQueueUrlResponse getQueueUrlResult = client.getQueueUrl(getQueueUrlRequest.build());
-                queueUrl = getQueueUrlResult.queueUrl();
-            } else {
-                initQueueUrl();
-            }
-        }
-
-        if (ObjectHelper.isEmpty(queueUrl) && configuration.isAutoCreateQueue()) {
-            createQueue(client);
-        } else {
             LOG.debug("Using Amazon SQS queue url: {}", queueUrl);
-            updateQueueAttributes(client);
+            updateQueueAttributes(client, configuration.getQueueName(), queueUrl);
+        } else if (isQueueNameExpression()) {
+            LOG.debug("Queue name [{}] is an expression, so each message names its queue", configuration.getQueueName());
+        } else {
+            queueUrl = initQueue(configuration.getQueueName());
         }
     }
 
-    private void initQueueUrl() {
+    /**
+     * Whether the queue name is the text of an expression, such as <tt>${header.queue}</tt>, as it is for the endpoint
+     * that an optimised toD uses for all its queues. Such an endpoint has no queue of its own.
+     */
+    boolean isQueueNameExpression() {
+        return ObjectHelper.isEmpty(configuration.getQueueUrl())
+                && LanguageSupport.hasSimpleFunction(configuration.getQueueName());
+    }
+
+    /**
+     * Finds the URL of the queue, creates the queue if it does not exist and autoCreateQueue is true, or else updates
+     * the attributes of the queue that are set as options.
+     *
+     * @return the URL of the queue, or <tt>null</tt> if the queue does not exist
+     */
+    private String initQueue(String queueName) throws IOException {
+        String url;
+        // If both region and Account ID is provided the queue URL can be
+        // built manually.
+        // This allows accessing queues where you don't have permission to
+        // list queues or query queues
+        if (ObjectHelper.isNotEmpty(configuration.getRegion())
+                && ObjectHelper.isNotEmpty(configuration.getQueueOwnerAWSAccountId())) {
+            url = getAwsEndpointUri() + "/" + configuration.getQueueOwnerAWSAccountId() + "/" + queueName;
+        } else if (ObjectHelper.isNotEmpty(configuration.getQueueOwnerAWSAccountId())) {
+            GetQueueUrlRequest.Builder getQueueUrlRequest = GetQueueUrlRequest.builder();
+            getQueueUrlRequest.queueName(queueName);
+            getQueueUrlRequest.queueOwnerAWSAccountId(configuration.getQueueOwnerAWSAccountId());
+            GetQueueUrlResponse getQueueUrlResult = client.getQueueUrl(getQueueUrlRequest.build());
+            url = getQueueUrlResult.queueUrl();
+        } else {
+            url = findQueueUrl(queueName);
+        }
+
+        if (ObjectHelper.isEmpty(url) && configuration.isAutoCreateQueue()) {
+            url = createQueue(client, queueName);
+        } else {
+            LOG.debug("Using Amazon SQS queue url: {}", url);
+            updateQueueAttributes(client, queueName, url);
+        }
+        return url;
+    }
+
+    private String findQueueUrl(String queueName) {
         // check whether the queue already exists
-        String queueNamePath = "/" + configuration.getQueueName();
+        String queueNamePath = "/" + queueName;
         ListQueuesRequest.Builder listQueuesRequestBuilder
-                = ListQueuesRequest.builder().maxResults(1000).queueNamePrefix(configuration.getQueueName());
+                = ListQueuesRequest.builder().maxResults(1000).queueNamePrefix(queueName);
 
         for (;;) {
             ListQueuesResponse listQueuesResult = client.listQueues(listQueuesRequestBuilder.build());
             for (String url : listQueuesResult.queueUrls()) {
                 if (url.endsWith(queueNamePath)) {
-                    queueUrl = url;
-                    LOG.trace("Queue available at '{}'.", queueUrl);
-                    break;
+                    LOG.trace("Queue available at '{}'.", url);
+                    return url;
                 }
-            }
-
-            if (ObjectHelper.isNotEmpty(queueUrl)) {
-                break;
             }
 
             String token = listQueuesResult.nextToken();
             if (ObjectHelper.isEmpty(token)) {
-                break;
+                return null;
             }
 
             listQueuesRequestBuilder = listQueuesRequestBuilder.nextToken(token);
         }
     }
 
-    private boolean queueExists(SqsClient client) {
-        LOG.trace("Checking if queue '{}' exists", configuration.getQueueName());
+    private static String existingQueueUrl(SqsClient client, String queueName) {
+        LOG.trace("Checking if queue '{}' exists", queueName);
 
         GetQueueUrlRequest getQueueUrlRequest = GetQueueUrlRequest.builder()
-                .queueName(configuration.getQueueName())
+                .queueName(queueName)
                 .build();
         try {
-            queueUrl = client.getQueueUrl(getQueueUrlRequest).queueUrl();
-            LOG.trace("Queue '{}' exists and its URL is '{}'", configuration.getQueueName(),
-                    queueUrl);
+            String url = client.getQueueUrl(getQueueUrlRequest).queueUrl();
+            LOG.trace("Queue '{}' exists and its URL is '{}'", queueName, url);
 
-            return true;
+            return url;
 
         } catch (QueueDoesNotExistException e) {
-            LOG.trace("Queue '{}' does not exist", configuration.getQueueName());
+            LOG.trace("Queue '{}' does not exist", queueName);
 
-            return false;
+            return null;
         }
     }
 
     protected void createQueue(SqsClient client) throws IOException {
-        if (queueExists(client)) {
-            return;
+        queueUrl = createQueue(client, configuration.getQueueName());
+    }
+
+    private String createQueue(SqsClient client, String queueName) throws IOException {
+        String url = existingQueueUrl(client, queueName);
+        if (url != null) {
+            return url;
         }
 
-        LOG.trace("Creating the a queue named '{}'", configuration.getQueueName());
+        LOG.trace("Creating the a queue named '{}'", queueName);
 
         // creates a new queue, or returns the URL of an existing one
-        CreateQueueRequest.Builder request = CreateQueueRequest.builder().queueName(configuration.getQueueName());
+        CreateQueueRequest.Builder request = CreateQueueRequest.builder().queueName(queueName);
         Map<QueueAttributeName, String> attributes = new EnumMap<>(QueueAttributeName.class);
-        if (getConfiguration().isFifoQueue()) {
+        if (Sqs2Configuration.isFifoQueue(queueName)) {
             attributes.put(QueueAttributeName.FIFO_QUEUE, String.valueOf(true));
             boolean useContentBasedDeduplication
                     = getConfiguration().getMessageDeduplicationIdStrategy() instanceof NullMessageDeduplicationIdStrategy;
@@ -331,14 +363,15 @@ public class Sqs2Endpoint extends ScheduledPollEndpoint implements HeaderFilterS
                         String.valueOf(getConfiguration().getKmsDataKeyReusePeriodSeconds()));
             }
         }
-        LOG.trace("Trying to create queue [{}] with request [{}]...", configuration.getQueueName(), request);
+        LOG.trace("Trying to create queue [{}] with request [{}]...", queueName, request);
         request.attributes(attributes);
 
         try {
             CreateQueueResponse queueResult = client.createQueue(request.build());
-            queueUrl = queueResult.queueUrl();
+            url = queueResult.queueUrl();
         } catch (SqsException e) {
-            if (queueExists(client)) {
+            url = existingQueueUrl(client, queueName);
+            if (url != null) {
                 LOG.warn("The queue may have been created since last check and could not be created");
                 LOG.debug("AWS SDK error preventing queue creation: {}", e.getMessage(), e);
             } else {
@@ -346,10 +379,11 @@ public class Sqs2Endpoint extends ScheduledPollEndpoint implements HeaderFilterS
             }
         }
 
-        LOG.trace("Queue created and available at: {}", queueUrl);
+        LOG.trace("Queue created and available at: {}", url);
+        return url;
     }
 
-    private void updateQueueAttributes(SqsClient client) throws IOException {
+    private void updateQueueAttributes(SqsClient client, String queueName, String queueUrl) throws IOException {
         SetQueueAttributesRequest.Builder request = SetQueueAttributesRequest.builder().queueUrl(queueUrl);
         Map<QueueAttributeName, String> attributes = new EnumMap<>(QueueAttributeName.class);
         if (ObjectHelper.isNotEmpty(getConfiguration().getDefaultVisibilityTimeout())) {
@@ -391,14 +425,14 @@ public class Sqs2Endpoint extends ScheduledPollEndpoint implements HeaderFilterS
         if (!attributes.isEmpty()) {
             if (ObjectHelper.isEmpty(queueUrl)) {
                 throw new IllegalStateException(
-                        "Cannot set the queue attributes of the queue " + configuration.getQueueName()
+                        "Cannot set the queue attributes of the queue " + queueName
                                                 + ": no queue with this name was found. Create the queue, set autoCreateQueue=true,"
                                                 + " or set queueUrl.");
             }
             request.attributes(attributes);
-            LOG.trace("Updating queue '{}' with the provided queue attributes...", configuration.getQueueName());
+            LOG.trace("Updating queue '{}' with the provided queue attributes...", queueName);
             client.setQueueAttributes(request.build());
-            LOG.trace("Queue '{}' updated and available at {}'", configuration.getQueueName(), queueUrl);
+            LOG.trace("Queue '{}' updated and available at {}'", queueName, queueUrl);
         }
     }
 
@@ -434,15 +468,45 @@ public class Sqs2Endpoint extends ScheduledPollEndpoint implements HeaderFilterS
      */
     protected String getQueueUrl() {
         String url = queueUrl;
-        if (url == null) {
+        if (url == null && !isQueueNameExpression()) {
             queueUrlLock.lock();
             try {
                 url = queueUrl;
                 if (url == null) {
                     LOG.trace("Queue url was not initialized during the start of the component. Initializing again.");
-                    initQueueUrl();
-                    url = queueUrl;
+                    url = findQueueUrl(configuration.getQueueName());
+                    queueUrl = url;
                 }
+            } finally {
+                queueUrlLock.unlock();
+            }
+        }
+        return url;
+    }
+
+    /**
+     * The URL of another queue than the one of this endpoint, which is set up as if it was the queue of an endpoint
+     * with the same options: it is looked up, and created or updated, the first time it is used.
+     *
+     * @throws QueueDoesNotExistException if there is no queue with this name
+     */
+    String getQueueUrl(String queueName) {
+        String url = overrideQueueUrls.get(queueName);
+        if (url == null) {
+            queueUrlLock.lock();
+            try {
+                url = overrideQueueUrls.get(queueName);
+                if (url == null) {
+                    url = initQueue(queueName);
+                    if (ObjectHelper.isEmpty(url)) {
+                        // not remembered, as the queue can be created later
+                        throw QueueDoesNotExistException.builder()
+                                .message("The queue " + queueName + " does not exist").build();
+                    }
+                    overrideQueueUrls.put(queueName, url);
+                }
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
             } finally {
                 queueUrlLock.unlock();
             }

@@ -250,6 +250,50 @@ With `delaySeconds=60`, the receiver gets the message a minute later. The maximu
 
 With `delayQueue=true` too, Camel changes the delay of the *queue* when the route starts. It is then for all messages, also those of other applications. For a FIFO queue, this is the only way.
 
+[summary="toD with the queue name from the message: one endpoint and client for all queues; the CamelAwsSqsOverrideQueueName header; FIFO; an ARN or queueUrl; Java, XML, YAML",summary-hash=e7a8ef9f]
+== Send to Many Queues
+
+When the name of the queue comes from the message, use xref:eips:toD-eip.adoc[toD]. All the queues then share one endpoint and one SQS client:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .toD("aws2-sqs:orders-${header.region}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:order"/>
+  <toD uri="aws2-sqs:orders-${header.region}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - toD:
+            uri: "aws2-sqs:orders-${header.region}"
+----
+====
+
+Camel looks up a queue when a message names it for the first time. When the queue does not exist, the message fails with a `QueueDoesNotExistException`, or Camel creates the queue with `autoCreateQueue=true`. One `toD` can send to FIFO queues and to others.
+
+`toD` puts the name in the header `CamelAwsSqsOverrideQueueName` for the send, and removes it afterwards. You can also set this header yourself, and use `to` with a fixed endpoint. Then remove it after the send, as the next `aws2-sqs` endpoint would use it too. If the header is already set, `toD` uses it in place of the name in the URI.
+
+The header takes the name of a queue, not an ARN or a URL. With an ARN in the URI, `toD` uses an endpoint for each ARN. With the option `queueUrl`, the name in the URI is not used.
+
 [summary="Queue names that end with .fifo need messageGroupIdStrategy: useConstant, useExchangeId, usePropertyValue with CamelAwsMessageGroupId; messageDeduplicationIdStrategy",summary-hash=d0f627ed]
 == [[_fifo_queues_and_the_message_group_id]][[_send_batch_message_and_message_deduplication_strategy]]Keep the Order With a FIFO Queue
 
@@ -465,12 +509,12 @@ Some options are settings of the queue, such as `defaultVisibilityTimeout`, `mes
 
 With `autoCreateQueue=true`, it creates a queue that does not exist, which needs `sqs:CreateQueue`.
 
-[summary="producer:aws2-sqs health check with camel.health.producersEnabled; needs sqs:GetQueueAttributes; operation=listQueues checks only the connection",summary-hash=0c4a1639]
+[summary="producer:aws2-sqs health check with camel.health.producersEnabled; needs sqs:GetQueueAttributes; operation=listQueues checks only the connection",summary-hash=3d659027]
 == [[_producer_health_check]]Health Check
 
 With `camel.health.producers-enabled = true`, there is a health check for each endpoint that you send to. It is down when the login fails, or when the queue does not exist.
 
-It needs the right `sqs:GetQueueAttributes`, and `sqs:ListQueues` for an endpoint with `operation=listQueues`. Without it, the check is down with `AccessDenied`, although your route works. To turn it off, set `camel.component.aws2-sqs.health-check-producer-enabled = false`. See xref:manual::health-check.adoc[Health Check].
+It needs the right `sqs:GetQueueAttributes`, and `sqs:ListQueues` for an endpoint with `operation=listQueues` or a `toD` that <<_send_to_many_queues,sends to many queues>>, where it checks only the connection. Without it, the check is down with `AccessDenied`, although your route works. To turn it off, set `camel.component.aws2-sqs.health-check-producer-enabled = false`. See xref:manual::health-check.adoc[Health Check].
 
 [summary="camel infra run aws sqs; override-endpoint and uri-endpoint-override=http://localhost:4566 on the component",summary-hash=b0f9c2bd]
 == Try It Without an Account
