@@ -23,7 +23,7 @@ TIP: Look for a simpler solution first. A Kafka consumer with a `groupId` alread
 that were already read, a persistent xref:idempotentConsumer-eip.adoc[idempotent repository] on the file endpoint is enough.
 A resume strategy is for the positions these cannot remember, such as the place inside a large or growing file.
 
-[summary="Components with resume support: what is stored, who sets the CamelOffset header, and the ResumeAction bean names for databases and Kinesis",summary-hash=d3aa589a]
+[summary="Components with resume support: what is stored, who sets the CamelOffset header, and the ResumeAction bean names for databases and Kinesis",summary-hash=ff64e0fc]
 == Which components support it
 
 [cols="1,2,3",options="header"]
@@ -41,7 +41,7 @@ A resume strategy is for the positions these cannot remember, such as the place 
 
 | xref:components::mongodb-component.adoc[MongoDB]
 | The resume token of the change stream
-| Nothing: the consumer sets the header. See xref:components:others:mongodb-changes.adoc#_go_on_after_a_restart[Go On After a Restart].
+| Nothing: the consumer sets the header. See xref:others:mongodb-changes.adoc#_go_on_after_a_restart[Go On After a Restart].
 
 | xref:components::aws2-kinesis-component.adoc[AWS Kinesis]
 | The sequence number of each shard
