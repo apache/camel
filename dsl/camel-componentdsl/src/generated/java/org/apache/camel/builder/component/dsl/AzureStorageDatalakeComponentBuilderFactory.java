@@ -235,9 +235,10 @@ public interface AzureStorageDatalakeComponentBuilderFactory {
          * that java.io.File instead of a stream, with the properties of the
          * file in headers. downloadToFile requires it, and the
          * CamelAzureStorageDataLakeFileDir header replaces it. The local file
-         * keeps the path of the file within the file system under this
-         * directory, creating subdirectories as needed, and a local file that
-         * already exists is replaced.
+         * is named after the last segment of the path of the file, and a local
+         * file that already exists is replaced. When the consumer lists files
+         * with recursive=true, the local file keeps the subdirectories of the
+         * file below the path option instead.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

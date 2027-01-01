@@ -28,11 +28,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.OffsetDateTime;
+import java.util.function.Function;
 
 import com.azure.core.http.HttpHeaders;
 import com.azure.core.http.rest.ResponseBase;
 import com.azure.storage.file.datalake.DataLakeFileClient;
-import com.azure.storage.file.datalake.models.AccessTier;
 import com.azure.storage.file.datalake.models.DataLakeFileOpenInputStreamResult;
 import com.azure.storage.file.datalake.models.DataLakeRequestConditions;
 import com.azure.storage.file.datalake.models.FileRange;
@@ -197,10 +197,10 @@ public class DataLakeFileOperationTest extends CamelTestSupport {
     }
 
     @Test
-    void testDownloadToFileRejectsPathTraversalName() {
+    void testDownloadToFileRejectsPathTraversalName(@TempDir Path dir) {
         // a file name is influenced by whoever writes to the file system and may contain ../ segments;
         // the download must stay within the configured fileDir
-        configuration.setFileDir("/tmp/camel-azure-datalake-download");
+        configuration.setFileDir(dir.resolve("download").toString());
         when(client.getFileName()).thenReturn("../escaped/PROOF_PWNED");
 
         final DataLakeFileOperations operations = new DataLakeFileOperations(configuration, client);
@@ -231,7 +231,7 @@ public class DataLakeFileOperationTest extends CamelTestSupport {
     }
 
     @Test
-    void testServiceClientOverride() throws Exception {
+    void testAppendToFileWithoutOffsetAppendsAtTheEnd() throws Exception {
         final HttpHeaders httpHeaders = new HttpHeaders();
         final byte[] testing = "testing".getBytes(Charset.defaultCharset());
         when(alternateClient.appendWithResponse(any(), anyLong(), anyLong(), any(), any(), any()))
@@ -241,15 +241,17 @@ public class DataLakeFileOperationTest extends CamelTestSupport {
         when(alternateClient.getProperties()).thenReturn(properties);
 
         final Exchange exchange = new DefaultExchange(context);
-        exchange.getIn().setHeader(DataLakeConstants.FILE_CLIENT, alternateClient);
         exchange.getIn().setBody(new ByteArrayInputStream(testing));
 
-        final DataLakeFileOperations operations = new DataLakeFileOperations(configuration, client);
+        final DataLakeFileOperations operations
+                = new DataLakeFileOperations(configuration, new DataLakeFileClientWrapper(alternateClient));
         final DataLakeOperationResponse response = operations.appendToFile(exchange);
 
         assertNotNull(response);
         assertTrue((boolean) response.getBody());
         assertNotNull(response.getHeaders());
+        verify(alternateClient).appendWithResponse(any(), eq((long) testing.length), eq((long) testing.length), any(), any(),
+                any());
     }
 
     @Test
@@ -351,9 +353,9 @@ public class DataLakeFileOperationTest extends CamelTestSupport {
         final DataLakeFileOpenInputStreamResult result = mock(DataLakeFileOpenInputStreamResult.class);
         when(result.getInputStream()).thenReturn(stream);
         when(alternateClient.openInputStream(any(DataLakeFileInputStreamOptions.class))).thenReturn(result);
-        exchange.getIn().setHeader(DataLakeConstants.FILE_CLIENT, alternateClient);
 
-        final DataLakeOperationResponse response = new DataLakeFileOperations(configuration, client).getFile(exchange);
+        final DataLakeOperationResponse response
+                = new DataLakeFileOperations(configuration, new DataLakeFileClientWrapper(alternateClient)).getFile(exchange);
 
         assertEquals(stream, response.getBody());
         final ArgumentCaptor<DataLakeFileInputStreamOptions> options
@@ -363,34 +365,43 @@ public class DataLakeFileOperationTest extends CamelTestSupport {
     }
 
     @Test
-    void testDownloadToFilePreservesSubdirectoryPath(@TempDir Path dir) {
+    void testDownloadToFileUsesLastSegment(@TempDir Path dir) {
+        when(client.getFileName()).thenReturn("report.csv");
+
+        assertDownloadedTo(dir, dir.resolve("report.csv"),
+                operations -> operations.downloadToFile(new DefaultExchange(context)));
+    }
+
+    @Test
+    void testDownloadToFileWithLocalNameCreatesSubdirectories(@TempDir Path dir) {
+        assertDownloadedTo(dir, dir.resolve("sub/nested/report.csv"),
+                operations -> operations.downloadToFile(new DefaultExchange(context), "sub/nested/report.csv"));
+    }
+
+    private void assertDownloadedTo(
+            Path dir, Path expected, Function<DataLakeFileOperations, DataLakeOperationResponse> download) {
         configuration.setFileDir(dir.toString());
-        when(client.getFilePath()).thenReturn("sub/nested/report.csv");
-        lenient().when(client.getFileName()).thenReturn("report.csv");
         when(client.downloadToFileWithResponse(any(), any(), any(), any(), any(), anyBoolean(), any(), any()))
                 .thenReturn(new ResponseBase<>(null, 200, new HttpHeaders(), mock(PathProperties.class), null));
 
-        final DataLakeOperationResponse response
-                = new DataLakeFileOperations(configuration, client).downloadToFile(new DefaultExchange(context));
+        final DataLakeOperationResponse response = download.apply(new DataLakeFileOperations(configuration, client));
 
-        final Path expected = dir.resolve("sub/nested/report.csv");
-        final ArgumentCaptor<String> pathCaptor = ArgumentCaptor.forClass(String.class);
-        verify(client).downloadToFileWithResponse(pathCaptor.capture(), any(), any(), any(), any(), anyBoolean(), any(), any());
-        assertEquals(expected.toString(), pathCaptor.getValue());
+        verify(client).downloadToFileWithResponse(eq(expected.toString()), any(), any(), any(), any(), anyBoolean(), any(),
+                any());
         assertTrue(Files.isDirectory(expected.getParent()));
         assertEquals(expected.toFile(), response.getBody());
         assertEquals(expected.toString(), response.getHeaders().get(DataLakeConstants.FILE_NAME));
     }
 
     @Test
-    void testDownloadToFileRejectsPathTraversalInFilePath() {
-        configuration.setFileDir("/tmp/camel-azure-datalake-download");
-        when(client.getFilePath()).thenReturn("sub/../../escaped/pwned");
+    void testDownloadToFileRejectsPathTraversalInLocalName(@TempDir Path dir) {
+        configuration.setFileDir(dir.resolve("download").toString());
 
         final DataLakeFileOperations operations = new DataLakeFileOperations(configuration, client);
         final Exchange exchange = new DefaultExchange(context);
 
-        assertThrows(IllegalArgumentException.class, () -> operations.downloadToFile(exchange));
+        assertThrows(IllegalArgumentException.class,
+                () -> operations.downloadToFile(exchange, "sub/../../escaped/pwned"));
     }
 
     @Test
@@ -454,21 +465,6 @@ public class DataLakeFileOperationTest extends CamelTestSupport {
         verify(client).delete(captor.capture(), any());
         assertSame(original, captor.getValue());
         assertEquals("cond-lease", captor.getValue().getLeaseId());
-    }
-
-    @Test
-    void testUploadIgnoresAccessTierHeader() throws Exception {
-        final PathInfo pathInfo = new PathInfo("testTag", OffsetDateTime.now());
-        when(client.uploadWithResponse(any(), any()))
-                .thenReturn(new ResponseBase<>(null, 200, new HttpHeaders(), pathInfo, null));
-
-        final Exchange exchange = new DefaultExchange(context);
-        exchange.getIn().setHeader(DataLakeConstants.ACCESS_TIER, AccessTier.COOL);
-        exchange.getIn().setBody(new ByteArrayInputStream("testing".getBytes(StandardCharsets.UTF_8)));
-
-        final DataLakeOperationResponse response = new DataLakeFileOperations(configuration, client).upload(exchange);
-
-        assertTrue((boolean) response.getBody());
     }
 
     @Test

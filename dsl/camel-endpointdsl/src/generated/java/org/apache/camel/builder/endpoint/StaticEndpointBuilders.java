@@ -3440,8 +3440,8 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: fileSystemName
      * The name of the file system. Required for the consumer and for each
-     * producer operation except listFileSystem, or a file operation when the
-     * CamelAzureStorageDataLakeFileClient header is set. The
+     * producer operation except listFileSystem and the file operations that get
+     * the CamelAzureStorageDataLakeFileClient header. The
      * CamelAzureStorageDataLakeFileSystemName header replaces this option for
      * the producer.
      * 
@@ -3471,8 +3471,8 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: fileSystemName
      * The name of the file system. Required for the consumer and for each
-     * producer operation except listFileSystem, or a file operation when the
-     * CamelAzureStorageDataLakeFileClient header is set. The
+     * producer operation except listFileSystem and the file operations that get
+     * the CamelAzureStorageDataLakeFileClient header. The
      * CamelAzureStorageDataLakeFileSystemName header replaces this option for
      * the producer.
      * 

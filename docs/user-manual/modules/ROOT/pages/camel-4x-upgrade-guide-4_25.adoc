@@ -2521,18 +2521,42 @@ same applies to `azure-storage-datalake` after the file system name (use the `di
 
 The `createFile` operation still returns the created `DataLakeFileClient` as the message body, but it no longer sets the
 `CamelAzureStorageDataLakeFileClient` header on the exchange. Previously, a later file operation in the same route
-silently used that header and acted on the newly created file regardless of its own `fileName`. Set the
-`CamelAzureStorageDataLakeFileClient` header explicitly when you want a file operation to use a custom client; it can
-now be used without setting `fileName` or `fileSystemName`.
+silently used that header and acted on the newly created file regardless of its own `fileName`. For example,
+`createFile?directoryName=dir&fileName=a.txt` followed by `appendToFile?fileName=a.txt` appended to `dir/a.txt`, and now
+appends to `a.txt` in the root of the file system, as the file operations take `fileName` from there.
 
-=== camel-azure-storage-datalake - downloadToFile preserves subdirectories under fileDir
+To keep the old behavior, give the file operation the full path, such as `appendToFile?fileName=dir/a.txt`, or set the
+header from the body after `createFile`, and before the body is replaced with the content to append:
+
+[source,java]
+----
+from("direct:start")
+    .to("azure-storage-datalake:account/fs?operation=createFile&directoryName=dir&fileName=a.txt")
+    .setHeader("CamelAzureStorageDataLakeFileClient", body())
+    .setBody(constant("some content"))
+    .to("azure-storage-datalake:account/fs?operation=appendToFile");
+----
+
+With this header, `fileName` and `fileSystemName` are no longer required for a file operation.
+
+=== camel-azure-storage-datalake - The CamelAzureStorageDataLakeLeaseId header is now used
 
 [.upgrade-impact-behavior]#Behavior change#
 
-`downloadToFile` and the consumer with `fileDir` now write each file to its full path within the file system under
-`fileDir`, creating subdirectories as needed, instead of flattening it to the last path segment. Previously, files with
-the same name in different directories (for example `a/x.csv` and `b/x.csv`) overwrote each other during recursive
-consumption with `fileDir`.
+The producer ignored the `CamelAzureStorageDataLakeLeaseId` header. It is now the lease ID of the request for
+`appendToFile`, `getFile`, `downloadToFile`, `deleteFile`, `flushToFile`, `upload`, `uploadFromFile`, `createFile`,
+`deleteDirectory` and `deleteFileSystem`, unless the `CamelAzureStorageDataLakeRequestCondition` header has a lease ID.
+A route that sets the header, or still has it from an earlier step, now fails with the HTTP status 412 when the lease does
+not match. Remove the header before the operations that must not check the lease.
+
+=== camel-azure-storage-datalake - The recursive consumer with fileDir keeps subdirectories
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The consumer with `fileDir` and `recursive=true` now writes each listed file to its path relative to the `path` option
+under `fileDir`, creating subdirectories as needed, instead of directly into `fileDir`. Previously, files with the same
+name in different directories (for example `a/x.csv` and `b/x.csv`) overwrote each other. A consumer without
+`recursive=true` or with `fileName`, and the `downloadToFile` operation, still write directly into `fileDir`.
 
 === camel-azure-storage-queue - an unsupported credentialType fails at startup
 
