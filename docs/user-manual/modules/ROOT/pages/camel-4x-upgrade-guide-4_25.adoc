@@ -7312,6 +7312,19 @@ A timer with `fixedRate=true` and a `period` of 0 or less used to fail when the 
 `runLoggingLevel=OFF` now also turns off the "Timer task started" and "Timer task completed" lines, which were
 logged at TRACE before.
 
+=== camel-tooling-maven - the ID of a Maven repository that is given as a URL
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A Maven repository that is given as a plain URL, such as with the `--repos` option of the Camel CLI, now has an ID that is
+made from the URL, such as `custom-1f0c8e0f7a52`. Before, the IDs were `custom1`, `custom2` and so on, in the order of the
+repositories, so the same ID was used for other repositories in the next run.
+
+The local Maven repository keeps the ID that an artifact was downloaded from. So Camel looks up the artifacts of such a
+repository online once more, and an offline run may not find them before that. If your `settings.xml` has a server or mirror
+for an ID such as `custom1`, then give the repository an ID of your own, as in
+`--repos=myrepo=https://repo.example.com/maven`, and use that ID in `settings.xml`.
+
 === camel-tooling-maven, camel-launcher - Maven and Maven Resolver upgrade
 
 [.upgrade-impact-breaking]#Breaking#
