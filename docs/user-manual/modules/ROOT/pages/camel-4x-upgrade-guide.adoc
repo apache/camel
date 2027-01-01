@@ -114,7 +114,7 @@ The 4.x LTS lines, with the release data of the Camel catalog:
 |===
 
 TIP: `camel version list --lts` shows the LTS releases and how long they are supported, from the newest release
-data. See xref:camel-jbang-projects.adoc#_listing_available_releases[Listing available releases].
+data. See xref:camel-jbang-upgrade.adoc#_listing_available_releases[Listing available releases].
 
 == Upgrading across several releases
 
@@ -149,7 +149,7 @@ camel update check 4.25.0 --details
 With `--details` you get the whole text of the entries. The command also lists the security advisories that the upgrade
 fixes, the components in use that are removed or deprecated, and the Java version the newer release needs. A component
 that only another library brings in is not seen, so the guides stay the reference. See
-xref:camel-jbang-projects.adoc#_checking_an_update[Checking an update].
+xref:camel-jbang-upgrade.adoc#_checking_an_update[Checking an update].
 
 == Upgrading with an AI coding assistant
 

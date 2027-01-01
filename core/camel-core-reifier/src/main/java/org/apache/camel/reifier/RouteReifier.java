@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.StringTokenizer;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.Channel;
 import org.apache.camel.Endpoint;
 import org.apache.camel.EndpointConsumerResolver;
 import org.apache.camel.ErrorHandlerFactory;
@@ -46,6 +47,7 @@ import org.apache.camel.model.PropertyDefinition;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.processor.ContractAdvice;
 import org.apache.camel.processor.RoutePipeline;
+import org.apache.camel.processor.errorhandler.ErrorHandlerSupport;
 import org.apache.camel.reifier.rest.RestBindingReifier;
 import org.apache.camel.spi.BeanRepository;
 import org.apache.camel.spi.CamelInternalProcessorAdvice;
@@ -252,7 +254,7 @@ public class RouteReifier extends ProcessorReifier<RouteDefinition> {
                 builder, null);
         prepareErrorHandlerAware(route, errorHandler);
         // and for an exchange that failed before the first step
-        target.setErrorHandler(errorHandler);
+        target.setErrorHandler(createRouteInputErrorHandler(target, errorHandler));
 
         if (definition.getRouteTemplateContext() != null) {
             // make route stop beans from the local repository (route templates / kamelets)
@@ -275,6 +277,22 @@ public class RouteReifier extends ProcessorReifier<RouteDefinition> {
         }
 
         return route;
+    }
+
+    /**
+     * The error handler for an exchange that failed before the first step of the route. It is a copy, without output,
+     * of the error handler of a step, so that it shares its dead letter processor: another dead letter processor would
+     * create another producer to the dead letter endpoint, and some producers cannot coexist with a second one, such as
+     * a transactional Kafka producer with the same transactional id, which fences the first one.
+     */
+    private static Processor createRouteInputErrorHandler(RoutePipeline target, Processor routeErrorHandler) {
+        for (Processor processor : target.next()) {
+            if (processor instanceof Channel channel && channel.getErrorHandler() instanceof ErrorHandlerSupport step) {
+                return step.clone(null);
+            }
+        }
+        // no step has an error handler of its own
+        return routeErrorHandler;
     }
 
     private void prepareErrorHandlerAware(Route route, Processor errorHandler) {

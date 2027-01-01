@@ -2653,7 +2653,7 @@ version, with a warning. When the CLI is newer than all the releases, or the rel
 `LATEST` as before.
 
 `--version` and `--gav` are used as given, with a warning when the release is built for another Camel version. Plugins
-registered before are not changed. See xref:camel-jbang-projects.adoc#_plugin_versions[Plugin versions].
+registered before are not changed. See xref:camel-jbang-plugins.adoc#_plugin_versions[Plugin versions].
 
 === Camel CLI - runtime catalogs use the selected Camel version
 

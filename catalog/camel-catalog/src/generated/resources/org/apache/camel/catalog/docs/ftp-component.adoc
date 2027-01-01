@@ -11,110 +11,18 @@
 //Manually maintained attributes
 :infra: ftp
 
-This component provides access to remote file systems over the FTP and
-SFTP protocols.
+Read files from an FTP server, and write files to it.
 
-When consuming from remote FTP server, make sure you read the section <<FTP-DefaultWhenConsumingFiles,Default when consuming files>>
-further below for details related to consuming files.
-
-TIP: Is this the right one? See xref:manual::choosing.adoc#_files_on_another_machine[Which one should I use] for files on another machine.
+WARNING: FTP sends the password and the files without encryption. When the server can do it, use xref:sftp-component.adoc[SFTP] or xref:ftps-component.adoc[FTPS]. This page is about what all three have in common. Not sure which one? See xref:manual::choosing.adoc#_files_on_another_machine[Which one should I use].
 
 include::partial$component-facts.adoc[]
 
-[summary="ftp, sftp and ftps URIs; directory relative to the login directory, default ports, anonymous login, autoCreate; options and headers",summary-hash=d690b135]
-== URI format
-
-----
-ftp://[username@]hostname[:port]/directoryname[?options]
-sftp://[username@]hostname[:port]/directoryname[?options]
-ftps://[username@]hostname[:port]/directoryname[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-Where `directoryname` represents the underlying directory. The directory
-name is a path relative to the directory the user logs in to, usually its home directory.
-Absolute path is *not* supported. The
-relative path can contain nested folders, such as /inbox/us.
+[summary="Download orders and move them to done on the server, and upload a report; start a server with camel infra run ftp; Java, XML and YAML",summary-hash=2baa3126]
+== [[_uri_format]][[_usage]][[_examples]][[_examples_2]]Example
 
-[NOTE]
-=====
-Camel translates the absolute path to relative by trimming all leading slashes from `directoryname`.
-There'll be a warning (`WARN` level) message printed in the logs.
-=====
-
-When the server refuses the change to a directory, the `GenericFileOperationFailedException` holds the reply code
-(`getCode()`) and the reply of the server, and for a relative path its message gives the current directory, which the
-path starts from, such as `Cannot change directory to: inbox. The path is relative to the current directory:
-/home/admin`.
-
-The `autoCreate` option is supported. When consumer
-starts, before polling is scheduled, there's additional FTP operation
-performed to create the directory configured for endpoint. The default
-value for `autoCreate` is `true`.
-
-If no *username* is provided, then `anonymous` login is attempted using
-no password. +
- If no *port* number is provided, Camel will provide default values
-according to the protocol (ftp = 21, sftp = 22, ftps = 2222).
-
-This component uses two different libraries for the actual FTP work. FTP
-and FTPS use http://commons.apache.org/net/[Apache Commons Net] while
-SFTP uses http://www.jcraft.com/jsch/[JCraft JSCH].
-
-FTPS, also known as FTP Secure, is an extension to FTP that adds
-support for the Transport Layer Security (TLS) and the Secure Sockets
-Layer (SSL) cryptographic protocols.
-
-
-[summary="FTP, FTPS and SFTP details: TLS trust, concurrency, timeouts, read locks, local work directory, stepwise, filtering, single files",summary-hash=e3b0c442]
-== Usage
-
-[summary="FTPS checks the server certificate matches the host on the control connection; hostnameVerification, ftpClient.endpointCheckingEnabled",summary-hash=37f4ed6a]
-=== FTPS host name verification
-
-The FTPS client that Camel creates checks, on the control connection, that the certificate of the server matches the
-host of the endpoint, with the same rules as an HTTPS client. The check happens during the TLS handshake, before login.
-Data connections (`PROT P`) use the same trust manager, but Apache Commons Net does not check their host name. A
-connection to an IP address needs a certificate that lists that address as a subject alternative name. Set
-`hostnameVerification=false` to turn this check off; the certificate is still checked by the trust manager. The option
-does not apply to a custom `ftpClient`.
-
-Use the `hostnameVerification` option to control the check. Setting `ftpClient.endpointCheckingEnabled` on the endpoint
-also turns it on or off, and takes precedence over `hostnameVerification`, but the security policy (for example
-`camel.main.profile=prod`) only checks the `hostnameVerification` option.
-
-[summary="JVM cacerts by default; ftpClient.trustStore.file options or sslContextParameters; ftpClient. and ftpClientConfig. prefixes, #myConfig",summary-hash=8702d367]
-=== FTPS component default trust store
-
-Without trust settings, an `ftps` endpoint checks the certificate of the server against the default trust store of the
-JVM: the `cacerts` file of the JDK, or the trust store set with the `javax.net.ssl.trustStore` system property. A server
-certificate signed by a public certificate authority needs no configuration.
-
-For a server with a self-signed certificate, or a certificate signed by your own certificate authority, put that
-certificate (or the certificate of the authority) in a trust store and configure the endpoint with one of:
-
-* the `ftpClient.trustStore.` options: `ftpClient.trustStore.file`, `ftpClient.trustStore.password`, and optionally
-`ftpClient.trustStore.type` (the default key store type of the JVM by default) and `ftpClient.trustStore.algorithm`
-(the default trust manager algorithm of the JVM by default).
-* `sslContextParameters`: the trust store is then the one of the provided SSLContextParameters instance, and the
-`ftpClient.keyStore.` and `ftpClient.trustStore.` options are not used.
-
-[source,text]
-----
-ftps://admin@myserver/inbox?password=RAW(secret)&ftpClient.trustStore.file=/etc/camel/ftps-truststore.p12&ftpClient.trustStore.type=PKCS12&ftpClient.trustStore.password=RAW(changeit)
-----
-
-A custom `ftpClient` (an `FTPSClient` instance) keeps the trust manager it was created with: Camel does not change it.
-To check the server certificate in another way, configure the trust manager yourself, on a custom `ftpClient` with
-`setTrustManager`, or with the trust managers of `sslContextParameters`.
-
-You can configure additional options on the `ftpClient` and
-`ftpClientConfig` from the URI directly by using the `ftpClient.` or
-`ftpClientConfig.` prefix.
-
-For example, to set the `setDataTimeout` on the `FTPClient` to 30 seconds
-you can do:
+This route reads the files in the folder `orders` of the server, and saves them in the local folder `inbox`. After that, it moves each one to the folder `done` on the server:
 
 [tabs]
 ====
@@ -122,7 +30,10 @@ Java::
 +
 [source,java]
 ----
-from("ftp://foo@myserver?password=secret&ftpClient.dataTimeout=30000").to("bean:foo");
+from("ftp:localhost:2121/orders?username=admin&password=admin"
+        + "&passiveMode=true&binary=true&move=done")
+    .log("Order ${header.CamelFileName}")
+    .to("file:inbox");
 ----
 
 XML::
@@ -130,8 +41,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="ftp://foo@myserver?password=secret&amp;ftpClient.dataTimeout=30000"/>
-  <to uri="bean:foo"/>
+  <from uri="ftp:localhost:2121/orders?username=admin&amp;password=admin&amp;passiveMode=true&amp;binary=true&amp;move=done"/>
+  <log message="Order ${header.CamelFileName}"/>
+  <to uri="file:inbox"/>
 </route>
 ----
 
@@ -141,1053 +53,22 @@ YAML::
 ----
 - route:
     from:
-      uri: ftp://foo@myserver
-      parameters:
-        password: secret
-        ftpClient.dataTimeout: 30000
-      steps:
-        - to:
-            uri: bean:foo
-----
-====
-
-You can mix and match and use both prefixes, for example, to
-configure date format or timezones.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("ftp://foo@myserver?password=secret&ftpClient.dataTimeout=30000&ftpClientConfig.serverLanguageCode=fr").to("bean:foo");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="ftp://foo@myserver?password=secret&amp;ftpClient.dataTimeout=30000&amp;ftpClientConfig.serverLanguageCode=fr"/>
-  <to uri="bean:foo"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: ftp://foo@myserver
-      parameters:
-        password: secret
-        ftpClient.dataTimeout: 30000
-        ftpClientConfig.serverLanguageCode: fr
-      steps:
-        - to:
-            uri: bean:foo
-----
-====
-
-You can have as many of these options as you like.
-
-See the documentation of the Apache Commons FTP FTPClientConfig for
-possible options and more details. And as well for Apache Commons FTP
-`FTPClient`.
-
-If you do not like having many and long configurations in the url, you can
-refer to the `ftpClient` or `ftpClientConfig` to use by letting Camel
-lookup in the Registry for it.
-
-For example:
-
-[source,xml]
-----
-<bean name="myConfig" type="org.apache.commons.net.ftp.FTPClientConfig">
-  <properties>
-    <property key="lenientFutureDates" value="true"/>
-    <property key="serverLanguageCode" value="fr"/>
-  </properties>
-</bean>
-----
-
-And then let Camel look up this bean when you use the # notation in the
-url.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("ftp://foo@myserver?password=secret&ftpClientConfig=#myConfig").to("bean:foo");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="ftp://foo@myserver?password=secret&amp;ftpClientConfig=#myConfig"/>
-  <to uri="bean:foo"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: ftp://foo@myserver
-      parameters:
-        password: secret
-        ftpClientConfig: "#myConfig"
-      steps:
-        - to:
-            uri: bean:foo
-----
-====
-
-[summary="One ftp endpoint consumer is not thread safe, the producer is; delete or move after seda handoff waits on the consumer connection",summary-hash=28abb780]
-=== Concurrency
-
-The FTP consumer (with the same endpoint) does not support concurrency
-(the backing FTP client is not thread safe).
-You can use multiple FTP consumers to poll from different endpoints.
-It is only a single endpoint that does not support concurrent consumers.
-
-The FTP producer does *not* have this issue, it supports concurrency.
-
-When the route hands the file over to another thread, for example with `to("seda:...")`, the file is deleted or
-moved (`delete`, `move`, `moveFailed`) on that thread, when it is done with the file, on the connection of the consumer.
-The ftp and ftps consumers run one operation at a time on their connection, so such a delete or move waits until the
-consumer is done with its current operation (such as the download of the next file), and the other way around.
-
-[summary="idempotent=true with a shared idempotentRepository, idempotentEager, idempotentKey; or a Master component or clustered route policy",summary-hash=9a4d4205]
-=== Consuming one remote directory from several nodes
-
-When consumers on several nodes poll the same remote directory, two nodes can pick up the same file. The idempotent
-read locks of the xref:file-component.adoc[File] component do not work here: ftp, ftps and sftp support only the
-read locks `none`, `rename` and `changed` (see "limitations" below). Use one of these ways instead.
-
-The first is `idempotent=true` with an `idempotentRepository` that all the nodes share, such as the JDBC, JPA,
-Hazelcast, Infinispan or Redis ones. `MemoryIdempotentRepository` (the default) and `FileIdempotentRepository` only work
-within one JVM. See the xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] EIP for the repositories.
-
-* With `idempotentEager=true` (the default), a node adds the file to the repository when it lists the directory, before
-  it downloads the file. A node that cannot add it skips the file.
-* By default, the key is the path of the file. Set `idempotentKey` to use another key, for example
-  `${file:name}-${file:modified}`.
-* When the route fails to process the file, the key is removed, so the file can be picked up again.
-* `idempotentRepository` and `idempotentKey` have no effect without `idempotent=true`: the consumer logs a WARN then.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&idempotent=true&idempotentRepository=#myRepo")
-    .to("bean:processInbox");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&amp;idempotent=true&amp;idempotentRepository=#myRepo"/>
-  <to uri="bean:processInbox"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: sftp://scott@sftp.example.com/inbox
-      parameters:
-        password: "RAW(tiger)"
-        idempotent: true
-        idempotentRepository: "#myRepo"
-      steps:
-        - to:
-            uri: bean:processInbox
-----
-====
-
-The second way is to run the consumer on one node at a time. The xref:master-component.adoc[Master] component, or a
-clustered route policy, starts the consumer on the leader node only, and another node takes over when the leader
-stops. See xref:manual::clustering.adoc[Clustering].
-
-An Idempotent Consumer EIP in the route, after `from`, runs only after the consumer has downloaded the file. It stops
-the file from being processed twice, but each node still downloads it.
-
-[summary="A hung FTP or FTPS server is noticed at soTimeout or timeout; the consumer drops the connection, fails the file, QUIT waits 2 seconds",summary-hash=cfee7856]
-=== A server that stops answering
-
-When the FTP/FTPS server stops answering on an open connection (it hangs, or a firewall drops the connection without
-closing it), the client notices it only when `soTimeout` expires (or `timeout` during a transfer). Camel then does not
-wait on that connection again:
-
-* When the consumer retrieves a file and the server does not answer in time, only that file fails: the consumer closes
-  the connection, which it cannot use any more, and leaves the other files of the poll to the next poll, which connects
-  again. With `streamDownload=true`, the route reads the file from the server: when that read times out, the file fails
-  in the route, and the consumer waits up to `soTimeout` for the reply that ends the transfer, then closes the
-  connection in the same way.
-* After a failed poll, the consumer closes the connection without sending `QUIT`.
-* When disconnecting, for example when the consumer or the producer stops, the client sends `QUIT` and waits at most
-  2 seconds (`soTimeout` when it is shorter) for its reply.
-
-[summary="ftp and ftps refuse names with CR or LF (e.g. in CamelFileName) with GenericFileOperationFailedException before sending a command",summary-hash=9140d75c]
-=== File and directory names with a line break
-
-The FTP control connection sends one command per line, so a remote file or directory name with a carriage return or
-a line feed cannot be sent as the argument of one command. The `ftp` and `ftps` components refuse such a name with a
-`GenericFileOperationFailedException` before they send any command for it, for example when the producer writes a file
-whose `CamelFileName` header has a line break. Remove or replace these characters in the name before the producer.
-
-[summary="Names use the ISO-8859-1 control encoding; ftpClient.controlEncoding=UTF-8 or ftpClient.autodetectUTF8; sftp uses filenameEncoding",summary-hash=05e8ed95]
-=== File names with non-ASCII characters
-
-The `ftp` and `ftps` components send file and directory names, and read directory listings, in the control encoding
-of the FTP client. Apache Commons Net uses ISO-8859-1 by default. When the server uses UTF-8 for names, a name with
-other characters is garbled, and the consumer or the producer does not find the file. Set the control encoding with
-the `ftpClient.` parameters:
-
-* `ftpClient.controlEncoding=UTF-8` always uses UTF-8.
-* `ftpClient.autodetectUTF8=true` sends the `FEAT` command when the client connects, and uses UTF-8 when the server
-lists `UTF8` in its reply. The client does not send `OPTS UTF8 ON`.
-
-[source,text]
-----
-ftp://admin@myserver/inbox?password=secret&ftpClient.controlEncoding=UTF-8
-----
-
-The `charset` option is the encoding of the file content, not of the file names.
-For `sftp`, set the encoding of the file names with the `filenameEncoding` option, which is UTF-8 by default.
-
-[[FTP-DefaultWhenConsumingFiles]]
-[summary="The FTP consumer leaves files on the server by default, unlike the File component; use delete=true or move=.done",summary-hash=5c8c4a0d]
-=== Default when consuming files
-
-The FTP consumer will by default leave the consumed
-files untouched on the remote FTP server. You have to configure it
-explicitly if you want it to delete the files or move them to another
-location. For example, you can use `delete=true` to delete the files, or
-use `move=.done` to move the files into a hidden done subdirectory.
-
-The regular File consumer is different as it will by
-default move files to a `.camel` sub directory. The reason Camel does
-*not* do this by default for the FTP consumer is that it may lack
-permissions by default to be able to move or delete files.
-
-[summary="Only readLock none, rename and changed (others fail with ReadLock invalid); changed defaults, fastExistsCheck; move limited to FTP root",summary-hash=7b43c4a6]
-==== limitations
-
-The option `readLock` can be used to force Camel *not* to consume files
-that are currently in the progress of being written. However, this option
-is turned off by default, as it requires that the user has write access.
-See the options table for more details about read locks.
-There are other solutions to avoid consuming files that are currently
-being written over FTP; for instance, you can write to a temporary
-destination and move the file after it has been written.
-
-The ftp, ftps and sftp consumers support the read locks `none`, `rename` and `changed`.
-`readLock=false` and `readLock=off` mean `none`.
-Any other `readLock` value, such as the `markerFile`, `fileLock`, `idempotent`, `idempotent-changed`
-and `idempotent-rename` read locks of the xref:file-component.adoc[File] component, fails when the
-consumer is created, also with `poll` and `pollEnrich`, with `IllegalArgumentException: ReadLock invalid`.
-The `readLock` option is not checked when a custom `exclusiveReadLockStrategy` or `processStrategy`
-is set, as it does not apply then.
-
-`readLock=changed` works on remote files as on local files (see the xref:file-component.adoc[File] component), with
-these differences:
-
-* With ftp and ftps, each check lists the directory of the file on the server, to read the length and the
-modification time of the file. This is slow when the directory holds many files. Set `fastExistsCheck=true` to list
-only the file, if the server supports it. With sftp, each check reads the attributes of the file in one request.
-* The defaults are higher: `readLockCheckInterval` is 5000 millis and `readLockTimeout` is 20000 millis. So the read
-lock takes at least 5 seconds for each file.
-* `readLockMinLength` is 1 by default, so an empty file is never consumed. Set `readLockMinLength=0` to consume empty
-files.
-* It only reads the file information, so it does not need write access on the server.
-
-As with the File component, the consumer acquires the read locks one file after the other. A `threads()` step after
-`from` does not speed this up: the polling thread acquires the read lock of each file before it routes the file, so
-only the routing runs in parallel.
-
-When moving files using `move` or `preMove` option the files are
-restricted to the FTP_ROOT folder. That prevents you from moving files
-outside the FTP area. If you want to move files to another area, you can
-use soft links and move files into a soft linked folder.
-
-[summary="download=false gives headers such as CamelFileName with a null body; noop=true with idempotent=false, completionFromBatchConsumer",summary-hash=18d0bfd3]
-=== Listing the remote files without downloading them
-
-To get the names of the remote files without downloading them, set `download=false`. The body is then null, and the
-headers, such as `CamelFileName` and `CamelFileLength`, describe the file. As the consumer leaves the files on the
-server by default, each poll gives all the files again. With `noop=true` the consumer remembers the files it has
-consumed (`idempotent` is then `true` by default), so set `idempotent=false` too to list them all on each poll.
-To get the files of one poll in one message, aggregate them with `completionFromBatchConsumer`
-(see the xref:eips:aggregate-eip.adoc[Aggregate] EIP).
-
-[summary="Batch exchange properties CamelBatchIndex, CamelBatchSize and CamelBatchComplete",summary-hash=f18750b4]
-=== Exchange Properties
-
-Camel sets the following exchange properties
-
-[width="100%",cols="50%,50%",options="header",]
-|=======================================================================
-|Header |Description
-
-|`CamelBatchIndex` |The current index out of total number of files being consumed in this batch.
-
-|`CamelBatchSize` |The total number of files being consumed in this batch.
-
-|`CamelBatchComplete` | `true` if there are no more files in this batch.
-|=======================================================================
-
-[summary="Table of connectTimeout, soTimeout (control connection, 5 min) and timeout (data connection) for Commons Net and JSch",summary-hash=c6dc602d]
-=== About timeouts
-
-FTP and FTPS use Apache Commons Net and SFTP uses JSch, so the same options map to different settings of each
-library. All timeout values are in milliseconds.
-
-[cols="1,1,4"]
-|===
-| Option | Default | What it bounds
-
-| `connectTimeout` | 10 seconds | Opening the connection to the server (FTP, FTPS and SFTP).
-
-| `soTimeout` | 5 minutes | FTP/FTPS: each read on the control connection, that is the wait for the reply to every
-command (login, `NOOP`, changing directory, listing, the end of each transfer). It corresponds to `ftpClient.soTimeout`.
-For SFTP, see xref:sftp-component.adoc#_timeouts_and_dead_connections[Timeouts and dead connections].
-
-| `timeout` | 30 seconds | FTP/FTPS only: each read on the data connection (downloads and directory listings). It
-corresponds to `ftpClient.dataTimeout`. It does not bound an upload, which only writes to the data connection.
-|===
-
-[summary="Lower soTimeout to detect a silent server (sendNoop waits too); throwExceptionOnConnectFailed makes the health check report DOWN",summary-hash=2b71ddfe]
-==== Noticing a dead or silent server
-
-A server that stops answering without closing the connection (the host is gone, or a firewall or NAT drops the
-packets) is noticed only when one of these timeouts expires. With the defaults, every command on such a connection
-waits up to 5 minutes for its reply, for example the `NOOP` that the producer sends before each upload to check the
-connection (`sendNoop=true`). These durations are how the client libraries behave, approximately, not guarantees of
-Camel. Lower `soTimeout` to a little more than your server needs to answer a command:
-
-[source,text]
-----
-ftp://scott@ftp.example.com/inbox?password=RAW(tiger)&connectTimeout=5000&soTimeout=30000&throwExceptionOnConnectFailed=true
-----
-
-By default, a consumer that cannot connect or log in logs a WARN once and skips the poll, which counts as a
-successful poll: its xref:manual::health-check.adoc[health check] stays UP for the whole outage. With
-`throwExceptionOnConnectFailed=true` the failed connection fails the poll, so the health check reports the consumer
-DOWN and the `pollStrategy` gets the error. This applies to FTP, FTPS and SFTP.
-
-[summary="Failed connect counts as an empty poll; maximumReconnectAttempts, reconnectDelay, account lockout; throwExceptionOnConnectFailed with backoff",summary-hash=ff1855cb]
-==== When the server cannot be reached or the login fails
-
-By default, a consumer that cannot connect or log in skips the poll, and the skipped poll counts as a poll that found
-no files:
-
-* With `sendEmptyMessageWhenIdle=true`, the consumer routes an empty message.
-* A `pollEnrich` gets no file, as from an empty directory.
-* With `backoffIdleThreshold` and `backoffMultiplier`, it counts as an idle poll.
-
-Each poll tries to connect again. A poll makes up to `maximumReconnectAttempts` more attempts (3 by default),
-`reconnectDelay` apart, when the connection fails. A login that the server rejects is not retried in the same poll, but
-the next poll tries again, by default 500 millis later (`delay`). A server that locks an account after a number of
-failed logins, as many SFTP servers do, can then lock the account. Set a longer `delay`, use the backoff options, or
-stop the consumer.
-
-With `throwExceptionOnConnectFailed=true`, the failure fails the poll, with a `GenericFileOperationFailedException`:
-
-* The `rollback` method of the `pollStrategy` gets the exception. A custom `pollStrategy` can stop the consumer there.
-* With `backoffErrorThreshold` and `backoffMultiplier`, it counts as a failed poll.
-* With `bridgeErrorHandler=true`, the error handler of the route gets the exception, so an `onException` can handle it.
-
-In this example, after three failed polls in a row the consumer skips the next 20 polls, and `onException` logs each
-failure:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-onException(GenericFileOperationFailedException.class)
-    .handled(true)
-    .log(LoggingLevel.WARN, "Cannot reach the server: ${exception.message}");
-
-from("sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&throwExceptionOnConnectFailed=true"
-        + "&bridgeErrorHandler=true&backoffErrorThreshold=3&backoffMultiplier=20")
-    .to("bean:processInbox");
-----
-
-XML::
-+
-[source,xml]
-----
-<onException>
-  <exception>org.apache.camel.component.file.GenericFileOperationFailedException</exception>
-  <handled>
-    <constant>true</constant>
-  </handled>
-  <log loggingLevel="WARN" message="Cannot reach the server: ${exception.message}"/>
-</onException>
-
-<route>
-  <from uri="sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&amp;throwExceptionOnConnectFailed=true&amp;bridgeErrorHandler=true&amp;backoffErrorThreshold=3&amp;backoffMultiplier=20"/>
-  <to uri="bean:processInbox"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- onException:
-    exception:
-      - org.apache.camel.component.file.GenericFileOperationFailedException
-    handled:
-      constant:
-        expression: "true"
-    steps:
-      - log:
-          loggingLevel: WARN
-          message: "Cannot reach the server: ${exception.message}"
-- route:
-    from:
-      uri: sftp://scott@sftp.example.com/inbox
-      parameters:
-        password: "RAW(tiger)"
-        throwExceptionOnConnectFailed: true
-        bridgeErrorHandler: true
-        backoffErrorThreshold: 3
-        backoffMultiplier: 20
-      steps:
-        - to:
-            uri: bean:processInbox
-----
-====
-
-[summary="A broken upload leaves a truncated file on the server; upload under tempPrefix or tempFileName and rename when complete",summary-hash=8db5be0f]
-==== Uploads interrupted by a broken connection
-
-When the connection breaks during an upload, the server usually keeps the part it received under the name of the
-file, and the producer does not remove it: a consumer on the other side can pick up a truncated file. Upload under a
-temporary name with `tempPrefix` or `tempFileName`. The producer renames the file to its final name only once the
-upload is complete, and a redelivery replaces the temporary file left by the failed attempt.
-
-[summary="ASCII mode by default (binary=false) corrupts non-text files: set binary=true and leave charset unset for binary files",summary-hash=4627948c]
-==== Transfer mode
-
-FTP and FTPS transfer files in ASCII mode by default (`binary=false`), which converts line endings and so corrupts any
-file that is not text. Set `binary=true` for such files.
-
-Do not set the `charset` option for such files either. With `charset` set, the producer reads the message body as text
-and encodes it with the charset, which corrupts a binary file, such as an image, a zip or a PDF file. This applies to
-FTP, FTPS and SFTP.
-
-[summary="localWorkDirectory streams downloads to a local .inprogress file instead of memory; file producer renames instead of copying",summary-hash=89434ab4]
-=== Using Local Work Directory
-
-Camel supports consuming from remote FTP servers and downloading the
-files directly into a local work directory. This avoids reading the
-entire remote file content into memory as it is streamed directly into
-the local file using `FileOutputStream`.
-
-Camel will store to a local file with the same name as the remote file,
-though with `.inprogress` as the extension while the file is being
-downloaded. Afterward, the file is renamed to remove the `.inprogress`
-suffix. And finally, when the Exchange is complete,
-the local file is deleted.
-
-So if you want to download files from a remote FTP server and store it
-as files, then you need to route to a file endpoint such as:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("ftp://someone@someserver.com?password=secret&localWorkDirectory=/tmp").to("file://inbox");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="ftp://someone@someserver.com?password=secret&amp;localWorkDirectory=/tmp"/>
-  <to uri="file://inbox"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: ftp://someone@someserver.com
-      parameters:
-        password: secret
-        localWorkDirectory: /tmp
-      steps:
-        - to:
-            uri: file://inbox
-----
-====
-
-[TIP]
-====
-The route above is ultra efficient as it avoids reading the entire file content into memory.
-It will download the remote file directly to a local file stream.
-The `java.io.File` handle is then used as the Exchange body. The file producer leverages this fact and can work directly on the work file `java.io.File` handle and perform a `java.io.File.rename` to the target filename.
-As Camel knows it's a local work file, it can optimize and use a rename instead of a file copy, as the work file is meant to be deleted anyway.
-====
-
-[NOTE]
-====
-When the first `file` producer renames the local work file, it updates the body's `java.io.File` handle to the renamed
-target file and clears the `CamelFileLocalWorkPath` header, so a later `file` producer in the same route pipeline can
-copy from the written file. If the exchange is copied before that rename (for example by a `multicast`), a later branch
-still carries the old `CamelFileLocalWorkPath` header and fails with a `GenericFileOperationFailedException` saying that
-the local work file does not exist (with `parallelProcessing`, the branches race and the losing branch may instead fail
-after falling back to streaming). To share the content across branches, write the file once before the `multicast`, or
-use `convertBodyTo(byte[].class)` first.
-====
-
-[summary="stepwise=true (CD per directory) vs stepwise=false (full paths), with FTP command traces of both modes",summary-hash=d10c1306]
-=== Stepwise changing directories
-
-Camel FTP can operate in two modes in terms of
-traversing directories when consuming files (e.g., downloading) or
-producing files (e.g., uploading)
-
-* stepwise
-* not stepwise
-
-You may want to pick either one depending on your situation and security
-issues. Some Camel end users can only download files if they use
-stepwise, while others can only download if they do not.
-
-You can use the `stepwise` option to control the behavior.
-
-Note that stepwise changing of directory will in most cases only work
-when the user is confined to its home directory and when the home
-directory is reported as `"/"`.
-
-The difference between the two of them is best illustrated with an
-example. Suppose we have the following directory structure on the remote
-FTP server, we need to traverse and download files:
-
-----
-/
-/one
-/one/two
-/one/two/sub-a
-/one/two/sub-b
-----
-
-And that we have a file in each of `sub-a` (`a.txt`) and `sub-b` (`b.txt`)
-folder.
-
-[tabs]
-====
-
-Default (Stepwise enabled)::
-+
-.Using `stepwise=true` (default mode)
-----
-TYPE A
-200 Type set to A
-PWD
-257 "/" is current directory.
-CWD one
-250 CWD successful. "/one" is current directory.
-CWD two
-250 CWD successful. "/one/two" is current directory.
-SYST
-215 UNIX emulated by FileZilla
-PORT 127,0,0,1,17,94
-200 Port command successful
-LIST
-150 Opening data channel for directory list.
-226 Transfer OK
-CWD sub-a
-250 CWD successful. "/one/two/sub-a" is current directory.
-PORT 127,0,0,1,17,95
-200 Port command successful
-LIST
-150 Opening data channel for directory list.
-226 Transfer OK
-CDUP
-200 CDUP successful. "/one/two" is current directory.
-CWD sub-b
-250 CWD successful. "/one/two/sub-b" is current directory.
-PORT 127,0,0,1,17,96
-200 Port command successful
-LIST
-150 Opening data channel for directory list.
-226 Transfer OK
-CDUP
-200 CDUP successful. "/one/two" is current directory.
-CWD /
-250 CWD successful. "/" is current directory.
-CWD one
-250 CWD successful. "/one" is current directory.
-CWD two
-250 CWD successful. "/one/two" is current directory.
-PORT 127,0,0,1,17,97
-200 Port command successful
-RETR foo.txt
-150 Opening data channel for file transfer.
-226 Transfer OK
-CWD /
-250 CWD successful. "/" is current directory.
-CWD one
-250 CWD successful. "/one" is current directory.
-CWD two
-250 CWD successful. "/one/two" is current directory.
-CWD sub-a
-250 CWD successful. "/one/two/sub-a" is current directory.
-PORT 127,0,0,1,17,98
-200 Port command successful
-RETR a.txt
-150 Opening data channel for file transfer.
-226 Transfer OK
-CWD /
-250 CWD successful. "/" is current directory.
-CWD one
-250 CWD successful. "/one" is current directory.
-CWD two
-250 CWD successful. "/one/two" is current directory.
-CWD sub-b
-250 CWD successful. "/one/two/sub-b" is current directory.
-PORT 127,0,0,1,17,99
-200 Port command successful
-RETR b.txt
-150 Opening data channel for file transfer.
-226 Transfer OK
-QUIT
-221 Goodbye
-disconnected.
-----
-As you can see when stepwise is enabled, it will traverse the directory
-structure using CD xxx. The current directory is asked for only when the connection does not
-know it, usually once per connection, and after a
-download the connection stays in the directory of the file: the next file in the same
-directory is downloaded without changing directory, and the connection changes back
-only before an operation that needs the starting directory.
-
-Stepwise Disabled::
-+
-.Using `stepwise=false`
-----
-230 Logged on
-TYPE A
-200 Type set to A
-SYST
-215 UNIX emulated by FileZilla
-PORT 127,0,0,1,4,122
-200 Port command successful
-LIST one/two
-150 Opening data channel for directory list
-226 Transfer OK
-PORT 127,0,0,1,4,123
-200 Port command successful
-LIST one/two/sub-a
-150 Opening data channel for directory list
-226 Transfer OK
-PORT 127,0,0,1,4,124
-200 Port command successful
-LIST one/two/sub-b
-150 Opening data channel for directory list
-226 Transfer OK
-PORT 127,0,0,1,4,125
-200 Port command successful
-RETR one/two/foo.txt
-150 Opening data channel for file transfer.
-226 Transfer OK
-PORT 127,0,0,1,4,126
-200 Port command successful
-RETR one/two/sub-a/a.txt
-150 Opening data channel for file transfer.
-226 Transfer OK
-PORT 127,0,0,1,4,127
-200 Port command successful
-RETR one/two/sub-b/b.txt
-150 Opening data channel for file transfer.
-226 Transfer OK
-QUIT
-221 Goodbye
-disconnected.
-----
-+
-As you can see when not using stepwise, there is no CD operation
-invoked at all.
-
-====
-
-[summary="Pluggable filters for the FTP consumer: custom GenericFileFilter and ANT path matching; see the File component",summary-hash=bf9e9c31]
-=== Filtering Strategies
-
-Camel supports pluggable filtering strategies. They are described below.
-
-[TIP]
-====
-See also the documentation for filtering strategies on the xref:file-component.adoc[File component].
-====
-
-[summary="Custom GenericFileFilter bean referenced with filter=#myFilter, in Java, XML and YAML",summary-hash=fea2414f]
-==== Custom filtering
-
-Camel supports pluggable filtering strategies. This strategy it to use
-the build in `org.apache.camel.component.file.GenericFileFilter` in
-Java. You can then configure the endpoint with such a filter to skip
-certain filters before being processed.
-
-In the sample, we have built our own filter that only accepts files
-starting with `report` in the filename.
-
-And then we can configure our route using the *filter* attribute to
-reference our filter (using `#` notation) that we have defined in the
-spring XML file:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("ftp://someuser@someftpserver.com?password=secret&filter=#myFilter")
-    .to("bean:processInbox");
-----
-
-XML::
-+
-[source,xml]
-----
-<camel>
-  <!-- define our filter as a bean -->
-  <bean name="myFilter" type="com.mycompany.MyFileFilter"/>
-
-  <route>
-    <from uri="ftp://someuser@someftpserver.com?password=secret&amp;filter=#myFilter"/>
-    <to uri="bean:processInbox"/>
-  </route>
-</camel>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: ftp://someuser@someftpserver.com
-      parameters:
-        password: secret
-        filter: "#myFilter"
-      steps:
-        - to:
-            uri: bean:processInbox
-----
-====
-
-[summary="antInclude and antExclude with wildcards ?, * and ** (fileName is not a pattern, include is a regex); antInclude=**/*.txt",summary-hash=30f2ebaf]
-==== Filtering using ANT path matcher
-
-The ANT path matcher is a filter shipped out-of-the-box with the file component: the `antInclude` and `antExclude`
-options need no other dependency. Use them for wildcards such as `+*.txt+`: the `fileName` option is a file name, not
-a pattern, and the `include` and `exclude` options are regular expressions.
-
-The file paths are matched with the following rules:
-
-* `?` matches one character
-* `*` matches zero or more characters
-* `**` matches zero or more directories in a path
-
-The sample below demonstrates how to use it:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("ftp://admin@localhost:2222/public/camel?antInclude=**/*.txt").to("...");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="ftp://admin@localhost:2222/public/camel?antInclude=**/*.txt"/>
-  <to uri="..."/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: ftp://admin@localhost:2222/public/camel
-      parameters:
-        antInclude: "**/*.txt"
-      steps:
-        - to:
-            uri: "..."
-----
-====
-
-[summary="proxy=#proxy referencing a com.jcraft.jsch.ProxyHTTP bean for SFTP through an HTTP proxy",summary-hash=73b6f16f]
-=== Using a proxy with SFTP
-
-To use an HTTP proxy to connect to your remote host, you can configure
-your route in the following way:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("sftp://localhost:9999/root?username=admin&password=admin&proxy=#proxy")
-    .to("bean:processFile");
-----
-
-XML::
-+
-[source,xml]
-----
-<camel>
-  <!-- define the proxy as a bean -->
-  <bean name="proxy" type="com.jcraft.jsch.ProxyHTTP">
-    <constructors>
-      <constructor index="0" value="localhost"/>
-      <constructor index="1" value="7777"/>
-    </constructors>
-  </bean>
-
-  <route>
-    <from uri="sftp://localhost:9999/root?username=admin&amp;password=admin&amp;proxy=#proxy"/>
-    <to uri="bean:processFile"/>
-  </route>
-</camel>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: sftp://localhost:9999/root
+      uri: ftp:localhost:2121/orders
       parameters:
         username: admin
         password: admin
-        proxy: "#proxy"
-      steps:
-        - to:
-            uri: bean:processFile
-----
-====
-
-You can also assign a username and password to the proxy, if necessary.
-Please consult the documentation for `com.jcraft.jsch.Proxy` to discover
-all options.
-
-[summary="preferredAuthentications=publickey,password to try SSH key first and fall back to password",summary-hash=02dede41]
-=== Setting preferred SFTP authentication method
-
-If you want to explicitly specify the list of authentication methods
-that should be used by `sftp` component, use `preferredAuthentications`
-option. If, for example, you would like Camel to attempt to authenticate
-with a private/public SSH key and fallback to user/password authentication
-in the case when no public key is available, use the following route
-configuration:
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("sftp://localhost:9999/root?username=admin&password=admin&preferredAuthentications=publickey,password")
-    .to("bean:processFile");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="sftp://localhost:9999/root?username=admin&amp;password=admin&amp;preferredAuthentications=publickey,password"/>
-  <to uri="bean:processFile"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: sftp://localhost:9999/root
-      parameters:
-        username: admin
-        password: admin
-        preferredAuthentications: publickey,password
-      steps:
-        - to:
-            uri: bean:processFile
-----
-====
-
-[summary="fileName with useList=false to skip LIST, ignoreFileNotFoundOrPermissionError, stepwise=false; ConsumerTemplate retrieveBodyNoWait",summary-hash=36cd2ff2]
-=== Consuming a single file using a fixed name
-
-When you want to download a single file and knows the file name, you can
-use `fileName=myFileName.txt` to tell Camel the name of the file to
-download. By default, the consumer will still do an FTP LIST command to do
-a directory listing and then filter these files based on the `fileName`
-option. Though in this use-case it may be desirable to turn off the
-directory listing by setting `useList=false`. For example, the user
-account used to log in to the FTP server may not have permission to do an
-FTP LIST command. So you can turn off this with `useList=false`, and
-then provide the fixed name of the file to download with
-`fileName=myFileName.txt`, then the FTP consumer can still download the
-file. If the file for some reason does not exist, then Camel will by
-default throw an exception, you can turn this off and ignore this by
-setting `ignoreFileNotFoundOrPermissionError=true`.
-
-For example, to have a Camel route that picks up a single file, and delete
-it after use you can do
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("ftp://admin@localhost:21/nolist/?password=admin&stepwise=false&useList=false&ignoreFileNotFoundOrPermissionError=true&fileName=report.txt&delete=true")
-  .to("activemq:queue:report");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="ftp://admin@localhost:21/nolist/?password=admin&amp;stepwise=false&amp;useList=false&amp;ignoreFileNotFoundOrPermissionError=true&amp;fileName=report.txt&amp;delete=true"/>
-  <to uri="activemq:queue:report"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: ftp://admin@localhost:21/nolist/
-      parameters:
-        password: admin
-        stepwise: false
-        useList: false
-        ignoreFileNotFoundOrPermissionError: true
-        fileName: report.txt
-        delete: true
-      steps:
-        - to:
-            uri: activemq:queue:report
-----
-====
-
-Notice that we have used all the options we talked above.
-
-You can also use this with `ConsumerTemplate`. For example, to download a
-single file (if it exists) and grab the file content as a String type:
-
-._Java-only: using ConsumerTemplate to download a single file_
-[source,java]
-----
-String data = template.retrieveBodyNoWait("ftp://admin@localhost:21/nolist/?password=admin&stepwise=false&useList=false&ignoreFileNotFoundOrPermissionError=true&fileName=report.txt&delete=true", String.class);
-----
-
-[summary="The component logs at TRACE level for troubleshooting",summary-hash=f5b44272]
-=== Debug logging
-
-This component has log level *TRACE* that can be helpful if you have
-problems.
-
-[summary="Check configuration and active vs passive mode (passiveMode=true); a refused listing fails the poll and logs the reply",summary-hash=8a190993]
-=== Why does FTP component not download any files?
-
-The xref:components::ftp-component.adoc[FTP] component has many options. So make sure you have configured it properly.
-Also, a common issue is that you have to use either active or passive mode. So you may have to set `passiveMode=true` on the endpoint configuration.
-When the server refuses the listing of the directory, for example the `PORT` command of active mode, the poll fails and the consumer logs the reply of the server.
-
-[summary="Hourly download of reports as binary (binary=true, delay=60000) to a local directory, in Java, XML and YAML",summary-hash=7dc0d394]
-== Examples
-
-In the sample below, we set up Camel to download all the reports from the
-FTP server once every hour (60 min) as BINARY content and store it as
-files on the local file system.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("ftp://scott@localhost/public/reports?password=tiger&binary=true&delay=60000")
-    .to("file://target/test-reports");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="ftp://scott@localhost/public/reports?password=tiger&amp;binary=true&amp;delay=60000"/>
-  <to uri="file://target/test-reports"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: ftp://scott@localhost/public/reports
-      parameters:
-        password: tiger
+        passiveMode: true
         binary: true
-        delay: "60000"
+        move: done
       steps:
+        - log:
+            message: "Order ${header.CamelFileName}"
         - to:
-            uri: file://target/test-reports
+            uri: file:inbox
 ----
 ====
 
-[summary="ftps with securityProtocol=SSL, implicit=true and ftpClient.keyStore.file client certificate, in Java, XML and YAML",summary-hash=4f9dd5de]
-=== Consuming a remote FTPS server (implicit SSL) and client authentication
+And this one sends your local files to the folder `reports` of the server:
 
 [tabs]
 ====
@@ -1195,8 +76,9 @@ Java::
 +
 [source,java]
 ----
-from("ftps://admin@localhost:2222/public/camel?password=admin&securityProtocol=SSL&implicit=true&ftpClient.keyStore.file=./src/test/resources/server.jks&ftpClient.keyStore.password=password&ftpClient.keyStore.keyPassword=password")
-    .to("bean:foo");
+from("file:outbox")
+    .to("ftp:localhost:2121/reports?username=admin&password=admin"
+        + "&passiveMode=true&binary=true");
 ----
 
 XML::
@@ -1204,8 +86,8 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="ftps://admin@localhost:2222/public/camel?password=admin&amp;securityProtocol=SSL&amp;implicit=true&amp;ftpClient.keyStore.file=./src/test/resources/server.jks&amp;ftpClient.keyStore.password=password&amp;ftpClient.keyStore.keyPassword=password"/>
-  <to uri="bean:foo"/>
+  <from uri="file:outbox"/>
+  <to uri="ftp:localhost:2121/reports?username=admin&amp;password=admin&amp;passiveMode=true&amp;binary=true"/>
 </route>
 ----
 
@@ -1215,22 +97,76 @@ YAML::
 ----
 - route:
     from:
-      uri: ftps://admin@localhost:2222/public/camel
-      parameters:
-        password: admin
-        securityProtocol: SSL
-        implicit: true
-        ftpClient.keyStore.file: ./src/test/resources/server.jks
-        ftpClient.keyStore.password: password
-        ftpClient.keyStore.keyPassword: password
+      uri: file:outbox
       steps:
         - to:
-            uri: bean:foo
+            uri: ftp:localhost:2121/reports
+            parameters:
+              username: admin
+              password: admin
+              passiveMode: true
+              binary: true
 ----
 ====
 
-[summary="ftps explicit TLS with ftpClient.trustStore.file and ftpClient.trustStore.password, in Java, XML and YAML",summary-hash=a7b22d20]
-=== Consuming a remote FTPS server (explicit TLS) and a custom trust store configuration
+To try them, start an FTP server with the Camel CLI. It needs no Docker:
+
+[source,bash]
+----
+camel infra run ftp --background
+camel run orders.camel.yaml
+----
+
+Put a file into the folder `outbox`. The output of the first command says where the server has its files, as `ftpRootDir`.
+
+[summary="passiveMode=true, binary=true, move or delete, and tempPrefix for uploads: the defaults are seldom right",summary-hash=c2e74163]
+== [[_why_does_ftp_component_not_download_any_files]]Options That You Nearly Always Need
+
+The defaults are old, and seldom what you want:
+
+[cols="1,2,2",options="header"]
+|===
+| Set | By default | So
+| `passiveMode=true` | The server connects back to you | The login works, but no file arrives when there is a firewall, or with Docker and Kubernetes
+| `binary=true` | The files are sent as text | Pictures, PDF and zip files get damaged
+| `move=done` or `delete=true`, to read | The files stay as they are | The same files are read again, twice each second
+| `tempPrefix=.up-`, to write | The file has its name from the start | Somebody can read it when only half of it is there
+|===
+
+`passiveMode` and `binary` are only for FTP and FTPS. SFTP has one connection for all, and does not change your files.
+
+image::ROOT:ftp-passive.svg["The two connections of FTP. Without passive mode, Camel opens the connection for the commands, and the server opens the one for the files back to Camel. A firewall or NAT in between stops it, so the files never arrive. With passive mode, Camel opens both connections, and the files arrive",900]
+
+[summary="Folder is relative to the login folder, no absolute paths, created when missing; default ports 21, 21 and 22; RAW password; anonymous",summary-hash=156b3dc8]
+== The Address
+
+[source,text]
+----
+ftp:shop@ftp.example.com:21/orders/new?password=RAW(secret)
+----
+
+* *The folder* starts where the server puts you after the login. So `/orders` and `orders` are the same folder. There are no absolute paths. To leave your folder with `../`, set `jailStartingDirectory=false`.
+* *When the folder is missing*, Camel creates it, also to read from it. So a typing mistake gives you an empty new folder, and no error. Set `autoCreate=false` to get the error.
+* *The port* is 21 for FTP and FTPS, and 22 for SFTP.
+* *The password* goes into `RAW(...)`, or a plus sign and an `&` in it get lost. Better, use a property such as `+RAW({{ftp.password}})+`. Without a user, Camel logs in as `anonymous`.
+
+The other examples use the property `ftp.password`.
+
+[summary="Body and headers of a downloaded file; move, delete, noop, moveFailed; what happens on failure; only complete files",summary-hash=52692355]
+== [[FTP-DefaultWhenConsumingFiles]][[_default_when_consuming_files]][[_limitations]][[_exchange_properties]]Read Files
+
+Each file is one message. Its content is the body, and `CamelFileName` is its name. What happens to the file on the server is up to you:
+
+[cols="1,2,2",options="header"]
+|===
+| Option | When your route is done | When your route fails
+| None | It stays, and is read again | It stays, and is read again
+| `move=done` | It moves to the folder `done`, below the folder that you read | It stays, and is read again
+| `delete=true` | It is deleted | It stays, and is read again
+| `noop=true` | It stays. Camel remembers it, until your application stops | It stays, and is read again
+|===
+
+With `moveFailed=error`, a file moves to the folder `error` when your route fails. Otherwise, the same bad file comes back with each poll.
 
 [tabs]
 ====
@@ -1238,8 +174,11 @@ Java::
 +
 [source,java]
 ----
-from("ftps://admin@localhost:2222/public/camel?password=admin&ftpClient.trustStore.file=./src/test/resources/server.jks&ftpClient.trustStore.password=password")
-    .to("bean:foo");
+from("ftp:shop@ftp.example.com/orders?password=RAW({{ftp.password}})"
+        + "&passiveMode=true&binary=true&move=done&moveFailed=error"
+        + "&delay=60000")
+    .log("${header.CamelFileName} has ${header.CamelFileLength} bytes")
+    .to("file:inbox");
 ----
 
 XML::
@@ -1247,8 +186,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="ftps://admin@localhost:2222/public/camel?password=admin&amp;ftpClient.trustStore.file=./src/test/resources/server.jks&amp;ftpClient.trustStore.password=password"/>
-  <to uri="bean:foo"/>
+  <from uri="ftp:shop@ftp.example.com/orders?password=RAW({{ftp.password}})&amp;passiveMode=true&amp;binary=true&amp;move=done&amp;moveFailed=error&amp;delay=60000"/>
+  <log message="${header.CamelFileName} has ${header.CamelFileLength} bytes"/>
+  <to uri="file:inbox"/>
 </route>
 ----
 
@@ -1258,34 +198,140 @@ YAML::
 ----
 - route:
     from:
-      uri: ftps://admin@localhost:2222/public/camel
+      uri: ftp:shop@ftp.example.com/orders
       parameters:
-        password: admin
-        ftpClient.trustStore.file: ./src/test/resources/server.jks
-        ftpClient.trustStore.password: password
+        password: "{{ftp.password}}"
+        passiveMode: true
+        binary: true
+        move: done
+        moveFailed: error
+        delay: 60000
       steps:
+        - log:
+            message: "${header.CamelFileName} has ${header.CamelFileLength} bytes"
         - to:
-            uri: bean:foo
+            uri: file:inbox
 ----
 ====
 
-[summary="Sample ftp URIs with password, binary, a custom port and anonymous login",summary-hash=c68eb7f5]
-=== Examples
+With `delay=60000`, Camel looks for new files once a minute, and not twice a second. For more about times, see xref:manual::scheduled-polling.adoc[Scheduled Polling].
 
+[summary="readLock=changed waits until the size no longer changes, doneFileName, or the sender uses another name first",summary-hash=10983b8c]
+=== Only Complete Files
+
+Another program may still be writing the file that you read. Use one of these:
+
+[cols="1,3",options="header"]
+|===
+| The sender | You
+| Can use another name first, and then rename the file | Need nothing. This is the best way
+| Can write a second, empty file when the first one is complete | Set `doneFileName=${file:name}.done`
+| Cannot change anything | Set `readLock=changed`. Camel waits until the file no longer changes, which takes at least 5 seconds for each file
+|===
+
+See xref:others:ftp-reading.adoc[Reading Files] for which files to read, large files, several instances of your application, and a file in the middle of a route.
+
+[summary="CamelFileName header sets the name, also with folders; tempPrefix; fileExist; CamelFileNameProduced",summary-hash=00e7f225]
+== Write Files
+
+The name of the file is in the header `CamelFileName`, or in the option `fileName`. The name can have folders, and Camel creates them:
+
+[tabs]
+====
+Java::
++
+[source,java]
 ----
-ftp://someone@someftpserver.com/public/upload/images/holiday2008?password=secret&binary=true
-
-ftp://someoneelse@someotherftpserver.co.uk:12049/reports/2008/password=secret&binary=false
-
-ftp://publicftpserver.com/download
+from("direct:report")
+    .setHeader("CamelFileName", simple("${date:now:yyyy}/report-${date:now:MM-dd}.txt"))
+    .to("ftp:shop@ftp.example.com/reports?password=RAW({{ftp.password}})"
+        + "&passiveMode=true&binary=true&tempPrefix=.up-")
+    .log("Written to ${header.CamelFileNameProduced}");
 ----
 
-[summary="The FTP component extends the File component; more samples on the File page",summary-hash=3ca3bf0d]
-== More information
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:report"/>
+  <setHeader name="CamelFileName">
+    <simple>${date:now:yyyy}/report-${date:now:MM-dd}.txt</simple>
+  </setHeader>
+  <to uri="ftp:shop@ftp.example.com/reports?password=RAW({{ftp.password}})&amp;passiveMode=true&amp;binary=true&amp;tempPrefix=.up-"/>
+  <log message="Written to ${header.CamelFileNameProduced}"/>
+</route>
+----
 
-This component is an extension of the xref:file-component.adoc[File component].
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:report
+      steps:
+        - setHeader:
+            name: CamelFileName
+            expression:
+              simple:
+                expression: "${date:now:yyyy}/report-${date:now:MM-dd}.txt"
+        - to:
+            uri: ftp:shop@ftp.example.com/reports
+            parameters:
+              password: "{{ftp.password}}"
+              passiveMode: true
+              binary: true
+              tempPrefix: .up-
+        - log:
+            message: "Written to ${header.CamelFileNameProduced}"
+----
+====
 
-You can find additional samples and details on the File component page.
+With `tempPrefix`, the file is called `.up-report-...` while it is written, and gets its name when it is complete. So nobody reads half a file, also when the connection breaks.
+
+[cols="1,2",options="header"]
+|===
+| When there is a file with this name | Set
+| Replace it | Nothing
+| Write to its end | `fileExist=Append`
+| Keep it, and go on with the route | `fileExist=Ignore`
+| Keep it, and fail | `fileExist=Fail`
+| Rename the old one | `fileExist=Move` and `moveExisting=${file:name}.old`
+|===
+
+WARNING: Do not set the option `charset` for files that are not text. It changes their bytes, also with `binary=true`.
+
+[summary="A consumer that cannot connect or log in only logs one WARN; throwExceptionOnConnectFailed makes the poll fail, for health checks and the error handler",summary-hash=71923996]
+== When the Server Is Down
+
+* *When you write*, the step fails, and your xref:manual::error-handler.adoc[error handler] can try again.
+* *When you read*, Camel writes one `WARN`, and tries again at the next poll. That is all: your route gets no error, and the xref:manual::health-check.adoc[health check] stays green. Set `throwExceptionOnConnectFailed=true` to change that.
+
+See xref:others:ftp-connections.adoc[Connections] for an example, and for the timeouts.
+
+[summary="Links to reading files, connections, FTPS, SFTP, the File component",summary-hash=a8104b18]
+== More About FTP
+
+[cols="1,3",options="header"]
+|===
+| Page | What is on it
+
+| xref:others:ftp-reading.adoc[Reading Files]
+| [[_consuming_one_remote_directory_from_several_nodes]][[_concurrency]][[_listing_the_remote_files_without_downloading_them]][[_using_local_work_directory]][[_stepwise_changing_directories]][[_filtering_strategies]][[_custom_filtering]][[_filtering_using_ant_path_matcher]][[_consuming_a_single_file_using_a_fixed_name]]Which files, large files, one file by its name, and several instances of your application
+
+| xref:others:ftp-connections.adoc[Connections]
+| [[_about_timeouts]][[_noticing_a_dead_or_silent_server]][[_when_the_server_cannot_be_reached_or_the_login_fails]][[_uploads_interrupted_by_a_broken_connection]][[_transfer_mode]][[_a_server_that_stops_answering]][[_file_and_directory_names_with_a_line_break]][[_file_names_with_non_ascii_characters]][[_debug_logging]]When the server is down, timeouts, names with special characters, and the options of the FTP client
+
+| xref:ftps-component.adoc[FTPS]
+| [[_ftps_host_name_verification]][[_ftps_component_default_trust_store]][[_consuming_a_remote_ftps_server_implicit_ssl_and_client_authentication]][[_consuming_a_remote_ftps_server_explicit_tls_and_a_custom_trust_store_configuration]]FTP with encryption: certificates, and your own trust store
+
+| xref:sftp-component.adoc[SFTP]
+| [[_using_a_proxy_with_sftp]][[_setting_preferred_sftp_authentication_method]]Another protocol, over SSH: keys, host keys, proxies
+
+| xref:file-component.adoc[File]
+| [[_more_information]]FTP has most options of the File component. Its pages explain them in more detail
+|===
 
 // component options: START
 include::partial$component-configure-options.adoc[]

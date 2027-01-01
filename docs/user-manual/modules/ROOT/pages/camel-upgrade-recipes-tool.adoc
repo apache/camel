@@ -37,7 +37,7 @@ WARNING: The recipes are not meant for Camel Quarkus projects. Upgrade those wit
 TIP: OpenRewrite parses your code, so the project must compile before you run the recipes. Commit your work first, so
 you can review the changes the recipes make.
 
-[summary="camel update check, list and run with a version and --dry-run; --runtime=spring-boot or quarkus",summary-hash=fce9efc2]
+[summary="camel update check, list and run with a version and --dry-run; --runtime=spring-boot or quarkus",summary-hash=51ae03a3]
 == Running the recipes with the Camel CLI
 
 The `camel update` commands of the xref:camel-jbang.adoc[Camel CLI] find the recipes and run them with the right
@@ -57,8 +57,8 @@ Without a version, `camel update run` upgrades a Camel Main or Spring Boot proje
 CLI. Use `--runtime=spring-boot` for a Spring Boot project, and `--runtime=quarkus` for a Camel Quarkus project (which
 runs the Quarkus update tooling).
 
-See xref:camel-jbang-projects.adoc#_checking_an_update[Checking an update], and
-xref:camel-jbang-projects.adoc#_automated_updates_openrewrite[Automated updates (OpenRewrite)] for the versions you
+See xref:camel-jbang-upgrade.adoc#_checking_an_update[Checking an update], and
+xref:camel-jbang-upgrade.adoc#_automated_updates_openrewrite[Automated updates (OpenRewrite)] for the versions you
 can use (including the patch releases of an LTS line) and all the options.
 
 [summary="rewrite-maven-plugin:run with rewrite.recipeArtifactCoordinates and rewrite.activeRecipes for Main or Spring Boot; LATEST, LTS recipe, dryRun",summary-hash=85361a9a]
