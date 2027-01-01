@@ -90,7 +90,7 @@ Camel takes each `+{name}+` from the header with this name, or from the variable
 |===
 
 [summary="Query parameters in the URI, from headers or variables, optional with a question mark, and the queryParameters option for names that are HTTP options",summary-hash=4f6b171a]
-== Query Parameters
+== Values in the Query
 
 Write them into the URI as usual:
 
