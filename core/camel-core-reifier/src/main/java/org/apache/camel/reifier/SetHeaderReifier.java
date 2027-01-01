@@ -34,9 +34,9 @@ public class SetHeaderReifier extends ExpressionReifier<SetHeaderDefinition> {
     @Override
     public Processor createProcessor() throws Exception {
         ObjectHelper.notNull(definition.getName(), "headerName");
-        Expression expr = createExpression(definition.getExpression());
-        Expression nameExpr;
         String key = parseString(definition.getName());
+        Expression expr = createValueExpression(key, definition.getExpression());
+        Expression nameExpr;
         if (LanguageSupport.hasSimpleFunction(key)) {
             nameExpr = camelContext.resolveLanguage("simple").createExpression(key);
         } else {

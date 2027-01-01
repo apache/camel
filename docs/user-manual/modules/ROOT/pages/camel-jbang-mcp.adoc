@@ -347,10 +347,10 @@ The server registers 92 tools: catalog and authoring tools for building routes, 
 migration, and runtime tools that inspect and control the integrations running on the machine. It also has
 <<_available_resources,resources>> and <<_available_prompts,prompts>>.
 
-[summary="Table of every tool by group, what it does, and its readOnlyHint and destructiveHint; the tools with idempotentHint, safe to call again",summary-hash=f38705ea]
+[summary="Table of every tool by group, what it does, and its readOnlyHint and destructiveHint; the tools with idempotentHint, safe to call again",summary-hash=2f06e6b6]
 === All tools at a glance
 
-*Read-only* is the `readOnlyHint`+ of the tool and *Destructive* its +`destructiveHint`. A client that honors them can
+*Read-only* is the `readOnlyHint` of the tool and *Destructive* its `destructiveHint`. A client that honors them can
 ask before it runs a tool that changes something, and the <<_security_layer,security layer>> offers the tools by them.
 The sections below describe each tool.
 
@@ -972,7 +972,7 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
   world yet. A test of a consumer extends or copies the world of a component that is alike, following the guide
   "Writing a fake world" of the camel-test-dst page.
 
-[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=1ac77836]
+[summary="camel_security_advisories by version, component, severity, with upgradeTo; camel_security_scan for secrets in URIs, insecure options, includeContext",summary-hash=467db58f]
 === Security Analysis
 
 [cols="1,3",options="header"]
@@ -1006,8 +1006,12 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
 | `camel_security_scan`
 | Scans a route for security anti-patterns by static analysis: secrets exposed in URIs, insecure configuration
   options (`trustAllCertificates`, `allowJavaSerializedObject` and the like), missing `+Camel*+` header filters on
-  consumers, unencrypted protocols and other violations of the Camel security model. Each finding carries a
-  severity, a line number and remediation guidance. With `includeContext=true` it also returns the
+  consumers, unencrypted protocols and other violations of the Camel security model. The header filter, SQL and file
+  path checks look at the endpoints of the route, at an `sql:` or `file:` uri that a step such as `setHeader` or
+  `setBody` sets in the message for a later `toD` or `recipientList` (the finding is on the line of that step), and at
+  the text of what cannot be read as a route. A `rest` block is
+  not reported for a missing header filter, only the `from` of a route is. Each finding
+  carries a severity, a line number and remediation guidance. With `includeContext=true` it also returns the
   security-sensitive components of the route, with their risk level, considerations and `securityOptions` (the
   options that the catalog marks as secret or insecure), and the published CVE advisories that affect any component
   of the route at the given Camel version. `advisoriesNote` says which version was checked.
@@ -1305,7 +1309,7 @@ accept `nameOrPid`). A call that names the integration with another argument the
   Returns nodes and edges describing the route graph.
 |===
 
-[summary="camel_runtime_health, endpoints, inflight, blocked, top, timeline, memory, heap_histogram, heap (dump, or leak with JFR), history, thread_dump",summary-hash=9d2820ee]
+[summary="camel_runtime_health, endpoints, inflight, blocked, top, timeline, memory, heap_histogram, heap (dump, or leak with JFR), history, thread_dump",summary-hash=f72853de]
 ==== Observability
 
 [cols="1,3",options="header"]
@@ -1317,6 +1321,10 @@ accept `nameOrPid`). A call that names the integration with another argument the
 
 | `camel_runtime_endpoints`
 | List all endpoints registered in the Camel context with their URIs and usage statistics.
+  `filter` keeps those with a text anywhere in the URI or the route ID (any case). With a `*`, it must match from the
+  start, such as `kafka*`, or to the end, such as `*orders`. The URI can be written as in the route (`kafka:orders`), and
+  the route ID is only known when the statistics of the runtime endpoints are on. `limit` keeps the first ones. The
+  answer says how many there are when the limit cuts it, and when nothing matches.
 
 | `camel_runtime_inflight`
 | Show currently in-flight exchanges (messages being processed).
@@ -1366,7 +1374,9 @@ accept `nameOrPid`). A call that names the integration with another argument the
   and size.
 
 | `camel_runtime_thread_dump`
-| Get a JVM thread dump showing thread names, states, and stack traces.
+| Get a JVM thread dump showing thread names, states, and stack traces. `filter` (on the
+  name, such as `Camel`) and `limit` work as for `camel_runtime_endpoints`, and `stackTrace=false` leaves out the stack
+  traces.
 |===
 
 [summary="camel_runtime_sql and sql_select, http_endpoints, http_request to localhost, tool_groups, datasources, sql_trace, circuit_breakers, metrics, spans",summary-hash=8233d923]
@@ -1568,7 +1578,7 @@ its prompt cache. A status written by an older Camel version may lack some of th
 groups. The Camel TUI does the same for its AI panel, see
 xref:camel-jbang-tui-local-models.adoc#_tool_groups_from_the_selected_integration[Tool groups from the selected integration].
 
-[summary="camel_runtime_variables, consumers, properties and services of the running application",summary-hash=8d0ade0b]
+[summary="camel_runtime_variables, consumers, properties and services of the running application",summary-hash=5edd56c5]
 ==== Configuration and Registry
 
 [cols="1,3",options="header"]
@@ -1583,12 +1593,14 @@ xref:camel-jbang-tui-local-models.adoc#_tool_groups_from_the_selected_integratio
 
 | `camel_runtime_properties`
 | Show configuration properties of the running Camel application.
+  `filter` (on the key and the value) and `limit` work as for `camel_runtime_endpoints`.
 
 | `camel_runtime_services`
-| Show services registered in the Camel service registry.
+| Show services registered in the Camel service registry. `filter` (on the component, the endpoint URI, the service URL
+  and the route ID) and `limit` work as for `camel_runtime_endpoints`.
 |===
 
-[summary="camel_runtime_send (destructive, headers format), trace and trace_dump, ai_trace for GenAI calls and AI components, ai_conversation by runId, browse",summary-hash=85d08bbc]
+[summary="camel_runtime_send (destructive, headers format), trace and trace_dump, ai_trace for GenAI calls and AI components, ai_conversation by runId, browse",summary-hash=fa98e50b]
 ==== Interaction and Debugging
 
 [cols="1,3",options="header"]
@@ -1606,7 +1618,9 @@ xref:camel-jbang-tui-local-models.adoc#_tool_groups_from_the_selected_integratio
 
 | `camel_runtime_trace_dump`
 | Dump the traced messages, the same as `camel_runtime_trace` with `action=dump`, as a read-only tool, so a client
-  at the `read-only` access level can read the traces.
+  at the `read-only` access level can read the traces. On both tools, `limit` keeps the latest traced steps (a message
+  has one for each step it passed, and for its start and end), and `bodyMaxChars` cuts each message body further than
+  the tracer did, also those of the calls to external systems. The JSON of a body that is longer is left out.
 
 | `camel_runtime_record`
 | Record the messages of a route to a new folder, to replay them after a change. See

@@ -405,7 +405,7 @@ public class CatalogSamplesTest {
         assertThat(CatalogSamples.samples().get("deadLetterChannel").get(0).get("source"))
                 .isEqualTo("dead-letter-channel.adoc");
         assertThat(CatalogSamples.samples().get("doTry")).extracting(s -> s.get("source"))
-                .contains("doTry-eip.adoc", "try-catch-finally.adoc");
+                .contains("doTry-eip.adoc");
         assertThat(CatalogSamples.samples().values().stream().mapToInt(List::size).sum()).isGreaterThan(300);
     }
 

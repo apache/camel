@@ -26,7 +26,7 @@ version as Camel:
 </plugin>
 ----
 
-[summary="mvn compile camel:run runs the application in the Maven JVM with the project classpath, no compile; stop with Ctrl+C or -Dcamel.duration=60",summary-hash=fc89704f]
+[summary="mvn camel:run compiles the project and runs it in the Maven JVM with its classpath; stop with Ctrl+C or -Dcamel.duration=60",summary-hash=fc89704f]
 == camel:run
 
 `camel:run` runs the Camel application from Maven, inside the Maven JVM, with the classpath of the project. You do not
@@ -60,7 +60,7 @@ Stop it with Ctrl+C, or let it stop by itself after a time or a number of messag
 mvn camel:run -Dcamel.duration=60
 ----
 
-[summary="Main class order: mainClass option, KameletMain with camel-kamelet-main or a kamelets directory (useKamelet), else org.apache.camel.spring.Main",summary-hash=80ba30eb]
+[summary="Main class order: mainClass option, KameletMain with camel-kamelet-main or a kamelets directory (useKamelet), else org.apache.camel.spring.Main",summary-hash=6db1b92b]
 === Which main class runs
 
 The goal starts the application with the `main` method of a class, chosen in this order:
@@ -70,7 +70,7 @@ The goal starts the application with the `main` method of a class, chosen in thi
 . `org.apache.camel.main.KameletMain`, when the project depends on `camel-kamelet-main`, or has a `kamelets`
   directory in its resources (`useKamelet` forces it on or off).
 . Otherwise `org.apache.camel.spring.Main`, which needs `camel-spring-main` and loads the Spring XML files in
-  `META-INF/spring/*.xml` (`applicationContextUri` and `fileApplicationContextUri` change this).
+  `+META-INF/spring/*.xml+` (`applicationContextUri` and `fileApplicationContextUri` change this).
 
 [summary="camel:run options and properties: duration, durationIdle, durationMaxMessages (camel.duration.maxMessages), profile, loggingLevel, trace, mainClass",summary-hash=568ead3c]
 === Options
@@ -197,44 +197,25 @@ the first messages.
 WARNING: When the environment variable `CAMEL_DEBUGGER_SUSPEND` is set, and its value differs from the `suspend`
 option, the goal fails. Remove the variable, or set `suspend` to the same value.
 
-[summary="Merges type converter loaders into UberTypeConverterLoader for fat jars; pom.xml setup with maven-assembly-plugin jar-with-dependencies; shade plugin",summary-hash=ffbce1ee]
+[summary="Two ways to one runnable jar: the repackager plugin keeps each dependency as a jar; camel:prepare-fatjar with the assembly plugin merges them",summary-hash=c0905358]
 == camel:prepare-fatjar
 
-The `camel:prepare-fatjar` goal of the Camel Maven Plugin is used to prepare your Camel application
-for being packaged as a _fat jar_. The goal scans the Maven dependencies for Camel JARs with type converters,
-and merges their type converter loaders into a single _uber_ file in `target/classes/META-INF/services/org/apache/camel/UberTypeConverterLoader`.
+A fat jar is one file with your application and everything it needs, which you run with `java -jar`. There are two ways to build one:
 
-This _uber_ loader file lists the type converter loaders of all the Camel JARs the application uses.
+[cols="1,2,2",options="header"]
+|===
+| Plugin | The jar | Use it
+| <<_alternative_camel_repackager_maven_plugin,camel-repackager-maven-plugin>> | Has each dependency as a jar of its own | For a new project.
+`camel export` uses it too.
+| `maven-assembly-plugin` | Has the classes of all dependencies, unpacked | When your project has it already, *together with* `camel:prepare-fatjar`
+| `maven-shade-plugin` | The same | When your project has it already, with its `ServicesResourceTransformer`
+|===
 
-It is needed because the _fat jar_ Maven plugins (such as maven-assembly-plugin) overwrite the `TypeConverterLoader`
-files of the JARs with each other in the assembled JAR, so Camel would not load all type converters. The
-`UberTypeConverterLoader` file keeps them all.
+The goal `camel:prepare-fatjar` is only for the `maven-assembly-plugin`. Each Camel JAR has a file `TypeConverterLoader` with its type
+converters. In one jar, there is place for only one file of this name, so the others are lost, and with them their converters. The goal writes them all
+in the file `UberTypeConverterLoader` instead.
 
-To use this goal, add it to the `pom.xml` file of your Camel application:
-
-[source,xml]
-----
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>org.apache.camel</groupId>
-        <artifactId>camel-maven-plugin</artifactId>
-        <version>${camel.version}</version>
-        <executions>
-          <execution>
-            <goals>
-              <goal>prepare-fatjar</goal>
-            </goals>
-          </execution>
-        </executions>
-      </plugin>
-    </plugins>
-  </build>
-----
-
-For example, with the `maven-assembly-plugin` (replace `com.foo.NameOfMainClass` with *your* main class):
-The `jar-with-dependencies` descriptor and the execution of the `single` goal in the `package` phase are both needed:
-without them, `mvn package` builds no fat jar.
+Replace `com.foo.NameOfMainClass` with *your* main class:
 
 [source,xml]
 ----
@@ -279,14 +260,11 @@ without them, `mvn package` builds no fat jar.
   </build>
 ----
 
-`mvn package` then builds the fat jar `target/<artifactId>-<version>-jar-with-dependencies.jar`, which you run with
-`java -jar`.
-
-The `maven-shade-plugin` with the `ServicesResourceTransformer` merges the files below `META-INF/services`, the
-`TypeConverterLoader` files of Camel included, so it does not lose type converters.
+`mvn package` then builds the fat jar `target/<artifactId>-<version>-jar-with-dependencies.jar`. Both the descriptor `jar-with-dependencies` and
+the `<execution>` are needed: without them, there is no fat jar.
 
 [summary="camel-repackager-maven-plugin repackage goal: executable jar with dependency jars in BOOT-INF/lib, no prepare-fatjar needed; .jar.original kept",summary-hash=ca43ca04]
-=== Alternative: camel-repackager-maven-plugin
+=== [[_alternative_camel_repackager_maven_plugin]]The camel-repackager-maven-plugin
 
 The `camel-repackager-maven-plugin` builds an executable jar that keeps each dependency as a separate jar inside it
 (in `BOOT-INF/lib`, with the loader of Spring Boot). Nothing is merged or overwritten, so the `camel:prepare-fatjar`

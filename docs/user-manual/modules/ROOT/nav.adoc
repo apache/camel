@@ -78,7 +78,7 @@
 ** xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel]
 ** xref:exception-clause.adoc[Exception Clause]
 *** xref:exception-redelivery.adoc[Redelivery]
-** xref:try-catch-finally.adoc[Try, Catch and Finally]
+** xref:components:eips:doTry-eip.adoc[Try, Catch and Finally]
 ** xref:circuit-breaker-tuning.adoc[Tuning a Circuit Breaker]
 ** xref:error-registry.adoc[Error Registry]
 ** xref:delivery-guarantees.adoc[Delivery Guarantees]

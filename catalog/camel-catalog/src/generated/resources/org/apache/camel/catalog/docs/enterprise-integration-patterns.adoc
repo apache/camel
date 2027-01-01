@@ -3,13 +3,126 @@
 :shortname: eips
 :description: Enterprise Integration Patterns
 
-Camel supports most of the
-http://www.eaipatterns.com/toc.html[Enterprise Integration Patterns]
-from the excellent book by Gregor Hohpe and Bobby Woolf.
+An Enterprise Integration Pattern (EIP) is a good answer to a problem that comes back in many integrations, such as splitting
+a big message or calling a service that is down. Most of them come from the book
+https://www.enterpriseintegrationpatterns.com/patterns/messaging/toc.html[Enterprise Integration Patterns] by Gregor Hohpe
+and Bobby Woolf. In Camel, most of them are one step of a route, with the same name in Java, XML and YAML.
 
-TIP: If you come from an AI, data engineering, or modern distributed systems background,
-see xref:ai-patterns.adoc[AI Patterns] for a mapping of common terms
-like fan-out, scatter-gather, and retry to the corresponding Camel EIPs.
+[summary="Table from a problem to the EIP: choose a way, split, aggregate, call several services, retry, duplicates, limit speed, undo, cache, log",summary-hash=188da351]
+== Find the Right One
+
+[cols="3,2",options="header"]
+|===
+| Decide where a message goes | Use
+
+| Take one way or another, by the content of the message
+| xref:choice-eip.adoc[Choice]
+
+| Drop the messages that I do not need
+| xref:filter-eip.adoc[Filter]
+
+| Send to an address that is in the message
+| xref:toD-eip.adoc[To D]
+
+| Let each step decide which one comes next
+| xref:dynamicRouter-eip.adoc[Dynamic Router]
+|===
+
+[cols="3,2",options="header"]
+|===
+| Work with many messages or many parts | Use
+
+| Handle each line, row or item on its own
+| xref:split-eip.adoc[Split]
+
+| Collect messages and send them as one
+| xref:aggregate-eip.adoc[Aggregate]
+
+| Bring messages back into the right order
+| xref:resequence-eip.adoc[Resequence]
+
+| Send the same message to several endpoints
+| xref:multicast-eip.adoc[Multicast], xref:recipientList-eip.adoc[Recipient List]
+
+| Handle several messages at the same time
+| xref:competing-consumers.adoc[Competing Consumers], xref:threads-eip.adoc[Threads]
+|===
+
+[cols="3,2",options="header"]
+|===
+| Change a message or add to it | Use
+
+| Set the body or a header
+| xref:setBody-eip.adoc[Set Body], xref:setHeader-eip.adoc[Set Header]
+
+| Convert from and to JSON, XML or CSV
+| xref:unmarshal-eip.adoc[Unmarshal], xref:marshal-eip.adoc[Marshal]
+
+| Call a service and merge the answer with my message
+| xref:enrich-eip.adoc[Enrich]
+
+| Fetch one file or message in the middle of a route
+| xref:poll-eip.adoc[Poll], xref:pollEnrich-eip.adoc[Poll Enrich]
+
+| Keep the answer of a slow service and use it again
+| xref:cache-eip.adoc[Cache]
+|===
+
+[cols="3,2",options="header"]
+|===
+| Handle errors | Use
+
+| Catch an exception in the route
+| xref:doTry-eip.adoc[Do Try]
+
+| Retry, and keep the message when nothing helps
+| xref:dead-letter-channel.adoc[Dead Letter Channel]
+
+| Stop calling a service that is down, and give another answer
+| xref:circuitBreaker-eip.adoc[Circuit Breaker]
+
+| Try the next server when one is down
+| xref:failoverLoadBalancer-eip.adoc[Failover Load Balancer]
+
+| Skip a message that I have handled before
+| xref:idempotentConsumer-eip.adoc[Idempotent Consumer]
+
+| Undo the steps that are done when a later one fails
+| xref:saga-eip.adoc[Saga], xref:transactional-client.adoc[Transactional Client]
+|===
+
+[cols="3,2",options="header"]
+|===
+| Control the speed | Use
+
+| Send only so many messages in a second
+| xref:throttle-eip.adoc[Throttle]
+
+| Wait before the next step
+| xref:delay-eip.adoc[Delay]
+
+| Stop reading from Kafka while another system is down
+| xref:pausable-eip.adoc[Pausable]
+|===
+
+[cols="3,2",options="header"]
+|===
+| See what happens | Use
+
+| Write to the log
+| xref:log-eip.adoc[Log]
+
+| Send a copy to another place, and do not wait
+| xref:wireTap-eip.adoc[Wire Tap]
+
+| Do something before each step or each send
+| xref:intercept.adoc[Intercept]
+|===
+
+TIP: If you come from AI, data engineering or distributed systems, xref:ai-patterns.adoc[AI Patterns] has the names that you
+know, such as fan-out and retry, with the matching EIP.
+
+The rest of this page lists all patterns in the groups of the book, with the question that each one answers.
 
 [summary="Links to Message Channel, Message, Pipes and Filters, Message Router, Message Translator and Message Endpoint",summary-hash=37d4322d]
 == Messaging Systems
@@ -228,7 +341,7 @@ overall message flow when a message needs to be sent to multiple
 recipients, each of which may send a reply?
 |===
 
-[summary="Links to Content Enricher, Enrich, Poll Enrich, Poll, Content Filter, Claim Check, Normalizer, Sort, Script and Validate",summary-hash=55c3ca6d]
+[summary="Links to Content Enricher, Enrich, Poll Enrich, Poll, Content Filter, Claim Check, Normalizer, Sort, Script and Validate",summary-hash=4191a7bc]
 == Message Transformation
 
 [width="100%",cols="10%,10%,80%",]
@@ -246,6 +359,9 @@ a|image::eip/DataEnricherIcon.gif[Poll Enrich icon]
 
 a|image::eip/DataEnricherIcon.gif[Poll icon]
 |xref:poll-eip.adoc[Poll] |Polls a message from an endpoint for later use in the routing.
+
+a|image::eip/StoreInLibraryIcon.gif[Cache icon]
+|xref:cache-eip.adoc[Cache] |How can I keep the result of some steps, and use it again for the next messages?
 
 a|image::eip/ContentFilterIcon.gif[Content Filter icon]
 |xref:content-filter-eip.adoc[Content Filter] |How do you simplify dealing
@@ -270,7 +386,7 @@ a|image::eip/MessageSelectorIcon.gif[Validate icon]
 |xref:validate-eip.adoc[Validate] |How can I validate a message?
 |===
 
-[summary="Links to setBody, setHeader(s), setProperty, setVariable(s), the remove EIPs, convertBodyTo, convertHeaderTo, transform, marshal, unmarshal",summary-hash=3b9e4f1b]
+[summary="Links to setBody, setHeader(s), setProperty, setVariable(s), the remove EIPs, convertBodyTo, convertHeaderTo, transform, marshal, unmarshal",summary-hash=e85c44c4]
 == Message Data Manipulation
 
 [width="100%",cols="10%,10%,80%",]
@@ -318,7 +434,7 @@ a|image::eip/MessageTranslatorIcon.gif[Convert Variable To icon]
 |xref:convertVariableTo-eip.adoc[Convert Variable To] |Converts a variable to another type.
 
 a|image::eip/MessageTranslatorIcon.gif[Transform icon]
-|xref:transform-eip.adoc[Transform] |Transforms the message body based on an expression and stops further routing.
+|xref:transform-eip.adoc[Transform] |Sets the message body to the result of an expression, as Set Body does.
 
 a|image::eip/MessageTranslatorIcon.gif[Transform Data Type icon]
 |xref:transformDataType-eip.adoc[Transform Data Type] |Transforms the message between named data types.
@@ -351,7 +467,7 @@ a|image::eip/MessagingAdapterIcon.gif[Process icon]
 |xref:process-eip.adoc[Process] |Invokes a custom Camel Processor for programmatic message processing.
 |===
 
-[summary="Links to Event Driven, Polling, Competing, Selective, Idempotent and Resumable consumers, Durable Subscriber, Transactional Client, Gateway",summary-hash=1d6f1f0e]
+[summary="Links to Event Driven, Polling, Competing, Selective, Idempotent and Resumable consumers, Durable Subscriber, Transactional Client, Gateway",summary-hash=1d71b0cd]
 == Messaging Endpoints
 
 [width="100%",cols="10%,10%,80%",]
@@ -393,6 +509,9 @@ a|image::eip/MessageFilterIcon.gif[Resumable Consumer icon]
 |xref:resume-strategies.adoc[Resumable Consumer] |How can a message
 receiver resume from the last known offset?
 
+a|image::eip/PollingConsumerIcon.gif[Pausable icon]
+|xref:pausable-eip.adoc[Pausable] |How can a consumer stop for a while, such as when another system is down?
+
 a|image::eip/TransactionalClientIcon.gif[Transactional Client icon]
 |xref:transactional-client.adoc[Transactional Client] |How can a client
 control its transactions with the messaging system?
@@ -431,7 +550,7 @@ a|image::eip/MessagingAdapterIcon.gif[Threads icon]
 of a message from the current thread?
 |===
 
-[summary="Links to Circuit Breaker, On Fallback, Saga, Throw Exception and Rollback",summary-hash=8a1fb5dc]
+[summary="Links to Circuit Breaker, On Fallback, Saga, Throw Exception and Rollback",summary-hash=491fbd9f]
 == Error Handling and Resilience
 
 [width="100%",cols="10%,10%,80%",]
@@ -441,6 +560,9 @@ a|image::eip/MessageDispatcherIcon.gif[Circuit Breaker icon]
 
 a|image::eip/MessageDispatcherIcon.gif[On Fallback icon]
 |xref:onFallback-eip.adoc[On Fallback] |Defines the fallback route that executes when the Circuit Breaker trips or the primary route fails.
+
+a|image::eip/MessageDispatcherIcon.gif[Do Try icon]
+|xref:doTry-eip.adoc[Do Try] |How can I catch an exception in the route, as with try, catch and finally in Java?
 
 a|image::eip/TransactionalClientIcon.gif[Saga icon]
 |xref:saga-eip.adoc[Saga] |How can I define a series of related actions in a Camel route

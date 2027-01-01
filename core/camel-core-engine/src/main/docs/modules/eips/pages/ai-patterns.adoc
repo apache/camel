@@ -109,7 +109,7 @@ See also the full xref:enterprise-integration-patterns.adoc[Enterprise Integrati
 |Undo or compensate for completed steps when a multi-step process fails.
 |===
 
-[summary="Rate limit, debounce/delay, poll/pull, loop/iterate and sample mapped to Throttler, Delayer, Polling Consumer, Poll, Loop, Sampling",summary-hash=e2cfff22]
+[summary="Rate limit, debounce/delay, poll/pull, loop/iterate and sample mapped to Throttler, Delayer, Polling Consumer, Poll, Loop, Sampling",summary-hash=fae98b96]
 == Rate Control and Scheduling
 
 [width="100%",cols="20%,30%,50%"]
@@ -120,9 +120,13 @@ See also the full xref:enterprise-integration-patterns.adoc[Enterprise Integrati
 |xref:throttle-eip.adoc[Throttler]
 |Limit the number of messages processed per time period.
 
-|Debounce / Delay
+|Delay
 |xref:delay-eip.adoc[Delayer]
 |Introduce a delay before processing a message.
+
+|Debounce
+|xref:aggregate-eip.adoc[Aggregator]
+|Keep only the last message of a burst, with `completionTimeout` and the aggregation strategy `UseLatestAggregationStrategy`.
 
 |Poll / Pull
 |xref:polling-consumer.adoc[Polling Consumer], xref:poll-eip.adoc[Poll]
@@ -213,7 +217,7 @@ See also the full xref:enterprise-integration-patterns.adoc[Enterprise Integrati
 |Send a copy of the message to a secondary destination for monitoring.
 |===
 
-[summary="Intent routing, guardrails, tool calling, MCP server and client, tool authorization, SPIFFE, LLM observability, RAG ingestion, A2A",summary-hash=88aeeb74]
+[summary="Intent routing, guardrails, tool calling, MCP server and client, tool authorization, SPIFFE, LLM observability, RAG ingestion, A2A",summary-hash=45ace435]
 == AI and Agent Integration
 
 [width="100%",cols="20%,30%,50%"]
@@ -265,7 +269,7 @@ and Spring AI chat producers, inside the route's trace.
 
 |Agent-to-Agent / A2A
 |xref:ROOT:a2a-component.adoc[A2A]
-|Google's Agent-to-Agent protocol for communication between AI agents.
+|The open Agent2Agent protocol, for communication between AI agents.
 
 |Chunk (for LLM)
 |xref:others:langchain4j-chunker.adoc[LangChain4j Chunker]

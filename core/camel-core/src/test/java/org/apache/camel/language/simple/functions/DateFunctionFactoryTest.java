@@ -61,7 +61,9 @@ public class DateFunctionFactoryTest extends AbstractSimpleFunctionFactoryTestSu
 
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> evaluate("date:yyyyMMdd", String.class));
-        assertEquals("Command not supported for dateExpression: yyyyMMdd", e.getMessage());
+        assertEquals("Command not supported for dateExpression: yyyyMMdd. Valid commands are: now, millis, exchangeCreated,"
+                     + " header.xxx, variable.xxx, exchangeProperty.xxx, file",
+                e.getMessage());
     }
 
     @Test
@@ -86,7 +88,17 @@ public class DateFunctionFactoryTest extends AbstractSimpleFunctionFactoryTestSu
 
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> evaluate("date:header.other:yyyyMMdd", String.class));
-        assertEquals("Cannot find Date/long object at command: header.other", e.getMessage());
+        assertEquals("Cannot find Date/long object at command: header.other (found java.util.ArrayList, convert it to a"
+                     + " java.util.Date first)",
+                e.getMessage());
+
+        e = assertThrows(IllegalArgumentException.class, () -> evaluate("date:header.missing:yyyyMMdd", String.class));
+        assertEquals("Cannot find Date/long object at command: header.missing (there is no value)", e.getMessage());
+
+        e = assertThrows(IllegalArgumentException.class, () -> evaluate("date:file:yyyyMMdd", String.class));
+        assertEquals("Cannot find CamelFileLastModified header at command: file (the header is set by a file based consumer,"
+                     + " such as file or ftp)",
+                e.getMessage());
     }
 
     @Test

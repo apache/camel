@@ -189,14 +189,14 @@ The same CSV file with two orders, read in three ways:
 | xref:next@components::state-store-component.adoc[state-store] | Only put, get and delete, and you want to change the store later without a change of the routes.
 |===
 
-[summary="onException for all steps of the routes, doTry for some steps, a dead letter channel for messages that fail in the end",summary-hash=46c99bdd]
+[summary="onException for all steps of the routes, doTry for some steps, a dead letter channel for messages that fail in the end",summary-hash=9bba13f0]
 == Handling errors
 
 [cols="1,3",options="header"]
 |===
 | Use | When
 | xref:exception-clause.adoc[onException] | The default: the same reaction to an exception wherever it happens, with redelivery.
-| xref:try-catch-finally.adoc[doTry] | Only some steps of a route need another reaction. The error handler, and with it redelivery and `onException`, is not used for these steps.
+| xref:components:eips:doTry-eip.adoc[doTry] | Only some steps of a route need another reaction. The error handler, and with it redelivery and `onException`, is not used for these steps.
 | xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] | A message that fails in the end must be kept somewhere.
 | xref:components:eips:circuitBreaker-eip.adoc[Circuit Breaker] | Another system is down, and you do not want to call it all the time.
 |===

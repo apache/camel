@@ -28,6 +28,7 @@ public class SmbFile extends GenericFile<FileIdBothDirectoryInformation> {
     private final boolean streamDownload;
     private Exchange exchange;
     private String hostname;
+    private boolean copying;
 
     public SmbFile(SmbOperations operations, boolean download, boolean streamDownload) {
         this.operations = operations;
@@ -77,6 +78,22 @@ public class SmbFile extends GenericFile<FileIdBothDirectoryInformation> {
     }
 
     @Override
+    public void copyFrom(
+            GenericFile<FileIdBothDirectoryInformation> source, GenericFile<FileIdBothDirectoryInformation> result) {
+        if (source instanceof SmbFile smbSource) {
+            boolean previous = smbSource.copying;
+            smbSource.copying = true;
+            try {
+                super.copyFrom(source, result);
+            } finally {
+                smbSource.copying = previous;
+            }
+        } else {
+            super.copyFrom(source, result);
+        }
+    }
+
+    @Override
     public void copyFromPopulateAdditional(
             GenericFile<FileIdBothDirectoryInformation> source, GenericFile<FileIdBothDirectoryInformation> result) {
         SmbFile remoteSource = (SmbFile) source;
@@ -91,7 +108,7 @@ public class SmbFile extends GenericFile<FileIdBothDirectoryInformation> {
         }
         // return the body already stored by the retrieve pipeline (via the binding)
         Object body = super.getBody();
-        if (body != null) {
+        if (body != null || copying) {
             return body;
         }
         // lazy fetch for pollEnrich or other paths that skip retrieveFile

@@ -212,6 +212,9 @@ public final class AdviceWith {
 
         // inject this route into the advice route builder so it can access this route
         // and offer features to manipulate the route directly
+        if (definition.getCamelContext() == null) {
+            definition.setCamelContext(camelContext);
+        }
         if (builder instanceof AdviceWithRouteBuilder arb) {
             arb.setOriginalRoute(definition);
         }
