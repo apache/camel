@@ -2703,6 +2703,18 @@ put into a shared cache with a key of another type (such as an `Integer`) is no 
 actions, and the `CacheLoader` of `caffeine-loadcache` gets `String` keys on `GET_ALL`. Use `String` keys for entries
 that routes read or remove.
 
+=== camel-caffeine, camel-ehcache, camel-hazelcast, camel-infinispan, camel-jcache, camel-redis - the aggregation repositories keep a group that is a list
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The aggregation repositories of these components, and `KeyValueAggregationRepository` with a `MemoryKeyValueRepository`,
+now store the group of `GroupedBodyAggregationStrategy` also when `allowSerializedHeaders` is `false`, which is the
+default. Before, only the last message of each group was left, and the others were lost without an error.
+
+With `GroupedExchangeAggregationStrategy` and `GroupedMessageAggregationStrategy`, the exchange now fails with an error,
+as their values cannot be serialized. Before, messages were lost here too. Nothing changes when
+`allowSerializedHeaders` is `true`.
+
 === camel-camunda - failJob of the job of the worker keeps retries
 
 [.upgrade-impact-behavior]#Behavior change#

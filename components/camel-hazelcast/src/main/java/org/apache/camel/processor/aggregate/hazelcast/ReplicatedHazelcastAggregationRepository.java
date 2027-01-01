@@ -199,7 +199,7 @@ public class ReplicatedHazelcastAggregationRepository extends HazelcastAggregati
         // ReplicatedMap doesn't support lock operations, so we use a separate IMap for locking
         lockMap.lock(key);
         try {
-            DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshal(exchange, true, allowSerializedHeaders);
+            DefaultExchangeHolder newHolder = DefaultExchangeHolder.marshalAggregate(exchange, allowSerializedHeaders);
             DefaultExchangeHolder oldHolder = replicatedCache.put(key, newHolder);
             return unmarshallExchange(camelContext, oldHolder);
         } finally {
@@ -259,7 +259,7 @@ public class ReplicatedHazelcastAggregationRepository extends HazelcastAggregati
      */
     @Override
     public void remove(CamelContext camelContext, String key, Exchange exchange) {
-        DefaultExchangeHolder holder = DefaultExchangeHolder.marshal(exchange, true, allowSerializedHeaders);
+        DefaultExchangeHolder holder = DefaultExchangeHolder.marshalAggregate(exchange, allowSerializedHeaders);
         if (useRecovery) {
             LOG.trace("Removing an exchange with ID {} for key {} in a thread-safe manner.", exchange.getExchangeId(), key);
             // a ReplicatedMap cannot take part in a Hazelcast transaction, so the completed exchange is stored for
