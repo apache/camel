@@ -282,7 +282,10 @@ public class TimerConsumer extends DefaultConsumer implements StartupListener, S
         // a period of 0 or less fires once also with fixedRate, as java.util.Timer rejects it for a fixed rate
         if (endpoint.isFixedRate() && endpoint.getPeriod() > 0) {
             if (endpoint.getTime() != null) {
-                timer.scheduleAtFixedRate(task, endpoint.getTime(), endpoint.getPeriod());
+                // java.util.Timer catches up all the periods since a first time in the past, so start from now instead
+                Date now = new Date();
+                Date first = endpoint.getTime().before(now) ? now : endpoint.getTime();
+                timer.scheduleAtFixedRate(task, first, endpoint.getPeriod());
             } else {
                 timer.scheduleAtFixedRate(task, endpoint.getDelay(), endpoint.getPeriod());
             }

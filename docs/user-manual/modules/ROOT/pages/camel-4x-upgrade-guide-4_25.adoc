@@ -7508,6 +7508,19 @@ the JSON text itself. The `Content-Type` header is `application/json`.
 The detection of text and of its character encoding changed in Tika too, so `tika:detect` and `tika:parse` can report
 another media type or charset for the same input, for example `US-ASCII` instead of `ISO-8859-1` for plain ASCII text.
 
+=== camel-timer - a time option without a date fails, and fixedRate does not catch up from a time in the past
+
+[.upgrade-impact-breaking]#Breaking#
+
+A timer whose `pattern` has no year, such as `time=23:30:00&pattern=HH:mm:ss`, now fails when the endpoint is created.
+The time was in 1970 before, so the timer fired at once and not at that time of day. Use a cron expression with the
+xref:components::quartz-component.adoc[Quartz] component for a time of day, for example
+`+quartz:daily?cron=0+30+23+*+*+?+`.
+
+With `fixedRate=true` and a `time` in the past, the timer now fires at once and then every `period` from the start of
+the route. Before, it also fired in quick succession for each period since that time, and the later fires kept to the
+periods counted from that time.
+
 === camel-timer - fixedRate with a period of 0 or less fires once
 
 [.upgrade-impact-behavior]#Behavior change#
