@@ -139,6 +139,34 @@ public class YamlValidatorDynamicUriTest {
     }
 
     @Test
+    public void testTheParametersOfAMyBatisMethodAreFine() {
+        // mybatis-bean evaluates the parameters of the method for each message
+        String yaml = """
+                - route:
+                    from:
+                      uri: direct:start
+                      steps:
+                        - to:
+                            uri: "mybatis-bean:OrderMapper:rename(${header.id}, ${body})"
+                """;
+        assertNoHint(yaml);
+    }
+
+    @Test
+    public void testTheNameOfAMyBatisMethodIsReported() {
+        // but not the name of the method
+        String yaml = """
+                - route:
+                    from:
+                      uri: direct:start
+                      steps:
+                        - to:
+                            uri: "mybatis-bean:OrderMapper:${header.method}(${body})"
+                """;
+        assertHint(yaml, "${header.method}", "write toD:");
+    }
+
+    @Test
     public void testAComponentWhosePathIsAnAddressIsReported() {
         // xslt takes a resource name, not an expression: a stylesheet per message needs toD
         String yaml = """
