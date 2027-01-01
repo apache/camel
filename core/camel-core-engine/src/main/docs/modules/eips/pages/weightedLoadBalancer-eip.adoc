@@ -6,35 +6,17 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-Weighted mode for xref:loadBalance-eip.adoc[Load Balancer] EIP.
-Each endpoint has a number, and gets that share of the messages.
+Sends more messages to some endpoints than to others. Use it when one server is stronger, or to send only a few messages to a
+new version of a service. It is a policy of the xref:loadBalance-eip.adoc[Load Balance] EIP.
 
-NOTE: When an endpoint fails, the exchange fails. The message does not go to another endpoint. See
-xref:loadBalance-eip.adoc#_when_an_endpoint_is_down[When an Endpoint Is Down].
+[summary="weighted distributionRatio 4,2,1 over three seda endpoints, in Java, XML and YAML; the endpoints of 14 messages",summary-hash=06a2320f]
+== [[_examples]]Example
 
-[summary="The table of options of the Weighted Load Balancer EIP",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="weighted distributionRatio 4,2,1 over three seda endpoints; ratios zero or positive, at least one positive, sum limit; Java, XML, YAML",summary-hash=905af866]
-== Examples
-
-In this example, most messages go to the first endpoint, and only a few to the last.
-
-The distribution ratio is `7 = 4 + 2 + 1`.
-Of every 7 messages, 4 go to the first endpoint, 2 to the second, and 1 to the last.
-
-Each ratio must be zero or a positive number.
-At least one ratio must be positive, and the sum must not be greater than `2147483647`.
-Otherwise, the route fails to start.
-An endpoint with ratio `0` does not receive any messages.
+The ratio `4,2,1` has one number for each endpoint. Of every 7 messages, 4 go to the first endpoint, 2 to the second, and 1 to the
+third:
 
 [tabs]
 ====
-
 Java::
 +
 [source,java]
@@ -52,13 +34,13 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:start"/>
-      <loadBalance>
-        <weightedLoadBalancer distributionRatio="4,2,1"/>
-        <to uri="seda:x"/>
-        <to uri="seda:y"/>
-        <to uri="seda:z"/>
-      </loadBalance>
+  <from uri="direct:start"/>
+  <loadBalance>
+    <weightedLoadBalancer distributionRatio="4,2,1"/>
+    <to uri="seda:x"/>
+    <to uri="seda:y"/>
+    <to uri="seda:z"/>
+  </loadBalance>
 </route>
 ----
 
@@ -82,3 +64,30 @@ YAML::
                   uri: seda:z
 ----
 ====
+
+The order in each round is random. Two rounds can look like this:
+
+[cols="2,1,1,1,1,1,1,1",options="header"]
+|===
+| Message | 1 | 2 | 3 | 4 | 5 | 6 | 7
+
+| First round | `x` | `y` | `x` | `x` | `z` | `y` | `x`
+
+| Second round | `z` | `y` | `x` | `y` | `x` | `x` | `x`
+|===
+
+[summary="One ratio per endpoint or the route does not start; zero gives no messages; sum limit 2147483647; a failed endpoint fails the exchange",summary-hash=a1280224]
+== Good to Know
+
+* There must be one number for each endpoint. If not, the route does not start.
+* An endpoint with `0` gets no messages. At least one number must be higher than `0`, none can be negative, and the sum can be
+`2147483647` at most.
+* When an endpoint fails, the exchange fails. The message does not go to another endpoint. See
+xref:loadBalance-eip.adoc#_when_an_endpoint_is_down[When an Endpoint Is Down].
+
+[summary="The table of options of the Weighted Load Balancer EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END

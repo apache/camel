@@ -272,7 +272,7 @@
   "customLoadBalancer": [
     {
       "source": "customLoadBalancer-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct\n      parameters:\n        name: start\n      steps:\n        - loadBalance:\n            customLoadBalancer:\n              ref: myBalancer\n            steps:\n              - to:\n                  uri: seda:x\n              - to:\n                  uri: seda:y\n              - to:\n                  uri: seda:z\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            customLoadBalancer:\n              ref: myBalancer\n            steps:\n              - to:\n                  uri: seda:large\n              - to:\n                  uri: seda:normal\n"
     }
   ],
   "dataFormats": [
@@ -1462,7 +1462,7 @@
   "stickyLoadBalancer": [
     {
       "source": "stickyLoadBalancer-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            stickyLoadBalancer:\n              correlationExpression:\n                header:\n                  expression: myKey\n            steps:\n              - to:\n                  uri: seda:x\n              - to:\n                  uri: seda:y\n              - to:\n                  uri: seda:z\n"
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            stickyLoadBalancer:\n              correlationExpression:\n                header:\n                  expression: customer\n            steps:\n              - to:\n                  uri: seda:x\n              - to:\n                  uri: seda:y\n              - to:\n                  uri: seda:z\n"
     }
   ],
   "stop": [

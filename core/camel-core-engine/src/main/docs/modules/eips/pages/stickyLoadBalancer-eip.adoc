@@ -6,28 +6,13 @@
 :supportlevel: Stable
 :tabs-sync-option:
 
-Sticky mode for the xref:loadBalance-eip.adoc[Load Balancer] EIP.
+Sends all messages with the same key to the same endpoint, such as all orders of one customer. Use it when the endpoint keeps
+something in memory for the key, or when the messages of a key must stay in order. It is a policy of the xref:loadBalance-eip.adoc[Load Balance] EIP.
 
-Sticky mode means that a correlation key (calculated as xref:manual::expression.adoc[Expression])
-is used to determine the destination. This allows routing all messages with the same key to the same destination.
+[summary="loadBalance sticky with the header customer as correlationExpression over seda endpoints, in Java, XML and YAML; the endpoints of seven messages",summary-hash=601cc348]
+== [[_examples]]Example
 
-The first message with a new key goes to the next endpoint in turn. Camel remembers this in memory: it starts anew when the
-application restarts, and each instance of the application has its own memory.
-
-NOTE: When an endpoint fails, the exchange fails. The message does not go to another endpoint. See
-xref:loadBalance-eip.adoc#_when_an_endpoint_is_down[When an Endpoint Is Down].
-
-[summary="The table of EIP options",summary-hash=a2c40cd3]
-== Options
-
-// eip options: START
-include::partial$eip-options.adoc[]
-// eip options: END
-
-[summary="loadBalance sticky with header myKey as correlationExpression over seda endpoints, in Java, XML and YAML",summary-hash=3c441ca8]
-== Examples
-
-In this case, we are using the header myKey as correlation expression:
+The key is the header `customer`. It can be any xref:manual::expression.adoc[expression]:
 
 [tabs]
 ====
@@ -36,7 +21,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .loadBalance().sticky(header("myKey"))
+    .loadBalance().sticky(header("customer"))
         .to("seda:x")
         .to("seda:y")
         .to("seda:z")
@@ -48,17 +33,17 @@ XML::
 [source,xml]
 ----
 <route>
-<from uri="direct:start"/>
-    <loadBalance>
-       <stickyLoadBalancer>
-           <correlationExpression>
-               <header>myKey</header>
-           </correlationExpression>
-       </stickyLoadBalancer>
-       <to uri="seda:x"/>      
-       <to uri="seda:y"/>      
-       <to uri="seda:z"/>       
-    </loadBalance> 
+  <from uri="direct:start"/>
+  <loadBalance>
+    <stickyLoadBalancer>
+      <correlationExpression>
+        <header>customer</header>
+      </correlationExpression>
+    </stickyLoadBalancer>
+    <to uri="seda:x"/>
+    <to uri="seda:y"/>
+    <to uri="seda:z"/>
+  </loadBalance>
 </route>
 ----
 
@@ -74,7 +59,7 @@ YAML::
             stickyLoadBalancer:
               correlationExpression:
                 header:
-                  expression: myKey
+                  expression: customer
             steps:
               - to:
                   uri: seda:x
@@ -84,3 +69,30 @@ YAML::
                   uri: seda:z
 ----
 ====
+
+Seven messages go to these endpoints:
+
+[cols="2,1,1,1,1,1,1,1",options="header"]
+|===
+| Customer | Anna | Ben | Anna | Carl | Dora | Ben | Anna
+
+| Endpoint | `x` | `y` | `x` | `z` | `x` | `y` | `x`
+|===
+
+Anna and Dora have the same endpoint, as there are more customers than endpoints.
+
+[summary="A new key goes to the next endpoint in turn; kept in memory per application instance; messages without a key go to one endpoint",summary-hash=57906595]
+== Good to Know
+
+* A new key goes to the next endpoint in turn. Camel keeps this in memory: it starts anew when the application restarts, and each
+instance of the application has its own memory.
+* All messages without a key go to the same endpoint.
+* When an endpoint fails, the exchange fails. The message does not go to another endpoint. See
+xref:loadBalance-eip.adoc#_when_an_endpoint_is_down[When an Endpoint Is Down].
+
+[summary="The table of options of the Sticky Load Balancer EIP",summary-hash=a2c40cd3]
+== Options
+
+// eip options: START
+include::partial$eip-options.adoc[]
+// eip options: END
