@@ -1383,7 +1383,8 @@ public class RestDefinition extends OptionalIdentifiedDefinition<RestDefinition>
             if (key != null) {
                 String name = StringHelper.before(a, "=", key);
                 // the path can have a parameter with the same name, which must stay a path parameter
-                boolean samePathParam = pathParams != null && pathParams.contains("{" + name + "}");
+                boolean samePathParam = pathParams != null
+                        && pathParams.stream().anyMatch(p -> p.equalsIgnoreCase("{" + name + "}"));
                 if (!samePathParam) {
                     addOrMergeParam(camelContext, verb, name, RestParamType.query);
                 } else if (verb.getParams().stream()

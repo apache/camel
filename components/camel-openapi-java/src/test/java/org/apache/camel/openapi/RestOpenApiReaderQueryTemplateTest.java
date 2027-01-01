@@ -50,7 +50,8 @@ public class RestOpenApiReaderQueryTemplateTest extends CamelTestSupport {
                         .get("/secure?auth={myAuth}&size={max}").to("log:secure")
                         .get("/declared?auth={myAuth}").param().name("auth").description("The token").endParam()
                         .to("log:declared")
-                        .get("/users/{id}?id={other}").to("log:users");
+                        .get("/users/{id}?id={other}").to("log:users")
+                        .get("/orders/{Id}?id={other}").to("log:orders");
             }
         };
     }
@@ -69,7 +70,8 @@ public class RestOpenApiReaderQueryTemplateTest extends CamelTestSupport {
         OpenAPI openApi = reader.read(context, context.getRestDefinitions(), config, context.getName(),
                 new DefaultClassResolver());
 
-        assertEquals(Set.of("/hello/foo", "/hello/bar/{id}", "/hello/secure", "/hello/declared", "/hello/users/{id}"),
+        assertEquals(Set.of("/hello/foo", "/hello/bar/{id}", "/hello/secure", "/hello/declared", "/hello/users/{id}",
+                "/hello/orders/{Id}"),
                 openApi.getPaths().keySet());
         assertEquals(Set.of("query:a"), parameters(openApi.getPaths().get("/hello/foo").getGet()));
         // the operations of the same path are kept together
@@ -86,6 +88,8 @@ public class RestOpenApiReaderQueryTemplateTest extends CamelTestSupport {
         assertEquals("The token", declared.get(0).getDescription());
         // a path parameter with the same name is kept
         assertEquals(Set.of("path:id", "query:id"), parameters(openApi.getPaths().get("/hello/users/{id}").getGet()));
+        // also when the names differ in case only
+        assertEquals(Set.of("path:Id", "query:id"), parameters(openApi.getPaths().get("/hello/orders/{Id}").getGet()));
     }
 
     private static Set<String> parameters(Operation operation) {
