@@ -47,7 +47,10 @@ public class GenericFileOnCompletion<T> implements Synchronization {
 
     private static final Logger LOG = LoggerFactory.getLogger(GenericFileOnCompletion.class);
     // the headers that the remote file components set when they retrieve a file, and that are needed to release it: the
-    // local work file (localWorkDirectory), and the download stream (streamDownload), where camel-smb has its own header
+    // local work file (localWorkDirectory), and the download stream (streamDownload), where camel-smb has its own header.
+    // The names of the stream headers are RemoteFileComponent.REMOTE_FILE_INPUT_STREAM (camel-ftp-common) and
+    // SmbComponent.SMB_FILE_INPUT_STREAM (camel-smb), which this module cannot depend on: a component with another header
+    // for its stream must be added here
     private static final List<String> RETRIEVED_FILE_HEADERS = List.of(
             FileConstants.FILE_LOCAL_WORK_PATH, "CamelRemoteFileInputStream", "CamelSmbFileInputStream");
     private final GenericFileEndpoint<T> endpoint;
@@ -155,7 +158,10 @@ public class GenericFileOnCompletion<T> implements Synchronization {
             Map<String, Object> headers = new HashMap<>(retrievedFileHeaders);
             if (previous.containsKey(FileConstants.FILE_LOCAL_WORK_PATH)
                     && previous.get(FileConstants.FILE_LOCAL_WORK_PATH) == null) {
-                // a file producer has moved the local work file, so a file with that path is no longer ours to delete
+                // a file producer has moved the local work file, so a file with that path is no longer ours to delete.
+                // The header does not tell which file was moved: when it was the one of another file (such as of a
+                // pollEnrich in the route), our local work file is left behind, which is better than to delete a file
+                // that the route has written to the same path
                 headers.remove(FileConstants.FILE_LOCAL_WORK_PATH);
             }
             replaceRetrievedFileHeaders(message, headers);

@@ -148,8 +148,11 @@ class FtpPollEnrichReleaseRetrievedFileIT extends FtpServerTestSupport {
         assertTrue(blocked.await(20, TimeUnit.SECONDS), "The file should be in flight");
 
         // the exchange is still in flight at the timeout, so it is cut off
-        context.getRouteController().stopRoute("cut-off", 100, TimeUnit.MILLISECONDS);
-        proceed.countDown();
+        try {
+            context.getRouteController().stopRoute("cut-off", 100, TimeUnit.MILLISECONDS);
+        } finally {
+            proceed.countDown();
+        }
 
         await().atMost(20, TimeUnit.SECONDS).until(() -> !Files.exists(workDirectory.resolve("a.txt")));
         assertEquals(List.of(true), workFiles);
