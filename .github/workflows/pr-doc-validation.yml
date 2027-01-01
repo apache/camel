@@ -43,6 +43,10 @@ jobs:
           persist-credentials: false
           submodules: recursive
           path: camel
+      # Takes a few seconds, and finds what only the website build finds otherwise
+      - name: Check the anchors and links
+        shell: bash
+        run: python3 camel/docs/tools/check_links.py
       - name: Checkout camel-website repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
