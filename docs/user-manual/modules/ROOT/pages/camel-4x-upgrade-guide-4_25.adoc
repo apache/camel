@@ -237,6 +237,15 @@ With `onException` and `continued(true)`, the route now runs all its steps. Befo
 
 The `onCompletion` of the route now runs for such an error too. Before, it only ran with `noErrorHandler`.
 
+=== camel-core - a large file or cached stream is clipped without reading all of it
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When a body is clipped for the log, the tracer or the debugger, Camel now reads only the start of a file or a cached
+stream that is larger than 128 KB and than 4 times the maximum number of characters. The text then ends with the size
+in bytes, such as `[Body clipped after 1000 chars, total size is 300000 bytes]`, and not with `total length is` and the
+number of characters. A custom type converter to `String` is not used for such a body.
+
 === camel-core - a route dump has the rest configuration, and the error handler of all the routes
 
 [.upgrade-impact-behavior]#Behavior change#
