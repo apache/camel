@@ -435,7 +435,7 @@ simple("${header.bar} > 100")
 simple("${header.bar}++")
 ----
 
-[summary="Left side type wins, flip to force int; null tests; function as right side; contains, regex, in lists, not in, is String, range 100..199; XML filter",summary-hash=66956798]
+[summary="Left side type wins, flip to force int; null tests; function as right side; contains, regex, in lists, not in, is with short type names (String, List, Map), range 100..199; XML filter",summary-hash=b8094dd4]
 === Using Operators with different Java Object types
 
 When you compare with different types such as String and int, then you
@@ -526,12 +526,30 @@ String
 simple("${header.type} is 'java.lang.String'")
 ----
 
-We have added a shorthand for all `java.lang` types, so you can write it as:
+Some types can be written with their short name:
 
 [source,java]
 ----
 simple("${header.type} is 'String'")
+simple("${body} is 'List'")
 ----
+
+The short names that work are:
+
+* `String`, and the wrappers of the primitive types, such as `Integer` and `Boolean` (a primitive type such as `int`
+never matches, as a value is always an object)
+* the types of `java.util`, such as `List`, `Map`, `Set` and `Collection` (since Camel 4.25)
+* arrays of the types above and of the primitive types, such as `String[]`, `List[]` and `byte[]`, and `Object[]`
+* `JsonObject` and `JsonArray` of `camel-util-json`, and `Json` for the `Jsonable` interface that both implement
+
+Any other type needs its fully qualified class name, such as `java.lang.Number`.
+
+The short names of the `java.util` types work with the `is` operator only. A function that takes a type, such as
+`${bodyAs(type)}`, `${headerAs(key,type)}` or `${type:name}`, needs the fully qualified class name, such as
+`java.util.List`.
+
+NOTE: A JSON text in the message body is a `String` (or a stream), not a `List` or a `Map`. Unmarshal it first, for example
+with `unmarshal().json()`, before `$\{body} is 'List'` can match.
 
 Ranges are also supported. The range interval requires numbers and both
 from and end are inclusive. For instance, to test whether a value is
