@@ -30,10 +30,10 @@ public interface OpenSearchInfraService extends InfrastructureService {
     }
 
     /**
-     * The hostAddresses option of camel-opensearch.
+     * The hostAddresses option of camel-opensearch: host:port without the scheme, which the option does not accept.
      */
     default String hostAddresses() {
-        return getHttpHostAddress();
+        return String.format("%s:%d", getOpenSearchHost(), getPort());
     }
 
     String getUsername();
