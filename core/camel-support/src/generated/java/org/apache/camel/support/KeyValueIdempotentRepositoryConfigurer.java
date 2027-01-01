@@ -20,6 +20,7 @@ public class KeyValueIdempotentRepositoryConfigurer extends org.apache.camel.sup
         org.apache.camel.support.KeyValueIdempotentRepository target = (org.apache.camel.support.KeyValueIdempotentRepository) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "repository": target.setRepository(property(camelContext, org.apache.camel.spi.KeyValueRepository.class, value)); return true;
+        case "ttl": target.setTtl(property(camelContext, java.time.Duration.class, value)); return true;
         default: return false;
         }
     }
@@ -28,6 +29,7 @@ public class KeyValueIdempotentRepositoryConfigurer extends org.apache.camel.sup
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "repository": return org.apache.camel.spi.KeyValueRepository.class;
+        case "ttl": return java.time.Duration.class;
         default: return null;
         }
     }
@@ -37,6 +39,7 @@ public class KeyValueIdempotentRepositoryConfigurer extends org.apache.camel.sup
         org.apache.camel.support.KeyValueIdempotentRepository target = (org.apache.camel.support.KeyValueIdempotentRepository) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "repository": return target.getRepository();
+        case "ttl": return target.getTtl();
         default: return null;
         }
     }

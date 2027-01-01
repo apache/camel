@@ -10,7 +10,7 @@
     "groupId": "org.apache.camel",
     "artifactId": "camel-support",
     "version": "4.25.0-SNAPSHOT",
-    "properties": { "repository": { "index": 0, "kind": "property", "displayName": "Repository", "required": false, "type": "object", "javaType": "org.apache.camel.spi.KeyValueRepository", "deprecated": false, "autowired": false, "secret": false, "description": "The underlying KeyValueRepository to store the message ids in. When not set, a MemoryKeyValueRepository is created and used." } }
+    "properties": { "repository": { "index": 0, "kind": "property", "displayName": "Repository", "required": false, "type": "object", "javaType": "org.apache.camel.spi.KeyValueRepository", "deprecated": false, "autowired": false, "secret": false, "description": "The underlying KeyValueRepository to store the message ids in. When not set, a MemoryKeyValueRepository is created and used." }, "ttl": { "index": 1, "kind": "property", "displayName": "Ttl", "required": false, "type": "duration", "javaType": "java.time.Duration", "deprecated": false, "autowired": false, "secret": false, "description": "How long a message id is kept, such as 24h. After this time, the id is no longer detected as a duplicate. Not set, 0, or a negative time keeps the ids until they are removed." } }
   }
 }
 

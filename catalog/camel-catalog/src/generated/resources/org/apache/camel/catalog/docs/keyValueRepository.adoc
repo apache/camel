@@ -81,7 +81,7 @@ YAML::
 
 Without any bean, the Cache and the Aggregate keep their entries in memory, and the Idempotent Consumer does not start.
 
-[summary="Table of the 12 stores: dependency, shared by nodes, kept after a restart, safe for an Idempotent Consumer on many nodes (atomic putIfAbsent)",summary-hash=0bf9ca9c]
+[summary="Table of the 12 stores: dependency, shared by nodes, kept after a restart, safe for an Idempotent Consumer on many nodes (atomic putIfAbsent)",summary-hash=5aec66b8]
 == [[_available_backends]][[_atomicity_guarantees]][[_distributed_deployment]]Choose a Store
 
 [cols="2,3,2,2,2",options="header"]
@@ -102,7 +102,7 @@ Without any bean, the Cache and the Aggregate keep their entries in memory, and 
 | <<_kafkakeyvaluerepository,Kafka>> | `camel-kafka` | Yes, a little later | Yes | No
 |===
 
-* *One node*: Caffeine, because its size has a limit. The store in memory keeps every id of an Idempotent Consumer.
+* *One node*: memory, with a `maximumSize`, because without it the store keeps every id of an Idempotent Consumer. Caffeine is better for a Cache: it keeps the entries that are used most.
 * *Many nodes*: what you already have. If you have a database for your application, use JDBC.
 * *Aggregate*: a store that is kept after a restart, so that no group is lost.
 
@@ -216,13 +216,14 @@ An xref:aggregate-eip.adoc[Aggregate] without a repository of its own uses the s
 
 See also xref:manual::key-value-repository.adoc#_value_types[the types of values].
 
-[summary="Entries with a ttl: some stores delete them, in the others an expired entry stays until it is read; clocks of the nodes",summary-hash=6356210b]
+[summary="Entries with a ttl: some stores delete them, in the others an expired entry stays until it is read; clocks of the nodes",summary-hash=036bb883]
 == [[_ttl_behavior]]Entries That Expire
 
-The Cache EIP and the State Store component can give an entry a time to live (`ttl`). An expired entry is never returned. How it goes away depends on the store:
+The Cache EIP, the State Store component and a `KeyValueIdempotentRepository` can give an entry a time to live (`ttl`). An expired entry is never returned. How it goes away depends on the store:
 
 * Caffeine, Hazelcast, Redis, Infinispan, Cassandra and MongoDB delete it themselves.
-* In memory, Ehcache, JCache, JDBC, JPA and Kafka, it stays until somebody asks for its key. When there are many keys that nobody asks for again, delete the old rows with a job of your own, or set an expiry on the cache.
+* The store in memory removes the expired entries from time to time, when new entries with a `ttl` are added.
+* In Ehcache, JCache, JDBC, JPA and Kafka, it stays until somebody asks for its key. When there are many keys that nobody asks for again, delete the old rows with a job of your own, or set an expiry on the cache.
 
 With JDBC, JPA, MongoDB and Kafka, each node compares the time with its own clock, so keep the clocks of the nodes the same.
 
@@ -231,10 +232,10 @@ With JDBC, JPA, MongoDB and Kafka, each node compares the time with its own cloc
 
 Each store is a bean. The dependency is in the <<_available_backends,table>>, and the Camel CLI adds it when it sees the class in XML or YAML.
 
-[summary="MemoryKeyValueRepository of camel-support, no options, no limit, empty after a restart",summary-hash=9b3fafa0]
+[summary="MemoryKeyValueRepository of camel-support with maximumSize, no limit by default, empty after a restart",summary-hash=6f1e2f05]
 === [[_memorykeyvaluerepository]]Memory
 
-Good for tests and for a few entries. It has no limit, no options, and is empty after a restart.
+Needs no dependency, and is empty after a restart. By default, it has no limit. With `maximumSize`, the entries that were added first are removed when there are more. Reading an entry or giving it a new value does not change its place.
 
 [tabs]
 ====
@@ -243,6 +244,7 @@ Java::
 [source,java]
 ----
 MemoryKeyValueRepository store = new MemoryKeyValueRepository();
+store.setMaximumSize(10_000);
 bindToRegistry("store", store);
 ----
 
@@ -253,7 +255,11 @@ XML::
 <camel>
 
   <bean name="store"
-      type="org.apache.camel.support.MemoryKeyValueRepository"/>
+      type="org.apache.camel.support.MemoryKeyValueRepository">
+    <properties>
+      <property key="maximumSize" value="10000"/>
+    </properties>
+  </bean>
 
 </camel>
 ----
@@ -265,8 +271,12 @@ YAML::
 - beans:
     - name: store
       type: org.apache.camel.support.MemoryKeyValueRepository
+      properties:
+        maximumSize: 10000
 ----
 ====
+
+Do not set a limit when an Aggregate uses the store, which it does by itself when this is the only store in the Registry and it has no repository of its own: it would also remove groups that are not complete, and their messages are lost.
 
 [summary="CaffeineKeyValueRepository with maximumSize, fast memory with a limit",summary-hash=19102b59]
 === [[_caffeinekeyvaluerepository]]Caffeine

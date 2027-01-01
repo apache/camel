@@ -19,12 +19,14 @@ package org.apache.camel.support;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.Duration;
-import java.util.Iterator;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.apache.camel.api.management.ManagedAttribute;
 import org.apache.camel.api.management.ManagedOperation;
@@ -39,26 +41,60 @@ import org.apache.camel.support.service.ServiceSupport;
  * An in-memory implementation of {@link KeyValueRepository} backed by a {@link ConcurrentHashMap} with lazy TTL
  * eviction.
  * <p>
- * Expired entries are removed lazily on access ({@link #get}, {@link #contains}) and periodically during
- * {@link #keys()} and {@link #size()} scans. This avoids the overhead of a background eviction thread while still
- * ensuring that expired data is not returned.
+ * Expired entries are never returned. They are removed on access ({@link #get}, {@link #contains}), during
+ * {@link #keys()} and {@link #size()} scans, and from time to time when entries with a TTL are stored, so the entries
+ * that nobody asks for again do not pile up. This avoids the overhead of a background eviction thread.
+ * <p>
+ * There is no limit for the number of entries, unless {@link #setMaximumSize(int)} is used.
  *
  * @since 4.23
  */
 @Metadata(label = "bean",
-          description = "Key-value repository that keeps the entries in a map in the memory of the JVM, with no size limit"
-                        + " (lost when the application stops), and an optional time to live per entry.",
+          description = "Key-value repository that keeps the entries in a map in the memory of the JVM (lost when the"
+                        + " application stops), with an optional maximum size, and an optional time to live per entry.",
           annotations = { "interfaceName=org.apache.camel.spi.KeyValueRepository" })
 @Configurer(metadataOnly = true)
 @ManagedResource(description = "Memory based key-value repository")
 public class MemoryKeyValueRepository extends ServiceSupport implements KeyValueRepository, InMemoryStrategy {
 
-    private final ConcurrentHashMap<String, Entry> store = new ConcurrentHashMap<>();
+    private static final int EVICT_MIN_SIZE = 1000;
+    private static final long EVICT_INTERVAL = 60_000;
+
+    private volatile Map<String, Entry> store = new ConcurrentHashMap<>();
+
+    // the next removal of the expired entries: when the store has this many entries, or at this time
+    private final AtomicBoolean evicting = new AtomicBoolean();
+    private volatile long evictAtSize = EVICT_MIN_SIZE;
+    private volatile long evictAtTime = System.currentTimeMillis() + EVICT_INTERVAL;
+
+    @Metadata(description = "Maximum number of entries; when it is exceeded, the entries that were added first are removed,"
+                            + " also when they have not expired. 0 or a negative number means no limit.",
+              defaultValue = "0")
+    private int maximumSize;
 
     /**
      * Creates a new in-memory key-value repository.
      */
     public MemoryKeyValueRepository() {
+    }
+
+    @ManagedAttribute(description = "Maximum number of entries (0 or a negative number means no limit)")
+    public int getMaximumSize() {
+        return maximumSize;
+    }
+
+    /**
+     * Maximum number of entries; when it is exceeded, the entries that were added first are removed, also when they
+     * have not expired. An entry that gets a new value keeps its place. 0 or a negative number means no limit.
+     * <p>
+     * Set this before the repository is in use.
+     */
+    public void setMaximumSize(int maximumSize) {
+        Map<String, Entry> map
+                = maximumSize > 0 ? Collections.synchronizedMap(new BoundedMap(maximumSize)) : new ConcurrentHashMap<>();
+        map.putAll(store);
+        this.maximumSize = maximumSize;
+        this.store = map;
     }
 
     @Override
@@ -89,6 +125,7 @@ public class MemoryKeyValueRepository extends ServiceSupport implements KeyValue
     Object putObject(String key, Object value, Duration ttl) {
         long expiresAt = toExpiresAt(ttl);
         Entry previous = store.put(key, new Entry(value, expiresAt));
+        evictExpiredIfDue(expiresAt);
         if (previous == null) {
             return null;
         }
@@ -128,12 +165,13 @@ public class MemoryKeyValueRepository extends ServiceSupport implements KeyValue
     @Override
     public Set<String> keys() {
         evictExpired();
-        return store.keySet().stream()
-                .filter(k -> {
-                    Entry e = store.get(k);
-                    return e != null && !e.isExpired();
-                })
-                .collect(Collectors.toUnmodifiableSet());
+        Set<String> answer = new HashSet<>();
+        store.forEach((key, entry) -> {
+            if (!entry.isExpired()) {
+                answer.add(key);
+            }
+        });
+        return Collections.unmodifiableSet(answer);
     }
 
     @Override
@@ -148,19 +186,16 @@ public class MemoryKeyValueRepository extends ServiceSupport implements KeyValue
         long expiresAt = toExpiresAt(ttl);
         Entry newEntry = new Entry(value, expiresAt);
         Entry existing = store.putIfAbsent(key, newEntry);
-        if (existing == null) {
-            return null;
-        }
-        if (existing.isExpired()) {
-            // Try to replace the expired entry atomically
-            if (store.replace(key, existing, newEntry)) {
-                return null;
+        while (existing != null) {
+            if (!existing.isExpired()) {
+                return existing.value();
             }
-            // Another thread beat us -- read what they stored
-            Entry updated = store.get(key);
-            return updated != null && !updated.isExpired() ? updated.value() : null;
+            // remove the expired entry, and try again, as another thread can be faster
+            store.remove(key, existing);
+            existing = store.putIfAbsent(key, newEntry);
         }
-        return existing.value();
+        evictExpiredIfDue(expiresAt);
+        return null;
     }
 
     @Override
@@ -216,13 +251,56 @@ public class MemoryKeyValueRepository extends ServiceSupport implements KeyValue
         return KeyValueRepositoryHelper.expiresAt(ttl);
     }
 
+    /**
+     * The number of entries in the map, with the expired ones that are not removed yet.
+     */
+    int storedEntries() {
+        return store.size();
+    }
+
     private void evictExpired() {
-        Iterator<Map.Entry<String, Entry>> it = store.entrySet().iterator();
-        while (it.hasNext()) {
-            Map.Entry<String, Entry> mapEntry = it.next();
-            if (mapEntry.getValue().isExpired()) {
-                it.remove();
+        store.values().removeIf(Entry::isExpired);
+    }
+
+    /**
+     * Removes the expired entries when an entry with a TTL was stored, and the store has doubled its size since the
+     * last time, or a minute has passed. So the work for each stored entry stays small.
+     */
+    private void evictExpiredIfDue(long expiresAt) {
+        if (expiresAt == Long.MAX_VALUE) {
+            return;
+        }
+        if (store.size() < evictAtSize && System.currentTimeMillis() < evictAtTime) {
+            return;
+        }
+        if (evicting.compareAndSet(false, true)) {
+            try {
+                evictExpired();
+                evictAtSize = Math.max(EVICT_MIN_SIZE, 2L * store.size());
+                evictAtTime = System.currentTimeMillis() + EVICT_INTERVAL;
+            } finally {
+                evicting.set(false);
             }
+        }
+    }
+
+    /**
+     * A map that removes the entry that was added first when it has more entries than the maximum size.
+     */
+    private static final class BoundedMap extends LinkedHashMap<String, MemoryKeyValueRepository.Entry> {
+
+        @Serial
+        private static final long serialVersionUID = 1L;
+
+        private final int maximumSize;
+
+        private BoundedMap(int maximumSize) {
+            this.maximumSize = maximumSize;
+        }
+
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, MemoryKeyValueRepository.Entry> eldest) {
+            return size() > maximumSize;
         }
     }
 

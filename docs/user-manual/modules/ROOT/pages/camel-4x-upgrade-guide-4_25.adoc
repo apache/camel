@@ -1004,6 +1004,28 @@ inline `resilience4jConfiguration` were:
 
 A list in the inline configuration replaces the one of the named configuration, as for the other options.
 
+=== camel-support - KeyValueIdempotentRepository can forget old ids, and MemoryKeyValueRepository can have a limit
+
+[.upgrade-impact-info]#Good to know#
+
+`KeyValueIdempotentRepository` has the new option `ttl`, which is how long a message id is kept, and `MemoryKeyValueRepository` has the new option
+`maximumSize`, which is how many entries it keeps. By default, there is no limit, as before.
+
+Use them when you have replaced the deprecated `MemoryIdempotentRepository`: it kept the last 1000 ids, but a `KeyValueIdempotentRepository` in memory
+keeps the id of every message until the application stops. The same limit as before, with the ids that were added first removed:
+
+[source,java]
+----
+MemoryKeyValueRepository store = new MemoryKeyValueRepository();
+store.setMaximumSize(1000);
+IdempotentRepository repo = new KeyValueIdempotentRepository(store);
+----
+
+`MemoryKeyValueRepository` now also removes expired entries that nobody reads, when new entries with a time to live are stored. Before, they stayed in
+memory until `keys()` or `size()` was called. This is also the store that the Cache EIP and the State Store component use by default.
+
+See xref:next@components:eips:idempotentConsumer-eip.adoc#_a_limit_for_the_ids[A limit for the ids].
+
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
 [.upgrade-impact-breaking]#Breaking#
