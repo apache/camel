@@ -487,6 +487,21 @@ public class PGPDataFormatTest extends AbstractPGPDataFormatTest {
     }
 
     @Test
+    void testExceptionForSignedMessageWithoutSignatureKeyRing() throws Exception {
+
+        // encryptor is sending a PGP message with signature! Decryptor uses the default option "optional"
+        decryptor.setSignatureKeyUserids(null);
+        decryptor.setSignatureKeyFileName(null); // no public keyring! --> no signature validation possible
+
+        MockEndpoint mock = getMockEndpoint("mock:exception");
+        mock.expectedMessageCount(1);
+        template.sendBody("direct:subkey", "Test Message");
+        MockEndpoint.assertIsSatisfied(context);
+
+        checkThrownException(mock, IllegalArgumentException.class, null, "signatureKeyFileName");
+    }
+
+    @Test
     void testSignatureVerificationOptionIgnore() throws Exception {
 
         // encryptor is sending a PGP message with signature! Decryptor is ignoring the signature

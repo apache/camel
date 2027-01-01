@@ -279,8 +279,15 @@ public class PGPDataFormat extends PGPKeyAccessDataFormat implements PGPPublicKe
 
     @Override
     public PGPPublicKey getPublicKey(Exchange exchange, long keyId, List<String> userIdParts) throws Exception {
+        String sigKeyFileName = findSignatureKeyFileName(exchange);
+        byte[] sigKeyRing = findSignatureKeyRing(exchange);
+        if (sigKeyFileName == null && sigKeyRing == null) {
+            throw new IllegalArgumentException(
+                    "Cannot verify the PGP signature: The PGP message is signed, but neither signatureKeyFileName nor signatureKeyRing is set."
+                                               + " Either set one of them, or set signatureVerificationOption to ignore to skip the verification.");
+        }
         PGPPublicKeyRingCollection publicKeyringCollection = PGPDataFormatUtil.getPublicKeyRingCollection(exchange.getContext(),
-                findSignatureKeyFileName(exchange), findSignatureKeyRing(exchange), false);
+                sigKeyFileName, sigKeyRing, false);
         return PGPDataFormatUtil.getPublicKeyWithKeyIdAndUserID(keyId, userIdParts, publicKeyringCollection);
     }
 
