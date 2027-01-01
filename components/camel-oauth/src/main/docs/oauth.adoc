@@ -126,7 +126,7 @@ A property whose placeholder cannot be resolved, such as `scope={{my.scope}}` wi
 
 When token caching is enabled, profiles with the same token endpoint, client ID, client secret and requested scope can reuse a token across resolver instances. Different credentials or scopes use separate cache entries. Null, empty and whitespace-only scopes all omit the scope parameter and share the same cache identity; other scope values are matched exactly. Setting `cache-tokens=false` requests a fresh token on each resolution. A component can also drop a cached token that the service refused before it expired, so that the next resolution requests a new one; the xref:components::workday-component.adoc[Workday] component does this.
 
-[summary="Properties for a Keycloak and an Azure AD profile, and a YAML route using oauthProfile on openai:chat-completion",summary-hash=adada58c]
+[summary="Properties for a Keycloak and an Azure AD profile, and a YAML route using oauthProfile on openai:chat-completion",summary-hash=0bfdc7d8]
 ==== Example: Multiple Identity Providers
 
 [source,properties]
@@ -154,7 +154,7 @@ Components reference a profile by name via the `oauthProfile` parameter:
         - to:
             uri: "openai:chat-completion"
             parameters:
-              model: "gpt-4"
+              model: "gpt-6-luna"
               oauthProfile: "azure"
 ----
 

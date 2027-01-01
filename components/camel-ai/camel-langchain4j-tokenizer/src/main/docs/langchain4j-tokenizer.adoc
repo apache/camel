@@ -80,7 +80,7 @@ The following type of splitters is supported:
 * By line: using the DSL `tokenizer().byLine()`
 * By character: using the DSL `tokenizer().byCharacter()`
 
-[summary="TokenizerType OPEN_AI, AZURE, QWEN with their LangChain4j dependencies; maxTokens with a model name to count tokens since 4.12",summary-hash=31262b28]
+[summary="TokenizerType OPEN_AI, AZURE, QWEN with their LangChain4j dependencies; maxTokens with a model name to count tokens since 4.12",summary-hash=406662e0]
 === Supported Tokenizers
 
 The following tokenizers are supported:
@@ -141,7 +141,7 @@ Java::
 from("direct:start")
     .tokenize(tokenizer()
             .byParagraph()
-                .maxTokens(1024, "gpt-4o-mini")
+                .maxTokens(1024, "gpt-6-luna")
                 .maxOverlap(10)
                 .using(LangChain4jTokenizerDefinition.TokenizerType.OPEN_AI)
                 .end())
@@ -150,7 +150,7 @@ from("direct:start")
 -------------------------------------------------------
 ====
 
-[summary="Replace with camel-langchain4j-chunker and chunk(chunker()...tokenCountEstimator, modelName); List result, Qwen needs a bean",summary-hash=9bb0116c]
+[summary="Replace with camel-langchain4j-chunker and chunk(chunker()...tokenCountEstimator, modelName); List result, Qwen needs a bean",summary-hash=1bb4d7d1]
 == Migrating to the Chunk EIP
 
 Replace the dependency `camel-langchain4j-tokenizer` with `camel-langchain4j-chunker`, and the Tokenizer EIP with the
@@ -168,7 +168,7 @@ from("direct:start")
                 .maxSegmentSize(1024)
                 .maxOverlap(10)
                 .tokenCountEstimator("open-ai")
-                .modelName("gpt-4o-mini")
+                .modelName("gpt-6-luna")
                 .end())
     .split().body()
     .to("mock:result");

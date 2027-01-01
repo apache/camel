@@ -14,7 +14,7 @@ Four operations cover the flow:
 * `batch-cancel` - cancels a batch that is still running
 * `batch-results` - downloads the output file, or the error file
 
-[summary="batch body as JSONL (File, InputStream, String) or a Map keyed by custom_id; String values built from model, systemMessage etc.; batchEndpoint",summary-hash=481bc168]
+[summary="batch body as JSONL (File, InputStream, String) or a Map keyed by custom_id; String values built from model, systemMessage etc.; batchEndpoint",summary-hash=99434719]
 == Building the input
 
 The body of the `batch` operation is either the JSONL itself (`File`, `Path`, `WrappedFile`, `InputStream`,
@@ -44,13 +44,13 @@ Java::
 // prompts: the request of every line comes from the options
 from("direct:classify")
     .setBody(constant(Map.of("ticket-1", "I was charged twice", "ticket-2", "The app crashes")))
-    .to("openai:batch?batchEndpoint=/v1/chat/completions&model=gpt-4o-mini"
+    .to("openai:batch?batchEndpoint=/v1/chat/completions&model=gpt-6-luna"
         + "&systemMessage=Classify the ticket&batchMetadata.job=triage")
     .log("Batch ${header.CamelOpenAIBatchId} is ${header.CamelOpenAIBatchStatus}");
 
 // full request bodies: a different model per line
 from("direct:mixed")
-    .setBody(constant(Map.of("a", Map.of("model", "gpt-4o-mini", "messages",
+    .setBody(constant(Map.of("a", Map.of("model", "gpt-6-luna", "messages",
             List.of(Map.of("role", "user", "content", "Summarise"))))))
     .to("openai:batch?batchEndpoint=/v1/chat/completions");
 
@@ -71,14 +71,14 @@ YAML::
             uri: "openai:batch"
             parameters:
               batchEndpoint: /v1/chat/completions
-              model: gpt-4o-mini
+              model: gpt-6-luna
               systemMessage: Classify the ticket
         - log:
             message: "Batch ${header.CamelOpenAIBatchId} is ${header.CamelOpenAIBatchStatus}"
 ----
 ====
 
-[summary="Aggregating messages with OpenAIBatchAggregationStrategy, CamelOpenAIBatchCustomId header; spooled() to a file for large batches",summary-hash=8a8a13d7]
+[summary="Aggregating messages with OpenAIBatchAggregationStrategy, CamelOpenAIBatchCustomId header; spooled() to a file for large batches",summary-hash=7f81ca7c]
 === Building a batch from a stream of messages
 
 A stream of prompts, one per message, becomes a batch with the aggregator and `OpenAIBatchAggregationStrategy`. The
@@ -91,7 +91,7 @@ from("kafka:tickets")
     .setHeader("CamelOpenAIBatchCustomId", header("kafka.KEY"))
     .aggregate(constant(true), new OpenAIBatchAggregationStrategy())
         .completionSize(1000).completionTimeout(600000)
-    .to("openai:batch?batchEndpoint=/v1/chat/completions&model=gpt-4o-mini&systemMessage=Classify the ticket");
+    .to("openai:batch?batchEndpoint=/v1/chat/completions&model=gpt-6-luna&systemMessage=Classify the ticket");
 ----
 
 The strategy collects the requests in memory, which suits batches of a few thousand short requests. For larger

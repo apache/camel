@@ -85,7 +85,7 @@ The route above, drawn by Camel:
 
 image::eip/route-tokenizer.png["Diagram: from direct:start to the tokenizer, and then a split with mock:result in it",268]
 
-[summary="Since 4.12 sizes count segment size by default; maxTokens with modelName such as gpt-4o-mini counts tokens; Java, XML and YAML",summary-hash=2cbc63db]
+[summary="Since 4.12 sizes count segment size by default; maxTokens with modelName such as gpt-6-luna counts tokens; Java, XML and YAML",summary-hash=7761c551]
 === Tokenize by tokens
 
 Starting with Camel 4.12, the code defaults to using segment sizes for determining the maximum amount of data to tokenize.
@@ -100,7 +100,7 @@ Java::
 from("direct:start")
     .tokenize(tokenizer()
             .byParagraph()
-                .maxTokens(1024, "gpt-4o-mini")
+                .maxTokens(1024, "gpt-6-luna")
                 .maxOverlap(10)
                 .using(LangChain4jTokenizerDefinition.TokenizerType.OPEN_AI)
                 .end())
@@ -115,7 +115,7 @@ XML::
 <route>
     <from uri="direct:start"/>
     <tokenizer>
-        <langChain4jParagraphTokenizer maxTokens="1024" modelName="gpt-4o-mini" maxOverlap="10" tokenizerType="OPEN_AI"/>
+        <langChain4jParagraphTokenizer maxTokens="1024" modelName="gpt-6-luna" maxOverlap="10" tokenizerType="OPEN_AI"/>
     </tokenizer>
     <split>
         <simple>${body}</simple>
@@ -135,7 +135,7 @@ YAML::
         - tokenizer:
             langChain4jParagraphTokenizer:
               maxTokens: 1024
-              modelName: gpt-4o-mini
+              modelName: gpt-6-luna
               maxOverlap: 10
               tokenizerType: OPEN_AI
         - split:

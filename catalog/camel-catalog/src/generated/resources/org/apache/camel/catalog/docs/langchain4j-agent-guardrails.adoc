@@ -497,7 +497,7 @@ WordCountGuardrail custom = WordCountGuardrail.builder()
     .build();
 ----
 
-[summary="AgentWithMemory with MessageWindowChatMemory, default guardrails, CamelLangChain4jAgentMemoryId header and doCatch of GuardrailException",summary-hash=7bf7b4c2]
+[summary="AgentWithMemory with MessageWindowChatMemory, default guardrails, CamelLangChain4jAgentMemoryId header and doCatch of GuardrailException",summary-hash=cb1bd64f]
 === Complete Example with Memory and Guardrails
 
 ._Java-only: `RouteBuilder` class with `AgentConfiguration`, guardrails, memory, and `doTry`/`doCatch`_
@@ -505,7 +505,7 @@ WordCountGuardrail custom = WordCountGuardrail.builder()
 ----
 ChatModel chatModel = OpenAiChatModel.builder()
     .apiKey("{{openai.api.key}}")
-    .modelName("gpt-4o")
+    .modelName("gpt-6-luna")
     .build();
 
 ChatMemoryProvider memoryProvider = memoryId ->
@@ -533,7 +533,7 @@ from("direct:chat")
 [summary="Spring Boot setup of a guarded agent bean: LangChain4j starter auto-configuration, or a manual ChatModel bean",summary-hash=e3b0c442]
 === Spring Boot Configuration Example
 
-[summary="langchain4j-open-ai-spring-boot-starter, langchain4j.open-ai.chat-model properties, secureAgent bean from auto-configured ChatLanguageModel",summary-hash=0b484123]
+[summary="langchain4j-open-ai-spring-boot-starter, langchain4j.open-ai.chat-model properties, secureAgent bean from auto-configured ChatLanguageModel",summary-hash=3750866b]
 ==== Using LangChain4j Spring Boot Starters (Recommended)
 
 When using Camel with Spring Boot, leverage LangChain4j's Spring Boot starters for automatic configuration of the ChatModel.
@@ -557,8 +557,7 @@ Configure the OpenAI Chat Model in `application.properties`:
 [source,properties]
 ----
 langchain4j.open-ai.chat-model.api-key=${OPENAI_API_KEY}
-langchain4j.open-ai.chat-model.model-name=gpt-4o
-langchain4j.open-ai.chat-model.temperature=0.7
+langchain4j.open-ai.chat-model.model-name=gpt-6-luna
 ----
 
 Create the Agent bean using the auto-configured ChatLanguageModel:
@@ -601,7 +600,7 @@ The `ChatLanguageModel` bean is automatically configured by the LangChain4j Spri
 Refer to the https://docs.langchain4j.dev/tutorials/spring-boot-integration[LangChain4j Spring Boot Integration documentation] for complete configuration options.
 ====
 
-[summary="Spring @Configuration with a manual OpenAiChatModel bean and a secureAgent bean using default guardrails",summary-hash=ed5c82fe]
+[summary="Spring @Configuration with a manual OpenAiChatModel bean and a secureAgent bean using default guardrails",summary-hash=d9f2f2e9]
 ==== Manual Configuration (Alternative)
 
 Alternatively, you can manually configure the ChatModel bean:
@@ -619,7 +618,7 @@ public class AgentConfig {
     public ChatModel chatModel() {
         return OpenAiChatModel.builder()
             .apiKey(System.getenv("OPENAI_API_KEY"))
-            .modelName("gpt-4o")
+            .modelName("gpt-6-luna")
             .build();
     }
 

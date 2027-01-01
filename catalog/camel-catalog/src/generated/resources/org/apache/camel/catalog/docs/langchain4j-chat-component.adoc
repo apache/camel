@@ -33,7 +33,7 @@ Where *chatId* can be any string to uniquely identify the endpoint
 [summary="Producer usage: model by provider, body as message, chat model beans, structured output, prompt templates, chat history, RAG",summary-hash=e3b0c442]
 == Usage
 
-[summary="provider (ollama, openai, anthropic, azure-openai, mistral, gemini, bedrock...), customProvider, modelName, baseUrl, apiKey, model.* options",summary-hash=f7dd1d1e]
+[summary="provider (ollama, openai, anthropic, azure-openai, mistral, gemini, bedrock...), customProvider, modelName, baseUrl, apiKey, model.* options",summary-hash=2e50686a]
 === Configuring the model by provider
 
 The chat model can be declared by its provider and the options every provider has, without a bean of the
@@ -59,7 +59,7 @@ Or on the endpoint, where `model.` prefixes a provider-specific option of the mo
             parameters:
               provider: openai
               apiKey: "{{openai.api.key}}"
-              modelName: gpt-4o-mini
+              modelName: gpt-6-luna
               timeout: 30s
               model.maxTokens: 1024
 ----
@@ -143,7 +143,7 @@ The review is a `Map` here (such as after `unmarshal` of JSON), and the model is
 
 The Camel LangChain4j chat component provides an abstraction for interacting with various types of Large Language Models (LLMs) supported by https://github.com/langchain4j/langchain4j[LangChain4j].
 
-[summary="OpenAI ChatModel via langchain4j-open-ai-spring-boot-starter properties, or built manually and bound in the registry; chatModel=#bean; starters",summary-hash=23db4caf]
+[summary="OpenAI ChatModel via langchain4j-open-ai-spring-boot-starter properties, or built manually and bound in the registry; chatModel=#bean; starters",summary-hash=183bcb80]
 ==== Integrating with specific LLM
 
 To integrate with a specific LLM, users should follow the steps described below, which explain
@@ -172,8 +172,7 @@ Configure the OpenAI Chat Model in `application.properties` or `application.yml`
 [source,properties]
 ----
 langchain4j.open-ai.chat-model.api-key=${OPENAI_API_KEY}
-langchain4j.open-ai.chat-model.model-name=gpt-4o-mini
-langchain4j.open-ai.chat-model.temperature=0.3
+langchain4j.open-ai.chat-model.model-name=gpt-6-luna
 langchain4j.open-ai.chat-model.timeout=3000s
 ----
 
@@ -184,8 +183,7 @@ langchain4j:
   open-ai:
     chat-model:
       api-key: ${OPENAI_API_KEY}
-      model-name: gpt-4o-mini
-      temperature: 0.3
+      model-name: gpt-6-luna
       timeout: 3000s
 ----
 
@@ -265,8 +263,7 @@ Initialize the OpenAI Chat Model, and add it to the Camel Registry:
 ----
 ChatModel model = OpenAiChatModel.builder()
     .apiKey(openApiKey)
-    .modelName(GPT_4_O_MINI)
-    .temperature(0.3)
+    .modelName("gpt-6-luna")
     .timeout(ofSeconds(3000))
     .build();
 context.getRegistry().bind("myChatModel", model);
@@ -366,7 +363,7 @@ from("direct:person")
 
 The `responseFormat` endpoint option accepts a LangChain4j `ResponseFormat` object, not raw JSON text. It is applied to each request and does not mutate the shared `ChatModel`; model-level default request parameters are preserved. Use a provider/model that supports the requested format.
 
-[summary="CHAT_SINGLE_MESSAGE_WITH_PROMPT: template in the CamelLangChain4jChatPromptTemplate header, Map body of variables; placeholder clash in YAML and XML",summary-hash=249dc0c6]
+[summary="CHAT_SINGLE_MESSAGE_WITH_PROMPT: template in the CamelLangChain4jChatPromptTemplate header, Map body of variables; placeholder clash in YAML and XML",summary-hash=a30a3939]
 === Send a prompt with variables
 
 To send a prompt with variables, use the Operation type `LangChain4jChatOperations.CHAT_SINGLE_MESSAGE_WITH_PROMPT`.
@@ -374,7 +371,7 @@ This operation allows you to send a single prompt message with dynamic variables
 The template is the header `CamelLangChain4jChatPromptTemplate` (`LangChain4jChatHeaders.PROMPT_TEMPLATE`), and the
 body is a `Map` with the values of its variables.
 
-NOTE: In YAML and XML routes, and in properties files, `{{name}}` is a property placeholder, which Camel resolves
+NOTE: In YAML and XML routes, and in properties files, `+{{name}}+` is a property placeholder, which Camel resolves
 before the route runs. There, build the prompt with the simple language instead, as in
 <<_the_body_is_the_message_and_the_answer_replaces_it,The body is the message>>.
 
@@ -564,7 +561,7 @@ The same properties are set by xref:langchain4j-agent-component.adoc[LangChain4j
 
 IMPORTANT: The mapping is performed by the LangChain4j model implementation, not by Camel. `OpenAiChatModel` and `OllamaChatModel` route their calls through LangChain4j's exception mapper, but a model that does not will propagate the raw exception of its own HTTP client instead. Verify what your provider throws before relying on the type.
 
-[summary="Builder maxRetries (default 2) multiplies with Camel maximumRedeliveries; configure one layer, maxRetries(0) to retry from onException",summary-hash=9c5581b9]
+[summary="Builder maxRetries (default 2) multiplies with Camel maximumRedeliveries; configure one layer, maxRetries(0) to retry from onException",summary-hash=18a0b1ef]
 === Model retries vs Camel redelivery
 
 Most LangChain4j builders expose `maxRetries`, defaulting to `2`, which means one call already makes up to three attempts before any exception reaches Camel. Adding `maximumRedeliveries(3)` on top of that multiplies out to twelve attempts against a provider that is already rate limiting you.
@@ -575,7 +572,7 @@ Configure one layer. Either leave the model retries alone and skip Camel redeliv
 ----
 ChatModel model = OpenAiChatModel.builder()
         .apiKey(System.getenv("OPENAI_API_KEY"))
-        .modelName("gpt-4o-mini")
+        .modelName("gpt-6-luna")
         .maxRetries(0)
         .build();
 ----

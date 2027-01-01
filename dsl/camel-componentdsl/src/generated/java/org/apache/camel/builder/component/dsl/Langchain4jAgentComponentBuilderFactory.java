@@ -487,7 +487,7 @@ public interface Langchain4jAgentComponentBuilderFactory {
         }
     
         /**
-         * The name of the model at the provider (qwen2.5, gpt-4o-mini, ...),
+         * The name of the model at the provider (qwen2.5, gpt-6-luna, ...),
          * when the model is created from the provider.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.

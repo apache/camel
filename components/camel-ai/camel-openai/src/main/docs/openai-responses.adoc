@@ -35,7 +35,7 @@ Java::
 [source,java]
 ----
 from("direct:report")
-    .to("openai:responses?model=gpt-5&background=true")
+    .to("openai:responses?model=gpt-6-luna&background=true")
     .loopDoWhile(simple("${header.CamelOpenAIResponseStatus} in 'queued,in_progress'"))
         .delay(5000)
         .to("openai:responses-retrieve")
@@ -54,7 +54,7 @@ YAML::
         - to:
             uri: openai:responses
             parameters:
-              model: gpt-5
+              model: gpt-6-luna
               background: true
         - loop:
             doWhile: true
@@ -100,12 +100,12 @@ Java::
 [source,java]
 ----
 from("direct:ask")
-    .to("openai:responses?model=gpt-4o&systemMessage=You are a support assistant")
+    .to("openai:responses?model=gpt-6-luna&systemMessage=You are a support assistant")
     .log("Answer: ${body} id: ${header.CamelOpenAIResponseId}");
 
 from("direct:continue")
     .setHeader("CamelOpenAIPreviousResponseId", variable("lastId"))
-    .to("openai:responses?model=gpt-4o")
+    .to("openai:responses?model=gpt-6-luna")
     .setVariable("lastId", header("CamelOpenAIResponseId"));
 ----
 
@@ -120,7 +120,7 @@ YAML::
         - to:
             uri: openai:responses
             parameters:
-              model: gpt-4o
+              model: gpt-6-luna
               systemMessage: You are a support assistant
         - log:
             message: "Answer: ${body} id: ${header.CamelOpenAIResponseId}"
@@ -137,7 +137,7 @@ YAML::
         - to:
             uri: openai:responses
             parameters:
-              model: gpt-4o
+              model: gpt-6-luna
         - setVariable:
             name: lastId
             expression:
