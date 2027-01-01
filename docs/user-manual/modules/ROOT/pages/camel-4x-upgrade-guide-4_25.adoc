@@ -1194,6 +1194,23 @@ it was `Serializable`). Convert the body first.
 The default `replace` and `delete(key, expected)` of `KeyValueRepository` now match a stored `null` with an expected
 `null`, as the stores that override them do, and the default `putIfAbsent` no longer replaces a stored `null`.
 
+=== camel-support - receive with a timeout waits for the first poll of a scheduled consumer
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A `PollingConsumer`, which `ConsumerTemplate`, Poll EIP and Poll Enrich EIP use, waits for at least one poll of a
+scheduled consumer (such as `sql` or `imap`), also when its timeout is shorter. The wait did not include the
+`initialDelay` of the endpoint, 1 second by default: a first `receive(uri, 500)` returned `null` before the consumer had
+polled at all. Until the first poll is done, it now waits for at least `initialDelay` plus `delay`, so it can take longer
+to return `null`. A message is still returned as soon as it arrives. Set a shorter `initialDelay` on the endpoint to wait
+less.
+
+The minimum wait now also follows the `timeUnit` of the endpoint, on each call: with `delay=5&timeUnit=SECONDS` it is 5
+seconds, where it was 5 milliseconds.
+
+Nothing changes for `receiveNoWait` and a timeout of 0, for the file based components, and for the `initialDelay` of an
+endpoint with a `scheduler` of its own, such as `quartz`.
+
 === camel-util - more values are shown as xxxxxx in a URI
 
 [.upgrade-impact-behavior]#Behavior change#

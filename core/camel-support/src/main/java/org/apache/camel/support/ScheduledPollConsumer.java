@@ -1026,8 +1026,19 @@ public abstract class ScheduledPollConsumer extends DefaultConsumer
             ServiceHelper.startService(this);
         }
 
+        if (timeout <= 0) {
+            // the caller does not want to wait (receiveNoWait), so do not wait for the initial delay
+            return Math.max(timeout, getDelay());
+        }
+
         // ensure at least timeout is as long as one poll delay
-        return Math.max(timeout, getDelay());
+        long delayMillis = getTimeUnit().toMillis(getDelay());
+        long answer = Math.max(timeout, delayMillis);
+        if (!firstPollDone && consumerCreatedScheduler) {
+            // the first poll is after the initial delay (only the default scheduler uses the one of this consumer)
+            answer = Math.max(answer, getTimeUnit().toMillis(getInitialDelay()) + delayMillis);
+        }
+        return answer;
     }
 
     @Override
