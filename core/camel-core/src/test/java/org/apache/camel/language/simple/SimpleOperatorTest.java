@@ -17,6 +17,7 @@
 package org.apache.camel.language.simple;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -25,6 +26,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
 import org.apache.camel.LanguageTestSupport;
 import org.apache.camel.Predicate;
+import org.apache.camel.impl.engine.DefaultClassResolver;
 import org.apache.camel.language.simple.types.SimpleIllegalSyntaxException;
 import org.apache.camel.spi.Registry;
 import org.junit.jupiter.api.Test;
@@ -958,13 +960,46 @@ public class SimpleOperatorTest extends LanguageTestSupport {
     }
 
     @Test
+    public void testIsJavaUtilShortNameLookedUpOnce() {
+        // the lookup of the short name itself always fails, which is too expensive to repeat for each message
+        List<String> lookups = new ArrayList<>();
+        context.setClassResolver(new DefaultClassResolver(context) {
+            @Override
+            public Class<?> resolveClass(String name) {
+                lookups.add(name);
+                return super.resolveClass(name);
+            }
+        });
+
+        Predicate predicate = context.resolveLanguage("simple").createPredicate("${body} is ${header.type}");
+        exchange.getIn().setBody(List.of("a"));
+        exchange.getIn().setHeader("type", "List");
+        assertTrue(predicate.matches(exchange));
+        assertTrue(predicate.matches(exchange));
+        assertEquals(List.of("List", "java.util.List"), lookups);
+
+        // the right side can change from message to message
+        exchange.getIn().setHeader("type", "Map");
+        assertFalse(predicate.matches(exchange));
+        exchange.getIn().setHeader("type", "List");
+        assertTrue(predicate.matches(exchange));
+        assertEquals(List.of("List", "java.util.List", "Map", "java.util.Map"), lookups);
+
+        // a name that is not found is not kept, so it fails each time
+        exchange.getIn().setHeader("type", "DoesNotExist");
+        assertThrows(SimpleIllegalSyntaxException.class, () -> predicate.matches(exchange));
+        assertThrows(SimpleIllegalSyntaxException.class, () -> predicate.matches(exchange));
+        assertEquals(8, lookups.size());
+    }
+
+    @Test
     public void testIsClassNotFound() {
         // the name as written, not the java.util name that was tried
         SimpleIllegalSyntaxException e = assertThrows(SimpleIllegalSyntaxException.class,
                 () -> assertPredicate("${in.header.foo} is 'DoesNotExist'", false));
         assertEquals(20, e.getIndex());
         assertTrue(e.getMessage().startsWith("is operator cannot find class with name: DoesNotExist"
-                                             + " (use the fully qualified class name, e.g. java.util.List) at location 20"),
+                                             + " (use the fully qualified class name, e.g. java.lang.Number) at location 20"),
                 e.getMessage());
 
         // a name that is qualified already gets no hint to qualify it

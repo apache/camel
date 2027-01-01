@@ -435,7 +435,7 @@ simple("${header.bar} > 100")
 simple("${header.bar}++")
 ----
 
-[summary="Left side type wins, flip to force int; null tests; function as right side; contains, regex, in lists, not in, is with short type names (String, List, Map), range 100..199; XML filter",summary-hash=6a235684]
+[summary="Left side type wins, flip to force int; null tests; function as right side; contains, regex, in lists, not in, is with short type names (String, List, Map), range 100..199; XML filter",summary-hash=b8094dd4]
 === Using Operators with different Java Object types
 
 When you compare with different types such as String and int, then you
@@ -543,6 +543,10 @@ never matches, as a value is always an object)
 * `JsonObject` and `JsonArray` of `camel-util-json`, and `Json` for the `Jsonable` interface that both implement
 
 Any other type needs its fully qualified class name, such as `java.lang.Number`.
+
+The short names of the `java.util` types work with the `is` operator only. A function that takes a type, such as
+`${bodyAs(type)}`, `${headerAs(key,type)}` or `${type:name}`, needs the fully qualified class name, such as
+`java.util.List`.
 
 NOTE: A JSON text in the message body is a `String` (or a stream), not a `List` or a `Map`. Unmarshal it first, for example
 with `unmarshal().json()`, before `$\{body} is 'List'` can match.
