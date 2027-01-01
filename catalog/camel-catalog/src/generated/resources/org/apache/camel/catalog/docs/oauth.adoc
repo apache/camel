@@ -193,13 +193,13 @@ The new refresh token is kept in memory only: after a restart, Camel starts agai
 instances of the application do not get the new one. If the identity provider accepts each refresh token only once,
 turn that off for this client, or configure a valid refresh token before each start and use one instance.
 
-[summary="OAuthTokenValidationFactory for HTTP consumers: JWKS, introspection, scope and scp, 401, 400 and 503 cases, CamelOAuthTokenValidationResult",summary-hash=100aad20]
+[summary="OAuthTokenValidationFactory for HTTP consumers: JWKS, introspection, scope and scp, 401, 400 and 503 cases, CamelOAuthTokenValidationResult",summary-hash=0a953dcf]
 === Incoming Bearer Token Validation
 
 The camel-oauth module also provides an `OAuthTokenValidationFactory` SPI for validating incoming
 `Authorization: Bearer` tokens. HTTP consumer components such as
 xref:components::platform-http-component.adoc[Platform HTTP], xref:components::servlet-component.adoc[Servlet],
-xref:components::jetty-component.adoc[Jetty], xref:components::netty-http-component.adoc[Netty HTTP], and
+xref:components::jetty-component.adoc[Jetty], and
 xref:components::undertow-component.adoc[Undertow HTTP/WebSocket] can use this SPI without a compile-time dependency on
 camel-oauth. This module is the default provider for the SPI; runtime-specific integrations can provide their own
 implementation backed by their native security stack.

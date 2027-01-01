@@ -37,7 +37,7 @@ import org.slf4j.LoggerFactory;
  * without writing the check into the route by hand:
  *
  * <pre>
- * from("netty-http:https://0.0.0.0:8443?sslContextParameters=#spiffeSsl")
+ * from("undertow:https://0.0.0.0:8443/orders?sslContextParameters=#spiffeSsl")
  *         .policy(spiffePolicy) // acceptedSpiffeIds = spiffe://example.org/frontend
  *         .to("direct:handleOrder");
  * </pre>
@@ -61,7 +61,7 @@ import org.slf4j.LoggerFactory;
 public class SpiffeSecurityPolicy implements AuthorizationPolicy {
 
     /**
-     * Default header carrying the verified {@link javax.net.ssl.SSLSession}; the one camel-netty-http populates.
+     * Default header carrying the verified {@link javax.net.ssl.SSLSession}; the one camel-netty populates.
      */
     public static final String DEFAULT_SSL_SESSION_HEADER = "CamelNettySSLSession";
 
@@ -78,8 +78,11 @@ public class SpiffeSecurityPolicy implements AuthorizationPolicy {
     private boolean acceptAnySpiffeId;
     @Metadata(label = "advanced", defaultValue = DEFAULT_SSL_SESSION_HEADER,
               description = "Name of the message header that carries the verified SSLSession the peer certificate is"
-                            + " read from. The default is the header camel-netty and camel-netty-http populate; set it"
-                            + " for another TLS consumer that exposes the session under a different name.")
+                            + " read from, when the consumer does not provide the peer certificate itself. The HTTP"
+                            + " consumers (platform-http with the Vert.x engine, undertow, jetty and servlet) provide it,"
+                            + " and this header is then not used. The default is the header that camel-netty (TCP)"
+                            + " populates; set it for another TLS consumer that exposes the session under a different"
+                            + " name.")
     private String sslSessionHeader = DEFAULT_SSL_SESSION_HEADER;
 
     private volatile Set<SpiffeId> acceptedSet = Set.of();
