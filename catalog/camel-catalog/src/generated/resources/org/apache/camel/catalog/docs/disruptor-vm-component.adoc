@@ -17,7 +17,7 @@ include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
-[summary="A timer route sends to disruptor-vm:orders, and a route with concurrentConsumers=4 takes the messages; Java, XML and YAML",summary-hash=210e1d77]
+[summary="A timer route sends to disruptor-vm:orders, and a route with concurrentConsumers=4 takes the messages; Java, XML and YAML",summary-hash=774cadb4]
 == [[_uri_format]]Example
 
 The first route sends a message every second. The second one takes the messages with four threads, and can be in another `CamelContext`:
@@ -40,17 +40,19 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="timer:orders?period=1000&amp;includeMetadata=true"/>
-  <setBody>
-    <simple>Order ${exchangeProperty.CamelTimerCounter}</simple>
-  </setBody>
-  <to uri="disruptor-vm:orders"/>
-</route>
-<route>
-  <from uri="disruptor-vm:orders?concurrentConsumers=4"/>
-  <log message="Processing ${body}"/>
-</route>
+<routes>
+  <route>
+    <from uri="timer:orders?period=1000&amp;includeMetadata=true"/>
+    <setBody>
+      <simple>Order ${exchangeProperty.CamelTimerCounter}</simple>
+    </setBody>
+    <to uri="disruptor-vm:orders"/>
+  </route>
+  <route>
+    <from uri="disruptor-vm:orders?concurrentConsumers=4"/>
+    <log message="Processing ${body}"/>
+  </route>
+</routes>
 ----
 
 YAML::

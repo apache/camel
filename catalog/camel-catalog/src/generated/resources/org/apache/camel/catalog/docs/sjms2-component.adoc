@@ -27,7 +27,7 @@ include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
-[summary="Artemis with camel infra run artemis, a pooled connection factory in application.properties, one route that sends and one that receives; Java, XML and YAML",summary-hash=2ceecfee]
+[summary="Artemis with camel infra run artemis, a pooled connection factory in application.properties, one route that sends and one that receives; Java, XML and YAML",summary-hash=7394e51b]
 == Example
 
 The first route sends an order to the queue `orders`, and the second one receives it:
@@ -50,17 +50,19 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="timer:order?repeatCount=1"/>
-  <setBody>
-    <constant>1 mug</constant>
-  </setBody>
-  <to uri="sjms2:queue:orders"/>
-</route>
-<route>
-  <from uri="sjms2:queue:orders"/>
-  <log message="New order: ${body}"/>
-</route>
+<routes>
+  <route>
+    <from uri="timer:order?repeatCount=1"/>
+    <setBody>
+      <constant>1 mug</constant>
+    </setBody>
+    <to uri="sjms2:queue:orders"/>
+  </route>
+  <route>
+    <from uri="sjms2:queue:orders"/>
+    <log message="New order: ${body}"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -217,7 +219,7 @@ These are two transactions. The sent message is committed first, and the receive
 
 A request with a reply cannot be transacted. JTA is not supported, use the xref:ROOT:jms-component.adoc[JMS] component for it.
 
-[summary="InOut waits 20 seconds for a reply, by default on a temporary queue; no reply when the service fails; requestTimeout; each producer needs its own replyTo queue",summary-hash=d613d619]
+[summary="InOut waits 20 seconds for a reply, by default on a temporary queue; no reply when the service fails; requestTimeout; each producer needs its own replyTo queue",summary-hash=8e660dd2]
 == [[_clustering]]Request and Reply
 
 To wait for an answer, send the message as `InOut`:
@@ -241,15 +243,17 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:stock"/>
-  <to uri="sjms2:queue:stock?requestTimeout=5000" pattern="InOut"/>
-  <log message="In stock: ${body}"/>
-</route>
-<route>
-  <from uri="sjms2:queue:stock"/>
-  <to uri="bean:warehouse?method=count"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:stock"/>
+    <to uri="sjms2:queue:stock?requestTimeout=5000" pattern="InOut"/>
+    <log message="In stock: ${body}"/>
+  </route>
+  <route>
+    <from uri="sjms2:queue:stock"/>
+    <to uri="bean:warehouse?method=count"/>
+  </route>
+</routes>
 ----
 
 YAML::
