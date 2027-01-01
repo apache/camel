@@ -11,63 +11,104 @@
 //Manually maintained attributes
 :group: Google
 
-The Google Mail component provides access
-to http://gmail.com/[Gmail] via
-the https://developers.google.com/gmail/api/v1/reference/[Google Mail
-Web APIs]. This component provides the streaming feature for Messages.
-
-Google Mail uses
-the https://developers.google.com/accounts/docs/OAuth2[OAuth 2.0
-protocol] for authenticating a Google account and authorizing access to
-user data. Before you can use this component, you will need
-to https://developers.google.com/gmail/api/auth/web-server[create an
-account and generate OAuth credentials]. Credentials consist of a
-`clientId`, `clientSecret`, and a `refreshToken`. A handy resource for
-generating a long-lived `refreshToken` is
-the https://developers.google.com/oauthplayground[OAuth playground].
-
-In the case of a https://developers.google.com/identity/protocols/oauth2#serviceaccount[service account],
-credentials consist of a JSON-file (serviceAccountKey). You can also use
-https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority[delegation domain-wide authority]
-(delegate) and one, several, or all possible
-https://developers.google.com/gmail/api/auth/scopes[GMail API Auth Scopes].
+Get a message for each new mail in a Gmail mailbox. To send mails, use the xref:google-mail-component.adoc[Google Mail] component.
 
 include::partial$component-facts.adoc[]
 
-[summary="The google-mail-stream://index URI; the tables of component options, endpoint options and headers",summary-hash=d36f5566]
-== URI Format
-
-The GoogleMail Component uses the following URI format:
-
-----
-google-mail-stream://index?[options]
-----
-
 include::partial$component-options-links.adoc[]
 
-[summary="Polls the messages that match query (default is:unread) and marks them read (markAsRead); YAML with clientId, refreshToken, CamelGoogleMailStreamFrom",summary-hash=2986f855]
-== Usage
+[summary="Poll unread mails with google-mail-stream:inbox, log sender and subject; query selects the mails; Java, XML and YAML",summary-hash=943307d2]
+== [[_usage]][[_uri_format]]Example
 
-The consumer polls the mailbox for the messages that match `query`, and marks them as read.
-`is:unread` and `markAsRead` are the defaults. The consumer marks as read the message it consumed, whatever the route
-does with the `CamelGoogleMailId` header. The headers carry the sender, the subject and the other fields:
+This route gets each unread mail of a customer, and logs it:
 
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("google-mail-stream:inbox?query=is:unread from:example.com"
+        + "&delay=30000")
+    .log("Mail from ${header.CamelGoogleMailStreamFrom}: ${header.CamelGoogleMailStreamSubject}")
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="google-mail-stream:inbox?query=is:unread from:example.com&amp;delay=30000"/>
+  <log message="Mail from ${header.CamelGoogleMailStreamFrom}: ${header.CamelGoogleMailStreamSubject}"/>
+  <log message="${body}"/>
+</route>
+----
+
+YAML::
++
 [source,yaml]
 ----
 - route:
     from:
       uri: google-mail-stream:inbox
       parameters:
-        query: "is:unread"
-        markAsRead: true
-        clientId: "{{google.clientId}}"
-        clientSecret: "{{google.clientSecret}}"
-        refreshToken: "{{google.refreshToken}}"
-        applicationName: camel-example
+        query: "is:unread from:example.com"
+        delay: 30000
       steps:
         - log:
             message: "Mail from ${header.CamelGoogleMailStreamFrom}: ${header.CamelGoogleMailStreamSubject}"
+        - log:
+            message: "${body}"
 ----
+====
+
+The body is the text of the mail. The name after `google-mail-stream:` can be anything.
+
+[summary="client-id, client-secret, refresh-token and application-name on the component; or a service account with delegate and scopes; link to the steps on the Google page",summary-hash=aa3dc383]
+== Login
+
+Your application works with the mails of a person, and this person must allow it. Do this once, as in xref:ROOT:google-summary.adoc#_login_to_google_workspace[Login to Google Workspace]: turn on the Gmail API, and get these three values:
+
+[source,properties]
+----
+camel.component.google-mail-stream.client-id = {{env:GOOGLE_CLIENT_ID}}
+camel.component.google-mail-stream.client-secret = {{env:GOOGLE_CLIENT_SECRET}}
+camel.component.google-mail-stream.refresh-token = {{env:GOOGLE_REFRESH_TOKEN}}
+camel.component.google-mail-stream.application-name = my-app
+----
+
+The scope that you need is `https://www.googleapis.com/auth/gmail.modify`.
+
+[summary="Mails are marked as read after the exchange; query, markAsRead, labels, maxResults, raw and delay; attachments",summary-hash=5ad42e88]
+== Which Mails
+
+After your route, Camel marks the mail as read. So the next poll does not find it again.
+
+[cols="2,4",options="header"]
+|===
+| Option | What it does
+
+| `query=is:unread from:example.com`
+| The mails that you want, written as in the search field of Gmail. The default is `is:unread`
+
+| `labels=INBOX,Work`
+| Only mails that have all these labels
+
+| `markAsRead=false`
+| Leaves the mail unread. Then each poll finds it again, unless your route changes it
+
+| `maxResults=100`
+| How many mails to get with one poll. The default is 10
+
+| `delay=30000`
+| Looks for new mails every 30 seconds. The default is half a second, which uses up your https://developers.google.com/gmail/api/reference/quota[quota] for nothing
+
+| `raw=true`
+| The body is the complete mail as Gmail has it, with attachments, encoded as Base64. Without it, you get only the first text in the mail
+|===
+
+The header `CamelGoogleMailId` has the ID of the mail. With it, the xref:google-mail-component.adoc[Google Mail] component can change or answer the mail.
 
 // component options: START
 include::partial$component-configure-options.adoc[]
