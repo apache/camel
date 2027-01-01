@@ -1,15 +1,253 @@
 = AWS Component
 :doctitle: AWS
 
-The *aws-* component allows you to work with the
-https://aws.amazon.com/[AWS].
-AWS offers a great palette of different components like cloudwatch, DynamoDB streams, 
-storage service, email and queue services. The main reason to use AWS is its cloud computing platform.
+Camel has components for 38 services of https://aws.amazon.com/[Amazon Web Services]. They all log in the same way, which is explained here.
 
+[summary="Table from what you want to do to the AWS component: messages, files and data, AI, running functions and machines, security",summary-hash=3afc28c5]
+== Which One
 
-[summary="Generated list of the Camel aws- components (CloudWatch, DynamoDB streams, storage, email, queues and more), each with its description and link",summary-hash=eb1d40f9]
+[cols="3,2",options="header"]
+|===
+| You want to | Component
+
+2+| *Messages and events*
+
+| Work through messages one by one
+| xref:ROOT:aws2-sqs-component.adoc[SQS]
+
+| Send a message to many receivers
+| xref:ROOT:aws2-sns-component.adoc[SNS]
+
+| Read and write a stream of records
+| xref:ROOT:aws2-kinesis-component.adoc[Kinesis]
+
+| Collect records into files or tables
+| xref:ROOT:aws2-kinesis-firehose-component.adoc[Kinesis Firehose]
+
+| Send events to an event bus
+| xref:ROOT:aws2-eventbridge-component.adoc[EventBridge]
+
+| Send mails
+| xref:ROOT:aws2-ses-component.adoc[SES]
+
+2+| *Files and data*
+
+| Read and write files in a bucket
+| xref:ROOT:aws2-s3-component.adoc[S3]
+
+| Read and write items of a DynamoDB table
+| xref:ROOT:aws2-ddb-component.adoc[DynamoDB]
+
+| Get the changes of a DynamoDB table
+| xref:ROOT:aws2-ddbstream-component.adoc[DynamoDB Streams]
+
+| Run SQL on files in S3
+| xref:ROOT:aws2-athena-component.adoc[Athena]
+
+| Run SQL on a data warehouse
+| xref:ROOT:aws2-redshift-data-component.adoc[Redshift Data]
+
+| Keep values over time, such as of sensors
+| xref:ROOT:aws2-timestream-component.adoc[Timestream]
+
+| Find similar texts or pictures by vectors
+| xref:ROOT:aws2-s3-vectors-component.adoc[S3 Vectors]
+
+2+| *AI*
+
+| Ask a model such as Claude, Nova or Llama
+| xref:ROOT:aws-bedrock-component.adoc[Bedrock]
+
+| Ask questions about your documents
+| xref:ROOT:aws-bedrock-agent-runtime-component.adoc[Bedrock Agent Runtime]
+
+| Load documents for these questions
+| xref:ROOT:aws-bedrock-agent-component.adoc[Bedrock Agent]
+
+| Find text and tables in a scan
+| xref:ROOT:aws2-textract-component.adoc[Textract]
+
+| Find faces and things in a picture
+| xref:ROOT:aws2-rekognition-component.adoc[Rekognition]
+
+| Find the language, names or mood of a text
+| xref:ROOT:aws2-comprehend-component.adoc[Comprehend]
+
+| Translate a text
+| xref:ROOT:aws2-translate-component.adoc[Translate]
+
+| Turn speech into text
+| xref:ROOT:aws2-transcribe-component.adoc[Transcribe]
+
+| Turn text into speech
+| xref:ROOT:aws2-polly-component.adoc[Polly]
+
+2+| *Run something*
+
+| Call a function
+| xref:ROOT:aws2-lambda-component.adoc[Lambda]
+
+| Start a workflow
+| xref:ROOT:aws2-step-functions-component.adoc[Step Functions]
+
+| Start and stop virtual machines
+| xref:ROOT:aws2-ec2-component.adoc[EC2]
+
+| Manage clusters of containers
+| xref:ROOT:aws2-ecs-component.adoc[ECS]
+
+| Manage Kubernetes clusters
+| xref:ROOT:aws2-eks-component.adoc[EKS]
+
+| Manage message brokers
+| xref:ROOT:aws2-mq-component.adoc[MQ]
+
+| Manage Kafka clusters
+| xref:ROOT:aws2-msk-component.adoc[MSK]
+
+2+| *Security and watching*
+
+| Keep passwords out of your routes
+| xref:ROOT:aws-secrets-manager-component.adoc[Secrets Manager]
+
+| Keep settings in one place
+| xref:ROOT:aws-parameter-store-component.adoc[Parameter Store]
+
+| Create, turn on and off encryption keys
+| xref:ROOT:aws2-kms-component.adoc[KMS]
+
+| Manage users, groups and keys
+| xref:ROOT:aws2-iam-component.adoc[IAM]
+
+| Get a login for a limited time
+| xref:ROOT:aws2-sts-component.adoc[STS]
+
+| Send your own metrics
+| xref:ROOT:aws2-cw-component.adoc[CloudWatch]
+
+| See who did what in your account
+| xref:ROOT:aws-cloudtrail-component.adoc[CloudTrail]
+
+| Check the rules for your resources
+| xref:ROOT:aws-config-component.adoc[Config]
+
+| Collect security findings
+| xref:ROOT:aws-security-hub-component.adoc[Security Hub]
+|===
+
+For a broker or a database that AWS runs for you, use the normal Camel component: xref:ROOT:jms-component.adoc[JMS] for Amazon MQ, xref:ROOT:kafka-component.adoc[Kafka] for MSK, and xref:ROOT:sql-component.adoc[SQL] for RDS and Aurora.
+
+[summary="useDefaultCredentialsProvider=true uses environment variables, the AWS CLI login, or the role of EC2, ECS, EKS and Lambda; profiles, access keys, session token; order; region",summary-hash=0d741e92]
+== Login
+
+A route with an AWS component does not start before you say how to log in. In most cases, this is the right way:
+
+[source,properties]
+----
+camel.component.aws2-s3.use-default-credentials-provider = true
+----
+
+It works the same as the AWS command line, so there is no secret in your application:
+
+[cols="1,3",options="header"]
+|===
+| Where it runs | What to do
+
+| On your machine
+| Run `aws configure` once. Camel reads the same files
+
+| On EC2
+| Give the machine an instance profile with the rights that your route needs
+
+| On ECS or Lambda
+| Give the task or the function a role
+
+| On EKS
+| Give the Kubernetes service account of the pod a role, with https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html[IAM roles for service accounts].
+
+| Somewhere else
+| Set the environment variables `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`
+|===
+
+When there is more than one, AWS takes the first that it finds, in https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials-chain.html[this order].
+
+There are three other ways. All options are on the component, as above, and also on each endpoint:
+
+[cols="1,3",options="header"]
+|===
+| Login with | Options
+
+| A profile of the AWS files
+| `useProfileCredentialsProvider=true` and `profileCredentialsName=test`
+
+| An access key
+| `accessKey` and `secretKey`. The key does not expire, so keep it in a xref:manual::vaults.adoc[vault] or in an environment variable
+
+| A key for a limited time
+| `useSessionCredentials=true`, `accessKey`, `secretKey` and `sessionToken`. Camel does not renew it, so the calls fail when it has expired
+|===
+
+Use only one of them. When you set more, Camel takes the first: the default login, the profile, the key for a limited time, and last the access key.
+
+When you write a key into an endpoint, put it in `RAW()`, such as `secretKey=RAW({{aws.secret}})`. Otherwise, a plus sign in it becomes a space.
+
+[summary="Set region on the component; without it the AWS SDK uses AWS_REGION, the AWS files or the region of the machine",summary-hash=aff56a82]
+=== Region
+
+Each service runs in a region. Set it with `camel.component.aws2-s3.region = eu-west-1`, for example. Without it, AWS takes the variable `AWS_REGION`, the region from `aws configure`, or the one where your machine runs. When there is none, the route does not start.
+
+[summary="Bind your own AWS SDK client as a bean and Camel uses it; proxy options; trustAllCertificates only for tests",summary-hash=e10f5c0d]
+=== Your Own Client
+
+For settings that Camel does not have, such as timeouts, make the client yourself. When there is exactly one in the registry, Camel uses it, and none of the login options:
+
+._Java-only: the client is an object of the AWS library_
+[source,java]
+----
+import java.time.Duration;
+import org.apache.camel.BindToRegistry;
+import software.amazon.awssdk.services.s3.S3Client;
+
+public class MyAws {
+
+    @BindToRegistry
+    public S3Client s3() {
+        return S3Client.builder()
+            .overrideConfiguration(c ->
+                c.apiCallTimeout(Duration.ofSeconds(30)))
+            .build();
+    }
+}
+----
+
+For a proxy, use the options `proxyHost`, `proxyPort` and `proxyProtocol`.
+
+[summary="camel infra run aws with s3, sqs, sns, kinesis, dynamodb, lambda and others on port 4566; override-endpoint and uri-endpoint-override",summary-hash=238bcb22]
+== Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
+
+[source,bash]
+----
+camel infra run aws s3 --background
+----
+
+Tell the component to use it:
+
+[source,properties]
+----
+camel.component.aws2-s3.access-key = accesskey
+camel.component.aws2-s3.secret-key = secretkey
+camel.component.aws2-s3.region = us-east-1
+camel.component.aws2-s3.override-endpoint = true
+camel.component.aws2-s3.uri-endpoint-override = http://localhost:4566
+----
+
+It works with these names: `s3`, `sqs`, `sns`, `kinesis`, `dynamodb`, `event-bridge`, `lambda`, `secrets-manager`, `ssm`, `kms`, `iam`, `sts`, `cloud-watch`, `config`, `ec2` and `transcribe`. They all use the port 4566, so start one at a time.
+
+[summary="Generated list of the Camel aws- components (CloudWatch, DynamoDB streams, storage, email, queues and more), each with its description and link",summary-hash=b0049405]
 == {doctitle} components
 
-See the following for usage of each component:
+All AWS components of Camel:
 
 indexDescriptionList::[attributes='group={doctitle}',descriptionformat=description]

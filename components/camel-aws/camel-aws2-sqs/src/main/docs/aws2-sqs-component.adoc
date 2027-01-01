@@ -12,122 +12,16 @@
 :group: AWS
 :infra: aws sqs
 
-The AWS2 SQS component supports sending and receiving messages to
-https://aws.amazon.com/sqs[Amazon's SQS] service.
-
-Prerequisites
-
-You must have a valid Amazon Web Services developer account, and be
-signed up to use Amazon SQS. More information is available at
-https://aws.amazon.com/sqs[Amazon SQS].
+Send messages to a queue in Amazon SQS, and receive them. Each message goes to one receiver.
 
 include::partial$component-facts.adoc[]
 
-[summary="The aws2-sqs://queueNameOrArn URI; autoCreateQueue; options, headers; requires amazonSQSClient or accessKey and secretKey",summary-hash=ea809797]
-== URI Format
-
-----
-aws2-sqs://queueNameOrArn[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-The endpoint creates the queue only when the `autoCreateQueue` option is true.
+[summary="Put each file of a folder into a queue, and receive the messages; the consumer deletes a message when the route is done; Java, XML and YAML",summary-hash=efbdccd3]
+== [[_uri_format]][[_usage]][[_examples]][[_send_message]]Example
 
-Required SQS component options
-
-You have to provide the amazonSQSClient in the
-Registry or your accessKey and secretKey to access
-the https://aws.amazon.com/sqs[Amazon's SQS].
-
-[summary="Batch consumer, headers and message attributes, credentials, LocalStack, and the aws2-sqs:application-json transformer",summary-hash=e3b0c442]
-== Usage
-
-[summary="maxMessagesPerPoll, concurrentRequestLimit, waitTimeSeconds long polling, extendMessageVisibility with visibilityTimeout, FIFO group order",summary-hash=3401f643]
-=== Batch Consumer
-
-This component implements the Batch Consumer.
-
-This allows you, for instance, to know how many messages exist in this
-batch and for instance, let the Aggregator
-aggregate this number of messages.
-
-Each poll receives up to `maxMessagesPerPoll` messages, 10 by default, which is the most that SQS returns to one
-receive request. With a higher value, each poll sends several receive requests of at most 10 messages, up to
-`concurrentRequestLimit` of them at the same time. With 0 or a negative value, each poll receives one message.
-
-Without long polling, SQS answers a receive request from a sample of its servers, so it often returns fewer messages
-than asked for, or none, while more are in the queue. Set `waitTimeSeconds` (up to 20 seconds), or give the queue a
-`ReceiveMessageWaitTimeSeconds` attribute above 0, so that a receive request waits for messages.
-
-The messages of a poll are routed one after the other, and the visibility timeout of each one runs from its receive. If
-the route is slow, the last messages of a poll can become visible again before their turn comes, and SQS then delivers
-them a second time. Enable `extendMessageVisibility` together with `visibilityTimeout`, which keeps every message of
-the poll invisible until it is processed, or use a visibility timeout that covers the processing of a whole poll.
-
-With `extendMessageVisibility`, the visibility of a message is extended when 80% of its visibility timeout has passed,
-by a task that runs every half of the visibility timeout, in whole seconds. A `visibilityTimeout` below 2 seconds is
-rejected when the endpoint is created, as the extension would always come too late, and a value below 10 seconds is
-logged as a warning when the consumer starts, as it leaves only 1 to 2 seconds for the extension. Use a
-`visibilityTimeout` of 10 seconds or more.
-
-With a FIFO queue, a poll can receive several messages of the same message group. A message that fails is not deleted,
-but the next messages of its group in the same poll are still routed and deleted, so the failed message is delivered
-again after them. Set `maxMessagesPerPoll=1` if the messages of a group must keep their order when one of them fails.
-
-[summary="Headers sent as message attributes, headerFilterStrategy, 10 attribute limit with messageHeaderExceededLimit; messageAttributeNames, attributeNames",summary-hash=a2c3ce8d]
-=== Message headers and SQS message attributes
-
-The producer sends the headers of the message as SQS message attributes. Exchange properties are not sent.
-
-* It leaves out the headers that the `headerFilterStrategy` filters: by default, the names that start with `Camel` or
-`camel`, and `breadcrumbId`. Set a custom `headerFilterStrategy` to choose which headers are sent.
-* It sends only values of type `String` (when not empty), `Number`, `Boolean`, `byte[]` and `ByteBuffer`. Headers of
-other types are skipped without a log.
-* SQS accepts at most 10 message attributes per message. The producer sends 10 headers, and `messageHeaderExceededLimit`
-(default `WARN`) decides what happens to the other ones: `WARN`, `WARN_ONCE`, `IGNORE` or `FAIL`.
-
-The consumer gets message attributes only when it asks for them: set `messageAttributeNames` to `All`, or to the
-names of the attributes. Each received message attribute becomes a header of the same name, and all of them are in the
-`CamelAwsSqsMessageAttributes` header. The system attributes asked for with `attributeNames` (such as `SentTimestamp`)
-also become headers of their own name, and are in the `CamelAwsSqsAttributes` header.
-
-A route that receives from one queue and sends to another one therefore sends these headers on as message attributes.
-Remove them (for example with the `removeHeaders` EIP) when the next queue must not get them, or when they would exceed
-the 10 message attributes.
-
-[summary="useDefaultCredentialsProvider lookup order, useProfileCredentialsProvider, useSessionCredentials with sessionToken for temporary credentials",summary-hash=981897a3]
-=== Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
- - Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
- - Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
- - Web Identity Token from AWS STS.
- - The shared credentials and config files.
- - Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
- - Amazon EC2 Instance profile credentials. 
- 
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For temporary credentials, such as those of an assumed IAM role, set `useSessionCredentials=true` together with the
-`accessKey`, `secretKey` and `sessionToken` options. Creating the client fails when one of the three is missing.
-
-For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
-
-[summary="overrideEndpoint=true with uriEndpointOverride and region for LocalStack; keys in RAW(); Java, XML, YAML",summary-hash=77b018c1]
-=== Using LocalStack or another SQS-compatible server
-
-To send the requests to a local emulator, such as LocalStack, or to another server with the SQS API, set
-`overrideEndpoint=true` and the URL of the server in `uriEndpointOverride`. Set `region` too, as the AWS SDK signs the
-requests for a region. The endpoint then looks up the URL of the queue on that server, or creates the queue when
-`autoCreateQueue=true`.
-
-Put the keys in `RAW()`, so that characters such as `+` or `/` in the secret key are not changed in the URI.
+This route puts the content of each file into the queue `orders`:
 
 [tabs]
 ====
@@ -135,9 +29,9 @@ Java::
 +
 [source,java]
 ----
-from("aws2-sqs://orders?overrideEndpoint=true&uriEndpointOverride=http://localhost:4566&region=us-east-1"
-     + "&accessKey=RAW(xxx)&secretKey=RAW(xxx)")
-    .log("${body}");
+from("file:outbox")
+    .convertBodyTo(String.class)
+    .to("aws2-sqs:orders");
 ----
 
 XML::
@@ -145,8 +39,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="aws2-sqs://orders?overrideEndpoint=true&amp;uriEndpointOverride=http://localhost:4566&amp;region=us-east-1&amp;accessKey=RAW(xxx)&amp;secretKey=RAW(xxx)"/>
-  <log message="${body}"/>
+  <from uri="file:outbox"/>
+  <convertBodyTo type="String"/>
+  <to uri="aws2-sqs:orders"/>
 </route>
 ----
 
@@ -156,120 +51,16 @@ YAML::
 ----
 - route:
     from:
-      uri: aws2-sqs://orders
-      parameters:
-        overrideEndpoint: true
-        uriEndpointOverride: http://localhost:4566
-        region: us-east-1
-        accessKey: RAW(xxx)
-        secretKey: RAW(xxx)
+      uri: file:outbox
       steps:
-        - log:
-            message: "${body}"
+        - convertBodyTo:
+            type: String
+        - to:
+            uri: aws2-sqs:orders
 ----
 ====
 
-[summary="aws2-sqs:application-json turns SDK responses and Message objects into JSON with AWS member names; pass-through bodies; YAML example",summary-hash=f5bd5194]
-=== JSON data type transformer
-
-The `aws2-sqs:application-json` data type transformer converts AWS SQS response payloads to JSON strings. It accepts:
-
-* An AWS SDK v2 response or model object, such as `SendMessageResponse`, `SendMessageBatchResponse`,
-  `DeleteMessageResponse`, `ListQueuesResponse`, `PurgeQueueResponse`, `DeleteQueueResponse` or a `Message` --
-  serializes it to JSON with the AWS member names of its fields.
-* A `List` of AWS SDK v2 model objects -- serializes it to a JSON array.
-* A `String`, `byte[]` or stream body -- passes through unchanged. The consumer sets the body of each message to its
-  `body()` string, and the default send operation leaves the body as the message text.
-* Other body types pass through unchanged without setting a `Content-Type` header.
-
-The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set or
-remove the header when the body passes through.
-
-The JSON keys are the AWS member names of the SDK model fields (`MessageId`, `Body`, `MD5OfMessageBody`, ...),
-the names of the AWS API and CLI output, not the Java field names. Fields without a value are omitted, including the
-lists and maps that the SDK leaves unset; a list or map that is set to an empty value is written as `[]` or `{}`.
-Binary values (`SdkBytes`) are written as Base64 strings and enum members as their AWS string value (for example
-`running` or `STANDARD_IA`). The SDK transport metadata (`sdkHttpResponse`, `responseMetadata`) is not a modeled field
-and is left out.
-
-Note that the default send operation sets the response fields as headers (`CamelAwsSqsMessageId`,
-`CamelAwsSqsMD5OfBody`, `CamelAwsSqsSequenceNumber`) and leaves the body unchanged; `sendBatchMessage` sets the body
-to `SendMessageBatchResponse`, and `deleteMessage`, `listQueues`, `purgeQueue` and `deleteQueue` set their response
-objects as body.
-
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:listQueues
-      steps:
-        - to:
-            uri: aws2-sqs://myQueue
-            parameters:
-              operation: listQueues
-        - transformDataType:
-            toType: aws2-sqs:application-json
-        - log:
-            message: "JSON result: ${body}"
-----
-
-[summary="Examples: custom client, delay queues, encryption, selectors, producer operations, FIFO, health check",summary-hash=e3b0c442]
-== Examples
-
-[summary="Your own SqsClient bound in the registry and referenced with amazonSQSClient=#myClient; Java only",summary-hash=919ee5d5]
-=== Advanced AmazonSQS configuration
-
-If your Camel Application is running behind a firewall or if you need to
-have more control over the SqsClient instance configuration, you can
-create your own instance, and configure Camel to use your instance by the bean id.
-
-In the example below, we use _myClient_ as the bean id:
-
-._Java-only: programmatic `SqsClient` creation and registry binding_
-[source,java]
-----
-// create my own instance of SqsClient
-SqsClient sqs = ...
-
-// register the client into Camel registry
-camelContext.getRegistry().bind("myClient", sqs);
-
-// refer to the custom client via myClient as the bean id
-from("aws2-sqs://MyQueue?amazonSQSClient=#myClient&delay=5000&maxMessagesPerPoll=5")
-.to("mock:result");
-----
-
-[summary="delayQueue=true sets a fixed DelaySeconds for the queue; retroactive for FIFO, not for standard queues; delay per message",summary-hash=19cfa01a]
-=== DelayQueue VS Delay for Single message
-
-When the option delayQueue is set to true, the SQS Queue will be a DelayQueue with the
-DelaySeconds option as delay. For more information about DelayQueue you can read the https://docs.aws.amazon.com/en_us/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-delay-queues.html[AWS SQS documentation].
-One important information to take into account is the following:
-
-- For standard queues, the per-queue delay setting is not retroactively—changing the setting doesn't affect the delay of messages already in the queue.
-- For FIFO queues, the per-queue delay setting is retroactively—changing the setting affects the delay of messages already in the queue.
-
-as stated in the official documentation. If you want to specify a delay on single messages, you can ignore the delayQueue option, while you can set this option 
-to true if you need to add a fixed delay to all messages enqueued.
-
-[summary="SSE queue attributes serverSideEncryptionEnabled, kmsMasterKeyId, kmsDataKeyReusePeriodSeconds; disabled by default",summary-hash=7ea2084f]
-=== Server Side Encryption
-
-There is a set of Server Side Encryption attributes for a queue. The related option are: `serverSideEncryptionEnabled`, `kmsMasterKeyId` and `kmsDataKeyReusePeriodSeconds`.
-The SSE is disabled by default. You need to explicitly set the option to true and set the related parameters as queue attributes.
-
-[summary="Filter EIP with visibility timeout, deleteIfFiltered, deleteAfterRead=false and CamelAwsSqsDeleteFiltered property; Java, XML, YAML",summary-hash=c4071068]
-=== JMS-style Selectors
-
-SQS does not allow selectors, but you can effectively achieve this by
-using the Camel Filter EIP and setting an
-appropriate `visibilityTimeout`. When SQS dispatches a message, it will
-wait up to the visibility timeout before it tries to dispatch the
-message to a different consumer unless a DeleteMessage is received. By
-default, Camel will always send the DeleteMessage at the end of the
-route, unless the route ended in failure. To achieve appropriate
-filtering and not send the DeleteMessage even on successful completion
-of the route, use a Filter:
+And this one receives the messages:
 
 [tabs]
 ====
@@ -277,10 +68,8 @@ Java::
 +
 [source,java]
 ----
-from("aws2-sqs://MyQueue?amazonSQSClient=#client&defaultVisibilityTimeout=5&deleteIfFiltered=true&deleteAfterRead=false")
-.filter(simple("${header.login} == true"))
-  .setProperty("CamelAwsSqsDeleteFiltered", constant(true))
-  .to("mock:filter");
+from("aws2-sqs:orders?waitTimeSeconds=20")
+    .log("Order ${body}");
 ----
 
 XML::
@@ -288,13 +77,355 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="aws2-sqs://MyQueue?amazonSQSClient=#client&amp;defaultVisibilityTimeout=5&amp;deleteIfFiltered=true&amp;deleteAfterRead=false"/>
+  <from uri="aws2-sqs:orders?waitTimeSeconds=20"/>
+  <log message="Order ${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: aws2-sqs:orders
+      parameters:
+        waitTimeSeconds: 20
+      steps:
+        - log:
+            message: "Order ${body}"
+----
+====
+
+The body is the text of the message. With `waitTimeSeconds=20`, SQS answers as soon as there is a message. Without it, Camel asks again every half second, you pay for each request, and SQS often says that there is nothing although there is.
+
+When you stop the application, Camel waits until the open request is done. With `waitTimeSeconds=20`, this can take 20 seconds. Use a smaller value, such as `5`, when a stop must be quick.
+
+The queue must exist. To let Camel create it, set `autoCreateQueue=true`. In place of the name, you can use the ARN of the queue.
+
+[summary="use-default-credentials-provider=true and region on the component; without it the route does not start; link to all ways on the AWS overview page",summary-hash=76cba0bb]
+== [[_static_credentials_default_credential_provider_and_profile_credentials_provider]]Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+[source,properties]
+----
+camel.component.aws2-sqs.use-default-credentials-provider = true
+camel.component.aws2-sqs.region = eu-west-1
+----
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See xref:ROOT:aws-summary.adoc#_login[Login] on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the rights `sqs:GetQueueUrl` and `sqs:SendMessage` to send, and `sqs:GetQueueUrl`, `sqs:ReceiveMessage` and `sqs:DeleteMessage` to receive.
+
+[summary="Deleted after success; a failed message comes back after the visibility timeout; dead letter queue with redrivePolicy; messages can come twice",summary-hash=5ca064e3]
+== When Your Route Fails
+
+SQS hides a message when Camel gets it, for 30 seconds by default (the _visibility timeout_).
+
+* *When your route is done*, Camel deletes the message.
+* *When your route fails*, Camel does not delete it. SQS gives it out again when the time is over.
+* *When your route takes longer*, SQS gives the message out again while you still work on it. See <<_batch_consumer,Slow Routes>>.
+
+A message can come twice, so use an xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] with the header `CamelAwsSqsMessageId` when this is a problem.
+
+A message that always fails comes again and again, until SQS deletes it after 4 days. So give the queue a _dead letter queue_. SQS moves the message there after some tries:
+
+[source,bash]
+----
+aws sqs set-queue-attributes --queue-url "$QUEUE_URL" --attributes \
+  '{"RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:eu-west-1:123456789012:orders-failed\",\"maxReceiveCount\":\"5\"}"}'
+----
+
+To know which try it is, ask SQS for it with `attributeNames=ApproximateReceiveCount`. It is then a header with this name.
+
+[summary="Messages of a poll run one after the other; visibilityTimeout and extendMessageVisibility=true; concurrentConsumers; maxMessagesPerPoll",summary-hash=4029534e]
+== [[_batch_consumer]]Slow Routes, and More at Once
+
+Camel gets up to 10 messages with one poll, and routes them *one after the other*. The time runs for all of them from the start. So the last one may be given out again before its turn.
+
+To avoid this, let Camel ask SQS for more time while it works:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("aws2-sqs:orders?visibilityTimeout=30&extendMessageVisibility=true")
+    .to("bean:orders");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="aws2-sqs:orders?visibilityTimeout=30&amp;extendMessageVisibility=true"/>
+  <to uri="bean:orders"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: aws2-sqs:orders
+      parameters:
+        visibilityTimeout: 30
+        extendMessageVisibility: true
+      steps:
+        - to:
+            uri: bean:orders
+----
+====
+
+[cols="2,4",options="header"]
+|===
+| Option | What it does
+
+| `concurrentConsumers=5`
+| Five threads that poll and route at the same time
+
+| `maxMessagesPerPoll=1`
+| Gets one message at a time. Good for slow routes, but you pay for more requests
+
+| `extendMessageVisibility=true`
+| Asks for more time when 80% of it is over. Set `visibilityTimeout` to 10 seconds or more with it
+
+| `greedy=true`
+| Polls again at once when there were messages
+|===
+
+[summary="Headers are message attributes, up to 10; text, numbers, booleans and bytes; the consumer needs messageAttributeNames=All",summary-hash=9afcb447]
+== [[_message_headers_and_sqs_message_attributes]]Headers
+
+*When you send*, the headers of your message go along as _message attributes_. These are texts, numbers, booleans and bytes. Others, and headers that start with `Camel`, are left out. SQS takes 10 at most: for more, Camel logs a `WARN` and leaves out the rest. To fail instead, set `messageHeaderExceededLimit=FAIL`.
+
+*When you receive*, you get them only when you ask for them:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("aws2-sqs:orders?messageAttributeNames=All")
+    .log("${header.customer}: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="aws2-sqs:orders?messageAttributeNames=All"/>
+  <log message="${header.customer}: ${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: aws2-sqs:orders
+      parameters:
+        messageAttributeNames: All
+      steps:
+        - log:
+            message: "${header.customer}: ${body}"
+----
+====
+
+When you send the message on to another queue, these headers go along too. Remove them with xref:eips:removeHeaders-eip.adoc[Remove Headers] when they should not.
+
+[summary="delaySeconds per message or the CamelAwsSqsDelaySeconds header, up to 15 minutes; delayQueue=true sets the delay on the queue",summary-hash=5e3ae4d1]
+== [[_delayqueue_vs_delay_for_single_message]]Send a Message Later
+
+With `delaySeconds=60`, the receiver gets the message a minute later. The maximum is 15 minutes. For one message, set the header `CamelAwsSqsDelaySeconds`.
+
+With `delayQueue=true` too, Camel changes the delay of the *queue* when the route starts. It is then for all messages, also those of other applications. For a FIFO queue, this is the only way.
+
+[summary="Queue names that end with .fifo need messageGroupIdStrategy: useConstant, useExchangeId, usePropertyValue with CamelAwsMessageGroupId; messageDeduplicationIdStrategy",summary-hash=d0f627ed]
+== [[_fifo_queues_and_the_message_group_id]][[_send_batch_message_and_message_deduplication_strategy]]Keep the Order With a FIFO Queue
+
+SQS keeps the order only in a _FIFO queue_. Its name ends with `.fifo`. Each message is in a group, such as all messages of one order, and SQS keeps the order in each group:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:changes")
+    .setProperty("CamelAwsMessageGroupId",
+        simple("${header.orderId}"))
+    .to("aws2-sqs:changes.fifo"
+        + "?messageGroupIdStrategy=usePropertyValue");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:changes"/>
+  <setProperty name="CamelAwsMessageGroupId">
+    <simple>${header.orderId}</simple>
+  </setProperty>
+  <to uri="aws2-sqs:changes.fifo?messageGroupIdStrategy=usePropertyValue"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:changes
+      steps:
+        - setProperty:
+            name: CamelAwsMessageGroupId
+            expression:
+              simple:
+                expression: "${header.orderId}"
+        - to:
+            uri: aws2-sqs:changes.fifo
+            parameters:
+              messageGroupIdStrategy: usePropertyValue
+----
+====
+
+[cols="2,4",options="header"]
+|===
+| `messageGroupIdStrategy` | Which order you get
+
+| `usePropertyValue`
+| All messages with the same value of the property `CamelAwsMessageGroupId` stay in order
+
+| `useConstant`
+| All messages stay in order. Only one receiver can work at a time
+
+| `useExchangeId`
+| No order
+|===
+
+Without this option, the route fails with `messageGroupIdStrategy must be set for FIFO queues`.
+
+A FIFO queue leaves out a message that it has already got in the last 5 minutes. By default, each exchange counts as a new message. To compare the body instead, set `messageDeduplicationIdStrategy=useContentBasedDeduplication`, and turn on the content-based deduplication of the queue.
+
+*When you receive*, set `maxMessagesPerPoll=1` to keep the order also when a message fails. Otherwise, the next messages of the same group are already in the poll, and Camel routes them before SQS gives the failed one out again.
+
+[summary="Operations sendBatchMessage, deleteMessage, listQueues, purgeQueue, deleteQueue with the operation option or the CamelAwsSqsOperation header",summary-hash=d3c238db]
+== [[_available_producer_operations]][[_send_batch_message]]More Operations
+
+Without the option `operation`, Camel sends the body as one message. With it, you can do more. This route sends three messages with one request:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:colours")
+    .setBody(constant("red,green,blue"))
+    .to("aws2-sqs:orders?operation=sendBatchMessage");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:colours"/>
+  <setBody>
+    <constant>red,green,blue</constant>
+  </setBody>
+  <to uri="aws2-sqs:orders?operation=sendBatchMessage"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:colours
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: red,green,blue
+        - to:
+            uri: aws2-sqs:orders
+            parameters:
+              operation: sendBatchMessage
+----
+====
+
+[cols="1,3,2",options="header"]
+|===
+| Operation | What it does | The body after it
+
+| `sendBatchMessage`
+| Sends many messages with one request for each 10 of them. The body is a list, or a text that Camel splits at the `batchSeparator`, which is a comma by default. *It does not fail when SQS refuses some of them.* Check the header `CamelAwsSqsFailedMessageCount`
+| `SendMessageBatchResponse`
+
+| [[_delete_single_message]]`deleteMessage`
+| Deletes the message with the header `CamelAwsSqsReceiptHandle`. For a consumer with `deleteAfterRead=false`
+| `DeleteMessageResponse`
+
+| [[_list_queues]]`listQueues`
+| Lists the queues
+| `ListQueuesResponse`
+
+| [[_purge_queue]]`purgeQueue`
+| Deletes all messages of the queue
+| `PurgeQueueResponse`
+
+| `deleteQueue`
+| Deletes the queue
+| `DeleteQueueResponse`
+|===
+
+[[_json_data_type_transformer]]To turn these answers into JSON, add the transformer `aws2-sqs:application-json`, such as `.transformDataType("aws2-sqs:application-json")` in Java. The names are the same as in the AWS command line, such as `QueueUrls`.
+
+[summary="deleteAfterRead=false with the CamelAwsSqsDeleteFiltered property: only messages that pass a Filter are deleted; needs deleteIfFiltered",summary-hash=b8f425ee]
+== [[_jms_style_selectors]]Leave Messages for Others
+
+SQS has no selectors as JMS has. But a route can leave a message in the queue, for another application that uses the same queue. With `deleteAfterRead=false`, Camel deletes only the messages that you mark inside a Filter:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("aws2-sqs:orders?messageAttributeNames=All&deleteAfterRead=false")
+    .filter(simple("${header.country} == 'DK'"))
+        .setProperty("CamelAwsSqsDeleteFiltered", constant(true))
+        .to("bean:orders")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="aws2-sqs:orders?messageAttributeNames=All&amp;deleteAfterRead=false"/>
   <filter>
-    <simple>${header.login} == true</simple>
+    <simple>${header.country} == 'DK'</simple>
     <setProperty name="CamelAwsSqsDeleteFiltered">
       <constant>true</constant>
     </setProperty>
-    <to uri="mock:filter"/>
+    <to uri="bean:orders"/>
   </filter>
 </route>
 ----
@@ -305,17 +436,15 @@ YAML::
 ----
 - route:
     from:
-      uri: aws2-sqs://MyQueue
+      uri: aws2-sqs:orders
       parameters:
-        amazonSQSClient: "#client"
-        defaultVisibilityTimeout: 5
-        deleteIfFiltered: true
+        messageAttributeNames: All
         deleteAfterRead: false
       steps:
         - filter:
             expression:
               simple:
-                expression: "${header.login} == true"
+                expression: "${header.country} == 'DK'"
             steps:
               - setProperty:
                   name: CamelAwsSqsDeleteFiltered
@@ -323,374 +452,50 @@ YAML::
                     constant:
                       expression: "true"
               - to:
-                  uri: mock:filter
+                  uri: bean:orders
 ----
 ====
 
-TIP: In Java code, you can use the constant `Sqs2Constants.SQS_DELETE_FILTERED` for the property name.
+The others come back after the visibility timeout. Each of these tries counts for the dead letter queue. So with many messages for others, it is better to give each application a queue of its own, with xref:aws2-sns-component.adoc[SNS] in front.
 
-In the above code, if an exchange doesn't have an appropriate header, it
-will not make it through the filter AND also not be deleted from the SQS
-queue. After 5 seconds, the visibility timeout of the queue, the message will become visible to other
-consumers.
+[summary="autoCreateQueue, redrivePolicy, defaultVisibilityTimeout, serverSideEncryptionEnabled and other queue options change the queue at startup, also an existing one",summary-hash=6ff5b6fa]
+== [[_queue_auto_creation]][[_server_side_encryption]]Settings of the Queue
 
-Note we must set the property `CamelAwsSqsDeleteFiltered` to `true` to
-instruct Camel to send the DeleteMessage, if being filtered.
+Some options are settings of the queue, such as `defaultVisibilityTimeout`, `messageRetentionPeriod`, `redrivePolicy`, `serverSideEncryptionEnabled` and `kmsMasterKeyId`. Camel writes them to the queue when the route starts, *also when the queue is already there*. This needs the right `sqs:SetQueueAttributes`.
 
-[summary="List of operations: single message (default), sendBatchMessage, deleteMessage, listQueues, purgeQueue, deleteQueue",summary-hash=6eb60c96]
-=== Available Producer Operations
+With `autoCreateQueue=true`, it creates a queue that does not exist, which needs `sqs:CreateQueue`.
 
-- single message (default)
-- sendBatchMessage
-- deleteMessage
-- listQueues
-- purgeQueue
-- deleteQueue
+[summary="producer:aws2-sqs health check with camel.health.producersEnabled; needs sqs:GetQueueAttributes; operation=listQueues checks only the connection",summary-hash=0c4a1639]
+== [[_producer_health_check]]Health Check
 
-[summary="Sending a message body to a queue with accessKey, secretKey and region; Java, XML, YAML",summary-hash=e4617a21]
-=== Send Message
+With `camel.health.producers-enabled = true`, there is a health check for each endpoint that you send to. It is down when the login fails, or when the queue does not exist.
 
-[tabs]
-====
-Java::
-+
-[source,java]
+It needs the right `sqs:GetQueueAttributes`, and `sqs:ListQueues` for an endpoint with `operation=listQueues`. Without it, the check is down with `AccessDenied`, although your route works. To turn it off, set `camel.component.aws2-sqs.health-check-producer-enabled = false`. See xref:manual::health-check.adoc[Health Check].
+
+[summary="camel infra run aws sqs; override-endpoint and uri-endpoint-override=http://localhost:4566 on the component",summary-hash=b0f9c2bd]
+== Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
+
+[source,bash]
 ----
-from("direct:start")
-    .setBody(constant("Camel rocks!"))
-    .to("aws2-sqs://camel-1?accessKey=RAW(xxx)&secretKey=RAW(xxx)&region=eu-west-1");
+camel infra run aws sqs --background
 ----
 
-XML::
-+
-[source,xml]
+Tell Camel to use it:
+
+[source,properties]
 ----
-<route>
-  <from uri="direct:start"/>
-  <setBody>
-    <constant>Camel rocks!</constant>
-  </setBody>
-  <to uri="aws2-sqs://camel-1?accessKey=RAW(xxx)&amp;secretKey=RAW(xxx)&amp;region=eu-west-1"/>
-</route>
+camel.component.aws2-sqs.access-key = accesskey
+camel.component.aws2-sqs.secret-key = secretkey
+camel.component.aws2-sqs.region = us-east-1
+camel.component.aws2-sqs.override-endpoint = true
+camel.component.aws2-sqs.uri-endpoint-override = http://localhost:4566
 ----
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setBody:
-            expression:
-              constant:
-                expression: "Camel rocks!"
-        - to:
-            uri: aws2-sqs://camel-1
-            parameters:
-              accessKey: RAW(xxx)
-              secretKey: RAW(xxx)
-              region: eu-west-1
-----
-====
+With `autoCreateQueue=true` on the endpoints, you do not need to create the queues.
 
-[summary="sendBatchMessage with SendMessageBatchRequest, Iterable or String split by batchSeparator; requests of 10; success and failed count headers",summary-hash=6c9fa18b]
-=== Send Batch Message
-
-You can set a `SendMessageBatchRequest`, an `Iterable`, or a `String` that the `batchSeparator` option splits into the messages. A body of bytes or a stream is read as a `String` and split in the same way.
-
-._Java-only: requires constructing a `List` body programmatically for batch messages_
-[source,java]
-----
-from("direct:start")
-  .setHeader("CamelAwsSqsOperation", constant("sendBatchMessage"))
-  .process(exchange -> {
-      List<String> c = new ArrayList<>();
-      c.add("team1");
-      c.add("team2");
-      c.add("team3");
-      c.add("team4");
-      exchange.getIn().setBody(c);
-  })
-  .to("aws2-sqs://camel-1?accessKey=RAW(xxx)&secretKey=RAW(xxx)&region=eu-west-1");
-----
-
-An element of the `Iterable` that is not a `String` is converted to a `String`.
-
-SQS accepts at most 10 entries in a request, so a batch of more than 10 entries (from an `Iterable` or a `String` split with the `batchSeparator` option) is sent in requests of 10.
-
-A `SendMessageBatchRequest` body is sent as it is, in one request: the producer only fills in the queue URL of the endpoint when the request has none. It does not split it into requests of 10, and it does not apply the delay and FIFO options of the endpoint to its entries.
-Any other body fails the exchange with an `InvalidPayloadException`.
-
-As result, you'll get an exchange containing one `SendMessageBatchResponse` instance with the successful and the failed entries of all the requests, that you can examine to check what messages were successful and what not.
-The `CamelAwsSqsSuccessfulMessageCount` and `CamelAwsSqsFailedMessageCount` headers hold the number of successful and failed entries.
-The id set on each message of the batch will be a Random UUID.
-
-[summary="deleteMessage with the CamelAwsSqsReceiptHandle header, returns DeleteMessageResponse; Java, XML, YAML",summary-hash=3685857f]
-=== Delete single Message
-
-Use deleteMessage operation to delete a single message. You'll need to set a receipt handle header for the message you want to delete.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setHeader("CamelAwsSqsOperation", constant("deleteMessage"))
-    .setHeader("CamelAwsSqsReceiptHandle", constant("123456"))
-    .to("aws2-sqs://camel-1?accessKey=RAW(xxx)&secretKey=RAW(xxx)&region=eu-west-1");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <setHeader name="CamelAwsSqsOperation">
-        <constant>deleteMessage</constant>
-    </setHeader>
-    <setHeader name="CamelAwsSqsReceiptHandle">
-        <constant>123456</constant>
-    </setHeader>
-    <to uri="aws2-sqs://camel-1?accessKey=RAW(xxx)&amp;secretKey=RAW(xxx)&amp;region=eu-west-1"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAwsSqsOperation
-            expression:
-              constant:
-                expression: deleteMessage
-        - setHeader:
-            name: CamelAwsSqsReceiptHandle
-            expression:
-              constant:
-                expression: "123456"
-        - to:
-            uri: aws2-sqs://camel-1
-            parameters:
-              accessKey: RAW(xxx)
-              secretKey: RAW(xxx)
-              region: eu-west-1
-----
-====
-
-As result, you'll get an exchange containing a `DeleteMessageResponse` instance, that you can use to check if the message was deleted or not.
-
-[summary="listQueues operation via CamelAwsSqsOperation header, returns ListQueuesResponse; Java, XML, YAML",summary-hash=ac93a31d]
-=== List Queues
-
-Use listQueues operation to list queues.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setHeader("CamelAwsSqsOperation", constant("listQueues"))
-    .to("aws2-sqs://camel-1?accessKey=RAW(xxx)&secretKey=RAW(xxx)&region=eu-west-1");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <setHeader name="CamelAwsSqsOperation">
-        <constant>listQueues</constant>
-    </setHeader>
-    <to uri="aws2-sqs://camel-1?accessKey=RAW(xxx)&amp;secretKey=RAW(xxx)&amp;region=eu-west-1"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAwsSqsOperation
-            expression:
-              constant:
-                expression: listQueues
-        - to:
-            uri: aws2-sqs://camel-1
-            parameters:
-              accessKey: RAW(xxx)
-              secretKey: RAW(xxx)
-              region: eu-west-1
-----
-====
-
-As result, you'll get an exchange containing a `ListQueuesResponse` instance, that you can examine to check the actual queues.
-
-[summary="purgeQueue operation via CamelAwsSqsOperation header, returns PurgeQueueResponse; Java, XML, YAML",summary-hash=771348cc]
-=== Purge Queue
-
-Use purgeQueue operation to purge queue.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setHeader("CamelAwsSqsOperation", constant("purgeQueue"))
-    .to("aws2-sqs://camel-1?accessKey=RAW(xxx)&secretKey=RAW(xxx)&region=eu-west-1");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:start"/>
-    <setHeader name="CamelAwsSqsOperation">
-        <constant>purgeQueue</constant>
-    </setHeader>
-    <to uri="aws2-sqs://camel-1?accessKey=RAW(xxx)&amp;secretKey=RAW(xxx)&amp;region=eu-west-1"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setHeader:
-            name: CamelAwsSqsOperation
-            expression:
-              constant:
-                expression: purgeQueue
-        - to:
-            uri: aws2-sqs://camel-1
-            parameters:
-              accessKey: RAW(xxx)
-              secretKey: RAW(xxx)
-              region: eu-west-1
-----
-====
-
-As result you'll get an exchange containing a `PurgeQueueResponse` instance.
-
-[summary="autoCreateQueue, default false; operations on a missing queue then fail",summary-hash=1feb1ff8]
-=== Queue Auto-creation
-
-With the option `autoCreateQueue` users are able to avoid the autocreation of an SQS Queue in case it doesn't exist. The default for this option is `false`.
-If set to _false_, any operation on a non-existent queue in AWS won't be successful and an error will be returned.
-
-[summary="Deduplication for batch sends: useExchangeId (Exchange ID plus position) or useContentBasedDeduplication",summary-hash=de772849]
-=== Send Batch Message and Message Deduplication Strategy
-
-In case you're using a SendBatchMessage Operation, you can set two different kinds of Message Deduplication Strategy:
-- useExchangeId
-- useContentBasedDeduplication
-
-The first one will use a ExchangeIdMessageDeduplicationIdStrategy, that will use the Exchange ID as parameter
-The other one will use a NullMessageDeduplicationIdStrategy, that will use the body as a deduplication element.
-
-With `useExchangeId`, each message of a send batch message operation gets the Exchange ID followed by `-` and its position in the batch, so that the messages of one batch are not duplicates of each other. With `useContentBasedDeduplication`, the queue must have the `content based deduplication` option enabled.
-
-[summary="producer:aws2-sqs health check with GetQueueAttributes or ListQueues; camel.health.producersEnabled; healthCheckProducerEnabled; AccessDenied",summary-hash=91374b8d]
-=== Producer health check
-
-When producer health checks are enabled with `camel.health.producersEnabled=true` (they are disabled by default, see
-xref:manual::health-check.adoc[Health Check]),
-each `aws2-sqs` producer has a health check with the id `producer:aws2-sqs-<endpoint id>`. It reads the `QueueArn`
-attribute of the queue that the producer sends to, with `GetQueueAttributes`, which checks the credentials, the
-connection to Amazon SQS and that the queue exists. The check is DOWN on any SQS service error, and when the queue is
-not found (for example when it does not exist and `autoCreateQueue` is `false`).
-
-The `listQueues` and `deleteQueue` operations do not need the queue of the endpoint to exist: `listQueues` works on the
-account, and the queue is gone once `deleteQueue` has run. When the `operation` option of the endpoint is one of them,
-the check calls `ListQueues` with `MaxResults` 1 instead, which checks the credentials and the connection only, and needs
-the `sqs:ListQueues` permission. The check goes by the `operation` option of the endpoint, as it cannot know the
-operation that a message selects with the `CamelAwsSqsOperation` header: a route that only lists queues through the
-header should set `operation=listQueues` on the endpoint as well.
-
-`GetQueueAttributes` needs the `sqs:GetQueueAttributes` permission on the queue, which `sqs:SendMessage` does not imply.
-With a policy that grants only the sending actions, the check is DOWN with an `AccessDenied` error although the route
-sends messages. Either grant `sqs:GetQueueAttributes` as well, or disable the check on the component, for example with
-`camel.component.aws2-sqs.healthCheckProducerEnabled=false`.
-
-[summary=".fifo queues need messageGroupIdStrategy: useConstant, useExchangeId, usePropertyValue with CamelAwsMessageGroupId; Java, XML, YAML",summary-hash=8782368e]
-=== FIFO queues and the message group id
-
-A queue whose name ends with `.fifo` is a FIFO queue, and every message sent to it needs a message group id.
-The producer fails with `messageGroupIdStrategy must be set for FIFO queues` when `messageGroupIdStrategy` is not set.
-It takes one of these values:
-
-* `useConstant`: all messages are in one group, `CamelSingleMessageGroup`, so SQS delivers them strictly in order.
-* `useExchangeId`: the ID of the exchange, so each message is a group of its own, and there is no ordering between messages.
-* `usePropertyValue`: the value of the exchange property `CamelAwsMessageGroupId`, for example an order id, so the messages of one order keep their order.
-
-The `messageDeduplicationIdStrategy` (see above) applies to FIFO queues too.
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:start")
-    .setProperty("CamelAwsMessageGroupId", simple("${header.orderId}"))
-    .to("aws2-sqs://orders.fifo?messageGroupIdStrategy=usePropertyValue");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-  <from uri="direct:start"/>
-  <setProperty name="CamelAwsMessageGroupId">
-    <simple>${header.orderId}</simple>
-  </setProperty>
-  <to uri="aws2-sqs://orders.fifo?messageGroupIdStrategy=usePropertyValue"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:start
-      steps:
-        - setProperty:
-            name: CamelAwsMessageGroupId
-            expression:
-              simple:
-                expression: "${header.orderId}"
-        - to:
-            uri: aws2-sqs://orders.fifo
-            parameters:
-              messageGroupIdStrategy: usePropertyValue
-----
-====
+[[_using_localstack_or_another_sqs_compatible_server]]The same options work for other servers with the API of SQS. For your own client, see [[_advanced_amazonsqs_configuration]]xref:ROOT:aws-summary.adoc#_your_own_client[Your Own Client].
 
 // component options: START
 include::partial$component-configure-options.adoc[]

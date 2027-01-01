@@ -12,104 +12,16 @@
 :group: AWS
 :infra: aws lambda
 
-The AWS2 Lambda component supports create, get, list, delete, and invoke
-https://aws.amazon.com/lambda/[AWS Lambda] functions.
-
-*Prerequisites*
-
-You must have a valid Amazon Web Services developer account, and be
-signed up to use Amazon Lambda. More information is available at
-https://aws.amazon.com/lambda/[AWS Lambda].
-
-When creating a Lambda function, you need to specify an IAM role which has at least the AWSLambdaBasicExecuteRole policy attached.
+Call a function in AWS Lambda from a route. You can also create, update and delete functions.
 
 include::partial$component-facts.adoc[]
 
-[summary="aws2-lambda://functionName; the options and headers tables; awsLambdaClient in the registry or accessKey and secretKey are required",summary-hash=485abed3]
-== URI Format
-
-----
-aws2-lambda://functionName[?options]
-----
-
 include::partial$component-options-links.adoc[]
 
-Required Lambda component options
+[summary="Call the function greet with the body as its input; the answer of the function is the new body; Java, XML and YAML",summary-hash=8a925f80]
+== [[_uri_format]][[_usage]][[_examples]][[_producer_example]][[_producer_examples]]Example
 
-You have to provide the awsLambdaClient in the
-Registry or your accessKey and secretKey to access
-the https://aws.amazon.com/lambda/[Amazon Lambda] service.
-
-[summary="How to give AWS credentials: static keys, the default credentials provider or a profile",summary-hash=e3b0c442]
-== Usage
-
-[summary="useDefaultCredentialsProvider and its lookup order, useProfileCredentialsProvider with profileCredentialsName; only one credential kind at a time",summary-hash=297ddbac]
-=== Static credentials, Default Credential Provider and Profile Credentials Provider
-
-You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
-
-The order of evaluation for Default Credentials Provider is the following:
-
- - Java system properties - `aws.accessKeyId` and `aws.secretAccessKey`.
- - Environment variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
- - Web Identity Token from AWS STS.
- - The shared credentials and config files.
- - Amazon ECS container credentials - loaded from the Amazon ECS if the environment variable `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` is set.
- - Amazon EC2 Instance profile credentials. 
-
-You have also the possibility of using Profile Credentials Provider, by specifying the useProfileCredentialsProvider option to true and profileCredentialsName to the profile name.
-
-Only one of static, default and profile credentials could be used at the same time.
-
-For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
-
-[summary="Operations: functions, invoke, event source mappings, tags, versions, aliases, function URLs, configuration, concurrency, permissions, policy",summary-hash=72cfe6bd]
-== List of Available Operations
-
-- listFunctions
-- getFunction
-- createFunction
-- deleteFunction
-- invokeFunction
-- updateFunction
-- createEventSourceMapping
-- deleteEventSourceMapping
-- listEventSourceMapping
-- listTags
-- tagResource
-- untagResource
-- publishVersion
-- listVersions
-- createAlias
-- deleteAlias
-- getAlias
-- listAliases
-- createFunctionUrlConfig
-- getFunctionUrlConfig
-- updateFunctionUrlConfig
-- deleteFunctionUrlConfig
-- listFunctionUrlConfigs
-- getFunctionConfiguration
-- updateFunctionConfiguration
-- putFunctionConcurrency
-- deleteFunctionConcurrency
-- getFunctionConcurrency
-- addPermission
-- removePermission
-- getPolicy
-
-[summary="Examples of the Lambda producer operations: create and invoke, function URLs, configuration, concurrency, permissions",summary-hash=e3b0c442]
-== Examples
-
-[summary="Points to the integration tests of the component on GitHub for full working examples",summary-hash=e105979b]
-=== Producer Example
-
-To have a full understanding of how the component works, you may have a look at these https://github.com/apache/camel/tree/main/components/camel-aws/camel-aws2-lambda/src/test/java/org/apache/camel/component/aws2/lambda/integration[integration tests]
-
-[summary="createFunction code from body, CamelAwsLambdaZipFile or S3 headers; invokeFunction payload, CamelAwsLambdaFunctionError, invocationType, logType",summary-hash=cce8c6f1]
-=== Producer Examples
-
-- CreateFunction: this operation will create a function for you in AWS Lambda
+This route calls the function `greet`, and logs its answer:
 
 [tabs]
 ====
@@ -117,9 +29,9 @@ Java::
 +
 [source,java]
 ----
-from("direct:createFunction")
-    .to("aws2-lambda://GetHelloWithName?operation=createFunction")
-    .to("mock:result");
+from("direct:greet")
+    .to("aws2-lambda:greet")
+    .log("The function says: ${body}");
 ----
 
 XML::
@@ -127,9 +39,9 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="direct:createFunction"/>
-  <to uri="aws2-lambda://GetHelloWithName?operation=createFunction"/>
-  <to uri="mock:result"/>
+  <from uri="direct:greet"/>
+  <to uri="aws2-lambda:greet"/>
+  <log message="The function says: ${body}"/>
 </route>
 ----
 
@@ -139,77 +51,329 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:createFunction
+      uri: direct:greet
       steps:
         - to:
-            uri: aws2-lambda://GetHelloWithName
+            uri: aws2-lambda:greet
+        - log:
+            message: "The function says: ${body}"
+----
+====
+
+The body of your message is the input of the function. Most functions want JSON, so turn a `Map` or a Java object into JSON first, with a `marshal`. Text, bytes and streams are sent as they are.
+
+The answer is the new body, as a text. Turn it from JSON into a `Map` with an `unmarshal`.
+
+In place of the name, you can use the ARN. To call a version or an alias, add it after a colon, such as `aws2-lambda:greet:prod`.
+
+[summary="use-default-credentials-provider=true and region on the component; without it the route does not start; link to all ways on the AWS overview page",summary-hash=96b68d3a]
+== [[_static_credentials_default_credential_provider_and_profile_credentials_provider]]Login
+
+Tell Camel to log in the same way as the AWS command line:
+
+[source,properties]
+----
+camel.component.aws2-lambda.use-default-credentials-provider = true
+camel.component.aws2-lambda.region = eu-west-1
+----
+
+This works on your own machine after `aws configure`, and on EC2, ECS, EKS and Lambda with the role of the place where it runs. Without a login, the route does not start. See xref:ROOT:aws-summary.adoc#_login[Login] on the AWS page for access keys, profiles and roles.
+
+Your user or role needs the right `lambda:InvokeFunction`.
+
+[summary="An error in the function does not fail the route: check the CamelAwsLambdaFunctionError header; the body is then the error as JSON",summary-hash=433a3191]
+== When the Function Fails
+
+WARNING: When your function ends with an error, *the route goes on*. The body is then the error as JSON, and the header `CamelAwsLambdaFunctionError` is set.
+
+So check the header, and fail the route yourself when you need to:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:greetSafely")
+    .to("aws2-lambda:greet")
+    .filter(header("CamelAwsLambdaFunctionError").isNotNull())
+        .throwException(IllegalStateException.class,
+            "greet failed: ${body}")
+    .end()
+    .log("The function says: ${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:greetSafely"/>
+  <to uri="aws2-lambda:greet"/>
+  <filter>
+    <simple>${header.CamelAwsLambdaFunctionError} != null</simple>
+    <throwException exceptionType="java.lang.IllegalStateException"
+                    message="greet failed: ${body}"/>
+  </filter>
+  <log message="The function says: ${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:greetSafely
+      steps:
+        - to:
+            uri: aws2-lambda:greet
+        - filter:
+            expression:
+              simple:
+                expression: "${header.CamelAwsLambdaFunctionError} != null"
+            steps:
+              - throwException:
+                  exceptionType: java.lang.IllegalStateException
+                  message: "greet failed: ${body}"
+        - log:
+            message: "The function says: ${body}"
+----
+====
+
+When AWS does not run the function at all, such as because it does not exist, or you have no right to call it, the route fails without this check.
+
+[summary="invocationType=Event queues the call and does not wait, status 202; DryRun only checks; logType=Tail gives the last 4 KB of the log",summary-hash=bd05d8b4]
+== Do Not Wait for the Answer
+
+By default, your route waits until the function is done. With `invocationType=Event`, it goes on at once:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:later")
+    .to("aws2-lambda:greet?invocationType=Event");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:later"/>
+  <to uri="aws2-lambda:greet?invocationType=Event"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:later
+      steps:
+        - to:
+            uri: aws2-lambda:greet
+            parameters:
+              invocationType: Event
+----
+====
+
+Lambda puts the call into a queue, and tries it again when the function fails. The body is then empty, and the header `CamelAwsLambdaStatusCode` is `202`. You do not get the answer.
+
+With `invocationType=DryRun`, Lambda only checks if you may call the function.
+
+To see what the function has written to its log, set `logType=Tail`. The last 4 KB are in the header `CamelAwsLambdaLogResult`, in Base64.
+
+[summary="operation=createFunction with a zip file as the body and headers for runtime, handler and role; or the code from S3; updateFunction; allowZipFileFromHeader",summary-hash=49febef3]
+== Create and Update a Function
+
+This route takes a zip file with a function for Node.js, and creates the function `greet`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:functions?fileName=greet.zip")
+    .setHeader("CamelAwsLambdaRuntime", constant("nodejs22.x"))
+    .setHeader("CamelAwsLambdaHandler", constant("greet.handler"))
+    .setHeader("CamelAwsLambdaRole", constant("arn:aws:iam::123456789012:role/greet"))
+    .to("aws2-lambda:greet?operation=createFunction");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:functions?fileName=greet.zip"/>
+  <setHeader name="CamelAwsLambdaRuntime">
+    <constant>nodejs22.x</constant>
+  </setHeader>
+  <setHeader name="CamelAwsLambdaHandler">
+    <constant>greet.handler</constant>
+  </setHeader>
+  <setHeader name="CamelAwsLambdaRole">
+    <constant>arn:aws:iam::123456789012:role/greet</constant>
+  </setHeader>
+  <to uri="aws2-lambda:greet?operation=createFunction"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:functions
+      parameters:
+        fileName: greet.zip
+      steps:
+        - setHeader:
+            name: CamelAwsLambdaRuntime
+            expression:
+              constant:
+                expression: nodejs22.x
+        - setHeader:
+            name: CamelAwsLambdaHandler
+            expression:
+              constant:
+                expression: greet.handler
+        - setHeader:
+            name: CamelAwsLambdaRole
+            expression:
+              constant:
+                expression: "arn:aws:iam::123456789012:role/greet"
+        - to:
+            uri: aws2-lambda:greet
             parameters:
               operation: createFunction
-        - to:
-            uri: mock:result
 ----
 ====
 
-and by sending
+The handler is the name of the file in the zip, and the name of the function in it. The role is the one that the function runs with. It needs at least the policy `AWSLambdaBasicExecutionRole`.
 
-._Java-only: Java test API (ProducerTemplate with file upload)_
+To take the zip file from a bucket, set the headers `CamelAwsLambdaS3Bucket` and `CamelAwsLambdaS3Key`, and Camel does not look at the body.
 
-[source,java]
-----
-template.send("direct:createFunction", ExchangePattern.InOut, exchange -> {
-    exchange.getIn().setHeader("CamelAwsLambdaRuntime", "nodejs22.x");
-    exchange.getIn().setHeader("CamelAwsLambdaHandler", "GetHelloWithName.handler");
-    exchange.getIn().setHeader("CamelAwsLambdaDescription", "Hello with node.js on Lambda");
-    exchange.getIn().setHeader("CamelAwsLambdaRole",
-            "arn:aws:iam::643534317684:role/lambda-execution-role");
+`operation=updateFunction` takes the new code in the same way.
 
-    ClassLoader classLoader = getClass().getClassLoader();
-    File file = new File(
-            classLoader
-                    .getResource("org/apache/camel/component/aws2/lambda/function/node/GetHelloWithName.zip")
-                    .getFile());
-    exchange.getIn().setBody(new FileInputStream(file));
-});
-----
+The header `CamelAwsLambdaZipFile` can have the name of a local zip file. It works only with `allowZipFileFromHeader=true`, so that a sender cannot make your application upload its files.
 
-The code of the function is the zip file of the `CamelAwsLambdaZipFile` header, or the S3 location of the
-`CamelAwsLambdaS3Bucket` and `CamelAwsLambdaS3Key` headers (and optionally `CamelAwsLambdaS3ObjectVersion`).
-When neither is set, the message body is the zip, as bytes, a stream or a file. A body that does not convert to bytes
-fails the exchange, and text is sent as its bytes, which AWS rejects as not a zip.
-The `updateFunction` operation takes the code in the same way. The zip file header and the S3 headers cannot be used together,
-and the S3 location needs both the bucket and the key.
-The `CamelAwsLambdaZipFile` header is used only when the endpoint sets `allowZipFileFromHeader=true`; otherwise a message
-with this header fails. To deploy a local zip file without this option, set the file as the message body, as in the example above.
+[summary="Table of the operations and headers: functions, settings, versions and aliases, function URLs, concurrency, permissions, event sources, tags",summary-hash=8415a829]
+== [[_list_of_available_operations]]All Operations
 
-- InvokeFunction: this operation invokes the function with the message body as the payload
+Set the operation with the option `operation`, or for one message with the header `CamelAwsLambdaOperation`. The names of all headers start with `CamelAwsLambda`, which is left out here. The answer of AWS is the new body, as an object of the AWS library.
 
-The body is sent as the payload: a `byte[]` or a stream as it is, any other body as text in UTF-8. Without a body the function is invoked without a payload.
-The body of the reply is the payload the function returned, as a String.
+[cols="2,4",options="header"]
+|===
+| Operation | Headers that it reads
 
-An error of the function does not fail the exchange: the body is the JSON of the error that the function returned, and the
-`CamelAwsLambdaFunctionError` header is set (for example to `Unhandled`). Check this header, for example with a
-filter or a choice, to handle the error.
+2+| *Functions*
 
-By default, `invokeFunction` waits until the function has finished (invocation type `RequestResponse`). Set
-`invocationType=Event` to invoke the function asynchronously: Lambda queues the event and answers at once, with the
-`CamelAwsLambdaStatusCode` header set to `202` and an empty body; the result of the function is not returned. Set
-`invocationType=DryRun` to only check that the function can be invoked (status code `204`). With `logType=Tail`, the
-`CamelAwsLambdaLogResult` header holds the last 4 KB of the execution log of a `RequestResponse` invocation,
-base64-encoded. The `CamelAwsLambdaInvocationType` and `CamelAwsLambdaLogType` headers override the options per
-message. With `pojoRequest=true`, the `InvokeRequest` in the body is sent as it is.
+| `invokeFunction`
+| `InvocationType`, `LogType`
 
-[source,java]
-----
-from("direct:start")
-    .to("aws2-lambda://GetHelloWithName?operation=invokeFunction&invocationType=Event");
-----
+| `createFunction`
+| `Runtime`, `Handler` and `Role`, and if you like `Description`, `MemorySize`, `Timeout`, `EnvironmentVariables` and others
 
-[summary="create, get, update, delete and list function URL configs; CamelAwsLambdaFunctionUrlAuthType NONE or AWS_IAM; Java, XML, YAML",summary-hash=b029b904]
-=== Function URL Operations
+| `updateFunction`
+| The new code, as above
 
-Function URLs provide a dedicated HTTP(S) endpoint for your Lambda function, enabling direct invocation via HTTP without needing API Gateway.
+| `getFunction`, `deleteFunction`
+|
 
-- createFunctionUrlConfig: this operation will create a function URL for your Lambda function
+| `listFunctions`
+| `MaxItems`, `Marker`
+
+2+| [[_function_configuration_operations]]*Settings*
+
+| `getFunctionConfiguration`
+|
+
+| `updateFunctionConfiguration`
+| `FunctionMemorySize` (in MB), `FunctionTimeout` (in seconds), `FunctionRuntime`, `FunctionHandler`, `Description`, `Role`, `EnvironmentVariables`
+
+2+| *Versions and aliases*
+
+| `publishVersion`
+| `VersionDescription`, `VersionRevisionId`
+
+| `listVersions`
+| `MaxItems`, `Marker`
+
+| `createAlias`
+| `AliasFunctionName`, `FunctionVersion`, `AliasFunctionDescription`
+
+| `getAlias`, `deleteAlias`
+| `AliasFunctionName`
+
+| `listAliases`
+| `FunctionVersion`, `MaxItems`, `Marker`
+
+2+| [[_function_url_operations]]*A web address for a function*
+
+| `createFunctionUrlConfig`, `updateFunctionUrlConfig`
+| `FunctionUrlAuthType`, which is `NONE` for everybody, or `AWS_IAM` for users of AWS with the right to call it. For browsers, also `FunctionUrlCorsAllowOrigins`, `FunctionUrlCorsAllowMethods` and the other `FunctionUrlCors...` headers, with lists. Afterwards, `FunctionUrl` has the address
+
+| `getFunctionUrlConfig`, `deleteFunctionUrlConfig`
+|
+
+| `listFunctionUrlConfigs`
+| `MaxItems`, `Marker`
+
+2+| [[_concurrency_operations]]*How often it may run at the same time*
+
+| `putFunctionConcurrency`
+| `ReservedConcurrentExecutions`
+
+| `getFunctionConcurrency`, `deleteFunctionConcurrency`
+|
+
+2+| [[_permission_operations]]*Who may call it*
+
+| `addPermission`
+| `StatementId` (a name that you choose), `Action` such as `lambda:InvokeFunction`, `Principal` such as `s3.amazonaws.com`, `SourceArn`, `SourceAccount`
+
+| `removePermission`
+| `StatementId`
+
+| `getPolicy`
+|
+
+2+| *Event sources, such as an SQS queue that starts the function*
+
+| `createEventSourceMapping`
+| `EventSourceArn`, `EventSourceBatchSize`
+
+| `deleteEventSourceMapping`
+| `EventSourceUuid`
+
+| `listEventSourceMapping`
+| `MaxItems`, `Marker`
+
+2+| *Tags*
+
+| `listTags`
+| `ResourceArn`
+
+| `tagResource`
+| `ResourceArn`, `ResourceTags`
+
+| `untagResource`
+| `ResourceArn`, `ResourceTagKeys`
+|===
+
+A list comes in pages. When the header `CamelAwsLambdaIsTruncated` is `true`, call it again, with the header `CamelAwsLambdaMarker` that the last call has set.
+
+This route lets a bucket call the function:
 
 [tabs]
 ====
@@ -217,494 +381,12 @@ Java::
 +
 [source,java]
 ----
-from("direct:createFunctionUrl")
-    .setHeader("CamelAwsLambdaFunctionUrlAuthType", constant("NONE"))
-    .to("aws2-lambda://myFunction?operation=createFunctionUrlConfig")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:createFunctionUrl"/>
-    <setHeader name="CamelAwsLambdaFunctionUrlAuthType">
-        <constant>NONE</constant>
-    </setHeader>
-    <to uri="aws2-lambda://myFunction?operation=createFunctionUrlConfig"/>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:createFunctionUrl
-      steps:
-        - setHeader:
-            name: CamelAwsLambdaFunctionUrlAuthType
-            expression:
-              constant:
-                expression: NONE
-        - to:
-            uri: aws2-lambda://myFunction
-            parameters:
-              operation: createFunctionUrlConfig
-        - to:
-            uri: mock:result
-----
-====
-
-The `FUNCTION_URL_AUTH_TYPE` can be either `NONE` (public access) or `AWS_IAM` (authenticated access).
-
-- getFunctionUrlConfig: this operation will retrieve the function URL configuration
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:getFunctionUrl")
-    .to("aws2-lambda://myFunction?operation=getFunctionUrlConfig")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:getFunctionUrl"/>
-    <to uri="aws2-lambda://myFunction?operation=getFunctionUrlConfig"/>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:getFunctionUrl
-      steps:
-        - to:
-            uri: aws2-lambda://myFunction
-            parameters:
-              operation: getFunctionUrlConfig
-        - to:
-            uri: mock:result
-----
-====
-
-- updateFunctionUrlConfig: this operation will update the function URL configuration
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:updateFunctionUrl")
-    .setHeader("CamelAwsLambdaFunctionUrlAuthType", constant("AWS_IAM"))
-    .to("aws2-lambda://myFunction?operation=updateFunctionUrlConfig")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:updateFunctionUrl"/>
-    <setHeader name="CamelAwsLambdaFunctionUrlAuthType">
-        <constant>AWS_IAM</constant>
-    </setHeader>
-    <to uri="aws2-lambda://myFunction?operation=updateFunctionUrlConfig"/>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:updateFunctionUrl
-      steps:
-        - setHeader:
-            name: CamelAwsLambdaFunctionUrlAuthType
-            expression:
-              constant:
-                expression: AWS_IAM
-        - to:
-            uri: aws2-lambda://myFunction
-            parameters:
-              operation: updateFunctionUrlConfig
-        - to:
-            uri: mock:result
-----
-====
-
-- deleteFunctionUrlConfig: this operation will delete the function URL
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:deleteFunctionUrl")
-    .to("aws2-lambda://myFunction?operation=deleteFunctionUrlConfig")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:deleteFunctionUrl"/>
-    <to uri="aws2-lambda://myFunction?operation=deleteFunctionUrlConfig"/>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:deleteFunctionUrl
-      steps:
-        - to:
-            uri: aws2-lambda://myFunction
-            parameters:
-              operation: deleteFunctionUrlConfig
-        - to:
-            uri: mock:result
-----
-====
-
-- listFunctionUrlConfigs: this operation will list all function URLs for a function
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:listFunctionUrls")
-    .to("aws2-lambda://myFunction?operation=listFunctionUrlConfigs")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:listFunctionUrls"/>
-    <to uri="aws2-lambda://myFunction?operation=listFunctionUrlConfigs"/>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:listFunctionUrls
-      steps:
-        - to:
-            uri: aws2-lambda://myFunction
-            parameters:
-              operation: listFunctionUrlConfigs
-        - to:
-            uri: mock:result
-----
-====
-
-[summary="getFunctionConfiguration and updateFunctionConfiguration with memory size, timeout and description headers, in Java, XML and YAML",summary-hash=7b0f92b0]
-=== Function Configuration Operations
-
-Function Configuration operations allow you to view and modify your Lambda function's runtime settings.
-
-- getFunctionConfiguration: this operation will retrieve the configuration details of a function
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:getFunctionConfiguration")
-    .to("aws2-lambda://myFunction?operation=getFunctionConfiguration")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:getFunctionConfiguration"/>
-    <to uri="aws2-lambda://myFunction?operation=getFunctionConfiguration"/>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:getFunctionConfiguration
-      steps:
-        - to:
-            uri: aws2-lambda://myFunction
-            parameters:
-              operation: getFunctionConfiguration
-        - to:
-            uri: mock:result
-----
-====
-
-- updateFunctionConfiguration: this operation will update the configuration of a function
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:updateFunctionConfiguration")
-    .setHeader("CamelAwsLambdaFunctionMemorySize", constant(512))
-    .setHeader("CamelAwsLambdaFunctionTimeout", constant(60))
-    .setHeader("CamelAwsLambdaDescription", constant("Updated function description"))
-    .to("aws2-lambda://myFunction?operation=updateFunctionConfiguration")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:updateFunctionConfiguration"/>
-    <setHeader name="CamelAwsLambdaFunctionMemorySize">
-        <constant resultType="java.lang.Integer">512</constant>
-    </setHeader>
-    <setHeader name="CamelAwsLambdaFunctionTimeout">
-        <constant resultType="java.lang.Integer">60</constant>
-    </setHeader>
-    <setHeader name="CamelAwsLambdaDescription">
-        <constant>Updated function description</constant>
-    </setHeader>
-    <to uri="aws2-lambda://myFunction?operation=updateFunctionConfiguration"/>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:updateFunctionConfiguration
-      steps:
-        - setHeader:
-            name: CamelAwsLambdaFunctionMemorySize
-            expression:
-              constant:
-                expression: "512"
-        - setHeader:
-            name: CamelAwsLambdaFunctionTimeout
-            expression:
-              constant:
-                expression: "60"
-        - setHeader:
-            name: CamelAwsLambdaDescription
-            expression:
-              constant:
-                expression: Updated function description
-        - to:
-            uri: aws2-lambda://myFunction
-            parameters:
-              operation: updateFunctionConfiguration
-        - to:
-            uri: mock:result
-----
-====
-
-[summary="putFunctionConcurrency with CamelAwsLambdaReservedConcurrentExecutions, deleteFunctionConcurrency, getFunctionConcurrency; Java, XML, YAML",summary-hash=a5e5d35d]
-=== Concurrency Operations
-
-Concurrency operations allow you to manage reserved concurrency for your Lambda functions.
-
-- putFunctionConcurrency: this operation will set the reserved concurrency for a function
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:putFunctionConcurrency")
-    .setHeader("CamelAwsLambdaReservedConcurrentExecutions", constant(100))
-    .to("aws2-lambda://myFunction?operation=putFunctionConcurrency")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:putFunctionConcurrency"/>
-    <setHeader name="CamelAwsLambdaReservedConcurrentExecutions">
-        <constant>100</constant>
-    </setHeader>
-    <to uri="aws2-lambda://myFunction?operation=putFunctionConcurrency"/>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:putFunctionConcurrency
-      steps:
-        - setHeader:
-            name: CamelAwsLambdaReservedConcurrentExecutions
-            expression:
-              constant:
-                expression: "100"
-        - to:
-            uri: aws2-lambda://myFunction
-            parameters:
-              operation: putFunctionConcurrency
-        - to:
-            uri: mock:result
-----
-====
-
-- deleteFunctionConcurrency: this operation will remove reserved concurrency from a function
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:deleteFunctionConcurrency")
-    .to("aws2-lambda://myFunction?operation=deleteFunctionConcurrency")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:deleteFunctionConcurrency"/>
-    <to uri="aws2-lambda://myFunction?operation=deleteFunctionConcurrency"/>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:deleteFunctionConcurrency
-      steps:
-        - to:
-            uri: aws2-lambda://myFunction
-            parameters:
-              operation: deleteFunctionConcurrency
-        - to:
-            uri: mock:result
-----
-====
-
-- getFunctionConcurrency: this operation will retrieve the reserved concurrency for a function
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:getFunctionConcurrency")
-    .to("aws2-lambda://myFunction?operation=getFunctionConcurrency")
-    .to("mock:result");
-----
-
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:getFunctionConcurrency"/>
-    <to uri="aws2-lambda://myFunction?operation=getFunctionConcurrency"/>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:getFunctionConcurrency
-      steps:
-        - to:
-            uri: aws2-lambda://myFunction
-            parameters:
-              operation: getFunctionConcurrency
-        - to:
-            uri: mock:result
-----
-====
-
-[summary="addPermission (statement id, action, principal, source ARN headers), removePermission, getPolicy; CORS headers for function URLs in Java",summary-hash=a9914d8f]
-=== Permission Operations
-
-Permission operations allow you to manage the resource-based policy for your Lambda functions.
-
-- addPermission: this operation will add a permission to the function's resource-based policy
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("direct:addPermission")
-    .setHeader("CamelAwsLambdaStatementId", constant("s3-invoke"))
+from("direct:allowBucket")
+    .setHeader("CamelAwsLambdaStatementId", constant("from-my-bucket"))
     .setHeader("CamelAwsLambdaAction", constant("lambda:InvokeFunction"))
     .setHeader("CamelAwsLambdaPrincipal", constant("s3.amazonaws.com"))
     .setHeader("CamelAwsLambdaSourceArn", constant("arn:aws:s3:::my-bucket"))
-    .to("aws2-lambda://myFunction?operation=addPermission")
-    .to("mock:result");
+    .to("aws2-lambda:greet?operation=addPermission");
 ----
 
 XML::
@@ -712,21 +394,20 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="direct:addPermission"/>
-    <setHeader name="CamelAwsLambdaStatementId">
-        <constant>s3-invoke</constant>
-    </setHeader>
-    <setHeader name="CamelAwsLambdaAction">
-        <constant>lambda:InvokeFunction</constant>
-    </setHeader>
-    <setHeader name="CamelAwsLambdaPrincipal">
-        <constant>s3.amazonaws.com</constant>
-    </setHeader>
-    <setHeader name="CamelAwsLambdaSourceArn">
-        <constant>arn:aws:s3:::my-bucket</constant>
-    </setHeader>
-    <to uri="aws2-lambda://myFunction?operation=addPermission"/>
-    <to uri="mock:result"/>
+  <from uri="direct:allowBucket"/>
+  <setHeader name="CamelAwsLambdaStatementId">
+    <constant>from-my-bucket</constant>
+  </setHeader>
+  <setHeader name="CamelAwsLambdaAction">
+    <constant>lambda:InvokeFunction</constant>
+  </setHeader>
+  <setHeader name="CamelAwsLambdaPrincipal">
+    <constant>s3.amazonaws.com</constant>
+  </setHeader>
+  <setHeader name="CamelAwsLambdaSourceArn">
+    <constant>arn:aws:s3:::my-bucket</constant>
+  </setHeader>
+  <to uri="aws2-lambda:greet?operation=addPermission"/>
 </route>
 ----
 
@@ -736,13 +417,13 @@ YAML::
 ----
 - route:
     from:
-      uri: direct:addPermission
+      uri: direct:allowBucket
       steps:
         - setHeader:
             name: CamelAwsLambdaStatementId
             expression:
               constant:
-                expression: s3-invoke
+                expression: from-my-bucket
         - setHeader:
             name: CamelAwsLambdaAction
             expression:
@@ -759,143 +440,49 @@ YAML::
               constant:
                 expression: "arn:aws:s3:::my-bucket"
         - to:
-            uri: aws2-lambda://myFunction
+            uri: aws2-lambda:greet
             parameters:
               operation: addPermission
-        - to:
-            uri: mock:result
 ----
 ====
 
-- removePermission: this operation will remove a permission from the function's resource-based policy
+[summary="pojoRequest=true sends a request object of the AWS SDK from the body as it is, for settings without a header; Java only",summary-hash=41fb054c]
+== [[_using_a_pojo_as_body]]Your Own Request
 
-[tabs]
-====
-Java::
-+
+For a setting that has no header, make the request with the AWS library, and set `pojoRequest=true`. Camel sends it as it is:
+
+._Java-only: the request is an object of the AWS library_
 [source,java]
 ----
-from("direct:removePermission")
-    .setHeader("CamelAwsLambdaStatementId", constant("s3-invoke"))
-    .to("aws2-lambda://myFunction?operation=removePermission")
-    .to("mock:result");
+from("direct:versions")
+    .setBody(constant(ListVersionsByFunctionRequest.builder()
+        .functionName("greet").maxItems(5).build()))
+    .to("aws2-lambda:greet?operation=listVersions&pojoRequest=true")
+    .log("${body.versions.size} versions");
 ----
 
-XML::
-+
-[source,xml]
+[summary="camel infra run aws lambda; override-endpoint and uri-endpoint-override=http://localhost:4566 on the component",summary-hash=c3d68f63]
+== Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like AWS. It needs Docker:
+
+[source,bash]
 ----
-<route>
-    <from uri="direct:removePermission"/>
-    <setHeader name="CamelAwsLambdaStatementId">
-        <constant>s3-invoke</constant>
-    </setHeader>
-    <to uri="aws2-lambda://myFunction?operation=removePermission"/>
-    <to uri="mock:result"/>
-</route>
+camel infra run aws lambda --background
 ----
 
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:removePermission
-      steps:
-        - setHeader:
-            name: CamelAwsLambdaStatementId
-            expression:
-              constant:
-                expression: s3-invoke
-        - to:
-            uri: aws2-lambda://myFunction
-            parameters:
-              operation: removePermission
-        - to:
-            uri: mock:result
-----
-====
+Tell Camel to use it:
 
-- getPolicy: this operation will retrieve the resource-based policy for a function
-
-[tabs]
-====
-Java::
-+
-[source,java]
+[source,properties]
 ----
-from("direct:getPolicy")
-    .to("aws2-lambda://myFunction?operation=getPolicy")
-    .to("mock:result");
+camel.component.aws2-lambda.access-key = accesskey
+camel.component.aws2-lambda.secret-key = secretkey
+camel.component.aws2-lambda.region = us-east-1
+camel.component.aws2-lambda.override-endpoint = true
+camel.component.aws2-lambda.uri-endpoint-override = http://localhost:4566
 ----
 
-XML::
-+
-[source,xml]
-----
-<route>
-    <from uri="direct:getPolicy"/>
-    <to uri="aws2-lambda://myFunction?operation=getPolicy"/>
-    <to uri="mock:result"/>
-</route>
-----
-
-YAML::
-+
-[source,yaml]
-----
-- route:
-    from:
-      uri: direct:getPolicy
-      steps:
-        - to:
-            uri: aws2-lambda://myFunction
-            parameters:
-              operation: getPolicy
-        - to:
-            uri: mock:result
-----
-====
-
-You can also configure CORS settings for function URLs:
-
-._Java-only: requires List values for CORS headers_
-
-[source,java]
-----
-from("direct:createFunctionUrlWithCors")
-    .process(exchange -> {
-        exchange.getIn().setHeader("CamelAwsLambdaFunctionUrlAuthType", "NONE");
-        exchange.getIn().setHeader("CamelAwsLambdaFunctionUrlCorsAllowOrigins",
-            List.of("https://example.com"));
-        exchange.getIn().setHeader("CamelAwsLambdaFunctionUrlCorsAllowMethods",
-            List.of("GET", "POST"));
-        exchange.getIn().setHeader("CamelAwsLambdaFunctionUrlCorsAllowHeaders",
-            List.of("Content-Type", "Authorization"));
-        exchange.getIn().setHeader("CamelAwsLambdaFunctionUrlCorsMaxAge", 3600);
-    })
-    .to("aws2-lambda://myFunction?operation=createFunctionUrlConfig")
-    .to("mock:result");
-----
-
-[summary="pojoRequest=true sends an AWS SDK request such as GetFunctionRequest from the body, instead of headers and options",summary-hash=94f34b3e]
-== Using a POJO as body
-
-Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.
-In AWS Lambda there are multiple operations you can submit, as an example for Get Function request, you can do something like:
-
-._Java-only: requires AWS SDK builder_
-
-[source,java]
-----
-from("direct:getFunction")
-     .setBody(GetFunctionRequest.builder().functionName("test").build())
-     .to("aws2-lambda://GetHelloWithName?awsLambdaClient=#awsLambdaClient&operation=getFunction&pojoRequest=true")
-----
-
-In this way, you'll pass the request directly without the need of passing headers and options specifically related to this operation.
-
+This server can create, change and list functions, but *it does not run them*: a call gives an error of the function, as described in <<When the Function Fails>>. For your own client, see xref:ROOT:aws-summary.adoc#_your_own_client[Your Own Client].
 
 // component options: START
 include::partial$component-configure-options.adoc[]
