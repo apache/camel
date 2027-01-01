@@ -56,6 +56,16 @@
                 <groupId>org.apache.camel</groupId>
                 <artifactId>camel-tooling-maven</artifactId>
               </exclusion>
+              <!-- This old XML parser replaces the one of the JDK for everything in the launcher, also for camel run, and does
+                   not know the JAXP properties that libraries such as Hazelcast set. Citrus works with that of the JDK. -->
+              <exclusion>
+                <groupId>xerces</groupId>
+                <artifactId>xercesImpl</artifactId>
+              </exclusion>
+              <exclusion>
+                <groupId>xml-apis</groupId>
+                <artifactId>xml-apis</artifactId>
+              </exclusion>
             </exclusions>
         </dependency>
         <dependency>
