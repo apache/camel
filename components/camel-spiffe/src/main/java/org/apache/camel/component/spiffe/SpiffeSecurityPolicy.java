@@ -173,8 +173,9 @@ public class SpiffeSecurityPolicy implements AuthorizationPolicy {
 
     /**
      * Name of the message header that carries the verified {@link javax.net.ssl.SSLSession} from which the peer
-     * certificate is read. Defaults to {@code CamelNettySSLSession}, the header camel-netty-http populates; override it
-     * for another TLS consumer that exposes the session under a different name.
+     * certificate is read, when the consumer does not provide the peer certificate itself, as the HTTP consumers do.
+     * Defaults to {@code CamelNettySSLSession}, the header camel-netty (TCP) populates; override it for another TLS
+     * consumer that exposes the session under a different name.
      */
     public void setSslSessionHeader(String sslSessionHeader) {
         this.sslSessionHeader = sslSessionHeader;
