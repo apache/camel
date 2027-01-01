@@ -57,6 +57,44 @@ class FunctionsProducerFunctionUrlTest extends CamelTestSupport {
         assertEquals(List.of("https://my-other-app2.azurewebsites.net/api/myfunction"), urls);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "shop-tools-a1b2c3d4e5.westeurope-01.azurewebsites.net", "myapp.azurewebsites.net",
+            "MyApp-A1B2.WestEurope-01.AzureWebsites.NET" })
+    void hostNameOfTheFunctionAppIsUsed(String functionApp) {
+        Exchange result = send(functionsEndpoint(), functionApp, null);
+
+        assertNull(result.getException());
+        assertEquals(List.of("https://" + functionApp + "/api/myfunction"), urls);
+    }
+
+    @Test
+    void hostNameOfTheFunctionAppInTheUri() {
+        FunctionsEndpoint endpoint = context.getEndpoint(
+                "azure-functions:shop-a1b2.westeurope-01.azurewebsites.net/products/42", FunctionsEndpoint.class);
+
+        assertEquals("shop-a1b2.westeurope-01.azurewebsites.net", endpoint.getConfiguration().getFunctionApp());
+        assertEquals("products/42", endpoint.getConfiguration().getFunctionName());
+        assertEquals("https://shop-a1b2.westeurope-01.azurewebsites.net", endpoint.getServiceUrl());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "a.azurewebsites.net.example.com", "a.azurewebsites.net/x", "a.azurewebsites.net/", "a@b.azurewebsites.net",
+            "example.com/a.azurewebsites.net", "example.com#a.azurewebsites.net", "example.com?a.azurewebsites.net",
+            "example.com\\a.azurewebsites.net", "a.azurewebsites.net:8443", "a.azurewebsites.net.", "a.azurewebsites.net ",
+            "a.azurewebsites.net\n", "a.azurewebsites.net@example.com", "https://a.azurewebsites.net", ".azurewebsites.net",
+            "azurewebsites.net", "aazurewebsites.net", "a.azurewebsitesXnet", "a.azurewebsites.com", "a..azurewebsites.net",
+            "a.b.c.azurewebsites.net", "-a.azurewebsites.net", "a-.azurewebsites.net", "a.-b.azurewebsites.net",
+            "a%2eexample.azurewebsites.net", "a_b.azurewebsites.net", "\u212aa.azurewebsites.net" })
+    void hostNameThatIsNotOfAFunctionAppIsRejected(String functionApp) {
+        FunctionsEndpoint endpoint = functionsEndpoint();
+        assertRejected(send(endpoint, functionApp, null));
+
+        endpoint.getConfiguration().setFunctionApp(functionApp);
+        assertNull(endpoint.getServiceUrl());
+    }
+
     @Test
     void routeWithSeveralSegmentsIsAccepted() {
         Exchange result = send(functionsEndpoint(), null, "products/42");
