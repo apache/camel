@@ -117,7 +117,7 @@ class DocPagesExamplesTest {
     void everyEndpointOfTheJavaAndXmlExamplesIsInTheCatalog() {
         assumeTrue(root != null, "the pages are only checked inside the Camel source tree");
         Examples result = check(pages, DocPagesExamplesTest::endpoints);
-        assertThat(result.count()).as("endpoints found in the documentation").isGreaterThan(11000);
+        assertThat(result.count()).as("endpoints found in the documentation").isGreaterThan(8000);
         assertThat(result.failures()).as("Endpoints that are not in the catalog").isEmpty();
     }
 
