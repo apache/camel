@@ -44,6 +44,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class FilePollEnrichReadLockReleaseTest extends ContextTestSupport {
 
+    // whether the marker file existed when the file was polled, or null when no file was polled
+    private volatile Boolean markerFileExisted;
+
     @Override
     public boolean isUseRouteBuilder() {
         return false;
@@ -131,10 +134,12 @@ public class FilePollEnrichReadLockReleaseTest extends ContextTestSupport {
         addRoute("readLock=fileLock&delete=true", false);
         Exchange exchange = context.getEndpoint("direct:enrich").createExchange();
         for (int i = 0; i < 2; i++) {
+            markerFileExisted = null;
             template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "hello.txt");
             template.send("direct:enrich", exchange);
 
             assertNull(exchange.getException());
+            assertPolledAndLocked(true);
             // the lock is released before the file is deleted, so the file is still there when the release fails
             assertFileNotExists(testFile("hello.txt"));
             assertFileNotExists(testFile("hello.txt.camelLock"));
@@ -150,6 +155,7 @@ public class FilePollEnrichReadLockReleaseTest extends ContextTestSupport {
             e.getMessage().setHeader(Exchange.FILE_NAME, "other.txt");
         });
 
+        assertPolledAndLocked(!options.contains("readLock=idempotent"));
         assertEquals("original", out.getMessage().getBody());
         if (fail) {
             assertEquals("Forced", out.getException().getMessage());
@@ -160,14 +166,13 @@ public class FilePollEnrichReadLockReleaseTest extends ContextTestSupport {
 
     private void addRoute(String options, boolean fail) throws Exception {
         String uri = fileUri("?initialDelay=0&delay=10&" + options);
-        boolean marker = !options.contains("readLock=idempotent");
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
                 from("direct:enrich").pollEnrich(uri, 20000, (oldExchange, newExchange) -> {
-                    // the file must have been polled and locked, otherwise there is no lock to release
-                    assertNotNull(newExchange);
-                    assertEquals(marker, Files.exists(testFile("hello.txt.camelLock")));
+                    if (newExchange != null) {
+                        markerFileExisted = Files.exists(testFile("hello.txt.camelLock"));
+                    }
                     return oldExchange;
                 }).process(e -> {
                     if (fail) {
@@ -177,6 +182,12 @@ public class FilePollEnrichReadLockReleaseTest extends ContextTestSupport {
             }
         });
         context.start();
+    }
+
+    private void assertPolledAndLocked(boolean markerFile) {
+        // the file must have been polled and locked, otherwise there is no lock to release
+        assertNotNull(markerFileExisted, "the file must be polled");
+        assertEquals(markerFile, markerFileExisted, "the marker file must exist only when the read lock uses one");
     }
 
     private static void assertNotLocked(Path file) throws Exception {

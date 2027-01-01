@@ -653,6 +653,10 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
                 onCompletion.setLastOfDoneFile(lastOfDoneFile);
             }
             onCompletion.setReadLockProperties(readLockProperties(exchange, absoluteFileName));
+            if (endpoint.getIdempotentKey() != null) {
+                onCompletion.setIdempotentKey(
+                        exchange.getProperty(Exchange.FILE_IDEMPOTENT_KEY, absoluteFileName, String.class));
+            }
             exchange.getExchangeExtension().addOnCompletion(onCompletion);
 
             LOG.debug("About to process file: {} using exchange: {}", target, exchange);

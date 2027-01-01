@@ -52,6 +52,7 @@ public class GenericFileOnCompletion<T> implements Synchronization {
     private GenericFileKeptDoneFiles.Batch keptDoneFiles;
     private boolean lastOfDoneFile;
     private Map<String, Object> readLockProperties = Map.of();
+    private String idempotentKey;
 
     public GenericFileOnCompletion(GenericFileEndpoint<T> endpoint, GenericFileOperations<T> operations,
                                    GenericFileProcessStrategy processStrategy, GenericFile<T> file,
@@ -61,6 +62,7 @@ public class GenericFileOnCompletion<T> implements Synchronization {
         this.processStrategy = processStrategy;
         this.file = file;
         this.absoluteFileName = absoluteFileName;
+        this.idempotentKey = absoluteFileName;
         this.exceptionHandler = endpoint.getOnCompletionExceptionHandler();
         if (this.exceptionHandler == null) {
             this.exceptionHandler = new LoggingExceptionHandler(endpoint.getCamelContext(), getClass());
@@ -98,6 +100,15 @@ public class GenericFileOnCompletion<T> implements Synchronization {
      */
     void setReadLockProperties(Map<String, Object> readLockProperties) {
         this.readLockProperties = readLockProperties;
+    }
+
+    /**
+     * The idempotent key of the file, evaluated when it was polled. It is kept here and not read from the exchange, as
+     * the completion can be handed over to another exchange (such as by pollEnrich), which does not have the key, or
+     * has the key of another file. The default is the absolute path of the file.
+     */
+    void setIdempotentKey(String idempotentKey) {
+        this.idempotentKey = idempotentKey;
     }
 
     public ExceptionHandler getExceptionHandler() {
@@ -204,13 +215,7 @@ public class GenericFileOnCompletion<T> implements Synchronization {
             endpoint.getInProgressRepository().remove(absoluteFileName);
             if (Boolean.TRUE.equals(endpoint.isIdempotent()) && endpoint.isIdempotentEager()
                     && endpoint.getIdempotentRepository() != null) {
-                String key = absoluteFileName;
-                if (endpoint.getIdempotentKey() != null) {
-                    key = exchange.getProperty(Exchange.FILE_IDEMPOTENT_KEY, absoluteFileName, String.class);
-                }
-                if (key != null) {
-                    endpoint.getIdempotentRepository().remove(key);
-                }
+                endpoint.getIdempotentRepository().remove(idempotentKey);
             }
         }
     }
@@ -225,19 +230,12 @@ public class GenericFileOnCompletion<T> implements Synchronization {
     protected void processStrategyCommit(
             GenericFileProcessStrategy<T> processStrategy, Exchange exchange, GenericFile<T> file) {
         if (Boolean.TRUE.equals(endpoint.isIdempotent())) {
-            // use the poll-time snapshot so header mutations during routing don't cause key mismatch
-            String key = absoluteFileName;
-            if (endpoint.getIdempotentKey() != null) {
-                key = exchange.getProperty(Exchange.FILE_IDEMPOTENT_KEY, absoluteFileName, String.class);
-            }
             // only add to idempotent repository if we could process the file
-            if (key != null) {
-                // eager = confirm, non-eager = add
-                if (endpoint.isIdempotentEager()) {
-                    endpoint.getIdempotentRepository().confirm(key);
-                } else {
-                    endpoint.getIdempotentRepository().add(key);
-                }
+            // eager = confirm, non-eager = add
+            if (endpoint.isIdempotentEager()) {
+                endpoint.getIdempotentRepository().confirm(idempotentKey);
+            } else {
+                endpoint.getIdempotentRepository().add(idempotentKey);
             }
         }
 
@@ -277,14 +275,7 @@ public class GenericFileOnCompletion<T> implements Synchronization {
         }
 
         if (Boolean.TRUE.equals(endpoint.isIdempotent())) {
-            // use the poll-time snapshot so header mutations during routing don't cause key mismatch
-            String key = absoluteFileName;
-            if (endpoint.getIdempotentKey() != null) {
-                key = exchange.getProperty(Exchange.FILE_IDEMPOTENT_KEY, absoluteFileName, String.class);
-            }
-            if (key != null) {
-                endpoint.getIdempotentRepository().remove(key);
-            }
+            endpoint.getIdempotentRepository().remove(idempotentKey);
         }
 
         // only delete done file if moveFailed option is enabled, as otherwise
