@@ -288,6 +288,8 @@
 ** xref:jte-component.adoc[JTE]
 ** xref:kafka-component.adoc[Kafka]
 *** xref:others:kafka-commits.adoc[Commits and Idempotency]
+*** xref:others:kafka-errors.adoc[Errors]
+*** xref:others:kafka-more.adoc[More Settings]
 *** xref:others:kafka-schema-registry.adoc[Schema Registry]
 *** xref:others:kafka-security.adoc[Security]
 *** xref:others:kafka-transactions.adoc[Transactions]
