@@ -86,7 +86,7 @@ financial messages),
 
 This section will describe them.
 
-[summary="@CsvRecord options table; separator cases (comma, semicolon, escaped pipe, quotes), skipFirstLine, generateHeaderColumns, crlf, isOrdered",summary-hash=62df409e]
+[summary="@CsvRecord options table; separator cases (comma, semicolon, escaped pipe, quotes), skipFirstLine, generateHeaderColumns, crlf, isOrdered",summary-hash=3712f732]
 === 1. CsvRecord
 
 The CsvRecord annotation is used to identify the root class of the
@@ -305,7 +305,7 @@ BindyCsvDataFormat bindy = new BindyCsvDataFormat(Order.class);
 
 from("direct:handleOrders")
     .marshal(bindy)
-    .transform(simple("HEADER ${date:now:yyyyMMdd}\r\n${body}TRAILER\r\n"))
+    .transform(simple("HEADER ${date:now:yyyyMMdd}\r\n${body}TRAILER\\r\\n"))
     .to("file://outbox");
 ----
 
@@ -340,7 +340,7 @@ YAML::
         - transform:
             expression:
               simple:
-                expression: "HEADER ${date:now:yyyyMMdd}\r\n${body}TRAILER\r\n"
+                expression: 'HEADER ${date:now:yyyyMMdd}\r\n${body}TRAILER\r\n'
         - to:
             uri: file://outbox
 ----
