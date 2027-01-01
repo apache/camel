@@ -27,7 +27,7 @@ Java cannot know for sure that another application is still writing a file. So c
 |===
 
 [summary="Consumer doneFileName reads a file only when its done file exists, with the name as prefix or suffix; or one done file for the folder",summary-hash=c626d0d1]
-== [[_done_files]][[_using_done_files]]Done Files
+== [[_using_done_files]]Done Files
 
 Camel reads `order.txt` only when `order.txt.done` is there too. After the route, it deletes the done file:
 
@@ -85,7 +85,7 @@ With `noop=true`, done files are not deleted.
 Camel can also xref:file-writing.adoc#_writing_done_files[write done files] for others.
 
 [summary="Table of readLock: changed, markerFile, fileLock, rename, idempotent; readLockCheckInterval, readLockTimeout; one file after the other",summary-hash=36dda7cb]
-== [[_read_locks]]Read Locks
+== Read Locks
 
 With the option `readLock`, Camel first checks that it can have the file. Then it runs the route.
 

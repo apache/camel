@@ -221,7 +221,7 @@ Use `--remote` to break down TOTAL into remote/total pairs.
 TIP: Use `camel get --watch` for continuous updates. To pick one integration, give its name to `camel get context`,
 such as `camel get context cheese`: `camel get` itself takes no name.
 
-[summary="Table of camel get subcommands: route, processor, endpoint, consumer, properties, variable, bean, health, metric, history, chaos, error and more",summary-hash=39f041ab]
+[summary="Table of camel get subcommands: route, processor, endpoint, consumer, properties, variable, bean, health, metric, history, chaos, error and more",summary-hash=0dd21428]
 === The camel get commands
 
 `camel get` has a subcommand for each part of an integration. All of them take the name or PID of an integration (all
@@ -248,8 +248,8 @@ integrations without it), `--json` and, except `camel get bean` and `camel get s
 | camel get health | The health checks (see <<Health checks>>)
 | camel get metric | The Micrometer metrics (see <<Observability with metrics>>)
 | camel get circuit-breaker | The circuit breakers (see <<Circuit breaker status>>)
-| camel get history | The steps of the last completed message (see <<Message history>>)
-| camel get chaos | The camel-chaos rules and report (see <<Chaos rules>>)
+| camel get history | The steps of the last completed message (see xref:camel-jbang-tracing.adoc#_message_history[Message history])
+| camel get chaos | The camel-chaos rules and report (see xref:camel-jbang-chaos.adoc#_chaos_rules[Chaos rules])
 | camel get sanitizer | The violations the exchange sanitizer found (see <<Exchange sanitizer>>)
 | camel get error, about, timeline, inflight, blocked, event | Errors, what happened, inflight and blocked messages, events (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
 | camel get startup-recorder, route-controller, internal-task, transformer, groovy | Startup, route controller, internal tasks, data type transformers, Groovy (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
@@ -715,7 +715,7 @@ what is shown, and `--json` for a script.
 TIP: The endpoints that `camel run --stub` replaced are browsed with `camel cmd stub`
 (see xref:camel-jbang-tips.adoc[Tips]).
 
-[summary="Table of camel cmd actions: route and group control, processors, reset-stats, browse, send, replay, logger, reload, diagrams, span, chaos, heap-dump, sql",summary-hash=47b0d64f]
+[summary="Table of camel cmd actions: route and group control, processors, reset-stats, browse, send, replay, logger, reload, diagrams, span, chaos, heap-dump, sql",summary-hash=c6028aee]
 == The camel cmd commands
 
 `camel cmd` performs an action in a running integration. The commands take the name or PID of the integration.
@@ -730,14 +730,14 @@ TIP: The endpoints that `camel run --stub` replaced are browsed with `camel cmd 
 | camel cmd browse | Show the messages waiting in endpoints (see <<Browsing pending messages>>)
 | camel cmd stub | Show the endpoints that `camel run --stub` replaced, and their messages
 | camel cmd send, receive | Send messages to endpoints, and receive messages from them (see xref:camel-jbang-devtools.adoc[Development Tools])
-| camel cmd replay | Send recorded messages again, and compare the answers (see <<Replaying recorded messages and comparing the answers>>)
-| camel cmd logger | Show or change the logging levels (see <<Configuring logging levels>>)
+| camel cmd replay | Send recorded messages again, and compare the answers (see xref:camel-jbang-replay.adoc#_replaying_recorded_messages_and_comparing_the_answers[Replaying recorded messages and comparing the answers])
+| camel cmd logger | Show or change the logging levels (see xref:camel-jbang-tracing.adoc#_configuring_logging_levels[Configuring logging levels])
 | camel cmd reload, load | Reload the routes, or load more routes (see xref:camel-jbang-running.adoc[Running])
 | camel cmd route-diagram, route-topology | Draw the routes, and how they connect (see <<Visualizing routes>>)
 | camel cmd route-structure, route-dump | Show the routes as a tree, or dump them as YAML, XML or Java (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
-| camel cmd span | Show the OpenTelemetry spans (see <<OpenTelemetry spans>>)
-| camel cmd chaos-add, chaos-change, chaos-remove, chaos-clear, chaos-load, chaos-suggest | Work with camel-chaos rules (see <<Chaos rules>>)
-| camel cmd chaos-explore, chaos-explore-start, chaos-explore-finish, chaos-experiment | Explore with camel-chaos (see <<Chaos explorations>>)
+| camel cmd span | Show the OpenTelemetry spans (see xref:camel-jbang-tracing.adoc#_opentelemetry_spans[OpenTelemetry spans])
+| camel cmd chaos-add, chaos-change, chaos-remove, chaos-clear, chaos-load, chaos-suggest | Work with camel-chaos rules (see xref:camel-jbang-chaos.adoc#_chaos_rules[Chaos rules])
+| camel cmd chaos-explore, chaos-explore-start, chaos-explore-finish, chaos-experiment | Explore with camel-chaos (see xref:camel-jbang-chaos.adoc#_chaos_explorations[Chaos explorations])
 | camel cmd thread-dump, heap-dump, heap-histogram, memory-leak, gc | Look into the JVM (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
 | camel cmd sql | Run a SQL statement on a DataSource (see xref:camel-jbang-diagnostics.adoc[Diagnostics])
 |===
