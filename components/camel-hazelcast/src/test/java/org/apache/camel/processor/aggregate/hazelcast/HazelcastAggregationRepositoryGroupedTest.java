@@ -67,12 +67,14 @@ public class HazelcastAggregationRepositoryGroupedTest extends HazelcastAggregat
             @Override
             public void configure() {
                 from("direct:body").aggregate(header("id"), new GroupedBodyAggregationStrategy())
-                        .aggregationRepository(new HazelcastAggregationRepository(nameGenerator.getName(), false, getFirstInstance()))
+                        .aggregationRepository(
+                                new HazelcastAggregationRepository(nameGenerator.getName(), false, getFirstInstance()))
                         .completionSize(3)
                         .to("mock:body");
 
                 from("direct:exchange").aggregate(header("id"), new GroupedExchangeAggregationStrategy())
-                        .aggregationRepository(new HazelcastAggregationRepository(nameGenerator.getName(), false, getFirstInstance()))
+                        .aggregationRepository(
+                                new HazelcastAggregationRepository(nameGenerator.getName(), false, getFirstInstance()))
                         .completionSize(3)
                         .to("mock:exchange");
             }
