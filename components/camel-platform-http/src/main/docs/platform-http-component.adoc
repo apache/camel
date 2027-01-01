@@ -18,7 +18,7 @@ include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
-[summary="A GET route with the path parameter id and the query parameter lang, tested with curl; Java, XML and YAML",summary-hash=f91bcf46]
+[summary="A GET route with the path parameter id and the query parameter lang, tested with curl; Java, XML and YAML",summary-hash=1a61776d]
 == Example
 
 [tabs]
@@ -69,7 +69,7 @@ YAML::
 ----
 ====
 
-With `camel run`, the server starts by itself on port 8080:
+With `camel run`, the server starts by itself on port 8080. In Camel Main, turn it on with `camel.server.enabled=true`. Try it:
 
 [source,text]
 ----
