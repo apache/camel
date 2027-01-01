@@ -41,8 +41,9 @@ public class DataLakeConfiguration implements Cloneable {
                            + " address instead. Not used when serviceClient is set.")
     private String accountName;
     @UriPath(description = "The name of the file system. Required for the consumer and for each producer operation"
-                           + " except listFileSystem. The CamelAzureStorageDataLakeFileSystemName header replaces this"
-                           + " option for the producer.")
+                           + " except listFileSystem and the file operations that get the"
+                           + " CamelAzureStorageDataLakeFileClient header. The CamelAzureStorageDataLakeFileSystemName"
+                           + " header replaces this option for the producer.")
     private String fileSystemName;
     @UriParam(description = "To use a com.azure.storage.common.StorageSharedKeyCredential, which holds the account name"
                             + " and an account key of the storage account, when credentialType is SHARED_KEY_CREDENTIAL."
@@ -58,9 +59,10 @@ public class DataLakeConfiguration implements Cloneable {
     private String directoryName;
     @UriParam(description = "The path of the file in the file system, such as dir/file.txt. With it, the consumer reads"
                             + " only this file, at each poll, and without it the consumer reads the files that the path"
-                            + " option lists. The producer requires it for the operations on a file, and for createFile it"
-                            + " is the name of the file to create in directoryName. The CamelAzureStorageDataLakeFileName"
-                            + " header replaces this option for the producer.")
+                            + " option lists. The producer requires it for the operations on a file unless the"
+                            + " CamelAzureStorageDataLakeFileClient header is set, and for createFile it is the name of"
+                            + " the file to create in directoryName. The CamelAzureStorageDataLakeFileName header"
+                            + " replaces this option for the producer.")
     private String fileName;
     @UriParam(label = "security", security = "secret",
               description = "To use a com.azure.identity.ClientSecretCredential, which authenticates with a client secret"
@@ -134,7 +136,9 @@ public class DataLakeConfiguration implements Cloneable {
                             + " into this directory, and the body is that java.io.File instead of a stream, with the"
                             + " properties of the file in headers. downloadToFile requires it, and the"
                             + " CamelAzureStorageDataLakeFileDir header replaces it. The local file is named after the"
-                            + " last segment of the path of the file, and a local file that already exists is replaced.")
+                            + " last segment of the path of the file, and a local file that already exists is replaced."
+                            + " When the consumer lists files with recursive=true, the local file keeps the subdirectories"
+                            + " of the file below the path option instead.")
     private String fileDir;
     @UriParam(label = "consumer", defaultValue = "false",
               description = "Delete a file from the file system once its exchange has completed. When the exchange fails,"
@@ -388,7 +392,8 @@ public class DataLakeConfiguration implements Cloneable {
      * The local directory to download files into. When it is set, the consumer downloads each file into this directory,
      * and the body is that java.io.File instead of a stream, with the properties of the file in headers. downloadToFile
      * requires it, and the CamelAzureStorageDataLakeFileDir header replaces it. The local file is named after the last
-     * segment of the path of the file, and a local file that already exists is replaced.
+     * segment of the path of the file, and a local file that already exists is replaced. When the consumer lists files
+     * with recursive=true, the local file keeps the subdirectories of the file below the path option instead.
      */
     public void setFileDir(String fileDir) {
         this.fileDir = fileDir;
@@ -506,7 +511,8 @@ public class DataLakeConfiguration implements Cloneable {
     }
 
     /**
-     * The name of the file system. Required for the consumer and for each producer operation except listFileSystem. The
+     * The name of the file system. Required for the consumer and for each producer operation except listFileSystem and
+     * the file operations that get the CamelAzureStorageDataLakeFileClient header. The
      * CamelAzureStorageDataLakeFileSystemName header replaces this option for the producer.
      */
     public void setFileSystemName(String fileSystemName) {
@@ -547,8 +553,9 @@ public class DataLakeConfiguration implements Cloneable {
     /**
      * The path of the file in the file system, such as dir/file.txt. With it, the consumer reads only this file, at
      * each poll, and without it the consumer reads the files that the path option lists. The producer requires it for
-     * the operations on a file, and for createFile it is the name of the file to create in directoryName. The
-     * CamelAzureStorageDataLakeFileName header replaces this option for the producer.
+     * the operations on a file unless the CamelAzureStorageDataLakeFileClient header is set, and for createFile it is
+     * the name of the file to create in directoryName. The CamelAzureStorageDataLakeFileName header replaces this
+     * option for the producer.
      */
     public void setFileName(String fileName) {
         this.fileName = fileName;

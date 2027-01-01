@@ -28,8 +28,6 @@ import java.util.Set;
 
 import com.azure.core.http.rest.Response;
 import com.azure.storage.common.ParallelTransferOptions;
-import com.azure.storage.file.datalake.DataLakeFileClient;
-import com.azure.storage.file.datalake.models.AccessTier;
 import com.azure.storage.file.datalake.models.DataLakeRequestConditions;
 import com.azure.storage.file.datalake.models.DownloadRetryOptions;
 import com.azure.storage.file.datalake.models.FileRange;
@@ -69,12 +67,11 @@ public class DataLakeFileOperations {
         final OutputStream outputStream
                 = message != null && message.getBody() instanceof OutputStream os ? os : null;
 
-        final DataLakeFileClientWrapper fileClientWrapper = getFileClientWrapper(exchange);
         final FileRange fileRange = configurationProxy.getFileRange(exchange);
         if (outputStream == null) {
             final DataLakeRequestConditions requestConditions = configurationProxy.getDataLakeRequestConditions(exchange);
             InputStream fileInputStream = fileRange == null && requestConditions == null
-                    ? fileClientWrapper.openInputStream() : fileClientWrapper.openInputStream(fileRange, requestConditions);
+                    ? client.openInputStream() : client.openInputStream(fileRange, requestConditions);
             return new DataLakeOperationResponse(fileInputStream);
         }
 
@@ -84,7 +81,7 @@ public class DataLakeFileOperations {
 
         try {
             final FileReadResponse readResponse
-                    = fileClientWrapper.downloadWithResponse(outputStream, fileRange, downloadRetryOptions,
+                    = client.downloadWithResponse(outputStream, fileRange, downloadRetryOptions,
                             fileCommonRequestOptions.getRequestConditions(), fileCommonRequestOptions.getContentMD5() != null,
                             fileCommonRequestOptions.getTimeout());
 
@@ -100,13 +97,25 @@ public class DataLakeFileOperations {
         }
     }
 
+    /**
+     * Downloads the file into fileDir. The local file is named after the last segment of the path of the file.
+     */
     public DataLakeOperationResponse downloadToFile(final Exchange exchange) {
+        return downloadToFile(exchange, client.getFileName());
+    }
+
+    /**
+     * Downloads the file into fileDir.
+     *
+     * @param localName the name of the local file relative to fileDir, which may contain subdirectories. They are
+     *                  created as needed.
+     */
+    public DataLakeOperationResponse downloadToFile(final Exchange exchange, final String localName) {
         final String fileDir = configurationProxy.getFileDir(exchange);
         if (ObjectHelper.isEmpty(fileDir)) {
             throw new IllegalArgumentException("to download a file, you need to specify the fileDir in the URI");
         }
-        final DataLakeFileClientWrapper fileClientWrapper = getFileClientWrapper(exchange);
-        final File recieverFile = AzureFileNameHelper.resolveWithinDirectory(fileDir, fileClientWrapper.getFileName());
+        final File recieverFile = AzureFileNameHelper.resolveWithinDirectory(fileDir, localName);
         File parentDir = recieverFile.getParentFile();
         if (parentDir != null) {
             parentDir.mkdirs();
@@ -118,7 +127,7 @@ public class DataLakeFileOperations {
         final DownloadRetryOptions downloadRetryOptions = getDownloadRetryOptions(configurationProxy);
         final Set<OpenOption> openOptions = configurationProxy.getOpenOptions(exchange);
         final Response<PathProperties> response
-                = fileClientWrapper.downloadToFileWithResponse(recieverFile.toString(), fileRange,
+                = client.downloadToFileWithResponse(recieverFile.toString(), fileRange,
                         parallelTransferOptions, downloadRetryOptions, commonRequestOptions.getRequestConditions(),
                         commonRequestOptions.getContentMD5() != null, openOptions, commonRequestOptions.getTimeout());
         final DataLakeExchangeHeaders exchangeHeaders
@@ -144,17 +153,15 @@ public class DataLakeFileOperations {
 
         final DataLakeServiceSasSignatureValues serviceSasSignatureValues
                 = new DataLakeServiceSasSignatureValues(offsetDateTimeToSet, sasPermission);
-        final DataLakeFileClientWrapper fileClientWrapper = getFileClientWrapper(exchange);
-        final String url = fileClientWrapper.getFileUrl() + "?" + fileClientWrapper.generateSas(serviceSasSignatureValues);
+        final String url = client.getFileUrl() + "?" + client.generateSas(serviceSasSignatureValues);
         final DataLakeExchangeHeaders headers = DataLakeExchangeHeaders.create().downloadLink(url);
         return new DataLakeOperationResponse(url, headers.toMap());
     }
 
     public DataLakeOperationResponse deleteFile(final Exchange exchange) {
         final FileCommonRequestOptions commonRequestOptions = getCommonRequestOptions(exchange);
-        final DataLakeFileClientWrapper fileClientWrapper = getFileClientWrapper(exchange);
         Response<Void> response
-                = fileClientWrapper.delete(commonRequestOptions.getRequestConditions(), commonRequestOptions.getTimeout());
+                = client.delete(commonRequestOptions.getRequestConditions(), commonRequestOptions.getTimeout());
         DataLakeExchangeHeaders exchangeHeaders = DataLakeExchangeHeaders.create();
         exchangeHeaders.httpHeaders(response.getHeaders());
         return new DataLakeOperationResponse(true, exchangeHeaders.toMap());
@@ -163,10 +170,9 @@ public class DataLakeFileOperations {
     public DataLakeOperationResponse appendToFile(final Exchange exchange) throws IOException {
         final FileCommonRequestOptions commonRequestOptions = getCommonRequestOptions(exchange);
         final FileStreamAndLength fileStreamAndLength = FileStreamAndLength.createFileStreamAndLengthFromExchangeBody(exchange);
-        final DataLakeFileClientWrapper fileClientWrapper = getFileClientWrapper(exchange);
         final Long fileOffset;
         if (configurationProxy.getFileOffset(exchange) == null) {
-            fileOffset = fileClientWrapper.getFileSize();
+            fileOffset = client.getFileSize();
         } else {
             fileOffset = configurationProxy.getFileOffset(exchange);
         }
@@ -174,7 +180,7 @@ public class DataLakeFileOperations {
         options.setContentHash(commonRequestOptions.getContentMD5());
         options.setLeaseId(commonRequestOptions.getLeaseId());
         options.setFlush(configurationProxy.getFlush(exchange));
-        final Response<Void> response = fileClientWrapper.appendWithResponse(fileStreamAndLength.getInputStream(), fileOffset,
+        final Response<Void> response = client.appendWithResponse(fileStreamAndLength.getInputStream(), fileOffset,
                 fileStreamAndLength.getStreamLength(), commonRequestOptions.getTimeout(), options);
         DataLakeExchangeHeaders exchangeHeaders = DataLakeExchangeHeaders.create();
         exchangeHeaders.httpHeaders(response.getHeaders());
@@ -186,10 +192,9 @@ public class DataLakeFileOperations {
         final Long position = configurationProxy.getPosition(exchange);
         final Boolean retainUncommitedData = configurationProxy.retainUnCommitedData(exchange);
         final Boolean close = configurationProxy.getClose(exchange);
-        final DataLakeFileClientWrapper fileClientWrapper = getFileClientWrapper(exchange);
-        final long flushPosition = position != null ? position : fileClientWrapper.getFileSize();
+        final long flushPosition = position != null ? position : client.getFileSize();
         final Response<PathInfo> response
-                = fileClientWrapper.flushWithResponse(flushPosition, retainUncommitedData, close,
+                = client.flushWithResponse(flushPosition, retainUncommitedData, close,
                         commonRequestOptions.getPathHttpHeaders(), commonRequestOptions.getRequestConditions(),
                         commonRequestOptions.getTimeout());
         DataLakeExchangeHeaders exchangeHeaders
@@ -202,8 +207,7 @@ public class DataLakeFileOperations {
         final String path = configurationProxy.getPath(exchange);
         final ParallelTransferOptions transferOptions = configurationProxy.getParallelTransferOptions(exchange);
         final FileCommonRequestOptions commonRequestOptions = getCommonRequestOptions(exchange);
-        final DataLakeFileClientWrapper fileClientWrapper = getFileClientWrapper(exchange);
-        fileClientWrapper.uploadFromFile(path, transferOptions, commonRequestOptions.getPathHttpHeaders(),
+        client.uploadFromFile(path, transferOptions, commonRequestOptions.getPathHttpHeaders(),
                 commonRequestOptions.getMetadata(), commonRequestOptions.getRequestConditions(),
                 commonRequestOptions.getTimeout());
         return new DataLakeOperationResponse(true);
@@ -221,9 +225,8 @@ public class DataLakeFileOperations {
                         .setHeaders(commonRequestOptions.getPathHttpHeaders()).setParallelTransferOptions(transferOptions)
                         .setMetadata(commonRequestOptions.getMetadata()).setPermissions(permission)
                         .setRequestConditions(commonRequestOptions.getRequestConditions()).setUmask(umask);
-        final DataLakeFileClientWrapper fileClientWrapper = getFileClientWrapper(exchange);
         final Response<PathInfo> response
-                = fileClientWrapper.uploadWithResponse(uploadOptions, commonRequestOptions.getTimeout());
+                = client.uploadWithResponse(uploadOptions, commonRequestOptions.getTimeout());
         DataLakeExchangeHeaders exchangeHeaders
                 = DataLakeExchangeHeaders.createDataLakeExchangeHeadersFromPathInfo(response.getValue())
                         .httpHeaders(response.getHeaders());
@@ -232,8 +235,7 @@ public class DataLakeFileOperations {
 
     public DataLakeOperationResponse openQueryInputStream(final Exchange exchange) {
         FileQueryOptions queryOptions = configurationProxy.getFileQueryOptions(exchange);
-        final DataLakeFileClientWrapper fileClientWrapper = getFileClientWrapper(exchange);
-        final Response<InputStream> response = fileClientWrapper.openQueryInputStreamWithResponse(queryOptions);
+        final Response<InputStream> response = client.openQueryInputStreamWithResponse(queryOptions);
         DataLakeExchangeHeaders exchangeHeaders = DataLakeExchangeHeaders.create();
         exchangeHeaders.httpHeaders(response.getHeaders());
         return new DataLakeOperationResponse(response.getValue(), exchangeHeaders.toMap());
@@ -242,20 +244,14 @@ public class DataLakeFileOperations {
     private FileCommonRequestOptions getCommonRequestOptions(final Exchange exchange) {
         final PathHttpHeaders httpHeaders = configurationProxy.getPathHttpHeaders(exchange);
         final Map<String, String> metadata = configurationProxy.getMetadata(exchange);
-        final AccessTier accessTier = configurationProxy.getAccessTier(exchange);
         final DataLakeRequestConditions dataLakeRequestConditions = configurationProxy.getDataLakeRequestConditions(exchange);
         final Duration timeout = configurationProxy.getTimeout(exchange);
         final byte[] contentMD5 = configurationProxy.getContentMd5(exchange);
 
-        return new FileCommonRequestOptions(httpHeaders, metadata, accessTier, dataLakeRequestConditions, contentMD5, timeout);
+        return new FileCommonRequestOptions(httpHeaders, metadata, dataLakeRequestConditions, contentMD5, timeout);
     }
 
     private DownloadRetryOptions getDownloadRetryOptions(final DataLakeConfigurationOptionsProxy proxy) {
         return new DownloadRetryOptions().setMaxRetryRequests(proxy.getMaxRetryRequests());
-    }
-
-    private DataLakeFileClientWrapper getFileClientWrapper(final Exchange exchange) {
-        final DataLakeFileClient fileClient = configurationProxy.getFileClient(exchange);
-        return null == fileClient ? client : new DataLakeFileClientWrapper(fileClient);
     }
 }
