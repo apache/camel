@@ -58,7 +58,24 @@ class GoogleSecretManagerPropertiesFunctionTest {
     }
 
     @Test
-    void aFieldThatIsNotAStringGivesTheDefault() {
-        assertThat(functionReturning("{\"port\":5432}").apply("test#port:fallback")).isEqualTo("fallback");
+    void aFieldThatIsANumberOrABooleanIsReadAsText() {
+        assertThat(functionReturning("{\"port\":5432}").apply("test#port")).isEqualTo("5432");
+        assertThat(functionReturning("{\"port\":5432}").apply("test#port:fallback")).isEqualTo("5432");
+        assertThat(functionReturning("{\"factor\":2.5}").apply("test#factor:fallback")).isEqualTo("2.5");
+        assertThat(functionReturning("{\"ssl\":false}").apply("test#ssl:fallback")).isEqualTo("false");
+    }
+
+    @Test
+    void aFieldThatIsAnObjectOrAListIsReadAsJson() {
+        assertThat(functionReturning("{\"user\":{\"name\":\"camel\"}}").apply("test#user:fallback"))
+                .isEqualTo("{\"name\":\"camel\"}");
+        assertThat(functionReturning("{\"ports\":[1,2]}").apply("test#ports:fallback")).isEqualTo("[1,2]");
+    }
+
+    @Test
+    void aFieldThatIsNullOrEmptyOrMissingGivesTheDefault() {
+        assertThat(functionReturning("{\"port\":null}").apply("test#port:fallback")).isEqualTo("fallback");
+        assertThat(functionReturning("{\"port\":\"\"}").apply("test#port:fallback")).isEqualTo("fallback");
+        assertThat(functionReturning("{\"port\":5432}").apply("test#host:fallback")).isEqualTo("fallback");
     }
 }

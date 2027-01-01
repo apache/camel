@@ -79,7 +79,23 @@ public class SecretsManagerPropertiesFunctionTest {
     }
 
     @Test
-    public void aFieldThatIsNotAStringGivesTheDefault() {
-        assertEquals("fallback", functionReturning("{\"port\":5432}").apply("test#port:fallback"));
+    public void aFieldThatIsANumberOrABooleanIsReadAsText() {
+        assertEquals("5432", functionReturning("{\"port\":5432}").apply("test#port"));
+        assertEquals("5432", functionReturning("{\"port\":5432}").apply("test#port:fallback"));
+        assertEquals("2.5", functionReturning("{\"factor\":2.5}").apply("test#factor:fallback"));
+        assertEquals("false", functionReturning("{\"ssl\":false}").apply("test#ssl:fallback"));
+    }
+
+    @Test
+    public void aFieldThatIsAnObjectOrAListIsReadAsJson() {
+        assertEquals("{\"name\":\"camel\"}", functionReturning("{\"user\":{\"name\":\"camel\"}}").apply("test#user:fallback"));
+        assertEquals("[1,2]", functionReturning("{\"ports\":[1,2]}").apply("test#ports:fallback"));
+    }
+
+    @Test
+    public void aFieldThatIsNullOrEmptyOrMissingGivesTheDefault() {
+        assertEquals("fallback", functionReturning("{\"port\":null}").apply("test#port:fallback"));
+        assertEquals("fallback", functionReturning("{\"port\":\"\"}").apply("test#port:fallback"));
+        assertEquals("fallback", functionReturning("{\"port\":5432}").apply("test#host:fallback"));
     }
 }

@@ -152,6 +152,9 @@ HashiCorp the engine, which is `secret` in most vaults, and IBM the secret group
 | `{{aws:orders#password:changeit}}`
 | The same, or `changeit`. Read <<_when_the_vault_does_not_answer,the next section>> before you use this.
 
+| `{{aws:orders#port}}`
+| A field that is a number or a boolean gives its text, such as `5432`
+
 | `{{hashicorp:secret:orders#password}}`
 | With the engine
 

@@ -103,6 +103,18 @@ The comma-separated names of `camel.vault.aws.secrets`, `camel.vault.azure.secre
 `camel.vault.kubernetescm.configmaps` are now trimmed, and an empty entry is skipped: before, `a, b` did not match `b`,
 and an empty entry, as in `a,,b`, matched every secret, so any secret update reloaded the `CamelContext`.
 
+=== Vault placeholders - a field that is a number or a boolean gives its value
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A placeholder for one field of a secret, such as `{{aws:orders#port}}`, now also works when the field is a number or a
+boolean, as in `{"port": 5432}`. It gives the text of the value, such as `5432`, and for an object or a list its JSON.
+Before, such a field was handled as missing: `{{aws:orders#port:5433}}` gave the default value `5433`, without any
+message, and without a default value Camel did not start.
+
+This is for AWS Secrets Manager, Azure Key Vault, Google Secret Manager and CyberArk Conjur. If you have a placeholder
+with a default value for such a field, then the value of the secret is now used, so check that it is the right one.
+
 === camel-api - KeyManagersParameters uses the keystore password as the keyPassword fallback
 
 [.upgrade-impact-breaking]#Breaking#
