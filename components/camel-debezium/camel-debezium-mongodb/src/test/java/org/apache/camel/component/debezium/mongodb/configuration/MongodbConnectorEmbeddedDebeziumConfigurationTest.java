@@ -67,6 +67,23 @@ public class MongodbConnectorEmbeddedDebeziumConfigurationTest {
     }
 
     @Test
+    void testLoginIsNotRequired() {
+        final MongoDbConnectorEmbeddedDebeziumConfiguration configuration = new MongoDbConnectorEmbeddedDebeziumConfiguration();
+        configuration.setName("test_config");
+        configuration.setTopicPrefix("test_server");
+        configuration.setOffsetStorageFileName("target/offset-file");
+
+        ConfigurationValidation validation = configuration.validateConfiguration();
+        assertFalse(validation.isValid());
+        assertEquals("Required field 'mongodbConnectionString' must be set.", validation.getReason());
+
+        configuration.setMongodbConnectionString("mongodb://localhost:27017/?replicaSet=rs0");
+
+        validation = configuration.validateConfiguration();
+        assertTrue(validation.isValid(), validation.getReason());
+    }
+
+    @Test
     void testValidateConfigurationsForAllRequiredFields() {
         final MongoDbConnectorEmbeddedDebeziumConfiguration configuration = new MongoDbConnectorEmbeddedDebeziumConfiguration();
         configuration.setName("test_config");
