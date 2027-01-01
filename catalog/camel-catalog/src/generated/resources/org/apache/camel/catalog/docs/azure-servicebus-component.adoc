@@ -12,72 +12,16 @@
 :group: Azure
 :infra: azure service-bus
 
-The azure-servicebus component that integrates https://docs.microsoft.com/en-us/azure/service-bus-messaging/service-bus-messaging-overview[Azure ServiceBus]. Azure ServiceBus is a fully managed enterprise
-integration message broker. Service Bus can decouple applications and services. Service Bus offers a reliable and secure platform for asynchronous transfer of data and state. Data is transferred between different applications and
- services using messages.
-
-Prerequisites
-
-You must have an Azure Service Bus namespace. More information is available at
-https://docs.microsoft.com/azure/[Azure Documentation Portal].
+Send messages to the queues and topics of Azure Service Bus, and work through them.
 
 include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
-[summary="Authentication, custom clients, message body and headers, consumer settlement and concurrency, and the producer operations",summary-hash=e3b0c442]
-== Usage
+[summary="Producer and consumer with azure-servicebus:queue; the queue must exist; Java, XML and YAML",summary-hash=4e95278d]
+== [[_usage]][[_consumer_and_producer]][[_examples]]Example
 
-[summary="The component implements both a consumer and a producer",summary-hash=4fffd942]
-=== Consumer and Producer
-
-This component implements the Consumer and Producer.
-
-[summary="credentialType CONNECTION_STRING (wrap in RAW() to avoid InvalidSignature), TOKEN_CREDENTIAL with fullyQualifiedNamespace, AZURE_IDENTITY",summary-hash=5a42ca41]
-=== Authentication Information
-
-There are three different Credential Types: `AZURE_IDENTITY`, `TOKEN_CREDENTIAL` and `CONNECTION_STRING`.
-To use this component, you have three options to provide the required Azure authentication information:
-
-*CONNECTION_STRING*:
-
-- Provide `connectionString` string it is the simplest option to get started.
-
-[IMPORTANT]
-====
-The `SharedAccessKey` part of a connection string is a Base64-encoded value that often contains characters with a
-special meaning in URIs (such as `+`, `/` or `=`). When the `connectionString` is configured directly in an endpoint
-URI (including the Endpoint DSL), wrap the value with `RAW()` so it is not URI-decoded, otherwise authentication
-fails with `status-code: 401 ... InvalidSignature: The token has an invalid signature`:
-
-[source,java]
-----
-from("azure-servicebus:myQueue?connectionString=RAW(Endpoint=sb://myhost.servicebus.windows.net/;SharedAccessKeyName=test;SharedAccessKey=aBc+dEf/123=)")
-    .to("mock:result");
-----
-
-See xref:manual::endpoint.adoc#_configuring_parameter_values_using_raw_values_such_as_passwords[Configuring parameter values using raw values] for more details.
-====
-
-*TOKEN_CREDENTIAL*:
-
-- Provide an implementation of `com.azure.core.credential.TokenCredential` into the Camel's Registry, e.g., using the `com.azure.identity.DefaultAzureCredentialBuilder().build();` API.
-See the documentation https://docs.microsoft.com/en-us/azure/active-directory/authentication/overview-authentication[here about Azure-AD authentication].
-- Set `fullyQualifiedNamespace` to the namespace of the Service Bus, such as `mynamespace.servicebus.windows.net`.
-A credential has no namespace of its own (unlike a connection string), so without it the endpoint fails to start.
-
-For example, with a service principal (a client secret of an app registration in Microsoft Entra ID):
-
-._Java-only: binding a TokenCredential in the registry_
-[source,java]
-----
-TokenCredential credential = new ClientSecretCredentialBuilder()
-        .tenantId("my-tenant-id")
-        .clientId("my-client-id")
-        .clientSecret("my-client-secret")
-        .build();
-context.getRegistry().bind("myCredential", credential);
-----
+The first route sends a message to a queue, and the second one gets it:
 
 [tabs]
 ====
@@ -85,9 +29,161 @@ Java::
 +
 [source,java]
 ----
-from("azure-servicebus:myQueue?credentialType=TOKEN_CREDENTIAL&tokenCredential=#myCredential"
-        + "&fullyQualifiedNamespace=mynamespace.servicebus.windows.net")
-    .to("log:received");
+from("direct:order")
+    .to("azure-servicebus:orders");
+
+from("azure-servicebus:orders")
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="direct:order"/>
+    <to uri="azure-servicebus:orders"/>
+  </route>
+  <route>
+    <from uri="azure-servicebus:orders"/>
+    <log message="${body}"/>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - to:
+            uri: azure-servicebus:orders
+- route:
+    from:
+      uri: azure-servicebus:orders
+      steps:
+        - log:
+            message: "${body}"
+----
+====
+
+After the colon, you have the name of the queue. It must exist, as Camel does not create it. Which Service Bus this is, you say once in `application.properties`:
+
+[source,properties]
+----
+camel.component.azure-servicebus.credential-type = AZURE_IDENTITY
+camel.component.azure-servicebus.fully-qualified-namespace = myname.servicebus.windows.net
+----
+
+See <<_login,Login>> for what you need for this.
+
+TIP: For a simple queue that costs less, there is xref:ROOT:azure-storage-queue-component.adoc[Storage Queue].
+
+[summary="serviceBusType=topic with subscriptionName on the consumer; each subscription gets a copy; Java, XML and YAML",summary-hash=44108d71]
+== Topics
+
+With a topic, several applications get the same message. Each one has its own _subscription_:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:news")
+    .to("azure-servicebus:news?serviceBusType=topic");
+
+from("azure-servicebus:news?serviceBusType=topic&subscriptionName=mail")
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="direct:news"/>
+    <to uri="azure-servicebus:news?serviceBusType=topic"/>
+  </route>
+  <route>
+    <from uri="azure-servicebus:news?serviceBusType=topic&amp;subscriptionName=mail"/>
+    <log message="${body}"/>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:news
+      steps:
+        - to:
+            uri: azure-servicebus:news
+            parameters:
+              serviceBusType: topic
+- route:
+    from:
+      uri: azure-servicebus:news
+      parameters:
+        serviceBusType: topic
+        subscriptionName: mail
+      steps:
+        - log:
+            message: "${body}"
+----
+====
+
+The topic and the subscription must exist. Several instances of one application use the same subscription, and share the messages.
+
+[summary="Table of what happens for PEEK_LOCK, enableDeadLettering and RECEIVE_AND_DELETE after success and failure; the redelivery has no delay; 10 deliveries; lock renewal of 5 minutes",summary-hash=ee57c84b]
+== [[_consumer_settlement_and_concurrency]]When Something Goes Wrong
+
+While your route works, Service Bus keeps the message locked, so nobody else gets it. What happens then depends on two options:
+
+[cols="3,2,4",options="header"]
+|===
+| Option | The route worked | The route failed
+
+| None
+| The message is deleted
+| The message comes again at once, 10 times by default. Then Service Bus moves it to the dead letter queue
+
+| `enableDeadLettering=true`
+| The message is deleted
+| Camel moves the message to the dead letter queue the first time, with the error as the reason
+
+| `serviceBusReceiveMode=RECEIVE_AND_DELETE`
+| The message is already deleted
+| *The message is lost*, as it is deleted before your route starts
+|===
+
+NOTE: There is no pause between these 10 times. When another system is down for a minute, all of them are used up in a moment. So let your xref:manual::error-handler.adoc[error handler] try again with a delay first.
+
+When your error handler deals with the error, such as a xref:eips:dead-letter-channel.adoc[Dead Letter Channel], the route counts as done, and the message is deleted.
+
+WARNING: Camel keeps the lock for up to 5 minutes. When your route needs longer, somebody else gets the message too. Set `maxAutoLockRenewDuration=30m`, for example, to keep it for longer.
+
+[summary="subQueue=DEAD_LETTER_QUEUE on the consumer; reason and description in the CamelAzureServiceBusDeadLetterReason headers; Java, XML and YAML",summary-hash=51311868]
+=== Read the Dead Letter Queue
+
+Each queue and each subscription has its own dead letter queue. This route reads it, and logs why each message is there:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("azure-servicebus:orders?subQueue=DEAD_LETTER_QUEUE")
+    .log("${header.CamelAzureServiceBusDeadLetterReason}: ${body}");
 ----
 
 XML::
@@ -95,8 +191,8 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="azure-servicebus:myQueue?credentialType=TOKEN_CREDENTIAL&amp;tokenCredential=#myCredential&amp;fullyQualifiedNamespace=mynamespace.servicebus.windows.net"/>
-  <to uri="log:received"/>
+  <from uri="azure-servicebus:orders?subQueue=DEAD_LETTER_QUEUE"/>
+  <log message="${header.CamelAzureServiceBusDeadLetterReason}: ${body}"/>
 </route>
 ----
 
@@ -106,175 +202,151 @@ YAML::
 ----
 - route:
     from:
-      uri: azure-servicebus:myQueue
+      uri: azure-servicebus:orders
       parameters:
-        credentialType: TOKEN_CREDENTIAL
-        tokenCredential: "#myCredential"
-        fullyQualifiedNamespace: mynamespace.servicebus.windows.net
+        subQueue: DEAD_LETTER_QUEUE
       steps:
-        - to:
-            uri: log:received
+        - log:
+            message: "${header.CamelAzureServiceBusDeadLetterReason}: ${body}"
 ----
 ====
 
-*AZURE_IDENTITY*:
+Service Bus never deletes these messages by itself. So look at them from time to time.
 
-- This will use `com.azure.identity.DefaultAzureCredentialBuilder().build();` instance. This will follow the Default Azure Credential Chain.
-See the documentation https://docs.microsoft.com/en-us/azure/active-directory/authentication/overview-authentication[here about Azure-AD authentication].
-- Set `fullyQualifiedNamespace`, as with `TOKEN_CREDENTIAL`, and `credentialType=AZURE_IDENTITY`: with `fullyQualifiedNamespace` alone, the credential type is `CONNECTION_STRING`, and the endpoint fails to start without a `connectionString`.
+[summary="CamelAzureServiceBusSessionId header or sessionId option on the producer, sessionEnabled=true on the consumer; maxConcurrentSessions; sessionIdleTimeout; Java, XML and YAML",summary-hash=a811e6b7]
+== [[_session_idle_timeout_for_async_routes]]In the Right Order
 
-[summary="Your own ServiceBusSenderClient with the senderClient option, not autowired; the deprecated processorClient bypasses the route",summary-hash=3ceb6a62]
-=== Custom Client Instance
+With _sessions_, messages that belong together come one after the other, in the order in which they were sent. Here, all messages of one customer are a session:
 
-The producer can send with your own `com.azure.messaging.servicebus.ServiceBusSenderClient`. Bind it to the Camel registry, and refer to it with the `senderClient` option:
-
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("direct:start")
-    .to("azure-servicebus:orders?senderClient=#mySenderClient");
+from("direct:change")
+    .setHeader("CamelAzureServiceBusSessionId", simple("${header.customer}"))
+    .to("azure-servicebus:changes");
+
+from("azure-servicebus:changes?sessionEnabled=true&maxConcurrentSessions=8")
+    .log("${header.CamelAzureServiceBusSessionId}: ${body}");
 ----
 
-The client sends to the queue or topic it was built for, whatever the endpoint URI names, so it is not autowired: a client in the registry is used only by the endpoints that refer to it.
+XML::
++
+[source,xml]
+----
+<routes>
+  <route>
+    <from uri="direct:change"/>
+    <setHeader name="CamelAzureServiceBusSessionId">
+      <simple>${header.customer}</simple>
+    </setHeader>
+    <to uri="azure-servicebus:changes"/>
+  </route>
+  <route>
+    <from uri="azure-servicebus:changes?sessionEnabled=true&amp;maxConcurrentSessions=8"/>
+    <log message="${header.CamelAzureServiceBusSessionId}: ${body}"/>
+  </route>
+</routes>
+----
 
-The `processorClient` option of the consumer is deprecated.
-A `com.azure.messaging.servicebus.ServiceBusProcessorClient` hands its messages to the `processMessage` callback it was built with, not to the route: the consumer only starts and stops it.
-Set the connection options on the endpoint instead, and the consumer builds a client that hands its messages to the route.
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:change
+      steps:
+        - setHeader:
+            name: CamelAzureServiceBusSessionId
+            expression:
+              simple:
+                expression: "${header.customer}"
+        - to:
+            uri: azure-servicebus:changes
+- route:
+    from:
+      uri: azure-servicebus:changes
+      parameters:
+        sessionEnabled: true
+        maxConcurrentSessions: 8
+      steps:
+        - log:
+            message: "${header.CamelAzureServiceBusSessionId}: ${body}"
+----
+====
 
-[summary="Producer body String, byte[], BinaryData or lists of them for batches; consumer body BinaryData; which headers and properties are sent; the session id",summary-hash=5e3c1304]
-=== Message Body
-In the producer, this component accepts a message body of `String`, `byte[]` and `BinaryData` types. Or `List<String>`, `List<byte[]>` and `List<BinaryData>` to send batch messages.
+The queue must be one with sessions. You choose this when you create it. With `maxConcurrentSessions=8`, Camel works on 8 customers at the same time, and by default on one.
 
-In the consumer, the returned message body will be of type `com.azure.core.util.BinaryData`, which converts to `String`, `byte[]` and `InputStream`.
+When all messages of a route belong to the same session, use the option `sessionId` instead. The header comes first when you have both. The consumer sets it too, so a message keeps its session when your route sends it to another queue. Remove the header when you do not want this.
 
-The producer sends the message headers as application properties of the Service Bus message, but only headers with a value of type `String`, `Boolean`, `Byte`, `Short`, `Integer`, `Long`, `Float`, `Double`, `Character`, `Date` or `UUID`.
-Headers of other types, and headers whose names start with `Camel` or `camel`, are not sent.
+A session stays open until no message has come for some time. Set this time with `sessionIdleTimeout=30s`, for example. It must be longer than your slowest message needs when your route goes on in another thread, such as with `seda`. Otherwise, the session closes too early, and the message comes again.
 
-The entries of the `CamelAzureServiceBusApplicationProperties` header, a `Map`, are sent as application properties too.
-Entries whose names start with `Camel` or `camel` are not sent, but values of any type that the Azure SDK supports are, such as an `OffsetDateTime`.
-The `headerFilterStrategy` option changes which headers and which entries of this map are sent.
+[summary="producerOperation=scheduleMessages with the CamelAzureServiceBusScheduledEnqueueTime header or the scheduledEnqueueTime option; ISO-8601 with an offset; Java, XML and YAML",summary-hash=54fac32f]
+== [[_azure_servicebus_producer_operations]]Send Later
 
-For a session-enabled queue or topic, set the session id with the `sessionId` option, or per message with the `CamelAzureServiceBusSessionId` header, which overrides the option.
-The consumer sets this header too, so a route from one session-enabled queue to another keeps the session of each message.
-Remove the header before the producer to use the `sessionId` option instead.
+With `producerOperation=scheduleMessages`, Service Bus keeps the message until the time that you set. Here, this is in one hour:
 
-[summary="serviceBusReceiveMode PEEK_LOCK or RECEIVE_AND_DELETE, enableDeadLettering, maxAutoLockRenewDuration, maxConcurrentCalls/Sessions, prefetchCount",summary-hash=b9998641]
-=== Consumer: settlement and concurrency
-
-How the consumer settles a message depends on `serviceBusReceiveMode`:
-
-* `PEEK_LOCK` (the default): Service Bus locks the message while the route processes it.
-When the exchange completes, the consumer completes the message, which removes it from the queue or subscription.
-When the exchange fails, the consumer abandons the message, so Service Bus delivers it again, up to the maximum delivery count of the queue or subscription.
-With `enableDeadLettering=true`, it dead-letters the message instead.
-* `RECEIVE_AND_DELETE`: Service Bus deletes the message when it delivers it, so the message of a failed exchange is lost.
-
-In `PEEK_LOCK` mode, the consumer renews the lock while the exchange is in progress, for at most `maxAutoLockRenewDuration` (default 5 minutes).
-An exchange that takes longer loses the lock, and Service Bus delivers the message again.
-
-The consumer hands at most `maxConcurrentCalls` messages to the route at the same time (default 1), so by default the route processes one message at a time.
-Set it higher to process messages in parallel.
-With `sessionEnabled=true`, the consumer processes up to `maxConcurrentSessions` sessions at the same time, each with up to `maxConcurrentCalls` messages.
-`prefetchCount` (default 0, no prefetch) fetches messages ahead of the ones in progress; in `PEEK_LOCK` mode their lock already runs while they wait.
-
-[summary="Table of the producer operations: sendMessages (batched) and scheduleMessages (enqueued at the scheduled time)",summary-hash=1fe31146]
-=== Azure ServiceBus Producer operations
-[width="100%",cols="10%,90%",options="header",]
-|===
-|Operation |Description
-|`sendMessages`  | Sends a set of messages to a Service Bus queue or topic using a batched approach.
-|`scheduleMessages`  | Sends a scheduled message to the Azure Service Bus queue or topic. A scheduled message is enqueued and made available to receivers only at the scheduled time.
-|===
-
-[summary="sendMessages batches with sessionId, scheduleMessages with scheduledEnqueueTime (ISO-8601) and the sequence numbers to cancel by, receive with sessionEnabled",summary-hash=e53e391f]
-== Examples
-
-- `sendMessages`
-
-._Java-only: building a batch message list with a Processor_
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("direct:start")
-  .process(exchange -> {
-         final List<Object> inputBatch = new LinkedList<>();
-            inputBatch.add("test batch 1");
-            inputBatch.add("test batch 2");
-            inputBatch.add("test batch 3");
-            inputBatch.add(123456);
-
-            exchange.getIn().setBody(inputBatch);
-       })
-  .to("azure-servicebus:test//?connectionString=test")
-  .to("mock:result");
+from("direct:remind")
+    .setHeader("CamelAzureServiceBusScheduledEnqueueTime",
+        simple("${date:now+1h:yyyy-MM-dd'T'HH:mm:ssXXX}"))
+    .to("azure-servicebus:orders?producerOperation=scheduleMessages");
 ----
 
-._Java-only: sending a batch message with a session ID_
-[source,java]
+XML::
++
+[source,xml]
 ----
-from("direct:start")
-  .process(exchange -> {
-         final List<Object> inputBatch = new LinkedList<>();
-            inputBatch.add("test batch 1");
-            inputBatch.add("test batch 2");
-            inputBatch.add("test batch 3");
-            inputBatch.add(123456);
-
-            exchange.getIn().setBody(inputBatch);
-       })
-  .to("azure-servicebus:test//?connectionString=test&sessionId=123")
-  .to("mock:result");
+<route>
+  <from uri="direct:remind"/>
+  <setHeader name="CamelAzureServiceBusScheduledEnqueueTime">
+    <simple>${date:now+1h:yyyy-MM-dd'T'HH:mm:ssXXX}</simple>
+  </setHeader>
+  <to uri="azure-servicebus:orders?producerOperation=scheduleMessages"/>
+</route>
 ----
 
-
-- `scheduleMessages`
-
-._Java-only: scheduling messages with a Processor and ServiceBusConstants_
-[source,java]
+YAML::
++
+[source,yaml]
 ----
-from("direct:start")
-  .process(exchange -> {
-         final List<Object> inputBatch = new LinkedList<>();
-            inputBatch.add("test batch 1");
-            inputBatch.add("test batch 2");
-            inputBatch.add("test batch 3");
-            inputBatch.add(123456);
-
-            exchange.getIn().setHeader(ServiceBusConstants.SCHEDULED_ENQUEUE_TIME, OffsetDateTime.now());
-            exchange.getIn().setBody(inputBatch);
-       })
-  .to("azure-servicebus:test//?connectionString=test&producerOperation=scheduleMessages")
-  .to("mock:result");
+- route:
+    from:
+      uri: direct:remind
+      steps:
+        - setHeader:
+            name: CamelAzureServiceBusScheduledEnqueueTime
+            expression:
+              simple:
+                expression: "${date:now+1h:yyyy-MM-dd'T'HH:mm:ssXXX}"
+        - to:
+            uri: azure-servicebus:orders
+            parameters:
+              producerOperation: scheduleMessages
 ----
+====
 
-The time can also be set with the `scheduledEnqueueTime` option, or as a string in the header, as an ISO-8601 date-time
-with an offset, such as `2026-11-18T22:00:00Z` or `2026-11-18T23:00:00+01:00`. The option and the header are used only by
-`scheduleMessages`: `sendMessages` sends the message at once.
+The time needs an offset, such as `2027-06-30T18:00:00Z` or `2027-06-30T18:00:00+02:00`. Without `producerOperation=scheduleMessages`, Camel sends the message at once, and does not look at the time.
 
-[source,java]
-----
-from("direct:start")
-  .to("azure-servicebus:test?connectionString=test&producerOperation=scheduleMessages&scheduledEnqueueTime=2026-11-18T23:00:00+01:00");
-----
+To cancel a message, you need its number. Camel puts the numbers into the header `CamelAzureServiceBusScheduledSequenceNumbers`, as a list with one number for each message. Keep them, and give them to a client of your own for the same queue, see <<_custom_client_instance,Your Own Client>>:
 
-After `scheduleMessages`, the `CamelAzureServiceBusScheduledSequenceNumbers` header has the sequence numbers of the scheduled messages, as a `List<Long>` with one number per message.
-Keep them to cancel the messages before they are enqueued, for example with a `ServiceBusSenderClient` of the same queue or topic in the registry:
-
+[tabs]
+====
+Java::
++
 [source,java]
 ----
 from("direct:cancel")
-  .bean("mySenderClient", "cancelScheduledMessages(${header.CamelAzureServiceBusScheduledSequenceNumbers})");
-----
-
-- `receiveMessages`
-
-[tabs]
-====
-Java::
-+
-[source,java]
-----
-from("azure-servicebus:test//?connectionString=test")
-  .log("${body}")
-  .to("mock:result");
+    .bean("orderSender", "cancelScheduledMessages("
+        + "${header.CamelAzureServiceBusScheduledSequenceNumbers})");
 ----
 
 XML::
@@ -282,9 +354,8 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="azure-servicebus:test//?connectionString=test"/>
-  <log message="${body}"/>
-  <to uri="mock:result"/>
+  <from uri="direct:cancel"/>
+  <bean ref="orderSender" method="cancelScheduledMessages(${header.CamelAzureServiceBusScheduledSequenceNumbers})"/>
 </route>
 ----
 
@@ -294,16 +365,18 @@ YAML::
 ----
 - route:
     from:
-      uri: azure-servicebus:test//
-      parameters:
-        connectionString: test
+      uri: direct:cancel
       steps:
-        - log:
-            message: "${body}"
-        - to:
-            uri: mock:result
+        - bean:
+            ref: orderSender
+            method: cancelScheduledMessages(${header.CamelAzureServiceBusScheduledSequenceNumbers})
 ----
 ====
+
+[summary="maxConcurrentCalls for parallel messages, default 1; prefetchCount; a List body is sent as one batch",summary-hash=70fb3db1]
+== More Messages at Once
+
+By default, Camel works on one message after the other. With `maxConcurrentCalls`, it works on more at the same time:
 
 [tabs]
 ====
@@ -311,9 +384,8 @@ Java::
 +
 [source,java]
 ----
-from("azure-servicebus:test//?connectionString=test&sessionEnabled=true")
-  .log("${body}")
-  .to("mock:result");
+from("azure-servicebus:orders?maxConcurrentCalls=10")
+    .to("bean:orders");
 ----
 
 XML::
@@ -321,9 +393,8 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="azure-servicebus:test//?connectionString=test&amp;sessionEnabled=true"/>
-  <log message="${body}"/>
-  <to uri="mock:result"/>
+  <from uri="azure-servicebus:orders?maxConcurrentCalls=10"/>
+  <to uri="bean:orders"/>
 </route>
 ----
 
@@ -333,36 +404,132 @@ YAML::
 ----
 - route:
     from:
-      uri: azure-servicebus:test//
+      uri: azure-servicebus:orders
       parameters:
-        connectionString: test
-        sessionEnabled: true
+        maxConcurrentCalls: 10
       steps:
-        - log:
-            message: "${body}"
         - to:
-            uri: mock:result
+            uri: bean:orders
 ----
 ====
 
-[summary="sessionIdleTimeout keeps a session open while an async route is still processing, at the cost of a maxConcurrentSessions slot",summary-hash=1badfc8b]
-=== Session idle timeout for async routes
+When the body is a `List`, the producer sends one message for each element, all in one call.
 
-When `sessionEnabled=true` and routes process messages asynchronously (the `processMessage` callback returns before the
-exchange is settled), the session processor's idle timer may expire before the async route finishes, causing the session
-to close and the message to be redelivered.
+Camel sends a text, and gets an object that it can turn into text or bytes. For a picture or another binary file, set `binary=true` on the producer.
 
-Use `sessionIdleTimeout` to extend the session idle window to cover the slowest expected processing time:
+[summary="Headers become application properties, except Camel headers and other types; correlation ID header; message ID, subject and time to live cannot be set",summary-hash=ed0b6e7c]
+== Headers
 
+Your own headers go with the message as _application properties_, and are headers again on the other side. This works for text, numbers, `Boolean`, `Date` and `UUID`. Headers that start with `Camel` are not sent. To change which headers go with the message, set `headerFilterStrategy`.
+
+For values of another type, such as an `OffsetDateTime`, put a `Map` into the header `CamelAzureServiceBusApplicationProperties`. Its entries are sent too.
+
+The producer uses the header `CamelAzureServiceBusCorrelationId` as the correlation ID. It cannot set the message ID, the subject or the time to live. So use the settings of the queue for the time to live.
+
+[summary="AZURE_IDENTITY with fullyQualifiedNamespace and the role Data Sender or Receiver; or a connection string in RAW()",summary-hash=c619dbd7]
+== [[_authentication_information]]Login
+
+Tell Camel to log in the same way as the Azure command line, and the name of your Service Bus:
+
+[source,properties]
+----
+camel.component.azure-servicebus.credential-type = AZURE_IDENTITY
+camel.component.azure-servicebus.fully-qualified-namespace = myname.servicebus.windows.net
+----
+
+This works on your own machine after `az login`, and in Azure with the managed identity of the place where it runs. It needs the role _Azure Service Bus Data Sender_ to send, and _Azure Service Bus Data Receiver_ to get messages. The role _Owner_ of the subscription is not enough.
+
+Or use a connection string, which has a secret in it:
+
+[source,properties]
+----
+camel.component.azure-servicebus.connection-string = {{env:SERVICEBUS_CONNECTION}}
+----
+
+CAUTION: When you write a connection string into an endpoint, put it in `RAW()`. Otherwise, a plus sign in the key becomes a space, and the login fails with `InvalidSignature`.
+
+See xref:ROOT:azure-summary.adoc#_login[Login] on the Azure page for the details, such as an app registration with a client secret.
+
+[summary="camel infra run azure service-bus prints the connection string for application.properties",summary-hash=bdab1e56]
+== Try It Without an Account
+
+The Camel CLI starts a server on your machine that behaves like Azure. It needs Docker:
+
+[source,bash]
+----
+camel infra run azure service-bus
+----
+
+The command prints a `connectionString`. Put it into your `application.properties`:
+
+[source,properties]
+----
+camel.component.azure-servicebus.connection-string = Endpoint=sb://localhost:32865;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;
+----
+
+The port is a new one each time. The server has these names, so use them in your endpoints:
+
+[cols="1,2",options="header"]
+|===
+| Kind | Name
+
+| Queue
+| `camelTestQueue`
+
+| Queue with sessions
+| `camelTestQueueSessions`
+
+| Topic
+| `camelTestTopic`, with the subscription `camelTestSubscription`
+|===
+
+It cannot send messages later, so `scheduleMessages` fails here.
+
+[summary="senderClient=#bean names a ServiceBusSenderClient, which is not autowired; processorClient is deprecated as it does not call the route; retries, proxy and transport are options",summary-hash=f59302ea]
+== [[_custom_client_instance]]Your Own Client
+
+You seldom need this, as there are options for a proxy (`proxyOptions`), for trying again (`amqpRetryOptions`), and for the port 443 when a firewall blocks the other one (`amqpTransportType=AMQP_WEB_SOCKETS`).
+
+To send with a client of your own, put a `ServiceBusSenderClient` into the registry, and name it in the endpoint:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-from("azure-servicebus:test//?connectionString=test&sessionEnabled=true&sessionIdleTimeout=120000")
-  .log("${body}")
-  .to("mock:result");
+from("direct:start")
+    .to("azure-servicebus:orders?senderClient=#orderSender");
 ----
 
-A longer timeout keeps an idle session — one of the `maxConcurrentSessions` slots — occupied until the timer fires, so
-choose the smallest value that covers the longest expected processing time.
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <to uri="azure-servicebus:orders?senderClient=#orderSender"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: azure-servicebus:orders
+            parameters:
+              senderClient: "#orderSender"
+----
+====
+
+The client sends to the queue or topic that it was made for, whatever name is in the endpoint. So Camel does not use it by itself, as it does for the other components of Azure.
+
+WARNING: Do not use the option `processorClient`, which is deprecated. Such a client gives the messages to its own code, and not to your route.
 
 // component options: START
 include::partial$component-configure-options.adoc[]

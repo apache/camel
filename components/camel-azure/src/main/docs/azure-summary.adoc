@@ -155,10 +155,10 @@ camel.component.azure-storage-queue.access-key = {{env:AZURE_STORAGE_KEY}}
 
 These secrets often have a plus sign in them. When you write one into an endpoint, put it in `RAW()`, such as `+accessKey=RAW({{azure.key}})+`. Otherwise, the plus sign becomes a space, and the login fails.
 
-[summary="A client of the Azure SDK as the only bean of its type is used by the component; builderClass in YAML or a Java class with BindToRegistry",summary-hash=5b937ace]
+[summary="A client of the Azure SDK as the only bean of its type is used by the component; builderClass in YAML or a Java class with BindToRegistry",summary-hash=817c7ff3]
 == Your Own Client
 
-For settings that Camel does not have, such as a proxy, or how often to try again, make the client yourself. When there is exactly one in the registry, Camel uses it, and none of the login options:
+For settings that Camel does not have, such as a proxy, or how often to try again, make the client yourself. When there is exactly one in the registry, Camel uses it, and none of the login options. Only for Service Bus, you must xref:ROOT:azure-servicebus-component.adoc#_custom_client_instance[name the client in the endpoint]:
 
 ._Java-only: the client is an object of the Azure library_
 [source,java]
