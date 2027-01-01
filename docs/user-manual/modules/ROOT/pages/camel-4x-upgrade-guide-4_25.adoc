@@ -5342,6 +5342,16 @@ Without them, `nativeTransport=true` and `unixDomainSocketPath` fail with
 `Unable to use native transport - both Epoll and KQueue are not available` (respectively
 `Unable to use unix domain sockets - ...`), as they already did when the jar of the platform was missing.
 
+=== camel-netty-http - a request that cannot be turned into a message gets HTTP status 400
+
+[.upgrade-impact-behavior]#Behavior change#
+
+When the consumer cannot turn a request into a message, for example because of a malformed escape such as `%zz` in the
+request URI, it now answers with the HTTP status 400 and closes the connection. Before, it closed the connection without
+a response. This also applies to an exception that a custom `NettyHttpBinding` throws from `toCamelMessage`. The body of
+the response is empty, or the message of the exception with `muteException=false`. The consumer logs a WARN, which
+`logWarnOnBadRequest=false` turns off.
+
 === camel-netty-http - CamelHttpAuthentication is set only after Camel checked the login
 
 [.upgrade-impact-behavior]#Behavior change#

@@ -18,6 +18,7 @@ package org.apache.camel.component.netty.http.handlers;
 
 import java.io.InputStream;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.channels.ClosedChannelException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -50,6 +51,7 @@ import org.apache.camel.component.netty.NettyHelper;
 import org.apache.camel.component.netty.handlers.ServerChannelHandler;
 import org.apache.camel.component.netty.http.HttpPrincipal;
 import org.apache.camel.component.netty.http.InboundStreamHttpRequest;
+import org.apache.camel.component.netty.http.NettyHttpBinding;
 import org.apache.camel.component.netty.http.NettyHttpConfiguration;
 import org.apache.camel.component.netty.http.NettyHttpConstants;
 import org.apache.camel.component.netty.http.NettyHttpConsumer;
@@ -64,9 +66,11 @@ import org.apache.camel.support.ExceptionHelper;
 import org.apache.camel.support.ObjectHelper;
 import org.apache.camel.support.SynchronizationAdapter;
 import org.apache.camel.support.TlsPeerCertificateSupport;
+import org.apache.camel.support.UnitOfWorkHelper;
 import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.StringHelper;
+import org.apache.camel.util.URISupport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -179,7 +183,13 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
             }
 
             // we need the relative path without the hostname and port
-            URI uri = new URI(request.uri());
+            URI uri;
+            try {
+                uri = new URI(request.uri());
+            } catch (URISyntaxException e) {
+                writeBadRequest(ctx, e);
+                return;
+            }
 
             // a request path with . or .. segments is ambiguous: the security constraint, the consumer dispatch
             // and the route may each interpret it differently, so a path such as /foo/../admin/x (or its percent-encoded
@@ -251,7 +261,32 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
 
         // let Camel process this message
         ctx.channel().attr(BASIC_AUTH_CHECKED).set(basicAuthChecked);
-        super.channelRead0(ctx, msg);
+        try {
+            super.channelRead0(ctx, msg);
+        } catch (RequestConversionException e) {
+            writeBadRequest(ctx, e.getCause());
+        }
+    }
+
+    /**
+     * Answers a request that cannot be turned into a message with the HTTP Status 400, and closes the channel. The body
+     * is empty when muteException is enabled, otherwise it is the message of the exception.
+     */
+    private void writeBadRequest(ChannelHandlerContext ctx, Throwable cause) {
+        if (consumer.getConfiguration().isLogWarnOnBadRequest()) {
+            // the message can have the request uri, which can have secrets in the query
+            LOG.warn("Cannot create message from the HTTP request due: {} returning HTTP Status 400 to client",
+                    URISupport.sanitizeUri(cause.getMessage()));
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("Cannot create message from the HTTP request (stacktrace)", cause);
+            }
+        }
+        String text = consumer.getConfiguration().isMuteException() || cause.getMessage() == null ? "" : cause.getMessage();
+        ByteBuf buffer = NettyConverter.toByteBuffer(text.getBytes(StandardCharsets.UTF_8));
+        HttpResponse response = new DefaultFullHttpResponse(HTTP_1_1, BAD_REQUEST, buffer);
+        response.headers().set(NettyHttpConstants.CONTENT_TYPE, "text/plain; charset=UTF-8");
+        response.headers().set(Exchange.CONTENT_LENGTH, buffer.readableBytes());
+        writeAndClose(ctx, response);
     }
 
     /**
@@ -580,10 +615,10 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
         // create a new IN message as we cannot reuse with netty
         Message in;
         if (message instanceof FullHttpRequest request) {
-            in = consumer.getEndpoint().getNettyHttpBinding().toCamelMessage(request, exchange, consumer.getConfiguration());
+            in = toCamelMessage(exchange, binding -> binding.toCamelMessage(request, exchange, consumer.getConfiguration()));
         } else {
             InboundStreamHttpRequest request = (InboundStreamHttpRequest) message;
-            in = consumer.getEndpoint().getNettyHttpBinding().toCamelMessage(request, exchange, consumer.getConfiguration());
+            in = toCamelMessage(exchange, binding -> binding.toCamelMessage(request, exchange, consumer.getConfiguration()));
             // close the body stream when the exchange is done, so the part of the body that the route did not read is
             // discarded, and the connection is read again
             InputStream body = request.getInputStream();
@@ -615,6 +650,35 @@ public class HttpServerChannelHandler extends ServerChannelHandler {
         }
 
         return exchange;
+    }
+
+    /**
+     * Turns the request into a message. When that fails, the exchange is not routed, so it is released here.
+     */
+    private Message toCamelMessage(Exchange exchange, RequestConverter converter) throws RequestConversionException {
+        try {
+            return converter.convert(consumer.getEndpoint().getNettyHttpBinding());
+        } catch (Exception e) {
+            exchange.setException(e);
+            // the binding may have retained the body, which is released on completion
+            UnitOfWorkHelper.doneSynchronizations(exchange, exchange.getExchangeExtension().handoverCompletions());
+            consumer.releaseExchange(exchange, false);
+            throw new RequestConversionException(e);
+        }
+    }
+
+    @FunctionalInterface
+    private interface RequestConverter {
+        Message convert(NettyHttpBinding binding) throws Exception;
+    }
+
+    /**
+     * The request cannot be turned into a message. Only such a failure is answered with a 400.
+     */
+    private static final class RequestConversionException extends Exception {
+        RequestConversionException(Exception cause) {
+            super(cause);
+        }
     }
 
     /**
