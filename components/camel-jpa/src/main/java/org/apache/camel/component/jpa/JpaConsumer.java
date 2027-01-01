@@ -18,6 +18,7 @@ package org.apache.camel.component.jpa;
 
 import java.lang.reflect.Method;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,8 @@ import jakarta.persistence.PersistenceException;
 import jakarta.persistence.PessimisticLockException;
 import jakarta.persistence.Query;
 import jakarta.persistence.TransactionRequiredException;
+import jakarta.persistence.Tuple;
+import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.CriteriaSelect;
@@ -79,8 +82,14 @@ public class JpaConsumer extends ScheduledBatchPollingConsumer {
     private boolean skipLockedEntity;
     private long lockTimeout;
     private Boolean skipLockedSupported;
+    private Boolean openJpa;
     private Exception routeException;
     private final AtomicBoolean notEntityWarned = new AtomicBoolean();
+    private final Map<Class<?>, EntityValues> entityValues = new HashMap<>();
+    // the entities that were skipped as their row has other values, by the type and the id of the entity
+    private final Map<Object, Object> changedEntities = new LinkedHashMap<>();
+    // the values of the rows of these entities before the next query, by the type and the id of the entity
+    private final Map<Object, Object[]> checkedRows = new HashMap<>();
 
     static {
         NOWAIT = new HashMap<>();
@@ -92,6 +101,8 @@ public class JpaConsumer extends ScheduledBatchPollingConsumer {
         private Exchange exchange;
         private Object result;
         private EntityManager manager;
+        // the values of the entity when the query read it, or null if they are not checked after the lock
+        private Object[] values;
 
         private DataHolder() {
         }
@@ -121,6 +132,21 @@ public class JpaConsumer extends ScheduledBatchPollingConsumer {
         shutdownRunningTask = null;
         pendingExchanges = 0;
 
+        int answer = pollEntities(false);
+        if (!changedEntities.isEmpty() && isRunAllowed()) {
+            // try once more, as an entity that still matches the query should not wait for the next poll, which may be
+            // on another day
+            answer += pollEntities(true);
+        }
+        return answer;
+    }
+
+    /**
+     * Runs the query and routes the entities in a transaction.
+     *
+     * @param onlySkipped whether to route only the entities that were skipped as their row had other values
+     */
+    private int pollEntities(boolean onlySkipped) throws Exception {
         recreateEntityManagerIfNeeded();
 
         final int[] messagePolled = { 0 };
@@ -130,6 +156,8 @@ public class JpaConsumer extends ScheduledBatchPollingConsumer {
                     entityManager.joinTransaction();
                 }
 
+                readChangedRows();
+
                 Queue<DataHolder> answer = new LinkedList<>();
 
                 Query toExecute = getQueryFactory().createQuery(entityManager);
@@ -138,6 +166,9 @@ public class JpaConsumer extends ScheduledBatchPollingConsumer {
 
                 List<?> results = toExecute.getResultList();
                 LOG.trace("Got result list from query {}", results);
+                if (onlySkipped) {
+                    results = results.stream().filter(this::isRowRead).toList();
+                }
 
                 // okay we have some response from jpa so lets mark the consumer as ready
                 forceConsumerAsReady();
@@ -147,6 +178,7 @@ public class JpaConsumer extends ScheduledBatchPollingConsumer {
                     holder.manager = entityManager;
                     holder.result = result;
                     holder.exchange = createExchange(result, entityManager);
+                    holder.values = readValues(result, entityManager);
                     answer.add(holder);
                 }
 
@@ -221,7 +253,13 @@ public class JpaConsumer extends ScheduledBatchPollingConsumer {
 
             // update pending number of exchanges
             pendingExchanges = total - index - 1;
-            if (lockEntity(result, batchEntityManager)) {
+            // the route may have changed this entity when it processed another one of the batch
+            Object[] current = holder.values != null ? readValues(result, batchEntityManager) : null;
+            boolean locked = lockEntity(result, batchEntityManager);
+            if (locked && current != null) {
+                locked = checkLockedEntity(result, holder.values, current, batchEntityManager);
+            }
+            if (locked) {
                 // Run the @PreConsumed callback
                 getPreDeleteHandler().deleteObject(batchEntityManager, result, exchange);
 
@@ -491,15 +529,8 @@ public class JpaConsumer extends ScheduledBatchPollingConsumer {
      *         database. True if it is now locked, or if SKIP LOCKED is not used.
      */
     private boolean lockSkipLocked(Object entity, EntityManager entityManager) {
-        LockModeType rowLock;
-        if (lockModeType == LockModeType.PESSIMISTIC_READ) {
-            rowLock = LockModeType.PESSIMISTIC_READ;
-        } else if (lockModeType == LockModeType.PESSIMISTIC_WRITE
-                || lockModeType == LockModeType.PESSIMISTIC_FORCE_INCREMENT) {
-            // Hibernate always locks the rows of a query with PESSIMISTIC_FORCE_INCREMENT with NOWAIT
-            rowLock = LockModeType.PESSIMISTIC_WRITE;
-        } else {
-            // an optimistic lock mode locks no row
+        LockModeType rowLock = getRowLock();
+        if (rowLock == null) {
             return true;
         }
         EntityType<?> type = findEntityType(entity, entityManager);
@@ -507,6 +538,151 @@ public class JpaConsumer extends ScheduledBatchPollingConsumer {
             return true;
         }
         return !selectSkipLocked(type, entity, entityManager, rowLock).isEmpty();
+    }
+
+    /**
+     * The lock mode for a query that locks rows, or null if the lock mode locks no row (an optimistic one).
+     */
+    private LockModeType getRowLock() {
+        if (lockModeType == LockModeType.PESSIMISTIC_READ) {
+            return LockModeType.PESSIMISTIC_READ;
+        } else if (lockModeType == LockModeType.PESSIMISTIC_WRITE
+                || lockModeType == LockModeType.PESSIMISTIC_FORCE_INCREMENT) {
+            // Hibernate always locks the rows of a query with PESSIMISTIC_FORCE_INCREMENT with NOWAIT
+            return LockModeType.PESSIMISTIC_WRITE;
+        }
+        return null;
+    }
+
+    /**
+     * The values of the entity to check after it is locked, or null if there is nothing to check.
+     */
+    private Object[] readValues(Object entity, EntityManager entityManager) {
+        if (!getEndpoint().isConsumeLockEntity() || getRowLock() == null) {
+            return null;
+        }
+        if (lockModeType == LockModeType.PESSIMISTIC_FORCE_INCREMENT) {
+            // it checks the version, and it updates the row: the database may then set another column each time, such as
+            // the time of the last update
+            return null;
+        }
+        EntityType<?> type = findEntityType(entity, entityManager);
+        if (type == null) {
+            return null;
+        }
+        if (isOpenJpa(entityManager)) {
+            // when another entity of the batch has changes, OpenJPA runs the query that reads the row in memory: it reads
+            // and locks the whole table, and does not see the change
+            return null;
+        }
+        EntityValues values = entityValues.computeIfAbsent(type.getJavaType(), key -> new EntityValues(type));
+        return values.isEmpty() ? null : values.read(entity, entityManagerFactory.getPersistenceUnitUtil());
+    }
+
+    private boolean isOpenJpa(EntityManager entityManager) {
+        if (openJpa == null) {
+            Object delegate = entityManager.getDelegate();
+            if (delegate == null) {
+                // not known, so check again the next time
+                return false;
+            }
+            openJpa = delegate.getClass().getName().startsWith("org.apache.openjpa.");
+        }
+        return openJpa;
+    }
+
+    /**
+     * Checks that no other transaction has changed the row of the entity after the query read it, and before this
+     * transaction locked it. Such an entity may not match the query any more, such as one that another consumer has
+     * marked as processed. It is not routed, and the next poll reads it again if it still matches. An entity that
+     * always has another value than its row is also skipped the first time, see {@link #readChangedRows()}.
+     *
+     * @param  queried the values of the entity when the query read it
+     * @param  current the values of the entity before it was locked, with the changes of the route
+     * @return         true to route the entity, or false if its row has other values
+     */
+    private boolean checkLockedEntity(Object entity, Object[] queried, Object[] current, EntityManager entityManager) {
+        EntityType<?> type = findEntityType(entity, entityManager);
+        EntityValues values = entityValues.get(type.getJavaType());
+        List<Tuple> rows = selectValues(type, values, entity, entityManager, getRowLock());
+        if (rows.isEmpty()) {
+            // the row is there, as it is locked, but a query of the entity type does not find it: such as a row that a
+            // native query has read, and that a restriction of the entity leaves out
+            return true;
+        }
+        Object[] row = rows.get(0).toArray();
+        if (values.isSame(queried, row) || values.isSame(current, row)) {
+            return true;
+        }
+
+        Object[] checked = checkedRows.get(rowKey(type, entity));
+        if (checked != null && values.isSame(checked, row)) {
+            // nobody has changed the row since before the query: the entity always has other values than its row, such as
+            // one that a @PostLoad method changes, or that a native query reads with a computed column
+            return true;
+        }
+
+        LOG.debug("Skipping entity that another transaction has changed after the query: {}", entity);
+        // with its id from now, as a JPA provider may not know the id of an entity that is detached
+        changedEntities.put(rowKey(type, entity), entity);
+        if (!values.hasAssociations() && values.isSame(queried, current)) {
+            // do not write the old values when the transaction commits, such as when a @PostLoad method has changed the
+            // entity. An entity with associations is not detached, as this may also detach entities that are already
+            // routed, and lose their changes
+            entityManager.detach(entity);
+        }
+        return false;
+    }
+
+    /**
+     * Reads the rows of the skipped entities before the query runs again. When such a row is still the same after the
+     * lock, then it has not changed, also when the entity has other values.
+     */
+    private void readChangedRows() {
+        checkedRows.clear();
+        Map<Object, Object> entities = new LinkedHashMap<>(changedEntities);
+        // first, as an error would otherwise come back in each poll
+        changedEntities.clear();
+        for (Entry<Object, Object> changed : entities.entrySet()) {
+            Object entity = changed.getValue();
+            EntityType<?> type = findEntityType(entity, entityManager);
+            EntityValues values = entityValues.get(type.getJavaType());
+            List<Tuple> rows = selectValues(type, values, entity, entityManager, LockModeType.NONE);
+            if (!rows.isEmpty()) {
+                checkedRows.put(changed.getKey(), rows.get(0).toArray());
+            }
+        }
+    }
+
+    private boolean isRowRead(Object result) {
+        EntityType<?> type = findEntityType(result, entityManager);
+        return type != null && checkedRows.containsKey(rowKey(type, result));
+    }
+
+    private Object rowKey(EntityType<?> type, Object entity) {
+        return List.of(type.getJavaType(), entityManagerFactory.getPersistenceUnitUtil().getIdentifier(entity));
+    }
+
+    private static <T> List<Tuple> selectValues(
+            EntityType<T> type, EntityValues values, Object entity, EntityManager entityManager, LockModeType rowLock) {
+        CriteriaBuilder builder = entityManager.getCriteriaBuilder();
+        CriteriaQuery<Tuple> query = builder.createTupleQuery();
+        Root<T> root = query.from(type);
+        query.select(builder.tuple(values.selections(root))).where(builder.equal(root, entity));
+        // a query without a lock reads the old values on a database with repeatable reads (MySQL)
+        return createQuery(query, entityManager)
+                .setLockMode(rowLock)
+                .setFlushMode(FlushModeType.COMMIT)
+                .getResultList();
+    }
+
+    private static <T> TypedQuery<T> createQuery(CriteriaQuery<T> query, EntityManager entityManager) {
+        try {
+            return entityManager.createQuery((CriteriaSelect<T>) query);
+        } catch (AbstractMethodError e) {
+            // a provider of Jakarta Persistence 3.1 only has the overload with CriteriaQuery, such as OpenJPA
+            return entityManager.createQuery(query);
+        }
     }
 
     private static <T> List<T> selectSkipLocked(

@@ -245,7 +245,7 @@ YAML::
 ----
 ====
 
-[summary="One poll is one transaction; a failing entity ends the poll and holds back the ones after it; handle with onException",summary-hash=863cdbc2]
+[summary="One poll is one transaction; a failing entity ends the poll and holds back the ones after it; handle with onException",summary-hash=8421f291]
 == When Your Route Fails
 
 image::ROOT:jpa-poll.svg["What happens in one poll. The query finds the tickets 1, 2 and 3. Your route works on ticket 1, and Camel deletes it. Your route fails with ticket 2, so the poll ends there, and ticket 3 is not read. Then Camel commits. The next poll finds 2 and 3, and starts with 2 again",900]
@@ -311,7 +311,7 @@ YAML::
 
 The row then counts as done. So it is deleted, or its `@Consumed` method is called.
 
-WARNING: *With several instances of your application*, rows can be processed twice, or one instance waits for the other. See xref:others:jpa-consumer.adoc#_skipping_the_locked_entities[Several Instances].
+TIP: *With several instances of your application*, one instance waits for the other. Use `skipLockedEntity=true` to let them share the work. See xref:others:jpa-consumer.adoc#_skipping_the_locked_entities[Several Instances].
 
 [summary="Table of sub-pages: reading, storing and queries, transactions and several databases, idempotent repository",summary-hash=3859149f]
 == More About JPA

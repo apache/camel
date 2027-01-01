@@ -4538,6 +4538,26 @@ consumer failed at every poll, and the producer for every message, with a `NullP
 `RuntimeCamelException` for the consumer) that did not name the class. A producer with the operation `EXECUTE` or
 `FETCH` does not use the `entityType`, and still starts.
 
+=== camel-jpa - an entity that changed after the query is not routed
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `jpa` consumer runs its query, and then locks the entities one by one. Another application can change an entity
+between the two, for example when its method with `@Consumed` marks the entity as done. Both applications then routed the
+same entity. Now the consumer reads the row again after it got the lock. If the row has changed, the entity is not
+routed. If it still matches the query, the consumer runs the query once more at the end of the poll, and routes it with
+its new values.
+
+This is one more `select` for each entity. It is not done with `consumeLockEntity=false`, and not with a `lockModeType`
+that works with the version of the entity: the optimistic ones and `PESSIMISTIC_FORCE_INCREMENT`. The consumer compares
+the simple fields of the entity, such as texts, numbers, dates and enums, and not its relations, its collections, or
+fields with a type of your own. There is no check with OpenJPA, which works as before.
+
+An entity that always has another value than its row, such as one that a `@PostLoad` method changes, also waits for this
+second query. So the route gets it after the other entities of the poll, also when the query has an `order by`. The
+second query is a batch of its own: the exchange properties `CamelBatchIndex`, `CamelBatchSize` and `CamelBatchComplete`
+start again. A row that another application changes all the time may have to wait longer.
+
 === camel-jpa - an unknown entityType fails the endpoint, and the polling consumer closes its EntityManager
 
 [.upgrade-impact-breaking]#Breaking#
