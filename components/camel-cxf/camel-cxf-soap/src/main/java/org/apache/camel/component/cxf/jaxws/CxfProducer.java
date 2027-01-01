@@ -311,23 +311,30 @@ public class CxfProducer extends DefaultAsyncProducer {
      * argument index {@code part.getIndex() - 1}.
      */
     private static void checkOutHolderParameters(Object[] parameters, BindingOperationInfo boi) {
+        // The response HolderInInterceptor sees the unwrapped operation even when the request
+        // is sent with wrapped=true. Validate the same output parts before invoking CXF.
+        if (boi.isUnwrappedCapable() && !boi.isUnwrapped()) {
+            boi = boi.getUnwrappedOperation();
+        }
         if (boi.getOperationInfo() == null || boi.getOperationInfo().getOutput() == null) {
             return;
         }
 
         for (MessagePartInfo part : boi.getOperationInfo().getOutput().getMessageParts()) {
-            // Keep this aligned with CXF's HolderInInterceptor, which only processes
-            // output parts with a positive index and a known Java type.
+            // CXF's HolderInInterceptor checks non-zero output indexes with a known Java type.
+            // Index zero is the return value; negative indexes are not Java parameter positions.
             if (part.getIndex() <= 0 || part.getTypeClass() == null) {
                 continue;
             }
 
             int parameterIndex = part.getIndex() - 1;
-            if (parameterIndex >= parameters.length || !(parameters[parameterIndex] instanceof Holder<?>)) {
+            // INOUT parameters are input parameters too, so a plain value at this position is valid.
+            // For a missing argument, fail before CXF invokes the service and indexes its holder list.
+            if (parameterIndex >= parameters.length) {
                 throw new IllegalArgumentException(
-                        "The operation " + boi.getName() + " requires a " + Holder.class.getName()
-                                                   + " at argument position " + (parameterIndex + 1)
-                                                   + " for output type " + part.getTypeClass().getTypeName()
+                        "The operation " + boi.getName() + " requires an argument at position "
+                                                   + (parameterIndex + 1) + " for output type "
+                                                   + part.getTypeClass().getTypeName()
                                                    + ". Add a new Holder<>() for this out parameter.");
             }
         }

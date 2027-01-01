@@ -81,6 +81,9 @@ public class CxfProducerOutHolderTest extends CamelTestSupport {
                 from("direct:invoke").to("cxf://" + serverAddress
                                          + "?serviceClass=" + CxfProducerOutHolderService.class.getName()
                                          + "&dataFormat=POJO");
+                from("direct:invokeWrapped").to("cxf://" + serverAddress
+                                                + "?serviceClass=" + CxfProducerOutHolderService.class.getName()
+                                                + "&dataFormat=POJO&wrapped=true");
             }
         };
     }
@@ -94,12 +97,12 @@ public class CxfProducerOutHolderTest extends CamelTestSupport {
         Exchange exchange = invoke("echoWithOutHolder", parameters);
 
         assertInstanceOf(IllegalArgumentException.class, exchange.getException());
-        assertTrue(exchange.getException().getMessage().contains("argument position 2"));
+        assertTrue(exchange.getException().getMessage().contains("argument at position 2"));
         assertEquals(invocationCount, SERVICE.getInvocationCount());
     }
 
     @Test
-    public void testNonHolderValueIsRejectedBeforeInvokingService() {
+    public void testPlainValueForOutParameterIsRejectedByParameterCount() {
         int invocationCount = SERVICE.getInvocationCount();
         List<Object> parameters = new ArrayList<>();
         parameters.add("input");
@@ -108,8 +111,25 @@ public class CxfProducerOutHolderTest extends CamelTestSupport {
         Exchange exchange = invoke("echoWithOutHolder", parameters);
 
         assertInstanceOf(IllegalArgumentException.class, exchange.getException());
-        assertTrue(exchange.getException().getMessage().contains("argument position 2"));
+        assertTrue(exchange.getException().getMessage().contains("wrong parameter size"));
+        assertTrue(exchange.getException().getMessage().contains("Parameter size 2"));
         assertEquals(invocationCount, SERVICE.getInvocationCount());
+    }
+
+    @Test
+    public void testInOutParametersAcceptPlainValues() {
+        int invocationCount = SERVICE.getInvocationCount();
+        List<Object> parameters = List.of("part", 2, "customer");
+
+        Exchange exchange = invoke("echoWithInOutHolders", parameters);
+
+        assertNull(exchange.getException());
+        assertEquals(invocationCount + 1, SERVICE.getInvocationCount());
+        MessageContentsList result = exchange.getMessage().getBody(MessageContentsList.class);
+        assertNotNull(result);
+        assertEquals("amount 2", result.get(0));
+        assertEquals("updated part", result.get(1));
+        assertEquals("updated customer", result.get(3));
     }
 
     @Test
@@ -119,7 +139,7 @@ public class CxfProducerOutHolderTest extends CamelTestSupport {
         Exchange exchange = invoke("outOnly", null);
 
         assertInstanceOf(IllegalArgumentException.class, exchange.getException());
-        assertTrue(exchange.getException().getMessage().contains("argument position 1"));
+        assertTrue(exchange.getException().getMessage().contains("argument at position 1"));
         assertEquals(invocationCount, SERVICE.getInvocationCount());
     }
 
@@ -140,6 +160,36 @@ public class CxfProducerOutHolderTest extends CamelTestSupport {
     }
 
     @Test
+    public void testOutHolderIsRequiredBeforeInvokingServiceWhenWrapped() {
+        CxfProducerOutHolderRequest request = new CxfProducerOutHolderRequest();
+        request.setText("input");
+        int invocationCount = SERVICE.getInvocationCount();
+
+        Exchange exchange = invokeWrapped("echoWithOutHolder", request);
+
+        assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertTrue(exchange.getException().getMessage().contains("argument at position 2"));
+        assertEquals(invocationCount, SERVICE.getInvocationCount());
+    }
+
+    @Test
+    public void testOutHolderIsPopulatedWhenWrapped() {
+        CxfProducerOutHolderRequest request = new CxfProducerOutHolderRequest();
+        request.setText("input");
+        int invocationCount = SERVICE.getInvocationCount();
+        Holder<String> output = new Holder<>();
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(request);
+        parameters.add(output);
+
+        Exchange exchange = invokeWrapped("echoWithOutHolder", parameters);
+
+        assertNull(exchange.getException());
+        assertEquals(invocationCount + 1, SERVICE.getInvocationCount());
+        assertEquals("out input", output.value);
+    }
+
+    @Test
     public void testOutOnlyHolderIsPopulated() {
         Holder<String> output = new Holder<>();
         List<Object> parameters = new ArrayList<>();
@@ -156,5 +206,12 @@ public class CxfProducerOutHolderTest extends CamelTestSupport {
         exchange.getIn().setBody(body);
         exchange.getIn().setHeader(CxfConstants.OPERATION_NAME, operationName);
         return template.send("direct:invoke", exchange);
+    }
+
+    private Exchange invokeWrapped(String operationName, Object body) {
+        Exchange exchange = new DefaultExchange(context, ExchangePattern.InOut);
+        exchange.getIn().setBody(body);
+        exchange.getIn().setHeader(CxfConstants.OPERATION_NAME, operationName);
+        return template.send("direct:invokeWrapped", exchange);
     }
 }

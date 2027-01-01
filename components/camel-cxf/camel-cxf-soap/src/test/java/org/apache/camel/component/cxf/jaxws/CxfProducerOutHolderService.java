@@ -19,15 +19,25 @@ package org.apache.camel.component.cxf.jaxws;
 import jakarta.jws.WebParam;
 import jakarta.jws.WebService;
 import jakarta.xml.ws.Holder;
+import jakarta.xml.ws.RequestWrapper;
 
 @WebService(targetNamespace = CxfProducerOutHolderService.NAMESPACE)
 public interface CxfProducerOutHolderService {
 
     String NAMESPACE = "http://jaxws.cxf.component.camel.apache.org/out-holder";
 
+    @RequestWrapper(
+                    localName = "echoWithOutHolder",
+                    targetNamespace = NAMESPACE,
+                    className = "org.apache.camel.component.cxf.jaxws.CxfProducerOutHolderRequest")
     String echoWithOutHolder(
-            String text,
+            @WebParam(name = "text") String text,
             @WebParam(name = "output", mode = WebParam.Mode.OUT) Holder<String> output);
+
+    String echoWithInOutHolders(
+            @WebParam(name = "part", mode = WebParam.Mode.INOUT) Holder<String> part,
+            int amount,
+            @WebParam(name = "customer", mode = WebParam.Mode.INOUT) Holder<String> customer);
 
     void outOnly(@WebParam(name = "output", mode = WebParam.Mode.OUT) Holder<String> output);
 }

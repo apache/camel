@@ -35,6 +35,14 @@ public class CxfProducerOutHolderServiceImpl implements CxfProducerOutHolderServ
     }
 
     @Override
+    public String echoWithInOutHolders(Holder<String> part, int amount, Holder<String> customer) {
+        invocationCount.incrementAndGet();
+        part.value = "updated " + part.value;
+        customer.value = "updated " + customer.value;
+        return "amount " + amount;
+    }
+
+    @Override
     public void outOnly(Holder<String> output) {
         invocationCount.incrementAndGet();
         output.value = "out only";
