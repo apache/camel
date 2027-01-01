@@ -1,43 +1,160 @@
 = Data Format
 :page-aliases: json.adoc
+:description: Convert the message body between text or bytes, such as JSON, CSV or Avro, and Java objects with unmarshal and marshal.
+:tabs-sync-option:
 
-Camel supports a pluggable `DataFormat` to allow messages to be marshalled
-to and from binary or text formats to support a kind of
-xref:components:eips:message-translator.adoc[Message Translator].
-
-Camel has support for message transformation using several techniques.
-One such technique is data formats, which you use with the xref:components:eips:marshal-eip.adoc[Marshal] and
-xref:components:eips:unmarshal-eip.adoc[Unmarshal] EIPs:
-
-- _Marshal_ - Transforms the message body (such as Java object) into a binary or textual format, ready to be wired over the network.
-- _Unmarshal_ - Transforms data in some binary or textual format (such as received over the network)
-into a Java object; or some other representation according to the data format being used.
+A data format converts the message body: from text or bytes, such as JSON, CSV or Avro, to Java objects, and back.
 
 image::data-format-marshal-unmarshal.svg["A data format converts the message body in both directions: marshal turns a Java object into bytes or text such as JSON, and unmarshal turns bytes or text back into a Java object."]
 
-[summary="More than 40 data formats for XML, CSV, JSON, YAML, Avro, Protobuf and more; link to the list of data formats",summary-hash=386a6043]
-== Supported data formats
+* xref:components:eips:unmarshal-eip.adoc[Unmarshal] reads text or bytes, and makes a Java object, or a `Map` or a `List`.
+* xref:components:eips:marshal-eip.adoc[Marshal] writes a Java object as text or bytes.
 
-There are more than 40 different data formats that
-support formats such as XML, CSV, JSON, YAML, Avro, Protobuf, and many more.
-See the list of xref:components:dataformats:index.adoc[Data Formats].
-See xref:choosing.adoc#_data_formats[Which one should I use] for help to pick one.
-
-[summary="JSON data formats of several libraries: Jackson 3, Jackson 2, Gson, JSON-B and Fastjson",summary-hash=4d5c263a]
-=== JSON
-
-Camel can marshal Java objects to and from JSON with several JSON libraries, each a data format of its own:
-
-* xref:components:dataformats:jackson3-dataformat.adoc[JSON Jackson 3]
-* xref:components:dataformats:jackson2-dataformat.adoc[JSON Jackson 2]
-* xref:components:dataformats:gson-dataformat.adoc[JSON Gson]
-* xref:components:dataformats:jsonb-dataformat.adoc[JSON JSON-B]
-* xref:components:dataformats:fastjson-dataformat.adoc[JSON Fastjson]
-
-[summary="Points to the Marshal EIP page for more information and examples",summary-hash=9700b218]
+[summary="JSON to an Order object, a bean that changes it, and back to JSON, in Java, XML and YAML, with the two Java classes and the result",summary-hash=93cc2500]
 == Example
 
-See xref:components:eips:marshal-eip.adoc[Marshal] for more information and examples.
+An order comes as JSON. The route makes an `Order` object of it, a Java method changes the amount, and the route makes
+JSON again:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("timer:orders?repeatCount=1")
+    .setBody(constant("{\"id\": \"ORD-1001\", \"amount\": 50.0}"))
+    .unmarshal().json(Order.class)
+    .bean("discount")
+    .marshal().json()
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="timer:orders?repeatCount=1"/>
+  <setBody>
+    <constant>{"id": "ORD-1001", "amount": 50.0}</constant>
+  </setBody>
+  <unmarshal>
+    <json library="Jackson" unmarshalType="Order"/>
+  </unmarshal>
+  <bean ref="discount"/>
+  <marshal>
+    <json library="Jackson"/>
+  </marshal>
+  <log message="${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer:orders
+      parameters:
+        repeatCount: 1
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: '{"id": "ORD-1001", "amount": 50.0}'
+        - unmarshal:
+            json:
+              library: Jackson
+              unmarshalType: Order
+        - bean:
+            ref: discount
+        - marshal:
+            json:
+              library: Jackson
+        - log:
+            message: "${body}"
+----
+====
+
+The two Java classes know nothing of JSON:
+
+[source,java]
+----
+public class Order {
+    private String id;
+    private double amount;
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+    public double getAmount() { return amount; }
+    public void setAmount(double amount) { this.amount = amount; }
+}
+----
+
+[source,java]
+----
+import org.apache.camel.BindToRegistry;
+
+@BindToRegistry("discount")
+public class Discount {
+
+    public Order apply(Order order) {
+        order.setAmount(order.getAmount() * 0.9);
+        return order;
+    }
+}
+----
+
+The log shows the new amount:
+
+[source,text]
+----
+{"amount":45.0,"id":"ORD-1001"}
+----
+
+Without a class, such as `unmarshal().json()`, you get a `Map`. Then the xref:components:languages:simple-language.adoc[Simple]
+language reads a value with `${body[amount]}`.
+
+[summary="More than 50 data formats by kind: JSON, XML, CSV and fixed length, binary with a schema, compression, encryption; link to the list and the guide",summary-hash=5a1067fb]
+== [[_supported_data_formats]]Which Data Format
+
+There are more than 50, see the xref:components:dataformats:index.adoc[list of data formats]. The guide
+xref:choosing.adoc#_data_formats[Which one should I use] compares those for the same job.
+
+[cols="1,3",options="header"]
+|===
+| The body is | Data formats
+| JSON | See the next section
+| XML | xref:components:dataformats:jaxb-dataformat.adoc[JAXB], xref:components:dataformats:jacksonXml3-dataformat.adoc[Jackson XML]
+| CSV, or lines with a fixed length | xref:components:dataformats:csv-dataformat.adoc[CSV], xref:components:dataformats:bindy-dataformat.adoc[Bindy],
+xref:components:dataformats:flatpack-dataformat.adoc[Flatpack]
+| Binary with a schema | xref:components:dataformats:avro-dataformat.adoc[Avro], xref:components:dataformats:protobuf-dataformat.adoc[Protobuf]
+| Compressed | xref:components:dataformats:gzipDeflater-dataformat.adoc[GZip], xref:components:dataformats:zipFile-dataformat.adoc[Zip file],
+xref:components:dataformats:tarFile-dataformat.adoc[Tar file]
+| Encrypted or signed | xref:components:dataformats:pgp-dataformat.adoc[PGP], xref:components:dataformats:crypto-dataformat.adoc[Crypto]
+|===
+
+To change one format into another, you often need no Java object: see
+xref:choosing.adoc#_transforming_a_message[transforming a message].
+
+[summary="JSON data formats of several libraries: Jackson 3, Jackson 2, Gson, JSON-B and Fastjson",summary-hash=7fab177c]
+=== JSON
+
+`json()` in Java, and `json` in XML and YAML, use Jackson by default. Set `library` for another one:
+
+[cols="1,1,2",options="header"]
+|===
+| Data format | `library` | Dependency
+| xref:components:dataformats:jackson3-dataformat.adoc[Jackson 3] | `Jackson` | `camel-jackson3`
+| xref:components:dataformats:jackson2-dataformat.adoc[Jackson 2] | `Jackson` | `camel-jackson`
+| xref:components:dataformats:gson-dataformat.adoc[Gson] | `Gson` | `camel-gson`
+| xref:components:dataformats:jsonb-dataformat.adoc[JSON-B] | `Jsonb` | `camel-jsonb`
+| xref:components:dataformats:fastjson-dataformat.adoc[Fastjson] | `Fastjson` | `camel-fastjson`
+|===
+
+For `Jackson`, the dependency in your project decides which version you get. Use only one of the two: when both are there,
+Camel takes Jackson 3. `camel-jq` brings Jackson 3 too.
 
 [summary="A dataFormats entry with an id used by custom, or a registry bean in Java; examples in Java, XML and YAML; inline formats; camel.dataformat options",summary-hash=e67cda7e]
 == Defining a data format once
@@ -129,7 +246,10 @@ In Camel Main, Spring Boot and Quarkus, set the options of a data format in the 
 every use of that data format in the routes, also to an inline one such as `marshal().json()`, unless the route sets
 the option itself. The options under `camel.component.<name>.` are for components, not data formats.
 
-[summary="Link to the Data Format DSL page",summary-hash=c58879ee]
+[summary="Links: list of data formats, the Data Format DSL in Java, transformer, expressions",summary-hash=f0b8d794]
 == See Also
 
-** xref:java-dsl-builders.adoc#_data_format_dsl[Data Format DSL]
+* xref:components:dataformats:index.adoc[All data formats]
+* xref:java-dsl-builders.adoc#_data_format_dsl[Data Format DSL]: the options of a data format with code completion in Java
+* xref:transformer.adoc[Transformer]: convert by the type that a route declares, without `marshal` in the route
+* xref:type-converter.adoc[Type Converter]: convert between Java types, such as a file and a `String`

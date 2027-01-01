@@ -1,230 +1,129 @@
 = Java DSL Model Writer
+:description: Convert routes in XML or YAML to Java DSL source code, with the Camel CLI, or in your own tool with the JavaDslModelWriter class.
 
-The Java DSL Model Writer converts Camel model definitions (parsed from XML or YAML) into
-compilable Java DSL source code. This enables tooling — such as the xref:camel-jbang.adoc[Camel CLI],
-MCP servers, and TUI — to offer route conversion, code generation, and migration workflows.
+Camel can write routes as Java source code. To convert your own files, use the Camel CLI. This page is for authors of
+tools, who want to do the same in Java.
 
-The writer lives in the `camel-java-io` module alongside the XML and YAML I/O modules.
+[summary="camel transform route --format=java converts a YAML or XML file to a Java class, with the command, the input and the output",summary-hash=154210b5]
+== With the Camel CLI
 
-[summary="Table of constructs, their Java DSL entry points and builder classes: from, rest, restConfiguration, routeTemplate, routeConfiguration, errorHandler",summary-hash=0a9a47ce]
-== Supported Constructs
+[source,bash]
+----
+camel transform route --format=java orders.camel.xml
+----
 
-The writer handles all top-level Camel constructs:
+This makes a complete class, with the imports, and says what it could not convert. See
+xref:camel-jbang-transforming.adoc#_transforming_to_java[Transforming to Java].
 
-[cols="1,2,1"]
-|===
-| Construct | Java DSL Entry Point | Builder Class
+[summary="Read an XML file with ModelParser and write each route with JavaDslModelWriter.writeRouteDefinition; input, code and output",summary-hash=d3fb2129]
+== [[_api_usage]][[_converting_an_xml_file]][[_output_examples]][[_route]]In Java
 
-| Routes
-| `from("...")`
-| `RouteBuilder`
+The class `JavaDslModelWriter` is in `camel-java-io`. This example reads a file with the XML parser of `camel-xml-io`, and
+writes each route:
 
-| REST DSL
-| `rest("...")`
-| `RouteBuilder`
-
-| REST Configuration
-| `restConfiguration()`
-| `RouteBuilder`
-
-| Route Templates
-| `routeTemplate("id")`
-| `RouteBuilder`
-
-| Templated Routes
-| `templatedRoute("ref")`
-| `RouteBuilder`
-
-| Route Configuration
-| `routeConfiguration("id")`
-| `RouteConfigurationBuilder`
-
-| Error Handlers
-| `errorHandler(deadLetterChannel(...))`
-| `RouteBuilder`
-
-| Transformers
-| `transformer()`
-| `RouteBuilder`
-
-| Validators
-| `validator()`
-| `RouteBuilder`
-|===
-
-All EIPs, expressions, data formats, and load balancers within routes are supported
-through the generated writer code.
-
-[summary="JavaDslModelWriter write methods: writeRouteDefinition, writeRest, writeRouteTemplate, writeRouteConfiguration, writeTransformer, writeValidator",summary-hash=9a9a7248]
-== API Usage
-
-The entry point is `JavaDslModelWriter`. Each top-level construct has a dedicated `write` method
-that returns a `String` containing compilable Java DSL code:
-
-._Java-only: using JavaDslModelWriter to convert model definitions_
+._Java-only: convert the routes of an XML file to Java DSL_
 [source,java]
 ----
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import org.apache.camel.java.out.JavaDslModelWriter;
-
-JavaDslModelWriter writer = new JavaDslModelWriter();
-
-// Convert a route definition to Java DSL
-String javaDsl = writer.writeRouteDefinition(routeDefinition);
-
-// Convert a REST definition
-String restDsl = writer.writeRest(restDefinition);
-
-// Convert a route template
-String templateDsl = writer.writeRouteTemplate(routeTemplateDefinition);
-
-// Convert a templated route
-String templatedDsl = writer.writeTemplatedRoute(templatedRouteDefinition);
-
-// Convert rest configuration
-String restConfigDsl = writer.writeRestConfiguration(restConfigurationDefinition);
-
-// Convert route configuration (with error handler)
-String routeConfigDsl = writer.writeRouteConfiguration(routeConfigurationDefinition);
-
-// Convert a transformer
-String transformerDsl = writer.writeTransformer(transformerDefinition);
-
-// Convert a validator
-String validatorDsl = writer.writeValidator(validatorDefinition);
-----
-
-[summary="Parse XML routes with ModelParser and the xml-io namespace, then call writeRouteDefinition for each RouteDefinition",summary-hash=d1565d6d]
-=== Converting an XML file
-
-A typical conversion reads XML, parses it with `ModelParser`, then writes each definition:
-
-._Java-only: converting an XML route file to Java DSL_
-[source,java]
-----
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.RoutesDefinition;
 import org.apache.camel.xml.in.ModelParser;
-import org.apache.camel.java.out.JavaDslModelWriter;
 
-// Parse XML routes
-ModelParser parser = new ModelParser(inputStream, "http://camel.apache.org/schema/xml-io");
-RoutesDefinition routes = parser.parseRoutesDefinition().orElse(null);
+public class XmlToJava {
 
-// Convert each route to Java DSL
-JavaDslModelWriter writer = new JavaDslModelWriter();
-for (RouteDefinition route : routes.getRoutes()) {
-    String javaDsl = writer.writeRouteDefinition(route);
-    System.out.println(javaDsl);
+    public static void main(String[] args) throws Exception {
+        try (InputStream in = Files.newInputStream(Path.of("orders.camel.xml"))) {
+            RoutesDefinition routes = new ModelParser(in, "http://camel.apache.org/schema/xml-io")
+                    .parseRoutesDefinition().orElseThrow();
+
+            JavaDslModelWriter writer = new JavaDslModelWriter();
+            for (RouteDefinition route : routes.getRoutes()) {
+                System.out.println(writer.writeRouteDefinition(route));
+            }
+        }
+    }
 }
 ----
 
-[summary="Generated Java DSL for an XML route with filter, REST DSL, a route template, a transformer and a validator",summary-hash=e3b0c442]
-== Output Examples
-
-[summary="An XML route with timer, filter and simple predicate, and the Java DSL the writer produces with routeId and end()",summary-hash=9f25443b]
-=== Route
-
-Given the XML:
+With this `orders.camel.xml`:
 
 [source,xml]
 ----
-<route id="myRoute">
-    <from uri="timer:tick?period=1000"/>
+<routes>
+  <route id="orders">
+    <from uri="file:orders"/>
     <filter>
-        <simple>${header.foo} != null</simple>
-        <to uri="mock:filtered"/>
+      <simple>${header.CamelFileName} ends with '.json'</simple>
+      <to uri="jms:queue:orders"/>
     </filter>
-    <to uri="mock:result"/>
-</route>
+    <log message="Done: ${header.CamelFileName}"/>
+  </route>
+</routes>
 ----
 
-The writer produces:
+the program prints:
 
-._Java-only: generated Java DSL output for a route with filter_
 [source,java]
 ----
-from("timer:tick?period=1000")
-    .routeId("myRoute")
-    .filter(simple("${header.foo} != null"))
-        .to("mock:filtered")
+from("file:orders")
+    .routeId("orders")
+    .filter(simple("${header.CamelFileName} ends with '.json'"))
+        .to("jms:queue:orders")
     .end()
-    .to("mock:result");
+    .log("Done: ${header.CamelFileName}");
 ----
 
-[summary="Generated Java DSL for rest(/api) with get and post verbs, type(User.class) and to direct endpoints",summary-hash=e9bf18d6]
-=== REST DSL
+The result has no `import` lines and no class around it: your tool puts it in the `configure` method of a
+`RouteBuilder`.
 
-._Java-only: generated Java DSL output for REST DSL_
-[source,java]
-----
-rest("/api")
-    .get("/users")
-        .to("direct:getUsers")
-    .post("/users")
-        .type(User.class)
-        .to("direct:createUser");
-----
+When you have a running CamelContext, `PluginHelper.getModelToJavaDumper(camelContext)` gives the same for its routes,
+with the method `dumpModelAsJava`.
 
-[summary="Generated Java DSL for routeTemplate with templateParameter, a default value and property placeholders in the URIs",summary-hash=5b37d4ce]
-=== Route Template
+[summary="Table of the write methods of JavaDslModelWriter: routes, rest, route templates, route configuration, transformers, validators, and the Java DSL each one gives",summary-hash=8f8bd991]
+== [[_supported_constructs]][[_rest_dsl]][[_route_template]][[_transformer]][[_validator]]What It Can Write
 
-._Java-only: generated Java DSL output for a route template_
-[source,java]
-----
-routeTemplate("myTemplate")
-    .templateParameter("foo")
-    .templateParameter("bar", "defaultVal")
-    .from("direct:{{foo}}")
-    .to("mock:{{bar}}");
-----
+Each method returns the Java code as a `String`:
 
-[summary="Generated Java DSL for transformer() with fromType xml, toType json and withUri",summary-hash=033e3939]
-=== Transformer
+[cols="2,2",options="header"]
+|===
+| Method | Result starts with
+| `writeRouteDefinition` | `from("...")`
+| `writeRest` | `rest("...")`
+| `writeRestConfiguration` | `restConfiguration()`
+| `writeRouteTemplate` | `routeTemplate("...")`
+| `writeTemplatedRoute` | `templatedRoute("...")`
+| `writeRouteConfiguration` | `routeConfiguration("...")`, for a `RouteConfigurationBuilder`, with its error handler
+| `writeTransformer` | `transformer()`
+| `writeValidator` | `validator()`
+|===
 
-._Java-only: generated Java DSL output for a transformer_
-[source,java]
-----
-transformer()
-    .fromType("xml")
-    .toType("json")
-    .withUri("direct:transform");
-----
+The routes can have all EIPs, expressions, data formats and load balancers.
 
-[summary="Generated Java DSL for validator() with type xml and withUri",summary-hash=c3360fbb]
-=== Validator
+[summary="Data format transformers and predicate validators are written without their data format or predicate, and without an error",summary-hash=c5b7b088]
+== [[_limitations]]What Is Missing
 
-._Java-only: generated Java DSL output for a validator_
-[source,java]
-----
-validator()
-    .type("xml")
-    .withUri("direct:validate");
-----
+Two kinds are written without their most important part, and there is no error:
 
-[summary="Hand-written JavaDslModelWriterSupport for top-level structure and helpers; JavaDslModelWriter generated by camel-package-maven-plugin",summary-hash=6451ae0a]
-== Architecture
+* A transformer with a data format (`DataFormatTransformerDefinition`) has no data format.
+* A validator with a predicate (`PredicateValidatorDefinition`) has no predicate.
 
-The writer is split into two classes:
+[summary="Hand-written JavaDslModelWriterSupport for top-level structure and helpers; JavaDslModelWriter generated by camel-package-maven-plugin",summary-hash=18cb6d52]
+== [[_architecture]]How It Is Made
+
+For those who work on Camel itself. There are two classes:
 
 * `JavaDslModelWriterSupport` — hand-written base class with top-level entry methods
   (`writeRest`, `writeRouteTemplate`, `writeRouteConfiguration`, etc.) and rendering helpers
   for expressions, data formats, error handlers, and special constructs.
 
 * `JavaDslModelWriter` — generated subclass (via `camel-package-maven-plugin`) that provides
-  `writeRouteDefinition` and the `doWrite*` methods for every model definition, writing attributes and child elements using
+  `writeRouteDefinition` and the `+doWrite*+` methods for every model definition, writing attributes and child elements using
   the support class helpers.
 
 This split allows the generated code to handle the bulk of attribute/child rendering while
 the support class controls the overall structure and handles constructs that need custom
 DSL mapping (template parameters, error handler chaining, transformer/validator builders, etc.).
-
-[summary="DataFormatTransformerDefinition and PredicateValidatorDefinition not supported; no import statements or RouteBuilder class wrapper",summary-hash=b22b2745]
-== Limitations
-
-* **DataFormat transformers** — `DataFormatTransformerDefinition` requires inline data format
-  construction and is not yet supported.
-* **Predicate validators** — `PredicateValidatorDefinition` requires inline expression
-  construction and is not yet supported.
-* The writer produces syntactically correct Java DSL but does not add `import` statements
-  or class wrappers — the caller is responsible for wrapping the output in a `RouteBuilder`
-  class.
