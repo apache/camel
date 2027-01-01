@@ -71,7 +71,7 @@ public final class HeaderFunctionFactory implements SimpleLanguageFunctionFactor
             if (remainder.startsWith(".") || remainder.startsWith(":") || remainder.startsWith("?")) {
                 remainder = remainder.substring(1);
             }
-            if (remainder.startsWith("[") && remainder.endsWith("]")) {
+            if (SimpleFunctionHelper.isKeyInBrackets(remainder)) {
                 remainder = remainder.substring(1, remainder.length() - 1);
                 String unquoted = StringHelper.removeLeadingAndEndingQuotes(remainder);
                 if (!unquoted.equals(remainder)) {

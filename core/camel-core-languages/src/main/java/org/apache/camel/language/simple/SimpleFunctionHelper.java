@@ -75,6 +75,46 @@ public final class SimpleFunctionHelper {
     }
 
     /**
+     * Whether the brackets at the start and the end of the text belong together, as in [foo] or [a[b]], so they can be
+     * removed to get the key. In [foo][bar] and [foo].bar[0] the first bracket is closed before the end, so the last
+     * one belongs to another key. Brackets inside quotes and nested functions are not counted.
+     * <p/>
+     * A quote that is not closed hides the brackets after it, so [it's] is one key, and so is [it's][id]: such a name
+     * must be in quotes when a key follows, as in ["it's"][id].
+     */
+    public static boolean isKeyInBrackets(String text) {
+        if (!text.startsWith("[") || !text.endsWith("]")) {
+            return false;
+        }
+        int depth = 0;
+        int nested = 0;
+        boolean single = false;
+        boolean dubble = false;
+        for (int i = 0; i < text.length() - 1; i++) {
+            char c = text.charAt(i);
+            if (c == '\'' && !dubble) {
+                single = !single;
+            } else if (c == '"' && !single) {
+                dubble = !dubble;
+            } else if (!single && !dubble) {
+                if (c == '{') {
+                    nested++;
+                } else if (c == '}' && nested > 0) {
+                    nested--;
+                } else if (c == '[' && nested == 0) {
+                    depth++;
+                } else if (c == ']' && nested == 0) {
+                    depth--;
+                    if (depth == 0) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
      * The index of the parenthesis that closes the argument list, where the text is what comes after the opening
      * parenthesis. Parentheses inside nested functions and quotes are skipped, so the type in
      * ${convertTo(${header.foo.trim()},Integer)} is found. Returns -1 if there is no closing parenthesis.

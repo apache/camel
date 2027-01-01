@@ -757,6 +757,34 @@ with the values separated by commas, `is null` and `!is null`, and the words `an
 and `!`. The words are operators only in a predicate: in the name of a function, such as `${header.foo and bar}`,
 they are text, as before. `not in` is no longer deprecated.
 
+=== camel-core - simple language: a name in brackets can be followed by a key
+
+[.upgrade-impact-breaking]#Breaking#
+
+`${header[order][id]}` now reads the key `id` of the header `order`, the same as `${header.order[id]}`. Before, it gave
+`null` also when the key was there, as all the text between the first and the last bracket was taken as the name of the
+header. This also applies to:
+
+* quotes around the name or the key, such as `+${header['order']['id']}+`
+* an index or key at the end of a longer expression, such as `${header[order].lines[0]}`
+* variables and exchange properties, and the content of an attachment, such as `${attachment[my.list].content[0]}`
+
+A route that relies on the `null`, for example in a `when`, may now take another branch. A key that is not in the `Map`,
+and a header that does not exist, still give `null`. An expression that cannot be evaluated now fails, the same as when
+the name is written with a dot:
+
+* an index that is outside the list, such as `${header[order].lines[9]}`
+* a key of a value that is not a `Map` or a `List`, such as `${header[order][id]}` when the header is a text
+* a step after a key that is not there, such as `${header[order][unknown][id]}`, or a name that is neither a key nor a
+  method, such as `${header[order].unknown[0]}`
+* a name from a function that gives `null`, such as `${header[${header.unknown}][id]}`
+
+A header, variable or exchange property whose name has a `]` followed by a `[`, such as `order][id`, is now only found
+when the name is in quotes: `+${header['order][id']}+`. An attachment with such a name is no longer found.
+
+A name in brackets is also no longer cut at a bracket in the name: `+${header['lines[0]'].size}+` uses the header
+`lines[0]`. Before, it used the header `lines`. Without the quotes it gives `null`.
+
 === camel-core - simple language: arithmetic inside a function fails
 
 [.upgrade-impact-breaking]#Breaking#

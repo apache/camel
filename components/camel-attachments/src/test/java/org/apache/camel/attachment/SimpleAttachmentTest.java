@@ -18,6 +18,8 @@ package org.apache.camel.attachment;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
 
 import jakarta.activation.DataHandler;
 
@@ -145,6 +147,32 @@ public class SimpleAttachmentTest extends LanguageTestSupport {
         assertExpression("${attachment[123.txt].name}", "123.txt");
         assertExpression("${attachment[123.txt].contentType}", "text/plain");
         assertExpression("${attachment[123.txt].content}", "456");
+    }
+
+    @Test
+    public void testAttachmentNameInBracketsFollowedByKey() {
+        AttachmentMessage msg = exchange.getMessage(AttachmentMessage.class);
+        msg.addAttachment("my.list", new DataHandler(List.of("x", "y"), "text/plain"));
+        msg.addAttachment("my.map", new DataHandler(Map.of("a", "z"), "text/plain"));
+
+        // the last bracket belongs to the index or key, and not to the name of the attachment
+        assertExpression("${attachment[my.list].content[1]}", "y");
+        assertExpression("${attachment['my.list'].content[1]}", "y");
+        assertExpression("${attachment[3].content[0]}", "x");
+        assertExpression("${attachment[my.map].content[a]}", "z");
+        assertExpression("${attachment[my.map].content['a']}", "z");
+        assertExpression("${attachment[unknown].content[a]}", null);
+    }
+
+    @Test
+    public void testAttachmentNameWithBracketsFollowedByKey() {
+        AttachmentMessage msg = exchange.getMessage(AttachmentMessage.class);
+        msg.addAttachment("report", new DataHandler(List.of("other"), "text/plain"));
+        msg.addAttachment("report[1].txt", new DataHandler(List.of("x"), "text/plain"));
+
+        // must not read the attachment named report
+        assertExpression("${attachment['report[1].txt'].content}", List.of("x"));
+        assertExpression("${attachment['report[1].txt'].content[0]}", "x");
     }
 
     @Test
