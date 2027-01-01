@@ -89,10 +89,10 @@ YAML::
 
 More routes are <<_examples,below>>.
 
-[summary="The dev profile, default of camel run, makes a String of each body for the tracer; use --profile=prod, or camel.trace.standby=false",summary-hash=eaa2395d]
+[summary="The dev profile, default of camel run, reads some large bodies as a whole for the tracer; use --profile=prod, or camel.trace.standby=false",summary-hash=f3003051]
 == The dev Profile
 
-`camel run` uses the `dev` xref:profiles.adoc[profile], and there Camel keeps the last messages for tools, such as `camel trace`. For this, it reads the whole body of a message into memory, also when the body is a file. So even a route that only copies a file fails when the file is larger than the memory, or larger than 2 GB. There are two ways out:
+`camel run` uses the `dev` xref:profiles.adoc[profile], and there Camel keeps the last messages for tools, such as `camel trace`. From a large body that is a file or a cached stream, it reads only the start. But it reads other bodies as a whole into memory, such as an XML source, or a remote file with `streamDownload=true` when stream caching is off for the route. There are two ways out:
 
 * Use the `prod` profile, with `camel run --profile=prod`.
 * Keep the `dev` profile, and set `camel.trace.standby = false` in `application.properties`. Or set `camel.trace.bodyMaxChars = -1` to have the messages without their body.
@@ -136,7 +136,7 @@ A body that is a file (`java.io.File`, `java.nio.file.Path`, or the file of the 
 component) is not cached, as it can already be read many times. Keeping a large payload as a file is often the
 cheapest option.
 
-[summary="Steps that read the whole body: convertBodyTo String, the body in Simple or log, unmarshal, Tracer, Split without streaming, Rest binding",summary-hash=58925d55]
+[summary="Steps that read the whole body: convertBodyTo String, the body in Simple or log, unmarshal, Tracer, Split without streaming, Rest binding",summary-hash=66c6ebef]
 == [[_route_steps_that_load_the_whole_body]]Steps That Load the Whole Body
 
 Even when the components stream, the following steps load the whole body into memory:
@@ -144,9 +144,8 @@ Even when the components stream, the following steps load the whole body into me
 * converting the body to a `String` or `byte[]`, for example with `convertBodyTo(String.class)`
 * using `+${body}+` in a xref:components:languages:simple-language.adoc[Simple] expression, including `+.log("${body}")+`
 * unmarshalling the whole body with a data format, such as JSON or XML
-* the tools of the <<_the_dev_profile,dev profile>>
-* tracing the body with the xref:tracer.adoc[Tracer] or the xref:tracer.adoc#_keep_messages_for_a_tool[Backlog Tracer]; the body is
-converted before it is clipped to the maximum number of characters
+* the tools of the <<_the_dev_profile,dev profile>>, the xref:tracer.adoc[Tracer] and the
+xref:tracer.adoc#_keep_messages_for_a_tool[Backlog Tracer], when the body is not a file or a cached stream
 * the xref:components:eips:split-eip.adoc[Split] EIP without `streaming()`
 * the binding of the xref:rest-dsl.adoc[Rest DSL] when `bindingMode` is not `off`: it reads the whole request body as
 a `String` before the route runs, also when the verb has no `type`. Keep `bindingMode` at `off` (the default) for a
