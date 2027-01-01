@@ -582,7 +582,7 @@ Other hybrid combinations include:
 
 See the xref:components::pqc-component.adoc[PQC component] for the full list of supported classical algorithms and details on the hybrid wire format.
 
-[summary="Two crypto:sign and crypto:verify steps, classical SHA256withECDSA and ML-DSA, separate signatureHeaderName headers; Java, XML, YAML",summary-hash=f839ca61]
+[summary="Two crypto:sign and crypto:verify steps, classical SHA256withECDSA and ML-DSA, separate signatureHeaderName headers; Java, XML, YAML",summary-hash=7e2e0eb0]
 ==== Chaining crypto: endpoints (manual approach)
 
 Alternatively, you can chain two `crypto:sign` / `crypto:verify` endpoints to produce both a classical and a PQC signature, storing each in a separate header:
@@ -608,19 +608,20 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:sign"/>
-  <to uri="crypto:sign:classical?algorithm=SHA256withECDSA&amp;privateKeyName=#ecPrivateKey&amp;signatureHeaderName=ClassicalSignature"/>
-  <to uri="crypto:sign:pqc?algorithm=ML-DSA&amp;provider=BC&amp;privateKeyName=#mlDsaPrivateKey&amp;signatureHeaderName=PQCSignature"/>
-  <to uri="direct:verify"/>
-</route>
-
-<route>
-  <from uri="direct:verify"/>
-  <to uri="crypto:verify:classical?algorithm=SHA256withECDSA&amp;publicKeyName=#ecPublicKey&amp;signatureHeaderName=ClassicalSignature"/>
-  <to uri="crypto:verify:pqc?algorithm=ML-DSA&amp;provider=BC&amp;publicKeyName=#mlDsaPublicKey&amp;signatureHeaderName=PQCSignature"/>
-  <to uri="mock:result"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:sign"/>
+    <to uri="crypto:sign:classical?algorithm=SHA256withECDSA&amp;privateKeyName=#ecPrivateKey&amp;signatureHeaderName=ClassicalSignature"/>
+    <to uri="crypto:sign:pqc?algorithm=ML-DSA&amp;provider=BC&amp;privateKeyName=#mlDsaPrivateKey&amp;signatureHeaderName=PQCSignature"/>
+    <to uri="direct:verify"/>
+  </route>
+  <route>
+    <from uri="direct:verify"/>
+    <to uri="crypto:verify:classical?algorithm=SHA256withECDSA&amp;publicKeyName=#ecPublicKey&amp;signatureHeaderName=ClassicalSignature"/>
+    <to uri="crypto:verify:pqc?algorithm=ML-DSA&amp;provider=BC&amp;publicKeyName=#mlDsaPublicKey&amp;signatureHeaderName=PQCSignature"/>
+    <to uri="mock:result"/>
+  </route>
+</routes>
 ----
 
 YAML::

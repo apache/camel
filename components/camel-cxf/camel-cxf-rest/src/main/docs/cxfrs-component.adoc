@@ -184,7 +184,7 @@ is preserved as the _IN_ message body.
 
 * `public Response doAction(DataHandler abcd);`: the _DataHandler_ is unwrapped from the `MessageContentsList` and preserved as the _IN_ message body.
 
-[summary="A JAX-RS POST with @PathParam and @QueryParam, routed by CamelCxfOperationName to a direct route logging headers; Java, XML and YAML",summary-hash=2053188f]
+[summary="A JAX-RS POST with @PathParam and @QueryParam, routed by CamelCxfOperationName to a direct route logging headers; Java, XML and YAML",summary-hash=0ddf4548]
 === More examples of the Simple Binding Style
 
 Given a JAX-RS resource class with this method:
@@ -217,16 +217,18 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="cxfrs:bean:rsServer?bindingStyle=SimpleConsumer"/>
-  <recipientList>
-    <simple>direct:${header.CamelCxfOperationName}</simple>
-  </recipientList>
-</route>
-<route>
-  <from uri="direct:newCustomer"/>
-  <log message="Request: type=${header.type}, active=${header.active}, customerData=${body}"/>
-</route>
+<routes>
+  <route>
+    <from uri="cxfrs:bean:rsServer?bindingStyle=SimpleConsumer"/>
+    <recipientList>
+      <simple>direct:${header.CamelCxfOperationName}</simple>
+    </recipientList>
+  </route>
+  <route>
+    <from uri="direct:newCustomer"/>
+    <log message="Request: type=${header.type}, active=${header.active}, customerData=${body}"/>
+  </route>
+</routes>
 ----
 
 YAML::

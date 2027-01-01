@@ -19,7 +19,7 @@ include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
-[summary="Artemis with camel infra run artemis, the connection pool in application.properties, one route that sends and one that receives; Java, XML and YAML",summary-hash=de4f16f6]
+[summary="Artemis with camel infra run artemis, the connection pool in application.properties, one route that sends and one that receives; Java, XML and YAML",summary-hash=3a9bcc78]
 == [[_examples]][[_receiving_from_jms]][[_notes]]Example
 
 The first route sends an order to the queue `orders`, and the second one receives it:
@@ -42,17 +42,19 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="timer:order?repeatCount=1"/>
-  <setBody>
-    <constant>1 mug</constant>
-  </setBody>
-  <to uri="jms:queue:orders"/>
-</route>
-<route>
-  <from uri="jms:queue:orders"/>
-  <log message="New order: ${body}"/>
-</route>
+<routes>
+  <route>
+    <from uri="timer:order?repeatCount=1"/>
+    <setBody>
+      <constant>1 mug</constant>
+    </setBody>
+    <to uri="jms:queue:orders"/>
+  </route>
+  <route>
+    <from uri="jms:queue:orders"/>
+    <log message="New order: ${body}"/>
+  </route>
+</routes>
 ----
 
 YAML::
@@ -284,7 +286,7 @@ YAML::
 
 The headers of your message are sent too, when they have simple values. For all the rules, see xref:others:jms-message-mapping.adoc[Message Mapping]. To take the name of the queue from the message, or to set a priority or an expiry, see xref:others:jms-sending.adoc[Sending].
 
-[summary="InOut pattern waits for the reply; the service is a route whose body at the end is the reply; a queue without a service times out after 20 seconds",summary-hash=648b12c7]
+[summary="InOut pattern waits for the reply; the service is a route whose body at the end is the reply; a queue without a service times out after 20 seconds",summary-hash=251dfb44]
 == [[_sending_a_request_and_waiting_for_the_reply]]Send a Request and Wait for the Reply
 
 With the pattern `InOut`, your route waits for an answer. The service is a route that receives from this queue, and its body at the end is the reply:
@@ -309,21 +311,23 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="timer:order?repeatCount=1"/>
-  <setBody>
-    <constant>mug</constant>
-  </setBody>
-  <to uri="jms:queue:stock" pattern="InOut"/>
-  <log message="In stock: ${body}"/>
-</route>
-<route>
-  <from uri="jms:queue:stock"/>
-  <log message="Question about ${body}"/>
-  <setBody>
-    <constant>12</constant>
-  </setBody>
-</route>
+<routes>
+  <route>
+    <from uri="timer:order?repeatCount=1"/>
+    <setBody>
+      <constant>mug</constant>
+    </setBody>
+    <to uri="jms:queue:stock" pattern="InOut"/>
+    <log message="In stock: ${body}"/>
+  </route>
+  <route>
+    <from uri="jms:queue:stock"/>
+    <log message="Question about ${body}"/>
+    <setBody>
+      <constant>12</constant>
+    </setBody>
+  </route>
+</routes>
 ----
 
 YAML::

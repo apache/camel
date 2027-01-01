@@ -8,9 +8,8 @@
 
 The Poll EIP fetches one message when the route needs it, such as a file from an FTP server or the next message of a queue. This message becomes the body.
 
-[[_polling_a_message_using_poll_eip]]
 [summary="Download one file from an FTP server with poll; Java, XML and YAML",summary-hash=e7a23c80]
-== [[_using_poll]]Example
+== [[_polling_a_message_using_poll_eip]][[_using_poll]]Example
 
 When a message comes to `direct:payload`, the route downloads the report:
 
@@ -72,9 +71,8 @@ every file that Camel reads. To leave it there, add `noop=true&idempotent=false`
 To add a value that is in the message already, use xref:setBody-eip.adoc[Set Body] or xref:setHeader-eip.adoc[Set Header]. See also
 xref:message-translator.adoc[Message Translator].
 
-[[_timeout]]
 [summary="The body is null after the timeout; 20 seconds by default, 0 does not wait, -1 waits for ever; Java, XML and YAML",summary-hash=8022c8ed]
-== When There Is No Message
+== [[_timeout]]When There Is No Message
 
 [cols="1,3",options="header"]
 |===
@@ -154,9 +152,8 @@ YAML::
 ----
 ====
 
-[[_using_poll_with_file_based_components]]
-[summary="Simple expressions in the URI, such as the header id in the file name; file functions and the current message; Java, XML and YAML",summary-hash=a61afdfe]
-== [[_the_file_name_of_a_dynamic_uri]]A File Name from the Message
+[summary="Simple expressions in the URI, such as the header id in the file name; file functions and the current message; Java, XML and YAML",summary-hash=5026273c]
+== [[_using_poll_with_file_based_components]][[_the_file_name_of_a_dynamic_uri]]A File Name from the Message
 
 The URI can have xref:languages:simple-language.adoc[Simple] expressions in it. Here, the header `id` says which report to download:
 
@@ -202,9 +199,8 @@ xref:pollEnrich-eip.adoc#_when_the_polled_file_is_moved_or_deleted[when the file
 xref:pollEnrich-eip.adoc#_using_poll_enrich_with_file_based_components[which file comes first] and
 xref:pollEnrich-eip.adoc#_read_all_the_files_of_a_folder[reading all files of a folder].
 
-[[_using_poll_with_rest_dsl]]
-[summary="A Rest DSL GET that returns a file of AWS S3; Java, XML and YAML",summary-hash=b96ac17b]
-== Example: Download a File with a Web Service
+[summary="A Rest DSL GET that returns a file of AWS S3; Java, XML and YAML",summary-hash=a4ced177]
+== [[_using_poll_with_rest_dsl]]Example: Download a File with a Web Service
 
 This web service, written with the xref:manual::rest-dsl.adoc[Rest DSL], answers with a file from xref:ROOT:aws2-s3-component.adoc[AWS S3]:
 
@@ -227,16 +223,17 @@ XML::
 +
 [source,xml]
 ----
-<rest path="/report" description="Report REST API">
-    <get path="/{id}/payload">
-        <to uri="direct:payload"/>
-    </get>
-</rest>
-
-<route>
-    <from uri="direct:payload"/>
-    <poll uri="aws2-s3:reports?deleteAfterRead=false&amp;fileName=report-file.pdf"/>
-</route>
+<camel>
+  <rest path="/report" description="Report REST API">
+      <get path="/{id}/payload">
+          <to uri="direct:payload"/>
+      </get>
+  </rest>
+  <route>
+      <from uri="direct:payload"/>
+      <poll uri="aws2-s3:reports?deleteAfterRead=false&amp;fileName=report-file.pdf"/>
+  </route>
+</camel>
 ----
 
 YAML::

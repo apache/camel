@@ -816,7 +816,7 @@ YAML::
 
 Use this when you manage the SQS queue and its policy yourself.
 
-[summary="One route creates the rule with putRule and eventPatternFile, another consumes its events, in Java, XML and YAML",summary-hash=f173f66a]
+[summary="One route creates the rule with putRule and eventPatternFile, another consumes its events, in Java, XML and YAML",summary-hash=c27975f0]
 === Consumer Example — Combined Producer and Consumer
 
 [tabs]
@@ -840,21 +840,22 @@ XML::
 +
 [source,xml]
 ----
-<!-- First create the rule -->
-<route>
-  <from uri="direct:setup"/>
-  <setHeader name="CamelAwsEventbridgeRuleName">
-    <constant>my-rule</constant>
-  </setHeader>
-  <to uri="aws2-eventbridge://default?operation=putRule&amp;eventPatternFile=file:eventpattern.json"/>
-</route>
-
-<!-- Consume events matching the rule -->
-<route>
-  <from uri="aws2-eventbridge://default?ruleName=my-rule&amp;delay=2000"/>
-  <log message="Event: ${body}"/>
-  <to uri="mock:events"/>
-</route>
+<routes>
+  <!-- First create the rule -->
+  <route>
+    <from uri="direct:setup"/>
+    <setHeader name="CamelAwsEventbridgeRuleName">
+      <constant>my-rule</constant>
+    </setHeader>
+    <to uri="aws2-eventbridge://default?operation=putRule&amp;eventPatternFile=file:eventpattern.json"/>
+  </route>
+  <!-- Consume events matching the rule -->
+  <route>
+    <from uri="aws2-eventbridge://default?ruleName=my-rule&amp;delay=2000"/>
+    <log message="Event: ${body}"/>
+    <to uri="mock:events"/>
+  </route>
+</routes>
 ----
 
 YAML::

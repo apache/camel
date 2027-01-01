@@ -105,7 +105,7 @@ trailer. You can omit one or both of them if not needed.
     </RECORD>
 ----
 
-[summary="Sending files to flatpack:foo and consuming the rows in a separate route, in Java, XML and YAML",summary-hash=5249f49b]
+[summary="Sending files to flatpack:foo and consuming the rows in a separate route, in Java, XML and YAML",summary-hash=689e8b46]
 === Using as an Endpoint
 
 A common use case is sending a file to this endpoint for further
@@ -128,15 +128,16 @@ XML::
 +
 [source,xml]
 ----
-<route>
-    <from uri="file://someDirectory"/>
-    <to uri="flatpack:foo"/>
-</route>
-
-<route>
-    <from uri="flatpack:foo"/>
-    ...
-</route>
+<routes>
+  <route>
+      <from uri="file://someDirectory"/>
+      <to uri="flatpack:foo"/>
+  </route>
+  <route>
+      <from uri="flatpack:foo"/>
+      ...
+  </route>
+</routes>
 ----
 
 YAML::

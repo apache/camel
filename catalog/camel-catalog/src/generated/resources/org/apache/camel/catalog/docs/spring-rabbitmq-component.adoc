@@ -20,7 +20,7 @@ include::partial$component-facts.adoc[]
 
 include::partial$component-options-links.adoc[]
 
-[summary="camel infra run rabbitmq, a CachingConnectionFactory in application.properties, one route that sends and one that receives; Java, XML and YAML",summary-hash=534e3f9e]
+[summary="camel infra run rabbitmq, a CachingConnectionFactory in application.properties, one route that sends and one that receives; Java, XML and YAML",summary-hash=f8cd28aa]
 == Example
 
 The first route sends an order to the exchange `orders`. The second one receives it from the queue `eu-orders`:
@@ -43,15 +43,17 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="file:orders"/>
-  <to uri="spring-rabbitmq:orders?routingKey=eu"/>
-</route>
-<route>
-  <from uri="spring-rabbitmq:orders?queues=eu-orders&amp;routingKey=eu"/>
-  <log message="Got ${body}"/>
-  <to uri="bean:warehouse?method=reserve"/>
-</route>
+<routes>
+  <route>
+    <from uri="file:orders"/>
+    <to uri="spring-rabbitmq:orders?routingKey=eu"/>
+  </route>
+  <route>
+    <from uri="spring-rabbitmq:orders?queues=eu-orders&amp;routingKey=eu"/>
+    <log message="Got ${body}"/>
+    <to uri="bean:warehouse?method=reserve"/>
+  </route>
+</routes>
 ----
 
 YAML::

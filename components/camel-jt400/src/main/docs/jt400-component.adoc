@@ -112,7 +112,7 @@ and by reference otherwise (such as a `long`, or a text or `byte[]` value longer
 When a service program call has more than 7 parameters, all of them are passed by reference, as JTOpen requires
 that for such a call; an input-only parameter of at most 4 bytes is then passed by reference too.
 
-[summary="Data queue example: a producer writes to PENNYLANE.DTAQ and another user consumes it to mock:ringo; Java, XML and YAML",summary-hash=3d8160c0]
+[summary="Data queue example: a producer writes to PENNYLANE.DTAQ and another user consumes it to mock:ringo; Java, XML and YAML",summary-hash=ad368635]
 == Example
 
 In the snippet below, the data for an exchange sent to the
@@ -135,15 +135,16 @@ XML::
 +
 [source,xml]
 ----
-<route>
-  <from uri="direct:george"/>
-  <to uri="jt400://GEORGE:EGROEG@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ"/>
-</route>
-
-<route>
-  <from uri="jt400://RINGO:OGNIR@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ"/>
-  <to uri="mock:ringo"/>
-</route>
+<routes>
+  <route>
+    <from uri="direct:george"/>
+    <to uri="jt400://GEORGE:EGROEG@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ"/>
+  </route>
+  <route>
+    <from uri="jt400://RINGO:OGNIR@LIVERPOOL/QSYS.LIB/BEATLES.LIB/PENNYLANE.DTAQ"/>
+    <to uri="mock:ringo"/>
+  </route>
+</routes>
 ----
 
 YAML::

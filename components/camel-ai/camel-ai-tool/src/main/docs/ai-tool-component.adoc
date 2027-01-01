@@ -362,7 +362,7 @@ These headers are populated independently of `argumentsAsBody`. An unavailable i
 For example, use `${header.CamelAiToolCallId}` to correlate route processing with a particular tool invocation.
 Several calls in the same conversation can share `CamelAiToolConversationId` while having different call IDs.
 
-[summary="Tags group tools so AI producers select subsets; weather and lookupUser tools with tags in Java, XML and YAML",summary-hash=b2a367ea]
+[summary="Tags group tools so AI producers select subsets; weather and lookupUser tools with tags in Java, XML and YAML",summary-hash=1aae2e79]
 === Tag-Based Discovery
 
 Tags group tools so that AI producers can select relevant subsets.
@@ -387,16 +387,17 @@ XML::
 +
 [source,xml]
 ----
-<!-- Define tools with tags -->
-<route>
-  <from uri="ai-tool:weather?tags=weather,external-api&amp;description=Get weather for a city&amp;parameter.city=string&amp;parameter.city.description=The city name"/>
-  <to uri="bean:weatherService"/>
-</route>
-
-<route>
-  <from uri="ai-tool:lookupUser?tags=users&amp;description=Look up a user by ID&amp;parameter.id=integer&amp;parameter.id.description=The user ID&amp;parameter.id.required=true"/>
-  <to uri="bean:userService?method=findById(${header.id})"/>
-</route>
+<routes>
+  <!-- Define tools with tags -->
+  <route>
+    <from uri="ai-tool:weather?tags=weather,external-api&amp;description=Get weather for a city&amp;parameter.city=string&amp;parameter.city.description=The city name"/>
+    <to uri="bean:weatherService"/>
+  </route>
+  <route>
+    <from uri="ai-tool:lookupUser?tags=users&amp;description=Look up a user by ID&amp;parameter.id=integer&amp;parameter.id.description=The user ID&amp;parameter.id.required=true"/>
+    <to uri="bean:userService?method=findById(${header.id})"/>
+  </route>
+</routes>
 ----
 
 YAML::
