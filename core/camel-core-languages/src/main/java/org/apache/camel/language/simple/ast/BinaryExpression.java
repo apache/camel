@@ -191,6 +191,10 @@ public class BinaryExpression extends BaseSimpleNode {
                     throwMissingClass();
                 }
                 Class<?> rightType = camelContext.getClassResolver().resolveClass(name);
+                if (rightType == null && name.indexOf('.') == -1) {
+                    // the short name of a java.util type, such as List or Map (CAMEL-28713)
+                    rightType = camelContext.getClassResolver().resolveClass("java.util." + name);
+                }
                 if (rightType == null) {
                     throwClassNotFound(name);
                 }
@@ -205,9 +209,10 @@ public class BinaryExpression extends BaseSimpleNode {
             }
 
             private void throwClassNotFound(String name) {
+                String hint = name.indexOf('.') == -1 ? " (use the fully qualified class name, e.g. java.util.List)" : "";
                 throw new SimpleIllegalSyntaxException(
                         expression, right.getToken().getIndex(),
-                        operator + " operator cannot find class with name: " + name);
+                        operator + " operator cannot find class with name: " + name + hint);
             }
 
             private void throwMissingClass() {

@@ -17,6 +17,9 @@
 package org.apache.camel.language.simple;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
@@ -918,6 +921,59 @@ public class SimpleOperatorTest extends LanguageTestSupport {
                 "Should have thrown an exception");
 
         assertEquals(20, e.getIndex());
+    }
+
+    @Test
+    public void testIsJavaUtilShortName() {
+        // CAMEL-28713: the short name of a java.util type works as its fully qualified name
+        exchange.getIn().setBody(List.of("a"));
+        assertPredicate("${body} is 'java.util.List'", true);
+        assertPredicate("${body} is 'List'", true);
+        assertPredicate("${body} is 'Collection'", true);
+        assertPredicate("${body} is 'Map'", false);
+        assertPredicate("${body} is 'Set'", false);
+        assertPredicate("${body} !is 'List'", false);
+        assertPredicate("${body} !is 'Map'", true);
+        assertPredicate("${body} not is 'Map'", true);
+
+        exchange.getIn().setBody(Map.of("a", 1));
+        assertPredicate("${body} is 'Map'", true);
+        assertPredicate("${body} is 'Collection'", false);
+
+        exchange.getIn().setBody(Set.of("a"));
+        assertPredicate("${body} is 'Set'", true);
+        assertPredicate("${body} is 'List'", false);
+
+        // arrays
+        exchange.getIn().setBody(new String[] { "a" });
+        assertPredicate("${body} is 'String[]'", true);
+        assertPredicate("${body} is 'List[]'", false);
+        exchange.getIn().setBody(new List[] { List.of("a") });
+        assertPredicate("${body} is 'List[]'", true);
+
+        // a JSON text is a String until it is unmarshalled
+        exchange.getIn().setBody("[1, 2]");
+        assertPredicate("${body} is 'List'", false);
+        assertPredicate("${body} is 'String'", true);
+    }
+
+    @Test
+    public void testIsClassNotFound() {
+        // the name as written, not the java.util name that was tried
+        SimpleIllegalSyntaxException e = assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("${in.header.foo} is 'DoesNotExist'", false));
+        assertEquals(20, e.getIndex());
+        assertTrue(e.getMessage().startsWith("is operator cannot find class with name: DoesNotExist"
+                                             + " (use the fully qualified class name, e.g. java.util.List) at location 20"),
+                e.getMessage());
+
+        // a name that is qualified already gets no hint to qualify it
+        e = assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("${in.header.foo} is 'com.mycompany.DoesNotExist'", false));
+        assertEquals(20, e.getIndex());
+        assertTrue(e.getMessage().startsWith(
+                "is operator cannot find class with name: com.mycompany.DoesNotExist at location 20"),
+                e.getMessage());
     }
 
     @Test
