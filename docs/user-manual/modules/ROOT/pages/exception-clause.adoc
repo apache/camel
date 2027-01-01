@@ -564,10 +564,10 @@ A clause wins over the xref:components:eips:dead-letter-channel.adoc[Dead Letter
 | Try again first, see xref:exception-redelivery.adoc[Redelivery]
 |===
 
-[summary="Links to redelivery, error handlers and doTry",summary-hash=24922da2]
+[summary="Links to redelivery, error handlers and doTry",summary-hash=a5aae350]
 == [[_more_information]]See Also
 
 * xref:exception-redelivery.adoc[Redelivery], to try a step again before the clause runs
 * xref:error-handler.adoc[Error Handler], with a picture of the complete way of a message that fails
 * xref:route-configuration.adoc[Route Configuration], to share clauses between routes
-* xref:try-catch-finally.adoc[Try, Catch and Finally], for a few steps of one route
+* xref:components:eips:doTry-eip.adoc[Do Try], for a few steps of one route

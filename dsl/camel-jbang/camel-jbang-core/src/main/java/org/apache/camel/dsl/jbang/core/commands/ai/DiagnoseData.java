@@ -198,7 +198,7 @@ public class DiagnoseData {
                 List.of(
                         CAMEL_MANUAL_DOC + "exception-clause.html",
                         CAMEL_MANUAL_DOC + "error-handler.html",
-                        CAMEL_MANUAL_DOC + "try-catch-finally.html")));
+                        CAMEL_EIP_DOC + "doTry-eip.html")));
 
         exceptions.put("ExchangeTimedOutException", new ExceptionInfo(
                 "An exchange did not complete within the configured timeout period.",
