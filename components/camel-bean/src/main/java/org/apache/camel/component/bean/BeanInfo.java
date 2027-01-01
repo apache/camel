@@ -44,6 +44,7 @@ import org.apache.camel.Message;
 import org.apache.camel.PropertyInject;
 import org.apache.camel.Variable;
 import org.apache.camel.Variables;
+import org.apache.camel.support.ExpressionAdapter;
 import org.apache.camel.support.ObjectHelper;
 import org.apache.camel.support.builder.ExpressionBuilder;
 import org.apache.camel.support.language.AnnotationExpressionFactory;
@@ -486,6 +487,9 @@ public class BeanInfo {
         List<ParameterInfo> parameters = new ArrayList<>();
         List<ParameterInfo> bodyParameters = new ArrayList<>();
 
+        // the type of the first parameter, when it is an exception type and the next parameter can have the body
+        Class<? extends Exception> firstExceptionType = null;
+
         boolean hasCustomAnnotation = false;
         boolean hasHandlerAnnotation = org.apache.camel.util.ObjectHelper.hasAnnotation(method.getAnnotations(), Handler.class);
 
@@ -523,6 +527,10 @@ public class BeanInfo {
                     if (Exchange.class.isAssignableFrom(parameterType)) {
                         // use exchange
                         expression = ExpressionBuilder.exchangeExpression();
+                    } else if (!bodyAnnotation && Exception.class.isAssignableFrom(parameterType)) {
+                        // the body only if it is such an exception, else the exception of the exchange
+                        firstExceptionType = parameterType.asSubclass(Exception.class);
+                        expression = bodyOrExceptionExpression(firstExceptionType);
                     } else {
                         // assume it's the body and it must be mandatory convertible to the parameter type
                         // but we allow null bodies in case the message really contains a null body
@@ -531,6 +539,13 @@ public class BeanInfo {
                     LOG.trace("Parameter #{} is the body parameter using expression {}", i, expression);
                     parameterInfo.setExpression(expression);
                     bodyParameters.add(parameterInfo);
+                } else if (!bodyAnnotation && Exception.class.isAssignableFrom(parameterType)) {
+                    parameterInfo.setExpression(ExpressionBuilder
+                            .exchangeExceptionExpression(CastUtils.cast(parameterType, Exception.class)));
+                } else if (firstExceptionType != null) {
+                    // the first parameter that is not an exception
+                    parameterInfo.setExpression(bodyIfNotExceptionExpression(parameterType, firstExceptionType));
+                    firstExceptionType = null;
                 } else {
                     // will ignore the expression for parameter evaluation
                 }
@@ -541,6 +556,49 @@ public class BeanInfo {
         // now let's add the method to the repository
         return new MethodInfo(
                 camelContext, clazz, method, parameters, bodyParameters, hasCustomAnnotation, hasHandlerAnnotation);
+    }
+
+    /**
+     * The body if it is an exception of the given type, else the exception of this type on the exchange. Without one,
+     * the body must be convertible to the type, as for any other first parameter.
+     */
+    private static Expression bodyOrExceptionExpression(Class<? extends Exception> type) {
+        Expression exception = ExpressionBuilder.exchangeExceptionExpression(CastUtils.cast(type, Exception.class));
+        Expression body = ExpressionBuilder.mandatoryBodyExpression(type, true);
+        return new ExpressionAdapter() {
+            @Override
+            public Object evaluate(Exchange exchange) {
+                Object answer = exchange.getIn().getBody();
+                if (!type.isInstance(answer)) {
+                    answer = exception.evaluate(exchange, Object.class);
+                }
+                return answer != null ? answer : body.evaluate(exchange, Object.class);
+            }
+
+            @Override
+            public String toString() {
+                return "bodyOrException[" + type.getName() + "]";
+            }
+        };
+    }
+
+    /**
+     * The body converted to the given type, or null if it is an exception of the other type, as then the first
+     * parameter has the body.
+     */
+    private static Expression bodyIfNotExceptionExpression(Class<?> type, Class<? extends Exception> exceptionType) {
+        Expression body = ExpressionBuilder.mandatoryBodyExpression(type, true);
+        return new ExpressionAdapter() {
+            @Override
+            public Object evaluate(Exchange exchange) {
+                return exceptionType.isInstance(exchange.getIn().getBody()) ? null : body.evaluate(exchange, Object.class);
+            }
+
+            @Override
+            public String toString() {
+                return "bodyIfNotException[" + type.getName() + "]";
+            }
+        };
     }
 
     @SuppressWarnings("unchecked")

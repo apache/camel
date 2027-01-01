@@ -1052,6 +1052,19 @@ ignored them. Now these two options ignore a disabled source too: for example `C
 no longer turns on virtual threads when the OS environment variables are disabled. Set the option in
 `application.properties` instead, or enable the source again.
 
+=== camel-bean - a parameter of an exception subclass gets the exception
+
+[.upgrade-impact-behavior]#Behavior change#
+
+A method parameter whose type is a subclass of `Exception`, such as `InvalidOrderException` in
+`badOrder(String body, InvalidOrderException invalid)`, was always `null` without the annotation `@ExchangeException`.
+Now it gets the exception of this type that `onException` or `doCatch` handles, or `null` if there is none. What a
+parameter of the type `Exception` and one with `@ExchangeException` get has not changed.
+
+When the exception is the first parameter, as in `badOrder(InvalidOrderException invalid, String body)`, the call failed,
+unless the body was such an exception. Now the first parameter gets the exception, and the next one the body. If the body
+is such an exception, the first parameter still gets the body.
+
 === camel-resilience4j - the record and ignore exceptions of a named or default configuration are in use
 
 [.upgrade-impact-behavior]#Behavior change#
